@@ -16,11 +16,11 @@ RSpec.describe 'User searches Incident Management incidents', :js, feature_categ
   end
 
   context 'when a developer displays the incident list they can search for an incident' do
-    it 'shows the incident table with an incident for a valid search filter bar' do
-      expect(page).to have_selector('.filtered-search-wrapper')
-      expect(page).to have_selector('.gl-table')
+    it 'shows the incident list with an incident for a valid search filter bar' do
+      expect(page).to have_selector('.filtered-search-block')
+      expect(page).to have_selector('.issuable-list')
       expect(page).to have_selector('.incident-severity')
-      expect(all('tbody tr').count).to be(1)
+      expect(all('.issuable-info-container').count).to be(1)
       expect(page).not_to have_selector('.empty-state')
     end
   end

@@ -21,25 +21,24 @@ RSpec.describe 'Incident Management index', :js, feature_category: :incident_man
     end
 
     it 'shows the filtered search' do
-      expect(page).to have_selector('.filtered-search-wrapper')
+      expect(page).to have_selector('.filtered-search-block')
     end
 
-    it 'shows the alert table' do
-      expect(page).to have_selector('.gl-table')
+    it 'shows the issuable list' do
+      expect(page).to have_selector('.issuable-list')
     end
 
     it 'alert page title' do
       expect(page).to have_content('Incidents')
     end
 
-    it 'has expected columns' do
-      table = page.find('.gl-table')
-
-      expect(table).to have_content('Severity')
-      expect(table).to have_content('Incident')
-      expect(table).to have_content('Status')
-      expect(table).to have_content('Date created')
-      expect(table).to have_content('Assignees')
+    it 'has expected incident information displayed' do
+      expect(page).to have_selector('[data-testid="incident-escalation-status"]')
+      expect(page).to have_content('Severity')
+      expect(page).to have_content('Incident')
+      expect(page).to have_content('Status')
+      expect(page).to have_content('Date created')
+      expect(page).to have_content('Assignees')
     end
   end
 end

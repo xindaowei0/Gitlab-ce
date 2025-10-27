@@ -4080,9 +4080,6 @@ msgstr ""
 msgid "Activate Service Desk"
 msgstr ""
 
-msgid "Activate large-scale search optimizations after this many projects (experimental)"
-msgstr ""
-
 msgid "Activated"
 msgstr ""
 
@@ -34833,31 +34830,22 @@ msgstr ""
 msgid "IncidentManagement|Assign paging status"
 msgstr ""
 
-msgid "IncidentManagement|Assignees"
-msgstr ""
-
 msgid "IncidentManagement|Closed"
 msgstr ""
 
 msgid "IncidentManagement|Create incident"
 msgstr ""
 
-msgid "IncidentManagement|Critical - S1"
+msgid "IncidentManagement|Created date"
 msgstr ""
 
-msgid "IncidentManagement|Date created"
+msgid "IncidentManagement|Critical - S1"
 msgstr ""
 
 msgid "IncidentManagement|Display your incidents in a dedicated view"
 msgstr ""
 
 msgid "IncidentManagement|High - S2"
-msgstr ""
-
-msgid "IncidentManagement|Incident"
-msgstr ""
-
-msgid "IncidentManagement|Incidents"
 msgstr ""
 
 msgid "IncidentManagement|Low - S4"

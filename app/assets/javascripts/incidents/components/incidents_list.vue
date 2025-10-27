@@ -1,17 +1,7 @@
 <script>
-import {
-  GlLink,
-  GlLoadingIcon,
-  GlTable,
-  GlAvatarsInline,
-  GlAvatarLink,
-  GlAvatar,
-  GlTooltipDirective,
-  GlButton,
-  GlIcon,
-  GlEmptyState,
-} from '@gitlab/ui';
-import { STATUS_CLOSED } from '~/issues/constants';
+import { GlButton, GlFilteredSearchToken, GlTooltipDirective } from '@gitlab/ui';
+import { isEmpty } from 'lodash';
+import { STATUS_CLOSED, STATUS_OPEN, STATUS_ALL } from '~/issues/constants';
 import { visitUrl, mergeUrlParams, joinPaths } from '~/lib/utils/url_utility';
 import { isValidDateString } from '~/lib/utils/datetime_utility';
 import { s__, n__ } from '~/locale';
@@ -19,23 +9,22 @@ import { INCIDENT_SEVERITY } from '~/sidebar/constants';
 import SeverityToken from '~/sidebar/components/severity/severity.vue';
 import Tracking from '~/tracking';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import {
-  tdClass,
-  bodyTrClass,
-  initialPaginationState,
-} from '~/vue_shared/components/paginated_table_with_search_and_tabs/constants';
-import PaginatedTableWithSearchAndTabs from '~/vue_shared/components/paginated_table_with_search_and_tabs/paginated_table_with_search_and_tabs.vue';
+import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
+import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import TooltipOnTruncate from '~/vue_shared/components/tooltip_on_truncate/tooltip_on_truncate.vue';
+import {
+  OPERATORS_IS,
+  OPERATORS_IS_NOT_OR,
+  TOKEN_TITLE_ASSIGNEE,
+  TOKEN_TITLE_AUTHOR,
+  TOKEN_TYPE_ASSIGNEE,
+  TOKEN_TYPE_AUTHOR,
+} from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   I18N,
   INCIDENT_STATUS_TABS,
   ESCALATION_STATUSES,
-  TH_CREATED_AT_TEST_ID,
-  TH_INCIDENT_SLA_TEST_ID,
-  TH_SEVERITY_TEST_ID,
-  TH_ESCALATION_STATUS_TEST_ID,
-  TH_PUBLISHED_TEST_ID,
   INCIDENT_DETAILS_PATH,
   trackIncidentCreateNewOptions,
   trackIncidentListViewsOptions,
@@ -43,96 +32,24 @@ import {
 import getIncidentsCountByStatus from '../graphql/queries/get_count_by_status.query.graphql';
 import getIncidents from '../graphql/queries/get_incidents.query.graphql';
 
+const UserToken = () => import('~/vue_shared/components/filtered_search_bar/tokens/user_token.vue');
+
 const MAX_VISIBLE_ASSIGNEES = 3;
 
 export default {
   trackIncidentCreateNewOptions,
   trackIncidentListViewsOptions,
   i18n: I18N,
-  statusTabs: INCIDENT_STATUS_TABS,
-  fields: [
-    {
-      key: 'severity',
-      label: s__('IncidentManagement|Severity'),
-      variant: 'secondary',
-      thClass: `gl-w-3/20`,
-      tdClass: `${tdClass} sortable-cell`,
-      actualSortKey: 'SEVERITY',
-      sortable: true,
-      thAttr: TH_SEVERITY_TEST_ID,
-    },
-    {
-      key: 'title',
-      label: s__('IncidentManagement|Incident'),
-      thClass: `gl-pointer-events-none`,
-      tdClass,
-    },
-    {
-      key: 'escalationStatus',
-      label: s__('IncidentManagement|Status'),
-      variant: 'secondary',
-      thClass: `gl-w-1/8`,
-      tdClass: `${tdClass} sortable-cell`,
-      actualSortKey: 'ESCALATION_STATUS',
-      sortable: true,
-      thAttr: TH_ESCALATION_STATUS_TEST_ID,
-    },
-    {
-      key: 'createdAt',
-      label: s__('IncidentManagement|Date created'),
-      variant: 'secondary',
-      thClass: `gl-w-1/8`,
-      tdClass: `${tdClass} sortable-cell`,
-      actualSortKey: 'CREATED',
-      sortable: true,
-      thAttr: TH_CREATED_AT_TEST_ID,
-    },
-    {
-      key: 'incidentSla',
-      label: s__('IncidentManagement|Time to SLA'),
-      variant: 'secondary',
-      thAlignRight: true,
-      thClass: `gl-w-2/20`,
-      tdClass: `${tdClass} gl-text-right`,
-      thAttr: TH_INCIDENT_SLA_TEST_ID,
-      actualSortKey: 'SLA_DUE_AT',
-      sortable: true,
-    },
-    {
-      key: 'assignees',
-      label: s__('IncidentManagement|Assignees'),
-      thClass: 'gl-pointer-events-none gl-w-3/20',
-      tdClass,
-    },
-    {
-      key: 'published',
-      label: s__('IncidentManagement|Published'),
-      variant: 'secondary',
-      thClass: `gl-w-15`,
-      tdClass: `${tdClass} sortable-cell`,
-      actualSortKey: 'PUBLISHED',
-      sortable: true,
-      thAttr: TH_PUBLISHED_TEST_ID,
-    },
-  ],
-  MAX_VISIBLE_ASSIGNEES,
+  issuableListTabs,
   components: {
-    GlLink,
-    GlLoadingIcon,
-    GlTable,
-    GlAvatarsInline,
-    GlAvatarLink,
-    GlAvatar,
     GlButton,
+    IssuableList,
+    SeverityToken,
     TimeAgoTooltip,
-    GlIcon,
+    TooltipOnTruncate,
     PublishedCell: () => import('ee_component/incidents/components/published_cell.vue'),
     ServiceLevelAgreementCell: () =>
       import('ee_component/vue_shared/components/incidents/service_level_agreement.vue'),
-    GlEmptyState,
-    SeverityToken,
-    PaginatedTableWithSearchAndTabs,
-    TooltipOnTruncate,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -157,17 +74,14 @@ export default {
       query: getIncidents,
       variables() {
         return {
-          searchTerm: this.searchTerm,
-          authorUsername: this.authorUsername,
-          assigneeUsername: this.assigneeUsername,
           projectPath: this.projectPath,
-          status: this.statusFilter,
+          state: this.state,
           issueTypes: ['INCIDENT'],
-          sort: this.sort,
-          firstPageSize: this.pagination.firstPageSize,
-          lastPageSize: this.pagination.lastPageSize,
-          prevPageCursor: this.pagination.prevPageCursor,
-          nextPageCursor: this.pagination.nextPageCursor,
+          sort: this.sortKey,
+          firstPageSize: this.pageParams.firstPageSize,
+          lastPageSize: this.pageParams.lastPageSize,
+          prevPageCursor: this.pageParams.prevPageCursor,
+          nextPageCursor: this.pageParams.nextPageCursor,
         };
       },
       update({ project: { issues: { nodes = [], pageInfo = {} } = {} } = {} }) {
@@ -179,14 +93,14 @@ export default {
       error() {
         this.errored = true;
       },
+      skip() {
+        return isEmpty(this.pageParams);
+      },
     },
     incidentsCount: {
       query: getIncidentsCountByStatus,
       variables() {
         return {
-          searchTerm: this.searchTerm,
-          authorUsername: this.authorUsername,
-          assigneeUsername: this.assigneeUsername,
           projectPath: this.projectPath,
           issueTypes: ['INCIDENT'],
         };
@@ -203,33 +117,19 @@ export default {
       redirecting: false,
       incidents: {},
       incidentsCount: {},
-      sort: 'CREATED_DESC',
-      sortDesc: true,
-      statusFilter: '',
-      filteredByStatus: '',
-      searchTerm: this.textQuery,
-      authorUsername: this.authorUsernameQuery,
-      assigneeUsername: this.assigneeUsernameQuery,
-      pagination: initialPaginationState,
+      sortKey: 'CREATED_DESC',
+      state: STATUS_OPEN,
+      filterTokens: [],
+      pageParams: {},
+      pageSize: DEFAULT_PAGE_SIZE,
     };
   },
   computed: {
-    showErrorMsg() {
-      return this.errored && !this.isErrorAlertDismissed;
-    },
     loading() {
       return this.$apollo.queries.incidents.loading;
     },
     isEmpty() {
       return !this.incidents?.list?.length;
-    },
-    showList() {
-      return !this.isEmpty || this.errored || this.loading;
-    },
-    tbodyTrClass() {
-      return {
-        [bodyTrClass]: !this.loading && !this.isEmpty,
-      };
     },
     newIncidentPath() {
       const urlParams = {
@@ -243,17 +143,9 @@ export default {
       }
       return mergeUrlParams(urlParams, this.newIssuePath);
     },
-    availableFields() {
-      const isHidden = {
-        published: !this.publishedAvailable,
-        incidentSla: !this.slaFeatureAvailable,
-      };
-
-      return this.$options.fields.filter(({ key }) => !isHidden[key]);
-    },
     activeClosedTabHasNoIncidents() {
       const { all, closed } = this.incidentsCount || {};
-      const isClosedTabActive = this.statusFilter === this.$options.statusTabs[1].filters;
+      const isClosedTabActive = this.state === STATUS_CLOSED;
 
       return isClosedTabActive && all && !closed;
     },
@@ -279,6 +171,94 @@ export default {
     isHeaderButtonVisible() {
       return this.canCreateIncident && (!this.isEmpty || this.activeClosedTabHasNoIncidents);
     },
+    searchTokens() {
+      return [
+        {
+          type: TOKEN_TYPE_AUTHOR,
+          title: TOKEN_TITLE_AUTHOR,
+          icon: 'pencil',
+          token: UserToken,
+          dataType: 'user',
+          operators: OPERATORS_IS_NOT_OR,
+          fullPath: this.projectPath,
+          isProject: true,
+          multiSelect: true,
+        },
+        {
+          type: TOKEN_TYPE_ASSIGNEE,
+          title: TOKEN_TITLE_ASSIGNEE,
+          icon: 'user',
+          token: UserToken,
+          dataType: 'user',
+          operators: OPERATORS_IS_NOT_OR,
+          fullPath: this.projectPath,
+          isProject: true,
+          multiSelect: true,
+        },
+      ];
+    },
+    sortOptions() {
+      return [
+        {
+          id: 'CREATED_DESC',
+          title: s__('IncidentManagement|Created date'),
+          sortDirection: {
+            descending: 'CREATED_DESC',
+            ascending: 'CREATED_ASC',
+          },
+        },
+        {
+          id: 'SEVERITY_DESC',
+          title: s__('IncidentManagement|Severity'),
+          sortDirection: {
+            descending: 'SEVERITY_DESC',
+            ascending: 'SEVERITY_ASC',
+          },
+        },
+        {
+          id: 'ESCALATION_STATUS_DESC',
+          title: s__('IncidentManagement|Status'),
+          sortDirection: {
+            descending: 'ESCALATION_STATUS_DESC',
+            ascending: 'ESCALATION_STATUS_ASC',
+          },
+        },
+        {
+          id: 'SLA_DUE_AT_DESC',
+          title: s__('IncidentManagement|Time to SLA'),
+          sortDirection: {
+            descending: 'SLA_DUE_AT_DESC',
+            ascending: 'SLA_DUE_AT_ASC',
+          },
+        },
+        {
+          id: 'PUBLISHED_DESC',
+          title: s__('IncidentManagement|Published'),
+          sortDirection: {
+            descending: 'PUBLISHED_DESC',
+            ascending: 'PUBLISHED_ASC',
+          },
+        },
+      ];
+    },
+    tabCounts() {
+      const { opened, closed, all } = this.incidentsCount || {};
+      return {
+        [STATUS_OPEN]: opened,
+        [STATUS_CLOSED]: closed,
+        [STATUS_ALL]: all,
+      };
+    },
+    showPaginationControls() {
+      return Boolean(
+        this.incidents.pageInfo?.hasNextPage || this.incidents.pageInfo?.hasPreviousPage,
+      );
+    },
+  },
+  created() {
+    this.pageParams = {
+      firstPageSize: this.pageSize,
+    };
   },
   methods: {
     hasAssignees(assignees) {
@@ -292,19 +272,6 @@ export default {
       Tracking.event(category, action);
       this.redirecting = true;
     },
-    fetchSortedData({ sortBy, sortDesc }) {
-      const field = this.availableFields.find(({ key }) => key === sortBy);
-      const sortingDirection = sortDesc ? 'DESC' : 'ASC';
-
-      this.pagination = initialPaginationState;
-
-      // BootstapVue natively supports a `sortKey` parameter, but using it results in the sorting
-      // icons not being updated properly in the header. We decided to fallback on `actualSortKey`
-      // to bypass BootstrapVue's behavior until the bug is addressed upstream.
-      // Related discussion: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/60926/diffs#note_568020482
-      // Upstream issue: https://github.com/bootstrap-vue/bootstrap-vue/issues/6602
-      this.sort = `${field.actualSortKey}_${sortingDirection}`;
-    },
     getSeverity(severity) {
       return INCIDENT_SEVERITY[severity];
     },
@@ -317,20 +284,44 @@ export default {
     showIncidentLink({ iid }) {
       return joinPaths(this.issuePath, INCIDENT_DETAILS_PATH, iid);
     },
-    pageChanged(pagination) {
-      this.pagination = pagination;
+    handleClickTab(state) {
+      if (this.state === state) {
+        return;
+      }
+      this.state = state;
+      this.pageParams = {
+        firstPageSize: this.pageSize,
+      };
     },
-    statusChanged({ filters, status }) {
-      this.statusFilter = filters;
-      this.filteredByStatus = status;
+    handleSort(sortKey) {
+      if (this.sortKey === sortKey) {
+        return;
+      }
+      this.sortKey = sortKey;
+      this.pageParams = {
+        firstPageSize: this.pageSize,
+      };
     },
-    filtersChanged({ searchTerm, authorUsername, assigneeUsername }) {
-      this.searchTerm = searchTerm;
-      this.authorUsername = authorUsername;
-      this.assigneeUsername = assigneeUsername;
+    handleFilter(tokens) {
+      this.filterTokens = tokens;
+      this.pageParams = {
+        firstPageSize: this.pageSize,
+      };
     },
-    errorAlertDismissed() {
-      this.isErrorAlertDismissed = true;
+    handleNextPage() {
+      this.pageParams = {
+        afterCursor: this.incidents.pageInfo.endCursor,
+        firstPageSize: this.pageSize,
+      };
+    },
+    handlePreviousPage() {
+      this.pageParams = {
+        beforeCursor: this.incidents.pageInfo.startCursor,
+        lastPageSize: this.pageSize,
+      };
+    },
+    handleDismissAlert() {
+      this.errored = false;
     },
     assigneesBadgeSrOnlyText(item) {
       return n__(
@@ -345,25 +336,36 @@ export default {
 </script>
 <template>
   <div>
-    <paginated-table-with-search-and-tabs
-      :show-items="showList"
-      :show-error-msg="showErrorMsg"
-      :i18n="$options.i18n"
-      :page-info="incidents.pageInfo"
-      :items-count="incidentsCount"
-      :status-tabs="$options.statusTabs"
-      :track-views-options="$options.trackIncidentListViewsOptions"
-      filter-search-key="incidents"
+    <issuable-list
+      :namespace="projectPath"
+      :full-path="projectPath"
+      recent-searches-storage-key="incidents"
+      :search-tokens="searchTokens"
+      :sort-options="sortOptions"
+      :initial-sort-by="sortKey"
+      :issuables="incidents.list || []"
+      :error="errored ? $options.i18n.errorMsg : ''"
+      :tabs="$options.issuableListTabs"
+      :current-tab="state"
+      :tab-counts="tabCounts"
+      :issuables-loading="loading"
+      :show-pagination-controls="showPaginationControls"
+      :default-page-size="pageSize"
+      :has-next-page="incidents.pageInfo?.hasNextPage"
+      :has-previous-page="incidents.pageInfo?.hasPreviousPage"
+      use-keyset-pagination
       class="incident-management-list"
-      @page-changed="pageChanged"
-      @tabs-changed="statusChanged"
-      @filters-changed="filtersChanged"
-      @error-alert-dismissed="errorAlertDismissed"
+      @click-tab="handleClickTab"
+      @dismiss-alert="handleDismissAlert"
+      @filter="handleFilter"
+      @next-page="handleNextPage"
+      @previous-page="handlePreviousPage"
+      @sort="handleSort"
     >
-      <template #header-actions>
+      <template #nav-actions>
         <gl-button
           v-if="isHeaderButtonVisible"
-          class="create-incident-button gl-my-3 gl-mr-5"
+          class="create-incident-button"
           data-testid="create-incident-button"
           :loading="redirecting"
           :disabled="redirecting"
@@ -376,147 +378,43 @@ export default {
         </gl-button>
       </template>
 
-      <template #title>
-        {{ s__('IncidentManagement|Incidents') }}
+      <template #timeframe="{ issuable }">
+        <time-ago-tooltip :time="issuable.createdAt" />
       </template>
 
-      <template #table>
-        <gl-table
-          :items="
-            incidents.list ||
-            [] /* eslint-disable-line @gitlab/vue-no-new-non-primitive-in-template */
-          "
-          :fields="availableFields"
-          :busy="loading"
-          stacked="md"
-          :tbody-tr-class="tbodyTrClass"
-          sort-direction="desc"
-          :sort-desc.sync="sortDesc"
-          sort-by="createdAt"
-          show-empty
-          no-local-sorting
-          fixed
-          hover
-          selectable
-          selected-variant="primary"
-          @row-clicked="navigateToIncidentDetails"
-          @sort-changed="fetchSortedData"
+      <template #status="{ issuable }">
+        <tooltip-on-truncate
+          :title="getEscalationStatus(issuable.escalationStatus)"
+          data-testid="incident-escalation-status"
+          class="gl-block gl-truncate"
         >
-          <template #cell(severity)="{ item }">
-            <severity-token :severity="getSeverity(item.severity)" />
-          </template>
-
-          <template #cell(title)="{ item }">
-            <div
-              :class="{
-                'gl-flex gl-max-w-full gl-items-center': isClosed(item),
-              }"
-            >
-              <gl-link
-                data-testid="incident-link"
-                :href="showIncidentLink(item)"
-                class="gl-min-w-0"
-              >
-                <tooltip-on-truncate :title="item.title" class="gl-block gl-truncate">
-                  {{ item.title }}
-                </tooltip-on-truncate>
-              </gl-link>
-              <gl-icon
-                v-if="isClosed(item)"
-                name="issue-close"
-                class="gl-ml-2 gl-shrink-0"
-                :size="16"
-                data-testid="incident-closed"
-                variant="info"
-              />
-            </div>
-          </template>
-
-          <template #cell(escalationStatus)="{ item }">
-            <tooltip-on-truncate
-              :title="getEscalationStatus(item.escalationStatus)"
-              data-testid="incident-escalation-status"
-              class="gl-block gl-truncate"
-            >
-              {{ getEscalationStatus(item.escalationStatus) }}
-            </tooltip-on-truncate>
-          </template>
-
-          <template #cell(createdAt)="{ item }">
-            <time-ago-tooltip :time="item.createdAt" class="gl-block gl-max-w-full gl-truncate" />
-          </template>
-
-          <template v-if="slaFeatureAvailable" #cell(incidentSla)="{ item }">
-            <service-level-agreement-cell
-              v-if="isValidDateString(item.slaDueAt)"
-              :issue-iid="item.iid"
-              :project-path="projectPath"
-              :sla-due-at="item.slaDueAt"
-              class="gl-block gl-max-w-full gl-truncate"
-            />
-          </template>
-
-          <template #cell(assignees)="{ item }">
-            <div data-testid="incident-assignees">
-              <template v-if="hasAssignees(item.assignees)">
-                <gl-avatars-inline
-                  :avatars="item.assignees.nodes"
-                  :collapsed="true"
-                  :max-visible="$options.MAX_VISIBLE_ASSIGNEES"
-                  :avatar-size="24"
-                  badge-tooltip-prop="name"
-                  :badge-tooltip-max-chars="100"
-                  :badge-sr-only-text="assigneesBadgeSrOnlyText(item)"
-                >
-                  <template #avatar="{ avatar }">
-                    <gl-avatar-link
-                      :key="avatar.username"
-                      v-gl-tooltip
-                      target="_blank"
-                      :href="avatar.webUrl"
-                      :title="avatar.name"
-                    >
-                      <gl-avatar
-                        :alt="avatar.name"
-                        :src="avatar.avatarUrl"
-                        :label="avatar.name"
-                        :size="24"
-                      />
-                    </gl-avatar-link>
-                  </template>
-                </gl-avatars-inline>
-              </template>
-              <template v-else>
-                {{ $options.i18n.unassigned }}
-              </template>
-            </div>
-          </template>
-
-          <template v-if="publishedAvailable" #cell(published)="{ item }">
-            <published-cell
-              :status-page-published-incident="item.statusPagePublishedIncident"
-              :un-published="$options.i18n.unPublished"
-            />
-          </template>
-
-          <template #table-busy>
-            <gl-loading-icon size="lg" color="dark" class="!gl-mt-5" />
-          </template>
-
-          <template v-if="errored" #empty>
-            {{ $options.i18n.noIncidents }}
-          </template>
-        </gl-table>
+          {{ getEscalationStatus(issuable.escalationStatus) }}
+        </tooltip-on-truncate>
       </template>
+
+      <template #statistics="{ issuable }">
+        <severity-token :severity="getSeverity(issuable.severity)" />
+      </template>
+
       <template #empty-state>
-        <gl-empty-state
-          :title="emptyStateData.title"
-          :svg-path="emptyListSvgPath"
-          :description="emptyStateData.description"
-          :primary-button-link="emptyStateData.btnLink"
-          :primary-button-text="emptyStateData.btnText"
-        />
+        <div v-if="isEmpty && !loading">
+          <div class="gl-text-center">
+            <img :src="emptyListSvgPath" :alt="emptyStateData.title" />
+            <h4 class="gl-mt-5">{{ emptyStateData.title }}</h4>
+            <p v-if="emptyStateData.description" class="gl-text-secondary">
+              {{ emptyStateData.description }}
+            </p>
+            <gl-button
+              v-if="emptyStateData.btnLink && emptyStateData.btnText"
+              :href="emptyStateData.btnLink"
+              variant="confirm"
+              @click="navigateToCreateNewIncident"
+            >
+              {{ emptyStateData.btnText }}
+            </gl-button>
+          </div>
+        </div>
       </template>
-    </paginated-table-with-search-and-tabs>
+    </issuable-list>
   </div>
 </template>

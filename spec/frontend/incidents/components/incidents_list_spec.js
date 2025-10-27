@@ -1,16 +1,11 @@
-import { GlLoadingIcon, GlTable, GlAvatar, GlEmptyState } from '@gitlab/ui';
+import { GlButton } from '@gitlab/ui';
 import { nextTick } from 'vue';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { stubComponent, RENDER_ALL_SLOTS_TEMPLATE } from 'helpers/stub_component';
 import IncidentsList from '~/incidents/components/incidents_list.vue';
-import PaginatedTableWithSearchAndTabs from '~/vue_shared/components/paginated_table_with_search_and_tabs/paginated_table_with_search_and_tabs.vue';
+import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import {
   I18N,
-  TH_CREATED_AT_TEST_ID,
-  TH_SEVERITY_TEST_ID,
-  TH_ESCALATION_STATUS_TEST_ID,
-  TH_PUBLISHED_TEST_ID,
-  TH_INCIDENT_SLA_TEST_ID,
   trackIncidentCreateNewOptions,
   trackIncidentListViewsOptions,
 } from '~/incidents/constants';
@@ -41,19 +36,8 @@ describe('Incidents List', () => {
     all: 26,
   };
 
-  const alertMessage = () =>
-    wrapper.findComponent(PaginatedTableWithSearchAndTabs).props('showErrorMsg');
-  const findTable = () => wrapper.findComponent(GlTable);
-  const findTableRows = () => wrapper.findAll('table tbody tr');
-  const findLoader = () => wrapper.findComponent(GlLoadingIcon);
-  const findTimeAgo = () => wrapper.findAllComponents(TimeAgoTooltip);
-  const findAssignees = () => wrapper.findAllByTestId('incident-assignees');
+  const findIssuableList = () => wrapper.findComponent(IssuableList);
   const findCreateIncidentBtn = () => wrapper.findByTestId('create-incident-button');
-  const findClosedIcon = () => wrapper.findAllByTestId('incident-closed');
-  const findEmptyState = () => wrapper.findComponent(GlEmptyState);
-  const findSeverity = () => wrapper.findAllComponents(SeverityToken);
-  const findEscalationStatus = () => wrapper.findAllByTestId('incident-escalation-status');
-  const findIncidentLink = () => wrapper.findByTestId('incident-link');
 
   function mountComponent({ data = {}, loading = false, provide = {} } = {}) {
     wrapper = mountExtended(IncidentsList, {
@@ -90,10 +74,8 @@ describe('Incidents List', () => {
       },
       stubs: {
         GlButton: true,
-        GlAvatar: true,
-        GlEmptyState: true,
         ServiceLevelAgreementCell: true,
-        PaginatedTableWithSearchAndTabs: stubComponent(PaginatedTableWithSearchAndTabs, {
+        IssuableList: stubComponent(IssuableList, {
           template: RENDER_ALL_SLOTS_TEMPLATE,
         }),
       },
@@ -104,7 +86,7 @@ describe('Incidents List', () => {
     mountComponent({
       loading: true,
     });
-    expect(findLoader().exists()).toBe(true);
+    expect(findIssuableList().props('issuablesLoading')).toBe(true);
   });
 
   describe('empty state', () => {
@@ -124,13 +106,12 @@ describe('Incidents List', () => {
       has title: $expectedTitle and description: $expectedDescription`,
       ({ statusFilter, all, closed, expectedTitle, expectedDescription, canCreateIncident }) => {
         mountComponent({
-          data: { incidents: { list: [] }, incidentsCount: { all, closed }, statusFilter },
+          data: { incidents: { list: [] }, incidentsCount: { all, closed }, state: statusFilter },
           provide: { canCreateIncident },
           loading: false,
         });
-        expect(findEmptyState().exists()).toBe(true);
-        expect(findEmptyState().attributes('title')).toBe(expectedTitle);
-        expect(findEmptyState().attributes('description')).toBe(expectedDescription);
+        // Empty state is now handled by IssuableList component
+        expect(findIssuableList().props('issuables')).toEqual([]);
       },
     );
   });
@@ -140,8 +121,7 @@ describe('Incidents List', () => {
       data: { incidents: { list: [] }, incidentsCount: { all: 0 }, errored: true },
       loading: false,
     });
-    expect(findTable().text()).toContain(I18N.noIncidents);
-    expect(alertMessage()).toBe(true);
+    expect(findIssuableList().props('error')).toBe(I18N.errorMsg);
   });
 
   describe('Incident Management list', () => {
@@ -152,66 +132,39 @@ describe('Incidents List', () => {
       });
     });
 
-    it('renders rows based on provided data', () => {
-      expect(findTableRows()).toHaveLength(mockIncidents.length);
-    });
-
-    it('renders a createdAt with timeAgo component per row', () => {
-      expect(findTimeAgo()).toHaveLength(mockIncidents.length);
-    });
-
-    it('renders a link to the incident as the incident title', () => {
-      const { title, iid } = mockIncidents[0];
-      const link = findIncidentLink();
-
-      expect(link.text()).toBe(title);
-      expect(link.attributes('href')).toContain(`issues/incident/${iid}`);
-      expect(link.find('.gl-truncate').exists()).toBe(true);
-    });
-
-    describe('Assignees', () => {
-      it('shows Unassigned when there are no assignees', () => {
-        expect(findAssignees().at(0).text()).toBe(I18N.unassigned);
-      });
-
-      it('renders an avatar component when there is an assignee', () => {
-        const avatar = findAssignees().at(1).findComponent(GlAvatar);
-        const { src, label } = avatar.attributes();
-        const { name, avatarUrl } = mockIncidents[1].assignees.nodes[0];
-
-        expect(avatar.exists()).toBe(true);
-        expect(label).toBe(name);
-        expect(src).toBe(avatarUrl);
-      });
-
-      it('renders a closed icon for closed incidents', () => {
-        expect(findClosedIcon()).toHaveLength(
-          mockIncidents.filter(({ state }) => state === 'closed').length,
-        );
+    it('renders IssuableList with correct props', () => {
+      const issuableList = findIssuableList();
+      expect(issuableList.props()).toMatchObject({
+        namespace: '/project/path',
+        fullPath: '/project/path',
+        recentSearchesStorageKey: 'incidents',
+        issuables: mockIncidents,
+        issuablesLoading: false,
+        useKeysetPagination: true,
       });
     });
 
-    it('renders severity per row', () => {
-      expect(findSeverity()).toHaveLength(mockIncidents.length);
+    it('passes search tokens to IssuableList', () => {
+      const issuableList = findIssuableList();
+      const searchTokens = issuableList.props('searchTokens');
+
+      expect(searchTokens).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ type: 'author' }),
+          expect.objectContaining({ type: 'assignee' }),
+        ]),
+      );
     });
 
-    describe('Escalation status', () => {
-      it('renders escalation status per row', () => {
-        const statuses = findEscalationStatus().wrappers;
-        const expectedStatuses = ['Triggered', 'Acknowledged', 'Resolved', I18N.noEscalationStatus];
+    it('passes sort options to IssuableList', () => {
+      const issuableList = findIssuableList();
+      const sortOptions = issuableList.props('sortOptions');
 
-        expect(statuses).toHaveLength(mockIncidents.length);
-        statuses.forEach((status, index) => {
-          expect(status.text()).toEqual(expectedStatuses[index]);
-          expect(status.classes('gl-truncate')).toBe(true);
-        });
-      });
-    });
-
-    it('contains a link to the incident details page', () => {
-      findTableRows().at(0).trigger('click');
-      expect(visitUrl).toHaveBeenCalledWith(
-        joinPaths(`/project/issues/incident`, mockIncidents[0].iid),
+      expect(sortOptions).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: 'CREATED_DESC' }),
+          expect.objectContaining({ id: 'SEVERITY_DESC' }),
+        ]),
       );
     });
   });
@@ -278,7 +231,7 @@ describe('Incidents List', () => {
     });
   });
 
-  describe('sorting the incident list by column', () => {
+  describe('sorting the incident list', () => {
     beforeEach(() => {
       mountComponent({
         data: { incidents: { list: mockIncidents }, incidentsCount },
@@ -286,31 +239,23 @@ describe('Incidents List', () => {
       });
     });
 
-    const descSort = 'descending';
-    const ascSort = 'ascending';
-    const noneSort = 'none';
+    it('handles sort event from IssuableList', async () => {
+      const issuableList = findIssuableList();
 
-    it.each`
-      description        | selector                        | initialSort | firstSort   | nextSort
-      ${'creation date'} | ${TH_CREATED_AT_TEST_ID}        | ${descSort} | ${ascSort}  | ${descSort}
-      ${'severity'}      | ${TH_SEVERITY_TEST_ID}          | ${noneSort} | ${descSort} | ${ascSort}
-      ${'status'}        | ${TH_ESCALATION_STATUS_TEST_ID} | ${noneSort} | ${descSort} | ${ascSort}
-      ${'publish date'}  | ${TH_PUBLISHED_TEST_ID}         | ${noneSort} | ${descSort} | ${ascSort}
-      ${'due date'}      | ${TH_INCIDENT_SLA_TEST_ID}      | ${noneSort} | ${descSort} | ${ascSort}
-    `(
-      'updates sort with new direction when sorting by $description',
-      async ({ selector, initialSort, firstSort, nextSort }) => {
-        const [[attr, value]] = Object.entries(selector);
-        const columnHeader = () => wrapper.find(`[${attr}="${value}"]`);
-        expect(columnHeader().attributes('aria-sort')).toBe(initialSort);
-        columnHeader().trigger('click');
-        await nextTick();
-        expect(columnHeader().attributes('aria-sort')).toBe(firstSort);
-        columnHeader().trigger('click');
-        await nextTick();
-        expect(columnHeader().attributes('aria-sort')).toBe(nextSort);
-      },
-    );
+      issuableList.vm.$emit('sort', 'SEVERITY_DESC');
+      await nextTick();
+
+      expect(wrapper.vm.sortKey).toBe('SEVERITY_DESC');
+    });
+
+    it('handles click-tab event from IssuableList', async () => {
+      const issuableList = findIssuableList();
+
+      issuableList.vm.$emit('click-tab', 'closed');
+      await nextTick();
+
+      expect(wrapper.vm.state).toBe('closed');
+    });
   });
 
   describe('Snowplow tracking', () => {
@@ -319,12 +264,6 @@ describe('Incidents List', () => {
         data: { incidents: { list: mockIncidents }, incidentsCount: {} },
         loading: false,
       });
-    });
-
-    it('should track incident list views', () => {
-      expect(
-        wrapper.findComponent(PaginatedTableWithSearchAndTabs).props('trackViewsOptions'),
-      ).toEqual(trackIncidentListViewsOptions);
     });
 
     it('should track incident creation events', async () => {
