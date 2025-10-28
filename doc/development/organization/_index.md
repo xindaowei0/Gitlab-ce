@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Organizations
 info: 'See the Technical Writers assigned to Development Guidelines: https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-development-guidelines'
 description: 'Development Guidelines: learn about organization when developing GitLab.'
@@ -84,7 +84,7 @@ For the [Cells](../cells) project, GitLab will rely on organizations. A cell wil
 
 All tables with the following [`gitlab_schema`](../cells/_index.md#available-cells--organization-schemas) are considered organization level:
 
-- `gitlab_main_org`
+- `gitlab_main_cell`
 - `gitlab_ci`
 - `gitlab_sec`
 - `gitlab_main_user`
@@ -170,7 +170,7 @@ The following are examples of valid sharding keys:
 
   ```yaml
   sharding_key:
-    user_id: users
+    user_id: user
   ```
 
 #### The sharding key must be immutable
@@ -311,6 +311,31 @@ There are likely edge cases where this `desired_sharding_key` structure is not
 suitable for backfilling a `sharding_key`. In such cases the team owning the
 table will need to create the necessary merge requests to add the
 `sharding_key` manually.
+
+#### Exempting certain tables from having sharding keys
+
+Certain tables can be exempted from having sharding keys by adding
+
+```yaml
+exempt_from_sharding: true
+```
+
+to the table's database dictionary file. This can be used for:
+
+- JiHu specific tables, since they do not have any data on the .com database. [!145905](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145905)
+- tables that are marked to be dropped soon, like `operations_feature_flag_scopes`. [!147541](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147541).
+  These tables should be dropped as soon as practical.
+
+Do not use `exempt_from_sharding` for any other purposes.
+Tables which are exempt breaks our efforts at isolation and will introduce issues later in the Organizations and Cells projects.
+
+When tables are exempted from sharding key requirements, they also do not show up in our
+[progress dashboard](https://cells-progress-tracker-gitlab-org-tenant-scale-g-f4ad96bf01d25f.gitlab.io/sharding_keys).
+
+Exempted tables must not have foreign key, or loose foreign key references, as
+this may cause the target cell's database to have foreign key violations when data is
+moved.
+See [#471182](https://gitlab.com/gitlab-org/gitlab/-/issues/471182) for examples and possible solutions.
 
 ### Ensure sharding key presence on application level
 

@@ -154,7 +154,7 @@ RSpec.describe IdeController, feature_category: :web_ide do
       end
 
       it 'ensures web_ide_oauth_application' do
-        expect(Authn::OauthApplication).to receive(:new).and_call_original
+        expect(Doorkeeper::Application).to receive(:new).and_call_original
 
         subject
 
@@ -166,25 +166,11 @@ RSpec.describe IdeController, feature_category: :web_ide do
         existing_app = create(:oauth_application, owner_id: nil, owner_type: nil)
 
         stub_application_setting({ web_ide_oauth_application: existing_app })
-        expect(Authn::OauthApplication).not_to receive(:new)
+        expect(Doorkeeper::Application).not_to receive(:new)
 
         subject
 
         expect(web_ide_oauth_application).to eq(existing_app)
-      end
-
-      it 'includes the Web IDE favicon link tag with correct attributes' do
-        subject
-
-        expect(response).to have_gitlab_http_status(:ok)
-
-        doc = Nokogiri::HTML(response.body)
-        favicon_link = doc.at_css('link#favicon')
-
-        expect(favicon_link).to be_present
-        expect(favicon_link['rel']).to eq('icon')
-        expect(favicon_link['type']).to eq('image/png')
-        expect(favicon_link['href']).to match_asset_path '/assets/web_ide_favicons/favicon.png'
       end
     end
 
@@ -194,8 +180,7 @@ RSpec.describe IdeController, feature_category: :web_ide do
       it 'updates the content security policy with the correct frame sources' do
         subject
 
-        expect(find_csp_directive('frame-src')).to include("http://www.example.com/assets/webpack/",
-          "https://*.cdn.web-ide.gitlab-static.net/",
+        expect(find_csp_directive('frame-src')).to include("http://www.example.com/assets/webpack/", "https://*.web-ide.gitlab-static.net/",
           ide_oauth_redirect_url, oauth_authorization_url)
         expect(find_csp_directive('worker-src')).to include("http://www.example.com/assets/webpack/")
       end

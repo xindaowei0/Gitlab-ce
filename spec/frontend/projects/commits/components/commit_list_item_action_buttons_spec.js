@@ -1,6 +1,6 @@
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CommitListItemActionButtons from '~/projects/commits/components/commit_list_item_action_buttons.vue';
-import ExpandCollapseButton from '~/vue_shared/components/expand_collapse_button/expand_collapse_button.vue';
+import ExpandCollapseButton from '~/projects/commits/components/expand_collapse_button.vue';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import { mockCommit } from './mock_data';
 
@@ -36,9 +36,7 @@ describe('CommitListItemActionButtons', () => {
     it('passes correct props to clipboard button', () => {
       const clipboardButton = findClipboardButton();
       expect(clipboardButton.props('text')).toBe(mockCommit.sha);
-      expect(clipboardButton.props('title')).toBe(
-        'Copy commit SHA 8e3336548a7aa36b7cae362fbd8c694793ecc110',
-      );
+      expect(clipboardButton.props('title')).toBe('Copy commit SHA');
       expect(clipboardButton.props('category')).toBe('tertiary');
     });
   });
@@ -57,7 +55,6 @@ describe('CommitListItemActionButtons', () => {
         anchorId: '',
         isCollapsed: true,
         size: 'small',
-        accessibleLabel: 'Edit CODEOWNERS',
       });
     });
 

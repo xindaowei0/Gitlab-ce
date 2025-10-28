@@ -29,8 +29,18 @@ input[type='file'] {
 .form-group.row > .col-form-label {
   // Bootstrap 4 aligns labels to the left
   // for horizontal forms
-  @include gl-container-width-up(md, panel) {
+  @include media-breakpoint-up(md) {
     text-align: right;
+  }
+}
+
+@each $breakpoint in map-keys($grid-breakpoints) {
+  @include media-breakpoint-up($breakpoint) {
+    $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+
+    .d#{$infix}-table-header-group {
+      display: table-header-group !important;
+    }
   }
 }
 
@@ -102,11 +112,7 @@ input[type='file'] {
 }
 
 .info-well {
-  @apply gl-bg-subtle;
-  @apply gl-text-default;
-  @apply gl-border;
-  @apply gl-border-section;
-  @apply gl-rounded-base;
+  @apply gl-bg-subtle gl-text-default gl-border gl-border-section gl-rounded-base;
 
   margin-bottom: 16px;
 
@@ -118,8 +124,7 @@ input[type='file'] {
     padding: 1rem;
 
     &:not(:first-of-type) {
-      @apply gl-border-t;
-      @apply gl-border-t-section;
+      @apply gl-border-t gl-border-t-section;
     }
 
     p,

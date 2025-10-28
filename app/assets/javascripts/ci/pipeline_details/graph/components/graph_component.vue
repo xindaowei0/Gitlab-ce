@@ -56,10 +56,6 @@ export default {
       required: false,
       default: MAIN,
     },
-    userPermissions: {
-      type: Object,
-      required: true,
-    },
   },
   pipelineTypeConstants: {
     DOWNSTREAM,
@@ -135,12 +131,6 @@ export default {
     upstreamPipelines() {
       return this.hasUpstreamPipelines ? this.pipeline.upstream : [];
     },
-    currentPipelinePermissions() {
-      if (!this.pipeline?.id) {
-        return {};
-      }
-      return this.userPermissions[this.pipeline?.id] || {};
-    },
   },
   mounted() {
     this.getMeasurements();
@@ -188,7 +178,7 @@ export default {
       :class="{
         'pipeline-graph-container gl-pipeline-min-h gl-mt-3 gl-items-start gl-overflow-auto gl-bg-subtle gl-pb-8 gl-pt-3':
           !isLinkedPipeline,
-        'gl-bg-strong @sm/panel:gl-ml-5': isLinkedPipeline,
+        'gl-bg-strong sm:gl-ml-5': isLinkedPipeline,
       }"
       data-testid="pipeline-container"
     >
@@ -203,7 +193,6 @@ export default {
             :skip-retry-modal="skipRetryModal"
             :type="$options.pipelineTypeConstants.UPSTREAM"
             :view-type="viewType"
-            :user-permissions="userPermissions"
             @error="onError"
             @setSkipRetryModal="$emit('setSkipRetryModal')"
           />
@@ -236,7 +225,7 @@ export default {
                 :source-job-hovered="hoveredSourceJobName"
                 :pipeline-expanded="pipelineExpanded"
                 :pipeline-id="pipeline.id"
-                :user-permissions="currentPipelinePermissions"
+                :user-permissions="pipeline.userPermissions"
                 @refreshPipelineGraph="$emit('refreshPipelineGraph')"
                 @setSkipRetryModal="$emit('setSkipRetryModal')"
                 @jobHover="setJob"
@@ -248,7 +237,7 @@ export default {
         <template #downstream>
           <linked-pipelines-column
             v-if="showDownstreamPipelines"
-            class="@sm/panel:gl-ml-3"
+            class="sm:gl-ml-3"
             :config-paths="configPaths"
             :linked-pipelines="downstreamPipelines"
             :column-title="__('Downstream')"
@@ -256,7 +245,6 @@ export default {
             :show-links="showJobLinks"
             :type="$options.pipelineTypeConstants.DOWNSTREAM"
             :view-type="viewType"
-            :user-permissions="userPermissions"
             data-testid="downstream-pipelines"
             @downstreamHovered="setSourceJob"
             @pipelineExpandToggle="togglePipelineExpanded"

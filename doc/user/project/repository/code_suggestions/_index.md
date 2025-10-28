@@ -11,16 +11,10 @@ title: Code Suggestions
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
-- LLM for code completion: [Fireworks Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) (default), [Vertex AI-hosted Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) For code generation: [Claude Sonnet 4](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
-- LLM for Amazon Q: Amazon Q Developer
+- LLMs: **Code completion**: [Fireworks Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) (default), [Vertex AI-hosted Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) | **Code generation**: [Claude Sonnet 4](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4) | **Amazon Q**: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -37,7 +31,6 @@ title: Code Suggestions
 - Enabled Fireworks hosted `Codestral` as the default model in GitLab 18.1.
 - To opt out of Fireworks for a group, the feature flag `code_completion_opt_out_fireworks` is available.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/545489) the default model for Code Generation to Claude Sonnet 4 in GitLab 18.2.
-- [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/462750) feature flag `code_suggestions_context` in GitLab 18.6.
 
 {{< /history >}}
 
@@ -103,10 +96,10 @@ might be available. To view all available suggestions:
 1. Hover over the code completion suggestion.
 1. Scroll through the alternatives. Either:
    - Use keyboard shortcuts:
-     - On a Mac, press <kbd>Option</kbd>+<kbd>\[</kbd> to view the previous suggestion,
-       and press <kbd>Option</kbd>+<kbd>]</kbd> to view the next suggestion.
-     - On Linux and Windows, press <kbd>Alt</kbd>+<kbd>\[</kbd> to view the previous suggestion,
-       and press <kbd>Alt</kbd>+<kbd>]</kbd> to view the next suggestion.
+     - On a Mac, press <kbd>Option</kbd> + <kbd>\[</kbd> to view the previous suggestion,
+       and press <kbd>Option</kbd> + <kbd>]</kbd> to view the next suggestion.
+     - On Linux and Windows, press <kbd>Alt</kbd> + <kbd>\[</kbd> to view the previous suggestion,
+       and press <kbd>Alt</kbd> + <kbd>]</kbd> to view the next suggestion.
    - On the dialog that's displayed, select the right or left arrow to see next or previous options.
 1. Press <kbd>Tab</kbd> to apply the suggestion you prefer.
 
@@ -143,7 +136,6 @@ To get the best results from code generation:
 - In GitLab 17.2 and later, when the `advanced_context_resolver` and `code_suggestions_context`
   feature flags are enabled, open related files in other tabs to expand the
   [context that Code Suggestions is aware of](../../../gitlab_duo/context.md#code-suggestions).
-- [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/462750) feature flag `code_suggestions_context` in GitLab 18.6.
 
 For example, to create a Python web service with some specific requirements,
 you might write something like:
@@ -232,17 +224,17 @@ You can disable prompt caching for top-level groups in the GitLab Duo settings.
 On GitLab.com:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **GitLab Duo**.
+1. Select **Settings > GitLab Duo**.
 1. Select **Change configuration**.
 1. Disable the **Prompt caching** toggle.
 1. Select **Save changes**.
 
 On GitLab Self-Managed:
 
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
-1. Select **Change Configuration**.
-1. Under **Prompt Cache**, clear the **Turn on prompt caching** checkbox.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
+1. Expand **GitLab Duo features**.
+1. Disable the **Prompt caching** toggle.
 1. Select **Save changes**.
 
 ## Response time
@@ -288,7 +280,7 @@ Prerequisites:
 {{< tab title="In 17.4 and later" >}}
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **GitLab Duo features**.
 1. Under **Connection method**, choose an option:
    - To minimize latency for code completion requests, select **Direct connections**.
@@ -300,7 +292,7 @@ Prerequisites:
 {{< tab title="In 17.3 and earlier" >}}
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **AI-native features**.
 1. Choose an option:
    - To enable direct connections and minimize latency for code completion requests, clear the **Disable direct connections for code suggestions** checkbox.

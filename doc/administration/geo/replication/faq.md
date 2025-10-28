@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: no
@@ -94,7 +94,7 @@ Yes, provided they are not excluded through [selective sync](selective_synchroni
 
 ## Are delayed deletion projects replicated to secondary sites?
 
-Yes, projects scheduled for deletion by [delayed deletion](../../settings/visibility_and_access_controls.md#deletion-protection), but are yet to be permanently deleted, are replicated to secondary sites.
+Yes, projects scheduled for deletion by [delayed deletion](../../settings/visibility_and_access_controls.md#delayed-project-deletion), but are yet to be permanently deleted, are replicated to secondary sites.
 
 ## What happens to my secondary sites with when my primary site goes down?
 

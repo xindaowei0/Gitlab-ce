@@ -3,7 +3,6 @@ stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Immutable container tags
-description: To prevent container tags from change or deletion, create immutable tag rules.
 ---
 
 {{< details >}}
@@ -23,7 +22,7 @@ description: To prevent container tags from change or deletion, create immutable
 
 Use immutable tags to prevent container tags from being updated or deleted in your project.
 
-By default, users with at least the Developer role can push and delete image tags in all project container repositories.
+By default, users with the Developer role or higher can push and delete image tags in all project container repositories.
 With tag immutability rules, you can:
 
 - Prevent the modification of critical image tags and mitigate the risk of malicious or accidental changes.
@@ -89,7 +88,7 @@ Prerequisites:
 To create an immutable rule:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Packages and registries**.
+1. Select **Settings > Packages and registries**.
 1. Expand **Container registry**.
 1. Under **Protected container tags**, select **Add protection rule**.
 1. In **Protection type**, select **Immutable**.
@@ -102,12 +101,12 @@ The immutable rule is created and matching tags are protected.
 
 Example patterns you can use to protect container tags:
 
-| Pattern           | Description |
-|-------------------|-------------|
-| `.*`              | Protects all tags. |
-| `^v.*`            | Protects tags that start with "v" (like `v1.0.0` or `v2.1.0-rc1`). |
-| `\d+\.\d+\.\d+`   | Protects semantic version tags (like `1.0.0` or `2.1.0`). |
-| `^latest$`        | Protects the `latest` tag. |
+| Pattern           | Description                                                              |
+| ----------------- | ------------------------------------------------------------------------ |
+| `.*`              | Protects all tags.                                                       |
+| `^v.*`            | Protects tags that start with "v" (like `v1.0.0` or `v2.1.0-rc1`).          |
+| `\d+\.\d+\.\d+`   | Protects semantic version tags (like `1.0.0` or `2.1.0`).                   |
+| `^latest$`        | Protects the `latest` tag.                                                |
 | `.*-stable$`      | Protects tags that end with "-stable" (like `1.0-stable` or `main-stable`). |
 | `stable\|release` | Protects tags that contain "stable" or "release" (like `1.0-stable`). |
 
@@ -120,7 +119,7 @@ Prerequisites:
 To delete an immutable rule:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Packages and registries**.
+1. Select **Settings > Packages and registries**.
 1. Expand **Container registry**.
 1. Under **Protected container tags**, next to the immutable rule you want to delete, select **Delete** ({{< icon name="remove" >}}).
 1. When prompted for confirmation, select **Delete**.

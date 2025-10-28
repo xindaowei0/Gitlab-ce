@@ -65,7 +65,7 @@ RSpec.shared_examples 'redirects to version download' do |user_type, status, add
 
       expect(request.url).to include "#{package.name}/download"
       expect(response.headers).to include 'Location'
-      expect(response.headers['Location']).to include "#{package.name}/#{package.version}/download"
+      expect(response.headers['Location']).to include "#{package.name}/1.0.1/download"
     end
   end
 end
@@ -157,7 +157,7 @@ RSpec.shared_examples 'grants terraform module package file access' do |user_typ
 
       expect(response).to have_gitlab_http_status(status)
       expect(response.media_type).to eq('application/octet-stream')
-      expect(response.headers['X-Sendfile']).to eq(package.package_files.last.file.path)
+      expect(response.body).to eq(package.package_files.last.file.read)
     end
   end
 end
@@ -361,6 +361,7 @@ RSpec.shared_examples 'handling project level terraform module download requests
           property: 'i_package_terraform_module_user'
         }.tap do |context|
           context[:user] = user if token_type && token_type != :deploy_token
+          context[:user] = deploy_token if token_type == :deploy_token
         end
       end
 

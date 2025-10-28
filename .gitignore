@@ -60,7 +60,7 @@ eslint-report.html
 /jsconfig.json
 /lefthook-local.yml
 /log/*.log*
-node_modules
+/node_modules
 /nohup.out
 /public/assets/
 /public/uploads.*
@@ -77,11 +77,9 @@ node_modules
 /.gitlab_workhorse_secret
 /.gitlab_pages_secret
 /.gitlab_kas_secret
-/.gitlab_openbao_authentication_token_secret
 /.gitlab_suggested_reviewers_secret
 /.gitlab_zoekt_username
 /.gitlab_zoekt_password
-/.gitlab/duo/chat-rules.md
 /webpack-report/
 /crystalball/
 /test_results/

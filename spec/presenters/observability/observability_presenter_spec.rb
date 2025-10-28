@@ -16,14 +16,14 @@ RSpec.describe Observability::ObservabilityPresenter, feature_category: :observa
   before do
     allow(group).to receive(:observability_group_o11y_setting).and_return(observability_setting)
     allow(Observability::O11yToken).to receive(:generate_tokens)
-      .with(any_args)
+      .with(observability_setting)
       .and_return({ 'testToken' => 'value' })
   end
 
   describe '#title' do
     context 'with a valid path' do
       it 'returns the correct title' do
-        expect(presenter.title).to eq('Observability|Services')
+        expect(presenter.title).to eq('Services')
       end
     end
 
@@ -56,7 +56,7 @@ RSpec.describe Observability::ObservabilityPresenter, feature_category: :observa
     context 'when auth tokens are blank' do
       before do
         allow(Observability::O11yToken).to receive(:generate_tokens)
-          .with(any_args)
+          .with(observability_setting)
           .and_return(nil)
       end
 
@@ -70,7 +70,7 @@ RSpec.describe Observability::ObservabilityPresenter, feature_category: :observa
 
       before do
         allow(Observability::O11yToken).to receive(:generate_tokens)
-          .with(any_args)
+          .with(observability_setting)
           .and_raise(exception)
         allow(Gitlab::ErrorTracking).to receive(:log_exception)
       end
@@ -82,123 +82,6 @@ RSpec.describe Observability::ObservabilityPresenter, feature_category: :observa
     end
   end
 
-  describe '#url_with_path' do
-    it 'returns a URI with the observability service URL and path' do
-      result = presenter.url_with_path
-
-      expect(result).to be_a(URI::HTTPS)
-      expect(result.to_s).to eq('https://observability.example.com/services')
-    end
-
-    context 'with different paths' do
-      let(:path) { 'traces-explorer' }
-
-      it 'joins the service URL with the specified path' do
-        result = presenter.url_with_path
-
-        expect(result.to_s).to eq('https://observability.example.com/traces-explorer')
-      end
-    end
-
-    context 'when group has no observability settings' do
-      let(:group_without_settings) { build_stubbed(:group) }
-      let(:presenter_without_settings) { described_class.new(group_without_settings, path) }
-
-      before do
-        allow(group_without_settings).to receive(:observability_group_o11y_setting).and_return(nil)
-      end
-
-      it 'returns nil' do
-        result = presenter_without_settings.url_with_path
-
-        expect(result).to be_nil
-      end
-    end
-
-    context 'when observability setting has no service URL' do
-      let!(:observability_setting_without_url) do
-        build_stubbed(:observability_group_o11y_setting,
-          group: group,
-          o11y_service_url: nil)
-      end
-
-      before do
-        allow(group).to receive(:observability_group_o11y_setting).and_return(observability_setting_without_url)
-      end
-
-      it 'returns nil' do
-        result = presenter.url_with_path
-
-        expect(result).to be_nil
-      end
-    end
-  end
-
-  describe '#provisioning?' do
-    context 'when auth_tokens status is :provisioning' do
-      before do
-        allow(Observability::O11yToken).to receive(:generate_tokens)
-          .with(any_args)
-          .and_return({ 'status' => :provisioning })
-      end
-
-      it { expect(presenter.provisioning?).to be true }
-    end
-
-    context 'when auth_tokens status is not :provisioning' do
-      before do
-        allow(Observability::O11yToken).to receive(:generate_tokens)
-          .with(any_args)
-          .and_return({ 'status' => :ready })
-      end
-
-      it { expect(presenter.provisioning?).to be false }
-    end
-
-    context 'when auth_tokens is nil, empty, or has no status key' do
-      where(:tokens) do
-        [
-          nil,
-          {},
-          { 'token' => 'value' },
-          { 'status' => 'provisioning' } # string, not symbol
-        ]
-      end
-
-      with_them do
-        before do
-          allow(Observability::O11yToken).to receive(:generate_tokens)
-            .with(any_args)
-            .and_return(tokens)
-        end
-
-        it { expect(presenter.provisioning?).to be false }
-      end
-    end
-
-    context 'when group has no observability settings' do
-      let(:group_without_settings) { build_stubbed(:group) }
-      let(:presenter_without_settings) { described_class.new(group_without_settings, path) }
-
-      before do
-        allow(group_without_settings).to receive(:observability_group_o11y_setting).and_return(nil)
-      end
-
-      it { expect(presenter_without_settings.provisioning?).to be false }
-    end
-
-    context 'when token generation raises an exception' do
-      before do
-        allow(Observability::O11yToken).to receive(:generate_tokens)
-          .with(any_args)
-          .and_raise(StandardError.new('Token generation failed'))
-        allow(Gitlab::ErrorTracking).to receive(:log_exception)
-      end
-
-      it { expect(presenter.provisioning?).to be false }
-    end
-  end
-
   describe '#to_h' do
     it 'returns a hash with all required keys' do
       result = presenter.to_h
@@ -207,7 +90,7 @@ RSpec.describe Observability::ObservabilityPresenter, feature_category: :observa
         o11y_url: 'https://observability.example.com',
         path: 'services',
         auth_tokens: { 'test_token' => 'value' },
-        title: 'Observability|Services'
+        title: 'Services'
       )
     end
 
@@ -226,7 +109,7 @@ RSpec.describe Observability::ObservabilityPresenter, feature_category: :observa
           o11y_url: nil,
           path: 'services',
           auth_tokens: {},
-          title: 'Observability|Services'
+          title: 'Services'
         )
       end
     end
@@ -234,7 +117,7 @@ RSpec.describe Observability::ObservabilityPresenter, feature_category: :observa
     context 'when auth tokens are blank' do
       before do
         allow(Observability::O11yToken).to receive(:generate_tokens)
-          .with(any_args)
+          .with(observability_setting)
           .and_return(nil)
       end
 
@@ -248,7 +131,7 @@ RSpec.describe Observability::ObservabilityPresenter, feature_category: :observa
     context 'when auth tokens have camelCase keys' do
       before do
         allow(Observability::O11yToken).to receive(:generate_tokens)
-          .with(any_args)
+          .with(observability_setting)
           .and_return({ 'testToken' => 'value', 'anotherKey' => 'another_value' })
       end
 

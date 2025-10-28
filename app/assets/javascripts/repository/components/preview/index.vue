@@ -68,7 +68,7 @@ export default {
       </div>
     </div>
     <div class="blob-viewer" data-testid="blob-viewer-content" itemprop="about">
-      <gl-loading-icon v-if="isLoading" size="lg" color="dark" class="gl-mx-auto gl-my-6" />
+      <gl-loading-icon v-if="isLoading" size="lg" color="dark" class="my-4 mx-auto" />
       <div
         v-else-if="readme"
         ref="readme"

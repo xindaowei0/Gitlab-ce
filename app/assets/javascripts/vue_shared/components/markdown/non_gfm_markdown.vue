@@ -28,12 +28,6 @@ export default {
       type: String,
       required: true,
     },
-    /* Including images expose potential security risks. Always use this with controlled and or API sanitized data */
-    withImages: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -70,14 +64,7 @@ export default {
   },
   methods: {
     getSafeHtml(markdown) {
-      const markdownConfigWithoutImg = this.withImages
-        ? markdownConfig
-        : {
-            ...markdownConfig,
-            ALLOWED_TAGS: markdownConfig.ALLOWED_TAGS.filter((tag) => tag !== 'img'),
-          };
-
-      return sanitize(marked.parse(markdown), markdownConfigWithoutImg);
+      return sanitize(marked.parse(markdown), markdownConfig);
     },
     setHoverOn(key) {
       this.hoverMap = { ...this.hoverMap, [key]: true };
@@ -132,19 +119,11 @@ export default {
   </div>
 </template>
 
-<style scoped lang="scss">
+<style lang="scss">
 /* This is to override a margin caused by bootstrap */
 .non-gfm-markdown-block {
-  :deep(p:last-of-type) {
+  p {
     margin-bottom: 0;
-  }
-  /* All code blocks here should break to avoid overflow issues in consumer components */
-  :deep(code) {
-    word-break: break-all;
-  }
-
-  :deep(pre) {
-    white-space: pre-wrap;
   }
 }
 </style>

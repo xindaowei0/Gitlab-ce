@@ -92,8 +92,7 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
           relative_order: 0,
           sha: Gitlab::Database::ShaAttribute.serialize("5937ac0a7beb003549fc5fd26fc247adbce4a52e"),
           trailers: {}.to_json,
-          merge_request_commits_metadata_id: an_instance_of(Integer),
-          project_id: an_instance_of(Integer)
+          merge_request_commits_metadata_id: an_instance_of(Integer)
         },
         {
           message: "Change some files\n\nSigned-off-by: Dmitriy Zaporozhets \u003cdmitriy.zaporozhets@gmail.com\u003e\n",
@@ -105,8 +104,7 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
           relative_order: 1,
           sha: Gitlab::Database::ShaAttribute.serialize("570e7b2abdd848b95f2f578043fc23bd6f6fd24d"),
           trailers: {}.to_json,
-          merge_request_commits_metadata_id: an_instance_of(Integer),
-          project_id: an_instance_of(Integer)
+          merge_request_commits_metadata_id: an_instance_of(Integer)
         }
       ]
     end
@@ -132,21 +130,6 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
       expect(commit_row.committer).to eq(commit_user_row)
     end
 
-    context 'when merge_request_diff_commits_partition is disabled' do
-      before do
-        stub_feature_flags(merge_request_diff_commits_partition: false)
-      end
-
-      it 'does not set `project_id` attribute' do
-        expected_attributes = rows.map { |row| row.except(:project_id) }
-
-        expect(ApplicationRecord).to receive(:legacy_bulk_insert)
-          .with(described_class.table_name, expected_attributes)
-
-        create_bulk(merge_request_diff_id)
-      end
-    end
-
     context 'for merge_request_commits_metadata' do
       let(:merge_request_diff) { create(:merge_request_diff, merge_request: merge_request) }
       let(:merge_request_diff_id) { merge_request_diff.id }
@@ -168,7 +151,6 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
           expect(metadata.sha).to eq(commit.sha)
           expect(metadata.message).to eq(commit.message)
           expect(metadata.trailers).to eq({})
-          expect(metadata.project_id).to eq(project.id)
         end
       end
 
@@ -226,8 +208,7 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
           relative_order: 0,
           sha: Gitlab::Database::ShaAttribute.serialize("ba3343bc4fa403a8dfbfcab7fc1a8c29ee34bd69"),
           trailers: {}.to_json,
-          merge_request_commits_metadata_id: an_instance_of(Integer),
-          project_id: an_instance_of(Integer)
+          merge_request_commits_metadata_id: an_instance_of(Integer)
         }]
       end
 
@@ -239,7 +220,7 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
       end
     end
 
-    context 'with organization_id in lookup' do
+    context 'with add_organization_to_diff_commit_users feature flag' do
       let(:test_project) { create(:project) }
       let(:test_diff) { create(:merge_request_diff) }
       let(:organization_id) { test_project.organization_id }
@@ -252,45 +233,86 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
           committer_email: 'committer@test.com',
           authored_date: Time.current,
           committed_date: Time.current,
-          message: 'Test commit',
-          project_id: test_project.id
+          message: 'Test commit'
         })]
       end
 
-      it 'uses organization_id in hash lookup' do
-        users_hash = {
-          ['Feature Test Author', 'feature@test.com', organization_id] =>
-            instance_double(MergeRequest::DiffCommitUser, id: 1),
-          ['Feature Test Committer', 'committer@test.com', organization_id] =>
-            instance_double(MergeRequest::DiffCommitUser, id: 2)
-        }
+      context 'when enabled' do
+        it 'uses organization_id in hash lookup' do
+          users_hash = {
+            ['Feature Test Author', 'feature@test.com', organization_id] =>
+              instance_double(MergeRequest::DiffCommitUser, id: 1),
+            ['Feature Test Committer', 'committer@test.com', organization_id] =>
+              instance_double(MergeRequest::DiffCommitUser, id: 2)
+          }
 
-        allow(MergeRequest::DiffCommitUser).to receive(:bulk_find_or_create).and_return(users_hash)
+          allow(MergeRequest::DiffCommitUser).to receive(:bulk_find_or_create).and_return(users_hash)
 
-        expect { described_class.create_bulk(test_diff.id, commits, test_project) }.not_to raise_error
+          expect { described_class.create_bulk(test_diff.id, commits, test_project) }.not_to raise_error
+        end
+      end
+
+      context 'when disabled' do
+        it 'uses name and email only in hash lookup' do
+          stub_feature_flags(add_organization_to_diff_commit_users: false)
+          users_hash = {
+            ['Feature Test Author', 'feature@test.com'] =>
+              instance_double(MergeRequest::DiffCommitUser, id: 1),
+            ['Feature Test Committer', 'committer@test.com'] =>
+              instance_double(MergeRequest::DiffCommitUser, id: 2)
+          }
+
+          allow(MergeRequest::DiffCommitUser).to receive(:bulk_find_or_create).and_return(users_hash)
+
+          expect { described_class.create_bulk(test_diff.id, commits, test_project) }.not_to raise_error
+        end
       end
     end
   end
 
   describe '.prepare_commits_for_bulk_insert' do
-    it 'returns the commit hashes and unique user triples' do
-      organization_id = create(:organization).id
-      commit = double(:commit, to_hash: {
-        parent_ids: %w[foo bar],
-        author_name: 'a' * 1000,
-        author_email: 'a' * 1000,
-        committer_name: 'Alice',
-        committer_email: 'alice@example.com'
-      })
-      hashes, triples = described_class.prepare_commits_for_bulk_insert([commit], organization_id)
-      expect(hashes).to eq([{
-        author_name: 'a' * 512,
-        author_email: 'a' * 512,
-        committer_name: 'Alice',
-        committer_email: 'alice@example.com'
-      }])
-      expect(triples)
-        .to include(['a' * 512, 'a' * 512, organization_id], ['Alice', 'alice@example.com', organization_id])
+    context 'when with_organization is true' do
+      it 'returns the commit hashes and unique user triples' do
+        organization_id = create(:organization).id
+        commit = double(:commit, to_hash: {
+          parent_ids: %w[foo bar],
+          author_name: 'a' * 1000,
+          author_email: 'a' * 1000,
+          committer_name: 'Alice',
+          committer_email: 'alice@example.com'
+        })
+        hashes, triples = described_class.prepare_commits_for_bulk_insert([commit], organization_id, true)
+        expect(hashes).to eq([{
+          author_name: 'a' * 512,
+          author_email: 'a' * 512,
+          committer_name: 'Alice',
+          committer_email: 'alice@example.com'
+        }])
+        expect(triples)
+          .to include(['a' * 512, 'a' * 512, organization_id], ['Alice', 'alice@example.com', organization_id])
+      end
+    end
+
+    context 'when with_organization is false' do
+      it 'returns the commit hashes and unique user triples' do
+        organization_id = create(:organization).id
+        commit = double(:commit, to_hash: {
+          parent_ids: %w[foo bar],
+          author_name: 'a' * 1000,
+          author_email: 'a' * 1000,
+          committer_name: 'Alice',
+          committer_email: 'alice@example.com'
+        })
+        hashes, triples = described_class.prepare_commits_for_bulk_insert([commit], organization_id, false)
+        expect(hashes).to eq([{
+          author_name: 'a' * 512,
+          author_email: 'a' * 512,
+          committer_name: 'Alice',
+          committer_email: 'alice@example.com'
+        }])
+        expect(triples)
+          .to include(['a' * 512, 'a' * 512], ['Alice', 'alice@example.com'])
+      end
     end
   end
 
@@ -321,129 +343,6 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
 
     it 'returns the project ID of the associated merge request diff' do
       expect(merge_request_diff_commit.project_id).to eq(merge_request_diff.project_id)
-    end
-  end
-
-  describe 'methods delegated to merge_request_commits_metadata' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:merge_request) { create(:merge_request, source_project: project, target_project: project) }
-    let_it_be(:merge_request_diff) { create(:merge_request_diff, merge_request: merge_request) }
-
-    let_it_be(:commits_metadata) do
-      create(
-        :merge_request_commits_metadata,
-        project: project,
-        message: 'This is a commit metadata message'
-      )
-    end
-
-    let_it_be(:diff_commit_with_metadata) do
-      create(
-        :merge_request_diff_commit,
-        merge_request_diff: merge_request_diff,
-        merge_request_commits_metadata_id: commits_metadata.id,
-        commit_author: create(:merge_request_diff_commit_user),
-        committer: create(:merge_request_diff_commit_user),
-        authored_date: 2.days.ago,
-        committed_date: 2.days.ago,
-        message: 'This is a diff commit message',
-        relative_order: 0
-      )
-    end
-
-    let_it_be(:diff_commit_without_metadata) do
-      create(
-        :merge_request_diff_commit,
-        merge_request_diff: merge_request_diff,
-        commit_author: create(:merge_request_diff_commit_user),
-        committer: create(:merge_request_diff_commit_user),
-        authored_date: 2.days.ago,
-        committed_date: 2.days.ago,
-        message: 'This is a diff commit message',
-        relative_order: 1
-      )
-    end
-
-    shared_examples_for 'delegated method to merge_request_commits_metadata' do |delegated_method|
-      context 'when diff commit has merge_request_commits_metadata_id' do
-        it 'returns data from merge_request_commits_metadata' do
-          method_value = diff_commit_with_metadata.public_send(delegated_method)
-          method_value = method_value.to_i if method_value.is_a?(Time)
-          expected_method_value = commits_metadata.public_send(delegated_method)
-          expected_method_value = expected_method_value.to_i if expected_method_value.is_a?(Time)
-
-          expect(method_value).to eq(expected_method_value)
-        end
-
-        context 'when merge_request_diff_commits_dedup is disabled' do
-          before do
-            stub_feature_flags(merge_request_diff_commits_dedup: false)
-          end
-
-          it 'returns data from diff commit' do
-            expect(diff_commit_with_metadata.public_send(delegated_method))
-              .not_to eq(commits_metadata.public_send(delegated_method))
-          end
-        end
-      end
-
-      context 'when diff commit has no merge_request_commits_metadata_id' do
-        it 'returns data from diff commit' do
-          expect(diff_commit_without_metadata.public_send(delegated_method))
-            .to be_present
-        end
-      end
-
-      context 'when merge_request_commits_metadata_id attribute is missing' do
-        before do
-          allow(diff_commit_without_metadata).to receive(:merge_request_commits_metadata_id)
-                                             .and_raise(ActiveModel::MissingAttributeError)
-        end
-
-        it 'returns data from diff commit and tracks an exception' do
-          expect(Gitlab::ErrorTracking).to receive(:track_exception).with(
-            instance_of(ActiveModel::MissingAttributeError),
-            diff_commit_without_metadata.attributes
-          )
-
-          expect(diff_commit_without_metadata.public_send(delegated_method)).to be_present
-        end
-      end
-    end
-
-    describe '#authored_date' do
-      it_behaves_like 'delegated method to merge_request_commits_metadata', :authored_date
-    end
-
-    describe '#committed_date' do
-      it_behaves_like 'delegated method to merge_request_commits_metadata', :committed_date
-    end
-
-    describe '#sha' do
-      it_behaves_like 'delegated method to merge_request_commits_metadata', :sha
-    end
-
-    describe '#commit_author' do
-      it_behaves_like 'delegated method to merge_request_commits_metadata', :commit_author
-    end
-
-    describe '#committer' do
-      it_behaves_like 'delegated method to merge_request_commits_metadata', :committer
-    end
-
-    describe '#message' do
-      it 'returns blank string' do
-        expect(diff_commit_with_metadata.message).to eq('')
-        expect(diff_commit_without_metadata.message).to eq('')
-      end
-
-      context 'when disable_message_attribute_on_mr_diff_commits is disabled' do
-        before do
-          stub_feature_flags(disable_message_attribute_on_mr_diff_commits: false)
-        end
-
-        it_behaves_like 'delegated method to merge_request_commits_metadata', :message
-      end
     end
   end
 end

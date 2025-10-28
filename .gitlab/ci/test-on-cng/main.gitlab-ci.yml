@@ -28,7 +28,7 @@ workflow:
         --resource-preset high \
         --ci \
         ${EXTRA_DEPLOY_VALUES}
-    - export QA_GITLAB_URL="http://gitlab.${GITLAB_DOMAIN}${QA_RELATIVE_URL_ROOT}"
+    - export QA_GITLAB_URL="http://gitlab.${GITLAB_DOMAIN}"
 
 .cng-test:
   image: "${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images/ci/${BUILD_OS}-${OS_VERSION}-slim-ruby-${RUBY_VERSION}:rubygems-${RUBYGEMS_VERSION}-git-${GIT_VERSION}-lfs-${LFS_VERSION}-chrome-${CHROME_VERSION}-docker-${DOCKER_VERSION}-kubectl-${KUBECTL_VERSION}-helm-${HELM_VERSION}-kind-${KIND_VERSION}"
@@ -46,6 +46,7 @@ workflow:
   variables:
     NAMESPACE: gitlab
     KUBECONFIG: /root/.kube/config
+    BUNDLE_WITHOUT: development
     RSPEC_LAST_RUN_RESULTS_FILE: "$CI_PROJECT_DIR/qa/tmp/examples.txt"
     ORCHESTRATOR_FORCE_COLOR: "true"
     DEPLOYMENT_TYPE: kind
@@ -54,6 +55,7 @@ workflow:
     QA_PARALLEL_PROCESSES: 4
     GITLAB_QA_ADMIN_ACCESS_TOKEN: $QA_ADMIN_ACCESS_TOKEN
     GIT_STRATEGY: "none"
+  timeout: 30m
   before_script:
     - !reference [.qa-install, before_script]
     - !reference [.cng-deploy-cmd, script]
@@ -176,14 +178,6 @@ cng-qa-min-redis-version:
     - !reference [.rules:test:mr-code-patterns, rules] # run validation for minimal supported redis version only on application code changes
     - *default-branch
 
-cng-relative-url:
-  extends:
-    - cng-instance
-  variables:
-    QA_SCENARIO: Test::Instance::Smoke
-    QA_RELATIVE_URL_ROOT: "/relative"
-    EXTRA_DEPLOY_VALUES: "--set global.appConfig.relativeUrlRoot=${QA_RELATIVE_URL_ROOT}"
-
 # ==========================================
 # Post test stage
 # ==========================================
@@ -191,6 +185,15 @@ e2e-test-report:
   extends: .rules:report:allure-report
   variables:
     ALLURE_REPORT_RESULTS_GLOB: "qa/tmp/allure-results"
+
+export-test-metrics:
+  extends:
+    - .export-test-metrics
+    - .rules:report:process-results
+
+export-code-paths-mapping:
+  extends:
+    - .export-code-paths-mapping
 
 notify-slack:
   extends:

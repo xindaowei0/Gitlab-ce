@@ -348,7 +348,7 @@ export default {
       :checkbox-checked="allIssuablesChecked"
       :show-friendly-text="showFilteredSearchFriendlyText"
       terms-as-tokens
-      class="row-content-block gl-grow gl-border-t-0 @sm/panel:gl-flex"
+      class="row-content-block gl-grow gl-border-t-0 sm:gl-flex"
       data-testid="issuable-search-container"
       @checked-input="handleAllIssuablesCheckedInput"
       @onFilter="$emit('filter', $event)"
@@ -376,7 +376,6 @@ export default {
       </template>
     </issuable-bulk-edit-sidebar>
     <slot name="list-body"></slot>
-    <slot name="before-list-items"></slot>
     <resource-lists-loading-state-list
       v-if="issuablesLoading"
       :left-lines-count="3"
@@ -459,7 +458,7 @@ export default {
 
     <div
       data-testid="list-footer"
-      class="gl-relative gl-mt-6 gl-flex gl-justify-between @md/panel:!gl-justify-center"
+      class="gl-relative gl-mt-6 gl-flex gl-justify-between md:!gl-justify-center"
     >
       <gl-keyset-pagination
         v-if="showPaginationControls && useKeysetPagination"
@@ -488,7 +487,7 @@ export default {
       >
         <page-size-selector
           :value="defaultPageSize"
-          class="gl-relative gl-right-0 @md/panel:gl-absolute"
+          class="gl-relative gl-right-0 md:gl-absolute"
           @input="handlePageSizeChange"
         />
       </local-storage-sync>
