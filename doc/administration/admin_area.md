@@ -1,6 +1,6 @@
 ---
-stage: None - Facilitated functionality, see https://handbook.gitlab.com/handbook/product/categories/#facilitated-functionality
-group: Unassigned - Facilitated functionality, see https://handbook.gitlab.com/handbook/product/categories/#facilitated-functionality
+stage: none
+group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Manage your GitLab instance and configure features in the UI.
 title: GitLab Admin area
@@ -157,7 +157,7 @@ To impersonate a user:
   1. On the left sidebar, at the bottom, select **Admin**.
   1. On the left sidebar, select **Overview** > **Users**.
   1. From the list of users, select a user.
-  1. In the upper right, select **Impersonate**.
+  1. On the top right, select **Impersonate**.
   1. To stop impersonating, on the left sidebar at the top, select **Stop impersonating** ({{< icon name="incognito">}}).
 - With the API, using [impersonation tokens](../api/rest/authentication.md#impersonation-tokens).
 
@@ -215,7 +215,7 @@ To export user permissions for all active users in your GitLab instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Overview** > **Users**.
-1. In the upper right, select **Export permissions as CSV** ({{< icon name="export" >}}).
+1. On the top right, select **Export permissions as CSV** ({{< icon name="export" >}}).
 
 ### Users statistics
 
@@ -246,10 +246,7 @@ The [Cohorts](user_cohorts.md) tab displays the monthly cohorts of new users and
 
 ## Prevent a user from creating top-level groups
 
-Administrators can prevent specific users from creating top-level groups. These users can still
-create subgroups and collaborate in existing organizational structures.
-
-To prevent a user from creating top-level groups:
+By default, users can create top-level groups. To prevent a user from creating a top-level group:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Overview** > **Users**.
@@ -258,19 +255,14 @@ To prevent a user from creating top-level groups:
 1. Clear the **Can create top-level group** checkbox.
 1. Select **Save changes**.
 
-After you turn off this setting:
-
-- The user cannot create top-level groups.
-- The user can create subgroups in groups where they have at least the Maintainer role,
-  depending on the [subgroup creation permissions](../user/group/subgroups/_index.md#change-who-can-create-subgroups)
-  for the group.
+It is also possible to limit which roles can
+[create a subgroup of another group](../user/group/subgroups/_index.md#change-who-can-create-subgroups).
 
 ## Administering groups
 
 {{< history >}}
 
 - New look [introduced](https://gitlab.com/groups/gitlab-org/-/epics/17783) in GitLab 18.2 [with a flag](feature_flags/_index.md) named `admin_groups_vue`. Disabled by default.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/553229) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -583,7 +575,7 @@ perform background processes.
 
 The Sidekiq dashboard contains:
 
-- A tab for each [job's lifecycle status](https://github.com/sidekiq/sidekiq/wiki/Job-Lifecycle).
+- A tab per jobs' status.
 - A breakdown of background job statistics.
 - A live graph of **Processed** and **Failed** jobs, with a selectable polling interval.
 - An historical graph of **Processed** and **Failed** jobs, with a selectable time span.
@@ -593,59 +585,6 @@ The Sidekiq dashboard contains:
   - Number of connections
   - Current memory usage, measured in MB
   - Peak memory usage, measured in MB
-
-### Database diagnostics
-
-{{< history >}}
-
-- Collation health check [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/555916) in GitLab 18.3.
-- Schema health check [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199796) in GitLab 18.3 with missing indexes, tables, foreign keys, and sequences checks.
-- Wrong sequence owners check [added to schema health check](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197521) in GitLab 18.4.
-
-{{< /history >}}
-
-The database diagnostics page consists of a number of checks that
-attempt to flag common problems with the database:
-
-- Index corruption caused by [change in PostgreSQL collations](https://gitlab.com/groups/gitlab-org/-/epics/8573)
-- [Schema discrepancies](https://gitlab.com/groups/gitlab-org/-/epics/3928)
-
-To run each check, select the run button for the check. Selecting the run button
-schedules a background job that will report information from the check to the page.
-
-#### Collation health check
-
-The collation health check attempts to detect PostgreSQL issues that
-result in corrupted indexes. This commonly happens if the previous
-operating system running PostgreSQL used a version of `glibc` earlier than
-version 2.28. For more information, see the documentation about
-[upgrading operating systems for PostgreSQL](postgresql/upgrading_os.md).
-
-Any issues are listed in a **Corrupted Indexes** section. If you have issues, you can
-[repair corrupted indexes](raketasks/maintenance.md#repair-corrupted-database-indexes).
-
-The collation health check also attempts to flag duplicates on commonly-affected tables:
-
-- `ci_refs`
-- `ci_resource_groups`
-- `environments`
-- `merge_request_diff_commit_users`
-- `sbom_components`
-- `tags`
-- `topics`
-
-For more information, see [issue 505982](https://gitlab.com/gitlab-org/gitlab/-/issues/505982).
-
-The dashboard lists the identical information shown in the
-[`gitlab:db:collation_checker` Rake task](raketasks/maintenance.md#detect-postgresql-collation-version-mismatches).
-
-#### Schema health check
-
-The schema health check compares the state of the database against the target schema and lists detected
-discrepancies. No automated schema repair tool is available.
-
-If you notice any false positives or have any questions about the results of the check, see the
-[feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/567561).
 
 ### Logs
 

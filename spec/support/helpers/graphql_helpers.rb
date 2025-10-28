@@ -87,8 +87,7 @@ module GraphqlHelpers
       resolver_class: resolver_class,
       owner: resolver_parent,
       name: 'field_value',
-      calls_gitaly: field_opts[:calls_gitaly],
-      **(field_opts[:connection_extension] ? { connection_extension: field_opts[:connection_extension] } : {})
+      calls_gitaly: field_opts[:calls_gitaly]
     )
 
     # All mutations accept a single `:input` argument. Wrap arguments here.
@@ -907,12 +906,6 @@ module GraphqlHelpers
     double(selected?: false, selects?: false, selections: []).tap do |selection|
       allow(selection).to receive(:selection).and_return(selection)
     end
-  end
-
-  def calculate_query_complexity(query_string)
-    query = GraphQL::Query.new(GitlabSchema, query_string)
-    analyzer = GraphQL::Analysis::AST::QueryComplexity
-    GraphQL::Analysis::AST.analyze_query(query, [analyzer]).first
   end
 
   private

@@ -2,7 +2,6 @@
 stage: Fulfillment
 group: Provision
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Assign GitLab Duo seats to users using the GraphQL API. Learn prerequisites, queries, mutations, and how to manage add-on seat assignments efficiently.
 title: Assign GitLab Duo seats by using GraphQL
 ---
 
@@ -19,7 +18,7 @@ title: Assign GitLab Duo seats by using GraphQL
 
 {{< /history >}}
 
-Use this API to assign [GitLab Duo seats](../../user/gitlab_duo/_index.md) to users.
+Use the GraphQL API to assign GitLab Duo seats to users.
 
 ## Prerequisites
 

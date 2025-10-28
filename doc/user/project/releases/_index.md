@@ -43,7 +43,7 @@ When you create a release, or after, you can:
 
 To view a list of releases:
 
-- On the left sidebar, select **Deploy** > **Releases**, or
+- On the left sidebar, select **Deploy > Releases**, or
 
 - On the project's overview page, if at least one release exists, select the number of releases.
 
@@ -95,7 +95,7 @@ GitLab provides an RSS feed of a project's releases, in Atom format. To view the
 
 1. For projects you are a member of:
    1. On the left sidebar, select **Search or go to** and find your project.
-   1. Select **Deploy** > **Releases**.
+   1. Select **Deploy > Releases**.
 1. For all projects:
    1. Go to the **Project overview** page.
    1. On the right sidebar, select **Releases** ({{< icon name="rocket-launch" >}}).
@@ -119,7 +119,7 @@ Prerequisites:
 To create a release in the Releases page:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Releases** and select **New release**.
+1. Select **Deploy > Releases** and select **New release**.
 1. From the [**Tag name**](release_fields.md#tag-name) dropdown list, either:
    - Select an existing Git tag. Selecting an existing tag that is already associated with a release
      results in a validation error.
@@ -155,7 +155,7 @@ The following links show typical example configurations for creating a release u
 ### Use a custom SSL CA certificate authority
 
 You can use the `ADDITIONAL_CA_CERT_BUNDLE` CI/CD variable to configure a custom SSL CA certificate authority,
-which is used to verify the peer when the `glab` CLI creates a release through the API using HTTPS with custom certificates.
+which is used to verify the peer when the `release-cli` creates a release through the API using HTTPS with custom certificates.
 The `ADDITIONAL_CA_CERT_BUNDLE` value should contain the
 [text representation of the X.509 PEM public-key certificate](https://www.rfc-editor.org/rfc/rfc7468#section-5.1)
 or the `path/to/file` containing the certificate authority.
@@ -205,25 +205,39 @@ android-release:
 ### Release assets as Generic packages
 
 You can use [Generic packages](../../packages/generic_packages/_index.md) to host your release assets.
+For a complete example, see the [Release assets as Generic packages](https://gitlab.com/gitlab-org/release-cli/-/tree/master/docs/examples/release-assets-as-generic-package/)
+project.
 
 To create a release with packaged assets:
 
 1. From a CI/CD pipeline, build your package files.
-1. Create a release with the `glab` CLI job:
+1. Upload the package files to the [generic package repository](../../packages/generic_packages/_index.md):
+
+   ```yaml
+   Upload Package:
+     stage: deploy
+   script:
+     - |
+       curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+        --upload-file path/to/your/file \
+        ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${PACKAGE_NAME}/${VERSION}/filename
+   ```
+
+1. Create a release with the `release-cli` job:
 
    ```yaml
    Create Release:
      stage: release
-     image: registry.gitlab.com/gitlab-org/cli:latest
+     image: registry.gitlab.com/gitlab-org/release-cli:latest
      rules:
        - if: $CI_COMMIT_TAG
      script:
        - |
-         glab release create "$CI_COMMIT_TAG" \
+         release-cli create \
          --name "Release ${VERSION}" \
-         --notes "Your release notes here" \
-         path/to/your/release-asset-file \
-         --use-package-registry
+         --tag-name $CI_COMMIT_TAG \
+         --description "Your release notes here" \
+         --assets-link "{\"name\":\"Asset Name\",\"url\":\"${PACKAGE_REGISTRY_URL}/filename\"}"
    ```
 
    For every asset you want to include, add an additional `--assets-link` link.
@@ -261,7 +275,7 @@ Prerequisites:
 
 In the UI:
 
-1. On the left sidebar, select **Deploy** > **Releases**.
+1. On the left sidebar, select **Deploy > Releases**.
 1. In the upper-right corner of the release you want to modify, select **Edit this release** (the pencil icon).
 1. On the **Edit Release** page, change the release's details.
 1. Select **Save changes**.
@@ -288,7 +302,7 @@ To delete a release, use either the
 In the UI:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Releases**.
+1. Select **Deploy > Releases**.
 1. In the upper-right corner of the release you want to delete, select **Edit this release**
    ({{< icon name="pencil" >}}).
 1. On the **Edit Release** page, select **Delete**.
@@ -305,17 +319,17 @@ the [Releases API](../../../api/releases/_index.md#create-a-release).
 
 In the user interface, to associate milestones to a release:
 
-1. On the left sidebar, select **Deploy** > **Releases**.
+1. On the left sidebar, select **Deploy > Releases**.
 1. In the upper-right corner of the release you want to modify, select **Edit this release** (the pencil icon).
 1. From the **Milestones** list, select each milestone you want to associate. You can select multiple milestones.
 1. Select **Save changes**.
 
-On the **Deploy** > **Releases** page, the **Milestone** is listed in the top
+On the **Deploy > Releases** page, the **Milestone** is listed in the top
 section, along with statistics about the issues in the milestones.
 
 ![A Release with one associated milestone](img/release_with_milestone_v12_9.png)
 
-Releases are also visible on the **Plan** > **Milestones** page, and when you select a milestone
+Releases are also visible on the **Plan > Milestones** page, and when you select a milestone
 on this page.
 
 Here is an example of milestones with no releases, one release, and two releases.
@@ -388,7 +402,7 @@ To set a deploy freeze window in the UI, complete these steps:
 
 1. Sign in to GitLab as a user with the Maintainer role.
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Scroll to **Deploy freezes**.
 1. Select **Expand** to see the deploy freeze table.
 1. Select **Add deploy freeze** to open the deploy freeze modal.
@@ -458,7 +472,7 @@ and set **Maintainer** in the **Allowed to create** column.
 
 {{< /history >}}
 
-Group-level release metrics are available by navigating to **Group** > **Analytics** > **CI/CD**.
+Group-level release metrics are available by navigating to **Group > Analytics > CI/CD**.
 These metrics include:
 
 - Total number of releases in the group
@@ -469,7 +483,7 @@ These metrics include:
 The Guided Exploration project [Utterly Automated Software and Artifact Versioning with GitVersion](https://gitlab.com/guided-explorations/devops-patterns/utterly-automated-versioning) demonstrates:
 
 - Using GitLab releases.
-- Using the [GitLab CLI](../../../editor_extensions/gitlab_cli/_index.md).
+- Using the GitLab `release-cli`.
 - Creating a generic package.
 - Linking the package to the release.
 - Using a tool called [GitVersion](https://gitversion.net/) to automatically determine and increment versions for complex repositories.
@@ -504,7 +518,7 @@ You must use GitLab CLI tool `v1.58.0` or higher, or you could receive one of th
 
 - `Error: glab command not found. Please install glab v1.58.0 or higher.`
 - `Error: Please use glab v1.58.0 or higher.`
-- `Warning: release-cli will not be supported after 20.0. Please use glab version >= 1.58.0.`
+- `Warning: release-cli will not be supported after 19.0. Please use glab version >= 1.58.0.`
 
 There are two ways to have the GitLab CLI tool:
 

@@ -7,14 +7,9 @@ module Mcp
         @name = name
       end
 
-      def set_cred(**)
-        raise NoMethodError
-      end
-
-      def execute(request: nil, params: nil) # rubocop: disable Lint/UnusedMethodArgument -- request param to match Mcp::Tools::ApiTool
-        args = params[:arguments]
-        validate_arguments!(args)
-        perform(args)
+      def execute(access_token, arguments = {})
+        validate_arguments!(arguments)
+        perform(access_token, arguments)
       rescue ArgumentError => e
         Response.error("Validation error: #{e.message}")
       rescue StandardError => e
@@ -31,13 +26,13 @@ module Mcp
 
       protected
 
-      def perform(_arguments = {}, _query = {})
+      def perform(_access_token, _arguments, _query)
         raise NoMethodError
       end
 
       private
 
-      attr_reader :name, :current_user, :access_token
+      attr_reader :name
 
       def validate_arguments!(arguments)
         schemer = JSONSchemer.schema(input_schema)
@@ -78,10 +73,6 @@ module Mcp
       end
 
       def input_schema
-        raise NoMethodError
-      end
-
-      def version
         raise NoMethodError
       end
     end

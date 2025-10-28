@@ -21,8 +21,6 @@ files by using:
 - The [`extends` keyword](#use-extends-to-reuse-configuration-sections),
   which is more flexible and readable. You should use `extends` where possible.
 
-To create multiple similar jobs, but with different variable values, use [`parallel:matrix](../jobs/job_control.md#run-a-matrix-of-parallel-trigger-jobs).
-
 ## Anchors
 
 YAML has a feature called 'anchors' that you can use to duplicate
@@ -446,8 +444,6 @@ test-vars-2:
 ```
 
 There's a [known issue](../debugging.md#config-should-be-an-array-of-hashes-error-message) when using `!reference` tags with the [`parallel:matrix` keyword](_index.md#parallelmatrix).
-
-You cannot use [CI/CD inputs](../inputs/_index.md) in `!reference` tags, because `!reference` tags are evaluated before input interpolation.
 
 ### Nest `!reference` tags in `script`, `before_script`, and `after_script`
 

@@ -62,7 +62,7 @@ export default {
           </span>
           <gl-badge
             v-if="tabCounts && isTabCountNumeric(tab)"
-            variant="neutral"
+            variant="muted"
             class="gl-tab-counter-badge"
           >
             {{ formatNumber(tabCounts[tab.name]) }}
@@ -70,7 +70,7 @@ export default {
         </template>
       </gl-tab>
     </gl-tabs>
-    <div class="nav-controls gl-justify-end">
+    <div class="nav-controls">
       <slot name="nav-actions"></slot>
     </div>
   </div>

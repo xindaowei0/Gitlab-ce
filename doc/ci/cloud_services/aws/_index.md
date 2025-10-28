@@ -15,7 +15,7 @@ title: Configure OpenID Connect in AWS to retrieve temporary credentials
 {{< alert type="warning" >}}
 
 `CI_JOB_JWT_V2` was [deprecated in GitLab 15.9](../../../update/deprecations.md#old-versions-of-json-web-tokens-are-deprecated)
-and is scheduled to be removed in GitLab 17.0. Use [ID tokens](../../secrets/id_token_authentication.md) instead.
+and is scheduled to be removed in GitLab 17.0. Use [ID tokens](../../yaml/_index.md#id_tokens) instead.
 
 {{< /alert >}}
 
@@ -37,20 +37,13 @@ Include the following information:
 - **Provider URL**: The address of your GitLab instance, such as `https://gitlab.com` or `http://gitlab.example.com`.
   This address must be publicly accessible. If this is not publicly available, see how to
   [configure a non-public GitLab instance](#configure-a-non-public-gitlab-instance)
-- **Audience**: The logical name of the target service you intend to use the requested security token with.
-  - In AWS OIDC integrations, this typically matches the audience value configured in your IAM OIDC identity provider (often `sts.amazonaws.com` or your GitLab instance URL).
-  - This value is validated by AWS to ensure the token was intended for your specific identity provider.
-
-  {{< alert type="note" >}}
-
-  Using `https://gitlab.com` or your GitLab instance URL might work if the AWS identity provider reference matches it, but this is semantically misleading.
-  The audience should represent the service that validates and accepts the token.
-
-  {{< /alert >}}
+- **Audience**: The address of your GitLab instance, such as `https://gitlab.com` or `http://gitlab.example.com`.
+  - The address must include `https://`.
+  - Do not include a trailing slash.
 
 ## Configure a role and trust
 
-After you create the identity provider, configure a [web identity role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html) with conditions for limiting access to GitLab resources. Temporary credentials are obtained using [AWS Security Token Service](https://docs.aws.amazon.com/STS/latest/APIReference/welcome.html), so set the `Action` to [`sts:AssumeRoleWithWebIdentity`](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html).
+After you create the identity provider, configure a [web identity role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html) with conditions for limiting access to GitLab resources. Temporary credentials are obtained using [AWS Security Token Service](https://docs.aws.amazon.com/STS/latest/APIReference/welcome.html), so set the `Action` to [sts:AssumeRoleWithWebIdentity](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html).
 
 You can create a [custom trust policy](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-custom.html)
 for the role to limit authorization to a specific group, project, branch, or tag.
@@ -102,7 +95,7 @@ assume role:
 ```
 
 - `ROLE_ARN`: The role ARN defined in this [step](#configure-a-role-and-trust).
-- `GITLAB_OIDC_TOKEN`: An OIDC [ID token](../../secrets/id_token_authentication.md).
+- `GITLAB_OIDC_TOKEN`: An OIDC [ID token](../../yaml/_index.md#id_tokens).
 
 ## Working examples
 

@@ -1,4 +1,4 @@
-import applyGitLabUIConfig from '@gitlab/ui/src/config';
+import applyGitLabUIConfig from '@gitlab/ui/dist/config';
 import { __, s__, n__ } from '~/locale';
 import {
   PREV,
@@ -71,5 +71,4 @@ applyGitLabUIConfig({
     'GlCollapsibleListbox.srOnlyResultsLabel': (count) => n__('%d result', '%d results', count),
     'GlProgressBar.ariaLabel': __('Progress bar'),
   },
-  accessibleLoadingButton: Boolean(gon?.features?.accessibleLoadingButton),
 });

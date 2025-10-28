@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Self-compiled installation
 ---
@@ -310,10 +310,8 @@ In GitLab 18.0 and later, we [require PostgreSQL 16+](../requirements.md#postgre
    version requirement. You must add PostgreSQL's repository:
 
    ```shell
-   sudo curl --fail --silent --show-error --output /etc/apt/keyrings/postgresql.asc \
-             --url "https://www.postgresql.org/media/keys/ACCC4CF8.asc"
-   echo "deb [ signed-by=/etc/apt/keyrings/postgresql.asc ] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" |
-        sudo tee /etc/apt/sources.list.d/pgdg.list
+   sudo sh -c 'echo "deb https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
+   wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
    sudo apt-get update
    sudo apt-get -y install postgresql-16
    ```
@@ -1192,7 +1190,7 @@ prometheus:
 
 ## Troubleshooting
 
-### Message: `You appear to have cloned an empty repository.`
+### "You appear to have cloned an empty repository."
 
 If you see this message when attempting to clone a repository hosted by GitLab,
 this is likely due to an outdated NGINX or Apache configuration, or a missing or
@@ -1200,7 +1198,7 @@ misconfigured GitLab Workhorse instance. Double-check that you've
 [installed Go](#4-go), [installed GitLab Workhorse](#install-gitlab-workhorse),
 and correctly [configured NGINX](#site-configuration).
 
-### `google-protobuf` error: `LoadError: /lib/x86_64-linux-gnu/libc.so.6: version 'GLIBC_2.14' not found`
+### `google-protobuf` "LoadError: /lib/x86_64-linux-gnu/libc.so.6: version 'GLIBC_2.14' not found"
 
 This can happen on some platforms for some versions of the
 `google-protobuf` gem. The workaround is to install a source-only
@@ -1219,7 +1217,7 @@ bundle check | grep google-protobuf
 ```
 
 In the following command, `3.2.0` is used as an example. Replace it with the version number
-you found previously:
+you found prevously:
 
 ```shell
 cd /home/git/gitlab

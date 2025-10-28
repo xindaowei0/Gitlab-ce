@@ -1,5 +1,5 @@
 import { nextTick } from 'vue';
-import { GlDisclosureDropdown, GlTooltip, GlBadge, GlPopover } from '@gitlab/ui';
+import { GlDisclosureDropdown, GlBadge, GlPopover } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import ToolbarMoreDropdown from '~/content_editor/components/toolbar_more_dropdown.vue';
 import Diagram from '~/content_editor/extensions/diagram';
@@ -36,7 +36,7 @@ describe('content_editor/components/toolbar_more_dropdown', () => {
   };
 
   const findDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
-  const findGlTooltip = () => wrapper.findComponent(GlTooltip);
+
   beforeEach(() => {
     buildEditor();
   });
@@ -45,12 +45,12 @@ describe('content_editor/components/toolbar_more_dropdown', () => {
     name                        | contentType          | command                    | params
     ${'Alert'}                  | ${'alert'}           | ${'insertAlert'}           | ${[]}
     ${'Code block'}             | ${'codeBlock'}       | ${'setNode'}               | ${['codeBlock']}
-    ${'Collapsible section'}    | ${'details'}         | ${'toggleList'}            | ${['details', 'detailsContent']}
+    ${'Details block'}          | ${'details'}         | ${'toggleList'}            | ${['details', 'detailsContent']}
     ${'Bullet list'}            | ${'bulletList'}      | ${'toggleList'}            | ${['bulletList', 'listItem']}
     ${'Ordered list'}           | ${'orderedList'}     | ${'toggleList'}            | ${['orderedList', 'listItem']}
     ${'Task list'}              | ${'taskList'}        | ${'toggleList'}            | ${['taskList', 'taskItem']}
-    ${'Mermaid diagram'}        | ${'diagram'}         | ${'insertMermaid'}         | ${[]}
-    ${'PlantUML diagram'}       | ${'diagram'}         | ${'insertPlantUML'}        | ${[]}
+    ${'Mermaid diagram'}        | ${'diagram'}         | ${'setNode'}               | ${['diagram', { language: 'mermaid' }]}
+    ${'PlantUML diagram'}       | ${'diagram'}         | ${'setNode'}               | ${['diagram', { language: 'plantuml' }]}
     ${'Table of contents'}      | ${'tableOfContents'} | ${'insertTableOfContents'} | ${[]}
     ${'Horizontal rule'}        | ${'horizontalRule'}  | ${'setHorizontalRule'}     | ${[]}
     ${'Create or edit diagram'} | ${'drawioDiagram'}   | ${'createOrEditDiagram'}   | ${[]}
@@ -93,18 +93,6 @@ describe('content_editor/components/toolbar_more_dropdown', () => {
         textSrOnly: true,
         toggleText: 'More options',
       });
-    });
-
-    it('hides tooltip when dropdown is open', async () => {
-      buildWrapper();
-
-      expect(findGlTooltip().text()).toBe('More options');
-
-      findDropdown().vm.$emit('shown');
-
-      await nextTick();
-
-      expect(findGlTooltip().exists()).toBe(false);
     });
   });
 

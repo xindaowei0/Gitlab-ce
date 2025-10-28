@@ -73,8 +73,6 @@ module Gitlab
               .deep_merge(runner_tags)
               .deep_merge(build_execution_config_attribute)
               .deep_merge(scoped_user_id_attribute)
-              .then { |attrs| apply_job_definition_attributes(attrs) }
-              .then { |attrs| remove_ci_builds_metadata_attributes(attrs) }
               .except(:stage)
           end
 
@@ -163,7 +161,8 @@ module Gitlab
               ref: @pipeline.ref,
               tag: @pipeline.tag,
               protected: @pipeline.protected_ref?,
-              partition_id: @pipeline.partition_id
+              partition_id: @pipeline.partition_id,
+              metadata_attributes: { partition_id: @pipeline.partition_id }
             }
           end
 
@@ -175,7 +174,7 @@ module Gitlab
 
             return {} unless user_identity&.composite? && user_identity.linked?
 
-            { scoped_user_id: user_identity.scoped_user.id }
+            { options: { scoped_user_id: user_identity.scoped_user.id } }
           end
 
           def rules_attributes
@@ -229,32 +228,6 @@ module Gitlab
             @seed_attributes[:yaml_variables] = Gitlab::Ci::Variables::Helpers.inherit_yaml_variables(
               from: @context.root_variables, to: @job_variables, inheritance: @root_variables_inheritance
             )
-          end
-
-          def apply_job_definition_attributes(attrs)
-            attrs.merge(temp_job_definition: build_temp_job_definition(attrs))
-          end
-
-          def build_temp_job_definition(attrs)
-            ::Ci::JobDefinition.fabricate(
-              config: build_job_definition_config(attrs), project_id: @pipeline.project.id, partition_id: @pipeline.partition_id
-            )
-          end
-
-          def build_job_definition_config(attrs)
-            return attrs unless @execution_config_attribute
-
-            # Currently, `execution_config` is passed from `lib/gitlab/ci/yaml_processor/result.rb` and deleted
-            # in the `initialize` method of this class and assigned to `@execution_config_attribute`.
-            # Today, we don't want to make a huge change in the process; we only want to save the data to the
-            # `p_ci_job_definitions` table. In the future (https://gitlab.com/groups/gitlab-org/-/epics/19262), we'll
-            # remove the `build_execution_config_attribute` method and splat the `execution_config` to
-            # `build_attributes` in `lib/gitlab/ci/yaml_processor/result.rb`.
-            attrs.merge(@execution_config_attribute)
-          end
-
-          def remove_ci_builds_metadata_attributes(attrs)
-            attrs.except(*::Ci::JobDefinition::CONFIG_ATTRIBUTES_FROM_METADATA)
           end
         end
       end

@@ -5,6 +5,7 @@ import { mapActions, mapGetters, mapState } from 'vuex';
 import { forwardDeploymentFailureModalId } from '~/ci/constants';
 import { filterAnnotations } from '~/ci/job_details/utils';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
+import { __ } from '~/locale';
 import ArtifactsBlock from './artifacts_block.vue';
 import CommitBlock from './commit_block.vue';
 import ExternalLinksBlock from './external_links_block.vue';
@@ -16,6 +17,9 @@ import StagesDropdown from './stages_dropdown.vue';
 import TriggerBlock from './trigger_block.vue';
 
 export default {
+  i18n: {
+    toggleSidebar: __('Toggle Sidebar'),
+  },
   name: 'JobSidebar',
   forwardDeploymentFailureModalId,
   components: {
@@ -86,7 +90,7 @@ export default {
 <template>
   <aside class="right-sidebar build-sidebar">
     <div class="sidebar-container">
-      <div class="gl-p-4 gl-pt-0">
+      <div class="blocks-container gl-p-4 gl-pt-0">
         <sidebar-header
           class="gl-py-4"
           :rest-job="job"

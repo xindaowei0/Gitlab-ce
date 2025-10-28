@@ -4,7 +4,6 @@ module Gitlab
   module Git
     class Tag < Ref
       extend Gitlab::EncodingHelper
-      include Gitlab::Utils::StrongMemoize
 
       delegate :id, to: :@raw_tag
 
@@ -29,13 +28,10 @@ module Gitlab
         end
 
         def extract_signature_lazily(repository, tag_id)
-          # Return the default empty signature data in case of timeouts
-          BatchLoader.for(tag_id).batch(key: repository, default_value: [+''.b, +''.b]) do |tag_ids, loader, args|
+          BatchLoader.for(tag_id).batch(key: repository) do |tag_ids, loader, args|
             batch_signature_extraction(args[:key], tag_ids).each do |tag_id, signature_data|
               loader.call(tag_id, signature_data)
             end
-          rescue GRPC::DeadlineExceeded => e
-            Gitlab::ErrorTracking.log_exception(e)
           end
         end
 
@@ -101,34 +97,20 @@ module Gitlab
       end
 
       def signature
-        signed_tag&.signature
-      end
-
-      def lazy_cached_signature
-        signed_tag&.lazy_cached_signature
-      end
-
-      def signed_tag
         return unless has_signature?
 
         case signature_type
         when :PGP
-          return unless render_gpg?
+          return unless Feature.enabled?(:render_gpg_signed_tags_verification_status, @repository.container)
 
-          Gpg::Tag.new(@repository, self)
+          Gpg::Tag.new(@repository, self).signature
         when :X509
-          X509::Tag.new(@repository, self)
+          X509::Tag.new(@repository, self).signature
         when :SSH
-          return unless render_ssh?
+          return unless Feature.enabled?(:render_ssh_signed_tags_verification_status, @repository.container)
 
-          Ssh::Tag.new(@repository, self)
+          Ssh::Tag.new(@repository, self).signature
         end
-      end
-      strong_memoize_attr :signed_tag
-
-      def can_use_lazy_cached_signature?
-        (signature_type == :SSH && render_ssh?) ||
-          (signature_type == :PGP && render_gpg?)
       end
 
       def cache_key
@@ -139,14 +121,6 @@ module Gitlab
 
       def tagger
         @raw_tag.tagger
-      end
-
-      def render_gpg?
-        Feature.enabled?(:render_gpg_signed_tags_verification_status, @repository.container)
-      end
-
-      def render_ssh?
-        Feature.enabled?(:render_ssh_signed_tags_verification_status, @repository.container)
       end
 
       def message_from_gitaly_tag
