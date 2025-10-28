@@ -22,6 +22,8 @@ resource :profile, only: [] do
       post :generate_support_pin
     end
 
+    resources :designated_beneficiaries, only: [:create, :update, :destroy], path: 'designated-beneficiaries'
+
     resource :notifications, only: [:show, :update] do
       scope(
         path: 'groups/*id',

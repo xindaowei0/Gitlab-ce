@@ -39,7 +39,10 @@ class Profiles::AccountsController < Profiles::ApplicationController
   private
 
   def show_view_variables
-    {}
+    {
+      designated_account_manager: current_user.designated_account_manager,
+      designated_account_successor: current_user.designated_account_successor
+    }
   end
 
   def find_identity(provider)
