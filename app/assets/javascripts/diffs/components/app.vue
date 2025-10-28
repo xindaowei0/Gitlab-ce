@@ -15,7 +15,6 @@ import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
 import { createAlert } from '~/alert';
 import { InternalEvents } from '~/tracking';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { getScrollingElement } from '~/lib/utils/scroll_utils';
 import { parseBoolean, handleLocationHash, getCookie } from '~/lib/utils/common_utils';
 import { BV_HIDE_TOOLTIP, DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { Mousetrap } from '~/lib/mousetrap';
@@ -160,7 +159,6 @@ export default {
       keydownTime: undefined,
       listenersAttached: false,
       toggledFile: false,
-      scrollingElement: null,
     };
   },
   apollo: {
@@ -399,8 +397,7 @@ export default {
 
     this.subscribeToVirtualScrollingEvents();
     window.addEventListener('hashchange', this.handleHashChange);
-    this.scrollingElement = getScrollingElement(this.$el);
-    this.scrollingElement.addEventListener('scroll', this.hideTooltips);
+    window.addEventListener('scroll', this.hideTooltips);
 
     if (document.querySelector('.js-static-panel-inner')) {
       PanelBreakpointInstance.addResizeListener(() => {
@@ -438,7 +435,7 @@ export default {
     this.removeEventListeners();
 
     window.removeEventListener('hashchange', this.handleHashChange);
-    this.scrollingElement.removeEventListener('scroll', this.hideTooltips);
+    window.removeEventListener('scroll', this.hideTooltips);
 
     diffsEventHub.$off('scrollToFileHash', this.scrollVirtualScrollerToFileHash);
     diffsEventHub.$off('scrollToIndex', this.scrollVirtualScrollerToIndex);
@@ -829,7 +826,7 @@ export default {
           @clickFile="goToFile({ path: $event.path })"
           @toggleFolder="toggleTreeOpen"
         />
-        <div class="gl-col-md-auto diff-files-holder gl-px-5">
+        <div class="gl-col-12 gl-col-md-auto diff-files-holder">
           <commit-widget v-if="commit" :commit="commit" :collapsible="false" />
           <gl-alert
             v-if="isBatchLoadingError"

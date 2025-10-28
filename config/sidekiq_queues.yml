@@ -29,8 +29,6 @@
   - 1
 - - admin_emails
   - 1
-- - ai_active_context_code_ad_hoc_indexing
-  - 1
 - - ai_active_context_code_mark_repository_as_ready_event
   - 1
 - - ai_active_context_code_process_pending_enabled_namespace_event
@@ -732,8 +730,6 @@
 - - onboarding_create_iterable_trigger
   - 1
 - - onboarding_progress_tracking
-  - 1
-- - organizations_groups_transfer
   - 1
 - - package_cleanup
   - 1

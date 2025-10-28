@@ -2521,9 +2521,6 @@ msgstr ""
 msgid "AICatalog|Agents"
 msgstr ""
 
-msgid "AICatalog|Allows %{itemType} to be enabled in projects."
-msgstr ""
-
 msgid "AICatalog|Always use latest version"
 msgstr ""
 
@@ -2611,9 +2608,6 @@ msgstr ""
 msgid "AICatalog|Could not enable agent: %{agentName}"
 msgstr ""
 
-msgid "AICatalog|Could not enable flow in the %{target}. Check that the %{target} meets the %{linkStart}prerequisites%{linkEnd} and try again."
-msgstr ""
-
 msgid "AICatalog|Could not enable flow in the project. Check that the project meets the %{linkStart}prerequisites%{linkEnd} and try again."
 msgstr ""
 
@@ -2683,16 +2677,10 @@ msgstr ""
 msgid "AICatalog|Edit flow"
 msgstr ""
 
-msgid "AICatalog|Enable %{itemType} in a %{targetType}"
-msgstr ""
-
-msgid "AICatalog|Enable in"
+msgid "AICatalog|Enable %{itemType} in a project"
 msgstr ""
 
 msgid "AICatalog|Enable in project"
-msgstr ""
-
-msgid "AICatalog|Enable in project or group"
 msgstr ""
 
 msgid "AICatalog|Explore AI Catalog agents"
@@ -2755,16 +2743,10 @@ msgstr ""
 msgid "AICatalog|Get started with the AI Catalog"
 msgstr ""
 
-msgid "AICatalog|Group is required."
-msgstr ""
-
 msgid "AICatalog|Input cannot exceed %{value} characters. Please shorten your input."
 msgstr ""
 
 msgid "AICatalog|Instructions"
-msgstr ""
-
-msgid "AICatalog|Instructions required."
 msgstr ""
 
 msgid "AICatalog|Is visible only to users with at least the Developer role in this project."
@@ -2936,6 +2918,9 @@ msgid "AICatalog|Use agents with GitLab Duo Chat to complete tasks and answer co
 msgstr ""
 
 msgid "AICatalog|Use flows in your project."
+msgstr ""
+
+msgid "AICatalog|User prompt is required."
 msgstr ""
 
 msgid "AICatalog|Version"
@@ -4078,6 +4063,9 @@ msgid "Actions for"
 msgstr ""
 
 msgid "Activate Service Desk"
+msgstr ""
+
+msgid "Activate large-scale search optimizations after this many projects (experimental)"
 msgstr ""
 
 msgid "Activated"
@@ -13371,9 +13359,6 @@ msgstr ""
 msgid "Characters over limit"
 msgstr ""
 
-msgid "Chat is not available."
-msgstr ""
-
 msgid "ChatMessage|%{project_link}: Pipeline %{pipeline_link} of %{ref_type} %{ref_link} by %{user_combined_name} %{humanized_status} in %{duration}"
 msgstr ""
 
@@ -19502,9 +19487,6 @@ msgstr ""
 msgid "Copied reference."
 msgstr ""
 
-msgid "Copied to clipboard."
-msgstr ""
-
 msgid "Copy"
 msgstr ""
 
@@ -20592,9 +20574,6 @@ msgid "CurrentUser|Start an Ultimate trial"
 msgstr ""
 
 msgid "CurrentUser|Switch to GitLab Next"
-msgstr ""
-
-msgid "Currently tracked refs"
 msgstr ""
 
 msgid "Currently unable to fetch data for this pipeline."
@@ -25133,12 +25112,6 @@ msgstr ""
 msgid "DuoChat|Ask a question about GitLab"
 msgstr ""
 
-msgid "DuoChat|Duo Agentic Chat is not available at the moment in this page. To work with Duo Agentic Chat in pages outside the scope of a project please select a %{strong_start}Default GitLab Duo namespace%{strong_end} in your %{preferences_link_start}User Profile Preferences%{preferences_link_end}."
-msgstr ""
-
-msgid "DuoChat|Duo Agentic Chat is not available in this page, please visit a project page to have access to chat."
-msgstr ""
-
 msgid "DuoChat|For example, %{linkStart}what is a fork%{linkEnd}?"
 msgstr ""
 
@@ -25173,9 +25146,6 @@ msgid "DuoChat|There was an error communicating with GitLab Duo Chat. Please try
 msgstr ""
 
 msgid "DuoChat|What is a fork?"
-msgstr ""
-
-msgid "DuoChat|You don't currently have access to Duo Chat, please contact your GitLab administrator."
 msgstr ""
 
 msgid "DuoChat|group"
@@ -27483,9 +27453,6 @@ msgstr ""
 msgid "Exactly one of %{attributes} is required"
 msgstr ""
 
-msgid "Exactly one of %{fields} must be present"
-msgstr ""
-
 msgid "Example"
 msgstr ""
 
@@ -28136,9 +28103,6 @@ msgid "Failed to load groups and users."
 msgstr ""
 
 msgid "Failed to load groups, users and deploy keys."
-msgstr ""
-
-msgid "Failed to load groups."
 msgstr ""
 
 msgid "Failed to load iterations. Please try again."
@@ -38667,9 +38631,6 @@ msgstr ""
 msgid "Learn more about shards and replicas in the %{configuration_link_start}advanced search configuration%{configuration_link_end} documentation. Changes don't take place until you %{recreated_link_start}recreate%{recreated_link_end} the index."
 msgstr ""
 
-msgid "Learn more about vulnerability management on non-default branches and tags."
-msgstr ""
-
 msgid "Learn more."
 msgstr ""
 
@@ -41242,13 +41203,7 @@ msgstr ""
 msgid "MergeRequests|Reference copied"
 msgstr ""
 
-msgid "MergeRequests|Reopen thread"
-msgstr ""
-
 msgid "MergeRequests|Requires that merge checks pass."
-msgstr ""
-
-msgid "MergeRequests|Resolve thread"
 msgstr ""
 
 msgid "MergeRequests|Squashing failed: Squash the commits locally, resolve any conflicts, then push the branch."
@@ -41257,7 +41212,13 @@ msgstr ""
 msgid "MergeRequests|Squashing not allowed: This project doesn't allow you to squash commits when merging."
 msgstr ""
 
+msgid "MergeRequests|Thread stays open"
+msgstr ""
+
 msgid "MergeRequests|Thread stays resolved"
+msgstr ""
+
+msgid "MergeRequests|Thread will be open"
 msgstr ""
 
 msgid "MergeRequests|Thread will be resolved"
@@ -48886,12 +48847,6 @@ msgstr ""
 msgid "Pipelines|The branch or tag does not exist"
 msgstr ""
 
-msgid "Pipelines|The pipeline could not be canceled."
-msgstr ""
-
-msgid "Pipelines|The pipeline could not be retried."
-msgstr ""
-
 msgid "Pipelines|The pipeline will run with these inputs:"
 msgstr ""
 
@@ -54040,9 +53995,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Refreshing…"
-msgstr ""
-
-msgid "Refs"
 msgstr ""
 
 msgid "Regenerate export"
@@ -60981,11 +60933,6 @@ msgstr ""
 msgid "SecurityReports|%{count} Selected"
 msgstr ""
 
-msgid "SecurityReports|%{count} project not shown"
-msgid_plural "SecurityReports|%{count} projects not shown"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "SecurityReports|%{count}+"
 msgstr ""
 
@@ -61325,6 +61272,9 @@ msgstr ""
 msgid "SecurityReports|Manage and track vulnerabilities identified in your selected projects. Vulnerabilities for selected projects are shown here when security testing is configured and a pipeline has been run on the default branch."
 msgstr ""
 
+msgid "SecurityReports|Max project limit reached"
+msgstr ""
+
 msgid "SecurityReports|Maximum selected projects limit reached"
 msgstr ""
 
@@ -61382,7 +61332,7 @@ msgstr ""
 msgid "SecurityReports|OWASP Top 10 2021"
 msgstr ""
 
-msgid "SecurityReports|Only the top %{count} projects with the highest risk scores are shown. Use the filter at the top of the dashboard to narrow down your results."
+msgid "SecurityReports|Only %{count} projects with the highest risk scores are shown. Use the filter at the top of the dashboard to narrow down your results."
 msgstr ""
 
 msgid "SecurityReports|Oops, something doesn't seem right."
@@ -61619,23 +61569,6 @@ msgid "SecurityReports|scanned resources"
 msgstr ""
 
 msgid "SecurityReports|security scanning prerequisites"
-msgstr ""
-
-msgid "SecurityTrackedRefs|Remove ref tracking"
-msgstr ""
-
-msgid "SecurityTrackedRefs|branch"
-msgstr ""
-
-msgid "SecurityTrackedRefs|default"
-msgstr ""
-
-msgid "SecurityTrackedRefs|open vulnerability"
-msgid_plural "SecurityTrackedRefs|open vulnerabilities"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "SecurityTrackedRefs|tag"
 msgstr ""
 
 msgid "SecurityTraining|Enable security training to learn how to fix vulnerabilities. View security training from selected educational providers relevant to the detected vulnerability."
@@ -66640,6 +66573,9 @@ msgstr ""
 msgid "The project-group link could not be removed."
 msgstr ""
 
+msgid "The provided params did not update the note."
+msgstr ""
+
 msgid "The related CI build failed."
 msgstr ""
 
@@ -69376,13 +69312,7 @@ msgstr ""
 msgid "Track important events in your project."
 msgstr ""
 
-msgid "Track new ref"
-msgstr ""
-
 msgid "Track time with quick actions"
-msgstr ""
-
-msgid "Track vulnerabilities in up to 16 refs (branches or tags). The default branch is tracked by default on the Security Dashboard and Vulnerability report and cannot be removed."
 msgstr ""
 
 msgid "Tracking"
@@ -69521,9 +69451,6 @@ msgid "TrialWidget|Ultimate with GitLab Duo Enterprise Trial"
 msgstr ""
 
 msgid "TrialWidget|Upgrade"
-msgstr ""
-
-msgid "TrialWidget|Upgrade to keep your Premium features"
 msgstr ""
 
 msgid "TrialWidget|Your trial of GitLab Duo Enterprise has ended"
@@ -70501,9 +70428,6 @@ msgstr[1] ""
 msgid "UsageBilling|Action"
 msgstr ""
 
-msgid "UsageBilling|Allocation used"
-msgstr ""
-
 msgid "UsageBilling|An error occurred while fetching data"
 msgstr ""
 
@@ -70540,6 +70464,9 @@ msgstr ""
 msgid "UsageBilling|GitLab Credits - One-Time Waiver"
 msgstr ""
 
+msgid "UsageBilling|Included used"
+msgstr ""
+
 msgid "UsageBilling|Increase monthly commitment"
 msgstr ""
 
@@ -70570,9 +70497,6 @@ msgstr ""
 msgid "UsageBilling|Peak daily use"
 msgstr ""
 
-msgid "UsageBilling|Pool used"
-msgstr ""
-
 msgid "UsageBilling|Purchase monthly commitment"
 msgstr ""
 
@@ -70592,6 +70516,17 @@ msgid "UsageBilling|Usage trend"
 msgstr ""
 
 msgid "UsageBilling|Used this billing period"
+msgstr ""
+
+msgid "UsageBilling|total users (active users)"
+msgstr ""
+
+msgid "UsageBilling|user is blocked"
+msgid_plural "UsageBilling|users are blocked"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "UsageBilling|users using included GitLab Credits"
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
@@ -74334,9 +74269,6 @@ msgid "When using the %{code_open}http://%{code_close} or %{code_open}https://%{
 msgstr ""
 
 msgid "When using the %{code_open}ssh://%{code_close} protocol, please use the following format: %{code_open}ssh://username@example.com/group/project.git%{code_close}."
-msgstr ""
-
-msgid "When you remove tracking of a ref, GitLab deletes any vulnerabilities associated with that ref. You have the option to archive them before their deletion."
 msgstr ""
 
 msgid "When you transfer your project to a group, you can easily manage multiple projects, view usage quotas for storage, compute minutes, and users, and start a trial or upgrade to a paid tier."
@@ -78792,6 +78724,9 @@ msgid "estimateCommand|%{slash_command} overwrites the total estimated time."
 msgstr ""
 
 msgid "event"
+msgstr ""
+
+msgid "exactly one of %{parent_types} is required"
 msgstr ""
 
 msgid "example-branch-name"

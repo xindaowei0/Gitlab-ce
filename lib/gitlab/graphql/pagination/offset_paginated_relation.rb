@@ -7,11 +7,19 @@ module Gitlab
     module Pagination
       class OffsetPaginatedRelation < SimpleDelegator
         def preload(...)
-          self.class.new(super)
+          if Feature.enabled?(:fix_graphql_offset_pagination_preloads, Feature.current_request)
+            self.class.new(super)
+          else
+            super
+          end
         end
 
         def includes(...)
-          self.class.new(super)
+          if Feature.enabled?(:fix_graphql_offset_pagination_preloads, Feature.current_request)
+            self.class.new(super)
+          else
+            super
+          end
         end
       end
     end
