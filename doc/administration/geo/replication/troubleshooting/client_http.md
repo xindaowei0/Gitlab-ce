@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting Geo client and HTTP response code errors
@@ -81,11 +81,11 @@ and changing the `8k` size, for example by doubling it to `16k`.
 If using a load balancer, ensure that the load balancer's URL is set as the `external_url` in the
 `/etc/gitlab/gitlab.rb` of the nodes behind the load balancer.
 
-On the primary site, go to **Admin** > **Geo** > **Settings** and find the **Allowed Geo IP** field. Ensure the IP address of the secondary site is listed.
+On the primary site, go to **Admin > Geo > Settings** and find the **Allowed Geo IP** field. Ensure the IP address of the secondary site is listed.
 
 ### Primary site returns 500 error when accessing `/admin/geo/replication/projects`
 
-Navigating to **Admin** > **Geo** > **Replication** (or `/admin/geo/replication/projects`) on a primary Geo site, shows a 500 error, while that same link on the secondary works fine. The primary's `production.log` has a similar entry to the following:
+Navigating to **Admin > Geo > Replication** (or `/admin/geo/replication/projects`) on a primary Geo site, shows a 500 error, while that same link on the secondary works fine. The primary's `production.log` has a similar entry to the following:
 
 ```plaintext
 Geo::TrackingBase::SecondaryNotConfigured: Geo secondary database is not configured
@@ -98,7 +98,7 @@ On a Geo primary site this error can be ignored.
 
 This happens because GitLab is attempting to display registries from the [Geo tracking database](../../_index.md#geo-tracking-database) which doesn't exist on the primary site (only the original projects exist on the primary; no replicated projects are present, therefore no tracking database exists).
 
-### Secondary site returns 400 error `Request header or cookie too large`
+### Secondary site returns 400 error "Request header or cookie too large"
 
 This error can happen when the internal URL of the primary site is incorrect.
 

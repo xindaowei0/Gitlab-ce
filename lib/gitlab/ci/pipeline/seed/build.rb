@@ -67,6 +67,7 @@ module Gitlab
           def attributes
             @seed_attributes
               .deep_merge(pipeline_attributes)
+              .deep_merge(metadata_attributes)
               .deep_merge(rules_attributes)
               .deep_merge(allow_failure_criteria_attributes)
               .deep_merge(@cache.cache_attributes)
@@ -167,6 +168,12 @@ module Gitlab
             }
           end
 
+          def metadata_attributes
+            return {} unless can_write_metadata?
+
+            { metadata_attributes: { partition_id: @pipeline.partition_id } }
+          end
+
           # Scoped user is present when the user creating the pipeline supports composite identity.
           # For example: a service account like GitLab Duo. The scoped user is used to further restrict
           # the permissions of the CI job token associated to the `job.user`.
@@ -175,7 +182,13 @@ module Gitlab
 
             return {} unless user_identity&.composite? && user_identity.linked?
 
-            { scoped_user_id: user_identity.scoped_user.id }
+            attrs = { scoped_user_id: user_identity.scoped_user.id }
+
+            if Feature.enabled?(:stop_writing_builds_metadata, @pipeline.project)
+              attrs
+            else
+              attrs.merge(options: attrs)
+            end
           end
 
           def rules_attributes
@@ -232,6 +245,8 @@ module Gitlab
           end
 
           def apply_job_definition_attributes(attrs)
+            return attrs if ::Feature.disabled?(:write_to_new_ci_destinations, @pipeline.project)
+
             attrs.merge(temp_job_definition: build_temp_job_definition(attrs))
           end
 
@@ -254,8 +269,15 @@ module Gitlab
           end
 
           def remove_ci_builds_metadata_attributes(attrs)
+            return attrs if can_write_metadata?
+
             attrs.except(*::Ci::JobDefinition::CONFIG_ATTRIBUTES_FROM_METADATA)
           end
+
+          def can_write_metadata?
+            Feature.disabled?(:stop_writing_builds_metadata, @pipeline.project)
+          end
+          strong_memoize_attr :can_write_metadata?
         end
       end
     end

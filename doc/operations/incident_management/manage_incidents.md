@@ -2,7 +2,6 @@
 stage: Analytics
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Create, assign, update, and resolve incidents in GitLab, and change escalation policies.
 title: Manage incidents
 ---
 
@@ -37,7 +36,7 @@ You can create an incident manually or automatically.
 To add an incident to an [iteration](../../user/group/iterations/_index.md):
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues** or **Monitor** > **Incidents**, then select your incident to view it.
+1. Select **Plan > Issues** or **Monitor > Incidents**, then select your incident to view it.
 1. On the right sidebar, in the **Iteration** section, select **Edit**.
 1. From the dropdown list, select the iteration to add this incident to.
 1. Select any area outside the dropdown list.
@@ -53,7 +52,7 @@ Prerequisites:
 To create an incident from the **Incidents** page:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Incidents**.
+1. Select **Monitor > Incidents**.
 1. Select **Create incident**.
 
 ### From the Issues page
@@ -65,7 +64,7 @@ Prerequisites:
 To create an incident from the **Issues** page:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, and select **New issue**.
+1. Select **Plan > Issues**, and select **New issue**.
 1. From the **Type** dropdown list, select **Incident**. Only fields relevant to
    incidents are available on the page.
 1. Select **Create issue**.
@@ -82,7 +81,7 @@ Prerequisites:
 To create an incident from an alert:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Alerts**.
+1. Select **Monitor > Alerts**.
 1. Select your desired alert.
 1. Select **Create incident**.
 
@@ -123,7 +122,7 @@ Prerequisites:
 To set up a webhook with PagerDuty:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Monitor**
+1. Select **Settings > Monitor**
 1. Expand **Incidents**.
 1. Select the **PagerDuty integration** tab.
 1. Turn on the **Active** toggle.
@@ -139,7 +138,7 @@ check if a GitLab incident is created from the incident.
 To view a list of the [incidents](incidents.md#incidents-list):
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Incidents**.
+1. Select **Monitor > Incidents**.
 
 To view an incident's [details page](incidents.md#incident-details), select it from the list.
 
@@ -281,7 +280,7 @@ Prerequisites:
 To configure the setting:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Monitor**.
+1. Select **Settings > Monitor**.
 1. Expand the **Incidents** section.
 1. Select the **Automatically close associated incident** checkbox.
 1. Select **Save changes**.

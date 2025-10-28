@@ -73,7 +73,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
         'description' => work_item.description,
         'id' => work_item.to_gid.to_s,
         'iid' => work_item.iid.to_s,
-        'webPath' => Gitlab::UrlBuilder.build(work_item, only_path: true).to_s,
         'lockVersion' => work_item.lock_version,
         'state' => "OPEN",
         'title' => work_item.title,
@@ -1434,7 +1433,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
             )
           end
 
-          it 'prevents N+1 queries', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/565915' do
+          it 'prevents N+1 queries' do
             post_graphql(query, current_user: current_user) # warm up
 
             control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
@@ -1530,8 +1529,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
             )
           end
 
-          it 'avoids N + 1 queries', :use_sql_query_cache,
-            quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/463450' do
+          it 'avoids N + 1 queries', :use_sql_query_cache do
             # warm-up already done in the before block
             control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
               post_graphql(query, current_user: current_user)
