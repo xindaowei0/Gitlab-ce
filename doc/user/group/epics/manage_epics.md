@@ -159,7 +159,7 @@ When bulk editing epics in a group, you can edit the following attributes:
 - [Confidentiality](#make-an-epic-confidential)
 - [Parent](#add-a-parent-epic-to-an-epic)
 
-## Prevent truncating descriptions with **Read more**
+## Prevent truncating descriptions with "Read more"
 
 {{< history >}}
 
@@ -426,7 +426,7 @@ To configure epic display preferences:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Plan** > **Epics**.
-1. In the upper-right corner, select **Display options** ({{< icon name="preferences" >}}).
+1. In the top right corner, select **Display options** ({{< icon name="preferences" >}}).
 1. Under **Fields**, turn on or turn off the metadata you want to display:
    - **Assignee**: Who the epic is assigned to.
    - **Labels**: Epic labels.
@@ -447,9 +447,15 @@ To configure epic display preferences:
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464698) in GitLab 17.4 [with a flag](../../../administration/feature_flags/_index.md) named `work_item_view_for_issues`. Enabled by default.
 - Toggling between drawer and full page view [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/536620) in GitLab 18.2.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/500367) in GitLab 18.6. Feature flag `epics_list_drawer` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 When you select an epic from the Epics page or an epic board, it opens in a drawer.
 You can then view and edit its details without losing context of the epic list or board.
@@ -468,7 +474,7 @@ To open an epic in the full page view:
 - Open the epic in a new tab. From the list of epics, either:
   - Right-click the epic and open it in a new browser tab.
   - Hold <kbd>Command</kbd> or <kbd>Control</kbd> and select the epic.
-- Select an epic, and from the drawer, in the upper-left corner, select **Open in full page** ({{< icon name="maximize" >}}).
+- Select an epic, and from the drawer, in the top-left corner, select **Open in full page** ({{< icon name="maximize" >}}).
 
 #### Set preference whether to open epics in a drawer
 
@@ -476,7 +482,7 @@ To configure how epics open on the Epics page:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Plan** > **Epics**.
-1. In the upper-right corner, select **Display options** ({{< icon name="preferences" >}}).
+1. In the top right corner, select **Display options** ({{< icon name="preferences" >}}).
 1. Toggle **Open items in side panel**:
    - **On** (default): Epics open in a drawer overlay.
    - **Off**: Epics open in a full page view.

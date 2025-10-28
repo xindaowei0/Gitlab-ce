@@ -210,7 +210,6 @@ export default {
     'autocompleteAwardEmojisPath',
     'canBulkUpdate',
     'canBulkEditEpics',
-    'canCreateProjects',
     'canCreateWorkItem',
     'hasBlockedIssuesFeature',
     'hasEpicsFeature',
@@ -367,13 +366,13 @@ export default {
         return this.queryVariables;
       },
       update(data) {
-        return data?.[this.namespace].workItemStateCounts ?? {};
+        return data?.[this.namespace]?.workItemStateCounts ?? {};
       },
       skip() {
         return isEmpty(this.pageParams);
       },
       result({ data }) {
-        const { all } = data?.[this.namespace].workItemStateCounts ?? {};
+        const { all } = data?.[this.namespace]?.workItemStateCounts ?? {};
 
         if (!this.isInitialLoadComplete) {
           this.hasAnyIssues = Boolean(all);
@@ -445,7 +444,19 @@ export default {
       });
     },
     workItemDrawerEnabled() {
-      return this.displaySettings.commonPreferences?.shouldOpenItemsInSidePanel ?? true;
+      const shouldOpenItemsInSidePanel =
+        this.displaySettings.commonPreferences?.shouldOpenItemsInSidePanel ?? true;
+      if (!shouldOpenItemsInSidePanel) return false;
+
+      if (this.glFeatures.workItemViewForIssues) {
+        return shouldOpenItemsInSidePanel;
+      }
+
+      if (this.isEpicsList) {
+        return this.glFeatures?.epicsListDrawer && shouldOpenItemsInSidePanel;
+      }
+
+      return this.glFeatures?.issuesListDrawer && shouldOpenItemsInSidePanel;
     },
     isEpicsList() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;

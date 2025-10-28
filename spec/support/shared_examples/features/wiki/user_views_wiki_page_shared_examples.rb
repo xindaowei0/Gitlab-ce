@@ -60,9 +60,6 @@ RSpec.shared_examples 'User views a wiki page' do
 
     it 'shows an old version of a page', :js do
       expect(page).to have_current_path(%r{one/two/three-test})
-
-      click_button('Toggle sidebar') if Users::ProjectStudio.enabled_for_user?(user)
-
       expect(find('.wiki-pages')).to have_content('three')
 
       first(:link, text: 'three').click
@@ -95,7 +92,6 @@ RSpec.shared_examples 'User views a wiki page' do
   context 'when a page does not have history' do
     before do
       visit(wiki_page_path(wiki, wiki_page))
-      click_button('Toggle sidebar') if Users::ProjectStudio.enabled_for_user?(user)
     end
 
     it 'shows all the pages' do
@@ -110,8 +106,6 @@ RSpec.shared_examples 'User views a wiki page' do
         expect(page).to have_xpath("//img[@src='#{wiki.wiki_base_path}/#{path}']")
         expect(page).to have_link('image', href: "#{wiki.wiki_base_path}/#{path}")
 
-        find('.js-sidebar-wiki-toggle-close').click if Users::ProjectStudio.enabled_for_user?(user)
-
         click_on('image')
 
         expect(page).to have_current_path(%r{wikis/#{path}})
@@ -120,7 +114,7 @@ RSpec.shared_examples 'User views a wiki page' do
 
     it 'shows the page doesn\'t exist if file does not exist' do
       expect(page).to have_link('image', href: "#{wiki.wiki_base_path}/#{path}")
-      find('.js-sidebar-wiki-toggle-close').click if Users::ProjectStudio.enabled_for_user?(user)
+
       click_on('image')
 
       expect(page).to have_current_path(%r{wikis/#{path}})
@@ -228,8 +222,6 @@ RSpec.shared_examples 'User views a wiki page' do
     it 'preserves the special characters' do
       visit(wiki_page_path(wiki, wiki_page))
 
-      click_button('Toggle sidebar') if Users::ProjectStudio.enabled_for_user?(user)
-
       expect(page).to have_css('[data-testid="page-heading"]', text: title)
       expect(page).to have_css('.wiki-pages li', text: title)
     end
@@ -269,8 +261,6 @@ RSpec.shared_examples 'User views a wiki page' do
 
     it 'displays the table of contents for the page' do
       visit(wiki_page_path(wiki, wiki_page))
-
-      click_button('Toggle sidebar') if Users::ProjectStudio.enabled_for_user?(user)
 
       within '.js-wiki-toc' do
         expect(page).to have_content('On this page')

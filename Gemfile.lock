@@ -1,3 +1,22 @@
+GIT
+  remote: https://gitlab.com/gitlab-org/ruby/gems/gitlab_quality-test_tooling.git
+  revision: 40cf6228a1d64242750124f9db9c708d99d559c7
+  branch: simplify-test-coverage-interface
+  specs:
+    gitlab_quality-test_tooling (2.24.1)
+      activesupport (>= 7.0, < 7.3)
+      amatch (~> 0.4.1)
+      fog-google (~> 1.24, >= 1.24.1)
+      gitlab (>= 4.19, < 7.0)
+      http (~> 5.0)
+      influxdb-client (~> 3.1)
+      nokogiri (~> 1.10)
+      parallel (>= 1, < 2)
+      rainbow (>= 3, < 4)
+      rspec-parameterized (>= 1.0, < 3.0)
+      table_print (= 1.5.7)
+      zeitwerk (>= 2, < 3)
+
 PATH
   remote: gems/activerecord-gitlab
   specs:
@@ -87,6 +106,7 @@ PATH
       httparty (~> 0.21)
       ipaddress (~> 0.8.3)
       net-http (= 0.6.0)
+      railties (~> 7)
 
 PATH
   remote: gems/gitlab-rspec_flaky
@@ -746,7 +766,7 @@ GEM
       terminal-table (>= 1.5.1)
     gitlab-chronic (0.10.6)
       numerizer (~> 0.2)
-    gitlab-cloud-connector (1.35.0)
+    gitlab-cloud-connector (1.33.0)
       activesupport (~> 7.0)
       jwt (~> 2.9)
     gitlab-crystalball (1.1.1)
@@ -772,7 +792,7 @@ GEM
       rb_sys (~> 0.9.109)
     gitlab-kas-grpc (18.5.0.pre.rc4)
       grpc (~> 1.0)
-    gitlab-labkit (0.42.1)
+    gitlab-labkit (0.42.0)
       actionpack (>= 5.0.0, < 8.1.0)
       activesupport (>= 5.0.0, < 8.1.0)
       google-protobuf (~> 3)
@@ -825,19 +845,6 @@ GEM
       omniauth (>= 1.3, < 3)
       pyu-ruby-sasl (>= 0.0.3.3, < 0.1)
       rubyntlm (~> 0.5)
-    gitlab_quality-test_tooling (2.23.0)
-      activesupport (>= 7.0, < 7.3)
-      amatch (~> 0.4.1)
-      fog-google (~> 1.24, >= 1.24.1)
-      gitlab (>= 4.19, < 7.0)
-      http (~> 5.0)
-      influxdb-client (~> 3.1)
-      nokogiri (~> 1.10)
-      parallel (>= 1, < 2)
-      rainbow (>= 3, < 4)
-      rspec-parameterized (>= 1.0, < 3.0)
-      table_print (= 1.5.7)
-      zeitwerk (>= 2, < 3)
     globalid (1.1.0)
       activesupport (>= 5.0)
     gon (6.5.0)
@@ -869,7 +876,7 @@ GEM
       retriable (>= 2.0, < 4.a)
     google-apis-dns_v1 (0.36.0)
       google-apis-core (>= 0.11.0, < 2.a)
-    google-apis-iam_v1 (0.79.0)
+    google-apis-iam_v1 (0.73.0)
       google-apis-core (>= 0.15.0, < 2.a)
     google-apis-iamcredentials_v1 (0.24.0)
       google-apis-core (>= 0.15.0, < 2.a)
@@ -1189,8 +1196,7 @@ GEM
       zeitwerk (~> 2.5)
     lru_redux (1.1.0)
     lumberjack (1.2.7)
-    mail (2.9.0)
-      logger
+    mail (2.8.1)
       mini_mime (>= 0.1.1)
       net-imap
       net-pop
@@ -1345,7 +1351,7 @@ GEM
     opensearch-ruby (3.4.0)
       faraday (>= 1.0, < 3)
       multi_json (>= 1.0)
-    openssl (3.3.2)
+    openssl (3.3.1)
     openssl-signature_algorithm (1.3.0)
       openssl (> 2.0)
     opentelemetry-api (1.2.5)
@@ -1549,10 +1555,10 @@ GEM
     pyu-ruby-sasl (0.0.3.3)
     raabro (1.4.0)
     racc (1.8.1)
-    rack (2.2.20)
+    rack (2.2.18)
     rack-accept (0.4.5)
       rack (>= 0.4)
-    rack-attack (6.8.0)
+    rack-attack (6.7.0)
       rack (>= 1.0, < 4)
     rack-cors (2.0.2)
       rack (>= 2.0.0)
@@ -2180,7 +2186,7 @@ DEPENDENCIES
   gitlab-active-context!
   gitlab-backup-cli!
   gitlab-chronic (~> 0.10.5)
-  gitlab-cloud-connector (~> 1.35)
+  gitlab-cloud-connector (~> 1.26)
   gitlab-crystalball (~> 1.1.0)
   gitlab-dangerfiles (~> 4.10.0)
   gitlab-duo-workflow-service-client (~> 0.6)!
@@ -2209,7 +2215,7 @@ DEPENDENCIES
   gitlab-utils!
   gitlab_chronic_duration (~> 0.12)
   gitlab_omniauth-ldap (~> 2.3.0)
-  gitlab_quality-test_tooling (~> 2.23.0)
+  gitlab_quality-test_tooling!
   gon (~> 6.5.0)
   google-apis-androidpublisher_v3 (~> 0.86.0)
   google-apis-cloudbilling_v1 (~> 0.22.0)
@@ -2218,7 +2224,7 @@ DEPENDENCIES
   google-apis-container_v1 (~> 0.100.0)
   google-apis-container_v1beta1 (~> 0.91.0)
   google-apis-core (~> 0.18.0, >= 0.18.0)
-  google-apis-iam_v1 (~> 0.79.0)
+  google-apis-iam_v1 (~> 0.73.0)
   google-apis-serviceusage_v1 (~> 0.28.0)
   google-apis-sqladmin_v1beta4 (~> 0.41.0)
   google-apis-storage_v1 (~> 0.29)
@@ -2276,7 +2282,7 @@ DEPENDENCIES
   loofah (~> 2.24.0)
   lookbook (~> 2.3)
   lru_redux
-  mail (= 2.9.0)
+  mail (= 2.8.1)
   mail-smtp_pool (~> 0.1.0)!
   marcel (~> 1.0.4)
   marginalia (~> 1.11.1)
@@ -2356,7 +2362,7 @@ DEPENDENCIES
   pry-shell (~> 0.6.4)
   puma (= 6.6.1)
   rack (~> 2.2.9)
-  rack-attack (~> 6.8.0)
+  rack-attack (~> 6.7.0)
   rack-cors (~> 2.0.1)
   rack-oauth2 (~> 2.2.1)
   rack-proxy (~> 0.7.7)

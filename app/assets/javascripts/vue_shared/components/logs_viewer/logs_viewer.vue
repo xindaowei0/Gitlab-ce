@@ -57,7 +57,7 @@ export default {
 
           const el = document.getElementById(lineIdToScroll);
           if (el) {
-            scrollToElement(el, { behavior: 'auto' });
+            scrollToElement(el, { duration: 0 });
             if (!this.isFollowing) {
               unwatch();
             }

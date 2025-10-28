@@ -375,7 +375,7 @@ export default {
         contentElement &&
         isElementStuck(this.$refs.header.$el)
       ) {
-        scrollToElement(contentElement, { behavior: 'auto' });
+        scrollToElement(contentElement, { duration: 0 });
       }
 
       if (!this.hasDiff && !collapsingNow && this.file?.viewer?.expandable) {

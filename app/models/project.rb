@@ -1015,7 +1015,7 @@ class Project < ApplicationRecord
   end
 
   def self.with_web_entity_associations
-    preload(:project_feature, :route, :creator, group: :parent, namespace: [:route, :owner, :namespace_settings, :namespace_settings_with_ancestors_inherited_settings])
+    preload(:project_feature, :route, :creator, group: :parent, namespace: [:route, :owner])
   end
 
   def self.with_slack_application_disabled
@@ -1305,14 +1305,6 @@ class Project < ApplicationRecord
 
     def project_namespace_for(id:)
       find_by(id: id)&.project_namespace
-    end
-
-    def group_by_namespace_traversal_ids(project_batch)
-      by_ids(project_batch)
-        .with_namespace
-        .pluck(:id, 'namespaces.traversal_ids')
-        .group_by(&:last)
-        .transform_values { |projects| projects.map(&:first) }
     end
   end
 
@@ -2082,7 +2074,12 @@ class Project < ApplicationRecord
 
   # rubocop: disable CodeReuse/ServiceClass
   def create_labels
-    Label.templates.for_organization(organization).each do |label|
+    label_scope = Label.templates
+    if Feature.enabled?(:template_labels_scoped_by_org, :instance)
+      label_scope = label_scope.for_organization(organization)
+    end
+
+    label_scope.each do |label|
       # slice on column_names to ensure an added DB column will not break a mixed deployment
       params = label.attributes
                     .slice(*Label.column_names)
@@ -3016,10 +3013,8 @@ class Project < ApplicationRecord
     super && !self_deletion_scheduled?
   end
 
-  alias_method :self_archived?, :archived
-
   def self_or_ancestors_archived?
-    self_archived? || namespace.self_or_ancestors_archived?
+    archived? || namespace.self_or_ancestors_archived?
   end
 
   def ancestors_archived?
@@ -3514,12 +3509,6 @@ class Project < ApplicationRecord
 
   def allow_iframes_in_markdown_feature_flag_enabled?
     group&.allow_iframes_in_markdown_feature_flag_enabled? || Feature.enabled?(:allow_iframes_in_markdown, self, type: :wip)
-  end
-
-  def work_items_consolidated_list_enabled?
-    # work_item_planning_view is the feature flag used to determine whether the consolidated list is enabled or not
-    # The global check is required for projects which do not have an associated group (i.e. from a user namespace)
-    group&.work_items_consolidated_list_enabled? || Feature.enabled?(:work_item_planning_view, type: :wip)
   end
 
   def enqueue_record_project_target_platforms

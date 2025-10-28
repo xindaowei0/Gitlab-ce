@@ -26,9 +26,6 @@ This file is where you define the CI/CD jobs that make up your pipeline.
 When you are editing your `.gitlab-ci.yml` file, you can validate it with the
 [CI Lint](lint.md) tool.
 
-GitLab CI/CD configuration uses YAML formatting, so the order of keywords is not important
-unless otherwise specified.
-
 Use [CI/CD expressions](expressions.md) for more dynamic pipeline configuration options.
 
 <!--
@@ -87,7 +84,6 @@ A GitLab CI/CD pipeline configuration includes:
   | [`secrets`](#secrets)                         | The CI/CD secrets the job needs. |
   | [`services`](#services)                       | Use Docker services images. |
   | [`stage`](#stage)                             | Defines a job stage. |
-  | [`start_in`](#start_in)                       | Delay job execution for a specified duration. Requires `when: delayed`. |
   | [`tags`](#tags)                               | List of tags that are used to select a runner. |
   | [`timeout`](#timeout)                         | Define a custom job-level timeout that takes precedence over the project-wide setting. |
   | [`trigger`](#trigger)                         | Defines a downstream pipeline trigger. |
@@ -114,17 +110,15 @@ or import additional pipeline configuration.
 {{< /history >}}
 
 You can set global defaults for some keywords. Each default keyword is copied to every job
-that doesn't already have it defined.
-
-Default configuration does not merge with job configuration. If the job already has a keyword defined,
-the job keyword takes precedence and the default configuration for that keyword is not used.
+that doesn't already have it defined. If the job already has a keyword defined, that default
+is not used.
 
 **Keyword type**: Global keyword.
 
 **Supported values**: These keywords can have custom defaults:
 
 - [`after_script`](#after_script)
-- [`artifacts`](#artifacts)
+- [`artifacts`](#artifacts), though due to [issue 404563](https://gitlab.com/gitlab-org/gitlab/-/issues/404563), the nested keyword `artifacts:expire_in` has no effect.
 - [`before_script`](#before_script)
 - [`cache`](#cache)
 - [`hooks`](#hooks)
@@ -1230,10 +1224,6 @@ Use `after_script` to define an array of commands to run last, after a job's `be
 - The job is canceled while the `before_script` or `script` sections are still running.
 - The job fails with failure type of `script_failure`, but not [other failure types](#retrywhen).
 
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:after_script`](#default) defined, and the job also has `after_script`,
-the job configuration takes precedence and the default configuration is not used.
-
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
@@ -1455,10 +1445,6 @@ artifacts from the jobs defined in the `needs` configuration.
 
 Job artifacts are only collected for successful jobs by default, and
 artifacts are restored after [caches](#cache).
-
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:artifacts`](#default) defined, and the job also has `artifacts`,
-the job configuration takes precedence and the default configuration is not used.
 
 [Read more about artifacts](../jobs/job_artifacts.md).
 
@@ -1889,9 +1875,6 @@ job:
 
 - [Use `before_script` with `default`](script.md#set-a-default-before_script-or-after_script-for-all-jobs)
   to define a default array of commands that should run before the `script` commands in all jobs.
-  - Job configuration and default configuration does not merge together.
-    If the pipeline has [`default:before_script`](#default) defined, and the job also has `before_script`,
-    the job configuration takes precedence and the default configuration is not used.
 - You can [ignore non-zero exit codes](script.md#ignore-non-zero-exit-codes).
 - [Use color codes with `before_script`](script.md#add-color-codes-to-script-output)
   to make job logs easier to review.
@@ -1925,10 +1908,6 @@ for example to override:
 
 - A default cache defined with [`default`](#default).
 - The configuration for a job added with [`include`](#include).
-
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:cache`](#default) defined, and the job also has `cache`,
-the job configuration takes precedence and the default configuration is not used.
 
 For more information about caches, see [Caching in GitLab CI/CD](../caching/_index.md).
 
@@ -2935,10 +2914,6 @@ rubocop:
 Use `hooks` to specify lists of commands to execute on the runner
 at certain stages of job execution, like before retrieving the Git repository.
 
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:hooks`](#default) defined, and the job also has `hooks`,
-the job configuration takes precedence and the default configuration is not used.
-
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
@@ -3042,10 +3017,6 @@ job_with_workload_identity:
 Use `id_tokens` to create [ID tokens](../secrets/id_token_authentication.md) to authenticate with third party services. All
 JWTs created this way support OIDC authentication. The required `aud` sub-keyword is used to configure the `aud` claim for the JWT.
 
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:id_tokens`](#default) defined, and the job also has `id_tokens`,
-the job configuration takes precedence and the default configuration is not used.
-
 **Supported values**:
 
 - Token names with their `aud` claims. `aud` supports:
@@ -3083,10 +3054,6 @@ job_with_id_tokens:
 ### `image`
 
 Use `image` to specify a Docker image that the job runs in.
-
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:image`](#default) defined, and the job also has `image`,
-the job configuration takes precedence and the default configuration is not used.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -4941,11 +4908,6 @@ In this example:
 - Glob patterns are interpreted with Ruby's [`File.fnmatch`](https://docs.ruby-lang.org/en/master/File.html#method-c-fnmatch)
   with the [flags](https://docs.ruby-lang.org/en/master/File/Constants.html#module-File::Constants-label-Filename+Globbing+Constants+-28File-3A-3AFNM_-2A-29)
   `File::FNM_PATHNAME | File::FNM_DOTMATCH | File::FNM_EXTGLOB`.
-- For performance reasons, GitLab performs a maximum of 50,000 checks against
-  `changes` patterns or file paths. After the 50,000th check, rules with patterned
-  globs always match. In other words, the `changes` rule always assumes a match when
-  more than 50,000 files changed, or if there are fewer than 50,000 changed files but
-  the `changes` rules are checked more than 50,000 times.
 - A maximum of 50 patterns or file paths can be defined per `rules:changes` section.
 - `changes` resolves to `true` if any of the matching files are changed (an `OR` operation).
 - For additional examples, see [Specify when jobs run with `rules`](../jobs/job_rules.md).
@@ -5743,10 +5705,6 @@ job:
 Use `services` to specify any additional Docker images that your scripts require to run successfully. The [`services` image](../services/_index.md) is linked
 to the image specified in the [`image`](#image) keyword.
 
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:services`](#default) defined, and the job also has `services`,
-the job configuration takes precedence and the default configuration is not used.
-
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
@@ -6080,10 +6038,6 @@ available for the project.
 When you register a runner, you can specify the runner's tags, for
 example `ruby`, `postgres`, or `development`. To pick up and run a job, a runner must
 be assigned every tag listed in the job.
-
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:tags`](#default) defined, and the job also has `tags`,
-the job configuration takes precedence and the default configuration is not used.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -6614,51 +6568,6 @@ stop_production:
   when: manual
   manual_confirmation: "Are you sure you want to stop the production environment?"
 ```
-
----
-
-### `start_in`
-
-Use `start_in` to delay the execution of a job for a specified duration after the job is created.
-You must configure `when: delayed` for the job.
-
-**Keyword type**: Job keyword. You can use it only as part of a job.
-
-**Possible inputs**: A period of time in seconds, minutes, or hours. Must be less than or equal to one week.
-Examples of valid values:
-
-- `'5'` (5 seconds)
-- `'10 seconds'`
-- `'30 minutes'`
-- `'1 hour'`
-- `'1 day'`
-
-**Example of `start_in`**:
-
-```yaml
-deploy_production:
-  stage: deploy
-  script:
-    - echo "Deploying to production"
-  when: delayed
-  start_in: 30 minutes
-```
-
-In this example, the `deploy_production` job starts 30 minutes after the previous stage completes.
-
-**Additional details**:
-
-- The timer starts when the job's stage begins, not when the previous job finishes.
-- To manually start a delayed job immediately, select **Play** ({{< icon name="play" >}}) in the pipeline view.
-- The minimum delay period is one second and the maximum delay is one week.
-- `start_in` only works when [`when`](#when) is set to `delayed`. If you use any other value for `when`, the configuration is invalid.
-  If a job uses `rules`, `start_in` and `when` must be defined in the `rules`, not at the job level.
-  Otherwise, you receive a validation error: `config key may not be used with 'rules': start_in`.
-- `start_in` is not supported with `workflow:rules`, but does not cause any syntax violation.
-
-**Related topics**:
-
-- [Run a job after a delay](../jobs/job_control.md#run-a-job-after-a-delay)
 
 ---
 

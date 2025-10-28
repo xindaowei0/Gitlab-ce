@@ -88,10 +88,15 @@ RSpec.configure do |config|
     GitlabQuality::TestTooling::TestMetricsExporter::Config.configure do |config|
       config.run_type = "backend-rspec-tests"
 
-      config.test_retried_proc = ->(_example) {
-        ENV["RSPEC_RETRY_PROCESS"] == "true"
+      config.test_retried_proc = ->(example) {
+        ENV["RSPEC_RETRY_PROCESS"] == "true" || example.metadata[:retry_attempts].to_i > 0
       }
 
+      config.extra_metadata_columns = [
+        "default_branch_pipeline Bool",
+        "default_branch_scheduled_pipeline Bool",
+        "merge_request_pipeline Bool"
+      ]
       config.custom_metrics_proc = ->(_example) {
         default_branch = ENV["CI_COMMIT_REF_NAME"] == ENV["CI_DEFAULT_BRANCH"]
         {

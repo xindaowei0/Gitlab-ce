@@ -29,8 +29,6 @@
   - 1
 - - admin_emails
   - 1
-- - ai_active_context_code_ad_hoc_indexing
-  - 1
 - - ai_active_context_code_mark_repository_as_ready_event
   - 1
 - - ai_active_context_code_process_pending_enabled_namespace_event
@@ -51,7 +49,11 @@
   - 1
 - - analytics_code_review_metrics
   - 1
+- - analytics_code_suggestions_events_backfill
+  - 1
 - - analytics_devops_adoption_create_snapshot
+  - 1
+- - analytics_duo_chat_events_backfill
   - 1
 - - analytics_usage_trends_counter_job
   - 1
@@ -729,8 +731,6 @@
   - 1
 - - onboarding_progress_tracking
   - 1
-- - organizations_groups_transfer
-  - 1
 - - package_cleanup
   - 1
 - - package_metadata_global_advisory_scan
@@ -903,8 +903,6 @@
   - 1
 - - search_zoekt_force_update_overprovisioned_index_event
   - 1
-- - search_zoekt_group_archived_event
-  - 1
 - - search_zoekt_index_mark_as_pending_eviction_event
   - 1
 - - search_zoekt_index_marked_as_ready_event
@@ -1032,10 +1030,6 @@
 - - security_scan_result_policies_add_approvers_to_rules
   - 1
 - - security_scan_result_policies_cleanup_merge_request_violations
-  - 1
-- - security_scan_result_policies_create_project_warn_mode_audit_events
-  - 1
-- - security_scan_result_policies_create_warn_mode_audit_events
   - 1
 - - security_scan_result_policies_delete_scan_result_policy_reads
   - 1

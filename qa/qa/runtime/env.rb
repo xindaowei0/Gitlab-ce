@@ -501,7 +501,11 @@ module QA
       end
 
       def export_metrics?
-        enabled?(ENV['GLCI_EXPORT_TEST_METRICS'], default: false)
+        enabled?(ENV['QA_EXPORT_TEST_METRICS'], default: false)
+      end
+
+      def save_metrics_json?
+        enabled?(ENV['QA_SAVE_TEST_METRICS'], default: false)
       end
 
       def ee_license
