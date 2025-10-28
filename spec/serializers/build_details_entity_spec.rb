@@ -324,21 +324,20 @@ RSpec.describe BuildDetailsEntity, feature_category: :continuous_integration do
     describe 'metadata timeout fields' do
       subject(:metadata) { serialized_entity[:metadata] }
 
-      context 'when metadata exists' do
-        before do
-          create(:ci_build_metadata, build: build)
-        end
-
-        it 'returns default values' do
-          expect(metadata[:timeout_human_readable]).to be_nil
-          expect(metadata[:timeout_source]).to eq('unknown_timeout_source')
-        end
+      it 'returns default values' do
+        expect(metadata[:timeout_human_readable]).to be_nil
+        expect(metadata[:timeout_source]).to eq('unknown_timeout_source')
       end
 
       context 'when build.metadata does not exist' do
+        before do
+          build.metadata.delete
+          build.reload
+        end
+
         it 'returns nil values' do
           expect(metadata[:timeout_human_readable]).to be_nil
-          expect(metadata[:timeout_source]).to eq('unknown_timeout_source')
+          expect(metadata[:timeout_source]).to be_nil
         end
       end
 

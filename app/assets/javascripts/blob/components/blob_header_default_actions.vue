@@ -25,9 +25,6 @@ export default {
     canDownloadCode: {
       default: true,
     },
-    fileType: {
-      default: '',
-    },
   },
   props: {
     rawPath: {
@@ -92,12 +89,6 @@ export default {
         environmentName: this.environmentName,
       });
     },
-    isPdfFile() {
-      return this.fileType?.includes('pdf');
-    },
-    openInNewWindowUrl() {
-      return setUrlParams({ inline: true }, relativePathToAbsolute(this.rawPath, getBaseURL()));
-    },
   },
   methods: {
     onCopy() {
@@ -112,10 +103,7 @@ export default {
 };
 </script>
 <template>
-  <gl-button-group
-    class="gl-hidden @sm/panel:gl-inline-flex"
-    data-testid="default-actions-container"
-  >
+  <gl-button-group class="gl-hidden sm:gl-inline-flex" data-testid="default-actions-container">
     <gl-button
       v-if="!isEmpty && showCopyButton"
       v-gl-tooltip.hover
@@ -150,19 +138,6 @@ export default {
       data-testid="download-button"
       target="_blank"
       icon="download"
-      category="primary"
-      variant="default"
-    />
-    <gl-button
-      v-if="!isEmpty && isPdfFile"
-      v-gl-tooltip.hover
-      :aria-label="s__('BlobViewer|Open in a new window')"
-      :title="s__('BlobViewer|Open in a new window')"
-      :href="openInNewWindowUrl"
-      data-testid="open-new-window-button"
-      target="_blank"
-      rel="noopener noreferrer"
-      icon="external-link"
       category="primary"
       variant="default"
     />

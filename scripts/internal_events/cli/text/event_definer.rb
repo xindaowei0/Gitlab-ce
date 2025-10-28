@@ -110,7 +110,7 @@ module InternalEventsCli
       ADDITIONAL_PROPERTIES_INTRO = <<~TEXT.freeze
         #{format_info('ADDITIONAL PROPERTIES')}
         Describe any related attributes or information which should be tracked when the event occurs. This enables extra capabilities:
-          - Service Ping: define metrics filtered to a specific subset of events
+          - Service Ping: define metrics filtered to a specific subset of events (built-in properties only)
           - Snowflake: view/sort/group individual events from GitLab.com
 
         BUILT-IN PROPERTIES (recommended)
@@ -125,7 +125,8 @@ module InternalEventsCli
           Description: Status of merge request after update (one of opened, merged, closed)
 
         CUSTOM PROPERTIES (as-needed)
-        If the built-in properties are not suitable or descriptive, properties of any name can be provided.
+        When the built-in properties are insufficient, properties of any name can be provided.
+        This option becomes available after both property and label are defined, or after value is defined.
 
         WARNING: Make sure the additional properties don’t contain any sensitive information, like customer data or PII.
         For more information, see the Data Classification Standard at https://about.gitlab.com/handbook/security/data-classification-standard/
@@ -139,26 +140,6 @@ module InternalEventsCli
         - property#{' '}
         - label
         - value
-
-      TEXT
-
-      CLASSIFICATION_INTRO = <<~TEXT.freeze
-        #{format_info('EVENT CLASSIFICATION')}
-
-        The classification field is used to categorize events based on their data handling requirements.
-        Currently, the only supported classification is "duo" for AI and Duo-related features.
-
-        #{format_info('WHEN TO USE "classification: duo":')}
-        - Events related to GitLab Duo features (Duo Agent Platform, Code Suggestions, Duo Chat, etc.)
-        - AI-powered functionality and interactions
-        - Events owned by an AI Engineering product group such as duo_chat, ai_framework or duo_agent_framework
-
-        #{format_info('WHEN NOT TO USE "classification: duo":')}
-        - GitLab features unrelated to Duo or AI
-
-        Events with "classification: duo" are treated as operational data with specific data handling requirements.
-
-        Learn more: https://docs.gitlab.com/development/internal_analytics/internal_event_instrumentation/duo_classification/
 
       TEXT
     end

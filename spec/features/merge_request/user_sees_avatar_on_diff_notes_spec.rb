@@ -91,7 +91,7 @@ RSpec.describe 'Merge request > User sees avatars on diff notes', :js, feature_c
         find_by_testid('file-tree-button').click
       end
 
-      it 'shows note avatar', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/5873' do
+      it 'shows note avatar' do
         page.within find_line(position.line_code(project.repository)) do
           find('.diff-notes-collapse').send_keys(:return)
 
@@ -99,8 +99,7 @@ RSpec.describe 'Merge request > User sees avatars on diff notes', :js, feature_c
         end
       end
 
-      it 'shows comment on note avatar',
-        quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/5932' do
+      it 'shows comment on note avatar' do
         page.within find_line(position.line_code(project.repository)) do
           find('.diff-notes-collapse').send_keys(:return)
           first('.js-diff-comment-avatar [data-testid="user-avatar-image"]').hover
@@ -109,8 +108,7 @@ RSpec.describe 'Merge request > User sees avatars on diff notes', :js, feature_c
         expect(page).to have_content "#{note.author.name}: #{note.note.truncate(17)}"
       end
 
-      it 'toggles comments when clicking avatar',
-        quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/4213' do
+      it 'toggles comments when clicking avatar' do
         page.within find_line(position.line_code(project.repository)) do
           find('.diff-notes-collapse').send_keys(:return)
         end
@@ -124,8 +122,7 @@ RSpec.describe 'Merge request > User sees avatars on diff notes', :js, feature_c
         expect(page).to have_selector('.notes_holder')
       end
 
-      it 'removes avatar when note is deleted',
-        quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/4253' do
+      it 'removes avatar when note is deleted' do
         open_more_actions_dropdown(note)
 
         accept_gl_confirm(button_text: 'Delete comment') do
@@ -139,7 +136,7 @@ RSpec.describe 'Merge request > User sees avatars on diff notes', :js, feature_c
         end
       end
 
-      it 'adds avatar when commenting', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/5899' do
+      it 'adds avatar when commenting' do
         find_by_scrolling('[data-discussion-id]', match: :first)
         find_field('Reply…', match: :first).click
 
@@ -158,8 +155,7 @@ RSpec.describe 'Merge request > User sees avatars on diff notes', :js, feature_c
         end
       end
 
-      it 'adds multiple comments',
-        quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/5874' do
+      it 'adds multiple comments' do
         3.times do
           find_by_scrolling('[data-discussion-id]', match: :first)
           find_field('Reply…', match: :first).click
@@ -180,8 +176,7 @@ RSpec.describe 'Merge request > User sees avatars on diff notes', :js, feature_c
         end
       end
 
-      context 'multiple comments',
-        quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/4262' do
+      context 'multiple comments' do
         before do
           create_list(:diff_note_on_merge_request, 3, project: project, noteable: merge_request, in_reply_to: note)
           visit diffs_project_merge_request_path(project, merge_request, view: view)

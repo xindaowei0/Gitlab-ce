@@ -210,13 +210,7 @@ RSpec.describe Ci::FindExposedArtifactsService, feature_category: :job_artifacts
     end
   end
 
-  context 'when job_artifacts_metadata.exposed_as is not populated',
-    quarantine: {
-      issue: [
-        'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/6762',
-        'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/6802'
-      ]
-    } do
+  context 'when job_artifacts_metadata.exposed_as is not populated' do
     it_behaves_like '#for_pipeline' do
       def create_job_with_artifacts(options)
         create(:ci_build, pipeline: pipeline, options: options).tap do |job|
@@ -233,6 +227,7 @@ RSpec.describe Ci::FindExposedArtifactsService, feature_category: :job_artifacts
       def create_job_with_artifacts(options)
         create(:ci_build, pipeline: pipeline, options: options).tap do |job|
           create(:ci_job_artifact, :metadata, job: job)
+          job.metadata.delete
         end
       end
     end

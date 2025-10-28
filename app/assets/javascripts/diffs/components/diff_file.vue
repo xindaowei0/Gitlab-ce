@@ -10,8 +10,7 @@ import { hasDiff } from '~/helpers/diffs_helper';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { diffViewerErrors } from '~/ide/constants';
 import { clearDraft } from '~/lib/utils/autosave';
-import { isElementStuck } from '~/lib/utils/common_utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement, isElementStuck } from '~/lib/utils/common_utils';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import { sprintf } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -93,6 +92,11 @@ export default {
       type: Boolean,
       required: true,
     },
+    active: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     codequalityData: {
       type: Object,
       required: false,
@@ -123,6 +127,7 @@ export default {
   },
   computed: {
     ...mapState(useLegacyDiffs, [
+      'currentDiffFileId',
       'conflictResolutionPath',
       'canMerge',
       'getDiffFileDiscussions',
@@ -130,7 +135,7 @@ export default {
       'linkedFile',
     ]),
     ...mapState(useMrNotes, ['isLoggedIn']),
-    ...mapState(useNotes, ['getNoteableData', 'noteableType']),
+    ...mapState(useNotes, ['isNotesFetched', 'getNoteableData', 'noteableType']),
     autosaveKey() {
       if (!this.isLoggedIn) return '';
 
@@ -375,7 +380,7 @@ export default {
         contentElement &&
         isElementStuck(this.$refs.header.$el)
       ) {
-        scrollToElement(contentElement, { behavior: 'auto' });
+        scrollToElement(contentElement, { duration: 0 });
       }
 
       if (!this.hasDiff && !collapsingNow && this.file?.viewer?.expandable) {

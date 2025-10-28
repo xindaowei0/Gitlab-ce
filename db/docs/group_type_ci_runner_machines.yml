@@ -3,7 +3,7 @@ table_name: group_type_ci_runner_machines
 classes:
 - Ci::RunnerManager
 feature_categories:
-- runner_core
+- runner
 - fleet_visibility
 description: Information about runner managers associated to group Ci::Runner models
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/168131
@@ -11,4 +11,4 @@ milestone: '17.6'
 gitlab_schema: gitlab_ci
 sharding_key:
   organization_id: organizations
-table_size: small
+table_size: medium

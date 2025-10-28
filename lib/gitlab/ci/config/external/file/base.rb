@@ -85,7 +85,7 @@ module Gitlab
               raise NotImplementedError, 'subclass must implement `validate_context!`'
             end
 
-            def validate_content_presence!
+            def validate_content!
               errors.push("Included file `#{masked_location}` is empty or does not exist!") if content.blank?
             end
 
@@ -129,8 +129,7 @@ module Gitlab
 
             def yaml_context_attributes
               {
-                variables: context.variables,
-                component: (ci_component_context_interpolation_enabled? ? context.component_data : {})
+                variables: context.variables
               }
             end
 
@@ -161,11 +160,6 @@ module Gitlab
                 context.mask_variables_from(location)
               end
             end
-
-            def ci_component_context_interpolation_enabled?
-              ::Feature.enabled?(:ci_component_context_interpolation, context.project)
-            end
-            strong_memoize_attr :ci_component_context_interpolation_enabled?
           end
         end
       end

@@ -100,7 +100,7 @@ locate <filename>
 history
 
 # search CLI history
-<Control>-R
+<ctrl>-R
 ```
 
 ### File contents
@@ -135,7 +135,7 @@ history
 !his
 
 # Search through command history
-<Control>-R
+<ctrl>-R
 
 
 # Execute last command with sudo

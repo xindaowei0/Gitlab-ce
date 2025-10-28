@@ -18,7 +18,9 @@ module Deployments
 
       deployment.save!
 
-      job.job_environment.update!(deployment: deployment) if job.job_environment.present?
+      if Feature.enabled?(:persisted_job_environment_relationship, job.project) && job.job_environment.present?
+        job.job_environment.update!(deployment: deployment)
+      end
 
       job.association(:deployment).target = deployment
       job.association(:deployment).loaded!

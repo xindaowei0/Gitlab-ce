@@ -28,7 +28,9 @@ describe('UserItem spec', () => {
     expect(findAvatarLabeled().props()).toMatchObject({
       label: 'Admin',
       subLabel: '@root',
-      size: 32,
+    });
+    expect(findAvatarLabeled().attributes()).toMatchObject({
+      size: '32',
       src: 'some/avatar.jpg',
     });
   });
