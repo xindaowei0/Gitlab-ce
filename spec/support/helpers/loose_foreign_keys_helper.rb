@@ -13,14 +13,10 @@ module LooseForeignKeysHelper
     end
   end
 
-  def process_loose_foreign_key_deletions(record:, worker_class: nil)
-    service_params = {
+  def process_loose_foreign_key_deletions(record:)
+    LooseForeignKeys::ProcessDeletedRecordsService.new(
       connection: record.connection,
       modification_tracker: SpecModificationTracker.new
-    }
-
-    service_params[:worker_class] = worker_class if worker_class
-
-    LooseForeignKeys::ProcessDeletedRecordsService.new(**service_params).execute
+    ).execute
   end
 end

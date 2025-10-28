@@ -5,7 +5,6 @@ FactoryBot.define do
     url { generate(:url) }
     name { generate(:name) }
     description { "Description of #{name}" }
-    organization { association(:organization) }
 
     trait :url_variables do
       url_variables { { 'abc' => 'supers3cret', 'def' => 'foobar' } }

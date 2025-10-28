@@ -50,25 +50,15 @@ RSpec.describe Event, feature_category: :user_profile do
         end
       end
 
-      context 'with an imported event' do
-        it 'does not update the project last_repository_updated_at' do
-          project.update!(last_repository_updated_at: 1.year.ago)
-
-          imported_from = Import::HasImportSource::IMPORT_SOURCES[:github]
-
-          expect { create_push_event(project, project.first_owner, imported_from) }.not_to change {
-            project.reload.last_repository_updated_at
-          }
-        end
-      end
-
       context 'without a push event' do
         it 'does not update the project last_repository_updated_at' do
           project.update!(last_repository_updated_at: 1.year.ago)
 
-          expect { create(:closed_issue_event, project: project, author: project.first_owner) }.not_to change {
-            project.reload.last_repository_updated_at
-          }
+          create(:closed_issue_event, project: project, author: project.first_owner)
+
+          project.reload
+
+          expect(project.last_repository_updated_at).to be_within(1.minute).of(1.year.ago)
         end
       end
     end
@@ -132,52 +122,6 @@ RSpec.describe Event, feature_category: :user_profile do
 
       it 'returns events for MergeRequest target_type' do
         expect(described_class.for_merge_request).to contain_exactly(mr_event)
-      end
-    end
-
-    describe '.for_project' do
-      subject { described_class.for_project }
-
-      context 'when target_type is Project' do
-        let_it_be(:event) { create(:event, target: project) }
-
-        it { is_expected.to contain_exactly(event) }
-      end
-
-      context 'when target_type is nil' do
-        context 'with project actions' do
-          let_it_be(:project_action_events) do
-            described_class::PROJECT_ACTIONS.map do |action|
-              create(:event, target: nil, action: action, project: project)
-            end
-          end
-
-          let_it_be(:orphaned_project_action_events) do
-            described_class::PROJECT_ACTIONS.map do |action|
-              create(:event, target: nil, action: action, project: nil)
-            end
-          end
-
-          it 'only return events with defined project' do
-            is_expected.to match_array(project_action_events)
-            is_expected.not_to include(*orphaned_project_action_events)
-          end
-        end
-
-        context 'with non-project actions' do
-          let_it_be(:non_project_action_event) { create(:event, target: nil, action: :pushed, project: project) }
-          let_it_be(:orphaned_non_project_action_event) { create(:event, target: nil, action: :pushed, project: nil) }
-
-          it 'excludes all non-project action events regardless of project presence' do
-            is_expected.not_to include(non_project_action_event, orphaned_non_project_action_event)
-          end
-        end
-      end
-
-      context 'when target_type is not Project' do
-        let_it_be(:non_project_event) { create(:event, :for_issue) }
-
-        it { is_expected.not_to include(non_project_event) }
       end
     end
 
@@ -286,101 +230,6 @@ RSpec.describe Event, feature_category: :user_profile do
       expect(event.tag?).to be_falsey
       expect(event.branch_name).to eq("master")
       expect(event.author).to eq(user)
-    end
-  end
-
-  describe '#target_id' do
-    context 'when target_id is present' do
-      let(:issue) { create(:issue, project: project) }
-      let(:event) { build(:event, target: issue, project: project) }
-
-      it 'returns the target_id' do
-        expect(event.target_id).to eq(issue.id)
-      end
-    end
-
-    context 'when target_id is not present but action is a PROJECT_ACTION' do
-      let(:event) { build(:event, target: nil, project: project, action: :created) }
-
-      it 'returns the project_id as fallback' do
-        expect(event.target_id).to eq(project.id)
-      end
-    end
-
-    context 'when target_id is not present and action is not a PROJECT_ACTION' do
-      let(:event) { build(:event, target: nil, project: project, action: :commented) }
-
-      it 'returns nil' do
-        expect(event.target_id).to be_nil
-      end
-    end
-  end
-
-  describe '#target_type' do
-    context 'when target_type is present' do
-      let(:issue) { create(:issue, project: project) }
-      let(:event) { build(:event, target: issue, project: project) }
-
-      it 'returns the target_type' do
-        expect(event.target_type).to eq('Issue')
-      end
-    end
-
-    context 'when target_type is not present but action is a PROJECT_ACTION' do
-      let(:event) { build(:event, target: nil, project: project, action: :joined) }
-
-      it 'returns Project as fallback' do
-        expect(event.target_type).to eq('Project')
-      end
-    end
-
-    context 'when target_type is not present and action is not a PROJECT_ACTION' do
-      let(:event) { build(:event, target: nil, project: project, action: :pushed) }
-
-      it 'returns nil' do
-        expect(event.target_type).to be_nil
-      end
-    end
-  end
-
-  describe '#target' do
-    context 'when target is present' do
-      let(:issue) { create(:issue, project: project) }
-      let(:event) { build(:event, target: issue, project: project) }
-
-      it 'returns the target' do
-        expect(event.target).to eq(issue)
-      end
-    end
-
-    context 'when target is not present but action is a PROJECT_ACTION' do
-      let(:event) { build(:event, target: nil, project: project, action: :created) }
-
-      it 'returns the project as fallback' do
-        expect(event.target).to eq(project)
-      end
-    end
-
-    context 'when target is not present and action is not a PROJECT_ACTION' do
-      let(:event) { build(:event, target: nil, project: project, action: :commented) }
-
-      it 'returns nil' do
-        expect(event.target).to be_nil
-      end
-    end
-
-    it 'eager loads the author of an event target' do
-      create(:closed_issue_event)
-
-      events = described_class.preload(:target).all.to_a
-      count = ActiveRecord::QueryRecorder
-        .new { events.first.target.author }.count
-
-      # This expectation exists to make sure the test doesn't pass when the
-      # author is for some reason not loaded at all.
-      expect(events.first.target.author).to be_an_instance_of(User)
-
-      expect(count).to be_zero
     end
   end
 
@@ -1335,9 +1184,25 @@ RSpec.describe Event, feature_category: :user_profile do
     end
 
     it 'returns false for a regular event without a target' do
-      event = build(:event, action: :updated)
+      event = build(:event)
 
       expect(event).not_to be_body
+    end
+  end
+
+  describe '#target' do
+    it 'eager loads the author of an event target' do
+      create(:closed_issue_event)
+
+      events = described_class.preload(:target).all.to_a
+      count = ActiveRecord::QueryRecorder
+        .new { events.first.target.author }.count
+
+      # This expectation exists to make sure the test doesn't pass when the
+      # author is for some reason not loaded at all.
+      expect(events.first.target.author).to be_an_instance_of(User)
+
+      expect(count).to be_zero
     end
   end
 
@@ -1433,7 +1298,7 @@ RSpec.describe Event, feature_category: :user_profile do
 
       with_them do
         it 'with correct name and method' do
-          event = build(:event, trait, project: project)
+          event = build(:event, trait)
 
           expect(event.action_name).to eq(action_name)
         end
@@ -1451,20 +1316,6 @@ RSpec.describe Event, feature_category: :user_profile do
         action = build(:project_imported_event)
 
         expect(action.action_name).to eq('imported')
-      end
-
-      context 'when target_type is nil' do
-        it 'returns created for created event' do
-          action = build(:event, project: create(:project), action: :created)
-
-          expect(action.action_name).to eq('created')
-        end
-
-        it 'returns imported for imported event' do
-          action = build(:event, project: create(:project, :with_import_url), action: :created)
-
-          expect(action.action_name).to eq('imported')
-        end
       end
     end
   end
@@ -1499,8 +1350,8 @@ RSpec.describe Event, feature_category: :user_profile do
     end
   end
 
-  def create_push_event(project, user, imported_from = 0)
-    event = create(:push_event, project: project, author: user, imported_from: imported_from)
+  def create_push_event(project, user)
+    event = create(:push_event, project: project, author: user)
 
     create(
       :push_event_payload,

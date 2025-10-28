@@ -10,16 +10,23 @@ title: Centralized compliance frameworks
 
 - Tier: Ultimate
 - Offering: GitLab Self-Managed
+- Status: Beta
 
 {{< /details >}}
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/15864) in GitLab 18.3 [with feature flags](../../../administration/feature_flags/_index.md) named `security_policies_csp` and `include_csp_frameworks`. Enabled by default.
-- Feature flag `security_policies_csp` [removed](https://gitlab.com/groups/gitlab-org/-/epics/17392) in GitLab 18.5.
-- [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/15864) in GitLab 18.6. Feature flag `include_csp_frameworks` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is subject to change and may not be ready for production use.
+
+{{< /alert >}}
 
 Centralized security compliance frameworks management allows GitLab administrators to centrally manage and enforce
 compliance requirements across all groups and projects in a GitLab instance.
@@ -39,7 +46,7 @@ Framework visibility and permissions:
 
 - All users can see which frameworks are applied to projects they have access to.
 - Group members can view all compliance and security policy frameworks available to their group.
-- The compliance center shows both compliance and security policy group frameworks and group-specific frameworks.
+- The **Compliance center** shows both compliance and security policy group frameworks and group-specific frameworks.
 
 ## Prerequisites
 
@@ -60,7 +67,7 @@ For detailed instructions, see
 After you've designated a compliance and security policy group, create compliance frameworks in it:
 
 1. Go to your designated compliance and security policy group.
-1. Select **Secure** > **Compliance center**.
+1. Select **Secure > Compliance center**.
 1. On the page, select the **Frameworks** tab.
 1. Select **New framework**.
 1. Enter the framework details:
@@ -105,7 +112,7 @@ cannot edit or delete them from your group.
 To apply a compliance and security policy framework to projects in your group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure** > **Compliance center**.
+1. Select **Secure > Compliance center**.
 1. On the page, select the **Projects** tab.
 1. Compliance and security policy frameworks appear in the list with a special indicator.
 1. Select a compliance and security policy framework to apply it to projects in your group.
@@ -115,7 +122,7 @@ To apply a compliance and security policy framework to projects in your group:
 To see which compliance frameworks apply to your projects:
 
 1. On the left sidebar, select **Search or go to** and find your project:
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand the **Compliance frameworks** section.
 1. View all applied frameworks, including those from the compliance and security policy group.
 

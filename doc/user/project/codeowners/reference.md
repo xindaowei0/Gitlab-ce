@@ -225,7 +225,7 @@ for the project. The following rules apply:
 - Project and group visibility settings do not affect eligibility.
 - Users [banned from a group](../../group/moderate_users.md) cannot be Code Owners.
 - Eligible users include those with:
-  - Direct membership in the project with at least the Developer role.
+  - Direct membership in the project with Developer role or higher.
   - Membership in the project's group (direct or inherited).
   - Membership in any of the project's group's ancestors.
   - Direct or inherited membership in a group that has been invited to the project.
@@ -242,7 +242,7 @@ the following rules apply:
 - Eligible groups include:
   - The project's group.
   - The project's group's ancestors.
-  - Groups that are invited to the project with at least the Developer role.
+  - Groups that are invited to the project with Developer role or higher.
 
 ### Role eligibility
 
@@ -336,7 +336,7 @@ In this example:
 
 {{< alert type="note" >}}
 
-When [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled, you cannot set a group or subgroup as a Code Owner. For more information, see [Incompatibility with Global SAML group memberships lock](troubleshooting.md#incompatibility-with-global-group-memberships-locks).
+When [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled, you cannot set a group or subgroup as a Code Owner. For more information, see [Incompatibility with Global SAML group memberships lock](troubleshooting.md#incompatibility-with-global-saml-group-memberships-lock).
 
 {{< /alert >}}
 

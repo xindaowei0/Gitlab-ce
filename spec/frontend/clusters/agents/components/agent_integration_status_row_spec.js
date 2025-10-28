@@ -9,14 +9,13 @@ const defaultProps = {
 describe('IntegrationStatus', () => {
   let wrapper;
 
-  const createWrapper = ({ props = {}, glFeatures = {}, glLicensedFeatures = {} } = {}) => {
+  const createWrapper = ({ props = {}, glFeatures = {} } = {}) => {
     wrapper = shallowMount(AgentIntegrationStatusRow, {
       propsData: {
         ...defaultProps,
         ...props,
       },
       provide: {
-        glLicensedFeatures,
         glFeatures,
       },
     });
@@ -69,7 +68,7 @@ describe('IntegrationStatus', () => {
       expect(findBadge().exists()).toBe(false);
     });
 
-    it('does not display premium feature badge when featureName is provided and is available for the project via glFeatures', () => {
+    it('does not display premium feature badge when featureName is provided and is available for the project', () => {
       const props = { featureName: 'feature' };
       const glFeatures = { feature: true };
       createWrapper({ props, glFeatures });
@@ -77,30 +76,10 @@ describe('IntegrationStatus', () => {
       expect(findBadge().exists()).toBe(false);
     });
 
-    it('does not display premium feature badge when featureName is provided and is available for the project via glLicensedFeatures', () => {
-      const props = { featureName: 'feature' };
-      const glLicensedFeatures = { feature: true };
-      createWrapper({ props, glLicensedFeatures });
-
-      expect(findBadge().exists()).toBe(false);
-    });
-
-    it('displays premium feature badge when featureName is provided and is not available for the project via glFeatures', () => {
+    it('displays premium feature badge when featureName is provided and is not available for the project', () => {
       const props = { featureName: 'feature' };
       const glFeatures = { feature: false };
       createWrapper({ props, glFeatures });
-
-      expect(findBadge().props()).toMatchObject({
-        icon: 'license',
-        variant: 'tier',
-      });
-      expect(findBadge().text()).toBe(wrapper.vm.$options.i18n.premiumTitle);
-    });
-
-    it('displays premium feature badge when featureName is provided and is not available for the project via glLicensedFeatures', () => {
-      const props = { featureName: 'feature' };
-      const glLicensedFeatures = { feature: false };
-      createWrapper({ props, glLicensedFeatures });
 
       expect(findBadge().props()).toMatchObject({
         icon: 'license',

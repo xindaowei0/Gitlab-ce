@@ -224,8 +224,11 @@ When rendered, the example looks similar to:
 
 ### Newlines
 
+GitLab Flavored Markdown adheres to the Markdown specification for handling
+[paragraphs and line breaks](https://spec.commonmark.org/current/).
+
 A paragraph is one or more consecutive lines of text, separated by one or
-more blank lines (two newlines at the end of the first paragraph), as explained in [line breaks](#line-breaks).
+more blank lines (two newlines at the end of the first paragraph), as explained in  [line breaks](#line-breaks).
 
 Need more control over line breaks or soft returns? Add a single line break
 by ending a line with a backslash, or two or more spaces. Two newlines in a row create a new
@@ -252,9 +255,6 @@ When rendered, the example looks similar to:
 > Second paragraph.
 > Another line, this time ending with a backslash.\
 > A new line due to the previous backslash.
-
-This syntax adheres to the Markdown specification for handling
-[paragraphs and line breaks](https://spec.commonmark.org/current/).
 
 ## Emphasis
 
@@ -671,21 +671,20 @@ You cannot use relative links to reference project files in a wiki
 page, or a wiki page in a project file. This limitation exists because wikis are always
 in separate Git repositories in GitLab. For example, `[I'm a reference-style link](style)`
 points to `wikis/style` only when the link is inside a wiki Markdown file.
-For more information, see [Wiki-specific Markdown](project/wiki/markdown.md).
 
 {{< /alert >}}
 
 Use heading ID anchors to link to a specific section in a page:
 
 ```markdown
-- This line links to [a section on a different Markdown page, using a `#` and the heading ID](permissions.md#project-members-permissions)
-- This line links to [a different section on the same page, using a `#` and the heading ID](#heading-ids-and-links)
+- This line links to [a section on a different Markdown page, using a "#" and the heading ID](permissions.md#project-members-permissions)
+- This line links to [a different section on the same page, using a "#" and the heading ID](#heading-ids-and-links)
 ```
 
 When rendered, the examples look similar to:
 
-> - This line links to [a section on a different Markdown page, using a `#` and the heading ID](permissions.md#project-members-permissions)
-> - This line links to [a different section on the same page, using a `#` and the heading ID](#heading-ids-and-links)
+> - This line links to [a section on a different Markdown page, using a "#" and the heading ID](permissions.md#project-members-permissions)
+> - This line links to [a different section on the same page, using a "#" and the heading ID](#heading-ids-and-links)
 
 Using link references:
 
@@ -746,11 +745,11 @@ When rendered, the example looks similar to:
 {{< history >}}
 
 - Autocomplete for wiki pages [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442229) in GitLab 16.11.
-- Option to reference labels from groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455120) in GitLab 17.1.
-- Option to reference issues, epics, and work items with `[work_item:NUMBER]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352861) in GitLab 18.2.
-- Option to reference issues, epics, and work items with `[work_item:123]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352861) in GitLab 18.1 [with a flag](../administration/feature_flags/_index.md) named `extensible_reference_filters`. Disabled by default.
-- Option to reference issues, epics, and work items with `[work_item:123]` syntax [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197052) in GitLab 18.2. Feature flag `extensible_reference_filters` removed.
-- Option to reference epics with `[epic:123]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352864) in GitLab 18.4.
+- Ability to reference labels from groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455120) in GitLab 17.1.
+- Ability to reference issues, epics, and work items with `[work_item:NUMBER]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352861) in GitLab 18.2.
+
+- Ability to reference issues, epics, and work items with `[work_item:123]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352861) in GitLab 18.1 [with a flag](../administration/feature_flags/_index.md) named `extensible_reference_filters`. Disabled by default.
+- Ability to reference issues, epics, and work items with `[work_item:123]` syntax [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197052) in GitLab 18.2. Feature flag `extensible_reference_filters` removed.
 
 {{< /history >}}
 
@@ -768,18 +767,18 @@ GitLab Flavored Markdown recognizes the following:
 |--------------------------------------------------------------------------------------|-------------------------------------------------------|------------------------------------------------|------------------------------------|
 | Specific user                                                                        | `@user_name`                                          |                                                |                                    |
 | Specific group                                                                       | `@group_name`                                         |                                                |                                    |
-| Entire team                                                                          | [`@all`](discussions/_index.md#mentioning-all-members) |                                               |                                    |
+| Entire team                                                                          | [`@all`](discussions/_index.md#mentioning-all-members) |                                                |                                    |
 | Project                                                                              | `namespace/project>`                                  |                                                |                                    |
-| Issue                                                                                | ``#123``, `GL-123`, or `[issue:123]`                  | `namespace/project#123` or `[issue:namespace/project/123]` | `project#123` or `[issue:project/123]` |
-| [Work item](work_items/_index.md)                                                    | `[work_item:123]`                                     | `[work_item:namespace/project/123]`            | `[work_item:project/123]`          |
+| Issue                                                                                | ``#123`` or `[issue:123]` | `namespace/project#123` or `[issue:namespace/project/123]` | `project#123` or `[issue:project/123]` |
+| [Work item](work_items/_index.md)                                                    | `[work_item:123]` | `[work_item:namespace/project/123]` | `[work_item:project/123]` |
 | Merge request                                                                        | `!123`                                                | `namespace/project!123`                        | `project!123`                      |
 | Snippet                                                                              | `$123`                                                | `namespace/project$123`                        | `project$123`                      |
-| [Epic](group/epics/_index.md)                                                        | `#123`, `&123`, `[work_item:123]`, or `[epic:123]`    | `group1/subgroup#123`, `group1/subgroup&123`, `[work_item:group1/subgroup/123]`, or `[epic:group1/subgroup/123]` |  |
+| [Epic](group/epics/_index.md)                                                        | `#123` or `&123` or `[work_item:123]` | `group1/subgroup#123` or `group1/subgroup&123` or `[work_item:group1/subgroup/123]` | |
 | [Iteration](group/iterations/_index.md)                                              | `*iteration:"iteration title"`                        |                                                |                                    |
 | [Iteration cadence](group/iterations/_index.md) by ID<sup>1</sup>                    | `[cadence:123]`                                       |                                                |                                    |
 | [Iteration cadence](group/iterations/_index.md) by title (one word)<sup>1</sup>      | `[cadence:plan]`                                      |                                                |                                    |
-| [Iteration cadence](group/iterations/_index.md) by title (multiple words)<sup>1</sup> | `[cadence:"plan a"]`                                 |                                                |                                    |
-| [Vulnerability](application_security/vulnerabilities/_index.md)                       | `[vulnerability:123]`                                | `[vulnerability:namespace/project/123]`        | `[vulnerability:project/123]`      |
+| [Iteration cadence](group/iterations/_index.md) by title (multiple words)<sup>1</sup> | `[cadence:"plan a"]`                                  |                                                |                                    |
+| [Vulnerability](application_security/vulnerabilities/_index.md)                       | `[vulnerability:123]`                                 | `[vulnerability:namespace/project/123]`        | `[vulnerability:project/123]`      |
 | Feature flag                                                                         | `[feature_flag:123]`                                  | `[feature_flag:namespace/project/123]`         | `[feature_flag:project/123]`       |
 | Label by ID <sup>2</sup>                                                             | `~123`                                                | `namespace/project~123`                        | `project~123`                      |
 | Label by name (one word) <sup>2</sup>                                                | `~bug`                                                | `namespace/project~bug`                        | `project~bug`                      |
@@ -794,8 +793,8 @@ GitLab Flavored Markdown recognizes the following:
 | Repository file reference (specific line)                                            | `[README](doc/README.md#L13)`                         |                                                |                                    |
 | [Alert](../operations/incident_management/alerts.md)                                 | `^alert#123`                                          | `namespace/project^alert#123`                  | `project^alert#123`                |
 | [Contact](crm/_index.md#contacts)                                                    | `[contact:test@example.com]`                          |                                                |                                    |
-| [Wiki page](project/wiki/_index.md) (if the page slug is the same as the title)      | `[[Home]]` or `[wiki_page:Home]`                      | `[wiki_page:namespace/project:Home]` or `[wiki_page:group1/subgroup:Home]` |        |
-| [Wiki page](project/wiki/_index.md) (if the page slug is different from the title)   | `[[How to use GitLab\|how-to-use-gitlab]]`            |                                                |                                    |
+| [Wiki page](project/wiki/_index.md) (if the page slug is the same as the title)       | `[[Home]]`                                            |                                                |                                    |
+| [Wiki page](project/wiki/_index.md) (if the page slug is different from the title)    | `[[How to use GitLab\|how-to-use-gitlab]]`            |                                                |                                    |
 
 **Footnotes**:
 
@@ -901,7 +900,7 @@ Example:
 
 ```markdown
 | header 1 | header 2 | header 3 |
-| ---      | ------   | -------- |
+| ---      | ---      | ---      |
 | cell 1   | cell 2   | cell 3   |
 | cell 4 | cell 5 is longer | cell 6 is much longer than the others, but that's ok. It eventually wraps the text when the cell is too large for the display size. |
 | cell 7   |          | cell 9   |
@@ -910,7 +909,7 @@ Example:
 When rendered, the example looks similar to:
 
 > | header 1 | header 2 | header 3 |
-> | ---      | ------   | -------- |
+> | ---      | ---      | ---      |
 > | cell 1   | cell 2   | cell 3   |
 > | cell 4 | cell 5 is longer | cell 6 is much longer than the others, but that's ok. It eventually wraps the text when the cell is too large for the display size. |
 > | cell 7   |          | cell 9   |
@@ -922,7 +921,7 @@ to the sides of the "dash" lines in the second row. This affects every cell in t
 
 ```markdown
 | Left Aligned | Centered | Right Aligned |
-| :----------- | :------: | ------------: |
+| :---         | :---:    | ---:          |
 | Cell 1       | Cell 2   | Cell 3        |
 | Cell 4       | Cell 5   | Cell 6        |
 ```
@@ -930,7 +929,7 @@ to the sides of the "dash" lines in the second row. This affects every cell in t
 When rendered, the example looks similar to:
 
 > | Left Aligned | Centered | Right Aligned |
-> | :----------- | :------: | ------------: |
+> | :---         | :---:    | ---:          |
 > | Cell 1       | Cell 2   | Cell 3        |
 > | Cell 4       | Cell 5   | Cell 6        |
 
@@ -943,16 +942,16 @@ You can use HTML formatting to adjust the rendering of tables. For example, you 
 use `<br>` tags to force a cell to have multiple lines:
 
 ```markdown
-| Name  | Details |
-| ----- | ------- |
+| Name | Details |
+| ---  | ---     |
 | Item1 | This text is on one line |
 | Item2 | This item has:<br>- Multiple items<br>- That we want listed separately |
 ```
 
 When rendered, the example looks similar to:
 
-> | Name  | Details |
-> | ----- | ------- |
+> | Name | Details |
+> | ---  | ---     |
 > | Item1 | This text is on one line |
 > | Item2 | This item has:<br>- Multiple items<br>- That we want listed separately |
 
@@ -1200,12 +1199,6 @@ in the rendered output.
 
 ### Images
 
-{{< history >}}
-
-- Opening images in an overlay [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/377398) in GitLab 18.6.
-
-{{< /history >}}
-
 Embed images using inline or reference [links](#links) prepended with a `!`. For example:
 
 <!--
@@ -1230,8 +1223,6 @@ In image links:
   To see title text, hover over the image.
 
 To learn about creating accessible alt text, see [Accessible images and videos](#accessible-images-and-videos).
-
-When an image is selected, it opens in an overlay.
 
 ### Videos
 
@@ -1281,8 +1272,6 @@ dimensions are always appended. The dimensions are automatically adjusted to
 accommodate for retina (and other higher-resolution) displays. For instance,
 a 144ppi image is resized to 50% of its dimensions, whereas a 96ppi image is
 resized to 75% of its dimensions.
-
-When selected, images open in an overlay scaled to either 100% or the largest size that fits in the window.
 
 ### Audio
 
@@ -1366,55 +1355,47 @@ To create a code block:
 
 For example:
 
-````markdown
-Python code block:
+- ````markdown
+  ```python
+  def function():
+      #indenting works just fine in the fenced code block
+      s = "Python code"
+      print s
+  ```
+  ````
 
-```python
-def function():
-    #indenting works just fine in the fenced code block
-    s = "Python code"
-    print s
-```
+- ```markdown
+      Using 4 spaces
+      is like using
+      3-backtick fences.
+  ```
 
-Markdown code block using 4 spaces:
-
-    Using 4 spaces
-    is like using
-    3-backtick fences.
-
-JavaScript code block using tildes:
-
-~~~javascript
-var s = "JavaScript syntax highlighting";
-alert(s);
-~~~
-````
+- ```markdown
+  ~~~javascript
+  var s = "JavaScript syntax highlighting";
+  alert(s);
+  ~~~
+  ```
 
 The three previous examples render as:
 
-> Python code block:
->
-> ```python
-> def function():
->     #indenting works just fine in the fenced code block
->     s = "Python code"
->     print s
-> ```
->
-> Markdown code block using 4 spaces:
->
-> ```plaintext
-> Using 4 spaces
-> is like using
-> 3-backtick fences.
-> ```
->
-> JavaScript code block using tildes:
->
-> ```javascript
-> var s = "JavaScript syntax highlighting";
-> alert(s);
-> ```
+- > ```python
+  > def function():
+  >     #indenting works just fine in the fenced code block
+  >     s = "Python code"
+  >     print s
+  > ```
+
+- > ```plaintext
+  > Using 4 spaces
+  > is like using
+  > 3-backtick fences.
+  > ```
+
+- > ```javascript
+  > var s = "JavaScript syntax highlighting";
+  > alert(s);
+  > ```
 
 ### Syntax highlighting
 
@@ -1471,11 +1452,7 @@ To generate a diagram or flowchart, write your text inside the `mermaid` block:
 
 ````markdown
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-graph TD
-    accTitle: Basic Mermaid diagram example
-    accDescr: Simple flowchart showing nodes A, B, C, and D with connections between them.
-
+graph TD;
   A-->B;
   A-->C;
   B-->D;
@@ -1486,11 +1463,7 @@ graph TD
 When rendered, the example looks similar to:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-graph TD
-    accTitle: Basic Mermaid diagram example
-    accDescr: Simple flowchart showing nodes A, B, C, and D with connections between them.
-
+graph TD;
   A-->B;
   A-->C;
   B-->D;
@@ -1501,11 +1474,7 @@ You can also include subgraphs:
 
 ````markdown
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TB
-    accTitle: Mermaid diagram with subgraphs
-    accDescr: Flowchart showing main graph with two subgraphs containing nodes and decision flows.
-
   SubGraph1 --> SubGraph1Flow
 
   subgraph "SubGraph 1 Flow"
@@ -1525,11 +1494,7 @@ graph TB
 When rendered, the example looks similar to:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TB
-    accTitle: Mermaid diagram with subgraphs rendered
-    accDescr: Flowchart showing main graph with two subgraphs containing nodes and decision flows as rendered.
-
   SubGraph1 --> SubGraph1Flow
 
   subgraph "SubGraph 1 Flow"
@@ -1600,7 +1565,7 @@ the language declared as `math` is rendered on a separate line:
 `````markdown
 This math is inline: $`a^2+b^2=c^2`$.
 
-This math is on a separate line using a ` ```math ` block:
+This math is on a separate line using a ```` ```math ```` block:
 
 ```math
 a^2+b^2=c^2
@@ -1662,7 +1627,7 @@ For more information, see [issue 359077](https://gitlab.com/gitlab-org/gitlab/-/
 {{< /alert >}}
 
 ```markdown
-This is an intro sentence to my wiki page.
+This sentence introduces my wiki page.
 
 [[_TOC_]]
 
@@ -1751,7 +1716,7 @@ You should consider the following ramifications:
 
 The alerts render as:
 
-![How Markdown alerts are rendered in GitLab](img/markdown_alerts_v18_3.png)
+![How Markdown alerts are rendered in GitLab](img/markdown_alerts_v17_10.png)
 
 ## Colors
 
@@ -1911,7 +1876,7 @@ The following delimiters are supported:
   ```json
   ;;;
   {
-    "title": "About Front Matter",
+    "title": "About Front Matter"
     "example": {
       "language": "json"
     }
@@ -2031,14 +1996,6 @@ When rendered, the example looks similar to:
 
 {{< /history >}}
 
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
-
 Placeholders can be used to display certain types of changeable data, such as a project's title
 or latest tag. They are filled in each time the Markdown is rendered.
 
@@ -2075,9 +2032,10 @@ Examples:
 ```plaintext
 \# Not a heading
 
-| Food  | Do you like this food? (circle) |
-|-------|---------------------------------|
-| Pizza | Yes \| No                       |
+| Food            | Do you like this food? (circle) |
+|-----------------|---------------------------------|
+|  Pizza          |  Yes \| No                      |
+
 
 \**Not bold, just italic text placed between some asterisks*\*
 ```
@@ -2086,9 +2044,9 @@ When rendered, the example looks similar to:
 
 > \# Not a heading
 >
-> | Food  | Do you like this food? (circle) |
-> |-------|---------------------------------|
-> | Pizza | Yes \| No                       |
+> | Food            | Do you like this food? (circle)|
+> |-----------------|--------------------------------|
+> |  Pizza          |  Yes \| No                     |
 >
 > \**Not bold, just italic text placed between some asterisks*\*
 
@@ -2374,3 +2332,11 @@ HTML comments inside code blocks are treated as literal text and are displayed:
 <div>Content</div>
 ```
 ````
+
+## References
+
+- This document leveraged heavily from the [Markdown-Cheatsheet](https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet).
+- The original [Markdown Syntax Guide](https://daringfireball.net/projects/markdown/syntax)
+  at Daring Fireball is an excellent resource for a detailed explanation of standard Markdown.
+- You can find the detailed specification for CommonMark in the [CommonMark Spec](https://spec.commonmark.org/current/).
+- The [CommonMark Dingus](https://spec.commonmark.org/dingus/) helps you test CommonMark syntax.

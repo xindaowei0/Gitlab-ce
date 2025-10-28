@@ -49,7 +49,7 @@ module Gitlab
         end
 
         def max_limit
-          worker_klass.get_concurrency_limit
+          Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.limit_for(worker: worker_klass)
         end
 
         def recovery_strategy

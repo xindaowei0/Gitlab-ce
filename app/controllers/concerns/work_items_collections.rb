@@ -6,20 +6,18 @@ module WorkItemsCollections
   include SortingHelper
   include SortingPreference
   include Gitlab::Utils::StrongMemoize
-  include PaginatedCollection
 
   private
 
   def work_items_for_rss
-    base_collection = finder
+    finder
       .execute
       .preload_namespace_routables
       .preload_routables
       .preload_for_rss
-
-    pagination_result = paginate_for_collection(base_collection, row_count: finder.row_count)
-
-    pagination_result[:collection]
+      # TODO: Remove this limit and support pagination
+      # (see: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201483#note_2689522423)
+      .limit(100)
   end
 
   def work_items_for_calendar
@@ -52,23 +50,9 @@ module WorkItemsCollections
       work_items_collection_params[:search] = nil
     end
 
-    custom_field_source = params.permit('custom-field': {})['custom-field'] ||
-      work_items_collection_params[:custom_field]
-
-    if custom_field_source
-      work_items_collection_params[:custom_field] = custom_field_source.to_h.map do |id, option_ids|
-        { custom_field_id: id, selected_option_ids: Array(option_ids) }
-      end
-    end
-
     if @project
       options[:project_id] = @project.id
       options[:attempt_project_search_optimizations] = true
-    elsif @group
-      options[:group_id] = @group.id
-      options[:include_descendants] = true
-      options[:exclude_group_work_items] = true
-      options[:attempt_group_search_optimizations] = true
     end
 
     work_items_collection_params.merge(options)

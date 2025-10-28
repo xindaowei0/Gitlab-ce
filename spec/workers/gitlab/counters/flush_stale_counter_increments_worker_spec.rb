@@ -9,15 +9,15 @@ RSpec.describe ::Gitlab::Counters::FlushStaleCounterIncrementsWorker, :saas, :cl
   let_it_be(:project) { create :project }
 
   let!(:project_daily_statistic) do
-    create(:project_daily_statistic, date: Time.zone.today - 2.days, fetch_count: 5, project: project)
+    create(:project_daily_statistic, date: Date.new(2025, 2, 1), fetch_count: 5, project: project)
   end
 
   let!(:project_daily_statistic_two) do
-    create(:project_daily_statistic, date: Time.zone.today - 1.day, fetch_count: 0, project: project)
+    create(:project_daily_statistic, date: Date.new(2025, 2, 2), fetch_count: 0, project: project)
   end
 
   let!(:project_daily_statistic_three) do
-    create(:project_daily_statistic, date: Time.zone.today, fetch_count: 10, project: project)
+    create(:project_daily_statistic, date: Date.new(2025, 2, 3), fetch_count: 10, project: project)
   end
 
   let(:keys) do
@@ -90,14 +90,21 @@ RSpec.describe ::Gitlab::Counters::FlushStaleCounterIncrementsWorker, :saas, :cl
           expect(redis.get(redis_key).to_i).to eq(project_daily_statistic.id)
         end
 
-        # We'll expect no change here since the worker will be removed.
+        # Test that the service is called multiple times (batching behavior)
+        # without running the full 100 iterations, and verify early termination
+        # when no more work is available
+
+        expect_next_instance_of(Gitlab::Counters::FlushStaleCounterIncrements) do |service|
+          expect(service).to receive(:execute)
+          .and_call_original
+        end.thrice
+
         expect_initial_counts
         worker.perform_work
-        expect_initial_counts
+        expect_flushed_counts
 
         Gitlab::Redis::SharedState.with do |redis|
-          # We'll expect no change since the worker will be removed.
-          expect(redis.get(redis_key).to_i).to eq(project_daily_statistic.id)
+          expect(redis.get(redis_key).to_i).to eq(1 + project_daily_statistic_three.id)
         end
       end
 
@@ -105,6 +112,12 @@ RSpec.describe ::Gitlab::Counters::FlushStaleCounterIncrementsWorker, :saas, :cl
         expect(project_daily_statistic.fetch_count).to eq(5)
         expect(project_daily_statistic_two.fetch_count).to eq(0)
         expect(project_daily_statistic_three.fetch_count).to eq(10)
+      end
+
+      def expect_flushed_counts
+        expect(project_daily_statistic.reload.fetch_count).to eq(10)
+        expect(project_daily_statistic_two.reload.fetch_count).to eq(0)
+        expect(project_daily_statistic_three.reload.fetch_count).to eq(20)
       end
     end
   end

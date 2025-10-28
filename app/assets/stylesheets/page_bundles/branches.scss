@@ -19,8 +19,7 @@
 
     .bar {
       height: 4px;
-      @apply gl-bg-neutral-400;
-      @apply dark:gl-bg-neutral-500;
+      @apply gl-bg-neutral-400 dark:gl-bg-neutral-500;
     }
 
     .count {
@@ -31,8 +30,7 @@
   .graph-separator {
     width: $graph-separator-width;
     height: 18px;
-    @apply gl-bg-neutral-400;
-    @apply dark:gl-bg-neutral-500;
+    @apply gl-bg-neutral-400 dark:gl-bg-neutral-500;
   }
 }
 
@@ -48,7 +46,7 @@
   }
 
   .right-block {
-    @include gl-container-width-up(md, panel) {
+    @media (min-width: map-get($grid-breakpoints, md)) {
       min-width: 200px;
     }
   }

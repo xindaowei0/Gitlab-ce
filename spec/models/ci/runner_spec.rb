@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_category: :runner_core do
+RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_category: :runner do
   include StubGitlabCalls
   include ::TokenAuthenticatableMatchers
 
@@ -493,7 +493,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
   end
 
   describe '.recent', :freeze_time do
-    subject { described_class.recent.ids }
+    subject { described_class.recent }
 
     let!(:runner1) { create(:ci_runner, :unregistered, :created_within_stale_deadline) }
     let!(:runner2) { create(:ci_runner, :unregistered, :stale) }
@@ -501,7 +501,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     let!(:runner4) { create(:ci_runner, :stale, :contacted_within_stale_deadline) }
     let!(:runner5) { create(:ci_runner, :stale) }
 
-    it { is_expected.to contain_exactly(runner1.id, runner3.id, runner4.id) }
+    it { is_expected.to contain_exactly(runner1, runner3, runner4) }
   end
 
   describe '#stale?', :clean_gitlab_redis_cache, :freeze_time do
@@ -1576,25 +1576,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       it { is_expected.not_to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
     end
 
-    context 'with custom instance prefix' do
-      let_it_be(:runner) { create(:ci_runner, registration_type: :authenticated_user) }
-      let_it_be(:instance_prefix) { 'instanceprefix' }
-
-      before do
-        stub_application_setting(instance_token_prefix: instance_prefix)
-        runner.reset_token!
-      end
-
-      specify { expect(runner.token).to start_with(instance_prefix) }
-
-      it 'starts with the token itself instead of the instance prefix' do
-        token_without_prefixes = runner.token.delete_prefix("#{instance_prefix}-")
-                                             .delete_prefix(described_class::CREATED_RUNNER_TOKEN_PREFIX)
-
-        expect(subject).to start_with(token_without_prefixes[0...described_class::RUNNER_SHORT_SHA_LENGTH])
-      end
-    end
-
     context 'when legacy token' do
       context 'with legacy partition prefix' do
         let_it_be(:runner) { create(:ci_runner, token: 't1_deadbeaf') }
@@ -1937,6 +1918,30 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
           .to change { runner.runner_managers.with_system_xid(system_xid).pluck(:organization_id) }
             .from([]).to([runner.organization_id])
       end
+
+      context 'when runner sharding_key_id is not NULL' do
+        before do
+          runner.update!(sharding_key_id: runner.owner.id)
+        end
+
+        it "populates with runner's sharding_key_id" do
+          expect { ensure_manager }
+            .to change { runner.runner_managers.with_system_xid(system_xid).pluck(:sharding_key_id) }
+              .from([]).to([runner.sharding_key_id])
+        end
+      end
+
+      context 'when runner sharding_key_id is NULL' do
+        before do
+          runner.update!(sharding_key_id: nil)
+        end
+
+        it 'populates a bogus sharding_key_id' do
+          expect { ensure_manager }
+            .to change { runner.runner_managers.with_system_xid(system_xid).pluck(:sharding_key_id) }
+              .from([]).to([-1])
+        end
+      end
     end
 
     context 'with group runner' do
@@ -2134,38 +2139,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     subject { described_class.available_statuses }
 
     it { is_expected.to eq(%w[active paused online offline never_contacted stale]) }
-  end
-
-  describe '.created_runner_prefix' do
-    subject { described_class.created_runner_prefix }
-
-    context 'without custom instance wide prefix' do
-      it 'returns the default prefix' do
-        expect(subject).to eq(described_class::CREATED_RUNNER_TOKEN_PREFIX)
-      end
-    end
-
-    context 'with custom instance wide prefix' do
-      let_it_be(:instance_prefix) { 'instanceprefix' }
-
-      before do
-        stub_application_setting(instance_token_prefix: instance_prefix)
-      end
-
-      it 'returns the custom instance prefix and the default prefix' do
-        expect(subject).to eq("#{instance_prefix}-#{described_class::CREATED_RUNNER_TOKEN_PREFIX}")
-      end
-
-      context 'with feature flag custom_prefix_for_all_token_types disabled' do
-        before do
-          stub_feature_flags(custom_prefix_for_all_token_types: false)
-        end
-
-        it 'returns the default prefix' do
-          expect(subject).to eq(described_class::CREATED_RUNNER_TOKEN_PREFIX)
-        end
-      end
-    end
   end
 
   describe '.online_contact_time_deadline', :freeze_time do
@@ -2493,18 +2466,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         it { is_expected.not_to include(locked_project_runner) }
         it { is_expected.not_to include(instance_runner) }
       end
-
-      context 'with different organization' do
-        let_it_be(:other_org) { create(:organization) }
-        let_it_be(:other_org_group) { create(:group, organization: other_org) }
-        let_it_be(:other_org_project) { create(:project, organization: other_org, group: other_org_group) }
-        let_it_be(:other_org_runner) { create(:ci_runner, :project, projects: [other_org_project]) }
-
-        subject { described_class.assignable_for(other_project) }
-
-        it { is_expected.to include(unlocked_project_runner) }
-        it { is_expected.not_to include(other_org_runner) }
-      end
     end
 
     describe '.order_by' do
@@ -2687,6 +2648,45 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         let(:runner_type) { 'invalid runner type' }
 
         it { is_expected.to contain_exactly(instance_runner, group_runner, project_runner) }
+      end
+    end
+
+    describe '.with_sharding_key' do
+      subject(:scope) { described_class.with_runner_type(runner_type).with_sharding_key(sharding_key_id) }
+
+      let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
+      let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project, other_project]) }
+
+      context 'with group_type' do
+        let(:runner_type) { 'group_type' }
+
+        context 'when sharding_key_id exists' do
+          let(:sharding_key_id) { group.id }
+
+          it { is_expected.to contain_exactly(group_runner) }
+        end
+
+        context 'when sharding_key_id does not exist' do
+          let(:sharding_key_id) { non_existing_record_id }
+
+          it { is_expected.to eq [] }
+        end
+      end
+
+      context 'with project_type' do
+        let(:runner_type) { 'project_type' }
+
+        context 'when sharding_key_id exists' do
+          let(:sharding_key_id) { project.id }
+
+          it { is_expected.to contain_exactly(project_runner) }
+        end
+
+        context 'when sharding_key_id does not exist' do
+          let(:sharding_key_id) { non_existing_record_id }
+
+          it { is_expected.to eq [] }
+        end
       end
     end
   end
