@@ -29575,7 +29575,8 @@ CREATE TABLE x509_certificates (
     certificate_status smallint DEFAULT 0 NOT NULL,
     x509_issuer_id bigint NOT NULL,
     emails character varying[] DEFAULT '{}'::character varying[] NOT NULL,
-    project_id bigint
+    project_id bigint,
+    CONSTRAINT check_cf79fb2fbb CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE x509_certificates_id_seq
@@ -29615,7 +29616,8 @@ CREATE TABLE x509_issuers (
     subject_key_identifier character varying(255) NOT NULL,
     subject character varying(255),
     crl_url character varying(255),
-    project_id bigint
+    project_id bigint,
+    CONSTRAINT check_a8ba635326 CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE x509_issuers_id_seq
