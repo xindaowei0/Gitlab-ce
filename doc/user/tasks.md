@@ -72,7 +72,7 @@ Prerequisites:
 To create a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select **Add**.
 1. Select **New task**.
 1. Enter the task title.
@@ -92,7 +92,7 @@ Prerequisites:
 - You must have at least the Guest role for the project.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, hover over a task list item and select the options menu ({{< icon name="ellipsis_v" >}}).
 1. Select **Convert to task**.
 
@@ -114,7 +114,7 @@ Prerequisites:
 To add a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select **Add**.
 1. Select **Existing task**.
 1. Search tasks by title.
@@ -136,7 +136,7 @@ Prerequisites:
 To edit a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the task you want to edit.
    The task window opens.
 1. Optional. To edit the title, select it and make your changes.
@@ -164,7 +164,7 @@ Prerequisites:
 To edit the description of a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit.
    The task window opens.
 1. Next to **Description**, select the edit icon ({{< icon name="pencil" >}}). The description text box appears.
@@ -187,7 +187,7 @@ Prerequisites:
 To promote a task to an issue:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the task you want to edit.
    The task window opens.
 1. Unlink the parent issue and promote the task: In the task window, use these two
@@ -232,7 +232,7 @@ Prerequisites:
 To convert a task into another item type:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**.
+1. Select **Plan > Issues**.
 1. In the issue list, find your task.
 1. Optional. If the task has a parent issue assigned, remove it.
    Add a comment to the task with the `/remove_parent` quick action.
@@ -261,7 +261,7 @@ It's not possible to connect them again.
 To remove a task from an issue:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the options menu ({{< icon name="ellipsis_v" >}})
    next to the task you want to remove.
 1. Select **Remove task**.
@@ -283,7 +283,7 @@ Prerequisites:
 To delete a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the task you want to edit.
 1. In the task window, in the options menu ({{< icon name="ellipsis_v" >}}), select **Delete task**.
 1. Select **OK**.
@@ -335,7 +335,7 @@ Prerequisites:
 To change the status of a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your task to view it.
+1. Select **Plan > Issues**, then select your task to view it.
 1. On the right sidebar, in the **Status** section, select **Edit**.
 1. From the dropdown list, select the status.
 
@@ -364,7 +364,7 @@ Prerequisites:
 To change the assignee on a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit.
    The task window opens.
 1. Next to **Assignees**, select **Add assignees**.
@@ -387,7 +387,7 @@ Prerequisites:
 To add [labels](project/labels.md) to a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit. The task window opens.
 1. Next to **Labels**, select **Add labels**.
 1. From the dropdown list, select the labels to add.
@@ -414,7 +414,7 @@ You can set start and due dates on a task to show when work should begin and end
 To set a due date:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit.
    The task window opens.
 1. If the task already has a due date next to **Due date**, select it. Otherwise, select **Add due date**.
@@ -453,7 +453,7 @@ Prerequisites:
 To add a task to a milestone:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit.
    The task window opens.
 1. Next to **Milestone**, select **Add to milestone**.
@@ -486,7 +486,7 @@ This value is visible only when you view a task.
 To set issue weight of a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit.
    The task window opens.
 1. Next to **Weight**, select **Edit**.
@@ -499,9 +499,16 @@ To set issue weight of a task:
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/520886) in GitLab 18.3 [with a flag](../administration/feature_flags/_index.md) named `use_cached_rolled_up_weights`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/520886) in GitLab 18.4.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/520886) in GitLab 18.6. Feature flag `use_cached_rolled_up_weights` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 The number of descendant tasks and their total weight is displayed in the issue
 description, in the **Child items** section header.
@@ -519,9 +526,16 @@ not have permission to view.
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/520886) in GitLab 18.3 [with a flag](../administration/feature_flags/_index.md) named `use_cached_rolled_up_weights`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/520886) in GitLab 18.4.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/520886) in GitLab 18.6. Feature flag `use_cached_rolled_up_weights` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 The issue progress percentage is displayed in the issue description, in the **Child items** section header.
 
@@ -558,7 +572,7 @@ Prerequisites:
 To add a task to an iteration:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit.
    The task window opens.
 1. Next to **Iteration**, select **Add to iteration**.
@@ -576,7 +590,7 @@ You can estimate and track the time you spend on a task.
 
 For more information, see [Time tracking](project/time_tracking.md).
 
-## Prevent truncating descriptions with **Read more**
+## Prevent truncating descriptions with "Read more"
 
 {{< history >}}
 
@@ -649,7 +663,7 @@ To refer to a task elsewhere in GitLab, you can use its full URL or a short refe
 To copy the task reference to your clipboard:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select your task.
 1. In the upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then select **Copy Reference**.
 
@@ -674,7 +688,7 @@ For more information about creating comments by sending an email and the necessa
 To copy the task's email address:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then select **Copy task email address**.
 
 ## Set an issue as a parent
@@ -693,7 +707,7 @@ Prerequisites:
 To set an issue as a parent of a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select the title of the task you want to edit.
    The task window opens.
 1. Next to **Parent**, from the dropdown list, select the parent to add.
@@ -871,7 +885,7 @@ Prerequisites:
 To link an item to a task:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select your task.
 1. In the **Linked items** section of a task,
    select **Add**.
@@ -894,7 +908,7 @@ Prerequisites:
 - You must have at least the Guest role for the project.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the issue description, in the **Child items** section, select your task.
 1. In the **Linked items** section of a task, next to each item, select the vertical
    ellipsis ({{< icon name="ellipsis_v" >}}) and then select **Remove**.

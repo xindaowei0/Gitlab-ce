@@ -20,8 +20,8 @@ see [Troubleshooting Code Suggestions for VS Code](../../user/project/repository
 
 Both the VS Code Extension and the GitLab Language Server provide logs that can help you troubleshoot. To enable debug logging:
 
-1. In VS Code, on the top bar, go to **Code** > **Settings** > **Settings**.
-1. In the upper-right corner, select **Open Settings (JSON)** to edit your `settings.json` file.
+1. In VS Code, on the top bar, go to **Code > Settings > Settings**.
+1. On the top right corner, select **Open Settings (JSON)** to edit your `settings.json` file.
 1. Add this line, or edit it if it already exists:
 
    ```json
@@ -35,7 +35,7 @@ Both the VS Code Extension and the GitLab Language Server provide logs that can 
 To view debug logs from either the VS Code Extension or the GitLab Language Server:
 
 1. Use the command `GitLab: Show Extension Logs` to view the output panel.
-1. In the upper-right corner of the output panel, select either **GitLab Workflow** or
+1. In the upper right corner of the output panel, select either **GitLab Workflow** or
    **GitLab Language Server** from the dropdown list.
 
 ## Error: `407 Access Denied` failure with a proxy
@@ -66,18 +66,6 @@ Prerequisites:
 | `gitlab.cert`| null    | Unsupported. See [epic 6244](https://gitlab.com/groups/gitlab-org/-/epics/6244). If GitLab Self-Managed requires a custom certificate or key pair, set this option to point to your certificate file. See `gitlab.certKey`. |
 | `gitlab.certKey`| null    | Unsupported. See [epic 6244](https://gitlab.com/groups/gitlab-org/-/epics/6244). If GitLab Self-Managed requires a custom certificate or key pair, set this option to point to your certificate key file. See `gitlab.cert`. |
 | `gitlab.ignoreCertificateErrors` | false   | Unsupported. See [epic 6244](https://gitlab.com/groups/gitlab-org/-/epics/6244). If you use GitLab Self-Managed with no SSL certificate, or have certificate issues that prevent you from using the extension, set this option to `true` to ignore certificate errors. |
-
-## Expired SSL certificate
-
-In some cases, certificates can be falsely classified as expired. This can result in the
-error `API request failed - Error: certificate has expired`. If you encounter this issue, you can disable
-VS Code support for system certificates.
-
-To disable system certificates:
-
-1. In VS Code, on the top bar, go to **Code** > **Settings** > **Settings**.
-1. Under the **User** settings tab, select **Application** > **Proxy**.
-1. Disable the settings for **Proxy Strict SSL** and **System Certificates**.
 
 ## HTTPS project cloning works but SSH cloning fails
 
@@ -116,8 +104,8 @@ SSH connections), you might encounter initialization failures like:
 
 To resolve these issues:
 
-1. In VS Code, on the top bar, go to **Code** > **Settings** > **Settings**.
-1. In the upper-right corner, select **Open Settings (JSON)** to edit your `settings.json` file.
+1. In VS Code, on the top bar, go to **Code > Settings > Settings**.
+1. On the top right corner, select **Open Settings (JSON)** to edit your `settings.json` file.
    - Alternatively, press <kbd>F1</kbd>, enter **Preferences: Open Settings (JSON)**, and select it.
 1. Add or modify this setting:
 
@@ -133,7 +121,7 @@ For updates on a permanent solution, see
 
 ## Error: `can't access the OS Keychain`
 
-Error messages like these can occur on both macOS and Ubuntu:
+Error messages like these can occur on both MacOS and Ubuntu:
 
 ```plaintext
 GitLab Workflow can't access the OS Keychain.
@@ -150,9 +138,9 @@ For more information about these errors, see:
 - [Extension issue 580](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/580)
 - [Upstream `microsoft/vscode` issue 147515](https://github.com/microsoft/vscode/issues/147515)
 
-### macOS workaround
+### MacOS workaround
 
-A workaround exists for macOS:
+A workaround exists for MacOS:
 
 1. On your machine, open **Keychain Access** and search for `vscodegitlab.gitlab-workflow`.
 1. Delete `vscodegitlab.gitlab-workflow` from your keychain.
@@ -224,7 +212,7 @@ Gather this information from affected users, and provide it in your bug report:
       <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>
    1. Run the command `GitLab: Diagnostics`, and note the extension version.
 1. System details:
-   - In VS Code, go to **Code** > **About Visual Studio Code** and find **OS**.
+   - In VS Code, go to **Code > About Visual Studio Code** and find **OS**.
    - Machine specifications (CPU, RAM): Provide these from your machine. They are not accessible in the IDE.
 1. Describe the scope of impact. How many users are affected?
 1. Describe how to reproduce the error. Include a screen recording, if possible.

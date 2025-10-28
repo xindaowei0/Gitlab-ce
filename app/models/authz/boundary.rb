@@ -11,7 +11,7 @@ module Authz
                        when ::User
                          UserBoundary
                        when nil
-                         NilBoundary
+                         InstanceBoundary
                        end
 
       strategy_class.new(boundary)
@@ -34,6 +34,10 @@ module Authz
         namespace&.full_path
       end
 
+      def instance_type?
+        false
+      end
+
       private
 
       attr_reader :boundary
@@ -54,13 +58,13 @@ module Authz
       end
     end
 
-    class NilBoundary < Base
-      def namespace
-        nil
+    class InstanceBoundary < Base
+      def path
+        'instance'
       end
 
-      def path
-        nil
+      def instance_type?
+        true
       end
     end
   end

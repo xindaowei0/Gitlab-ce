@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require 'labkit/rspec/matchers'
 
 RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :source_code_management do
   include ProjectForksHelper
@@ -44,11 +43,6 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
   end
 
   shared_examples 'merge requests list' do
-    it_behaves_like 'issuable API rate-limited search' do
-      let(:url) { endpoint_path }
-      let(:issuable) { merge_request }
-    end
-
     context 'when unauthenticated' do
       it 'returns merge requests for public projects' do
         get api(endpoint_path)
@@ -76,6 +70,11 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
             expect(merge_request.reload.merge_status).to eq('unchecked')
           end
         end
+      end
+
+      it_behaves_like 'issuable API rate-limited search' do
+        let(:url) { endpoint_path }
+        let(:issuable) { merge_request }
       end
     end
 
@@ -743,19 +742,19 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
   describe 'GET /merge_requests' do
     include_context 'with merge requests'
 
-    it_behaves_like 'issuable API rate-limited search' do
-      let(:url) { '/merge_requests' }
-      let(:issuable) { merge_request }
-    end
-
     context 'when unauthenticated' do
       it 'returns an array of all merge requests' do
-        get api('/merge_requests'), params: { scope: 'all' }
+        get api('/merge_requests', user), params: { scope: 'all' }
 
         expect_response_contain_exactly(
           merge_request_merged.id, merge_request_locked.id,
           merge_request_closed.id, merge_request.id
         )
+      end
+
+      it_behaves_like 'issuable API rate-limited search' do
+        let(:url) { '/merge_requests' }
+        let(:issuable) { merge_request }
       end
 
       it "returns authentication error without any scope" do
@@ -2287,32 +2286,6 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
         expect(merge_request.pipelines_for_merge_request.last).to be_config_error
       end
     end
-
-    context 'when pipeline creation fails' do
-      it 'returns error response when pipeline is nil' do
-        allow_next_instance_of(::MergeRequests::CreatePipelineService) do |service|
-          allow(service).to receive(:execute).and_return(ServiceResponse.success(payload: nil))
-        end
-
-        post api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/pipelines", user)
-
-        expect(response).to have_gitlab_http_status(:method_not_allowed)
-      end
-
-      it 'returns validation error when pipeline is not persisted' do
-        invalid_pipeline = build(:ci_pipeline, project: project)
-        invalid_pipeline.errors.add(:base, 'Pipeline could not be created')
-
-        allow_next_instance_of(::MergeRequests::CreatePipelineService) do |service|
-          allow(service).to receive(:execute).and_return(ServiceResponse.success(payload: invalid_pipeline))
-        end
-
-        post api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/pipelines", user)
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']['base']).to include('Pipeline could not be created')
-      end
-    end
   end
 
   describe 'POST /projects/:id/merge_requests' do
@@ -2347,12 +2320,6 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
         expect(json_response['title']).to eq('Test merge request')
         expect(json_response['assignee']['name']).to eq(user2.name)
         expect(json_response['assignees'].first['name']).to eq(user2.name)
-      end
-
-      it 'starts covered experience' do
-        expect do
-          post api("/projects/#{project.id}/merge_requests", user), params: params
-        end.to start_covered_experience(:create_merge_request)
       end
 
       it 'creates a new merge request when assignee_id is empty' do

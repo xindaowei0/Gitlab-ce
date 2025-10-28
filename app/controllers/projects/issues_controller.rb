@@ -52,12 +52,17 @@ class Projects::IssuesController < Projects::ApplicationController
     push_frontend_feature_flag(:issues_list_create_modal, project)
     push_frontend_feature_flag(:issues_list_drawer, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
-    push_force_frontend_feature_flag(:work_item_planning_view, !!project&.work_items_consolidated_list_enabled?)
+    push_frontend_feature_flag(:work_item_planning_view, project&.group)
     push_force_frontend_feature_flag(:glql_load_on_click, !!project&.glql_load_on_click_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_beta, !!project&.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, !!project&.work_items_alpha_feature_flag_enabled?)
     push_frontend_feature_flag(:work_item_view_for_issues, project&.group)
+    push_frontend_feature_flag(:work_items_project_issues_list, project)
     push_frontend_feature_flag(:hide_incident_management_features, project)
+  end
+
+  before_action only: [:index, :show] do
+    push_force_frontend_feature_flag(:work_items, project&.work_items_feature_flag_enabled?)
   end
 
   before_action only: :show do
@@ -92,7 +97,7 @@ class Projects::IssuesController < Projects::ApplicationController
   attr_accessor :vulnerability_id
 
   def index
-    return if redirect_if_epic_params
+    redirect_if_epic_params
 
     if index_html_request?
       set_sort_order
@@ -244,8 +249,6 @@ class Projects::IssuesController < Projects::ApplicationController
   end
 
   def create_merge_request
-    Labkit::CoveredExperience.start(:create_merge_request)
-
     create_params = params.slice(:branch_name, :ref).merge(issue_iid: issue.iid)
     create_params[:target_project_id] = params[:target_project_id]
     result = ::MergeRequests::CreateFromIssueService.new(project: project, current_user: current_user, mr_params: create_params).execute
@@ -481,7 +484,7 @@ class Projects::IssuesController < Projects::ApplicationController
   end
 
   def redirect_index_to_work_items
-    return unless index_html_request? && project&.work_items_consolidated_list_enabled?
+    return unless index_html_request? && ::Feature.enabled?(:work_item_planning_view, project.group)
 
     params = request.query_parameters.except("type").merge('type[]' => 'issue')
     redirect_to project_work_items_path(project, params: params)

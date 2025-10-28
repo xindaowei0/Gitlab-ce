@@ -1,7 +1,7 @@
 import { GlLink } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import TargetLink from '~/contribution_events/components/target_link.vue';
-import { eventApproved, eventPushed } from '../utils';
+import { eventApproved, eventJoined } from '../utils';
 
 describe('TargetLink', () => {
   let wrapper;
@@ -40,7 +40,7 @@ describe('TargetLink', () => {
 
   describe('when target type is not defined', () => {
     beforeEach(() => {
-      createComponent({ propsData: { event: eventPushed() } });
+      createComponent({ propsData: { event: eventJoined() } });
     });
 
     it('renders nothing', () => {

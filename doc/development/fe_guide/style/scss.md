@@ -255,10 +255,50 @@ For CSS properties that are unit-less (e.g `display: flex`) it is okay to use CS
 
 // Good
 .my-class {
-  @apply gl-mt-5;
-  @apply gl-flex;
+  @apply gl-mt-5 gl-flex;
 }
 ```
+
+The preferred way to use `@apply` is to combine multiple CSS classes in a single line or at most two,
+like in the example above. This approach keeps the CSS concise and easy to read:
+
+```css
+// Good
+.my-class {
+  @apply gl-mt-5 gl-flex gl-items-center;
+}
+```
+
+Avoid splitting classes across multiple lines, as shown below.
+
+```css
+// Avoid
+@apply gl-mt-5;
+@apply gl-flex;
+@apply gl-items-center;
+```
+
+The reason for this is that IDE extensions might only be able to detect conflicts when
+the CSS Classes are in one line:
+
+```css
+// ✅ Conflict detected: 'gl-bg-subtle' applies the same CSS properties as 'gl-bg-default'.(cssConflict)
+@apply gl-bg-default gl-bg-subtle;
+
+// ❌ No conflict detected
+@apply gl-bg-default;
+@apply gl-bg-subtle;
+```
+
+The exception to this rule is when working with `!important`. Since `!important` applies to
+the entire line, each class that requires it should be applied on its own line. For instance:
+
+```css
+@apply gl-flex gl-items-center;
+@apply gl-mt-5 #{!important};
+```
+
+This ensures that `!important` applies only where intended without affecting other classes in the same line.
 
 ## Responsive design
 
@@ -381,10 +421,6 @@ a page's JavaScript entrypoint's dependencies and pass them all at once to the m
 ```shell
 scripts/frontend/migrate_to_container_queries.mjs $(scripts/frontend/find_frontend_files.mjs app/assets/javascripts/todos/index.js)
 ```
-
-Not every media query need be migrated as some media queries are needed for global behaviors.
-You may add your files to `scripts/frontend/lib/container_queries_migration_exclusions.txt` to
-exclude them from automatic migrations.
 
 To find partials a given HAML view depends on, navigate to the relevant page in your GDK, then run
 the following script in the browser's console to copy the list of files to the clipboard:

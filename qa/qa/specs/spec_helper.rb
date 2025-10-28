@@ -3,7 +3,6 @@
 require 'active_support'
 require 'active_support/testing/time_helpers'
 require 'factory_bot'
-require 'gitlab_quality/test_tooling'
 
 require_relative '../../qa'
 
@@ -56,33 +55,6 @@ RSpec.configure do |config|
   unless QA::Runtime::Env.dry_run
     config.add_formatter QA::Support::Formatters::TestMetricsFormatter if QA::Runtime::Env.running_in_ci?
     config.add_formatter QA::Support::Formatters::CoverbandFormatter if QA::Runtime::Env.coverband_enabled?
-
-    if QA::Runtime::Env.running_in_ci? && QA::Runtime::Env.export_metrics?
-      GitlabQuality::TestTooling::TestMetricsExporter::Config.configure do |config|
-        config.run_type = QA::Runtime::Env.run_type
-        config.test_retried_proc = ->(_example) { QA::Runtime::Env.rspec_retried? }
-        config.logger = QA::Runtime::Logger.logger
-
-        config.custom_metrics_proc = ->(_example) {
-          default_branch = ENV["CI_COMMIT_REF_NAME"] == ENV["CI_DEFAULT_BRANCH"]
-          {
-            default_branch_pipeline: default_branch,
-            default_branch_scheduled_pipeline: default_branch && ENV["SCHEDULE_TYPE"].present?,
-            merge_request_pipeline: ENV["CI_MERGE_REQUEST_IID"].present?
-          }
-        }
-
-        config.clickhouse_config = GitlabQuality::TestTooling::TestMetricsExporter::Config::ClickHouse.new(
-          database: ENV["GLCI_CLICKHOUSE_METRICS_DB"],
-          table_name: ENV["GLCI_CLICKHOUSE_METRICS_TABLE"],
-          url: ENV["GLCI_CLICKHOUSE_METRICS_URL"],
-          username: ENV["GLCI_CLICKHOUSE_METRICS_USERNAME"],
-          password: ENV["GLCI_CLICKHOUSE_METRICS_PASSWORD"]
-        )
-      end
-
-      config.add_formatter GitlabQuality::TestTooling::TestMetricsExporter::Formatter
-    end
   end
 
   config.example_status_persistence_file_path = ENV.fetch('RSPEC_LAST_RUN_RESULTS_FILE', 'tmp/examples.txt')

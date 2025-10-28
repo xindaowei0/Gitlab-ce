@@ -18,12 +18,11 @@ Prerequisites:
   GitLab issues, see [Change project visibility](../../public_access.md#change-project-visibility), and also
   [Configure project features and permissions](../settings/_index.md#configure-project-features-and-permissions).
 
-You can use [Redmine](https://www.redmine.org/) as an
-[external issue tracker](../../../integration/external-issue-tracker.md).
+You can use [Redmine](https://www.redmine.org/) as an external issue tracker.
 To enable the Redmine integration in a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **Redmine**.
 1. Under **Enable integration**, select the **Active** checkbox.
 1. Fill in the required fields:
