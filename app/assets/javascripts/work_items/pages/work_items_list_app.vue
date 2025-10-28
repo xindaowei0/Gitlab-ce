@@ -210,7 +210,6 @@ export default {
     'autocompleteAwardEmojisPath',
     'canBulkUpdate',
     'canBulkEditEpics',
-    'canCreateProjects',
     'canCreateWorkItem',
     'hasBlockedIssuesFeature',
     'hasEpicsFeature',
@@ -445,7 +444,19 @@ export default {
       });
     },
     workItemDrawerEnabled() {
-      return this.displaySettings.commonPreferences?.shouldOpenItemsInSidePanel ?? true;
+      const shouldOpenItemsInSidePanel =
+        this.displaySettings.commonPreferences?.shouldOpenItemsInSidePanel ?? true;
+      if (!shouldOpenItemsInSidePanel) return false;
+
+      if (this.glFeatures.workItemViewForIssues) {
+        return shouldOpenItemsInSidePanel;
+      }
+
+      if (this.isEpicsList) {
+        return this.glFeatures?.epicsListDrawer && shouldOpenItemsInSidePanel;
+      }
+
+      return this.glFeatures?.issuesListDrawer && shouldOpenItemsInSidePanel;
     },
     isEpicsList() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;

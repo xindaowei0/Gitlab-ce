@@ -146,7 +146,7 @@ export default {
     window.removeEventListener('hashchange', this.truncateOrScrollToAnchor);
     this.removeAllPointerEventListeners();
 
-    if (this.$refs['gfm-content']) {
+    if (this.$refs['gfm-content'] && this.glFeatures.imageLightboxes) {
       destroyImageLightbox(this.$refs['gfm-content']);
     }
   },

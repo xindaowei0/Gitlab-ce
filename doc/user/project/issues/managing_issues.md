@@ -519,7 +519,7 @@ Prerequisites:
 Learn how to change the default [issue closing pattern](../../../administration/issue_closing_pattern.md)
 of your installation.
 
-## Prevent truncating descriptions with **Read more**
+## Prevent truncating descriptions with "Read more"
 
 {{< history >}}
 
@@ -711,7 +711,7 @@ To view all issues assigned to you:
 
 Or:
 
-- To use a [keyboard shortcut](../../shortcuts.md), press <kbd>Shift</kbd>+<kbd>i</kbd>.
+- To use a [keyboard shortcut](../../shortcuts.md), press <kbd>Shift</kbd> + <kbd>i</kbd>.
 - On the left sidebar, at the top, select **Assigned issues** ({{< icon name="issues" >}}).
 <!-- When the feature flag paneled_view is removed, refer only to the button icon -->
 
@@ -822,19 +822,25 @@ You can use the OR operator (**is one of: `||`**) when you [filter the list of i
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464063) in GitLab 17.4 [with a flag](../../../administration/feature_flags/_index.md) named `issues_list_drawer`. Disabled by default.
 - In GitLab 17.11 and later, if [the new look for issues](issue_work_items.md) is enabled, this feature is also enabled.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/463829) in GitLab 18.6. Feature flag `issues_list_drawer` removed.
 
 {{< /history >}}
 
-When you select an issue from the list or issue board, it opens in a drawer.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
+
+When this feature is enabled, when you select an issue from the list or issue board, it opens in a drawer.
 You can then edit the issue or create comments.
 
 To open the issue in full view:
 
 - Open the issue in a new tab. From the list of issues, either:
   - Right-click the issue and open it in a new browser tab.
-  - Hold <kbd>Command</kbd> or <kbd>Control</kbd> and select the issue.
-- From the drawer, in the upper-left corner, select **Open in full view**.
+  - Hold <kbd>Command</kbd> or <kbd>Control</kbd> and click the issue.
+- From the drawer, in the top-left corner, select **Open in full view**.
 
 ![Issue opened in a drawer.](img/issue_drawer_v17_4.png)
 

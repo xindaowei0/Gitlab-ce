@@ -224,8 +224,7 @@ The `container` component type supports the following schema properties only:
 | `env`                | Environment variables to use in the container. Names must not start with `gl-`. |
 | `endpoints`          | Port mappings to expose from the container. Names must not start with `gl-`. |
 | `volumeMounts`       | Storage volume to mount in the container. |
-| `command`            | The command to override the container entrypoint. See [`overrideCommand` attribute](#overridecommand-attribute). |
-| `args`               | The arguments for the command of the container. See [`overrideCommand` attribute](#overridecommand-attribute). |
+| `overrideCommand`    | Override the container entrypoint with a keep-alive command. Defaults vary by component type. |
 
 **Footnotes**:
 
@@ -357,12 +356,8 @@ components:
         - name: http-3000
           targetPort: 3000
   - name: database-container
-    attributes:
-      overrideCommand: false
     container:
       image: mysql
-      command: ["echo"]
-      args: ["-n", "user-defined entrypoint command"]
       env:
         - name: MYSQL_ROOT_PASSWORD
           value: "my-secret-pw"

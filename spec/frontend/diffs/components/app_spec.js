@@ -5,7 +5,6 @@ import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { createTestingPinia } from '@pinia/testing';
 import { PiniaVuePlugin } from 'pinia';
-import { getScrollingElement } from '~/lib/utils/scroll_utils';
 import getMRCodequalityAndSecurityReports from 'ee_else_ce/diffs/components/graphql/get_mr_codequality_and_security_reports.query.graphql';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import setWindowLocation from 'helpers/set_window_location_helper';
@@ -983,7 +982,7 @@ describe('diffs/components/app', () => {
     const scroll = () => {
       const scrollEvent = document.createEvent('Event');
       scrollEvent.initEvent('scroll', true, true, window, 1);
-      getScrollingElement().dispatchEvent(scrollEvent);
+      window.dispatchEvent(scrollEvent);
     };
 
     it('hides tooltips on scroll', () => {

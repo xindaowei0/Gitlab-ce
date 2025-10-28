@@ -2,7 +2,6 @@
 stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: View the compliance standards adherence dashboard and export the report for projects.
 title: Compliance standards adherence dashboard (deprecated)
 ---
 
@@ -156,7 +155,7 @@ To export the compliance standards adherence report for projects in a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Compliance center**.
-1. In the upper-right corner, select **Export**.
+1. In the top-right corner, select **Export**.
 1. Select **Export standards adherence report**.
 
 A report is compiled and delivered to your email inbox as an attachment.
