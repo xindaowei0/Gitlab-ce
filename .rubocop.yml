@@ -106,11 +106,6 @@ Cop/StaticTranslationDefinition:
     - 'spec/**/*'
     - 'ee/spec/**/*'
 
-Gitlab/SaasFeatureAvailableOutsideEe:
-  Enabled: true
-  Exclude:
-    - 'ee/**/*'
-
 InternalAffairs/DeprecateCopHelper:
   Enabled: true
   Include:
@@ -183,8 +178,8 @@ RSpec/SpecFilePathFormat:
 RSpec/SpecFilePathSuffix:
   Exclude:
     - 'qa/**/*'
-    - 'spec/frontend/fixtures/**/*'
-    - 'ee/spec/frontend/fixtures/**/*'
+    - 'spec/frontend/fixtures/*'
+    - 'ee/spec/frontend/fixtures/*'
     - 'spec/requests/api/v3/*'
     - 'spec/fixtures/**/*'
 
@@ -840,21 +835,15 @@ API/ClassLevelAllowAccessWithScope:
 API/DescriptionDetail:
   Enabled: true
   Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
-
-API/DescriptionSuccessResponse:
-  Enabled: true
-  Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
+  - 'lib/**/api/**/*.rb'
+  - 'ee/lib/**/api/**/*.rb'
 
 API/DescriptionTags:
   Enabled: true
   SafeAutoCorrect: false
   Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
+  - 'lib/**/api/**/*.rb'
+  - 'ee/lib/**/api/**/*.rb'
 
 API/ParameterDescription:
   Enabled: true
@@ -1468,6 +1457,3 @@ Gitlab/NoHelpersInPresenters:
   Enabled: true
   Include:
     - '{,ee/,jh/}app/presenters/**/*.rb'
-
-Gitlab/PreventOrganizationFirst:
-  Enabled: true
