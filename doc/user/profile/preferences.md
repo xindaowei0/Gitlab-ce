@@ -373,6 +373,13 @@ To customize the time format:
 
 {{< /details >}}
 
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/554933) in GitLab 18.3
+and is planned for removal in 18.6.
+
+{{< /alert >}}
+
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105049) as a [beta](../../policy/development_stages_support.md#beta) in GitLab 15.9 [with flags](../../administration/feature_flags/_index.md) named `index_code_with_zoekt` and `search_code_with_zoekt`. Disabled by default.
@@ -383,8 +390,8 @@ To customize the time format:
 
 {{< alert type="warning" >}}
 
-This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/554933) in GitLab 18.3
-and is planned for removal in 18.6.
+This feature is in [beta](../../policy/development_stages_support.md#beta) and subject to change without notice.
+For more information, see [epic 9404](https://gitlab.com/groups/gitlab-org/-/epics/9404).
 
 {{< /alert >}}
 
@@ -446,16 +453,16 @@ To access your **Followers** and **Following** tabs:
 
 Give third-party services access to enhance the GitLab experience.
 
-### Integrate your GitLab instance with Ona
+### Integrate your GitLab instance with Gitpod
 
-Configure your GitLab instance with Ona when you want to launch and manage code directly from your GitLab browser. Ona automatically prepares and builds development environments for your projects.
+Configure your GitLab instance with Gitpod when you want to launch and manage code directly from your GitLab browser. Gitpod automatically prepares and builds development environments for your projects.
 
-To integrate with Ona:
+To integrate with Gitpod:
 
 1. On the left sidebar, select your avatar.
 1. Select **Preferences**.
 1. Find the **Integrations** section.
-1. Select the **Enable Ona integration** checkbox.
+1. Select the **Enable Gitpod integration** checkbox.
 1. Select **Save changes**.
 
 ### Integrate your GitLab instance with Sourcegraph

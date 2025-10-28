@@ -153,7 +153,7 @@ export default {
       return cleanLeadingSeparator(item.project.full_path);
     },
     getStages(item) {
-      return item?.details?.stages || item?.stages?.nodes || [];
+      return item?.details?.stages || [];
     },
     onCancelPipeline(pipeline) {
       this.$emit('cancel-pipeline', pipeline);
@@ -173,7 +173,7 @@ export default {
       this.track('click_minigraph', { label: TRACKING_CATEGORIES.table });
     },
     isFailed(item) {
-      return item?.details?.status?.group === 'failed' || item?.detailedStatus?.name === 'FAILED';
+      return item.details.status.group === 'failed';
     },
     getPipelinePath(item) {
       if (item.path) {

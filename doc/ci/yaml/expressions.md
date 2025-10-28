@@ -25,7 +25,7 @@ Configuration expressions support different contexts for accessing values:
 | Context                           | Syntax                     | Availability | Purpose |
 |-----------------------------------|----------------------------|--------------|---------|
 | [Inputs context](#inputs-context) | `$[[ inputs.INPUT_NAME ]]` | GitLab 17.0  | Reference CI/CD inputs in reusable configurations. |
-| [Matrix context](#matrix-context) | `$[[ matrix.IDENTIFIER ]]` | GitLab 18.6 (Beta)  | Reference `parallel:matrix` identifiers in job dependencies. |
+| [Matrix context](#matrix-context) | `$[[ matrix.IDENTIFIER ]]` | GitLab 18.5  | Reference `parallel:matrix` identifiers in job dependencies. |
 
 ### Inputs context
 
@@ -65,7 +65,7 @@ scan-website:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/423553) in GitLab 18.6. This feature is in [beta](../../policy/development_stages_support.md#beta).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/423553) in GitLab 18.5.
 
 {{< /history >}}
 
