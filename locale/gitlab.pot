@@ -9118,6 +9118,9 @@ msgstr ""
 msgid "Are you sure you want to cancel editing this comment?"
 msgstr ""
 
+msgid "Are you sure you want to cancel?"
+msgstr ""
+
 msgid "Are you sure you want to close this blocked issue?"
 msgstr ""
 
@@ -18129,6 +18132,9 @@ msgid "ComplianceViolation|Something went wrong while trying to unlink the issue
 msgstr ""
 
 msgid "ComplianceViolation|Violation created based on associated framework"
+msgstr ""
+
+msgid "ComplianceViolation|Write a comment or drag your files here…"
 msgstr ""
 
 msgid "ComplianceViolation|invalid issue link or ID"
@@ -64151,6 +64157,9 @@ msgid "Specify IP ranges that are always allowed for inbound traffic, for use wi
 msgstr ""
 
 msgid "Specify a regular expression for emails. New users with matching emails are not made external users."
+msgstr ""
+
+msgid "Specify default number of replicas per namespace. Currently in development. See: https://gitlab.com/groups/gitlab-org/-/epics/19097"
 msgstr ""
 
 msgid "Specify the input values to use in this pipeline. Any inputs left unselected will use their default values."
