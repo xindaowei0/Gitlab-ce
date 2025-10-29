@@ -19,29 +19,28 @@ RSpec.describe 'Work item children', :js, feature_category: :team_planning do
 
     before do
       sign_in(user)
-      stub_feature_flags(work_item_view_for_issues: true)
+
+      stub_feature_flags(work_items: true)
 
       visit project_issue_path(project, issue)
 
       wait_for_requests
     end
 
-    context 'with quarantine', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/2197' do
-      it_behaves_like 'work items hierarchy', 'work-item-tree', :task
-    end
+    it_behaves_like 'work items hierarchy', 'work-item-links', :task
 
     it 'toggles form', :aggregate_failures do
-      within_testid('work-item-tree') do
-        expect(page).not_to have_selector('[data-testid="add-tree-form"]')
+      within_testid('work-item-links') do
+        expect(page).not_to have_selector('[data-testid="add-links-form"]')
 
         click_button 'Add'
         click_button 'New task'
 
-        expect(page).to have_selector('[data-testid="add-tree-form"]')
+        expect(page).to have_selector('[data-testid="add-links-form"]')
 
         click_button 'Cancel'
 
-        expect(page).not_to have_selector('[data-testid="add-tree-form"]')
+        expect(page).not_to have_selector('[data-testid="add-links-form"]')
       end
     end
 
@@ -51,7 +50,7 @@ RSpec.describe 'Work item children', :js, feature_category: :team_planning do
         let_it_be(:task) { create(:work_item, :confidential, :task, project: project) }
 
         it 'adds an existing child task', :aggregate_failures do
-          within_testid('work-item-tree') do
+          within_testid('work-item-links') do
             click_button 'Add'
             click_button 'Existing task'
 
@@ -95,7 +94,7 @@ RSpec.describe 'Work item children', :js, feature_category: :team_planning do
       end
 
       it 'displays labels, milestone and assignee for work item children', :aggregate_failures do
-        within_testid('work-item-tree') do
+        within_testid('work-item-links') do
           click_button 'Add'
           click_button 'Existing task'
 
