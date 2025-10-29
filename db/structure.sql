@@ -14160,7 +14160,6 @@ CREATE TABLE ci_runner_taggings (
     runner_type smallint NOT NULL,
     organization_id bigint,
     tag_name text,
-    CONSTRAINT check_tag_name_not_null CHECK ((tag_name IS NOT NULL)),
     CONSTRAINT ci_runner_taggings_tag_name_length CHECK ((char_length(tag_name) <= 1024))
 )
 PARTITION BY LIST (runner_type);
@@ -14172,8 +14171,6 @@ CREATE TABLE ci_runner_taggings_group_type (
     runner_type smallint NOT NULL,
     organization_id bigint,
     tag_name text,
-    CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL)),
-    CONSTRAINT check_tag_name_not_null CHECK ((tag_name IS NOT NULL)),
     CONSTRAINT ci_runner_taggings_tag_name_length CHECK ((char_length(tag_name) <= 1024))
 );
 
@@ -14193,8 +14190,6 @@ CREATE TABLE ci_runner_taggings_instance_type (
     runner_type smallint NOT NULL,
     organization_id bigint,
     tag_name text,
-    CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NULL)),
-    CONSTRAINT check_tag_name_not_null CHECK ((tag_name IS NOT NULL)),
     CONSTRAINT ci_runner_taggings_tag_name_length CHECK ((char_length(tag_name) <= 1024))
 );
 
@@ -14205,8 +14200,6 @@ CREATE TABLE ci_runner_taggings_project_type (
     runner_type smallint NOT NULL,
     organization_id bigint,
     tag_name text,
-    CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL)),
-    CONSTRAINT check_tag_name_not_null CHECK ((tag_name IS NOT NULL)),
     CONSTRAINT ci_runner_taggings_tag_name_length CHECK ((char_length(tag_name) <= 1024))
 );
 
@@ -14777,6 +14770,16 @@ CREATE SEQUENCE clusters_id_seq
     CACHE 1;
 
 ALTER SEQUENCE clusters_id_seq OWNED BY clusters.id;
+
+CREATE TABLE clusters_integration_prometheus (
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    cluster_id bigint NOT NULL,
+    enabled boolean DEFAULT false NOT NULL,
+    encrypted_alert_manager_token text,
+    encrypted_alert_manager_token_iv text,
+    health_status smallint DEFAULT 0 NOT NULL
+);
 
 CREATE TABLE clusters_kubernetes_namespaces (
     id bigint NOT NULL,
@@ -17595,8 +17598,7 @@ CREATE TABLE group_type_ci_runner_machines (
     CONSTRAINT check_7dc4eee8a5 CHECK ((char_length(version) <= 2048)),
     CONSTRAINT check_b1e456641b CHECK ((char_length(ip_address) <= 1024)),
     CONSTRAINT check_c788f4b18a CHECK ((char_length(platform) <= 255)),
-    CONSTRAINT check_f3d25ab844 CHECK ((char_length(architecture) <= 255)),
-    CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL))
+    CONSTRAINT check_f3d25ab844 CHECK ((char_length(architecture) <= 255))
 );
 
 CREATE TABLE group_type_ci_runners (
@@ -17626,8 +17628,7 @@ CREATE TABLE group_type_ci_runners (
     CONSTRAINT check_030ad0773d CHECK ((char_length(token_encrypted) <= 512)),
     CONSTRAINT check_1f8618ab23 CHECK ((char_length(name) <= 256)),
     CONSTRAINT check_24b281f5bf CHECK ((char_length(maintainer_note) <= 1024)),
-    CONSTRAINT check_5db8ae9d30 CHECK ((char_length(description) <= 1024)),
-    CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL))
+    CONSTRAINT check_5db8ae9d30 CHECK ((char_length(description) <= 1024))
 );
 
 CREATE TABLE group_wiki_repositories (
@@ -18288,8 +18289,7 @@ CREATE TABLE instance_type_ci_runner_machines (
     CONSTRAINT check_7dc4eee8a5 CHECK ((char_length(version) <= 2048)),
     CONSTRAINT check_b1e456641b CHECK ((char_length(ip_address) <= 1024)),
     CONSTRAINT check_c788f4b18a CHECK ((char_length(platform) <= 255)),
-    CONSTRAINT check_f3d25ab844 CHECK ((char_length(architecture) <= 255)),
-    CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NULL))
+    CONSTRAINT check_f3d25ab844 CHECK ((char_length(architecture) <= 255))
 );
 
 CREATE TABLE instance_type_ci_runners (
@@ -18319,8 +18319,7 @@ CREATE TABLE instance_type_ci_runners (
     CONSTRAINT check_030ad0773d CHECK ((char_length(token_encrypted) <= 512)),
     CONSTRAINT check_1f8618ab23 CHECK ((char_length(name) <= 256)),
     CONSTRAINT check_24b281f5bf CHECK ((char_length(maintainer_note) <= 1024)),
-    CONSTRAINT check_5db8ae9d30 CHECK ((char_length(description) <= 1024)),
-    CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NULL))
+    CONSTRAINT check_5db8ae9d30 CHECK ((char_length(description) <= 1024))
 );
 
 CREATE TABLE integrations (
@@ -19028,11 +19027,9 @@ CREATE TABLE ldap_admin_role_links (
     sync_ended_at timestamp with time zone,
     last_successful_sync_at timestamp with time zone,
     sync_error text,
-    organization_id bigint,
     CONSTRAINT check_044d783383 CHECK ((char_length(sync_error) <= 255)),
     CONSTRAINT check_7f4c5b8292 CHECK ((char_length(filter) <= 255)),
     CONSTRAINT check_db3fe65cb5 CHECK ((char_length(cn) <= 255)),
-    CONSTRAINT check_ee9eb87da0 CHECK ((organization_id IS NOT NULL)),
     CONSTRAINT check_f2efc15b43 CHECK ((char_length(provider) <= 255))
 );
 
@@ -24374,8 +24371,7 @@ CREATE TABLE project_type_ci_runner_machines (
     CONSTRAINT check_7dc4eee8a5 CHECK ((char_length(version) <= 2048)),
     CONSTRAINT check_b1e456641b CHECK ((char_length(ip_address) <= 1024)),
     CONSTRAINT check_c788f4b18a CHECK ((char_length(platform) <= 255)),
-    CONSTRAINT check_f3d25ab844 CHECK ((char_length(architecture) <= 255)),
-    CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL))
+    CONSTRAINT check_f3d25ab844 CHECK ((char_length(architecture) <= 255))
 );
 
 CREATE TABLE project_type_ci_runners (
@@ -24405,8 +24401,7 @@ CREATE TABLE project_type_ci_runners (
     CONSTRAINT check_030ad0773d CHECK ((char_length(token_encrypted) <= 512)),
     CONSTRAINT check_1f8618ab23 CHECK ((char_length(name) <= 256)),
     CONSTRAINT check_24b281f5bf CHECK ((char_length(maintainer_note) <= 1024)),
-    CONSTRAINT check_5db8ae9d30 CHECK ((char_length(description) <= 1024)),
-    CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL))
+    CONSTRAINT check_5db8ae9d30 CHECK ((char_length(description) <= 1024))
 );
 
 CREATE TABLE project_uploads (
@@ -25299,24 +25294,6 @@ CREATE SEQUENCE sbom_graph_paths_id_seq
     CACHE 1;
 
 ALTER SEQUENCE sbom_graph_paths_id_seq OWNED BY sbom_graph_paths.id;
-
-CREATE TABLE sbom_occurrence_refs (
-    id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    sbom_occurrence_id bigint NOT NULL,
-    security_project_tracked_context_id bigint NOT NULL,
-    commit_sha bytea NOT NULL,
-    pipeline_id bigint
-);
-
-CREATE SEQUENCE sbom_occurrence_refs_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE sbom_occurrence_refs_id_seq OWNED BY sbom_occurrence_refs.id;
 
 CREATE TABLE sbom_occurrences (
     id bigint NOT NULL,
@@ -31567,8 +31544,6 @@ ALTER TABLE ONLY sbom_components ALTER COLUMN id SET DEFAULT nextval('sbom_compo
 
 ALTER TABLE ONLY sbom_graph_paths ALTER COLUMN id SET DEFAULT nextval('sbom_graph_paths_id_seq'::regclass);
 
-ALTER TABLE ONLY sbom_occurrence_refs ALTER COLUMN id SET DEFAULT nextval('sbom_occurrence_refs_id_seq'::regclass);
-
 ALTER TABLE ONLY sbom_occurrences ALTER COLUMN id SET DEFAULT nextval('sbom_occurrences_id_seq'::regclass);
 
 ALTER TABLE ONLY sbom_occurrences_vulnerabilities ALTER COLUMN id SET DEFAULT nextval('sbom_occurrences_vulnerabilities_id_seq'::regclass);
@@ -33306,8 +33281,32 @@ ALTER TABLE redirect_routes
 ALTER TABLE note_diff_files
     ADD CONSTRAINT check_ebb23d73d7 CHECK ((namespace_id IS NOT NULL)) NOT VALID;
 
-ALTER TABLE vulnerability_statistics
-    ADD CONSTRAINT check_vulnerability_statistics_traversal_ids_not_empty CHECK ((cardinality(traversal_ids) > 0)) NOT VALID;
+ALTER TABLE ci_runner_taggings_group_type
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE ci_runner_taggings_instance_type
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NULL)) NOT VALID;
+
+ALTER TABLE ci_runner_taggings_project_type
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE group_type_ci_runner_machines
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE group_type_ci_runners
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE instance_type_ci_runner_machines
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NULL)) NOT VALID;
+
+ALTER TABLE instance_type_ci_runners
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NULL)) NOT VALID;
+
+ALTER TABLE project_type_ci_runner_machines
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE project_type_ci_runners
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL)) NOT VALID;
 
 ALTER TABLE ONLY ci_build_needs
     ADD CONSTRAINT ci_build_needs_pkey PRIMARY KEY (id);
@@ -33509,6 +33508,9 @@ ALTER TABLE ONLY cluster_providers_aws
 
 ALTER TABLE ONLY cluster_providers_gcp
     ADD CONSTRAINT cluster_providers_gcp_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY clusters_integration_prometheus
+    ADD CONSTRAINT clusters_integration_prometheus_pkey PRIMARY KEY (cluster_id);
 
 ALTER TABLE ONLY clusters_kubernetes_namespaces
     ADD CONSTRAINT clusters_kubernetes_namespaces_pkey PRIMARY KEY (id);
@@ -35054,9 +35056,6 @@ ALTER TABLE ONLY sbom_components
 
 ALTER TABLE ONLY sbom_graph_paths
     ADD CONSTRAINT sbom_graph_paths_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY sbom_occurrence_refs
-    ADD CONSTRAINT sbom_occurrence_refs_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY sbom_occurrences
     ADD CONSTRAINT sbom_occurrences_pkey PRIMARY KEY (id);
@@ -38231,10 +38230,6 @@ CREATE INDEX idx_sbom_graph_paths_project_path_length_created ON sbom_graph_path
 
 CREATE INDEX idx_sbom_occurr_on_project_component_version_input_file_path ON sbom_occurrences USING btree (project_id, component_version_id, input_file_path);
 
-CREATE INDEX idx_sbom_occurrence_refs_on_occurrence_id ON sbom_occurrence_refs USING btree (sbom_occurrence_id);
-
-CREATE INDEX idx_sbom_occurrence_refs_on_sec_prj_trck_cnxt_id ON sbom_occurrence_refs USING btree (security_project_tracked_context_id);
-
 CREATE INDEX idx_sbom_occurrences_on_project_id_and_source_id ON sbom_occurrences USING btree (project_id, source_id);
 
 CREATE INDEX idx_scan_result_policies_on_configuration_id_id_updated_at ON scan_result_policies USING btree (security_orchestration_policy_configuration_id, id, updated_at);
@@ -39405,6 +39400,8 @@ CREATE INDEX index_cluster_providers_gcp_on_cloud_run ON cluster_providers_gcp U
 
 CREATE UNIQUE INDEX index_cluster_providers_gcp_on_cluster_id ON cluster_providers_gcp USING btree (cluster_id);
 
+CREATE INDEX index_clusters_integration_prometheus_enabled ON clusters_integration_prometheus USING btree (enabled, created_at, cluster_id);
+
 CREATE INDEX index_clusters_kubernetes_namespaces_on_cluster_project_id ON clusters_kubernetes_namespaces USING btree (cluster_project_id);
 
 CREATE INDEX index_clusters_kubernetes_namespaces_on_environment_id ON clusters_kubernetes_namespaces USING btree (environment_id);
@@ -40549,8 +40546,6 @@ CREATE INDEX index_last_usages_on_last_used_date ON catalog_resource_component_l
 
 CREATE INDEX index_ldap_admin_role_links_on_member_role_id ON ldap_admin_role_links USING btree (member_role_id);
 
-CREATE INDEX index_ldap_admin_role_links_on_organization_id ON ldap_admin_role_links USING btree (organization_id);
-
 CREATE INDEX index_ldap_admin_role_links_on_provider_and_sync_status ON ldap_admin_role_links USING btree (provider, sync_status);
 
 CREATE INDEX index_ldap_group_links_on_member_role_id ON ldap_group_links USING btree (member_role_id);
@@ -41050,8 +41045,6 @@ CREATE INDEX index_non_sql_service_pings_on_organization_id ON non_sql_service_p
 CREATE UNIQUE INDEX index_non_sql_service_pings_on_recorded_at ON non_sql_service_pings USING btree (recorded_at);
 
 CREATE UNIQUE INDEX index_note_diff_files_on_diff_note_id ON note_diff_files USING btree (diff_note_id);
-
-CREATE INDEX index_note_diff_files_on_namespace_id ON note_diff_files USING btree (namespace_id);
 
 CREATE INDEX index_note_metadata_on_namespace_id ON note_metadata USING btree (namespace_id);
 
@@ -42219,10 +42212,6 @@ CREATE INDEX index_sbom_graph_paths_on_project_id_and_id ON sbom_graph_paths USI
 
 CREATE INDEX index_sbom_occurr_on_project_id_and_component_version_id_and_id ON sbom_occurrences USING btree (project_id, component_version_id, id);
 
-CREATE INDEX index_sbom_occurrence_refs_on_pipeline_id ON sbom_occurrence_refs USING btree (pipeline_id);
-
-CREATE INDEX index_sbom_occurrence_refs_on_project_id ON sbom_occurrence_refs USING btree (project_id);
-
 CREATE INDEX index_sbom_occurrences_on_component_id_and_id ON sbom_occurrences USING btree (component_id, id);
 
 CREATE INDEX index_sbom_occurrences_on_component_version_id ON sbom_occurrences USING btree (component_version_id);
@@ -42401,7 +42390,7 @@ CREATE INDEX index_slsa_attestations_on_build_id ON slsa_attestations USING btre
 
 CREATE UNIQUE INDEX index_slsa_attestations_on_digest_project_predicate_uniq ON slsa_attestations USING btree (subject_digest, project_id, predicate_kind);
 
-CREATE UNIQUE INDEX index_slsa_attestations_on_project_id_iid ON slsa_attestations USING btree (project_id, iid);
+CREATE INDEX index_slsa_attestations_on_project_id_iid ON slsa_attestations USING btree (project_id, iid);
 
 CREATE UNIQUE INDEX index_smartcard_identities_on_subject_and_issuer ON smartcard_identities USING btree (subject, issuer);
 
@@ -47830,9 +47819,6 @@ ALTER TABLE ONLY packages_nuget_metadata
 ALTER TABLE ONLY merge_request_user_mentions
     ADD CONSTRAINT fk_217c683366 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY sbom_occurrence_refs
-    ADD CONSTRAINT fk_217f4c9833 FOREIGN KEY (sbom_occurrence_id) REFERENCES sbom_occurrences(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY security_pipeline_execution_project_schedules
     ADD CONSTRAINT fk_21a3dca413 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -48388,9 +48374,6 @@ ALTER TABLE ONLY project_export_jobs
 ALTER TABLE ONLY security_policy_requirements
     ADD CONSTRAINT fk_5b4fae9635 FOREIGN KEY (compliance_requirement_id) REFERENCES compliance_requirements(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY ldap_admin_role_links
-    ADD CONSTRAINT fk_5b7b686d35 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY packages_conan_file_metadata
     ADD CONSTRAINT fk_5bb7e23d6d FOREIGN KEY (package_revision_id) REFERENCES packages_conan_package_revisions(id) ON DELETE CASCADE;
 
@@ -48672,9 +48655,6 @@ ALTER TABLE ONLY system_note_metadata
 
 ALTER TABLE ONLY todos
     ADD CONSTRAINT fk_78558e5d74 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE NOT VALID;
-
-ALTER TABLE ONLY sbom_occurrence_refs
-    ADD CONSTRAINT fk_7892e301be FOREIGN KEY (security_project_tracked_context_id) REFERENCES security_project_tracked_contexts(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY analytics_devops_adoption_snapshots
     ADD CONSTRAINT fk_78c9eac821 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
@@ -49086,9 +49066,6 @@ ALTER TABLE ONLY approval_policy_merge_request_bypass_events
 
 ALTER TABLE ONLY tag_ssh_signatures
     ADD CONSTRAINT fk_a3a00301c7 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY note_diff_files
-    ADD CONSTRAINT fk_a3c1c679d6 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE NOT VALID;
 
 ALTER TABLE ONLY protected_environment_approval_rules
     ADD CONSTRAINT fk_a3cc825836 FOREIGN KEY (protected_environment_project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -51939,6 +51916,9 @@ ALTER TABLE ONLY approval_policy_rules
 
 ALTER TABLE ONLY work_item_select_field_values
     ADD CONSTRAINT fk_rails_e3ecc2c14e FOREIGN KEY (custom_field_id) REFERENCES custom_fields(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY clusters_integration_prometheus
+    ADD CONSTRAINT fk_rails_e44472034c FOREIGN KEY (cluster_id) REFERENCES clusters(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY vulnerability_occurrence_identifiers
     ADD CONSTRAINT fk_rails_e4ef6d027c FOREIGN KEY (occurrence_id) REFERENCES vulnerability_occurrences(id) ON DELETE CASCADE;

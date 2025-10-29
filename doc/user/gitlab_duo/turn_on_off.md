@@ -54,7 +54,7 @@ On GitLab.com, you can change availability for GitLab Duo Core for your top-leve
 
 Prerequisites:
 
-- You must have the Owner role for the top-level group.
+- You must have the Owner or Maintainer role for the top-level group.
 
 To change GitLab Duo Core availability:
 
@@ -102,7 +102,7 @@ other groups, subgroups, and projects.
 
 Prerequisites:
 
-- You must have the Owner role for the group.
+- You must have the Owner or Maintainer role for the group.
 
 To change GitLab Duo availability for the top-level group:
 
@@ -110,8 +110,7 @@ To change GitLab Duo availability for the top-level group:
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Change configuration**.
 1. Under **GitLab Duo availability in this namespace**, select an option.
-1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
-   When turned on, agents execute in CI/CD pipelines and consume compute minutes.
+1. Select or clear the **Allow flow execution** checkbox.
 1. Select **Save changes**.
 
 GitLab Duo availability changes for all subgroups and projects.
@@ -120,7 +119,7 @@ GitLab Duo availability changes for all subgroups and projects.
 
 Prerequisites:
 
-- You must have the Owner role for the group.
+- You must have the Owner or Maintainer role for the group.
 
 To change GitLab Duo availability for a group or subgroup:
 
@@ -128,8 +127,7 @@ To change GitLab Duo availability for a group or subgroup:
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo features**.
 1. Under **GitLab Duo availability in this group**, select an option.
-1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
-   When turned on, agents execute in CI/CD pipelines and consume compute minutes.
+1. Select or clear the **Allow flow execution** checkbox.
 1. Select **Save changes**.
 
 GitLab Duo availability changes for all subgroups and projects.
@@ -146,8 +144,7 @@ To change GitLab Duo availability for a project:
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo**.
 1. Turn the **Use AI-native features in this project** toggle on or off.
-1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
-   When turned on, agents execute in CI/CD pipelines and consume compute minutes.
+1. Turn the **Allow flow execution** toggle on or off.
 1. Select **Save changes**.
 
 ### On GitLab Self-Managed
@@ -167,8 +164,7 @@ To change GitLab Duo availability for the instance:
 1. Select **GitLab Duo**.
 1. Select **Change configuration**.
 1. Under **GitLab Duo availability in this instance**, select an option.
-1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
-   When turned on, agents execute in CI/CD pipelines and consume compute minutes.
+1. Select or clear the **Allow flow execution** checkbox.
 1. Select **Save changes**.
 
 GitLab Duo availability changes for the entire instance.
@@ -177,7 +173,7 @@ GitLab Duo availability changes for the entire instance.
 
 Prerequisites:
 
-- You must have the Owner role for the group or subgroup.
+- You must have the Owner or Maintainer role for the group or subgroup.
 
 To change GitLab Duo availability for a group or subgroup:
 
@@ -185,8 +181,7 @@ To change GitLab Duo availability for a group or subgroup:
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo features**.
 1. Under **GitLab Duo availability in this group**, select an option.
-1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
-   When turned on, agents execute in CI/CD pipelines and consume compute minutes.
+1. Select or clear the **Allow flow execution** checkbox.
 1. Select **Save changes**.
 
 GitLab Duo availability changes for all subgroups and projects.
@@ -203,8 +198,7 @@ To change GitLab Duo availability for a project:
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo**.
 1. Turn the **Use AI-native features in this project** toggle on or off.
-1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
-   When turned on, agents execute in CI/CD pipelines and consume compute minutes.
+1. Turn the **Allow flow execution** toggle on or off.
 1. Select **Save changes**.
 
 GitLab Duo availability changes for the project.
@@ -244,7 +238,7 @@ In GitLab 17.7 and later, the settings are available for all groups.
 
 Prerequisites:
 
-- You must have the Owner role for the top-level group.
+- You must have the Owner or Maintainer role for the top-level group.
 
 To turn on GitLab Duo experiment and beta features for a top-level group:
 

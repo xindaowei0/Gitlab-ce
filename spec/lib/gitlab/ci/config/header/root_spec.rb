@@ -136,13 +136,13 @@ RSpec.describe Gitlab::Ci::Config::Header::Root, feature_category: :pipeline_com
       let(:header_hash) do
         {
           spec: {
-            component: %w[name sha version reference]
+            component: %w[name sha version]
           }
         }
       end
 
       it 'returns the component value as symbols' do
-        expect(config.spec_component_value).to match_array([:name, :sha, :version, :reference])
+        expect(config.spec_component_value).to match_array([:name, :sha, :version])
       end
     end
 
