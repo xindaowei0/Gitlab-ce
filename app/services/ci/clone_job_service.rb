@@ -10,6 +10,7 @@ module Ci
     def execute(new_job_variables: [])
       new_attributes = build_base_attributes
 
+      add_environment_attributes!(new_attributes) if persisted_environment.present?
       add_job_variables_attributes!(new_attributes, new_job_variables)
       add_job_definition_attributes!(new_attributes)
 
@@ -35,6 +36,11 @@ module Ci
       clone_accessors.index_with { |attribute| job.method(attribute).call }
     end
 
+    def add_environment_attributes!(attributes)
+      attributes[:metadata_attributes] ||= {}
+      attributes[:metadata_attributes][:expanded_environment_name] = expanded_environment_name
+    end
+
     def add_job_variables_attributes!(attributes, new_job_variables)
       return unless clone_accessors.include?(:job_variables_attributes)
       return unless job.action? && new_job_variables.any?
@@ -45,7 +51,7 @@ module Ci
     def add_job_definition_attributes!(attributes)
       if job_definition_instance
         add_existing_job_definition_attributes!(attributes)
-      else
+      elsif ::Feature.enabled?(:write_to_new_ci_destinations, job.project)
         add_new_job_definition_attributes!(attributes)
       end
     end

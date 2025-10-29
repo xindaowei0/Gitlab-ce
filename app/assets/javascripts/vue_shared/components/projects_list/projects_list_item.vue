@@ -1,6 +1,10 @@
 <script>
 import { GlIcon, GlBadge, GlTooltip } from '@gitlab/ui';
 
+import {
+  renderDeleteSuccessToast,
+  deleteParams,
+} from '~/vue_shared/components/projects_list/utils';
 import ProjectListItemActions from '~/vue_shared/components/projects_list/project_list_item_actions.vue';
 import ListItemInactiveBadge from '~/vue_shared/components/resource_lists/list_item_inactive_badge.vue';
 import { VISIBILITY_TYPE_ICON, PROJECT_VISIBILITY_TYPE } from '~/visibility_level/constants';
@@ -8,15 +12,19 @@ import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_le
 import { FEATURABLE_ENABLED } from '~/featurable/constants';
 import { __, s__, n__, sprintf } from '~/locale';
 import { numberToHumanSize, numberToMetricPrefix } from '~/lib/utils/number_utils';
+import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
+import DeleteModal from '~/projects/components/shared/delete_modal.vue';
+import ProjectListItemDelayedDeletionModalFooter from '~/vue_shared/components/projects_list/project_list_item_delayed_deletion_modal_footer.vue';
 import {
   TIMESTAMP_TYPES,
   TIMESTAMP_TYPE_CREATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
+import { deleteProject } from '~/rest_api';
+import { createAlert } from '~/alert';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import ListItem from '~/vue_shared/components/resource_lists/list_item.vue';
 import ListItemStat from '~/vue_shared/components/resource_lists/list_item_stat.vue';
 import ListItemDescription from '~/vue_shared/components/resource_lists/list_item_description.vue';
-import CiCatalogBadge from '~/vue_shared/components/projects_list/ci_catalog_badge.vue';
 import TopicBadges from '~/vue_shared/components/topic_badges.vue';
 
 export default {
@@ -29,6 +37,10 @@ export default {
     topicsPopoverTargetText: __('+ %{count} more'),
     moreTopics: __('More topics'),
     project: __('Project'),
+    deleteErrorMessage: s__(
+      'Projects|An error occurred deleting the project. Please refresh the page to try again.',
+    ),
+    ciCatalogBadge: s__('CiCatalog|CI/CD Catalog project'),
   },
   components: {
     GlIcon,
@@ -36,12 +48,13 @@ export default {
     GlTooltip,
     ListItem,
     ListItemStat,
+    DeleteModal,
     ListItemDescription,
     ProjectListItemActions,
     ListItemInactiveBadge,
     CiIcon,
     TopicBadges,
-    CiCatalogBadge,
+    ProjectListItemDelayedDeletionModalFooter,
   },
   props: {
     project: {
@@ -66,23 +79,14 @@ export default {
         return TIMESTAMP_TYPES.includes(value);
       },
     },
-    includeMicrodata: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
+  },
+  data() {
+    return {
+      isDeleteModalVisible: false,
+      isDeleteLoading: false,
+    };
   },
   computed: {
-    microdataAttributes() {
-      if (!this.includeMicrodata) return {};
-
-      return {
-        itemtype: 'https://schema.org/SoftwareSourceCode',
-        itemprop: 'owns',
-        itemscope: true,
-        avatarAttrs: { itemprop: 'image', labelLinkAttrs: { itemprop: 'name' } },
-      };
-    },
     visibility() {
       return this.project.visibility;
     },
@@ -176,6 +180,9 @@ export default {
     hasActions() {
       return this.project.availableActions?.length;
     },
+    hasActionDelete() {
+      return this.project.availableActions?.includes(ACTION_DELETE);
+    },
     pipelineStatus() {
       return this.project.pipeline?.detailedStatus;
     },
@@ -224,6 +231,22 @@ export default {
     },
   },
   methods: {
+    onActionDelete() {
+      this.isDeleteModalVisible = true;
+    },
+    async onDeleteModalPrimary() {
+      this.isDeleteLoading = true;
+
+      try {
+        await deleteProject(this.project.id, deleteParams(this.project));
+        this.$emit('refetch');
+        renderDeleteSuccessToast(this.project, this.$options.i18n.project);
+      } catch (error) {
+        createAlert({ message: this.$options.i18n.deleteErrorMessage, error, captureError: true });
+      } finally {
+        this.isDeleteLoading = false;
+      }
+    },
     onVisibilityTooltipShown() {
       this.$emit('hover-visibility', this.visibility);
     },
@@ -236,7 +259,6 @@ export default {
 
 <template>
   <list-item
-    v-bind="microdataAttributes"
     :resource="project"
     :show-icon="showProjectIcon"
     icon-name="project"
@@ -253,18 +275,21 @@ export default {
           visibilityTooltip
         }}</gl-tooltip>
       </template>
-      <ci-catalog-badge
+      <gl-badge
         v-if="project.isCatalogResource"
-        :is-published="project.isPublished"
-        :explore-catalog-path="project.exploreCatalogPath"
-      />
+        icon="catalog-checkmark"
+        variant="info"
+        data-testid="ci-catalog-badge"
+        :href="project.exploreCatalogPath"
+        >{{ $options.i18n.ciCatalogBadge }}</gl-badge
+      >
       <gl-badge v-if="shouldShowAccessLevel" class="gl-block" data-testid="user-access-role">{{
         accessLevelLabel
       }}</gl-badge>
     </template>
 
     <template #avatar-default>
-      <list-item-description itemprop="description" :resource="project" />
+      <list-item-description :resource="project" />
       <topic-badges
         v-if="hasTopics"
         :topics="project.topics"
@@ -327,12 +352,29 @@ export default {
     <template v-if="hasActions" #actions>
       <project-list-item-actions
         :project="project"
-        :open-merge-requests-count="openMergeRequestsCount"
-        :open-issues-count="openIssuesCount"
-        :forks-count="forksCount"
-        :star-count="starCount"
         @refetch="$emit('refetch')"
+        @delete="onActionDelete"
       />
+    </template>
+
+    <template #footer>
+      <delete-modal
+        v-if="hasActionDelete"
+        v-model="isDeleteModalVisible"
+        :confirm-phrase="project.fullPath"
+        :name-with-namespace="project.nameWithNamespace"
+        :is-fork="project.isForked"
+        :confirm-loading="isDeleteLoading"
+        :merge-requests-count="openMergeRequestsCount"
+        :issues-count="openIssuesCount"
+        :forks-count="forksCount"
+        :stars-count="starCount"
+        @primary="onDeleteModalPrimary"
+      >
+        <template #modal-footer
+          ><project-list-item-delayed-deletion-modal-footer :project="project"
+        /></template>
+      </delete-modal>
     </template>
   </list-item>
 </template>

@@ -34,9 +34,11 @@ class GroupsController < Groups::ApplicationController
   before_action :check_export_rate_limit!, only: [:export, :download_export]
 
   before_action only: :issues do
+    push_force_frontend_feature_flag(:work_items, group.work_items_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_beta, group.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, group.work_items_alpha_feature_flag_enabled?)
     push_frontend_feature_flag(:issues_list_create_modal, group)
+    push_frontend_feature_flag(:issues_list_drawer, group)
   end
 
   skip_cross_project_access_check :index, :new, :create, :edit, :update, :destroy
@@ -174,9 +176,11 @@ class GroupsController < Groups::ApplicationController
         ::Gitlab::Utils.to_boolean(params.permit(:permanently_remove)[:permanently_remove])
 
       # Admin frontend uses this endpoint to force-delete groups
-      return destroy_immediately if Gitlab::CurrentSettings.allow_immediate_namespaces_deletion_for_user?(current_user)
+      if Feature.enabled?(:disallow_immediate_deletion, current_user) && !current_user.can_admin_all_resources?
+        return access_denied!
+      end
 
-      return access_denied!
+      return destroy_immediately
     end
 
     result = ::Groups::MarkForDeletionService.new(group, current_user).execute
@@ -279,8 +283,6 @@ class GroupsController < Groups::ApplicationController
   end
 
   def issues
-    return if redirect_if_epic_params
-
     return super unless html_request?
 
     @has_issues = IssuesFinder.new(current_user, group_id: group.id, include_subgroups: true).execute
@@ -407,9 +409,6 @@ class GroupsController < Groups::ApplicationController
       end
     end
   end
-
-  # Overridden in EE
-  def redirect_if_epic_params; end
 end
 
 GroupsController.prepend_mod

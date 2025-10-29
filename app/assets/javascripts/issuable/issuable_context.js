@@ -1,5 +1,5 @@
+import { GlBreakpointInstance as bp } from '@gitlab/ui/src/utils';
 import $ from 'jquery';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
 import { setCookie } from '~/lib/utils/common_utils';
 import UsersSelect from '~/users_select';
 
@@ -58,7 +58,10 @@ export default class IssuableContext {
 
     window.addEventListener('beforeunload', () => {
       // collapsed_gutter cookie hides the sidebar
-      if (!PanelBreakpointInstance.isDesktop()) {
+      const bpBreakpoint = bp.getBreakpointSize();
+      const supportedSizes = ['xs', 'sm', 'md'];
+
+      if (supportedSizes.includes(bpBreakpoint)) {
         setCookie('collapsed_gutter', true);
       }
     });

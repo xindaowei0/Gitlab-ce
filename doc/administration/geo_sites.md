@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: no
@@ -39,6 +39,9 @@ from secondary sites. The primary site uses this setting to validate:
 
 - Git HTTP requests from secondary sites.
 - Geo API requests from secondary sites.
+
+When viewing this setting, the primary node is shown first as **Primary site**, and the site you are
+browsing is shown with the **Current** label.
 
 The **Allowed Geo IP** setting:
 

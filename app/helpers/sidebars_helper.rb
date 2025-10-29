@@ -68,7 +68,7 @@ module SidebarsHelper
       is_admin: user.can_admin_all_resources?,
       name: user.name,
       username: user.username,
-      admin_url: admin_root_path,
+      admin_url: admin_root_url,
       admin_mode: {
         admin_mode_feature_enabled: Gitlab::CurrentSettings.admin_mode,
         admin_mode_active: current_user_mode.admin_mode?,
@@ -88,7 +88,7 @@ module SidebarsHelper
       },
       user_counts: {
         assigned_issues: user.assigned_open_issues_count,
-        assigned_merge_requests: user.all_assigned_merge_requests_count(cached_only: true),
+        assigned_merge_requests: user.assigned_open_merge_requests_count(cached_only: true),
         review_requested_merge_requests: user.review_requested_open_merge_requests_count(cached_only: true),
         todos: user.todos_pending_count,
         last_update: time_in_milliseconds
@@ -96,24 +96,24 @@ module SidebarsHelper
       can_sign_out: current_user_menu?(:sign_out),
       sign_out_link: destroy_user_session_path,
       issues_dashboard_path: issues_dashboard_path(assignee_username: user.username),
-      merge_request_dashboard_path: merge_requests_dashboard_path,
+      merge_request_dashboard_path: user.merge_request_dashboard_enabled? ? merge_requests_dashboard_path : nil,
       todos_dashboard_path: dashboard_todos_path,
       compare_plans_url: compare_plans_url(user: user, project: project, group: group),
       create_new_menu_groups: create_new_menu_groups(group: group, project: project),
+      merge_request_menu: create_merge_request_menu(user),
       projects_path: dashboard_projects_path,
       groups_path: dashboard_groups_path,
       gitlab_com_but_not_canary: Gitlab.com_but_not_canary?,
       gitlab_com_and_canary: Gitlab.com_and_canary?,
-      canary_toggle_com_url: Gitlab.canary_toggle_com_url,
+      canary_toggle_com_url: Gitlab::Saas.canary_toggle_com_url,
       current_context: super_sidebar_current_context(project: project, group: group),
-      pinned_items: pinned_items(user, panel_type, group: group),
+      pinned_items: user.pinned_nav_items[panel_type] || super_sidebar_default_pins(panel_type, user),
       update_pins_url: pins_path,
       is_impersonating: impersonating?,
       stop_impersonation_path: admin_impersonation_path,
       shortcut_links: shortcut_links(user: user, project: project),
       track_visits_path: track_namespace_visits_path,
-      work_items: work_items_modal_data(group, project),
-      has_multiple_organizations: user.has_multiple_organizations?
+      work_items: work_items_modal_data(group, project)
     })
   end
 
@@ -147,7 +147,7 @@ module SidebarsHelper
         can_admin_label: can?(current_user, :admin_label, project).to_s,
         has_issue_weights_feature: project.licensed_feature_available?(:issue_weights).to_s,
         has_iterations_feature: project.licensed_feature_available?(:iterations).to_s,
-        work_item_planning_view_enabled: project.work_items_consolidated_list_enabled?.to_s
+        work_item_planning_view_enabled: ::Feature.enabled?(:work_item_planning_view, project.group).to_s
       }
     end
 
@@ -160,7 +160,7 @@ module SidebarsHelper
       labels_manage_path: group_labels_path(group),
       can_admin_label: can?(current_user, :admin_label, group).to_s,
       has_issue_weights_feature: group.licensed_feature_available?(:issue_weights).to_s,
-      work_item_planning_view_enabled: group.work_items_consolidated_list_enabled?.to_s
+      work_item_planning_view_enabled: ::Feature.enabled?(:work_item_planning_view, group).to_s
     }
   end
 
@@ -290,6 +290,42 @@ module SidebarsHelper
                end
       }
     end
+  end
+
+  def create_merge_request_menu(user)
+    return if user.merge_request_dashboard_enabled?
+
+    [
+      {
+        name: _('Merge requests'),
+        items: [
+          {
+            text: _('Assigned'),
+            href: merge_requests_dashboard_path(assignee_username: user.username),
+            count: user.assigned_open_merge_requests_count(cached_only: true),
+            userCount: 'assigned_merge_requests',
+            extraAttrs: {
+              'data-track-action': 'click_link',
+              'data-track-label': 'merge_requests_assigned',
+              'data-track-property': 'nav_core_menu',
+              class: 'dashboard-shortcuts-merge_requests'
+            }
+          },
+          {
+            text: _('Review requests'),
+            href: merge_requests_dashboard_path(reviewer_username: user.username),
+            count: user.review_requested_open_merge_requests_count(cached_only: true),
+            userCount: 'review_requested_merge_requests',
+            extraAttrs: {
+              'data-track-action': 'click_link',
+              'data-track-label': 'merge_requests_to_review',
+              'data-track-property': 'nav_core_menu',
+              class: 'dashboard-shortcuts-review_requests'
+            }
+          }
+        ]
+      }
+    ]
   end
 
   def project_sidebar_context_data(project, user, current_ref, ref_type: nil)
@@ -434,14 +470,6 @@ module SidebarsHelper
     shortcut_links
   end
 
-  # overridden on EE
-  # rubocop:disable Lint/UnusedMethodArgument -- group is used on EE
-  def pinned_items(user, panel_type, group: nil)
-    user.pinned_nav_items[panel_type]&.map(&:to_s) ||
-      super_sidebar_default_pins(panel_type, user)
-  end
-  # rubocop:enable Lint/UnusedMethodArgument
-
   def super_sidebar_default_pins(panel_type, user)
     case panel_type
     when 'project'
@@ -454,11 +482,11 @@ module SidebarsHelper
   end
 
   def project_default_pins(_user)
-    %w[project_issue_list project_merge_request_list]
+    [:project_issue_list, :project_merge_request_list]
   end
 
   def group_default_pins(_user)
-    %w[group_issue_list group_merge_request_list]
+    [:group_issue_list, :group_merge_request_list]
   end
 
   def terms_link
