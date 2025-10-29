@@ -18,6 +18,7 @@ class GroupsController < Groups::ApplicationController
 
   before_action :authenticate_user!, only: [:new, :create]
   before_action :group, except: [:index, :new, :create]
+  before_action :enforce_step_up_auth_for_namespace, except: [:index, :new, :create]
 
   # Authorize
   before_action :authorize_admin_group!, only: [:update, :export, :download_export]

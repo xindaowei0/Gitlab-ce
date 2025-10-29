@@ -26,6 +26,9 @@ class ProjectsController < Projects::ApplicationController
   before_action :present_project, only: [:edit]
   before_action :authorize_read_code!, only: [:refs]
 
+  skip_before_action :enforce_step_up_auth_for_namespace, only: [:create]
+  before_action :enforce_step_up_auth_for_namespace_on_create, only: [:create]
+
   # Authorize
   before_action :authorize_view_edit_page!, only: :edit
   before_action :authorize_admin_project!, only: [:update, :housekeeping, :download_export, :export, :remove_export, :generate_new_export]
@@ -646,6 +649,11 @@ class ProjectsController < Projects::ApplicationController
 
   def render_edit
     render 'edit'
+  end
+
+  def enforce_step_up_auth_for_namespace_on_create
+    namespace_id = params.dig(:project, :namespace_id)
+    enforce_step_up_auth_for_namespace_id(namespace_id)
   end
 end
 
