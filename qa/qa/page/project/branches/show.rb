@@ -29,7 +29,7 @@ module QA
 
             click_element('delete-branch-confirmation-button')
 
-            spinner_cleared?
+            finished_loading?
           end
 
           def has_no_branch?(branch_name, reload: false)

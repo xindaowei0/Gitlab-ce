@@ -1,15 +1,15 @@
 <script>
 import { GlButton, GlModal, GlDisclosureDropdownItem, GlTooltipDirective } from '@gitlab/ui';
 import { visitUrl } from '~/lib/utils/url_utility';
-import { __, s__, sprintf } from '~/locale';
+import { __, s__ } from '~/locale';
 import { isMetaClick } from '~/lib/utils/common_utils';
 import { newWorkItemPath, canRouterNav, getDraftWorkItemType } from '~/work_items/utils';
 import {
-  NAME_TO_ENUM_MAP,
   NAME_TO_TEXT_LOWERCASE_MAP,
-  NAME_TO_TEXT_MAP,
-  RELATED_ITEM_ID_URL_QUERY_PARAM,
+  sprintfWorkItem,
   ROUTES,
+  RELATED_ITEM_ID_URL_QUERY_PARAM,
+  NAME_TO_ENUM_MAP,
   WORK_ITEM_TYPE_NAME_INCIDENT,
 } from '../constants';
 import CreateWorkItem from './create_work_item.vue';
@@ -148,20 +148,25 @@ export default {
         query: this.newWorkItemPathQuery,
       });
     },
+    selectedWorkItemTypeLowercase() {
+      return NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName];
+    },
     newWorkItemButtonText() {
       return this.alwaysShowWorkItemTypeSelect && this.selectedWorkItemTypeName
-        ? s__('WorkItem|New item')
+        ? sprintfWorkItem(s__('WorkItem|New %{workItemType}'), '')
         : this.newWorkItemText;
     },
     newWorkItemText() {
-      return sprintf(s__('WorkItem|New %{workItemType}'), {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(
+        s__('WorkItem|New %{workItemType}'),
+        this.selectedWorkItemTypeLowercase,
+      );
     },
     workItemCreatedText() {
-      return sprintf(s__('WorkItem|%{workItemType} created'), {
-        workItemType: NAME_TO_TEXT_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(
+        s__('WorkItem|%{workItemType} created'),
+        this.selectedWorkItemTypeLowercase,
+      );
     },
   },
   watch: {
@@ -300,7 +305,7 @@ export default {
     </template>
     <gl-modal
       modal-id="create-work-item-modal"
-      modal-class="create-work-item-modal"
+      modal-class="create-work-item-modal gl-@container"
       :aria-label="newWorkItemText"
       :title="newWorkItemText"
       body-class="!gl-pb-0"
@@ -314,7 +319,7 @@ export default {
         <div class="gl-flex gl-w-full gl-items-center gl-justify-between gl-gap-x-2 gl-pr-3">
           <h2 class="modal-title">{{ newWorkItemText }}</h2>
           <gl-button
-            v-gl-tooltip.bottom
+            v-gl-tooltip.top
             data-testid="new-work-item-modal-link"
             :href="newWorkItemPath"
             :title="__('Open in full page')"

@@ -10,7 +10,7 @@ module Banzai
 
       def call
         doc.xpath('descendant-or-self::img[not(ancestor::a)]').each do |el|
-          el.replace(media_node(doc, el)) if has_allowed_media?(el)
+          el.replace(media_node(doc, el)) if has_media_extension?(el)
         end
 
         doc
@@ -30,7 +30,7 @@ module Banzai
         {}
       end
 
-      def has_allowed_media?(element)
+      def has_media_extension?(element)
         src = element.attr('data-canonical-src').presence || element.attr('src')
 
         return unless src.present?
@@ -58,7 +58,6 @@ module Banzai
         link_content = element['title'] || element['alt']
 
         link_element_attrs = {
-          class: 'gl-text-sm gl-text-subtle gl-mb-1',
           href: element['src'],
           target: '_blank',
           rel: 'noopener noreferrer',
@@ -77,8 +76,8 @@ module Banzai
         container_element_attrs = { class: "media-container #{media_type}-container" }
 
         doc.document.create_element('span', container_element_attrs).tap do |container|
-          container.add_child(download_link(doc, element))
           container.add_child(media_element(doc, element))
+          container.add_child(download_link(doc, element))
         end
       end
     end

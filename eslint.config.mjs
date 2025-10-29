@@ -114,7 +114,6 @@ export default [
       'fixtures/**/*.graphql',
       'storybook/public',
       'spec/fixtures/**/*.graphql',
-      'ee/frontend_islands/',
     ],
   },
   ...compat.extends(...extendConfigs),
@@ -172,7 +171,7 @@ export default [
       'import/no-unresolved': [
         'error',
         {
-          ignore: ['^(ee|jh)_component/', '^jh_else_ee/', '^fe_islands/'],
+          ignore: ['^(ee|jh)_component/', '^jh_else_ee/'],
         },
       ],
 
@@ -295,10 +294,6 @@ export default [
           message: 'Use directive at ~/vue_shared/directives/safe_html.js instead.',
         },
         {
-          selector: "ImportSpecifier[imported.name='GlBreakpointInstance']",
-          message: 'GlBreakpointInstance only checks viewport breakpoints. You may want the breakpoints of a panel. Use PanelBreakpointInstance at ~/panel_breakpoint_instance instead (or add eslint-ignore here).',
-        },
-        {
           selector: 'Literal[value=/docs.gitlab.+\\u002Fee/]',
           message:
             'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
@@ -345,18 +340,6 @@ export default [
           property: 'open',
           message:
             'Use `visitUrl` in `jh_else_ce/lib/utils/url_utility` to avoid cross-site leaks.',
-        },
-        {
-          object: 'window',
-          property: 'scrollTo',
-          message:
-            'Use `scrollTo` in `~/lib/utils/scroll_utils.js` to ensure scrolling inside your scrolling containers or panels.',
-        },
-        {
-          object: 'window',
-          property: 'scroll',
-          message:
-            'Use `scrollTo` in `~/lib/utils/scroll_utils.js` to ensure scrolling inside your scrolling containers or panels.',
         },
         {
           object: 'vm',
@@ -430,7 +413,7 @@ export default [
       'vue/no-undef-components': [
         'error',
         {
-          ignorePatterns: ['^router-link$', '^router-view$', '^gl-emoji$', 'fe-island-duo-next'],
+          ignorePatterns: ['^router-link$', '^router-view$', '^gl-emoji$'],
         },
       ],
 
@@ -622,7 +605,7 @@ export default [
         parser: graphqlPlugin.parser,
         graphQLConfig: {
           documents: '{,ee/,jh/}app/**/*.graphql',
-          schema: path.resolve(dirname, 'tmp/tests/graphql/gitlab_schema_apollo.graphql'),
+          schema: './tmp/tests/graphql/gitlab_schema_apollo.graphql',
         },
       },
     },

@@ -117,8 +117,7 @@ RSpec.describe API::CommitStatuses, :clean_gitlab_redis_cache, feature_category:
           it_behaves_like 'get commit statuses'
         end
 
-        context 'return commit statuses sort by desc pipeline_id',
-          quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/525204' do
+        context 'return commit statuses sort by desc pipeline_id' do
           let(:params) { { all: 1, order_by: "pipeline_id", sort: "desc" } }
           let(:expected_statuses) { develop.statuses.order(id: :asc).ids + master.statuses.order(id: :asc).ids }
 
@@ -288,21 +287,6 @@ RSpec.describe API::CommitStatuses, :clean_gitlab_redis_cache, feature_category:
             expect(job.status).to eq('pending')
             expect(job.stage_idx).to eq(GenericCommitStatus::EXTERNAL_STAGE_IDX)
           end
-        end
-      end
-
-      context 'when service returns conflict' do
-        let(:service_response) { ServiceResponse.error(message: 'conflict!', reason: :conflict) }
-
-        it 'returns 409 Conflict with the error message' do
-          allow_next_instance_of(::Ci::CreateCommitStatusService) do |service|
-            allow(service).to receive(:execute).and_return(service_response)
-          end
-
-          post api(post_url, developer), params: { state: 'pending' }
-
-          expect(response).to have_gitlab_http_status(:conflict)
-          expect(json_response['message']).to eq('conflict!')
         end
       end
 
