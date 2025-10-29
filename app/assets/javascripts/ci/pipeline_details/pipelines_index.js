@@ -108,42 +108,27 @@ export const initPipelinesIndexGraphql = (selector = '#pipelines-list-vue') => {
   }
 
   const {
-    artifactsEndpoint,
-    artifactsEndpointPlaceholder,
     fullPath,
     newPipelinePath,
     resetCachePath,
     pipelinesAnalyticsPath,
     identityVerificationRequired,
     identityVerificationPath,
-    visibilityPipelineIdType,
-    params,
-    projectId,
-    defaultBranchName,
   } = el.dataset;
 
   return new Vue({
     el,
     apolloProvider,
     provide: {
-      artifactsEndpoint,
-      artifactsEndpointPlaceholder,
       fullPath,
       newPipelinePath,
       resetCachePath,
       pipelinesAnalyticsPath,
       identityVerificationRequired: parseBoolean(identityVerificationRequired),
       identityVerificationPath,
-      projectId,
-      defaultBranchName,
     },
     render(createElement) {
-      return createElement(PipelinesGraphql, {
-        props: {
-          defaultVisibilityPipelineIdType: visibilityPipelineIdType,
-          params: JSON.parse(params),
-        },
-      });
+      return createElement(PipelinesGraphql, {});
     },
   });
 };

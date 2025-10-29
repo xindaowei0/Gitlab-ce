@@ -308,8 +308,7 @@ RSpec.describe 'Database schema',
       security_trainings: %w[training_provider_id], # training_provider_id is a fixed items model reference.
       background_operation_jobs_cell_local: %w[worker_id], # background operation workers partitions have to dropped independently.
       background_operation_jobs: %w[worker_id], # background operation workers partitions have to dropped independently.
-      note_diff_files: %w[namespace_id], # Adding FK after indexes are created async
-      sbom_occurrence_refs: %w[pipeline_id project_id]
+      note_diff_files: %w[namespace_id] # Adding FK after indexes are created async
     }.with_indifferent_access.freeze
   end
 
@@ -331,6 +330,7 @@ RSpec.describe 'Database schema',
       packages_package_files: 16,
       packages_packages: 27,
       project_type_ci_runners: 16,
+      personal_access_tokens: 17, # We will be able to remove 3 indexes added in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/193375 after https://gitlab.com/gitlab-org/gitlab/-/issues/561260 is complete.
       projects: 55,
       sbom_occurrences: 25,
       users: 34, # Decrement by 1 after the removal of a temporary index https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184848

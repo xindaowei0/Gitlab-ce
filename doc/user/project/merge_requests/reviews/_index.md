@@ -185,25 +185,22 @@ Next, submit your review.
 
 ### Resolve or reopen thread with a comment
 
-Comments can also resolve or reopen comment threads.
+Review comments can also resolve or reopen comment threads.
 To resolve or reopen a thread when replying to a comment:
 
 1. In the comment text area, write your comment.
 1. Select or clear **Resolve thread** or **Reopen thread**.
 1. Select **Add comment now** or **Add to review**.
 
-Pending comments display information about delayed actions.
-These actions will execute when you submit a review.
+Pending comments display information about delayed actions. GitLab does not perform these actions
+until you publish the comment:
+
+- {{< icon name="check-circle-filled" >}} Resolves thread.
+- {{< icon name="check-circle" >}} Thread stays open.
 
 ## Submit a review
 
-{{< history >}}
-
-- Using **Approve** to submit pending review comments [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/562579) in GitLab 18.6.
-
-{{< /history >}}
-
-When you submit a review, GitLab:
+When you submit a review, GitLab does the following:
 
 - Publishes the comments in your review.
 - Sends a single email to every notifiable user of the merge request, with your
@@ -211,14 +208,7 @@ When you submit a review, GitLab:
 - Performs any quick actions you added to your review comments.
 - Shows the outcome of your review.
 
-To submit your review of a merge request quickly:
-
-- Go to the merge request widget and select **Approve**. The merge request is also approved by you.
-- Use the `/submit_review` [quick action](../../quick_actions.md) in the text of a non-review comment.
-
-To read through and edit your review comments when you submit your review:
-
-1. On the top right, select **Your review** to show details about your review:
+1. In the upper right, select **Your review** to show details about your review:
 
    ![The review drawer, showing a review in progress. It contains a single-line review comment, and a comment spanning two lines of code.](img/review_drawer_v18_3.png)
 
@@ -233,6 +223,8 @@ To read through and edit your review comments when you submit your review:
 1. Optional. Write a summary of your review. GitLab Premium and Ultimate users can select
    **Add summary** ({{< icon name="tanuki-ai">}}) to create a summary for you. Include any
    quick actions you want performed.
+
+You can also use the `/submit_review` [quick action](../../quick_actions.md) in the text of a non-review comment.
 
 ### Discard your pending review
 

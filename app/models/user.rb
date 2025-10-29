@@ -323,7 +323,6 @@ class User < ApplicationRecord
 
   has_many :broadcast_message_dismissals, class_name: 'Users::BroadcastMessageDismissal'
 
-  has_many :lfs_file_locks, dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
   #
   # Validations
   #
@@ -1832,10 +1831,6 @@ class User < ApplicationRecord
       .where_exists(counts)
   end
 
-  def has_multiple_organizations?
-    organization_users.many?
-  end
-
   def can_leave_project?(project)
     project.namespace != namespace &&
       project.member(self)
@@ -2860,7 +2855,14 @@ class User < ApplicationRecord
   end
 
   def block_or_ban
-    block
+    return block if Feature.enabled?(:remove_trust_scores, self)
+
+    user_scores = AntiAbuse::UserTrustScore.new(self)
+    if user_scores.spammer? && account_age_in_days < 7
+      ban_and_report
+    else
+      block
+    end
   end
 
   def ban_and_report

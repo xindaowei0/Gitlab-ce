@@ -8,24 +8,10 @@ query getPipelines(
   $last: Int
   $after: String = ""
   $before: String = ""
-  $source: String
-  $ref: String
-  $username: String
-  $status: PipelineStatusEnum
 ) {
   project(fullPath: $fullPath) {
     id
-    pipelines(
-      scope: $scope
-      first: $first
-      last: $last
-      after: $after
-      before: $before
-      source: $source
-      ref: $ref
-      username: $username
-      status: $status
-    ) {
+    pipelines(scope: $scope, first: $first, last: $last, after: $after, before: $before) {
       nodes {
         id
         iid

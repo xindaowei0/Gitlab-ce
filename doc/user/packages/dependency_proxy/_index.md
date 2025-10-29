@@ -196,7 +196,7 @@ services:
   - docker:20.10.16-dind
 
 build:
-  image: docker:20.10.16-cli
+  image: docker:20.10.16
   before_script:
     - echo "$CI_DEPENDENCY_PROXY_PASSWORD" | docker login $CI_DEPENDENCY_PROXY_SERVER -u $CI_DEPENDENCY_PROXY_USER --password-stdin
   script:
@@ -407,7 +407,7 @@ hub_docker_quota_check:
 
 ## Troubleshooting
 
-### Authentication error: `HTTP Basic: Access Denied`
+### Authentication error: "HTTP Basic: Access Denied"
 
 If you receive an `HTTP Basic: Access denied` error when authenticating against the dependency proxy, refer to the [two-factor authentication troubleshooting guide](../../profile/account/two_factor_authentication_troubleshooting.md).
 

@@ -7,7 +7,7 @@ module Gitlab
         include Gitlab::Utils::StrongMemoize
         include ::Gitlab::LoopHelpers
 
-        attr_reader :component_name, :reference
+        attr_reader :component_name
 
         SHORTHAND_SEMVER_PATTERN = /^\d+(\.\d+)?$/
         LATEST = '~latest'
@@ -21,7 +21,7 @@ module Gitlab
         end
 
         def initialize(address:)
-          @full_path, @reference = address.to_s.split('@', 2)
+          @full_path, @version = address.to_s.split('@', 2)
         end
 
         def fetch_content!(current_user:)
@@ -52,17 +52,19 @@ module Gitlab
         strong_memoize_attr :matched_version
 
         def invalid_usage_for_latest?
-          reference == LATEST && project && project.catalog_resource.nil?
+          version == LATEST && project && project.catalog_resource.nil?
         end
 
         def invalid_usage_for_partial_semver?
-          reference.match?(SHORTHAND_SEMVER_PATTERN) && project && project.catalog_resource.nil?
+          version.match?(SHORTHAND_SEMVER_PATTERN) && project && project.catalog_resource.nil?
         end
 
         private
 
+        attr_reader :version
+
         def find_version_sha
-          return find_latest_sha if reference == LATEST
+          return find_latest_sha if version == LATEST
 
           sha_by_shorthand_semver || sha_by_released_tag || sha_by_ref
         end
@@ -70,12 +72,12 @@ module Gitlab
         def find_catalog_version
           return unless project.catalog_resource
 
-          if reference == LATEST
+          if version == LATEST
             catalog_resource_version_latest
-          elsif reference.match?(SHORTHAND_SEMVER_PATTERN)
+          elsif version.match?(SHORTHAND_SEMVER_PATTERN)
             catalog_resource_version_by_short_semver
           else
-            project.catalog_resource.versions.by_name(reference).first
+            project.catalog_resource.versions.by_name(version).first
           end
         end
 
@@ -86,7 +88,7 @@ module Gitlab
         end
 
         def sha_by_shorthand_semver
-          return unless reference.match?(SHORTHAND_SEMVER_PATTERN)
+          return unless version.match?(SHORTHAND_SEMVER_PATTERN)
           return unless project.catalog_resource
 
           catalog_resource_version_by_short_semver&.sha
@@ -98,17 +100,17 @@ module Gitlab
         strong_memoize_attr :catalog_resource_version_latest
 
         def catalog_resource_version_by_short_semver
-          major, minor = reference.split(".")
+          major, minor = version.split(".")
           project.catalog_resource.versions.latest(major, minor)
         end
         strong_memoize_attr :catalog_resource_version_by_short_semver
 
         def sha_by_released_tag
-          project.releases.find_by_tag(reference)&.sha
+          project.releases.find_by_tag(version)&.sha
         end
 
         def sha_by_ref
-          project.commit(reference)&.id
+          project.commit(version)&.id
         end
 
         def find_project_by_component_path(path)
