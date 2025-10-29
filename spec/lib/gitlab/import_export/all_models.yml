@@ -1030,6 +1030,7 @@ error_tracking_setting:
 - project
 suggestions:
 - note
+- namespace
 diff_note_positions:
 - note
 protected_environments:

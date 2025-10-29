@@ -3,10 +3,14 @@
 class Suggestion < ApplicationRecord
   include Importable
   include Suggestible
+  include WithAssociatedNote
 
   belongs_to :note, inverse_of: :suggestions
+
   validates :note, presence: true, unless: :importing?
   validates :commit_id, presence: true, if: :applied?
+
+  before_validation :ensure_namespace_id, on: :create, unless: :importing?
 
   delegate :position, :noteable, to: :note
 
@@ -86,5 +90,13 @@ class Suggestion < ApplicationRecord
     else
       _("Can't apply as these lines were changed in a more recent version.")
     end
+  end
+
+  def skip_namespace_validation?
+    importing?
+  end
+
+  def note_namespace_id
+    note&.namespace_id || note&.project&.project_namespace_id
   end
 end

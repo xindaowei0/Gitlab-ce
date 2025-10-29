@@ -23,7 +23,11 @@ module Suggestions
           :lines_below
         )
 
-        creation_params.merge!(note_id: @note.id, relative_order: index)
+        creation_params.merge!(
+          note_id: @note.id,
+          relative_order: index,
+          namespace_id: @note.project.project_namespace_id
+        )
       end
 
       rows.in_groups_of(100, false) do |rows|
