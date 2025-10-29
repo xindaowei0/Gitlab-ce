@@ -25,6 +25,8 @@ code_suggestions_self_hosted?:
   file: ee/app/models/ai/feature_setting.rb
 compatible_self_hosted_models:
   file: ee/app/models/ai/feature_setting.rb
+has_ability?:
+  file: ee/app/models/auth/member_role_ability_loader.rb
 gcp_secret_manager?:
   file: ee/app/models/ci/secrets/integration.rb
 azure_key_vault?:
@@ -43,6 +45,8 @@ delete_compliance_requirements_controls:
   file: ee/app/models/compliance_management/compliance_framework/compliance_requirement.rb
 notification_sent!:
   file: ee/app/models/compliance_management/pipl_user.rb
+blocked_issuable_ids:
+  file: ee/app/models/concerns/ee/issuable_link.rb
 blocked_issuables_for_collection:
   file: ee/app/models/concerns/ee/issuable_link.rb
 vulnerability_flags_for:
@@ -103,6 +107,8 @@ count_within_namespaces:
   file: ee/app/models/ee/group.rb
 provisioned_by_this_group?:
   file: ee/app/models/ee/group_member.rb
+rebase_commit_is_different?:
+  file: ee/app/models/ee/merge_request.rb
 old_path_with_namespace_for:
   file: ee/app/models/ee/namespace.rb
 default_plan?:
@@ -131,6 +137,8 @@ provisioned_by_this_group?:
   file: ee/app/models/ee/project_member.rb
 commit_count_for:
   file: ee/app/models/ee/push_event_payload.rb
+upstream_has_diverged?:
+  file: ee/app/models/ee/repository.rb
 zoekt_indexed_namespaces:
   file: ee/app/models/ee/user.rb
 ci_namespace_mirrors_permitted_to:
@@ -159,6 +167,8 @@ from_dependency_scanning?:
   file: ee/app/models/package_metadata/advisory.rb
 set_validity_checks!:
   file: ee/app/models/project_security_setting.rb
+requirement_issue_sync_error!:
+  file: ee/app/models/requirements_management/requirement.rb
 last_linked_owner?:
   file: ee/app/models/saml_provider.rb
 index_in:
@@ -355,6 +365,8 @@ note_target_id:
   file: app/models/event.rb
 recent_repository_update?:
   file: app/models/event.rb
+keyids:
+  file: app/models/gpg_key.rb
 get_ids_by_ids_or_paths:
   file: app/models/group.rb
 blocked_owners:
@@ -387,12 +399,16 @@ reopenable?:
   file: app/models/merge_request.rb
 can_be_closed?:
   file: app/models/merge_request.rb
+can_be_merged_via_command_line_by?:
+  file: app/models/merge_request.rb
 short_merge_commit_sha:
   file: app/models/merge_request.rb
 find_assignee:
   file: app/models/merge_request.rb
 merge_request_assignees_with:
   file: app/models/merge_request.rb
+diff_refs_by_sha?:
+  file: app/models/merge_request_diff.rb
 migrate_files_to_database!:
   file: app/models/merge_request_diff.rb
 can_be_closed?:
@@ -413,6 +429,8 @@ saved_change_to_path_or_parent?:
   file: app/models/namespace.rb
 normal_select:
   file: app/models/namespaces/traversal/linear_scopes.rb
+attribute_names_for_serialization:
+  file: app/models/note.rb
 user_admin?:
   file: app/models/personal_access_token.rb
 import_scheduled?:
@@ -457,14 +475,28 @@ members_in_project_and_ancestors:
   file: app/models/project_team.rb
 members_with_access_levels:
   file: app/models/project_team.rb
+valid_push?:
+  file: app/models/push_event.rb
+tag_missing?:
+  file: app/models/release.rb
 mark_for_retry!:
   file: app/models/remote_mirror.rb
 mirror_url_changed?:
   file: app/models/remote_mirror.rb
+expire_avatar_cache:
+  file: app/models/repository.rb
+move_dir_files:
+  file: app/models/repository.rb
+blobs_metadata:
+  file: app/models/repository.rb
+from_merge_request_author?:
+  file: app/models/review.rb
 owner_class_attribute_default:
   file: app/models/service_desk/custom_email_verification.rb
 valid_secret_token?:
   file: app/models/snippet.rb
+belongs_to_touch_method:
+  file: app/models/timelog.rb
 unmergeable?:
   file: app/models/todo.rb
 merge_train_removed?:
@@ -481,6 +513,8 @@ for_ssh_key?:
   file: app/models/todo.rb
 self_assigned?:
   file: app/models/todo.rb
+inner_join_local_uploads_projects:
+  file: app/models/upload.rb
 owner_class_attribute_default:
   file: app/models/user.rb
 inactive_message:

@@ -63,18 +63,17 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
 
   describe '#to_reference' do
     it 'returns a canonical slug as reference to the object' do
-      meta = create(:wiki_page_meta, :for_wiki_page)
+      meta = create(:wiki_page_meta, canonical_slug: 'foo')
 
-      expect(meta.to_reference).to eq("[wiki_page:#{meta.container.full_path}:#{meta.wiki_page.slug}]")
+      expect(meta.to_reference).to eq('[[foo]]')
     end
   end
 
   describe '#gfm_reference' do
     it 'returns class name with canonical slug as reference to the object' do
-      meta = create(:wiki_page_meta, :for_wiki_page, container: project)
+      meta = create(:wiki_page_meta, canonical_slug: 'foo', container: project)
 
-      expect(meta.gfm_reference)
-        .to eq("project wiki page [wiki_page:#{meta.container.full_path}:#{meta.wiki_page.slug}]")
+      expect(meta.gfm_reference).to eq('project wiki page [[foo]]')
     end
   end
 
