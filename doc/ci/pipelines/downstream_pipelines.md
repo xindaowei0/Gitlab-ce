@@ -236,6 +236,8 @@ runner for testing, the path separator for the trigger job is `/`. Other CI/CD
 configuration for jobs that use the Windows runner, like scripts, use ` \ `.
 
 You cannot use CI/CD variables in an `include` section in a dynamic child pipeline's configuration.
+[Issue 378717](https://gitlab.com/gitlab-org/gitlab/-/issues/378717) proposes fixing
+this issue.
 
 ### Run child pipelines with merge request pipelines
 
@@ -379,7 +381,7 @@ as soon as one of its jobs fail.
 The parent pipeline only auto-cancels when a job in the child pipeline fails if:
 
 - The parent pipeline is also set up to auto-cancel on job failure.
-- The trigger job is configured with [`strategy: mirror`](../yaml/_index.md#triggerstrategy).
+- The trigger job is configured with [`strategy: depend`](../yaml/_index.md#triggerstrategy).
 
 For example:
 
@@ -393,7 +395,7 @@ For example:
   trigger_job:
     trigger:
       include: child-pipeline.yml
-      strategy: mirror
+      strategy: depend
 
   job3:
     script:
@@ -468,45 +470,6 @@ to the right of the [pipeline graph](_index.md#view-pipelines).
 
 In [pipeline mini graphs](_index.md#pipeline-mini-graphs), the downstream pipeline
 displays to the right of the mini graph.
-
-## View child pipeline reports in merge requests
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18311) in GitLab 18.6.
-
-{{< /history >}}
-
-You can view reports from child pipelines in merge request widgets. This provides a
-unified view of test results and quality checks across your pipeline hierarchy
-without manually navigating through multiple pipelines to identify failures.
-
-The following report types from child pipelines are supported:
-
-- Unit test reports (Junit)
-- Code quality reports
-- Terraform reports
-- Metric reports
-
-Test results from child pipelines also appear in the parent pipeline's **Tests** tab.
-
-To ensure complete report information in merge request widgets,
-child pipelines that generate [artifacts reports](../yaml/artifacts_reports.md) should use
-[`strategy: depend`](../yaml/_index.md#triggerstrategy) or [`strategy: mirror`](../yaml/_index.md#triggerstrategy).
-
-For example:
-
-```yaml
-test-backend:
-  trigger:
-    include: backend-tests.yml
-    strategy: depend
-
-test-frontend:
-  trigger:
-    include: frontend-tests.yml
-    strategy: depend
-```
 
 ## Fetch artifacts from an upstream pipeline
 
@@ -666,7 +629,7 @@ but not from [merged results pipelines](merged_results_pipelines.md).
 
 ## Pass inputs to a downstream pipeline
 
-You can use the [`inputs`](../inputs/_index.md) keyword to pass input values to downstream pipelines.
+You can use the [`inputs`](../yaml/inputs.md) keyword to pass input values to downstream pipelines.
 Inputs provide advantages over variables including type checking, validation through options,
 descriptions, and default values.
 
@@ -724,11 +687,7 @@ a few different methods, based on where the variable is created or defined.
 
 ### Pass YAML-defined CI/CD variables
 
-{{< alert type="note" >}}
-
-Inputs are recommended for pipeline configuration instead of variables as they offer improved security and flexibility.
-
-{{< /alert >}}
+_Note: Inputs are recommended for pipeline configuration instead of variables as they offer improved security and flexibility._
 
 You can use the `variables` keyword to pass CI/CD variables to a downstream pipeline.
 These variables are pipeline variables for [variable precedence](../variables/_index.md#cicd-variable-precedence).

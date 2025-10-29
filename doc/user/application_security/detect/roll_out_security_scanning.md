@@ -157,11 +157,11 @@ Prerequisites:
 For each project in scope:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
+1. Select **Secure > Security configuration**.
 1. Expand **Security configuration**.
 1. Enable the appropriate application security testing based on your project's stack.
 
-For more details, see [Security configuration](security_configuration.md).
+For more details, see [Security configuration](../configuration/_index.md).
 
 ### For developers
 
@@ -172,12 +172,12 @@ Introduce developers to the tools that provide visibility into security findings
 Developers can view security findings directly in pipeline results:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build** > **Pipelines**.
+1. Select **Build > Pipelines**.
 1. Select the pipeline to review.
 1. In the pipeline details, select the **Security** tab to view detected vulnerabilities.
 
 For more details, see
-[View security scan results in pipelines](security_scanning_results.md).
+[View security scan results in pipelines](../vulnerability_report/pipeline.md).
 
 #### Merge request security widget
 
@@ -187,7 +187,7 @@ The security widget provides visibility into vulnerabilities detected in merge r
 1. Review the security widget to see detected vulnerabilities.
 1. Select **Expand** to see detailed findings.
 
-For more details, see [View security scan results in merge requests](security_scanning_results.md).
+For more details, see [View security scan results in merge requests](security_scan_results.md).
 
 #### VS Code integration with GitLab Workflow extension
 
@@ -256,7 +256,7 @@ review from a member of the application security team, providing an extra level 
 Configure approval policies to require security reviews:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure** > **Policies**.
+1. Select **Secure > Policies**.
 1. Select **New policy**
 1. In the **Merge request approval policy** pane, select **Select policy**.
 1. Add a merge request approval policy requiring approval from security team members.
@@ -330,7 +330,7 @@ To achieve this goal, you could define 3 policies for the Finance group:
 Only a single set of policies needs to be maintained but still provides the flexibility to suit
 the needs of different projects.
 
-For more details, see [Enforcement](../policies/enforcement/_index.md#enforcement).
+For more details, see [Enforcement](../policies/_index.md#enforcement).
 
 ### Configure scan execution policies
 
@@ -343,7 +343,7 @@ Prerequisites:
   the groups in which application security testing is to be enabled.
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Secure** > **Policies**.
+1. Select **Secure > Policies**.
 1. Create scan execution policies based on the application security testing configuration used
    during the pilot phase.
 
@@ -362,4 +362,4 @@ Implement your security policies in phases:
 1. Gradually expand the policies' scope to include more projects.
 1. Continue until all target projects are covered.
 
-For more details, see the [policy design guidelines](../policies/enforcement/_index.md#policy-design-guidelines).
+For more details, see [Policy design guidelines](../policies/_index.md#policy-design-guidelines).

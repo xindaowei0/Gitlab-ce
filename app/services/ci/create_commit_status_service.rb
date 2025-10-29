@@ -6,8 +6,6 @@ module Ci
     include ::Gitlab::Utils::StrongMemoize
     include ::Services::ReturnServiceResponses
 
-    InvalidState = Class.new(StandardError)
-
     delegate :sha, to: :commit
 
     # Default number of pipelines to return
@@ -18,11 +16,6 @@ module Ci
         @optional_commit_status_params = optional_commit_status_params
         unsafe_execute
       end
-    rescue FailedToObtainLockError
-      ServiceResponse.error(
-        message: 'Another update to this commit status is in progress',
-        reason: :conflict
-      )
     end
 
     private
@@ -182,7 +175,7 @@ module Ci
       when 'skipped'
         job.skip!
       else
-        raise InvalidState, 'invalid state'
+        raise('invalid state')
       end
     end
 
@@ -192,11 +185,8 @@ module Ci
 
     def pipeline_lock_params
       {
-        ttl: 1.minute,
-        # Retry over 10 seconds since the lock is long but the p99 is ~2 seconds
-        # We need to balance not keeping requests open with avoiding returning 409 which
-        # can result in a job stuck in running or pending
-        sleep_sec: 0.5.seconds,
+        ttl: 5.seconds,
+        sleep_sec: 0.1.seconds,
         retries: 20
       }
     end
@@ -207,6 +197,7 @@ module Ci
         namespace_id: project.namespace_id,
         project_id: project.id,
         pipeline_id: params[:pipeline_id],
+        current_user_id: current_user.id,
         subscription_plan: project.actual_plan_name,
         message: 'Project tried to create more jobs than the quota allowed'
       )

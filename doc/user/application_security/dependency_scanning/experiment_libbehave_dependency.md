@@ -3,7 +3,6 @@ stage: Application Security Testing
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Analyze dependency for behaviors
-description: Libbehave scans new dependencies added in merge requests for risky behaviors and assigns each behavior a risk score. Results are shown in the job output, merge request comments, and job artifacts.
 ---
 
 {{< details >}}
@@ -295,10 +294,10 @@ If the Libbehave job is not run, ensure your project is configured to run
 ### MR comment is not being added
 
 This is usually due to the `BEHAVE_TOKEN` not being set. Ensure the access token has Guest level
-access and the **Protect variable** option is unchecked in the **Settings** > **CI/CD** variables
+access and the **Protect variable** option is unchecked in the **Settings > CI/CD** variables
 settings.
 
-#### Error: `{401 Permission Denied}`
+#### I'm getting error "{401 Permission Denied}"
 
 This is usually due to the `BEHAVE_TOKEN` not containing the correct value. Ensure the access token
 has Guest level access.

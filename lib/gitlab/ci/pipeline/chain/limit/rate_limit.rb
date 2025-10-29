@@ -14,7 +14,7 @@ module Gitlab
               # sub-pipelines, as well as execution policy pipelines
               # that would otherwise hit the rate limit due to having the same scope (project, user, sha).
               #
-              return if pipeline.parent_pipeline? || creating_policy_pipeline?
+              return if pipeline.parent_pipeline? || command.pipeline_policy_context&.creating_policy_pipeline?
 
               if rate_limit_throttled?
                 create_log_entry
@@ -28,10 +28,6 @@ module Gitlab
 
             private
 
-            def creating_policy_pipeline?
-              command.pipeline_policy_context&.pipeline_execution_context&.creating_policy_pipeline?
-            end
-
             def rate_limit_throttled?
               ::Gitlab::ApplicationRateLimiter.throttled?(
                 :pipelines_create, scope: [project, current_user, command.sha]
@@ -44,6 +40,7 @@ module Gitlab
                 namespace_id: project.namespace_id,
                 project_id: project.id,
                 commit_sha: command.sha,
+                current_user_id: current_user.id,
                 subscription_plan: project.actual_plan_name,
                 message: 'Activated pipeline creation rate limit',
                 throttled: enforce_throttle?,
@@ -57,13 +54,14 @@ module Gitlab
 
             def enforce_throttle?
               strong_memoize(:enforce_throttle) do
-                !throttle_override?
+                ::Feature.enabled?(:ci_enforce_throttle_pipelines_creation, project) &&
+                  !throttle_override?
               end
             end
 
             def throttle_override?
               strong_memoize(:throttle_override) do
-                ::Feature.enabled?(:ci_enforce_throttle_pipelines_creation_override, project, type: :ops)
+                ::Feature.enabled?(:ci_enforce_throttle_pipelines_creation_override, project)
               end
             end
           end

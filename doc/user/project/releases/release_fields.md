@@ -19,10 +19,10 @@ The release tag name should include the release version. GitLab uses [Semantic V
 for our releases, and we recommend you do too. Use `(Major).(Minor).(Patch)`, as detailed in the
 [GitLab Policy for Versioning](../../../policy/maintenance.md#versioning).
 
-For example, for GitLab version `16.10.1`:
+For example, for GitLab version `16.1.1`:
 
 - `16` represents the major version. The major release was `16.0.0`, but often referred to as `16.0`.
-- `10` represents the minor version. The minor release was `16.10.0`, but often referred to as `16.10`.
+- `10` represents the minor version. The minor release was `16.1.0`, but often referred to as `16.1`.
 - `1` represents the patch number.
 
 Any part of the version number can be multiple digits, for example, `16.10.11`.
@@ -44,7 +44,7 @@ Description supports [Markdown](../../markdown.md).
 A release contains the following types of assets:
 
 - [Source code](#source-code)
-- [Link to related materials](#links)
+- [Link](#links)
 
 ### Source code
 
@@ -59,12 +59,12 @@ binaries, or other related materials. These can be both internal or external
 links from your GitLab instance.
 Each link as an asset has the following attributes:
 
-| Attribute   | Required | Description |
-|-------------|----------|-------------|
-| `name`      | Yes      | The name of the link. |
-| `url`       | Yes      | The URL to download a file. |
-| `filepath`  | No       | The redirect link to the `url`. Must start with a slash (`/`). See [this section](#permanent-links-to-release-assets) for more information. |
-| `link_type` | No       | The content kind of what users can download with `url`. See [this section](#link-types) for more information. |
+| Attribute   | Description                                                                                                  | Required |
+|-------------|--------------------------------------------------------------------------------------------------------------|----------|
+| `name`      | The name of the link.                                                                                        | Yes      |
+| `url`       | The URL to download a file.                                                                                  | Yes      |
+| `filepath`  | The redirect link to the `url`. Must start with a slash (`/`). See [this section](#permanent-links-to-release-assets) for more information. | No       |
+| `link_type` | The content kind of what users can download with `url`. See [this section](#link-types) for more information. | No       |
 
 #### Permanent links to release assets
 
@@ -109,8 +109,8 @@ If the release is private, you need to provide a personal access token with eith
 a `private_token` query parameter or a `HTTP_PRIVATE_TOKEN` header when making the request. For example:
 
 ```shell
-curl --location --output filename "https://gitlab.example.com/my-group/my-project/-/releases/myrelease/downloads/<path-to-file>?private_token=<your_access_token>"
-curl --location --output filename --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/my-group/my-project/-/releases/myrelease/downloads/<path-to-file>"
+curl --location --output filename "https://gitlab.example.com/my-group/my-project/-/releases/myrelease/downloads</path-to-file>?private_token=<your_access_token>"
+curl --location --output filename --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/my-group/my-project/-/releases/myrelease/downloads</path-to-file>
 ```
 
 #### Permanent links to latest release assets
@@ -211,13 +211,14 @@ release:
   # Caution, as of 2021-02-02 these assets links require a login, see:
   # https://gitlab.com/gitlab-org/gitlab/-/issues/299384
   stage: release
-  image: registry.gitlab.com/gitlab-org/cli:latest
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
   rules:
     - if: $CI_COMMIT_TAG
   script:
     - |
-      glab release create "$CI_COMMIT_TAG" --name "Release $CI_COMMIT_TAG" \
-        --assets-links="[{\"name\":\"${DARWIN_AMD64_BINARY}\",\"url\":\"${PACKAGE_REGISTRY_URL}/${DARWIN_AMD64_BINARY}\"},{\"name\":\"${LINUX_AMD64_BINARY}\",\"url\":\"${PACKAGE_REGISTRY_URL}/${LINUX_AMD64_BINARY}\"}]"
+      release-cli create --name "Release $CI_COMMIT_TAG" --tag-name $CI_COMMIT_TAG \
+        --assets-link "{\"name\":\"${DARWIN_AMD64_BINARY}\",\"url\":\"${PACKAGE_REGISTRY_URL}/${DARWIN_AMD64_BINARY}\"}" \
+        --assets-link "{\"name\":\"${LINUX_AMD64_BINARY}\",\"url\":\"${PACKAGE_REGISTRY_URL}/${LINUX_AMD64_BINARY}\"}"
 ```
 
 PowerShell users may need to escape the double quote `"` inside a JSON
@@ -228,9 +229,9 @@ For example:
 ```yaml
 release:
   script:
-    - $env:assets = "[{`"name`":`"MyFooAsset`",`"url`":`"https://gitlab.com/upack/artifacts/download/$env:UPACK_GROUP/$env:UPACK_NAME/$($env:GitVersion_SemVer)?contentOnly=zip`"}]"
-    - $env:assetsjson = $env:assets | ConvertTo-Json
-    - glab release create $env:CI_COMMIT_TAG --name "Release $env:CI_COMMIT_TAG" --notes "Release $env:CI_COMMIT_TAG" --ref $env:CI_COMMIT_TAG --assets-links=$env:assetsjson
+    - $env:asset = "{`"name`":`"MyFooAsset`",`"url`":`"https://gitlab.com/upack/artifacts/download/$env:UPACK_GROUP/$env:UPACK_NAME/$($env:GitVersion_SemVer)?contentOnly=zip`"}"
+    - $env:assetjson = $env:asset | ConvertTo-Json
+    - release-cli create --name $CI_COMMIT_TAG --description "Release $CI_COMMIT_TAG" --ref $CI_COMMIT_TAG --tag-name $CI_COMMIT_TAG --assets-link=$env:assetjson
 ```
 
 {{< alert type="note" >}}
@@ -253,7 +254,7 @@ they could either expire or someone might manually delete them.
 
 On [GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/releases), you can view the number of new and total features in the project.
 
-![Badge showing the number of new and total features in a GitLab release.](img/feature_count_v14_6.png "Number of features in a release")
+![Feature count](img/feature_count_v14_6.png "Number of features in a release")
 
 The totals are displayed on [shields](https://shields.io/) and are generated per release by
 [a Rake task in the `www-gitlab-com` repository](https://gitlab.com/gitlab-com/www-gitlab-com/-/blob/master/lib/tasks/update_gitlab_project_releases_page.rake).

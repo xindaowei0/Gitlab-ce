@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Group access and permissions
@@ -24,25 +24,26 @@ For more information, see also [Sharing projects and groups](../project/members/
 
 {{< /details >}}
 
+{{< history >}}
+
+- [Moved to Settings/Repository](https://gitlab.com/gitlab-org/gitlab/-/issues/220365) in GitLab 15.4.
+
+{{< /history >}}
+
 Group push rules allow group maintainers to set
 [push rules](../project/repository/push_rules.md) for newly created projects in the specific group.
 
 To configure push rules for a group:
 
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Settings > Repository**.
 1. Expand the **Pre-defined push rules** section.
 1. Select the settings you want.
 1. Select **Save push rules**.
 
-New projects inherit push rules from:
+The group's new subgroups have push rules set for them based on either:
 
 - The closest parent group with push rules defined.
 - Push rules set for the entire instance, if no parent groups have push rules defined.
-
-Only projects inherit push rules. Subgroups don't inherit push
-rules from parent groups. To verify which push rules apply to new projects,
-create a project in the subgroup and check the project's push rules.
 
 ## Restrict Git access protocols
 
@@ -60,7 +61,7 @@ configured by an administrator.
 To change the permitted Git access protocols for a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand the **Permissions and group features** section.
 1. Choose the permitted protocols from **Enabled Git access protocols**.
 1. Select **Save changes**.
@@ -113,7 +114,7 @@ proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 To restrict group access by IP address:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand the **Permissions and group features** section.
 1. In the **Restrict access by IP address** text box, enter a list of IPv4 or IPv6
    address ranges in CIDR notation. This list:
@@ -173,9 +174,9 @@ to access that group. Subgroups inherit the same allowlist.
 To restrict group access by domain:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand the **Permissions and group features** section.
-1. In the **Restrict membership by email domain** text box, enter the domain names to allow.
+1. In the **Restrict membership by email** field, enter the domain names to allow.
 1. Select **Save changes**.
 
 The next time you attempt to add a user to the group, their [primary email](../profile/_index.md#change-your-primary-email)
@@ -193,9 +194,9 @@ When you share a group, both the source and target namespaces must allow the dom
 
 {{< alert type="note" >}}
 
-Removing a domain from the **Restrict membership by email domain** list does not remove existing users with that domain from the group or its projects.
+Removing a domain from the **Restrict membership by email** list does not remove existing users with that domain from the group or its projects.
 Also, if you share a group or project with another group, the target group can add more email domains to its list that are not in the list of the source group.
-Hence, this feature does not ensure that the current members always conform to the **Restrict membership by email domain** list.
+Hence, this feature does not ensure that the current members always conform to the **Restrict membership by email** list.
 
 {{< /alert >}}
 
@@ -205,7 +206,7 @@ As a group Owner, you can prevent non-members from requesting access to
 your group.
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand the **Permissions and group features** section.
 1. Clear the **Allow users to request access** checkbox.
 1. Select **Save changes**.
@@ -238,7 +239,7 @@ Prerequisites:
 To prevent projects from being forked outside the group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand the **Permissions and group features** section.
 1. Check **Prevent project forking outside current group**.
 1. Select **Save changes**.
@@ -257,7 +258,7 @@ Existing forks are not removed.
 As a group Owner, you can prevent any new project membership for all
 projects in a group, allowing tighter control over project membership.
 
-For example, if you want to lock the group for an [audit event](../../administration/compliance/audit_event_reports.md),
+For example, if you want to lock the group for an [audit event](../../administration/audit_event_reports.md),
 you can guarantee that project membership cannot be modified during the audit.
 
 If group membership lock is enabled, the group Owner can still:
@@ -270,7 +271,7 @@ The setting does not cascade. Projects in subgroups observe the subgroup configu
 To prevent members from being added to projects in a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand the **Permissions and group features** section.
 1. Under **Membership**, select **Users cannot be added to projects in this group**.
 1. Select **Save changes**.
@@ -297,7 +298,7 @@ After you lock the membership for a group:
 
 Group syncing allows LDAP groups to be mapped to GitLab groups. This provides more control over per-group user management. To configure group syncing, edit the `group_base` **DN** (`'OU=Global Groups,OU=GitLab INT,DC=GitLab,DC=org'`). This **OU** contains all groups that are associated with GitLab groups.
 
-Group links can be created by using either a CN or a filter. To create these group links, go to the group's **Settings** > **LDAP Synchronization** page. After configuring the link, it may take more than an hour for the users to sync with the GitLab group. After you have configured the link:
+Group links can be created by using either a CN or a filter. To create these group links, go to the group's **Settings > LDAP Synchronization** page. After configuring the link, it may take more than an hour for the users to sync with the GitLab group. After you have configured the link:
 
 - In GitLab 16.7 and earlier, group Owners cannot add members to or remove members from the group. The LDAP server is considered the single source of truth for group membership for all users who have signed in with LDAP credentials.
 - In GitLab 16.8 and later, group Owners can use the [member roles API](../../api/member_roles.md) or [group members API](../../api/members.md#add-a-member-to-a-group-or-project) to add a service account user to or remove a service account user from the group, even when LDAP synchronization is enabled for the group. Group Owners cannot add or remove non-service account users.
@@ -358,25 +359,6 @@ To create group links with an LDAP user filter:
 1. In the **LDAP Access** section, choose a [default role](../permissions.md) or [custom role](../custom_roles/_index.md) for users synced in this group.
 1. Select **Add Synchronization**.
 
-### Remove group links
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Active synchronization**.
-1. Identify the group link you want to remove and select **Remove**.
-
-{{< alert type="note" >}}
-
-When you remove LDAP group syncing, the existing memberships and role assignment are retained.
-
-{{< /alert >}}
-
 ### Override user permissions
 
 {{< details >}}
@@ -389,7 +371,7 @@ When you remove LDAP group syncing, the existing memberships and role assignment
 LDAP user permissions can be manually overridden by an administrator. To override a user's permissions:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Manage** > **Members**. If LDAP synchronization
+1. Select **Manage > Members**. If LDAP synchronization
    has granted a user a role with:
    - More permissions than the parent group membership, that user is displayed as having
      [direct membership](../project/members/_index.md#display-direct-members) of the group.
@@ -411,24 +393,24 @@ Now you can edit the user's permissions from the **Members** page.
 
 {{< /history >}}
 
-This group setting controls the default value of the [minimum role allowed to run a new pipeline with pipeline variables](../../ci/variables/_index.md#restrict-pipeline-variables)
-project setting. New projects created in the group have this value selected by default.
+This setting controls the default value of the [minimum role allowed to run a new pipeline with pipeline variables](../../ci/variables/_index.md#restrict-pipeline-variables)
+project setting, for new projects created in the group.
+
+This setting is not an enforced option. After the project is created, the project setting
+can be changed by a Maintainer or Owner.
 
 Prerequisites:
 
-- You must have at least the Maintainer role in the group.
-- The group must be the top-level group, not a subgroup.
+- You must be a maintainer in the group.
+- The group must be the top level group, not a subgroup.
 
 To set the default minimum role:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **CI/CD** > **Variables**.
+1. Select **Settings > CI/CD > Variables**.
 1. Under **Default role to use pipeline variables** select a minimum role, or select
    **No one allowed** to prevent any user from using pipeline variables.
 1. Select **Save changes**.
-
-After a new project is created, project members with at least the Maintainer role
-can change the project setting to another value if needed.
 
 ## Troubleshooting
 

@@ -26,10 +26,8 @@ For an overview, see [Editing for style and topic type](https://youtu.be/HehnjPg
 
 In addition to the four primary topic types, you can use the following:
 
-- Page type: [Tutorial](tutorial.md)
+- Page type: [Tutorials](tutorial.md)
 - Page type: [Get started](get_started.md)
-- Page type: [Top-level](top_level_page.md)
-- Page type: [Prompt example](prompt_example.md)
 - Topic type: [Related topics](#related-topics)
 - Page or topic type: [Glossaries](glossary.md)
 
@@ -64,8 +62,8 @@ See also [guidelines for heading levels in Markdown](../styleguide/_index.md#hea
 If inline links are not sufficient, you can create a section called **Related topics**
 and include an unordered list of related topics. This topic should be above the Troubleshooting section.
 
-The link text should be brief and scannable.
-Use topic titles (not complete sentences) and do not end them with periods.
+Links in this section should be brief and scannable. They are usually not
+full sentences, and so should not end in a period.
 
 ```markdown
 ## Related topics

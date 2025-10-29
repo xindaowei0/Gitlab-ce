@@ -4,7 +4,6 @@ import { debounce } from 'lodash';
 import { fetchPolicies } from '~/lib/graphql';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { mergeUrlParams, queryToObject, visitUrl } from '~/lib/utils/url_utility';
-import { scrollTo } from '~/lib/utils/scroll_utils';
 import { __, s__ } from '~/locale';
 import ConfirmUnsavedChangesDialog from './components/ui/confirm_unsaved_changes_dialog.vue';
 import PipelineEditorEmptyState from './components/ui/pipeline_editor_empty_state.vue';
@@ -50,6 +49,7 @@ export default {
       failureType: null,
       failureReasons: [],
       hasBranchLoaded: false,
+      initialCiFileContent: '',
       isFetchingCommitSha: false,
       isLintUnavailable: false,
       isNewCiConfigFile: false,
@@ -58,15 +58,14 @@ export default {
       showFailure: false,
       showResetConfirmationModal: false,
       showStartScreen: false,
+      starterTemplate: '',
       starterTemplateName: STARTER_TEMPLATE_NAME,
     };
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     initialCiFileContent: {
       fetchPolicy: fetchPolicies.NETWORK_ONLY,
       query: getBlobContent,
-      manual: true,
       // If it's a brand new file, we don't want to fetch the content.
       // Then when the user commits the first time, the query would run
       // to get the initial file content, but we already have it in `lastCommittedContent`
@@ -81,6 +80,9 @@ export default {
           path: this.ciConfigPath,
           ref: this.currentBranch,
         };
+      },
+      update(data) {
+        return data?.project?.repository?.blobs?.nodes[0]?.rawBlob;
       },
       result({ data }) {
         const nodes = data?.project?.repository?.blobs?.nodes;
@@ -171,10 +173,8 @@ export default {
         return data.workBranches?.current?.name;
       },
     },
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     starterTemplate: {
       query: getTemplate,
-      manual: true,
       variables() {
         return {
           projectPath: this.projectFullPath,
@@ -183,6 +183,9 @@ export default {
       },
       skip({ isNewCiConfigFile }) {
         return !isNewCiConfigFile;
+      },
+      update(data) {
+        return data.project?.ciTemplate?.content || '';
       },
       result({ data }) {
         this.updateCiConfig(data?.project?.ciTemplate?.content || '');
@@ -298,10 +301,10 @@ export default {
       this.showFailure = true;
       this.failureType = type;
       this.failureReasons = reasons;
-      scrollTo({ top: 0, behavior: 'smooth' }, this.$el);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     reportSuccess(type) {
-      scrollTo({ top: 0, behavior: 'smooth' }, this.$el);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       const { success } = this.$options;
       this.$toast.show(success[type] ?? success[DEFAULT_SUCCESS]);
     },

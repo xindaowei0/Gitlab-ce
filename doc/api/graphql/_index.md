@@ -1,6 +1,6 @@
 ---
-stage: Developer Experience
-group: API
+stage: Create
+group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Programmatic interaction with GitLab.
 title: GraphQL API
@@ -84,11 +84,9 @@ Tokens require the correct [scope](#token-scopes).
 Example of token authentication using an `Authorization: Bearer <token>` request header:
 
 ```shell
-curl --request POST \
-  --url "https://gitlab.com/api/graphql" \
-  --header "Authorization: Bearer <token>" \
-  --header "Content-Type: application/json" \
-  --data "{\"query\": \"query {currentUser {name}}\"}"
+curl "https://gitlab.com/api/graphql" --header "Authorization: Bearer <token>" \
+     --header "Content-Type: application/json" --request POST \
+     --data "{\"query\": \"query {currentUser {name}}\"}"
 ```
 
 ##### Parameter authentication
@@ -96,27 +94,25 @@ curl --request POST \
 Example of using an OAuth 2.0 token in the `access_token` parameter:
 
 ```shell
-curl --request POST \
-  --url "https://gitlab.com/api/graphql?access_token=<oauth_token>" \
-  --header "Content-Type: application/json" \
-  --data "{\"query\": \"query {currentUser {name}}\"}"
+curl "https://gitlab.com/api/graphql?access_token=<oauth_token>" \
+     --header "Content-Type: application/json" --request POST \
+     --data "{\"query\": \"query {currentUser {name}}\"}"
 ```
 
 You can pass in personal, project, or group access tokens using the `private_token` parameter:
 
 ```shell
-curl --request POST \
-  --url "https://gitlab.com/api/graphql?private_token=<access_token>" \
-  --header "Content-Type: application/json" \
-  --data "{\"query\": \"query {currentUser {name}}\"}"
+curl "https://gitlab.com/api/graphql?private_token=<access_token>" \
+     --header "Content-Type: application/json" --request POST \
+     --data "{\"query\": \"query {currentUser {name}}\"}"
 ```
 
 ##### Token scopes
 
 Tokens must have the correct scope to access the GraphQL API, either:
 
-| Scope      | Access |
-|------------|--------|
+| Scope      | Access  |
+|------------|---------|
 | `read_api` | Grants read access to the API. Sufficient for queries. |
 | `api`      | Grants read and write access to the API. Required by mutations. |
 
@@ -151,7 +147,7 @@ For example, finding a project by its full path `"gitlab-org/gitlab"`:
 }
 ```
 
-Another example, locking an issue by its project's full path `"gitlab-org/gitlab"` and the issue's IID `"1"`:
+Another example, locking an issue by its project's full path `"gitlab-org/gitlab"` and the issue's IID `"1"`":
 
 ```graphql
 mutation {
@@ -177,7 +173,7 @@ An example of finding a CI runner by its Global ID:
 Historically, the GitLab GraphQL API has been inconsistent with typing of full path and
 IID fields and arguments, but generally:
 
-- Full path fields and arguments are a GraphQL `ID` type.
+- Full path fields and arguments are a GraphQL `ID` type .
 - IID fields and arguments are a GraphQL `String` type.
 
 ### Global IDs
@@ -215,7 +211,7 @@ To avoid having a breaking change affect your integrations, you should:
 - Familiarize yourself with the [deprecation and removal process](#deprecation-and-removal-process).
 - Frequently [verify your API calls against the future breaking-change schema](#verify-against-the-future-breaking-change-schema).
 
-For GitLab Self-Managed, [reverting](../../update/convert_to_ee/revert.md) from an EE instance to CE causes breaking changes.
+For GitLab Self-Managed, [downgrading](../../downgrade_ee_to_ce/_index.md) from an EE instance to CE causes breaking changes.
 
 ### Breaking change exemptions
 
@@ -293,7 +289,7 @@ The following limits apply to the GitLab GraphQL API.
 | Maximum page size                                     | 100 records (nodes) per page. Applies to most connections in the API. Particular connections may have different max page size limits that are higher or lower. |
 | [Maximum query complexity](#maximum-query-complexity) | 200 for unauthenticated requests and 250 for authenticated requests. |
 | Maximum query size                                    | 10,000 characters per query or mutation. If this limit is reached, use [variables](https://graphql.org/learn/queries/#variables) and [fragments](https://graphql.org/learn/queries/#fragments) to reduce the query or mutation size. Remove white spaces as last resort. |
-| Rate limits                                           | For GitLab.com, see [GitLab.com-specific rate limits](../../user/gitlab_com/_index.md#rate-limits-on-gitlabcom). |
+| Rate limits | For GitLab.com, see [GitLab.com-specific rate limits](../../user/gitlab_com/_index.md#rate-limits-on-gitlabcom). |
 | Request timeout                                       | 30 seconds. |
 
 ### Maximum query complexity
@@ -373,8 +369,8 @@ GraphQL mutations can be detected as spam. If a mutation is detected as spam and
 
 {{< alert type="note" >}}
 
-The GitLab GraphiQL implementation doesn't permit passing of headers, so the request must be
-a cURL query. `--data-binary` is used to properly handle escaped double quotes
+The GitLab GraphiQL implementation doesn't permit passing of headers, so we must write
+this as a cURL query. `--data-binary` is used to properly handle escaped double quotes
 in the JSON-embedded query.
 
 {{< /alert >}}
@@ -382,10 +378,5 @@ in the JSON-embedded query.
 ```shell
 export CAPTCHA_RESPONSE="<CAPTCHA response obtained from CAPTCHA service>"
 export SPAM_LOG_ID="<spam_log_id obtained from initial REST response>"
-curl --request POST \
-  --header "Authorization: Bearer $PRIVATE_TOKEN" \
-  --header "Content-Type: application/json" \
-  --header "X-GitLab-Captcha-Response: $CAPTCHA_RESPONSE" \
-  --header "X-GitLab-Spam-Log-Id: $SPAM_LOG_ID" \
-  --data-binary '{"query": "mutation {createSnippet(input: {title: \"Title\" visibilityLevel: public blobActions: [ { action: create filePath: \"BlobPath\" content: \"BlobContent\" } ] }) { snippet { id title } errors }}"}' "https://gitlab.example.com/api/graphql"
+curl --header "Authorization: Bearer $PRIVATE_TOKEN" --header "Content-Type: application/json" --header "X-GitLab-Captcha-Response: $CAPTCHA_RESPONSE" --header "X-GitLab-Spam-Log-Id: $SPAM_LOG_ID" --request POST --data-binary '{"query": "mutation {createSnippet(input: {title: \"Title\" visibilityLevel: public blobActions: [ { action: create filePath: \"BlobPath\" content: \"BlobContent\" } ] }) { snippet { id title } errors }}"}' "https://gitlab.example.com/api/graphql"
 ```

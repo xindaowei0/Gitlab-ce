@@ -9,7 +9,6 @@
 #   current_user - currently logged in user, if any
 #   params:
 #     work_item_parent_ids: integer[] (list of work item ids)
-#     ids: integer[] (list of work item ids)
 #
 module WorkItems
   class WorkItemsFinder < IssuesFinder
@@ -29,32 +28,10 @@ module WorkItems
     def filter_items(items)
       items = super(items)
 
-      items = by_ids(items)
       items = by_widgets(items)
       items = by_timeframe(items, with_namespace_cte: with_namespace_cte)
-      items = by_work_item_parent_ids(items)
-      items = by_negated_work_item_parent_ids(items)
 
-      by_parent_wildcard_id(items)
-    end
-
-    def by_parent(items)
-      return super unless use_namespace_traversal_ids_filtering?
-
-      items_within_hierarchy = items.within_namespace_hierarchy(ancestor_group)
-                                    .with_group_level_and_project_issues_enabled(
-                                      include_group_level_items: include_group_work_items?,
-                                      exclude_projects: exclude_projects?
-                                    )
-
-      # If the state filter is not present in the params we manually add it to filter all available states
-      # This is needed because state_id is required for index utilization
-      # See: https://gitlab.com/gitlab-org/gitlab/-/issues/562319
-      unless state_filter_passed?
-        items_within_hierarchy = items_within_hierarchy.with_state(*klass.available_state_names)
-      end
-
-      items_within_hierarchy
+      by_work_item_parent_ids(items)
     end
 
     def by_widgets(items)
@@ -69,12 +46,6 @@ module WorkItems
       items
     end
 
-    def by_ids(items)
-      return items unless params[:ids].present?
-
-      items.id_in(params[:ids])
-    end
-
     def widget_filter_for(widget_class)
       "WorkItems::Widgets::Filters::#{widget_class.name.demodulize.camelize}".constantize
     rescue NameError
@@ -86,35 +57,7 @@ module WorkItems
 
       return items unless work_item_parent_ids.present?
 
-      parent_ids = if params[:include_descendant_work_items]
-                     ::Gitlab::WorkItems::WorkItemHierarchy.new(WorkItem.id_in(work_item_parent_ids))
-                                                           .base_and_descendants
-                                                           .select(:id)
-                   else
-                     work_item_parent_ids
-                   end
-
-      items.with_work_item_parent_ids(parent_ids)
-    end
-
-    def by_negated_work_item_parent_ids(items)
-      not_work_item_parent_ids = not_params[:work_item_parent_ids]
-      return items unless not_work_item_parent_ids.present?
-
-      items.not_in_parent_ids(not_work_item_parent_ids)
-    end
-
-    def by_parent_wildcard_id(items)
-      wildcard = params[:parent_wildcard_id]&.to_s&.downcase
-
-      case wildcard
-      when ::IssuableFinder::Params::FILTER_NONE
-        items.no_parent
-      when ::IssuableFinder::Params::FILTER_ANY
-        items.any_parent
-      else
-        items
-      end
+      items.with_work_item_parent_ids(work_item_parent_ids)
     end
 
     def accessible_projects
@@ -135,31 +78,6 @@ module WorkItems
 
     def with_namespace_cte
       false
-    end
-
-    def user_can_access_subgroup_work_items?
-      Ability.allowed?(current_user, :read_all_resources) || ancestor_group.member?(current_user)
-    end
-
-    def use_namespace_traversal_ids_filtering?
-      return false unless params.group?
-      return false unless ::Feature.enabled?(:use_namespace_traversal_ids_for_work_items_finder, current_user)
-      return false unless include_descendants?
-      return false unless user_can_access_subgroup_work_items?
-
-      true
-    end
-
-    def include_group_work_items?
-      false
-    end
-
-    def state_filter_passed?
-      params[:state].present? && params[:state].to_s != 'all'
-    end
-
-    def ancestor_group
-      include_ancestors? ? params.group.root_ancestor : params.group
     end
 
     def include_descendants?

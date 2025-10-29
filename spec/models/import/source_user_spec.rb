@@ -199,21 +199,6 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
       expect(described_class.new.pending_reassignment?).to eq(true)
     end
 
-    context 'when switching to pending_reassignment' do
-      subject(:source_user) { create(:import_source_user, :keep_as_placeholder) }
-
-      it 'removes the reassign_to_user and reassigned_by_user' do
-        source_user.reassign_to_user = build(:user)
-        source_user.reassigned_by_user = build(:user)
-
-        source_user.undo_keep_as_placeholder
-
-        expect(source_user.pending_reassignment?).to eq(true)
-        expect(source_user.reassign_to_user).to be_nil
-        expect(source_user.reassigned_by_user).to be_nil
-      end
-    end
-
     context 'when switching to awaiting_approval' do
       subject(:source_user) { create(:import_source_user, :pending_reassignment) }
 
@@ -233,9 +218,8 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
     context 'when switching to reassignment_in_progress without reassigned to user approval' do
       let_it_be(:reassign_to_user) { create(:user) }
       let_it_be(:reassigned_by_user) { create(:user, :admin) }
-      let_it_be(:namespace) { create(:namespace) }
 
-      subject(:source_user) { create(:import_source_user, :pending_reassignment, namespace: namespace) }
+      subject(:source_user) { create(:import_source_user, :pending_reassignment) }
 
       before do
         source_user.reassign_to_user = reassign_to_user
@@ -252,49 +236,11 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
         it 'allows the transition' do
           expect(source_user.reassign_without_confirmation).to be(true)
         end
-
-        it 'changes to reassignment_in_progress' do
-          expect { source_user.reassign_without_confirmation }.to change { source_user.status }.from(0).to(2)
-        end
       end
 
       context 'and admins bypass placeholder user confirmation is not allowed' do
         before do
           expect_next_instance_of(Import::UserMapping::AdminBypassAuthorizer, reassigned_by_user) do |authorizer|
-            allow(authorizer).to receive(:allowed?).and_return(false)
-          end
-        end
-
-        it 'does not allow the transition' do
-          expect(source_user.reassign_without_confirmation).to be(false)
-        end
-
-        it 'does not change to reassignment_in_progress' do
-          expect { source_user.reassign_without_confirmation }.not_to change { source_user.status }.from(0)
-        end
-      end
-
-      context 'when project bot bypass is allowed' do
-        before do
-          expect_next_instance_of(Import::UserMapping::ProjectBotBypassAuthorizer, namespace,
-            reassign_to_user, reassigned_by_user) do |authorizer|
-            allow(authorizer).to receive(:allowed?).and_return(true)
-          end
-        end
-
-        it 'allows the transition' do
-          expect(source_user.reassign_without_confirmation).to be(true)
-        end
-
-        it 'changes to reassignment_in_progress' do
-          expect { source_user.reassign_without_confirmation }.to change { source_user.status }.from(0).to(2)
-        end
-      end
-
-      context 'when project bot bypass is not allowed' do
-        before do
-          expect_next_instance_of(Import::UserMapping::ProjectBotBypassAuthorizer, namespace,
-            reassign_to_user, reassigned_by_user) do |authorizer|
             allow(authorizer).to receive(:allowed?).and_return(false)
           end
         end

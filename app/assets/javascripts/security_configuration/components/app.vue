@@ -9,15 +9,12 @@ import PageHeading from '~/vue_shared/components/page_heading.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { SERVICE_PING_SECURITY_CONFIGURATION_THREAT_MANAGEMENT_VISIT } from '~/tracking/constants';
 import { REPORT_TYPE_CONTAINER_SCANNING_FOR_REGISTRY } from '~/vue_shared/security_reports/constants';
-import BetaBadge from '~/vue_shared/components/badges/beta_badge.vue';
-import { helpPagePath } from '~/helpers/help_page_helper';
 import {
   AUTO_DEVOPS_ENABLED_ALERT_DISMISSED_STORAGE_KEY,
   TAB_VULNERABILITY_MANAGEMENT_INDEX,
   i18n,
   SECRET_PUSH_PROTECTION,
   SECRET_DETECTION,
-  LICENSE_INFORMATION_SOURCE,
 } from '../constants';
 import AutoDevOpsAlert from './auto_dev_ops_alert.vue';
 import AutoDevOpsEnabledAlert from './auto_dev_ops_enabled_alert.vue';
@@ -25,14 +22,13 @@ import FeatureCard from './feature_card.vue';
 import PipelineSecretDetectionFeatureCard from './pipeline_secret_detection_feature_card.vue';
 import SecretPushProtectionFeatureCard from './secret_push_protection_feature_card.vue';
 import TrainingProviderList from './training_provider_list.vue';
-import RefTrackingList from './ref_tracking_list.vue';
 
 export default {
   i18n,
   components: {
-    ProjectSecurityAttributesList: () =>
+    ApplySecurityLabels: () =>
       import(
-        'ee_component/security_configuration/security_attributes/components/project_attributes_list.vue'
+        'ee_component/security_configuration/security_labels/components/apply_security_labels.vue'
       ),
     AutoDevOpsAlert,
     AutoDevOpsEnabledAlert,
@@ -46,12 +42,10 @@ export default {
     GlTabs,
     LocalStorageSync,
     SectionLayout,
-    BetaBadge,
     UpgradeBanner: () =>
       import('ee_component/security_configuration/components/upgrade_banner.vue'),
     UserCalloutDismisser,
     TrainingProviderList,
-    RefTrackingList,
     ContainerScanningForRegistryFeatureCard: () =>
       import(
         'ee_component/security_configuration/components/container_scanning_for_registry_feature_card.vue'
@@ -59,14 +53,10 @@ export default {
     PageHeading,
     VulnerabilityArchives: () =>
       import('ee_component/security_configuration/components/vulnerability_archives.vue'),
-    LicenseInformationSourceFeatureCard: () =>
-      import(
-        'ee_component/security_configuration/components/license_information_source_feature_card.vue'
-      ),
   },
   directives: { SafeHtml },
   mixins: [glFeatureFlagsMixin()],
-  inject: ['projectFullPath', 'vulnerabilityTrainingDocsPath', 'canManageAttributes'],
+  inject: ['projectFullPath', 'vulnerabilityTrainingDocsPath'],
   props: {
     augmentedSecurityFeatures: {
       type: Array,
@@ -127,20 +117,10 @@ export default {
     shouldShowVulnerabilityArchives() {
       return this.glFeatures?.vulnerabilityArchival;
     },
-    shouldShowRefsTracking() {
-      return this.glFeatures?.vulnerabilitiesAcrossContexts;
-    },
-    shouldShowSecurityAttributes() {
+    shouldShowSecurityLabels() {
       return (
-        window.gon?.licensed_features?.securityAttributes &&
-        this.glFeatures?.securityContextLabels &&
-        this.canManageAttributes
+        window.gon?.licensed_features?.securityLabels && this.glFeatures?.securityContextLabels
       );
-    },
-    trackedRefsHelpPagePath() {
-      // Once the help page content is available, we can use the anchor to link to the specific section
-      // See issue: https://gitlab.com/gitlab-org/gitlab/-/issues/578081
-      return helpPagePath('user/application_security/vulnerability_report/_index.md');
     },
   },
   methods: {
@@ -153,9 +133,6 @@ export default {
       }
       if (feature.type === SECRET_DETECTION) {
         return 'pipeline-secret-detection-feature-card';
-      }
-      if (feature.type === LICENSE_INFORMATION_SOURCE) {
-        return 'license-information-source-feature-card';
       }
 
       return 'feature-card';
@@ -275,40 +252,7 @@ export default {
         :title="$options.i18n.vulnerabilityManagement"
         query-param-value="vulnerability-management"
       >
-        <section-layout
-          v-if="shouldShowRefsTracking"
-          :heading="__('Refs')"
-          data-testid="refs-tracking-section"
-        >
-          <template #description>
-            <p>
-              {{
-                __(
-                  'Track vulnerabilities in up to 16 refs (branches or tags). The default branch is tracked by default on the Security Dashboard and Vulnerability report and cannot be removed.',
-                )
-              }}
-            </p>
-            <p>
-              {{
-                __(
-                  'When you remove tracking of a ref, GitLab deletes any vulnerabilities associated with that ref. You have the option to archive them before their deletion.',
-                )
-              }}
-            </p>
-            <p>
-              <gl-link :href="trackedRefsHelpPagePath">{{
-                __('Learn more about vulnerability management on non-default branches and tags.')
-              }}</gl-link>
-            </p>
-          </template>
-          <template #features>
-            <ref-tracking-list />
-          </template>
-        </section-layout>
-        <section-layout
-          :heading="$options.i18n.securityTraining"
-          data-testid="security-training-section"
-        >
+        <section-layout :heading="$options.i18n.securityTraining">
           <template #description>
             <p>
               {{ $options.i18n.securityTrainingDescription }}
@@ -325,11 +269,12 @@ export default {
         </section-layout>
         <vulnerability-archives v-if="shouldShowVulnerabilityArchives" />
       </gl-tab>
-      <gl-tab v-if="shouldShowSecurityAttributes" query-param-value="security-attributes">
-        <template #title>
-          {{ s__('SecurityAttributes|Security attributes') }} <beta-badge class="gl-ml-2" />
-        </template>
-        <project-security-attributes-list />
+      <gl-tab
+        v-if="shouldShowSecurityLabels"
+        :title="s__('SecurityLabels|Security labels')"
+        query-param-value="security-labels"
+      >
+        <apply-security-labels />
       </gl-tab>
     </gl-tabs>
   </article>

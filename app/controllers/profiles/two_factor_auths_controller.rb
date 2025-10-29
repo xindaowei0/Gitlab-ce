@@ -13,7 +13,6 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
   feature_category :system_access
 
   include SafeFormatHelper
-  include BaseServiceUtility
 
   def show
     setup_show_page
@@ -23,8 +22,6 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     otp_validation_result =
       ::Users::ValidateManualOtpService.new(current_user).execute(params[:pin_code])
     validated = (otp_validation_result[:status] == :success)
-
-    notify_on_success(:otp) if validated
 
     if validated && current_user.otp_backup_codes?
       ActiveSession.destroy_all_but_current(current_user, session)
@@ -60,8 +57,6 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     notice = _("Your WebAuthn device was registered!")
     if @webauthn_registration.persisted?
       session.delete(:challenge)
-
-      notify_on_success(:webauthn, device_name: @webauthn_registration.name)
 
       if current_user.otp_backup_codes?
         redirect_to profile_two_factor_auth_path, notice: notice
@@ -116,13 +111,9 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
   end
 
   def destroy_webauthn
-    result = Webauthn::DestroyService.new(current_user, current_user, params[:id]).execute
+    Webauthn::DestroyService.new(current_user, current_user, params[:id]).execute
 
-    if result[:status] == :success
-      redirect_to profile_two_factor_auth_path, status: :found, notice: _("Successfully deleted WebAuthn device.")
-    else
-      redirect_to profile_two_factor_auth_path, status: :found, alert: result[:message]
-    end
+    redirect_to profile_two_factor_auth_path, status: :found, notice: _("Successfully deleted WebAuthn device.")
   end
 
   def skip
@@ -198,7 +189,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
   end
 
   def setup_webauthn_registration
-    @registrations = second_factor_webauthn_registrations
+    @registrations = webauthn_registrations
     @webauthn_registration ||= WebauthnRegistration.new
 
     current_user.user_detail.update!(webauthn_xid: WebAuthn.generate_user_id) unless current_user.webauthn_xid
@@ -206,11 +197,11 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     options = webauthn_options
     session[:challenge] = options.challenge
 
-    gon.push(webauthn: { options: options })
+    gon.push(webauthn: { options: options, app_id: u2f_app_id })
   end
 
-  def second_factor_webauthn_registrations
-    current_user.second_factor_webauthn_registrations.map do |webauthn_registration|
+  def webauthn_registrations
+    current_user.webauthn_registrations.map do |webauthn_registration|
       {
         name: webauthn_registration.name,
         created_at: webauthn_registration.created_at,
@@ -222,7 +213,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
   def webauthn_options
     WebAuthn::Credential.options_for_create(
       user: { id: current_user.webauthn_xid, name: current_user.username },
-      exclude: current_user.second_factor_webauthn_registrations.map(&:credential_xid),
+      exclude: current_user.webauthn_registrations.map(&:credential_xid),
       authenticator_selection: { user_verification: 'discouraged' },
       rp: { name: 'GitLab' }
     )
@@ -278,10 +269,4 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     render_to_string partial: 'configure_later_button',
       locals: { message: message, grace_period_deadline: grace_period_deadline }
   end
-
-  def notify_on_success(type, options = {})
-    notification_service.enabled_two_factor(current_user, type, options)
-  end
 end
-
-Profiles::TwoFactorAuthsController.prepend_mod

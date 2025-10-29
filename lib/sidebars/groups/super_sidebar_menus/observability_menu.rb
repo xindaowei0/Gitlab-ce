@@ -17,7 +17,20 @@ module Sidebars
 
         override :configure_menu_items
         def configure_menu_items
-          add_item(::Sidebars::NilMenuItem.new(item_id: :o11y_settings))
+          [
+            :services,
+            :traces_explorer,
+            :logs_explorer,
+            :metrics_explorer,
+            :infrastructure_monitoring,
+            :dashboard,
+            :messaging_queues,
+            :api_monitoring,
+            :alerts,
+            :exceptions,
+            :service_map,
+            :settings
+          ].each { |id| add_item(::Sidebars::NilMenuItem.new(item_id: id)) }
         end
       end
     end

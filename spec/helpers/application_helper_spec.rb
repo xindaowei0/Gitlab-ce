@@ -303,6 +303,30 @@ RSpec.describe ApplicationHelper do
     end
   end
 
+  unless Gitlab.jh?
+    describe '#promo_host' do
+      subject { helper.promo_host }
+
+      it 'returns the url' do
+        is_expected.to eq('about.gitlab.com')
+      end
+    end
+  end
+
+  describe '#promo_url' do
+    subject { helper.promo_url }
+
+    it 'returns the url' do
+      is_expected.to eq("https://#{helper.promo_host}")
+    end
+
+    it 'changes if promo_host changes' do
+      allow(described_class).to receive(:promo_host).and_return('foobar.baz')
+
+      is_expected.to eq('https://foobar.baz')
+    end
+  end
+
   describe '#community_forum' do
     subject { helper.community_forum }
 
@@ -324,7 +348,7 @@ RSpec.describe ApplicationHelper do
 
     context 'when alternate support url is not specified' do
       it 'builds the support url from the promo_url' do
-        expect(helper.support_url).to eq(promo_url(path: '/get-help/'))
+        expect(helper.support_url).to eq(helper.promo_url + '/get-help/')
       end
     end
   end
@@ -431,37 +455,29 @@ RSpec.describe ApplicationHelper do
   end
 
   describe '#autocomplete_data_sources' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:group) { create(:group) }
-    let_it_be(:noteable_type) { Issue }
-    let_it_be(:group_sources) { [:members, :issues, :mergeRequests, :labels, :milestones, :commands] }
-    let_it_be(:project_sources) { [:members, :issues, :mergeRequests, :labels, :milestones, :commands, :snippets, :contacts, :wikis] }
-
-    def expect_autocomplete_data_sources_to_be(object, noteable_type, source_keys)
-      sources = helper.autocomplete_data_sources(object, noteable_type)
-      expect(sources.keys).to match_array(source_keys)
-      sources.keys.each do |key|
-        expect(sources[key]).not_to be_nil
-      end
-    end
-
-    def expect_autocomplete_data_sources_to_contain(object, noteable_type, source_keys)
-      sources = helper.autocomplete_data_sources(object, noteable_type)
-      expect(sources.keys).to include(*source_keys)
-      sources.keys.each do |key|
-        expect(sources[key]).not_to be_nil
-      end
-    end
-
     context 'group' do
+      let(:group) { create(:group) }
+      let(:noteable_type) { Issue }
+
       it 'returns paths for autocomplete_sources_controller' do
-        expect_autocomplete_data_sources_to_contain(group, noteable_type, group_sources)
+        sources = helper.autocomplete_data_sources(group, noteable_type)
+        expect(sources.keys).to include(:members, :issues, :mergeRequests, :labels, :milestones, :commands)
+        sources.keys.each do |key|
+          expect(sources[key]).not_to be_nil
+        end
       end
     end
 
     context 'project' do
+      let(:project) { create(:project) }
+      let(:noteable_type) { Issue }
+
       it 'returns paths for autocomplete_sources_controller' do
-        expect_autocomplete_data_sources_to_be(project, noteable_type, project_sources)
+        sources = helper.autocomplete_data_sources(project, noteable_type)
+        expect(sources.keys).to match_array([:members, :issues, :mergeRequests, :labels, :milestones, :commands, :snippets, :contacts, :wikis])
+        sources.keys.each do |key|
+          expect(sources[key]).not_to be_nil
+        end
       end
     end
   end
@@ -512,38 +528,6 @@ RSpec.describe ApplicationHelper do
     end
   end
 
-  describe '#project_studio_available' do
-    let(:user) { build(:user) }
-
-    before do
-      allow(helper).to receive(:current_user).and_return(user)
-    end
-
-    it 'calls ProjectStudio#available?' do
-      expect_next_instance_of(Users::ProjectStudio, user) do |studio|
-        expect(studio).to receive(:available?)
-      end
-
-      helper.project_studio_available?
-    end
-  end
-
-  describe '#project_studio_enabled?' do
-    let(:user) { build(:user) }
-
-    before do
-      allow(helper).to receive(:current_user).and_return(user)
-    end
-
-    it 'calls ProjectStudio#enabled?' do
-      expect_next_instance_of(Users::ProjectStudio, user) do |studio|
-        expect(studio).to receive(:enabled?)
-      end
-
-      helper.project_studio_enabled?
-    end
-  end
-
   describe '#body_data' do
     context 'when @project is not set' do
       it 'does not include project data in the body data elements' do
@@ -552,9 +536,7 @@ RSpec.describe ApplicationHelper do
             page: 'application',
             page_type_id: nil,
             group: nil,
-            group_full_path: nil,
-            project_studio_available: 'false',
-            project_studio_enabled: 'false'
+            group_full_path: nil
           }
         )
       end
@@ -570,9 +552,7 @@ RSpec.describe ApplicationHelper do
               page: 'application',
               page_type_id: nil,
               group: group.path,
-              group_full_path: group.full_path,
-              project_studio_available: 'false',
-              project_studio_enabled: 'false'
+              group_full_path: group.full_path
             }
           )
         end
@@ -598,9 +578,7 @@ RSpec.describe ApplicationHelper do
             project_id: project.id,
             project: project.path,
             project_full_path: project.full_path,
-            namespace_id: project.namespace.id,
-            project_studio_available: 'false',
-            project_studio_enabled: 'false'
+            namespace_id: project.namespace.id
           }
         )
       end
@@ -618,9 +596,7 @@ RSpec.describe ApplicationHelper do
               project_id: project.id,
               project: project.path,
               project_full_path: project.full_path,
-              namespace_id: project.namespace.id,
-              project_studio_available: 'false',
-              project_studio_enabled: 'false'
+              namespace_id: project.namespace.id
             }
           )
         end
@@ -646,9 +622,7 @@ RSpec.describe ApplicationHelper do
                 project_id: issue.project.id,
                 project: issue.project.path,
                 project_full_path: project.full_path,
-                namespace_id: issue.project.namespace.id,
-                project_studio_available: 'false',
-                project_studio_enabled: 'false'
+                namespace_id: issue.project.namespace.id
               }
             )
           end
@@ -803,14 +777,6 @@ RSpec.describe ApplicationHelper do
           end
 
           it { is_expected.not_to include('with-header') }
-
-          context 'when `project studio` feature is enabled' do
-            before do
-              allow(helper).to receive(:project_studio_enabled?).and_return(true)
-            end
-
-            it { is_expected.to include('with-header') }
-          end
         end
 
         context 'when no current_user' do
@@ -834,42 +800,6 @@ RSpec.describe ApplicationHelper do
     describe 'with-top-bar' do
       it { is_expected.to include('with-top-bar') }
     end
-
-    describe 'page-with-panels' do
-      context 'when `project studio` feature is disabled' do
-        before do
-          allow(helper).to receive(:project_studio_enabled?).and_return(false)
-        end
-
-        it { is_expected.not_to include('page-with-panels') }
-      end
-
-      context 'when `project studio` feature is enabled' do
-        before do
-          allow(helper).to receive(:project_studio_enabled?).and_return(true)
-        end
-
-        it { is_expected.to include('page-with-panels') }
-      end
-    end
-
-    describe 'application-chrome' do
-      context 'when `project studio` feature is disabled' do
-        before do
-          allow(helper).to receive(:project_studio_enabled?).and_return(false)
-        end
-
-        it { is_expected.not_to include('application-chrome') }
-      end
-
-      context 'when `project studio` feature is enabled' do
-        before do
-          allow(helper).to receive(:project_studio_enabled?).and_return(true)
-        end
-
-        it { is_expected.to include('application-chrome') }
-      end
-    end
   end
 
   describe '#disable_fixed_body_scroll' do
@@ -882,16 +812,6 @@ RSpec.describe ApplicationHelper do
   describe '#body_scroll_classes' do
     it 'fixes body scroll by default' do
       expect(helper.body_scroll_classes).to eq('body-fixed-scrollbar')
-    end
-
-    context 'when `project studio` feature is enabled' do
-      before do
-        allow(helper).to receive(:project_studio_enabled?).and_return(true)
-      end
-
-      it 'does not fix body scroll' do
-        expect(helper.body_scroll_classes).to eq('')
-      end
     end
   end
 
@@ -1003,26 +923,6 @@ RSpec.describe ApplicationHelper do
       it 'returns false' do
         expect(helper.sign_in_with_redirect?).to be_falsey
       end
-    end
-  end
-
-  describe 'ai_panel_expanded?' do
-    subject(:ai_panel_expanded?) { helper.ai_panel_expanded? }
-
-    context 'when ai_panel_active_tab cookie is set' do
-      before do
-        helper.request.cookies['ai_panel_active_tab'] = 'chat'
-      end
-
-      it { is_expected.to be true }
-    end
-
-    context 'when ai_panel_active_tab cookie is not set' do
-      before do
-        helper.request.cookies['ai_panel_active_tab'] = nil
-      end
-
-      it { is_expected.to be false }
     end
   end
 

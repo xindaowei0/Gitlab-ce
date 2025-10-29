@@ -129,21 +129,13 @@ RSpec.describe Tooling::Danger::MasterPipelineStatus, feature_category: :tooling
         it 'raises warnings for rubocop' do
           expect(master_pipeline_status).to receive(:warn).with(
             <<~MSG
-              <details>
-              <summary>
-              Pipelines failing on master.
-              </summary>
-
-              The [master pipeline status page](#{expected_status_url}) reported failures.
-
-              If these jobs fail in your merge request with the same errors, the failures are not caused by your changes.
-              Check for ongoing incidents in the [incident issue tracker](#{described_class::STATUS_FILE_PROJECT}/-/issues)
-              or in the `#master-broken` Slack channel.
+              The [master pipeline status page](#{expected_status_url}) reported failures in
 
               * [rubocop](rubocop_failed_web_url)
               * [rspec](rspec_failed_web_url)
 
-              </details>
+              If these jobs fail in your merge request with the same errors, then they are not caused by your changes.
+              Please check for any on-going incidents in the [incident issue tracker](#{described_class::STATUS_FILE_PROJECT}/-/issues) or in the `#master-broken` Slack channel.
             MSG
           )
 
@@ -172,7 +164,7 @@ RSpec.describe Tooling::Danger::MasterPipelineStatus, feature_category: :tooling
         let(:expected_output) do
           <<~MSG
             Failed to parse JSON for #{expected_status_url}. Ignoring. Full error:
-            expected object key, got EOF at line 1 column 2
+            expected object key, got '
           MSG
         end
 

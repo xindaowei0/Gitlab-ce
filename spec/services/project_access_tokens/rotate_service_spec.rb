@@ -6,13 +6,12 @@ RSpec.describe ProjectAccessTokens::RotateService, feature_category: :system_acc
     let(:token) { create(:resource_access_token, resource: project) }
     let(:current_user) { create(:user) }
     let(:project) { create(:project, group: create(:group)) }
-    let(:error_message) { 'Not eligible to rotate tokens with permissions not held by the user' }
+    let(:error_message) { 'Not eligible to rotate token with access level higher than the user' }
 
     subject(:response) { described_class.new(current_user, token, project).execute }
 
     shared_examples_for 'rotates token successfully' do
       it "rotates user's own token", :freeze_time do
-        expect(token.user_type).not_to be_nil
         expect(response).to be_success
 
         new_token = response.payload[:personal_access_token]
@@ -20,8 +19,6 @@ RSpec.describe ProjectAccessTokens::RotateService, feature_category: :system_acc
         expect(new_token.token).not_to eq(token.token)
         expect(new_token.expires_at).to eq(1.week.from_now.to_date)
         expect(new_token.user).to eq(token.user)
-        expect(new_token.user_type).to eq(token.user_type)
-        expect(new_token.group).to eq(token.group)
       end
 
       it_behaves_like 'internal event tracking' do

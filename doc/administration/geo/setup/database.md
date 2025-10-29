@@ -1,8 +1,7 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Learn how to set up, configure, and manage GitLab Geo database replication to keep primary and secondary sites synchronized, including requirements, replication methods, and troubleshooting guidance.
 title: Geo database replication
 ---
 
@@ -29,31 +28,12 @@ the roles cannot perform all necessary configuration steps. In this case, use th
 
 The stages of the setup process must be completed in the documented order.
 If not, [complete all prior stages](_index.md#using-linux-package-installations) before proceeding.
-
 {{< /alert >}}
 
 Ensure the **secondary** site is running the same version of GitLab Enterprise Edition as the **primary** site. Confirm you have added a license for a [Premium or Ultimate subscription](https://about.gitlab.com/pricing/) to your **primary** site.
 
 Be sure to read and review all of these steps before you execute them in your
 testing or production environments.
-
-## Database password consistency requirements
-
-Each database-related password type must have matching values across
-all Geo sites (primary and secondary). This includes:
-
-- `postgresql['sql_replication_password']` (replication user password, MD5)
-- `postgresql['sql_user_password']` (GitLab database user password, MD5)
-- `gitlab_rails['db_password']` (GitLab database user password, in plain text)
-- `patroni['replication_password']` (for Patroni setups, in plain text)
-- `patroni['password']` (for Patroni API authentication, in plain text)
-- `postgresql['pgbouncer_user_password']` (when using PgBouncer, MD5)
-
-For example, the `patroni['password']` value configured on the primary
-site must be identical to the `patroni['password']` value on all secondary sites.
-
-These passwords are used for database authentication and replication between primary and secondary sites.
-Using different passwords causes replication failures and prevent Geo from functioning correctly.
 
 ## Single instance database replication
 
@@ -90,9 +70,8 @@ The following guide assumes that:
 
 {{< alert type="warning" >}}
 
-Geo works with streaming replication. Logical replication is not supported,
-but [epic 18022](https://gitlab.com/groups/gitlab-org/-/epics/18022) proposes to
-change this behavior.
+Geo works with streaming replication. Logical replication is not supported at this time.
+There is an [issue where support is being discussed](https://gitlab.com/gitlab-org/gitlab/-/issues/7420).
 
 {{< /alert >}}
 
@@ -286,7 +265,7 @@ change this behavior.
    gitlab_rails['auto_migrate'] = false
    ```
 
-1. Optional. If you want to add another **secondary** site, the relevant setting would look like:
+1. Optional: If you want to add another **secondary** site, the relevant setting would look like:
 
    ```ruby
    postgresql['md5_auth_cidr_addresses'] = ['<primary_site_ip>/32', '<secondary_site_ip>/32', '<another_secondary_site_ip>/32']
@@ -470,10 +449,6 @@ change this behavior.
    This step is similar to how you configured the **primary** instance.
    You must enable this, even if using a single node.
 
-   {{< alert type="warning" >}}
-   Each password type must have [matching values](#database-password-consistency-requirements) across all Geo sites.
-   {{< /alert >}}
-
    Edit `/etc/gitlab/gitlab.rb` and add the following, replacing the IP
    addresses with addresses appropriate to your network configuration:
 
@@ -623,10 +598,6 @@ see [the relevant documentation](../../postgresql/replication_and_failover.md).
 
 ### Changing the replication password
 
-{{< alert type="warning" >}}
-When changing the replication password, you must update it on **all** Geo sites (primary and all secondaries) with the [same password value](#database-password-consistency-requirements). Failure to keep passwords synchronized breaks replication.
-{{< /alert >}}
-
 To change the password for the [replication user](https://www.postgresql.org/docs/16/warm-standby.html#STREAMING-REPLICATION)
 when using PostgreSQL instances managed by a Linux package installation:
 
@@ -765,7 +736,7 @@ Leader instance**:
 
 1. [Opt out of automatic PostgreSQL upgrades](https://docs.gitlab.com/omnibus/settings/database/#opt-out-of-automatic-postgresql-upgrades) to avoid unintended downtime when upgrading GitLab. Be aware of the known [caveats when upgrading PostgreSQL with Geo](https://docs.gitlab.com/omnibus/settings/database/#caveats-when-upgrading-postgresql-with-geo). Especially for larger environments, PostgreSQL upgrades must be planned and executed consciously. As a result and going forward, ensure PostgreSQL upgrades are part of the regular maintenance activities.
 
-1. Edit `/etc/gitlab/gitlab.rb` and add the following. Make sure that each password type has [matching values](#database-password-consistency-requirements) across all Geo sites.
+1. Edit `/etc/gitlab/gitlab.rb` and add the following:
 
    ```ruby
    roles(['patroni_role'])
@@ -858,7 +829,7 @@ Leader instance**:
    select pg_create_physical_replication_slot('geo_secondary')
    ```
 
-1. Optional. If primary does not have PgBouncer, but secondary does:
+1. Optional: If primary does not have PgBouncer, but secondary does:
 
    Configure the `pgbouncer` user on the primary site and add the necessary `pg_shadow_lookup` function for PgBouncer included with the Linux package. PgBouncer on the secondary server should still be able to connect to PostgreSQL nodes on the secondary site.
 
@@ -1012,10 +983,6 @@ For each node running a Patroni instance on the secondary site:
 1. [Opt out of automatic PostgreSQL upgrades](https://docs.gitlab.com/omnibus/settings/database/#opt-out-of-automatic-postgresql-upgrades) to avoid unintended downtime when upgrading GitLab. Be aware of the known [caveats when upgrading PostgreSQL with Geo](https://docs.gitlab.com/omnibus/settings/database/#caveats-when-upgrading-postgresql-with-geo). Especially for larger environments, PostgreSQL upgrades must be planned and executed consciously. As a result and going forward, ensure PostgreSQL upgrades are part of the regular maintenance activities.
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following:
-
-   {{< alert type="warning" >}}
-   Each password type must have [matching values](#database-password-consistency-requirements) across all Geo sites.
-   {{< /alert >}}
 
    ```ruby
    roles(['consul_role', 'patroni_role'])

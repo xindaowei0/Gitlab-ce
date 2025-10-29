@@ -21,9 +21,7 @@ module RapidDiffs
       params = tree_join(@diff_file.content_sha, @diff_file.file_path)
       {
         viewer: viewer_component.viewer_name,
-        diff_lines_path: project_blob_diff_lines_path(project, params),
-        old_path: @diff_file.old_path,
-        new_path: @diff_file.new_path
+        diff_lines_path: project_blob_diff_lines_path(project, params)
       }
     end
 
@@ -41,23 +39,24 @@ module RapidDiffs
       Viewers::NoPreviewComponent
     end
 
-    def viewer_component_instance
-      viewer_component.new(diff_file: @diff_file)
-    end
-
     def default_header
       render RapidDiffs::DiffFileHeaderComponent.new(diff_file: @diff_file)
     end
 
-    # enables virtual rendering through content-visibility: auto, significantly boosts client performance
-    def virtual?
-      viewer_component_instance.virtual_rendering_params != nil
+    def total_rows
+      return 0 unless !@diff_file.no_preview? && @diff_file.diffable_text?
+
+      count = 0
+      @diff_file.viewer_hunks.each do |hunk|
+        count += 1 if hunk.header
+        count += @parallel_view ? hunk.parallel_lines.count : hunk.lines.count
+      end
+      count
     end
 
-    def virtual_rendering_styles
-      viewer_component_instance.virtual_rendering_params.each_with_object([]) do |(key, value), acc|
-        acc << "--virtual-#{key.to_s.dasherize}: #{value}"
-      end.join(';')
+    # enables virtual rendering through content-visibility: auto, significantly boosts client performance
+    def virtual?
+      total_rows > 0
     end
 
     def heading_id

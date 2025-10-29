@@ -1,5 +1,3 @@
-@use "sass:color";
-@use "sass:map";
 /* https://github.com/aahan/pygments-github-style */
 
 @import './common';
@@ -85,8 +83,6 @@ $white-gc-bg: #eaf2f5;
   --diff-expansion-background-color: #{$gl-color-neutral-100};
 
   --code-background: #{$gl-color-neutral-0};
-  --code-empty-background: #{$gl-color-neutral-10};
-
   --code-old-diff-line-number-background-color: #{$line-number-old};
   --code-old-diff-background-color: #{$line-removed};
   --code-new-diff-line-number-background-color: #{$line-number-new};
@@ -115,13 +111,13 @@ $white-gc-bg: #eaf2f5;
 
     &.conflict_marker,
     &.conflict_our {
-      background-color: map.get($conflict-colors, 'white-header-head-neutral');
-      border-color: map.get($conflict-colors, 'white-header-head-neutral');
+      background-color: map-get($conflict-colors, 'white-header-head-neutral');
+      border-color: map-get($conflict-colors, 'white-header-head-neutral');
     }
 
     &.conflict_their {
-      background-color: map.get($conflict-colors, 'white-header-origin-neutral');
-      border-color: map.get($conflict-colors, 'white-header-origin-neutral');
+      background-color: map-get($conflict-colors, 'white-header-origin-neutral');
+      border-color: map-get($conflict-colors, 'white-header-origin-neutral');
     }
   }
 
@@ -156,9 +152,20 @@ $white-gc-bg: #eaf2f5;
       @include match-line;
     }
 
-    &.diff-grid-row.expansion.match .diff-td {
-      color: $gl-color-neutral-400;
-      background-color: $gl-color-neutral-50;
+    &.diff-grid-row {
+      &.expansion {
+        &.match .diff-td {
+          color: $gl-color-neutral-400;
+        }
+
+        .diff-td {
+          background-color: $gl-color-neutral-50;
+
+          &:first-child {
+            border-color: $gl-color-neutral-100;
+          }
+        }
+      }
     }
 
     &:not(.match) .diff-grid-left:hover,
@@ -175,7 +182,7 @@ $white-gc-bg: #eaf2f5;
         background-color: $line-number-old;
 
         a {
-          color: color.scale($gl-color-neutral-300, $red: -30%, $green: -30%, $blue: -30%);
+          color: scale-color($gl-color-neutral-300, $red: -30%, $green: -30%, $blue: -30%);
         }
       }
 
@@ -184,7 +191,7 @@ $white-gc-bg: #eaf2f5;
         background-color: $line-number-new;
 
         a {
-          color: color.scale($gl-color-neutral-200, $red: -30%, $green: -30%, $blue: -30%);
+          color: scale-color($gl-color-neutral-200, $red: -30%, $green: -30%, $blue: -30%);
         }
       }
 
@@ -223,7 +230,7 @@ $white-gc-bg: #eaf2f5;
         background-color: $line-removed;
 
         &::before {
-          color: color.scale($line-number-old, $red: -30%, $green: -30%, $blue: -30%);
+          color: scale-color($line-number-old, $red: -30%, $green: -30%, $blue: -30%);
         }
 
         span.idiff {
@@ -236,7 +243,7 @@ $white-gc-bg: #eaf2f5;
         background-color: $line-added;
 
         &::before {
-          color: color.scale($line-number-new, $red: -30%, $green: -30%, $blue: -30%);
+          color: scale-color($line-number-new, $red: -30%, $green: -30%, $blue: -30%);
         }
 
         span.idiff {
@@ -462,5 +469,3 @@ $white-gc-bg: #eaf2f5;
   .gc { color: $white-gc-color;
     background-color: $white-gc-bg; }
 }
-
-@include merge-conflicts-syntax-highlight-theme('white');

@@ -87,7 +87,6 @@ module Gitlab
           root.variables_value
         end
       end
-      # :nocov:
       # rubocop:enable Gitlab/NoCodeCoverageComment
 
       def variables_with_data
@@ -133,11 +132,7 @@ module Gitlab
       end
 
       def normalized_jobs
-        @normalized_jobs ||= normalizer.normalize_jobs
-      end
-
-      def normalizer_errors
-        normalizer.errors
+        @normalized_jobs ||= Ci::Config::Normalizer.new(jobs).normalize_jobs
       end
 
       def included_templates
@@ -174,8 +169,7 @@ module Gitlab
 
       def build_config(config, inputs)
         initial_config = logger.instrument(:config_yaml_load, once: true) do
-          yaml_context = Config::Yaml::Context.new(variables: @context.variables)
-          Config::Yaml.load!(config, yaml_context, inputs)
+          Config::Yaml.load!(config, inputs, @context.variables)
         end
 
         initial_config = logger.instrument(:config_external_process, once: true) do
@@ -193,7 +187,7 @@ module Gitlab
         return initial_config unless inject_edge_stages
 
         logger.instrument(:config_stages_inject, once: true) do
-          Config::Stages.new(initial_config).inject_edge_stages!
+          Config::EdgeStagesInjector.new(initial_config).to_hash
         end
       end
 
@@ -224,10 +218,6 @@ module Gitlab
             .variables_builder
             .config_variables
         end
-      end
-
-      def normalizer
-        @normalizer ||= Ci::Config::Normalizer.new(jobs)
       end
 
       def track_and_raise_for_dev_exception(error)

@@ -33,7 +33,7 @@ The epic roadmap offers the following benefits:
 To view the roadmap in a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan** > **Roadmap**.
+1. Select **Plan > Roadmap**.
 
 The roadmap shows the epics and milestones in a
 group, one of its subgroups, or a project in one of the groups.
@@ -51,7 +51,7 @@ milestone bar or title, a popover appears with its title, start date, and due
 date. You can also select the chevron ({{< icon name="chevron-down" >}}) next to the **Milestones**
 heading to toggle the list of the milestone bars.
 
-![The roadmap view with epics and milestones.](img/roadmap_view_v14_3.png)
+![roadmap view](img/roadmap_view_v14_3.png)
 
 From an epic, you can also [view the roadmap filtered to this epic's descendants](../epics/_index.md#roadmap-in-epics).
 

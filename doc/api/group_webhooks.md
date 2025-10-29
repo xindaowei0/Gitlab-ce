@@ -3,7 +3,6 @@ stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Group webhooks API
-description: "Set up and manage webhooks for a group with the REST API."
 ---
 
 {{< details >}}
@@ -13,9 +12,8 @@ description: "Set up and manage webhooks for a group with the REST API."
 
 {{< /details >}}
 
-Use this API to manage [group webhooks](../user/project/integrations/webhooks.md#group-webhooks). Group
-webhooks are different from [system hooks](system_hooks.md) that impact the entire instance, and
-[project webhooks](project_webhooks.md) that are limited to a single project.
+Interact with group [webhooks](../user/project/integrations/webhooks.md) by using the REST API. Also called group hooks.
+These are different from [system hooks](system_hooks.md) that are system wide and [project webhooks](project_webhooks.md) that are limited to one project.
 
 Prerequisites:
 
@@ -33,14 +31,12 @@ Supported attributes:
 
 | Attribute | Type            | Required | Description |
 | --------- | --------------- | -------- | ----------- |
-| `id`      | integer or string  | yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id`      | integer/string  | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/3/hooks"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/hooks"
 ```
 
 Example response:
@@ -74,7 +70,6 @@ Example response:
     "deployment_events": false,
     "feature_flag_events": false,
     "releases_events": false,
-    "milestone_events": false,
     "subgroup_events": false,
     "emoji_events": false,
     "resource_access_token_events": false,
@@ -102,15 +97,13 @@ Supported attributes:
 
 | Attribute | Type           | Required | Description |
 | --------- | -------------- | -------- | ----------- |
-| `id`      | integer or string | yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id`      | integer/string | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 | `hook_id` | integer        | yes      | The ID of a group hook. |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/3/hooks/1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/hooks/1"
 ```
 
 Example response:
@@ -137,7 +130,6 @@ Example response:
   "deployment_events": true,
   "feature_flag_events": false,
   "releases_events": true,
-  "milestone_events": false,
   "subgroup_events": true,
   "member_events": true,
   "project_events": true,
@@ -173,20 +165,18 @@ GET /groups/:id/hooks/:hook_id/events
 
 Supported attributes:
 
-| Attribute  | Type                 | Required | Description |
-|----------- |--------------------- |--------- |------------ |
-| `hook_id`  | Integer              | Yes      | The ID of a project hook. |
-| `id`       | Integer or string    | Yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `page`     | Integer              | No       | Page to retrieve. Defaults to `1`. |
-| `per_page` | Integer              | No       | Number of records to return per page. Defaults to `20`. |
-| `status`   | Integer or string    | No       | The response status code of the events, for example: `200` or `500`. You can search by status category: `successful` (200-299), `client_failure` (400-499), and `server_failure` (500-599). |
+| Attribute | Type              | Required | Description                                                                                                                                                                                 |
+|-----------|-------------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `id`      | integer/string | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths).                                                                                                          |
+| `hook_id` | integer           | Yes      | The ID of a project hook.                                                                                                                                                                   |
+| `status` | integer or string | No | The response status code of the events, for example: `200` or `500`. You can search by status category: `successful` (200-299), `client_failure` (400-499), and `server_failure` (500-599). |
+| `page`             | integer | No | Page to retrieve. Defaults to `1`.                                                                                                                                                          |
+| `per_page`         | integer | No | Number of records to return per page. Defaults to `20`.                                                                                                                                     |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/3/hooks/1/events"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/hooks/1/events"
 ```
 
 Example response:
@@ -459,18 +449,16 @@ POST /groups/:id/hooks/:hook_id/events/:hook_event_id/resend
 
 Supported attributes:
 
-| Attribute       | Type              | Required | Description |
-|---------------- |------------------ |--------- |------------ |
-| `hook_event_id` | Integer           | Yes      | The ID of a hook event. |
-| `hook_id`       | Integer           | Yes      | The ID of a group hook. |
-| `id`            | Integer or string | Yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| Attribute | Type             | Required | Description             |
+|-----------|------------------|----------|-------------------------|
+| `id`      | integer/string   | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
+| `hook_id` | integer          | Yes      | The ID of a group hook. |
+| `hook_event_id`      | integer | Yes      | The ID of a hook event. |
 
 Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/3/hooks/1/events/1/resend"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/hooks/1/events/1/resend"
 ```
 
 Example response:
@@ -491,36 +479,35 @@ POST /groups/:id/hooks
 
 Supported attributes:
 
-| Attribute                      | Type              | Required | Description |
-|------------------------------- |------------------ |--------- |------------ |
-| `id`                           | Integer or string | Yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `url`                          | String            | Yes      | The hook URL. |
-| `branch_filter_strategy`       | String            | No       | Filter push events by branch. Possible values are `wildcard` (default), `regex`, and `all_branches`. |
-| `confidential_issues_events`   | Boolean           | No       | Trigger hook on confidential issue events. |
-| `confidential_note_events`     | Boolean           | No       | Trigger hook on confidential note events. |
-| `custom_headers`               | Array             | No       | Custom headers for the hook. |
-| `custom_webhook_template`      | String            | No       | Custom webhook template for the hook. |
-| `deployment_events`            | Boolean           | No       | Trigger hook on deployment events. |
-| `description`                  | String            | No       | Description of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1). |
-| `enable_ssl_verification`      | Boolean           | No       | Do SSL verification when triggering the hook. |
-| `feature_flag_events`          | Boolean           | No       | Trigger hook on feature flag events. |
-| `issues_events`                | Boolean           | No       | Trigger hook on issue events. |
-| `job_events`                   | Boolean           | No       | Trigger hook on job events. |
-| `member_events`                | Boolean           | No       | Trigger hook on member events. |
-| `merge_requests_events`        | Boolean           | No       | Trigger hook on merge request events. |
-| `milestone_events`             | Boolean           | No       | Trigger hook on milestone events. |
-| `name`                         | String            | No       | Name of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1). |
-| `note_events`                  | Boolean           | No       | Trigger hook on note events. |
-| `pipeline_events`              | Boolean           | No       | Trigger hook on pipeline events. |
-| `project_events`               | Boolean           | No       | Trigger hook on project events. |
-| `push_events`                  | Boolean           | No       | Trigger hook on push events. |
-| `push_events_branch_filter`    | String            | No       | Trigger hook on push events for matching branches only. |
-| `releases_events`              | Boolean           | No       | Trigger hook on release events. |
-| `resource_access_token_events` | Boolean           | No       | Trigger hook on project access token expiry events. |
-| `subgroup_events`              | Boolean           | No       | Trigger hook on subgroup events. |
-| `tag_push_events`              | Boolean           | No       | Trigger hook on tag push events. |
-| `token`                        | String            | No       | Secret token to validate received payloads; not returned in the response. |
-| `wiki_page_events`             | Boolean           | No       | Trigger hook on wiki page events. |
+| Attribute                    | Type           | Required | Description |
+| -----------------------------| -------------- |----------| ----------- |
+| `id`                         | integer/string | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
+| `url`                        | string         | yes      | The hook URL. |
+| `name`                       | string         | no       | Name of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1). |
+| `description`                | string         | no       | Description of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1). |
+| `push_events`                | boolean        | no       | Trigger hook on push events. |
+| `push_events_branch_filter`  | string         | no       | Trigger hook on push events for matching branches only. |
+| `branch_filter_strategy`     | string         | no       | Filter push events by branch. Possible values are `wildcard` (default), `regex`, and `all_branches`. |
+| `issues_events`              | boolean        | no       | Trigger hook on issue events. |
+| `confidential_issues_events` | boolean        | no       | Trigger hook on confidential issue events. |
+| `merge_requests_events`      | boolean        | no       | Trigger hook on merge request events. |
+| `tag_push_events`            | boolean        | no       | Trigger hook on tag push events. |
+| `note_events`                | boolean        | no       | Trigger hook on note events. |
+| `confidential_note_events`   | boolean        | no       | Trigger hook on confidential note events. |
+| `job_events`                 | boolean        | no       | Trigger hook on job events. |
+| `pipeline_events`            | boolean        | no       | Trigger hook on pipeline events. |
+| `wiki_page_events`           | boolean        | no       | Trigger hook on wiki page events. |
+| `deployment_events`          | boolean        | no       | Trigger hook on deployment events. |
+| `feature_flag_events`        | boolean        | no       | Trigger hook on feature flag events. |
+| `releases_events`            | boolean        | no       | Trigger hook on release events. |
+| `subgroup_events`            | boolean        | no       | Trigger hook on subgroup events. |
+| `member_events`              | boolean        | no       | Trigger hook on member events. |
+| `project_events`             | boolean        | no       | Trigger hook on project events. |
+| `enable_ssl_verification`    | boolean        | no       | Do SSL verification when triggering the hook. |
+| `token`                      | string         | no       | Secret token to validate received payloads; not returned in the response. |
+| `resource_access_token_events` | boolean         | no       | Trigger hook on project access token expiry events. |
+| `custom_webhook_template`    | string         | no       | Custom webhook template for the hook. |
+| `custom_headers`             | array             | No       | Custom headers for the hook. |
 
 Example request:
 
@@ -556,7 +543,6 @@ Example response:
   "deployment_events": true,
   "feature_flag_events": true,
   "releases_events": true,
-  "milestone_events": true,
   "subgroup_events": true,
   "member_events": true,
   "project_events": true,
@@ -581,38 +567,37 @@ PUT /groups/:id/hooks/:hook_id
 
 Supported attributes:
 
-| Attribute                                   | Type              | Required | Description |
-|-------------------------------------------- |------------------ |--------- |------------ |
-| `hook_id`                                   | Integer           | Yes      | The ID of the group hook. |
-| `id`                                        | Integer or string | Yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `url`                                       | String            | Yes      | The hook URL. |
-| `branch_filter_strategy`                    | String            | No       | Filter push events by branch. Possible values are `wildcard` (default), `regex`, and `all_branches`. |
-| `confidential_issues_events`                | Boolean           | No       | Trigger hook on confidential issue events. |
-| `confidential_note_events`                  | Boolean           | No       | Trigger hook on confidential note events. |
-| `custom_headers`                            | Array             | No       | Custom headers for the hook. |
-| `custom_webhook_template`                   | String            | No       | Custom webhook template for the hook. |
-| `deployment_events`                         | Boolean           | No       | Trigger hook on deployment events. |
-| `description`                               | String            | No       | Description of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1). |
-| `enable_ssl_verification`                   | Boolean           | No       | Do SSL verification when triggering the hook. |
-| `feature_flag_events`                       | Boolean           | No       | Trigger hook on feature flag events. |
-| `issues_events`                             | Boolean           | No       | Trigger hook on issue events. |
-| `job_events`                                | Boolean           | No       | Trigger hook on job events. |
-| `member_events`                             | Boolean           | No       | Trigger hook on member events. |
-| `merge_requests_events`                     | Boolean           | No       | Trigger hook on merge request events. |
-| `milestone_events`                          | Boolean           | No       | Trigger hook on milestone events. |
-| `name`                                      | String            | No       | Name of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1). |
-| `note_events`                               | Boolean           | No       | Trigger hook on note events. |
-| `pipeline_events`                           | Boolean           | No       | Trigger hook on pipeline events. |
-| `project_events`                            | Boolean           | No       | Trigger hook on project events. |
-| `push_events`                               | Boolean           | No       | Trigger hook on push events. |
-| `push_events_branch_filter`                 | String            | No       | Trigger hook on push events for matching branches only. |
-| `releases_events`                           | Boolean           | No       | Trigger hook on release events. |
-| `resource_access_token_events`              | Boolean           | No       | Trigger hook on project access token expiry events. |
-| `service_access_tokens_expiration_enforced` | Boolean           | No       | Require service account access tokens to have an expiration date. |
-| `subgroup_events`                           | Boolean           | No       | Trigger hook on subgroup events. |
-| `tag_push_events`                           | Boolean           | No       | Trigger hook on tag push events. |
-| `token`                                     | String            | No       | Secret token to validate received payloads. Not returned in the response. When you change the webhook URL, the secret token is reset and not retained. |
-| `wiki_page_events`                          | Boolean           | No       | Trigger hook on wiki page events. |
+| Attribute                    | Type           | Required | Description |
+| ---------------------------- | -------------- | -------- | ----------- |
+| `id`                         | integer or string | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
+| `hook_id`                    | integer        | yes      | The ID of the group hook. |
+| `url`                        | string         | yes      | The hook URL. |
+| `name`                       | string         | no       | Name of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1). |
+| `description`                | string         | no       | Description of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1). |
+| `push_events`                | boolean        | no       | Trigger hook on push events. |
+| `push_events_branch_filter`  | string         | no       | Trigger hook on push events for matching branches only. |
+| `branch_filter_strategy`     | string         | no       | Filter push events by branch. Possible values are `wildcard` (default), `regex`, and `all_branches`. |
+| `issues_events`              | boolean        | no       | Trigger hook on issue events. |
+| `confidential_issues_events` | boolean        | no       | Trigger hook on confidential issue events. |
+| `merge_requests_events`      | boolean        | no       | Trigger hook on merge request events. |
+| `tag_push_events`            | boolean        | no       | Trigger hook on tag push events. |
+| `note_events`                | boolean        | no       | Trigger hook on note events. |
+| `confidential_note_events`   | boolean        | no       | Trigger hook on confidential note events. |
+| `job_events`                 | boolean        | no       | Trigger hook on job events. |
+| `pipeline_events`            | boolean        | no       | Trigger hook on pipeline events. |
+| `wiki_page_events`           | boolean        | no       | Trigger hook on wiki page events. |
+| `deployment_events`          | boolean        | no       | Trigger hook on deployment events. |
+| `feature_flag_events`        | boolean        | no       | Trigger hook on feature flag events. |
+| `releases_events`            | boolean        | no       | Trigger hook on release events. |
+| `subgroup_events`            | boolean        | no       | Trigger hook on subgroup events. |
+| `member_events`              | boolean        | no       | Trigger hook on member events. |
+| `project_events`             | boolean        | no       | Trigger hook on project events. |
+| `enable_ssl_verification`    | boolean        | no       | Do SSL verification when triggering the hook. |
+| `service_access_tokens_expiration_enforced` | boolean | no | Require service account access tokens to have an expiration date. |
+| `token`                      | string         | no       | Secret token to validate received payloads. Not returned in the response. When you change the webhook URL, the secret token is reset and not retained. |
+| `resource_access_token_events` | boolean      | no       | Trigger hook on project access token expiry events. |
+| `custom_webhook_template`    | string         | no       | Custom webhook template for the hook. |
+| `custom_headers`             | array             | no       | Custom headers for the hook. |
 
 Example request:
 
@@ -648,7 +633,6 @@ Example response:
   "deployment_events": true,
   "feature_flag_events": true,
   "releases_events": true,
-  "milestone_events": true,
   "subgroup_events": true,
   "member_events": true,
   "project_events": true,
@@ -679,17 +663,15 @@ DELETE /groups/:id/hooks/:hook_id
 
 Supported attributes:
 
-| Attribute | Type              | Required | Description |
-| --------- | ----------------- | -------- | ----------- |
-| `hook_id` | Integer           | Yes      | The ID of the group hook. |
-| `id`      | Integer or string | Yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| Attribute | Type           | Required | Description |
+| --------- | -------------- | -------- | ----------- |
+| `id`      | integer/string | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
+| `hook_id` | integer        | yes      | The ID of the group hook. |
 
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/3/hooks/1"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/hooks/1"
 ```
 
 On success, no message is returned.
@@ -713,18 +695,16 @@ To disable this limit on GitLab Self-Managed and GitLab Dedicated, an administra
 POST /groups/:id/hooks/:hook_id/test/:trigger
 ```
 
-| Attribute | Type              | Required | Description |
-|---------- |------------------ |--------- |------------ |
-| `hook_id` | Integer           | Yes      | The ID of the group hook. |
-| `id`      | Integer or string | Yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `trigger` | String            | Yes      | One of `push_events`, `tag_push_events`, `issues_events`, `confidential_issues_events`, `note_events`, `merge_requests_events`, `job_events`, `pipeline_events`, `wiki_page_events`, `releases_events`, `milestone_events`, `emoji_events`, or `resource_access_token_events`. |
+| Attribute | Type              | Required | Description                                                                                                                                                                                                                                                |
+|-----------|-------------------|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `hook_id` | integer           | Yes      | The ID of the group hook.                                                                                                                                                                                                                                  |
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths).                                                                                                                                                                           |
+| `trigger` | string            | Yes      | One of `push_events`, `tag_push_events`, `issues_events`, `confidential_issues_events`, `note_events`, `merge_requests_events`, `job_events`, `pipeline_events`, `wiki_page_events`, `releases_events`, `emoji_events`, or `resource_access_token_events`. |
 
 Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/3/hooks/1/test/push_events"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/hooks/1/test/push_events"
 ```
 
 Example response:
@@ -750,18 +730,16 @@ PUT /groups/:id/hooks/:hook_id/custom_headers/:key
 Supported attributes:
 
 | Attribute | Type              | Required | Description |
-|---------- |------------------ |--------- |------------ |
-| `hook_id` | Integer           | Yes      | The ID of the group hook. |
-| `id`      | Integer or string | Yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `key`     | String            | Yes      | The key of the custom header. |
-| `value`   | String            | Yes      | The value of the custom header. |
+|-----------|-------------------|----------|-------------|
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
+| `hook_id` | integer           | Yes      | The ID of the group hook. |
+| `key`     | string            | Yes      | The key of the custom header. |
+| `value`   | string            | Yes      | The value of the custom header. |
 
 Example request:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/3/hooks/1/custom_headers/header_key?value='header_value'"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/hooks/1/custom_headers/header_key?value='header_value'"
 ```
 
 On success, no message is returned.
@@ -783,17 +761,15 @@ DELETE /groups/:id/hooks/:hook_id/custom_headers/:key
 Supported attributes:
 
 | Attribute | Type              | Required | Description |
-|---------- |------------------ |--------- |------------ |
-| `hook_id` | Integer           | Yes      | The ID of the group hook. |
-| `id`      | Integer or string | Yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `key`     | String            | Yes      | The key of the custom header. |
+|-----------|-------------------|----------|-------------|
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
+| `hook_id` | integer           | Yes      | The ID of the group hook. |
+| `key`     | string            | Yes      | The key of the custom header. |
 
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/3/hooks/1/custom_headers/header_key"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/hooks/1/custom_headers/header_key"
 ```
 
 On success, no message is returned.
@@ -813,23 +789,27 @@ PUT /groups/:id/hooks/:hook_id/url_variables/:key
 Supported attributes:
 
 | Attribute | Type              | Required | Description |
-|---------- |------------------ |--------- |------------ |
-| `hook_id` | Integer           | Yes      | The ID of the group hook. |
-| `id`      | Integer or string | Yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `key`     | String            | Yes      | The key of the URL variable. |
-| `value`   | String            | Yes      | The value of the URL variable. |
+|-----------|-------------------|----------|-------------|
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
+| `hook_id` | integer           | Yes      | The ID of the group hook. |
+| `key`     | string            | Yes      | The key of the URL variable. |
+| `value`   | string            | Yes      | The value of the URL variable. |
 
 Example request:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/3/hooks/1/url_variables/my_key?value='my_key_value'"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/hooks/1/url_variables/my_key?value='my_key_value'"
 ```
 
 On success, no message is returned.
 
 ## Delete a URL variable
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/90310) in GitLab 15.2.
+
+{{< /history >}}
 
 ```plaintext
 DELETE /groups/:id/hooks/:hook_id/url_variables/:key
@@ -838,17 +818,15 @@ DELETE /groups/:id/hooks/:hook_id/url_variables/:key
 Supported attributes:
 
 | Attribute | Type              | Required | Description |
-|---------- |------------------ |--------- |------------ |
-| `hook_id` | Integer           | Yes      | The ID of the group hook. |
-| `id`      | Integer or string | Yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `key`     | String            | Yes      | The key of the URL variable. |
+|-----------|-------------------|----------|-------------|
+| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
+| `hook_id` | integer           | Yes      | The ID of the group hook. |
+| `key`     | string            | Yes      | The key of the URL variable. |
 
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/3/hooks/1/url_variables/my_key"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/hooks/1/url_variables/my_key"
 ```
 
 On success, no message is returned.

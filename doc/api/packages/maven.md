@@ -12,7 +12,7 @@ title: Maven API
 
 {{< /details >}}
 
-Use this API to interact with the [Maven package manager client](../../user/packages/maven_repository/_index.md).
+This is the API documentation for [Maven Packages](../../user/packages/maven_repository/_index.md).
 
 {{< alert type="warning" >}}
 
@@ -20,6 +20,9 @@ This API is used by the [Maven package manager client](https://maven.apache.org/
 and is generally not meant for manual consumption.
 
 {{< /alert >}}
+
+For instructions on how to upload and install Maven packages from the GitLab
+package registry, see the [Maven package registry documentation](../../user/packages/maven_repository/_index.md).
 
 {{< alert type="note" >}}
 
@@ -43,15 +46,13 @@ GET packages/maven/*path/:file_name
 | `file_name`  | string | yes | The name of the Maven package file. |
 
 ```shell
-curl --header "Private-Token: <personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/packages/maven/foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar"
+curl --header "Private-Token: <personal_access_token>" "https://gitlab.example.com/api/v4/packages/maven/foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar"
 ```
 
 To write the output to file:
 
 ```shell
-curl --header "Private-Token: <personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/packages/maven/foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar" >> mypkg-1.0-SNAPSHOT.jar
+curl --header "Private-Token: <personal_access_token>" "https://gitlab.example.com/api/v4/packages/maven/foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar" >> mypkg-1.0-SNAPSHOT.jar
 ```
 
 This writes the downloaded file to `mypkg-1.0-SNAPSHOT.jar` in the current directory.
@@ -70,15 +71,13 @@ GET groups/:id/-/packages/maven/*path/:file_name
 | `file_name`  | string | yes | The name of the Maven package file. |
 
 ```shell
-curl --header "Private-Token: <personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/-/packages/maven/foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar"
+curl --header "Private-Token: <personal_access_token>" "https://gitlab.example.com/api/v4/groups/1/-/packages/maven/foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar"
 ```
 
 To write the output to file:
 
 ```shell
-curl --header "Private-Token: <personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/-/packages/maven/foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar" >> mypkg-1.0-SNAPSHOT.jar
+curl --header "Private-Token: <personal_access_token>" "https://gitlab.example.com/api/v4/groups/1/-/packages/maven/foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar" >> mypkg-1.0-SNAPSHOT.jar
 ```
 
 This writes the downloaded file to `mypkg-1.0-SNAPSHOT.jar` in the current directory.
@@ -97,15 +96,13 @@ GET projects/:id/packages/maven/*path/:file_name
 | `file_name`  | string | yes | The name of the Maven package file. |
 
 ```shell
-curl --header "Private-Token: <personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/packages/maven/foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar"
+curl --header "Private-Token: <personal_access_token>" "https://gitlab.example.com/api/v4/projects/1/packages/maven/foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar"
 ```
 
 To write the output to file:
 
 ```shell
-curl --header "Private-Token: <personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/packages/maven/foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar" >> mypkg-1.0-SNAPSHOT.jar
+curl --header "Private-Token: <personal_access_token>" "https://gitlab.example.com/api/v4/projects/1/packages/maven/foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar" >> mypkg-1.0-SNAPSHOT.jar
 ```
 
 This writes the downloaded file to `mypkg-1.0-SNAPSHOT.jar` in the current directory.
@@ -127,5 +124,5 @@ PUT projects/:id/packages/maven/*path/:file_name
 curl --request PUT \
      --upload-file path/to/mypkg-1.0-SNAPSHOT.pom \
      --header "Private-Token: <personal_access_token>" \
-     --url "https://gitlab.example.com/api/v4/projects/1/packages/maven/foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.pom"
+     "https://gitlab.example.com/api/v4/projects/1/packages/maven/foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.pom"
 ```

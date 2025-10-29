@@ -9,6 +9,10 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
 
   let_it_be(:public_project) { create(:project, :public) }
 
+  before_all do
+    create(:ci_pipeline_variable, pipeline: pipeline, key: 'PVAR1', value: 'PVAL1')
+  end
+
   let(:bridge) do
     create(:ci_bridge, :variables, status: :created, options: options, pipeline: pipeline)
   end
@@ -17,13 +21,11 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
     { trigger: { project: 'my/project', branch: 'master' } }
   end
 
-  before_all do
-    create(:ci_pipeline_variable, pipeline: pipeline, key: 'PVAR1', value: 'PVAL1')
-  end
-
   it 'has one sourced pipeline' do
     expect(bridge).to have_one(:sourced_pipeline)
   end
+
+  it_behaves_like 'has ID tokens', :ci_bridge
 
   it_behaves_like 'a retryable job'
 
@@ -77,18 +79,6 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
     it 'returns false' do
       expect(bridge.failure_reason).to eq('reached_max_descendant_pipelines_depth')
       expect(bridge.retryable?).to eq(false)
-    end
-  end
-
-  describe '.clone_accessors' do
-    it 'returns the correct list of attributes to clone' do
-      expected_accessors = %i[
-        pipeline project ref tag name allow_failure stage_idx
-        when environment description needs_attributes
-        scheduling_type ci_stage partition_id resource_group
-      ]
-
-      expect(described_class.clone_accessors).to eq(expected_accessors)
     end
   end
 
@@ -396,19 +386,6 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         end
       end
 
-      context 'when downstream has success with warnings' do
-        let(:downstream_status) { 'success' }
-
-        before do
-          create(:ci_build, :failed, :allowed_to_fail, pipeline: downstream_pipeline)
-        end
-
-        it 'inherits success status' do
-          expect(downstream_pipeline.has_warnings?).to be true
-          expect { subject }.to change { bridge.status }.from('pending').to('success')
-        end
-      end
-
       %w[success failed canceled skipped].each do |bridge_starting_status|
         context "when initial bridge status is {bridge_starting_status}" do
           before do
@@ -534,7 +511,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       end
 
       before do
-        stub_ci_job_definition(bridge, yaml_variables: bridge.yaml_variables + yaml_variables)
+        bridge.yaml_variables.concat(yaml_variables)
       end
 
       it 'correctly expands variables with interpolation' do
@@ -561,7 +538,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       end
 
       before do
-        stub_ci_job_definition(bridge, yaml_variables: yaml_variables)
+        bridge.yaml_variables = yaml_variables
         create(:ci_variable, :file, project: bridge.pipeline.project, key: 'TEST_FILE_VAR', value: 'test-file-value')
       end
 
@@ -577,7 +554,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
 
     context 'when recursive interpolation has been used' do
       before do
-        stub_ci_job_definition(bridge, yaml_variables: [{ key: 'EXPANDED', value: '$EXPANDED', public: true }])
+        bridge.yaml_variables = [{ key: 'EXPANDED', value: '$EXPANDED', public: true }]
       end
 
       it 'does not expand variable recursively' do
@@ -628,7 +605,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         end
 
         before do
-          stub_ci_job_definition(bridge, yaml_variables: [{ key: 'SHARED_KEY', value: 'old_value' }])
+          bridge.yaml_variables = [{ key: 'SHARED_KEY', value: 'old_value' }]
           create(:ci_pipeline_variable, pipeline: pipeline, key: 'SHARED_KEY', value: 'new value')
         end
 
@@ -643,7 +620,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         end
 
         before do
-          stub_ci_job_definition(bridge, yaml_variables: [{ key: 'FILE_VAR', value: 'old_value' }])
+          bridge.yaml_variables = [{ key: 'FILE_VAR', value: 'old_value' }]
           create(:ci_pipeline_variable, :file, pipeline: pipeline, key: 'FILE_VAR', value: 'new value')
         end
 
@@ -660,7 +637,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         end
 
         before do
-          stub_ci_job_definition(bridge, yaml_variables: [{ key: 'YAML_VAR', value: '$PROJECT_FILE_VAR' }])
+          bridge.yaml_variables = [{ key: 'YAML_VAR', value: '$PROJECT_FILE_VAR' }]
 
           create(:ci_variable, :file, project: pipeline.project, key: 'PROJECT_FILE_VAR', value: 'project file')
           create(:ci_pipeline_variable, pipeline: pipeline, key: 'FILE_VAR', value: '$PROJECT_FILE_VAR')
@@ -709,7 +686,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       end
 
       before do
-        stub_ci_job_definition(bridge, yaml_variables: [])
+        bridge.yaml_variables = []
         pipeline_schedule.variables.create!(key: 'schedule_var_key', value: 'schedule var value', variable_type: :file)
       end
 
@@ -729,7 +706,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       end
 
       before do
-        stub_ci_job_definition(bridge, yaml_variables: [])
+        bridge.yaml_variables = []
         create(:ci_variable, :file, project: pipeline.project, key: 'PROJECT_FILE_VAR', value: 'project file')
         pipeline_schedule.variables.create!(key: 'schedule_var_key', value: '$PROJECT_FILE_VAR')
       end
@@ -781,7 +758,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         pipeline_schedule.variables.create!(key: 'VAR4', value: 'value4 $VAR1')
         pipeline_schedule.variables.create!(key: 'VAR5', value: 'value5 $VAR1', raw: true)
 
-        stub_ci_job_definition(bridge, yaml_variables: bridge.yaml_variables + yaml_variables)
+        bridge.yaml_variables.concat(yaml_variables)
       end
 
       it 'expands variables according to their raw attributes' do
@@ -863,7 +840,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       end
 
       before do
-        stub_ci_job_definition(bridge, yaml_variables: yaml_variables)
+        bridge.yaml_variables = yaml_variables
         allow(bridge.project).to receive(:protected_for?).and_return(true)
       end
 
@@ -1087,6 +1064,22 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       let(:bridge) { build(:ci_bridge, options: options) }
 
       it { expect(bridge.forward_pipeline_variables?).to eq(result) }
+    end
+  end
+
+  describe 'metadata support' do
+    it 'reads YAML variables from metadata' do
+      expect(bridge.yaml_variables).not_to be_empty
+      expect(bridge.metadata).to be_a Ci::BuildMetadata
+      expect(bridge.read_attribute(:yaml_variables)).to be_nil
+      expect(bridge.metadata.config_variables).to be bridge.yaml_variables
+    end
+
+    it 'reads options from metadata' do
+      expect(bridge.options).not_to be_empty
+      expect(bridge.metadata).to be_a Ci::BuildMetadata
+      expect(bridge.read_attribute(:options)).to be_nil
+      expect(bridge.metadata.config_options).to be bridge.options
     end
   end
 
@@ -1345,6 +1338,31 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
 
         it { expect(subject.to_hash).not_to eq(job_variable_1.key => job_variable_1.value) }
       end
+    end
+  end
+
+  describe 'metadata partitioning' do
+    let(:pipeline) do
+      create(:ci_pipeline, project: project, partition_id: ci_testing_partition_id)
+    end
+
+    let(:ci_stage) { create(:ci_stage, pipeline: pipeline) }
+
+    let(:bridge) do
+      build(:ci_bridge, pipeline: pipeline, ci_stage: ci_stage)
+    end
+
+    it 'creates the metadata record and assigns its partition' do
+      # The record is initialized by the factory calling metadatable setters
+      bridge.metadata = nil
+
+      expect(bridge.metadata).to be_nil
+
+      expect(bridge.save!).to be_truthy
+
+      expect(bridge.metadata).to be_present
+      expect(bridge.metadata).to be_valid
+      expect(bridge.metadata.partition_id).to eq(ci_testing_partition_id)
     end
   end
 

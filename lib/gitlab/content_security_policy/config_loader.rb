@@ -29,6 +29,7 @@ module Gitlab
           allow_framed_gitlab_paths(directives)
           allow_customersdot(directives)
           csp_level_3_backport(directives)
+          add_browsersdk_tracking(directives)
 
           directives
         end
@@ -81,8 +82,8 @@ module Gitlab
           # We need both Websocket and HTTP URLs because Vite will attempt to ping
           # the HTTP URL if the Websocket isn't available:
           # https://github.com/vitejs/vite/blob/899d9b1d272b7057aafc6fa01570d40f288a473b/packages/vite/src/client/client.ts#L320-L327
-          hmr_ws_url = Gitlab::Utils.append_path(ws_origin, 'assets/vite/')
-          http_path = Gitlab::Utils.append_path(ViteRuby.config.origin, 'assets/vite/')
+          hmr_ws_url = Gitlab::Utils.append_path(ws_origin, 'vite-dev/')
+          http_path = Gitlab::Utils.append_path(ViteRuby.config.origin, 'vite-dev/')
 
           # http_path is used for openInEditorHost feature
           # https://devtools.vuejs.org/getting-started/open-in-editor#customize-request
@@ -101,6 +102,16 @@ module Gitlab
         def allow_snowplow_micro(directives)
           url = URI.join(Gitlab::Tracking::Destinations::SnowplowMicro.new.uri, '/').to_s
           append_to_directive(directives, 'connect_src', url)
+        end
+
+        def add_browsersdk_tracking(directives)
+          return if directives.blank?
+          return unless Gitlab.com? && ENV['GITLAB_ANALYTICS_URL'].present?
+
+          default_connect_src = directives['connect-src'] || directives['default-src']
+          connect_src_values = Array.wrap(default_connect_src) | [ENV['GITLAB_ANALYTICS_URL']]
+
+          append_to_directive(directives, 'connect_src', connect_src_values.join(' '))
         end
 
         def allow_lfs(directives)

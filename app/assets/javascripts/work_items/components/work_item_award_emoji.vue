@@ -25,11 +25,6 @@ export default {
       required: false,
       default: false,
     },
-    workItemDiscussionLocked: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     workItemId: {
       type: String,
       required: true,
@@ -52,7 +47,7 @@ export default {
   },
   computed: {
     canAwardEmoji() {
-      return isLoggedIn() && !this.workItemArchived && !this.workItemDiscussionLocked;
+      return isLoggedIn() && !this.workItemArchived;
     },
     currentUserId() {
       return window.gon.current_user_id;
@@ -110,7 +105,7 @@ export default {
         } else {
           this.isLoading = false;
         }
-        if (data?.workspace) {
+        if (data) {
           this.newCustomEmojiPath =
             findAwardEmojiWidget(data.workspace?.workItem)?.newCustomEmojiPath || '';
           this.$emit('emoji-updated', data.workspace?.workItem);
@@ -198,10 +193,8 @@ export default {
       const sourceData = cache.readQuery(query);
 
       const newData = produce(sourceData, (draftState) => {
-        const widgetAwardEmoji = findAwardEmojiWidget(draftState.workspace?.workItem);
-        if (widgetAwardEmoji && widgetAwardEmoji.awardEmoji) {
-          widgetAwardEmoji.awardEmoji.nodes = this.getAwardEmojiNodes(name, toggledOn);
-        }
+        const widgetAwardEmoji = findAwardEmojiWidget(draftState.workspace.workItem);
+        widgetAwardEmoji.awardEmoji.nodes = this.getAwardEmojiNodes(name, toggledOn);
       });
 
       cache.writeQuery({ ...query, data: newData });

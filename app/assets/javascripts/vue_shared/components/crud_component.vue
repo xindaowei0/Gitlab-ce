@@ -103,11 +103,6 @@ export default {
       required: false,
       default: false,
     },
-    showZeroCount: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -135,15 +130,7 @@ export default {
         return null;
       }
 
-      if (this.count) {
-        return this.count;
-      }
-
-      if (this.icon || this.showZeroCount) {
-        return '0';
-      }
-
-      return null;
+      return this.icon && !this.count ? '0' : this.count;
     },
     isFormUsedAndVisible() {
       return this.$scopedSlots.form && this.isFormVisible && !this.isCollapsed;
@@ -157,17 +144,15 @@ export default {
     },
   },
   mounted() {
-    const localStorageValue = localStorage.getItem(this.getLocalStorageKeyName());
-
     if (this.persistCollapsedState) {
       // If collapsed by default and not yet toggled.
-      if (this.collapsed && localStorageValue === null) {
+      if (this.collapsed && localStorage.getItem(this.getLocalStorageKeyName()) === null) {
         this.isCollapsed = true;
       }
 
-      if (localStorageValue === 'true') {
+      if (localStorage.getItem(this.getLocalStorageKeyName()) === 'true') {
         this.$emit('collapsed');
-      } else if (localStorageValue) {
+      } else {
         this.$emit('expanded');
       }
     }
@@ -178,24 +163,8 @@ export default {
 
       if (this.isCollapsed) {
         this.$emit('collapsed');
-        /**
-         * note that these separate `click-*` emits are necessary for tracking
-         * this because the expanded and collapsed emits are programmatically
-         * called on mount as part of persisted collapse state management. If
-         * we just used the existing emits we would get tons of false positives
-         * on page loads.
-         */
-        this.$emit('click-collapsed');
       } else {
         this.$emit('expanded');
-        /**
-         * note that these separate `click-*` emits are necessary for tracking
-         * this because the expanded and collapsed emits are programmatically
-         * called on mount as part of persisted collapse state management. If
-         * we just used the existing emits we would get tons of false positives
-         * on page loads.
-         */
-        this.$emit('click-expanded');
       }
 
       if (this.persistCollapsedState) {
@@ -227,7 +196,7 @@ export default {
     :class="{ 'gl-mt-5': isCollapsible }"
   >
     <header
-      class="crud-header gl-border-b gl-relative gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-lg gl-border-section gl-bg-section gl-p-4 gl-pl-5 @md/panel:gl-flex-nowrap"
+      class="crud-header gl-border-b gl-relative gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-lg gl-border-section gl-bg-section gl-p-4 gl-pl-5 md:gl-flex-nowrap"
       :class="[
         headerClass,
         {

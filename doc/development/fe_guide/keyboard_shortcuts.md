@@ -1,6 +1,6 @@
 ---
-stage: Growth
-group: Engagement
+stage: Foundations
+group: Personal Productivity
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: Implementing keyboard shortcuts
 ---
@@ -122,7 +122,7 @@ This is one of the reasons that being able to customize and disable shortcuts is
 so important.
 
 One important way to make keyboard shortcuts more portable is to use the `mod`
-shortcut string, which resolves to <kbd>Command</kbd> on Mac and <kbd>Control</kbd> otherwise.
+shortcut string, which resolves to `command` on Mac and `ctrl` otherwise.
 
 See [Mousetrap's documentation](https://craig.is/killing/mice#api.bind.combo)
 for more information.

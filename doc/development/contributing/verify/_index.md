@@ -211,7 +211,7 @@ is recommended.
 After your merge request is merged by a maintainer, it is time to release it to
 users and the wider community. We usually do this with feature flags.
 While not every merge request needs a feature flag, most merge
-requests in Verify should have [feature flags](https://handbook.gitlab.com/handbook/product-development/how-we-work/product-development-flow/feature-flag-lifecycle/#when-to-use-feature-flags).
+requests in Verify should have [feature flags](https://handbook.gitlab.com/handbook/product-development-flow/feature-flag-lifecycle/#when-to-use-feature-flags).
 
 If you already follow the advice on this page, you probably already have a
 few metrics and perhaps a few loggers added that make your new code observable
@@ -232,7 +232,7 @@ and you have not memoized the result of a check in a single place.
 
 During one of the first GitLab Contributes events we had a discussion about the importance
 of keeping CI/CD pipeline, stage, and job statuses accurate. We considered a hypothetical
-scenario relating to a software being built by one of our [early customers](https://about.gitlab.com/blog/2016/11/23/gitlab-adoption-growing-at-cern/):
+scenario relating to a software being built by one of our [early customers](https://about.gitlab.com/blog/2016/11/23/gitlab-adoption-growing-at-cern/)
 
 > What happens if software deployed to the [Large Hadron Collider (LHC)](https://en.wikipedia.org/wiki/Large_Hadron_Collider),
 > breaks because of a bug in GitLab CI/CD that showed that a pipeline

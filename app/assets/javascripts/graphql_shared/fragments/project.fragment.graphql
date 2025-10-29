@@ -1,12 +1,14 @@
 #import "~/graphql_shared/fragments/ci_icon.fragment.graphql"
-#import "~/graphql_shared/fragments/project_interface.fragment.graphql"
 
 fragment Project on Project {
-  ...ProjectInterface
-  editPath
+  id
+  fullPath
   archived
+  nameWithNamespace
+  webUrl
   topics
   forksCount
+  avatarUrl
   starCount
   visibility
   openMergeRequestsCount
@@ -27,20 +29,21 @@ fragment Project on Project {
   forkingAccessLevel {
     stringValue
   }
+  userPermissions {
+    removeProject
+    viewEditPage
+  }
   maxAccessLevel {
     integerValue
   }
   isCatalogResource
   exploreCatalogPath
-  isPublished @gl_introduced(version: "18.6.0")
   pipeline {
     id
     detailedStatus {
       ...CiIcon
     }
   }
-  markedForDeletion
-  isSelfDeletionInProgress
-  isSelfDeletionScheduled
+  markedForDeletionOn
   permanentDeletionDate
 }

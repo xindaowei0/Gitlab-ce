@@ -2,34 +2,46 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_category: :team_planning do
-  include_context 'with work item request context'
+RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
+  include GraphqlHelpers
 
-  let(:current_user) { developer }
+  let_it_be(:group) { create(:group) }
+  let_it_be_with_reload(:project) { create(:project, :repository, :private, group: group) }
+  let_it_be(:developer) { create(:user, developer_of: group) }
+  let_it_be(:guest) { create(:user, guest_of: group) }
+  let_it_be(:work_item) do
+    create(
+      :work_item,
+      project: project,
+      description: '- [x] List item',
+      start_date: Date.today,
+      due_date: 1.week.from_now,
+      created_at: 1.week.ago,
+      last_edited_at: 1.day.ago,
+      last_edited_by: guest,
+      user_agent_detail: create(:user_agent_detail)
+    ).tap do |work_item|
+      create_list(:discussion_note_on_issue, 3, noteable: work_item, project: project)
+    end
+  end
 
   let_it_be(:child_item1) { create(:work_item, :task, project: project, id: 1200) }
   let_it_be(:child_item2) { create(:work_item, :task, confidential: true, project: project, id: 1400) }
   let_it_be(:child_link1) { create(:parent_link, work_item_parent: work_item, work_item: child_item1) }
   let_it_be(:child_link2) { create(:parent_link, work_item_parent: work_item, work_item: child_item2) }
 
+  let(:current_user) { developer }
+  let(:work_item_data) { graphql_data['workItem'] }
+  let(:work_item_fields) { all_graphql_fields_for('WorkItem', max_depth: 2) }
+  let(:global_id) { work_item.to_gid.to_s }
+
+  let(:query) do
+    graphql_query_for('workItem', { 'id' => global_id }, work_item_fields)
+  end
+
   context 'when project is archived' do
     before do
       project.update!(archived: true)
-      post_graphql(query, current_user: current_user)
-    end
-
-    it 'returns the correct value in the archived field' do
-      expect(work_item_data).to include(
-        'id' => work_item.to_gid.to_s,
-        'iid' => work_item.iid.to_s,
-        'archived' => true
-      )
-    end
-  end
-
-  context 'when project group is archived' do
-    before do
-      group.update!(archived: true)
       post_graphql(query, current_user: current_user)
     end
 
@@ -73,7 +85,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
         'description' => work_item.description,
         'id' => work_item.to_gid.to_s,
         'iid' => work_item.iid.to_s,
-        'webPath' => Gitlab::UrlBuilder.build(work_item, only_path: true).to_s,
         'lockVersion' => work_item.lock_version,
         'state' => "OPEN",
         'title' => work_item.title,
@@ -237,52 +248,18 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
           )
         end
 
-        context 'for N+1 queries checks' do
-          let_it_be(:work_item) { create(:work_item, project: project) }
-          let_it_be(:another_project) { create(:project, :repository) }
-          let_it_be(:another_label) { create(:label, project: another_project) }
-          let_it_be(:another_milestone) do
-            create(:milestone, project: another_project, start_date: start_date, due_date: due_date)
+        it 'avoids N+1 queries' do
+          post_graphql(query, current_user: current_user) # warm up
+
+          control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
+            post_graphql(query, current_user: current_user)
           end
 
-          let(:work_item_fields) do
-            <<~GRAPHQL
-              id
-              widgets {
-                ... on WorkItemWidgetHierarchy {
-                  parent {
-                    id
-                  }
-                  children {
-                    nodes { #{widget_fields} }
-                  }
-                }
-              }
-            GRAPHQL
-          end
+          create_list(:parent_link, 3, work_item_parent: work_item)
 
-          before do
-            add_child_task(work_item, project, { milestone: milestone, labels: labels })
-            add_child_task(work_item, another_project, { milestone: another_milestone, labels: [another_label] })
-          end
-
-          it 'avoids N+1 queries' do
-            another_project.add_guest(current_user)
-            post_graphql(query, current_user: current_user) # warm up
-
-            control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-              post_graphql(query, current_user: current_user)
-            end
-            expect_graphql_errors_to_be_empty
-
-            add_child_task(work_item, project, { milestone: milestone, labels: labels })
-            add_child_task(work_item, another_project, { milestone: another_milestone, labels: [another_label] })
-
-            expect do
-              post_graphql(query, current_user: current_user)
-            end.not_to exceed_all_query_limit(control)
-            expect_graphql_errors_to_be_empty
-          end
+          expect do
+            post_graphql(query, current_user: current_user)
+          end.not_to exceed_all_query_limit(control)
         end
 
         context 'when user is guest' do
@@ -477,6 +454,10 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
       end
 
       describe 'milestone widget' do
+        let_it_be(:milestone) { create(:milestone, project: project) }
+
+        let(:work_item) { create(:work_item, project: project, milestone: milestone) }
+
         let(:work_item_fields) do
           <<~GRAPHQL
             id
@@ -979,7 +960,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
                   'id' => note.discussion.to_global_id.to_s,
                   'resolvable' => false,
                   'userPermissions' => {
-                    'resolveNote' => false
+                    'resolveNote' => true
                   }
                 ),
                 hash_including(
@@ -1074,46 +1055,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
 
           expect { post_graphql(query, current_user: developer) }.not_to exceed_query_limit(control)
           expect_graphql_errors_to_be_empty
-        end
-      end
-
-      context 'when fetching latest discussions first' do
-        let_it_be(:notes) do
-          create_list(:note, 3, project: work_item.project, noteable: work_item)
-        end
-
-        let(:work_item_fields) do
-          <<~GRAPHQL
-            id
-            widgets(onlyTypes: [NOTES]) {
-              type
-              ... on WorkItemWidgetNotes {
-                discussions(filter: ALL_NOTES, first: 3, sort: CREATED_DESC) {
-                  nodes {
-                    id
-                  }
-                }
-              }
-            }
-          GRAPHQL
-        end
-
-        it 'returns latest discussions' do
-          all_widgets = graphql_dig_at(work_item_data, :widgets)
-          notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
-          discussions = graphql_dig_at(notes_widget['discussions'], :nodes)
-
-          expect(discussions).to include(
-            hash_including(
-              'id' => notes[2].discussion.to_global_id.to_s
-            ),
-            hash_including(
-              'id' => notes[1].discussion.to_global_id.to_s
-            ),
-            hash_including(
-              'id' => notes[0].discussion.to_global_id.to_s
-            )
-          )
         end
       end
     end
@@ -1434,7 +1375,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
             )
           end
 
-          it 'prevents N+1 queries', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/565915' do
+          it 'prevents N+1 queries' do
             post_graphql(query, current_user: current_user) # warm up
 
             control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
@@ -1530,10 +1471,9 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
             )
           end
 
-          it 'avoids N + 1 queries', :use_sql_query_cache,
-            quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/463450' do
+          it 'avoids N + 1 queries', :use_sql_query_cache do
             # warm-up already done in the before block
-            control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
+            control = ActiveRecord::QueryRecorder.new do
               post_graphql(query, current_user: current_user)
             end
             expect(graphql_errors).to be_blank

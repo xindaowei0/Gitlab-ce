@@ -1,10 +1,9 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: no
 title: Object storage
-description: Configure an object storage service for data.
 ---
 
 {{< details >}}
@@ -803,7 +802,7 @@ gitlab_rails['object_store']['connection'] = {
 }
 ```
 
-The signature version must be `2`. Using v4 results in an HTTP 411 Length Required error.
+The signature version must be `2`. Using v4 results in a HTTP 411 Length Required error.
 For more information, see [issue #4419](https://gitlab.com/gitlab-org/gitlab/-/issues/4419).
 
 ### Hitachi Vantara HCP
@@ -831,25 +830,6 @@ gitlab_rails['object_store']['connection'] = {
 # Example of <namespace_name/bucket_name> formatting
 gitlab_rails['object_store']['objects']['artifacts']['bucket'] = '<namespace_name>/<bucket_name>'
 ```
-
-### Ceph RGW
-
-[Ceph RGW](https://docs.ceph.com/en/reef/cephadm/services/rgw/) is an S3-compatible API for Ceph.
-Use the following configuration example:
-
-```ruby
-gitlab_rails['object_store']['connection'] = {
-  'provider' => 'AWS',
-  'endpoint' => 'https://rgw-ceph.example.com',
-  'region' => 'us-west-1',
-  'aws_access_key_id' => 'ACCESS_KEY',
-  'aws_secret_access_key' => 'SECRET_KEY',
-  'path_style': true
-}
-```
-
-To enable [server-side encryption](#server-side-encryption-headers) with Ceph RGW, you must
-connect using HTTPS. Ceph rejects encryption requests over non-secure connections.
 
 ## Full example using the consolidated form and Amazon S3
 
@@ -1433,12 +1413,6 @@ In some situations, it may be helpful to test object storage settings using the 
 
 #### Enable additional debugging
 
-{{< history >}}
-
-- `AWS_DEBUG` environment variable support [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198651) in GitLab 18.3.
-
-{{< /history >}}
-
 You can also enable additional debugging to see the HTTP requests. You
 should do it in the [Rails Console](operations/rails_console.md) to avoid leaking credentials in
 log files. The following shows how to enable request debugging for
@@ -1453,27 +1427,6 @@ Set the `EXCON_DEBUG` environment variable:
 ```ruby
 ENV['EXCON_DEBUG'] = "1"
 ```
-
-You can also enable S3 HTTP request and response header logging in GitLab
-Workhorse logs by setting the `AWS_DEBUG` environment variable to `1`. For the
-Linux package (Omnibus):
-
-1. Edit `/etc/gitlab/gitlab.rb` and add the following lines:
-
-   ```ruby
-   gitlab_workhorse['env'] = {
-     'AWS_DEBUG' => '1'
-   }
-   ```
-
-1. Save the file and reconfigure GitLab:
-
-   ```shell
-   sudo gitlab-ctl reconfigure
-   ```
-
-   S3-compatible storage request and response headers are logged in
-   `/var/log/gitlab/gitlab-workhorse/current`.
 
 {{< /tab >}}
 
@@ -1543,7 +1496,7 @@ administrators can observe that the secondary still tries to replicate data:
 On the primary site:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Geo** > **Sites**.
+1. Select **Geo > Sites**.
 1. Look at the **primary site** and check the verification information. All uploads were verified:
    ![The Geo Sites dashboard displaying successful verification of the primary.](img/geo_primary_uploads_verification_v17_11.png)
 1. Look at the **secondary site** and check the verification information. Notice that two uploads are still being synced, even though the secondary should use the same object storage. Meaning it should not have to synchronize any uploads:

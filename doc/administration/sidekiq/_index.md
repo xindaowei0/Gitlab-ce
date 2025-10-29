@@ -3,7 +3,6 @@ stage: Data access
 group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure an external Sidekiq instance
-description: Configure an external Sidekiq instance.
 ---
 
 {{< details >}}
@@ -184,7 +183,7 @@ users and groups are not automatically synchronized.
 For more information about configuring LDAP for GitLab, see:
 
 - [GitLab LDAP configuration documentation](../auth/ldap/_index.md#configure-ldap)
-- [LDAP synchronization documentation](../auth/ldap/ldap_synchronization.md#adjust-ldap-sync-schedule)
+- [LDAP synchronization documentation](../auth/ldap/ldap_synchronization.md#adjust-ldap-user-sync-schedule)
 
 To enable LDAP with the synchronization worker for Sidekiq:
 

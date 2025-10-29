@@ -3,16 +3,13 @@ import { shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
-import waitForPromises from 'helpers/wait_for_promises';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import * as commonUtils from '~/lib/utils/common_utils';
 import MembersApp from '~/members/components/app.vue';
 import FilterSortContainer from '~/members/components/filter_sort/filter_sort_container.vue';
 import MembersTable from '~/members/components/table/members_table.vue';
 import { MEMBERS_TAB_TYPES, TAB_QUERY_PARAM_VALUES } from '~/members/constants';
 import { RECEIVE_MEMBER_ROLE_ERROR, HIDE_ERROR } from '~/members/store/mutation_types';
 import mutations from '~/members/store/mutations';
-
-jest.mock('~/lib/utils/scroll_utils');
 
 describe('MembersApp', () => {
   Vue.use(Vuex);
@@ -48,6 +45,10 @@ describe('MembersApp', () => {
   const findAlert = () => wrapper.findComponent(GlAlert);
   const findFilterSortContainer = () => wrapper.findComponent(FilterSortContainer);
 
+  beforeEach(() => {
+    commonUtils.scrollToElement = jest.fn();
+  });
+
   afterEach(() => {
     store = null;
   });
@@ -68,10 +69,7 @@ describe('MembersApp', () => {
       expect(alert.text()).toBe(
         "An error occurred while updating the member's role, please try again.",
       );
-
-      await waitForPromises();
-
-      expect(scrollToElement).toHaveBeenCalledWith(alert.element);
+      expect(commonUtils.scrollToElement).toHaveBeenCalledWith(alert.element);
     });
   });
 
@@ -84,7 +82,7 @@ describe('MembersApp', () => {
       await nextTick();
 
       expect(findAlert().exists()).toBe(false);
-      expect(scrollToElement).not.toHaveBeenCalled();
+      expect(commonUtils.scrollToElement).not.toHaveBeenCalled();
     });
   });
 

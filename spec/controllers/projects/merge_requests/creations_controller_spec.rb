@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
-require 'labkit/rspec/matchers'
 
 RSpec.describe Projects::MergeRequests::CreationsController, feature_category: :code_review_workflow do
   let(:project) { create(:project, :repository) }
@@ -105,17 +104,71 @@ RSpec.describe Projects::MergeRequests::CreationsController, feature_category: :
       end
     end
 
-    context 'for a new new request' do
-      render_views
+    shared_examples 'renders rapid diffs' do
+      it 'renders the rapid_diffs template' do
+        get :new, params: params
 
-      let(:params) { get_diff_params }
+        expect(response).to be_successful
+        expect(response).to render_template(:rapid_diffs)
+      end
 
-      it 'renders the default template' do
+      it 'sets @js_action_name to "rapid_diffs"' do
+        get :new, params: params
+
+        expect(assigns(:js_action_name)).to eq('rapid_diffs')
+      end
+    end
+
+    shared_examples 'renders default new template' do
+      it 'renders default template' do
         get :new, params: params
 
         expect(response).to be_successful
         expect(response).to render_template(:new)
+        expect(response).not_to render_template(:rapid_diffs)
       end
+
+      it 'does NOT set @js_action_name to "rapid_diffs"' do
+        get :new, params: params
+
+        expect(assigns(:js_action_name)).not_to eq('rapid_diffs')
+      end
+    end
+
+    context 'when rapid diffs are enabled' do
+      render_views
+
+      let(:params) { get_diff_params }
+
+      before do
+        stub_feature_flags(rapid_diffs: true, rapid_diffs_on_mr_creation: true, rapid_diffs_debug: true)
+      end
+
+      include_examples 'renders rapid diffs'
+
+      context 'when rapid_diffs_disabled parameter is "true"' do
+        let(:params) { get_diff_params.merge(rapid_diffs_disabled: true) }
+
+        include_examples 'renders default new template'
+
+        context 'and rapid_diffs_debug feature flag is disabled' do
+          before do
+            stub_feature_flags(rapid_diffs_debug: false)
+          end
+
+          include_examples 'renders rapid diffs'
+        end
+      end
+    end
+
+    context 'when rapid diffs are disabled' do
+      let(:params) { get_diff_params }
+
+      before do
+        stub_feature_flags(rapid_diffs: false, rapid_diffs_on_mr_creation: false)
+      end
+
+      include_examples 'renders default new template'
     end
   end
 
@@ -288,11 +341,10 @@ RSpec.describe Projects::MergeRequests::CreationsController, feature_category: :
       )
     end
 
-    it 'creates merge request and starts covered experience' do
+    it 'creates merge request' do
       expect do
         post_request(params)
       end.to change { MergeRequest.count }.by(1)
-      .and start_covered_experience(:create_merge_request)
     end
 
     context 'when the merge request is not created from the web ide' do
@@ -329,6 +381,21 @@ RSpec.describe Projects::MergeRequests::CreationsController, feature_category: :
 
     def post_request(merge_request_params)
       post :create, params: merge_request_params
+    end
+  end
+
+  describe 'GET target_projects', feature_category: :code_review_workflow do
+    it 'returns target projects JSON' do
+      get :target_projects, params: { namespace_id: project.namespace.to_param, project_id: project }
+
+      expect(json_response.size).to be(2)
+
+      forked_project = json_response.detect { |project| project['id'] == fork_project.id }
+      expect(forked_project).to have_key('id')
+      expect(forked_project).to have_key('name')
+      expect(forked_project).to have_key('full_path')
+      expect(forked_project).to have_key('refs_url')
+      expect(forked_project).to have_key('forked')
     end
   end
 end

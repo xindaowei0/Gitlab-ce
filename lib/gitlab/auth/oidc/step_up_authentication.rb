@@ -10,19 +10,13 @@ module Gitlab
       module StepUpAuthentication
         SESSION_STORE_KEY = 'omniauth_step_up_auth'
 
-        SCOPE_ADMIN_MODE = :admin_mode
-        SCOPE_NAMESPACE = :namespace
-
-        ALLOWED_SCOPES = [
-          SCOPE_ADMIN_MODE,
-          SCOPE_NAMESPACE
-        ].freeze
+        STEP_UP_AUTH_SCOPE_ADMIN_MODE = :admin_mode
 
         class << self
           # Checks if step-up authentication is enabled for the step-up auth scope 'admin_mode'
           #
           # @return [Boolean] true if any OAuth provider requires step-up auth for admin mode
-          def enabled_by_config?(scope: SCOPE_ADMIN_MODE)
+          def enabled_by_config?(scope: STEP_UP_AUTH_SCOPE_ADMIN_MODE)
             oauth_providers.any? do |provider|
               enabled_for_provider?(provider_name: provider, scope: scope)
             end
@@ -33,24 +27,26 @@ module Gitlab
           # @param oauth_provider_name [String] the name of the OAuth provider
           # @param scope [Symbol] the scope to check configuration for (default: :admin_mode)
           # @return [Boolean] true if configuration exists
-          def enabled_for_provider?(provider_name:, scope: SCOPE_ADMIN_MODE)
+          def enabled_for_provider?(provider_name:, scope: STEP_UP_AUTH_SCOPE_ADMIN_MODE)
             has_required_claims?(provider_name, scope) ||
               has_included_claims?(provider_name, scope)
-          end
-
-          def enabled_providers(scope: SCOPE_ADMIN_MODE)
-            oauth_providers.select do |provider|
-              enabled_for_provider?(provider_name: provider, scope: scope)
-            end
           end
 
           # Verifies if step-up authentication has succeeded for any provider
           # with the step-up auth scope 'admin_mode'
           #
           # @param session [Hash] the session hash containing authentication state
-          # @return [Boolean] true if step-up authentication is authenticated and not expired
-          def succeeded?(session, scope: SCOPE_ADMIN_MODE)
-            step_up_auth_flows(session)
+          # @return [Boolean] true if step-up authentication is authenticated
+          def succeeded?(session, scope: STEP_UP_AUTH_SCOPE_ADMIN_MODE)
+            step_up_auth_flows =
+              omniauth_step_up_auth_session_data(session)
+                        &.to_h
+                        &.flat_map do |provider, step_up_auth_object|
+                          step_up_auth_object.map do |step_up_auth_scope, _|
+                            build_flow(provider: provider, session: session, scope: step_up_auth_scope)
+                          end
+                        end
+            step_up_auth_flows
               .select do |step_up_auth_flow|
                 step_up_auth_flow.scope.to_s == scope.to_s
               end
@@ -63,7 +59,7 @@ module Gitlab
           # @param oauth [OAuth2::AccessToken] the OAuth object to validate
           # @param scope [Symbol] the scope to validate conditions for (default: :admin_mode)
           # @return [Boolean] true if all conditions are fulfilled
-          def conditions_fulfilled?(oauth_extra_metadata:, provider:, scope: SCOPE_ADMIN_MODE)
+          def conditions_fulfilled?(oauth_extra_metadata:, provider:, scope: STEP_UP_AUTH_SCOPE_ADMIN_MODE)
             conditions = []
 
             if has_required_claims?(provider, scope)
@@ -79,7 +75,7 @@ module Gitlab
             conditions.present? && conditions.all?
           end
 
-          def build_flow(provider:, session:, scope: SCOPE_ADMIN_MODE)
+          def build_flow(provider:, session:, scope: STEP_UP_AUTH_SCOPE_ADMIN_MODE)
             Gitlab::Auth::Oidc::StepUpAuthenticationFlow.new(provider: provider, scope: scope, session: session)
           end
 
@@ -87,47 +83,26 @@ module Gitlab
           #
           # @param oauth_raw_info [Hash] The raw information received from the OAuth provider.
           # @param provider [String] The name of the OAuth provider.
-          # @param scope [String] The scope of the authentication request, default is SCOPE_ADMIN_MODE.
+          # @param scope [String] The scope of the authentication request, default is STEP_UP_AUTH_SCOPE_ADMIN_MODE.
           # @return [Hash] A hash containing only the relevant ID token claims.
-          def slice_relevant_id_token_claims(oauth_raw_info:, provider:, scope: SCOPE_ADMIN_MODE)
+          def slice_relevant_id_token_claims(oauth_raw_info:, provider:, scope: STEP_UP_AUTH_SCOPE_ADMIN_MODE)
             relevant_id_token_claims = [
               *get_id_token_claims_required_conditions(provider, scope)&.keys,
               *get_id_token_claims_included_conditions(provider, scope)&.keys
             ]
-            oauth_raw_info.slice(*relevant_id_token_claims, 'exp')
+            oauth_raw_info.slice(*relevant_id_token_claims)
           end
 
           def omniauth_step_up_auth_session_data(session)
             Gitlab::NamespacedSessionStore.new(SESSION_STORE_KEY, session)
           end
 
-          def disable_step_up_authentication!(session:, scope: SCOPE_ADMIN_MODE)
+          def disable_step_up_authentication!(session:, scope: STEP_UP_AUTH_SCOPE_ADMIN_MODE)
             omniauth_step_up_auth_session_data(session)
                       &.to_h
                       &.each_value do |step_up_auth_object|
                         step_up_auth_object.delete(scope.to_s)
                       end
-          end
-
-          # Returns step-up authentication flows that have failed
-          #
-          # @param session [Hash] the session hash containing authentication state
-          # @param scope [Symbol] the scope to check (default: :admin_mode)
-          # @return [Array<StepUpAuthenticationFlow>] list of failed authentication flows
-          def failed_step_up_auth_flows(session, scope: SCOPE_ADMIN_MODE)
-            (step_up_auth_flows(session) || []).select do |flow|
-              flow.enabled_by_config? &&
-                flow.failed? &&
-                flow.scope.to_s == scope.to_s
-            end
-          end
-
-          def step_up_session_expired?(session, scope: SCOPE_ADMIN_MODE)
-            (step_up_auth_flows(session) || []).any? do |flow|
-              flow.enabled_by_config? &&
-                flow.expired? &&
-                flow.scope.to_s == scope.to_s
-            end
           end
 
           private
@@ -186,20 +161,6 @@ module Gitlab
 
           def subset?(hash, subset_hash)
             hash.with_indifferent_access >= subset_hash.with_indifferent_access
-          end
-
-          def step_up_auth_flows(session)
-            omniauth_step_up_auth_session_data(session)
-              &.to_h
-              &.flat_map do |provider, step_up_auth_object|
-                step_up_auth_object.map do |step_up_auth_scope, _|
-                  build_flow(provider: provider, session: session, scope: step_up_auth_scope)
-                rescue ArgumentError => e
-                  Gitlab::AppLogger.error("Error building step-up authentication flow: #{e.message}")
-                  nil
-                end
-              end
-              &.compact
           end
         end
       end

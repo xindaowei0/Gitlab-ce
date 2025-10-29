@@ -19,26 +19,17 @@ module MergeRequests
         project.id, current_user.id, merge_request.id,
         params.merge(pipeline_creation_request: pipeline_creation_request).deep_stringify_keys
       )
-
-      GraphqlTriggers.ci_pipeline_creation_requests_updated(merge_request)
     end
 
     def create_merge_request_pipeline(merge_request)
       project, ref = pipeline_project_and_ref(merge_request)
 
-      pipeline = Ci::CreatePipelineService.new(project,
+      Ci::CreatePipelineService.new(project,
         current_user,
         ref: ref,
         push_options: params[:push_options],
-        pipeline_creation_request: params[:pipeline_creation_request],
-        gitaly_context: params[:gitaly_context]
+        pipeline_creation_request: params[:pipeline_creation_request]
       ).execute(:merge_request_event, merge_request: merge_request)
-
-      if params[:pipeline_creation_request].present?
-        GraphqlTriggers.ci_pipeline_creation_requests_updated(merge_request)
-      end
-
-      pipeline
     end
 
     def can_create_pipeline_for?(merge_request)

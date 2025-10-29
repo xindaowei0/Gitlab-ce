@@ -14,7 +14,7 @@ sample projects, and administrator access with which you can test functionality.
 
 ![Home page of GitLab running in local development environment on port 3000](img/gdk_home_v15_11.png)
 
-If you prefer to use GDK in a local container, use the steps in [Configure GDK-in-a-box](configure-dev-env-gdk-in-a-box.md)
+If you prefer to use GDK in a local virtual machine, use the steps in [Configure GDK-in-a-box](configure-dev-env-gdk-in-a-box.md)
 
 [View an interactive demo of this step](https://gitlab.navattic.com/xtk20s8x).
 
@@ -40,7 +40,7 @@ To install the GDK:
 1. Confirm that [Git](../../../topics/git/how_to_install_git/_index.md) is installed,
    and that you have a source code editor.
 1. Choose the directory where you want to install the GDK.
-   The installation script installs the application to a new subdirectory called `gdk`.
+   The installation script installs the application to a new subdirectory called `gitlab-development-kit`.
 
    Keep the directory name short. Some users encounter issues with long directory names.
 
@@ -48,7 +48,7 @@ To install the GDK:
    In this example, create and change to the `dev` directory:
 
    ```shell
-   mkdir ~/dev && cd ~/dev
+   mkdir ~/dev && cd "$_"
    ```
 
 1. Run the one-line installation command:
@@ -57,15 +57,15 @@ To install the GDK:
    curl "https://gitlab.com/gitlab-org/gitlab-development-kit/-/raw/main/support/install" | bash
    ```
 
-   This script clones the GitLab Development Kit (GDK) repository into a new subdirectory, and sets up necessary dependencies using the `mise` version manager (including Ruby, Node.js, PostgreSQL, Redis, and more).
+   This script clones the GitLab Development Kit (GDK) repository into a new subdirectory, and sets up necessary dependencies using the `asdf` version manager (including Ruby, Node.js, PostgreSQL, Redis, and more).
 
    {{< alert type="note" >}}
 
-   If you're using another tool version manager for those dependencies, refer to the [tool version manager](#use-a-different-tool-version-manager) to avoid conflicts.
+   If you're using another version manager for those dependencies, refer to the [troubleshooting section](#error-no-version-is-set-for-command) to avoid conflicts.
 
    {{< /alert >}}
 
-1. For the message `Where would you like to install the GDK? [./gdk]`,
+1. For the message `Where would you like to install the GDK? [./gitlab-development-kit]`,
    press <kbd>Enter</kbd> to accept the default location.
 1. For the message `Which GitLab repo URL would you like to clone?`, enter the GitLab community fork URL:
 
@@ -80,24 +80,18 @@ To install the GDK:
    If you have any problems with the installation, you can use this output as
    part of [troubleshooting](#troubleshoot-gdk).
 
-1. After the installation is complete, you might need to activate `mise`:
-
-   For `bash`:
-
-   ```shell
-   eval "$(mise activate bash)"
-   ```
-
-   For `zsh`:
+1. After the installation is complete,
+   copy the `source` command from the message corresponding to your shell
+   from the message `INFO: To make sure GDK commands are available in this shell`:
 
    ```shell
-   eval "$(mise activate zsh)"
+   source ~/.asdf/asdf.sh
    ```
 
 1. Go to the directory where the GDK was installed:
 
    ```shell
-   cd gdk
+   cd gitlab-development-kit
    ```
 
 1. Run `gdk truncate-legacy-tables` to ensure that the data in the main and CI databases are truncated,
@@ -128,43 +122,21 @@ To install the GDK:
 
 If you have an existing GDK installation, you should update it to use the community fork.
 
-1. Delete the existing `gdk/gitlab` directory.
+1. Delete the existing `gitlab-development-kit/gitlab` directory.
 1. Clone the community fork into that location:
 
    ```shell
-   cd gdk
+   cd gitlab-development-kit
    git clone https://gitlab.com/gitlab-community/gitlab.git
    ```
 
 To confirm it was successful:
 
-1. Ensure the `gdk/gitlab` directory exists.
-1. Go to the top `gdk` directory and run `gdk stop` and `gdk start`.
+1. Ensure the `gitlab-development-kit/gitlab` directory exists.
+1. Go to the top `gitlab-development-kit` directory and run `gdk stop` and `gdk start`.
 
 If you get errors, run `gdk doctor` to troubleshoot.
 For more advanced troubleshooting, continue to the [Troubleshoot GDK](#troubleshoot-gdk) section.
-
-## Use a different tool version manager
-
-If you are using a different tool version manager in your system, you may encounter issues as only `mise` as a tool version manager is officially supported.
-
-When using `asdf` as your tool version manager, you can use the following command to migrate to `mise`:
-
-1. Run the migration command:
-
-   ```shell
-   gdk rake mise:migrate
-   ```
-
-Refer to the [migration instructions](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/mise/#how-to-migrate) for more information.
-
-In case you want to continue using a different tool version manager, you need to configure the GDK for it.
-
-1. Set GDK not to use the default tool version manager:
-
-   ```shell
-   gdk config set tool_version_manager.enabled false
-   ```
 
 ## Troubleshoot GDK
 
@@ -176,7 +148,7 @@ and the [#contribute channel on Discord](https://discord.com/channels/7781805110
 
 {{< /alert >}}
 
-If you encounter issues, go to the `gdk/gitlab`
+If you encounter issues, go to the `gitlab-development-kit/gitlab`
 directory and run `gdk doctor`.
 
 If `gdk doctor` returns Node or Ruby-related errors, run:
@@ -185,6 +157,28 @@ If `gdk doctor` returns Node or Ruby-related errors, run:
 yarn install && bundle install
 bundle exec rails db:migrate RAILS_ENV=development
 ```
+
+### Error: No version is set for command
+
+If you already use another version manager in your system, you may encounter the "No version is set for command <command>" error.
+To resolve this issue, you can temporarily comment out the sourcing of `asdf.sh` in your shell:
+
+1. Open your shell configuration file (for example, `.zshrc`, `.bashrc`):
+
+   ```shell
+   nano <path-to-shell-config>
+   ```
+
+1. Comment out the following line:
+
+   ```shell
+   # Added by GDK bootstrap
+   # source ~/.asdf/asdf.sh
+   ```
+
+1. After making these changes, restart your shell or terminal session for the modifications to take effect.
+
+To use `asdf` again, revert any previous changes.
 
 ## Change the code
 

@@ -26,7 +26,9 @@ module Gitlab
               imported_from: imported_from
             )
 
-            push_reference(project, created_event, :author_id, issue_event[:actor]&.id)
+            return unless mapper.user_mapping_enabled?
+
+            push_with_record(created_event, :author_id, issue_event[:actor]&.id, mapper.user_mapper)
           end
 
           def create_state_event(issue_event)
@@ -43,7 +45,9 @@ module Gitlab
 
             state_event = ResourceStateEvent.create!(attrs)
 
-            push_reference(project, state_event, :user_id, issue_event[:actor]&.id)
+            return unless mapper.user_mapping_enabled?
+
+            push_with_record(state_event, :user_id, issue_event[:actor]&.id, mapper.user_mapper)
           end
         end
       end

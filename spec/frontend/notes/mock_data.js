@@ -65,7 +65,6 @@ export const noteableDataMock = {
   web_url: '/gitlab-org/gitlab-foss/issues/26',
   noteableType: 'Issue',
   blocked_by_issues: [],
-  archived: false,
 };
 
 export const lastFetchedAt = '1501862675';
@@ -1324,9 +1323,6 @@ export const singleNoteResponseFactory = ({ urlHash, authorId = 1 } = {}) => {
         id: `gid://gitlab/Note/${id}`,
         discussion: {
           id: 'gid://gitlab/Discussion/1',
-          userPermissions: {
-            resolveNote: true,
-          },
           notes: {
             nodes: [
               {
@@ -1364,6 +1360,9 @@ export const singleNoteResponseFactory = ({ urlHash, authorId = 1 } = {}) => {
                 userPermissions: {
                   awardEmoji: true,
                   adminNote: true,
+                  readNote: true,
+                  createNote: true,
+                  resolveNote: true,
                 },
               },
             ],

@@ -561,8 +561,8 @@ export const mockPipeline = (projectPath) => {
           path: '/root',
         },
         author_gravatar_url: '',
-        commit_url: `/${projectPath}/aabbccdd`,
-        commit_path: `/${projectPath}/commit/aabbccdd`,
+        commit_url: `/${projectPath}/fd6df5b3229e213c97d308844a6f3e7fd71e8f8c`,
+        commit_path: `/${projectPath}/commit/fd6df5b3229e213c97d308844a6f3e7fd71e8f8c`,
       },
       project: {
         full_path: `/${projectPath}`,
@@ -1222,20 +1222,6 @@ export const mockPipelineStatusUpdatedResponse = {
         text: 'Passed',
         __typename: 'DetailedStatus',
       },
-      status: 'SUCCESS',
-      userPermissions: {
-        destroyPipeline: true,
-        updatePipeline: true,
-        cancelPipeline: true,
-        __typename: 'PipelinePermissions',
-      },
-      errorMessages: {
-        nodes: [],
-        __typename: 'PipelineMessageConnection',
-      },
-      finishedAt: '2025-08-22T15:21:42Z',
-      queuedDuration: 160408,
-      duration: 7210,
     },
   },
 };

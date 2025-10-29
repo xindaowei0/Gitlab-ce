@@ -21,6 +21,7 @@ import {
   FORM_TYPES,
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
+  WORK_ITEM_TYPE_NAME_TASK,
   WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
   WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
   WORK_ITEM_TYPE_NAME_KEY_RESULT,
@@ -60,7 +61,6 @@ describe('WorkItemTree', () => {
   const findMoreActions = () => wrapper.findComponent(WorkItemMoreActions);
   const findShowClosedButton = () => wrapper.findComponent(WorkItemToggleClosedItems);
   const findCrudComponent = () => wrapper.findComponent(CrudComponent);
-  const findCrudCollapseToggle = () => wrapper.findByTestId('crud-collapse-toggle');
   const findRolledUpData = () => wrapper.findComponent(WorkItemRolledUpData);
   const findRolledUpCount = () => wrapper.findComponent(WorkItemRolledUpCount);
 
@@ -75,7 +75,6 @@ describe('WorkItemTree', () => {
     workItemHierarchyTreeHandler = workItemHierarchyTreeResponseHandler,
     shouldWaitForPromise = true,
     closedChildrenCount = 0,
-    useCachedRolledUpWeights = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemTree, {
       propsData: {
@@ -95,7 +94,6 @@ describe('WorkItemTree', () => {
       provide: {
         hasSubepicsFeature,
         closedChildrenCount,
-        glFeatures: { useCachedRolledUpWeights },
       },
       stubs: { CrudComponent },
     });
@@ -135,6 +133,20 @@ describe('WorkItemTree', () => {
     expect(findWorkItemLinkChildrenWrapper().exists()).toBe(true);
     expect(findWorkItemLinkChildrenWrapper().props().children).toHaveLength(1);
   });
+
+  it.each`
+    workItemType                     | showTaskWeight
+    ${WORK_ITEM_TYPE_NAME_EPIC}      | ${false}
+    ${WORK_ITEM_TYPE_NAME_TASK}      | ${true}
+    ${WORK_ITEM_TYPE_NAME_OBJECTIVE} | ${true}
+  `(
+    'passes `showTaskWeight` as $showTaskWeight when the type is $workItemType',
+    async ({ workItemType, showTaskWeight }) => {
+      await createComponent({ workItemType });
+
+      expect(findWorkItemLinkChildrenWrapper().props().showTaskWeight).toBe(showTaskWeight);
+    },
+  );
 
   it('does not display form by default', () => {
     createComponent();
@@ -388,6 +400,7 @@ describe('WorkItemTree', () => {
 
     expect(findRolledUpData().props()).toEqual({
       workItemIid: '2',
+      workItemType: 'Objective',
       fullPath: 'test/project',
     });
 
@@ -515,21 +528,6 @@ describe('WorkItemTree', () => {
         [{ modalWorkItem: expect.objectContaining({ id: 'gid://gitlab/WorkItem/31' }) }],
         [{ modalWorkItem: null }],
       ]);
-    });
-
-    describe('tracks collapse/expand events', () => {
-      it.each`
-        type          | eventLabel           | collapsed
-        ${'collapse'} | ${'click-collapsed'} | ${true}
-        ${'expand'}   | ${'click-expanded'}  | ${false}
-      `('tracks user $type events', async ({ eventLabel, collapsed }) => {
-        utils.saveToggleToLocalStorage(WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY, collapsed);
-        await createComponent();
-
-        findCrudCollapseToggle().vm.$emit('click');
-
-        expect(findCrudComponent().emitted(eventLabel)).toEqual([[]]);
-      });
     });
   });
 });

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Plan', feature_category: :wiki do
+  RSpec.describe 'Plan', product_group: :knowledge do
     describe 'A project wiki' do
       let(:initial_wiki) { create(:project_wiki_page) }
       let(:new_path) { "a/new/path-with-spaces" }
@@ -24,7 +24,6 @@ module QA
         Page::Project::Wiki::Edit.perform(&:click_submit)
 
         Page::Project::Wiki::Show.perform do |wiki|
-          wiki.expand_sidebar_if_collapsed
           expect(wiki).to have_directory('a')
           expect(wiki).to have_directory('new')
           expect(wiki).to have_directory('path with spaces')

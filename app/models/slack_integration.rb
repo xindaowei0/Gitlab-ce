@@ -9,7 +9,6 @@ class SlackIntegration < ApplicationRecord
   SCOPE_COMMANDS = 'commands'
   SCOPE_CHAT_WRITE = 'chat:write'
   SCOPE_CHAT_WRITE_PUBLIC = 'chat:write.public'
-  INSTANCE_ALIAS = '_gitlab-instance'
 
   # These scopes are requested when installing the app, additional scopes
   # will need reauthorization.
@@ -20,9 +19,6 @@ class SlackIntegration < ApplicationRecord
   ].freeze
 
   belongs_to :integration
-  belongs_to :project, optional: true
-  belongs_to :group, optional: true
-  belongs_to :organization, class_name: 'Organizations::Organization', optional: true
 
   attr_encrypted :bot_access_token,
     mode: :per_attribute_iv,

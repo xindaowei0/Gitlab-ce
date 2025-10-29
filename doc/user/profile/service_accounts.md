@@ -3,7 +3,7 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Service accounts
-description: Create non-human accounts for automated processes and third-party service integrations.
+description: Machine user, rate limits, and personal access tokens.
 ---
 
 {{< details >}}
@@ -35,14 +35,16 @@ Service accounts:
 
 - Do not use a seat.
 - Cannot sign in to GitLab through the UI.
-- Cannot be managed through services such as LDAP.
 - Are identified in the group and project membership as service accounts.
 - Do not receive notification emails without [adding a custom email address](../../api/service_accounts.md#create-an-instance-service-account).
-- Are not [billable users](../../subscriptions/manage_users_and_seats.md#billable-users) or [internal users](../../administration/internal_users.md).
+- Are not [billable users](../../subscriptions/self_managed/_index.md#billable-users) or [internal users](../../administration/internal_users.md).
 - Cannot be used with [trial versions](https://gitlab.com/-/trial_registrations/new?glm_source=docs.gitlab.com&glm_content=free-user-limit-faq/ee/user/free_user_limit.html) of GitLab.com.
 - Can be used with trial versions of GitLab Self-Managed and GitLab Dedicated.
 
-You can also manage service accounts through the [service accounts API](../../api/service_accounts.md).
+You can also manage service accounts through the API.
+
+- For instance service accounts, use the [service account users API](../../api/service_accounts.md).
+- For group service accounts, use the [group service accounts API](../../api/service_accounts.md).
 
 ## Prerequisites
 
@@ -73,7 +75,7 @@ The service accounts page displays information about service accounts in your to
 To view service accounts for the entire instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Service accounts**.
+1. Select **Settings > Service accounts**.
 
 {{< /tab >}}
 
@@ -82,7 +84,7 @@ To view service accounts for the entire instance:
 To view service accounts for a top-level group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Service accounts**.
+1. Select **Settings > Service accounts**.
 
 {{< /tab >}}
 
@@ -98,11 +100,10 @@ To view service accounts for a top-level group:
 
 {{< /history >}}
 
-On GitLab.com, only top-level group Owners can create service accounts.
+On GitLab.com, you can create service accounts owned by a top-level group.
 
-By default, on GitLab Self-Managed and GitLab Dedicated, only administrators can create either type of service account.
-However, you can [configure the instance](../../administration/settings/account_and_limit_settings.md#allow-top-level-group-owners-to-create-service-accounts)
-to allow top-level group Owners to create group service accounts.
+By default, on GitLab Self-Managed and GitLab Dedicated, only administrators can create service
+accounts. You can [allow top-level group Owners to create service accounts](../../administration/settings/account_and_limit_settings.md#allow-top-level-group-owners-to-create-service-accounts).
 
 The number of service accounts you can create is limited by your license:
 
@@ -139,24 +140,16 @@ There is no limit to the number of service accounts you can add to a group or pr
 can have different roles in each group, subgroup, or project they are a member of.
 On GitLab.com, service accounts for groups can only belong to a single top-level group.
 
-Service account access to groups and projects is managed the same way as
-human users in the UI. For more information, see
+You can manage service account access to groups and projects the same way you manage access for
+human users. For more information, see
 [groups](../group/_index.md#add-users-to-a-group) and [members of a project](../project/members/_index.md#add-users-to-a-project).
 
-You can assign service accounts to groups and projects using the UI or the [members API](../../api/members.md).
-For more information about using the UI, see [add users to a group](../group/_index.md#add-users-to-a-group)
-and [add users to a project](../project/members/_index.md#add-users-to-a-project).
-
-You must use the API when the
-[global SAML group memberships lock](../group/saml_sso/group_sync.md#global-saml-group-memberships-lock)
-or the
-[global LDAP group memberships lock](../../administration/auth/ldap/ldap_synchronization.md#global-ldap-group-memberships-lock)
-is enabled.
+You can also manage group and project assignments with the [members API](../../api/members.md).
 
 ### Delete a service account
 
 When you delete a service account, any contributions made by the account are retained and ownership
-is transferred to a system-wide ghost user account. These contributions can include activity such as
+is transfered to a system-wide ghost user account. These contributions can include activity such as
 merge requests, issues, projects, and groups.
 
 To delete a service account:
@@ -179,7 +172,7 @@ contributions can include activity such as merge requests, issues, groups, and p
 You can also delete service accounts through the API.
 
 - For instance service accounts, use the [users API](../../api/users.md#delete-a-user).
-- For group service accounts, use the [service accounts API](../../api/service_accounts.md#delete-a-group-service-account).
+- For group service accounts, use the [group service accounts API](../../api/service_accounts.md#delete-a-group-service-account).
 
 ## View and manage personal access tokens for a service account
 
@@ -192,7 +185,7 @@ The personal access tokens page displays information about the personal access t
 You can also manage personal access tokens for service accounts through the API.
 
 - For instance service accounts, use the [personal access tokens API](../../api/personal_access_tokens.md).
-- For group service accounts, use the [service accounts API](../../api/service_accounts.md).
+- For group service accounts, use the [group service accounts API](../../api/service_accounts.md).
 
 To view the personal access tokens page for a service account:
 
@@ -268,7 +261,7 @@ To revoke a personal access token for a service account:
 
 ## Related topics
 
-- [Billable users](../../subscriptions/manage_users_and_seats.md#billable-users)
+- [Billable users](../../subscriptions/self_managed/_index.md#billable-users)
 - [Associated records](account/delete_account.md#associated-records)
 - [Project access tokens - bot users](../project/settings/project_access_tokens.md#bot-users-for-projects)
 - [Group access tokens - bot users](../group/settings/group_access_tokens.md#bot-users-for-groups)

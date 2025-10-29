@@ -579,7 +579,11 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         is_expected.to have_body_text project_url(project, leave: 1)
       end
 
-      context 'when ui_for_organizations_enabled? is false', :ui_for_organizations_disabled do
+      context 'when ui_for_organizations feature is disabled' do
+        before do
+          stub_feature_flags(ui_for_organizations: false)
+        end
+
         it 'contains all the useful information', :aggregate_failures do
           is_expected.to have_subject "Access to the #{project.full_name} project was granted"
           is_expected.to have_body_text project.full_name
@@ -589,32 +593,6 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
           is_expected.to have_body_text 'leave the project'
           is_expected.to have_body_text project_url(project, leave: 1)
         end
-      end
-    end
-
-    describe 'pipeline variables migration complete' do
-      let(:updated_count) { 5 }
-      let(:skipped_count) { 2 }
-
-      subject { described_class.pipeline_variables_migration_complete_email(recipient, group, { updated_count: updated_count, skipped_count: skipped_count }) }
-
-      it_behaves_like 'an email sent to a user'
-      it_behaves_like 'an email sent from GitLab'
-      it_behaves_like 'it should not have Gmail Actions links'
-      it_behaves_like "a user cannot unsubscribe through footer link"
-      it_behaves_like 'appearance header and footer enabled'
-      it_behaves_like 'appearance header and footer not enabled'
-
-      it 'has the correct subject and body' do
-        is_expected.to have_subject("#{group.name} | Pipeline variables settings migration complete")
-        is_expected.to have_body_text('All projects in the')
-        is_expected.to have_body_text(group.name)
-        is_expected.to have_body_text('group were checked for pipeline variables usage')
-        is_expected.to have_body_text("#{updated_count} projects were not using pipeline variables")
-        is_expected.to have_body_text('CI/CD settings were updated to prevent future pipeline variable usage')
-        is_expected.to have_body_text("#{skipped_count} have used pipeline variables in the past")
-        is_expected.to have_body_text('These projects\' CI/CD settings were not updated as there is a risk')
-        is_expected.to have_body_text('Projects that could not be updated need manual review')
       end
     end
 
@@ -680,12 +658,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         end
 
         it_behaves_like 'it should show Gmail Actions View Merge request link'
-        it_behaves_like 'an unsubscribeable thread' do
-          before do
-            group.add_developer(recipient)
-          end
-        end
-
+        it_behaves_like 'an unsubscribeable thread'
         it_behaves_like 'appearance header and footer enabled'
         it_behaves_like 'appearance header and footer not enabled'
 
@@ -802,12 +775,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         end
 
         it_behaves_like 'it should show Gmail Actions View Merge request link'
-        it_behaves_like 'an unsubscribeable thread' do
-          before do
-            group.add_developer(recipient)
-          end
-        end
-
+        it_behaves_like 'an unsubscribeable thread'
         it_behaves_like 'appearance header and footer enabled'
         it_behaves_like 'appearance header and footer not enabled'
 
@@ -840,12 +808,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         end
 
         it_behaves_like 'it should show Gmail Actions View Issue link'
-        it_behaves_like 'an unsubscribeable thread' do
-          before do
-            group.add_developer(recipient)
-          end
-        end
-
+        it_behaves_like 'an unsubscribeable thread'
         it_behaves_like 'appearance header and footer enabled'
         it_behaves_like 'appearance header and footer not enabled'
 
@@ -883,12 +846,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         end
 
         it_behaves_like 'it should show Gmail Actions View Wiki link'
-        it_behaves_like 'an unsubscribeable thread' do
-          before do
-            group.add_developer(recipient)
-          end
-        end
-
+        it_behaves_like 'an unsubscribeable thread'
         it_behaves_like 'appearance header and footer enabled'
         it_behaves_like 'appearance header and footer not enabled'
 
@@ -991,12 +949,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
 
         it_behaves_like 'an email for a note on a diff discussion', :diff_note_on_merge_request
         it_behaves_like 'it should show Gmail Actions View Merge request link'
-        it_behaves_like 'an unsubscribeable thread' do
-          before do
-            group.add_developer(recipient)
-          end
-        end
-
+        it_behaves_like 'an unsubscribeable thread'
         it_behaves_like 'appearance header and footer enabled'
         it_behaves_like 'appearance header and footer not enabled'
       end
@@ -1493,11 +1446,12 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
           let_it_be(:first_note) { create(:discussion_note, noteable: issue, project: issue.project) }
           let_it_be(:second_note) { create(:discussion_note, noteable: issue, project: issue.project, in_reply_to: first_note) }
           let_it_be(:third_note) { create(:discussion_note, noteable: issue, project: issue.project, in_reply_to: second_note) }
-          let(:note_subject) { third_note }
 
           before_all do
             first_note.noteable.reload.update_attribute(:confidential, "true")
           end
+
+          let(:note_subject) { third_note }
 
           it_behaves_like 'an email sent to a user'
           it_behaves_like 'appearance header and footer enabled'
@@ -1536,12 +1490,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
           end
 
           it_behaves_like 'it should show Gmail Actions View Issue link', group_level
-          it_behaves_like 'an unsubscribeable thread', group_level do
-            before do
-              group.add_developer(recipient)
-            end
-          end
-
+          it_behaves_like 'an unsubscribeable thread'
           it_behaves_like 'appearance header and footer enabled'
           it_behaves_like 'appearance header and footer not enabled'
 
@@ -1576,13 +1525,14 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
             context 'with private references accessible to the recipient' do
               let_it_be(:private_project) { create(:project, :private) }
               let_it_be(:private_issue) { create(:issue, :closed, project: private_project) }
-              let(:html_part) { subject.body.parts.last.to_s }
 
               before_all do
                 private_project.add_guest(recipient)
 
                 note.update!(note: private_issue.to_reference(full: true).to_s)
               end
+
+              let(:html_part) { subject.body.parts.last.to_s }
 
               it 'does not redact the reference' do
                 expect(html_part).to include("data-reference-type=\"issue\"")
@@ -1644,7 +1594,11 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         is_expected.to have_body_text group_url(group, leave: 1)
       end
 
-      context 'when ui_for_organizations_enabled? is false', :ui_for_organizations_disabled do
+      context 'when ui_for_organizations feature is disabled' do
+        before do
+          stub_feature_flags(ui_for_organizations: false)
+        end
+
         it 'contains all the useful information', :aggregate_failures do
           is_expected.to have_subject "Access to the #{group.name} group was granted"
           is_expected.to have_body_text group.name
@@ -1746,6 +1700,68 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
           is_expected.to have_subject 'Group membership expiration date removed'
           is_expected.to have_body_text group_member.user.name
           is_expected.to have_body_text group.name
+        end
+      end
+    end
+
+    describe 'membership about to expire' do
+      context "with group membership" do
+        let_it_be(:group_member) { create(:group_member, source: group, expires_at: 7.days.from_now) }
+
+        subject { described_class.member_about_to_expire_email("Namespace", group_member.id) }
+
+        it_behaves_like 'an email sent from GitLab'
+        it_behaves_like 'it should not have Gmail Actions links'
+        it_behaves_like 'a user cannot unsubscribe through footer link'
+        it_behaves_like 'appearance header and footer enabled'
+        it_behaves_like 'appearance header and footer not enabled'
+
+        it 'contains all the useful information' do
+          is_expected.to deliver_to group_member.user.email
+          is_expected.to have_subject "Your membership will expire in 7 days"
+          is_expected.to have_body_text "group will expire in 7 days."
+          is_expected.to have_body_text group_url(group)
+          is_expected.to have_body_text group_group_members_url(group)
+        end
+      end
+
+      context "with project membership" do
+        let_it_be(:project_member) { create(:project_member, source: project, expires_at: 7.days.from_now) }
+
+        subject { described_class.member_about_to_expire_email('Project', project_member.id) }
+
+        it_behaves_like 'an email sent from GitLab'
+        it_behaves_like 'it should not have Gmail Actions links'
+        it_behaves_like 'a user cannot unsubscribe through footer link'
+        it_behaves_like 'appearance header and footer enabled'
+        it_behaves_like 'appearance header and footer not enabled'
+
+        it 'contains all the useful information' do
+          is_expected.to deliver_to project_member.user.email
+          is_expected.to have_subject "Your membership will expire in 7 days"
+          is_expected.to have_body_text "project will expire in 7 days."
+          is_expected.to have_body_text project_url(project)
+          is_expected.to have_body_text project_project_members_url(project)
+        end
+      end
+
+      context "with expired membership" do
+        let_it_be(:project_member) { create(:project_member, source: project, expires_at: Date.today) }
+
+        subject { described_class.member_about_to_expire_email('Project', project_member.id) }
+
+        it 'not deliver expiry email' do
+          should_not_email_anyone
+        end
+      end
+
+      context "with expiry notified membership" do
+        let_it_be(:project_member) { create(:project_member, source: project, expires_at: 7.days.from_now, expiry_notified_at: Date.today) }
+
+        subject { described_class.member_about_to_expire_email('Project', project_member.id) }
+
+        it 'not deliver expiry email' do
+          should_not_email_anyone
         end
       end
     end

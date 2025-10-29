@@ -6,15 +6,15 @@
 # Required environment variables: GITLAB_QA_ACCESS_TOKEN and GITLAB_ADDRESS
 #   - GITLAB_QA_ACCESS_TOKEN should have API access and belong to the user whose snippets will be deleted
 
-# Optional environment variables: DELETE_BEFORE - YYYY-MM-DD, YYYY-MM-DD HH:MM:SS, or YYYY-MM-DDT00:00:00Z
-#   - Set DELETE_BEFORE to only delete snippets that were created before a given date, otherwise default is 24 hours ago
+# Optional environment variables: DELETE_BEFORE (default: 1 day ago)
+#   - Set DELETE_BEFORE to only delete snippets that were created before a given date, otherwise defaults to 1 day ago
 
 # Run `rake delete_test_snippets`
 
 module QA
   module Tools
     class DeleteTestSnippets < DeleteResourceBase
-      # @example delete snippets older than 24 hours for the user associated with the given access token
+      # @example delete snippets older than 1 day for the user associated with the given access token
       #   GITLAB_ADDRESS=<address> \
       #   GITLAB_QA_ACCESS_TOKEN=<token> bundle exec rake delete_test_snippets
       #
@@ -34,20 +34,11 @@ module QA
       end
 
       def run
-        results = USER_TOKENS.flat_map do |token_name|
-          next unless ENV[token_name]
+        snippets = fetch_resources("/snippets")
 
-          @user_api_client = user_api_client(ENV[token_name])
-          user = fetch_token_user(token_name, @user_api_client)
-          next if user[:id].nil?
+        results = delete_snippets(snippets)
 
-          logger.info("Running snippet delete for user #{user[:username]} (#{user[:id]}) on #{ENV['GITLAB_ADDRESS']}..")
-
-          snippets = fetch_resources("/snippets", @user_api_client)
-          results = delete_snippets(snippets)
-        end.compact
-
-        log_results(results, @dry_run)
+        log_results(results)
       end
 
       private
@@ -67,7 +58,7 @@ module QA
       end
 
       def resource_request(snippet, **options)
-        Runtime::API::Request.new(@user_api_client, "/snippets/#{snippet[:id]}", **options).url
+        Runtime::API::Request.new(@api_client, "/snippets/#{snippet[:id]}", **options).url
       end
     end
   end

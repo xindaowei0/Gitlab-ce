@@ -3,7 +3,6 @@ import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import Vue from 'vue';
 import Sortable from 'sortablejs';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
-import { destroyImageLightbox } from '~/behaviors/markdown/render_image_lightbox';
 import { toggleCheckbox } from '~/behaviors/markdown/utils';
 import TaskListItemActions from '~/issues/show/components/task_list_item_actions.vue';
 import eventHub from '~/issues/show/event_hub';
@@ -18,9 +17,7 @@ import { getSortableDefaultOptions, isDragging } from '~/sortable/utils';
 import { handleLocationHash } from '~/lib/utils/common_utils';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
-  CREATION_CONTEXT_DESCRIPTION_CHECKLIST,
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_ISSUE,
   WORK_ITEM_TYPE_NAME_TASK,
@@ -33,7 +30,6 @@ const CURSOR_GRAB = 'gl-cursor-grab';
 const isCheckbox = (target) => target?.classList.contains('task-list-item-checkbox');
 
 export default {
-  CREATION_CONTEXT_DESCRIPTION_CHECKLIST,
   directives: {
     SafeHtml,
     GlTooltip: GlTooltipDirective,
@@ -42,7 +38,7 @@ export default {
     CreateWorkItemModal: () => import('~/work_items/components/create_work_item_modal.vue'),
     GlButton,
   },
-  mixins: [trackingMixin, glFeatureFlagsMixin()],
+  mixins: [trackingMixin],
   props: {
     enableTruncation: {
       type: Boolean,
@@ -145,10 +141,6 @@ export default {
     eventHub.$off('delete-task-list-item', this.deleteTaskListItem);
     window.removeEventListener('hashchange', this.truncateOrScrollToAnchor);
     this.removeAllPointerEventListeners();
-
-    if (this.$refs['gfm-content']) {
-      destroyImageLightbox(this.$refs['gfm-content']);
-    }
   },
   methods: {
     async renderGFM() {
@@ -227,9 +219,7 @@ export default {
       return container.firstChild;
     },
     initCheckboxes() {
-      this.checkboxes = this.$el.querySelectorAll(
-        '.task-list-item-checkbox:not([data-inapplicable])',
-      );
+      this.checkboxes = this.$el.querySelectorAll('.task-list-item-checkbox');
 
       // enable boxes, disabled by default in markdown
       this.disableCheckboxes(false);
@@ -370,7 +360,6 @@ export default {
       v-else
       ref="description"
       class="js-work-item-description work-item-description description md gl-relative gl-clearfix"
-      :class="{ '-gl-ml-6 gl-overflow-y-hidden gl-pl-6': isTruncated }"
     >
       <div
         ref="gfm-content"
@@ -379,7 +368,7 @@ export default {
         :class="{ truncated: isTruncated, 'has-task-list-item-actions': hasTaskListItemActions }"
         @change="toggleCheckboxes"
       ></div>
-      <div v-if="isTruncated" class="description-more -gl-ml-6 gl-block gl-w-full gl-pl-6">
+      <div v-if="isTruncated" class="description-more gl-block gl-w-full">
         <div class="show-all-btn gl-flex gl-w-full gl-items-center gl-justify-center">
           <gl-button
             ref="show-all-btn"
@@ -394,7 +383,6 @@ export default {
       </div>
     </div>
     <create-work-item-modal
-      :creation-context="$options.CREATION_CONTEXT_DESCRIPTION_CHECKLIST"
       :description="childDescription"
       :full-path="fullPath"
       hide-button

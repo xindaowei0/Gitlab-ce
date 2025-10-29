@@ -41,12 +41,6 @@ module WorkerAttributes
 
   DEFAULT_DEFER_DELAY = 5.seconds
 
-  DEFAULT_CONCURRENCY_LIMIT_PERCENTAGE_BY_URGENCY = {
-    high: 0.35,
-    low: 0.25,
-    throttled: 0.15
-  }.freeze
-
   class_methods do
     def feature_category(value, *extras)
       set_class_attribute(:feature_category, value)
@@ -204,54 +198,10 @@ module WorkerAttributes
     end
 
     def concurrency_limit(max_jobs)
-      raise ArgumentError, 'max_jobs must be a Proc instance' if max_jobs && !max_jobs.is_a?(Proc)
-
-      set_class_attribute(:concurrency_limit, max_jobs)
       ::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.set_limit_for(
         worker: self,
         max_jobs: max_jobs
       )
-    end
-
-    # Returns an integer value where:
-    # - positive value is returned to enforce a valid concurrency limit
-    # - 0 value is returned for workers without concurrency limits
-    # - negative value is returned for paused workers
-    def get_concurrency_limit
-      return 0 if Feature.disabled?(:sidekiq_concurrency_limit_middleware, Feature.current_request, type: :ops)
-
-      limit = get_class_attribute(:concurrency_limit)&.call
-      return limit.to_i unless limit.nil?
-
-      unless Feature.enabled?(:use_max_concurrency_limit_percentage_as_default_limit, Feature.current_request)
-        return limit.to_i # limit must be nil now, so cast it to 0
-      end
-
-      calculate_default_limit_from_max_percentage
-    end
-
-    def calculate_default_limit_from_max_percentage
-      max_replicas = ENV.fetch('GITLAB_SIDEKIQ_MAX_REPLICAS', '0').to_i
-      concurrency = ENV.fetch('SIDEKIQ_CONCURRENCY', '0').to_i
-      max_total_threads = max_replicas * concurrency
-      percentage = get_max_concurrency_limit_percentage
-
-      (percentage * max_total_threads).ceil
-    end
-
-    # If concurrency_limit attribute is not defined, this sets the maximum percentage of fleet
-    # that this worker can use.
-    # For example, 0.3 means the worker class is allowed to use 30% of the fleet's threads concurrently.
-    def max_concurrency_limit_percentage(value)
-      unless value.is_a?(Numeric) && value.between?(0, 1)
-        raise ArgumentError, "max_concurrency_limit_percentage must be a number between 0 and 1, got: #{value.inspect}"
-      end
-
-      set_class_attribute(:max_concurrency_limit_percentage, value)
-    end
-
-    def get_max_concurrency_limit_percentage
-      get_class_attribute(:max_concurrency_limit_percentage) || DEFAULT_CONCURRENCY_LIMIT_PERCENTAGE_BY_URGENCY.fetch(get_urgency)
     end
 
     def get_weight

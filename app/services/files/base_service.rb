@@ -7,11 +7,7 @@ module Files
     def initialize(*args)
       super
 
-      if current_user.present?
-        git_user = Gitlab::Git::User.from_gitlab(
-          Gitlab::Auth::Identity.invert_composite_identity(current_user)
-        )
-      end
+      git_user = Gitlab::Git::User.from_gitlab(current_user) if current_user.present?
 
       @author_email = commit_email(git_user)
       @author_name = params[:author_name] || git_user&.name

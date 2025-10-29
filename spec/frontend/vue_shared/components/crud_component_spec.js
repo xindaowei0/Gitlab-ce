@@ -1,5 +1,5 @@
 import { nextTick } from 'vue';
-import { GlButton, GlIcon, GlBadge, GlAnimatedChevronLgDownUpIcon } from '@gitlab/ui';
+import { GlButton, GlIcon, GlAnimatedChevronLgDownUpIcon } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
@@ -19,7 +19,7 @@ describe('CRUD Component', () => {
       scopedSlots: {
         ...slots,
       },
-      stubs: { GlButton, GlIcon, GlBadge },
+      stubs: { GlButton, GlIcon },
     });
   };
 
@@ -146,7 +146,7 @@ describe('CRUD Component', () => {
   });
 
   describe('with persistCollapsedState=true', () => {
-    describe('when the localStorage key is undefined', () => {
+    describe('when the localStorage key is false or undefined', () => {
       beforeEach(() => {
         createComponent(
           {
@@ -170,11 +170,6 @@ describe('CRUD Component', () => {
         expect(localStorage.setItem).toHaveBeenCalledWith('crud-collapse-test-anchor', true);
         expect(findBody().exists()).toBe(false);
       });
-
-      it('does not emit an event on mounted when no local storage key is set', () => {
-        expect(wrapper.emitted('collapsed')).toBeUndefined();
-        expect(wrapper.emitted('expanded')).toBeUndefined();
-      });
     });
 
     describe('when the localStorage key is true', () => {
@@ -195,37 +190,12 @@ describe('CRUD Component', () => {
         expect(findBody().exists()).toBe(false);
       });
 
-      it('emits an event on mounted', () => {
-        expect(wrapper.emitted('collapsed').at(0)).toEqual([]);
-        expect(wrapper.emitted('expanded')).toBeUndefined();
-      });
-
       it('toggles the collapsible area and sets the localStorage key to false', async () => {
         findCollapseToggle().vm.$emit('click');
         await nextTick();
 
         expect(localStorage.setItem).toHaveBeenCalledWith('crud-collapse-test-anchor', false);
         expect(findBody().text()).toBe('Body slot');
-      });
-    });
-
-    describe('when the localStorage key is false', () => {
-      beforeEach(() => {
-        localStorage.setItem('crud-collapse-test-anchor', 'false');
-        createComponent(
-          {
-            isCollapsible: true,
-            persistCollapsedState: true,
-            anchorId: 'test-anchor',
-            toggleText: 'Form action toggle',
-          },
-          { default: '<p>Body slot</p>' },
-        );
-      });
-
-      it('emits an event on mounted', () => {
-        expect(wrapper.emitted('collapsed')).toBeUndefined();
-        expect(wrapper.emitted('expanded').at(0)).toEqual([]);
       });
     });
   });
@@ -269,28 +239,12 @@ describe('CRUD Component', () => {
       expect(wrapper.emitted('expanded')).toStrictEqual([[]]);
     });
 
-    it('emits `click-expanded` when clicked on a collapsed toggle, allowing for click tracking', async () => {
-      createComponent({ isCollapsible: true, collapsed: true }, { default: '<p>Body slot</p>' });
-
-      await findCollapseToggle().vm.$emit('click');
-
-      expect(wrapper.emitted('click-expanded')).toStrictEqual([[]]);
-    });
-
     it('emits `collapsed` when clicked on an expanded toggle', async () => {
       createComponent({ isCollapsible: true }, { default: '<p>Body slot</p>' });
 
       await findCollapseToggle().vm.$emit('click');
 
       expect(wrapper.emitted('collapsed')).toStrictEqual([[]]);
-    });
-
-    it('emits `click-collapsed` when clicked on an expanded toggle, allowing for click tracking', async () => {
-      createComponent({ isCollapsible: true }, { default: '<p>Body slot</p>' });
-
-      await findCollapseToggle().vm.$emit('click');
-
-      expect(wrapper.emitted('click-collapsed')).toStrictEqual([[]]);
     });
   });
 
@@ -313,32 +267,6 @@ describe('CRUD Component', () => {
       expect(actionsSlot).toHaveBeenCalledWith(
         expect.objectContaining({ showForm: wrapper.vm.showForm }),
       );
-    });
-  });
-
-  describe('showZeroCount prop', () => {
-    it('displays "0" when count is falsy and showZeroCount is true', () => {
-      createComponent({ showZeroCount: true, count: null });
-
-      expect(findCount().text()).toBe('0');
-    });
-
-    it('does not display count when count is falsy and showZeroCount is false', () => {
-      createComponent({ showZeroCount: false, count: null });
-
-      expect(findCount().exists()).toBe(false);
-    });
-
-    it('displays "0" as string when count is 0 and showZeroCount is true', () => {
-      createComponent({ showZeroCount: true, count: 0 });
-
-      expect(findCount().text()).toBe('0');
-    });
-
-    it('displays regular count when count exists regardless of showZeroCount', () => {
-      createComponent({ showZeroCount: true, count: 5 });
-
-      expect(findCount().text()).toBe('5');
     });
   });
 });

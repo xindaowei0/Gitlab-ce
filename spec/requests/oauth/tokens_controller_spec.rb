@@ -7,37 +7,21 @@ RSpec.describe Oauth::TokensController, feature_category: :system_access do
 
   describe 'POST /oauth/token' do
     context 'with dynamic user scope', :aggregate_failures do
-      def expect_token_info_appended_to_logs
-        expect_next_instance_of(described_class) do |instance|
-          expect(instance).to receive(:append_info_to_payload).and_wrap_original do |method, payload|
-            method.call(payload)
-
-            expect(payload[:metadata]).to have_key(:oauth_access_token_id)
-            expect(payload[:metadata][:oauth_access_token_application_id]).to eq(oauth_application.id)
-            expect(payload[:metadata][:oauth_access_token_scopes]).to eq(scopes)
-          end
-        end
-      end
-
       let_it_be(:user) { create(:user) }
       let_it_be(:scopes) { "api user:#{user.id}" }
       let_it_be(:oauth_application) { create(:oauth_application, owner: nil, scopes: "api user:*") }
       let_it_be(:oauth_access_grant) { create(:oauth_access_grant, scopes: scopes, application: oauth_application, redirect_uri: oauth_application.redirect_uri) }
 
       context 'when authorization code flow' do
-        let_it_be(:grant_type) { 'authorization_code' }
-
         it 'returns an access token with the dynamic scopes' do
-          expect_token_info_appended_to_logs
-
           post(
             '/oauth/token',
             params: {
-              grant_type: grant_type,
+              grant_type: 'authorization_code',
               client_secret: oauth_application.secret,
               client_id: oauth_application.uid,
               redirect_uri: oauth_application.redirect_uri,
-              code: oauth_access_grant.plaintext_token
+              code: oauth_access_grant.token
             }
           )
 
@@ -47,17 +31,14 @@ RSpec.describe Oauth::TokensController, feature_category: :system_access do
       end
 
       context 'when refresh token flow' do
-        let_it_be(:grant_type) { 'refresh_token' }
-        let_it_be(:oauth_token) { create(:oauth_access_token, application: oauth_application, scopes: scopes, use_refresh_token: true) }
+        let_it_be(:oauth_token) { create(:oauth_access_token, application: oauth_application, scopes: scopes) }
 
         it 'returns an access token with the dynamic scopes' do
-          expect_token_info_appended_to_logs
-
           post(
             '/oauth/token',
             params: {
-              grant_type: grant_type,
-              refresh_token: oauth_token.plaintext_refresh_token,
+              grant_type: 'refresh_token',
+              refresh_token: oauth_token.refresh_token,
               client_secret: oauth_application.secret,
               client_id: oauth_application.uid,
               redirect_uri: oauth_application.redirect_uri,
@@ -67,112 +48,6 @@ RSpec.describe Oauth::TokensController, feature_category: :system_access do
 
           expect(response).to have_gitlab_http_status(:ok)
           expect(response.parsed_body['scope']).to eq scopes
-        end
-      end
-    end
-
-    describe 'refresh token hash logging' do
-      let_it_be(:user) { create(:user) }
-      let_it_be(:oauth_application) { create(:oauth_application, owner: nil) }
-      let_it_be(:oauth_token) { create(:oauth_access_token, application: oauth_application, use_refresh_token: true) }
-      let(:refresh_token) { oauth_token.plaintext_refresh_token }
-
-      def expect_refresh_token_hash_logged(expected_hash:)
-        expect_next_instance_of(described_class) do |instance|
-          expect(instance).to receive(:append_info_to_payload).and_wrap_original do |method, payload|
-            method.call(payload)
-
-            if expected_hash
-              expect(payload[:metadata]).to have_key(:refresh_token_hash)
-              expect(payload[:metadata][:refresh_token_hash]).to eq(expected_hash)
-            end
-          end
-        end
-      end
-
-      def expect_no_refresh_token_hash_logged
-        expect_next_instance_of(described_class) do |instance|
-          expect(instance).to receive(:append_info_to_payload).and_wrap_original do |method, payload|
-            method.call(payload)
-
-            expect(payload[:metadata]).not_to have_key(:refresh_token_hash)
-          end
-        end
-      end
-
-      context 'when grant_type is refresh_token and refresh_token param is present' do
-        it 'logs the first 10 characters of SHA256 hash of the refresh token' do
-          expected_hash = Digest::SHA256.hexdigest(refresh_token)[0..9]
-          expect_refresh_token_hash_logged(expected_hash: expected_hash)
-
-          post(
-            '/oauth/token',
-            params: {
-              grant_type: 'refresh_token',
-              refresh_token: refresh_token,
-              client_secret: oauth_application.secret,
-              client_id: oauth_application.uid
-            }
-          )
-
-          expect(response).to have_gitlab_http_status(:ok)
-        end
-      end
-
-      context 'when grant_type is refresh_token but refresh_token param is missing' do
-        it 'does not log refresh_token_hash' do
-          expect_no_refresh_token_hash_logged
-
-          post(
-            '/oauth/token',
-            params: {
-              grant_type: 'refresh_token',
-              client_secret: oauth_application.secret,
-              client_id: oauth_application.uid
-            }
-          )
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-        end
-      end
-
-      context 'when grant_type is refresh_token but refresh_token param is blank' do
-        it 'does not log refresh_token_hash' do
-          expect_no_refresh_token_hash_logged
-
-          post(
-            '/oauth/token',
-            params: {
-              grant_type: 'refresh_token',
-              refresh_token: '',
-              client_secret: oauth_application.secret,
-              client_id: oauth_application.uid
-            }
-          )
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-        end
-      end
-
-      context 'when grant_type is not refresh_token' do
-        let_it_be(:oauth_access_grant) { create(:oauth_access_grant, application: oauth_application, redirect_uri: oauth_application.redirect_uri) }
-
-        it 'does not log refresh_token_hash even if refresh_token param is present' do
-          expect_no_refresh_token_hash_logged
-
-          post(
-            '/oauth/token',
-            params: {
-              grant_type: 'authorization_code',
-              refresh_token: refresh_token, # This shouldn't be used for authorization_code flow
-              client_secret: oauth_application.secret,
-              client_id: oauth_application.uid,
-              redirect_uri: oauth_application.redirect_uri,
-              code: oauth_access_grant.plaintext_token
-            }
-          )
-
-          expect(response).to have_gitlab_http_status(:ok)
         end
       end
     end
@@ -253,131 +128,6 @@ RSpec.describe Oauth::TokensController, feature_category: :system_access do
             expect(::Gitlab::Auth).to receive(:find_with_user_password)
 
             authenticate(password)
-          end
-        end
-      end
-    end
-
-    describe 'PKCE validation for dynamic applications' do
-      let_it_be(:user) { create(:user) }
-
-      context 'with dynamic OAuth application' do
-        let_it_be(:oauth_application) { create(:oauth_application, :dynamic) }
-        let_it_be(:oauth_access_grant) do
-          create(:oauth_access_grant,
-            application: oauth_application,
-            redirect_uri: oauth_application.redirect_uri,
-            resource_owner_id: user.id)
-        end
-
-        let(:base_params) do
-          {
-            grant_type: 'authorization_code',
-            client_id: oauth_application.uid,
-            client_secret: oauth_application.secret,
-            redirect_uri: oauth_application.redirect_uri,
-            code: oauth_access_grant.plaintext_token
-          }
-        end
-
-        context 'when code_verifier is missing' do
-          it 'returns bad request with PKCE error' do
-            post('/oauth/token', params: base_params)
-
-            expect(response).to have_gitlab_http_status(:bad_request)
-            expect(response.parsed_body).to eq({
-              'error' => 'invalid_request',
-              'error_description' => 'PKCE code_verifier is required for dynamic OAuth applications'
-            })
-          end
-        end
-
-        context 'when code_verifier is blank' do
-          it 'returns bad request with PKCE error' do
-            post('/oauth/token', params: base_params.merge(code_verifier: ''))
-
-            expect(response).to have_gitlab_http_status(:bad_request)
-            expect(response.parsed_body).to eq({
-              'error' => 'invalid_request',
-              'error_description' => 'PKCE code_verifier is required for dynamic OAuth applications'
-            })
-          end
-        end
-
-        context 'when code_verifier is present' do
-          it 'allows the request to proceed past PKCE validation' do
-            post('/oauth/token', params: base_params.merge(code_verifier: 'valid_code_verifier'))
-
-            expect(response.parsed_body['error']).not_to eq('invalid_request')
-            expect(response.parsed_body['error_description']).not_to include('PKCE code_verifier is required')
-          end
-        end
-      end
-
-      context 'with non-dynamic OAuth application' do
-        let_it_be(:oauth_application) { create(:oauth_application) }
-        let_it_be(:oauth_access_grant) do
-          create(:oauth_access_grant,
-            application: oauth_application,
-            redirect_uri: oauth_application.redirect_uri,
-            resource_owner_id: user.id)
-        end
-
-        let(:base_params) do
-          {
-            grant_type: 'authorization_code',
-            client_id: oauth_application.uid,
-            client_secret: oauth_application.secret,
-            redirect_uri: oauth_application.redirect_uri,
-            code: oauth_access_grant.plaintext_token
-          }
-        end
-
-        context 'when code_verifier is missing' do
-          it 'does not enforce PKCE validation' do
-            post('/oauth/token', params: base_params)
-
-            # Should not be rejected due to missing code_verifier
-            expect(response.parsed_body['error']).not_to eq('invalid_request')
-
-            if response.parsed_body['error_description']
-              expect(
-                response.parsed_body['error_description']
-              ).not_to include('PKCE')
-            end
-          end
-        end
-      end
-
-      context 'with application that is explicitly not dynamic' do
-        let_it_be(:oauth_application) { create(:oauth_application, :without_owner) }
-        let_it_be(:oauth_access_grant) do
-          create(:oauth_access_grant,
-            application: oauth_application,
-            redirect_uri: oauth_application.redirect_uri,
-            resource_owner_id: user.id)
-        end
-
-        let(:base_params) do
-          {
-            grant_type: 'authorization_code',
-            client_id: oauth_application.uid,
-            client_secret: oauth_application.secret,
-            redirect_uri: oauth_application.redirect_uri,
-            code: oauth_access_grant.token
-          }
-        end
-
-        context 'when code_verifier is missing' do
-          it 'does not enforce PKCE validation' do
-            post('/oauth/token', params: base_params)
-
-            expect(response.parsed_body['error']).not_to eq('invalid_request')
-
-            if response.parsed_body['error_description']
-              expect(response.parsed_body['error_description'])
-                .not_to include('PKCE')
-            end
           end
         end
       end

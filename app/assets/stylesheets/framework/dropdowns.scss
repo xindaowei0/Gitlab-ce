@@ -1,5 +1,3 @@
-@use "sass:color";
-
 .dropdown {
   position: relative;
 
@@ -47,7 +45,7 @@
       max-height: $dropdown-max-height;
     }
 
-    @include gl-container-width-down(sm, panel) {
+    @include media-breakpoint-down(xs) {
       width: 100%;
     }
 
@@ -256,12 +254,7 @@
   font-size: 0.875rem;
   font-weight: $gl-font-weight-normal;
   padding: 8px 0;
-  @apply gl-bg-dropdown;
-  @apply gl-border;
-  @apply gl-border-dropdown;
-  @apply gl-rounded-base;
-  @apply gl-shadow-md;
-  @apply gl-text-default;
+  @apply gl-bg-dropdown gl-border gl-border-dropdown gl-rounded-base gl-shadow-md gl-text-default;
 
   &.dropdown-open-top {
     margin-bottom: $dropdown-vertical-offset;
@@ -314,10 +307,9 @@
 
   .divider {
     height: 1px;
-    margin: #{$grid-size * 0.5} 0;
+    margin: #{$grid-size / 2} 0;
     padding: 0;
-    @apply gl-border-t;
-    @apply gl-border-t-dropdown;
+    @apply gl-border-t gl-border-t-dropdown;
   }
 
   .separator {
@@ -336,8 +328,7 @@
   }
 
   .dropdown-header {
-    @apply gl-text-strong;
-    @apply gl-font-bold;
+    @apply gl-text-strong gl-font-bold;
     font-size: 13px;
     line-height: $gl-line-height;
     padding: $dropdown-item-padding-y $dropdown-item-padding-x;
@@ -501,7 +492,7 @@
 .dropdown-select {
   width: $dropdown-width;
 
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(sm) {
     width: 100%;
   }
 }
@@ -569,9 +560,7 @@
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
-  @apply gl-text-strong;
-  @apply gl-border-b;
-  @apply gl-border-b-dropdown;
+  @apply gl-text-strong gl-border-b gl-border-b-dropdown;
   overflow: hidden;
 }
 
@@ -583,7 +572,7 @@
   outline: 0;
 
   &:hover {
-    color: color.adjust($dropdown-title-btn-color, $lightness: -15%);
+    color: darken($dropdown-title-btn-color, 15%);
   }
 }
 
@@ -671,8 +660,7 @@
   padding-top: 10px;
   margin-top: 10px;
   font-size: 13px;
-  @apply gl-border-t;
-  @apply gl-border-t-dropdown;
+  @apply gl-border-t gl-border-t-dropdown;
 }
 
 .dropdown-footer-content {
@@ -818,10 +806,7 @@
     min-height: $dropdown-min-height;
     max-height: 330px;
     z-index: 2;
-    @apply gl-border;
-    @apply gl-border-dropdown;
-    @apply gl-bg-dropdown;
-    @apply gl-shadow-md;
+    @apply gl-border gl-border-dropdown gl-bg-dropdown gl-shadow-md;
 
     .dropdown-content {
       height: 135px;
@@ -877,7 +862,7 @@
 }
 
 // This class won't be needed once we can add a prop for this in the GitLab UI component
-// https://gitlab.com/gitlab-org/gitlab-ui/-/issues/966 [CLOSED]
+// https://gitlab.com/gitlab-org/gitlab-ui/-/issues/966
 .gl-dropdown {
   .gl-dropdown-menu-wide {
     width: $gl-dropdown-width-wide;
@@ -885,7 +870,7 @@
 }
 
 // This class won't be needed once we can add a prop for this in the GitLab UI component
-// https://gitlab.com/gitlab-org/gitlab-ui/-/issues/966 [CLOSED]
+// https://gitlab.com/gitlab-org/gitlab-ui/-/issues/966
 .gl-dropdown.gl-dropdown-menu-full-width {
   .dropdown-menu {
     width: 100%;

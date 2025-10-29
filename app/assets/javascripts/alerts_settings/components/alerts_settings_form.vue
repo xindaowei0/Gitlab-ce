@@ -22,6 +22,7 @@ import {
   integrationTypes,
   integrationSteps,
   JSON_VALIDATE_DELAY,
+  targetPrometheusUrlPlaceholder,
   typeSet,
   i18n,
   tabIndices,
@@ -33,6 +34,9 @@ import MappingBuilder from './alert_mapping_builder.vue';
 import AlertSettingsFormHelpBlock from './alert_settings_form_help_block.vue';
 
 export default {
+  placeholders: {
+    prometheus: targetPrometheusUrlPlaceholder,
+  },
   incidentManagementDocsLink: `${DOCS_URL_IN_EE_DIR}/operations/incident_management/integrations.html#configuration`,
   JSON_VALIDATE_DELAY,
   typeSet,
@@ -521,7 +525,7 @@ export default {
             </div>
           </template>
         </div>
-        <div class="gl-flex gl-flex-col gl-justify-start gl-gap-3 @md/panel:gl-flex-row">
+        <div class="gl-flex gl-flex-col gl-justify-start gl-gap-3 md:gl-flex-row">
           <gl-button
             :disabled="!canSubmitForm"
             variant="confirm"

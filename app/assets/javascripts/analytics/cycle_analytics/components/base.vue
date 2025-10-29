@@ -2,7 +2,6 @@
 import { GlLoadingIcon } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapState, mapGetters } from 'vuex';
-import glLicensedFeaturesMixin from '~/vue_shared/mixins/gl_licensed_features_mixin';
 import ValueStreamMetrics from '~/analytics/shared/components/value_stream_metrics.vue';
 import { VSA_METRICS_GROUPS, FLOW_METRICS_QUERY_TYPE } from '~/analytics/shared/constants';
 import {
@@ -28,7 +27,6 @@ export default {
     ValueStreamMetrics,
     UrlSync,
   },
-  mixins: [glLicensedFeaturesMixin()],
   props: {
     noDataSvgPath: {
       type: String,
@@ -43,6 +41,7 @@ export default {
       'selectedStageEvents',
       'selectedStageError',
       'stageCounts',
+      'features',
       'createdBefore',
       'createdAfter',
       'pagination',
@@ -86,7 +85,7 @@ export default {
       return 0;
     },
     showLinkToDashboard() {
-      return Boolean(this.glLicensedFeatures.groupLevelAnalyticsDashboard && this.groupPath);
+      return Boolean(this.features?.groupLevelAnalyticsDashboard && this.groupPath);
     },
     dashboardsPath() {
       return this.showLinkToDashboard
@@ -154,7 +153,7 @@ export default {
       @setDateRange="onSetDateRange"
       @setPredefinedDateRange="setPredefinedDateRange"
     />
-    <div class="gl-flex gl-flex-col @md/panel:gl-flex-row">
+    <div class="gl-flex gl-flex-col md:gl-flex-row">
       <path-navigation
         v-if="displayPathNavigation"
         data-testid="vsa-path-navigation"

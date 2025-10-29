@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Prerequisites for installation.
 title: GitLab installation requirements
@@ -53,7 +53,7 @@ For more information, see
 
 [PostgreSQL](https://www.postgresql.org/) is the only supported database and is bundled with the Linux package.
 You can also use an [external PostgreSQL database](https://docs.gitlab.com/omnibus/settings/database.html#using-a-non-packaged-postgresql-database-management-server)
-[which must be configured correctly](#postgresql-settings).
+[which must be tuned correctly](#postgresql-tuning).
 
 Depending on the [number of users](../administration/reference_architectures/_index.md),
 the PostgreSQL server should have:
@@ -66,8 +66,8 @@ For the following versions of GitLab, use these PostgreSQL versions:
 
 | GitLab version | Helm chart version | Minimum PostgreSQL version | Maximum PostgreSQL version |
 | -------------- | ------------------ | -------------------------- | -------------------------- |
-| 18.x           | 9.x                | [16.5](https://gitlab.com/gitlab-org/gitlab/-/issues/508672) | 17.x ([tested against GitLab 17.10 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/521159))          |
-| 17.x           | 8.x                | [14.14](https://gitlab.com/gitlab-org/gitlab/-/issues/508672) | 16.x ([tested against GitLab 16.10 and later](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145298)) |
+| 18.x           | 9.x                | 16.x                       | To be determined           |
+| 17.x           | 8.x                | 14.x                       | 16.x ([tested against GitLab 16.10 and later](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145298)) |
 | 16.x           | 7.x                | 13.6                       | 15.x ([tested against GitLab 16.1 and later](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119344)) |
 | 15.x           | 6.x                | 12.10                      | 14.x ([tested against GitLab 15.11 only](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114624)), 13.x |
 
@@ -107,7 +107,7 @@ For more information, see [upgrading operating systems for PostgreSQL](../admini
 ### GitLab schemas
 
 You should create or use databases exclusively for GitLab, [Geo](../administration/geo/_index.md),
-[Gitaly Cluster (Praefect)](../administration/gitaly/praefect/_index.md), or other components.
+[Gitaly Cluster](../administration/gitaly/praefect/_index.md), or other components.
 Do not create or modify databases, schemas, users, or other properties except when you follow:
 
 - Procedures in the GitLab documentation
@@ -123,7 +123,7 @@ During Rails database migrations, GitLab might create or modify schemas or table
 Database migrations are tested against the schema definition in the GitLab codebase.
 If you modify any schema, [GitLab upgrades](../update/_index.md) might fail.
 
-### PostgreSQL settings
+### PostgreSQL tuning
 
 Here are some required settings for externally managed PostgreSQL instances.
 
@@ -131,18 +131,11 @@ Here are some required settings for externally managed PostgreSQL instances.
 |:-----------------------|:---------------|:-----------------|
 | `work_mem`             | minimum `8 MB`  | This value is the Linux package default. In large deployments, if queries create temporary files, you should increase this setting. |
 | `maintenance_work_mem` | minimum `64 MB` | You require [more for larger database servers](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/8377#note_1728173087). |
-| `max_connections`      | minimum `400`   | Calculate based on your GitLab components. See [Tune PostgreSQL](../administration/postgresql/tune.md) page for detailed guidance. |
 | `shared_buffers`       | minimum `2 GB`  | You require more for larger database servers. The Linux package default is set to 25% of server RAM. |
-| `statement_timeout`    | 15000 to 60000 | A statement timeout prevents runaway issues with locks and the database rejecting new clients. You should use values between 15 and 60 seconds (15000 to 60000 milliseconds), where one minute matches the Puma rack timeout setting. |
-| `hot_standby_feedback` | `on` | For configurations with multiple nodes and [database load balancing](../administration/postgresql/database_load_balancing.md#configuring-database-load-balancing) configured, ensure that all replica nodes have `hot_standby_feedback` enabled to prevent lag buildup. |
+| `statement_timeout`    | maximum 1 min  | A statement timeout prevents runaway issues with locks and the database rejecting new clients. One minute matches the Puma rack timeout setting. |
 
-You can configure some PostgreSQL settings for the specific database, rather than for all
-databases on the server.
-
-- You might limit configuration to specific databases when hosting multiple databases on the same server.
-- For guidance on where to apply configuration, consult your database administrator or vendor.
-- For GCP Cloud SQL, you can set `statement_timeout` on a specific database or user, but not [as a database flag](https://cloud.google.com/sql/docs/postgres/flags#list-flags-postgres).
-  For example: `ALTER DATABASE gitlab SET statement_timeout = '60s';`
+You can configure some PostgreSQL settings for the specific database, rather than for all databases on the server. You might limit configuration to specific databases when hosting
+multiple databases on the same server. For guidance on where to apply configuration, consult your database administrator.
 
 ## Puma
 
@@ -193,7 +186,7 @@ More threads would lead to excessive swapping and lower performance.
 [Redis](https://redis.io/) stores all user sessions and background tasks
 and requires about 25 kB per user on average.
 
-In GitLab 16.0 and later, Redis 6.x or 7.x is required.
+In GitLab 16.0 and later, Redis 6.2.x or 7.x is required.
 For more information about end-of-life dates, see the
 [Redis documentation](https://redis.io/docs/latest/operate/rs/installing-upgrading/product-lifecycle/).
 

@@ -13,7 +13,7 @@ Product availability details provide information about a feature.
 - If they apply to a specific section, place the details under the applicable
   section titles.
 
-Availability details include the tier, add-on (if applicable), offering, status, and history.
+Availability details include the tier, offering, status, and history.
 
 The Markdown for availability details should look like the following:
 
@@ -24,7 +24,6 @@ title: 'Topic title'
 {{</* details */>}}
 
 - Tier: Free, Premium, Ultimate
-- Add-on: GitLab Duo Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Experiment
 
@@ -40,32 +39,7 @@ title: 'Topic title'
 
 ## Available options
 
-Use the following text for the tier, add-on, offering, status, and version history.
-
-### Tier
-
-For tier, choose one:
-
-- `Free, Premium, Ultimate`
-- `Premium, Ultimate`
-- `Ultimate`
-
-{{< alert type="note" >}}
-
-GitLab Dedicated always includes an Ultimate subscription.
-
-{{< /alert >}}
-
-### Add-ons
-
-For add-ons, the possibilities are:
-
-```markdown
-- Add-on: GitLab Duo Core, Pro, or Enterprise
-- Add-on: GitLab Duo Pro or Enterprise
-- Add-on: GitLab Duo Enterprise
-- Add-on: GitLab Duo with Amazon Q
-```
+Use the following text for the tier, offering, add-on, status, and version history.
 
 ### Offering
 
@@ -89,6 +63,31 @@ If you have reviewed a page and it specifically doesn't apply to GitLab Dedicate
 
 {{< /alert >}}
 
+### Tier
+
+For tier, choose one:
+
+- `Free, Premium, Ultimate`
+- `Premium, Ultimate`
+- `Ultimate`
+
+{{< alert type="note" >}}
+
+GitLab Dedicated always includes an Ultimate subscription.
+
+{{< /alert >}}
+
+#### Add-ons
+
+For add-ons, the possibilities are:
+
+```markdown
+- Add-on: GitLab Duo Pro
+- Add-on: GitLab Duo Enterprise
+- Add-on: GitLab Duo Pro or Enterprise
+- Add-on: GitLab Duo with Amazon Q
+```
+
 ### Status
 
 For status, choose one:
@@ -99,35 +98,9 @@ For status, choose one:
 
 Generally available features should not have a status.
 
-### Available on GitLab Duo with self-hosted models
-
-For GitLab Duo features, the possibilities are:
-
-```markdown
-- Available on [GitLab Duo with self-hosted models](<relative_link_to_gitlab_duo_self_hosted_documentation>): Yes
-- Available on GitLab Duo with self-hosted models: No
-```
-
-### LLMs
-
-If you need to document the LLMs that the GitLab Duo feature uses:
-
-- Include a link to the LLM.
-- Use a separate entry if the feature uses different LLMs for:
-  - Code generation and code completion.
-  - GitLab Duo with Amazon Q.
-
-For example:
-
-```markdown
-- LLMs for code completion: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
-- LLMs for code generation: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
-- LLM for Amazon Q: Amazon Q Developer
-```
-
 ### History
 
-The documentation site uses Hugo shortcodes to render the version history,
+The documentation site uses [shortcodes](../hugo_migration.md#shortcodes) to render the version history,
 for example:
 
 ```markdown
@@ -336,3 +309,15 @@ merge request, or epic. For example:
 The voting strategy [in GitLab 13.4 and later](https://issue-link) requires the primary and secondary
 voters to agree.
 ```
+
+## Administrator documentation for availability details
+
+Topics that are only for instance administrators should have the `GitLab Self-Managed` tier.
+Instance administrator documentation often includes sections that mention:
+
+- Changing the `gitlab.rb` or `gitlab.yml` files.
+- Accessing the rails console or running Rake tasks.
+- Doing things in the **Admin** area.
+
+These pages should also mention if the tasks can only be accomplished by an
+instance administrator.

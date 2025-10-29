@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Ci::Helpers::Runner, feature_category: :runner_core do
+RSpec.describe API::Ci::Helpers::Runner, feature_category: :runner do
   let(:helper) do
     Class.new do
       include API::Ci::Helpers::Runner
@@ -51,7 +51,7 @@ RSpec.describe API::Ci::Helpers::Runner, feature_category: :runner_core do
     end
   end
 
-  describe '#current_runner', feature_category: :runner_core do
+  describe '#current_runner', feature_category: :runner do
     let(:runner) { create(:ci_runner, token: 'foo') }
 
     it 'handles sticking of a runner if a token is specified' do
@@ -121,6 +121,7 @@ RSpec.describe API::Ci::Helpers::Runner, feature_category: :runner_core do
         expect(current_runner_manager.contacted_at).to be_nil
         expect(current_runner_manager.runner).to eq(runner)
         expect(current_runner_manager.runner_type).to eq(runner.runner_type)
+        expect(current_runner_manager.sharding_key_id).to eq(runner.sharding_key_id)
 
         # Verify that a second call doesn't raise an error
         expect { helper.current_runner_manager }.not_to raise_error
@@ -136,11 +137,12 @@ RSpec.describe API::Ci::Helpers::Runner, feature_category: :runner_core do
         expect(current_runner_manager.system_xid).to eq(::API::Ci::Helpers::Runner::LEGACY_SYSTEM_XID)
         expect(current_runner_manager.runner).to eq(runner)
         expect(current_runner_manager.runner_type).to eq(runner.runner_type)
+        expect(current_runner_manager.sharding_key_id).to eq(runner.sharding_key_id)
       end
     end
   end
 
-  describe '#track_runner_authentication', :prometheus, feature_category: :runner_core do
+  describe '#track_runner_authentication', :prometheus, feature_category: :runner do
     subject { helper.track_runner_authentication }
 
     let(:runner) { create(:ci_runner, token: 'foo') }

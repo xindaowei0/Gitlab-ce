@@ -1,6 +1,6 @@
 <script>
 import { GlTooltipDirective, GlIcon } from '@gitlab/ui';
-import { sprintf, s__ } from '~/locale';
+import { sprintf, __ } from '~/locale';
 
 /**
  * Renders CI icon based on API response shared between all places where it is used.
@@ -50,43 +50,25 @@ export default {
     },
   },
   computed: {
+    componentType() {
+      return this.href ? 'a' : 'span';
+    },
+    title() {
+      if (this.showTooltip) {
+        // show tooltip only when not showing text already
+        return !this.showStatusText ? this.status?.text : null;
+      }
+      return null;
+    },
+    ariaLabel() {
+      return sprintf(__('Status: %{status}'), { status: this.status?.text });
+    },
     href() {
       // href can come from GraphQL (camelCase) or REST API (snake_case)
       if (this.useLink) {
         return this.status.detailsPath || this.status.details_path;
       }
       return null;
-    },
-    fullText() {
-      return sprintf(s__('CICD|Status: %{status}'), {
-        status: this.status?.text,
-      });
-    },
-    attributes() {
-      const attributes = {
-        text: this.showStatusText ? this.status.text : null,
-        tooltip: !this.showStatusText && this.showTooltip ? this.fullText : null,
-      };
-
-      // text for screen readers when text is not shown
-      const accessibleText = !this.showStatusText ? this.fullText : null;
-
-      if (this.href) {
-        // render a link with aria-label
-        return {
-          is: 'a',
-          href: this.href,
-          ariaLabel: accessibleText,
-          ...attributes,
-        };
-      }
-
-      // render a span with screen reader only text
-      return {
-        is: 'span',
-        srOnlyText: accessibleText,
-        ...attributes,
-      };
     },
     icon() {
       if (this.status.icon) {
@@ -116,25 +98,23 @@ export default {
 </script>
 <template>
   <component
-    :is="attributes.is"
+    :is="componentType"
     v-gl-tooltip.viewport.left
     class="ci-icon gl-inline-flex gl-items-center gl-text-sm"
     :class="`ci-icon-variant-${variant}`"
     :variant="variant"
-    :title="attributes.tooltip"
-    :aria-label="attributes.ariaLabel"
-    :href="attributes.href"
+    :title="title"
+    :aria-label="ariaLabel"
+    :href="href"
     data-testid="ci-icon"
     @click="$emit('ciStatusBadgeClick')"
   >
     <span class="ci-icon-gl-icon-wrapper"><gl-icon :name="icon" /></span
     ><span
-      v-if="attributes.text"
+      v-if="showStatusText"
       class="gl-ml-2 gl-mr-3 gl-self-center gl-whitespace-nowrap gl-leading-1"
       data-testid="ci-icon-text"
-      >{{ attributes.text }}</span
-    ><span v-if="attributes.srOnlyText" class="gl-sr-only" data-testid="ci-icon-sr-text">{{
-      attributes.srOnlyText
-    }}</span>
+      >{{ status.text }}</span
+    >
   </component>
 </template>

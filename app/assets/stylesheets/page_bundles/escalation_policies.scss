@@ -12,29 +12,29 @@ $stroke-size: 1px;
 
 .right-arrow {
   height: $stroke-size;
-}
 
-.right-arrow-head {
-  top: -2 * $stroke-size;
-  left: calc(100% - #{5 * $stroke-size});
-  border-width: 0 $stroke-size $stroke-size 0;
-  border-color: var(--gray-900, $gray-900);
-  transform: rotate(-45deg);
+  &-head {
+    top: -2 * $stroke-size;
+    left: calc(100% - #{5 * $stroke-size});
+    border-width: 0 $stroke-size $stroke-size 0;
+    border-color: var(--gray-900, $gray-900);
+    transform: rotate(-45deg);
+  }
 }
 
 .escalation-rule-row {
-  @include gl-container-width-down(lg, panel) {
+  @media (max-width: $breakpoint-lg) {
     flex-wrap: wrap;
   }
 }
 
 .rule-condition {
-  @include gl-container-width-up(lg, panel) {
+  @media (min-width: $breakpoint-lg) {
     flex-basis: 25%;
     flex-shrink: 0;
   }
 
-  @include gl-container-width-down(lg, panel) {
+  @media (max-width: $breakpoint-lg) {
     width: 100%;
   }
 }

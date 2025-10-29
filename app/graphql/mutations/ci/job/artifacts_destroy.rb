@@ -6,7 +6,7 @@ module Mutations
       class ArtifactsDestroy < Base
         graphql_name 'JobArtifactsDestroy'
 
-        authorize :delete_job_artifact
+        authorize :destroy_artifacts
 
         field :job,
           Types::Ci::JobType,

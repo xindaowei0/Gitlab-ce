@@ -27,7 +27,6 @@ module Ci
     validates :build, presence: true
     validates :id_tokens, json_schema: { filename: 'build_metadata_id_tokens' }
     validates :secrets, json_schema: { filename: 'build_metadata_secrets' }
-    validate :validate_config_options_schema
 
     attribute :config_options, ::Gitlab::Database::Type::SymbolizedJsonb.new
     attribute :config_variables, ::Gitlab::Database::Type::SymbolizedJsonb.new
@@ -40,8 +39,22 @@ module Ci
     end
 
     scope :with_interruptible, -> { where(interruptible: true) }
+    # TODO: Remove this scope when FF `ci_stop_using_has_exposed_artifacts_metadata_col` is removed
+    scope :with_exposed_artifacts, -> { where(has_exposed_artifacts: true) }
 
-    enum :timeout_source, ::Ci::Build.timeout_sources
+    enum :timeout_source, {
+      unknown_timeout_source: 1,
+      project_timeout_source: 2,
+      runner_timeout_source: 3,
+      job_timeout_source: 4
+    }
+
+    def update_timeout_state
+      timeout = ::Ci::Builds::TimeoutCalculator.new(build).applicable_timeout
+      return unless timeout
+
+      update(timeout: timeout.value, timeout_source: timeout.source)
+    end
 
     def enable_debug_trace!
       self.debug_trace_enabled = true
@@ -53,29 +66,6 @@ module Ci
 
     def set_build_project
       self.project_id ||= build.project_id
-    end
-
-    def validate_config_options_schema
-      return if config_options.nil?
-
-      validator = JsonSchemaValidator.new({
-        filename: 'build_metadata_config_options',
-        attributes: [:config_options],
-        detail_errors: true
-      })
-
-      validator.validate(self)
-      return if errors[:config_options].empty?
-
-      Gitlab::AppJsonLogger.warn(
-        class: self.class.name,
-        message: 'Invalid config_options schema detected',
-        build_metadata_id: id,
-        project_id: project_id,
-        schema_errors: errors[:config_options]
-      )
-
-      errors.delete(:config_options) if Rails.env.production?
     end
   end
 end

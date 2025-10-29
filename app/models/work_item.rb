@@ -6,7 +6,7 @@ class WorkItem < Issue
   include Import::HasImportSource
 
   COMMON_QUICK_ACTIONS_COMMANDS = [
-    :title, :reopen, :close, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
+    :title, :reopen, :close, :cc, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
     :subscribe, :unsubscribe, :confidential, :award, :react, :move, :clone, :copy_metadata,
     :duplicate, :promote_to_incident, :board_move, :convert_to_ticket, :zoom, :remove_zoom
   ].freeze
@@ -35,20 +35,6 @@ class WorkItem < Issue
     )
   }
 
-  scope :within_namespace_hierarchy, ->(namespace) do
-    return none if namespace.nil? || namespace.traversal_ids.blank?
-
-    if namespace.traversal_ids.length == 1
-      # For root groups
-      where("namespace_traversal_ids[1] = ?", namespace.id)
-    else
-      # For subgroups
-      ids = namespace.traversal_ids
-      next_ids = ids[0..-2] + [ids[-1] + 1]
-      where(namespace_traversal_ids: ids...next_ids)
-    end
-  end
-
   scope :within_timeframe, ->(start_date, due_date, with_namespace_cte: false) do
     date_filtered_issue_ids = ::WorkItems::DatesSource
                                 .select('issue_id')
@@ -70,42 +56,9 @@ class WorkItem < Issue
       .merge(::WorkItems::WidgetDefinition.by_enabled_widget_type(type))
   end
 
-  scope :with_group_level_and_project_issues_enabled, ->(include_group_level_items: true, exclude_projects: false) do
-    return none if exclude_projects && !include_group_level_items
-    # Only group-level work items
-    return where(project: nil) if exclude_projects
-
-    # All work_items belonging to groups and projects that have the :issues feature enabled
-    scope = left_joins(:project).merge(Project.with_issues_enabled)
-    # Exclude epics (project_id: nil) if include_group_level is false
-    scope = scope.project_level unless include_group_level_items
-    scope
-  end
-
   scope :with_work_item_parent_ids, ->(parent_ids) {
     joins("INNER JOIN work_item_parent_links ON work_item_parent_links.work_item_id = issues.id")
       .where(work_item_parent_links: { work_item_parent_id: parent_ids })
-  }
-
-  scope :no_parent, -> {
-    where_not_exists(WorkItems::ParentLink.where(
-      WorkItems::ParentLink.arel_table[:work_item_id].eq(Issue.arel_table[:id])
-    ))
-  }
-
-  scope :any_parent, -> {
-    where_exists(::WorkItems::ParentLink.where(
-      ::WorkItems::ParentLink.arel_table[:work_item_id].eq(Issue.arel_table[:id])
-    ))
-  }
-
-  scope :not_in_parent_ids, ->(parent_ids) {
-    where_not_exists(
-      WorkItems::ParentLink.where(
-        WorkItems::ParentLink.arel_table[:work_item_id].eq(Issue.arel_table[:id])
-                             .and(WorkItems::ParentLink.arel_table[:work_item_parent_id].in(parent_ids))
-      )
-    )
   }
 
   class << self
@@ -422,9 +375,9 @@ class WorkItem < Issue
   end
 
   def max_depth_reached?(child_type)
-    restriction = ::WorkItems::SystemDefined::HierarchyRestriction.find_by(
-      parent_type_id: work_item_type_id,
-      child_type_id: child_type.id
+    restriction = ::WorkItems::HierarchyRestriction.find_by_parent_type_id_and_child_type_id(
+      work_item_type_id,
+      child_type.id
     )
     return false unless restriction&.maximum_depth
 
@@ -501,8 +454,8 @@ class WorkItem < Issue
   def validate_child_restrictions(child_links)
     return if child_links.empty?
 
-    child_type_ids = child_links.joins(:work_item).distinct.pluck('issues.work_item_type_id') # rubocop:disable Database/AvoidUsingPluckWithoutLimit -- Limited number of work item types
-    restrictions = ::WorkItems::SystemDefined::HierarchyRestriction.where(
+    child_type_ids = child_links.joins(:work_item).select(self.class.arel_table[:work_item_type_id]).distinct
+    restrictions = ::WorkItems::HierarchyRestriction.where(
       parent_type_id: work_item_type_id,
       child_type_id: child_type_ids
     )
@@ -517,9 +470,9 @@ class WorkItem < Issue
   end
 
   def validate_depth(parent_link, child_links)
-    restriction = ::WorkItems::SystemDefined::HierarchyRestriction.find_by(
-      parent_type_id: work_item_type_id,
-      child_type_id: work_item_type_id
+    restriction = ::WorkItems::HierarchyRestriction.find_by_parent_type_id_and_child_type_id(
+      work_item_type_id,
+      work_item_type_id
     )
     return unless restriction&.maximum_depth
 
@@ -540,7 +493,7 @@ class WorkItem < Issue
   end
 
   def hierarchy_supports_parent?
-    ::WorkItems::SystemDefined::HierarchyRestriction.find_by(child_type_id: work_item_type_id).present?
+    ::WorkItems::HierarchyRestriction.find_by_child_type_id(work_item_type_id).present?
   end
 end
 

@@ -46,7 +46,7 @@ that works best for your needs:
 You can choose the deployment method when enabling Auto DevOps or later:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Auto DevOps**.
 1. Choose the deployment strategy.
 1. Select **Save changes**.
@@ -67,7 +67,7 @@ To define the base domain, either:
 
 - In the project, group, or instance level: go to your cluster settings and add it there.
 - In the project or group level: add it as an environment variable: `KUBE_INGRESS_BASE_DOMAIN`.
-- In the instance level: go to the **Admin** area, then **Settings** > **CI/CD** > **Continuous Integration and Delivery** and add it there.
+- In the instance level: go to the **Admin** area, then **Settings > CI/CD > Continuous Integration and Delivery** and add it there.
 
 The base domain variable `KUBE_INGRESS_BASE_DOMAIN` follows the same order of
 [precedence as other environment variables](../../ci/variables/_index.md#cicd-variable-precedence).
@@ -168,10 +168,10 @@ After all requirements are met, you can [enable Auto DevOps](_index.md#enable-or
 According to the [Kubernetes Ingress-NGINX docs](https://kubernetes.github.io/ingress-nginx/deploy/baremetal/):
 
 > In traditional cloud environments, where network load balancers are available on-demand,
-> a single Kubernetes manifest suffices to provide a single point of contact to the NGINX Ingress
-> controller to external clients and, indirectly, to any application running inside the cluster.
-> Bare-metal environments lack this commodity, requiring a slightly different setup to offer the
-> same kind of access to external consumers.
+a single Kubernetes manifest suffices to provide a single point of contact to the NGINX Ingress
+controller to external clients and, indirectly, to any application running inside the cluster.
+Bare-metal environments lack this commodity, requiring a slightly different setup to offer the
+same kind of access to external consumers.
 
 The documentation linked previously explains the issue and provides possible solutions, for example:
 

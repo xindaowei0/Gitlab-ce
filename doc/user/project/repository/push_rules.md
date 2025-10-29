@@ -2,7 +2,7 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use push rules to control the content and format of Git commits your repository accepts. Set standards for commit messages, and block secrets or credentials from being added accidentally.
+description: Use push rules to control the content and format of Git commits your repository will accept. Set standards for commit messages, and block secrets or credentials from being added accidentally.
 title: Push rules
 ---
 
@@ -37,14 +37,6 @@ Each regular expression is limited to 511 characters.
 
 For custom push rules use [server hooks](../../../administration/server_hooks.md).
 
-{{< alert type="note" >}}
-
-Push rules are bypassed during fork synchronization.
-When you [update your fork](forking_workflow.md#update-your-fork) from its upstream project, changes
-are applied directly without validation against the fork's push rules.
-
-{{< /alert >}}
-
 ## Enable global push rules
 
 You can create push rules for all new projects to inherit, but they can be overridden
@@ -72,7 +64,7 @@ To override global push rules for a specific project, or to update the rules
 for an existing project to match new global push rules:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Push rules**.
 1. Set the rule you want.
 1. Select **Save push rules**.
@@ -99,7 +91,7 @@ you must add the generated email suffix so that bot tokens can commit and push c
 
 ## Validate commit messages
 
-Use these rules for your commit messages:
+Use these rules for your commit messages.
 
 - **Require expression in commit messages**: Messages must match the
   expression. To allow any commit message, leave empty.
@@ -331,7 +323,7 @@ When you enable this rule:
 To enable the **Reject unsigned commits** push rule:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Push rules**.
 1. Select **Reject unsigned commits**.
 1. Select **Save push rules**.
@@ -345,7 +337,6 @@ You can require all commits to your project to comply with the DCO. This push ru
 
 ## Related topics
 
-- [Protect your repository](protect.md)
 - [Git server hooks](../../../administration/server_hooks.md) (previously called server hooks), to create complex custom push rules
 - [Signed commits](signed_commits/_index.md)
 - [Protected branches](branches/protected.md)

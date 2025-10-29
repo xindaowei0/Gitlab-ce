@@ -131,16 +131,16 @@ RSpec.describe 'Merge request > User sees pipelines triggered by merge request',
 
         it 'sees detached tag for detached merge request pipelines' do
           page.within('.ci-table') do
-            expect(all('[data-testid="pipeline-url-table-cell"]')[0])
+            expect(all('.pipeline-tags')[0])
               .to have_content(expected_detached_mr_tag)
 
-            expect(all('[data-testid="pipeline-url-table-cell"]')[1])
+            expect(all('.pipeline-tags')[1])
               .to have_content(expected_detached_mr_tag)
 
-            expect(all('[data-testid="pipeline-url-table-cell"]')[2])
+            expect(all('.pipeline-tags')[2])
               .not_to have_content(expected_detached_mr_tag)
 
-            expect(all('[data-testid="pipeline-url-table-cell"]')[3])
+            expect(all('.pipeline-tags')[3])
               .not_to have_content(expected_detached_mr_tag)
           end
         end
@@ -280,7 +280,7 @@ RSpec.describe 'Merge request > User sees pipelines triggered by merge request',
       it 'sees pipeline list in forked project' do
         visit project_pipelines_path(forked_project)
 
-        expect(page).to have_selector('[data-label="Status"] [data-testid="ci-icon"]', text: 'Pending', count: 2)
+        expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Pending', count: 2)
       end
 
       context 'when a user updated a merge request from a forked project to the parent project' do
@@ -324,16 +324,16 @@ RSpec.describe 'Merge request > User sees pipelines triggered by merge request',
 
         it 'sees detached tag for detached merge request pipelines' do
           page.within('.ci-table') do
-            expect(all('[data-testid="pipeline-url-table-cell"]')[0])
+            expect(all('.pipeline-tags')[0])
               .to have_content(expected_detached_mr_tag)
 
-            expect(all('[data-testid="pipeline-url-table-cell"]')[1])
+            expect(all('.pipeline-tags')[1])
               .to have_content(expected_detached_mr_tag)
 
-            expect(all('[data-testid="pipeline-url-table-cell"]')[2])
+            expect(all('.pipeline-tags')[2])
               .not_to have_content(expected_detached_mr_tag)
 
-            expect(all('[data-testid="pipeline-url-table-cell"]')[3])
+            expect(all('.pipeline-tags')[3])
               .not_to have_content(expected_detached_mr_tag)
           end
         end
@@ -349,7 +349,7 @@ RSpec.describe 'Merge request > User sees pipelines triggered by merge request',
         it 'sees pipeline list in forked project' do
           visit project_pipelines_path(forked_project)
 
-          expect(page).to have_selector('[data-label="Status"] [data-testid="ci-icon"]', text: 'Pending', count: 4)
+          expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Pending', count: 4)
         end
       end
 
@@ -371,8 +371,7 @@ RSpec.describe 'Merge request > User sees pipelines triggered by merge request',
             detached_merge_request_pipeline.reload.drop!
           end
 
-          context 'when the parent project enables pipeline must succeed', :request_store,
-            quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/523985' do
+          context 'when the parent project enables pipeline must succeed', :request_store do
             it 'shows Set to auto-merge button' do
               visit project_merge_request_path(project, merge_request)
 

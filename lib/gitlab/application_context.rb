@@ -13,7 +13,6 @@ module Gitlab
       :organization_id,
       :user,
       :user_id,
-      Labkit::Fields::GL_USER_ID,
       :scoped_user,
       :scoped_user_id,
       :project,
@@ -37,8 +36,7 @@ module Gitlab
       :auth_fail_token_id,
       :auth_fail_requested_scopes,
       :http_router_rule_action,
-      :http_router_rule_type,
-      :kubernetes_agent_id
+      :http_router_rule_type
     ].freeze
     private_constant :KNOWN_KEYS
 
@@ -75,8 +73,7 @@ module Gitlab
       Attribute.new(:auth_fail_token_id, String),
       Attribute.new(:auth_fail_requested_scopes, String),
       Attribute.new(:http_router_rule_action, String),
-      Attribute.new(:http_router_rule_type, String),
-      Attribute.new(:kubernetes_agent, ::Clusters::Agent)
+      Attribute.new(:http_router_rule_type, String)
     ].freeze
     private_constant :APPLICATION_ATTRIBUTES
 
@@ -156,7 +153,7 @@ module Gitlab
         assign_hash_if_value(hash, :bulk_import_entity_id)
 
         hash[:user] = -> { username } if include_user?
-        hash[Labkit::Fields::GL_USER_ID] = -> { user_id } if include_user?
+        hash[:user_id] = -> { user_id } if include_user?
         hash[:scoped_user] = -> { scoped_user&.username } if include_scoped_user?
         hash[:scoped_user_id] = -> { scoped_user&.id } if include_scoped_user?
         hash[:project] = -> { project_path } if include_project?
@@ -166,7 +163,6 @@ module Gitlab
         hash[:pipeline_id] = -> { job&.pipeline_id } if set_values.include?(:job)
         hash[:job_id] = -> { job&.id } if set_values.include?(:job)
         hash[:artifact_size] = -> { artifact&.size } if set_values.include?(:artifact)
-        hash[:kubernetes_agent_id] = -> { kubernetes_agent&.id } if set_values.include?(:kubernetes_agent)
       end
     end
     # rubocop: enable Metrics/CyclomaticComplexity

@@ -30,19 +30,12 @@ module QA
           element 'preferences-item'
         end
 
-        view 'app/assets/javascripts/super_sidebar/components/user_menu_project_studio_section.vue' do
-          element 'toggle-project-studio-link'
-        end
-
         view 'app/assets/javascripts/super_sidebar/components/user_menu_profile_item.vue' do
           element 'user-profile-link'
         end
 
         view 'app/assets/javascripts/super_sidebar/components/user_bar.vue' do
           element 'stop-impersonation-btn'
-        end
-
-        view 'app/assets/javascripts/super_sidebar/components/user_counts.vue' do
           element 'issues-shortcut-button', required: !Runtime::Env.phone_layout?
           element 'merge-requests-shortcut-button', required: !Runtime::Env.phone_layout?
           element 'todos-shortcut-button', required: !Runtime::Env.phone_layout?
@@ -75,15 +68,12 @@ module QA
         end
 
         def go_to_workspaces
-          click_element('nav-item-link', submenu_item: 'Workspaces')
+          # skip_finished_loading_check in case there are workspaces currently being terminated
+          click_element('nav-item-link', submenu_item: 'Workspaces', skip_finished_loading_check: true)
         end
 
         def go_to_menu_dropdown_option(option_name)
           click_element(option_name)
-        end
-
-        def go_to_merge_request_dashboard
-          click_element('merge-requests-shortcut-button')
         end
 
         def go_to_todos
@@ -108,34 +98,6 @@ module QA
           end
           # we need to close user menu because plain user link check will leave it open
           click_element 'user-avatar-content' if has_element?('user-profile-link', wait: 0)
-        end
-
-        def dismiss_welcome_modal_if_present
-          return unless has_element?('#dap_welcome_modal___BV_modal_footer_', wait: 1)
-
-          click_button 'Get Started'
-          within(find('#dap_welcome_modal___BV_modal_content_')) { click_element('close-icon') }
-          wait_until(reload: false) do
-            !has_css?('#dap_welcome_modal___BV_modal_footer_')
-          end
-        end
-
-        def enable_project_studio
-          dismiss_welcome_modal_if_present
-          click_element 'user-avatar-content'
-
-          if find_element('toggle-project-studio-link').find('button[role="switch"]')['aria-checked'] == 'false'
-            QA::Runtime::Logger.info("Enabling Project Studio UI")
-            click_element 'toggle-project-studio-link'
-            dismiss_welcome_modal_if_present
-            expand_sidebar_if_collapsed
-          else
-            QA::Runtime::Logger.info("Project Studio UI already enabled!")
-          end
-
-          # Close user menu
-          click_element 'user-avatar-content' if has_element?('user-profile-link', wait: 0)
-          wait_for_requests
         end
 
         def not_signed_in?
@@ -194,11 +156,8 @@ module QA
           has_no_element?('user-avatar-content', wait: wait)
         end
 
-        def stop_impersonation
+        def click_stop_impersonation_link
           click_element('stop-impersonation-btn')
-          wait_until(max_duration: 10, reload: false) do
-            has_no_element?('stop-impersonation-btn')
-          end
         end
 
         # To verify whether the user has been directed to a canary web node
@@ -214,9 +173,11 @@ module QA
         private
 
         def within_user_menu(&block)
-          click_element 'user-avatar-content' unless has_element?('user-profile-link', wait: 1)
+          within_element('super-sidebar') do
+            click_element 'user-avatar-content' unless has_element?('user-profile-link', wait: 1)
 
-          within_element('user-dropdown', &block)
+            within_element('user-dropdown', &block)
+          end
         end
       end
     end

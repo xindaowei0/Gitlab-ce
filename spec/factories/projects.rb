@@ -22,12 +22,11 @@ FactoryBot.define do
       if @overrides[:organization]
         association(:namespace, organization: @overrides[:organization])
       else
-        # rubocop:disable RSpec/FactoryBot/InlineAssociation -- Fit current code structure
-        association(:namespace, organization: create(:common_organization))
-        # rubocop:enable RSpec/FactoryBot/InlineAssociation
+        association(:namespace)
       end
     end
 
+    organization { namespace&.organization }
     creator { group ? association(:user) : namespace&.owner }
 
     transient do
@@ -86,9 +85,6 @@ FactoryBot.define do
     end
 
     after(:build) do |project, evaluator|
-      project.organization ||= project.namespace&.organization
-      project.organization ||= create(:common_organization)
-
       # Builds and MRs can't have higher visibility level than repository access level.
       builds_access_level = [evaluator.builds_access_level, evaluator.repository_access_level].min
       merge_requests_access_level = [evaluator.merge_requests_access_level, evaluator.repository_access_level].min
@@ -227,12 +223,6 @@ FactoryBot.define do
       import_type { :bitbucket_server }
     end
 
-    trait :github_import do
-      import_started
-      import_url { 'https://github.com' }
-      import_type { :github }
-    end
-
     trait :jira_dvcs_server do
       before(:create) do |project|
         create(:project_feature_usage, :dvcs_server, project: project)
@@ -246,6 +236,10 @@ FactoryBot.define do
     trait :aimed_for_deletion do
       marked_for_deletion_at { Date.yesterday }
       deleting_user { creator }
+
+      after(:create) do |project|
+        create(:namespace_deletion_schedule, namespace: project.project_namespace)
+      end
     end
 
     trait :not_aimed_for_deletion do
@@ -512,6 +506,12 @@ FactoryBot.define do
       end
     end
 
+    trait :stubbed_commit_count do
+      after(:build) do |project|
+        stub_method(project.repository, :commit_count) { 2 }
+      end
+    end
+
     trait :stubbed_branch_count do
       after(:build) do |project|
         stub_method(project.repository, :branch_count) { 2 }
@@ -671,12 +671,8 @@ FactoryBot.define do
     end
   end
 
-  trait :in_user_namespace do
-    namespace { association :user_namespace }
-  end
-
   trait :in_group do
-    namespace { association :group, organization: organization }
+    namespace factory: :group
   end
 
   trait :in_subgroup do
@@ -698,16 +694,8 @@ FactoryBot.define do
   end
 
   trait :import_user_mapping_enabled do
-    after(:build) do |project|
-      project.import_data ||= project.build_import_data
-      project.import_data.merge_data({ user_contribution_mapping_enabled: true })
-    end
-  end
-
-  trait :user_mapping_to_personal_namespace_owner_enabled do
-    after(:build) do |project|
-      project.import_data ||= project.build_import_data
-      project.import_data.merge_data({ user_mapping_to_personal_namespace_owner_enabled: true })
+    import_data_attributes do
+      { data: { user_contribution_mapping_enabled: true } }
     end
   end
 end

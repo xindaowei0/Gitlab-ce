@@ -2,15 +2,14 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 title: ClickHouse integration guidelines
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta on GitLab Self-Managed and GitLab Dedicated
+- Offering: GitLab.com, GitLab Self-Managed
+- Status: Beta on GitLab Self-Managed
 
 {{< /details >}}
 
@@ -20,15 +19,9 @@ For more information on plans for ClickHouse support for GitLab Self-Managed, se
 
 {{< /alert >}}
 
-{{< alert type="note" >}}
-
-For more information about ClickHouse support for GitLab Dedicated, see [ClickHouse for GitLab Dedicated](../subscriptions/gitlab_dedicated/_index.md#clickhouse-cloud).
-
-{{< /alert >}}
-
 [ClickHouse](https://clickhouse.com) is an open-source column-oriented database management system. It can efficiently filter, aggregate, and query across large data sets.
 
-ClickHouse is a secondary data store for GitLab. Only specific data is stored in ClickHouse for advanced analytical features such as [GitLab Duo and SDLC trends](../user/analytics/duo_and_sdlc_trends.md) and [CI Analytics](../ci/runners/runner_fleet_dashboard.md#enable-more-ci-analytics-features-with-clickhouse).
+ClickHouse is a secondary data store for GitLab. Only specific data is stored in ClickHouse for advanced analytical features such as [AI impact analytics](../user/analytics/ai_impact_analytics.md) and [CI Analytics](../ci/runners/runner_fleet_dashboard.md#enable-more-ci-analytics-features-with-clickhouse).
 
 You can connect ClickHouse to GitLab either:
 
@@ -41,7 +34,6 @@ You can connect ClickHouse to GitLab either:
 |----------------------|---------------------|---------|
 | 17.7.0               | 23.x (24.x, 25.x)   | For using ClickHouse 24.x and 25.x see the [workaround section](#database-schema-migrations-on-gitlab-1800-and-earlier). |
 | 18.1.0               | 23.x, 24.x, 25.x    |         |
-| 18.5.0               | 23.x, 24.x, 25.x    | Experimental support for `Replicated` database engine. |
 
 {{< alert type="note" >}}
 
@@ -155,69 +147,15 @@ To verify that your connection is set up successfully:
 
 ### Run ClickHouse migrations
 
-{{< tabs >}}
-
-{{< tab title="Linux package" >}}
-
 To create the required database objects execute:
 
 ```shell
 sudo gitlab-rake gitlab:clickhouse:migrate
 ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
-
-Migrations are executed automatically using the [GitLab-Migrations chart](https://docs.gitlab.com/charts/charts/gitlab/migrations/#clickhouse-optional).
-
-Alternatively, you can run migrations by executing the following command in the [Toolbox pod](https://docs.gitlab.com/charts/charts/gitlab/toolbox/):
-
-```shell
-gitlab-rake gitlab:clickhouse:migrate
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
 ### Enable ClickHouse for Analytics
 
 Now that your GitLab instance is connected to ClickHouse, you can enable features to use ClickHouse by [enabling ClickHouse for Analytics](../administration/analytics.md).
-
-## `Replicated` database engine
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/560927) as an experiment in GitLab 18.5.
-
-{{< /history >}}
-
-For a multi-node, high-availability setup, GitLab supports the `Replicated` table engine in ClickHouse.
-
-Prerequisites:
-
-- A cluster must be defined in the `remote_servers` [configuration section](https://clickhouse.com/docs/architecture/cluster-deployment#configure-clickhouse-servers).
-- The following [macros](https://clickhouse.com/docs/architecture/cluster-deployment#macros-config-explanation) must be configured:
-  - `cluster`
-  - `shard`
-  - `replica`
-
-When configuring the database, you must run the statements with the `ON CLUSTER` clause.
-In the following example, replace `CLUSTER_NAME_HERE` with your cluster's name:
-
- ```sql
- CREATE DATABASE gitlab_clickhouse_main_production ON CLUSTER CLUSTER_NAME_HERE ENGINE = Replicated('/clickhouse/databases/{cluster}/gitlab_clickhouse_main_production', '{shard}', '{replica}')
- CREATE USER gitlab IDENTIFIED WITH sha256_password BY 'PASSWORD_HERE' ON CLUSTER CLUSTER_NAME_HERE;
- CREATE ROLE gitlab_app ON CLUSTER CLUSTER_NAME_HERE;
- GRANT SELECT, INSERT, ALTER, CREATE, UPDATE, DROP, TRUNCATE, OPTIMIZE ON gitlab_clickhouse_main_production.* TO gitlab_app ON CLUSTER CLUSTER_NAME_HERE;
- GRANT SELECT ON information_schema.* TO gitlab_app ON CLUSTER CLUSTER_NAME_HERE;
- GRANT gitlab_app TO gitlab ON CLUSTER CLUSTER_NAME_HERE;
- ```
-
-### Load balancer considerations
-
-The GitLab application communicates with the ClickHouse cluster through the HTTP/HTTPS interface. Consider using an HTTP proxy for load balancing requests to the ClickHouse cluster, such as [`chproxy`](https://www.chproxy.org/).
 
 ## Troubleshooting
 

@@ -33,7 +33,7 @@ Prerequisites:
 - A [personal](../../../profile/personal_access_tokens.md), [project](../../settings/project_access_tokens.md), or [group](../../../group/settings/group_access_tokens.md) access token with at least the Developer role and the `api` scope.
 - The project ID. To find the project ID:
   1. On the left sidebar, select **Search or go to** and find your project.
-  1. Select **Settings** > **General**.
+  1. Select **Settings > General**.
 
 To use MLflow client compatibility from a local environment:
 
@@ -47,7 +47,7 @@ To use MLflow client compatibility from a local environment:
 
 1. If the training code contains the call to `mlflow.set_tracking_uri()`, remove it.
 
-In the model registry, you can copy the tracking URI from the overflow menu in the upper right
+In the model registry, you can copy the tracking URI from the overflow menu in the top right
 by selecting the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
 
 ## Model experiments

@@ -17,7 +17,7 @@ class PostReceive
   weight 5
   loggable_arguments 0, 1, 2, 3
 
-  def perform(gl_repository, identifier, changes, push_options = {}, params = {})
-    Repositories::PostReceiveWorker.new.perform(gl_repository, identifier, changes, push_options, params)
+  def perform(gl_repository, identifier, changes, push_options = {})
+    Repositories::PostReceiveWorker.new.perform(gl_repository, identifier, changes, push_options)
   end
 end

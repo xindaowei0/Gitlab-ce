@@ -2,7 +2,7 @@
 stage: Fulfillment
 group: Seat Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Discover GitLab Duo subscription add-ons and assign seats.
+description: Seat assignment, GitLab Duo subscription add-on.
 title: GitLab Duo add-ons
 ---
 
@@ -16,9 +16,6 @@ title: GitLab Duo add-ons
 {{< history >}}
 
 - Changed to include GitLab Duo Core add-on in GitLab 18.0.
-- GitLab Duo Chat (Classic) in the UI [added to Core](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201721) in GitLab 18.3.
-- [Added ability to disable seat assignment emails on self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/557290)
-  in GitLab 18.4.
 
 {{< /history >}}
 
@@ -38,21 +35,16 @@ GitLab Duo Core is included automatically if you have:
 - GitLab 18.0 or later.
 - A Premium or Ultimate subscription.
 
-If you are an existing customer from GitLab 17.11 or earlier,
-you must [turn on Web or IDE features](../user/gitlab_duo/turn_on_off.md#turn-gitlab-duo-core-on-or-off) to start using GitLab Duo Core.
+If you are a new customer in GitLab 18.0 or later, IDE features are automatically turned on and no further action is needed.
 
-If you are a new customer in GitLab 18.0 or later, GitLab Duo Core features are automatically turned on and no further action is needed.
+If you are a pre-existing customer from GitLab 17.11 or earlier, you must [turn on IDE features](../user/gitlab_duo/turn_on_off.md#turn-gitlab-duo-core-on-or-off) to start using GitLab Duo in your IDEs. No further action is needed.
 
-To view which roles can access GitLab Duo Core, see [GitLab Duo group permissions](../user/permissions.md#gitlab-duo-group-permissions).
+Users assigned the following roles have access to GitLab Duo Core:
 
-### GitLab Duo Self-Hosted
-
-If you are a customer with an offline license, GitLab Duo Core is not available on
-GitLab Duo Self-Hosted because GitLab Duo Core requires connection to the GitLab AI gateway.
-
-If you are a customer with an online license, you can use GitLab Duo Core in combination with
-GitLab Duo Self-Hosted, but to enable GitLab Duo Core you must select the GitLab AI vendor model
-for GitLab Duo Chat and Code Suggestions for the entire instance.
+- Reporter
+- Developer
+- Maintainer
+- Owner
 
 ### GitLab Duo Core limits
 
@@ -109,7 +101,7 @@ Prerequisites:
 - You must have the Owner role.
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **GitLab Duo**.
+1. Select **Settings > GitLab Duo**.
 1. By **Seat utilization**, select **Assign seats**.
 1. Select **Purchase seats**.
 1. In the Customers Portal, in the **Add additional seats** field, enter the number of seats. The amount
@@ -152,7 +144,7 @@ Prerequisites:
 To use GitLab Duo features in any project or group, you must assign the user to a seat in at least one top-level group.
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **GitLab Duo**.
+1. Select **Settings > GitLab Duo**.
 1. By **Seat utilization**, select **Assign seats**.
 1. To the right of the user, turn on the toggle to assign a GitLab Duo seat.
 
@@ -176,9 +168,6 @@ Prerequisites:
 
 The user is sent a confirmation email.
 
-- To disable this email, set the `sm_duo_seat_assignment_email` feature flag to `false`.
-  This flag is enabled by default.
-
 After you assign seats,
 [ensure GitLab Duo is set up for your GitLab Self-Managed instance](../user/gitlab_duo/setup.md).
 
@@ -193,7 +182,7 @@ GitLab.com groups can use SAML Group Sync to [manage GitLab Duo seat assignments
 ### For GitLab.com
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **GitLab Duo**.
+1. Select **Settings > GitLab Duo**.
 1. On the bottom right, you can adjust the page display to show **50** or **100** items to increase the number of users available for selection.
 1. Select the users to assign or remove seats for:
    - To select multiple users, to the left of each user, select the checkbox.
@@ -266,7 +255,7 @@ Prerequisites:
 - You must have the Owner role.
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **GitLab Duo**.
+1. Select **Settings > GitLab Duo**.
 1. By **Seat utilization**, select **Assign seats**.
 1. From the filter bar, select **Assigned seat** and **Yes**.
 1. User list is filtered to only users assigned a GitLab Duo seat.
@@ -300,7 +289,8 @@ happens when there are:
 ### At subscription expiration
 
 If your subscription containing the GitLab Duo add-on expires, seat assignments are retained for 28 days. If the subscription is renewed, or a new subscription containing GitLab Duo is purchased during this 28-day window, users will be automatically re-assigned.
-Otherwise, seat assignments are removed and users must be reassigned.
+
+At the end of the 28 day grace period, seat assignments are removed and users will need to be reassigned.
 
 ### For seat overages
 
@@ -328,7 +318,7 @@ After the seat has been removed, it becomes available and can be re-assigned to 
 
 ### Unable to use the UI to assign seats to your users
 
-On the **Usage quotas** page, if you experience both of the following, you will be unable to use the UI to assign seats to your users:
+On the **Usage Quotas** page, if you experience both of the following, you will be unable to use the UI to assign seats to your users:
 
 - The **Seats** tab does not load.
 - The following error message is displayed:

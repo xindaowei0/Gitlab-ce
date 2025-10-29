@@ -28,6 +28,13 @@ module Integrations
 
       attr_reader :integration, :batch, :association
 
+      def bulk_insert_new(model, items_to_insert)
+        model.insert_all(
+          items_to_insert,
+          returning: [:id]
+        ).rows.flatten
+      end
+
       def bulk_insert_integrations
         attributes = integration_hash(:create)
 
@@ -59,8 +66,7 @@ module Integrations
         items_to_insert = integration_ids.zip(batch).map do |integration_id, record|
           hash.merge(
             'integration_id' => integration_id,
-            'alias' => record.full_path,
-            "#{association}_id" => record.id
+            'alias' => record.full_path
           )
         end
 

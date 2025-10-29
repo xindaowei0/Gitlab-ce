@@ -18,7 +18,6 @@ RSpec.describe Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas,
             gitlab_main: :success,
             gitlab_main_clusterwide: :success,
             gitlab_main_cell: :success,
-            gitlab_main_org: :success,
             gitlab_ci: :dml_access_denied # cross-schema access
           }
         },
@@ -29,7 +28,6 @@ RSpec.describe Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas,
             gitlab_main: :success,
             gitlab_main_clusterwide: :success,
             gitlab_main_cell: :success,
-            gitlab_main_org: :success,
             gitlab_ci: :dml_access_denied # cross-schema access
           }
         },
@@ -40,7 +38,6 @@ RSpec.describe Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas,
             gitlab_main: :success,
             gitlab_main_clusterwide: :success,
             gitlab_main_cell: :success,
-            gitlab_main_org: :success,
             gitlab_ci: :dml_access_denied # cross-schema access
           }
         },
@@ -51,7 +48,6 @@ RSpec.describe Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas,
             gitlab_main: :success,
             gitlab_main_clusterwide: :success,
             gitlab_main_cell: :success,
-            gitlab_main_org: :success,
             gitlab_ci: :dml_access_denied # cross-schema access
           }
         },

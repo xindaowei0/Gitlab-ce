@@ -39,8 +39,8 @@ achieve. For more information, review the [guidance on tokens](../package_regist
 
 You can use either a project or group endpoint to interact with the GitLab package registry:
 
-- Project endpoint: Use when you have a few NuGet packages that are not in the same group.
-- Group endpoint: Use when you have many NuGet packages in different projects under the same group.
+- **Project endpoint**: Use when you have a few NuGet packages that are not in the same group.
+- **Group endpoint**: Use when you have many NuGet packages in different projects under the same group.
 
 Some actions, like publishing a package, are only available on the project endpoint.
 
@@ -140,7 +140,7 @@ choco source add -n=gitlab -s "'https://gitlab.example.com/api/v4/projects/10/pa
 To add the package registry as a source with Visual Studio:
 
 1. Open [Visual Studio](https://visualstudio.microsoft.com/vs/).
-1. In Windows, select **Tools** > **Options**. On macOS, select **Visual Studio** > **Preferences**.
+1. In Windows, select **Tools > Options**. On macOS, select **Visual Studio > Preferences**.
 1. In the **NuGet** section, select **Sources** to view a list of all your NuGet sources.
 1. Select **Add**.
 1. Complete the following fields:
@@ -199,7 +199,7 @@ To add the package registry as a source with a .NET configuration file:
 
 {{< alert type="note" >}}
 
-The previous example commands add a source named `gitlab`. Subsequent example commands refer to the source name (`gitlab`), not the source URL.
+The previous example commands add a source named `gitlab`. Subsequent example commands refer to the source name (`gitlab`), not the source URL. 
 
 {{< /alert >}}
 
@@ -266,7 +266,7 @@ The Chocolatey CLI is only compatible with the [project endpoint](#with-the-proj
 To add the package registry as a source with Visual Studio:
 
 1. Open [Visual Studio](https://visualstudio.microsoft.com/vs/).
-1. In Windows, select **Tools** > **Options**. On macOS, select **Visual Studio** > **Preferences**.
+1. In Windows, select **Tools > Options**. On macOS, select **Visual Studio > Preferences**.
 1. In the **NuGet** section, select **Sources** to view a list of all your NuGet sources.
 1. Select **Add**.
 1. Complete the following fields:
@@ -325,7 +325,7 @@ To add the package registry as a source with a .NET configuration file:
 
 {{< alert type="note" >}}
 
-The previous example commands add a source named `gitlab`. Subsequent example commands refer to the source name (`gitlab`), not the source URL.
+The previous example commands add a source named `gitlab`. Subsequent example commands refer to the source name (`gitlab`), not the source URL. 
 
 {{< /alert >}}
 
@@ -353,7 +353,7 @@ Prerequisites:
 
 - [A NuGet package created with NuGet CLI](https://learn.microsoft.com/en-us/nuget/create-packages/creating-a-package).
 
-To publish a package, run the following command:
+To publish a package, run the following command:`
 
 ```shell
 nuget push <package_file> -Source <source_name>
@@ -572,7 +572,7 @@ You can publish multiple packages with the same name and version.
 To prevent group members and users from publishing duplicate NuGet packages, turn off the **Allow duplicates** setting:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Packages and registries**.
+1. Select **Settings > Packages and registries**.
 1. In the **NuGet** row of the **Duplicate packages** table, turn off the **Allow duplicates** toggle.
 1. Optional. In the **Exceptions** text box, enter a regular expression that matches the names and versions of packages to allow.
 
@@ -714,7 +714,7 @@ Deleting a package is a permanent action that cannot be undone.
 
 Prerequisites:
 
-- You must have at least the [Maintainer](../../permissions.md#project-members-permissions) role in the project.
+- You must have the [Maintainer](../../permissions.md#project-members-permissions) role or higher in the project.
 - You must have both the package name and version.
 
 To delete a package with the NuGet CLI:
@@ -760,7 +760,7 @@ nuget push My.Package.snupkg -Source <source_name>
 GitLab package registry provides a special `symbolfiles` endpoint that you can configure
 with your project or group endpoint:
 
-- Project endpoint:
+- **Project endpoint**:
 
   ```plaintext
   https://gitlab.example.com/api/v4/projects/<project_id>/packages/nuget/symbolfiles
@@ -768,7 +768,7 @@ with your project or group endpoint:
 
   - Replace `<project_id>` with the project ID.
 
-- Group endpoint:
+- **Group endpoint**:
 
   ```plaintext
   https://gitlab.example.com/api/v4/groups/<group_id>/-/packages/nuget/symbolfiles
@@ -788,8 +788,8 @@ To use the symbol server:
 
 For example, to configure Visual Studio as your debugger:
 
-1. Select **Tools** > **Preferences**.
-1. Select **Debugger** > **Symbol sources**.
+1. Select **Tools > Preferences**.
+1. Select **Debugger > Symbol sources**.
 1. Select **Add**.
 1. Enter the symbol server URL.
 1. Select **Add Source**.

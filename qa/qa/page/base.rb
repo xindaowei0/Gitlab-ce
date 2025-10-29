@@ -59,10 +59,10 @@ module QA
         assert_no_selector(element_selector_css(name))
       end
 
-      def refresh
+      def refresh(skip_finished_loading_check: false)
         page.refresh
 
-        wait_for_requests
+        wait_for_requests(skip_finished_loading_check: skip_finished_loading_check)
       end
 
       def wait_until(
@@ -70,6 +70,7 @@ module QA
         sleep_interval: 0.1,
         reload: true,
         raise_on_failure: true,
+        skip_finished_loading_check_on_refresh: false,
         message: nil
       )
         Support::Waiter.wait_until(
@@ -78,7 +79,7 @@ module QA
           raise_on_failure: raise_on_failure,
           message: message
         ) do
-          yield || (reload && refresh && false)
+          yield || (reload && refresh(skip_finished_loading_check: skip_finished_loading_check_on_refresh) && false)
         end
       end
 
@@ -138,7 +139,8 @@ module QA
       end
 
       def find_element(name, **kwargs)
-        wait_for_requests
+        skip_finished_loading_check = kwargs.delete(:skip_finished_loading_check)
+        wait_for_requests(skip_finished_loading_check: skip_finished_loading_check)
 
         element_selector = element_selector_css(name, reject_capybara_query_keywords(kwargs))
         find(element_selector, **only_capybara_query_keywords(kwargs))
@@ -163,7 +165,7 @@ module QA
           raise ArgumentError, "Please use :minimum, :maximum, :count, or :between so that all is more reliable"
         end
 
-        wait_for_requests
+        wait_for_requests(skip_finished_loading_check: !!kwargs.delete(:skip_finished_loading_check))
 
         all(element_selector_css(name), **kwargs)
       end
@@ -237,7 +239,8 @@ module QA
 
       # replace with (..., page = self.class)
       def click_element(name, page = nil, **kwargs)
-        wait_for_requests
+        skip_finished_loading_check = kwargs.delete(:skip_finished_loading_check)
+        wait_for_requests(skip_finished_loading_check: skip_finished_loading_check)
 
         wait = kwargs.delete(:wait) || Capybara.default_max_wait_time
         text = kwargs.delete(:text)
@@ -285,10 +288,6 @@ module QA
           prosemirror.send_keys [mod, 'a']
           prosemirror.send_keys :delete
           prosemirror.send_keys content
-
-          # Wait for the hidden input field to be updated
-          # The hidden field contains markdown serialized by RTE
-          has_field?(type: 'hidden', with: content, wait: 3)
         end
       end
 
@@ -328,7 +327,7 @@ module QA
         # don't want any overhead
         return true if wait > 1 && try_find_element.call(1)
 
-        wait_for_requests
+        wait_for_requests(skip_finished_loading_check: !!kwargs.delete(:skip_finished_loading_check))
         try_find_element.call(wait)
       end
 
@@ -345,12 +344,6 @@ module QA
         wait_for_requests
 
         page.has_text?(text, wait: wait)
-      end
-
-      def has_field?(type:, with:, wait: Capybara.default_max_wait_time)
-        wait_for_requests
-
-        page.has_field?(type: type, with: with, wait: wait)
       end
 
       def has_no_text?(text, wait: Capybara.default_max_wait_time)
@@ -413,7 +406,7 @@ module QA
       end
 
       def within_element(name, **kwargs, &block)
-        wait_for_requests
+        wait_for_requests(skip_finished_loading_check: !!kwargs.delete(:skip_finished_loading_check))
         text = kwargs.delete(:text)
 
         page.within(element_selector_css(name, kwargs), text: text, &block)
@@ -568,10 +561,6 @@ module QA
       def wait_for_gitlab_to_respond
         wait_until(sleep_interval: 5, message: '502 - GitLab is taking too much time to respond') do
           Capybara.page.has_no_text?(/GitLab is taking too much time to respond|Waiting for GitLab to boot/)
-        rescue Capybara::ElementNotFound
-          # In Chrome 138 we occasionally get `Unable to find xpath "/html"`
-          # https://github.com/teamcapybara/capybara/issues/2800
-          false
         end
       end
     end

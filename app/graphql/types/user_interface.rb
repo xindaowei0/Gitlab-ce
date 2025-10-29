@@ -114,8 +114,7 @@ module Types
     field :namespace,
       type: Types::NamespaceType,
       null: true,
-      description: 'Personal namespace of the user.',
-      resolver_method: :resolve_user_namespace
+      description: 'Personal namespace of the user.'
 
     field :todos,
       Types::TodoType.connection_type,
@@ -140,10 +139,6 @@ module Types
       Types::UserCalloutType.connection_type,
       null: true,
       description: 'User callouts that belong to the user.'
-    field :group_callouts,
-      Types::Users::GroupCalloutType.connection_type,
-      null: true,
-      description: 'User callouts that belong to the user per group.'
     field :timelogs,
       Types::TimelogType.connection_type,
       null: true,
@@ -161,7 +156,7 @@ module Types
       description: 'Saved reply authored by the user.'
 
     field :gitpod_enabled, GraphQL::Types::Boolean, null: true,
-      description: 'Whether Ona is enabled at the user level.'
+      description: 'Whether Gitpod is enabled at the user level.'
 
     field :user_preferences, ::Types::UserPreferencesType,
       null: true,
@@ -171,10 +166,10 @@ module Types
     field :preferences_gitpod_path,
       GraphQL::Types::String,
       null: true,
-      description: 'Web path to the Ona section within user preferences.'
+      description: 'Web path to the Gitpod section within user preferences.'
 
     field :profile_enable_gitpod_path, GraphQL::Types::String, null: true,
-      description: 'Web path to enable Ona for the user.'
+      description: 'Web path to enable Gitpod for the user.'
 
     field :user_achievements,
       Types::Achievements::UserAchievementType.connection_type,
@@ -270,12 +265,6 @@ module Types
 
     def redacted_name
       object.redacted_name(context[:current_user])
-    end
-
-    def resolve_user_namespace
-      return object.namespace if object.namespace&.organization_id == context[:current_organization].id
-
-      nil
     end
   end
 end

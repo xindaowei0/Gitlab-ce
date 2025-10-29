@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting Geo PostgreSQL replication
@@ -94,7 +94,7 @@ FATAL:  could not start WAL streaming: ERROR:  replication slot "geo_secondary_m
 
 You may want to rerun the [replication process](../../setup/database.md) on the **secondary** site .
 
-## Message: `Command exceeded allowed execution time` when setting up replication?
+## Message: "Command exceeded allowed execution time" when setting up replication?
 
 This may happen while [initiating the replication process](../../setup/database.md#step-3-initiate-the-replication-process) on the **secondary** site,
 and indicates your initial dataset is too large to be replicated in the default timeout (30 minutes).
@@ -113,14 +113,14 @@ sudo gitlab-ctl \
 This gives the initial replication up to six hours to complete, rather than
 the default 30 minutes. Adjust as required for your installation.
 
-## Message: `PANIC: could not write to file 'pg_xlog/xlogtemp.123': No space left on device`
+## Message: "PANIC: could not write to file `pg_xlog/xlogtemp.123`: No space left on device"
 
 Determine if you have any unused replication slots in the **primary** database. This can cause large amounts of
 log data to build up in `pg_xlog`.
 
 [Removing the inactive slots](#removing-an-inactive-replication-slot) can reduce the amount of space used in the `pg_xlog`.
 
-## Message: `ERROR: canceling statement due to conflict with recovery`
+## Message: "ERROR: canceling statement due to conflict with recovery"
 
 This error message occurs infrequently under typical usage, and the system is resilient
 enough to recover.
@@ -217,21 +217,6 @@ Example error message in Patroni logs (located at `/var/log/gitlab/patroni/curre
 
 The workaround is to increase the memory available to the secondary site's PostgreSQL nodes to match the memory requirements of the primary site's PostgreSQL nodes.
 
-## Message: `could not open certificate file "/root/.postgresql/postgresql.crt"`
-
-If you see this error:
-
-```plaintext
-sql: error: connection to server at "x.x.x.x", port 5432 failed:
-could not open certificate file "/root/.postgresql/postgresql.crt": Permission denied...
-```
-
-This error happens because PostgreSQL clients, such as `psql` or applications using `libpq`,
-look for client SSL certificates in specific default locations like `/root/.postgresql/postgresql.crt`.
-However, this error message can be misleading. It often appears when authentication fails for other
-reasons, such as using an incorrect password for the GitLab replicator user. Before you troubleshoot
-SSL certificate issues, first confirm your authentication credentials are correct.
-
 ## Investigate causes of database replication lag
 
 If the output of `sudo gitlab-rake geo:status` shows that `Database replication lag` remains significantly high over time, the primary node in database replication can be checked to determine the status of lag for
@@ -261,12 +246,10 @@ If one or more of these values is significantly high, this could indicate a prob
 
 ## Stuck at `Message: pg_basebackup: initiating base backup, waiting for checkpoint to complete`
 
-If the initial replication is stuck at `Message: pg_basebackup: initiating base backup, waiting for checkpoint to complete`, this means that the primary Geo site
+If the initial replication is stuck at `Message: pg_basebackup: initiating base backup, waiting for checkpoint to complete`, this means that the Primary node
 is not actively used. This mostly happens on a non-production GitLab server or on a brand new GitLab installation.
 
-The workaround is to cause some database writes. For example, you can sign in to the primary site and create some issues and comments.
-
-An alternative workaround is to run the SQL query `CHECKPOINT;` on the database of the primary site:
+The workaround is to run the SQL query `CHECKPOINT;` on the database of the primary node:
 
 ```shell
 sudo gitlab-psql -xc 'CHECKPOINT;

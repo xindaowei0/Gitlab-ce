@@ -142,36 +142,25 @@ type RemoteObject struct {
 	ObjectStorage *ObjectStorageParams
 }
 
-// McpServerConfig holds configuration for MCP servers configured in GitLab Rails
-type McpServerConfig struct {
-	URL     string
-	Headers map[string]string
-	Tools   *[]string
-}
-
 // DuoWorkflow holds configuration for the Duo Workflow service.
 type DuoWorkflow struct {
 	Headers    map[string]string
 	ServiceURI string
 	Secure     bool
-	McpServers map[string]McpServerConfig
 }
 
 // Response represents a structure containing various GitLab-related environment variables.
 type Response struct {
 	// GL_ID is an environment variable used by gitlab-shell hooks during 'git
 	// push' and 'git pull'
-	GL_ID string // nolint:revive // used as env variable
+	GL_ID string // nolint:stylecheck,revive // used as env variable
 
 	// GL_USERNAME holds gitlab username of the user who is taking the action causing hooks to be invoked
-	GL_USERNAME string // nolint:revive // used as env variable
+	GL_USERNAME string // nolint:stylecheck,revive // used as env variable
 
 	// GL_REPOSITORY is an environment variable used by gitlab-shell hooks during
 	// 'git push' and 'git pull'
-	GL_REPOSITORY string // nolint:revive // used as env variable
-
-	// Id of the pipeline build
-	GLBuildID string
+	GL_REPOSITORY string // nolint:stylecheck,revive // used as env variable
 
 	// Id of the requested project
 	ProjectID int

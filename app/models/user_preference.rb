@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class UserPreference < ApplicationRecord
-  include SafelyChangeColumnDefault
-
   # We could use enums, but Rails 4 doesn't support multiple
   # enum options with same name for multiple fields, also it creates
   # extra methods that aren't really needed here.
@@ -10,8 +8,7 @@ class UserPreference < ApplicationRecord
   TIME_DISPLAY_FORMATS = { system: 0, non_iso_format: 1, iso_format: 2 }.freeze
 
   belongs_to :user
-
-  columns_changing_default :text_editor_type
+  belongs_to :home_organization, class_name: "Organizations::Organization", optional: true
 
   scope :with_user, -> { joins(:user) }
   scope :gitpod_enabled, -> { where(gitpod_enabled: true) }
@@ -35,13 +32,13 @@ class UserPreference < ApplicationRecord
   validates :render_whitespace_in_code, allow_nil: false, inclusion: { in: [true, false] }
   validates :pass_user_identities_to_ci_jwt, allow_nil: false, inclusion: { in: [true, false] }
   validates :pinned_nav_items, json_schema: { filename: 'pinned_nav_items' }
-  validates :project_studio_enabled, allow_nil: false, inclusion: { in: [true, false] }
-  validates :early_access_studio_participant, allow_nil: false, inclusion: { in: [true, false] }
 
   validates :time_display_format, inclusion: { in: TIME_DISPLAY_FORMATS.values }, presence: true
   validates :extensions_marketplace_opt_in_url, length: { maximum: 512 }
 
   validates :work_items_display_settings, json_schema: { filename: 'user_preference_work_items_display_settings' }
+
+  validate :user_belongs_to_home_organization, if: :home_organization_changed?
 
   attribute :dark_color_scheme_id, default: -> { Gitlab::CurrentSettings.default_dark_syntax_highlighting_theme }
   attribute :tab_width, default: -> { Gitlab::TabWidth::DEFAULT }
@@ -51,8 +48,6 @@ class UserPreference < ApplicationRecord
   attribute :project_shortcut_buttons, default: true
   attribute :keyboard_shortcuts_enabled, default: true
   attribute :dpop_enabled, default: false
-  attribute :project_studio_enabled, default: false
-  attribute :text_editor_type, default: 2
 
   enum :visibility_pipeline_id_type, { id: 0, iid: 1 }, scopes: false
 
@@ -141,6 +136,16 @@ class UserPreference < ApplicationRecord
   end
 
   private
+
+  def user_belongs_to_home_organization
+    # If we don't ignore the default organization id below then all users need to have their corresponding entry
+    # with default organization id as organization id in the `organization_users` table.
+    # Otherwise, the user won't be able to set the default organization as the home organization.
+    return if home_organization.default?
+    return if home_organization.user?(user)
+
+    errors.add(:user, _("is not part of the given organization"))
+  end
 
   def notes_filter_field_for(resource)
     field_key =

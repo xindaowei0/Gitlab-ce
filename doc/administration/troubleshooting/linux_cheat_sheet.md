@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Linux cheat sheet
 ---
@@ -100,7 +100,7 @@ locate <filename>
 history
 
 # search CLI history
-<Control>-R
+<ctrl>-R
 ```
 
 ### File contents
@@ -135,7 +135,7 @@ history
 !his
 
 # Search through command history
-<Control>-R
+<ctrl>-R
 
 
 # Execute last command with sudo

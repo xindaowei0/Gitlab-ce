@@ -17,10 +17,6 @@ module Mutations
       MUTUALLY_EXCLUSIVE_ARGUMENTS_ERROR = 'Please provide either projectPath or namespacePath argument, but not both.'
       DISABLED_FF_ERROR = 'create_group_level_work_items feature flag is disabled. Only project paths allowed.'
 
-      def self.authorization_scopes
-        super + [:ai_workflows]
-      end
-
       argument :created_at, Types::TimeType,
         required: false,
         description: 'Timestamp when the work item was created. Available only for admins and project owners.'
@@ -77,13 +73,8 @@ module Mutations
 
       field :work_item,
         ::Types::WorkItemType,
-        null: true, scopes: [:api, :ai_workflows],
+        null: true,
         description: 'Created work item.'
-
-      field :errors, [GraphQL::Types::String],
-        null: false,
-        scopes: [:api, :ai_workflows],
-        description: 'Errors encountered during the mutation.'
 
       def ready?(**args)
         if args.slice(:project_path, :namespace_path)&.length != 1
@@ -96,8 +87,7 @@ module Mutations
       def resolve(project_path: nil, namespace_path: nil, **attributes)
         container_path = project_path || namespace_path
         container = authorized_find!(container_path)
-        params = params_with_work_item_type(attributes).merge(author_id: current_user.id,
-          scope_validator: context[:scope_validator])
+        params = params_with_work_item_type(attributes).merge(author_id: current_user.id)
         params = params_with_resolve_discussion_params(params)
         type = params[:work_item_type]
         raise_resource_not_available_error! unless type

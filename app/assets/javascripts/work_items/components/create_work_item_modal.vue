@@ -1,15 +1,15 @@
 <script>
 import { GlButton, GlModal, GlDisclosureDropdownItem, GlTooltipDirective } from '@gitlab/ui';
 import { visitUrl } from '~/lib/utils/url_utility';
-import { __, s__, sprintf } from '~/locale';
+import { __, s__ } from '~/locale';
 import { isMetaClick } from '~/lib/utils/common_utils';
 import { newWorkItemPath, canRouterNav, getDraftWorkItemType } from '~/work_items/utils';
 import {
-  NAME_TO_ENUM_MAP,
   NAME_TO_TEXT_LOWERCASE_MAP,
-  NAME_TO_TEXT_MAP,
-  RELATED_ITEM_ID_URL_QUERY_PARAM,
+  sprintfWorkItem,
   ROUTES,
+  RELATED_ITEM_ID_URL_QUERY_PARAM,
+  NAME_TO_ENUM_MAP,
   WORK_ITEM_TYPE_NAME_INCIDENT,
 } from '../constants';
 import CreateWorkItem from './create_work_item.vue';
@@ -36,10 +36,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    creationContext: {
-      type: String,
-      required: true,
     },
     description: {
       type: String,
@@ -105,7 +101,6 @@ export default {
   data() {
     const draftWorkItemType = getDraftWorkItemType({
       fullPath: this.fullPath,
-      context: this.creationContext,
       relatedItemId: this.relatedItem?.id,
     })?.name;
 
@@ -148,20 +143,25 @@ export default {
         query: this.newWorkItemPathQuery,
       });
     },
+    selectedWorkItemTypeLowercase() {
+      return NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName];
+    },
     newWorkItemButtonText() {
       return this.alwaysShowWorkItemTypeSelect && this.selectedWorkItemTypeName
-        ? s__('WorkItem|New item')
+        ? sprintfWorkItem(s__('WorkItem|New %{workItemType}'), '')
         : this.newWorkItemText;
     },
     newWorkItemText() {
-      return sprintf(s__('WorkItem|New %{workItemType}'), {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(
+        s__('WorkItem|New %{workItemType}'),
+        this.selectedWorkItemTypeLowercase,
+      );
     },
     workItemCreatedText() {
-      return sprintf(s__('WorkItem|%{workItemType} created'), {
-        workItemType: NAME_TO_TEXT_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(
+        s__('WorkItem|%{workItemType} created'),
+        this.selectedWorkItemTypeLowercase,
+      );
     },
   },
   watch: {
@@ -311,10 +311,10 @@ export default {
       @hide="hideCreateModal"
     >
       <template #modal-header>
-        <div class="gl-flex gl-w-full gl-items-center gl-justify-between gl-gap-x-2 gl-pr-3">
+        <div class="gl-text gl-flex gl-w-full gl-items-center gl-gap-x-2">
           <h2 class="modal-title">{{ newWorkItemText }}</h2>
           <gl-button
-            v-gl-tooltip.bottom
+            v-gl-tooltip.right
             data-testid="new-work-item-modal-link"
             :href="newWorkItemPath"
             :title="__('Open in full page')"
@@ -329,11 +329,10 @@ export default {
       <create-work-item
         :allowed-work-item-types="allowedWorkItemTypes"
         :always-show-work-item-type-select="alwaysShowWorkItemTypeSelect"
-        :creation-context="creationContext"
         :description="description"
         :full-path="fullPath"
         hide-form-title
-        modal-button-alignment
+        sticky-form-submit
         :is-group="isGroup"
         :parent-id="parentId"
         :show-project-selector="showProjectSelector"

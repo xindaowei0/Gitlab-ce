@@ -26,11 +26,12 @@ module Gitlab
           private
 
           def stub_build
-            ::Ci::Build.fabricate(
-              pipeline_attributes.merge(
-                yaml_variables: @yaml_variables
-              )
-            )
+            ::Ci::Build.new(build_attributes)
+          end
+
+          def build_attributes
+            pipeline_attributes.merge(
+              yaml_variables: @yaml_variables)
           end
         end
       end

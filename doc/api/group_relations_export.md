@@ -3,7 +3,6 @@ stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Group relations export API
-description: "Export group relations with the REST API."
 ---
 
 {{< details >}}
@@ -13,11 +12,12 @@ description: "Export group relations with the REST API."
 
 {{< /details >}}
 
-Use this API to migrate a group structure. Each top-level
-relation (for example, milestones, boards, and labels) is stored as a separate file.
+The group relations export API partially exports a group's structure as separate files for each
+top-level
+relation (for example, milestones, boards, and labels).
 
-This API is primarily used during [group migration by direct transfer](../user/group/import/_index.md).
-To use this API, your GitLab instance must meet certain [prerequisites](../user/group/import/direct_transfer_migrations.md#prerequisites).
+The group relations export API is primarily used in [group migration by direct transfer](../user/group/import/_index.md)
+and your GitLab instance must meet [certain prerequisites](../user/group/import/direct_transfer_migrations.md#prerequisites).
 
 This API can't be used with the [group import and export API](group_import_export.md).
 
@@ -29,15 +29,13 @@ Start a new group relations export:
 POST /groups/:id/export_relations
 ```
 
-| Attribute | Type              | Required | Description |
-|-----------|-------------------|----------|------------ |
-| `id`      | Integer or string | Yes      | ID of the group. |
-| `batched` | Boolean           | No       | Whether to export in batches. |
+| Attribute | Type           | Required | Description                                      |
+|-----------|----------------|----------|--------------------------------------------------|
+| `id`      | integer/string | yes      | ID of the group. |
+| `batched` | boolean        | no       | Whether to export in batches.                    |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/export_relations"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/1/export_relations"
 ```
 
 ```json
@@ -54,15 +52,14 @@ View the status of the relations export:
 GET /groups/:id/export_relations/status
 ```
 
-| Attribute  | Type              | Required | Description |
-|------------|-------------------|----------|------------ |
-| `id`       | Integer or string | Yes      | ID of the group. |
-| `relation` | String            | No       | Name of the project top-level relation to view. |
+| Attribute  | Type           | Required | Description                                      |
+|------------|----------------|----------|--------------------------------------------------|
+| `id`       | integer/string | yes      | ID of the group. |
+| `relation` | string         | no       | Name of the project top-level relation to view.  |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/export_relations/status"
+curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/groups/1/export_relations/status"
 ```
 
 The status can be one of the following:
@@ -109,18 +106,16 @@ Download the finished relations export:
 GET /groups/:id/export_relations/download
 ```
 
-| Attribute      | Type              | Required | Description |
-|----------------|-------------------|----------|------------ |
-| `id`           | Integer or string | Yes      | ID of the group. |
-| `relation`     | String            | Yes      | Name of the group top-level relation to download. |
-| `batched`      | Boolean           | No       | Whether the export is batched. |
-| `batch_number` | Integer           | No       | Number of export batch to download. |
+| Attribute      | Type           | Required | Description                                       |
+|----------------|----------------|----------|---------------------------------------------------|
+| `id`           | integer/string | yes      | ID of the group.  |
+| `relation`     | string         | yes      | Name of the group top-level relation to download. |
+| `batched`      | boolean        | no       | Whether the export is batched.                    |
+| `batch_number` | integer        | no       | Number of export batch to download.               |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --remote-header-name \
-  --remote-name "https://gitlab.example.com/api/v4/groups/1/export_relations/download?relation=labels"
+curl --header "PRIVATE-TOKEN: <your_access_token>" --remote-header-name \
+     --remote-name "https://gitlab.example.com/api/v4/groups/1/export_relations/download?relation=labels"
 ```
 
 ```shell

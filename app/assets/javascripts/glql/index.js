@@ -1,26 +1,20 @@
 import Vue from 'vue';
-import { simpleHash } from '../lib/utils/text_utility';
+import { sha256 } from '../lib/utils/text_utility';
 import Facade from './components/common/facade.vue';
 
-const renderGlqlNode = (el) => {
+const renderGlqlNode = async (el) => {
   const container = document.createElement('div');
-  const pre = el.closest('pre');
+  const pre = el.querySelector('pre');
+  const queryKey = await sha256(pre.textContent + pre.dataset.sourcepos);
 
-  // When wrapped in a js-markdown-code block we want to hide the copy-code button
-  const wrapper = pre.closest('.js-markdown-code') || pre;
-
-  if (!wrapper.parentNode) return null;
-
-  wrapper.parentNode.replaceChild(container, wrapper);
+  el.parentNode.replaceChild(container, el);
 
   return new Vue({
     el: container,
+    provide: { queryKey },
     render: (h) =>
       h(Facade, {
-        props: {
-          queryKey: simpleHash(pre.textContent + pre.dataset.sourcepos),
-          queryYaml: pre.textContent,
-        },
+        props: { query: pre.textContent },
       }),
   });
 };

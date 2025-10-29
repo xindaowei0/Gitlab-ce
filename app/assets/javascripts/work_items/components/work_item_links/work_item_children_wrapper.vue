@@ -5,7 +5,6 @@ import { produce } from 'immer';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
 import { isLoggedIn } from '~/lib/utils/common_utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { ESC_KEY } from '~/lib/utils/keys';
 import { s__ } from '~/locale';
@@ -34,11 +33,6 @@ export default {
     fullPath: {
       type: String,
       required: true,
-    },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
     workItemType: {
       type: String,
@@ -82,6 +76,11 @@ export default {
       type: Object,
       required: true,
     },
+    showTaskWeight: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     hasIndirectChildren: {
       type: Boolean,
       required: false,
@@ -121,7 +120,6 @@ export default {
       childrenWorkItems: [],
       toParent: {},
       dragCancelled: false,
-      lastActiveElement: null,
     };
   },
   computed: {
@@ -158,14 +156,6 @@ export default {
     displayableChildren() {
       const filterClosed = getItems(this.showClosed);
       return filterClosed(this.children);
-    },
-  },
-  watch: {
-    activeChildItemId(newVal) {
-      if (!newVal && this.lastActiveElement) {
-        scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
-        this.lastActiveElement = null;
-      }
     },
   },
   mounted() {
@@ -237,7 +227,7 @@ export default {
           iid,
         },
         update(data) {
-          return data.workspace?.workItem;
+          return data.workspace.workItem;
         },
       });
     },
@@ -540,10 +530,6 @@ export default {
         }
         this.$emit('click', event);
       }
-      this.$nextTick(() => {
-        this.lastActiveElement = event.target;
-        scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
-      });
     },
     openChild(id) {
       this.$apollo.mutate({
@@ -586,7 +572,6 @@ export default {
       v-for="child in displayableChildren"
       :key="child.id"
       :can-update="canUpdate"
-      :is-group="isGroup"
       :issuable-gid="child.id"
       :child-item="child"
       :confidential="child.confidential"
@@ -595,6 +580,7 @@ export default {
       :show-labels="showLabels"
       :show-closed="showClosed"
       :work-item-full-path="fullPath"
+      :show-task-weight="showTaskWeight"
       :dragged-item-type="draggedItemType"
       :allowed-children-by-type="allowedChildrenByType"
       :is-top-level="isTopLevel"

@@ -23,6 +23,7 @@ For example, you can define:
 - Allowed types and lengths for SSH keys.
 - Git settings, such as accepted protocols (SSH or HTTPS) and clone URLs.
 - Allow or prevent push mirroring and pull mirroring.
+- Allow or prevent invitations to groups and projects.
 
 Prerequisites:
 
@@ -31,24 +32,21 @@ Prerequisites:
 To access the visibility and access control options:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 
 ## Define which roles can create projects
 
 You can add project creation protections to your instance. These protections define which roles can
 [add projects to a group](../../user/group/_index.md#specify-who-can-add-projects-to-a-group)
-on the instance.
-
-When you configure the **Default minimum role required to create projects** setting, you set the
-default for new groups. Existing groups retain their current permissions.
+on the instance. To alter which roles have permission to create projects:
 
 Prerequisites:
 
 - You must be an administrator.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. For **Default minimum role required to create projects**, select the desired role:
    - No one.
@@ -81,7 +79,7 @@ Prerequisites:
 To restrict project deletion to only administrators:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. Scroll to **Allowed to delete projects**, and select **Administrators**.
 1. Select **Save changes**.
@@ -95,73 +93,57 @@ To disable the restriction:
 
 {{< history >}}
 
-- Enabled delayed deletion for projects by default [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
-- [Changed to default behavior for groups](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) on the Premium and Ultimate tier in GitLab 16.0.
+- Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
 - [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
-- [Instance setting](#immediate-deletion) to allow immediate deletion for groups or projects scheduled for deletion [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/205556) in GitLab 18.5. Enabled by default. Disabled on GitLab.com and Dedicated.
 
 {{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
 
 These protections help guard against accidental deletion of groups and projects on your instance.
 
 ### Retention period
 
 Groups and projects remain restorable during the retention period you define. By default,
-the retention period is 30 days, but you can change it to a value between `1` and `90` days.
+this is 7 days, but you can change it. If you set the retention period to `0` days, GitLab
+removes deleted groups and projects immediately. You can't restore them.
+
+The retention period must be between `1` and `90` days.
+
+### Delayed project deletion
+
+{{< history >}}
+
+- Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
+- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
+
+{{< /history >}}
 
 Prerequisites:
 
 - You must be an administrator.
+- You must enable delayed project deletion for groups before you can enable it for projects.
+  Deletion protection is not available for projects only.
+- When disabled, GitLab enforces this delayed-deletion setting, and you can't override it.
 
-To configure deletion protection for groups and projects:
+To configure delayed project deletion:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. Scroll to **Deletion protection** and set the retention period to a value between `1` and `90` days.
 1. Select **Save changes**.
 
-### Immediate deletion
+### Delayed group deletion
 
 {{< history >}}
 
-- Instance setting to allow immediate deletion for groups or projects scheduled for deletion
-  [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/205556) in GitLab 18.5
-  [with a flag](../feature_flags/_index.md) named `allow_immediate_namespaces_deletion`.
-  Enabled by default on self-managed, but disabled on GitLab.com and Dedicated.
+- [Changed to default behavior](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) on the Premium and Ultimate tier in GitLab 16.0.
+- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
 
 {{< /history >}}
 
-{{< alert type="flag" >}}
+Groups remain restorable if the retention period is `1` or more days.
 
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-By default, immediate deletion is allowed for groups and projects marked for deletion. This allows users
-to effectively bypass the configured retention period and delete groups or projects immediately.
-
-This can be disabled, so that groups and projects are only deleted automatically after the configured retention period:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
-1. Expand **Visibility and access controls**.
-1. Scroll to **Immediate deletion** and uncheck the checkbox.
-1. Select **Save changes**.
-
-{{< alert type="note" >}}
-
-Administrators can always immediately delete groups and projects through the Admin pages.
-
-{{< /alert >}}
+In GitLab 16.0 and later, the **Keep deleted** option is removed, and delayed group deletion is the default.
 
 ### Override defaults and delete immediately
 
@@ -180,7 +162,7 @@ Prerequisites:
 - You must be an administrator.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. Select the desired default project visibility:
    - **Private** - Grant project access explicitly to each user. If this
@@ -198,7 +180,7 @@ Prerequisites:
 - You must be an administrator.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. For **Default snippet visibility**, select your desired visibility level:
    - **Private**.
@@ -217,7 +199,7 @@ Prerequisites:
 - You must be an administrator.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. For **Default group visibility**, select your desired visibility level:
    - **Private** - Only members can view the group and its projects.
@@ -253,7 +235,7 @@ Prerequisites:
 - You must be an administrator.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. For **Restricted visibility levels**, select the desired visibility levels to restrict.
    - If you restrict the **Public** level:
@@ -293,7 +275,7 @@ Prerequisites:
 - You must be an administrator.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. For **Enabled Git access protocols**, select your desired protocols:
    - Both SSH and HTTP(S).
@@ -333,7 +315,7 @@ Prerequisites:
 - You must be an administrator.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. Enter a root URL for **Custom Git clone URL for HTTP(S)**.
 1. Select **Save changes**.
@@ -345,7 +327,7 @@ These options specify the [permitted types and lengths](../../security/ssh_keys_
 To specify a restriction for each key type:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. Go to **RSA SSH keys**.
 1. For each key type, you can allow or prevent their use entirely, or allow only lengths of:
@@ -370,7 +352,7 @@ Prerequisites:
 - You must be an administrator.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Repository mirroring**.
 1. Select **Allow project maintainers to configure repository mirroring**.
 1. Select **Save changes**.
@@ -393,7 +375,7 @@ Prerequisites:
 - You must be an administrator.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. In **Globally-allowed IP ranges**, provide a list of IP address ranges. This list:
    - Has no limit on the number of IP address ranges.
@@ -418,14 +400,16 @@ Features such as [sharing](../../user/project/members/sharing_projects_groups.md
 
 {{< /alert >}}
 
+Administrators can also [prevent user invitations to a specific group](../../user/group/manage.md#prevent-invitations-to-a-group).
+
 Prerequisites:
 
 - You must be an administrator.
 
-To prevent invitations:
+To prevent invitations to an instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. Select the **Prevent group member invitations** checkbox.
 1. Select **Save changes**.

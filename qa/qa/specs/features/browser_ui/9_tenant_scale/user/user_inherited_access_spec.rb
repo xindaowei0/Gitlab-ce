@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Tenant Scale', feature_category: :organization do
+  RSpec.describe 'Tenant Scale' do
     describe(
-      'User', :requires_admin
+      'User', :requires_admin,
+      product_group: :organizations
     ) do
       let!(:parent_group) do
         create(:group, path: "parent-group-to-test-user-access-#{SecureRandom.hex(8)}")

@@ -114,37 +114,33 @@ RSpec.describe Gitlab::Auth::RequestAuthenticator, feature_category: :system_acc
 
   describe '#find_authenticated_requester' do
     let_it_be(:api_user) { create(:user) }
-    let_it_be(:deploy_token) { create(:deploy_token) }
+    let_it_be(:deploy_token_user) { create(:user) }
 
-    context 'when deploy token is present' do
-      it 'returns the deploy token and skips user authentication' do
-        allow_next_instance_of(described_class) do |authenticator|
-          expect(authenticator).to receive(:deploy_token_from_request).and_return(deploy_token)
-          expect(authenticator).not_to receive(:user)
-        end
-
-        expect(subject.find_authenticated_requester([:api])).to eq deploy_token
+    it 'returns the deploy token if it exists' do
+      allow_next_instance_of(described_class) do |authenticator|
+        expect(authenticator).to receive(:deploy_token_from_request).and_return(deploy_token_user)
+        allow(authenticator).to receive(:user).and_return(nil)
       end
+
+      expect(subject.find_authenticated_requester([:api])).to eq deploy_token_user
     end
 
-    context 'when deploy token is not present' do
-      it 'falls back to user authentication' do
-        allow_next_instance_of(described_class) do |authenticator|
-          expect(authenticator).to receive(:deploy_token_from_request).and_return(nil)
-          expect(authenticator).to receive(:user).with([:api]).and_return(api_user)
-        end
-
-        expect(subject.find_authenticated_requester([:api])).to eq api_user
+    it 'returns the user id if it exists' do
+      allow_next_instance_of(described_class) do |authenticator|
+        allow(authenticator).to receive(:deploy_token_from_request).and_return(deploy_token_user)
+        expect(authenticator).to receive(:user).and_return(api_user)
       end
 
-      it 'returns nil when no authentication method succeeds' do
-        allow_next_instance_of(described_class) do |authenticator|
-          expect(authenticator).to receive(:deploy_token_from_request).and_return(nil)
-          expect(authenticator).to receive(:user).with([:api]).and_return(nil)
-        end
+      expect(subject.find_authenticated_requester([:api])).to eq api_user
+    end
 
-        expect(subject.find_authenticated_requester([:api])).to be_nil
+    it 'rerturns nil if no match is found' do
+      allow_next_instance_of(described_class) do |authenticator|
+        expect(authenticator).to receive(:deploy_token_from_request).and_return(nil)
+        expect(authenticator).to receive(:user).and_return(nil)
       end
+
+      expect(subject.find_authenticated_requester([:api])).to eq nil
     end
   end
 
@@ -454,26 +450,6 @@ RSpec.describe Gitlab::Auth::RequestAuthenticator, feature_category: :system_acc
     end
   end
 
-  describe '#job_from_token' do
-    let_it_be(:job) { create(:ci_build, :running) }
-
-    it 'returns the job using #find_job_from_job_token' do
-      allow_any_instance_of(described_class)
-        .to receive(:find_job_from_job_token)
-        .and_return(job)
-
-      expect(subject.job_from_token).to eq job
-    end
-
-    it 'rescue Gitlab::Auth::AuthenticationError exceptions' do
-      allow_any_instance_of(described_class)
-          .to receive(:find_job_from_job_token)
-          .and_raise(Gitlab::Auth::UnauthorizedError)
-
-      expect(subject.job_from_token).to be_blank
-    end
-  end
-
   describe '#route_authentication_setting' do
     using RSpec::Parameterized::TableSyntax
 
@@ -502,31 +478,6 @@ RSpec.describe Gitlab::Auth::RequestAuthenticator, feature_category: :system_acc
     it 'includes base scopes' do
       scopes = subject.send(:graphql_authorization_scopes)
       expect(scopes).to include(:api, :read_api)
-    end
-  end
-
-  describe '#current_token_scopes' do
-    context 'when access token is present' do
-      let(:user) { create(:user) }
-      let(:token) { create(:personal_access_token, user: user, scopes: %w[api read_user]) }
-
-      before do
-        allow(subject).to receive(:access_token).and_return(token)
-      end
-
-      it 'returns the scopes from the access token as an array' do
-        expect(subject.current_token_scopes).to contain_exactly('api', 'read_user')
-      end
-    end
-
-    context 'when access token is not present' do
-      before do
-        allow(subject).to receive(:access_token).and_return(nil)
-      end
-
-      it 'returns an empty array' do
-        expect(subject.current_token_scopes).to eq([])
-      end
     end
   end
 end
