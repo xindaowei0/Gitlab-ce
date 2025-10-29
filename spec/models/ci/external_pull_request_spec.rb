@@ -249,8 +249,7 @@ RSpec.describe Ci::ExternalPullRequest, feature_category: :continuous_integratio
           old_mode: "0",
           old_path: "bar/branch-test.txt",
           path: "bar/branch-test.txt",
-          status: :ADDED,
-          commit_id: ""
+          status: :ADDED
         ),
         Gitlab::Git::ChangedPath.new(
           new_blob_id: "85bc2f9753afd5f4fc5d7c75f74f8d526f26b4f3",
@@ -259,8 +258,7 @@ RSpec.describe Ci::ExternalPullRequest, feature_category: :continuous_integratio
           old_mode: "0",
           old_path: "files/js/commit.coffee",
           path: "files/js/commit.coffee",
-          status: :ADDED,
-          commit_id: ""
+          status: :ADDED
         ),
         Gitlab::Git::ChangedPath.new(
           new_blob_id: "0000000000000000000000000000000000000000",
@@ -269,8 +267,7 @@ RSpec.describe Ci::ExternalPullRequest, feature_category: :continuous_integratio
           old_mode: "100644",
           old_path: "files/js/commit.js.coffee",
           path: "files/js/commit.js.coffee",
-          status: :DELETED,
-          commit_id: ""
+          status: :DELETED
         ),
         Gitlab::Git::ChangedPath.new(
           new_blob_id: "8c3014aceae45386c3c026a7ea4a1f68660d51d6",
@@ -279,8 +276,7 @@ RSpec.describe Ci::ExternalPullRequest, feature_category: :continuous_integratio
           old_mode: "0",
           old_path: "with space/README.md",
           path: "with space/README.md",
-          status: :ADDED,
-          commit_id: ""
+          status: :ADDED
         )
       ].as_json
     end

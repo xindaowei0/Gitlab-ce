@@ -6475,15 +6475,6 @@ msgstr ""
 msgid "Agent not found for provided id."
 msgstr ""
 
-msgid "AggregationEngine|at least one metric is required"
-msgstr ""
-
-msgid "AggregationEngine|maximum two dimensions are supported"
-msgstr ""
-
-msgid "AggregationEngine|the specified identifier is not available: '%{identifier}'"
-msgstr ""
-
 msgid "AiAgents|Agent Name"
 msgstr ""
 
@@ -29703,9 +29694,6 @@ msgstr ""
 msgid "Geo|LFS Objects"
 msgstr ""
 
-msgid "Geo|Last checksum"
-msgstr ""
-
 msgid "Geo|Last event ID"
 msgstr ""
 
@@ -30037,9 +30025,6 @@ msgid "Geo|Status: %{badge}"
 msgstr ""
 
 msgid "Geo|Storage config"
-msgstr ""
-
-msgid "Geo|Storage: %{size}"
 msgstr ""
 
 msgid "Geo|Succeeded"
@@ -49030,7 +49015,7 @@ msgstr ""
 msgid "Pipelines|Try test template"
 msgstr ""
 
-msgid "Pipelines|Unable to run pipeline"
+msgid "Pipelines|Unable to create pipeline"
 msgstr ""
 
 msgid "Pipelines|Unable to validate CI/CD configuration. See the %{linkStart}GitLab CI/CD troubleshooting guide%{linkEnd} for more details."
@@ -49163,9 +49148,6 @@ msgid "Pipeline|Duration"
 msgstr ""
 
 msgid "Pipeline|Failed"
-msgstr ""
-
-msgid "Pipeline|Failed to retrieve CI/CD variables."
 msgstr ""
 
 msgid "Pipeline|File"
@@ -67159,9 +67141,6 @@ msgstr ""
 msgid "There was an error importing the Jira project."
 msgstr ""
 
-msgid "There was an error loading more labels"
-msgstr ""
-
 msgid "There was an error loading related feature flags"
 msgstr ""
 
@@ -67259,9 +67238,6 @@ msgid "Things to be aware of before transferring:"
 msgstr ""
 
 msgid "Third Party Advisory Link"
-msgstr ""
-
-msgid "This %{issuable} belongs to an archived project and is read-only."
 msgstr ""
 
 msgid "This %{issuable} is hidden because its author has been banned."

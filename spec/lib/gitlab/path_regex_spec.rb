@@ -602,6 +602,24 @@ RSpec.describe Gitlab::PathRegex do
     end
   end
 
+  describe '.oci_tag_or_digest_regex', feature_category: :virtual_registry do
+    subject { /\A(?:#{described_class.oci_tag_or_digest_regex.source})\z/ }
+
+    it { is_expected.to match('latest') }
+    it { is_expected.to match('v1.2.3') }
+    it { is_expected.to match('sha256:' + ('a' * 64)) }
+    it { is_expected.not_to match('-invalid') }
+    it { is_expected.not_to match('a' * 129) }
+  end
+
+  describe '.oci_blob_digest_regex', feature_category: :virtual_registry do
+    subject { described_class.oci_blob_digest_regex }
+
+    it { is_expected.to match('sha256:' + ('a' * 64)) }
+    it { is_expected.to match('custom:abc123') }
+    it { is_expected.not_to match('invalid') }
+  end
+
   describe '.dependency_proxy_route_regex' do
     subject { described_class.dependency_proxy_route_regex }
 

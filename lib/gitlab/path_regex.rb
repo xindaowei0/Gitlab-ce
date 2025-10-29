@@ -292,6 +292,24 @@ module Gitlab
       @dependency_proxy_route_regex ||= %r{\A/v2/#{full_namespace_route_regex}/dependency_proxy/containers/#{container_image_regex}/(manifests|blobs)/#{container_image_blob_sha_regex}\z}
     end
 
+    def oci_tag_regex
+      @oci_tag_regex ||= /[a-zA-Z0-9_][a-zA-Z0-9._-]{0,127}/
+    end
+
+    def oci_digest_regex
+      @oci_digest_regex ||= /sha256:[a-f0-9]{64}/
+    end
+
+    # https://github.com/opencontainers/distribution-spec/blob/main/spec.md#pulling-manifests
+    def oci_tag_or_digest_regex
+      @oci_tag_or_digest_regex ||= /#{oci_tag_regex.source}|#{oci_digest_regex.source}/
+    end
+
+    # https://github.com/opencontainers/distribution-spec/blob/main/spec.md#pulling-blobs
+    def oci_blob_digest_regex
+      @oci_blob_digest_regex ||= /#{oci_digest_regex.source}|[a-zA-Z0-9][a-zA-Z0-9+.-]*:[a-zA-Z0-9]+/
+    end
+
     private
 
     def personal_snippet_path_regex

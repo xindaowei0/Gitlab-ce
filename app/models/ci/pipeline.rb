@@ -874,14 +874,13 @@ module Ci
     end
 
     def number_of_warnings
-      BatchLoader.for([id, partition_id]).batch(default_value: 0) do |items, loader|
-        ::CommitStatus
-          .where([:commit_id, :partition_id] => items)
+      BatchLoader.for(id).batch(default_value: 0) do |pipeline_ids, loader|
+        ::CommitStatus.where(commit_id: pipeline_ids)
           .latest
           .failed_but_allowed
-          .group(:commit_id, :partition_id)
+          .group(:commit_id)
           .count
-          .each { |item, amount| loader.call(item, amount) }
+          .each { |id, amount| loader.call(id, amount) }
       end
     end
 
