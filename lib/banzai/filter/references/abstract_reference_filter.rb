@@ -230,12 +230,9 @@ module Banzai
 
               content = context[:link_text] || link_content || object_link_text(object, matches)
 
-              link = write_opening_tag("a", {
-                "href" => url,
-                "title" => title,
-                "class" => klass,
-                **data
-              }) << content.to_s << "</a>"
+              link = %(<a href="#{url}" #{data}
+                          title="#{escape_once(title)}"
+                          class="#{klass}">#{content}</a>)
 
               wrap_link(link, object)
             else
@@ -259,7 +256,7 @@ module Banzai
                       end
 
           {
-            original: text,
+            original: escape_html_entities(text),
             link: link_content,
             link_reference: link_reference,
             object_sym => object.id

@@ -464,7 +464,7 @@ class Project < ApplicationRecord
   has_many :runner_projects, class_name: 'Ci::RunnerProject', inverse_of: :project
   has_many :runners, through: :runner_projects, source: :runner, class_name: 'Ci::Runner'
   has_many :variables, class_name: 'Ci::Variable'
-  has_many :triggers, -> { not_expired }, class_name: 'Ci::Trigger'
+  has_many :triggers, ->(project) { Feature.enabled?(:trigger_token_expiration, project) ? not_expired : self }, class_name: 'Ci::Trigger'
   has_many :secure_files, class_name: 'Ci::SecureFile', dependent: :restrict_with_error
   has_many :environments
   has_many :environments_for_dashboard, -> { from(with_rank.unfoldered.available, :environments).where('rank <= 3') }, class_name: 'Environment'
@@ -1015,7 +1015,7 @@ class Project < ApplicationRecord
   end
 
   def self.with_web_entity_associations
-    preload(:project_feature, :route, :creator, group: :parent, namespace: [:route, :owner, :namespace_settings, :namespace_settings_with_ancestors_inherited_settings])
+    preload(:project_feature, :route, :creator, group: :parent, namespace: [:route, :owner])
   end
 
   def self.with_slack_application_disabled
@@ -1305,14 +1305,6 @@ class Project < ApplicationRecord
 
     def project_namespace_for(id:)
       find_by(id: id)&.project_namespace
-    end
-
-    def group_by_namespace_traversal_ids(project_batch)
-      by_ids(project_batch)
-        .with_namespace
-        .pluck(:id, 'namespaces.traversal_ids')
-        .group_by(&:last)
-        .transform_values { |projects| projects.map(&:first) }
     end
   end
 
@@ -2082,7 +2074,12 @@ class Project < ApplicationRecord
 
   # rubocop: disable CodeReuse/ServiceClass
   def create_labels
-    Label.templates.for_organization(organization).each do |label|
+    label_scope = Label.templates
+    if Feature.enabled?(:template_labels_scoped_by_org, :instance)
+      label_scope = label_scope.for_organization(organization)
+    end
+
+    label_scope.each do |label|
       # slice on column_names to ensure an added DB column will not break a mixed deployment
       params = label.attributes
                     .slice(*Label.column_names)
@@ -2570,6 +2567,8 @@ class Project < ApplicationRecord
     return true unless group || namespace
     return level <= group.visibility_level if group
 
+    return true unless Feature.enabled?(:user_namespace_allowed_visibility, namespace)
+
     level <= namespace.visibility_level
   end
 
@@ -3016,10 +3015,8 @@ class Project < ApplicationRecord
     super && !self_deletion_scheduled?
   end
 
-  alias_method :self_archived?, :archived
-
   def self_or_ancestors_archived?
-    self_archived? || namespace.self_or_ancestors_archived?
+    archived? || namespace.self_or_ancestors_archived?
   end
 
   def ancestors_archived?
@@ -3492,12 +3489,12 @@ class Project < ApplicationRecord
     self_deletion_in_progress? || hidden?
   end
 
-  def work_items_beta_feature_flag_enabled?
-    group&.work_items_beta_feature_flag_enabled? || Feature.enabled?(:work_items_beta, type: :beta)
+  def work_items_feature_flag_enabled?
+    group&.work_items_feature_flag_enabled? || Feature.enabled?(:work_items, self)
   end
 
-  def work_item_tasks_on_boards_feature_flag_enabled?
-    group&.work_item_tasks_on_boards_feature_flag_enabled? || Feature.enabled?(:work_item_tasks_on_boards, type: :wip)
+  def work_items_beta_feature_flag_enabled?
+    group&.work_items_beta_feature_flag_enabled? || Feature.enabled?(:work_items_beta, type: :beta)
   end
 
   def work_items_alpha_feature_flag_enabled?
@@ -3514,12 +3511,6 @@ class Project < ApplicationRecord
 
   def allow_iframes_in_markdown_feature_flag_enabled?
     group&.allow_iframes_in_markdown_feature_flag_enabled? || Feature.enabled?(:allow_iframes_in_markdown, self, type: :wip)
-  end
-
-  def work_items_consolidated_list_enabled?
-    # work_item_planning_view is the feature flag used to determine whether the consolidated list is enabled or not
-    # The global check is required for projects which do not have an associated group (i.e. from a user namespace)
-    group&.work_items_consolidated_list_enabled? || Feature.enabled?(:work_item_planning_view, type: :wip)
   end
 
   def enqueue_record_project_target_platforms
@@ -3788,12 +3779,7 @@ class Project < ApplicationRecord
   end
 
   def create_new_pool_repository
-    pool = PoolRepository.safe_find_or_create_by!(
-      shard: Shard.by_name(repository_storage),
-      source_project: self,
-      organization: organization
-    )
-
+    pool = PoolRepository.safe_find_or_create_by!(shard: Shard.by_name(repository_storage), source_project: self)
     update!(pool_repository: pool)
 
     pool.schedule unless pool.scheduled?

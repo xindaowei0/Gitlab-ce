@@ -10,7 +10,7 @@ module API
         end
 
         def invoke(current_user)
-          tools_hash = manager.list_tools
+          tools_hash = manager.tools
 
           tools = tools_hash.filter_map do |name, tool|
             next nil if exclude_tool?(name, current_user)
@@ -28,7 +28,7 @@ module API
         private
 
         def exclude_tool?(tool_name, current_user)
-          return Feature.disabled?(:code_snippet_search_graphqlapi, current_user) if tool_name == 'semantic_code_search'
+          return Feature.disabled?(:code_snippet_search_graphqlapi, current_user) if tool_name == 'get_code_context'
 
           false
         end

@@ -6,7 +6,6 @@ query mergeRequestId($projectPath: ID!, $iid: String!) {
       diffStatsSummary {
         fileCount
       }
-      commitCount
       preparedAt
     }
   }

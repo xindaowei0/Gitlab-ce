@@ -10,7 +10,7 @@ export default {
   inject: ['isIconOnly'],
   computed: {
     icon() {
-      return this.isIconOnly ? 'collapse-right' : 'collapse-left';
+      return 'sidebar';
     },
     text() {
       return this.isIconOnly
