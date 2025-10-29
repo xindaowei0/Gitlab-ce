@@ -1,0 +1,10 @@
+---
+name: database_capture
+description:
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/548606
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197240
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/571197
+milestone: '18.6'
+group: group::database frameworks
+type: ops
+default_enabled: false
