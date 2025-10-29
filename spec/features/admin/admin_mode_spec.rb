@@ -92,7 +92,10 @@ RSpec.describe 'Admin mode', :js, feature_category: :shared do
       context 'sidebar' do
         it 'shows admin dashboard link' do
           visit root_dashboard_path
-          expect(page).to have_link('Admin')
+
+          within '#super-sidebar' do
+            expect(page).to have_link('Admin')
+          end
         end
       end
 

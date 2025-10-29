@@ -45,6 +45,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to have_many(:value_streams) }
     it { is_expected.to have_many(:non_archived_projects).class_name('Project') }
     it { is_expected.to have_many(:bot_users).through(:bot_user_details).source(:user) }
+    it { is_expected.to have_one(:deletion_schedule).class_name('Namespaces::DeletionSchedule') }
 
     it do
       is_expected.to have_one(:namespace_settings_with_ancestors_inherited_settings)
@@ -856,6 +857,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:web_based_commit_signing_enabled?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled?).to(:namespace_settings) }
+    it { is_expected.to delegate_method(:deleting_user).to(:deletion_schedule) }
+    it { is_expected.to delegate_method(:marked_for_deletion_at).to(:deletion_schedule) }
 
     it do
       is_expected.to delegate_method(:prevent_sharing_groups_outside_hierarchy=).to(:namespace_settings)
@@ -1037,14 +1040,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
           expect(namespace.unarchive).to be false
         end
       end
-    end
-  end
-
-  describe '#self_archived?' do
-    let_it_be(:namespace) { create(:group) }
-
-    it 'is an alias of #archived?' do
-      expect(namespace.method(:self_archived?).original_name).to eq(:archived?)
     end
   end
 

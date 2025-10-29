@@ -1,0 +1,4 @@
+---
+name: disable_group_secrets_manager
+description: Grants the ability to disable secrets manager of a group.
+feature_category: secrets_management

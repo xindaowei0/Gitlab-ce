@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: uk\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-10-15 11:07\n"
+"PO-Revision-Date: 2025-10-13 06:12\n"
 
 msgid " %{start} to %{end}"
 msgstr " %{start} до %{end}"
@@ -2891,9 +2891,6 @@ msgstr ""
 msgid "AICatalog|Anyone in your organization can view and use agents unless you make it private. Private agents can only be viewed and run in their source project."
 msgstr ""
 
-msgid "AICatalog|Anyone in your organization can view and use flows unless you make it private. Private flows can only be viewed in their source project."
-msgstr ""
-
 msgid "AICatalog|Are you sure you want to delete agent %{name}?"
 msgstr ""
 
@@ -2936,10 +2933,10 @@ msgstr ""
 msgid "AICatalog|Choose a memorable name for your AI flow."
 msgstr ""
 
-msgid "AICatalog|Choose who can view and interact with this agent after it is published to the public AI Catalog."
+msgid "AICatalog|Choose who can view and interact with this agent after it is published to the public AI catalog."
 msgstr ""
 
-msgid "AICatalog|Choose who can view and interact with this flow after it is published to the public AI Catalog."
+msgid "AICatalog|Choose who can view and interact with this flow after it is published to the public AI catalog."
 msgstr ""
 
 msgid "AICatalog|Configuration"
@@ -3243,6 +3240,9 @@ msgid "AICatalog|Version"
 msgstr ""
 
 msgid "AICatalog|Visibility"
+msgstr ""
+
+msgid "AICatalog|Visibility level is required."
 msgstr ""
 
 msgid "AICatalog|You are an expert in [domain]. Your communication style is [style]. When helping users, you should always... Your key strengths include... You approach problems by..."
@@ -7711,6 +7711,9 @@ msgstr "Дозволяє проєктам відстежувати помилк�
 msgid "Almost there…"
 msgstr ""
 
+msgid "Alpha"
+msgstr ""
+
 msgid "Already blocked"
 msgstr "Вже заблоковано"
 
@@ -9639,9 +9642,6 @@ msgstr[2] ""
 msgstr[3] ""
 
 msgid "Artifacts|This artifact will be permanently deleted. Any reports generated from this artifact will be empty."
-msgstr ""
-
-msgid "Artifacts|Total artifacts count"
 msgstr ""
 
 msgid "Artifacts|Total artifacts size"
@@ -12799,9 +12799,6 @@ msgstr "Налаштувати CI/CD"
 
 msgid "CI/CD configuration file"
 msgstr "Файл конфігурації CI/CD"
-
-msgid "CI/CD is disabled for this project"
-msgstr ""
 
 msgid "CI/CD job token"
 msgstr ""
@@ -30210,9 +30207,6 @@ msgstr ""
 msgid "Geo|Missing on Primary!"
 msgstr ""
 
-msgid "Geo|Model ID"
-msgstr ""
-
 msgid "Geo|Model record: %{modelRecordId}"
 msgstr ""
 
@@ -30397,9 +30391,6 @@ msgid "Geo|Reverify all failed %{type}"
 msgstr ""
 
 msgid "Geo|Review replication status, and resynchronize and reverify items with the primary site."
-msgstr ""
-
-msgid "Geo|Review stored data and data health within your instance."
 msgstr ""
 
 msgid "Geo|Scheduled %{name} for %{actionName}."
@@ -31212,6 +31203,9 @@ msgstr "Ваш сайт сторінок ще не налаштовано. Пе�
 msgid "GitLabPages|Your project is configured for GitLab Pages and the pipeline is running…"
 msgstr ""
 
+msgid "GitPod"
+msgstr ""
+
 msgid "GitSetup|Global"
 msgstr ""
 
@@ -31401,20 +31395,23 @@ msgstr ""
 msgid "Gitlab Duo Core"
 msgstr ""
 
-msgid "Gitpod|Enable Ona integration"
+msgid "Gitpod"
+msgstr "Gitpod"
+
+msgid "Gitpod|Enable Gitpod integration"
+msgstr "Увімкнути інтеграцію Gitpod"
+
+msgid "Gitpod|Gitpod URL"
+msgstr "URL-адреса Gitpod"
+
+msgid "Gitpod|The URL to your Gitpod instance configured to read your GitLab projects, such as https://gitpod.example.com."
+msgstr "URL-адреса вашого інстанса Gitpod, налаштованого на читання ваших проєктів GitLab, наприклад https://gitpod.example.com."
+
+msgid "Gitpod|To use the integration, each user must also enable Gitpod on their GitLab account. %{help_link_start}How do I enable it?%{help_link_end}"
 msgstr ""
 
-msgid "Gitpod|Ona URL"
-msgstr ""
-
-msgid "Gitpod|The URL to your Ona instance configured to read your GitLab projects, such as https://ona.example.com."
-msgstr ""
-
-msgid "Gitpod|To use the integration, each user must also enable Ona on their GitLab account. %{help_link_start}How do I enable it?%{help_link_end}"
-msgstr ""
-
-msgid "Gitpod|https://ona.example.com"
-msgstr ""
+msgid "Gitpod|https://gitpod.example.com"
+msgstr "https://gitpod.example.com"
 
 msgid "Give feedback"
 msgstr ""
@@ -38885,19 +38882,10 @@ msgstr "Мітки без задач у цій ітерації:"
 msgid "Labels|%{spanStart}Promote label%{spanEnd} %{labelTitle} %{spanStart}to Group Label?%{spanEnd}"
 msgstr "%{spanStart}Підвищити мітку%{spanEnd} %{labelTitle} %{spanStart}до мітки групи?%{spanEnd}"
 
-msgid "Labels|An error occurred while archiving the label."
-msgstr ""
-
 msgid "Labels|Label actions"
 msgstr ""
 
 msgid "Labels|Label actions dropdown"
-msgstr ""
-
-msgid "Labels|Label archived."
-msgstr ""
-
-msgid "Labels|Label unarchived."
 msgstr ""
 
 msgid "Labels|Promote Label"
@@ -46405,9 +46393,6 @@ msgstr ""
 msgid "OnDemandScans|at"
 msgstr ""
 
-msgid "Ona"
-msgstr ""
-
 msgid "Onboarding|If you can't find your organization, request an invite from your company's GitLab administrator."
 msgstr ""
 
@@ -46577,8 +46562,8 @@ msgstr "Відкрити помилки"
 msgid "Open evidence JSON in new tab"
 msgstr ""
 
-msgid "Open in Ona"
-msgstr ""
+msgid "Open in Gitpod"
+msgstr "Відкрити у Gitpod"
 
 msgid "Open in Web IDE"
 msgstr "Відкрити у Web IDE"
@@ -50334,8 +50319,8 @@ msgstr ""
 msgid "Preferences|Enable %{link_start}Code Suggestions%{link_end} for the following groups.%{br_tag}Only groups that have purchased the Code Suggestion add-on and have available seats are listed here.%{br_tag} If you were expecting to see a group and it is missing from the list, please contact the group owner."
 msgstr "Увімкнути %{link_start}Рекомендації щодо коду%{link_end} для наступних груп.%{br_tag}Тільки групи, які придбали доповнення Рекомендації щодо коду і мають вільні місця, перераховані тут. %{br_tag} Якщо ви очікували побачити групу і вона відсутня у списку, будь ласка, зв'яжіться з власником групи."
 
-msgid "Preferences|Enable Ona integration"
-msgstr ""
+msgid "Preferences|Enable Gitpod integration"
+msgstr "Увімкнути інтеграцію з Gitpod"
 
 msgid "Preferences|Enable default text editor"
 msgstr ""
@@ -50366,6 +50351,9 @@ msgstr "Не вдалося зберегти налаштування."
 
 msgid "Preferences|For example: 30 minutes ago."
 msgstr "Наприклад: 30 хвилин тому."
+
+msgid "Preferences|Gitpod"
+msgstr "Gitpod"
 
 msgid "Preferences|Homepage"
 msgstr "Домашня сторінка"
@@ -50398,9 +50386,6 @@ msgid "Preferences|Must be a number between %{min} and %{max}"
 msgstr "Повинно бути числом від %{min} до %{max}"
 
 msgid "Preferences|Navigation"
-msgstr ""
-
-msgid "Preferences|Ona"
 msgstr ""
 
 msgid "Preferences|Preview"
@@ -58483,9 +58468,6 @@ msgstr ""
 msgid "Scheduled to merge this merge request (%{strategy})."
 msgstr ""
 
-msgid "ScheduledJob|delayed manual action (%{remainingTime})"
-msgstr ""
-
 msgid "Schedules"
 msgstr "Розклади"
 
@@ -58948,22 +58930,10 @@ msgstr ""
 msgid "SecretRotation|Rotation reminder: This secret needs to be updated soon."
 msgstr ""
 
-msgid "SecretRotation|Secret overdue for rotation"
-msgstr ""
-
 msgid "SecretRotation|Secret rotation reminder"
 msgstr ""
 
 msgid "SecretRotation|Some secrets require your attention"
-msgstr ""
-
-msgid "SecretRotation|This field must be a number greater than or equal to 7."
-msgstr ""
-
-msgid "SecretRotation|This secret has not been rotated after the configured rotation reminder interval."
-msgstr ""
-
-msgid "SecretRotation|Update this secret by %{date} to maintain security."
 msgstr ""
 
 msgid "SecretRotation|You can %{secret_link_start}update the secret%{secret_link_end} in your project settings."
@@ -62167,7 +62137,7 @@ msgstr ""
 msgid "SecurityReports|Tool"
 msgstr "Інструмент"
 
-msgid "SecurityReports|Total count of %{boldStart}open%{boldEnd} %{severity} vulnerabilities. Click View to see these vulnerabilities in the vulnerability report."
+msgid "SecurityReports|Total count of %{severity} vulnerabilities. Click View to see these vulnerabilities in the vulnerability report."
 msgstr ""
 
 msgid "SecurityReports|Unable to add %{invalidProjectsMessage}: %{errorMessage}"
@@ -70098,9 +70068,6 @@ msgstr "Перенесення невдале: %{error_message}"
 msgid "TransferGroup|You don't have enough permissions."
 msgstr "У вас недостатньо прав."
 
-msgid "TransferOrganization|Cannot transfer users to a different organization if all users do not belong to the same organization as the top-level group."
-msgstr ""
-
 msgid "TransferOrganization|Group is already in the target organization."
 msgstr ""
 
@@ -72596,8 +72563,8 @@ msgstr "Користувачі"
 msgid "Users API rate limits"
 msgstr ""
 
-msgid "Users can launch a development environment from a GitLab browser tab when the %{linkStart}Ona%{linkEnd} integration is enabled."
-msgstr ""
+msgid "Users can launch a development environment from a GitLab browser tab when the %{linkStart}Gitpod%{linkEnd} integration is enabled."
+msgstr "Користувачі можуть запускати середовище розробки з вкладки браузера GitLab, якщо увімкнено інтеграцію %{linkStart}Gitpod%{linkEnd}."
 
 msgid "Users can reactivate their account by signing in. %{link_start}Learn more%{link_end}."
 msgstr ""
@@ -73351,9 +73318,6 @@ msgstr ""
 msgid "VirtualRegistry|Description (optional)"
 msgstr ""
 
-msgid "VirtualRegistry|Disabling removes access. Existing registries are preserved and available again when re-enabled."
-msgstr ""
-
 msgid "VirtualRegistry|Edit registry"
 msgstr ""
 
@@ -73361,9 +73325,6 @@ msgid "VirtualRegistry|Edit upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Edit upstream %{name}"
-msgstr ""
-
-msgid "VirtualRegistry|Enable Virtual Registry"
 msgstr ""
 
 msgid "VirtualRegistry|Enter a personal access token for GitLab-hosted upstreams."
@@ -73412,9 +73373,6 @@ msgid "VirtualRegistry|Get started with virtual registries"
 msgstr ""
 
 msgid "VirtualRegistry|Link existing upstream"
-msgstr ""
-
-msgid "VirtualRegistry|Manage packages across multiple sources and streamline development workflows using virtual registries."
 msgstr ""
 
 msgid "VirtualRegistry|Manage packages across multiple sources and streamline development workflows. %{learn_more_link}"
@@ -73580,13 +73538,7 @@ msgstr ""
 msgid "VirtualRegistry|View registries"
 msgstr ""
 
-msgid "VirtualRegistry|Virtual Registry"
-msgstr ""
-
 msgid "VirtualRegistry|Virtual registry"
-msgstr ""
-
-msgid "VirtualRegistry|When you enable this feature, you accept the %{linkStart}GitLab Testing Agreement.%{linkEnd}"
 msgstr ""
 
 msgid "VirtualRegistry|You are about to delete this upstream used by %{count} registry:"

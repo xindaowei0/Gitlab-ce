@@ -1150,10 +1150,6 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:work_items_beta, type: :beta)
   end
 
-  def work_item_tasks_on_boards_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_tasks_on_boards, type: :wip)
-  end
-
   def work_items_alpha_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:work_items_alpha)
   end
@@ -1172,11 +1168,6 @@ class Group < Namespace
 
   def allow_iframes_in_markdown_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:allow_iframes_in_markdown, type: :wip)
-  end
-
-  def work_items_consolidated_list_enabled?
-    # work_item_planning_view is the feature flag used to determine whether the consolidated list is enabled or not
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_planning_view, type: :wip)
   end
 
   # overriden in EE

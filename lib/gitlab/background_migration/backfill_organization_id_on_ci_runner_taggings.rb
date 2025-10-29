@@ -4,7 +4,7 @@ module Gitlab
   module BackgroundMigration
     class BackfillOrganizationIdOnCiRunnerTaggings < BatchedMigrationJob
       operation_name :backfill_organization_id_on_ci_runner_taggings
-      feature_category :runner_core
+      feature_category :runner
 
       DEFAULT_ORG_ID = 1
 

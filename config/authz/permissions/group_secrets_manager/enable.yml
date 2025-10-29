@@ -1,0 +1,4 @@
+---
+name: enable_group_secrets_manager
+description: Grants the ability to enable secrets manager for a group.
+feature_category: secrets_management
