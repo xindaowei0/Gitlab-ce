@@ -2,7 +2,6 @@
 stage: GitLab Delivery
 group: Operate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Deploy and scale a GitLab Self-Managed instance for up to 10,000 users or 200 RPS with high availability, database replication, and infrastructure sizing.
 title: 'Reference architecture: Up to 200 RPS or 10,000 users'
 ---
 
@@ -1207,8 +1206,8 @@ designated the primary, and failover occurs automatically if the primary node go
 
 {{< alert type="warning" >}}
 
-Gitaly specifications are based on high percentiles of both usage patterns and repository sizes in good health.
-However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can significantly impact the performance of the environment and further adjustments may be required.
+**Gitaly specifications are based on high percentiles of both usage patterns and repository sizes in good health**.
+**However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can significantly impact the performance of the environment and further adjustments may be required**.
 If you believe this applies to you, contact us for additional guidance as required.
 
 {{< /alert >}}
@@ -1554,8 +1553,8 @@ requirements that are dependent on data and load.
 
 {{< alert type="warning" >}}
 
-Gitaly specifications are based on high percentiles of both usage patterns and repository sizes in good health.
-However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can significantly impact the performance of the environment and further adjustments may be required.
+**Gitaly specifications are based on high percentiles of both usage patterns and repository sizes in good health**.
+**However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can significantly impact the performance of the environment and further adjustments may be required**.
 If you believe this applies to you, contact us for additional guidance as required.
 
 {{< /alert >}}

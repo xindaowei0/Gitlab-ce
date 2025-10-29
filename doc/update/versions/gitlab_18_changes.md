@@ -31,17 +31,11 @@ required upgrade stops occur at versions:
 - `18.8`
 - `18.11`
 
-## Issues to be aware of when upgrading from 17.11
+## Issues to be aware of when upgrading from 16.11
 
 - [PostgreSQL 14 is not supported starting from GitLab 18](../deprecations.md#postgresql-14-and-15-no-longer-supported). Upgrade PostgreSQL to at least version 16.8 before upgrading to GitLab 18.0 or later.
 
-  {{< alert type="warning" >}}
-
-  Automatic database version upgrades only apply to single node instances when using the Linux package.
-  In all other cases, like Geo instances, PostgreSQL with high availability using the
-  Linux package, or using an external PostgreSQL database (like Amazon RDS), you must upgrade PostgreSQL manually. See [upgrading a Geo instance](https://docs.gitlab.com/omnibus/settings/database.html#upgrading-a-geo-instance) for detailed steps.
-
-  {{< /alert >}}
+## Issues to be aware of when upgrading from 17.11
 
 - From September 29th, 2025 Bitnami will stop providing tagged PostgreSQL and Redis images. If you deploy GitLab 17.11 or earlier using the
   GitLab chart with bundled Redis or Postgres, you must manually update your values to use the legacy repository to prevent unexpected
@@ -74,19 +68,6 @@ required upgrade stops occur at versions:
   For most instances the migration should not take longer than 2 minutes, but for some larger instances,
   it could take up to 10 minutes.
   Please be patient and don't interrupt the migration process.
-
-- NGINX routing changes introduced in GitLab 18.5.0 can cause services to become inaccessible when using non-matching hostnames such as `localhost` or alternative domain names.
-  This issue causes:
- 
-  - Health check endpoints such as `/-/health` to return `404` errors instead of proper responses.
-  - GitLab web interface showing `404` error pages when accessed with hostnames other than the configured FQDN.
-  - GitLab Pages potentially receiving traffic intended for other services.
-  - Problems with any requests using alternative hostnames that previously worked.
-
-  This issue is resolved in the Linux package by [merge request 8805](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/8805), and the fix will be 
-  available in GitLab 18.5.2 and 18.6.0.
-
-  Git operations such clone, push, and pull are unaffected by this issue.
 
 ## 18.4.2
 
@@ -131,8 +112,6 @@ GitLab Duo seats nightly when LDAP is enabled. This was fixed in GitLab 18.4.0 a
 ## 18.1.0
 
 - Elasticsearch indexing might fail with `strict_dynamic_mapping_exception` errors for Elasticsearch version 7. To resolve, see the "Possible fixes" section in [issue 566413](https://gitlab.com/gitlab-org/gitlab/-/issues/566413).
-- GitLab versions 18.1.0 and 18.1.1 show errors in PostgreSQL logs such as `ERROR:  relation "ci_job_artifacts" does not exist at ...`. 
-  These errors in the logs can be safely ignored but could trigger monitoring alerts, including on Geo sites. To resolve this issue, update to GitLab 18.1.2 or later.
 
 ### Geo installations 18.1.0
 

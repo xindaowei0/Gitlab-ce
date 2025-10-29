@@ -272,7 +272,6 @@ For more information, see the [Custom rules in GitLab Duo Agentic Chat blog](htt
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19251) in GitLab 18.4 as a [beta](../../policy/development_stages_support.md#beta) feature with a [flag](../../administration/feature_flags/_index.md) called `ai_user_model_switching`. Disabled by default.
-- [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/560319) in GitLab 18.4.
 
 {{< /history >}}
 
@@ -317,13 +316,13 @@ When you use Chat in a project in the GitLab UI, you can select a specific agent
 
 Prerequisites:
 
-- You must [enable an agent in your project](../duo_agent_platform/agents/_index.md#enable-an-agent)
-  from the AI Catalog.
+- You must [add an agent to your project](../duo_agent_platform/agents/_index.md#add-an-agent-to-a-project)
+  from the AI catalog.
 
 To select an agent:
 
 1. In the GitLab UI, open GitLab Duo Chat.
-1. In the upper-right corner of the drawer, select **New chat** ({{< icon name="duo-chat-new" >}}).
+1. In the upper-right corner of the drawer, select **New chat**.
 1. In the dropdown list, select a custom agent. If you have not set up any custom
    agents, there is no dropdown list, and Chat uses the default GitLab Duo agent.
 1. Enter your question and press <kbd>Enter</kbd> or select **Send**.
@@ -349,7 +348,7 @@ GitLab Duo Chat (Agentic) extends GitLab Duo Chat (Classic) capabilities with th
 - **Multi-source analysis**: Can combine information from multiple sources to
   provide more complete answers to complex questions. You can use [Model Context Protocol](../gitlab_duo/model_context_protocol/_index.md) to connect GitLab Duo Chat (Agentic) to
   external data sources and tools.
-- **Custom rules**: Conversations can follow any customized rules that you specify.
+- **Custom rules**: Conversations can follow any customised rules that you specify.
 - GitLab Duo Chat (Agentic) in the GitLab UI only - **Commit creation**: Can create and push commits.
 
 ### Chat feature comparison
