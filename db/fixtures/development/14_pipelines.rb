@@ -124,21 +124,22 @@ class Gitlab::Seeder::Pipelines # rubocop:disable Style/ClassAndModuleChildren
   def create_new_project
     admin = User.admins.first
 
-    namespace = FactoryBot.create(
-      :group,
-      :public,
+    namespace = Group.create!(
       name: "Repo Analytics Group #{suffix}",
-      path: "r-analytics-group-#{suffix}"
+      path: "r-analytics-group-#{suffix}",
+      visibility_level: Gitlab::VisibilityLevel::PUBLIC
     )
-    project = FactoryBot.create(
-      :project,
-      :public,
-      :repository,
+    project = Project.new(
       name: "Repo Analytics Project #{suffix}",
       path: "r-analytics-project-#{suffix}",
       creator: admin,
-      namespace: namespace
+      namespace: namespace,
+      visibility_level: Gitlab::VisibilityLevel::PUBLIC
     )
+
+    project.initialize_attributes
+    project.skip_create_repository = false
+    project.save!
 
     namespace.add_owner(admin)
     project.create_repository
@@ -286,7 +287,14 @@ class Gitlab::Seeder::Pipelines # rubocop:disable Style/ClassAndModuleChildren
   end
 
   def runners
-    @runners ||= FactoryBot.create_list(:ci_runner, 6)
+    @runners ||= Array.new(6) do
+      Ci::Runner.create!(
+        runner_type: :instance_type,
+        access_level: :not_protected,
+        run_untagged: true,
+        active: true
+      )
+    end
   end
 
   def job_attributes(pipeline, stage, opts)
