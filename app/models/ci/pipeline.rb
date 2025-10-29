@@ -874,14 +874,13 @@ module Ci
     end
 
     def number_of_warnings
-      BatchLoader.for([id, partition_id]).batch(default_value: 0) do |items, loader|
-        ::CommitStatus
-          .where([:commit_id, :partition_id] => items)
+      BatchLoader.for(id).batch(default_value: 0) do |pipeline_ids, loader|
+        ::CommitStatus.where(commit_id: pipeline_ids)
           .latest
           .failed_but_allowed
-          .group(:commit_id, :partition_id)
+          .group(:commit_id)
           .count
-          .each { |item, amount| loader.call(item, amount) }
+          .each { |id, amount| loader.call(id, amount) }
       end
     end
 
@@ -1012,7 +1011,7 @@ module Ci
           MergeRequest.where(id: merge_request_id)
         else
           MergeRequest.where(source_project_id: project_id, source_branch: ref)
-            .by_commit_sha(project, sha)
+            .by_commit_sha(sha)
         end
     end
 
@@ -1065,7 +1064,10 @@ module Ci
 
     def builds_in_self_and_project_descendants
       latest_pipelines = self_and_project_descendants.preload(:source_bridge)
-      latest_pipelines = latest_pipelines.reject { |pipeline| pipeline&.source_bridge&.retried? }
+
+      if Feature.enabled?(:show_child_reports_in_mr_page, project)
+        latest_pipelines = latest_pipelines.reject { |pipeline| pipeline&.source_bridge&.retried? }
+      end
 
       Ci::Build.in_partition(self).latest.where(pipeline: latest_pipelines)
     end
@@ -1260,19 +1262,35 @@ module Ci
     end
 
     def can_generate_codequality_reports?
-      complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:codequality))
+      if Feature.enabled?(:show_child_reports_in_mr_page, project)
+        complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:codequality))
+      else
+        complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
+      end
     end
 
     def test_report_summary
       strong_memoize(:test_report_summary) do
-        Gitlab::Ci::Reports::TestReportSummary.new(latest_builds_report_results_in_self_and_descendants)
+        if Feature.enabled?(:show_child_reports_in_mr_page, project)
+          Gitlab::Ci::Reports::TestReportSummary.new(latest_builds_report_results_in_self_and_descendants)
+        else
+          Gitlab::Ci::Reports::TestReportSummary.new(latest_builds_report_results)
+        end
       end
     end
 
     def test_reports
-      Gitlab::Ci::Reports::TestReport.new.tap do |test_reports|
-        latest_test_report_builds_in_self_and_project_descendants.find_each do |build|
-          build.collect_test_reports!(test_reports)
+      if Feature.enabled?(:show_child_reports_in_mr_page, project)
+        Gitlab::Ci::Reports::TestReport.new.tap do |test_reports|
+          latest_test_report_builds_in_self_and_project_descendants.find_each do |build|
+            build.collect_test_reports!(test_reports)
+          end
+        end
+      else
+        Gitlab::Ci::Reports::TestReport.new.tap do |test_reports|
+          latest_test_report_builds.find_each do |build|
+            build.collect_test_reports!(test_reports)
+          end
         end
       end
     end
@@ -1286,17 +1304,33 @@ module Ci
     end
 
     def codequality_reports
-      Gitlab::Ci::Reports::CodequalityReports.new.tap do |codequality_reports|
-        latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:codequality)).each do |build|
-          build.collect_codequality_reports!(codequality_reports)
+      if Feature.enabled?(:show_child_reports_in_mr_page, project)
+        Gitlab::Ci::Reports::CodequalityReports.new.tap do |codequality_reports|
+          latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:codequality)).each do |build|
+            build.collect_codequality_reports!(codequality_reports)
+          end
+        end
+      else
+        Gitlab::Ci::Reports::CodequalityReports.new.tap do |codequality_reports|
+          latest_report_builds(Ci::JobArtifact.of_report_type(:codequality)).each do |build|
+            build.collect_codequality_reports!(codequality_reports)
+          end
         end
       end
     end
 
     def terraform_reports
-      ::Gitlab::Ci::Reports::TerraformReports.new.tap do |terraform_reports|
-        latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(:terraform)).each do |build|
-          build.collect_terraform_reports!(terraform_reports)
+      if Feature.enabled?(:show_child_reports_in_mr_page, project)
+        ::Gitlab::Ci::Reports::TerraformReports.new.tap do |terraform_reports|
+          latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(:terraform)).each do |build|
+            build.collect_terraform_reports!(terraform_reports)
+          end
+        end
+      else
+        ::Gitlab::Ci::Reports::TerraformReports.new.tap do |terraform_reports|
+          latest_report_builds(::Ci::JobArtifact.of_report_type(:terraform)).each do |build|
+            build.collect_terraform_reports!(terraform_reports)
+          end
         end
       end
     end
@@ -1525,7 +1559,11 @@ module Ci
 
     def has_test_reports?
       strong_memoize(:has_test_reports) do
-        latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(:test)).exists?
+        if Feature.enabled?(:show_child_reports_in_mr_page, project)
+          latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(:test)).exists?
+        else
+          has_reports?(::Ci::JobArtifact.of_report_type(:test))
+        end
       end
     end
 

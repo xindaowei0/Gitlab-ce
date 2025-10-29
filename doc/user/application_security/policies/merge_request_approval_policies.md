@@ -205,14 +205,8 @@ the following sections and tables provide an alternative.
 {{< history >}}
 
 - The `approval_settings` fields were [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/418752) in GitLab 16.4 [with flags](../../../administration/feature_flags/_index.md) named `scan_result_policies_block_unprotecting_branches`, `scan_result_any_merge_request`, or `scan_result_policies_block_force_push`. See the `approval_settings` section below for more information.
-- The `enforcement_type` field was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202746) in GitLab 18.4 [with flag](../../../administration/feature_flags/_index.md) named `security_policy_approval_warn_mode`
+
 {{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag. For more information, see the history.
-
-{{< /alert >}}
 
 | Field               | Type               | Required | Possible values | Description                                              |
 |---------------------|--------------------|----------|-----------------|----------------------------------------------------------|
@@ -226,7 +220,6 @@ The availability of this feature is controlled by a feature flag. For more infor
 | `policy_scope`      | `object` of [`policy_scope`](_index.md#configure-the-policy-scope) | false |  | Defines the scope of the policy based on the projects, groups, or compliance framework labels you specify. |
 | `policy_tuning`     | `object`           | false    |                 | (Experimental) Settings that affect policy comparison logic.     |
 | `bypass_settings`   | `object`           | false    |                 | Settings that affect when certain branches, tokens, or accounts can bypass a policy .     |
-| `enforcement_type`  | `string`           | false    | `enforce`, `warn` | Defines how the policy is enforced. The default value (if not specified) is `enforce`, which blocks merge requests when violations are detected. The value `warn` allows merge requests to proceed but shows warnings and bot comments. |
 
 ## `scan_finding` rule type
 
@@ -442,65 +435,7 @@ the bot message is sent as long as at least one of those policies has the `send_
 
 {{< /history >}}
 
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag. For more information, see the history.
-
-{{< /alert >}}
-
-Warn mode allows security teams to test and validate the impact of security policies before applying full enforcement, reducing developer friction when applying new security policies. When a policy is configured with `enforcement_type: warn`, the merge request provides an option to bypass any merge request approval policy violations.
-
-When warn mode is enabled (`enforcement_type: warn`) and a merge request triggers a security policy violation, the policy enforcement is different in several ways:
-
-- Non-blocking validation: The policy generates informative bot comments listing the policy violations.
-- Optional approvals: Approvals are optional if the user bypasses the policy and provides the reasoning for the dismissal.
-- Enhanced auditing: After the merge request is merged with a bypassed security policy, audit events are created.
-- Vulnerability report integration: If a vulnerability was introduced by a merge request with a bypassed policy, the bypass details are visible in the vulnerability report.
-- Disabled approval settings: Approval setting overrides are not enforced.
-
-### Configuring warn mode
-
-To enable warn mode for a merge request approval policy, set the `enforcement_type` field to `warn`:
-
-```yaml
-approval_policy:
-  - name: Warn mode policy
-    description: ''
-    enabled: true
-    enforcement_type: warn
-    policy_scope:
-      projects:
-        excluding: []
-    rules:
-      - type: scan_finding
-        scanners:
-          - secret_detection
-        vulnerabilities_allowed: 0
-        severity_levels: []
-        vulnerability_states: []
-        branch_type: protected
-    actions:
-      - type: require_approval
-        approvals_required: 1
-        role_approvers:
-          - developer
-          - maintainer
-      - type: send_bot_message
-        enabled: true
-```
-
-### Supported rule types
-
-Warn mode supports the following rule types:
-
-- `scan_finding`: For security scan results
-- `any_merge_request`: For general merge request conditions
-
-{{< alert type="note" >}}
-
-The `license_finding` rule type is not supported with warn mode enforcement.
-
-{{< /alert >}}
+When warn mode is enabled and a merge request triggers a security policy that doesn't require any additional approvers, a bot comment is added to the merge request. The comment directs users to the policy for more information.
 
 ## `approval_settings`
 
@@ -742,7 +677,7 @@ With branch-based exceptions, you can configure merge request approval policies 
 
 {{< /history >}}
 
-With access token and service account exceptions, you can designate specific service accounts and access tokens that can bypass branch protections enforced by merge request approval policies when necessary. This approach enables automations that you trust to operate without manual approval while maintaining restrictions for human users. For example, trusted automations might include CI/CD pipelines, repository mirroring, and automated updates. Bypass events are fully audited to allow you to support your compliance and emergency access needs.
+With access token and service account exceptions, you can designate specific service accounts and access tokens that can bypass merge request approval policies when necessary. This approach enables automations that you trust to operate without manual approval while maintaining restrictions for human users. For example, trusted automations might include CI/CD pipelines, repository mirroring, and automated updates. Bypass events are fully audited to allow you to support your compliance and emergency access needs.
 
 | Field | Type    | Required | Description                                    |
 |-------|---------|----------|------------------------------------------------|
@@ -752,8 +687,7 @@ With access token and service account exceptions, you can designate specific ser
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18114) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `security_policies_bypass_options_group_roles`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/551920) in GitLab 18.6. Feature flag `security_policies_bypass_options_group_roles` removed.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18114) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `security_policies_bypass_options_group_roles`.
 
 {{< /history >}}
 
@@ -848,34 +782,14 @@ approval_policy:
     role_approvers:
     - owner
     - 1002816 # Example custom role identifier called "AppSec Engineer"
-- name: critical vulnerability CS approvals
-  description: high/critical severity level only for SAST scanning
-  enabled: true
-  enforcement_type: warn
-  rules:
-  - type: scan_finding
-    branch_type: default
-    scanners:
-    - sast
-    vulnerabilities_allowed: 0
-    severity_levels:
-    - critical
-    - high
-    vulnerability_states: []
-  actions:
-  - type: require_approval
-    approvals_required: 1
-    role_approvers:
-    - maintainer
 ```
 
 In this example:
 
 - Every MR that contains new `critical` vulnerabilities identified by container scanning requires
   one approval from `alberto.dare`.
-- Every merge request that contains more than one preexisting `low` or `unknown` vulnerability older than 30 days identified by
+- Every MR that contains more than one preexisting `low` or `unknown` vulnerability older than 30 days identified by
   container scanning requires one approval from either a project member with the Owner role or a user with the custom role `AppSec Engineer`.
-- Every merge request that contains new `critical` or `high` severity vulnerabilities, identified by SAST scanning, triggers the warn mode policy. Warn mode generates a bot comment and blocks the merge request. A developer can then bypass the policy violation. Optionally, a maintainer can also approve the merge request.
 
 ## Example for Merge Request Approval Policy editor
 
@@ -963,7 +877,7 @@ Lock file tampering, for example, is outside of the scope of security policy man
 
 ![Evaluating scan result findings](img/scan_results_evaluation_white-bg_v16_8.png)
 
-### Filter out policy violations with the attributes **Fix Available** or **False Positive**
+### Filter out policy violations with the attributes "Fix Available" or "False Positive"
 
 To avoid unnecessary approval requirements, these additional filters help ensure you only block MRs on the most actionable findings.
 
@@ -994,36 +908,6 @@ merge request is updated, but not immediately when the vulnerability state chang
 
 To reflect vulnerability state changes in the policies immediately
 manually run the pipeline or push a new commit to the merge request.
-
-## Understanding security widget and policy bot discrepancies
-
-You may notice inconsistencies between what the merge request security widget displays and what the security bot comments indicate regarding vulnerabilities. These features use different data sources and comparison methods for security findings, which can result in differences in what they display.
-
-Data sources:
-
-- **Merge request security widget**: Compares results from the latest source branch pipeline with vulnerabilities previously stored in the database for the default branch.
-- **Security Bot (and approval policy logic)**: Compares results between actual pipeline artifacts, specifically between the latest successful target branch pipeline and the latest successful source branch pipeline.
-
-### Common scenarios where inconsistencies occur
-
-The difference in data sources can lead to inconsistent behavior in several scenarios.
-
-#### Missing or failed security scans in target branch
-
-When the latest pipeline on your target branch fails to run security scans properly (for example, due to a misconfiguration or job failures), the security bot might report new findings and require approval as a precautionary measure because it cannot compare results effectively. Meanwhile, the security widget might show no new vulnerabilities because it uses previously stored vulnerability data.
-
-#### Changes in target branch between comparisons
-
-If there are multiple commits on the target branch that change the security profile between when the widget makes its comparison and when the bot makes its comparison, results can differ.
-
-### Best practices for consistent results
-
-To minimize confusion when using these security features:
-
-- Ensure complete pipeline execution: Make sure security scans complete successfully on both source and target branches.
-- Maintain consistent CI/CD configuration: Avoid removing or breaking security scan configurations in your pipeline.
-- For new projects: Run a security scan on the default branch before creating merge requests to establish baseline vulnerability data.
-- Consider using scan execution policies: When combined with merge request approval policies, they help ensure security scans always run where needed.
 
 ## Troubleshooting
 

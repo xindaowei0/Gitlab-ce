@@ -18,8 +18,7 @@ title: Linear
 
 {{< /history >}}
 
-You can use [Linear](https://linear.app/) as an
-[external issue tracker](../../../integration/external-issue-tracker.md).
+You can use [Linear](https://linear.app/) as an external issue tracker.
 To enable the Linear integration in a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
