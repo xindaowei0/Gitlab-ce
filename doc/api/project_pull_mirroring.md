@@ -3,7 +3,6 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Pull mirroring API
-description: Manage pull mirroring for projects. View mirror details, configure mirroring settings, and start mirror updates.
 ---
 
 {{< details >}}
@@ -13,7 +12,7 @@ description: Manage pull mirroring for projects. View mirror details, configure 
 
 {{< /details >}}
 
-Use this API to manage project [pull mirroring](../user/project/repository/mirror/pull.md).
+Use the pull mirroring API to manage a project's [pull mirroring](../user/project/repository/mirror/pull.md).
 
 ## Get a project's pull mirror details
 

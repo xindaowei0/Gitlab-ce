@@ -76,7 +76,17 @@ export default {
       'diffLines',
     ]),
     ...mapState(useMrNotes, ['isLoggedIn']),
-    ...mapState(useNotes, ['noteableData', 'noteableType', 'selectedCommentPosition']),
+    ...mapState(useNotes, [
+      'noteableData',
+      'noteableType',
+      'getNoteableData',
+      'getNotesDataByProp',
+      'getUserData',
+      'selectedCommentPosition',
+    ]),
+    author() {
+      return this.getUserData;
+    },
     formData() {
       return {
         noteableData: this.noteableData,

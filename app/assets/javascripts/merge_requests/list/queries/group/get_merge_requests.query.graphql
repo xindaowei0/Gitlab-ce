@@ -28,8 +28,6 @@ query getGroupMergeRequests(
   $deployedAfter: Time
   $environmentName: String
   $subscribed: SubscriptionStatus
-  $mergedBefore: Time
-  $mergedAfter: Time
   $not: MergeRequestsResolverNegatedParams
   $beforeCursor: String
   $afterCursor: String
@@ -62,8 +60,6 @@ query getGroupMergeRequests(
       deployedAfter: $deployedAfter
       environmentName: $environmentName
       subscribed: $subscribed
-      mergedBefore: $mergedBefore
-      mergedAfter: $mergedAfter
       not: $not
       includeSubgroups: true
       before: $beforeCursor

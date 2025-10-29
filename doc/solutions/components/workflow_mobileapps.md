@@ -2,7 +2,6 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-description: Learn about the GitLab DevSecOps workflow for hybrid React Native mobile apps, including CI/CD setup, Snyk security scanning, Sauce Labs functional testing, and ServiceNow integration.
 title: DevSecOps Workflow - Mobile Apps
 ---
 
@@ -178,7 +177,7 @@ In order for the pipeline to communicate with ServiceNow, the webhook integratio
 The mobile app project pipeline includes several external configurations and components:
 
 - Local build configurations for iOS and Android
-- SAST (static application security testing) component
+- SAST (Static Application Security Testing) component
 - Auto-semversioning component
 - Dependency scanning
 - Snyk SAST scan component

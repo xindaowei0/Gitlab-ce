@@ -24,10 +24,8 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
 
     it { is_expected.to have_many(:users).through(:organization_users).inverse_of(:organizations) }
     it { is_expected.to have_many(:organization_users).inverse_of(:organization) }
-    it { is_expected.to have_many :pool_repositories }
     it { is_expected.to have_many :projects }
     it { is_expected.to have_many :snippets }
-    it { is_expected.to have_many :snippet_repositories }
     it { is_expected.to have_many :topics }
   end
 
@@ -227,8 +225,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
     end
   end
 
-  it_behaves_like 'an isolatable', :organization
-
   describe '#owner_user_ids' do
     let_it_be(:organization_users) { create_list(:organization_user, 3, :owner, organization: organization) }
 
@@ -366,10 +362,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
 
   describe '#scoped_paths?' do
     it { expect(organization.scoped_paths?).to eq(true) }
-  end
-
-  describe '#root_path' do
-    it { expect(organization.root_path).to eq("/o/#{organization.path}") }
   end
 
   describe '#full_path' do
@@ -525,10 +517,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
 
     describe '#scoped_paths?' do
       it { expect(default_organization.scoped_paths?).to eq(false) }
-    end
-
-    describe '#root_path' do
-      it { expect(default_organization.root_path).to eq('/') }
     end
 
     describe '#full_path' do

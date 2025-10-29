@@ -45,8 +45,8 @@ You can also turn GitLab Duo Core (a subset of GitLab Duo features) on or off.
 - If you are an existing customer from GitLab 17.11 or earlier, you must turn on Web or IDE features to start using GitLab Duo Core.
 - If you are a new customer in GitLab 18.0 or later, GitLab Core is automatically turned on and no further action is needed.
 
-If you were an existing customer with a Premium or Ultimate subscription before May 15, 2025,
-when you upgrade to GitLab 18.0 or later, to use GitLab Duo Core, you must turn it on.
+If you were an existing user with a Premium or Ultimate subscription before May 15, 2025,
+when you upgrade to GitLab 18.0 or later, you must turn on GitLab Duo Core.
 
 ### On GitLab.com
 
@@ -110,8 +110,7 @@ To change GitLab Duo availability for the top-level group:
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Change configuration**.
 1. Under **GitLab Duo availability in this namespace**, select an option.
-1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
-   When turned on, agents execute in CI/CD pipelines and consume compute minutes.
+1. Select or clear the **Allow flow execution** checkbox.
 1. Select **Save changes**.
 
 GitLab Duo availability changes for all subgroups and projects.
@@ -128,8 +127,7 @@ To change GitLab Duo availability for a group or subgroup:
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo features**.
 1. Under **GitLab Duo availability in this group**, select an option.
-1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
-   When turned on, agents execute in CI/CD pipelines and consume compute minutes.
+1. Select or clear the **Allow flow execution** checkbox.
 1. Select **Save changes**.
 
 GitLab Duo availability changes for all subgroups and projects.
@@ -138,7 +136,7 @@ GitLab Duo availability changes for all subgroups and projects.
 
 Prerequisites:
 
-- You must have the Owner or Maintainer role for the project.
+- You must have the Owner role for the project.
 
 To change GitLab Duo availability for a project:
 
@@ -146,8 +144,7 @@ To change GitLab Duo availability for a project:
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo**.
 1. Turn the **Use AI-native features in this project** toggle on or off.
-1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
-   When turned on, agents execute in CI/CD pipelines and consume compute minutes.
+1. Turn the **Allow flow execution** toggle on or off.
 1. Select **Save changes**.
 
 ### On GitLab Self-Managed
@@ -167,8 +164,7 @@ To change GitLab Duo availability for the instance:
 1. Select **GitLab Duo**.
 1. Select **Change configuration**.
 1. Under **GitLab Duo availability in this instance**, select an option.
-1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
-   When turned on, agents execute in CI/CD pipelines and consume compute minutes.
+1. Select or clear the **Allow flow execution** checkbox.
 1. Select **Save changes**.
 
 GitLab Duo availability changes for the entire instance.
@@ -185,8 +181,7 @@ To change GitLab Duo availability for a group or subgroup:
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo features**.
 1. Under **GitLab Duo availability in this group**, select an option.
-1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
-   When turned on, agents execute in CI/CD pipelines and consume compute minutes.
+1. Select or clear the **Allow flow execution** checkbox.
 1. Select **Save changes**.
 
 GitLab Duo availability changes for all subgroups and projects.
@@ -195,7 +190,7 @@ GitLab Duo availability changes for all subgroups and projects.
 
 Prerequisites:
 
-- You must have the Owner or Maintainer role for the project.
+- You must have the Owner role for the project.
 
 To change GitLab Duo availability for a project:
 
@@ -203,8 +198,7 @@ To change GitLab Duo availability for a project:
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo**.
 1. Turn the **Use AI-native features in this project** toggle on or off.
-1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
-   When turned on, agents execute in CI/CD pipelines and consume compute minutes.
+1. Turn the **Allow flow execution** toggle on or off.
 1. Select **Save changes**.
 
 GitLab Duo availability changes for the project.
@@ -221,6 +215,27 @@ These features are subject to the [Testing Agreement](https://handbook.gitlab.co
 
 ### On GitLab.com
 
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab.com, GitLab Self-Managed
+
+{{< /details >}}
+
+{{< tabs >}}
+
+{{< tab title="In 17.4 and later" >}}
+
+In GitLab 17.4 and later, follow these instructions to
+turn on GitLab Duo experimental and beta features for your group on GitLab.com.
+
+{{< alert type="note" >}}
+
+In GitLab 17.4 to 17.6, you can change this setting for top-level groups only. (Subgroups do not have the required settings.)
+In GitLab 17.7 and later, the settings are available for all groups.
+
+{{< /alert >}}
+
 Prerequisites:
 
 - You must have the Owner role for the top-level group.
@@ -232,6 +247,23 @@ To turn on GitLab Duo experiment and beta features for a top-level group:
 1. Under **GitLab Duo** section, select **Change configuration**.
 1. Under **Feature preview**, select **Turn on experiment and beta GitLab Duo features**.
 1. Select **Save changes**.
+
+{{< /tab >}}
+
+{{< tab title="In 17.3 and earlier" >}}
+
+In GitLab 17.3 and earlier, follow these instructions to
+turn on GitLab Duo experimental and beta features for your group on GitLab.com.
+
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings** > **General**.
+1. Expand **Permissions and group features**.
+1. Under **GitLab Duo experiment and beta features**, select the **Use experiment and beta GitLab Duo features** checkbox.
+1. Select **Save changes**.
+
+{{< /tab >}}
+
+{{< /tabs >}}
 
 This setting [cascades to all projects](../project/merge_requests/approvals/settings.md#cascade-settings-from-the-instance-or-top-level-group)
 that belong to the group.
