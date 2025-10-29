@@ -323,7 +323,6 @@ class User < ApplicationRecord
 
   has_many :broadcast_message_dismissals, class_name: 'Users::BroadcastMessageDismissal'
 
-  has_many :lfs_file_locks, dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
   #
   # Validations
   #
@@ -1830,10 +1829,6 @@ class User < ApplicationRecord
       .with(ownerships_cte.to_arel)
       .from(owned_orgs_from_cte, :organizations)
       .where_exists(counts)
-  end
-
-  def has_multiple_organizations?
-    organization_users.many?
   end
 
   def can_leave_project?(project)

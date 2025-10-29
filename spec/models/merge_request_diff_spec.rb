@@ -1378,22 +1378,12 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
   end
 
   describe '#commit_shas' do
-    let_it_be(:project) { create(:project, :repository) }
-    let_it_be_with_refind(:diff_with_commits) do
-      create(:merge_request, source_project: project, target_project: project).merge_request_diff
+    it 'returns all commit SHAs using commits from the DB' do
+      expect(diff_with_commits.commit_shas).not_to be_empty
+      expect(diff_with_commits.commit_shas).to all(match(/\h{40}/))
     end
 
-    let_it_be(:shas_from_commits) do
-      diff_with_commits.merge_request.commits.map(&:sha)
-    end
-
-    shared_examples 'result with commit SHAs' do
-      it 'returns all commit SHAs using commits from the DB' do
-        expect(diff_with_commits.commit_shas).not_to be_empty
-        expect(diff_with_commits.commit_shas).to all(match(/\h{40}/))
-        expect(diff_with_commits.commit_shas).to eq(shas_from_commits)
-      end
-
+    shared_examples 'limited number of shas' do
       it 'returns limited number of shas' do
         expect(diff_with_commits.commit_shas(limit: 2).size).to eq(2)
         expect(diff_with_commits.commit_shas(limit: 100).size).to eq(29)
@@ -1401,20 +1391,8 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
       end
     end
 
-    shared_examples 'query count verification' do |expected_count: 1|
-      it 'executes limited number of queries' do
-        recorder = ActiveRecord::QueryRecorder.new do
-          diff_with_commits.commit_shas(limit: 10, **query_options)
-        end
-
-        # executes 2 extra queries for the feature flag check
-        # can be removed when cleaning-up `merge_request_diff_commits_dedup`
-        queries = recorder.log.reject do |q|
-          q.include?("SELECT \"merge_requests\"") || q.include?("SELECT \"projects\"")
-        end
-
-        expect(queries.count).to eq(expected_count)
-      end
+    context 'with limit attribute' do
+      it_behaves_like 'limited number of shas'
     end
 
     context 'with preloaded diff commits' do
@@ -1423,61 +1401,154 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
         diff_with_commits.merge_request_diff_commits.to_a
       end
 
-      it_behaves_like 'result with commit SHAs'
+      it_behaves_like 'limited number of shas'
 
-      context 'without preload_metadata' do
-        let(:query_options) { {} }
-
-        it_behaves_like 'query count verification', expected_count: 10
+      it 'triggers extra queries for fetching metadata' do
+        count = ActiveRecord::QueryRecorder.new { diff_with_commits.commit_shas(limit: 10) }.count
+        expect(count).to eq(10)
       end
 
-      context 'with preload_metadata enabled' do
-        let(:query_options) { { preload_metadata: true } }
+      context 'when `preload_metadata` is true' do
+        it 'triggers a single query to preload metadata' do
+          count = ActiveRecord::QueryRecorder.new do
+            diff_with_commits.commit_shas(limit: 10, preload_metadata: true)
+          end.count
 
-        it_behaves_like 'query count verification'
+          expect(count).to eq(1)
+        end
       end
     end
 
-    context 'when diff commits are not preloaded' do
-      let(:query_options) { {} }
+    context 'with merge_request_diff_commits_dedup feature flag' do
+      let_it_be(:project) { create(:project, :repository) }
+      let(:merge_request) { create(:merge_request, source_project: project, target_project: project) }
+      let(:mr_diff) { merge_request.merge_request_diff }
 
-      before do
-        allow(diff_with_commits.association(:merge_request_diff_commits)).to receive(:loaded?).and_return(false)
-      end
-
-      context 'when SHAs are available only in `merge_request_diff_commits` table' do
+      context 'when feature flag is enabled' do
         before do
-          diff_with_commits.merge_request_diff_commits.each do |commit|
-            commit.update!(merge_request_commits_metadata_id: nil)
-          end
+          stub_feature_flags(merge_request_diff_commits_dedup: true)
         end
 
-        it_behaves_like 'result with commit SHAs'
-        it_behaves_like 'query count verification'
-      end
+        it 'returns commit SHAs from merge_request_diff_commits' do
+          shas = mr_diff.commit_shas
 
-      context 'when SHAs are available across both tables' do
-        before do
-          diff_with_commits.merge_request_diff_commits.sample(10).each do |commit|
-            commit.update!(merge_request_commits_metadata_id: nil)
-          end
-
-          diff_with_commits.merge_request_diff_commits
-                           .where.not(merge_request_commits_metadata_id: nil)
-                           .update_all(sha: nil)
+          expect(shas).not_to be_empty
+          expect(shas).to all(match(/\h{40}/))
+          expect(shas.size).to eq(mr_diff.commits_count)
         end
 
-        it_behaves_like 'result with commit SHAs'
-        it_behaves_like 'query count verification'
+        it 'respects limit parameter' do
+          expect(mr_diff.commit_shas(limit: 3).size).to eq(3)
+        end
+
+        context 'with preloaded `merge_request_diff_commits` association' do
+          before do
+            # preload association
+            mr_diff.merge_request_diff_commits.to_a
+          end
+
+          it 'triggers a single query to preload commits metadata when `preload_metadata` is true' do
+            count = ActiveRecord::QueryRecorder.new { mr_diff.commit_shas(limit: 5, preload_metadata: true) }.count
+
+            expect(count).to eq(1)
+          end
+
+          it 'triggers a query per commit when `preload_metadata` is false' do
+            count = ActiveRecord::QueryRecorder.new { mr_diff.commit_shas(limit: 5, preload_metadata: false) }.count
+
+            expect(count).to eq(5)
+          end
+        end
       end
 
-      context 'when merge_request_diff_commits_dedup feature flag is disabled' do
+      context 'when feature flag is disabled' do
         before do
           stub_feature_flags(merge_request_diff_commits_dedup: false)
         end
 
-        it_behaves_like 'result with commit SHAs'
-        it_behaves_like 'query count verification'
+        it 'returns commit SHAs from merge_request_diff_commits' do
+          shas = mr_diff.commit_shas
+
+          expect(shas).not_to be_empty
+          expect(shas).to all(match(/\h{40}/))
+          expect(shas.size).to eq(mr_diff.commits_count)
+        end
+
+        it 'behaves consistently regardless of feature flag state' do
+          shas_with_flag_disabled = mr_diff.commit_shas
+
+          stub_feature_flags(merge_request_diff_commits_dedup: true)
+          mr_diff.reload
+          shas_with_flag_enabled = mr_diff.commit_shas
+
+          expect(shas_with_flag_disabled).to eq(shas_with_flag_enabled)
+        end
+      end
+    end
+
+    context 'with preload_metadata option' do
+      let_it_be(:project) { create(:project, :repository) }
+      let(:merge_request) { create(:merge_request, source_project: project, target_project: project) }
+      let(:mr_diff) { merge_request.merge_request_diff }
+
+      context 'when feature flag is enabled' do
+        it 'preloads merge_request_commits_metadata association' do
+          shas = mr_diff.commit_shas(preload_metadata: true)
+
+          expect(shas).not_to be_empty
+          expect(shas).to all(match(/\h{40}/))
+        end
+
+        it 'does not generate N+1 queries when accessing metadata' do
+          control_count = ActiveRecord::QueryRecorder.new do
+            commits = mr_diff.merge_request_diff_commits.limit(1)
+            mr_diff.send(:preload_metadata_for_commits, commits)
+            commits.first.merge_request_commits_metadata
+          end
+
+          expect do
+            commits = mr_diff.merge_request_diff_commits.limit(5)
+            mr_diff.send(:preload_metadata_for_commits, commits)
+            commits.each do |commit|
+              commit.merge_request_commits_metadata
+            end
+          end.not_to exceed_query_limit(control_count)
+        end
+
+        it 'works with limit parameter' do
+          shas = mr_diff.commit_shas(limit: 5, preload_metadata: true)
+
+          expect(shas.size).to eq(5)
+        end
+
+        it 'works when association is preloaded' do
+          # preload association
+          mr_diff.merge_request_diff_commits.to_a
+
+          shas = mr_diff.commit_shas(preload_metadata: true)
+
+          expect(shas).not_to be_empty
+          expect(shas).to all(match(/\h{40}/))
+        end
+      end
+
+      context 'when feature flag is disabled' do
+        before do
+          stub_feature_flags(merge_request_diff_commits_dedup: false)
+        end
+
+        it 'returns commit SHAs without preloading metadata' do
+          shas = mr_diff.commit_shas(preload_metadata: true)
+
+          expect(shas).not_to be_empty
+          expect(shas).to all(match(/\h{40}/))
+        end
+
+        it 'does not preload metadata' do
+          expect(mr_diff).not_to receive(:preload_metadata_for_commits)
+
+          mr_diff.commit_shas(preload_metadata: true)
+        end
       end
     end
   end
@@ -1538,100 +1609,37 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
   end
 
   describe '#includes_any_commits?' do
-    let_it_be(:project) { create(:project, :repository) }
-    let_it_be_with_refind(:merge_request_diff) do
-      create(:merge_request, source_project: project, target_project: project).merge_request_diff
-    end
-
-    let_it_be(:commits_metadata) { create(:merge_request_commits_metadata, project: project, sha: 'abc123') }
-
-    let_it_be(:diff_commit_with_metadata) do
-      create(:merge_request_diff_commit,
-        merge_request_diff: merge_request_diff,
-        merge_request_commits_metadata_id: commits_metadata.id,
-        relative_order: merge_request_diff.merge_request_diff_commits.count + 1,
-        sha: nil
-      )
-    end
-
-    let_it_be(:diff_commit_without_metadata) do
-      create(:merge_request_diff_commit,
-        merge_request_diff: merge_request_diff,
-        relative_order: merge_request_diff.merge_request_diff_commits.count + 1,
-        sha: 'def456'
-      )
-    end
-
     let(:non_existent_shas) do
       Array.new(30) { Digest::SHA1.hexdigest(SecureRandom.hex) }
     end
 
-    shared_examples 'merge request diff with commit shas' do
-      let(:args_with_existing_commits) { non_existent_shas + existing_shas }
+    subject { diff_with_commits }
 
-      it 'performs a separate request for each batch' do
-        stub_const('MergeRequestDiff::BATCH_SIZE', 5)
+    context 'processes the passed shas in batches' do
+      context 'number of existing commits is greater than batch size' do
+        it 'performs a separate request for each batch' do
+          stub_const('MergeRequestDiff::BATCH_SIZE', 5)
 
-        recorder = ActiveRecord::QueryRecorder.new do
-          merge_request_diff.includes_any_commits?(args_with_existing_commits)
+          commit_shas = subject.commit_shas
+
+          query_count = ActiveRecord::QueryRecorder.new do
+            subject.includes_any_commits?(non_existent_shas + commit_shas)
+          end.count
+
+          expect(query_count).to eq(7)
         end
-
-        metadata_queries = recorder.log.select do |q|
-          q.include?("SELECT 1 AS one FROM \"merge_request_commits_metadata\"")
-        end
-
-        commit_queries = recorder.log.select do |q|
-          q.include?("SELECT 1 AS one FROM \"merge_request_diff_commits\"")
-        end
-
-        expect(metadata_queries.count).to eq(expected_metadata_queries)
-        expect(commit_queries.count).to eq(expected_commit_queries)
-      end
-
-      it 'returns false if passed commits do not exist' do
-        expect(merge_request_diff.includes_any_commits?([])).to eq(false)
-        expect(merge_request_diff.includes_any_commits?([Gitlab::Git::SHA1_BLANK_SHA])).to eq(false)
-      end
-
-      it 'returns true if passed commits exists' do
-        expect(merge_request_diff.includes_any_commits?(args_with_existing_commits)).to eq(true)
       end
     end
 
-    context 'when SHA is present in `merge_request_diff_commits` table' do
-      let(:expected_metadata_queries) { 7 }
-      let(:expected_commit_queries) { 7 }
-      let(:existing_shas) { ['def456'] }
-
-      it_behaves_like 'merge request diff with commit shas'
+    it 'returns false if passed commits do not exist' do
+      expect(subject.includes_any_commits?([])).to eq(false)
+      expect(subject.includes_any_commits?([Gitlab::Git::SHA1_BLANK_SHA])).to eq(false)
     end
 
-    context 'when SHA is present in `merge_request_commits_metadata` table' do
-      let(:expected_metadata_queries) { 7 }
-      let(:expected_commit_queries) { 6 }
-      let(:existing_shas) { ['abc123'] }
+    it 'returns true if passed commits exists' do
+      args_with_existing_commits = non_existent_shas << subject.head_commit_sha
 
-      it_behaves_like 'merge request diff with commit shas'
-    end
-
-    context 'when `sha` data is present across both tables' do
-      let(:expected_metadata_queries) { 7 }
-      let(:expected_commit_queries) { 6 }
-      let(:existing_shas) { %w[abc123 def456] }
-
-      it_behaves_like 'merge request diff with commit shas'
-    end
-
-    context 'when merge_request_diff_commits_dedup feature flag is disabled' do
-      let(:existing_shas) { ['def456'] }
-      let(:expected_commit_queries) { 7 }
-      let(:expected_metadata_queries) { 0 }
-
-      before do
-        stub_feature_flags(merge_request_diff_commits_dedup: false)
-      end
-
-      it_behaves_like 'merge request diff with commit shas'
+      expect(subject.includes_any_commits?(args_with_existing_commits)).to eq(true)
     end
   end
 

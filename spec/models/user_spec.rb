@@ -281,8 +281,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to have_many(:issue_assignment_events).class_name('ResourceEvents::IssueAssignmentEvent') }
     it { is_expected.to have_many(:merge_request_assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent') }
     it { is_expected.to have_many(:early_access_program_tracking_events).class_name('EarlyAccessProgram::TrackingEvent') }
-    it { is_expected.to have_many(:protected_tag_create_access_levels).class_name('ProtectedTag::CreateAccessLevel').dependent(:delete_all) }
-    it { is_expected.to have_many(:lfs_file_locks).dependent(:delete_all) }
 
     describe '#triggers' do
       let_it_be_with_refind(:user) { create(:user) }
@@ -5595,27 +5593,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     subject { organization_owner.solo_owned_organizations }
 
     it_behaves_like 'resolves user solo-owned organizations'
-  end
-
-  describe '#has_multiple_organizations?' do
-    let_it_be(:organization) { create(:organization) }
-
-    context 'when user has multiple organizations' do
-      let_it_be(:organization_2) { create(:organization) }
-      let_it_be(:user) { create(:user, organizations: [organization, organization_2]) }
-
-      it 'returns true' do
-        expect(user.has_multiple_organizations?).to eq(true)
-      end
-    end
-
-    context 'when user has one organization' do
-      let_it_be(:user) { create(:user, organizations: [organization]) }
-
-      it 'returns false' do
-        expect(user.has_multiple_organizations?).to eq(false)
-      end
-    end
   end
 
   describe '#can_remove_self?' do

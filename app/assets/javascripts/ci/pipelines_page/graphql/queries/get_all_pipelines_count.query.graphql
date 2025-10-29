@@ -1,13 +1,7 @@
-query getAllPipelinesCount(
-  $fullPath: ID!
-  $source: String
-  $ref: String
-  $username: String
-  $status: PipelineStatusEnum
-) {
+query getAllPipelinesCount($fullPath: ID!) {
   project(fullPath: $fullPath) {
     id
-    pipelines(source: $source, ref: $ref, username: $username, status: $status) {
+    pipelines {
       count
     }
   }

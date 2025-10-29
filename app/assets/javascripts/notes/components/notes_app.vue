@@ -20,7 +20,6 @@ import { Mousetrap } from '~/lib/mousetrap';
 import { ISSUABLE_COMMENT_OR_REPLY, keysFor } from '~/behaviors/shortcuts/keybindings';
 import { CopyAsGFM } from '~/behaviors/markdown/copy_as_gfm';
 import { useNotes } from '~/notes/store/legacy_notes';
-import { querySelectionClosest } from '~/lib/utils/selection';
 import * as constants from '../constants';
 import eventHub from '../event_hub';
 import noteQuery from '../graphql/note.query.graphql';
@@ -249,7 +248,7 @@ export default {
     }
 
     eventHub.$on('notesApp.updateIssuableConfidentiality', this.setConfidentiality);
-    Mousetrap.bind(keysFor(ISSUABLE_COMMENT_OR_REPLY), this.quoteReply);
+    Mousetrap.bind(keysFor(ISSUABLE_COMMENT_OR_REPLY), (e) => this.quoteReply(e));
   },
   updated() {
     this.$nextTick(() => {
@@ -261,7 +260,7 @@ export default {
     eventHub.$off('notesApp.updateIssuableConfidentiality', this.setConfidentiality);
     eventHub.$off('noteFormStartReview', this.handleReviewTracking);
     eventHub.$off('noteFormAddToReview', this.handleReviewTracking);
-    Mousetrap.unbind(keysFor(ISSUABLE_COMMENT_OR_REPLY));
+    Mousetrap.unbind(keysFor(ISSUABLE_COMMENT_OR_REPLY), this.quoteReply);
     const { parentElement } = this.$el;
     if (parentElement && parentElement.classList.contains('js-vue-notes-event')) {
       parentElement.removeEventListener('toggleAward', this.handleAward);
@@ -281,16 +280,31 @@ export default {
       const { awardName, noteId } = event.detail;
       this.toggleAward({ awardName, noteId });
     },
-    async quoteReply() {
-      if (!this.shouldShow) return;
+    getDiscussionInSelection() {
+      const selection = window.getSelection();
+      if (selection.rangeCount <= 0) return null;
 
-      const discussionEl = querySelectionClosest('.js-discussion-container');
+      const el = selection.getRangeAt(0).startContainer;
+      const node = el.nodeType === Node.TEXT_NODE ? el.parentNode : el;
+      return node.closest('.js-noteable-discussion');
+    },
+    async quoteReply(e) {
+      const discussionEl = this.getDiscussionInSelection();
+      const text = await CopyAsGFM.selectionToGfm();
+
+      // Prevent 'r' being written.
+      if (e && typeof e.preventDefault === 'function') {
+        e.preventDefault();
+      }
 
       if (!discussionEl) {
-        const text = await CopyAsGFM.selectionToGfm();
         this.replyInMainEditor(text);
       } else {
-        discussionEl.dispatchEvent(new CustomEvent('quoteReply'));
+        const instance = this.$refs.discussions.find(({ $el }) => $el === discussionEl);
+        // prevent hotkey input from going into the form
+        requestAnimationFrame(() => {
+          instance.showReplyForm(text);
+        });
       }
     },
     replyInMainEditor(text) {
@@ -412,7 +426,9 @@ export default {
             </template>
             <noteable-discussion
               v-else
+              ref="discussions"
               :key="discussion.id"
+              class="js-noteable-discussion"
               :discussion="discussion"
               :render-diff-file="true"
               is-overview-tab

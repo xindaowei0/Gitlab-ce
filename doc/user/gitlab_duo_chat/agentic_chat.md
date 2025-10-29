@@ -290,9 +290,8 @@ Model selection in the IDE is not supported.
 
 Prerequisites:
 
-- The Owner of the top-level group has not selected a model for the GitLab Duo Agent Platform.
+- No model has been selected for the GitLab Duo Agent Platform feature by the Owner of the top-level group.
 If a model has been selected for the group, you cannot change the model for Chat.
-- You must be using Chat in the top-level group. You cannot change the model if you access Chat in the organization.
 
 To select a model:
 
@@ -350,7 +349,7 @@ GitLab Duo Chat (Agentic) extends GitLab Duo Chat (Classic) capabilities with th
 - **Multi-source analysis**: Can combine information from multiple sources to
   provide more complete answers to complex questions. You can use [Model Context Protocol](../gitlab_duo/model_context_protocol/_index.md) to connect GitLab Duo Chat (Agentic) to
   external data sources and tools.
-- **Custom rules**: Conversations can follow any customized rules that you specify.
+- **Custom rules**: Conversations can follow any customised rules that you specify.
 - GitLab Duo Chat (Agentic) in the GitLab UI only - **Commit creation**: Can create and push commits.
 
 ### Chat feature comparison

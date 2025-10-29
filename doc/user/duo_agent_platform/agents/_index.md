@@ -79,12 +79,11 @@ To create an agent:
    For example, for the agent to create issues automatically, select **Create issue**.
 1. Select **Create agent**.
 
-The agent is enabled in the source project, and appears in the AI Catalog.
+The agent appears in the AI Catalog.
 
 ## Enable an agent
 
 Enable an agent in a project to use it with Chat.
-By default, an agent is enabled in its source project.
 
 Prerequisites:
 
@@ -93,8 +92,6 @@ Prerequisites:
 1. On the left sidebar, select **Search or go to** > **Explore**.
 1. Select **AI Catalog** and find the agent you want to enable.
 1. Next to the agent name, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Enable in project**.
-1. From the **Project** dropdown list, select your project.
-1. Select **Enable**.
 
 The agent appears on the project's **Agents** page.
 

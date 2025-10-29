@@ -653,7 +653,7 @@ class Repository
   end
 
   delegate :branch_names, to: :raw_repository
-  cache_method_as_redis_set :branch_names, fallback: [], avoid_cache: -> { Feature.enabled?(:avoid_branch_names_cache, project) }
+  cache_method_as_redis_set :branch_names, fallback: []
 
   delegate :tag_names, to: :raw_repository
   cache_method_as_redis_set :tag_names, fallback: []
@@ -1143,10 +1143,13 @@ class Repository
     # We need to use RE2 to match Gitaly's regexp engine
     regexp_string = RE2::Regexp.escape(path)
 
-    anything = '.*?'
-    anything_but_not_slash = '([^\/])*?'
-    regexp_string.gsub!('\*\*', anything)
-    regexp_string.gsub!('\*', anything_but_not_slash)
+    any_directories_or_root = '(.*?\/)?'
+    any_characters = '.*?'
+    any_characters_except_slash = '([^\/])*?'
+
+    regexp_string.gsub!('\*\*\/', any_directories_or_root)
+    regexp_string.gsub!('\*\*', any_characters)
+    regexp_string.gsub!('\*', any_characters_except_slash)
 
     raw_repository.search_files_by_regexp("^#{regexp_string}$", ref)
   end
