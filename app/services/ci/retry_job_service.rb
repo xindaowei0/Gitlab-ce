@@ -4,10 +4,13 @@ module Ci
   class RetryJobService < ::BaseService
     include Gitlab::Utils::StrongMemoize
 
-    def execute(job, variables: [])
+    def execute(job, variables: [], inputs: {})
       if job.retryable?
+        validation_result = validate_inputs(job, inputs)
+        return validation_result if validation_result.error?
+
         job.ensure_scheduling_type!
-        new_job = retry_job(job, variables: variables)
+        new_job = retry_job(job, variables: variables, inputs: inputs)
 
         ServiceResponse.success(payload: { job: new_job })
       else
@@ -18,7 +21,7 @@ module Ci
       end
     end
 
-    def clone!(job, variables: [], enqueue_if_actionable: false, start_pipeline: false)
+    def clone!(job, variables: [], inputs: {}, enqueue_if_actionable: false, start_pipeline: false)
       # Cloning a job requires a strict type check to ensure
       # the attributes being used for the clone are taken straight
       # from the model and not overridden by other abstractions.
@@ -27,7 +30,11 @@ module Ci
       check_access!(job)
       variables = ensure_project_id!(variables)
 
-      new_job = Ci::CloneJobService.new(job, current_user: current_user).execute(new_job_variables: variables)
+      new_job = Ci::CloneJobService.new(job, current_user: current_user).execute(
+        new_job_variables: variables,
+        new_job_inputs: inputs
+      )
+
       if enqueue_if_actionable && new_job.action?
         new_job.set_enqueue_immediately!
       end
@@ -71,13 +78,30 @@ module Ci
 
     def check_assignable_runners!(job); end
 
-    def retry_job(job, variables: [])
-      clone!(job, variables: variables, enqueue_if_actionable: true, start_pipeline: true).tap do |new_job|
+    def retry_job(job, variables: [], inputs: {})
+      clone!(job, variables: variables, inputs: inputs, enqueue_if_actionable: true,
+        start_pipeline: true).tap do |new_job|
         check_assignable_runners!(new_job) if new_job.is_a?(Ci::Build)
 
         next if new_job.failed?
 
         ResetSkippedJobsService.new(project, current_user).execute(job)
+      end
+    end
+
+    def validate_inputs(job, inputs)
+      return ServiceResponse.success if inputs.blank?
+
+      inputs_spec = job.options[:inputs]
+      return ServiceResponse.success unless inputs_spec.present?
+
+      builder = ::Ci::Inputs::Builder.new(inputs_spec)
+      builder.validate_input_params!(inputs)
+
+      if builder.errors.any?
+        ServiceResponse.error(message: builder.errors.join(', '))
+      else
+        ServiceResponse.success
       end
     end
 

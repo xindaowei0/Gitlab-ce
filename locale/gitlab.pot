@@ -6475,15 +6475,6 @@ msgstr ""
 msgid "Agent not found for provided id."
 msgstr ""
 
-msgid "AggregationEngine|at least one metric is required"
-msgstr ""
-
-msgid "AggregationEngine|maximum two dimensions are supported"
-msgstr ""
-
-msgid "AggregationEngine|the specified identifier is not available: '%{identifier}'"
-msgstr ""
-
 msgid "AiAgents|Agent Name"
 msgstr ""
 
@@ -49030,7 +49021,7 @@ msgstr ""
 msgid "Pipelines|Try test template"
 msgstr ""
 
-msgid "Pipelines|Unable to run pipeline"
+msgid "Pipelines|Unable to create pipeline"
 msgstr ""
 
 msgid "Pipelines|Unable to validate CI/CD configuration. See the %{linkStart}GitLab CI/CD troubleshooting guide%{linkEnd} for more details."
@@ -49163,9 +49154,6 @@ msgid "Pipeline|Duration"
 msgstr ""
 
 msgid "Pipeline|Failed"
-msgstr ""
-
-msgid "Pipeline|Failed to retrieve CI/CD variables."
 msgstr ""
 
 msgid "Pipeline|File"
@@ -69568,9 +69556,6 @@ msgstr ""
 msgid "TrialWidget|GitLab Duo Pro Trial"
 msgstr ""
 
-msgid "TrialWidget|GitLab Ultimate trial"
-msgstr ""
-
 msgid "TrialWidget|Learn more"
 msgstr ""
 
@@ -69593,9 +69578,6 @@ msgid "TrialWidget|Your trial of GitLab Duo Enterprise has ended"
 msgstr ""
 
 msgid "TrialWidget|Your trial of GitLab Duo Pro has ended"
-msgstr ""
-
-msgid "TrialWidget|Your trial of GitLab Ultimate has ended"
 msgstr ""
 
 msgid "TrialWidget|Your trial of Ultimate with GitLab Duo Enterprise has ended"
@@ -72731,7 +72713,7 @@ msgstr ""
 msgid "VirtualRegistry|Edit upstream %{name}"
 msgstr ""
 
-msgid "VirtualRegistry|Enable virtual registry"
+msgid "VirtualRegistry|Enable Virtual Registry"
 msgstr ""
 
 msgid "VirtualRegistry|Enter a personal access token for GitLab-hosted upstreams."
@@ -72947,6 +72929,9 @@ msgid "VirtualRegistry|Username (optional)"
 msgstr ""
 
 msgid "VirtualRegistry|View registries"
+msgstr ""
+
+msgid "VirtualRegistry|Virtual Registry"
 msgstr ""
 
 msgid "VirtualRegistry|Virtual registry"

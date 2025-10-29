@@ -630,5 +630,48 @@ RSpec.describe Ci::RetryJobService, :clean_gitlab_redis_shared_state, feature_ca
         it_behaves_like 'checks enqueue_immediately?'
       end
     end
+
+    context 'when given job inputs' do
+      let(:inputs_spec) do
+        {
+          'environment' => { 'type' => 'string', 'default' => 'staging', 'options' => %w[staging production] },
+          'debug' => { 'type' => 'boolean', 'default' => false }
+        }
+      end
+
+      let!(:job) do
+        create(:ci_build, :success, pipeline: pipeline, ci_stage: stage, options: { inputs: inputs_spec })
+      end
+
+      subject { service.execute(job, inputs: { environment: 'production', debug: true }) }
+
+      it 'applies the inputs to the retried job' do
+        expect(subject).to be_success
+        expect(new_job.inputs.count).to eq(2)
+
+        environment_input = new_job.inputs.find_by(name: 'environment')
+        expect(environment_input.value).to eq('production')
+        expect(environment_input.project_id).to eq(project.id)
+
+        debug_input = new_job.inputs.find_by(name: 'debug')
+        expect(debug_input.value).to be(true)
+        expect(debug_input.project_id).to eq(project.id)
+      end
+
+      context 'when inputs are invalid' do
+        subject { service.execute(job, inputs: { environment: 'development' }) }
+
+        it 'returns a validation error' do
+          expect(subject).to be_error
+          expect(subject.message).to eq(
+            '`environment` input: `development` cannot be used because it is not in the list of allowed options'
+          )
+        end
+
+        it 'does not create a new job' do
+          expect { subject }.not_to change { Ci::Build.count }
+        end
+      end
+    end
   end
 end
