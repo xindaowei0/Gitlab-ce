@@ -133,13 +133,17 @@ production: &base
     ##   3 - Neutral
     ##   4 - Blue
     ##   5 - Green
+    ##   6 - Light Indigo
+    ##   7 - Light Blue
+    ##   8 - Light Green
     ##   9 - Red
-    # default_theme: 3 # default: 3
+    ##   10 - Light Red
+    # default_theme: 1 # default: 1
     ## Default color mode ID
     ##   1 - Light
     ##   2 - Dark
     ##   3 - Automatic
-    # default_color_mode: 3 # default: 3
+    # default_color_mode: 1 # default: 1
 
     ## Custom html header tags
     # In some cases some custom header tags are needed
@@ -230,7 +234,6 @@ production: &base
   # openbao:
     # url: https://vault.company.com:8200  # External URL for runners and external clients
     # internal_url: https://vault.company-internal.com:8200 # Internal URL for Rails application
-    # authentication_token_secret_file_path: /home/git/gitlab/.gitlab_openbao_authentication_token_secret
 
   ## Custom claim values for JWT ID Tokens
   # ci_id_tokens:
@@ -1315,15 +1318,6 @@ production: &base
     # File that contains the secret key for verifying access for gitlab-workhorse.
     # Default is '.gitlab_workhorse_secret' relative to Rails.root (i.e. root of the GitLab app).
     # secret_file: /home/git/gitlab/.gitlab_workhorse_secret
-
-  database_traffic_capture:
-    config:
-      storage:
-        connector:
-          provider: Gcs
-          project_id: 'my-project'
-          credentials: '/path/to/keyfile.json'
-          bucket: 'my-bucket'
 
   cell:
     # enabled: false

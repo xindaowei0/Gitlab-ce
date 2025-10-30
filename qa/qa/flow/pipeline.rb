@@ -99,7 +99,7 @@ module QA
           max_duration: wait
         ) do
           pipeline = pipeline_finder.call
-          pipeline && pipeline[:status] == status
+          pipeline[:status] == status
         end
       end
     end

@@ -1,32 +1,17 @@
 #import "./wiki_page_note.fragment.graphql"
 
-mutation createWikiPageNote(
-  $shouldChangeResolvedState: Boolean!
-  $shouldCreateNote: Boolean!
-  $createNoteInput: CreateNoteInput!
-  $discussionToggleResolveInput: DiscussionToggleResolveInput!
-) {
-  createNote(input: $createNoteInput) @include(if: $shouldCreateNote) {
+mutation createWikiPageNote($input: CreateNoteInput!) {
+  createNote(input: $input) {
     note {
       id
       discussion {
         id
-        resolvable
         notes {
           nodes {
             ...WikiPageNote
           }
         }
       }
-    }
-    errors
-  }
-
-  discussionToggleResolve(input: $discussionToggleResolveInput)
-    @include(if: $shouldChangeResolvedState) {
-    discussion {
-      id
-      resolved
     }
     errors
   }

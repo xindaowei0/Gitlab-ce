@@ -1,10 +1,10 @@
 /* eslint-disable class-methods-use-this, @gitlab/require-i18n-strings */
 
+import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import $ from 'jquery';
 import { uniq, escape } from 'lodash';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
 import { getEmojiScoreWithIntent } from '~/emoji/utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement } from '~/lib/utils/common_utils';
 import * as Emoji from '~/emoji';
 import { dispose, fixTitle } from '~/tooltips';
 import { createAlert } from '~/alert';
@@ -235,12 +235,12 @@ export class AwardsHandler {
       <h5 class="emoji-menu-title">
         ${escape(name)}
       </h5>
-      <ul class="gl-clearfix emoji-menu-list ${opts.frequentEmojis ? 'frequent-emojis' : ''}">
+      <ul class="clearfix emoji-menu-list ${opts.frequentEmojis ? 'frequent-emojis' : ''}">
         ${emojiList
           .map(
             (emojiName) => `
           <li class="emoji-menu-list-item">
-            <button class="emoji-menu-btn !gl-text-center js-emoji-btn" type="button">
+            <button class="emoji-menu-btn text-center js-emoji-btn" type="button">
               ${this.emoji.glEmojiTag(emojiName, {
                 sprite: true,
               })}
@@ -266,9 +266,8 @@ export class AwardsHandler {
     const css = {
       top: `${$addBtn.offset().top + $addBtn.outerHeight()}px`,
     };
-    // for smaller breakpoints, we position the element on center
-    const breakpoint = PanelBreakpointInstance.getBreakpointSize();
-    if (['xs', 'sm'].includes(breakpoint)) {
+    // for xs screen we position the element on center
+    if (bp.getBreakpointSize() === 'xs' || bp.getBreakpointSize() === 'sm') {
       css.left = '5%';
     } else if (position === 'right') {
       css.left = `${$addBtn.offset().left - $menu.outerWidth() + 20}px`;

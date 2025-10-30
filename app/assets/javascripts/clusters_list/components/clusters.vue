@@ -59,7 +59,7 @@ export default {
       'totalClusters',
     ]),
     contentAlignClasses() {
-      return 'gl-flex gl-items-center gl-justify-end @md/panel:gl-justify-start';
+      return 'gl-flex gl-items-center gl-justify-end md:gl-justify-start';
     },
     currentPage: {
       get() {
@@ -322,7 +322,7 @@ export default {
       </template>
 
       <template #cell(cluster_type)="{ value }">
-        <gl-badge variant="neutral">
+        <gl-badge variant="muted">
           {{ value }}
         </gl-badge>
       </template>

@@ -29,7 +29,6 @@ export default {
     tiptapEditor: { default: null },
     contentEditor: { default: null },
     canSummarizeChanges: { default: false },
-    summarizeDisabledReason: { default: null },
   },
   props: {
     supportsQuickActions: {
@@ -196,7 +195,7 @@ export default {
       data-testid="bullet-list"
       content-type="bulletList"
       icon-name="list-bulleted"
-      class="gl-hidden @sm/panel:gl-inline"
+      class="gl-hidden sm:gl-inline"
       editor-command="toggleBulletList"
       :label="i18n.bulletList"
       @execute="trackToolbarControlExecution"
@@ -205,7 +204,7 @@ export default {
       data-testid="ordered-list"
       content-type="orderedList"
       icon-name="list-numbered"
-      class="gl-hidden @sm/panel:gl-inline"
+      class="gl-hidden sm:gl-inline"
       editor-command="toggleOrderedList"
       :label="i18n.numberedList"
       @execute="trackToolbarControlExecution"
@@ -215,12 +214,12 @@ export default {
         data-testid="task-list"
         content-type="taskList"
         icon-name="list-task"
-        class="gl-hidden @sm/panel:gl-inline"
+        class="gl-hidden sm:gl-inline"
         editor-command="toggleTaskList"
         :label="i18n.taskList"
         @execute="trackToolbarControlExecution"
       />
-      <div class="gl-hidden @sm/panel:gl-flex">
+      <div class="gl-hidden sm:gl-flex">
         <header-divider />
       </div>
     </div>
@@ -241,7 +240,7 @@ export default {
         data-testid="quick-actions"
         content-type="quickAction"
         icon-name="quick-actions"
-        class="gl-hidden @sm/panel:gl-inline"
+        class="gl-hidden sm:gl-inline"
         editor-command="insertQuickAction"
         :label="__('Add a quick action')"
         @execute="trackToolbarControlExecution"
@@ -256,7 +255,7 @@ export default {
     <toolbar-more-dropdown data-testid="more" @execute="trackToolbarControlExecution" />
     <div v-if="canSummarizeChanges" class="gl-flex">
       <header-divider />
-      <summarize-code-changes :disabled-reason="summarizeDisabledReason" />
+      <summarize-code-changes />
     </div>
     <slot name="header-buttons"></slot>
   </div>

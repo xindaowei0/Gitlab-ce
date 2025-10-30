@@ -5,13 +5,11 @@
   ],
   "AiCatalogItem": [
     "AiCatalogAgent",
-    "AiCatalogFlow",
-    "AiCatalogThirdPartyFlow"
+    "AiCatalogFlow"
   ],
   "AiCatalogItemVersion": [
     "AiCatalogAgentVersion",
-    "AiCatalogFlowVersion",
-    "AiCatalogThirdPartyFlowVersion"
+    "AiCatalogFlowVersion"
   ],
   "AlertManagementIntegration": [
     "AlertManagementHttpIntegration",
@@ -119,10 +117,6 @@
     "ExternalAuditEventDestination",
     "InstanceExternalAuditEventDestination"
   ],
-  "GitlabSubscriptionUsageEventLocation": [
-    "Group",
-    "Project"
-  ],
   "GoogleCloudArtifactRegistryArtifact": [
     "GoogleCloudArtifactRegistryDockerImage"
   ],
@@ -148,6 +142,7 @@
     "CiJob"
   ],
   "LabelInterface": [
+    "AbuseReportLabel",
     "Label"
   ],
   "MarkdownPaths": [
@@ -251,7 +246,6 @@
     "PackageFileRegistry",
     "PagesDeploymentRegistry",
     "PipelineArtifactRegistry",
-    "ProjectRepositoryRegistry",
     "ProjectWikiRepositoryRegistry",
     "SnippetRepositoryRegistry",
     "TerraformStateVersionRegistry",
@@ -354,7 +348,6 @@
     "VulnerabilityStatisticType"
   ],
   "WorkItemCustomFieldValue": [
-    "WorkItemDateFieldValue",
     "WorkItemNumberFieldValue",
     "WorkItemSelectFieldValue",
     "WorkItemTextFieldValue"

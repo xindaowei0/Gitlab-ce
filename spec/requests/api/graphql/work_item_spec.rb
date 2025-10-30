@@ -27,21 +27,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
     end
   end
 
-  context 'when project group is archived' do
-    before do
-      group.update!(archived: true)
-      post_graphql(query, current_user: current_user)
-    end
-
-    it 'returns the correct value in the archived field' do
-      expect(work_item_data).to include(
-        'id' => work_item.to_gid.to_s,
-        'iid' => work_item.iid.to_s,
-        'archived' => true
-      )
-    end
-  end
-
   context "for showPlanUpgradePromotion field" do
     context "when the namespace is in a free plan" do
       before do
@@ -73,7 +58,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
         'description' => work_item.description,
         'id' => work_item.to_gid.to_s,
         'iid' => work_item.iid.to_s,
-        'webPath' => Gitlab::UrlBuilder.build(work_item, only_path: true).to_s,
         'lockVersion' => work_item.lock_version,
         'state' => "OPEN",
         'title' => work_item.title,
@@ -1076,46 +1060,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
           expect_graphql_errors_to_be_empty
         end
       end
-
-      context 'when fetching latest discussions first' do
-        let_it_be(:notes) do
-          create_list(:note, 3, project: work_item.project, noteable: work_item)
-        end
-
-        let(:work_item_fields) do
-          <<~GRAPHQL
-            id
-            widgets(onlyTypes: [NOTES]) {
-              type
-              ... on WorkItemWidgetNotes {
-                discussions(filter: ALL_NOTES, first: 3, sort: CREATED_DESC) {
-                  nodes {
-                    id
-                  }
-                }
-              }
-            }
-          GRAPHQL
-        end
-
-        it 'returns latest discussions' do
-          all_widgets = graphql_dig_at(work_item_data, :widgets)
-          notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
-          discussions = graphql_dig_at(notes_widget['discussions'], :nodes)
-
-          expect(discussions).to include(
-            hash_including(
-              'id' => notes[2].discussion.to_global_id.to_s
-            ),
-            hash_including(
-              'id' => notes[1].discussion.to_global_id.to_s
-            ),
-            hash_including(
-              'id' => notes[0].discussion.to_global_id.to_s
-            )
-          )
-        end
-      end
     end
 
     describe 'designs widget' do
@@ -1434,7 +1378,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
             )
           end
 
-          it 'prevents N+1 queries', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/565915' do
+          it 'prevents N+1 queries' do
             post_graphql(query, current_user: current_user) # warm up
 
             control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
@@ -1530,8 +1474,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
             )
           end
 
-          it 'avoids N + 1 queries', :use_sql_query_cache,
-            quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/463450' do
+          it 'avoids N + 1 queries', :use_sql_query_cache do
             # warm-up already done in the before block
             control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
               post_graphql(query, current_user: current_user)

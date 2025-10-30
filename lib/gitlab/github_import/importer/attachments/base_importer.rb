@@ -52,10 +52,7 @@ module Gitlab
           end
 
           def has_attachments?(object)
-            note_text = object_representation(object)
-            return false if note_text.text.blank?
-
-            Gitlab::GithubImport::MarkdownText.fetch_attachments(note_text.text, client.web_endpoint).present?
+            object_representation(object).has_attachments?
           end
         end
       end

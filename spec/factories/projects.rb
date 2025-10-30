@@ -246,6 +246,10 @@ FactoryBot.define do
     trait :aimed_for_deletion do
       marked_for_deletion_at { Date.yesterday }
       deleting_user { creator }
+
+      after(:create) do |project|
+        create(:namespace_deletion_schedule, namespace: project.project_namespace)
+      end
     end
 
     trait :not_aimed_for_deletion do
@@ -669,10 +673,6 @@ FactoryBot.define do
       issue = create(:issue, project: project)
       create(:design, :with_file, project: project, issue: issue)
     end
-  end
-
-  trait :in_user_namespace do
-    namespace { association :user_namespace }
   end
 
   trait :in_group do

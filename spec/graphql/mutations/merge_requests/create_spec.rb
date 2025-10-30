@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
-require 'labkit/rspec/matchers'
 
 RSpec.describe Mutations::MergeRequests::Create, feature_category: :api do
   include GraphqlHelpers
@@ -14,7 +13,15 @@ RSpec.describe Mutations::MergeRequests::Create, feature_category: :api do
 
   describe '#resolve' do
     subject do
-      mutation.resolve(project_path: project.full_path, **params)
+      mutation.resolve(
+        project_path: project.full_path,
+        title: title,
+        source_branch: source_branch,
+        target_branch: target_branch,
+        description: description,
+        labels: labels,
+        merge_after: merge_after
+      )
     end
 
     let(:title) { 'MergeRequest' }
@@ -23,16 +30,6 @@ RSpec.describe Mutations::MergeRequests::Create, feature_category: :api do
     let(:description) { nil }
     let(:labels) { nil }
     let(:merge_after) { nil }
-    let(:params) do
-      {
-        title: title,
-        source_branch: source_branch,
-        target_branch: target_branch,
-        description: description,
-        labels: labels,
-        merge_after: merge_after
-      }
-    end
 
     let(:mutated_merge_request) { subject[:merge_request] }
 
@@ -100,26 +97,6 @@ RSpec.describe Mutations::MergeRequests::Create, feature_category: :api do
           end
         end
 
-        context 'when optional remove_source_branch field is set' do
-          let(:params) do
-            {
-              project_path: project.full_path,
-              title: title,
-              source_branch: source_branch,
-              target_branch: target_branch,
-              description: description,
-              labels: labels,
-              merge_after: merge_after,
-              remove_source_branch: true
-            }
-          end
-
-          it 'returns a new merge request with remove_source_branch' do
-            expect(mutated_merge_request.force_remove_source_branch?).to be(true)
-            expect(subject[:errors]).to be_empty
-          end
-        end
-
         context 'when service cannot create a merge request' do
           let(:title) { nil }
 
@@ -131,10 +108,6 @@ RSpec.describe Mutations::MergeRequests::Create, feature_category: :api do
             expect(mutated_merge_request).to be_nil
             expect(subject[:errors]).to match_array(['Title can\'t be blank'])
           end
-        end
-
-        it 'starts covered experience for create_merge_request' do
-          expect { subject }.to start_covered_experience(:create_merge_request)
         end
       end
     end

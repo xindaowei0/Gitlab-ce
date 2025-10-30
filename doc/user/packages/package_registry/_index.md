@@ -36,7 +36,7 @@ Learn how to use the GitLab package registry to build your own custom package wo
 You can view packages for your project or group:
 
 1. Go to the project or group.
-1. Go to **Deploy** > **Package registry**.
+1. Go to **Deploy > Package registry**.
 
 You can search, sort, and filter packages on this page. You can share your search results by copying
 and pasting the URL from your browser.
@@ -101,12 +101,12 @@ see [GitLab package registry administration](../../../administration/packages/_i
 
 You can also remove the package registry for your project specifically:
 
-1. In your project, go to **Settings** > **General**.
+1. In your project, go to **Settings > General**.
 1. Expand the **Visibility, project features, permissions** section and disable the
    **Packages** feature.
 1. Select **Save changes**.
 
-The **Deploy** > **Package registry** entry is removed from the sidebar.
+The **Deploy > Package registry** entry is removed from the sidebar.
 
 ## Package registry visibility permissions
 
@@ -115,8 +115,8 @@ determine which members and users can download, push, or delete packages.
 
 The visibility of the package registry is independent of the repository and can be controlled from
 your project's settings. For example, if you have a public project and set the repository visibility
-to **Only Project Members**, the package registry is then public. Turning off the
-**Package registry** toggle turns off all package registry operations.
+to **Only Project Members**, the package registry is then public. Turning off the **Package
+registry** toggle turns off all package registry operations.
 
 | Project visibility | Action                | Minimum [role](../../permissions.md#roles) required     |
 |--------------------|-----------------------|---------------------------------------------------------|
@@ -144,7 +144,7 @@ to **Only Project Members**, the package registry is then public. Turning off th
 To allow anyone to pull from the package registry, regardless of project visibility:
 
 1. On the left sidebar, select **Search or go to** and find your private or internal project.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
 1. Turn on the **Allow anyone to pull from package registry** toggle.
 1. Select **Save changes**.
@@ -205,9 +205,16 @@ Consider contributing to GitLab to add support for these formats.
 
 | Format    | Status                                                        |
 | --------- | ------------------------------------------------------------- |
+| Chef      | [#36889](https://gitlab.com/gitlab-org/gitlab/-/issues/36889) |
+| CocoaPods | [#36890](https://gitlab.com/gitlab-org/gitlab/-/issues/36890) |
 | Conda     | [#36891](https://gitlab.com/gitlab-org/gitlab/-/issues/36891) |
 | CRAN      | [#36892](https://gitlab.com/gitlab-org/gitlab/-/issues/36892) |
+| Opkg      | [#36894](https://gitlab.com/gitlab-org/gitlab/-/issues/36894) |
+| P2        | [#36895](https://gitlab.com/gitlab-org/gitlab/-/issues/36895) |
+| Puppet    | [#36897](https://gitlab.com/gitlab-org/gitlab/-/issues/36897) |
 | RPM       | [#5932](https://gitlab.com/groups/gitlab-org/-/epics/5128)    |
+| SBT       | [#36898](https://gitlab.com/gitlab-org/gitlab/-/issues/36898) |
 | Swift     | [#12233](https://gitlab.com/gitlab-org/gitlab/-/issues/12233) |
+| Vagrant   | [#36899](https://gitlab.com/gitlab-org/gitlab/-/issues/36899) |
 
 <!-- vale gitlab_base.Spelling = YES -->

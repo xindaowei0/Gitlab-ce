@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe SentNotification, :request_store, feature_category: :shared do
-  include SentNotificationHelpers
-
   let_it_be(:user) { create(:user) }
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :repository, group: group) }
@@ -63,7 +61,9 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
       context 'when noteable is a DesignManagement::Design' do
         let(:noteable) { create(:design, issue: create(:issue, project: project)).reload }
 
-        it { is_expected.to eq(project.project_namespace_id) }
+        # Using project.namespace_id here instead of project.project_namespace_id as that's the value the trigger
+        # sets for design_management_designs records in the DB. That shouls also be a valid sharding key.
+        it { is_expected.to eq(project.namespace_id) }
       end
 
       context 'when noteable is a Issue' do
@@ -106,7 +106,7 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
 
   shared_examples 'a successful sent notification' do
     it 'creates a new SentNotification' do
-      expect { subject }.to change { PartitionedSentNotification.count }.by(1)
+      expect { subject }.to change { described_class.count }.by(1)
     end
   end
 
@@ -121,80 +121,50 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
   end
 
   describe '.for' do
-    let_it_be_with_reload(:sent_notification) { create(:sent_notification, project: project) }
+    let_it_be(:sent_notification) { create(:sent_notification, project: project) }
 
-    subject(:found_sent_notification) { described_class.for(reply_key) }
-
-    context 'when reply_key is not a string' do
-      let(:reply_key) { nil }
-
-      it { is_expected.to be_nil }
-    end
+    subject { described_class.for(reply_key) }
 
     context 'when reply key uses old format' do
-      let_it_be(:sent_notification) { create(:sent_notification, :legacy_reply_key, project: project) }
       let(:reply_key) { sent_notification.reply_key }
 
       it { is_expected.to eq(sent_notification) }
 
-      it 'finds in the partitioned p_sent_notifications table' do
-        expect(PartitionedSentNotification).to receive(:find_by)
-
-        found_sent_notification
-      end
-
-      context 'when insert_into_p_sent_notifications feature flag is disabled' do
+      context 'when sent_notifications_partitioned_reply_key FF is disabled' do
         before do
-          stub_feature_flags(insert_into_p_sent_notifications: false)
+          stub_feature_flags(sent_notifications_partitioned_reply_key: false)
         end
 
-        it 'finds in the legacy sent_notifications table' do
-          expect(described_class).to receive(:find_by)
-
-          found_sent_notification
-        end
+        it { is_expected.to eq(sent_notification) }
       end
     end
 
     context 'when reply key uses partitioned table format' do
-      let_it_be(:sent_notification) { create_sent_notification(project: project) }
-      let_it_be(:reply_key) do
-        sent_notification.partitioned_reply_key
+      let(:reply_key) do
+        # TODO: This can be simplified to calling partitioned_reply_key when the FF is removed
+        microseconds = (sent_notification.created_at.to_r * 1_000_000).to_i
+        "i_#{sent_notification.id}-k_#{sent_notification.reply_key}-t_#{microseconds}"
       end
 
       it { is_expected.to eq(sent_notification) }
+
+      context 'when sent_notifications_partitioned_reply_key FF is disabled' do
+        before do
+          stub_feature_flags(sent_notifications_partitioned_reply_key: false)
+        end
+
+        it { is_expected.to be_nil }
+      end
     end
   end
 
   describe '.record' do
     let_it_be(:issue) { create(:issue) }
 
-    subject(:sent_notification) { described_class.record(issue, user.id) }
+    subject { described_class.record(issue, user.id) }
 
     it_behaves_like 'a successful sent notification'
     it_behaves_like 'a non-sticky write'
-
-    it 'creates a record only on the partitioned table' do
-      expect do
-        sent_notification
-      end.to not_change { SentNotification.count }.and(
-        change { PartitionedSentNotification.count }.by(1)
-      )
-    end
-
-    context 'when insert_into_p_sent_notifications feature flag is disabled' do
-      before do
-        stub_feature_flags(insert_into_p_sent_notifications: false)
-      end
-
-      it 'creates a record in both tables' do
-        expect do
-          sent_notification
-        end.to change { SentNotification.count }.by(1).and(
-          change { PartitionedSentNotification.count }.by(1)
-        )
-      end
-    end
 
     context 'with issue email participant' do
       let!(:issue_email_participant) { create(:issue_email_participant, issue: issue) }
@@ -235,14 +205,6 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
         expect(subject.in_reply_to_discussion_id).to eq(note.discussion_id)
       end
     end
-  end
-
-  describe '#partitioned_reply_key' do
-    let_it_be(:sent_notification) { create(:sent_notification, project: project) }
-
-    subject { sent_notification.partitioned_reply_key }
-
-    it { is_expected.to eq(sent_notification.reply_key) }
   end
 
   describe '#unsubscribable?' do
@@ -478,19 +440,6 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
         new_note = subject.create_reply('Test')
         expect(new_note.in_reply_to?(note)).to be_truthy
         expect(new_note.discussion_id).to eq(note.discussion_id)
-      end
-    end
-  end
-
-  describe '#noteable' do
-    context 'when finding a commit fails' do
-      let!(:commit) { project.commit }
-      let!(:sent_notification) { described_class.record(commit, user) }
-
-      it 'returns nil' do
-        allow(project).to receive(:commit).and_raise(StandardError)
-
-        expect(sent_notification.noteable).to be_nil
       end
     end
   end

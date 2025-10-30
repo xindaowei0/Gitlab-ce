@@ -682,7 +682,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
       %w[000000 201912 202001 202002].map { |suffix| "#{Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA}.#{parent_table}_#{suffix}" }.unshift(parent_table)
     end
 
-    let(:migration_class) { 'Gitlab::Database::BackgroundMigration::BackfillPartitionedTable' }
+    let(:migration_class) { 'Gitlab::Database::PartitioningMigrationHelpers::BackfillPartitionedTable' }
 
     context 'when the table is not allowed' do
       let(:source_table) { :_test_this_table_is_not_allowed }
@@ -782,7 +782,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
         let(:migration_class) { 'TestBackfillPartitionedTable' }
         let!(:migration_klass) do
           Gitlab::BackgroundMigration.const_set(
-            migration_class, ::Class.new(Gitlab::BackgroundMigration::BackfillPartitionedTable))
+            migration_class, ::Class.new(Gitlab::Database::PartitioningMigrationHelpers::BackfillPartitionedTable))
         end
 
         it 'enqueues jobs to copy each batch of data' do
@@ -797,28 +797,6 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
               batch_size: described_class::BATCH_SIZE,
               sub_batch_size: described_class::SUB_BATCH_SIZE
             )
-          end
-        end
-      end
-
-      context 'when batch_min_value is provided' do
-        let(:batch_min_value) { 100 }
-        let(:primary_key) { 'id' }
-
-        it 'passes batch_min_value to queue_batched_background_migration' do
-          Sidekiq::Testing.fake! do
-            expect(migration).to receive(:queue_batched_background_migration).with(
-              migration_class,
-              source_table,
-              primary_key,
-              partitioned_table,
-              batch_size: described_class::BATCH_SIZE,
-              sub_batch_size: described_class::SUB_BATCH_SIZE,
-              job_interval: described_class::BATCH_INTERVAL,
-              batch_min_value: batch_min_value
-            )
-
-            migration.enqueue_partitioning_data_migration(source_table, migration_class, batch_min_value: batch_min_value)
           end
         end
       end
@@ -876,7 +854,7 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
         let!(:migration_klass) do
           Gitlab::BackgroundMigration.const_set(
             migration_class,
-            ::Class.new(Gitlab::BackgroundMigration::BackfillPartitionedTable))
+            ::Class.new(Gitlab::Database::PartitioningMigrationHelpers::BackfillPartitionedTable))
         end
 
         it 'deletes those pertaining to the given table and migration class' do

@@ -1,5 +1,6 @@
 <script>
 import {
+  GlIcon,
   GlButton,
   GlCollapsibleListbox,
   GlFormGroup,
@@ -10,13 +11,13 @@ import {
   GlSprintf,
 } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
+import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__ } from '~/locale';
 import { reportToSentry } from '~/ci/utils';
 import InputsAdoptionBanner from '~/ci/common/pipeline_inputs/inputs_adoption_banner.vue';
 import { fetchPolicies } from '~/lib/graphql';
 import Markdown from '~/vue_shared/components/markdown/non_gfm_markdown.vue';
-import { createAlert } from '~/alert';
 import filterVariables from '../utils/filter_variables';
 import {
   CI_VARIABLE_TYPE_FILE,
@@ -35,6 +36,7 @@ export default {
   }),
   userCalloutsFeatureName: 'pipeline_new_inputs_adoption_banner',
   components: {
+    GlIcon,
     GlButton,
     GlCollapsibleListbox,
     GlFormGroup,
@@ -78,9 +80,33 @@ export default {
       configVariablesWithDescription: {},
       form: {},
       maxPollTimeout: null,
-      pollingStartTime: null,
-      manualPollInterval: null,
     };
+  },
+  apollo: {
+    ciConfigVariables: {
+      fetchPolicy: fetchPolicies.NO_CACHE,
+      query: ciConfigVariablesQuery,
+      variables() {
+        return {
+          fullPath: this.projectPath,
+          ref: this.refParam,
+        };
+      },
+      update({ project }) {
+        return project?.ciConfigVariables;
+      },
+      result({ data }) {
+        if (data?.project?.ciConfigVariables) {
+          this.stopPollingAndPopulateForm();
+        }
+      },
+      error(error) {
+        reportToSentry(this.$options.name, error);
+        this.ciConfigVariables = [];
+        this.stopPollingAndPopulateForm();
+      },
+      pollInterval: CI_VARIABLES_POLLING_INTERVAL,
+    },
   },
   computed: {
     descriptions() {
@@ -91,6 +117,15 @@ export default {
     },
     isLoading() {
       return this.isFetchingCiConfigVariables;
+    },
+    isMobile() {
+      return ['sm', 'xs'].includes(GlBreakpointInstance.getBreakpointSize());
+    },
+    removeButtonCategory() {
+      return this.isMobile ? 'secondary' : 'tertiary';
+    },
+    removeButtonSize() {
+      return this.isMobile ? 'medium' : 'small';
     },
     variables() {
       return this.form[this.refParam]?.variables ?? [];
@@ -118,11 +153,12 @@ export default {
     refParam() {
       this.ciConfigVariables = null;
       this.clearTimeouts();
-      this.startManualPolling();
+      this.$apollo.queries.ciConfigVariables.startPolling(CI_VARIABLES_POLLING_INTERVAL);
+      this.startMaxPollTimer();
     },
   },
   mounted() {
-    this.startManualPolling();
+    this.startMaxPollTimer();
   },
   beforeDestroy() {
     this.clearTimeouts();
@@ -151,11 +187,6 @@ export default {
         clearTimeout(this.maxPollTimeout);
         this.maxPollTimeout = null;
       }
-      if (this.manualPollInterval) {
-        clearInterval(this.manualPollInterval);
-        this.manualPollInterval = null;
-      }
-      this.pollingStartTime = null;
     },
     createListItemsFromVariableOptions(key) {
       const options = this.configVariablesWithDescription?.options?.[key] || [];
@@ -241,65 +272,18 @@ export default {
     shouldShowValuesDropdown(key) {
       return this.configVariablesWithDescription.options[key]?.length > 1;
     },
-    stopPollingAndPopulateForm() {
-      this.clearTimeouts();
-      this.populateForm();
-    },
-    async executeQuery(failOnCacheMiss = false) {
-      try {
-        const result = await this.$apollo.query({
-          query: ciConfigVariablesQuery,
-          variables: {
-            fullPath: this.projectPath,
-            ref: this.refParam,
-            failOnCacheMiss,
-          },
-          fetchPolicy: fetchPolicies.NO_CACHE,
-        });
-
-        this.ciConfigVariables = result.data?.project?.ciConfigVariables;
-
-        if (this.ciConfigVariables) {
-          this.stopPollingAndPopulateForm();
-          return true;
-        }
-
-        return false;
-      } catch (error) {
-        this.handleQueryError(error);
-        return true;
-      }
-    },
-    handleQueryError(error) {
-      reportToSentry(this.$options.name, error);
-      createAlert({
-        message: error.message || s__('Pipeline|Failed to retrieve CI/CD variables.'),
-      });
-      this.ciConfigVariables = [];
-      this.stopPollingAndPopulateForm();
-    },
-    startManualPolling() {
-      const CI_VARIABLES_FINAL_ATTEMPT_THRESHOLD =
-        CI_VARIABLES_MAX_POLLING_TIME - CI_VARIABLES_POLLING_INTERVAL;
-      this.pollingStartTime = Date.now();
-
-      this.executeQuery(false);
-
-      this.manualPollInterval = setInterval(async () => {
-        const pollingDuration = Date.now() - this.pollingStartTime;
-        const isLastAttempt = pollingDuration >= CI_VARIABLES_FINAL_ATTEMPT_THRESHOLD;
-
-        const shouldStop = await this.executeQuery(isLastAttempt);
-
-        if (shouldStop) {
-          this.clearTimeouts();
-        }
-      }, CI_VARIABLES_POLLING_INTERVAL);
-
+    startMaxPollTimer() {
       this.maxPollTimeout = setTimeout(() => {
-        this.ciConfigVariables = this.ciConfigVariables || [];
+        if (this.ciConfigVariables === null) {
+          this.ciConfigVariables = [];
+        }
         this.stopPollingAndPopulateForm();
       }, CI_VARIABLES_MAX_POLLING_TIME);
+    },
+    stopPollingAndPopulateForm() {
+      this.clearTimeouts();
+      this.$apollo.queries.ciConfigVariables.stopPolling();
+      this.populateForm();
     },
   },
 };
@@ -318,7 +302,7 @@ export default {
           class="gl-mb-4"
           data-testid="ci-variable-row-container"
         >
-          <div class="gl-flex gl-flex-col gl-items-stretch gl-gap-4 @md/panel:gl-flex-row">
+          <div class="gl-flex gl-flex-col gl-items-stretch gl-gap-4 md:gl-flex-row">
             <gl-collapsible-listbox
               :items="variableTypeListboxItems"
               :selected="variable.variableType"
@@ -353,31 +337,24 @@ export default {
               :no-resize="false"
               data-testid="pipeline-form-ci-variable-value-field"
             />
-
             <template v-if="variables.length > 1">
               <gl-button
                 v-if="canRemove(index)"
-                class="@md/panel:gl-hidden"
-                data-testid="remove-ci-variable-button"
-                size="medium"
-                category="secondary"
-                icon="remove"
+                class="gl-shrink-0"
+                data-testid="remove-ci-variable-row"
+                :size="removeButtonSize"
+                :category="removeButtonCategory"
+                :aria-label="s__('CiVariables|Remove variable')"
                 @click="removeVariable(index)"
               >
-                {{ s__('CiVariables|Remove variable') }}
+                <gl-icon class="!gl-mr-0" name="remove" />
+                <span class="md:gl-hidden">{{ s__('CiVariables|Remove variable') }}</span>
               </gl-button>
-
-              <!-- for the last row, the button is rendered disabled + invisible so it takes space in the row -->
               <gl-button
-                class="@max-md/panel:gl-hidden"
-                data-testid="remove-ci-variable-button-desktop"
-                size="medium"
-                category="tertiary"
+                v-else
+                class="gl-invisible gl-hidden gl-shrink-0 md:gl-block"
                 icon="remove"
                 :aria-label="s__('CiVariables|Remove variable')"
-                :disabled="!canRemove(index)"
-                :class="{ 'gl-invisible': !canRemove(index) }"
-                @click="removeVariable(index)"
               />
             </template>
           </div>
@@ -385,7 +362,6 @@ export default {
             v-if="descriptions[variable.key]"
             class="gl-text-subtle"
             :markdown="descriptions[variable.key]"
-            :with-images="true"
           />
         </div>
         <template #description>

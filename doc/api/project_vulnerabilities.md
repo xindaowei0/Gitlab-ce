@@ -3,7 +3,6 @@ stage: Security Risk Management
 group: Security Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Project vulnerabilities API
-description: Project Vulnerabilities API for listing and creating project vulnerabilities. Requires authentication and appropriate permissions.
 ---
 
 {{< details >}}
@@ -33,11 +32,11 @@ instead.
 
 {{< /alert >}}
 
-Use this API to manage [project vulnerabilities](../user/application_security/vulnerabilities/_index.md).
-Every call to this API requires authentication.
+Every API call to vulnerabilities must be [authenticated](rest/authentication.md).
 
-If a user isn't a member of a private project, requests to the private project return a `404 Not Found`
-status code.
+Vulnerability permissions inherit permissions from their project. If a project is
+private, and a user isn't a member of the project to which the vulnerability
+belongs, requests to that project returns a `404 Not Found` status code.
 
 ## Vulnerabilities pagination
 
@@ -62,9 +61,7 @@ GET /projects/:id/vulnerabilities
 | `id`          | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths).                                                            |
 
 ```shell
-curl --request GET \
-    --header "PRIVATE-TOKEN: <your_access_token>" \
-    --url "https://gitlab.example.com/api/v4/projects/4/vulnerabilities"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/4/vulnerabilities"
 ```
 
 Example response:
@@ -147,9 +144,7 @@ its source Vulnerability Finding, or with these default values:
 | `confidence` | The `confidence` attribute of a Vulnerability Finding |
 
 ```shell
-curl --request POST \
-    --header "PRIVATE-TOKEN: <your_access_token>" \
-    --url "https://gitlab.example.com/api/v4/projects/1/vulnerabilities?finding_id=1"
+curl --header POST "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/vulnerabilities?finding_id=1"
 ```
 
 Example response:

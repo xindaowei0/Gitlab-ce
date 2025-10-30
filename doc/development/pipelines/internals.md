@@ -99,33 +99,6 @@ This allows us to track if an environment variable is intended for CI
 That helps us better evaluate the impact of environment variable changes
 in our pipeline configuration.
 
-### Required CI variables
-
-Some CI/CD jobs require specific variables to run. Unlike optional variables,
-if these variables are not defined, those jobs are skipped entirely.
-
-#### `GLCI_MEDIUM_RUNNER_REQUIRED`
-
-This variable enables system (feature) test jobs that require runners with at least 4 cores and 16 GB of RAM.
-Chrome version 133+ requires additional compute resources to run reliably. Otherwise, system test
-jobs become unpredictably unstable due to insufficient resources for the PostgreSQL database and
-Rails application.
-
-Define this variable in the CI/CD settings and set it to a runner tag that has at least 4 cores and 16 GB of RAM.
-For complete configuration details, see the [testing section](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/207000#testing) of the MR that introduced this variable.
-
-When not defined (default is empty string), system test jobs are not run.
-This prevents resource-intensive tests from running in environments without sufficient runner capacity, such as contributors' personal forks.
-
-Required for environments where system tests need to run, including:
-
-- The canonical `gitlab-org/gitlab` project
-- The GitLab Community fork
-- The security fork
-- The `dev.gitlab.org` fork
-
-For environment-specific details, see the [test environments section](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/207000#test-environments) of the same MR.
-
 ## Stages
 
 The current stages are:
@@ -271,6 +244,7 @@ and included in `rules` definitions via [YAML anchors](../../ci/yaml/yaml_optimi
 | `if-merge-request-title-as-if-foss`         | Matches if the pipeline is for a merge request and the MR has label `~"pipeline:run-as-if-foss"`. | |
 | `if-merge-request-title-update-caches`      | Matches if the pipeline is for a merge request and the MR has label `~"pipeline:update-cache"`. | |
 | `if-merge-request-labels-run-all-rspec`     | Matches if the pipeline is for a merge request and the MR has label `~"pipeline:run-all-rspec"`. | |
+| `if-merge-request-labels-run-cs-evaluation` | Matches if the pipeline is for a merge request and the MR has label `~"pipeline:run-CS-evaluation"`. | |
 | `if-security-merge-request`                 | Matches if the pipeline is for a security merge request. | |
 | `if-security-schedule`                      | Matches if the pipeline is for a security scheduled pipeline. | |
 | `if-nightly-master-schedule`                | Matches if the pipeline is for a `master` scheduled pipeline with `$NIGHTLY` set. | |
@@ -303,13 +277,28 @@ and included in `rules` definitions via [YAML anchors](../../ci/yaml/yaml_optimi
 
 ## Custom exit codes
 
-The table below lists custom exit codes we use to auto-retry (see the retry rules in [GitLab global CI configuration](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/global.gitlab-ci.yml) for its definition):
+GitLab CI uses custom exit codes to categorize different types of job failures. This helps with automated failure tracking and retry logic. To see which exit codes trigger automatic retries, check the retry rules in [GitLab global CI configuration](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/global.gitlab-ci.yml).
 
-| Exit code | Description |
-|-----------|-------------|
-| 201       | low disk space |
+The table below lists current exit codes and their meanings:
 
-This list can be expanded as new failure patterns emerge. To avoid conflicts, please use exit codes in the range 201-255.
+| exit code |                         Description   |
+|-----------|---------------------------------------|
+|110        | network connection error              |
+|111        | low disk space                        |
+|112        | known flaky test failure              |
+|160        | failed to upload/download job artifact|
+|161        | 5XX server error                      |
+|162        | Gitaly spawn failure                  |
+|163        | RSpec job timeout                     |
+|164        | Redis cluster error                   |
+|165        | segmentation fault                    |
+|166        | EEXIST: file already exists           |
+|167        | `gitlab.com` overloaded               |
+|168        | gRPC resource exhausted               |
+|169        | SQL query limit exceeded              |
+|170        | SQL table is write protected          |
+
+This list can be expanded as new failure patterns emerge. To avoid conflicts with standard Bash exit codes, new custom codes must be 160 or higher.
 
 ## Best Practices
 
@@ -502,9 +491,8 @@ On GitLab.com, both unprivileged and privileged runners are
 available. For projects in the `gitlab-org` group and forks of those
 projects, only one of the following tags should be added to a job:
 
-- `gitlab-org`: by default but only if the job doesn't need to be run in privileged mode.
-- `gitlab-org-docker`: when job needs to be run in privileged mode. If you need
-  [Docker-in-Docker support](../../ci/docker/using_docker_build.md#use-docker-in-docker),
+- `gitlab-org`: Jobs randomly use privileged and unprivileged runners.
+- `gitlab-org-docker`: Jobs must use a privileged runner. If you need [Docker-in-Docker support](../../ci/docker/using_docker_build.md#use-docker-in-docker),
   use `gitlab-org-docker` instead of `gitlab-org`.
 
 The `gitlab-org-docker` tag is added by the `.use-docker-in-docker` job
@@ -611,6 +599,6 @@ We now have RSpec tests to verify changes to the CI configuration by simulating 
 
 With the help of `Ci::CreatePipelineService`, we are able to simulate pipeline creation with different attributes such as branch name, MR labels, pipeline source (scheduled v.s push), pipeline type (merge train v.s merged results), etc. This is the same service utilized by the GitLab CI Lint API for validating CI/CD configurations.
 
-These tests will automatically run for merge requests that update CI configurations. However, team members can opt to skip these tests by adding the label `~"pipeline:skip-ci-validation"` to their merge requests.
+These tests will automatically run for merge requests that update CI configurations. However, team members can opt to skip these tests by adding the label ~"pipeline:skip-ci-validation" to their merge requests.
 
 Running these tests locally is encouraged, as it provides the fastest feedback.

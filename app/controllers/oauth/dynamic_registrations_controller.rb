@@ -31,7 +31,7 @@ module Oauth
       redirect_uris = client_metadata[:redirect_uris]
       redirect_uris = [redirect_uris] if redirect_uris.is_a?(String)
 
-      application = ::Authn::OauthApplication.create(
+      application = ::Doorkeeper::Application.create(
         name: "[Unverified Dynamic Application] #{client_metadata[:client_name]}",
         redirect_uri: Array(redirect_uris).join("\n"),
         scopes: scopes,
@@ -77,7 +77,7 @@ module Oauth
     end
 
     def check_rate_limit
-      return if Rails.env.test? || Rails.env.development?
+      return if Rails.env.test?
 
       check_rate_limit!(:oauth_dynamic_registration, scope: request.ip)
     end

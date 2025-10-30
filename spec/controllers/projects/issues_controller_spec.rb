@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
-require 'labkit/rspec/matchers'
 
 RSpec.describe Projects::IssuesController, :request_store, feature_category: :team_planning do
   include ProjectForksHelper
@@ -1193,13 +1192,13 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       let(:merge_request) { discussion.noteable }
       let(:project) { merge_request.source_project }
 
-      let(:merge_request_params) do
-        { merge_request_to_resolve_discussions_of: merge_request.iid }
-      end
-
       before do
         project.add_maintainer(user)
         sign_in user
+      end
+
+      let(:merge_request_params) do
+        { merge_request_to_resolve_discussions_of: merge_request.iid }
       end
 
       def post_issue(other_params: {}, **issue_params)
@@ -1631,10 +1630,6 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       it 'creates a new merge request', :sidekiq_might_not_need_inline do
         expect { create_merge_request }.to change(target_project.merge_requests, :count).by(1)
       end
-    end
-
-    it 'starts covered experience for create_merge_request' do
-      expect { create_merge_request }.to start_covered_experience(:create_merge_request)
     end
 
     def create_merge_request

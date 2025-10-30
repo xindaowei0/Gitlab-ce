@@ -44,12 +44,12 @@ class ProjectsController < Projects::ApplicationController
     push_frontend_feature_flag(:page_specific_styles, current_user)
     push_licensed_feature(:file_locks) if @project.present? && @project.licensed_feature_available?(:file_locks)
     push_frontend_feature_flag(:directory_code_dropdown_updates, current_user)
-    push_frontend_feature_flag(:repository_file_tree_browser, @project)
 
     if @project.present? && @project.licensed_feature_available?(:security_orchestration_policies)
       push_licensed_feature(:security_orchestration_policies)
     end
 
+    push_force_frontend_feature_flag(:work_items, !!@project&.work_items_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_beta, !!@project&.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, !!@project&.work_items_alpha_feature_flag_enabled?)
   end
@@ -191,13 +191,7 @@ class ProjectsController < Projects::ApplicationController
   def destroy
     return access_denied! unless can?(current_user, :remove_project, @project)
 
-    if @project.self_deletion_scheduled? &&
-        ::Gitlab::Utils.to_boolean(params.permit(:permanently_delete)[:permanently_delete])
-
-      return destroy_immediately if Gitlab::CurrentSettings.allow_immediate_namespaces_deletion_for_user?(current_user)
-
-      return access_denied!
-    end
+    return destroy_immediately if @project.self_deletion_scheduled? && params[:permanently_delete].present?
 
     result = ::Projects::MarkForDeletionService.new(@project, current_user).execute
 
@@ -360,11 +354,7 @@ class ProjectsController < Projects::ApplicationController
     options = {}
 
     if find_branches
-      # Set default sort to 'updated_desc' for branches if no sort specified
-      branch_params = refs_params.merge(per_page: REFS_LIMIT)
-      branch_params[:sort] = 'updated_desc' if branch_params[:sort].blank?
-
-      branches = BranchesFinder.new(@repository, branch_params)
+      branches = BranchesFinder.new(@repository, refs_params.merge(per_page: REFS_LIMIT))
                    .execute(gitaly_pagination: true)
                    .take(REFS_LIMIT)
                    .map(&:name)
