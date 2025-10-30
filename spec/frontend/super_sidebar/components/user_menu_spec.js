@@ -6,6 +6,7 @@ import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { stubComponent } from 'helpers/stub_component';
 import UserMenu from '~/super_sidebar/components/user_menu.vue';
 import UserMenuProfileItem from '~/super_sidebar/components/user_menu_profile_item.vue';
+import UserMenuUpgradeSubscription from 'ee_component/super_sidebar/components/user_menu_upgrade_subscription.vue';
 import SetStatusModal from '~/set_status_modal/set_status_modal_wrapper.vue';
 import { mockTracking } from 'helpers/tracking_helper';
 import { visitUrl } from '~/lib/utils/url_utility';
@@ -26,6 +27,7 @@ describe('UserMenu component', () => {
   const GlEmoji = { template: '<img/>' };
   const findDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
   const findSetStatusModal = () => wrapper.findComponent(SetStatusModal);
+  const findUserMenuUpgradeSubscription = () => wrapper.findComponent(UserMenuUpgradeSubscription);
   const showDropdown = () => findDropdown().vm.$emit('shown');
   const findStopImpersonationButton = () => wrapper.findByTestId('stop-impersonation-btn');
 
@@ -682,6 +684,27 @@ describe('UserMenu component', () => {
           label: 'user_sign_out',
           property: 'nav_user_menu',
         });
+      });
+    });
+  });
+
+  describe('Upgrade subscription component', () => {
+    describe('when upgrade_link is not provided', () => {
+      it('should not render the upgrade subscription component', () => {
+        createWrapper();
+        expect(findUserMenuUpgradeSubscription().exists()).toBe(false);
+      });
+    });
+
+    describe('when upgrade_link is provided', () => {
+      const upgradeLink = {
+        url: '/groups/test-group/-/billings',
+        text: 'Upgrade subscription',
+      };
+
+      it('renders the upgrade subscription component with the upgrade_link prop', () => {
+        createWrapper({ upgrade_link: upgradeLink });
+        expect(findUserMenuUpgradeSubscription().props('upgradeLink')).toEqual(upgradeLink);
       });
     });
   });
