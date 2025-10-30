@@ -8,23 +8,9 @@ module Gitlab
       def signature
         super
 
-        Ssh::Signature.new(signature_text, signed_text, nil, tag_commit)
+        Ssh::Signature.new(signature_text, signed_text, nil, tag_commit, @tag.user_email)
       end
       strong_memoize_attr :signature
-
-      def attributes
-        {
-          key_id: signature.signed_by_key&.id,
-          key_fingerprint_sha256: signature.key_fingerprint,
-          verification_status: signature.verification_status,
-          project: @repository.container,
-          object_name: @tag.id
-        }
-      end
-
-      def signature_class
-        ::Repositories::Tags::SshSignature
-      end
 
       private
 

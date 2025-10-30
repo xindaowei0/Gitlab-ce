@@ -18,7 +18,8 @@ import (
 const cablePath = "/-/cable"
 
 func TestSingleBackend(t *testing.T) {
-	cableServerConns, cableBackendServer := startCableServer(t)
+	cableServerConns, cableBackendServer := startCableServer()
+	defer cableBackendServer.Close()
 
 	config := newUpstreamWithCableConfig(cableBackendServer.URL, "")
 	workhorse := startWorkhorseServerWithConfig(t, config)
@@ -41,9 +42,11 @@ func TestSingleBackend(t *testing.T) {
 }
 
 func TestSeparateCableBackend(t *testing.T) {
-	authBackendServer := testhelper.TestServerWithHandler(t, regexp.MustCompile(`.`), http.HandlerFunc(http.NotFoundHandler().ServeHTTP))
+	authBackendServer := testhelper.TestServerWithHandler(regexp.MustCompile(`.`), http.HandlerFunc(http.NotFoundHandler().ServeHTTP))
+	defer authBackendServer.Close()
 
-	cableServerConns, cableBackendServer := startCableServer(t)
+	cableServerConns, cableBackendServer := startCableServer()
+	defer cableBackendServer.Close()
 
 	config := newUpstreamWithCableConfig(authBackendServer.URL, cableBackendServer.URL)
 	workhorse := startWorkhorseServerWithConfig(t, config)
@@ -65,11 +68,11 @@ func TestSeparateCableBackend(t *testing.T) {
 	requireReadMessage(t, client, websocket.TextMessage, "world")
 }
 
-func startCableServer(t *testing.T) (chan connWithReq, *httptest.Server) {
+func startCableServer() (chan connWithReq, *httptest.Server) {
 	upgrader := &websocket.Upgrader{}
 
 	connCh := make(chan connWithReq, 1)
-	server := testhelper.TestServerWithHandler(t, regexp.MustCompile(cablePath), webSocketHandler(upgrader, connCh))
+	server := testhelper.TestServerWithHandler(regexp.MustCompile(cablePath), webSocketHandler(upgrader, connCh))
 
 	return connCh, server
 }

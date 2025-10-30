@@ -9,7 +9,7 @@ $profile-grid-flex: 1fr;
     @include emoji-menu-toggle-button;
   }
 
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(sm) {
     .input-lg {
       max-width: 100%;
     }
@@ -20,7 +20,7 @@ $profile-grid-flex: 1fr;
   .modal-dialog {
     width: 380px;
 
-    @include gl-container-width-down(sm, panel) {
+    @include media-breakpoint-down(xs) {
       width: auto;
     }
   }
@@ -68,7 +68,7 @@ $profile-grid-flex: 1fr;
 
   // Home panel show profile sidebar
   // information on top
-  @include gl-container-width-down(lg, panel) {
+  @include media-breakpoint-down(md) {
     display: flex;
     flex-direction: column;
 
@@ -78,7 +78,7 @@ $profile-grid-flex: 1fr;
     }
   }
 
-  @include gl-container-width-up(lg, panel) {
+  @include media-breakpoint-up(lg) {
     display: grid;
     grid-template-columns: $profile-grid-flex;
     gap: $profile-grid-gap;
@@ -105,7 +105,7 @@ $profile-grid-flex: 1fr;
 
 .key-list-item {
   .key-list-item-info {
-    @include gl-container-width-up(sm, panel) {
+    @include media-breakpoint-up(sm) {
       float: left;
     }
   }
@@ -130,7 +130,7 @@ $profile-grid-flex: 1fr;
 .user-profile-with-sidebar {
   z-index: 2;
 
-  @include gl-container-width-up(lg, panel) {
+  @include media-breakpoint-up(lg) {
     display: grid;
     grid-template-columns: $profile-grid-flex $right-sidebar-width;
     gap: $profile-grid-gap;
@@ -166,8 +166,7 @@ $profile-grid-flex: 1fr;
 .provider-btn-image {
   display: inline-block;
   padding: 5px 10px;
-  @apply gl-border-r;
-  @apply gl-border-r-default;
+  @apply gl-border-r gl-border-r-default;
 
   > img {
     width: 20px;

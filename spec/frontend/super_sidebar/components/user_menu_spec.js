@@ -42,7 +42,6 @@ describe('UserMenu component', () => {
       stubs: {
         GlEmoji,
         GlAvatar: true,
-        GlIcon: true,
         SetStatusModal: stubComponent(SetStatusModal),
         ...stubs,
       },
@@ -284,6 +283,46 @@ describe('UserMenu component', () => {
     });
   });
 
+  describe('Start Ultimate trial item', () => {
+    let item;
+
+    const setItem = ({ has_start_trial } = {}) => {
+      createWrapper({ trial: { has_start_trial, url: '' } });
+      item = wrapper.findByTestId('start-trial-item');
+    };
+
+    describe('When Ultimate trial is not suggested for the user', () => {
+      it('does not render the start trial menu item', () => {
+        setItem();
+        expect(item.exists()).toBe(false);
+      });
+    });
+
+    describe('When Ultimate trial can be suggested for the user', () => {
+      it('does render the start trial menu item', () => {
+        setItem({ has_start_trial: true });
+        expect(item.exists()).toBe(true);
+      });
+    });
+
+    it('has Snowplow tracking attributes', () => {
+      setItem({ has_start_trial: true });
+      expect(item.find('a').attributes()).toMatchObject({
+        'data-track-property': 'nav_user_menu',
+        'data-track-action': 'click_link',
+        'data-track-label': 'start_trial',
+      });
+    });
+
+    describe('When trial info is not provided', () => {
+      it('does not render the start trial menu item', () => {
+        createWrapper();
+
+        expect(wrapper.findByTestId('start-trial-item').exists()).toBe(false);
+      });
+    });
+  });
+
   describe('Buy compute minutes item', () => {
     /** @type {import('@vue/test-utils').Wrapper} */
     let item;
@@ -486,18 +525,6 @@ describe('UserMenu component', () => {
     });
   });
 
-  describe('mobile user counts', () => {
-    it('do not render when Project Studio is disabled', () => {
-      createWrapper();
-      expect(wrapper.findByTestId('user-counts-item').exists()).toBe(false);
-    });
-
-    it('should render with mobile-only CSS', () => {
-      createWrapper({}, {}, { projectStudioEnabled: true });
-      expect(wrapper.findByTestId('user-counts-item').classes()).toContain('md:gl-hidden');
-    });
-  });
-
   describe('Preferences item', () => {
     let item;
 
@@ -557,32 +584,18 @@ describe('UserMenu component', () => {
     const findAdminLinkItem = () => wrapper.findByTestId('admin-link');
 
     it.each`
-      projectStudioEnabled | isAdmin  | adminModeFeatureEnabled | adminModeActive | isRendered
-      ${false}             | ${false} | ${false}                | ${false}        | ${false}
-      ${false}             | ${false} | ${false}                | ${true}         | ${false}
-      ${false}             | ${false} | ${true}                 | ${false}        | ${false}
-      ${false}             | ${false} | ${true}                 | ${true}         | ${false}
-      ${false}             | ${true}  | ${false}                | ${false}        | ${false}
-      ${false}             | ${true}  | ${false}                | ${true}         | ${false}
-      ${false}             | ${true}  | ${true}                 | ${false}        | ${false}
-      ${false}             | ${true}  | ${true}                 | ${true}         | ${false}
-      ${true}              | ${false} | ${false}                | ${false}        | ${false}
-      ${true}              | ${false} | ${false}                | ${true}         | ${false}
-      ${true}              | ${false} | ${true}                 | ${false}        | ${false}
-      ${true}              | ${false} | ${true}                 | ${true}         | ${false}
-      ${true}              | ${true}  | ${false}                | ${false}        | ${true}
-      ${true}              | ${true}  | ${false}                | ${true}         | ${true}
-      ${true}              | ${true}  | ${true}                 | ${false}        | ${false}
-      ${true}              | ${true}  | ${true}                 | ${true}         | ${true}
+      projectStudioEnabled | isAdmin  | isRendered
+      ${false}             | ${false} | ${false}
+      ${false}             | ${true}  | ${false}
+      ${true}              | ${false} | ${false}
+      ${true}              | ${true}  | ${true}
     `(
-      'admin link item rendered is $isRendered when project studio is $projectStudioEnabled, isAdmin is $isAdmin, adminModeFeatureEnabled is $adminModeFeatureEnabled, and adminModeActive is $adminModeActive',
-      ({ projectStudioEnabled, isAdmin, adminModeFeatureEnabled, adminModeActive, isRendered }) => {
+      'admin link item rendered is $isRendered when project studio is $projectStudioEnabled and isAdmin is $isAdmin',
+      ({ projectStudioEnabled, isAdmin, isRendered }) => {
         createWrapper(
           {
             admin_mode: {
               user_is_admin: isAdmin,
-              admin_mode_feature_enabled: adminModeFeatureEnabled,
-              admin_mode_active: adminModeActive,
             },
           },
           {},

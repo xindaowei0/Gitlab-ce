@@ -25,9 +25,6 @@ export default {
           fullPath: this.groupPath,
         };
       },
-      context: {
-        batchKey: 'GroupPackagesSettings',
-      },
     },
   },
   data() {
@@ -75,12 +72,6 @@ export default {
     <gl-alert v-if="alertMessage" variant="warning" class="gl-mt-4" @dismiss="dismissAlert">
       {{ alertMessage }}
     </gl-alert>
-
-    <slot
-      name="virtual-registries-setting"
-      :handle-success="handleSuccess"
-      :handle-error="handleError"
-    ></slot>
 
     <packages-settings
       id="packages-settings"
