@@ -4098,9 +4098,6 @@ msgstr ""
 msgid "Actions for"
 msgstr ""
 
-msgid "Actions to ship this merge request have been scheduled."
-msgstr ""
-
 msgid "Activate Service Desk"
 msgstr ""
 
@@ -6476,15 +6473,6 @@ msgid "Agent Information"
 msgstr ""
 
 msgid "Agent not found for provided id."
-msgstr ""
-
-msgid "AggregationEngine|at least one metric is required"
-msgstr ""
-
-msgid "AggregationEngine|maximum two dimensions are supported"
-msgstr ""
-
-msgid "AggregationEngine|the specified identifier is not available: '%{identifier}'"
 msgstr ""
 
 msgid "AiAgents|Agent Name"
@@ -9119,9 +9107,6 @@ msgid "Are you sure you want to cancel editing this %{commentType}?"
 msgstr ""
 
 msgid "Are you sure you want to cancel editing this comment?"
-msgstr ""
-
-msgid "Are you sure you want to cancel?"
 msgstr ""
 
 msgid "Are you sure you want to close this blocked issue?"
@@ -18135,9 +18120,6 @@ msgid "ComplianceViolation|Something went wrong while trying to unlink the issue
 msgstr ""
 
 msgid "ComplianceViolation|Violation created based on associated framework"
-msgstr ""
-
-msgid "ComplianceViolation|Write a comment or drag your files here…"
 msgstr ""
 
 msgid "ComplianceViolation|invalid issue link or ID"
@@ -33559,16 +33541,13 @@ msgstr ""
 msgid "HomePageFeedbackWidget|Share your feedback"
 msgstr ""
 
-msgid "HomePageMergeRequestsWidget|Assigned to you"
+msgid "HomePageMergeRequestsWidget|Merge requests assigned to you"
 msgstr ""
 
-msgid "HomePageMergeRequestsWidget|Merge requests"
+msgid "HomePageMergeRequestsWidget|Merge requests waiting for your review"
 msgstr ""
 
 msgid "HomePageMergeRequestsWidget|The number of merge requests is not available. Please refresh the page to try again, or visit the dashboard."
-msgstr ""
-
-msgid "HomePageMergeRequestsWidget|Waiting for your review"
 msgstr ""
 
 msgid "HomePageRecentlyViewedWidget|Your recently viewed items are not available. Please refresh the page to try again."
@@ -33577,13 +33556,10 @@ msgstr ""
 msgid "HomePageTodosWidget|Your to-do items are not available. Please refresh the page to try again."
 msgstr ""
 
-msgid "HomePageWorkItemsWidget|Assigned to you"
+msgid "HomePageWorkItemsWidget|Issues assigned to you"
 msgstr ""
 
-msgid "HomePageWorkItemsWidget|Authored by you"
-msgstr ""
-
-msgid "HomePageWorkItemsWidget|Issues"
+msgid "HomePageWorkItemsWidget|Issues authored by you"
 msgstr ""
 
 msgid "HomePageWorkItemsWidget|The number of issues is not available. Please refresh the page to try again, or visit the issue list."
@@ -37923,9 +37899,6 @@ msgid "June"
 msgstr ""
 
 msgid "Just me"
-msgstr ""
-
-msgid "Just now"
 msgstr ""
 
 msgid "KEY"
@@ -45555,12 +45528,6 @@ msgstr ""
 msgid "Offline nodes automatically deleted after"
 msgstr ""
 
-msgid "OfflineTransfer|Export failed. Entity types and full paths must be provided."
-msgstr ""
-
-msgid "OfflineTransfer|Export failed. You do not have permission to export the following resources or they do not exist: %{paths}"
-msgstr ""
-
 msgid "Oh no!"
 msgstr ""
 
@@ -49054,7 +49021,7 @@ msgstr ""
 msgid "Pipelines|Try test template"
 msgstr ""
 
-msgid "Pipelines|Unable to run pipeline"
+msgid "Pipelines|Unable to create pipeline"
 msgstr ""
 
 msgid "Pipelines|Unable to validate CI/CD configuration. See the %{linkStart}GitLab CI/CD troubleshooting guide%{linkEnd} for more details."
@@ -49187,9 +49154,6 @@ msgid "Pipeline|Duration"
 msgstr ""
 
 msgid "Pipeline|Failed"
-msgstr ""
-
-msgid "Pipeline|Failed to retrieve CI/CD variables."
 msgstr ""
 
 msgid "Pipeline|File"
@@ -62874,12 +62838,6 @@ msgstr ""
 msgid "ShellOperations|Maximum number of Git operations per minute"
 msgstr ""
 
-msgid "Ship merge request (run pipeline and set auto-merge)"
-msgstr ""
-
-msgid "Ship merge request by creating a pipeline and set auto-merge."
-msgstr ""
-
 msgid "Short name"
 msgstr ""
 
@@ -69598,9 +69556,6 @@ msgstr ""
 msgid "TrialWidget|GitLab Duo Pro Trial"
 msgstr ""
 
-msgid "TrialWidget|GitLab Ultimate trial"
-msgstr ""
-
 msgid "TrialWidget|Learn more"
 msgstr ""
 
@@ -69623,9 +69578,6 @@ msgid "TrialWidget|Your trial of GitLab Duo Enterprise has ended"
 msgstr ""
 
 msgid "TrialWidget|Your trial of GitLab Duo Pro has ended"
-msgstr ""
-
-msgid "TrialWidget|Your trial of GitLab Ultimate has ended"
 msgstr ""
 
 msgid "TrialWidget|Your trial of Ultimate with GitLab Duo Enterprise has ended"
@@ -72761,7 +72713,7 @@ msgstr ""
 msgid "VirtualRegistry|Edit upstream %{name}"
 msgstr ""
 
-msgid "VirtualRegistry|Enable virtual registry"
+msgid "VirtualRegistry|Enable Virtual Registry"
 msgstr ""
 
 msgid "VirtualRegistry|Enter a personal access token for GitLab-hosted upstreams."
@@ -72977,6 +72929,9 @@ msgid "VirtualRegistry|Username (optional)"
 msgstr ""
 
 msgid "VirtualRegistry|View registries"
+msgstr ""
+
+msgid "VirtualRegistry|Virtual Registry"
 msgstr ""
 
 msgid "VirtualRegistry|Virtual registry"
@@ -73569,9 +73524,6 @@ msgstr ""
 msgid "Vulnerability|Detected"
 msgstr ""
 
-msgid "Vulnerability|Detected by a security policy"
-msgstr ""
-
 msgid "Vulnerability|Detection method"
 msgstr ""
 
@@ -73726,9 +73678,6 @@ msgid "Vulnerability|The scanner determined this vulnerability to be a false pos
 msgstr ""
 
 msgid "Vulnerability|The unmodified response is the original response that had no mutations done to the request"
-msgstr ""
-
-msgid "Vulnerability|This vulnerability was bypassed by a user in a merge request. The user accepted the risk in a security policy configured to use warn mode."
 msgstr ""
 
 msgid "Vulnerability|Tool:"

@@ -6,11 +6,6 @@ module Mutations
       class Cancel < Base
         graphql_name 'PipelineCancel'
 
-        field :pipeline,
-          Types::Ci::PipelineType,
-          null: true,
-          description: 'Pipeline after mutation.'
-
         authorize :cancel_pipeline
 
         def resolve(id:)
@@ -19,17 +14,9 @@ module Mutations
           result = ::Ci::CancelPipelineService.new(pipeline: pipeline, current_user: current_user).execute
 
           if result.success?
-            {
-              pipeline: pipeline,
-              success: true,
-              errors: []
-            }
+            { success: true, errors: [] }
           else
-            {
-              pipeline: pipeline,
-              success: false,
-              errors: [result.message]
-            }
+            { success: false, errors: [result.message] }
           end
         end
       end
