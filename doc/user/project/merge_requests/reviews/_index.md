@@ -55,7 +55,7 @@ Your [merge request homepage](../homepage.md) shows your merge requests in progr
 awaiting review from you. The merge requests you need to review are in the **Review requested** category.
 To see all merge requests that need your attention, use one of these methods:
 
-- Press the <kbd>Shift</kbd> + <kbd>m</kbd> [keyboard shortcut](../../../shortcuts.md).
+- Press the <kbd>Shift</kbd>+<kbd>m</kbd> [keyboard shortcut](../../../shortcuts.md).
 - On the left sidebar, select **Merge requests** ({{< icon name="merge-request">}}).
 - On the left sidebar, select **Search or go to** then, from the dropdown list, select **Merge requests I'm working on**.
 
@@ -121,7 +121,7 @@ To assign eligible approvers in a merge request:
    - **Approval rules** shows only users who fulfill that approval rule.
 1. Select your desired reviewer. (GitLab Premium and Ultimate enable you to select more than one reviewer.)
 1. Repeat for each required **Code Owner** and **Approval rule** item.
-1. When you've selected your reviewers, on the top right, select **Close** ({{< icon name="close" >}})
+1. When you've selected your reviewers, in the upper right, select **Close** ({{< icon name="close" >}})
    to hide the **Assign reviewers** drawer.
 
 ### Re-request a review
@@ -158,7 +158,7 @@ your status from **Awaiting review** ({{< icon name="dash-circle">}}) to
 To start your review of a merge request:
 
 1. Either:
-   - Press <kbd>Shift</kbd> + <kbd>r</kbd> to go to your **Review requests** page.
+   - Press <kbd>Shift</kbd>+<kbd>r</kbd> to go to your **Review requests** page.
    - On the left sidebar, select **Merge requests** ({{< icon name="merge-request" >}}) > **Review requests**.
 <!-- When the feature flag paneled_view is removed, refer only to the button icon -->
 
@@ -185,28 +185,38 @@ Next, submit your review.
 
 ### Resolve or reopen thread with a comment
 
-Review comments can also resolve or reopen comment threads.
+Comments can also resolve or reopen comment threads.
 To resolve or reopen a thread when replying to a comment:
 
 1. In the comment text area, write your comment.
 1. Select or clear **Resolve thread** or **Reopen thread**.
 1. Select **Add comment now** or **Add to review**.
 
-Pending comments display information about delayed actions. GitLab does not perform these actions
-until you publish the comment:
-
-- {{< icon name="check-circle-filled" >}} Resolves thread.
-- {{< icon name="check-circle" >}} Thread stays open.
+Pending comments display information about delayed actions.
+These actions will execute when you submit a review.
 
 ## Submit a review
 
-When you submit a review, GitLab does the following:
+{{< history >}}
+
+- Using **Approve** to submit pending review comments [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/562579) in GitLab 18.6.
+
+{{< /history >}}
+
+When you submit a review, GitLab:
 
 - Publishes the comments in your review.
 - Sends a single email to every notifiable user of the merge request, with your
   review comments attached. Replying to this email creates a new comment on the merge request.
 - Performs any quick actions you added to your review comments.
 - Shows the outcome of your review.
+
+To submit your review of a merge request quickly:
+
+- Go to the merge request widget and select **Approve**. The merge request is also approved by you.
+- Use the `/submit_review` [quick action](../../quick_actions.md) in the text of a non-review comment.
+
+To read through and edit your review comments when you submit your review:
 
 1. On the top right, select **Your review** to show details about your review:
 
@@ -224,14 +234,12 @@ When you submit a review, GitLab does the following:
    **Add summary** ({{< icon name="tanuki-ai">}}) to create a summary for you. Include any
    quick actions you want performed.
 
-You can also use the `/submit_review` [quick action](../../quick_actions.md) in the text of a non-review comment.
-
 ### Discard your pending review
 
 When you discard a review, your unpublished comments are deleted and you cannot restore them.
 To do this:
 
-1. On the top right, select **Your review** to show details about your review:
+1. In the upper right, select **Your review** to show details about your review:
 
    ![The review drawer, showing a review in progress. It contains a single-line review comment, and a comment spanning two lines of code.](img/review_drawer_v18_3.png)
 

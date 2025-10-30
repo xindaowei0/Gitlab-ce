@@ -9327,8 +9327,6 @@ export const namespacePathsQueryResponse = {
             '/flightjs/Flight/-/autocomplete_sources/contacts?type=WorkItem&work_item_type_id=1',
           wikis: '/flightjs/Flight/-/autocomplete_sources/wikis?type=WorkItem&work_item_type_id=1',
           epics: '/flightjs/Flight/-/autocomplete_sources/epics?type=WorkItem&work_item_type_id=1',
-          epicsAlternative:
-            '/flightjs/Flight/-/autocomplete_sources/epics?type=WorkItem&work_item_type_id=1',
           iterations:
             '/flightjs/Flight/-/autocomplete_sources/iterations?type=WorkItem&work_item_type_id=1',
           vulnerabilities:
@@ -9369,7 +9367,8 @@ export const workItemMetadataProviderResponse = {
   data: {
     namespace: {
       id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
-      licensedFeatures: {
+      availableFeatures: {
+        hasDesignManagementFeature: true,
         hasIssueWeightsFeature: true,
         hasIterationsFeature: true,
         hasOkrsFeature: true,
@@ -9403,7 +9402,11 @@ export const workItemMetadataProviderResponse = {
         newWorkItemEmailAddress: null,
         __typename: 'ProjectNamespaceLinks',
       },
-      userPermissions: { createWorkItem: true, __typename: 'NamespacePermissions' },
+      userPermissions: {
+        createWorkItem: true,
+        adminLabel: true,
+        __typename: 'NamespacePermissions',
+      },
       __typename: 'Namespace',
     },
   },

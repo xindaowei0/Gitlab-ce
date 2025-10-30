@@ -151,7 +151,7 @@ In GitLab 17.4 and later, follow these instructions to turn GitLab Duo on or off
 
 Prerequisites:
 
-- You must have the Owner role for the project.
+- You must have the Owner or Maintainer role for the project.
 
 To turn GitLab Duo on or off for a project:
 

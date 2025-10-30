@@ -360,9 +360,16 @@ module API
         mr_params = declared_params(include_missing: false)
         mr_params[:force_remove_source_branch] = mr_params.delete(:remove_source_branch)
         mr_params = convert_parameters_from_legacy_format(mr_params)
+        validator = ::Gitlab::Auth::ScopeValidator.new(current_user, Gitlab::Auth::RequestAuthenticator.new(request))
+        mr_params[:scope_validator] ||= validator
 
-        merge_request = ::MergeRequests::CreateService.new(project: user_project, current_user: current_user, params: mr_params).execute
-
+        begin
+          merge_request = ::MergeRequests::CreateService
+                            .new(project: user_project, current_user: current_user, params: mr_params)
+                            .execute
+        rescue QuickActions::InterpretService::QuickActionsNotAllowedError => error
+          forbidden!(error.message)
+        end
         handle_merge_request_errors!(merge_request)
 
         present merge_request, with: Entities::MergeRequest, current_user: current_user, project: user_project
@@ -670,19 +677,18 @@ module API
 
         if params[:async]
           service.execute_async(merge_request)
+
+          status :accepted
         else
           pipeline = service.execute(merge_request).payload
-        end
-
-        if params[:async]
-          status :accepted
-        elsif pipeline.nil?
-          not_allowed!
-        elsif pipeline.persisted?
-          status :ok
-          present pipeline, with: ::API::Entities::Ci::Pipeline
-        else
-          render_validation_error!(pipeline)
+          if pipeline.nil?
+            not_allowed!
+          elsif pipeline.persisted?
+            status :ok
+            present pipeline, with: ::API::Entities::Ci::Pipeline
+          else
+            render_validation_error!(pipeline)
+          end
         end
       end
 
@@ -718,10 +724,16 @@ module API
         mr_params[:force_remove_source_branch] = mr_params.delete(:remove_source_branch) if mr_params.has_key?(:remove_source_branch)
         mr_params = convert_parameters_from_legacy_format(mr_params)
         mr_params[:use_specialized_service] = true
+        validator = ::Gitlab::Auth::ScopeValidator.new(current_user, Gitlab::Auth::RequestAuthenticator.new(request))
+        mr_params[:scope_validator] ||= validator
 
-        merge_request = ::MergeRequests::UpdateService
-          .new(project: user_project, current_user: current_user, params: mr_params)
-          .execute(merge_request)
+        begin
+          merge_request = ::MergeRequests::UpdateService
+            .new(project: user_project, current_user: current_user, params: mr_params)
+            .execute(merge_request)
+        rescue QuickActions::InterpretService::QuickActionsNotAllowedError => error
+          forbidden!(error.message)
+        end
 
         handle_merge_request_errors!(merge_request)
 

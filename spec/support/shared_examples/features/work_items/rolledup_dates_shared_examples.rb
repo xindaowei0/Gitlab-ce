@@ -58,6 +58,8 @@ RSpec.shared_examples 'work items rolled up dates' do
           fill_in 'Start', with: ""
           fill_in 'Start', with: start_date
           fill_in 'Due', with: "" # ensure to reset the input first to avoid wrong date values
+          # In Chrome 138, we need to briefly wait otherwise due date gets overwritten
+          sleep 0.1
           fill_in 'Due', with: due_date
 
           find_by_testid('close-icon').click
@@ -107,7 +109,7 @@ RSpec.shared_examples 'work items rolled up dates' do
       end
 
       context 'when adding existing work item with fixed dates as children' do
-        let_it_be(:child_work_item) do
+        let!(:child_work_item) do
           create(
             :work_item,
             :epic_with_legacy_epic,
@@ -196,7 +198,7 @@ RSpec.shared_examples 'work items rolled up dates' do
       end
 
       context 'when child has a milestone' do
-        let_it_be_with_reload(:milestone) do
+        let!(:milestone) do
           create(
             :milestone,
             group: work_item.namespace,
@@ -205,7 +207,7 @@ RSpec.shared_examples 'work items rolled up dates' do
           )
         end
 
-        let_it_be(:child_work_item) do
+        let!(:child_work_item) do
           create(
             :work_item,
             :issue,

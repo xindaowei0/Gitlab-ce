@@ -501,11 +501,7 @@ module QA
       end
 
       def export_metrics?
-        enabled?(ENV['QA_EXPORT_TEST_METRICS'], default: false)
-      end
-
-      def save_metrics_json?
-        enabled?(ENV['QA_SAVE_TEST_METRICS'], default: false)
+        enabled?(ENV['GLCI_EXPORT_TEST_METRICS'], default: false)
       end
 
       def ee_license
@@ -688,7 +684,7 @@ module QA
         elsif LIVE_ENVS.include?(ci_project_name)
           test_subset = enabled?('SMOKE_ONLY', default: false) ? 'smoke' : 'full'
 
-          "#{ci_project_name}-#{test_subset}"
+          "e2e-#{test_subset}"
         end
       end
 

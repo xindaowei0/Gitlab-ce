@@ -25,8 +25,6 @@ code_suggestions_self_hosted?:
   file: ee/app/models/ai/feature_setting.rb
 compatible_self_hosted_models:
   file: ee/app/models/ai/feature_setting.rb
-has_ability?:
-  file: ee/app/models/auth/member_role_ability_loader.rb
 gcp_secret_manager?:
   file: ee/app/models/ci/secrets/integration.rb
 azure_key_vault?:
@@ -161,8 +159,6 @@ from_dependency_scanning?:
   file: ee/app/models/package_metadata/advisory.rb
 set_validity_checks!:
   file: ee/app/models/project_security_setting.rb
-requirement_issue_sync_error!:
-  file: ee/app/models/requirements_management/requirement.rb
 last_linked_owner?:
   file: ee/app/models/saml_provider.rb
 index_in:
@@ -359,8 +355,6 @@ note_target_id:
   file: app/models/event.rb
 recent_repository_update?:
   file: app/models/event.rb
-keyids:
-  file: app/models/gpg_key.rb
 get_ids_by_ids_or_paths:
   file: app/models/group.rb
 blocked_owners:
@@ -392,8 +386,6 @@ diff_start_commit:
 reopenable?:
   file: app/models/merge_request.rb
 can_be_closed?:
-  file: app/models/merge_request.rb
-can_be_merged_via_command_line_by?:
   file: app/models/merge_request.rb
 short_merge_commit_sha:
   file: app/models/merge_request.rb
@@ -469,8 +461,6 @@ mark_for_retry!:
   file: app/models/remote_mirror.rb
 mirror_url_changed?:
   file: app/models/remote_mirror.rb
-blobs_metadata:
-  file: app/models/repository.rb
 owner_class_attribute_default:
   file: app/models/service_desk/custom_email_verification.rb
 valid_secret_token?:

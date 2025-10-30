@@ -3,6 +3,8 @@ import { isEmpty } from 'lodash';
 import {
   GlAlert,
   GlButton,
+  GlLink,
+  GlSprintf,
   GlTooltipDirective,
   GlEmptyState,
   GlIntersectionObserver,
@@ -11,6 +13,7 @@ import noAccessSvg from '@gitlab/svgs/dist/illustrations/empty-state/empty-searc
 import DuoWorkflowAction from 'ee_component/ai/components/duo_workflow_action.vue';
 import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__, __ } from '~/locale';
 import { InternalEvents } from '~/tracking';
 import { getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
@@ -105,6 +108,9 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  designManagementDocsHref: helpPagePath('user/project/issues/design_management', {
+    anchor: 'prerequisites',
+  }),
   isLoggedIn: isLoggedIn(),
   VALID_DESIGN_FILE_MIMETYPE,
   SHOW_SIDEBAR_STORAGE_KEY: 'work_item_show_sidebar',
@@ -117,6 +123,8 @@ export default {
     GlButton,
     GlEmptyState,
     GlIntersectionObserver,
+    GlLink,
+    GlSprintf,
     LocalStorageSync,
     WorkItemActions,
     TodosToggle,
@@ -147,6 +155,9 @@ export default {
   inject: {
     groupPath: {
       from: 'groupPath',
+    },
+    hasDesignManagementFeature: {
+      from: 'hasDesignManagementFeature',
     },
     hasSubepicsFeature: {
       from: 'hasSubepicsFeature',
@@ -939,46 +950,6 @@ export default {
       @dragleave.prevent.stop="onDragLeaveMain"
       @drop.prevent.stop="onDrop"
     >
-      <work-item-sticky-header
-        v-if="showIntersectionObserver"
-        :current-user-todos="currentUserTodos"
-        :show-work-item-current-user-todos="showWorkItemCurrentUserTodos"
-        :parent-work-item-confidentiality="parentWorkItemConfidentiality"
-        :full-path="workItemFullPath"
-        :is-modal="isModal"
-        :is-drawer="isDrawer"
-        :work-item="workItem"
-        :is-sticky-header-showing="isStickyHeaderShowing"
-        @hideStickyHeader="hideStickyHeader"
-        @showStickyHeader="showStickyHeader"
-        @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
-        @toggleWorkItemConfidentiality="toggleConfidentiality"
-        @error="updateError = $event"
-        @promotedToObjective="$emit('promotedToObjective', iid)"
-        @workItemTypeChanged="workItemTypeChanged"
-        @toggleEditMode="enableEditMode"
-        @workItemStateUpdated="$emit('workItemStateUpdated')"
-        @toggleReportAbuseModal="toggleReportAbuseModal"
-        @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
-      >
-        <template #actions>
-          <work-item-actions
-            v-if="workItemPresent"
-            v-bind="workItemActionProps"
-            :update-in-progress="updateInProgress"
-            @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
-            @toggleWorkItemConfidentiality="toggleConfidentiality"
-            @error="updateError = $event"
-            @promotedToObjective="$emit('promotedToObjective', iid)"
-            @workItemStateUpdated="$emit('workItemStateUpdated')"
-            @workItemTypeChanged="workItemTypeChanged"
-            @toggleReportAbuseModal="toggleReportAbuseModal"
-            @workItemCreated="handleWorkItemCreated"
-            @toggleSidebar="handleToggleSidebar"
-            @toggleTruncationEnabled="handleTruncationEnabled"
-          />
-        </template>
-      </work-item-sticky-header>
       <section class="work-item-view">
         <component :is="isModalOrDrawer ? 'h2' : 'h1'" v-if="editMode" class="gl-sr-only">{{
           s__('WorkItem|Edit work item')
@@ -1144,6 +1115,49 @@ export default {
                 </div>
               </div>
             </div>
+            <work-item-sticky-header
+              v-if="showIntersectionObserver"
+              :current-user-todos="currentUserTodos"
+              :show-work-item-current-user-todos="showWorkItemCurrentUserTodos"
+              :parent-work-item-confidentiality="parentWorkItemConfidentiality"
+              :full-path="workItemFullPath"
+              :is-modal="isModal"
+              :is-drawer="isDrawer"
+              :work-item="workItem"
+              :is-sticky-header-showing="isStickyHeaderShowing"
+              :archived="workItem.archived"
+              @hideStickyHeader="hideStickyHeader"
+              @showStickyHeader="showStickyHeader"
+              @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
+              @toggleWorkItemConfidentiality="toggleConfidentiality"
+              @error="updateError = $event"
+              @promotedToObjective="$emit('promotedToObjective', iid)"
+              @workItemTypeChanged="workItemTypeChanged"
+              @toggleEditMode="enableEditMode"
+              @workItemStateUpdated="$emit('workItemStateUpdated')"
+              @toggleReportAbuseModal="toggleReportAbuseModal"
+              @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
+            >
+              <template #actions>
+                <work-item-actions
+                  v-if="workItemPresent"
+                  v-bind="workItemActionProps"
+                  :update-in-progress="updateInProgress"
+                  @deleteWorkItem="
+                    $emit('deleteWorkItem', { workItemType, workItemId: workItem.id })
+                  "
+                  @toggleWorkItemConfidentiality="toggleConfidentiality"
+                  @error="updateError = $event"
+                  @promotedToObjective="$emit('promotedToObjective', iid)"
+                  @workItemStateUpdated="$emit('workItemStateUpdated')"
+                  @workItemTypeChanged="workItemTypeChanged"
+                  @toggleReportAbuseModal="toggleReportAbuseModal"
+                  @workItemCreated="handleWorkItemCreated"
+                  @toggleSidebar="handleToggleSidebar"
+                  @toggleTruncationEnabled="handleTruncationEnabled"
+                />
+              </template>
+            </work-item-sticky-header>
             <div
               data-testid="work-item-overview"
               class="work-item-overview"
@@ -1251,6 +1265,25 @@ export default {
                 :linked-resources="workItemLinkedResources"
               />
 
+              <span
+                v-if="hasDesignWidget && !hasDesignManagementFeature"
+                class="gl-mt-5 gl-rounded-base gl-border-1 gl-border-solid gl-border-default gl-p-3 gl-text-center"
+                data-testid="design-management-disabled-message"
+              >
+                <gl-sprintf
+                  :message="
+                    s__(
+                      'DesignManagement|To upload designs, you\'ll need to enable LFS and have an admin enable hashed storage. %{linkStart}More information%{linkEnd}',
+                    )
+                  "
+                >
+                  <template #link="{ content }">
+                    <gl-link :href="$options.designManagementDocsHref">
+                      {{ content }}
+                    </gl-link>
+                  </template>
+                </gl-sprintf>
+              </span>
               <design-widget
                 v-if="hasDesignWidget"
                 :class="{ 'gl-mt-0': isDrawer }"

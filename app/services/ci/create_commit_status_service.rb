@@ -192,7 +192,7 @@ module Ci
 
     def pipeline_lock_params
       {
-        ttl: (Feature.enabled?(:long_pipeline_lock_ttl, project) ? 1.minute : 5.seconds),
+        ttl: 1.minute,
         # Retry over 10 seconds since the lock is long but the p99 is ~2 seconds
         # We need to balance not keeping requests open with avoiding returning 409 which
         # can result in a job stuck in running or pending
@@ -207,7 +207,6 @@ module Ci
         namespace_id: project.namespace_id,
         project_id: project.id,
         pipeline_id: params[:pipeline_id],
-        current_user_id: current_user.id,
         subscription_plan: project.actual_plan_name,
         message: 'Project tried to create more jobs than the quota allowed'
       )

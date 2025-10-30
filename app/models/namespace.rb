@@ -123,9 +123,6 @@ class Namespace < ApplicationRecord
   has_many :bot_users, through: :bot_user_details, source: :user
   has_one :placeholder_user_detail, class_name: 'Import::PlaceholderUserDetail'
 
-  has_one :deletion_schedule, class_name: 'Namespaces::DeletionSchedule'
-  delegate :deleting_user, :marked_for_deletion_at, to: :deletion_schedule, allow_nil: true
-
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
   validates :organization, presence: true
   validates :name,
@@ -432,6 +429,8 @@ class Namespace < ApplicationRecord
     !!namespace_settings&.archived?
   end
 
+  alias_method :self_archived?, :archived?
+
   def archived_ancestor
     ancestors(hierarchy_order: :asc, skope: Namespace).archived.first
   end
@@ -441,6 +440,8 @@ class Namespace < ApplicationRecord
         namespace_settings_with_ancestors_inherited_settings
       return namespace_settings_with_ancestors_inherited_settings.archived
     end
+
+    return namespace_settings&.archived.present? if parent_id.nil? # It's a top level, no need to check ancestors. Fixes N+1
 
     self_and_ancestors(skope: Namespace).archived.exists?
   end
@@ -801,11 +802,9 @@ class Namespace < ApplicationRecord
   end
 
   def pages_access_control_trie(namespaces = self_and_descendants)
-    strong_memoize_with(:pages_access_control_trie, namespaces) do
-      traversal_ids = namespaces.joins(:namespace_settings).where(namespace_settings: { force_pages_access_control: true }).map(&:traversal_ids)
+    traversal_ids = namespaces.joins(:namespace_settings).where(namespace_settings: { force_pages_access_control: true }).map(&:traversal_ids)
 
-      Namespaces::Traversal::TrieNode.build(traversal_ids)
-    end
+    Namespaces::Traversal::TrieNode.build(traversal_ids)
   end
 
   def pages_access_control_forced_by_self_or_ancestor?

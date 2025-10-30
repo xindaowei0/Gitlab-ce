@@ -40609,6 +40609,51 @@ paths:
       tags:
       - runners
       operationId: getApiV4RunnersIdManagers
+  "/api/v4/runners/{id}/projects":
+    get:
+      summary: List runner's projects
+      description: Get a paginated list of all projects associated with the specified
+        runner. Access is restricted based on user permissions.
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID of a runner
+        type: integer
+        format: int32
+        required: true
+      - in: query
+        name: page
+        description: Current page number
+        type: integer
+        format: int32
+        default: 1
+        required: false
+        example: 1
+      - in: query
+        name: per_page
+        description: Number of items per page
+        type: integer
+        format: int32
+        default: 20
+        required: false
+        example: 20
+      responses:
+        '200':
+          description: Get projects associated with a runner
+          schema:
+            "$ref": "#/definitions/API_Entities_BasicProjectDetails"
+        '401':
+          description: Unauthorized
+        '403':
+          description: No access granted
+        '404':
+          description: Runner not found
+      tags:
+      - runners
+      - projects
+      operationId: getApiV4RunnersIdProjects
   "/api/v4/runners/{id}/jobs":
     get:
       summary: List runner's jobs
@@ -50701,6 +50746,10 @@ definitions:
       jira_allowed_statuses_as_string:
         type: string
         description: Comma-separated list of allowed Jira issue statuses.
+      comment_on_event_enabled:
+        type: boolean
+        description: Enable comments inside Jira issues on each GitLab event (commit
+          / merge request)
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -52229,8 +52278,6 @@ definitions:
         type: boolean
       remove_project:
         type: boolean
-      admin_security_attributes:
-        type: boolean
       manage_security_policy_link:
         type: boolean
       admin_compliance_framework:
@@ -52259,6 +52306,8 @@ definitions:
         type: boolean
       admin_runners:
         type: boolean
+      admin_security_attributes:
+        type: boolean
       admin_security_testing:
         type: boolean
       admin_terraform_state:
@@ -52282,6 +52331,8 @@ definitions:
       read_code:
         type: boolean
       read_runners:
+        type: boolean
+      read_security_attribute:
         type: boolean
       read_admin_subscription:
         type: boolean
@@ -55872,10 +55923,12 @@ definitions:
                     type: string
                     description: Start line type for multi-line note
                   old_line:
-                    type: string
+                    type: integer
+                    format: int32
                     description: Start old_line line number
                   new_line:
-                    type: string
+                    type: integer
+                    format: int32
                     description: Start new_line line number
               end:
                 type: object
@@ -55888,10 +55941,12 @@ definitions:
                     type: string
                     description: End line type for multi-line note
                   old_line:
-                    type: string
+                    type: integer
+                    format: int32
                     description: End old_line line number
                   new_line:
-                    type: string
+                    type: integer
+                    format: int32
                     description: End new_line line number
         required:
         - base_sha
@@ -55972,10 +56027,12 @@ definitions:
                     type: string
                     description: Start line type for multi-line note
                   old_line:
-                    type: string
+                    type: integer
+                    format: int32
                     description: Start old_line line number
                   new_line:
-                    type: string
+                    type: integer
+                    format: int32
                     description: Start new_line line number
               end:
                 type: object
@@ -55988,10 +56045,12 @@ definitions:
                     type: string
                     description: End line type for multi-line note
                   old_line:
-                    type: string
+                    type: integer
+                    format: int32
                     description: End old_line line number
                   new_line:
-                    type: string
+                    type: integer
+                    format: int32
                     description: End new_line line number
         required:
         - base_sha
@@ -57471,6 +57530,10 @@ definitions:
       jira_allowed_statuses_as_string:
         type: string
         description: Comma-separated list of allowed Jira issue statuses.
+      comment_on_event_enabled:
+        type: boolean
+        description: Enable comments inside Jira issues on each GitLab event (commit
+          / merge request)
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -59331,6 +59394,10 @@ definitions:
       jira_allowed_statuses_as_string:
         type: string
         description: Comma-separated list of allowed Jira issue statuses.
+      comment_on_event_enabled:
+        type: boolean
+        description: Enable comments inside Jira issues on each GitLab event (commit
+          / merge request)
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -61764,6 +61831,9 @@ definitions:
       sha:
         type: string
         description: When present, must have the HEAD SHA of the source branch
+      publish_review:
+        type: boolean
+        description: When `true` submits pending review comments
       approval_password:
         type: string
         description: Current user's password if project is set to require explicit
@@ -62030,11 +62100,11 @@ definitions:
   putApiV4ProjectsIdPackagesNpmPackageName:
     type: object
     properties:
-      versions:
-        type: object
-        description: Package version info
+      file:
+        type: file
+        description: The package file to be published (generated by Multipart middleware)
     required:
-    - versions
+    - file
     description: Create or deprecate NPM package
   API_Entities_Nuget_PackagesVersions:
     type: object
@@ -68208,6 +68278,46 @@ definitions:
                 type: integer
                 format: int32
                 description: Packages files verification failed count
+              packages_nuget_symbols_count:
+                type: integer
+                format: int32
+                description: NuGet symbols count
+              packages_nuget_symbols_checksum_total_count:
+                type: integer
+                format: int32
+                description: NuGet symbols checksum total count
+              packages_nuget_symbols_checksummed_count:
+                type: integer
+                format: int32
+                description: NuGet symbols checksummed count
+              packages_nuget_symbols_checksum_failed_count:
+                type: integer
+                format: int32
+                description: NuGet symbols checksum failed count
+              packages_nuget_symbols_synced_count:
+                type: integer
+                format: int32
+                description: NuGet symbols synced count
+              packages_nuget_symbols_failed_count:
+                type: integer
+                format: int32
+                description: NuGet symbols failed count
+              packages_nuget_symbols_registry_count:
+                type: integer
+                format: int32
+                description: NuGet symbols registry count
+              packages_nuget_symbols_verification_total_count:
+                type: integer
+                format: int32
+                description: NuGet symbols verification total count
+              packages_nuget_symbols_verified_count:
+                type: integer
+                format: int32
+                description: NuGet symbols verified count
+              packages_nuget_symbols_verification_failed_count:
+                type: integer
+                format: int32
+                description: NuGet symbols verification failed count
               terraform_state_versions_count:
                 type: integer
                 format: int32
@@ -68936,6 +69046,26 @@ definitions:
         type: string
       uploads_verification_failed_count:
         type: string
+      packages_nuget_symbols_count:
+        type: string
+      packages_nuget_symbols_checksum_total_count:
+        type: string
+      packages_nuget_symbols_checksummed_count:
+        type: string
+      packages_nuget_symbols_checksum_failed_count:
+        type: string
+      packages_nuget_symbols_synced_count:
+        type: string
+      packages_nuget_symbols_failed_count:
+        type: string
+      packages_nuget_symbols_registry_count:
+        type: string
+      packages_nuget_symbols_verification_total_count:
+        type: string
+      packages_nuget_symbols_verified_count:
+        type: string
+      packages_nuget_symbols_verification_failed_count:
+        type: string
       git_fetch_event_count_weekly:
         type: string
       git_push_event_count_weekly:
@@ -69015,6 +69145,10 @@ definitions:
       uploads_synced_in_percentage:
         type: string
       uploads_verified_in_percentage:
+        type: string
+      packages_nuget_symbols_synced_in_percentage:
+        type: string
+      packages_nuget_symbols_verified_in_percentage:
         type: string
       repositories_count:
         type: string

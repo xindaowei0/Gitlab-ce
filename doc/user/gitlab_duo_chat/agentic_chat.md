@@ -264,7 +264,7 @@ For more information, see the [Custom rules in GitLab Duo Agentic Chat blog](htt
 
 {{< details >}}
 
-- Offering: GitLab.com
+- Offering: GitLab.com, GitLab Self-Managed
 - Status: Beta
 
 {{< /details >}}
@@ -272,6 +272,8 @@ For more information, see the [Custom rules in GitLab Duo Agentic Chat blog](htt
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19251) in GitLab 18.4 as a [beta](../../policy/development_stages_support.md#beta) feature with a [flag](../../administration/feature_flags/_index.md) called `ai_user_model_switching`. Disabled by default.
+- [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/560319) in GitLab 18.4.
+- [Available on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/19344) in GitLab 18.6.
 
 {{< /history >}}
 
@@ -289,8 +291,10 @@ Model selection in the IDE is not supported.
 
 Prerequisites:
 
-- No model has been selected for the GitLab Duo Agent Platform feature by the Owner of the top-level group.
+- The Owner of the top-level group has not selected a model for the GitLab Duo Agent Platform.
 If a model has been selected for the group, you cannot change the model for Chat.
+- You must be using Chat in the top-level group. You cannot change the model if you access Chat in the organization.
+- On GitLab Self-Managed, your instance must be connected to the GitLab AI gateway.
 
 To select a model:
 
@@ -348,7 +352,7 @@ GitLab Duo Chat (Agentic) extends GitLab Duo Chat (Classic) capabilities with th
 - **Multi-source analysis**: Can combine information from multiple sources to
   provide more complete answers to complex questions. You can use [Model Context Protocol](../gitlab_duo/model_context_protocol/_index.md) to connect GitLab Duo Chat (Agentic) to
   external data sources and tools.
-- **Custom rules**: Conversations can follow any customised rules that you specify.
+- **Custom rules**: Conversations can follow any customized rules that you specify.
 - GitLab Duo Chat (Agentic) in the GitLab UI only - **Commit creation**: Can create and push commits.
 
 ### Chat feature comparison

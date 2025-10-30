@@ -19,6 +19,10 @@ RSpec.describe API::Mcp, 'Call tool request', feature_category: :mcp_server do
     }
   end
 
+  before do
+    stub_application_setting(instance_level_ai_beta_features_enabled: true)
+  end
+
   describe 'POST /mcp with tools/call method' do
     let(:tool_params) do
       { name: 'get_issue', arguments: { id: project.full_path, issue_iid: issue.iid } }
@@ -107,7 +111,7 @@ RSpec.describe API::Mcp, 'Call tool request', feature_category: :mcp_server do
       it 'returns invalid params error' do
         expect(response).to have_gitlab_http_status(:bad_request)
         expect(json_response['error']['code']).to eq(-32602)
-        expect(json_response['error']['data']['params']).to eq('name is unsupported')
+        expect(json_response['error']['data']['params']).to include("Tool 'unknown_tool' not found")
       end
     end
   end

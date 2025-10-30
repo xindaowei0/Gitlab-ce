@@ -4,7 +4,8 @@ import { cloneDeep } from 'lodash';
 import { produce } from 'immer';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
-import { isLoggedIn, scrollToElement } from '~/lib/utils/common_utils';
+import { isLoggedIn } from '~/lib/utils/common_utils';
+import { scrollToElement } from '~/lib/utils/scroll_utils';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { ESC_KEY } from '~/lib/utils/keys';
 import { s__ } from '~/locale';
@@ -80,11 +81,6 @@ export default {
     parent: {
       type: Object,
       required: true,
-    },
-    showTaskWeight: {
-      type: Boolean,
-      required: false,
-      default: true,
     },
     hasIndirectChildren: {
       type: Boolean,
@@ -167,7 +163,7 @@ export default {
   watch: {
     activeChildItemId(newVal) {
       if (!newVal && this.lastActiveElement) {
-        scrollToElement(this.lastActiveElement, { offset: -80, duration: 0 });
+        scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
         this.lastActiveElement = null;
       }
     },
@@ -546,7 +542,7 @@ export default {
       }
       this.$nextTick(() => {
         this.lastActiveElement = event.target;
-        scrollToElement(this.lastActiveElement, { offset: -80, duration: 0 });
+        scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
       });
     },
     openChild(id) {
@@ -599,7 +595,6 @@ export default {
       :show-labels="showLabels"
       :show-closed="showClosed"
       :work-item-full-path="fullPath"
-      :show-task-weight="showTaskWeight"
       :dragged-item-type="draggedItemType"
       :allowed-children-by-type="allowedChildrenByType"
       :is-top-level="isTopLevel"

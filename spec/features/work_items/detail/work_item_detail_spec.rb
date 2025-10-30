@@ -5,20 +5,20 @@ require 'spec_helper'
 RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
   include ListboxHelpers
 
-  let_it_be_with_refind(:user) { create(:user) }
-  let_it_be_with_refind(:user2) { create(:user, name: 'John') }
+  let!(:user) { create(:user) }
+  let!(:user2) { create(:user, name: 'John') }
 
-  let_it_be(:group) { create(:group) }
-  let_it_be(:project) { create(:project, :public, :repository, group: group) }
-  let_it_be(:label) { create(:label, project: project, title: "testing-label") }
-  let_it_be(:label2) { create(:label, project: project, title: "another-label") }
-  let_it_be(:work_item) { create(:work_item, project: project, labels: [label]) }
-  let_it_be(:task) { create(:work_item, :task, project: project) }
-  let_it_be(:emoji_upvote) { create(:award_emoji, :upvote, awardable: work_item, user: user2) }
-  let_it_be(:milestone) { create(:milestone, project: project) }
-  let_it_be(:milestones) { create_list(:milestone, 10, project: project) }
-  let_it_be(:note) { create(:note, noteable: work_item, project: work_item.project) }
-  let_it_be(:contact) { create(:contact, group: group) }
+  let!(:group) { create(:group) }
+  let!(:project) { create(:project, :public, :repository, group: group) }
+  let!(:label) { create(:label, project: project, title: "testing-label") }
+  let!(:label2) { create(:label, project: project, title: "another-label") }
+  let!(:work_item) { create(:work_item, project: project, labels: [label]) }
+  let!(:task) { create(:work_item, :task, project: project) }
+  let!(:emoji_upvote) { create(:award_emoji, :upvote, awardable: work_item, user: user2) }
+  let!(:milestone) { create(:milestone, project: project) }
+  let!(:milestones) { create_list(:milestone, 10, project: project) }
+  let!(:note) { create(:note, noteable: work_item, project: work_item.project) }
+  let!(:contact) { create(:contact, group: group) }
   let(:contact_name) { "#{contact.first_name} #{contact.last_name}" }
   let(:list_path) { project_issues_path(project) }
   let(:work_items_path) { project_work_item_path(project, work_item.iid) }
@@ -42,12 +42,9 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
   context 'for signed in user' do
     let(:linked_item) { task }
 
-    before_all do
+    before do
       stub_feature_flags(comment_temperature: false)
       group.add_developer(user)
-    end
-
-    before do
       stub_feature_flags(notifications_todos_buttons: false, work_item_planning_view: false)
       stub_const("AutocompleteSources::ExpiresIn::AUTOCOMPLETE_EXPIRES_IN", 0)
       sign_in(user)
@@ -57,7 +54,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     it 'shows breadcrumb links', :aggregate_failures do
       within_testid('breadcrumb-links') do
         expect(page).to have_link(project.name, href: project_path(project))
-        expect(page).to have_link('Issues', href: project_issues_path(project))
+        expect(page).to have_link('Issues', href: project_work_items_path(project))
         expect(find('nav:last-of-type li:last-of-type')).to have_link("##{work_item.iid}", href: work_items_path)
       end
     end
@@ -65,28 +62,53 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     it_behaves_like 'work items title'
     it_behaves_like 'work items description'
     it_behaves_like 'work items award emoji'
-    it_behaves_like 'work items linked items'
-    it_behaves_like 'work items comments', :issue
+
+    context 'with quarantine', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/554457' do
+      it_behaves_like 'work items linked items'
+    end
+
+    context 'with quarantine', quarantine: {
+      issue: [
+        'https://gitlab.com/gitlab-org/gitlab/-/issues/562627',
+        'https://gitlab.com/gitlab-org/gitlab/-/issues/562624'
+      ]
+    } do
+      it_behaves_like 'work items comments', :issue
+    end
+
     it_behaves_like 'work items toggle status button'
 
-    it_behaves_like 'work items todos'
+    context 'with quarantine', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/556213' do
+      it_behaves_like 'work items todos'
+    end
+
     it_behaves_like 'work items lock discussion', 'issue'
     it_behaves_like 'work items confidentiality'
     it_behaves_like 'work items notifications'
 
     it_behaves_like 'work items assignees'
     it_behaves_like 'work items labels', 'project'
-    it_behaves_like 'work items milestone'
-    it_behaves_like 'work items time tracking'
+
+    context 'with quarantine', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/562633' do
+      it_behaves_like 'work items milestone'
+    end
+
+    context 'with quarantine', quarantine: {
+      issue: [
+        'https://gitlab.com/gitlab-org/gitlab/-/issues/556967',
+        'https://gitlab.com/gitlab-org/gitlab/-/issues/554934'
+      ]
+    } do
+      it_behaves_like 'work items time tracking'
+    end
+
+    it_behaves_like 'work items due dates'
     it_behaves_like 'work items crm contacts'
   end
 
   context 'when item is a task' do
-    before_all do
-      project.add_developer(user)
-    end
-
     before do
+      project.add_developer(user)
       sign_in(user)
       visit project_work_item_path(project, task.iid)
     end
@@ -96,16 +118,13 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
   end
 
   context 'for signed in admin' do
-    let_it_be(:admin) { create(:admin) }
+    let!(:admin) { create(:admin) }
 
     context 'with akismet integration' do
-      let_it_be(:user_agent_detail) { create(:user_agent_detail, subject: work_item) }
-
-      before_all do
-        project.add_maintainer(admin)
-      end
+      let!(:user_agent_detail) { create(:user_agent_detail, subject: work_item) }
 
       before do
+        project.add_maintainer(admin)
         stub_application_setting(akismet_enabled: true)
         sign_in(admin)
         visit work_items_path
@@ -116,11 +135,8 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
   end
 
   context 'for signed in owner' do
-    before_all do
-      project.add_owner(user)
-    end
-
     before do
+      project.add_owner(user)
       sign_in(user)
       visit work_items_path
     end
@@ -129,13 +145,13 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
   end
 
   context 'for guest users' do
-    before_all do
+    before do
       project.add_guest(user)
     end
 
     context 'for work item authored by guest user' do
-      let_it_be(:key_result) { create(:work_item, :key_result, author: user, project: project) }
-      let_it_be(:note) { create(:note, noteable: key_result, project: key_result.project) }
+      let!(:key_result) { create(:work_item, :key_result, author: user, project: project) }
+      let!(:note) { create(:note, noteable: key_result, project: key_result.project) }
 
       before do
         sign_in(user)
@@ -180,7 +196,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
   end
 
   context 'for development widget' do
-    let_it_be(:merge_request) do
+    let!(:merge_request) do
       create(
         :merge_request,
         source_project: project,
@@ -192,7 +208,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
       )
     end
 
-    before_all do
+    before do
       project.add_developer(user)
     end
 

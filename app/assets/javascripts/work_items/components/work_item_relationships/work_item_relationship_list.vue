@@ -1,7 +1,8 @@
 <script>
 import DraggableList from 'vuedraggable';
 
-import { isLoggedIn, scrollToElement } from '~/lib/utils/common_utils';
+import { isLoggedIn } from '~/lib/utils/common_utils';
+import { scrollToElement } from '~/lib/utils/scroll_utils';
 import { ESC_KEY_CODE } from '~/lib/utils/keycodes';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
@@ -100,7 +101,7 @@ export default {
   watch: {
     activeChildItemId(newVal) {
       if (!newVal && this.lastActiveElement) {
-        scrollToElement(this.lastActiveElement, { offset: -80, duration: 0 });
+        scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
         this.lastActiveElement = null;
       }
     },
@@ -210,7 +211,7 @@ export default {
         this.$emit('showModal', { event, child: linkedItem.workItem });
         this.$nextTick(() => {
           this.lastActiveElement = event.target;
-          scrollToElement(this.lastActiveElement, { offset: -80, duration: 0 });
+          scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
         });
       }
     },

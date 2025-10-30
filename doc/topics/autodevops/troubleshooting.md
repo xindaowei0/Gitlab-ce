@@ -70,7 +70,7 @@ As a temporary workaround, you can skip the errors by setting and forwarding the
 If your pipeline fails with the following message:
 
 ```plaintext
-Unable to create pipeline
+Unable to run pipeline
 
   jobs:test config key may not be used with `rules`: only
 ```
@@ -155,7 +155,7 @@ To resolve this issue:
 - Enable the Auto DevOps setting in the project.
 - Fix errors that are breaking the pipeline so the pipeline reruns.
 
-## `Error: unable to recognize "": no matches for kind "Deployment" in version "extensions/v1beta1"`
+## Error: `unable to recognize "": no matches for kind "Deployment" in version "extensions/v1beta1"`
 
 After upgrading your Kubernetes cluster to [v1.16+](stages.md#kubernetes-116),
 you may encounter this message when deploying with Auto DevOps:

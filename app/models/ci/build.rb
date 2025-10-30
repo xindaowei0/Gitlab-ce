@@ -172,7 +172,8 @@ module Ci
     validates :coverage, numericality: true, allow_blank: true
     validates :ref, presence: true
 
-    scope :unstarted, -> { where(runner_id: nil) }
+    scope :with_no_runner_assigned, -> { where(runner_id: nil) }
+    scope :with_runner_assigned, -> { where.not(runner_id: nil) }
     scope :with_any_artifacts, -> { where_exists(Ci::JobArtifact.scoped_build) }
     scope :with_downloadable_artifacts, -> { where_exists(Ci::JobArtifact.scoped_build.downloadable) }
     scope :with_erasable_artifacts, -> { where_exists(Ci::JobArtifact.scoped_build.erasable) }
@@ -274,13 +275,11 @@ module Ci
       end
 
       def clone_accessors
-        %i[pipeline project ref tag options name
-          allow_failure stage_idx
-          yaml_variables when environment coverage_regex
-          description tag_list protected needs_attributes
-          job_variables_attributes resource_group scheduling_type
-          timeout timeout_source debug_trace_enabled
-          ci_stage partition_id id_tokens interruptible execution_config_id inputs_attributes].freeze
+        %i[pipeline project ref tag name allow_failure stage_idx when
+          environment coverage_regex description tag_list protected
+          needs_attributes job_variables_attributes resource_group
+          scheduling_type timeout timeout_source debug_trace_enabled
+          ci_stage partition_id execution_config_id inputs_attributes].freeze
       end
 
       def supported_keyset_orderings
@@ -1401,12 +1400,8 @@ module Ci
       )
     end
 
-    def partition_id_prefix_in_16_bit_encode
-      "#{partition_id.to_s(16)}_"
-    end
-
     def prefix_and_partition_for_token
-      TOKEN_PREFIX + partition_id_prefix_in_16_bit_encode
+      ::Ci::Builds::TokenPrefix.encode(self)
     end
 
     def runner_ack_queue

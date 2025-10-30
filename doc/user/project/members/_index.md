@@ -88,7 +88,7 @@ In the previous example:
 Git is a distributed version control system (DVCS).
 Everyone who works with the source code has a local copy of the complete repository.
 
-In GitLab, every project member with the Reporter role or higher can clone the repository to create
+In GitLab, every project member with at least the Reporter role can clone the repository to create
 a local copy.
 Users can upload the full repository anywhere after they obtain a local copy, including:
 
@@ -170,6 +170,26 @@ role for the group. For example, the maximum role you can set is:
 - Maintainer (`40`), if you have the Maintainer role on the project.
 
 The Owner [role](../../permissions.md#project-members-permissions) can be added for the group only.
+
+## View project members
+
+To view members of a project:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage** > **Members**.
+
+A table displays the member's:
+
+- **Account** name and username.
+- **Source** of their [membership](#membership-types).
+  For transparency, GitLab displays all membership sources of project members.
+  Members who have multiple membership sources are displayed and counted as separate members.
+  For example, if a member has been added to the project both directly and through inheritance,
+  the member is displayed twice in the **Members** table, with different sources,
+  and is counted as two individual members of the project.
+- [**Role**](#which-roles-you-can-assign) in the project.
+- **Expiration** date of their project membership.
+- **Activity** related to their account.
 
 ### View users pending promotion
 
@@ -318,7 +338,7 @@ To sort members:
 GitLab users can request to become a member of a project.
 
 1. On the left sidebar, select **Search or go to** and find the project you want to be a member of.
-1. In the top right, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) and select **Request Access**.
+1. In the upper right, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) and select **Request Access**.
 
 An email is sent to the most recently active project Maintainers or Owners.
 Up to ten project Maintainers or Owners are notified.
@@ -349,6 +369,13 @@ Prerequisites:
 1. Expand **Visibility, project features, permissions**.
 1. Under **Project visibility**, ensure the **Users can request access** checkbox is not selected.
 1. Select **Save changes**.
+
+{{< alert type="note" >}}
+
+Disabling the **Allow users to request access** setting prevents new access requests.
+Existing pending requests are not removed and can still be approved or denied.
+
+{{< /alert >}}
 
 ## Membership and visibility rights
 
