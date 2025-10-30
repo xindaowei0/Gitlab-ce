@@ -148,6 +148,9 @@ describeSkipVue3(skipReason, () => {
   const findChildItem2 = () => wrapper.findAllComponents(IssuableItem).at(1);
   const findSubChildIndicator = (item) =>
     item.find('[data-testid="sub-child-work-item-indicator"]');
+  const findImportIssuesButton = () => wrapper.findByTestId('import-issues-dropdown');
+  const findImportCSVButton = () => wrapper.findByTestId('import-csv-button');
+  const findImportJiraIssueButton = () => wrapper.findByTestId('import-from-jira-link');
   const findNewResourceDropdown = () => wrapper.findComponent(NewResourceDropdown);
 
   const mountComponent = ({
@@ -194,7 +197,6 @@ describeSkipVue3(skipReason, () => {
         autocompleteAwardEmojisPath: 'autocomplete/award/emojis/path',
         canBulkUpdate: true,
         canBulkEditEpics: true,
-        canCreateProjects: true,
         hasBlockedIssuesFeature: false,
         hasEpicsFeature: false,
         hasGroupBulkEditFeature: true,
@@ -260,6 +262,9 @@ describeSkipVue3(skipReason, () => {
     mountComponent({
       provide: {
         workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
+        glFeatures: {
+          issuesListDrawer: true,
+        },
       },
     });
     await waitForPromises();
@@ -1094,122 +1099,49 @@ describeSkipVue3(skipReason, () => {
 
   describe('work item drawer', () => {
     describe('when rendering issues list', () => {
-      beforeEach(async () => {
-        mountComponent();
-        await waitForPromises();
-      });
-
-      it.each`
-        message              | shouldOpenItemsInSidePanel | drawerExists
-        ${'is rendered'}     | ${true}                    | ${true}
-        ${'is not rendered'} | ${false}                   | ${false}
-      `(
-        '$message when shouldOpenItemsInSidePanel is $shouldOpenItemsInSidePanel',
-        async ({ shouldOpenItemsInSidePanel, drawerExists }) => {
-          const mockHandler = jest.fn().mockResolvedValue({
-            data: {
-              currentUser: {
-                id: 'gid://gitlab/User/1',
-                userPreferences: {
-                  workItemsDisplaySettings: { shouldOpenItemsInSidePanel },
-                },
-                workItemPreferences: {
-                  displaySettings: { hiddenMetadataKeys: [] },
-                },
-              },
-            },
-          });
-
+      describe('when issues_list_drawer feature is disabled', () => {
+        it('is not rendered when feature is disabled', async () => {
           mountComponent({
-            mockPreferencesHandler: mockHandler,
+            workItemsToggleEnabled: false,
             provide: {
               glFeatures: {
-                workItemViewForIssues: false,
-              },
-              isSignedIn: true,
-            },
-          });
-
-          await waitForPromises();
-
-          expect(findDrawer().exists()).toBe(drawerExists);
-        },
-      );
-      describe('display settings', () => {
-        it('passes hiddenMetadataKeys to IssuableList', async () => {
-          const mockHandler = jest.fn().mockResolvedValue({
-            data: {
-              currentUser: {
-                id: 'gid://gitlab/User/1',
-                userPreferences: {
-                  workItemsDisplaySettings: { shouldOpenItemsInSidePanel: true },
-                },
-                workItemPreferences: {
-                  displaySettings: { hiddenMetadataKeys: ['labels', 'milestone'] },
-                },
+                issuesListDrawer: false,
+                epicsListDrawer: true,
               },
             },
           });
-
-          mountComponent({ mockPreferencesHandler: mockHandler });
           await waitForPromises();
 
-          expect(findIssuableList().props('hiddenMetadataKeys')).toEqual(['labels', 'milestone']);
+          expect(findDrawer().exists()).toBe(false);
+        });
+      });
+
+      describe('when issues_list_drawer feature is enabled', () => {
+        beforeEach(async () => {
+          mountComponent({
+            provide: {
+              glFeatures: {
+                issuesListDrawer: true,
+                epicsListDrawer: false,
+              },
+            },
+          });
+          await waitForPromises();
         });
 
-        it('passes hiddenMetadataKeys to IssueCardTimeInfo', async () => {
-          const mockHandler = jest.fn().mockResolvedValue({
-            data: {
-              currentUser: {
-                id: 'gid://gitlab/User/1',
-                userPreferences: {
-                  workItemsDisplaySettings: { shouldOpenItemsInSidePanel: true },
-                },
-                workItemPreferences: {
-                  displaySettings: { hiddenMetadataKeys: ['dates', 'milestone'] },
-                },
-              },
-            },
-          });
-
-          mountComponent({ mockPreferencesHandler: mockHandler });
-          await waitForPromises();
-
-          expect(findIssueCardTimeInfo().props('hiddenMetadataKeys')).toEqual([
-            'dates',
-            'milestone',
-          ]);
-        });
-
-        describe('workItemDrawerEnabled', () => {
-          it('does not render drawer when shouldOpenItemsInSidePanel is false', async () => {
+        it.each`
+          message              | shouldOpenItemsInSidePanel | drawerExists
+          ${'is rendered'}     | ${true}                    | ${true}
+          ${'is not rendered'} | ${false}                   | ${false}
+        `(
+          '$message when shouldOpenItemsInSidePanel is $shouldOpenItemsInSidePanel',
+          async ({ shouldOpenItemsInSidePanel, drawerExists }) => {
             const mockHandler = jest.fn().mockResolvedValue({
               data: {
                 currentUser: {
                   id: 'gid://gitlab/User/1',
                   userPreferences: {
-                    workItemsDisplaySettings: { shouldOpenItemsInSidePanel: false },
-                  },
-                  workItemPreferences: {
-                    displaySettings: { hiddenMetadataKeys: [] },
-                  },
-                },
-              },
-            });
-
-            mountComponent({ mockPreferencesHandler: mockHandler });
-            await waitForPromises();
-
-            expect(findDrawer().exists()).toBe(false);
-          });
-
-          it('renders drawer when shouldOpenItemsInSidePanel is true and feature is enabled', async () => {
-            const mockHandler = jest.fn().mockResolvedValue({
-              data: {
-                currentUser: {
-                  id: 'gid://gitlab/User/1',
-                  userPreferences: {
-                    workItemsDisplaySettings: { shouldOpenItemsInSidePanel: true },
+                    workItemsDisplaySettings: { shouldOpenItemsInSidePanel },
                   },
                   workItemPreferences: {
                     displaySettings: { hiddenMetadataKeys: [] },
@@ -1223,95 +1155,222 @@ describeSkipVue3(skipReason, () => {
               provide: {
                 glFeatures: {
                   workItemViewForIssues: false,
+                  epicsListDrawer: false,
+                  issuesListDrawer: true,
+                },
+                isSignedIn: true,
+              },
+            });
+
+            await waitForPromises();
+
+            expect(findDrawer().exists()).toBe(drawerExists);
+          },
+        );
+        describe('display settings', () => {
+          it('passes hiddenMetadataKeys to IssuableList', async () => {
+            const mockHandler = jest.fn().mockResolvedValue({
+              data: {
+                currentUser: {
+                  id: 'gid://gitlab/User/1',
+                  userPreferences: {
+                    workItemsDisplaySettings: { shouldOpenItemsInSidePanel: true },
+                  },
+                  workItemPreferences: {
+                    displaySettings: { hiddenMetadataKeys: ['labels', 'milestone'] },
+                  },
                 },
               },
             });
+
+            mountComponent({ mockPreferencesHandler: mockHandler });
             await waitForPromises();
 
-            expect(findDrawer().exists()).toBe(true);
-          });
-        });
-      });
-
-      describe('selecting issues', () => {
-        const issue = workItemsQueryResponseCombined.data.namespace.workItems.nodes[0];
-        const payload = {
-          iid: issue.iid,
-          webUrl: issue.webUrl,
-          fullPath: issue.namespace.fullPath,
-        };
-
-        beforeEach(async () => {
-          findIssuableList().vm.$emit('select-issuable', payload);
-
-          await nextTick();
-        });
-
-        it('opens drawer when work item is selected', () => {
-          expect(findDrawer().props('open')).toBe(true);
-          expect(findDrawer().props('activeItem')).toEqual(payload);
-        });
-
-        it('closes drawer when work item is clicked again', async () => {
-          findIssuableList().vm.$emit('select-issuable', payload);
-          await nextTick();
-
-          expect(findDrawer().props('open')).toBe(false);
-          expect(findDrawer().props('activeItem')).toBeNull();
-        });
-
-        const checkThatDrawerPropsAreEmpty = () => {
-          expect(findDrawer().props('activeItem')).toBeNull();
-          expect(findDrawer().props('open')).toBe(false);
-        };
-
-        it('resets the selected item when the drawer is closed', async () => {
-          findDrawer().vm.$emit('close');
-
-          await nextTick();
-
-          checkThatDrawerPropsAreEmpty();
-        });
-
-        it('refetches counts and resets when work item is deleted', async () => {
-          expect(defaultCountsQueryHandler).toHaveBeenCalledTimes(1);
-
-          findDrawer().vm.$emit('workItemDeleted');
-
-          await nextTick();
-
-          checkThatDrawerPropsAreEmpty();
-
-          expect(defaultCountsQueryHandler).toHaveBeenCalledTimes(2);
-        });
-
-        it('refetches counts when the selected work item is closed', async () => {
-          expect(defaultCountsQueryHandler).toHaveBeenCalledTimes(1);
-
-          // component displays open work items by default
-          findDrawer().vm.$emit('work-item-updated', {
-            state: STATE_CLOSED,
+            expect(findIssuableList().props('hiddenMetadataKeys')).toEqual(['labels', 'milestone']);
           });
 
-          await nextTick();
+          it('passes hiddenMetadataKeys to IssueCardTimeInfo', async () => {
+            const mockHandler = jest.fn().mockResolvedValue({
+              data: {
+                currentUser: {
+                  id: 'gid://gitlab/User/1',
+                  userPreferences: {
+                    workItemsDisplaySettings: { shouldOpenItemsInSidePanel: true },
+                  },
+                  workItemPreferences: {
+                    displaySettings: { hiddenMetadataKeys: ['dates', 'milestone'] },
+                  },
+                },
+              },
+            });
 
-          expect(defaultCountsQueryHandler).toHaveBeenCalledTimes(2);
+            mountComponent({ mockPreferencesHandler: mockHandler });
+            await waitForPromises();
+
+            expect(findIssueCardTimeInfo().props('hiddenMetadataKeys')).toEqual([
+              'dates',
+              'milestone',
+            ]);
+          });
+
+          describe('workItemDrawerEnabled', () => {
+            it('does not render drawer when shouldOpenItemsInSidePanel is false', async () => {
+              const mockHandler = jest.fn().mockResolvedValue({
+                data: {
+                  currentUser: {
+                    id: 'gid://gitlab/User/1',
+                    userPreferences: {
+                      workItemsDisplaySettings: { shouldOpenItemsInSidePanel: false },
+                    },
+                    workItemPreferences: {
+                      displaySettings: { hiddenMetadataKeys: [] },
+                    },
+                  },
+                },
+              });
+
+              mountComponent({ mockPreferencesHandler: mockHandler });
+              await waitForPromises();
+
+              expect(findDrawer().exists()).toBe(false);
+            });
+
+            it('renders drawer when shouldOpenItemsInSidePanel is true and feature is enabled', async () => {
+              const mockHandler = jest.fn().mockResolvedValue({
+                data: {
+                  currentUser: {
+                    id: 'gid://gitlab/User/1',
+                    userPreferences: {
+                      workItemsDisplaySettings: { shouldOpenItemsInSidePanel: true },
+                    },
+                    workItemPreferences: {
+                      displaySettings: { hiddenMetadataKeys: [] },
+                    },
+                  },
+                },
+              });
+
+              mountComponent({
+                mockPreferencesHandler: mockHandler,
+                provide: {
+                  glFeatures: {
+                    workItemViewForIssues: false,
+                    epicsListDrawer: false,
+                    issuesListDrawer: true,
+                  },
+                },
+              });
+              await waitForPromises();
+
+              expect(findDrawer().exists()).toBe(true);
+            });
+          });
+        });
+
+        describe('selecting issues', () => {
+          const issue = workItemsQueryResponseCombined.data.namespace.workItems.nodes[0];
+          const payload = {
+            iid: issue.iid,
+            webUrl: issue.webUrl,
+            fullPath: issue.namespace.fullPath,
+          };
+
+          beforeEach(async () => {
+            findIssuableList().vm.$emit('select-issuable', payload);
+
+            await nextTick();
+          });
+
+          it('opens drawer when work item is selected', () => {
+            expect(findDrawer().props('open')).toBe(true);
+            expect(findDrawer().props('activeItem')).toEqual(payload);
+          });
+
+          it('closes drawer when work item is clicked again', async () => {
+            findIssuableList().vm.$emit('select-issuable', payload);
+            await nextTick();
+
+            expect(findDrawer().props('open')).toBe(false);
+            expect(findDrawer().props('activeItem')).toBeNull();
+          });
+
+          const checkThatDrawerPropsAreEmpty = () => {
+            expect(findDrawer().props('activeItem')).toBeNull();
+            expect(findDrawer().props('open')).toBe(false);
+          };
+
+          it('resets the selected item when the drawer is closed', async () => {
+            findDrawer().vm.$emit('close');
+
+            await nextTick();
+
+            checkThatDrawerPropsAreEmpty();
+          });
+
+          it('refetches counts and resets when work item is deleted', async () => {
+            expect(defaultCountsQueryHandler).toHaveBeenCalledTimes(1);
+
+            findDrawer().vm.$emit('workItemDeleted');
+
+            await nextTick();
+
+            checkThatDrawerPropsAreEmpty();
+
+            expect(defaultCountsQueryHandler).toHaveBeenCalledTimes(2);
+          });
+
+          it('refetches counts when the selected work item is closed', async () => {
+            expect(defaultCountsQueryHandler).toHaveBeenCalledTimes(1);
+
+            // component displays open work items by default
+            findDrawer().vm.$emit('work-item-updated', {
+              state: STATE_CLOSED,
+            });
+
+            await nextTick();
+
+            expect(defaultCountsQueryHandler).toHaveBeenCalledTimes(2);
+          });
         });
       });
     });
 
     describe('when rendering epics list', () => {
-      beforeEach(async () => {
-        mountComponent({
-          provide: {
-            workItemType: WORK_ITEM_TYPE_NAME_EPIC,
-          },
+      describe('when epics_list_drawer feature is disabled', () => {
+        it('is not rendered when feature is disabled', async () => {
+          mountComponent({
+            workItemsToggleEnabled: false,
+            provide: {
+              glFeatures: {
+                issuesListDrawer: true,
+                epicsListDrawer: false,
+              },
+              workItemType: WORK_ITEM_TYPE_NAME_EPIC,
+            },
+          });
+          await waitForPromises();
+
+          expect(findDrawer().exists()).toBe(false);
         });
-        await waitForPromises();
       });
 
-      it('uses work item drawer', () => {
-        expect(findDrawer().exists()).toBe(true);
+      describe('when issues_list_drawer feature is enabled', () => {
+        beforeEach(async () => {
+          mountComponent({
+            provide: {
+              glFeatures: {
+                issuesListDrawer: false,
+                epicsListDrawer: true,
+              },
+              workItemType: WORK_ITEM_TYPE_NAME_EPIC,
+            },
+          });
+          await waitForPromises();
+        });
+
+        it('is rendered when feature is enabled', () => {
+          expect(findDrawer().exists()).toBe(true);
+        });
       });
     });
 
@@ -1334,6 +1393,9 @@ describeSkipVue3(skipReason, () => {
         mountComponent({
           provide: {
             workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
+            glFeatures: {
+              issuesListDrawer: true,
+            },
           },
         });
         await waitForPromises();
@@ -1460,8 +1522,13 @@ describeSkipVue3(skipReason, () => {
 
       it('passes correct props to empty state component for groups', () => {
         expect(findEmptyStateWithoutAnyIssues().props()).toMatchObject({
-          showNewIssueDropdown: true,
+          exportCsvPathWithQuery: null,
+          showNewIssueDropdown: false,
         });
+      });
+
+      it('does not render the import issues dropdown', () => {
+        expect(findImportIssuesButton().exists()).toBe(false);
       });
 
       it('renders the new resource dropdown when group has projects', () => {
@@ -1513,15 +1580,81 @@ describeSkipVue3(skipReason, () => {
       it('passes correct props to empty state component for projects', async () => {
         mountComponent({
           ...emptyStateConfig,
-          provide: { ...emptyStateConfig.provide },
+          provide: { ...emptyStateConfig.provide, exportCsvPath: '/export/csv' },
           stubs: {},
         });
 
         await waitForPromises();
 
         expect(findEmptyStateWithoutAnyIssues().props()).toMatchObject({
+          exportCsvPathWithQuery: '/export/csv',
           showNewIssueDropdown: false,
         });
+      });
+
+      it('renders the import issues buttons in the dropdown', async () => {
+        mountComponent({
+          ...emptyStateConfig,
+        });
+        await waitForPromises();
+
+        expect(findImportJiraIssueButton().props()).toEqual({
+          item: { text: 'Import from Jira', href: '/project/import/jira' },
+          variant: null,
+        });
+        expect(findImportCSVButton().props()).toEqual({
+          item: { text: 'Import CSV' },
+          variant: null,
+        });
+      });
+
+      it('does not render the import CSV option when user permission is false', async () => {
+        mountComponent({
+          ...emptyStateConfig,
+          provide: { ...emptyStateConfig.provide, canImportWorkItems: false },
+        });
+        await waitForPromises();
+
+        expect(findImportCSVButton().exists()).toBe(false);
+      });
+
+      it('does not render the jira import option when user permission is false', async () => {
+        mountComponent({
+          ...emptyStateConfig,
+          provide: { ...emptyStateConfig.provide, canEdit: false },
+        });
+        await waitForPromises();
+
+        expect(findImportJiraIssueButton().exists()).toBe(false);
+      });
+
+      it('does not render the jira import option when jira path is missing', async () => {
+        mountComponent({
+          ...emptyStateConfig,
+          provide: { ...emptyStateConfig.provide, projectImportJiraPath: null },
+        });
+        await waitForPromises();
+
+        expect(findImportJiraIssueButton().exists()).toBe(false);
+      });
+
+      it('does not render the import issues dropdown when user not signed in', async () => {
+        mountComponent({
+          ...getEmptyQueryHandler({ emptyCounts: projectEmptyCountsResponse }),
+          provide: {
+            isGroup: false,
+            isProject: true,
+            isSignedIn: false,
+          },
+          stubs: {
+            EmptyStateWithoutAnyIssues: {
+              template: `<div><slot name="import-export-buttons"></slot></div>`,
+            },
+          },
+        });
+        await waitForPromises();
+
+        expect(findImportIssuesButton().exists()).toBe(false);
       });
     });
 

@@ -52,12 +52,9 @@ these vulnerabilities have occurred and the exploitation method is likely known 
 
 {{< /history >}}
 
-Reachability shows if a vulnerable package is imported by your application. Vulnerabilities in
-packages that your code directly interacts with pose a higher risk than those in unused
-dependencies. Prioritize fixing reachable vulnerabilities, as they represent real exposure points
-that attackers could exploit.
-
-For more details, see [Static reachability](../dependency_scanning/static_reachability.md).
+Reachability shows whether a vulnerable package is actively used in your application.
+Vulnerabilities in packages that your code directly interacts with pose a higher risk than those in unused dependencies.
+Prioritize fixing reachable vulnerabilities, as they represent real exposure points that attackers could exploit.
 
 ## Query risk assessment data
 

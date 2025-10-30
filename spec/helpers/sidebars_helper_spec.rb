@@ -148,8 +148,7 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
         update_pins_url: pins_path,
         shortcut_links: global_shortcut_links,
         track_visits_path: track_namespace_visits_path,
-        work_items: nil,
-        has_multiple_organizations: false
+        work_items: nil
       })
     end
 

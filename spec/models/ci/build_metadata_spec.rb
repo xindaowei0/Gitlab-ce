@@ -19,7 +19,11 @@ RSpec.describe Ci::BuildMetadata, feature_category: :continuous_integration do
   let_it_be_with_reload(:runner) { create(:ci_runner) }
 
   let(:job) { create(:ci_build, pipeline: pipeline, runner: runner) }
-  let(:metadata) { create(:ci_build_metadata, build: job) }
+  let(:metadata) { job.metadata }
+
+  before do
+    stub_feature_flags(stop_writing_builds_metadata: false)
+  end
 
   it_behaves_like 'having unique enum values'
 

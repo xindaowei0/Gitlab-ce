@@ -273,7 +273,6 @@ class User < ApplicationRecord
   has_many :created_custom_emoji, class_name: 'CustomEmoji', inverse_of: :creator
 
   has_many :bulk_imports
-  has_many :import_offline_exports, class_name: 'Import::Offline::Export', dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent -- required by https://gitlab.com/groups/gitlab-org/-/epics/19085, fk cascade delete implemented
   has_one :namespace_import_user, class_name: 'Import::NamespaceImportUser', inverse_of: :import_user
   has_one :placeholder_user_detail, class_name: 'Import::PlaceholderUserDetail', foreign_key: :placeholder_user_id, inverse_of: :placeholder_user
 
@@ -324,7 +323,6 @@ class User < ApplicationRecord
 
   has_many :broadcast_message_dismissals, class_name: 'Users::BroadcastMessageDismissal'
 
-  has_many :lfs_file_locks, dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
   #
   # Validations
   #
@@ -1833,10 +1831,6 @@ class User < ApplicationRecord
       .where_exists(counts)
   end
 
-  def has_multiple_organizations?
-    organization_users.many?
-  end
-
   def can_leave_project?(project)
     project.namespace != namespace &&
       project.member(self)
@@ -2861,7 +2855,14 @@ class User < ApplicationRecord
   end
 
   def block_or_ban
-    block
+    return block if Feature.enabled?(:remove_trust_scores, self)
+
+    user_scores = AntiAbuse::UserTrustScore.new(self)
+    if user_scores.spammer? && account_age_in_days < 7
+      ban_and_report
+    else
+      block
+    end
   end
 
   def ban_and_report

@@ -29,8 +29,6 @@
   - 1
 - - admin_emails
   - 1
-- - ai_active_context_code_ad_hoc_indexing
-  - 1
 - - ai_active_context_code_mark_repository_as_ready_event
   - 1
 - - ai_active_context_code_process_pending_enabled_namespace_event
@@ -51,7 +49,11 @@
   - 1
 - - analytics_code_review_metrics
   - 1
+- - analytics_code_suggestions_events_backfill
+  - 1
 - - analytics_devops_adoption_create_snapshot
+  - 1
+- - analytics_duo_chat_events_backfill
   - 1
 - - analytics_usage_trends_counter_job
   - 1
@@ -729,8 +731,6 @@
   - 1
 - - onboarding_progress_tracking
   - 1
-- - organizations_groups_transfer
-  - 1
 - - package_cleanup
   - 1
 - - package_metadata_global_advisory_scan
@@ -887,8 +887,6 @@
   - 1
 - - search_elastic_delete
   - 1
-- - search_elastic_group_archived_event
-  - 1
 - - search_elastic_group_association_deletion
   - 1
 - - search_elastic_trigger_indexing
@@ -955,13 +953,9 @@
   - 1
 - - security_analyzer_namespace_statuses_process_group_deleted_events
   - 1
-- - security_analyzer_namespace_statuses_recalculate
-  - 1
 - - security_analyzers_status_process_archived_events
   - 1
 - - security_analyzers_status_process_deleted_events
-  - 1
-- - security_analyzers_status_process_group_archived_events
   - 1
 - - security_analyzers_status_process_group_transfer_events
   - 1
@@ -970,8 +964,6 @@
 - - security_analyzers_status_schedule_setting_changed_update
   - 1
 - - security_analyzers_status_setting_changed_update
-  - 1
-- - security_analyzers_status_update_archived_analyzer_status
   - 1
 - - security_attributes_cleanup_batch
   - 1
@@ -1040,10 +1032,6 @@
 - - security_scan_result_policies_add_approvers_to_rules
   - 1
 - - security_scan_result_policies_cleanup_merge_request_violations
-  - 1
-- - security_scan_result_policies_create_project_warn_mode_audit_events
-  - 1
-- - security_scan_result_policies_create_warn_mode_audit_events
   - 1
 - - security_scan_result_policies_delete_scan_result_policy_reads
   - 1

@@ -103,16 +103,6 @@
   :idempotent: false
   :tags: []
   :queue_namespace: :auto_merge
-- :name: auto_merge:merge_requests_ship_merge_request
-  :worker_name: MergeRequests::ShipMergeRequestWorker
-  :feature_category: :code_review_workflow
-  :has_external_dependencies: false
-  :urgency: :high
-  :resource_boundary: :cpu
-  :weight: 3
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :auto_merge
 - :name: batched_background_migrations:database_batched_background_migration_ci_execution
   :worker_name: Database::BatchedBackgroundMigration::CiExecutionWorker
   :feature_category: :database
@@ -4571,16 +4561,6 @@
   :urgency: :low
   :resource_boundary: :cpu
   :weight: 2
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: organizations_groups_transfer
-  :worker_name: Organizations::Groups::TransferWorker
-  :feature_category: :organization
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
   :idempotent: true
   :tags: []
   :queue_namespace:

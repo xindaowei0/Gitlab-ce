@@ -12,7 +12,7 @@ module QA
           super
         end
 
-        def refresh
+        def refresh(skip_finished_loading_check: false)
           log("refreshing #{current_url}", :info)
 
           super
@@ -140,7 +140,7 @@ module QA
           log_slow_code { super }
         end
 
-        def wait_for_requests
+        def wait_for_requests(skip_finished_loading_check: false)
           log_slow_code { super }
         end
 

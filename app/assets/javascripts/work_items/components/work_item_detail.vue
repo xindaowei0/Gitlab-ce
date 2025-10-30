@@ -1125,7 +1125,6 @@ export default {
               :is-drawer="isDrawer"
               :work-item="workItem"
               :is-sticky-header-showing="isStickyHeaderShowing"
-              :archived="workItem.archived"
               @hideStickyHeader="hideStickyHeader"
               @showStickyHeader="showStickyHeader"
               @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
@@ -1266,7 +1265,7 @@ export default {
               />
 
               <span
-                v-if="hasDesignWidget && !hasDesignManagementFeature"
+                v-if="!hasDesignManagementFeature"
                 class="gl-mt-5 gl-rounded-base gl-border-1 gl-border-solid gl-border-default gl-p-3 gl-text-center"
                 data-testid="design-management-disabled-message"
               >
