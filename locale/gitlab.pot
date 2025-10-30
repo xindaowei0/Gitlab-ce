@@ -9079,6 +9079,9 @@ msgstr ""
 msgid "Archive"
 msgstr ""
 
+msgid "Archive associated vulnerabilities"
+msgstr ""
+
 msgid "Archive pipelines"
 msgstr ""
 
@@ -9238,6 +9241,9 @@ msgid "Are you sure you want to remove this list?"
 msgstr ""
 
 msgid "Are you sure you want to remove this nickname?"
+msgstr ""
+
+msgid "Are you sure you want to remove tracking from this %{refType}?"
 msgstr ""
 
 msgid "Are you sure you want to remove your change request?"
@@ -34254,6 +34260,9 @@ msgstr ""
 msgid "If you did not recently try to sign in, you should immediately change your password: %{password_link}."
 msgstr ""
 
+msgid "If you do not archive associated vulnerabilities, the data for"
+msgstr ""
+
 msgid "If you do not renew by %{strong}%{downgrades_on}%{strong_close}, you can't use merge approvals, %{end_message}"
 msgstr ""
 
@@ -48077,6 +48086,9 @@ msgstr ""
 msgid "Pipeline creation rate limits"
 msgstr ""
 
+msgid "Pipeline creation requests per project, commit, and user"
+msgstr ""
+
 msgid "Pipeline durations for the last 30 commits"
 msgstr ""
 
@@ -54611,6 +54623,12 @@ msgstr ""
 msgid "Remove topic avatar"
 msgstr ""
 
+msgid "Remove tracking"
+msgstr ""
+
+msgid "Remove tracking for %{refType}"
+msgstr ""
+
 msgid "Remove user"
 msgstr ""
 
@@ -58982,6 +59000,9 @@ msgid "SecurityConfiguration|Copy code only"
 msgstr ""
 
 msgid "SecurityConfiguration|Could not fetch tracked refs. Please refresh the page, or try again later."
+msgstr ""
+
+msgid "SecurityConfiguration|Could not remove tracked ref. Please refresh the page, or try again later."
 msgstr ""
 
 msgid "SecurityConfiguration|Could not retrieve configuration data. Please refresh the page, or try again later."
@@ -66386,6 +66407,9 @@ msgid "The default CI/CD configuration file and path for new projects."
 msgstr ""
 
 msgid "The default branch for this project has been changed. Please update your bookmarks."
+msgstr ""
+
+msgid "The default ref cannot be removed from being tracked"
 msgstr ""
 
 msgid "The dependency list details information about the components used within your project."
@@ -80373,6 +80397,9 @@ msgstr ""
 msgid "supported SSH public key."
 msgstr ""
 
+msgid "tag"
+msgstr ""
+
 msgid "tag name"
 msgstr ""
 
@@ -80553,6 +80580,11 @@ msgstr ""
 
 msgid "vulnerability"
 msgid_plural "vulnerabilities"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "vulnerability will be permanently deleted."
+msgid_plural "vulnerabilities will be permanently deleted."
 msgstr[0] ""
 msgstr[1] ""
 
