@@ -272,6 +272,13 @@ module Types
       description: 'Check if a feature flag is enabled',
       resolver: Resolvers::FeatureFlagResolver
 
+    field :personal_access_token_permissions,
+      [Types::Authz::PersonalAccessTokens::PermissionType],
+      null: false,
+      experiment: { milestone: '18.6' },
+      description: 'List of permissions for fine-grained personal access tokens',
+      resolver: Resolvers::Authz::PersonalAccessTokens::PermissionsResolver
+
     def design_management
       DesignManagementObject.new(nil)
     end

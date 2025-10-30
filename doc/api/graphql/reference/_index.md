@@ -1431,6 +1431,17 @@ Returns [`PackageDetailsType`](#packagedetailstype).
 | ---- | ---- | ----------- |
 | <a id="querypackageid"></a>`id` | [`PackagesPackageID!`](#packagespackageid) | Global ID of the package. |
 
+### `Query.personalAccessTokenPermissions`
+
+{{< details >}}
+**Introduced** in GitLab 18.6.
+**Status**: Experiment.
+{{< /details >}}
+
+List of permissions for fine-grained personal access tokens.
+
+Returns [`[PersonalAccessTokenPermission!]!`](#personalaccesstokenpermission).
+
 ### `Query.project`
 
 Find a project.
@@ -38651,6 +38662,20 @@ Returns [`UserMergeRequestInteraction`](#usermergerequestinteraction).
 | ---- | ---- | ----------- |
 | <a id="pendingprojectmembermergerequestinteractionid"></a>`id` | [`MergeRequestID!`](#mergerequestid) | Global ID of the merge request. |
 
+### `PersonalAccessTokenPermission`
+
+A permission added to a fine-grained personal access token.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="personalaccesstokenpermissionaction"></a>`action` | [`String!`](#string) | Permission action. |
+| <a id="personalaccesstokenpermissionboundaries"></a>`boundaries` | [`[PersonalAccessTokenPermissionBoundary!]!`](#personalaccesstokenpermissionboundary) | List of resource types that the permission applies to. |
+| <a id="personalaccesstokenpermissiondescription"></a>`description` | [`String!`](#string) | Permission description. |
+| <a id="personalaccesstokenpermissionname"></a>`name` | [`String!`](#string) | Permission name. |
+| <a id="personalaccesstokenpermissionresource"></a>`resource` | [`String!`](#string) | Permission resource. |
+
 ### `Pipeline`
 
 #### Fields
@@ -50549,6 +50574,17 @@ Package type of a package protection rule resource.
 | <a id="packagesprotectionrulepackagetypenpm"></a>`NPM` | Packages of the npm format. |
 | <a id="packagesprotectionrulepackagetypenuget"></a>`NUGET` | Packages of the NuGet format. |
 | <a id="packagesprotectionrulepackagetypepypi"></a>`PYPI` | Packages of the PyPI format. |
+
+### `PersonalAccessTokenPermissionBoundary`
+
+Type of resource that the permission applies to.
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="personalaccesstokenpermissionboundarygroup"></a>`GROUP` | Group. |
+| <a id="personalaccesstokenpermissionboundaryinstance"></a>`INSTANCE` | Instance. |
+| <a id="personalaccesstokenpermissionboundaryproject"></a>`PROJECT` | Project. |
+| <a id="personalaccesstokenpermissionboundaryuser"></a>`USER` | User. |
 
 ### `PipelineAnalyticsJobStatus`
 
