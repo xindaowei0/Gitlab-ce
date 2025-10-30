@@ -118,6 +118,7 @@ RSpec.shared_examples 'User views a wiki page' do
 
     it 'shows the page doesn\'t exist if file does not exist' do
       expect(page).to have_link('image', href: "#{wiki.wiki_base_path}/#{path}")
+
       click_on('image')
 
       expect(page).to have_current_path(%r{wikis/#{path}})

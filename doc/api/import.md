@@ -26,7 +26,7 @@ For more information, see the history.
 
 {{< /alert >}}
 
-Use this API to [import repositories from external sources](../user/project/import/_index.md).
+Use the Import API to import repositories from GitHub or Bitbucket Server.
 
 {{< alert type="note" >}}
 

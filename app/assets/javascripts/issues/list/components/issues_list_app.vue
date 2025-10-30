@@ -632,6 +632,9 @@ export default {
     isIssuableSelected() {
       return !isEmpty(this.activeIssuable);
     },
+    issuesDrawerEnabled() {
+      return this.glFeatures?.issuesListDrawer || this.glFeatures?.workItemViewForIssues;
+    },
   },
   watch: {
     $route(newValue, oldValue) {
@@ -892,7 +895,11 @@ export default {
       this.state = state || STATUS_OPEN;
     },
     handleSelectIssuable(issuable) {
-      if (this.activeIssuable && this.activeIssuable.iid === issuable.iid) {
+      if (
+        this.issuesDrawerEnabled &&
+        this.activeIssuable &&
+        this.activeIssuable.iid === issuable.iid
+      ) {
         this.activeIssuable = null;
 
         const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
@@ -1002,6 +1009,7 @@ export default {
 <template>
   <div>
     <work-item-drawer
+      v-if="issuesDrawerEnabled"
       :open="isIssuableSelected"
       :active-item="activeIssuable"
       :issuable-type="$options.issuableType"
@@ -1016,6 +1024,7 @@ export default {
       @workItemTypeChanged="updateIssuablesCache($event)"
     />
     <issuable-list
+      v-if="hasAnyIssues"
       :namespace="fullPath"
       :full-path="fullPath"
       recent-searches-storage-key="issues"
@@ -1044,7 +1053,7 @@ export default {
       :has-previous-page="pageInfo.hasPreviousPage"
       :active-issuable="activeIssuable"
       show-work-item-type-icon
-      prevent-redirect
+      :prevent-redirect="issuesDrawerEnabled"
       @click-tab="handleClickTab"
       @dismiss-alert="handleDismissAlert"
       @filter="handleFilter"
@@ -1136,11 +1145,7 @@ export default {
       </template>
 
       <template #empty-state>
-        <empty-state-with-any-issues
-          v-if="hasAnyIssues"
-          :has-search="hasSearch"
-          :is-open-tab="isOpenTab"
-        >
+        <empty-state-with-any-issues :has-search="hasSearch" :is-open-tab="isOpenTab">
           <template #new-issue-button>
             <create-work-item-modal
               v-if="glFeatures.issuesListCreateModal"
@@ -1162,11 +1167,6 @@ export default {
             />
           </template>
         </empty-state-with-any-issues>
-        <empty-state-without-any-issues
-          v-else
-          :show-new-issue-dropdown="showNewIssueDropdown"
-          :has-projects="hasAnyProjects"
-        />
       </template>
 
       <template #custom-status="{ issuable = {} }">
@@ -1177,6 +1177,14 @@ export default {
         <slot name="title-icons" v-bind="{ issuable, apiFilterParams }"></slot>
       </template>
     </issuable-list>
+
+    <empty-state-without-any-issues
+      v-else
+      :current-tab-count="currentTabCount"
+      :export-csv-path-with-query="exportCsvPathWithQuery"
+      :show-csv-buttons="showCsvButtons"
+      :show-new-issue-dropdown="showNewIssueDropdown"
+    />
 
     <issuable-by-email
       v-if="showIssuableByEmail"

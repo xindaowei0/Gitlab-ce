@@ -20,11 +20,8 @@ This change is a breaking change.
 
 {{< /alert >}}
 
-Use this API to manage [Geo nodes](../administration/geo/_index.md).
-
-Prerequisites:
-
-- You must be an administrator.
+To interact with Geo node endpoints, you must authenticate yourself as an
+administrator.
 
 ## Create a new Geo node
 

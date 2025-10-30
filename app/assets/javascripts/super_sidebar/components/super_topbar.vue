@@ -58,10 +58,7 @@ export default {
     },
     shouldShowOrganizationSwitcher() {
       return (
-        this.glFeatures.uiForOrganizations &&
-        this.isLoggedIn &&
-        window.gon.current_organization &&
-        this.sidebarData.has_multiple_organizations
+        this.glFeatures.uiForOrganizations && this.isLoggedIn && window.gon.current_organization
       );
     },
     showAdminButton() {

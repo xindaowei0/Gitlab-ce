@@ -12,8 +12,7 @@ title: Search API
 
 {{< /details >}}
 
-Use this API to [search across GitLab](../user/search/_index.md).
-Every call to this API requires authentication.
+Every API call to search must be authenticated.
 
 Some scopes are available for [basic search](../user/search/_index.md#available-scopes).
 When [advanced search](../user/search/advanced_search.md#available-scopes) or
@@ -613,7 +612,7 @@ Example response:
 
 {{< alert type="note" >}}
 
-The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+`assignee` column is deprecated, now we show it as a single-sized array `assignees` to conform to the GitLab EE API.
 
 {{< /alert >}}
 
@@ -1003,7 +1002,7 @@ Example response:
 
 {{< alert type="note" >}}
 
-The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+`assignee` column is deprecated, now we show it as a single-sized array `assignees` to conform to the GitLab EE API.
 
 {{< /alert >}}
 

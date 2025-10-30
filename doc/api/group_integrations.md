@@ -19,11 +19,9 @@ description: "Set up and manage integrations for a group with the REST API."
 
 {{< /history >}}
 
-Use this API to manage [integrations](../user/project/integrations/_index.md) for a group and its subgroups.
+Use this API to work with external services that integrate with GitLab.
 
-Prerequisites:
-
-- You must have at least the Maintainer role for the group.
+This API requires an access token with at least the Maintainer role.
 
 ## List all active integrations
 

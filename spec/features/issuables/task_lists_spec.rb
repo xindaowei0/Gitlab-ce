@@ -43,7 +43,6 @@ RSpec.describe 'Task Lists', :js, feature_category: :team_planning do
     # we won't need the tests for the issues listing page, since we'll be using
     # the work items listing page.
     stub_feature_flags(work_item_planning_view: false)
-    stub_feature_flags(work_item_view_for_issues: true)
 
     sign_in(user)
   end
@@ -56,59 +55,79 @@ RSpec.describe 'Task Lists', :js, feature_category: :team_planning do
     describe 'multiple tasks' do
       let!(:issue) { create(:issue, description: markdown, author: user, project: project) }
 
-      it 'renders checkboxes with summary' do
+      it 'renders' do
         visit_issue(project, issue)
+        wait_for_requests
 
         expect(page).to have_selector('ul.task-list',      count: 1)
         expect(page).to have_selector('li.task-list-item', count: 6)
         expect(page).to have_selector('ul input[checked]', count: 2)
+      end
 
-        expect(page).to have_unchecked_field('Incomplete entry 1')
-        expect(page).to have_checked_field('Complete entry 1')
-        expect(page).to have_unchecked_field('Incomplete entry 2')
-        expect(page).to have_checked_field('Complete entry 2')
-        expect(page).to have_unchecked_field('Incomplete entry 3')
-        expect(page).to have_unchecked_field('Incomplete entry 4')
+      it 'contains the required selectors' do
+        visit_issue(project, issue)
+        wait_for_requests
 
-        expect(page).to have_text('2 of 6 checklist items completed')
+        expect(page).to have_selector(".md .task-list .task-list-item .task-list-item-checkbox")
+        expect(page).to have_selector('.btn-close')
       end
 
       it 'is only editable by author' do
         visit_issue(project, issue)
+        wait_for_requests
 
-        expect(page).to have_checked_field('Complete entry 1')
+        expect(page).to have_selector(".md .task-list .task-list-item .task-list-item-checkbox")
 
         logout(:user)
         login_as(user2)
         visit current_path
+        wait_for_requests
 
-        expect(page).to have_checked_field('Complete entry 1', disabled: true)
+        expect(page).to have_selector(".md .task-list .task-list-item .task-list-item-checkbox")
+      end
+
+      it 'provides a summary on Issues#index' do
+        visit project_issues_path(project)
+
+        expect(page).to have_content("2 of 6 checklist items completed")
       end
     end
 
     describe 'single incomplete task' do
       let!(:issue) { create(:issue, description: single_incomplete_markdown, author: user, project: project) }
 
-      it 'renders with summary' do
+      it 'renders' do
         visit_issue(project, issue)
+        wait_for_requests
 
         expect(page).to have_selector('ul.task-list',      count: 1)
         expect(page).to have_selector('li.task-list-item', count: 1)
         expect(page).to have_selector('ul input[checked]', count: 0)
-        expect(page).to have_text('0 of 1 checklist item completed')
+      end
+
+      it 'provides a summary on Issues#index' do
+        visit project_issues_path(project)
+
+        expect(page).to have_content("0 of 1 checklist item completed")
       end
     end
 
     describe 'single complete task' do
       let!(:issue) { create(:issue, description: single_complete_markdown, author: user, project: project) }
 
-      it 'renders with summary' do
+      it 'renders' do
         visit_issue(project, issue)
+        wait_for_requests
 
         expect(page).to have_selector('ul.task-list',      count: 1)
         expect(page).to have_selector('li.task-list-item', count: 1)
         expect(page).to have_selector('ul input[checked]', count: 1)
-        expect(page).to have_text('1 of 1 checklist item completed')
+      end
+
+      it 'provides a summary on Issues#index' do
+        visit project_issues_path(project)
+
+        expect(page).to have_content("1 of 1 checklist item completed")
       end
     end
   end
@@ -127,19 +146,25 @@ RSpec.describe 'Task Lists', :js, feature_category: :team_planning do
         expect(page).to have_selector('.note ul.task-list',      count: 1)
         expect(page).to have_selector('.note li.task-list-item', count: 6)
         expect(page).to have_selector('.note ul input[checked]', count: 2)
-        expect(page).to have_checked_field('Complete entry 1')
+      end
+
+      it 'contains the required selectors' do
+        visit_issue(project, issue)
+
+        expect(page).to have_selector('.note .js-task-list-container')
+        expect(page).to have_selector('.note .js-task-list-container .task-list .task-list-item .task-list-item-checkbox')
       end
 
       it 'is only editable by author' do
         visit_issue(project, issue)
 
-        expect(page).to have_checked_field('Complete entry 1')
+        expect(page).to have_selector('.js-task-list-container')
 
-        logout(:user)
-        login_as(user2)
+        gitlab_sign_out
+
+        gitlab_sign_in(user2)
         visit current_path
-
-        expect(page).to have_checked_field('Complete entry 1', disabled: true)
+        expect(page).not_to have_selector('.js-task-list-container')
       end
     end
 
@@ -294,22 +319,24 @@ RSpec.describe 'Task Lists', :js, feature_category: :team_planning do
 
       let!(:issue) { create(:issue, description: commented_tasks_markdown, author: user, project: project) }
 
-      it 'renders only "b" checkbox' do
+      it 'renders', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/5619' do
         visit_issue(project, issue)
+        wait_for_requests
 
         expect(page).to have_selector('ul.task-list',      count: 1)
         expect(page).to have_selector('li.task-list-item', count: 1)
         expect(page).to have_selector('ul input[checked]', count: 0)
-        expect(page).to have_text('0 of 1 checklist item completed')
 
-        check 'b'
+        find('.task-list-item-checkbox').click
         wait_for_requests
-        refresh
+
+        visit_issue(project, issue)
+        wait_for_requests
 
         expect(page).to have_selector('ul.task-list',      count: 1)
         expect(page).to have_selector('li.task-list-item', count: 1)
         expect(page).to have_selector('ul input[checked]', count: 1)
-        expect(page).to have_text('1 of 1 checklist item completed')
+        expect(page).to have_content('1 of 1 checklist item completed')
       end
     end
 
@@ -326,22 +353,24 @@ RSpec.describe 'Task Lists', :js, feature_category: :team_planning do
 
       let!(:issue) { create(:issue, description: code_tasks_markdown, author: user, project: project) }
 
-      it 'renders only "b" checkbox' do
+      it 'renders', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/5663' do
         visit_issue(project, issue)
+        wait_for_requests
 
         expect(page).to have_selector('ul.task-list',      count: 1)
         expect(page).to have_selector('li.task-list-item', count: 1)
         expect(page).to have_selector('ul input[checked]', count: 0)
-        expect(page).to have_text('0 of 1 checklist item completed')
 
-        check 'b'
+        find('.task-list-item-checkbox').click
         wait_for_requests
-        refresh
+
+        visit_issue(project, issue)
+        wait_for_requests
 
         expect(page).to have_selector('ul.task-list',      count: 1)
         expect(page).to have_selector('li.task-list-item', count: 1)
         expect(page).to have_selector('ul input[checked]', count: 1)
-        expect(page).to have_text('1 of 1 checklist item completed')
+        expect(page).to have_content('1 of 1 checklist item completed')
       end
     end
 
@@ -359,16 +388,19 @@ RSpec.describe 'Task Lists', :js, feature_category: :team_planning do
 
       let!(:issue) { create(:issue, description: summary_no_blank_line_markdown, author: user, project: project) }
 
-      it 'renders' do
+      it 'renders', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/5679' do
         visit_issue(project, issue)
+        wait_for_requests
 
         expect(page).to have_selector('ul.task-list',      count: 1)
         expect(page).to have_selector('li.task-list-item', count: 1)
         expect(page).to have_selector('ul input[checked]', count: 0)
 
-        check 'Task 1'
+        find('.task-list-item-checkbox').click
         wait_for_requests
-        refresh
+
+        visit_issue(project, issue)
+        wait_for_requests
 
         expect(page).to have_selector('ul.task-list',      count: 1)
         expect(page).to have_selector('li.task-list-item', count: 1)
@@ -392,23 +424,24 @@ RSpec.describe 'Task Lists', :js, feature_category: :team_planning do
 
       let!(:issue) { create(:issue, description: summary_markdown, author: user, project: project) }
 
-      it 'renders both checkboxes' do
+      it 'renders', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/3760' do
         visit_issue(project, issue)
         wait_for_requests
 
         expect(page).to have_selector('ul.task-list',      count: 2)
         expect(page).to have_selector('li.task-list-item', count: 2)
         expect(page).to have_selector('ul input[checked]', count: 1)
-        expect(page).to have_text('1 of 2 checklist items completed')
 
-        check 'People Ops'
+        first('.task-list-item-checkbox').click
         wait_for_requests
-        refresh
+
+        visit_issue(project, issue)
+        wait_for_requests
 
         expect(page).to have_selector('ul.task-list',      count: 2)
         expect(page).to have_selector('li.task-list-item', count: 2)
         expect(page).to have_selector('ul input[checked]', count: 2)
-        expect(page).to have_text('2 of 2 checklist items completed')
+        expect(page).to have_content('2 of 2 checklist items completed')
       end
     end
 
