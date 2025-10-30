@@ -512,17 +512,21 @@ RSpec.describe ApplicationHelper do
     end
   end
 
-  describe '#project_studio_available' do
+  describe '#project_studio_available?' do
     let(:user) { build(:user) }
+    let(:project_studio_instance) { instance_double(Users::ProjectStudio, available?: true) }
 
     before do
       allow(helper).to receive(:current_user).and_return(user)
     end
 
-    it 'calls ProjectStudio#available?' do
-      expect_next_instance_of(Users::ProjectStudio, user) do |studio|
-        expect(studio).to receive(:available?)
-      end
+    it 'calls ProjectStudio#available? with user and studio_cookie' do
+      allow(helper).to receive(:cookies).and_return({ studio: 'true' })
+
+      expect(Users::ProjectStudio).to receive(:new)
+        .with(user, studio_cookie: 'true')
+        .and_return(project_studio_instance)
+      expect(project_studio_instance).to receive(:available?)
 
       helper.project_studio_available?
     end
@@ -530,15 +534,19 @@ RSpec.describe ApplicationHelper do
 
   describe '#project_studio_enabled?' do
     let(:user) { build(:user) }
+    let(:project_studio_instance) { instance_double(Users::ProjectStudio, enabled?: true) }
 
     before do
       allow(helper).to receive(:current_user).and_return(user)
     end
 
-    it 'calls ProjectStudio#enabled?' do
-      expect_next_instance_of(Users::ProjectStudio, user) do |studio|
-        expect(studio).to receive(:enabled?)
-      end
+    it 'calls ProjectStudio#enabled? with user and studio_cookie' do
+      allow(helper).to receive(:cookies).and_return({ studio: 'true' })
+
+      expect(Users::ProjectStudio).to receive(:new)
+        .with(user, studio_cookie: 'true')
+        .and_return(project_studio_instance)
+      expect(project_studio_instance).to receive(:enabled?)
 
       helper.project_studio_enabled?
     end

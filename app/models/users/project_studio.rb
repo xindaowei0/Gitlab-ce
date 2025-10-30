@@ -3,18 +3,19 @@
 module Users
   class ProjectStudio
     # Convenience class method for checking if Project Studio is enabled for a user.
-    def self.enabled_for_user?(user)
-      new(user).enabled?
+    def self.enabled_for_user?(user, studio_cookie: nil)
+      new(user, studio_cookie: studio_cookie).enabled?
     end
 
-    def initialize(user)
+    def initialize(user, studio_cookie: nil)
       @user = user
+      @studio_cookie = studio_cookie
     end
 
     def enabled?
       return true if ENV["GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED"] == "true"
 
-      return false if user.nil?
+      return @studio_cookie == 'true' if user.nil?
 
       # Project Studio is only enabled for the user if it's available,
       # regardless of their preference
@@ -24,7 +25,7 @@ module Users
     def available?
       return true if ENV["GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED"] == "true"
 
-      return false if user.nil?
+      return @studio_cookie == 'true' if user.nil?
 
       # Project Studio is available for the Early Access Program's members if the
       # `project_studio_early_access` feature flag is enabled.
