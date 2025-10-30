@@ -158,12 +158,7 @@ export const sidebarData = {
     user_is_admin: false,
   },
   admin_url: '/admin',
-  current_menu_items: [
-    {
-      id: 'homepage_menu',
-      title: 'Home',
-    },
-  ],
+  current_menu_items: [],
   current_context: {},
   current_context_header: 'Your work',
   name: 'Administrator',
@@ -215,7 +210,6 @@ export const sidebarData = {
   sign_in_path: '/sign_in',
   allow_signup: true,
   new_user_registration_path: '/sign_up',
-  has_multiple_organizations: false,
 };
 
 export const loggedOutSidebarData = {

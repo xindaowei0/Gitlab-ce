@@ -25,19 +25,19 @@ the last two monthly releases. See
 GitLab uses [Semantic Versioning](https://semver.org/) for its releases:
 `(Major).(Minor).(Patch)`.
 
-For example, for GitLab version 18.3.2:
+For example, for GitLab version 13.10.6:
 
-- `18` represents the major version. The major release was 18.0.0 but often referred to as 18.0.
-- `3` represents the minor version. The minor release was 18.3.0 but often referred to as 18.3.
-- `2` represents the patch number.
+- `13` represents the major version. The major release was 13.0.0 but often referred to as 13.0.
+- `10` represents the minor version. The minor release was 13.10.0 but often referred to as 13.10.
+- `6` represents the patch number.
 
-Any part of the version number can increment into multiple digits, for example, 18.3.11.
+Any part of the version number can increment into multiple digits, for example, 13.10.11.
 
 The following table describes the version types and their release cadence:
 
 | Version type | Description | Cadence |
 |:-------------|:------------|:--------|
-| Major        | For significant changes, or when any backward-incompatible changes are introduced to the public API. | Yearly. The next major release is GitLab 19.0, scheduled for May 21, 2026. GitLab [schedules major releases](https://about.gitlab.com/releases/) for May each year, by default. |
+| Major        | For significant changes, or when any backward-incompatible changes are introduced to the public API. | Yearly. The next major release is GitLab 18.0, scheduled for May 15th, 2025. GitLab [schedules major releases](https://about.gitlab.com/releases/) for May each year, by default. |
 | Minor        | For when new backward-compatible functionality is introduced to the public API, a minor feature is introduced, or when a set of smaller features is rolled out. | Monthly, scheduled for the third Thursday of each month. |
 | Patch        | For backward-compatible bug fixes that fix incorrect behavior. See [Patch releases](#patch-releases). | Twice monthly, scheduled for the Wednesday the week before and the Wednesday the week after the monthly minor release. |
 
@@ -57,11 +57,11 @@ The following GitLab release versions are currently maintained:
 
 {{< alert type="note" >}}
 
-For GitLab team members looking for maintained versions for the upcoming patch release, refer to the [`Release Versions` panel](https://dashboards.gitlab.net/goto/h228fPEHR?orgId=1)
-under the `Patch Release Information` section in the internal `delivery: Release Information` Grafana dashboard.
-When the active monthly release date is prior to the active patch release date, the versions are different from the maintained versions list above.
+For **GitLab team members** looking for maintained versions for the upcoming patch release, refer to the [**"Release Versions"**](https://dashboards.gitlab.net/goto/h228fPEHR?orgId=1)
+under the "Patch Release Information" section in the internal Grafana dashboard ["delivery: Release Information"](https://dashboards.gitlab.net/goto/6zeLfPENR?orgId=1).
+They will be different from the above list of maintained versions when the active monthly release date is prior to the active patch release date.
 
-Bug fix backports are maintained for the current (first) version, and security fix backports are maintained for all versions.
+**Bug fix backports are maintained for the current (first) version, and security fix backports are maintained for all versions**.
 
 {{< /alert >}}
 
@@ -83,7 +83,7 @@ Version-specific change documentation for Linux packages is available for:
 - [GitLab 16](../update/versions/gitlab_16_changes.md)
 - [GitLab 15](../update/versions/gitlab_15_changes.md)
 
-Instructions are available for downloading the Linux package locally and [manually installing](../update/package/_index.md#upgrade-with-a-downloaded-package) it.
+Instructions are available for downloading the Linux package locally and [manually installing](../update/package/_index.md#by-using-a-downloaded-package) it.
 
 A step-by-step guide to [upgrading the Linux package-bundled PostgreSQL is documented separately](https://docs.gitlab.com/omnibus/settings/database.html#upgrade-packaged-postgresql-server).
 

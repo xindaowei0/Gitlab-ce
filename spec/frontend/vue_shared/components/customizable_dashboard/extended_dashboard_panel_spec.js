@@ -46,7 +46,6 @@ describe('ExtendedDashboardPanel', () => {
         titleIcon: '',
         titleIconClass: '',
         titlePopover: {},
-        titlePopoverClasses: '',
         loading: false,
         loadingDelayed: false,
         loadingDelayedText: 'Still loading…',

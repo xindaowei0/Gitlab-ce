@@ -6,7 +6,7 @@ title: Compliance pipelines (deprecated)
 description: Compliance pipelines (deprecated in 17.3, planned to be removed in 19.0) enables centralized CI/CD control for labeled projects. Replaced by pipeline execution policies.
 ---
 
-<!--- start_remove The following content will be removed on remove_date: '2026-08-15' -->
+<!--- start_remove The following content will be removed on remove_date: '2025-08-15' -->
 
 {{< details >}}
 
@@ -66,7 +66,7 @@ Existing compliance pipelines must be migrated. Customers should migrate from co
 To migrate an existing compliance framework to use the pipeline execution policy type:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure** > **Compliance center**.
+1. Select **Secure > Compliance center**.
 1. [Edit](compliance_frameworks/_index.md#create-edit-or-delete-a-compliance-framework) the existing compliance framework.
 1. In the banner than appears, select **Migrate pipeline to a policy** to create a new policy in the security policies.
 1. Edit the compliance framework again to remove the compliance pipeline.

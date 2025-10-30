@@ -5,21 +5,16 @@ require 'spec_helper'
 
 RSpec.describe Authz::Permission, feature_category: :permissions do
   let(:scopes) { ['project'] }
-  let(:source_file) { 'config/authz/permissions/permission/test.yml' }
-  let(:name) { 'test_permission' }
-  let(:action) { nil }
-  let(:resource) { nil }
   let(:definition) do
     {
-      name: name,
+      name: 'test_permission',
       description: 'Test permission description',
-      feature_category: 'team_planning',
-      action: action,
-      resource: resource
+      scopes: scopes,
+      feature_category: 'team_planning'
     }
   end
 
-  subject(:permission) { described_class.new(definition, source_file) }
+  subject(:permission) { described_class.new(definition) }
 
   describe '.all' do
     it 'loads all permission definitions' do
@@ -83,74 +78,16 @@ RSpec.describe Authz::Permission, feature_category: :permissions do
     end
   end
 
-  describe '#source_file' do
+  describe '#scopes' do
     specify do
-      expect(permission.source_file).to eq(source_file)
-    end
-  end
-
-  describe '#action' do
-    let(:name) { 'another_test_permission' }
-
-    subject { permission.action }
-
-    it { is_expected.to eq('another') }
-
-    context 'when an action is defined' do
-      let(:action) { 'another_test' }
-
-      it 'is expected to use the defined action' do
-        is_expected.to eq('another_test')
-      end
+      expect(permission.scopes).to eq(scopes)
     end
 
-    context 'when a resource is defined' do
-      let(:resource) { 'permission' }
+    context 'when scopes are not defined' do
+      let(:scopes) { nil }
 
-      it 'is expected to infer the action based on the resource' do
-        is_expected.to eq('another_test')
-      end
-    end
-
-    context 'when an action and resource are defined' do
-      let(:action) { 'another_test' }
-      let(:resource) { 'test_permission' }
-
-      it 'is expected use the defined action' do
-        is_expected.to eq('another_test')
-      end
-    end
-  end
-
-  describe '#resource' do
-    let(:name) { 'another_test_permission' }
-
-    subject { permission.resource }
-
-    it { is_expected.to eq('test_permission') }
-
-    context 'when a resource is defined' do
-      let(:resource) { 'permission' }
-
-      it 'is expected to use the defined resource' do
-        is_expected.to eq('permission')
-      end
-    end
-
-    context 'when an action is defined' do
-      let(:action) { 'another_test' }
-
-      it 'is expected to infer the resource based on the action' do
-        is_expected.to eq('permission')
-      end
-    end
-
-    context 'when a resource and action are defined' do
-      let(:action) { 'another_test' }
-      let(:resource) { 'test_permission' }
-
-      it 'is expected use the defined resource' do
-        is_expected.to eq('test_permission')
+      it 'returns an empty array' do
+        expect(permission.scopes).to eq([])
       end
     end
   end

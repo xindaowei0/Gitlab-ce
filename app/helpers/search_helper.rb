@@ -217,19 +217,13 @@ module SearchHelper
         hash[:group] = { id: search_group.id, name: search_group.name, full_name: search_group.full_name }
         hash[:group_metadata] = {
           issues_path: issues_group_path(search_group),
-          mr_path: merge_requests_group_path(search_group, assignee_username: current_user&.username)
+          mr_path: merge_requests_group_path(search_group)
         }
       end
 
       if search_has_project?
         hash[:project] = { id: @project.id, name: @project.name }
-        hash[:project_metadata] = {}
-
-        if @project.feature_available?(:merge_requests, current_user)
-          mr_path = project_merge_requests_path(@project, assignee_username: current_user&.username)
-          hash[:project_metadata][:mr_path] = mr_path
-        end
-
+        hash[:project_metadata] = { mr_path: project_merge_requests_path(@project) }
         if @project.feature_available?(:issues, current_user)
           hash[:project_metadata][:issues_path] =
             project_issues_path(@project)
@@ -413,7 +407,7 @@ module SearchHelper
       term,
       include_namespace: true,
       use_minimum_char_limit: false
-    ).sorted_by_stars_desc.self_and_ancestors_non_archived.limit(limit)
+    ).sorted_by_stars_desc.non_archived.limit(limit)
 
     projects.map do |p|
       {

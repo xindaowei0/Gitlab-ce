@@ -1,7 +1,6 @@
 ---
 table_name: packages_composer_packages
-classes:
-- Packages::Composer::Package
+classes: []
 feature_categories:
 - package_registry
 description: Composer packages in the package registry

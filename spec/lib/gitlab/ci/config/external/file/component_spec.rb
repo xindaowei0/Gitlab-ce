@@ -35,9 +35,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
       path: 'templates/my_component.yml',
       project: project,
       sha: 'my_component_sha',
-      name: 'my_component',
-      version: nil,
-      reference: nil
+      name: 'my_component'
     })
   end
 
@@ -172,9 +170,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
         component: {
           project: project,
           sha: 'my_component_sha',
-          name: 'my_component',
-          version: nil,
-          reference: nil
+          name: 'my_component'
         }
       )
     end
@@ -188,30 +184,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
         project: project,
         sha: 'my_component_sha',
         user: context.user,
-        variables: context.variables,
-        component_data: {
-          name: 'my_component',
-          sha: 'my_component_sha',
-          version: nil,
-          reference: nil
-        }
-      )
-    end
-
-    context 'when the FF ci_component_context_interpolation is disabled' do
-      before do
-        stub_feature_flags(ci_component_context_interpolation: false)
-      end
-
-      it 'inherits user and variables while changes project and sha without component_data' do
-        is_expected.to include(
-          project: project,
-          sha: 'my_component_sha',
-          user: context.user,
-          variables: context.variables,
-          component_data: {}
-        )
-      end
+        variables: context.variables)
     end
   end
 
