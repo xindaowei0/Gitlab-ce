@@ -106,11 +106,18 @@
       border-left: 0;
     }
   }
+
+  &:not(.right-sidebar-merge-requests) {
+    .sidebar-container,
+    .issuable-sidebar {
+      // Add 100px so that potentially visible vertical scroll bar is hidden
+      width: calc(100% + 100px);
+    }
+  }
 }
 
 @mixin maintain-sidebar-dimensions {
-  display: flex;
-  flex-direction: column;
+  display: block;
   width: $right-sidebar-width;
 }
 
@@ -189,8 +196,6 @@
 }
 
 .ancestor-tree {
-  $line-height: map.get($spacers, 4);
-
   .vertical-timeline {
     position: relative;
     list-style: none;
@@ -205,30 +210,32 @@
       bottom: $gl-padding;
       left: map.get($spacers, 2) - px-to-rem(1px);
     }
-  }
 
-  .vertical-timeline-row {
-    margin-top: map.get($spacers, 3);
+    &-row {
+      margin-top: map.get($spacers, 3);
 
-    &:nth-child(1) {
-      margin-top: 0;
+      &:nth-child(1) {
+        margin-top: 0;
+      }
     }
-  }
 
-  .vertical-timeline-icon {
-    height: $line-height;
-    z-index: 1;
-    position: relative;
-    padding: $gl-padding-4 0;
+    $line-height: map.get($spacers, 4);
 
-    svg {
-      vertical-align: baseline;
+    &-icon {
+      height: $line-height;
+      z-index: 1;
+      position: relative;
+      padding: $gl-padding-4 0;
+
+      svg {
+        vertical-align: baseline;
+      }
     }
-  }
 
-  .vertical-timeline-content {
-    line-height: $line-height;
-    margin-left: $gl-padding-8;
+    &-content {
+      line-height: $line-height;
+      margin-left: $gl-padding-8;
+    }
   }
 }
 
@@ -814,11 +821,7 @@
 }
 
 .duo-agent-platform-sidebar-widget {
-  @apply gl-mt-3;
-  @apply gl-mx-3;
-  @apply gl-p-4;
-  @apply gl-bg-default;
-  @apply gl-rounded-base;
+  @apply gl-mt-3 gl-mx-3 gl-p-4 gl-bg-default gl-rounded-base;
 }
 
 :where(.application-chrome) {

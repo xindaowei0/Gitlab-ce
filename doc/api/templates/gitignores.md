@@ -12,7 +12,7 @@ title: .gitignore API
 
 {{< /details >}}
 
-Use this API to retrieve .gitignore templates. For more information,
+In GitLab, the `/gitignores` endpoint returns a list of Git `.gitignore` templates. For more information,
 see the [Git documentation for `.gitignore`](https://git-scm.com/docs/gitignore).
 
 Users with the Guest role can't access the `.gitignore` templates. For more information, see

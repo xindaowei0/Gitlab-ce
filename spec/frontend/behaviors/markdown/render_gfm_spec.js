@@ -28,18 +28,14 @@ describe('renderGFM', () => {
 
     beforeEach(() => {
       element = document.createElement('div');
+      element.innerHTML =
+        '<div class="gl-relative markdown-code-block"><pre data-canonical-lang="glql"><code>labels = any</code></pre></div>';
     });
 
-    it.each`
-      description                             | innerHTML                                                                                                               | selector
-      ${'with data-canonical-lang data attr'} | ${'<div class="gl-relative markdown-code-block"><pre data-canonical-lang="glql"><code>labels = any</code></pre></div>'} | ${'[data-canonical-lang="glql"]'}
-      ${'with language class on code tag'}    | ${'<div><pre><code class="language-glql">labels = any</code></pre></div>'}                                              | ${'.language-glql'}
-    `('calls renderGlql $description', ({ innerHTML, selector }) => {
-      element.innerHTML = innerHTML;
-
+    it('calls renderGlql', () => {
       renderGFM(element);
 
-      expect(renderGlql).toHaveBeenCalledWith([element.querySelector(selector)]);
+      expect(renderGlql).toHaveBeenCalledWith([element.firstElementChild]);
     });
   });
 
@@ -73,11 +69,29 @@ describe('renderGFM', () => {
       `;
     });
 
-    it('calls renderImageLightbox with image elements and container', () => {
-      renderGFM(element);
+    describe('when imageLightboxes feature flag is enabled', () => {
+      beforeEach(() => {
+        gon.features = { imageLightboxes: true };
+      });
 
-      const images = Array.from(element.querySelectorAll('a>img'));
-      expect(renderImageLightbox).toHaveBeenCalledWith(images, element);
+      it('calls renderImageLightbox with image elements and container', () => {
+        renderGFM(element);
+
+        const images = Array.from(element.querySelectorAll('a>img'));
+        expect(renderImageLightbox).toHaveBeenCalledWith(images, element);
+      });
+    });
+
+    describe('when imageLightboxes feature flag is disabled', () => {
+      beforeEach(() => {
+        gon.features = { imageLightboxes: false };
+      });
+
+      it('does not call renderImageLightbox', () => {
+        renderGFM(element);
+
+        expect(renderImageLightbox).not.toHaveBeenCalled();
+      });
     });
   });
 });

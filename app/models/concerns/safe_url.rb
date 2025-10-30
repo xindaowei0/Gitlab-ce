@@ -10,10 +10,8 @@ module SafeUrl
 
     escaped = Addressable::URI.escape(url)
     uri = URI.parse(escaped)
-    password_present = uri.password.present?
-
+    uri.password = '*****' if uri.password
     uri.user = '*****' if uri.user && allowed_usernames.exclude?(uri.user)
-    uri.password = '*****' if password_present
     Addressable::URI.unescape(uri.to_s)
   rescue URI::Error, TypeError, Addressable::URI::InvalidURIError
   end

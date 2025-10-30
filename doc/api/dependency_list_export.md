@@ -12,8 +12,7 @@ title: Dependency list export API
 
 {{< /details >}}
 
-Use this API to export [dependency lists](../user/application_security/dependency_list/_index.md).
-Every call to this API requires authentication.
+Every call to this endpoint requires authentication.
 
 ## Create a dependency list export
 

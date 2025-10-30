@@ -990,14 +990,6 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
   describe '#enabled_two_factor' do
     let_it_be(:user) { create(:user) }
 
-    describe 'Passkey' do
-      subject { notification.enabled_two_factor(user, :passkey, device_name: 'MacBook Touch ID') }
-
-      it 'sends email to the user' do
-        expect { subject }.to have_enqueued_email(user, 'MacBook Touch ID', :passkey, mail: 'enabled_two_factor_webauthn_email')
-      end
-    end
-
     describe 'Time-based OTP' do
       subject { notification.enabled_two_factor(user, :otp) }
 
@@ -1007,10 +999,10 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
     end
 
     describe 'WebAuthn' do
-      subject { notification.enabled_two_factor(user, :webauthn, device_name: 'MacBook Touch ID') }
+      subject { notification.enabled_two_factor(user, :webauthn, device_name: 'Macbook Touch ID') }
 
       it 'sends email to the user' do
-        expect { subject }.to have_enqueued_email(user, 'MacBook Touch ID', mail: 'enabled_two_factor_webauthn_email')
+        expect { subject }.to have_enqueued_email(user, 'Macbook Touch ID', mail: 'enabled_two_factor_webauthn_email')
       end
     end
   end
@@ -1026,14 +1018,6 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
       end
     end
 
-    describe 'Passkey' do
-      subject { notification.disabled_two_factor(user, :passkey, device_name: 'MacBook Touch ID') }
-
-      it 'sends email to the user' do
-        expect { subject }.to have_enqueued_email(user, 'MacBook Touch ID', :passkey, mail: 'disabled_two_factor_webauthn_email')
-      end
-    end
-
     describe 'Time-based OTP' do
       subject { notification.disabled_two_factor(user, :otp) }
 
@@ -1043,10 +1027,10 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
     end
 
     describe 'WebAuthn' do
-      subject { notification.disabled_two_factor(user, :webauthn, device_name: 'MacBook Touch ID') }
+      subject { notification.disabled_two_factor(user, :webauthn, device_name: 'Macbook Touch ID') }
 
       it 'sends email to the user' do
-        expect { subject }.to have_enqueued_email(user, 'MacBook Touch ID', mail: 'disabled_two_factor_webauthn_email')
+        expect { subject }.to have_enqueued_email(user, 'Macbook Touch ID', mail: 'disabled_two_factor_webauthn_email')
       end
     end
   end
@@ -1814,9 +1798,9 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
           notification.new_note(note)
 
-          expect(PartitionedSentNotification.last(3).map(&:recipient).map(&:id))
+          expect(SentNotification.last(3).map(&:recipient).map(&:id))
             .to contain_exactly(*merge_request.assignees.pluck(:id), merge_request.author.id, @u_watcher.id)
-          expect(PartitionedSentNotification.last.in_reply_to_discussion_id).to eq(note.discussion_id)
+          expect(SentNotification.last.in_reply_to_discussion_id).to eq(note.discussion_id)
         end
 
         it_behaves_like 'project emails are disabled' do
@@ -3959,6 +3943,27 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
             let(:project) { create(:project, :public, namespace: group) }
             let(:notification_trigger) { project.request_access(added_user) }
           end
+        end
+      end
+    end
+
+    describe '#member_about_to_expire' do
+      let_it_be(:group_member) { create(:group_member, expires_at: 7.days.from_now.to_date) }
+      let_it_be(:project_member) { create(:project_member, expires_at: 7.days.from_now.to_date) }
+
+      context "with group member" do
+        it 'emails the user that their group membership will be expired' do
+          notification.member_about_to_expire(group_member)
+
+          should_email(group_member.user)
+        end
+      end
+
+      context "with project member" do
+        it 'emails the user that their project membership will be expired' do
+          notification.member_about_to_expire(project_member)
+
+          should_email(project_member.user)
         end
       end
     end

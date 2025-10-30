@@ -51,14 +51,14 @@ module Gitlab
         if revoke_active_tokens
           PersonalAccessToken
             .active
-            .for_user_types(:human)
+            .owner_is_human
             .created_before(cut_off_date)
             .for_users(group.group_members.select(:user_id))
             .allow_cross_joins_across_databases(url: "https://gitlab.com/gitlab-org/gitlab/-/issues/436661")
         else
           PersonalAccessToken
             .active
-            .for_user_types(:human)
+            .owner_is_human
             .last_used_before_or_unused(cut_off_date)
             .for_users(group.group_members.select(:user_id))
             .allow_cross_joins_across_databases(url: "https://gitlab.com/gitlab-org/gitlab/-/issues/436661")

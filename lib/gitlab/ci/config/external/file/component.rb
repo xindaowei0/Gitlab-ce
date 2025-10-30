@@ -54,7 +54,7 @@ module Gitlab
               errors.push('Unable to use components outside of a project context')
             end
 
-            def validate_content_presence!
+            def validate_content!
               errors.push(component_result.message) unless content.present?
             end
 
@@ -117,9 +117,7 @@ module Gitlab
               {
                 project: component_payload.fetch(:project),
                 sha: component_payload.fetch(:sha),
-                name: component_payload.fetch(:name),
-                version: component_payload.fetch(:version),
-                reference: component_payload.fetch(:reference)
+                name: component_payload.fetch(:name)
               }
             end
 
@@ -128,7 +126,6 @@ module Gitlab
 
               component_attrs.slice(*Config::Header::Component::ALLOWED_VALUES)
             end
-            strong_memoize_attr :component_yaml_context
           end
         end
       end
