@@ -31,6 +31,14 @@ scope(
   end
 end
 
+match '/o/:organization_path(/*path)',
+  to: Gitlab::Middleware::OrganizationRouting.new,
+  via: :all,
+  constraints: {
+    organization_path: Gitlab::PathRegex.organization_route_regex,
+    path: %r{(?!api/).*}
+  }
+
 scope path: '-' do
   resources(:organizations, only: [:show, :index, :new], param: :organization_path, module: :organizations) do
     collection do

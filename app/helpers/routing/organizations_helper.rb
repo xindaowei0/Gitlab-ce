@@ -7,12 +7,7 @@ module Routing
     # Provides organization-aware url helpers by automatically switching between
     # organization-scoped routes (/o/:organization_path/...) and global routes
     # based on the current organization context.
-    #
-    # This class iterates through existing URL helpers and maps between global
-    # and Organization helpers by matching helper names.
     class MappedHelpers
-      ORGANIZATION_PATH_PATTERN = '/o/:organization_path'
-      ORGANIZATION_PATH_REGEX = %r{(?<=^|_)organizations?_}
       PATH_SUFFIX = '_path'
       URL_SUFFIX = '_url'
 
@@ -28,8 +23,7 @@ module Routing
         url_helpers.alias_method :unscoped_root_path, :root_path if url_helpers.respond_to?(:root_path)
 
         # Override URL helpers to be Organization context aware.
-        route_pairs = find_route_pairs
-        override_module = build_override_module(route_pairs)
+        override_module = build_override_module(route_names)
         url_helpers.prepend(override_module)
 
         self.already_installed = true
@@ -41,61 +35,35 @@ module Routing
         # rubocop:enable Gitlab/AvoidCurrentOrganization
       end
 
-      def self.find_route_pairs
-        all_routes = Rails.application.routes.routes
-        org_routes, global_routes = all_routes.partition { |route| organization_route?(route) }
-        build_route_pairs(org_routes, global_routes)
-      end
-
-      # Route name represents an Organization route.
-      def self.organization_route?(route)
-        route.path.spec.to_s.include?(ORGANIZATION_PATH_PATTERN)
-      end
-
-      # Build a Hash of global route => Organization route names.
-      def self.build_route_pairs(organization_routes, global_routes)
-        org_route_names = organization_routes.map(&:name)
-        global_route_names = global_routes.map(&:name)
-
-        # Global route => Organization route
-        org_route_names.each_with_object({}) do |org_route_name, route_pairs|
-          global_route_name = extract_global_route_name(org_route_name)
-          next unless global_route_names.include?(global_route_name)
-
-          route_pairs[global_route_name] = org_route_name
-        end
-      end
-
-      # Map organization named route to global route.
-      def self.extract_global_route_name(org_route_name)
-        return if org_route_name.nil?
-
-        # Handle organization patterns with proper underscore preservation
-        org_route_name.gsub(ORGANIZATION_PATH_REGEX, '')
+      def self.route_names
+        # For blanket organization routing, we override ALL route helpers
+        Rails.application.routes.routes.filter_map(&:name)
       end
 
       # Build a module that overrides URL helpers with organization-aware versions
-      def self.build_override_module(route_pairs)
+      def self.build_override_module(route_names)
         Module.new do
-          route_pairs.each do |global_route, org_route|
+          route_names.each do |route_name|
             [PATH_SUFFIX, URL_SUFFIX].each do |suffix|
-              method_name = "#{global_route}#{suffix}"
-              org_method_name = "#{org_route}#{suffix}"
+              method_name = "#{route_name}#{suffix}"
 
               define_method(method_name) do |*args, **kwargs|
+                uri_str = super(*args, **kwargs)
+
                 current_organization = Routing::OrganizationsHelper::MappedHelpers.current_organization
 
-                if current_organization && current_organization.scoped_paths?
-                  kwargs[:organization_path] ||= current_organization.path
-                end
+                return uri_str unless current_organization && current_organization.scoped_paths?
 
-                if kwargs[:organization_path]
-                  # Call the Organization helper method
-                  method(org_method_name).call(*args, **kwargs)
-                else
-                  # Call the original helper method
-                  super(*args, **kwargs)
-                end
+                # Return Organization scoped paths as they are.
+                uri = URI.parse(uri_str)
+                return uri_str if Gitlab::Routing::OrganizationsHelper.organization_scoped_route?(uri.path)
+
+                # Ensure path is Organization scoped.
+                kwargs[:organization_path] ||= current_organization.path
+                organization_path = kwargs.delete(:organization_path)
+                path = uri.path == '/' ? '' : uri.path
+                uri.path = "/o/#{organization_path}#{path}"
+                uri.to_s
               end
             end
           end

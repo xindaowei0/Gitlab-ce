@@ -76,6 +76,20 @@ When working on settings, we need to make sure that:
 - Updating settings is taken into consideration.
 - If we want to move from project to project namespace, we follow a similar database process to the one described in Phase 1.
 
+## Organization routing
+
+GitLab supports organization-scoped routing through dynamic middleware that maps organization-prefixed URLs to existing routes while preserving organization context.
+
+### How it works
+
+Requests with the pattern `/o/:organization_path/*path` are:
+
+1. Intercepted by `Gitlab::Middleware::OrganizationRouting`
+1. Validated against existing organizations
+1. Mapped to the same controller/action as `/*path` would normally use
+
+Example: `GET /o/my-org/projects` routes to `ProjectsController` (same as `/projects`) with organization context.
+
 ## Organizations & cells
 
 For the [Cells](../cells) project, GitLab will rely on organizations. A cell will host one or more organizations. When a request is made, the [HTTP Router Service](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/http_routing_service/) will route it to the correct cell.

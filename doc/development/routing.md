@@ -78,6 +78,22 @@ gitlab-org/gitlab/-/settings/repository
 gitlab-org/serverless/runtimes/-/settings/repository
 ```
 
+## Organization routes
+
+Organization-scoped routes use the `/o/:organization_path/*path` pattern and are handled by dynamic middleware rather than explicit route definitions.
+
+Examples:
+
+```plaintext
+/o/my-org/projects
+/o/my-org/groups
+/o/my-org/-/settings
+```
+
+These routes are processed by `Gitlab::Middleware::OrganizationRouting`, which maps `/o/my-org/projects` to the same controller as `/projects` with organization context.
+
+This approach creates organization-scoped versions of existing routes without requiring duplicate route definitions.
+
 ## Changing existing routes
 
 Don't change a URL to an existing page, unless it's necessary. If you must make a change,
