@@ -7826,9 +7826,6 @@ msgstr ""
 msgid "An error occurred when trying to display this embedded view:"
 msgstr ""
 
-msgid "An error occurred when updating the title"
-msgstr ""
-
 msgid "An error occurred while adding approvers"
 msgstr ""
 
@@ -7881,9 +7878,6 @@ msgid "An error occurred while enabling Service Desk."
 msgstr ""
 
 msgid "An error occurred while fetching Markdown preview"
-msgstr ""
-
-msgid "An error occurred while fetching ancestors"
 msgstr ""
 
 msgid "An error occurred while fetching branches."
@@ -8347,9 +8341,6 @@ msgid "Analyze your source code for vulnerabilities."
 msgstr ""
 
 msgid "Analyzing file…"
-msgstr ""
-
-msgid "Ancestors"
 msgstr ""
 
 msgid "Anonymous"
@@ -11284,9 +11275,6 @@ msgstr ""
 msgid "Boards|An error occurred while moving the list. Please try again."
 msgstr ""
 
-msgid "Boards|An error occurred while selecting the card. Please try again."
-msgstr ""
-
 msgid "Boards|An error occurred while updating the list. Please try again."
 msgstr ""
 
@@ -13362,9 +13350,6 @@ msgstr ""
 msgid "Changes the title to \"%{title_param}\"."
 msgstr ""
 
-msgid "Changes to the title have not been saved"
-msgstr ""
-
 msgid "Changes:"
 msgstr ""
 
@@ -13935,6 +13920,9 @@ msgid "CiVariables|Group"
 msgstr ""
 
 msgid "CiVariables|Hidden"
+msgstr ""
+
+msgid "CiVariables|Hidden variable value"
 msgstr ""
 
 msgid "CiVariables|In all projects that do not use pipeline variables, change the %{strongStart}Minimum role to use pipeline variables%{strongEnd} setting to %{strongStart}No one allowed%{strongEnd}. Project owners can later choose a different setting if needed."
@@ -26896,9 +26884,6 @@ msgstr ""
 msgid "Epic cannot be found."
 msgstr ""
 
-msgid "Epic details"
-msgstr ""
-
 msgid "Epic events"
 msgstr ""
 
@@ -34809,9 +34794,6 @@ msgstr ""
 msgid "Incident creation cancelled."
 msgstr ""
 
-msgid "Incident details"
-msgstr ""
-
 msgid "Incident template (optional)."
 msgstr ""
 
@@ -36234,9 +36216,6 @@ msgid "Issue created from vulnerability %{vulnerability_link}"
 msgstr ""
 
 msgid "Issue creation requests"
-msgstr ""
-
-msgid "Issue details"
 msgstr ""
 
 msgid "Issue events"
@@ -49159,9 +49138,6 @@ msgstr ""
 msgid "Pipeline|Failed to retrieve CI/CD variables."
 msgstr ""
 
-msgid "Pipeline|File"
-msgstr ""
-
 msgid "Pipeline|Manual"
 msgstr ""
 
@@ -49322,9 +49298,6 @@ msgid "Pipeline|Trigger author"
 msgstr ""
 
 msgid "Pipeline|Variable"
-msgstr ""
-
-msgid "Pipeline|Variable type"
 msgstr ""
 
 msgid "Pipeline|Variables"
@@ -55293,10 +55266,10 @@ msgstr ""
 msgid "Requirement|Legacy requirement ID: %{legacyId}"
 msgstr ""
 
-msgid "Requirement|Legacy requirement IDs are being deprecated. Update your links to reference this item's new ID %{id}. %{linkStart}Learn more%{linkEnd}."
+msgid "Requirement|Legacy requirement IDs are being deprecated. Update your links to reference this item's new ID %{id}."
 msgstr ""
 
-msgid "Requirement|Requirements have become work items and the legacy requirement IDs are being deprecated. Update your links to reference this item's new ID %{id}. %{linkStart}Learn more%{linkEnd}."
+msgid "Requirement|Requirements have become work items and the legacy requirement IDs are being deprecated. Update your links to reference this item's new ID %{id}."
 msgstr ""
 
 msgid "Requires %d approval"
@@ -59500,7 +59473,7 @@ msgstr ""
 msgid "SecurityOrchestration|A compliance framework is a label to identify that your project has certain compliance requirements. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "SecurityOrchestration|A formal exception record will be created and linked to this merge requests"
+msgid "SecurityOrchestration|A formal exception record will be created and linked to this merge request"
 msgstr ""
 
 msgid "SecurityOrchestration|A new project will be created to be used to store security policies. If a project already exists with security policies, link it via the policy list page."
@@ -77075,9 +77048,6 @@ msgid "You don't have permission to manage this issue."
 msgstr ""
 
 msgid "You don't have permission to update the setting %{attribute}."
-msgstr ""
-
-msgid "You don't have permission to view this epic"
 msgstr ""
 
 msgid "You don't have permissions to import this project"
