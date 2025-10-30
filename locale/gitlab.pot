@@ -24926,7 +24926,7 @@ msgstr ""
 msgid "DuoAgentsPlatform|Automate"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Concise view"
+msgid "DuoAgentsPlatform|Concise"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Config Path"
@@ -24972,6 +24972,9 @@ msgid "DuoAgentsPlatform|Delete trigger"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Description"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Detail level"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Do not assign the service account a role in your project with higher permissions than the users of that service account."
@@ -25034,7 +25037,7 @@ msgstr ""
 msgid "DuoAgentsPlatform|From the flows configured for this project, select the flow that this trigger will execute."
 msgstr ""
 
-msgid "DuoAgentsPlatform|Full view"
+msgid "DuoAgentsPlatform|Full"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Get issue"
@@ -29532,12 +29535,6 @@ msgstr ""
 msgid "Geo|CI Secure Files"
 msgstr ""
 
-msgid "Geo|Checksum status"
-msgstr ""
-
-msgid "Geo|Checksum: %{status}"
-msgstr ""
-
 msgid "Geo|Checksum: %{verificationChecksum}"
 msgstr ""
 
@@ -33562,16 +33559,13 @@ msgstr ""
 msgid "HomePageFeedbackWidget|Share your feedback"
 msgstr ""
 
-msgid "HomePageMergeRequestsWidget|Assigned to you"
+msgid "HomePageMergeRequestsWidget|Merge requests assigned to you"
 msgstr ""
 
-msgid "HomePageMergeRequestsWidget|Merge requests"
+msgid "HomePageMergeRequestsWidget|Merge requests waiting for your review"
 msgstr ""
 
 msgid "HomePageMergeRequestsWidget|The number of merge requests is not available. Please refresh the page to try again, or visit the dashboard."
-msgstr ""
-
-msgid "HomePageMergeRequestsWidget|Waiting for your review"
 msgstr ""
 
 msgid "HomePageRecentlyViewedWidget|Your recently viewed items are not available. Please refresh the page to try again."
@@ -33580,13 +33574,10 @@ msgstr ""
 msgid "HomePageTodosWidget|Your to-do items are not available. Please refresh the page to try again."
 msgstr ""
 
-msgid "HomePageWorkItemsWidget|Assigned to you"
+msgid "HomePageWorkItemsWidget|Issues assigned to you"
 msgstr ""
 
-msgid "HomePageWorkItemsWidget|Authored by you"
-msgstr ""
-
-msgid "HomePageWorkItemsWidget|Issues"
+msgid "HomePageWorkItemsWidget|Issues authored by you"
 msgstr ""
 
 msgid "HomePageWorkItemsWidget|The number of issues is not available. Please refresh the page to try again, or visit the issue list."
@@ -37926,9 +37917,6 @@ msgid "June"
 msgstr ""
 
 msgid "Just me"
-msgstr ""
-
-msgid "Just now"
 msgstr ""
 
 msgid "KEY"
@@ -45558,12 +45546,6 @@ msgstr ""
 msgid "Offline nodes automatically deleted after"
 msgstr ""
 
-msgid "OfflineTransfer|Export failed. Entity types and full paths must be provided."
-msgstr ""
-
-msgid "OfflineTransfer|Export failed. You do not have permission to export the following resources or they do not exist: %{paths}"
-msgstr ""
-
 msgid "Oh no!"
 msgstr ""
 
@@ -48075,9 +48057,6 @@ msgid "Pipeline URL (for example, `https://buildkite.com/example/pipeline`)."
 msgstr ""
 
 msgid "Pipeline creation rate limits"
-msgstr ""
-
-msgid "Pipeline creation requests per project, commit, and user"
 msgstr ""
 
 msgid "Pipeline durations for the last 30 commits"
@@ -70615,7 +70594,16 @@ msgstr ""
 msgid "UsageBilling|Credit amount"
 msgstr ""
 
+msgid "UsageBilling|Credits"
+msgstr ""
+
 msgid "UsageBilling|Credits used after any included user credits and monthly commitment pool have been exhausted. Learn about %{linkStart}GitLab Credit pricing%{linkEnd}."
+msgstr ""
+
+msgid "UsageBilling|Daily average use"
+msgstr ""
+
+msgid "UsageBilling|Daily usage"
 msgstr ""
 
 msgid "UsageBilling|Date/Time"
@@ -70660,6 +70648,9 @@ msgstr ""
 msgid "UsageBilling|One-Time Waiver credits remaining"
 msgstr ""
 
+msgid "UsageBilling|Peak daily use"
+msgstr ""
+
 msgid "UsageBilling|Purchase monthly commitment"
 msgstr ""
 
@@ -70673,6 +70664,9 @@ msgid "UsageBilling|Total credits used"
 msgstr ""
 
 msgid "UsageBilling|Usage Billing"
+msgstr ""
+
+msgid "UsageBilling|Usage trend"
 msgstr ""
 
 msgid "UsageBilling|Used this billing period"

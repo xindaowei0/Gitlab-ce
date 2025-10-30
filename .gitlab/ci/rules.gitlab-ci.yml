@@ -1498,8 +1498,6 @@
     - <<: *if-default-refs
       changes: *workhorse-patterns
     - <<: *if-dot-com-gitlab-org-schedule
-      variables:
-        BABEL_ENV: "istanbul"
 
 .frontend:rules:eslint-changed-files:
   rules:
@@ -2431,16 +2429,6 @@
     - !reference [".rails:rules:ee-and-foss-default-rules", rules]
     - <<: *if-default-refs
       changes: *backend-patterns
-
-.rails:rules:clickhouse-migration-changes:
-  rules:
-    - <<: *if-fork-merge-request
-      when: never
-    - if: '$ENABLE_RSPEC_UNIT == "true"'
-    - <<: *if-default-refs
-      changes:
-        - "db/click_house/**/*"
-        - "lib/click_house/**/*"
 
 .rails:rules:ee-only-clickhouse-changes:
   rules:

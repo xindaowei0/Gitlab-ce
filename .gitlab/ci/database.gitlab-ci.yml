@@ -18,19 +18,6 @@ include:
     paths:
       - pg_dumpall.sql
 
-clickhouse:check-schema:
-  variables:
-    DISABLE_WEBMOCK: "true"
-    ENABLE_CLICKHOUSE_DB_DUMP: "true"
-  extends:
-    - .rspec-base
-    - .use-pg16-clickhouse25
-    - .rails:rules:clickhouse-migration-changes
-  allow_failure: true
-  script:
-    - !reference [.clickhouse-setup, script]
-    - ruby scripts/validate_clickhouse_schema.rb
-
 db:setup pg16:
   extends:
     - .db:setup pg16

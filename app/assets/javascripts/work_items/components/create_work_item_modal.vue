@@ -234,9 +234,7 @@ export default {
         autoHideDelay: 10000,
         action: {
           text: __('View details'),
-          href: workItem.webUrl,
-          onClick: (e) => {
-            e?.preventDefault();
+          onClick: () => {
             // Take incidents to the legacy detail view with a full page load
             if (
               this.useVueRouter &&
