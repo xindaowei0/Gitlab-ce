@@ -30,7 +30,7 @@ title: Fine-grained permissions for CI/CD job tokens
 
 {{< /history >}}
 
-You can use fine-grained permissions to explicitly allow access to a limited set of REST API endpoints.
+You can use fine-grained permissions to explicitly allow access to a limited set of API endpoints.
 These permissions are applied to the CI/CD job tokens in a specified project.
 
 ## Add fine-grained permissions to the job token allowlist
@@ -47,13 +47,13 @@ resources are available to these groups and projects.
 To add fine-grained permissions to groups or projects on the job token allowlist:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Job token permissions**.
 1. In the **CI/CD job token allowlist** section, select **Add**.
 1. From the dropdown list, select **Group or project**.
 1. Enter the path to an existing group or project.
 1. Select **Fine-grained permissions**.
-1. Grant permissions to any [available API endpoints](#available-api-endpoints).
+1. Grant permissions to the [available API endpoints](#available-api-endpoints).
 1. Select **Add**.
 
 GitLab adds the group or project to the job token allowlist with the specified permissions. The group or project can now
@@ -61,9 +61,9 @@ access any allowed resources in the current project.
 
 ## Available API endpoints
 
-CI/CD job tokens can access the following REST API endpoints:
+The following endpoints are available for CI/CD job tokens.
 
-### Deployments endpoints
+## Deployments endpoints
 
 | Permission | API endpoint | Permission name | Scope |
 | ---------- | ------------ | --------------- | ----- |
@@ -75,7 +75,7 @@ CI/CD job tokens can access the following REST API endpoints:
 | Delete a specific deployment | `DELETE /projects/:id/deployments/:deployment_id` | `ADMIN_DEPLOYMENTS` | Read and write |
 | Update a deployment | `PUT /projects/:id/deployments/:deployment_id` | `ADMIN_DEPLOYMENTS` | Read and write |
 
-### Environments endpoints
+## Environments endpoints
 
 | Permission | API endpoint | Permission name | Scope |
 | ---------- | ------------ | --------------- | ----- |
@@ -88,7 +88,7 @@ CI/CD job tokens can access the following REST API endpoints:
 | Stop stale environments | `POST /projects/:id/environments/stop_stale` | `ADMIN_ENVIRONMENTS` | Read and write |
 | Update an existing environment | `PUT /projects/:id/environments/:environment_id` | `ADMIN_ENVIRONMENTS` | Read and write |
 
-### Jobs endpoints
+## Jobs endpoints
 
 | Permission | API endpoint | Permission name | Scope |
 | ---------- | ------------ | --------------- | ----- |
@@ -100,7 +100,7 @@ CI/CD job tokens can access the following REST API endpoints:
 | Get a projects jobs | `GET /projects/:id/jobs` | `READ_JOBS` | Read |
 | Get pipeline jobs | `GET /projects/:id/pipelines/:pipeline_id/jobs` | `READ_JOBS` | Read |
 
-### Merge requests endpoints
+## Merge requests endpoints
 
 | Permission | API endpoint | Permission name | Scope |
 | ---------- | ------------ | --------------- | ----- |
@@ -109,7 +109,7 @@ CI/CD job tokens can access the following REST API endpoints:
 | Get single merge request | `GET /projects/:id/merge_requests/:merge_request_iid` | `READ_MERGE_REQUESTS` | Read |
 | List project merge requests | `GET /projects/:id/merge_requests` | `READ_MERGE_REQUESTS` | Read |
 
-### Packages endpoints
+## Packages endpoints
 
 | Permission | API endpoint | Permission name | Scope |
 | ---------- | ------------ | --------------- | ----- |
@@ -172,7 +172,6 @@ CI/CD job tokens can access the following REST API endpoints:
 | The PyPi Simple Project Package Endpoint | `GET /projects/:id/packages/pypi/simple/*package_name` | `READ_PACKAGES` | Read |
 | The PyPi package download endpoint | `GET /projects/:id/packages/pypi/files/:sha256/*file_identifier` | `READ_PACKAGES` | Read |
 | Version metadata | `GET /projects/:id/packages/go/*module_name/@v/:module_version.info` | `READ_PACKAGES` | Read |
-| Authorize NPM package upload | `PUT /projects/:id/packages/npm/:package_name/authorize` | `ADMIN_PACKAGES` | Read and write |
 | Authorize the PyPi package upload from workhorse | `POST /projects/:id/packages/pypi/authorize` | `ADMIN_PACKAGES` | Read and write |
 | Composer packages endpoint for registering packages | `POST /projects/:id/packages/composer` | `ADMIN_PACKAGES` | Read and write |
 | Create or Update the given tag for the given NPM package and version | `PUT /groups/:id/-/packages/npm/-/package/*package_name/dist-tags/:tag` | `ADMIN_PACKAGES` | Read and write |
@@ -206,7 +205,7 @@ CI/CD job tokens can access the following REST API endpoints:
 | Workhorse authorize the conan recipe file | `PUT /projects/:id/packages/conan/v2/conans/:package_name/:package_version/:package_username/:package_channel/revisions/:recipe_revision/files/:file_name/authorize` | `ADMIN_PACKAGES` | Read and write |
 | Workhorse authorize the maven package file upload | `PUT /projects/:id/packages/maven/*path/:file_name/authorize` | `ADMIN_PACKAGES` | Read and write |
 
-### Pipelines endpoints
+## Pipelines endpoints
 
 | Permission | API endpoint | Permission name | Scope |
 | ---------- | ------------ | --------------- | ----- |
@@ -216,7 +215,7 @@ CI/CD job tokens can access the following REST API endpoints:
 | Gets a specific pipeline for the project | `GET /projects/:id/pipelines/:pipeline_id` | `READ_PIPELINES` | Read |
 | Updates pipeline metadata | `PUT /projects/:id/pipelines/:pipeline_id/metadata` | `ADMIN_PIPELINES` | Read and write |
 
-### Releases endpoints
+## Releases endpoints
 
 | Permission | API endpoint | Permission name | Scope |
 | ---------- | ------------ | --------------- | ----- |
@@ -236,7 +235,7 @@ CI/CD job tokens can access the following REST API endpoints:
 | Update a release | `PUT /projects/:id/releases/:tag_name` | `ADMIN_RELEASES` | Read and write |
 | Update a release link | `PUT /projects/:id/releases/:tag_name/assets/links/:link_id` | `ADMIN_RELEASES` | Read and write |
 
-### Repositories endpoints
+## Repositories endpoints
 
 | Permission | API endpoint | Permission name | Scope |
 | ---------- | ------------ | --------------- | ----- |
@@ -246,7 +245,7 @@ CI/CD job tokens can access the following REST API endpoints:
 | Get a specific commit of a project | `GET /projects/:id/repository/commits/:sha` | `READ_REPOSITORIES` | Read |
 | Get raw file contents from the repository | `GET /projects/:id/repository/files/:file_path/raw` | `READ_REPOSITORIES` | Read |
 
-### Secure files endpoints
+## Secure files endpoints
 
 | Permission | API endpoint | Permission name | Scope |
 | ---------- | ------------ | --------------- | ----- |
@@ -256,7 +255,7 @@ CI/CD job tokens can access the following REST API endpoints:
 | Create a secure file | `POST /projects/:id/secure_files` | `ADMIN_SECURE_FILES` | Read and write |
 | Remove a secure file | `DELETE /projects/:id/secure_files/:secure_file_id` | `ADMIN_SECURE_FILES` | Read and write |
 
-### Terraform state endpoints
+## Terraform state endpoints
 
 | Permission | API endpoint | Permission name | Scope |
 | ---------- | ------------ | --------------- | ----- |
@@ -268,16 +267,16 @@ CI/CD job tokens can access the following REST API endpoints:
 | Lock a Terraform state of a certain name | `POST /projects/:id/terraform/state/:name/lock` | `ADMIN_TERRAFORM_STATE` | Read and write |
 | Unlock a Terraform state of a certain name | `DELETE /projects/:id/terraform/state/:name/lock` | `ADMIN_TERRAFORM_STATE` | Read and write |
 
-### Work items endpoints
+## Work items endpoints
 
 | Permission | API endpoint | Permission name | Scope |
 | ---------- | ------------ | --------------- | ----- |
 | Get a list of project issues | `GET /projects/:id/issues` | `READ_WORK_ITEMS` | Read |
 | Get a single project issue | `GET /projects/:id/issues/:issue_iid` | `READ_WORK_ITEMS` | Read |
 
-## Unavailable API endpoints
+## Unavailable endpoints
 
-CI/CD job tokens cannot access the following endpoints:
+These API endpoints cannot be assigned as fine-grained permissions for job tokens.
 
 | Permission | API endpoint |
 | ---------- | ------------ |

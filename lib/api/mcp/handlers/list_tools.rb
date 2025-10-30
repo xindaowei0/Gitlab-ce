@@ -10,10 +10,10 @@ module API
         end
 
         def invoke(current_user)
-          tools_hash = manager.list_tools
+          tools_hash = manager.tools
 
           tools = tools_hash.filter_map do |name, tool|
-            next nil unless tool_available?(tool, current_user)
+            next nil if exclude_tool?(name, current_user)
 
             {
               name: name,
@@ -27,12 +27,10 @@ module API
 
         private
 
-        def tool_available?(tool, current_user)
-          # tool does not have an availability check if it does not inherit `Mcp::Tools::BaseService`
-          return true unless tool.is_a?(::Mcp::Tools::BaseService)
+        def exclude_tool?(tool_name, current_user)
+          return Feature.disabled?(:code_snippet_search_graphqlapi, current_user) if tool_name == 'semantic_code_search'
 
-          tool.set_cred(current_user: current_user) if tool.is_a? ::Mcp::Tools::CustomService
-          tool.available?
+          false
         end
 
         attr_reader :manager

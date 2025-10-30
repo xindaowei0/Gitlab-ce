@@ -7,7 +7,6 @@ module Organizations
     include Gitlab::VisibilityLevel
     include Gitlab::Routing.url_helpers
     include FeatureGate
-    include Organizations::Isolatable
 
     DEFAULT_ORGANIZATION_ID = 1
 
@@ -25,7 +24,6 @@ module Organizations
     has_many :namespaces
     has_many :groups
     has_many :root_groups, -> { roots }, class_name: 'Group', inverse_of: :organization
-    has_many :pool_repositories
     has_many :projects
     has_many :snippets
     has_many :snippet_repositories, inverse_of: :organization

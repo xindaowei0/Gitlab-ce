@@ -58,10 +58,7 @@ export default {
     },
     shouldShowOrganizationSwitcher() {
       return (
-        this.glFeatures.uiForOrganizations &&
-        this.isLoggedIn &&
-        window.gon.current_organization &&
-        this.sidebarData.has_multiple_organizations
+        this.glFeatures.uiForOrganizations && this.isLoggedIn && window.gon.current_organization
       );
     },
     showAdminButton() {
@@ -105,11 +102,7 @@ export default {
         :aria-label="$options.i18n.menuLabel"
       />
 
-      <promo-menu
-        v-if="!isLoggedIn"
-        :pricing-url="sidebarData.compare_plans_url"
-        class="gl-hidden lg:gl-flex"
-      />
+      <promo-menu v-if="!isLoggedIn" :pricing-url="sidebarData.compare_plans_url" />
 
       <organization-switcher v-if="shouldShowOrganizationSwitcher" class="gl-hidden md:gl-block" />
     </div>
@@ -136,7 +129,7 @@ export default {
           :groups="sidebarData.create_new_menu_groups"
         />
         <div
-          class="gl-border-r gl-mx-2 gl-my-3 gl-hidden gl-h-5 gl-w-1 gl-border-r-strong lg:gl-block"
+          class="gl-border-r gl-my-3 gl-hidden gl-h-5 gl-w-1 gl-border-r-strong lg:gl-block"
         ></div>
 
         <user-counts
@@ -160,28 +153,22 @@ export default {
       </template>
       <template v-else>
         <gl-button
-          v-if="sidebarData.allow_signup"
-          :href="sidebarData.new_user_registration_path"
-          variant="confirm"
-          class="topbar-signup-button gl-hidden lg:gl-flex"
-          data-testid="topbar-signup-button"
-        >
-          {{ isSaas ? __('Get free trial') : __('Register') }}
-        </gl-button>
-        <gl-button
           v-if="sidebarData.sign_in_visible"
           :href="sidebarData.sign_in_path"
-          class="gl-hidden lg:gl-flex"
+          class="!gl-rounded-lg"
           data-testid="topbar-signin-button"
         >
           {{ __('Sign in') }}
         </gl-button>
-        <promo-menu
-          v-if="!isLoggedIn"
-          :sidebar-data="sidebarData"
-          :pricing-url="sidebarData.compare_plans_url"
-          class="gl-flex lg:gl-hidden"
-        />
+        <gl-button
+          v-if="sidebarData.allow_signup"
+          :href="sidebarData.new_user_registration_path"
+          variant="confirm"
+          class="topbar-signup-button !gl-rounded-lg"
+          data-testid="topbar-signup-button"
+        >
+          {{ isSaas ? __('Get free trial') : __('Register') }}
+        </gl-button>
       </template>
     </div>
 
