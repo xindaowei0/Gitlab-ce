@@ -11497,7 +11497,7 @@ paths:
         - ondemand_dast_validation
         - security_orchestration_policy
         - container_registry_push
-        - duo_agent_platform
+        - agent_foundations
         - pipeline_execution_policy_schedule
         required: false
         example: push

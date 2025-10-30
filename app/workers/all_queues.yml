@@ -103,16 +103,6 @@
   :idempotent: false
   :tags: []
   :queue_namespace: :auto_merge
-- :name: auto_merge:merge_requests_ship_merge_request
-  :worker_name: MergeRequests::ShipMergeRequestWorker
-  :feature_category: :code_review_workflow
-  :has_external_dependencies: false
-  :urgency: :high
-  :resource_boundary: :cpu
-  :weight: 3
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :auto_merge
 - :name: batched_background_migrations:database_batched_background_migration_ci_execution
   :worker_name: Database::BatchedBackgroundMigration::CiExecutionWorker
   :feature_category: :database
@@ -316,16 +306,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:authn_data_retention_authentication_event_archive
-  :worker_name: Authn::DataRetention::AuthenticationEventArchiveWorker
-  :feature_category: :system_access
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:authn_data_retention_oauth_access_grant_archive
   :worker_name: Authn::DataRetention::OauthAccessGrantArchiveWorker
   :feature_category: :system_access
@@ -424,8 +404,7 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
-  :tags:
-  - :clickhouse
+  :tags: []
   :queue_namespace: :cronjob
 - :name: cronjob:ci_delete_expired_trigger_token
   :worker_name: Ci::DeleteExpiredTriggerTokenWorker
@@ -3257,6 +3236,16 @@
   :idempotent: false
   :tags: []
   :queue_namespace:
+- :name: bitbucket_server_import_import_pull_request_notes
+  :worker_name: Gitlab::BitbucketServerImport::ImportPullRequestNotesWorker
+  :feature_category: :importers
+  :has_external_dependencies: true
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: false
+  :tags: []
+  :queue_namespace:
 - :name: bitbucket_server_import_stage_finish_import
   :worker_name: Gitlab::BitbucketServerImport::Stage::FinishImportWorker
   :feature_category: :importers
@@ -3475,8 +3464,7 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
-  :tags:
-  - :clickhouse
+  :tags: []
   :queue_namespace:
 - :name: ci_delete_objects
   :worker_name: Ci::DeleteObjectsWorker
@@ -4571,16 +4559,6 @@
   :urgency: :low
   :resource_boundary: :cpu
   :weight: 2
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: organizations_groups_transfer
-  :worker_name: Organizations::Groups::TransferWorker
-  :feature_category: :organization
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
   :idempotent: true
   :tags: []
   :queue_namespace:

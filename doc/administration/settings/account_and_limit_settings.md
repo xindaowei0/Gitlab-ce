@@ -410,7 +410,6 @@ to detect these tokens.
 
 Custom token prefixes apply only to the following tokens:
 
-- [CI/CD Job Tokens](../../security/tokens/_index.md#cicd-job-tokens)
 - [Cluster agent tokens](../../security/tokens/_index.md#gitlab-cluster-agent-tokens)
 - [Deploy tokens](../../user/project/deploy_tokens/_index.md)
 - [Feature flags client tokens](../../operations/feature_flags.md#get-access-credentials)
@@ -418,7 +417,6 @@ Custom token prefixes apply only to the following tokens:
 - [Incoming email tokens](../../security/tokens/_index.md#incoming-email-token)
 - [OAuth application secrets](../../integration/oauth_provider.md)
 - [Pipeline trigger tokens](../../ci/triggers/_index.md#create-a-pipeline-trigger-token)
-- [Runner authentication tokens](../../security/tokens/_index.md#runner-authentication-tokens)
 
 Prerequisites:
 
