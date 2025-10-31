@@ -321,6 +321,16 @@ ul.wiki-pages-list.content-list {
     .sidebar-container {
       top: 0;
       height: var(--panel-content-inner-height); /* This variable is subject to change */
+      .blocks-container {
+        overflow: auto; /* allow children to extend and padding to push */
+      }
+
+      .wiki-pages-list-container {
+        /* Let content dictate height; dynamic padding will push custom content */
+        overflow: visible;
+        position: relative;
+        background-color: var(--gl-background-default);
+      }
     }
   }
 }
