@@ -198,7 +198,6 @@ export const AI_METRICS = {
   DUO_CHAT_USAGE_RATE: 'duo_chat_usage_rate',
   DUO_USAGE_RATE: 'duo_usage_rate',
   DUO_RCA_USAGE_RATE: 'duo_rca_usage_rate',
-  DUO_USED_COUNT: 'duo_used_count',
 };
 
 export const VALUE_STREAM_METRIC_DISPLAY_UNITS = {
@@ -376,17 +375,15 @@ export const VALUE_STREAM_METRIC_METADATA = {
   },
   [AI_METRICS.CODE_SUGGESTIONS_USAGE_RATE]: {
     description: s__(
-      'AiImpactAnalytics|Code contributors with assigned Duo seats who used Code Suggestions.',
+      'AiImpactAnalytics|Monthly user engagement with GitLab Duo Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors.',
     ),
     groupLink: '',
     projectLink: '',
-    docsLink: helpPagePath('user/project/repository/code_suggestions/_index', {
-      anchor: 'use-code-suggestions',
-    }),
+    docsLink: helpPagePath('user/project/repository/code_suggestions/_index'),
   },
   [AI_METRICS.CODE_SUGGESTIONS_ACCEPTANCE_RATE]: {
     description: s__(
-      'AiImpactAnalytics|Code Suggestions accepted out of total Code Suggestions generated.',
+      'AiImpactAnalytics|Monthly GitLab Duo Code Suggestions accepted / total Code Suggestions generated.',
     ),
     groupLink: '',
     projectLink: '',
@@ -395,26 +392,22 @@ export const VALUE_STREAM_METRIC_METADATA = {
     }),
   },
   [AI_METRICS.DUO_CHAT_USAGE_RATE]: {
-    description: s__('AiImpactAnalytics|Users with assigned Duo seats who used Duo Chat.'),
+    description: s__(
+      'AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors.',
+    ),
     groupLink: '',
     projectLink: '',
     docsLink: helpPagePath('user/gitlab_duo_chat/_index'),
   },
   [AI_METRICS.DUO_RCA_USAGE_RATE]: {
     description: s__(
-      'AiImpactAnalytics|Users with assigned Duo seats who used Root Cause Analysis.',
+      'AiImpactAnalytics|Monthly user engagement with Duo Root Cause Analysis. Percentage ratio calculated as total monthly unique Duo Root Cause Analysis users / monthly unique Duo Chat users.',
     ),
     groupLink: '',
     projectLink: '',
     docsLink: helpPagePath('user/gitlab_duo/use_cases', {
       anchor: 'root-cause-analysis-use-cases',
     }),
-  },
-  [AI_METRICS.DUO_USED_COUNT]: {
-    description: s__('AiImpactAnalytics|Number of contributors who used any GitLab Duo feature.'),
-    groupLink: '',
-    projectLink: '',
-    docsLink: helpPagePath('user/gitlab_duo/feature_summary'),
   },
   ...PIPELINE_ANALYTICS_METRIC_METADATA,
 };
@@ -445,7 +438,7 @@ export const USAGE_OVERVIEW_METADATA = {
     options: { title: __('Users'), titleIcon: 'user' },
   },
   [USAGE_OVERVIEW_IDENTIFIER_ISSUES]: {
-    options: { title: __('Issues'), titleIcon: 'issue-type-issue' },
+    options: { title: __('Issues'), titleIcon: 'issues' },
   },
   [USAGE_OVERVIEW_IDENTIFIER_MERGE_REQUESTS]: {
     options: { title: __('Merge requests'), titleIcon: 'merge-request' },
@@ -469,9 +462,3 @@ export const USAGE_OVERVIEW_GROUP_ONLY_IDENTIFIERS = [
   USAGE_OVERVIEW_IDENTIFIER_USERS,
   USAGE_OVERVIEW_IDENTIFIER_PROJECTS,
 ];
-
-export const CHART_TOOLTIP_TITLE_FORMATTERS = {
-  DATE: 'DATE',
-  TITLE_CASE: 'TITLE_CASE',
-  VALUE_ONLY: 'VALUE_ONLY',
-};

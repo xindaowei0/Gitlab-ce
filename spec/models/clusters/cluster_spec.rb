@@ -22,6 +22,7 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
   it { is_expected.to have_one(:provider_gcp) }
   it { is_expected.to have_one(:provider_aws) }
   it { is_expected.to have_one(:platform_kubernetes) }
+  it { is_expected.to have_one(:integration_prometheus) }
   it { is_expected.to have_one(:agent_migration).class_name('Clusters::AgentMigration').inverse_of(:cluster) }
   it { is_expected.to have_many(:kubernetes_namespaces) }
   it { is_expected.to have_one(:cluster_project) }
@@ -163,6 +164,24 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
     end
   end
 
+  describe '.with_integration_prometheus' do
+    subject { described_class.with_integration_prometheus }
+
+    let!(:cluster) { create(:cluster) }
+
+    context 'cluster has prometheus application' do
+      let!(:application) { create(:clusters_integrations_prometheus, cluster: cluster) }
+
+      it { is_expected.to include(cluster) }
+    end
+
+    context 'cluster does not have prometheus application' do
+      let(:cluster) { create(:cluster) }
+
+      it { is_expected.not_to include(cluster) }
+    end
+  end
+
   describe '.distinct_with_deployed_environments' do
     subject { described_class.distinct_with_deployed_environments }
 
@@ -271,17 +290,17 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
         let(:group) { create(:group) }
 
         before do
-          create(:cluster, :group, groups: [group], environment_scope: 'product/*')
+          create(:cluster, cluster_type: :group_type, groups: [group], environment_scope: 'product/*')
         end
 
         context 'when identical environment scope exists in group' do
-          let(:cluster) { build(:cluster, :group, groups: [group], environment_scope: 'product/*') }
+          let(:cluster) { build(:cluster, cluster_type: :group_type, groups: [group], environment_scope: 'product/*') }
 
           it { is_expected.to be_falsey }
         end
 
         context 'when identical environment scope does not exist in group' do
-          let(:cluster) { build(:cluster, :group, groups: [group], environment_scope: '*') }
+          let(:cluster) { build(:cluster, cluster_type: :group_type, groups: [group], environment_scope: '*') }
 
           it { is_expected.to be_truthy }
         end
@@ -369,7 +388,11 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
         end
 
         context 'when record is persisted' do
-          let!(:cluster) { create(:cluster, :provided_by_gcp, name: 'cluster-name-1') }
+          let(:name) { 'cluster-name-1' }
+
+          before do
+            cluster.save!
+          end
 
           context 'when name is changed' do
             before do
@@ -381,7 +404,7 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
 
           context 'when name is same' do
             before do
-              cluster.name = 'cluster-name-1'
+              cluster.name = name
             end
 
             it { is_expected.to be_truthy }
@@ -513,7 +536,7 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
   end
 
   describe '.ancestor_clusters_for_clusterable' do
-    let(:group_cluster) { create(:cluster, :group) }
+    let(:group_cluster) { create(:cluster, :provided_by_gcp, :group) }
     let(:group) { group_cluster.group }
     let(:hierarchy_order) { :desc }
     let(:clusterable) { project }
@@ -540,7 +563,7 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
 
     context 'when group and instance have configured kubernetes clusters' do
       let(:project) { create(:project, group: group) }
-      let!(:instance_cluster) { create(:cluster, :instance) }
+      let!(:instance_cluster) { create(:cluster, :provided_by_gcp, :instance) }
 
       it 'returns clusters in order, descending the hierachy' do
         is_expected.to eq([group_cluster, instance_cluster])
@@ -548,7 +571,7 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
     end
 
     context 'when sub-group has configured kubernetes cluster' do
-      let(:sub_group_cluster) { create(:cluster, :group) }
+      let(:sub_group_cluster) { create(:cluster, :provided_by_gcp, :group) }
       let(:sub_group) { sub_group_cluster.group }
       let(:project) { create(:project, group: sub_group) }
 
@@ -566,7 +589,7 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
           described_class.ancestor_clusters_for_clusterable(another_project, hierarchy_order: hierarchy_order)
         end
 
-        cluster2 = create(:cluster, :group)
+        cluster2 = create(:cluster, :provided_by_gcp, :group)
         child2 = cluster2.group
         child2.update!(parent: sub_group)
         project = create(:project, group: child2)
@@ -646,7 +669,7 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
     end
 
     context 'when cluster does not belong to projects' do
-      let(:cluster) { create(:cluster, :group) }
+      let(:cluster) { create(:cluster) }
 
       it { is_expected.to be_nil }
     end
@@ -674,13 +697,13 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
 
     context 'project type cluster' do
       context 'gitlab managed' do
-        let(:cluster) { build(:cluster) }
+        let(:cluster) { build(:cluster, :provided_by_gcp) }
 
         it { is_expected.to be_truthy }
       end
 
       context 'not managed' do
-        let(:cluster) { build(:cluster, managed: false) }
+        let(:cluster) { build(:cluster, :provided_by_gcp, managed: false) }
 
         it { is_expected.to be_truthy }
       end
@@ -688,13 +711,13 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
 
     context 'group type cluster' do
       context 'gitlab managed' do
-        let(:cluster) { build(:cluster, :group) }
+        let(:cluster) { build(:cluster, :provided_by_gcp, :group) }
 
         it { is_expected.to be_falsey }
       end
 
       context 'not managed' do
-        let(:cluster) { build(:cluster, :group, managed: false) }
+        let(:cluster) { build(:cluster, :provided_by_gcp, :group, managed: false) }
 
         it { is_expected.to be_truthy }
       end
@@ -702,13 +725,13 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
 
     context 'instance type cluster' do
       context 'gitlab managed' do
-        let(:cluster) { build(:cluster, :instance) }
+        let(:cluster) { build(:cluster, :provided_by_gcp, :instance) }
 
         it { is_expected.to be_falsey }
       end
 
       context 'not managed' do
-        let(:cluster) { build(:cluster, :instance, managed: false) }
+        let(:cluster) { build(:cluster, :provided_by_gcp, :instance, managed: false) }
 
         it { is_expected.to be_truthy }
       end
@@ -746,18 +769,18 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
   end
 
   describe '#kube_ingress_domain' do
-    let(:cluster) { build(:cluster) }
+    let(:cluster) { build(:cluster, :provided_by_gcp) }
 
     subject { cluster.kube_ingress_domain }
 
     context 'with domain set in cluster' do
-      let(:cluster) { build(:cluster, :with_domain) }
+      let(:cluster) { build(:cluster, :provided_by_gcp, :with_domain) }
 
       it { is_expected.to eq(cluster.domain) }
     end
 
     context 'with no domain on cluster' do
-      let(:cluster) { build(:cluster, :project) }
+      let(:cluster) { build(:cluster, :project, :provided_by_gcp) }
       let(:project) { cluster.project }
 
       context 'with domain set at instance level' do
@@ -793,6 +816,10 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
     end
 
     context 'when cluster is managed' do
+      before do
+        stub_feature_flags(ci_validate_config_options: false)
+      end
+
       let(:build_options) { { environment: { kubernetes: { namespace: 'ci yaml namespace' } } } }
 
       it 'returns the cached namespace if present, ignoring CI config' do
@@ -806,6 +833,10 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
     end
 
     context 'when cluster is not managed' do
+      before do
+        stub_feature_flags(ci_validate_config_options: false)
+      end
+
       let(:managed_cluster) { false }
       let(:build_options) { { environment: { kubernetes: { namespace: 'ci yaml namespace' } } } }
 
@@ -832,7 +863,7 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
     subject { cluster.predefined_variables }
 
     context 'with an instance domain' do
-      let(:cluster) { create(:cluster) }
+      let(:cluster) { create(:cluster, :provided_by_gcp) }
 
       before do
         stub_application_setting(auto_devops_domain: 'global_domain.com')
@@ -844,7 +875,7 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
     end
 
     context 'with a cluster domain' do
-      let(:cluster) { create(:cluster, domain: 'example.com') }
+      let(:cluster) { create(:cluster, :provided_by_gcp, domain: 'example.com') }
 
       it 'includes KUBE_INGRESS_BASE_DOMAIN' do
         expect(subject.to_hash).to include(KUBE_INGRESS_BASE_DOMAIN: 'example.com')
@@ -852,7 +883,7 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
     end
 
     context 'with no domain' do
-      let(:cluster) { build(:cluster, :project) }
+      let(:cluster) { build(:cluster, :provided_by_gcp, :project) }
 
       it 'returns an empty array' do
         expect(subject.to_hash).to be_empty
@@ -880,8 +911,7 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
     subject { cluster.status_name }
 
     context 'the cluster has a provider' do
-      let(:cluster) { create(:cluster, :provided_by_gcp) }
-
+      let(:cluster) { build(:cluster, :provided_by_gcp) }
       let(:provider_status) { :errored }
 
       before do
@@ -1185,6 +1215,42 @@ RSpec.describe Clusters::Cluster, :use_clean_rails_memory_store_caching,
 
           subject
         end
+      end
+    end
+  end
+
+  describe '#integration_prometheus_available?' do
+    let_it_be_with_reload(:cluster) { create(:cluster, :project) }
+
+    subject { cluster.integration_prometheus_available? }
+
+    it { is_expected.to be_falsey }
+
+    context 'when integration is enabled' do
+      let!(:integration) { create(:clusters_integrations_prometheus, cluster: cluster) }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context 'when integration is disabled' do
+      let!(:integration) { create(:clusters_integrations_prometheus, enabled: false, cluster: cluster) }
+
+      it { is_expected.to be_falsey }
+    end
+  end
+
+  describe '#prometheus_adapter' do
+    let_it_be_with_reload(:cluster) { create(:cluster, :project) }
+
+    it 'returns nothing' do
+      expect(cluster.prometheus_adapter).to be_nil
+    end
+
+    context 'has integration_prometheus' do
+      let_it_be(:integration) { create(:clusters_integrations_prometheus, cluster: cluster) }
+
+      it 'returns the integration' do
+        expect(cluster.prometheus_adapter).to eq(integration)
       end
     end
   end

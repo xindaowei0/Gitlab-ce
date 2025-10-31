@@ -3,21 +3,14 @@ import MockAdapter from 'axios-mock-adapter';
 import { GlButton } from '@gitlab/ui';
 import axios from '~/lib/utils/axios_utils';
 import * as urlUtility from '~/lib/utils/url_utility';
-import {
-  HTTP_STATUS_OK,
-  HTTP_STATUS_UNPROCESSABLE_ENTITY,
-  HTTP_STATUS_FORBIDDEN,
-} from '~/lib/utils/http_status';
+import { HTTP_STATUS_OK, HTTP_STATUS_UNPROCESSABLE_ENTITY } from '~/lib/utils/http_status';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
 import BlobEditHeader from '~/repository/pages/blob_edit_header.vue';
-import { saveAlertToLocalStorage } from '~/repository/local_storage_alert/save_alert_to_local_storage';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import { stubComponent } from 'helpers/stub_component';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 jest.mock('~/alert');
-jest.mock('~/repository/local_storage_alert/save_alert_to_local_storage');
 jest.mock('lodash/uniqueId', () => {
   return jest.fn((input) => `${input}1`);
 });
@@ -31,14 +24,13 @@ describe('BlobEditHeader', () => {
 
   const mockEditor = {
     getFileContent: jest.fn().mockReturnValue(content),
-    getOriginalFilePath: jest.fn().mockReturnValue('test.js'),
     filepathFormMediator: {
-      $filenameInput: { val: jest.fn().mockReturnValue('test.js') },
+      $filenameInput: { val: jest.fn().mockReturnValue('.gitignore') },
       toggleValidationError: jest.fn(),
     },
   };
 
-  const createWrapper = ({ action = 'update', glFeatures = {}, provided = {} } = {}) => {
+  const createWrapper = ({ action = 'update' } = {}) => {
     return shallowMountExtended(BlobEditHeader, {
       provide: {
         action,
@@ -53,13 +45,7 @@ describe('BlobEditHeader', () => {
         emptyRepo: false,
         branchAllowsCollaboration: false,
         lastCommitSha: '782426692977b2cedb4452ee6501a404410f9b00',
-        projectId: 123,
-        projectPath: 'gitlab-org/gitlab',
-        newMergeRequestPath: 'merge_request/new/123',
-        ...provided,
-        glFeatures: { blobEditRefactor: true, ...glFeatures },
       },
-      mixins: [glFeatureFlagMixin()],
       stubs: {
         PageHeading,
         CommitChangesModal: stubComponent(CommitChangesModal, {
@@ -72,8 +58,6 @@ describe('BlobEditHeader', () => {
   };
 
   beforeEach(() => {
-    window.gon = { api_version: 'v4' };
-
     visitUrlSpy = jest.spyOn(urlUtility, 'visitUrl');
     mock = new MockAdapter(axios);
     wrapper = createWrapper();
@@ -90,350 +74,86 @@ describe('BlobEditHeader', () => {
   const findCommitChangesButton = () => wrapper.findByTestId('blob-edit-header-commit-button');
   const findCancelButton = () => wrapper.findByTestId('blob-edit-header-cancel-button');
 
-  const clickCommitChangesButton = async () => {
-    findCommitChangesButton().vm.$emit('click');
-    await nextTick();
-  };
-
   const submitForm = async () => {
-    const formData = new FormData();
-    formData.append('commit_message', 'Test commit');
-    formData.append('branch_name', 'feature');
-    formData.append('original_branch', 'main');
-
-    findCommitChangesModal().vm.$emit('submit-form', formData);
+    findCommitChangesModal().vm.$emit('submit-form', new FormData());
 
     await axios.waitForAll();
   };
 
-  it('renders title with two buttons', () => {
-    expect(findTitle().text()).toBe('Edit file');
-    const buttons = findButtons();
-    expect(buttons).toHaveLength(2);
-    expect(buttons.at(0).text()).toBe('Cancel');
-    expect(buttons.at(1).text()).toBe('Commit changes');
-  });
-
-  it('retrieves edit content, when opening the modal', () => {
-    clickCommitChangesButton();
-    expect(mockEditor.getFileContent).toHaveBeenCalled();
-  });
-
-  it('opens commit changes modal with correct props', () => {
-    expect(findCommitChangesModal().props()).toEqual({
-      modalId: 'update-modal1',
-      canPushCode: true,
-      canPushToBranch: true,
-      commitMessage: 'Edit test.js',
-      emptyRepo: false,
-      isUsingLfs: false,
-      originalBranch: 'main',
-      targetBranch: 'feature',
-      loading: false,
-      branchAllowsCollaboration: false,
-      valid: true,
-      error: null,
-    });
-  });
-
   describe('for edit blob', () => {
-    describe('when blobEditRefactor is enabled', () => {
-      beforeEach(() => {
-        clickCommitChangesButton();
-      });
+    it('renders title with two buttons', () => {
+      expect(findTitle().text()).toBe('Edit file');
+      const buttons = findButtons();
+      expect(buttons).toHaveLength(2);
+      expect(buttons.at(0).text()).toBe('Cancel');
+      expect(buttons.at(1).text()).toBe('Commit changes');
+    });
 
-      it('shows confirmation message on cancel button', () => {
-        expect(findCancelButton().attributes('data-confirm')).toBe(
-          'Leave edit mode? All unsaved changes will be lost.',
-        );
-      });
-
-      it('on submit, saves success message to localStorage and redirects to the updated file', async () => {
-        // First click the commit button to open the modal and set up the file content
-        mock.onPut().replyOnce(HTTP_STATUS_OK, {
-          branch: 'feature',
-          file_path: 'test.js',
-        });
-        await submitForm();
-
-        expect(saveAlertToLocalStorage).toHaveBeenCalledWith({
-          message:
-            'Your %{changesLinkStart}changes%{changesLinkEnd} have been committed successfully. You can now submit a merge request to get this change into the original branch.',
-          messageLinks: {
-            changesLink: 'http://test.host/gitlab-org/gitlab/-/blob/feature/test.js',
-          },
-          variant: 'info',
-        });
-
-        expect(mock.history.put).toHaveLength(1);
-        expect(mock.history.put[0].url).toBe('/api/v4/projects/123/repository/files/test.js');
-        const putData = JSON.parse(mock.history.put[0].data);
-        expect(putData.content).toBe(content);
-        expect(visitUrlSpy).toHaveBeenCalledWith(
-          'http://test.host/gitlab-org/gitlab/-/blob/feature/test.js',
-        );
-      });
-
-      it('on submit to same branch, saves shorter success message to localStorage', async () => {
-        mock.onPut().replyOnce(HTTP_STATUS_OK, {
-          branch: 'main', // Same as originalBranch
-          file_path: 'test.js',
-        });
-
-        const formData = new FormData();
-        formData.append('commit_message', 'Test commit');
-        formData.append('branch_name', 'main');
-        formData.append('original_branch', 'main');
-
-        findCommitChangesModal().vm.$emit('submit-form', formData);
-        await axios.waitForAll();
-
-        expect(saveAlertToLocalStorage).toHaveBeenCalledWith({
-          message:
-            'Your %{changesLinkStart}changes%{changesLinkEnd} have been committed successfully.',
-          messageLinks: {
-            changesLink: 'http://test.host/gitlab-org/gitlab/-/blob/main/test.js',
-          },
-          variant: 'info',
-        });
-
-        expect(visitUrlSpy).toHaveBeenCalledWith(
-          'http://test.host/gitlab-org/gitlab/-/blob/main/test.js',
-        );
-      });
-
-      it('on submit to new branch to a fork repo, saves success message with "original project" text', async () => {
-        // Create wrapper with canPushToBranch: false to simulate fork scenario
-        wrapper = createWrapper({
-          glFeatures: { blobEditRefactor: true },
-          provided: { canPushToBranch: false },
-        });
-
-        // First click the commit button to open the modal and set up the file content
-        clickCommitChangesButton();
-
-        mock.onPut().replyOnce(HTTP_STATUS_OK, {
-          branch: 'feature',
-          file_path: 'test.js',
-        });
-        await submitForm();
-
-        expect(saveAlertToLocalStorage).toHaveBeenCalledWith({
-          message:
-            'Your %{changesLinkStart}changes%{changesLinkEnd} have been committed successfully. You can now submit a merge request to get this change into the original project.',
-          messageLinks: {
-            changesLink: 'http://test.host/gitlab-org/gitlab/-/blob/feature/test.js',
-          },
-          variant: 'info',
-        });
-
-        expect(visitUrlSpy).toHaveBeenCalledWith(
-          'http://test.host/gitlab-org/gitlab/-/blob/feature/test.js',
-        );
-      });
-
-      describe('error handling', () => {
-        const errorMessage = 'Custom error message';
-
-        it('shows error message in modal when response contains error', async () => {
-          mock.onPut().replyOnce(HTTP_STATUS_OK, { error: errorMessage });
-          await submitForm();
-
-          expect(findCommitChangesModal().props('error')).toBe(errorMessage);
-          expect(visitUrlSpy).not.toHaveBeenCalled();
-        });
-
-        it('shows error message in modal when request fails', async () => {
-          mock.onPut().replyOnce(HTTP_STATUS_UNPROCESSABLE_ENTITY, { message: errorMessage });
-          await submitForm();
-
-          expect(findCommitChangesModal().props('error')).toBe(errorMessage);
-        });
-
-        it('shows customized error message, when generic 403 error is returned from backend', async () => {
-          mock.onPut().replyOnce(HTTP_STATUS_FORBIDDEN, { message: 'Access denied' });
-          await submitForm();
-
-          expect(findCommitChangesModal().props('error')).toBe(
-            'An error occurred editing the blob',
-          );
-          expect(visitUrlSpy).not.toHaveBeenCalled();
-        });
-
-        it('clears error on successful submission', async () => {
-          mock.onPut().replyOnce(HTTP_STATUS_UNPROCESSABLE_ENTITY);
-          await submitForm();
-
-          // Verify error is set first
-          expect(findCommitChangesModal().props('error')).toBe(
-            'An error occurred editing the blob',
-          );
-
-          // Mock visitUrl to prevent actual navigation
-          visitUrlSpy.mockImplementation(() => {});
-
-          mock.onPut().replyOnce(HTTP_STATUS_OK, {
-            branch: 'feature',
-            file_path: 'test.js',
-          });
-          jest.spyOn(console, 'error').mockImplementation(() => {});
-
-          // Submit the form again
-          await submitForm();
-          await nextTick();
-
-          // The error should be cleared at the start of handleFormSubmit
-          expect(findCommitChangesModal().props('error')).toBeNull();
-          expect(visitUrlSpy).toHaveBeenCalledWith(
-            'http://test.host/gitlab-org/gitlab/-/blob/feature/test.js',
-          );
-        });
-      });
-
-      describe('when renaming a file', () => {
-        beforeEach(() => {
-          // Mock the editor to return a different file path to trigger rename logic
-          mockEditor.filepathFormMediator.$filenameInput.val.mockReturnValue('renamed_test.js');
-          mockEditor.getOriginalFilePath.mockReturnValue('test.js');
-          clickCommitChangesButton();
-        });
-
-        it('uses commits API when file path changes', async () => {
-          mock.onPost().replyOnce(HTTP_STATUS_OK, {});
-
-          await submitForm();
-
-          expect(mock.history.post).toHaveLength(1);
-          expect(mock.history.post[0].url).toBe('/api/v4/projects/123/repository/commits');
-
-          const postData = JSON.parse(mock.history.post[0].data);
-          expect(postData.branch).toBe('feature');
-          expect(postData.commit_message).toBe('Test commit');
-          expect(postData.actions).toHaveLength(1);
-          expect(postData.actions[0]).toEqual({
-            action: 'move',
-            file_path: 'renamed_test.js',
-            previous_path: 'test.js',
-            content,
-            last_commit_id: '782426692977b2cedb4452ee6501a404410f9b00',
-          });
-        });
-
-        it('uses original_branch when branch_name is not provided', async () => {
-          mock.onPost().replyOnce(HTTP_STATUS_OK, {});
-
-          const formData = new FormData();
-          formData.append('commit_message', 'Test commit');
-          formData.append('original_branch', 'main');
-          findCommitChangesModal().vm.$emit('submit-form', formData);
-          await axios.waitForAll();
-
-          const postData = JSON.parse(mock.history.post[0].data);
-          expect(postData.branch).toBe('main');
-        });
-
-        it('redirects to renamed file on successful submission', async () => {
-          mock.onPost().replyOnce(HTTP_STATUS_OK, {});
-
-          await submitForm();
-
-          expect(visitUrlSpy).toHaveBeenCalledWith(
-            'http://test.host/gitlab-org/gitlab/-/blob/feature/renamed_test.js',
-          );
-        });
-
-        it('handles error responses from commits API', async () => {
-          const errorMessage = 'File rename failed';
-          mock.onPost().replyOnce(HTTP_STATUS_UNPROCESSABLE_ENTITY, {
-            message: errorMessage,
-          });
-
-          await submitForm();
-
-          expect(findCommitChangesModal().props('error')).toBe(errorMessage);
-          expect(visitUrlSpy).not.toHaveBeenCalled();
-        });
-
-        it('handles error in response data from commits API', async () => {
-          const errorMessage = 'Validation failed';
-          mock.onPost().replyOnce(HTTP_STATUS_OK, {
-            error: errorMessage,
-          });
-
-          await submitForm();
-
-          expect(findCommitChangesModal().props('error')).toBe(errorMessage);
-          expect(visitUrlSpy).not.toHaveBeenCalled();
-        });
+    it('opens commit changes modal with correct props', async () => {
+      findCommitChangesButton().vm.$emit('click');
+      await nextTick();
+      expect(mockEditor.getFileContent).toHaveBeenCalled();
+      expect(findCommitChangesModal().props()).toEqual({
+        modalId: 'update-modal1',
+        canPushCode: true,
+        canPushToBranch: true,
+        commitMessage: 'Edit test.js',
+        emptyRepo: false,
+        isUsingLfs: false,
+        originalBranch: 'main',
+        targetBranch: 'feature',
+        loading: false,
+        branchAllowsCollaboration: false,
+        valid: true,
+        error: null,
       });
     });
 
-    describe('when blobEditRefactor is disabled', () => {
-      beforeEach(() => {
-        wrapper = createWrapper({ glFeatures: { blobEditRefactor: false } });
-        clickCommitChangesButton();
-      });
+    it('shows confirmation message on cancel button', () => {
+      expect(findCancelButton().attributes('data-confirm')).toBe(
+        'Leave edit mode? All unsaved changes will be lost.',
+      );
+    });
 
-      it('on submit, redirects to the updated file using controller', async () => {
-        mock.onPut('/update').replyOnce(HTTP_STATUS_OK, { filePath: '/update/path' });
+    it('on submit, redirects to the updated file', async () => {
+      findCommitChangesButton().vm.$emit('click');
+
+      mock.onPut('/update').replyOnce(HTTP_STATUS_OK, { filePath: '/update/path' });
+      await submitForm();
+
+      expect(mock.history.put).toHaveLength(1);
+      const putData = JSON.parse(mock.history.put[0].data);
+      expect(putData.file).toBe(content);
+      expect(visitUrlSpy).toHaveBeenCalledWith('/update/path');
+    });
+
+    describe('error handling', () => {
+      const errorMessage = 'Custom error message';
+
+      it('shows error message in modal when response contains error', async () => {
+        mock.onPut('/update').replyOnce(HTTP_STATUS_OK, { error: errorMessage });
         await submitForm();
 
-        expect(mock.history.put).toHaveLength(1);
-        expect(mock.history.put[0].url).toBe('/update');
-        const putData = JSON.parse(mock.history.put[0].data);
-        expect(putData.file).toBe(content);
-        expect(visitUrlSpy).toHaveBeenCalledWith('/update/path');
+        expect(findCommitChangesModal().props('error')).toBe(errorMessage);
+        expect(visitUrlSpy).not.toHaveBeenCalled();
       });
 
-      describe('error handling', () => {
-        const errorMessage = 'Controller error message';
+      it('shows error message in modal when request fails', async () => {
+        mock.onPut('/update').replyOnce(HTTP_STATUS_UNPROCESSABLE_ENTITY, { error: errorMessage });
+        await submitForm();
 
-        it('shows error message in modal when response contains error', async () => {
-          mock.onPut('/update').replyOnce(HTTP_STATUS_OK, { error: errorMessage });
-          await submitForm();
+        expect(findCommitChangesModal().props('error')).toBe(errorMessage);
+      });
 
-          expect(findCommitChangesModal().props('error')).toBe(errorMessage);
-          expect(visitUrlSpy).not.toHaveBeenCalled();
-        });
+      it('clears error on successful submission', async () => {
+        mock.onPut('/update').replyOnce(HTTP_STATUS_UNPROCESSABLE_ENTITY);
+        await submitForm();
 
-        it('shows error message in modal when request fails', async () => {
-          mock
-            .onPut('/update')
-            .replyOnce(HTTP_STATUS_UNPROCESSABLE_ENTITY, { error: errorMessage });
-          await submitForm();
+        mock.onPut('/update').replyOnce(HTTP_STATUS_OK, { filePath: '/update/path' });
+        jest.spyOn(console, 'error').mockImplementation(() => {});
+        await submitForm();
 
-          expect(findCommitChangesModal().props('error')).toBe(errorMessage);
-        });
-
-        it('shows error message when response does not contain filePath', async () => {
-          mock.onPut('/update').replyOnce(HTTP_STATUS_OK, { message: 'success' });
-          await submitForm();
-
-          expect(findCommitChangesModal().props('error')).toBe(
-            'An error occurred editing the blob',
-          );
-          expect(visitUrlSpy).not.toHaveBeenCalled();
-        });
-
-        it('clears error on successful submission', async () => {
-          findCommitChangesButton().vm.$emit('click');
-          await nextTick();
-
-          mock.onPut('/update').replyOnce(HTTP_STATUS_UNPROCESSABLE_ENTITY);
-          await submitForm();
-
-          expect(findCommitChangesModal().props('error')).toBe(
-            'An error occurred editing the blob',
-          );
-
-          visitUrlSpy.mockImplementation(() => {});
-          mock.onPut('/update').replyOnce(HTTP_STATUS_OK, { filePath: '/update/path' });
-
-          await submitForm();
-          await nextTick();
-
-          expect(findCommitChangesModal().props('error')).toBeNull();
-        });
+        expect(findCommitChangesModal().props('error')).toBeNull();
       });
     });
   });
@@ -443,6 +163,34 @@ describe('BlobEditHeader', () => {
       wrapper = createWrapper({ action: 'create' });
     });
 
+    it('renders title with two buttons', () => {
+      expect(findTitle().text()).toBe('New file');
+      const buttons = findButtons();
+      expect(buttons).toHaveLength(2);
+      expect(buttons.at(0).text()).toBe('Cancel');
+      expect(buttons.at(1).text()).toBe('Commit changes');
+    });
+
+    it('opens commit changes modal with correct props', async () => {
+      findCommitChangesButton().vm.$emit('click');
+      await nextTick();
+      expect(mockEditor.getFileContent).toHaveBeenCalled();
+      expect(findCommitChangesModal().props()).toEqual({
+        modalId: 'update-modal1',
+        canPushCode: true,
+        canPushToBranch: true,
+        commitMessage: 'Add new file',
+        originalBranch: 'main',
+        targetBranch: 'feature',
+        isUsingLfs: false,
+        emptyRepo: false,
+        branchAllowsCollaboration: false,
+        loading: false,
+        valid: true,
+        error: null,
+      });
+    });
+
     it('shows confirmation message on cancel button', () => {
       expect(findCancelButton().attributes('data-confirm')).toBe(
         'Leave edit mode? All unsaved changes will be lost.',
@@ -450,7 +198,8 @@ describe('BlobEditHeader', () => {
     });
 
     it('on submit, redirects to the new file', async () => {
-      clickCommitChangesButton();
+      findCommitChangesButton().vm.$emit('click');
+
       mock.onPost('/update').reply(HTTP_STATUS_OK, { filePath: '/new/file' });
       await submitForm();
 
@@ -464,8 +213,9 @@ describe('BlobEditHeader', () => {
   describe('validation', () => {
     it('toggles validation error when filename is empty', () => {
       mockEditor.filepathFormMediator.$filenameInput.val.mockReturnValue(null);
-      createWrapper();
-      clickCommitChangesButton();
+      wrapper = createWrapper();
+
+      findCommitChangesButton().vm.$emit('click');
 
       expect(mockEditor.filepathFormMediator.toggleValidationError).toHaveBeenCalledWith(true);
     });

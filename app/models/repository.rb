@@ -272,15 +272,13 @@ class Repository
     end
   end
 
-  def add_branch(user, branch_name, ref, expire_cache: true, skip_ci: false, raise_on_invalid_ref: false)
+  def add_branch(user, branch_name, ref, expire_cache: true, skip_ci: false)
     branch = raw_repository.add_branch(branch_name, user: user, target: ref, skip_ci: skip_ci)
 
     after_create_branch(expire_cache: expire_cache)
 
     branch
-  rescue Gitlab::Git::Repository::InvalidRef => e
-    raise e if raise_on_invalid_ref
-
+  rescue Gitlab::Git::Repository::InvalidRef
     false
   end
 
@@ -425,6 +423,10 @@ class Repository
 
   def expire_all_method_caches
     expire_method_caches(CACHED_METHODS)
+  end
+
+  def expire_avatar_cache
+    expire_method_caches(%i[avatar])
   end
 
   # Refreshes the method caches of this repository.
@@ -653,7 +655,7 @@ class Repository
   end
 
   delegate :branch_names, to: :raw_repository
-  cache_method_as_redis_set :branch_names, fallback: [], avoid_cache: -> { Feature.enabled?(:avoid_branch_names_cache, project) }
+  cache_method_as_redis_set :branch_names, fallback: []
 
   delegate :tag_names, to: :raw_repository
   cache_method_as_redis_set :tag_names, fallback: []
@@ -791,6 +793,14 @@ class Repository
     end
   end
 
+  def git_content_hash_for_path(sha, path)
+    key = "git_content_hash_for_path:#{sha}:#{Digest::SHA1.hexdigest(path)}"
+
+    cache.fetch(key) do
+      blob_at(sha, path)&.id
+    end
+  end
+
   def next_branch(name, opts = {})
     branch_ids = self.branch_names.map do |n|
       next 1 if n == name
@@ -917,6 +927,13 @@ class Repository
     end
   end
 
+  def move_dir_files(user, path, previous_path, **options)
+    actions = move_dir_files_actions(path, previous_path, branch_name: options[:branch_name])
+    return if actions.blank?
+
+    commit_files(user, **options.merge(actions: actions))
+  end
+
   def delete_file(user, path, **options)
     options[:actions] = [{ action: :delete, file_path: path }]
 
@@ -1000,8 +1017,6 @@ class Repository
     user, commit, branch_name, message,
     start_branch_name: nil, start_project: project, dry_run: false
   )
-    target_sha = find_branch(branch_name)&.dereferenced_target&.id if branch_name.present?
-
     with_cache_hooks do
       raw_repository.revert(
         user: user,
@@ -1010,8 +1025,7 @@ class Repository
         message: message,
         start_branch_name: start_branch_name,
         start_repository: start_project.repository.raw_repository,
-        dry_run: dry_run,
-        target_sha: target_sha
+        dry_run: dry_run
       )
     end
   end
@@ -1143,13 +1157,10 @@ class Repository
     # We need to use RE2 to match Gitaly's regexp engine
     regexp_string = RE2::Regexp.escape(path)
 
-    any_directories_or_root = '(.*?\/)?'
-    any_characters = '.*?'
-    any_characters_except_slash = '([^\/])*?'
-
-    regexp_string.gsub!('\*\*\/', any_directories_or_root)
-    regexp_string.gsub!('\*\*', any_characters)
-    regexp_string.gsub!('\*', any_characters_except_slash)
+    anything = '.*?'
+    anything_but_not_slash = '([^\/])*?'
+    regexp_string.gsub!('\*\*', anything)
+    regexp_string.gsub!('\*', anything_but_not_slash)
 
     raw_repository.search_files_by_regexp("^#{regexp_string}$", ref)
   end
@@ -1266,6 +1277,12 @@ class Repository
     raw.create_from_bundle(bundle_path).tap do |result|
       after_create if result
     end
+  end
+
+  def blobs_metadata(paths, ref = 'HEAD')
+    references = Array.wrap(paths).map { |path| [ref, path] }
+
+    Gitlab::Git::Blob.batch_metadata(raw, references).map { |raw_blob| Blob.decorate(raw_blob) }
   end
 
   def project

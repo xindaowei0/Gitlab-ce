@@ -66,7 +66,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
 
     it 'does not show flash messages when login page' do
       visit root_path
-      expect(page).not_to have_content('Sign in or sign up before continuing.')
+      expect(page).not_to have_content('You need to sign in or sign up before continuing.')
     end
   end
 
@@ -174,14 +174,12 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
   end
 
   describe 'with the ghost user' do
-    let_it_be_with_reload(:ghost_user) { Users::Internal.for_organization(current_organization).ghost }
-
     it 'disallows login' do
       expect(authentication_metrics)
         .to increment(:user_unauthenticated_counter)
         .and increment(:user_password_invalid_counter)
 
-      gitlab_sign_in(ghost_user)
+      gitlab_sign_in(Users::Internal.ghost)
 
       expect(page).to have_content('Invalid login or password.')
     end
@@ -191,8 +189,8 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
         .to increment(:user_unauthenticated_counter)
         .and increment(:user_password_invalid_counter)
 
-      expect { gitlab_sign_in(ghost_user) }
-        .not_to change { ghost_user.reload.sign_in_count }
+      expect { gitlab_sign_in(Users::Internal.ghost) }
+        .not_to change { Users::Internal.ghost.reload.sign_in_count }
     end
   end
 
@@ -239,8 +237,6 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
 
             enter_code(codes.sample, only_two_factor_webauthn_enabled: only_two_factor_webauthn_enabled)
 
-            expect(page).to have_content('Welcome to GitLab')
-            wait_for_requests
             expect(page).to have_current_path root_path, ignore_query: true
           end
 
@@ -249,11 +245,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
               .to increment(:user_authenticated_counter)
               .and increment(:user_two_factor_authenticated_counter)
 
-            expect do
-              enter_code(codes.sample, only_two_factor_webauthn_enabled: only_two_factor_webauthn_enabled)
-              expect(page).to have_content('Welcome to GitLab')
-              wait_for_requests
-            end
+            expect { enter_code(codes.sample, only_two_factor_webauthn_enabled: only_two_factor_webauthn_enabled) }
               .to change { user.reload.otp_backup_codes.size }.by(-1)
           end
 
@@ -264,21 +256,13 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
               .and increment(:user_session_destroyed_counter)
 
             random_code = codes.delete(codes.sample)
-            expect do
-              enter_code(random_code, only_two_factor_webauthn_enabled: only_two_factor_webauthn_enabled)
-              expect(page).to have_content('Welcome to GitLab')
-              wait_for_requests
-            end
+            expect { enter_code(random_code, only_two_factor_webauthn_enabled: only_two_factor_webauthn_enabled) }
               .to change { user.reload.otp_backup_codes.size }.by(-1)
 
             gitlab_sign_out
             gitlab_sign_in(user)
 
-            expect do
-              enter_code(codes.sample, only_two_factor_webauthn_enabled: only_two_factor_webauthn_enabled)
-              expect(page).to have_content('Welcome to GitLab')
-              wait_for_requests
-            end
+            expect { enter_code(codes.sample, only_two_factor_webauthn_enabled: only_two_factor_webauthn_enabled) }
               .to change { user.reload.otp_backup_codes.size }.by(-1)
           end
 
@@ -305,7 +289,6 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
 
             enter_code(code, only_two_factor_webauthn_enabled: only_two_factor_webauthn_enabled)
             expect(page).to have_content('Invalid two-factor code.')
-            wait_for_requests
             expect(user.reload.failed_attempts).to eq(1)
           end
         end
@@ -327,17 +310,14 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
           .and increment(:user_two_factor_authenticated_counter)
 
         enter_code(user.current_otp)
-        expect(page).to have_content('Welcome to GitLab')
-        wait_for_requests
+
         expect(page).not_to have_content(I18n.t('devise.failure.already_authenticated'))
         expect_single_session_with_authenticated_ttl
       end
 
       it 'does not allow sign-in if the user password is updated before entering a one-time code' do
-        expect(page).to have_content('Enter verification code')
-        wait_for_requests
-
         user.update!(password: User.random_password)
+
         enter_code(user.current_otp)
 
         expect(page).to have_content('An error occurred. Please sign in again.')
@@ -350,14 +330,15 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
             .and increment(:user_two_factor_authenticated_counter)
 
           enter_code(user.current_otp)
-          expect(page).to have_content('Welcome to GitLab')
-          wait_for_requests
+
           expect_single_session_with_authenticated_ttl
           expect(page).to have_current_path root_path, ignore_query: true
         end
 
         it 'persists remember_me value via hidden field' do
-          expect(page).to have_field('user_remember_me', type: :hidden, with: '1')
+          field = first('input#user_remember_me', visible: false)
+
+          expect(field.value).to eq '1'
         end
 
         it 'blocks login with invalid code' do
@@ -378,8 +359,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
           expect(page).to have_content('Invalid two-factor code')
 
           enter_code(user.current_otp)
-          expect(page).to have_content('Welcome to GitLab')
-          wait_for_requests
+
           expect_single_session_with_authenticated_ttl
           expect(page).to have_current_path root_path, ignore_query: true
         end
@@ -458,8 +438,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
           expect(ActiveSession).to receive(:cleanup).with(user).once.and_call_original
 
           sign_in_using_saml!
-          expect(page).to have_content('Welcome to GitLab')
-          wait_for_requests
+
           expect_single_session_with_authenticated_ttl
           expect(page).not_to have_content(_('Enter verification code'))
           expect(page).to have_current_path root_path, ignore_query: true
@@ -478,11 +457,9 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
           sign_in_using_saml!
 
           expect(page).to have_content('Enter verification code')
-          wait_for_requests
 
           enter_code(user.current_otp)
-          expect(page).to have_content('Welcome to GitLab')
-          wait_for_requests
+
           expect_single_session_with_authenticated_ttl
           expect(page).to have_current_path root_path, ignore_query: true
         end

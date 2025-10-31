@@ -8,8 +8,8 @@ RSpec.describe Gitlab::Ci::JobDefinitions::FindOrCreate, feature_category: :pipe
   let_it_be(:project) { create(:project) }
   let(:pipeline) { create(:ci_empty_pipeline, project: project, partition_id: partition_id) }
   let(:partition_id) { ci_testing_partition_id }
-  let(:definitions) { [] }
-  let(:service) { described_class.new(pipeline, definitions: definitions) }
+  let(:jobs) { [] }
+  let(:service) { described_class.new(pipeline, jobs: jobs) }
 
   before do
     stub_current_partition_id(partition_id)
@@ -18,8 +18,8 @@ RSpec.describe Gitlab::Ci::JobDefinitions::FindOrCreate, feature_category: :pipe
   describe '#execute' do
     subject(:execute) { service.execute }
 
-    context 'when definitions array is empty' do
-      let(:definitions) { [] }
+    context 'when jobs array is empty' do
+      let(:jobs) { [] }
 
       it 'returns an empty array' do
         expect(execute).to eq([])
@@ -42,7 +42,9 @@ RSpec.describe Gitlab::Ci::JobDefinitions::FindOrCreate, feature_category: :pipe
         ::Ci::JobDefinition.fabricate(config: config2, project_id: project.id, partition_id: partition_id)
       end
 
-      let(:definitions) { [job_def1, job_def2] }
+      let(:job1) { build(:ci_build, pipeline: pipeline, temp_job_definition: job_def1) }
+      let(:job2) { build(:ci_build, pipeline: pipeline, temp_job_definition: job_def2) }
+      let(:jobs) { [job1, job2] }
 
       it 'creates new job definitions' do
         expect { execute }.to change { ::Ci::JobDefinition.count }.by(2)
@@ -67,7 +69,8 @@ RSpec.describe Gitlab::Ci::JobDefinitions::FindOrCreate, feature_category: :pipe
           checksum: job_def1.checksum,
           config: config1,
           interruptible: false,
-          created_at: Time.current
+          created_at: Time.current,
+          updated_at: Time.current
         )
 
         expect(definition2).to have_attributes(
@@ -76,17 +79,20 @@ RSpec.describe Gitlab::Ci::JobDefinitions::FindOrCreate, feature_category: :pipe
           checksum: job_def2.checksum,
           config: config2,
           interruptible: false,
-          created_at: Time.current
+          created_at: Time.current,
+          updated_at: Time.current
         )
       end
 
-      context 'when definitions have the same config' do
+      context 'when jobs have the same config' do
         let(:config) { { options: { script: ['echo test'] } } }
         let(:shared_job_def) do
           ::Ci::JobDefinition.fabricate(config: config, project_id: project.id, partition_id: partition_id)
         end
 
-        let(:definitions) { [shared_job_def, shared_job_def] }
+        let(:job1) { build(:ci_build, pipeline: pipeline, temp_job_definition: shared_job_def) }
+        let(:job2) { build(:ci_build, pipeline: pipeline, temp_job_definition: shared_job_def) }
+        let(:jobs) { [job1, job2] }
 
         it 'creates only one job definition' do
           expect { execute }.to change { ::Ci::JobDefinition.count }.by(1)
@@ -120,7 +126,9 @@ RSpec.describe Gitlab::Ci::JobDefinitions::FindOrCreate, feature_category: :pipe
           config: existing_config)
       end
 
-      let(:definitions) { [existing_job_def, new_job_def] }
+      let(:job1) { build(:ci_build, pipeline: pipeline, temp_job_definition: existing_job_def) }
+      let(:job2) { build(:ci_build, pipeline: pipeline, temp_job_definition: new_job_def) }
+      let(:jobs) { [job1, job2] }
 
       it 'only creates the missing records' do
         expect { execute }.to change { ::Ci::JobDefinition.count }.by(1)
@@ -133,8 +141,13 @@ RSpec.describe Gitlab::Ci::JobDefinitions::FindOrCreate, feature_category: :pipe
         expect(result.map(&:checksum)).to contain_exactly(existing_job_def.checksum, new_job_def.checksum)
       end
 
-      it 'does not update existing records' do
-        expect { execute }.not_to change { existing_definition.reload.attributes }
+      it 'does not update existing records', :freeze_time do
+        original_updated_at = existing_definition.updated_at
+
+        execute
+        existing_definition.reload
+
+        expect(existing_definition.updated_at).to eq(original_updated_at)
       end
     end
 
@@ -166,7 +179,9 @@ RSpec.describe Gitlab::Ci::JobDefinitions::FindOrCreate, feature_category: :pipe
           config: config2)
       end
 
-      let(:definitions) { [job_def1, job_def2] }
+      let(:job1) { build(:ci_build, pipeline: pipeline, temp_job_definition: job_def1) }
+      let(:job2) { build(:ci_build, pipeline: pipeline, temp_job_definition: job_def2) }
+      let(:jobs) { [job1, job2] }
 
       it 'does not create any new records' do
         expect { execute }.not_to change { ::Ci::JobDefinition.count }
@@ -200,7 +215,10 @@ RSpec.describe Gitlab::Ci::JobDefinitions::FindOrCreate, feature_category: :pipe
           partition_id: partition_id)
       end
 
-      let(:definitions) { [job_def_true, job_def_false, job_def_default] }
+      let(:job1) { build(:ci_build, pipeline: pipeline, temp_job_definition: job_def_true) }
+      let(:job2) { build(:ci_build, pipeline: pipeline, temp_job_definition: job_def_false) }
+      let(:job3) { build(:ci_build, pipeline: pipeline, temp_job_definition: job_def_default) }
+      let(:jobs) { [job1, job2, job3] }
 
       it 'sets interruptible based on config or defaults to false' do
         execute
@@ -236,10 +254,16 @@ RSpec.describe Gitlab::Ci::JobDefinitions::FindOrCreate, feature_category: :pipe
     end
 
     context 'when batch processing' do
-      let(:definitions) do
+      let(:job_definitions) do
         Array.new(described_class::BATCH_SIZE + 10) do |i|
           config = { options: { script: ["echo test#{i}"] } }
           ::Ci::JobDefinition.fabricate(config: config, project_id: project.id, partition_id: partition_id)
+        end
+      end
+
+      let(:jobs) do
+        job_definitions.map do |job_def|
+          build(:ci_build, pipeline: pipeline, temp_job_definition: job_def)
         end
       end
 
@@ -268,7 +292,9 @@ RSpec.describe Gitlab::Ci::JobDefinitions::FindOrCreate, feature_category: :pipe
         ::Ci::JobDefinition.fabricate(config: config2, project_id: project.id, partition_id: partition_id)
       end
 
-      let(:definitions) { [job_def1, job_def2] }
+      let(:job1) { build(:ci_build, pipeline: pipeline, temp_job_definition: job_def1) }
+      let(:job2) { build(:ci_build, pipeline: pipeline, temp_job_definition: job_def2) }
+      let(:jobs) { [job1, job2] }
 
       it 'handles race condition where definitions are inserted after initial check' do
         # Stub the first fetch_records_for call to return empty (simulating no existing records)

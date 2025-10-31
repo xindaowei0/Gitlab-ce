@@ -34,18 +34,9 @@ module QA
       end
 
       def run
-        results = USER_TOKENS.flat_map do |token_name|
-          next unless ENV[token_name]
+        snippets = fetch_resources("/snippets")
 
-          @user_api_client = user_api_client(ENV[token_name])
-          user = fetch_token_user(token_name, @user_api_client)
-          next if user[:id].nil?
-
-          logger.info("Running snippet delete for user #{user[:username]} (#{user[:id]}) on #{ENV['GITLAB_ADDRESS']}..")
-
-          snippets = fetch_resources("/snippets", @user_api_client)
-          results = delete_snippets(snippets)
-        end.compact
+        results = delete_snippets(snippets)
 
         log_results(results, @dry_run)
       end
@@ -67,7 +58,7 @@ module QA
       end
 
       def resource_request(snippet, **options)
-        Runtime::API::Request.new(@user_api_client, "/snippets/#{snippet[:id]}", **options).url
+        Runtime::API::Request.new(api_client, "/snippets/#{snippet[:id]}", **options).url
       end
     end
   end

@@ -98,7 +98,7 @@ module RuboCop
         end
 
         def filepath(node)
-          node.source_range.source_buffer.name
+          node.location.expression.source_buffer.name
         end
 
         # Allow `require "foo/rake_task"`
