@@ -3,7 +3,7 @@
 module API
   module Internal
     class Lfs < ::API::Base
-      use Rack::Sendfile, 'X-Sendfile'
+      use Rack::Sendfile
 
       before { authenticate_by_gitlab_shell_token! }
 

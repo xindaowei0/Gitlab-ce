@@ -38,7 +38,7 @@ Create custom agents to accomplish specific tasks, like creating
 merge requests or reviewing code. Or, use the AI Catalog to discover
 agents created by GitLab.
 
-When you're ready to interact with an agent, you can enable it to start using it with GitLab Duo Chat.
+When you're ready to interact with an agent, you can enable it or execute a test run.
 
 ## Prerequisites
 
@@ -65,7 +65,7 @@ To create an agent:
 
 1. On the left sidebar, select **Search or go to** > **Explore**.
 1. Select **AI Catalog**.
-1. Select the **Agents** tab, then select **New agent**.
+1. Select **New agent**.
 1. Under **Basic information**:
    1. In **Display name**, enter a name for the agent.
    1. In **Description**, enter a description for the agent.
@@ -77,16 +77,13 @@ To create an agent:
 1. Optional. Under **Available tools**, from the **Tools** dropdown list,
    select which tools the agent can access.
    For example, for the agent to create issues automatically, select **Create issue**.
-
-   For a list of available tools, see the [built-in tool definitions](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/ai/catalog/built_in_tool_definitions.rb).
 1. Select **Create agent**.
 
-The agent is enabled in the source project, and appears in the AI Catalog.
+The agent appears in the AI Catalog.
 
 ## Enable an agent
 
 Enable an agent in a project to use it with Chat.
-By default, an agent is enabled in its source project.
 
 Prerequisites:
 
@@ -95,10 +92,25 @@ Prerequisites:
 1. On the left sidebar, select **Search or go to** > **Explore**.
 1. Select **AI Catalog** and find the agent you want to enable.
 1. Next to the agent name, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Enable in project**.
-1. From the **Project** dropdown list, select your project.
-1. Select **Enable**.
 
 The agent appears on the project's **Agents** page.
+
+## Run an agent
+
+Execute a test run to start a session with the agent.
+
+Prerequisites:
+
+- You must be a member of the source project and have at least the Maintainer role.
+
+To run an agent:
+
+1. On the left sidebar, select **Search or go to** > **Explore**.
+1. Select **AI Catalog**.
+1. Select your agent, then select **Test**.
+1. On the dialog, enter your instructions, then select **Run**.
+
+To monitor progress, select **Automate** > **Sessions**.
 
 ## Duplicate an agent
 

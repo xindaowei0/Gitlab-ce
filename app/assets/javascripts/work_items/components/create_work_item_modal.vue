@@ -1,15 +1,15 @@
 <script>
 import { GlButton, GlModal, GlDisclosureDropdownItem, GlTooltipDirective } from '@gitlab/ui';
 import { visitUrl } from '~/lib/utils/url_utility';
-import { __, s__, sprintf } from '~/locale';
+import { __, s__ } from '~/locale';
 import { isMetaClick } from '~/lib/utils/common_utils';
 import { newWorkItemPath, canRouterNav, getDraftWorkItemType } from '~/work_items/utils';
 import {
-  NAME_TO_ENUM_MAP,
   NAME_TO_TEXT_LOWERCASE_MAP,
-  NAME_TO_TEXT_MAP,
-  RELATED_ITEM_ID_URL_QUERY_PARAM,
+  sprintfWorkItem,
   ROUTES,
+  RELATED_ITEM_ID_URL_QUERY_PARAM,
+  NAME_TO_ENUM_MAP,
   WORK_ITEM_TYPE_NAME_INCIDENT,
 } from '../constants';
 import CreateWorkItem from './create_work_item.vue';
@@ -148,20 +148,25 @@ export default {
         query: this.newWorkItemPathQuery,
       });
     },
+    selectedWorkItemTypeLowercase() {
+      return NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName];
+    },
     newWorkItemButtonText() {
       return this.alwaysShowWorkItemTypeSelect && this.selectedWorkItemTypeName
-        ? s__('WorkItem|New item')
+        ? sprintfWorkItem(s__('WorkItem|New %{workItemType}'), '')
         : this.newWorkItemText;
     },
     newWorkItemText() {
-      return sprintf(s__('WorkItem|New %{workItemType}'), {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(
+        s__('WorkItem|New %{workItemType}'),
+        this.selectedWorkItemTypeLowercase,
+      );
     },
     workItemCreatedText() {
-      return sprintf(s__('WorkItem|%{workItemType} created'), {
-        workItemType: NAME_TO_TEXT_MAP[this.selectedWorkItemTypeName],
-      });
+      return sprintfWorkItem(
+        s__('WorkItem|%{workItemType} created'),
+        this.selectedWorkItemTypeLowercase,
+      );
     },
   },
   watch: {
@@ -234,9 +239,7 @@ export default {
         autoHideDelay: 10000,
         action: {
           text: __('View details'),
-          href: workItem.webUrl,
-          onClick: (e) => {
-            e?.preventDefault();
+          onClick: () => {
             // Take incidents to the legacy detail view with a full page load
             if (
               this.useVueRouter &&

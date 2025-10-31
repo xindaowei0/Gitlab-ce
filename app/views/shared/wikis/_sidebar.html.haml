@@ -3,7 +3,6 @@
 - has_wiki_pages = @wiki_pages_count && @wiki_pages_count > 0
 
 %aside.wiki-sidebar.js-wiki-sidebar.sidebar-collapsed{ data: { "offset-top" => "50", "spy" => "affix" }, 'aria-label': _('Wiki') }
-  .js-wiki-sidebar-resizer
   .sidebar-container
     .blocks-container
       .gl-flex.gl-items-center.gl-pb-3.gl-pr-1{ class: (@sidebar_page ? 'js-wiki-expand-pages-list wiki-list collapsed gl-pl-0' : 'gl-pl-3') }
@@ -36,9 +35,10 @@
           has_custom_sidebar: @sidebar_page ? 'true' : 'false',
           can_create: can?(current_user, :create_wiki, @wiki).to_s,
           view_all_pages_path: wiki_path(@wiki, action: :pages),
-          editing: editing,
         }
       }
       - if @sidebar_page
         .gl-px-4.gl-pt-4.gl-pb-2.wiki-sidebar-custom-content
           = render_wiki_content(@sidebar_page)
+    - if !editing
+      .js-wiki-toc

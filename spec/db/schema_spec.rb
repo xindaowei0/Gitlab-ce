@@ -305,11 +305,10 @@ RSpec.describe 'Database schema',
       # temp entry, removing FK on source_type_id and target_type_id until table is dropped in follow up MR
       work_item_related_link_restrictions: %w[source_type_id target_type_id],
       sbom_vulnerability_scans: %w[project_id build_id], # referenced records are in different DB and no LFK as the table contains references to object storage
-      security_trainings: %w[training_provider_id provider_id], # training_provider_id is a fixed items model reference.
+      security_trainings: %w[training_provider_id], # training_provider_id is a fixed items model reference.
       background_operation_jobs_cell_local: %w[worker_id], # background operation workers partitions have to dropped independently.
       background_operation_jobs: %w[worker_id], # background operation workers partitions have to dropped independently.
-      note_diff_files: %w[namespace_id], # Adding FK after indexes are created async
-      sbom_occurrence_refs: %w[pipeline_id project_id]
+      note_diff_files: %w[namespace_id] # Adding FK after indexes are created async
     }.with_indifferent_access.freeze
   end
 
@@ -331,6 +330,7 @@ RSpec.describe 'Database schema',
       packages_package_files: 16,
       packages_packages: 27,
       project_type_ci_runners: 16,
+      personal_access_tokens: 17, # We will be able to remove 3 indexes added in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/193375 after https://gitlab.com/gitlab-org/gitlab/-/issues/561260 is complete.
       projects: 55,
       sbom_occurrences: 25,
       users: 34, # Decrement by 1 after the removal of a temporary index https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184848

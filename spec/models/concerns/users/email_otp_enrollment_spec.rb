@@ -16,6 +16,50 @@ RSpec.describe Users::EmailOtpEnrollment, feature_category: :system_access do
     user.reload if group_require_two_factor_authentication
   end
 
+  describe '#email_otp_required_as_boolean' do
+    subject { user.email_otp_required_as_boolean }
+
+    context 'when email_otp_required_after is set' do
+      it { is_expected.to be true }
+    end
+
+    context 'when email_otp_required_after is nil' do
+      let(:email_otp_required_after) { nil }
+
+      it { is_expected.to be false }
+    end
+  end
+
+  describe '#email_otp_required_as_boolean=' do
+    subject(:set_boolean) { user.email_otp_required_as_boolean = value }
+
+    context 'when set to truthy value when already truthy', :freeze_time do
+      let(:email_otp_required_after) { 5.days.from_now }
+      let(:value) { '1' }
+
+      it 'does not change the existing timestamp' do
+        expect { set_boolean }.not_to change { user.email_otp_required_after }
+      end
+    end
+
+    context 'when set to truthy value from nil' do
+      let(:email_otp_required_after) { nil }
+      let(:value) { '1' }
+
+      it 'sets email_otp_required_after to current time', :freeze_time do
+        expect { set_boolean }.to change { user.email_otp_required_after }.to(Time.current)
+      end
+    end
+
+    context 'when set to falsy value' do
+      let(:value) { '0' }
+
+      it 'sets email_otp_required_after to nil' do
+        expect { set_boolean }.to change { user.email_otp_required_after }.to(nil)
+      end
+    end
+  end
+
   describe '#can_modify_email_otp_enrollment?' do
     subject { user.can_modify_email_otp_enrollment? }
 
@@ -44,6 +88,15 @@ RSpec.describe Users::EmailOtpEnrollment, feature_category: :system_access do
 
       # No restrictions
       it { is_expected.to be_nil }
+    end
+
+    context 'when email_based_mfa feature flag is disabled for the user' do
+      before do
+        stub_feature_flags(email_based_mfa: false)
+      end
+
+      # Users are restricted from enabling or disabling the feature
+      it { is_expected.to eq(:feature_disabled) }
     end
 
     context 'when user uses an external authenticator and has no GitLab password' do
@@ -123,6 +176,138 @@ RSpec.describe Users::EmailOtpEnrollment, feature_category: :system_access do
       end
 
       it { is_expected.to be false }
+    end
+  end
+
+  describe '#set_email_otp_required_after_based_on_restrictions', :freeze_time do
+    let(:new_email_otp_required_after) { email_otp_required_after }
+
+    subject(:set_email_otp) do
+      user.email_otp_required_after = new_email_otp_required_after
+      user.set_email_otp_required_after_based_on_restrictions
+    end
+
+    context 'when email_based_mfa FF is disabled' do
+      before do
+        stub_feature_flags(email_based_mfa: false)
+        allow(user).to receive(:must_require_email_otp?).and_call_original
+        allow(Gitlab::Auth::TwoFactorAuthVerifier).to receive(:new).and_call_original
+      end
+
+      it 'does not perform any checks' do
+        set_email_otp
+        expect(user).not_to have_received(:must_require_email_otp?)
+        expect(Gitlab::Auth::TwoFactorAuthVerifier).not_to have_received(:new)
+      end
+    end
+
+    context 'when must_require_email_otp?' do
+      before do
+        allow(user).to receive(:must_require_email_otp?).and_return(true)
+      end
+
+      context 'when email_otp_required_after is being changed from a value to nil' do
+        let(:email_otp_required_after) { 30.days.ago }
+        let(:new_email_otp_required_after) { nil }
+
+        it 'reverts to the old value' do
+          expect { set_email_otp }.to not_change { user.email_otp_required_after }
+        end
+      end
+
+      context 'when email_otp_required_after is nil' do
+        let(:email_otp_required_after) { nil }
+
+        it 'sets it to now' do
+          expect { set_email_otp }.to change { user.email_otp_required_after }.to(Time.current)
+        end
+      end
+    end
+
+    context 'when 2FA is required by policy' do
+      before do
+        allow_next_instance_of(Gitlab::Auth::TwoFactorAuthVerifier) do |verifier|
+          allow(verifier).to receive(:two_factor_authentication_required?).and_return(true)
+        end
+      end
+
+      context 'when user have 2FA' do
+        before do
+          allow(user).to receive(:two_factor_enabled?).and_return(true)
+        end
+
+        context 'when email_otp_required_after is being changed from a value to nil' do
+          let(:new_email_otp_required_after) { nil }
+
+          it 'allows it' do
+            expect { set_email_otp }.to change { user.email_otp_required_after }.to(nil)
+          end
+        end
+
+        context 'when email_otp_required_after is being changed to a value' do
+          let(:email_otp_required_after) { nil }
+          let(:new_email_otp_required_after) { Time.current }
+
+          it 'does not allow it as they must only use 2FA' do
+            expect { set_email_otp }.to not_change { user.email_otp_required_after }
+          end
+        end
+      end
+
+      context 'when email_otp_required_after is being changed from a value to nil' do
+        let(:new_email_otp_required_after) { nil }
+
+        it 'allows it as there is no minimum requirement for Email OTP' do
+          expect { set_email_otp }.to change { user.email_otp_required_after }.to(nil)
+        end
+      end
+
+      context 'when email_otp_required_after is being changed to a value' do
+        let(:email_otp_required_after) { nil }
+        let(:new_email_otp_required_after) { Time.current }
+
+        it 'allows it' do
+          expect { set_email_otp }.to change { user.email_otp_required_after }.to(Time.current)
+        end
+      end
+    end
+
+    context 'when instance requires minimum Email OTP and 2FA is required by policy' do
+      before do
+        stub_application_setting(require_minimum_email_based_otp_for_users_with_passwords: true)
+        allow_next_instance_of(Gitlab::Auth::TwoFactorAuthVerifier) do |verifier|
+          allow(verifier).to receive(:two_factor_authentication_required?).and_return(true)
+        end
+      end
+
+      it '2FA satisfies minimum Email OTP requirement - Email OTP is prohibited' do
+        allow(user).to receive(:two_factor_enabled?).and_return(true)
+        user.email_otp_required_after = Time.current
+        set_email_otp
+        expect(user.email_otp_required_after).to be_nil
+      end
+    end
+  end
+
+  describe '#update_email_otp_required_after_based_on_restrictions' do
+    subject(:update_email_otp) { user.update_email_otp_required_after_based_on_restrictions }
+
+    it 'calls set_email_otp_required_after_based_on_restrictions' do
+      expect(user).to receive(:set_email_otp_required_after_based_on_restrictions)
+      update_email_otp
+    end
+
+    context 'when a change is made', :freeze_time do
+      # Set up preconditions for mandatory Email OTP
+      let(:email_otp_required_after) { nil }
+
+      before do
+        allow(user).to receive(:must_require_email_otp?).and_return(true)
+      end
+
+      it 'updates the value in the database' do
+        expect { update_email_otp }.to change { user.reload.email_otp_required_after }.to(Time.current)
+      end
     end
   end
 end

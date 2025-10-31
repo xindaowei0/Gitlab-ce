@@ -529,10 +529,9 @@ RSpec.describe 'Jobs', :clean_gitlab_redis_shared_state, feature_category: :grou
         end
 
         context 'when there is a cluster used for the deployment' do
-          let(:cluster) { create(:cluster, :provided_by_user, projects: [environment.project]) }
-          let(:deployment) { create(:deployment, :success, environment: environment) }
-          let!(:deployment_cluster) { create(:deployment_cluster, cluster: cluster, deployment: deployment) }
+          let(:deployment) { create(:deployment, :success, :on_cluster, environment: environment) }
           let(:user_access_level) { :maintainer }
+          let(:cluster) { deployment.cluster }
 
           it 'shows a link to the cluster' do
             expect(page).to have_link cluster.name
@@ -1075,7 +1074,7 @@ RSpec.describe 'Jobs', :clean_gitlab_redis_shared_state, feature_category: :grou
           end
 
           it 'sends the right headers' do
-            requests = inspect_requests do
+            requests = inspect_requests(inject_headers: { 'X-Sendfile-Type' => 'X-Sendfile' }) do
               visit raw_project_job_path(project, job)
             end
 
@@ -1089,7 +1088,7 @@ RSpec.describe 'Jobs', :clean_gitlab_redis_shared_state, feature_category: :grou
           let(:job) { create(:ci_build, :success, :trace_artifact, pipeline: pipeline) }
 
           it 'sends the right headers' do
-            requests = inspect_requests do
+            requests = inspect_requests(inject_headers: { 'X-Sendfile-Type' => 'X-Sendfile' }) do
               visit raw_project_job_path(project, job)
             end
 
@@ -1106,7 +1105,7 @@ RSpec.describe 'Jobs', :clean_gitlab_redis_shared_state, feature_category: :grou
         end
 
         it 'sends the right headers' do
-          requests = inspect_requests do
+          requests = inspect_requests(inject_headers: { 'X-Sendfile-Type' => 'X-Sendfile' }) do
             visit raw_project_job_path(project, job2)
           end
           expect(requests.first.status_code).to eq(404)

@@ -197,97 +197,117 @@ RSpec.describe ProfilesHelper, feature_category: :user_profile do
     end
   end
 
-  describe '#email_profile_data' do
-    include Devise::Test::ControllerHelpers
+  describe '#email_otp_future_enrollment_text' do
+    let(:email_otp_required_after) { nil }
+    let(:user) { create(:user, email_otp_required_after: email_otp_required_after) }
 
-    let(:user) { build_stubbed(:user) }
-
-    before do
-      allow(helper).to receive(:current_user).and_return(user)
+    it 'returns nil' do
+      expect(helper.email_otp_future_enrollment_text(user)).to be_nil
     end
 
-    it 'returns email profile data' do
-      data = helper.email_profile_data(user)
+    context 'when email_otp_required_after is in the future' do
+      let(:email_otp_required_after) { 30.days.from_now }
 
-      expect(data[:email]).to eq(user.email)
-      expect(data[:public_email]).to eq(user.public_email)
-      expect(data[:commit_email]).to eq(user.commit_email)
-      expect(data[:public_email_options]).to be_a(String)
-      expect(Gitlab::Json.parse(data[:public_email_options])).to be_an(Array)
-      expect(data[:commit_email_options]).to be_a(String)
-      expect(Gitlab::Json.parse(data[:commit_email_options])).to be_an(Array)
-      expect(data[:email_help_text]).to be_present
-      expect(data[:managing_group_name]).to be_nil.or(be_a(String))
-      expect(data[:provider_label]).to be_nil.or(be_a(String))
-      expect(data[:is_email_readonly]).to eq(user.read_only_attribute?(:email))
-      expect(data[:email_change_disabled]).to eq(user.respond_to?(:managing_group) && user.managing_group.present?)
-      expect(data[:needs_password_confirmation]).to eq(
-        (!user.password_automatically_set? && user.allow_password_authentication_for_web?).to_s
-      )
-      expect(data[:password_automatically_set]).to eq(user.password_automatically_set?.to_s)
-      expect(data[:allow_password_authentication_for_web]).to eq(user.allow_password_authentication_for_web?.to_s)
-    end
+      it 'returns formatted message with the future date' do
+        expected_date = I18n.l(email_otp_required_after.to_date, format: :long)
+        result = helper.email_otp_future_enrollment_text(user)
 
-    it 'returns empty email for temp oauth email' do
-      allow(user).to receive(:temp_oauth_email?).and_return(true)
+        expected = "You can skip email verification for now. " \
+          "Starting on #{expected_date}, email verification will be mandatory."
 
-      data = helper.email_profile_data(user)
-
-      expect(data[:email]).to eq('')
-    end
-
-    context 'when help text contains resend confirmation link' do
-      let(:user_with_unconfirmed_email) { build_stubbed(:user, unconfirmed_email: 'test@example.com') }
-
-      it 'removes the confirmation link paragraph from email help text' do
-        help_text_with_link = 'Some text <p><a href="/users/user_confirmation">Resend confirmation e-mail</a></p> more text'
-        allow(helper).to receive(:user_email_help_text).and_return(help_text_with_link)
-
-        data = helper.email_profile_data(user_with_unconfirmed_email)
-
-        expect(data[:email_help_text]).to eq('Some text  more text')
-        expect(data[:email_help_text]).not_to include('Resend confirmation')
-        expect(data[:email_help_text]).not_to include('user_confirmation')
-      end
-
-      it 'preserves other links in help text' do
-        help_text = 'Text <p><a href="/users/user_confirmation">Resend</a></p> and <p><a href="/other">Other link</a></p>'
-        allow(helper).to receive(:user_email_help_text).and_return(help_text)
-
-        data = helper.email_profile_data(user_with_unconfirmed_email)
-
-        expect(data[:email_help_text]).to include('Other link')
-        expect(data[:email_help_text]).not_to include('Resend')
-      end
-
-      it 'returns original text when no links present' do
-        help_text_without_link = 'Simple text without links'
-        allow(helper).to receive(:user_email_help_text).and_return(help_text_without_link)
-
-        data = helper.email_profile_data(user_with_unconfirmed_email)
-
-        expect(data[:email_help_text]).to eq(help_text_without_link)
+        expect(result).to eq(expected)
       end
     end
   end
 
-  describe '#email_resend_confirmation_link' do
-    context 'when user has no unconfirmed email' do
-      it 'returns nil' do
-        user = build_stubbed(:user, unconfirmed_email: nil)
+  describe '#email_otp_enrollment_restriction_readable_reason' do
+    let(:user) { create(:user) }
 
-        expect(helper.email_resend_confirmation_link(user)).to be_nil
-      end
+    it 'returns nil when there are no restrictions' do
+      expect(helper.email_otp_enrollment_restriction_readable_reason(user)).to be_nil
     end
 
-    context 'when user has unconfirmed email' do
-      it 'returns confirmation path with encoded email' do
-        user = build_stubbed(:user, unconfirmed_email: 'new@example.com')
+    context 'when user cannot modify email_otp enrollment' do
+      let(:reason) { :unknown_reason }
 
-        result = helper.email_resend_confirmation_link(user)
+      before do
+        allow(user).to receive_messages(can_modify_email_otp_enrollment?: false, email_otp_enrollment_restriction: reason)
+      end
 
-        expect(result).to include('confirmation')
-        expect(result).to include('new%40example.com')
+      it 'starts with enrollment restriction message' do
+        result = helper.email_otp_enrollment_restriction_readable_reason(user)
+        expect(result).to start_with('You cannot modify your enrolment because ')
+        expect(result).to eq('You cannot modify your enrolment because unknown_reason')
+      end
+
+      context 'when restriction is feature_disabled' do
+        let(:reason) { :feature_disabled }
+
+        it 'returns message with feature disabled reason' do
+          result = helper.email_otp_enrollment_restriction_readable_reason(user)
+
+          expect(result).to end_with('the feature is disabled.')
+        end
+      end
+
+      context 'when restriction is uses_external_authenticator' do
+        let(:reason) { :uses_external_authenticator }
+
+        it 'returns message with external authenticator reason' do
+          result = helper.email_otp_enrollment_restriction_readable_reason(user)
+
+          expect(result).to end_with('your account does not use a password to sign in.')
+        end
+      end
+
+      context 'when restriction is global_enforcement' do
+        let(:reason) { :global_enforcement }
+
+        it 'returns message with global enforcement reason' do
+          result = helper.email_otp_enrollment_restriction_readable_reason(user)
+
+          expect(result).to end_with('the instance requires OTP or WebAuthN Two-Factor Authentication.')
+        end
+      end
+
+      context 'when restriction is admin_2fa_enforcement' do
+        let(:reason) { :admin_2fa_enforcement }
+
+        it 'returns message with admin 2FA enforcement reason' do
+          result = helper.email_otp_enrollment_restriction_readable_reason(user)
+
+          expect(result).to end_with('administrators are required to use OTP or WebAuthN Two-Factor Authentication.')
+        end
+      end
+
+      context 'when restriction is group_enforcement' do
+        let(:reason) { :group_enforcement }
+
+        it 'returns message with group enforcement reason' do
+          result = helper.email_otp_enrollment_restriction_readable_reason(user)
+
+          expect(result).to end_with('a group you belong to requires OTP or WebAuthN Two-Factor Authentication.')
+        end
+      end
+
+      context 'when restriction is future_enforcement' do
+        let(:reason) { :future_enforcement }
+
+        it 'returns message with future enforcement reason' do
+          result = helper.email_otp_enrollment_restriction_readable_reason(user)
+
+          expect(result).to end_with('you cannot opt-out of future enforcement.')
+        end
+      end
+
+      context 'when restriction is email_otp_required' do
+        let(:reason) { :email_otp_required }
+
+        it 'returns message with email OTP required reason' do
+          result = helper.email_otp_enrollment_restriction_readable_reason(user)
+
+          expect(result).to end_with('email verification is required at a minimum.')
+        end
       end
     end
   end

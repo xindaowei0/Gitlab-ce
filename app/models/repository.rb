@@ -653,7 +653,7 @@ class Repository
   end
 
   delegate :branch_names, to: :raw_repository
-  cache_method_as_redis_set :branch_names, fallback: [], avoid_cache: -> { Feature.enabled?(:avoid_branch_names_cache, project) }
+  cache_method_as_redis_set :branch_names, fallback: []
 
   delegate :tag_names, to: :raw_repository
   cache_method_as_redis_set :tag_names, fallback: []
@@ -1143,13 +1143,10 @@ class Repository
     # We need to use RE2 to match Gitaly's regexp engine
     regexp_string = RE2::Regexp.escape(path)
 
-    any_directories_or_root = '(.*?\/)?'
-    any_characters = '.*?'
-    any_characters_except_slash = '([^\/])*?'
-
-    regexp_string.gsub!('\*\*\/', any_directories_or_root)
-    regexp_string.gsub!('\*\*', any_characters)
-    regexp_string.gsub!('\*', any_characters_except_slash)
+    anything = '.*?'
+    anything_but_not_slash = '([^\/])*?'
+    regexp_string.gsub!('\*\*', anything)
+    regexp_string.gsub!('\*', anything_but_not_slash)
 
     raw_repository.search_files_by_regexp("^#{regexp_string}$", ref)
   end
@@ -1266,6 +1263,12 @@ class Repository
     raw.create_from_bundle(bundle_path).tap do |result|
       after_create if result
     end
+  end
+
+  def blobs_metadata(paths, ref = 'HEAD')
+    references = Array.wrap(paths).map { |path| [ref, path] }
+
+    Gitlab::Git::Blob.batch_metadata(raw, references).map { |raw_blob| Blob.decorate(raw_blob) }
   end
 
   def project

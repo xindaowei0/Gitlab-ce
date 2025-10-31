@@ -47,8 +47,7 @@ $file-tree-browser-z-index: 500;
   &.file-tree-browser-peek {
     @apply gl-shadow;
     @apply gl-rounded-base;
-    top: var(--application-header-height);;
-    bottom: 0;
+    top: calc( var(--system-header-height) + var(--performance-bar-height));
   }
 }
 

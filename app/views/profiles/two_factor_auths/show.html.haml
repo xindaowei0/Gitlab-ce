@@ -49,3 +49,20 @@
     = render 'passkeys_2fa'
     - if current_user.two_factor_enabled?
       = render 'recovery_codes'
+
+- if Feature.enabled?(:email_based_mfa, current_user)
+  = gitlab_ui_form_for current_user, url: user_settings_profile_path, method: :put, html: { id: 'email-otp-settings' } do |f|
+    = render ::Layouts::SettingsSectionComponent.new(s_("Profiles|Email one-time passcode (Email OTP)")) do |c|
+      - c.with_description do
+        = s_("Profiles|Automatically sends a verification code to your email during sign-in.")
+      - c.with_body do
+        %fieldset.form-group.gl-form-group.gl-mb-0
+          - disabled = !current_user.can_modify_email_otp_enrollment?
+          - tooltip = disabled ? email_otp_enrollment_restriction_readable_reason(current_user) : nil
+          - help_text = email_otp_future_enrollment_text(current_user)
+          = f.gitlab_ui_checkbox_component :email_otp_required_as_boolean,
+            s_('Profiles|Enable email OTP'),
+            checkbox_options: { disabled: disabled, title: tooltip},
+            help_text: help_text
+          = render Pajamas::ButtonComponent.new(type: :submit, disabled: disabled, button_options: { title: tooltip, class: 'has-tooltip'}) do
+            =  s_("Profiles|Save changes")

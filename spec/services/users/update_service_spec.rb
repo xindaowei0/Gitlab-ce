@@ -69,6 +69,34 @@ RSpec.describe Users::UpdateService, feature_category: :user_profile do
       expect(user.job_title).to eq('Backend Engineer')
     end
 
+    context 'Authn::EmailOtpEnrollment updater', :freeze_time do
+      before do
+        allow(user).to receive(:set_email_otp_required_after_based_on_restrictions).and_call_original
+      end
+
+      it 'calls Authn::EmailOtpEnrollment updater' do
+        update_user(user, { email_otp_required_after: 30.days.ago })
+        user.reload
+        expect(user).to have_received(:set_email_otp_required_after_based_on_restrictions)
+        expect(user.email_otp_required_after).to eq(30.days.ago)
+      end
+
+      context 'it overrides passed email_otp_required_after when applicable' do
+        # Create pre-conditions where email_otp_required_after may not
+        # be nil
+        before do
+          stub_application_setting(require_minimum_email_based_otp_for_users_with_passwords: true)
+          user.update!(email_otp_required_after: 30.days.ago)
+        end
+
+        it 'calls Authn::EmailOtpEnrollment updater last' do
+          update_user(user, { email_otp_required_after: nil })
+          user.reload
+          expect(user.email_otp_required_after).to eq(30.days.ago)
+        end
+      end
+    end
+
     context 'updating email' do
       context 'if email was changed' do
         subject do

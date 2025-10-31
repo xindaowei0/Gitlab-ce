@@ -7,6 +7,7 @@ module UserSettings
 
     before_action :user
     skip_before_action :require_email, only: [:show, :update]
+    before_action :validate_email_otp_preference_modification, only: [:update]
     feature_category :user_profile, [:show, :update]
 
     urgency :low, [:show, :update]
@@ -21,12 +22,7 @@ module UserSettings
           message = s_("Profiles|Profile was successfully updated")
 
           format.html { redirect_back_or_default(default: { action: 'show' }, options: { notice: message }) }
-          format.json do
-            render json: {
-              message: message,
-              email_help_text: view_context.sanitized_email_help_text(@user)
-            }
-          end
+          format.json { render json: { message: message } }
         else
           format.html do
             redirect_back_or_default(default: { action: 'show' }, options: { alert: result[:message] })
@@ -73,12 +69,34 @@ module UserSettings
         :validation_password,
         :website_url,
         :github,
-        { status: [:emoji, :message, :availability, :clear_status_after] }
+        { status: [:emoji, :message, :availability, :clear_status_after] },
+        :email_otp_required_as_boolean
       ]
     end
 
     def user_params
       @user_params ||= params.require(:user).permit(user_params_attributes)
+    end
+
+    # Provides user-facing validation for email OTP enrollment changes.
+    # Model-level validation in Users::UpdateService ensures consistency
+    # when records are updated through the service layer.
+    def validate_email_otp_preference_modification
+      return unless user_params.include?(:email_otp_required_as_boolean)
+
+      return if user.email_otp_required_as_boolean ==
+        ActiveModel::Type::Boolean.new.cast(user_params[:email_otp_required_as_boolean])
+
+      return if current_user.can_modify_email_otp_enrollment?
+
+      message = s_("Profiles|You are not permitted to change email OTP enrollment")
+
+      respond_to do |format|
+        format.html do
+          redirect_back_or_default(default: { action: 'show' }, options: { alert: message })
+        end
+        format.json { render json: { message: message }, status: :forbidden }
+      end
     end
   end
 end
