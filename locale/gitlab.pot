@@ -15805,6 +15805,9 @@ msgstr ""
 msgid "Collapse %{accessibleLabel}"
 msgstr ""
 
+msgid "Collapse %{name} directory"
+msgstr ""
+
 msgid "Collapse %{section} merge requests"
 msgstr ""
 
@@ -27568,6 +27571,9 @@ msgid "Expand"
 msgstr ""
 
 msgid "Expand %{accessibleLabel}"
+msgstr ""
+
+msgid "Expand %{name} directory"
 msgstr ""
 
 msgid "Expand %{section} merge requests"
@@ -64853,10 +64859,10 @@ msgstr ""
 msgid "SubscriptionGroupsNew|Your group will only be displayed in the list above if:"
 msgstr ""
 
-msgid "SubscriptionMangement|To make changes to a read-only subscription or purchase additional products, contact your GitLab Partner."
+msgid "SubscriptionMangement|Changes to subscriptions from GitLab partners require assistance"
 msgstr ""
 
-msgid "SubscriptionMangement|Your subscription is in read-only mode"
+msgid "SubscriptionMangement|This subscription is managed through a GitLab Partner. To make changes to the subscription, contact the partner."
 msgstr ""
 
 msgid "SubscriptionTableRow|*Access temporarily extended until %{temporaryExtensionEndDate}"
