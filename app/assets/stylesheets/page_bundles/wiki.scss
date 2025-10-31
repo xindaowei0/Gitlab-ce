@@ -39,32 +39,35 @@
   }
 
   &:has(.wiki-sidebar.sidebar-expanded) {
+    @include gl-container-width-up(sm) {
+      .content-wrapper:not(.paneled-view) {
+        padding-left: $wiki-sidebar-inner-width;
+      }
+    }
+
     .wiki-sidebar-header-toggle {
       @apply gl-hidden;
     }
   }
 }
 
-@mixin wiki-screen-lg {
-  .wiki-sidebar {
-    left: unset;
-    right: unset;
-    position: relative;
-  }
+@mixin wiki-sidebar-lg-mod {
+  left: auto;
+  right: 100%;
+  position: absolute;
+}
 
-  .wiki-sidebar .sidebar-container {
-    @apply gl-pr-4;
-    @apply gl-pt-2;
-    position: sticky;
-  }
+@mixin wiki-sidebar-container-lg-mod {
+  position: sticky;
 
-  .wiki-sidebar .toggle-close {
+  .toggle-close {
     @apply gl-hidden;
   }
 
   .layout-limited-width .wiki-sidebar {
     @apply gl-border-none;
   }
+  
 }
 
 .wiki-sidebar {
@@ -88,9 +91,7 @@
   }
 
   .sidebar-container {
-    @apply gl-px-3;
     @apply gl-pt-5;
-    @apply gl-transition-all;
     @apply motion-reduce:gl-transition-none;
     top: $calc-application-header-height;
     bottom: $calc-application-footer-height;
@@ -107,11 +108,16 @@
       @apply gl-flex-col;
       @apply gl-overflow-hidden;
       @apply gl-grow;
+      @apply gl-pr-5;
     }
 
     .wiki-pages-list-container  {
       @apply gl-grow;
       @apply gl-overflow-y-auto;
+    }
+
+    @include gl-container-width-up(lg) {
+      @include wiki-sidebar-container-lg-mod;
     }
   }
 
@@ -293,7 +299,7 @@ ul.wiki-pages-list.content-list {
 }
 
 @include gl-container-width-up(lg) {
-  @include wiki-screen-lg;
+  @include wiki-sidebar-lg-mod;
 }
 
 .paneled-view {
@@ -332,6 +338,6 @@ ul.wiki-pages-list.content-list {
 */
 html:not(.page-with-panels) {
   @include media-breakpoint-up(lg) {
-    @include wiki-screen-lg;
+    @include wiki-sidebar-lg-mod;
   }
 }
