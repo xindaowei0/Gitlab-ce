@@ -2953,6 +2953,12 @@ msgstr ""
 msgid "AICatalog|agents"
 msgstr ""
 
+msgid "AICatalog|can be set only for project consumers"
+msgstr ""
+
+msgid "AICatalog|can be set only for top-level group consumers"
+msgstr ""
+
 msgid "AICatalog|cannot be changed as it has been released"
 msgstr ""
 
@@ -2972,6 +2978,15 @@ msgid "AICatalog|flows"
 msgstr ""
 
 msgid "AICatalog|is private to another project"
+msgstr ""
+
+msgid "AICatalog|must be a service account"
+msgstr ""
+
+msgid "AICatalog|must be provisioned by the group"
+msgstr ""
+
+msgid "AICatalog|must belong to this project's top-level group"
 msgstr ""
 
 msgid "AICatalog|must have at least one node"
@@ -15805,6 +15820,9 @@ msgstr ""
 msgid "Collapse %{accessibleLabel}"
 msgstr ""
 
+msgid "Collapse %{name} directory"
+msgstr ""
+
 msgid "Collapse %{section} merge requests"
 msgstr ""
 
@@ -27568,6 +27586,9 @@ msgid "Expand"
 msgstr ""
 
 msgid "Expand %{accessibleLabel}"
+msgstr ""
+
+msgid "Expand %{name} directory"
 msgstr ""
 
 msgid "Expand %{section} merge requests"
