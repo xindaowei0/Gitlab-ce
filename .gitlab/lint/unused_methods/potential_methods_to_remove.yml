@@ -377,6 +377,8 @@ owner_class_attribute_default:
   file: app/models/jira_import_state.rb
 non_initial?:
   file: app/models/jira_import_state.rb
+priority?:
+  file: app/models/label.rb
 diff_base_commit:
   file: app/models/merge_request.rb
 diff_start_commit:
@@ -436,6 +438,8 @@ deploy_token_revoke_url_for:
 enabled_group_deploy_keys:
   file: app/models/project.rb
 updated_today?:
+  file: app/models/project_feature_usage.rb
+persist_jira_dvcs_usage:
   file: app/models/project_feature_usage.rb
 clear_credentials:
   file: app/models/project_import_data.rb

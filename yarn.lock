@@ -1389,10 +1389,10 @@
     core-js "^3.29.1"
     mitt "^3.0.1"
 
-"@gitlab/duo-ui@^13.4.0":
-  version "13.4.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-13.4.0.tgz#59cc9d17eff73eba0cb9023711e8595a6978f788"
-  integrity sha512-X65+xef5H3FiFQG4XQNPVU/ChRo84bCVbK0DLd+tOCteFrUl21ey1xFgUZszkcqrJzte501HDvAq8hRLwhn7Lg==
+"@gitlab/duo-ui@^13.2.0":
+  version "13.2.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-13.2.0.tgz#bf302dd2553bbb935d5fcb62b19cf78b7cf8db85"
+  integrity sha512-2qxjIl2exi0fazv8K97e9LW6Pb91KubD4uP9At/aIZThfGGO7d8FAkWXbaDJBEy093CZE8vJRCHHnIdQbjPXLQ==
   dependencies:
     "@floating-ui/dom" "1.7.4"
     diff "^8.0.2"
@@ -1489,10 +1489,10 @@
   dependencies:
     "@vue/devtools-api" "^6.0.0-beta.11"
 
-"@gitlab/web-ide@^0.0.1-dev-20251030144717":
-  version "0.0.1-dev-20251030144717"
-  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20251030144717.tgz#d71d1bc2d4f5b463b4d924ca403ef1440ce1fec2"
-  integrity sha512-s5qwi3Y6ee8rcazLxWRjY2oaVYrJPc2hgmgVfr0JnMdPJwNRv24CQLQ89I+PKDy4kIKdd+S1YpvkXj8+oOW4Ag==
+"@gitlab/web-ide@^0.0.1-dev-20251014133113":
+  version "0.0.1-dev-20251014133113"
+  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20251014133113.tgz#78158b4bff2f9f7b5bf7fc9108ffe446cf94b5fa"
+  integrity sha512-rz8hFtu6wJYl/GVtFwk/3WINRPZ/8h5cdgrBWc3+DFot3Voo7zlIjjeq7EmQKVJ4KdJLD2Xi223imw57frQKog==
 
 "@gleam-lang/highlight.js-gleam@^1.5.0":
   version "1.5.0"

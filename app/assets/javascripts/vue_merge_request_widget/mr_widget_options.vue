@@ -88,7 +88,10 @@ export default {
         return !this.mr;
       },
       variables() {
-        return this.mergeRequestQueryVariables;
+        return {
+          initialRequest: this.initialRequest,
+          ...this.mergeRequestQueryVariables,
+        };
       },
       pollInterval() {
         return this.pollInterval;
@@ -99,15 +102,13 @@ export default {
 
         this.pollInterval = this.apolloStateQueryPollingInterval;
 
-        if (!this.initialRequest) {
-          this.checkStatus(undefined, undefined, false);
-        }
-
         if (response.data?.project) {
           this.mr.setGraphqlData(response.data.project);
           this.initialRequest = false;
           this.loading = false;
         }
+
+        this.checkStatus(undefined, undefined, false);
       },
       error() {
         this.pollInterval = null;
@@ -121,7 +122,7 @@ export default {
         },
         variables() {
           return {
-            issuableId: convertToGraphQLId(TYPENAME_MERGE_REQUEST, this.mr?.id),
+            issuableId: convertToGraphQLId(TYPENAME_MERGE_REQUEST, `${this.mr?.id}`),
           };
         },
         updateQuery(
@@ -278,11 +279,6 @@ export default {
         this.handleNotification();
       },
     },
-    pollInterval(newVal) {
-      if (newVal === 0) {
-        this.stopPolling();
-      }
-    },
   },
   mounted() {
     MRWidgetService.fetchInitialData()
@@ -334,7 +330,7 @@ export default {
       }
 
       this.bindEventHubListeners();
-      eventHub.$on('mr.discussion.updated', this.refetchState);
+      eventHub.$on('mr.discussion.updated', this.checkStatus);
     },
     getServiceEndpoints(store) {
       return {
@@ -357,12 +353,9 @@ export default {
     createService(store) {
       return new MRWidgetService(this.getServiceEndpoints(store));
     },
-    refetchState() {
-      this.$apollo.queries.state.refetch();
-    },
     checkStatus(cb, isRebased, refetch = true) {
       if (refetch) {
-        this.refetchState();
+        this.$apollo.queries.state.refetch();
       }
 
       return this.service
@@ -510,7 +503,7 @@ export default {
       eventHub.$off('EnablePolling', this.resumePolling);
       eventHub.$off('DisablePolling', this.stopPolling);
       eventHub.$off('FetchDeployments', this.onFetchDeployments);
-      eventHub.$off('mr.discussion.updated', this.refetchState);
+      eventHub.$off('mr.discussion.updated', this.checkStatus);
     },
     dismissSuggestPipelines() {
       this.mr.isDismissedSuggestPipeline = true;
