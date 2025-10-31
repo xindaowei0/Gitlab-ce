@@ -9,7 +9,7 @@ RSpec.describe 'help/instance_configuration' do
     let(:ssh_settings) { settings[:ssh_algorithms_hashes] }
 
     before do
-      create(:plan, name: 'plan1', title: 'Plan 1')
+      create(:premium_plan)
       assign(:instance_configuration, instance_configuration)
     end
 
