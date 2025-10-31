@@ -30,6 +30,32 @@ An embedded view is the rendered output of a GLQL source code block.
 
 Share your feedback in the [embedded views, powered by GLQL, feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/509792).
 
+## Advanced Search integration
+
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210854) in GitLab 18.6.
+
+{{< /history >}}
+
+GLQL uses Advanced Search when available to speed up queries. Advanced Search
+provides faster response times for complex queries across large datasets.
+
+Advanced Search is:
+
+- Enabled by default for GitLab.com and GitLab Dedicated paid subscriptions.
+- Available for GitLab Self-Managed when an administrator
+  [enables Advanced Search](../../integration/advanced_search/elasticsearch.md#enable-advanced-search).
+
+If Advanced Search isn't available, GLQL uses PostgreSQL instead.
+
 ## Query syntax
 
 The query syntax consists primarily of logical expressions. These expressions follow the
