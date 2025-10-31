@@ -204,4 +204,17 @@ RSpec.describe OauthAccessToken, feature_category: :system_access do
       end
     end
   end
+
+  describe '#sticking_id' do
+    it 'is generated from plaintext_token' do
+      expect(token.sticking_id).to eq(Digest::SHA256.hexdigest(token.plaintext_token))
+    end
+  end
+
+  describe '.sticking_id' do
+    it 'is consistent for the same token' do
+      expect(described_class.sticking_id('abc123')).to eq(described_class.sticking_id('abc123')) # rubocop:disable RSpec/IdenticalEqualityAssertion -- The point is to check it doesn't change
+      expect(described_class.sticking_id('abc123')).not_to eq(described_class.sticking_id('def456'))
+    end
+  end
 end

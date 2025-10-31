@@ -18,6 +18,10 @@ class OauthAccessToken < Doorkeeper::AccessToken
   # user scope format is: `user:$USER_ID`
   SCOPED_USER_REGEX = /\Auser:(\d+)\z/
 
+  def self.sticking_id(token)
+    Digest::SHA256.hexdigest(token)
+  end
+
   def scopes=(value)
     if value.is_a?(Array)
       super(Doorkeeper::OAuth::Scopes.from_array(value).to_s)
@@ -33,6 +37,11 @@ class OauthAccessToken < Doorkeeper::AccessToken
     ::User.find_by_id(user_id)
   end
   strong_memoize_attr :scope_user
+
+  def sticking_id
+    # Only used when it's first created. Otherwise plaintext_token is not nil
+    self.class.sticking_id(plaintext_token)
+  end
 
   private
 
