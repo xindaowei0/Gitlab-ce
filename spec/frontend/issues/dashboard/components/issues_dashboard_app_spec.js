@@ -335,11 +335,11 @@ describe('IssuesDashboardApp component', () => {
     });
 
     describe('sort options', () => {
-      beforeEach(() => {
-        gon.features = { workItemStatusMvc2: true };
-      });
-
       describe('when workItemStatusOnDashboard=true', () => {
+        beforeEach(() => {
+          gon.features = { workItemStatusOnDashboard: true };
+        });
+
         it('includes Status in sort options', () => {
           mountComponent({
             provide: { hasStatusFeature: true, glFeatures: { workItemStatusOnDashboard: true } },
@@ -364,6 +364,10 @@ describe('IssuesDashboardApp component', () => {
       });
 
       describe('when workItemStatusOnDashboard=false', () => {
+        beforeEach(() => {
+          gon.features = { workItemStatusOnDashboard: false };
+        });
+
         it('does not include Status in sort options', () => {
           mountComponent({
             provide: { hasStatusFeature: true, glFeatures: { workItemStatusOnDashboard: false } },
