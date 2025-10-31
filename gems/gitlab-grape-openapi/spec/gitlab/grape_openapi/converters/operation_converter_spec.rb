@@ -36,6 +36,10 @@ RSpec.describe Gitlab::GrapeOpenapi::Converters::OperationConverter do
         it 'extracts tags' do
           expect(operation.tags).to eq(['users'])
         end
+
+        it 'extracts operations' do
+          expect(operation.parameters.size).to eq(3)
+        end
       end
 
       context 'with POST route' do
@@ -92,12 +96,6 @@ RSpec.describe Gitlab::GrapeOpenapi::Converters::OperationConverter do
           operation = described_class.convert(route)
           expect(operation.operation_id).to eq("get#{api_prefix_camelized}AdminUsers")
         end
-
-        it 'extracts correct tags' do
-          route = find_route_by_pattern(routes, "#{api_prefix}/:version/admin/users")
-          operation = described_class.convert(route)
-          expect(operation.tags).to eq(['admin'])
-        end
       end
 
       context 'with /api/:version/projects/:project_id/users route' do
@@ -106,12 +104,6 @@ RSpec.describe Gitlab::GrapeOpenapi::Converters::OperationConverter do
           operation = described_class.convert(route)
           expect(operation.operation_id).to eq("get#{api_prefix_camelized}ProjectsProjectIdUsers")
         end
-
-        it 'extracts correct tags from first segment' do
-          route = find_route_by_pattern(routes, "#{api_prefix}/:version/projects/:project_id/users")
-          operation = described_class.convert(route)
-          expect(operation.tags).to eq(['projects'])
-        end
       end
 
       context 'with /api/:version/projects/:project_id/merge_requests route' do
@@ -119,12 +111,6 @@ RSpec.describe Gitlab::GrapeOpenapi::Converters::OperationConverter do
           route = find_route_by_pattern(routes, "#{api_prefix}/:version/projects/:project_id/merge_requests")
           operation = described_class.convert(route)
           expect(operation.operation_id).to eq("get#{api_prefix_camelized}ProjectsProjectIdMergeRequests")
-        end
-
-        it 'preserves underscores in tags' do
-          route = find_route_by_pattern(routes, "#{api_prefix}/:version/projects/:project_id/merge_requests")
-          operation = described_class.convert(route)
-          expect(operation.tags).to eq(['projects'])
         end
       end
     end

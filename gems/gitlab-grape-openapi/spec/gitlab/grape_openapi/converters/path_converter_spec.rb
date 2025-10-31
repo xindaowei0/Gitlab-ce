@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
-
 RSpec.describe Gitlab::GrapeOpenapi::Converters::PathConverter do
   let(:api_prefix) { '/api' }
   let(:api_version) { 'v1' }
