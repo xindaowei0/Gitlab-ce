@@ -28,19 +28,17 @@ module Gitlab
           repository.gitaly_ref_client.get_tag_messages(tag_ids)
         end
 
-        def extract_signature_lazily(repository, tag_id)
+        def extract_signature_lazily(repository, tag_id, timeout: nil)
           # Return the default empty signature data in case of timeouts
           BatchLoader.for(tag_id).batch(key: repository, default_value: [+''.b, +''.b]) do |tag_ids, loader, args|
-            batch_signature_extraction(args[:key], tag_ids).each do |tag_id, signature_data|
+            batch_signature_extraction(args[:key], tag_ids, timeout: timeout).each do |tag_id, signature_data|
               loader.call(tag_id, signature_data)
             end
-          rescue GRPC::DeadlineExceeded => e
-            Gitlab::ErrorTracking.log_exception(e)
           end
         end
 
-        def batch_signature_extraction(repository, tag_ids)
-          repository.gitaly_ref_client.get_tag_signatures(tag_ids)
+        def batch_signature_extraction(repository, tag_ids, timeout: nil)
+          repository.gitaly_ref_client.get_tag_signatures(tag_ids, timeout: timeout)
         end
       end
 
@@ -110,19 +108,9 @@ module Gitlab
 
       def signed_tag
         return unless has_signature?
+        return unless signature_type == :X509 || can_use_lazy_cached_signature?
 
-        case signature_type
-        when :PGP
-          return unless render_gpg?
-
-          Gpg::Tag.new(@repository, self)
-        when :X509
-          X509::Tag.new(@repository, self)
-        when :SSH
-          return unless render_ssh?
-
-          Ssh::Tag.new(@repository, self)
-        end
+        SignedTag.from_repository_tag(repository, self)
       end
       strong_memoize_attr :signed_tag
 
