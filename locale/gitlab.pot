@@ -1169,9 +1169,6 @@ msgstr ""
 msgid "%{list} list help popover"
 msgstr ""
 
-msgid "%{loadedProjects} of %{totalProjectsCount} %{projects} loaded"
-msgstr ""
-
 msgid "%{locker} has a lock on \"%{path}\". %{additionalPhrase}"
 msgstr ""
 
@@ -2785,6 +2782,9 @@ msgstr ""
 msgid "AICatalog|Name your flow."
 msgstr ""
 
+msgid "AICatalog|New"
+msgstr ""
+
 msgid "AICatalog|New agent"
 msgstr ""
 
@@ -3685,6 +3685,9 @@ msgstr ""
 msgid "AccessTokens|At least one scope is required."
 msgstr ""
 
+msgid "AccessTokens|Broad-access token"
+msgstr ""
+
 msgid "AccessTokens|Copy feed token"
 msgstr ""
 
@@ -3712,6 +3715,9 @@ msgstr ""
 msgid "AccessTokens|Description is too long (maximum is 255 characters)."
 msgstr ""
 
+msgid "AccessTokens|Details for %{name}"
+msgstr ""
+
 msgid "AccessTokens|Disable access tokens"
 msgstr ""
 
@@ -3734,6 +3740,9 @@ msgid "AccessTokens|Expired tokens"
 msgstr ""
 
 msgid "AccessTokens|Expires"
+msgstr ""
+
+msgid "AccessTokens|Expires: %{date}"
 msgstr ""
 
 msgid "AccessTokens|Expiring"
@@ -3766,6 +3775,9 @@ msgstr ""
 msgid "AccessTokens|Fine-grained personal access tokens give you granular control over the specific resources and actions available to the token."
 msgstr ""
 
+msgid "AccessTokens|Fine-grained token"
+msgstr ""
+
 msgid "AccessTokens|For example, the application using the token or the purpose of the token."
 msgstr ""
 
@@ -3781,7 +3793,13 @@ msgstr ""
 msgid "AccessTokens|Generate fine-grained token"
 msgstr ""
 
+msgid "AccessTokens|Generate token"
+msgstr ""
+
 msgid "AccessTokens|How do I use DPoP?"
+msgstr ""
+
+msgid "AccessTokens|IP Usage"
 msgstr ""
 
 msgid "AccessTokens|IP: %{ips}"
@@ -3813,7 +3831,16 @@ msgstr ""
 msgid "AccessTokens|Last used:"
 msgstr ""
 
+msgid "AccessTokens|Last used: %{date}"
+msgstr ""
+
+msgid "AccessTokens|Legacy token"
+msgstr ""
+
 msgid "AccessTokens|Lifetime"
+msgstr ""
+
+msgid "AccessTokens|Limit scope to specific groups and projects and fine-grained permissions to resources."
 msgstr ""
 
 msgid "AccessTokens|Make sure you save it - you won't be able to access it again."
@@ -3861,6 +3888,9 @@ msgstr ""
 msgid "AccessTokens|Rotate the token '%{tokenName}'?"
 msgstr ""
 
+msgid "AccessTokens|Scoped to all groups and projects with broad permissions to resources."
+msgstr ""
+
 msgid "AccessTokens|Scopes"
 msgstr ""
 
@@ -3900,6 +3930,15 @@ msgstr ""
 msgid "AccessTokens|The token was revoked successfully."
 msgstr ""
 
+msgid "AccessTokens|This token expires soon. If still needed, generate a new token with the same settings."
+msgstr ""
+
+msgid "AccessTokens|This token has expired."
+msgstr ""
+
+msgid "AccessTokens|This token was revoked."
+msgstr ""
+
 msgid "AccessTokens|Token already revoked"
 msgstr ""
 
@@ -3913,6 +3952,9 @@ msgid "AccessTokens|Token name"
 msgstr ""
 
 msgid "AccessTokens|Token name is required."
+msgstr ""
+
+msgid "AccessTokens|Token scope"
 msgstr ""
 
 msgid "AccessTokens|Tokens expiring in 2 weeks"
@@ -10024,9 +10066,6 @@ msgstr ""
 msgid "Avg"
 msgstr ""
 
-msgid "Awaiting input"
-msgstr ""
-
 msgid "Awaiting user signup"
 msgstr ""
 
@@ -13020,9 +13059,6 @@ msgstr ""
 msgid "Cancel, keep project"
 msgstr ""
 
-msgid "Canceled"
-msgstr ""
-
 msgid "Canceled deployment to"
 msgstr ""
 
@@ -15808,9 +15844,6 @@ msgstr ""
 msgid "Collapse %{accessibleLabel}"
 msgstr ""
 
-msgid "Collapse %{name} directory"
-msgstr ""
-
 msgid "Collapse %{section} merge requests"
 msgstr ""
 
@@ -18108,9 +18141,6 @@ msgid "ComplianceViolation|Something went wrong when creating the comment. Pleas
 msgstr ""
 
 msgid "ComplianceViolation|Something went wrong when deleting the comment. Please try again."
-msgstr ""
-
-msgid "ComplianceViolation|Something went wrong when updating the comment. Please try again."
 msgstr ""
 
 msgid "ComplianceViolation|Something went wrong while trying to unlink the issue. Please try again later."
@@ -20607,9 +20637,6 @@ msgid "CurrentUser|One of your groups is running out"
 msgstr ""
 
 msgid "CurrentUser|Preferences"
-msgstr ""
-
-msgid "CurrentUser|Start an Ultimate trial"
 msgstr ""
 
 msgid "CurrentUser|Switch to GitLab Next"
@@ -25040,6 +25067,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|Manage automated flows within your project."
 msgstr ""
 
+msgid "DuoAgentsPlatform|New"
+msgstr ""
+
 msgid "DuoAgentsPlatform|New agent sessions will appear here."
 msgstr ""
 
@@ -25062,6 +25092,9 @@ msgid "DuoAgentsPlatform|Path to configuration file"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Prompt"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Raw text search is not currently supported. Please use the available search tokens."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Read file"
@@ -26422,9 +26455,6 @@ msgstr ""
 msgid "Enter one or more user ID separated by commas"
 msgstr ""
 
-msgid "Enter recovery code"
-msgstr ""
-
 msgid "Enter text"
 msgstr ""
 
@@ -27579,9 +27609,6 @@ msgstr ""
 msgid "Expand %{accessibleLabel}"
 msgstr ""
 
-msgid "Expand %{name} directory"
-msgstr ""
-
 msgid "Expand %{section} merge requests"
 msgstr ""
 
@@ -28280,9 +28307,6 @@ msgid "Failed to save preferences."
 msgstr ""
 
 msgid "Failed to save timelog"
-msgstr ""
-
-msgid "Failed to send email OTP. Please try again. If the problem persists, please refresh your page or sign in again."
 msgstr ""
 
 msgid "Failed to set due date because the date format is invalid."
@@ -32595,6 +32619,9 @@ msgstr ""
 msgid "GroupSettings|Default to Auto DevOps pipeline for all projects within this group"
 msgstr ""
 
+msgid "GroupSettings|Delete group"
+msgstr ""
+
 msgid "GroupSettings|Delete immediately"
 msgstr ""
 
@@ -33281,9 +33308,6 @@ msgid "Hashed repository storage paths"
 msgstr ""
 
 msgid "Hashed storage can't be disabled anymore for new projects"
-msgstr ""
-
-msgid "Having trouble signing in? %{recoveryCodeLinkStart}Enter recovery code%{recoveryCodeLinkEnd} or %{sendCodeLinkStart}send code to email address%{sendCodeLinkEnd}."
 msgstr ""
 
 msgid "Header logo"
@@ -34600,9 +34624,6 @@ msgid "Import|Importing"
 msgstr ""
 
 msgid "Import|In progress"
-msgstr ""
-
-msgid "Import|Invalid credentials"
 msgstr ""
 
 msgid "Import|Maximum decompressed file size for archives from imports (MiB)"
@@ -44030,9 +44051,6 @@ msgid "Not permitted to update requirement"
 msgstr ""
 
 msgid "Not permitted to update requirement control"
-msgstr ""
-
-msgid "Not permitted."
 msgstr ""
 
 msgid "Not ready yet. Try again later."
@@ -58028,9 +58046,6 @@ msgstr ""
 msgid "Scroll to bottom"
 msgstr ""
 
-msgid "Scroll to the bottom to load more projects"
-msgstr ""
-
 msgid "Scroll to top"
 msgstr ""
 
@@ -64871,10 +64886,10 @@ msgstr ""
 msgid "SubscriptionGroupsNew|Your group will only be displayed in the list above if:"
 msgstr ""
 
-msgid "SubscriptionManagement|Changes to subscriptions from GitLab partners require assistance"
+msgid "SubscriptionMangement|To make changes to a read-only subscription or purchase additional products, contact your GitLab Partner."
 msgstr ""
 
-msgid "SubscriptionManagement|This subscription is managed through a GitLab Partner. To make changes to the subscription, contact the partner."
+msgid "SubscriptionMangement|Your subscription is in read-only mode"
 msgstr ""
 
 msgid "SubscriptionTableRow|*Access temporarily extended until %{temporaryExtensionEndDate}"
@@ -67329,6 +67344,9 @@ msgstr ""
 msgid "This action cannot be undone, and will permanently delete the %{key} SSH key. All commits signed using this SSH key will be marked as unverified."
 msgstr ""
 
+msgid "This action will permanently delete this group, including its subgroups and projects."
+msgstr ""
+
 msgid "This action will place this group, including its subgroups and projects, in a pending deletion state for %{deletion_adjourned_period} days, and delete it permanently on %{date}."
 msgstr ""
 
@@ -67537,6 +67555,9 @@ msgid "This group can be restored until %{date}. %{linkStart}Learn more%{linkEnd
 msgstr ""
 
 msgid "This group can't be deleted because it is linked to a subscription. To delete this group, %{linkStart}link the subscription%{linkEnd} with a different group."
+msgstr ""
+
+msgid "This group can't be removed because it is linked to a subscription. To remove this group, %{linkStart}link the subscription%{linkEnd} with a different group."
 msgstr ""
 
 msgid "This group can't be transferred because it is linked to a subscription. To transfer this group, %{linkStart}link the subscription%{linkEnd} with a different group."
@@ -67765,9 +67786,6 @@ msgid "This job requires a manual action"
 msgstr ""
 
 msgid "This job will automatically run after its timer finishes. Often they are used for incremental roll-out deploys to production environments. When unscheduled it converts into a manual action."
-msgstr ""
-
-msgid "This label is archived and not available for use. Unarchive to use it again."
 msgstr ""
 
 msgid "This license has already expired."
@@ -70074,9 +70092,6 @@ msgstr ""
 msgid "Unarchive"
 msgstr ""
 
-msgid "Unarchive label"
-msgstr ""
-
 msgid "Unassign"
 msgstr ""
 
@@ -70600,13 +70615,15 @@ msgid_plural "UsageBilling|%{poolCreditsRemaining} credits remaining"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "UsageBilling|%{timeframe} - %{days} day remaining"
+msgid_plural "UsageBilling|%{timeframe} - %{days} days remaining"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "UsageBilling|Action"
 msgstr ""
 
 msgid "UsageBilling|An error occurred while fetching data"
-msgstr ""
-
-msgid "UsageBilling|Billing period:"
 msgstr ""
 
 msgid "UsageBilling|Credit amount"
@@ -70637,9 +70654,6 @@ msgid "UsageBilling|Increase monthly credit commitment"
 msgstr ""
 
 msgid "UsageBilling|Increase your commitment to unlock deeper discounts. Pool GitLab Credits across your namespace for flexibility and predictable monthly costs. %{linkStart}GitLab Credit pricing%{linkEnd}."
-msgstr ""
-
-msgid "UsageBilling|Last event transaction at:"
 msgstr ""
 
 msgid "UsageBilling|Last updated:"
@@ -70680,11 +70694,6 @@ msgstr ""
 
 msgid "UsageBilling|Used this billing period"
 msgstr ""
-
-msgid "UsageBilling|Used this billing period, resets in %{days} day"
-msgid_plural "UsageBilling|Used this billing period, resets in %{days} days"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
 msgstr ""

@@ -84,3 +84,9 @@ export function resetCreatedTime(isoDateTimeString) {
 export function utcExpiredDate(isoDateString) {
   return setUTCTime(isoDateString);
 }
+
+/**
+ * Whether the timestamp is within 15 days from the current datetime.
+ * @param {string} timestamp
+ */
+export const isWithin15Days = (timestamp) => timestamp < fifteenDaysFromNow();
