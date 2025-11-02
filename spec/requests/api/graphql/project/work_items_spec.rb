@@ -519,6 +519,50 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
       expect { post_graphql(query, current_user: current_user) }
         .not_to exceed_all_query_limit(control)
     end
+
+    describe 'with ai workflow token' do
+      let_it_be(:ai_workflows_oauth_token) { create(:oauth_access_token, user: current_user, scopes: [:ai_workflows]) }
+      let(:fields) do
+        <<~GRAPHQL
+          nodes {
+            widgets {
+              type
+              ... on WorkItemWidgetLinkedItems {
+                linkedItems {
+                  nodes {
+                    linkType
+                    workItem {
+                      id
+                      iid
+                      namespace {
+                        id
+                        fullPath
+                      }
+                      workItemType {
+                        name
+                      }
+                      title
+                      state
+                      createdAt
+                      closedAt
+                      webUrl
+                    }
+                  }
+                }
+              }
+            }
+          }
+        GRAPHQL
+      end
+
+      it 'fetches linked items' do
+        post_graphql(query, token: { oauth_access_token: ai_workflows_oauth_token })
+
+        linked_items = graphql_dig_at(items_data, 'widgets', 'linkedItems', 'nodes', 'workItem', 'iid')
+
+        expect(linked_items).to include(related_items[0].iid.to_s)
+      end
+    end
   end
 
   context 'when fetching work item participants widget' do
