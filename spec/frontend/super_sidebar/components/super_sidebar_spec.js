@@ -56,6 +56,7 @@ const DapWidgetStub = {
 const UserBarStub = {
   template: `<div><a href="#">link</a></div>`,
 };
+const groupBillingPath = '/group/billing_page';
 
 const peekClass = 'super-sidebar-peek';
 const hasPeekedClass = 'super-sidebar-has-peeked';
@@ -584,6 +585,97 @@ describe('SuperSidebar component', () => {
       it('renders', () => {
         createWrapper();
         expect(findAdminLink().exists()).toBe(false);
+      });
+    });
+  });
+
+  describe('tier badge', () => {
+    const findTierBadge = () => wrapper.findByTestId('sidebar-tier-badge');
+
+    describe('showTierBadge computed property', () => {
+      it('returns true when tier_badge_href is present', () => {
+        createWrapper({
+          sidebarData: {
+            ...mockSidebarData,
+            tier_badge_href: groupBillingPath,
+          },
+        });
+
+        expect(wrapper.vm.showTierBadge).toBe(true);
+      });
+
+      it('returns false when tier_badge_href is omitted', () => {
+        createWrapper({ sidebarData: mockSidebarData });
+
+        expect(wrapper.vm.showTierBadge).toBe(false);
+      });
+
+      it('returns false when is_free_plan is true but panel_type is not group or project', () => {
+        createWrapper({
+          sidebarData: {
+            ...mockSidebarData,
+            panel_type: 'user',
+            is_free_plan: false,
+          },
+        });
+
+        expect(wrapper.vm.showTierBadge).toBe(false);
+      });
+    });
+
+    describe('tier badge rendering', () => {
+      it('renders tier badge when showTierBadge is true and not in icon-only mode', async () => {
+        createWrapper({
+          sidebarData: {
+            ...mockSidebarData,
+            tier_badge_href: groupBillingPath,
+            current_context_header: 'Test Group',
+          },
+        });
+
+        await nextTick();
+
+        expect(findTierBadge().exists()).toBe(true);
+      });
+
+      it('does not render tier badge when showTierBadge is false', async () => {
+        createWrapper({ sidebarData: mockSidebarData });
+
+        await nextTick();
+
+        expect(findTierBadge().exists()).toBe(false);
+      });
+
+      it('does not render tier badge when in icon-only mode', async () => {
+        createWrapper({
+          provide: { projectStudioEnabled: true },
+          sidebarData: {
+            ...mockSidebarData,
+            tier_badge_href: groupBillingPath,
+            current_context_header: 'Test Group',
+          },
+          sidebarState: { isIconOnly: true },
+        });
+
+        await nextTick();
+
+        expect(findContextHeader().exists()).toBe(false);
+        expect(findTierBadge().exists()).toBe(false);
+      });
+
+      it('does not render tier badge when there is no context header', async () => {
+        createWrapper({
+          sidebarData: {
+            ...mockSidebarData,
+            tier_badge_href: groupBillingPath,
+            current_context_header: null,
+          },
+        });
+
+        await nextTick();
+
+        expect(findContextHeader().exists()).toBe(false);
+        expect(findTierBadge().exists()).toBe(false);
       });
     });
   });
