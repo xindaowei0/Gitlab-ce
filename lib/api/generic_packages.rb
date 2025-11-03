@@ -149,7 +149,11 @@ module API
 
             track_package_event('pull_package', :generic, project: project, namespace: project.namespace)
 
-            present_package_file!(package_file, content_disposition: :attachment)
+            # Prepare extra response headers including checksum
+            extra_response_headers = {}
+            extra_response_headers['X-Checksum-SHA256'] = package_file.file_sha256 if package_file.file_sha256.present?
+
+            present_package_file!(package_file, content_disposition: :attachment, extra_response_headers: extra_response_headers)
           end
         end
       end

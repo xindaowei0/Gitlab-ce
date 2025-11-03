@@ -880,7 +880,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
 
   describe 'GET /api/v4/projects/:id/packages/generic/:package_name/:package_version/(*path)/:file_name' do
     let_it_be(:package) { create(:generic_package, project: project) }
-    let_it_be(:package_file) { create(:package_file, :generic, package: package) }
+    let_it_be_with_reload(:package_file) { create(:package_file, :generic, package: package) }
 
     it_behaves_like 'enforcing job token policies', :read_packages,
       allow_public_access_for_enabled_project_features: :package_registry do
@@ -1129,6 +1129,34 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       end
     end
 
+    context 'checksum headers' do
+      let(:file_sha256) { '440e5e148a25331bbd7991575f7d54933c0ebf6cc735a18ee5066ac1381bb590' }
+
+      before do
+        project.add_developer(user)
+        package_file.update_column(:file_sha256, file_sha256)
+      end
+
+      it 'includes X-Checksum-SHA256 header in download response' do
+        download_file(personal_access_token_header)
+
+        expect(response.headers['X-Checksum-SHA256']).to eq(file_sha256)
+      end
+
+      context 'when file has no checksum' do
+        before do
+          package_file.update_column(:file_sha256, nil)
+          package_file.reload
+        end
+
+        it 'does not include X-Checksum-SHA256 header' do
+          download_file(personal_access_token_header)
+
+          expect(response.headers['X-Checksum-SHA256']).to be_nil
+        end
+      end
+    end
+
     context 'when object storage is enabled' do
       let(:package_file) { create(:package_file, :generic, :object_storage, package: package) }
 
@@ -1165,7 +1193,8 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
             allow_localhost: true,
             allowed_endpoints: [],
             response_headers: {
-              'Content-Disposition' => disposition_header
+              'Content-Disposition' => disposition_header,
+              'X-Checksum-SHA256' => package_file.file_sha256
             },
             ssrf_filter: true
           }
@@ -1175,7 +1204,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
           stub_package_file_object_storage(proxy_download: true)
         end
 
-        it 'sends a file with response-content-disposition and filename' do
+        it 'sends a file with response-content-disposition, filename, and X-Checksum-SHA256 header' do
           expect(::Gitlab::Workhorse).to receive(:send_url)
             .with(instance_of(String), expected_headers)
             .and_call_original
