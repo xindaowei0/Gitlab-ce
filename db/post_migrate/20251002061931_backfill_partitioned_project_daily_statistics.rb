@@ -40,7 +40,9 @@ class BackfillPartitionedProjectDailyStatistics < Gitlab::Database::Migration[2.
     while min_id.nil? && attempts < max_attempts
       attempts += 1
       min_id = connection.select_value(
-        "SELECT MIN(id) FROM project_daily_statistics WHERE date = '#{current_date}'"
+        "SELECT MIN(id) FROM project_daily_statistics WHERE date = $1",
+        nil,
+        [[nil, current_date]]
       )
 
       if min_id.nil?
