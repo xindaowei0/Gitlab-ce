@@ -137,9 +137,21 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
       ]
     end
 
+    let(:deduplicated_rows) do
+      rows.map do |row|
+        row.except(
+          :commit_author_id,
+          :committer_id,
+          :authored_date,
+          :committed_date,
+          :sha,
+          :message)
+      end
+    end
+
     it 'inserts the commits into the database en masse' do
       expect(ApplicationRecord).to receive(:legacy_bulk_insert)
-        .with(described_class.table_name, rows)
+        .with(described_class.table_name, deduplicated_rows)
 
       create_bulk(merge_request_diff_id)
     end
@@ -164,7 +176,7 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
       end
 
       it 'does not set `project_id` attribute' do
-        expected_attributes = rows.map { |row| row.except(:project_id) }
+        expected_attributes = deduplicated_rows.map { |row| row.except(:project_id) }
 
         expect(ApplicationRecord).to receive(:legacy_bulk_insert)
           .with(described_class.table_name, expected_attributes)
@@ -198,6 +210,38 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
         end
       end
 
+      context 'when "skip_commit_data: true"' do
+        let(:skip_commit_data) { true }
+
+        it 'inserts the commits into the database with an empty message' do
+          create_bulk(merge_request_diff_id)
+
+          merge_request_diff.merge_request_diff_commits.each do |mrdc|
+            metadata = mrdc.merge_request_commits_metadata
+            expect(metadata.message).to eq('')
+          end
+        end
+      end
+
+      context 'with dates larger than the DB limit' do
+        let(:commits) do
+          # This commit's date is "Sun Aug 17 07:12:55 292278994 +0000"
+          [project.commit('ba3343bc4fa403a8dfbfcab7fc1a8c29ee34bd69')]
+        end
+
+        let(:timestamp) { Time.zone.at((1 << 31) - 1) }
+
+        it 'uses a sanitized date' do
+          create_bulk(merge_request_diff_id)
+
+          merge_request_diff.merge_request_diff_commits.each do |mrdc|
+            metadata = mrdc.merge_request_commits_metadata
+            expect(metadata.authored_date).to eq(timestamp)
+            expect(metadata.committed_date).to eq(timestamp)
+          end
+        end
+      end
+
       context 'when there are already existing commits metadata record for some SHAs' do
         it 'does not create a new merge_request_commits_metadata record' do
           # Call create_bulk to create bulk records and simulate existing records
@@ -218,50 +262,14 @@ RSpec.describe MergeRequestDiffCommit, feature_category: :code_review_workflow d
         it 'does not create merge_request_commits_metadata records' do
           expect { create_bulk(merge_request_diff_id) }.not_to change { MergeRequest::CommitsMetadata.count }
         end
-      end
-    end
 
-    context 'when "skip_commit_data: true"' do
-      let(:skip_commit_data) { true }
+        it 'inserts all commit data into merge_request_diff_commits' do
+          rows_without_metadata_id = rows.map { |row| row.except(:merge_request_commits_metadata_id) }
+          expect(ApplicationRecord).to receive(:legacy_bulk_insert)
+                                         .with(described_class.table_name, rows_without_metadata_id)
 
-      it 'inserts the commits into the database en masse' do
-        rows_with_empty_messages = rows.map { |h| h.merge(message: '') }
-
-        expect(ApplicationRecord).to receive(:legacy_bulk_insert)
-          .with(described_class.table_name, rows_with_empty_messages)
-
-        create_bulk(merge_request_diff_id)
-      end
-    end
-
-    context 'with dates larger than the DB limit' do
-      let(:commits) do
-        # This commit's date is "Sun Aug 17 07:12:55 292278994 +0000"
-        [project.commit('ba3343bc4fa403a8dfbfcab7fc1a8c29ee34bd69')]
-      end
-
-      let(:timestamp) { Time.zone.at((1 << 31) - 1) }
-      let(:rows) do
-        [{
-          message: "Weird commit date\n",
-          authored_date: timestamp,
-          committed_date: timestamp,
-          commit_author_id: an_instance_of(Integer),
-          committer_id: an_instance_of(Integer),
-          merge_request_diff_id: merge_request_diff_id,
-          relative_order: 0,
-          sha: Gitlab::Database::ShaAttribute.serialize("ba3343bc4fa403a8dfbfcab7fc1a8c29ee34bd69"),
-          trailers: {}.to_json,
-          merge_request_commits_metadata_id: an_instance_of(Integer),
-          project_id: an_instance_of(Integer)
-        }]
-      end
-
-      it 'uses a sanitized date' do
-        expect(ApplicationRecord).to receive(:legacy_bulk_insert)
-          .with(described_class.table_name, rows)
-
-        create_bulk(merge_request_diff_id)
+          create_bulk(merge_request_diff_id)
+        end
       end
     end
 
