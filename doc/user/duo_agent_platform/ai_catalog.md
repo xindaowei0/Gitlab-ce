@@ -22,8 +22,7 @@ title: AI Catalog
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/549914) in GitLab 18.5 [with a flag](../../administration/feature_flags/_index.md) named `global_ai_catalog`. Enabled on GitLab.com. This feature is an [experiment](../../policy/development_stages_support.md).
-- Support for third-party agents [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/207610) in GitLab 18.6 with a flag named `ai_catalog_third_party_flows`. Enabled on GitLab.com.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/549914) in GitLab 18.5 [with a flag](../../administration/feature_flags/_index.md) named `global_ai_catalog`. Disabled by default. This feature is an [experiment](../../policy/development_stages_support.md).
 
 {{< /history >}}
 
@@ -34,15 +33,14 @@ For more information, see the history.
 
 {{< /alert >}}
 
-The AI Catalog is a central list of agents and flows.
-Add these agents and flows to your project to get started orchestrating agentic AI tasks.
+The AI Catalog is a list of agents you can use to add agentic AI to your projects.
 Agents perform tasks for you, like creating merge requests, and can answer complex questions.
 
 Use the AI Catalog to:
 
-- Discover agents and flows created by the GitLab team and community members.
-- Create agents and flows, and share them with other users.
-- Enable agents and flows in your projects to use them across the GitLab Duo Agent Platform.
+- Discover agents created by the GitLab team and community members.
+- Create agents and share them across projects.
+- Add agents to your projects and use them with GitLab Duo Chat (Agentic).
 
 ## View the AI Catalog
 
@@ -56,9 +54,6 @@ To view the AI Catalog:
 1. On the left sidebar, select **Search or go to** > **Explore**.
 1. Select **AI Catalog**.
 
-A list of agents is displayed. To view available flows, select the **Flows** tab.
-
 ## Related topics
 
 - [Agents](agents/_index.md)
-- [Third-party agents](agents/third_party.md)

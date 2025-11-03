@@ -216,11 +216,10 @@ This project is available only to GitLab team members.
 Duplicate vulnerability tracking doesn't support workflows where:
 
 - The existing finding lacks a tracking signature and doesn't share the same location as the new finding.
-- Certain secrets are detected by searching for their prefixes instead of the entire secret value. For these secret types, all the detections of the same type and in the same file are reported as a single finding.
+- Secrets are detected by searching for their prefixes instead of the entire secret value. For these secret types, all the detections of the same type and in the same file are reported as a single finding.
 
   For example, an SSH private key is detected by its prefix `-----BEGIN OPENSSH PRIVATE KEY-----`. If there are multiple SSH private keys in the same file,
   pipeline secret detection creates only one finding.
-- When running a historic scan or enabling pipeline secret detection on existing commits, if a secret is introduced in one commit and then modified in a later commit during the same scan, only the most recent secret value appears in the vulnerability report.
 
 ### Detected secrets
 
@@ -240,7 +239,7 @@ When a secret is detected a vulnerability is created for it. The vulnerability r
 detected" even if the secret is removed from the scanned file and pipeline secret detection has been
 run again. This is because the leaked secret continues to be a security risk until it has been revoked.
 Removed secrets also persist in the Git history. To remove a secret from the Git repository's history, see
-[Redact text from repository](../../../project/repository/repository_size.md#redact-text-from-repository).
+[Redact text from repository](../../../project/merge_requests/revert_changes.md#redact-text-from-repository).
 
 ### Excluded items
 

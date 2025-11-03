@@ -903,7 +903,6 @@
   - "ee/lib/ee/gitlab/audit/type/definition.rb"
 
 .custom-roles-patterns: &custom-roles-patterns
-  - "ee/config/feature_flags/**/custom_ability_*.yml"
   - "ee/config/custom_abilities/*.yml"
   - "doc/user/custom_roles/abilities.md"
   - "tooling/custom_roles/docs/templates/custom_abilities.md.erb"
@@ -1498,8 +1497,6 @@
     - <<: *if-default-refs
       changes: *workhorse-patterns
     - <<: *if-dot-com-gitlab-org-schedule
-      variables:
-        BABEL_ENV: "istanbul"
 
 .frontend:rules:eslint-changed-files:
   rules:
@@ -1612,7 +1609,6 @@
       changes:
         - '{,ee/}app/**/*.vue'
         - '{,ee/}app/**/*.stories.js'
-        - 'storybook/'
     - <<: *if-default-refs
       changes:
         - '{,ee/}app/**/*.vue'
@@ -1943,6 +1939,7 @@
 .qa:e2e-test-schedule-variables: &qa-e2e-test-schedule-variables
   CREATE_TEST_FAILURE_ISSUES: "true"
   PROCESS_TEST_RESULTS: "true"
+  QA_SAVE_TEST_METRICS: "true"
 
 .qa:rules:e2e-schedule-nightly:
   rules:
@@ -2010,6 +2007,7 @@
         ARCH: amd64,arm64
         CREATE_TEST_FAILURE_ISSUES: "true"
         PROCESS_TEST_RESULTS: "true"
+        QA_SAVE_TEST_METRICS: "true"
 
 .qa:rules:test-on-omnibus-ce:follow-up:
   rules:
@@ -2027,6 +2025,7 @@
         ARCH: amd64,arm64
         CREATE_TEST_FAILURE_ISSUES: "true"
         PROCESS_TEST_RESULTS: "true"
+        QA_SAVE_TEST_METRICS: "true"
 
 .qa:rules:e2e:test-on-gdk:
   rules:
@@ -2082,14 +2081,26 @@
     # Do not run for scheduled pipeline for rails-next branch
     - <<: *if-rails-branch-schedule
       when: never
-    - !reference [".qa:rules:e2e-test-never-run", rules]
-    - !reference [".prevent-tier-1", rules]
+    - !reference [".qa:rules:e2e-blocking-base-before", rules]
+    - !reference [".prevent-tier-2-and-below", rules]
+    - !reference [".qa:rules:e2e-schedule-nightly", rules]
     - <<: *if-merge-request
       changes: *cng-dependency-patterns
       when: manual
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train" && ($CI_MERGE_REQUEST_LABELS =~ /group::code review/ || $CI_MERGE_REQUEST_LABELS =~ /maintenance::dependency/)'
+    - <<: *if-merge-request
       changes: *backend-only-patterns
     - <<: *if-dot-com-gitlab-org-schedule
+
+.qa:rules:test-on-omnibus-nightly:
+  rules:
+    - !reference [".qa:rules:e2e-test-never-run", rules]
+    - <<: *if-security-schedule
+      when: never
+    - <<: *if-default-branch-schedule-nightly
+      allow_failure: true
+      variables:
+        <<: *qa-e2e-test-schedule-variables
+        QA_RUN_IN_PARALLEL: "false"
 
 .qa:rules:fulfillment-e2e-quarantine-report:
   rules:
@@ -2431,16 +2442,6 @@
     - !reference [".rails:rules:ee-and-foss-default-rules", rules]
     - <<: *if-default-refs
       changes: *backend-patterns
-
-.rails:rules:clickhouse-migration-changes:
-  rules:
-    - <<: *if-fork-merge-request
-      when: never
-    - if: '$ENABLE_RSPEC_UNIT == "true"'
-    - <<: *if-default-refs
-      changes:
-        - "db/click_house/**/*"
-        - "lib/click_house/**/*"
 
 .rails:rules:ee-only-clickhouse-changes:
   rules:

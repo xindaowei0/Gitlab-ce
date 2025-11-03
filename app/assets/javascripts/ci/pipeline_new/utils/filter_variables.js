@@ -6,7 +6,7 @@
 
 export default (variables) => {
   return variables
-    .filter(({ key, destroy }) => key !== '' && !destroy)
+    .filter(({ key }) => key !== '')
     .map(({ key, value, variableType }) => ({
       key,
       value,

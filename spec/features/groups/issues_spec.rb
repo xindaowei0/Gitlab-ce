@@ -12,6 +12,10 @@ RSpec.describe 'Group issues page', feature_category: :team_planning do
   let(:project_with_issues_disabled) { create(:project, :issues_disabled, group: group) }
   let(:path) { issues_group_path(group) }
 
+  before do
+    stub_feature_flags(work_items_group_issues_list: false)
+  end
+
   context 'with shared examples', :js do
     let(:issuable) { create(:issue, project: project, title: "this is my created issuable") }
 
@@ -111,7 +115,7 @@ RSpec.describe 'Group issues page', feature_category: :team_planning do
       end
 
       it 'shows projects only with issues feature enabled', :js do
-        click_button 'Toggle project select', match: :first
+        click_button 'Toggle project select'
 
         expect(page).to have_button project.full_name
         expect(page).not_to have_button project_with_issues_disabled.full_name
@@ -173,7 +177,7 @@ RSpec.describe 'Group issues page', feature_category: :team_planning do
 
       drag_to(selector: '.manual-ordering', from_index: 0, to_index: 2)
 
-      expect(page).to have_text 'An error occurred while reordering work items.'
+      expect(page).to have_text 'An error occurred while reordering issues.'
     end
 
     def select_manual_sort

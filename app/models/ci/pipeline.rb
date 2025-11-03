@@ -441,7 +441,6 @@ module Ci
 
     scope :with_unlockable_status, -> { with_status(*UNLOCKABLE_STATUSES) }
     scope :internal, -> { where(source: internal_sources) }
-    scope :tag, -> { where(tag: true) }
     scope :no_tag, -> { where(tag: false) }
     scope :no_child, -> { where.not(source: :parent_pipeline) }
     scope :ci_sources, -> { where(source: Enums::Ci::Pipeline.ci_sources.values) }
@@ -457,17 +456,6 @@ module Ci
     scope :for_source_sha, ->(source_sha) { where(source_sha: source_sha) }
     scope :for_sha_or_source_sha, ->(sha) { for_sha(sha).or(for_source_sha(sha)) }
     scope :for_ref, ->(ref) { where(ref: ref) }
-    # Expects a list of ref and sha pairs e.g. [[ref1, sha1], [ref2, sha2]]
-    scope :for_ref_sha_pairs, ->(pairs) do
-      return none if pairs.blank?
-
-      joins(<<~SQL)
-        INNER JOIN (#{Arel::Nodes::ValuesList.new(pairs).to_sql})
-        AS pipelines(ref, sha)
-        ON p_ci_pipelines.ref = pipelines.ref
-        AND p_ci_pipelines.sha = pipelines.sha
-      SQL
-    end
     scope :for_branch, ->(branch) { for_ref(branch).where(tag: false) }
     scope :for_iid, ->(iid) { where(iid: iid) }
     scope :for_project, ->(project_id) { where(project_id: project_id) }
@@ -614,28 +602,6 @@ module Ci
       sql = sql.where(ref: ref) if ref
 
       sql.index_by(&:sha)
-    end
-
-    # Returns a hash containing latest pipeline for each ref which aligns with
-    # the sha value. This allows us to look up all of the latest pipelines for
-    # a list of refs, ensuring that we are referencing the correct sha. If a
-    # pipeline is started for a commit in the history of one of the refs, we
-    # will ignore this in favor of the older pipeline for the correct commit.
-    #
-    # Supplied refs must be uniq, we only return a single pipeline per ref.
-    #
-    # ref_sha_pairs - An array of ref and a sha pairs
-    #           value e.g.
-    #           [
-    #             ['master', '6b9027b'],
-    #             ['dev', '2a207bd']
-    #           ]
-    def self.latest_pipeline_per_ref(ref_sha_pairs)
-      return none if ref_sha_pairs.blank?
-
-      for_ref_sha_pairs(ref_sha_pairs)
-        .order(arel_table[:ref].asc, arel_table[:id].desc)
-        .select('DISTINCT ON(p_ci_pipelines.ref) *')
     end
 
     def self.latest_successful_ids_per_project
@@ -908,14 +874,13 @@ module Ci
     end
 
     def number_of_warnings
-      BatchLoader.for([id, partition_id]).batch(default_value: 0) do |items, loader|
-        ::CommitStatus
-          .where([:commit_id, :partition_id] => items)
+      BatchLoader.for(id).batch(default_value: 0) do |pipeline_ids, loader|
+        ::CommitStatus.where(commit_id: pipeline_ids)
           .latest
           .failed_but_allowed
-          .group(:commit_id, :partition_id)
+          .group(:commit_id)
           .count
-          .each { |item, amount| loader.call(item, amount) }
+          .each { |id, amount| loader.call(id, amount) }
       end
     end
 
@@ -1046,7 +1011,7 @@ module Ci
           MergeRequest.where(id: merge_request_id)
         else
           MergeRequest.where(source_project_id: project_id, source_branch: ref)
-            .by_commit_sha(project, sha)
+            .by_commit_sha(sha)
         end
     end
 
@@ -1099,7 +1064,10 @@ module Ci
 
     def builds_in_self_and_project_descendants
       latest_pipelines = self_and_project_descendants.preload(:source_bridge)
-      latest_pipelines = latest_pipelines.reject { |pipeline| pipeline&.source_bridge&.retried? }
+
+      if Feature.enabled?(:show_child_reports_in_mr_page, project)
+        latest_pipelines = latest_pipelines.reject { |pipeline| pipeline&.source_bridge&.retried? }
+      end
 
       Ci::Build.in_partition(self).latest.where(pipeline: latest_pipelines)
     end
@@ -1294,19 +1262,35 @@ module Ci
     end
 
     def can_generate_codequality_reports?
-      complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:codequality))
+      if Feature.enabled?(:show_child_reports_in_mr_page, project)
+        complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:codequality))
+      else
+        complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
+      end
     end
 
     def test_report_summary
       strong_memoize(:test_report_summary) do
-        Gitlab::Ci::Reports::TestReportSummary.new(latest_builds_report_results_in_self_and_descendants)
+        if Feature.enabled?(:show_child_reports_in_mr_page, project)
+          Gitlab::Ci::Reports::TestReportSummary.new(latest_builds_report_results_in_self_and_descendants)
+        else
+          Gitlab::Ci::Reports::TestReportSummary.new(latest_builds_report_results)
+        end
       end
     end
 
     def test_reports
-      Gitlab::Ci::Reports::TestReport.new.tap do |test_reports|
-        latest_test_report_builds_in_self_and_project_descendants.find_each do |build|
-          build.collect_test_reports!(test_reports)
+      if Feature.enabled?(:show_child_reports_in_mr_page, project)
+        Gitlab::Ci::Reports::TestReport.new.tap do |test_reports|
+          latest_test_report_builds_in_self_and_project_descendants.find_each do |build|
+            build.collect_test_reports!(test_reports)
+          end
+        end
+      else
+        Gitlab::Ci::Reports::TestReport.new.tap do |test_reports|
+          latest_test_report_builds.find_each do |build|
+            build.collect_test_reports!(test_reports)
+          end
         end
       end
     end
@@ -1320,17 +1304,33 @@ module Ci
     end
 
     def codequality_reports
-      Gitlab::Ci::Reports::CodequalityReports.new.tap do |codequality_reports|
-        latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:codequality)).each do |build|
-          build.collect_codequality_reports!(codequality_reports)
+      if Feature.enabled?(:show_child_reports_in_mr_page, project)
+        Gitlab::Ci::Reports::CodequalityReports.new.tap do |codequality_reports|
+          latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:codequality)).each do |build|
+            build.collect_codequality_reports!(codequality_reports)
+          end
+        end
+      else
+        Gitlab::Ci::Reports::CodequalityReports.new.tap do |codequality_reports|
+          latest_report_builds(Ci::JobArtifact.of_report_type(:codequality)).each do |build|
+            build.collect_codequality_reports!(codequality_reports)
+          end
         end
       end
     end
 
     def terraform_reports
-      ::Gitlab::Ci::Reports::TerraformReports.new.tap do |terraform_reports|
-        latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(:terraform)).each do |build|
-          build.collect_terraform_reports!(terraform_reports)
+      if Feature.enabled?(:show_child_reports_in_mr_page, project)
+        ::Gitlab::Ci::Reports::TerraformReports.new.tap do |terraform_reports|
+          latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(:terraform)).each do |build|
+            build.collect_terraform_reports!(terraform_reports)
+          end
+        end
+      else
+        ::Gitlab::Ci::Reports::TerraformReports.new.tap do |terraform_reports|
+          latest_report_builds(::Ci::JobArtifact.of_report_type(:terraform)).each do |build|
+            build.collect_terraform_reports!(terraform_reports)
+          end
         end
       end
     end
@@ -1559,7 +1559,11 @@ module Ci
 
     def has_test_reports?
       strong_memoize(:has_test_reports) do
-        latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(:test)).exists?
+        if Feature.enabled?(:show_child_reports_in_mr_page, project)
+          latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(:test)).exists?
+        else
+          has_reports?(::Ci::JobArtifact.of_report_type(:test))
+        end
       end
     end
 

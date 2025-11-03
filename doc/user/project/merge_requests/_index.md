@@ -70,7 +70,7 @@ You can view merge requests for your project, group, or yourself.
 
 {{< tab title="You're participating in" >}}
 
-To view all merge requests on the homepage, use the <kbd>Shift</kbd>+<kbd>m</kbd>
+To view all merge requests on the homepage, use the <kbd>Shift</kbd> + <kbd>m</kbd>
 keyboard shortcut, or:
 
 1. On the left sidebar, select the **Merge requests** icon.
@@ -89,7 +89,7 @@ To view all merge requests for a project:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code** > **Merge requests**.
 
-Or, to use a keyboard shortcut, press <kbd>g</kbd>+<kbd>m</kbd>.
+Or, to use a keyboard shortcut, press <kbd>g</kbd> + <kbd>m</kbd>.
 
 {{< /tab >}}
 
@@ -116,7 +116,7 @@ To view the open merge requests for a file:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to the file you want to view.
-1. In the upper right of the screen, next to the filename, look for the green badge with the number
+1. At the top right of the screen, next to the filename, look for the green badge with the number
    of {{< icon name="merge-request-open" >}} **Open** merge requests.
 1. Select the badge to see a list of open merge requests created in the past 30 days.
 1. Select any merge request in the list to go to that merge request.
@@ -132,7 +132,6 @@ To view the open merge requests for a file:
 - Filtering by `source branch` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/134555) in GitLab 16.6.
 - Filtering by `merged by` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/140002) in GitLab 16.9. Available only when the feature flag `mr_merge_user_filter` is enabled.
 - Filtering by `merged by` [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142666) in GitLab 17.0. Feature flag `mr_merge_user_filter` removed.
-- Filtering by `merged before` and `merged after` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/209458) in GitLab 18.6.
 
 {{< /history >}}
 
@@ -198,10 +197,10 @@ change, and whether you need access to a development environment:
   <kbd>.</kbd> keyboard shortcut. Use this
   browser-based method to edit multiple files, or if you are not comfortable with Git commands.
   You cannot run tests from the Web IDE.
-- [Edit changes in Ona](../../../integration/gitpod.md#launch-ona-in-gitlab), if you
-  need a fully-featured environment to both edit files, and run tests afterward. Ona
+- [Edit changes in Gitpod](../../../integration/gitpod.md#launch-gitpod-in-gitlab), if you
+  need a fully-featured environment to both edit files, and run tests afterward. Gitpod
   supports running the GitLab Development Kit (GDK).
-  To use Ona, you must enable Ona in your user account.
+  To use Gitpod, you must enable Gitpod in your user account.
 - [Push changes from the command line](../../../topics/git/commands.md), if you are
   familiar with Git and the command line.
 
@@ -384,7 +383,7 @@ continue the discussion.
 
 ### Expand all threads
 
-GitLab shows the number of open threads in the upper-right corner of a
+GitLab shows the number of open threads in the top right corner of a
 merge request. This merge request has three open threads:
 
 ![A merge request with three open threads, and the thread management options.](img/open_threads_v18_5.png)
@@ -393,7 +392,7 @@ To see all comments in the collapsed threads, expand the threads:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code** > **Merge requests** and find your merge request.
-1. In the merge request, in the upper right, find the **Open threads**
+1. In the merge request, in the top right, find the **Open threads**
    dropdown list, and select **Thread options** ({{< icon name="ellipsis_v" >}}).
 1. Select **Show all comments**.
 
@@ -427,7 +426,7 @@ create an issue to resolve them separately:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code** > **Merge requests** and find your merge request.
-1. In the merge request, in the upper right, find the **Open threads**
+1. In the merge request, in the top right, find the **Open threads**
    dropdown list, and select **Thread options** ({{< icon name="ellipsis_v" >}}).
 1. Select **Resolve all with new issue**.
 1. Fill out the fields in the new issue, and select **Create issue**.
@@ -487,7 +486,7 @@ For more information, see the history.
 
 {{< /alert >}}
 
-Enabling this feature flag moves the notifications and to-do item buttons to the upper-right corner of the page.
+Enabling this feature flag moves the notifications and to-do item buttons to the upper right corner of the page.
 
 - On merge requests, these buttons are shown to the far right of the tabs.
 - On issues, incidents, and epics, these buttons are shown at the top of the right sidebar.

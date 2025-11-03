@@ -31,7 +31,7 @@ module Import
         end
 
         def ghost_user_id
-          @source_user_mapper.ghost_user.id
+          Users::Internal.ghost.id
         end
         strong_memoize_attr :ghost_user_id
       end
