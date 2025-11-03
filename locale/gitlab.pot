@@ -2476,12 +2476,6 @@ msgstr ""
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr ""
 
-msgid "AICatalog| Agent"
-msgstr ""
-
-msgid "AICatalog| Draft node"
-msgstr ""
-
 msgid "AICatalog|A private %{itemType}:"
 msgstr ""
 
@@ -2528,9 +2522,6 @@ msgid "AICatalog|Agents"
 msgstr ""
 
 msgid "AICatalog|Allows %{itemType} to be enabled in projects."
-msgstr ""
-
-msgid "AICatalog|Always use latest version"
 msgstr ""
 
 msgid "AICatalog|Anyone can see your prompts and settings. Don't include sensitive data or reference internal systems."
@@ -2647,9 +2638,6 @@ msgstr ""
 msgid "AICatalog|Delete flow"
 msgstr ""
 
-msgid "AICatalog|Delete node"
-msgstr ""
-
 msgid "AICatalog|Description"
 msgstr ""
 
@@ -2710,9 +2698,6 @@ msgstr ""
 msgid "AICatalog|Failed to delete flow. %{error}"
 msgstr ""
 
-msgid "AICatalog|Failed to load group flows"
-msgstr ""
-
 msgid "AICatalog|Failed to remove agent. %{error}"
 msgstr ""
 
@@ -2720,9 +2705,6 @@ msgid "AICatalog|Failed to remove flow. %{error}"
 msgstr ""
 
 msgid "AICatalog|Flow"
-msgstr ""
-
-msgid "AICatalog|Flow ID: %{id}"
 msgstr ""
 
 msgid "AICatalog|Flow configuration"
@@ -2738,15 +2720,6 @@ msgid "AICatalog|Flow does not exist"
 msgstr ""
 
 msgid "AICatalog|Flow enabled in %{name}."
-msgstr ""
-
-msgid "AICatalog|Flow is required."
-msgstr ""
-
-msgid "AICatalog|Flow node"
-msgstr ""
-
-msgid "AICatalog|Flow nodes"
 msgstr ""
 
 msgid "AICatalog|Flow not found."
@@ -2800,9 +2773,6 @@ msgstr ""
 msgid "AICatalog|New flow"
 msgstr ""
 
-msgid "AICatalog|Nodes run sequentially."
-msgstr ""
-
 msgid "AICatalog|Only flows enabled in your group will be shown here."
 msgstr ""
 
@@ -2810,9 +2780,6 @@ msgid "AICatalog|Only members of this project can view this agent. This agent ca
 msgstr ""
 
 msgid "AICatalog|Only members of this project can view this flow. This flow can't be shared with other projects."
-msgstr ""
-
-msgid "AICatalog|Only public agents can be used in public flows."
 msgstr ""
 
 msgid "AICatalog|Open source projects."
@@ -2827,7 +2794,7 @@ msgstr ""
 msgid "AICatalog|Project is required."
 msgstr ""
 
-msgid "AICatalog|Project members will be able to use this %{itemType}."
+msgid "AICatalog|Project members will be able to run this %{itemType}."
 msgstr ""
 
 msgid "AICatalog|Project-specific automation."
@@ -2854,16 +2821,10 @@ msgstr ""
 msgid "AICatalog|Search and select tools for this agent."
 msgstr ""
 
-msgid "AICatalog|Select a flow"
-msgstr ""
-
 msgid "AICatalog|Select a project for your AI agent to be associated with."
 msgstr ""
 
 msgid "AICatalog|Select a project for your AI flow to be associated with."
-msgstr ""
-
-msgid "AICatalog|Select agent"
 msgstr ""
 
 msgid "AICatalog|Select the type of your flow."
@@ -2941,9 +2902,6 @@ msgstr ""
 msgid "AICatalog|Use flows in your %{namespaceType}."
 msgstr ""
 
-msgid "AICatalog|Version"
-msgstr ""
-
 msgid "AICatalog|Visibility"
 msgstr ""
 
@@ -2960,12 +2918,6 @@ msgid "AICatalog|agent"
 msgstr ""
 
 msgid "AICatalog|agents"
-msgstr ""
-
-msgid "AICatalog|can be set only for project consumers"
-msgstr ""
-
-msgid "AICatalog|can be set only for top-level group consumers"
 msgstr ""
 
 msgid "AICatalog|cannot be changed as it has been released"
@@ -2987,15 +2939,6 @@ msgid "AICatalog|flows"
 msgstr ""
 
 msgid "AICatalog|is private to another project"
-msgstr ""
-
-msgid "AICatalog|must be a service account"
-msgstr ""
-
-msgid "AICatalog|must be provisioned by the group"
-msgstr ""
-
-msgid "AICatalog|must belong to this project's top-level group"
 msgstr ""
 
 msgid "AICatalog|must have at least one node"
@@ -54766,9 +54709,6 @@ msgstr ""
 msgid "Reopens this %{quick_action_target}."
 msgstr ""
 
-msgid "Reorder"
-msgstr ""
-
 msgid "Replace"
 msgstr ""
 
@@ -76020,9 +75960,6 @@ msgid "WorkItem|Start from a default configuration"
 msgstr ""
 
 msgid "WorkItem|Starting statuses"
-msgstr ""
-
-msgid "WorkItem|Status"
 msgstr ""
 
 msgid "WorkItem|Status name is too long. Use maximum 32 characters."
