@@ -2710,6 +2710,9 @@ msgstr ""
 msgid "AICatalog|Failed to delete flow. %{error}"
 msgstr ""
 
+msgid "AICatalog|Failed to load group flows"
+msgstr ""
+
 msgid "AICatalog|Failed to remove agent. %{error}"
 msgstr ""
 
@@ -2717,6 +2720,9 @@ msgid "AICatalog|Failed to remove flow. %{error}"
 msgstr ""
 
 msgid "AICatalog|Flow"
+msgstr ""
+
+msgid "AICatalog|Flow ID: %{id}"
 msgstr ""
 
 msgid "AICatalog|Flow configuration"
@@ -2732,6 +2738,9 @@ msgid "AICatalog|Flow does not exist"
 msgstr ""
 
 msgid "AICatalog|Flow enabled in %{name}."
+msgstr ""
+
+msgid "AICatalog|Flow is required."
 msgstr ""
 
 msgid "AICatalog|Flow node"
@@ -2818,7 +2827,7 @@ msgstr ""
 msgid "AICatalog|Project is required."
 msgstr ""
 
-msgid "AICatalog|Project members will be able to run this %{itemType}."
+msgid "AICatalog|Project members will be able to use this %{itemType}."
 msgstr ""
 
 msgid "AICatalog|Project-specific automation."
@@ -2843,6 +2852,9 @@ msgid "AICatalog|Save changes"
 msgstr ""
 
 msgid "AICatalog|Search and select tools for this agent."
+msgstr ""
+
+msgid "AICatalog|Select a flow"
 msgstr ""
 
 msgid "AICatalog|Select a project for your AI agent to be associated with."
@@ -2950,6 +2962,12 @@ msgstr ""
 msgid "AICatalog|agents"
 msgstr ""
 
+msgid "AICatalog|can be set only for project consumers"
+msgstr ""
+
+msgid "AICatalog|can be set only for top-level group consumers"
+msgstr ""
+
 msgid "AICatalog|cannot be changed as it has been released"
 msgstr ""
 
@@ -2969,6 +2987,15 @@ msgid "AICatalog|flows"
 msgstr ""
 
 msgid "AICatalog|is private to another project"
+msgstr ""
+
+msgid "AICatalog|must be a service account"
+msgstr ""
+
+msgid "AICatalog|must be provisioned by the group"
+msgstr ""
+
+msgid "AICatalog|must belong to this project's top-level group"
 msgstr ""
 
 msgid "AICatalog|must have at least one node"
@@ -24339,12 +24366,6 @@ msgstr ""
 msgid "Disable fetching cloud alerts if this GitLab instance is isolated from the public internet, or does not use observe.gitlab.com for Observability features."
 msgstr ""
 
-msgid "Disable for this project"
-msgstr ""
-
-msgid "Disable group runners"
-msgstr ""
-
 msgid "Disable inviting new members to group or project by group/project owners or project maintainers"
 msgstr ""
 
@@ -26165,12 +26186,6 @@ msgid "Enable email notification"
 msgstr ""
 
 msgid "Enable feature to choose access level"
-msgstr ""
-
-msgid "Enable for this project"
-msgstr ""
-
-msgid "Enable group runners"
 msgstr ""
 
 msgid "Enable header and footer in emails"
@@ -32113,9 +32128,6 @@ msgid "Group project URLs are prefixed with the group namespace"
 msgstr ""
 
 msgid "Group requires separate account"
-msgstr ""
-
-msgid "Group runners can be managed with the %{link}."
 msgstr ""
 
 msgid "Group variables (inherited)"
@@ -46525,9 +46537,6 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-msgid "Other available runners"
-msgstr ""
-
 msgid "Other information"
 msgstr ""
 
@@ -55724,9 +55733,6 @@ msgstr ""
 msgid "Runner"
 msgstr ""
 
-msgid "Runner API"
-msgstr ""
-
 msgid "Runner tokens"
 msgstr ""
 
@@ -55784,9 +55790,6 @@ msgid "Runners|%{linkStart}View available zones%{linkEnd}. Must have the format 
 msgstr ""
 
 msgid "Runners|%{linkStart}Where's my project ID?%{linkEnd} Can be 6 to 30 lowercase letters, digits, or hyphens. Must start with a letter and end with a letter or number. Example: %{example}."
-msgstr ""
-
-msgid "Runners|%{link_start}These runners%{link_end} are available to all groups and projects."
 msgstr ""
 
 msgid "Runners|%{percentage} spot."
@@ -56152,9 +56155,6 @@ msgstr ""
 msgid "Runners|Group area › Runners"
 msgstr ""
 
-msgid "Runners|Group runners"
-msgstr ""
-
 msgid "Runners|Group runners are turned off"
 msgstr ""
 
@@ -56198,9 +56198,6 @@ msgid "Runners|Install the %{gcloudLinkStart}Google Cloud CLI%{gcloudLinkEnd} an
 msgstr ""
 
 msgid "Runners|Instance"
-msgstr ""
-
-msgid "Runners|Instance runners"
 msgstr ""
 
 msgid "Runners|Instance runners are disabled in the group settings."
@@ -56459,9 +56456,6 @@ msgstr ""
 msgid "Runners|Platform"
 msgstr ""
 
-msgid "Runners|Please contact an admin to create runners."
-msgstr ""
-
 msgid "Runners|Project"
 msgstr ""
 
@@ -56469,9 +56463,6 @@ msgid "Runners|Project ID is required."
 msgstr ""
 
 msgid "Runners|Project ID must have the right format."
-msgstr ""
-
-msgid "Runners|Project runners"
 msgstr ""
 
 msgid "Runners|Project › CI/CD Settings › Runners"
@@ -56792,9 +56783,6 @@ msgid "Runners|There are no recent runner failures for your instance runners. Er
 msgstr ""
 
 msgid "Runners|There are no runners running jobs right now. Active runners will populate here as they pick up jobs."
-msgstr ""
-
-msgid "Runners|These runners are assigned to this project."
 msgstr ""
 
 msgid "Runners|These setup instructions use your specifications and follow the best practices for performance and security."
@@ -67314,9 +67302,6 @@ msgstr ""
 msgid "This Cron pattern is invalid"
 msgstr ""
 
-msgid "This GitLab instance does not provide any instance runners yet. Administrators can register instance runners in the admin area."
-msgstr ""
-
 msgid "This PDF is too large to display. Please download to view."
 msgstr ""
 
@@ -67869,9 +67854,6 @@ msgid "This project cannot be %{visibilityLevel} because the visibility of %{ope
 msgstr ""
 
 msgid "This project cannot be %{visibilityLevel} because the visibility of %{openShowLink}%{name}%{closeShowLink} is %{visibility}. To make this project %{visibilityLevel}, you must first %{openEditLink}change the visibility%{closeEditLink} of the parent group."
-msgstr ""
-
-msgid "This project does not belong to a group and cannot make use of group runners."
 msgstr ""
 
 msgid "This project does not have %{service_desk_link_start}Service Desk%{service_desk_link_end} enabled, so the user who created the issue will no longer receive email notifications about new activity."
@@ -75995,6 +75977,9 @@ msgstr ""
 msgid "WorkItem|Starting statuses"
 msgstr ""
 
+msgid "WorkItem|Status"
+msgstr ""
+
 msgid "WorkItem|Status name is too long. Use maximum 32 characters."
 msgstr ""
 
@@ -78967,9 +78952,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "finding is not found or is already attached to a vulnerability"
-msgstr ""
-
-msgid "for this project"
 msgstr ""
 
 msgid "fork"
