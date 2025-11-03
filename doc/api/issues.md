@@ -13,13 +13,14 @@ title: Issues API
 
 {{< /details >}}
 
-Use this API to manage [issues](../user/project/issues/_index.md). You can:
+Use the Issues API to programmatically read and manage [GitLab issues](../user/project/issues/_index.md).
+The Issues API:
 
-- Create, update, and delete issues.
-- Manage issue metadata, like assignees, labels, milestones, and time tracking.
-- Cross-reference issues and merge requests.
-- Track issue movement and promotion between projects and epics.
-- Control access and visibility with authorization checks.
+- Creates, updates, and deletes issues across projects and groups.
+- Manages issue metadata like assignees, labels, milestones, and time tracking.
+- Supports cross-referencing between issues and merge requests.
+- Tracks issue movement and promotion between projects and epics.
+- Controls access and visibility through authorization checks.
 
 If a user is not a member of a private project, a `GET`
 request on that project results in a `404` status code.

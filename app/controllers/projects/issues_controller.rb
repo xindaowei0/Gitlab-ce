@@ -243,7 +243,7 @@ class Projects::IssuesController < Projects::ApplicationController
   end
 
   def create_merge_request
-    Labkit::UserExperienceSli.start(:create_merge_request)
+    Labkit::CoveredExperience.start(:create_merge_request)
 
     create_params = params.slice(:branch_name, :ref).merge(issue_iid: issue.iid)
     create_params[:target_project_id] = params[:target_project_id]
@@ -482,12 +482,8 @@ class Projects::IssuesController < Projects::ApplicationController
   def redirect_index_to_work_items
     return unless index_html_request? && project&.work_items_consolidated_list_enabled?
 
-    redirect_to project_work_items_path(project, params: work_items_redirect_params(request.query_parameters))
-  end
-
-  # Overridden in EE
-  def work_items_redirect_params(params)
-    params.except("type").merge('type[]' => 'issue')
+    params = request.query_parameters.except("type").merge('type[]' => 'issue')
+    redirect_to project_work_items_path(project, params: params)
   end
 
   def require_incident_for_incident_routes
