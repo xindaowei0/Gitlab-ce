@@ -300,7 +300,9 @@ describe('Global Search Store Actions', () => {
 
           expect(setUrlParams).toHaveBeenCalledWith(
             { ...state.query },
-            { url: window.location.href, clearParams: true, railsArraySyntax: true },
+            window.location.href,
+            true,
+            true,
           );
 
           expect(updateHistory).toHaveBeenCalledWith({
@@ -444,7 +446,8 @@ describe('Global Search Store Actions', () => {
           page: null,
           ...resetParams,
         },
-        { clearParams: true },
+        undefined,
+        true,
       );
       expect(urlUtils.visitUrl).toHaveBeenCalled();
     });
@@ -586,9 +589,10 @@ describe('Global Search Store Actions', () => {
 
       await actions.fetchSidebarCount({ commit, state });
 
-      expect(urlUtils.setUrlParams).toHaveBeenCalledWith(expect.objectContaining({ search: '*' }), {
-        url: expect.anything(),
-      });
+      expect(urlUtils.setUrlParams).toHaveBeenCalledWith(
+        expect.objectContaining({ search: '*' }),
+        expect.anything(),
+      );
     });
   });
 

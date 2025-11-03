@@ -119,9 +119,9 @@ module Ci
       when ALLOWED_SCOPES[:FINISHED]
         items.finished
       when ALLOWED_SCOPES[:BRANCHES]
-        pipelines_for_refs(items.no_tag, branches)
+        pipelines_for_refs(items, branches)
       when ALLOWED_SCOPES[:TAGS]
-        pipelines_for_refs(items.tag, tags)
+        pipelines_for_refs(items, tags)
       else
         items
       end
