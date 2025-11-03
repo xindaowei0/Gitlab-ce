@@ -93,14 +93,14 @@ func removeGitalyRepository(_ *testing.T, apiResponse *api.Response) error {
 	}
 
 	// Remove the repository if it already exists, for consistency
-	if _, removeRepoErr := repository.RemoveRepository(ctx, &gitalypb.RemoveRepositoryRequest{
+	if _, removeRepoErr := repository.RepositoryServiceClient.RemoveRepository(ctx, &gitalypb.RemoveRepositoryRequest{
 		Repository: &gitalypb.Repository{
 			StorageName:  apiResponse.Repository.StorageName,
 			RelativePath: apiResponse.Repository.RelativePath,
 		},
 	}); removeRepoErr != nil {
 		status, ok := status.FromError(removeRepoErr)
-		if !ok || status.Code() != codes.NotFound || (status.Message() != "repository does not exist" && status.Message() != "repository not found") {
+		if !ok || !(status.Code() == codes.NotFound && (status.Message() == "repository does not exist" || status.Message() == "repository not found")) {
 			return fmt.Errorf("remove repository: %w", removeRepoErr)
 		}
 
@@ -117,14 +117,14 @@ func ensureGitalyRepository(_ *testing.T, apiResponse *api.Response) error {
 	}
 
 	// Remove the repository if it already exists, for consistency
-	if _, removeRepoErr := repository.RemoveRepository(ctx, &gitalypb.RemoveRepositoryRequest{
+	if _, removeRepoErr := repository.RepositoryServiceClient.RemoveRepository(ctx, &gitalypb.RemoveRepositoryRequest{
 		Repository: &gitalypb.Repository{
 			StorageName:  apiResponse.Repository.StorageName,
 			RelativePath: apiResponse.Repository.RelativePath,
 		},
 	}); removeRepoErr != nil {
 		status, ok := status.FromError(removeRepoErr)
-		if !ok || status.Code() != codes.NotFound || (status.Message() != "repository does not exist" && status.Message() != "repository not found") {
+		if !ok || !(status.Code() == codes.NotFound && (status.Message() == "repository does not exist" || status.Message() == "repository not found")) {
 			return fmt.Errorf("remove repository: %w", removeRepoErr)
 		}
 

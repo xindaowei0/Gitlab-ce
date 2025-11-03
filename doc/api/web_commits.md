@@ -18,7 +18,7 @@ title: Web Commits API
 
 {{< /history >}}
 
-Use this API to retrieve information about [web commits](../user/project/repository/web_editor.md).
+Use this API to retrieve information about commits created with the Web UI.
 
 ## Get public signing key
 
@@ -38,8 +38,7 @@ response attributes:
 Example request:
 
 ```shell
-curl --request GET \
-  --url "https://gitlab.example.com/api/v4/web_commits/public_key"
+curl --url "https://gitlab.example.com/api/v4/web_commits/public_key"
 ```
 
 Example response:

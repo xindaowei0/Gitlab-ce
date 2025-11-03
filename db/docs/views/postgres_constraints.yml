@@ -1,6 +1,6 @@
 ---
 view_name: postgres_constraints
-description: List database constraints with their properties
+description: TODO
 classes:
 - Gitlab::Database::PostgresConstraint
 feature_categories:

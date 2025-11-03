@@ -63,7 +63,7 @@ Prerequisites:
 
 To install the GitLab for Jira Cloud app:
 
-1. In Jira, on the top bar, select **Apps** > **Explore more apps** and search for `GitLab for Jira Cloud`.
+1. In Jira, on the top bar, select **Apps > Explore more apps** and search for `GitLab for Jira Cloud`.
 1. Select **GitLab for Jira Cloud**, then select **Get it now**.
 
 Alternatively, [get the app directly from the Atlassian Marketplace](https://marketplace.atlassian.com/apps/1221011/gitlab-com-for-jira-cloud?tab=overview&hosting=cloud).
@@ -133,13 +133,6 @@ To configure the GitLab for Jira Cloud app:
    must first sign in to GitLab with their group's single sign-on URL.
 
    {{< /alert >}}
-   {{< alert type="note" >}}
-
-   GitLab requires you to sign in to link groups, but does not tie the configuration to a
-   specific user. The GitLab instance receives a token from Jira that is used to update information in Jira.
-   For more information, see [GitLab access to Jira](#gitlab-access-to-jira).
-
-   {{< /alert >}}
 
 1. Select **Authorize**. A list of groups is now visible.
 1. Select **Link groups**.
@@ -184,13 +177,13 @@ and not through the GitLab integrations form or API.
 
 In Jira Service Management:
 
-1. In your service project, go to **Project settings** > **Change management**.
-1. Select **Connect Pipeline** > **GitLab**, then copy the **Service ID** at the end of the setup flow.
+1. In your service project, go to **Project settings > Change management**.
+1. Select **Connect Pipeline > GitLab**, then copy the **Service ID** at the end of the setup flow.
 
 In GitLab:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **GitLab for Jira Cloud app**. If the integration is disabled, first [link a GitLab group](#configure-the-gitlab-for-jira-cloud-app)
    which enables the GitLab for Jira Cloud app integration for the group, its subgroups, and projects.
 1. In the **Service ID** field, enter the service ID that you want to map into this project. To use multiple service IDs,
@@ -247,7 +240,7 @@ To enable deployment gating:
 - In GitLab:
 
   1. On the left sidebar, select **Search or go to** and find your project.
-  1. Select **Settings** > **Integrations**.
+  1. Select **Settings > Integrations**.
   1. Select **GitLab for Jira Cloud app**.
   1. Under **Deployment gating**, select the **Enable deployment gating** checkbox.
   1. In the **Environment tiers** text box, enter the names of the environments you want to enable deployment gating for.
@@ -265,7 +258,7 @@ To enable deployment gating:
 To add the service account to your protected environments in GitLab:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Protected environments** and select **Protect an environment**.
 1. From the **Select environment** dropdown list, select an environment to protect (for example, **staging**).
 1. From the **Allowed to deploy** dropdown list, select who can deploy to this environment (for example, **Developers + Maintainers**).
@@ -380,8 +373,8 @@ In Bitbucket:
 In Jira:
 
 1. In **Projects**, select your project.
-1. Select **Development** > **Code**.
-1. Select **Connect Bitbucket** > **Link Bitbucket Cloud workspace**.
+1. Select **Development > Code**.
+1. Select **Connect Bitbucket > Link Bitbucket Cloud workspace**.
 1. Select the workspace you created in Bitbucket.
 1. Select **Grant access**.
 

@@ -496,7 +496,10 @@ export default {
     },
 
     showStickyHeader() {
-      this.isStickyHeaderShowing = true;
+      // only if scrolled under the issue's title
+      if (this.$refs.title.$el.offsetTop < window.pageYOffset) {
+        this.isStickyHeaderShowing = true;
+      }
 
       document.body.classList?.add(STICKY_HEADER_VISIBLE_CLASS);
     },
@@ -603,7 +606,6 @@ export default {
 
       <component
         :is="descriptionComponent"
-        data-testid="tabs"
         :issue-id="issueId"
         :issue-iid="issueIid"
         :can-update="canUpdate"

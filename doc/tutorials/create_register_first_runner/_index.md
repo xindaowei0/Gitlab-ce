@@ -1,6 +1,6 @@
 ---
 stage: Verify
-group: Runner Core
+group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 'Tutorial: Create, register, and run your own project runner'
 ---
@@ -28,7 +28,7 @@ configuration:
 
 ## Before you begin
 
-Before you can create, register, and run a runner, you must [install GitLab Runner](https://docs.gitlab.com/runner/install/) on a local computer.
+Before you can create, register, and run a runner,  [GitLab Runner](https://docs.gitlab.com/runner/install/) must be installed on a local computer.
 
 ## Create a blank project
 
@@ -87,7 +87,7 @@ to GitLab so that it can pick up jobs from the project pipeline.
 To create a project runner:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand the **Runners** section.
 1. Select **New project runner**.
 1. Select your operating system.
@@ -108,8 +108,8 @@ To create a project runner:
 
 ### Check the runner configuration file
 
-After you register the runner, the configuration and runner authentication token is saved to your `config.toml`.
-The runner uses the token to authenticate with GitLab when picking up jobs from the job queue.
+After you register the runner, the configuration and runner authentication token is saved to your `config.toml`. The runner uses the
+token to authenticate with GitLab when picking up jobs from the job queue.
 
 You can use the `config.toml` to
 define more [advanced runner configurations](https://docs.gitlab.com/runner/configuration/advanced-configuration.html).
@@ -132,7 +132,7 @@ Here's what your `config.toml` should look like after you register and start the
 Next, trigger a pipeline in your project so you can view your runner execute a job.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build** > **Pipelines**.
+1. Select **Build > Pipelines**.
 1. Select **New pipeline**.
 1. Select a job to view the job log. The output should look similar to this example, which shows
    your runner successfully executing the job:

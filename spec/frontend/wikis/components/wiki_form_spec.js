@@ -152,6 +152,7 @@ describe('WikiForm', () => {
         renderMarkdownPath: pageInfoPersisted.markdownPreviewPath,
         uploadsPath: pageInfoPersisted.uploadsPath,
         autofocus: pageInfoPersisted.persisted,
+        markdownDocsPath: pageInfoPersisted.markdownHelpPath,
       }),
     );
 
@@ -349,7 +350,9 @@ describe('WikiForm', () => {
   it('shows correct link for wiki specific markdown docs', () => {
     createWrapper({ mountFn: mount });
 
-    expect(findMarkdownHelpLink().attributes().href).toBe('/help/user/project/wiki/markdown#links');
+    expect(findMarkdownHelpLink().attributes().href).toBe(
+      '/help/user/markdown#wiki-specific-markdown',
+    );
   });
 
   describe('when wiki content is updated', () => {

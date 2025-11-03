@@ -8,11 +8,11 @@ import YourWorkProjectsApp from './components/app.vue';
 
 Vue.use(VueRouter);
 
-export const createRouter = (basePath) => {
+export const createRouter = () => {
   const router = new VueRouter({
     routes,
     mode: 'history',
-    base: basePath,
+    base: gon.relative_url_root || '/',
   });
 
   return router;
@@ -27,9 +27,7 @@ export const initYourWorkProjects = () => {
     dataset: { appData },
   } = el;
 
-  const { initialSort, programmingLanguages, basePath } = convertObjectPropsToCamelCase(
-    JSON.parse(appData),
-  );
+  const { initialSort, programmingLanguages } = convertObjectPropsToCamelCase(JSON.parse(appData));
 
   const apolloProvider = new VueApollo({
     defaultClient: createDefaultClient(),
@@ -37,7 +35,7 @@ export const initYourWorkProjects = () => {
 
   return new Vue({
     el,
-    router: createRouter(basePath),
+    router: createRouter(),
     apolloProvider,
     name: 'YourWorkProjectsRoot',
     render(createElement) {

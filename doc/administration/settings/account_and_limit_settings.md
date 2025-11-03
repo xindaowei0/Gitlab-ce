@@ -207,7 +207,7 @@ When the session duration is met, the session ends and the user is signed out ev
 - The user is still actively using the session.
 - The user selected [remember me](#configure-the-remember-me-option) during sign in.
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Select the **Expire session from creation date** checkbox.
@@ -410,7 +410,6 @@ to detect these tokens.
 
 Custom token prefixes apply only to the following tokens:
 
-- [CI/CD Job Tokens](../../security/tokens/_index.md#cicd-job-tokens)
 - [Cluster agent tokens](../../security/tokens/_index.md#gitlab-cluster-agent-tokens)
 - [Deploy tokens](../../user/project/deploy_tokens/_index.md)
 - [Feature flags client tokens](../../operations/feature_flags.md#get-access-credentials)
@@ -418,7 +417,6 @@ Custom token prefixes apply only to the following tokens:
 - [Incoming email tokens](../../security/tokens/_index.md#incoming-email-token)
 - [OAuth application secrets](../../integration/oauth_provider.md)
 - [Pipeline trigger tokens](../../ci/triggers/_index.md#create-a-pipeline-trigger-token)
-- [Runner authentication tokens](../../security/tokens/_index.md#runner-authentication-tokens)
 
 Prerequisites:
 
@@ -603,7 +601,7 @@ credentials flow to authorize themselves without client credentials.
 
 To turn this setting on or off:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, under **Settings**, select **Admin area**.
 1. Select **OAuth**.
 1. Select **OAuth authorizations**.
 1. Select or clear the **Allow user to use resource owner password credentials flow without OAuth client credentials** checkbox.
