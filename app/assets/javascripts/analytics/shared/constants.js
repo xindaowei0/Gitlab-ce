@@ -292,7 +292,7 @@ export const VALUE_STREAM_METRIC_TILE_METADATA = {
     unit: UNITS.COUNT,
     description: s__('ValueStreamAnalytics|Total number of deploys to production.'),
     groupLink: '-/analytics/productivity_analytics',
-    projectLink: '-/analytics/merge_request_analytics',
+    projectLink: '-/analytics/dashboards/merge_request_analytics',
     docsLink: helpPagePath('user/analytics/merge_request_analytics'),
   },
 };
@@ -359,9 +359,9 @@ export const VALUE_STREAM_METRIC_METADATA = {
   [MERGE_REQUEST_METRICS.THROUGHPUT]: {
     description: s__('ValueStreamAnalytics|Number of merge requests merged by month.'),
     groupLink: '-/analytics/productivity_analytics',
-    projectLink: `-/analytics/merge_request_analytics?start_date=${formatDateParam(
+    projectLink: `-/analytics/dashboards/merge_request_analytics?start_date=${formatDateParam(
       mrThroughputStartDate,
-    )}&end_date=${formatDateParam(startOfToday)}`,
+    )}&end_date=${formatDateParam(startOfToday)}&date_range_option=custom`,
     docsLink: helpPagePath('user/analytics/merge_request_analytics', {
       anchor: 'view-the-number-of-merge-requests-in-a-date-range',
     }),
@@ -371,7 +371,7 @@ export const VALUE_STREAM_METRIC_METADATA = {
       'ValueStreamAnalytics|Median time between merge request created and merge request merged.',
     ),
     groupLink: '-/analytics/productivity_analytics',
-    projectLink: '-/analytics/merge_request_analytics',
+    projectLink: '-/analytics/dashboards/merge_request_analytics',
     docsLink: helpPagePath('user/analytics/merge_request_analytics'),
   },
   [AI_METRICS.CODE_SUGGESTIONS_USAGE_RATE]: {

@@ -48,7 +48,7 @@ describe('MetricTile', () => {
       describe.each`
         isProjectNamespace | expectedURL
         ${false}           | ${'/groups/foo/-/analytics/productivity_analytics'}
-        ${true}            | ${'/foo/-/analytics/merge_request_analytics'}
+        ${true}            | ${'/foo/-/analytics/dashboards/merge_request_analytics'}
       `(
         'metric has links and isProjectNamespace=$isProjectNamespace',
         ({ isProjectNamespace, expectedURL }) => {
@@ -56,7 +56,7 @@ describe('MetricTile', () => {
             const metric = {
               ...defaultMetric,
               groupLink: '-/analytics/productivity_analytics',
-              projectLink: '-/analytics/merge_request_analytics',
+              projectLink: '-/analytics/dashboards/merge_request_analytics',
             };
 
             createComponent({ metric, isProjectNamespace });
