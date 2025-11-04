@@ -5,7 +5,10 @@ module Gitlab
     class Organization
       attr_reader :params, :user, :headers
 
-      HTTP_HEADER = 'X-GitLab-Organization-ID'
+      SUPPORTED_HEADERS = [
+        'X-GitLab-Organization-ID',
+        'X-Gitlab-Organization-Id' # grape transforms header names
+      ].freeze
 
       def initialize(params: {}, headers: nil, user: nil)
         @params = params
@@ -26,7 +29,12 @@ module Gitlab
       def from_headers
         return unless headers.respond_to?(:[])
 
-        header_organization_id = headers[HTTP_HEADER]
+        header_organization_id = nil
+        SUPPORTED_HEADERS.each do |header_name|
+          header_organization_id = headers[header_name]
+          break if header_organization_id
+        end
+
         return unless header_organization_id.to_i > 0
 
         ::Organizations::Organization.find_by_id(header_organization_id)
