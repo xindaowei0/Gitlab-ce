@@ -178,7 +178,7 @@ This missing configuration might be because of either of the following:
 
 To check if GitLab Duo was configured correctly:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Self-hosted models**
 1. Expand **AI-native features**.
 1. Under **Features**, check that **Code Suggestions** and **Code generation** are set to **Self-hosted model**.
@@ -191,7 +191,7 @@ To check that the AI gateway URL is correct, run the following on the GitLab Rai
 Ai::Setting.instance.ai_gateway_url == "<your-ai-gateway-instance-url>"
 ```
 
-If the AI gateway is not set up, [configure your GitLab instance to access the AI gateway](configure_duo_features.md#configure-access-to-the-local-ai-gateway).
+If the AI gateway is not set up, [configure your GitLab instance to access the AI gateway](configure_duo_features.md#configure-your-gitlab-instance-to-access-the-ai-gateway).
 
 ## Validate the GitLab Duo Agent Platform service URL
 

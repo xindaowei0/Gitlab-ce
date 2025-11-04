@@ -125,23 +125,9 @@ describe('CreateWorkItemModal', () => {
     createComponent();
 
     await waitForPromises();
-    const workItem = { webUrl: '/full-path/-/issues/22' };
-    findForm().vm.$emit('workItemCreated', {
-      webUrl: '/',
-      workItem,
-      workItemType: { name: 'Epic' },
-    });
+    findForm().vm.$emit('workItemCreated', { webUrl: '/', workItemType: { name: 'Epic' } });
 
-    expect(showToast).toHaveBeenCalledWith(
-      'Epic created',
-      expect.objectContaining({
-        action: {
-          text: 'View details',
-          onClick: expect.any(Function),
-          href: workItem.webUrl,
-        },
-      }),
-    );
+    expect(showToast).toHaveBeenCalledWith('Epic created', expect.any(Object));
   });
 
   describe('default trigger', () => {
@@ -282,7 +268,7 @@ describe('CreateWorkItemModal', () => {
 
       findForm().vm.$emit('changeType', WORK_ITEM_TYPE_NAME_KEY_RESULT);
       await nextTick();
-      findForm().vm.$emit('workItemCreated', { webUrl: '/', workItem: {} });
+      findForm().vm.$emit('workItemCreated', { webUrl: '/' });
 
       expect(wrapper.find('h2').text()).toBe('New key result');
       expect(findTrigger().text()).toBe('New key result');

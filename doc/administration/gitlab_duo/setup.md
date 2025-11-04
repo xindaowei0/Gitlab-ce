@@ -86,9 +86,9 @@ Prerequisites:
 
 To run a health check:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **GitLab Duo**.
-1. In the upper-right corner, select **Run health check**.
+1. On the upper-right corner, select **Run health check**.
 1. Optional. In GitLab 17.5 and later, after the health check is complete, you can select **Download report** to save a detailed report of the health check results.
 
 These tests are performed:
@@ -112,3 +112,11 @@ If you want to host your own language models or AI gateway:
   This option provides full control over your data and security.
 - Use a [hybrid configuration](../../administration/gitlab_duo_self_hosted/_index.md#hybrid-ai-gateway-and-model-configuration),
   where you host your own AI gateway and models for some features, but configure other features to use the GitLab AI gateway and vendor models.
+
+## Hide sidebar widget that shows GitLab Duo Core availability
+
+On the left sidebar, near the bottom, a widget shows the availability of GitLab Duo
+Core.
+To hide this widget, disable the `duo_agent_platform_widget_self_managed` feature flag.
+
+![A widget that shows the availability of GitLab Duo Core](img/widget_v18_5.png)

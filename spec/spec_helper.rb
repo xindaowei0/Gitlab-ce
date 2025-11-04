@@ -39,10 +39,16 @@ require 'axe-rspec'
 
 require 'gitlab/rspec_flaky'
 
-rspec_profiling_is_configured = ENV['RSPEC_PROFILING_POSTGRES_URL'].present? || ENV['RSPEC_PROFILING']
-branch_can_be_profiled = ENV['CI_COMMIT_REF_NAME'] == 'master' || ENV['CI_COMMIT_REF_NAME']&.include?('rspec-profile')
+rspec_profiling_is_configured =
+  ENV['RSPEC_PROFILING_POSTGRES_URL'].present? ||
+  ENV['RSPEC_PROFILING']
+branch_can_be_profiled =
+  (ENV['CI_COMMIT_REF_NAME'] == 'master' ||
+    ENV['CI_COMMIT_REF_NAME']&.include?('rspec-profile'))
 
-require 'rspec_profiling/rspec' if rspec_profiling_is_configured && (!ENV.key?('CI') || branch_can_be_profiled)
+if rspec_profiling_is_configured && (!ENV.key?('CI') || branch_can_be_profiled)
+  require 'rspec_profiling/rspec'
+end
 
 Rainbow.enabled = false
 
@@ -357,6 +363,22 @@ RSpec.configure do |config|
       # Opting out of Organizations is the exception.
       stub_feature_flags(opt_out_organizations: false)
 
+      # The `use_user_group_member_roles` feature flag controls whether member role preloaders
+      # fetch data from the `user_group_member_roles` table instead of using the
+      # existing query to fetch a user's custom permissions in groups/projects.
+      #
+      # When enabled:
+      #   - Preloaders::UserMemberRolesIn*Preloader modules use the `user_group_member_roles` table
+      #   - This table is populated by Authz::UserGroupMemberRoles::UpdateFor*GroupService when
+      #     users are assigned member roles
+      #
+      # When disabled:
+      #   - The preloaders fall back to their original query implementation
+      #
+      # For testing consistency, we default to the original query implementation in specs
+      # until the new implementation is fully validated and the feature flag is removed.
+      stub_feature_flags(use_user_group_member_roles: false)
+
       # Enabled only when debugging
       stub_feature_flags(track_struct_event_logger: false)
 
@@ -366,15 +388,6 @@ RSpec.configure do |config|
       # Using the new indexes causes many specs to fail on the group issues list when joining on project in the finder
       # Default to false, since switching the finders over is still a WIP
       stub_feature_flags(use_namespace_id_for_issue_and_work_item_finders: false)
-
-      # AutoFlow is disabled by default to prevent timing-dependent test failures.
-      # Enable explicitly in tests that need it.
-      stub_feature_flags(autoflow_enabled: false)
-
-      # Short lived feature flag to enable user-based rollout to internal users before main feature flag
-      # `work_item_planning_view` is rolled out. `work_item_planning_view` is disabled for specific specs, so stubbing
-      # out `work_items_consolidated_list_user` is an easy work around.
-      stub_feature_flags(work_items_consolidated_list_user: false)
     else
       unstub_all_feature_flags
     end
@@ -587,20 +600,18 @@ RSpec.configure do |config|
     allow_any_instance_of(UserPreference).to receive(:text_editor_type).and_return(0) # not_set
   end
 
-  # Labkit::UserExperienceSli hooks
+  # Labkit::CoveredExperience hooks
   config.around do |example|
-    Labkit::UserExperienceSli.configure do |config|
+    Labkit::CoveredExperience.configure do |config|
       # Ignore logs by default in tests
       config.logger = Labkit::Logging::JsonLogger.new("/dev/null")
     end
 
     example.run
 
-    Labkit::UserExperienceSli::Current.reset
-    Labkit::UserExperienceSli.reset_configuration
+    Labkit::CoveredExperience::Current.reset
+    Labkit::CoveredExperience.reset_configuration
   end
-
-  config.backtrace_exclusion_patterns << %r{lib/gitlab/database}
 end
 
 # Disabled because it's causing N+1 queries.

@@ -381,7 +381,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  context 'with self or ancestor archived' do
+  context 'with archive_group feature flag' do
     let_it_be_with_reload(:group) { create(:group) }
     let_it_be_with_reload(:subgroup) { create(:group, parent: group) }
     let_it_be_with_reload(:group_project) { create(:project, :repository, group: group) }
@@ -416,12 +416,68 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
     end
 
-    context 'when parent group is archived' do
-      before do
-        group.archive
+    context 'when archive_group feature flag is enabled' do
+      context 'when parent group is archived' do
+        before do
+          group.archive
+        end
+
+        context 'project in parent group' do
+          let(:project) { group_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it_behaves_like 'archived project behavior'
+        end
+
+        context 'project in subgroup of parent group' do
+          let(:project) { subgroup_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it_behaves_like 'archived project behavior'
+        end
+
+        context 'project with no group' do
+          let(:project) { user_namespace_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it 'allows read and write operations' do
+            expect_allowed(:create_issue, :push_code, :create_merge_request_in)
+          end
+        end
       end
 
-      context 'project in parent group' do
+      context 'when ancestor group is archived' do
+        before do
+          subgroup.archive
+        end
+
+        context 'project in subgroup (with ancestor archived)' do
+          let(:project) { subgroup_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it_behaves_like 'archived project behavior'
+        end
+
+        context 'project in parent group (not archived)' do
+          let(:project) { group_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it 'allows read and write operations' do
+            expect_allowed(:create_issue, :push_code, :create_merge_request_in)
+          end
+        end
+      end
+
+      context 'when project itself is archived' do
+        before do
+          group_project.update!(archived: true)
+        end
+
         let(:project) { group_project }
 
         subject(:policy) { described_class.new(current_user, project) }
@@ -429,81 +485,59 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         it_behaves_like 'archived project behavior'
       end
 
-      context 'project in subgroup of parent group' do
-        let(:project) { subgroup_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it_behaves_like 'archived project behavior'
-      end
-
-      context 'project with no group' do
-        let(:project) { user_namespace_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it 'allows read and write operations' do
-          expect_allowed(:create_issue, :push_code, :create_merge_request_in)
+      context 'when both project and group are archived' do
+        before do
+          group.archive
+          group_project.update!(archived: true)
         end
-      end
-    end
 
-    context 'when ancestor group is archived' do
-      before do
-        subgroup.archive
-      end
-
-      context 'project in subgroup (with ancestor archived)' do
-        let(:project) { subgroup_project }
+        let(:project) { group_project }
 
         subject(:policy) { described_class.new(current_user, project) }
 
         it_behaves_like 'archived project behavior'
       end
 
-      context 'project in parent group (not archived)' do
+      context 'when neither project nor group is archived' do
         let(:project) { group_project }
 
         subject(:policy) { described_class.new(current_user, project) }
 
         it 'allows read and write operations' do
-          expect_allowed(:create_issue, :push_code, :create_merge_request_in)
+          expect_allowed(:create_issue, :push_code, :create_merge_request_in, :create_wiki)
         end
       end
     end
 
-    context 'when project itself is archived' do
+    context 'when archive_group feature flag is disabled' do
       before do
-        group_project.update!(archived: true)
+        stub_feature_flags(archive_group: false)
       end
 
-      let(:project) { group_project }
+      context 'when group is archived but project is not' do
+        before do
+          group.archive
+        end
 
-      subject(:policy) { described_class.new(current_user, project) }
+        let(:project) { group_project }
 
-      it_behaves_like 'archived project behavior'
-    end
+        subject(:policy) { described_class.new(current_user, project) }
 
-    context 'when both project and group are archived' do
-      before do
-        group.archive
-        group_project.update!(archived: true)
+        it 'ignores group archived status' do
+          expect_allowed(:create_issue, :push_code, :create_merge_request_in, :create_wiki)
+        end
       end
 
-      let(:project) { group_project }
+      context 'when project is archived' do
+        before do
+          group_project.update!(archived: true)
+        end
 
-      subject(:policy) { described_class.new(current_user, project) }
+        let(:project) { group_project }
 
-      it_behaves_like 'archived project behavior'
-    end
+        subject(:policy) { described_class.new(current_user, project) }
 
-    context 'when neither project nor group is archived' do
-      let(:project) { group_project }
-
-      subject(:policy) { described_class.new(current_user, project) }
-
-      it 'allows read and write operations' do
-        expect_allowed(:create_issue, :push_code, :create_merge_request_in, :create_wiki)
+        it_behaves_like 'archived project behavior'
       end
     end
   end
@@ -3712,6 +3746,12 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         end
       end
     end
+  end
+
+  describe 'read_namespace_catalog' do
+    let(:current_user) { owner }
+
+    it { is_expected.to be_disallowed(:read_namespace_catalog) }
   end
 
   describe 'add_catalog_resource' do
