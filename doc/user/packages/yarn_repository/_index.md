@@ -74,10 +74,10 @@ You can use pipeline variables when you publish with CI/CD.
 
 1. Create an authentication token for your project or group:
 
-   1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-   1. On the left sidebar, select **Settings** > **Repository** > **Deploy Tokens**.
+   1. On the left sidebar, select **Search or go to** and find your project or group.
+   1. On the left sidebar, select **Settings > Repository > Deploy Tokens**.
    1. Create a deployment token with `read_package_registry` and `write_package_registry` scopes and copy the generated token.
-   1. On the left sidebar, select **Settings** > **CI/CD** > **Variables**.
+   1. On the left sidebar, select **Settings > CI/CD > Variables**.
    1. Select `Add variable` and use the following settings:
 
    | Field              | Value                        |
@@ -92,9 +92,9 @@ You can use pipeline variables when you publish with CI/CD.
 1. Optional. To use protected variables:
 
    1. Go to the repository that contains the Yarn package source code.
-   1. On the left sidebar, select **Settings** > **Repository**.
+   1. On the left sidebar, select **Settings > Repository**.
       - If you are building from branches with tags, select **Protected Tags** and add `v*` (wildcard) for semantic versioning.
-      - If you are building from branches without tags, select **Branch rules**.
+      - If you are building from branches without tags, select **Protected Branches**.
 
 1. Add the `NPM_AUTH_TOKEN` you created to the `.yarnrc.yml` configuration
 in your package project root directory where `package.json` is found:
@@ -241,7 +241,7 @@ If you have a one-off package, you can install it from a group or project.
 
    - Replace `<my-org>` with the top-level group that contains the group you want to install from. Exclude the `@` symbol.
    - Replace `<domain_name>` with your domain name, for example, `gitlab.com`.
-   - Replace `<group_id>` with your group ID, found on the [group overview page](../../group/_index.md#find-the-group-id).
+   - Replace `<group_id>` with your group ID, found on the [group overview page](../../group#find-the-group-id).
 
 1. Optional. If your package is private, you must set the registry:
 
@@ -254,7 +254,7 @@ If you have a one-off package, you can install it from a group or project.
 
    - Replace `<domain_name>` with your domain name, for example, `gitlab.com`.
    - Replace `<token>` with a deployment token (recommended), group access token, project access token, or personal access token.
-   - Replace `<group_id>` with your group ID, found on the [group overview page](../../group/_index.md#find-the-group-id).
+   - Replace `<group_id>` with your group ID, found on the [group overview page](../../group#find-the-group-id).
 
 1. [Install the package with Yarn](#install-with-yarn).
 

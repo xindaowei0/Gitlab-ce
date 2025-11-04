@@ -42,15 +42,25 @@ RSpec.describe Groups::GroupLinks::UpdateService, '#execute', feature_category: 
 
   it 'schedules worker with with medium priority' do
     expect(AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker).to receive(:perform_async)
-      .with(
-        group.id,
-        {
-          'priority' => UserProjectAccessChangedService::MEDIUM_PRIORITY.to_s,
-          'direct_members_only' => true
-        }
-      ).and_call_original
+      .with(group.id, { 'priority' => UserProjectAccessChangedService::MEDIUM_PRIORITY, 'direct_members_only' => true })
+      .and_call_original
 
     subject
+  end
+
+  context 'when feature-flag `project_authorizations_update_in_background_for_group_shares` is disabled' do
+    before do
+      stub_feature_flags(project_authorizations_update_in_background_for_group_shares: false)
+    end
+
+    it 'executes refresh_members_authorized_projects' do
+      expect(group)
+        .to receive(:refresh_members_authorized_projects)
+        .with(direct_members_only: true, priority: UserProjectAccessChangedService::MEDIUM_PRIORITY)
+        .once
+
+      subject
+    end
   end
 
   context 'with only param not requiring authorization refresh' do

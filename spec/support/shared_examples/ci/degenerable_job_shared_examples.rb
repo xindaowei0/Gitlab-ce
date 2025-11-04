@@ -8,7 +8,6 @@ RSpec.shared_examples 'a degenerable job' do
     context 'when job is degenerated' do
       before do
         job.degenerate!
-        job.reload
       end
 
       it { is_expected.to be_degenerated }
@@ -21,7 +20,6 @@ RSpec.shared_examples 'a degenerable job' do
       before do
         job.try(:execution_config)&.delete
         job.metadata.delete
-        job.job_definition_instance.delete
         job.reload
       end
 
@@ -40,7 +38,7 @@ RSpec.shared_examples 'a degenerable job' do
 
   describe '#degenerate!' do
     before do
-      create(:ci_build_metadata, build: job)
+      job.ensure_metadata
       job.needs.create!(name: 'another-job')
     end
 

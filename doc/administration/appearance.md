@@ -1,6 +1,6 @@
 ---
-stage: None - Facilitated functionality, see https://handbook.gitlab.com/handbook/product/categories/#facilitated-functionality
-group: Unassigned - Facilitated functionality, see https://handbook.gitlab.com/handbook/product/categories/#facilitated-functionality
+stage: none
+group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: yes
 description: Customize your GitLab instance appearance, including logos, favicons, sign-in pages, Progressive Web App settings, system messages, and color themes.
@@ -18,14 +18,14 @@ You can update your settings to change the look and feel of your instance.
 
 To open the **Appearance** settings:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-1. Select **Settings** > **Appearance**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Appearance**.
 
 ## Customize your homepage button
 
 Customize the appearance of your homepage button.
 
-The homepage button is located in the upper-left corner of the left sidebar.
+The homepage button is located on the upper-left corner of the left sidebar.
 Replace the default GitLab logo {{< icon name="tanuki" >}} with any image.
 
 - The file should be less than 1 MB.
@@ -33,8 +33,8 @@ Replace the default GitLab logo {{< icon name="tanuki" >}} with any image.
 
 To customize your homepage icon image:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-1. Select **Settings** > **Appearance**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Appearance**.
 1. Under **Navigation bar**, select **Choose file**.
 1. At the bottom of the page, select **Update appearance settings**.
 
@@ -46,8 +46,8 @@ Customize the appearance of the favicon. A favicon is the icon for a website tha
 
 To change the favicon:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-1. Select **Settings** > **Appearance**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Appearance**.
 1. Under **Favicon**, select **Choose file**.
 1. At the bottom of the page, select **Update appearance settings**.
 
@@ -66,8 +66,8 @@ Add a small header message, a small footer message, or both, to the interface of
 
 To add a system header, footer message, or both:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-1. Select **Settings** > **Appearance**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Appearance**.
 1. Go to the **System header and footer** section.
 1. Complete the fields.
 1. Optional. Select the **Enable header and footer in emails** checkbox. Add your system messages to all emails sent by your GitLab instance.
@@ -83,8 +83,8 @@ Customize the title, description, and logo on the sign-in and register page. By 
 
 To customize your sign-in and register page titles or descriptions:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-1. Select **Settings** > **Appearance**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Appearance**.
 1. Go to the **Sign in/Sign up pages** section.
 1. Complete the fields. You can format the page **Title** and **Description** with Markdown.
 1. At the bottom of the page, select **Update appearance settings**.
@@ -94,8 +94,8 @@ To customize the logo on your sign-in and register pages:
 - The file should be less than 1 MB.
 - The image should be 128 pixels high. Images more than 128 px high will be resized.
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-1. Select **Settings** > **Appearance**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Appearance**.
 1. Go to the **Sign in/Sign up pages** section.
 1. Under **Logo**, select **Choose file**.
 1. At the bottom of the page, select **Update appearance settings**.
@@ -137,8 +137,8 @@ Customize the icon, display name, short name, and description for your Progressi
 
 To add a Progressive Web App name and short name:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-1. Select **Settings** > **Appearance**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Appearance**.
 1. Go to the **Progressive Web App (PWA)** section.
 1. Complete the fields.
    - **Name** is the display name of your PWA.
@@ -147,16 +147,16 @@ To add a Progressive Web App name and short name:
 
 To add a Progressive Web App description:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-1. Select **Settings** > **Appearance**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Appearance**.
 1. Go to the **Progressive Web App (PWA)** section.
 1. Complete the fields. You can format the **Description** with Markdown.
 1. At the bottom of the page, select **Update appearance settings**.
 
 To customize your Progressive Web App icon:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-1. Select **Settings** > **Appearance**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Appearance**.
 1. Go to the **Progressive Web App (PWA)** section.
 1. Under **Icon**, select **Choose file**.
 1. At the bottom of the page, select **Update appearance settings**.
@@ -182,8 +182,8 @@ Add a guideline message to the **New project page**. You can format your message
 
 To add a guideline message to the **New project page**:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-1. Select **Settings** > **Appearance**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Appearance**.
 1. Go to the **New project pages** section.
 1. Complete the fields. You can format your guidelines with Markdown.
 
@@ -191,8 +191,8 @@ To add a guideline message to the **New project page**:
 
 Add guidelines for profile images.
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-1. Select **Settings** > **Appearance**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Appearance**.
 1. Go to the **Profile image guideline** section.
 1. Complete the fields. You can format your text with Markdown.
 
@@ -208,13 +208,6 @@ GitLab supports [Libravatar](https://www.libravatar.org) is for avatar images, b
 
 {{< /details >}}
 
-{{< history >}}
-
-- Introduced in GitLab 17.8: `gitlab_default_theme` can specify a value from 1 to 10 to set the default theme.
-- Themes: Light Indigo, Light Blue, Light Green, and Light Red [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/200475) in GitLab 18.4.
-
-{{< /history >}}
-
 To [change the default navigation theme](../user/profile/preferences.md#change-the-navigation-theme) for all new users:
 
 1. Add `gitlab_rails['gitlab_default_theme']` to your GitLab configuration file at `/etc/gitlab/gitlab.rb`:
@@ -223,16 +216,19 @@ To [change the default navigation theme](../user/profile/preferences.md#change-t
    gitlab_rails['gitlab_default_theme'] = 2
    ```
 
-   These colors are available:
-   <!-- The themes are defined in lib/gitlab/themes.rb -->
-
-   | Value | Color  |
-   | ----- | -----  |
-   | 1     | Indigo |
-   | 2     | Dark   |
-   | 3     | Light  |
-   | 4     | Blue   |
-   | 5     | Green  |
-   | 9     | Red    |
-
 1. [Reconfigure and restart GitLab](restart_gitlab.md#reconfigure-a-linux-package-installation).
+
+As of GitLab 17.8, `gitlab_default_theme` can specify [a value from 1 to 10](https://gitlab.com/gitlab-org/omnibus-gitlab/-/blob/17.8.0+ee.0/files/gitlab-config-template/gitlab.rb.template?ref_type=tags#L137) to set the default theme.
+
+| Value | Color |
+| ------ | ------  |
+| 1       | Indigo |
+| 2       | Dark |
+| 3       | Light |
+| 4       | Blue |
+| 5       |Green|
+| 6       |Light Indigo|
+| 7       |Light Blue|
+| 8       |Light Green|
+| 9       |Red|
+| 10       |Light Red|

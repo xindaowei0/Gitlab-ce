@@ -126,9 +126,9 @@ RSpec.describe Gitlab::SidekiqMiddleware, feature_category: :shared do
       before do
         configurator.call(chain)
         stub_feature_flags("drop_sidekiq_jobs_#{worker_class.name}": false) # not dropping the job
-        stub_feature_flags("disable_sidekiq_concurrency_limit_middleware_#{worker_class.name}": false)
 
         # Apply concurrency limiting
+        allow(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap).to receive(:over_the_limit?).and_return(true)
         allow(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService)
           .to receive(:has_jobs_in_queue?).and_return(true)
         allow(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService)
@@ -149,21 +149,6 @@ RSpec.describe Gitlab::SidekiqMiddleware, feature_category: :shared do
         chain.invoke(*worker_args)
       end
     end
-
-    context 'when REORDER_DUPLICATE_JOBS_AND_CONCURRENCY_LIMIT_MIDDLEWARE is true' do
-      before do
-        stub_env('REORDER_DUPLICATE_JOBS_AND_CONCURRENCY_LIMIT_MIDDLEWARE', 'true')
-        configurator.call(chain)
-      end
-
-      it 'registers concurrency limit middleware before duplicate jobs middleware' do
-        middlewares = chain.entries.map(&:klass)
-
-        expect(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::Server)
-          .to come_before(::Gitlab::SidekiqMiddleware::DuplicateJobs::Server)
-                .in(middlewares)
-      end
-    end
   end
 
   describe 'Client.configurator' do
@@ -175,21 +160,6 @@ RSpec.describe Gitlab::SidekiqMiddleware, feature_category: :shared do
 
     it_behaves_like "a middleware chain"
     it_behaves_like "a middleware chain for mailer"
-
-    context 'when REORDER_DUPLICATE_JOBS_AND_CONCURRENCY_LIMIT_MIDDLEWARE is true' do
-      before do
-        stub_env('REORDER_DUPLICATE_JOBS_AND_CONCURRENCY_LIMIT_MIDDLEWARE', 'true')
-        configurator.call(chain)
-      end
-
-      it 'registers duplicate jobs middleware before concurrency limit middleware' do
-        middlewares = chain.entries.map(&:klass)
-
-        expect(::Gitlab::SidekiqMiddleware::DuplicateJobs::Client)
-          .to come_before(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::Client)
-                .in(middlewares)
-      end
-    end
   end
 
   context 'in between DuplicateJobs::Client and DuplicateJobs::Server' do

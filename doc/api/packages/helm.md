@@ -12,7 +12,7 @@ title: Helm API
 
 {{< /details >}}
 
-Use this API to interact with [Helm package clients](../../user/packages/helm_repository/_index.md).
+This is the API documentation for [Helm](../../user/packages/helm_repository/_index.md).
 
 {{< alert type="warning" >}}
 
@@ -21,6 +21,9 @@ and [`helm-push`](https://github.com/chartmuseum/helm-push/#readme),
 and is generally not meant for manual consumption.
 
 {{< /alert >}}
+
+For instructions on how to upload and install Helm packages from the GitLab
+package registry, see the [Helm registry documentation](../../user/packages/helm_repository/_index.md).
 
 {{< alert type="note" >}}
 
@@ -31,14 +34,6 @@ for details on which headers and token types are supported. Undocumented authent
 {{< /alert >}}
 
 ## Download a chart index
-
-{{< alert type="note" >}}
-
-To ensure consistent chart download URLs, the `contextPath` field in `index.yaml` responses
-always uses the numeric project ID, whether you access the API with the project ID or the
-full project path.
-
-{{< /alert >}}
 
 Download a chart index:
 
@@ -53,14 +48,14 @@ GET projects/:id/packages/helm/:channel/index.yaml
 
 ```shell
 curl --user <username>:<personal_access_token> \
-     --url "https://gitlab.example.com/api/v4/projects/1/packages/helm/stable/index.yaml"
+     "https://gitlab.example.com/api/v4/projects/1/packages/helm/stable/index.yaml"
 ```
 
 Write the output to a file:
 
 ```shell
 curl --user <username>:<personal_access_token> \
-     --url "https://gitlab.example.com/api/v4/projects/1/packages/helm/stable/index.yaml" \
+     "https://gitlab.example.com/api/v4/projects/1/packages/helm/stable/index.yaml" \
      --remote-name
 ```
 
@@ -80,7 +75,7 @@ GET projects/:id/packages/helm/:channel/charts/:file_name.tgz
 
 ```shell
 curl --user <username>:<personal_access_token> \
-     --url "https://gitlab.example.com/api/v4/projects/1/packages/helm/stable/charts/mychart.tgz" \
+     "https://gitlab.example.com/api/v4/projects/1/packages/helm/stable/charts/mychart.tgz" \
      --remote-name
 ```
 
@@ -102,5 +97,5 @@ POST projects/:id/packages/helm/api/:channel/charts
 curl --request POST \
      --form 'chart=@mychart.tgz' \
      --user <username>:<personal_access_token> \
-     --url "https://gitlab.example.com/api/v4/projects/1/packages/helm/api/stable/charts"
+     "https://gitlab.example.com/api/v4/projects/1/packages/helm/api/stable/charts"
 ```

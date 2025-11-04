@@ -7,7 +7,7 @@ RSpec.describe Ci::Pipelines::AddJobService, feature_category: :continuous_integ
 
   let_it_be_with_refind(:pipeline) { create(:ci_pipeline, partition_id: ci_testing_partition_id) }
   let(:stage) { create(:ci_stage, pipeline: pipeline, partition_id: pipeline.partition_id) }
-  let(:job) { build(:ci_build, :without_job_definition, ci_stage: stage) }
+  let(:job) { build(:ci_build, ci_stage: stage) }
 
   subject(:service) { described_class.new(pipeline) }
 
@@ -27,13 +27,17 @@ RSpec.describe Ci::Pipelines::AddJobService, feature_category: :continuous_integ
     end
 
     it 'assigns pipeline attributes to the job' do
-      expect { execute }
-        .to change { job.slice(:pipeline, :project, :ref) }
-        .to(pipeline: pipeline, project: pipeline.project, ref: pipeline.ref)
+      expect do
+        execute
+      end.to change { job.slice(:pipeline, :project, :ref) }.to(
+        pipeline: pipeline, project: pipeline.project, ref: pipeline.ref
+      ).and change { job.metadata.project }.to(pipeline.project)
     end
 
-    it 'assigns partition_id to job' do
-      expect { execute }.to change(job, :partition_id).to(pipeline.partition_id)
+    it 'assigns partition_id to job and metadata' do
+      expect { execute }
+        .to change(job, :partition_id).to(pipeline.partition_id)
+        .and change { job.metadata.partition_id }.to(pipeline.partition_id)
     end
 
     it 'returns a service response with the job as payload' do

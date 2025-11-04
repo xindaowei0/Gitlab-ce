@@ -15,13 +15,11 @@ RSpec.describe Gitlab::Ci::Build::Context::Global, feature_category: :pipeline_c
 
     it { is_expected.not_to have_key('CI_JOB_NAME') }
 
-    shared_examples 'with passed yaml variables' do
+    context 'with passed yaml variables' do
       let(:yaml_variables) { [{ key: 'SUPPORTED', value: 'parsed', public: true }] }
 
       it { is_expected.to include('SUPPORTED' => 'parsed') }
     end
-
-    it_behaves_like 'with passed yaml variables'
   end
 
   describe '#variables' do

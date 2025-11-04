@@ -133,11 +133,7 @@ module Gitlab
       end
 
       def normalized_jobs
-        @normalized_jobs ||= normalizer.normalize_jobs
-      end
-
-      def normalizer_errors
-        normalizer.errors
+        @normalized_jobs ||= Ci::Config::Normalizer.new(jobs).normalize_jobs
       end
 
       def included_templates
@@ -224,10 +220,6 @@ module Gitlab
             .variables_builder
             .config_variables
         end
-      end
-
-      def normalizer
-        @normalizer ||= Ci::Config::Normalizer.new(jobs)
       end
 
       def track_and_raise_for_dev_exception(error)

@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 'Tutorial: Use GitLab Observability with a Django application'
@@ -31,12 +31,12 @@ To follow along this tutorial, you should have:
 First, create a GitLab project and a corresponding access token.
 This tutorial uses the project name `animals`.
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Create blank project**.
 1. Enter the project details.
    - In the **Project name** field, enter `animals`.
 1. Select **Create project**.
-1. In the `animals` project, on the left sidebar, select **Settings** > **Access tokens**.
+1. In the `animals` project, on the left sidebar, select **Settings > Access tokens**.
 1. Create an access token with the `api` scope and Developer role. Store the token value somewhere safe because you need it later.
 
 ## Create a Django application

@@ -21,7 +21,7 @@ RSpec.describe 'Dashboard Groups page', :js, :with_organization_url_helpers, fea
 
   def click_options_menu(group)
     within_testid("groups-list-item-#{group.id}") do
-      find_by_testid('groups-list-item-actions').click
+      find_by_testid('groups-projects-more-actions-dropdown').click
     end
   end
 
@@ -31,15 +31,6 @@ RSpec.describe 'Dashboard Groups page', :js, :with_organization_url_helpers, fea
   end
 
   it_behaves_like 'a "Your work" page with sidebar and breadcrumbs', :dashboard_groups_path, :groups
-
-  it 'pushes `archive_group` feature flag' do
-    stub_feature_flags(archive_group: true)
-
-    sign_in(user)
-    visit dashboard_groups_path
-
-    expect(page).to have_pushed_frontend_feature_flags(archiveGroup: true)
-  end
 
   context 'when `Member` tab is selected' do
     before do
@@ -225,7 +216,7 @@ RSpec.describe 'Dashboard Groups page', :js, :with_organization_url_helpers, fea
 
       it 'cannot remove parent group' do
         within_testid("groups-list-item-#{group.id}") do
-          expect(has_testid?('groups-list-item-actions')).to be false
+          expect(has_testid?('groups-projects-more-actions-dropdown')).to be false
         end
       end
     end

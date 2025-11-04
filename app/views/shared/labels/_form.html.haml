@@ -1,31 +1,21 @@
 - add_page_specific_style 'page_bundles/labels'
 - show_lock_on_merge = local_assigns.fetch(:show_lock_on_merge, false)
-- group = @label.group || @label.project&.group
-
-- if @label.persisted? && Feature.enabled?(:labels_archive, group) && @label.archived?
-  = render Pajamas::AlertComponent.new(variant: :warning, dismissible: false, alert_options: { class: 'gl-mb-5' }) do |c|
-    - c.with_body do
-      = _('This label is archived and not available for use. Unarchive to use it again.')
-    - c.with_actions do
-      = gitlab_ui_form_for @label, as: :label, url: url, html: { class: 'gl-inline-block' } do |unarchive_form|
-        = unarchive_form.hidden_field :archived, value: false
-        = unarchive_form.submit _('Unarchive label'), pajamas_button: true
 
 = gitlab_ui_form_for @label, as: :label, url: url, html: { class: 'label-form js-quick-submit' } do |f|
   = form_errors(@label)
 
-  .gl-form-group.gl-row
-    .gl-col-12
+  .form-group.row
+    .col-12
       = f.label :title
       = f.text_field :title, class: "gl-form-input form-control js-label-title", required: true, autofocus: true, data: { testid: 'label-title-field' }
     = render_if_exists 'shared/labels/create_label_help_text'
 
-  .gl-form-group.gl-row
-    .gl-col-12
+  .form-group.row
+    .col-12
       = f.label :description, _("Description (optional)")
       = f.text_area :description, class: "gl-form-input form-control js-quick-submit", rows: 4, data: { testid: 'label-description-field' }
-  .gl-form-group.gl-row
-    .gl-col-12
+  .form-group.row
+    .col-12
       = f.label :color, _("Background color")
       .input-group
         .input-group-prepend
@@ -34,9 +24,14 @@
       .form-text.gl-text-subtle
         = _('Select a color from the color picker or from the presets below.')
       = render_suggested_colors
+  - if Feature.enabled?(:labels_archive, :instance)
+    .form-group.row
+      .col-12
+        = f.label :archived, _("Archived")
+        = f.gitlab_ui_checkbox_component :archived
   - if show_lock_on_merge
-    .gl-form-group.gl-row
-      .gl-col-12
+    .form-group.row
+      .col-12
         = f.gitlab_ui_checkbox_component :lock_on_merge,
           _('Lock label after a merge request is merged'),
           help_text: label_lock_on_merge_help_text,

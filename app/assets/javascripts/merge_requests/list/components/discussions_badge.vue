@@ -18,7 +18,7 @@ export default {
       );
     },
     badgeVariant() {
-      return this.isResolved ? 'success' : 'neutral';
+      return this.isResolved ? 'success' : 'muted';
     },
     tooltipTitle() {
       if (this.isResolved) {

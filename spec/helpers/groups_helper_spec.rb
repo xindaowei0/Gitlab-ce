@@ -507,29 +507,37 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#groups_show_app_data' do
+  describe '#group_overview_tabs_app_data' do
     let_it_be(:group) { create(:group) }
     let_it_be(:user) { create(:user) }
     let_it_be(:initial_sort) { 'created_asc' }
 
     before do
       allow(helper).to receive(:current_user).and_return(user)
+
       allow(helper).to receive(:can?).with(user, :create_subgroup, group) { true }
       allow(helper).to receive(:can?).with(user, :create_projects, group) { true }
       allow(helper).to receive(:project_list_sort_by).and_return(initial_sort)
     end
 
-    it 'returns expected json' do
-      expect(Gitlab::Json.parse(helper.groups_show_app_data(group))).to match(
+    it 'returns expected hash' do
+      expect(helper.group_overview_tabs_app_data(group)).to match(
         {
-          'subgroups_and_projects_endpoint' => group_children_path(group, format: :json),
-          'initial_sort' => initial_sort,
-          'full_path' => group.full_path,
-          'new_subgroup_path' => "/groups/new?parent_id=#{group.id}#create-group-pane",
-          'new_project_path' => "/projects/new?namespace_id=#{group.id}",
-          'empty_projects_illustration' => including('illustrations/empty-state/empty-projects-md'),
-          'can_create_subgroups' => true,
-          'can_create_projects' => true
+          group_id: group.id,
+          subgroups_and_projects_endpoint:
+            including("/groups/#{group.path}/-/children.json?archived=false&not_aimed_for_deletion=true"),
+          shared_projects_endpoint: including("/groups/#{group.path}/-/shared_projects.json"),
+          inactive_projects_endpoint: including("/groups/#{group.path}/-/children.json?active=false"),
+          current_group_visibility: group.visibility,
+          initial_sort: initial_sort,
+          show_schema_markup: 'true',
+          new_subgroup_path: including("groups/new?parent_id=#{group.id}#create-group-pane"),
+          new_project_path: including("/projects/new?namespace_id=#{group.id}"),
+          empty_projects_illustration: including('illustrations/empty-state/empty-projects-md'),
+          empty_subgroup_illustration: including('illustrations/empty-state/empty-projects-md'),
+          render_empty_state: 'true',
+          can_create_subgroups: 'true',
+          can_create_projects: 'true'
         }
       )
     end
@@ -697,6 +705,7 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
           expect(subject).to eq(
             {
               'Guest' => 10,
+              'Planner' => 15,
               'Reporter' => 20,
               'Developer' => 30
             }
@@ -745,15 +754,11 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
           expect(helper.access_level_roles_user_can_assign(grand_parent, group.access_level_roles)).to be_empty
           expect(helper.access_level_roles_user_can_assign(parent, group.access_level_roles)).to eq({
             'Guest' => ::Gitlab::Access::GUEST,
+            'Planner' => ::Gitlab::Access::PLANNER,
             'Reporter' => ::Gitlab::Access::REPORTER,
             'Developer' => ::Gitlab::Access::DEVELOPER
           })
-          expect(helper.access_level_roles_user_can_assign(child, group.access_level_roles)).to eq({
-            'Guest' => ::Gitlab::Access::GUEST,
-            'Reporter' => ::Gitlab::Access::REPORTER,
-            'Developer' => ::Gitlab::Access::DEVELOPER,
-            'Maintainer' => ::Gitlab::Access::MAINTAINER
-          })
+          expect(helper.access_level_roles_user_can_assign(child, group.access_level_roles)).to eq(::Gitlab::Access.options)
           expect(helper.access_level_roles_user_can_assign(grand_child, group.access_level_roles)).to eq(::Gitlab::Access.options_with_owner)
         end
       end
@@ -766,7 +771,7 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
           other_group.add_owner(user)
         end
 
-        it { is_expected.to eq({ "Developer" => 30, "Guest" => 10, "Maintainer" => 40, "Reporter" => 20 }) }
+        it { is_expected.to eq(::Gitlab::Access.options) }
       end
 
       context 'when user is not provided' do
@@ -802,8 +807,7 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
       expect(Gitlab::Json.parse(helper.groups_list_with_filtered_search_app_data(endpoint))).to eq(
         {
           'endpoint' => endpoint,
-          'initial_sort' => 'created_desc',
-          'base_path' => '/dashboard/groups'
+          'initial_sort' => 'created_desc'
         }
       )
     end
@@ -823,65 +827,6 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
 
     it 'returns group merge requests' do
       expect(helper.group_merge_requests(group)).to contain_exactly(merge_request)
-    end
-  end
-
-  describe '#step_up_auth_provider_options_for_select' do
-    using RSpec::Parameterized::TableSyntax
-
-    let_it_be(:group) { create(:group) }
-    let_it_be(:current_user) { create(:user, owner_of: group) }
-
-    let(:omniauth_provider_oidc) do
-      GitlabSettings::Options.new(
-        name: "openid_connect",
-        step_up_auth: {
-          namespace: {
-            id_token: {
-              required: {
-                acr: 'gold'
-              }
-            }
-          }
-        }
-      )
-    end
-
-    let(:omniauth_provider_oidc_only_namespace) do
-      GitlabSettings::Options.new(
-        name: "openid_connect_only_namespace",
-        label: "OpenID Connect (Only namespace)",
-        args: {
-          strategy_class: 'OmniAuth::Strategies::OpenIDConnect'
-        },
-        step_up_auth: {
-          namespace: {
-            id_token: {
-              required: {
-                acr: 'gold'
-              }
-            }
-          }
-        }
-      )
-    end
-
-    subject { helper.step_up_auth_provider_options_for_select }
-
-    before do
-      allow(helper).to receive(:current_user).and_return(current_user)
-
-      stub_omniauth_setting(enabled: true, providers: providers)
-      allow(Devise).to receive(:omniauth_providers).and_return(providers.map(&:name))
-    end
-
-    where(:providers, :expected_options) do
-      [ref(:omniauth_provider_oidc), ref(:omniauth_provider_oidc_only_namespace)] | [['Openid connect', 'openid_connect'], ['OpenID Connect (Only namespace)', 'openid_connect_only_namespace']]
-      [ref(:omniauth_provider_oidc)] | [['Openid connect', 'openid_connect']]
-      [] | []
-    end
-    with_them do
-      it { is_expected.to match_array(expected_options) }
     end
   end
 end

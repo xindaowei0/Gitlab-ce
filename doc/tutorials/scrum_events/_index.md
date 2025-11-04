@@ -103,7 +103,7 @@ It will contain your boards, features (epics), story (issue) roll up, and labels
 
 To create a group:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**.
 1. Select **Create group**.
 1. In the **Group name** text box, enter the name of the group. For a list of words that cannot be used as group names, see
    [reserved names](../../user/reserved_names.md).
@@ -123,7 +123,7 @@ Your project will contain the stories that roll up to your parent group.
 
 To create a blank project:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Create blank project**.
 1. Enter the project details:
    - In the **Project name** field, enter the name of your project. See the
@@ -151,8 +151,8 @@ the previous one is removed.
 
 To create each label:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Labels**.
 1. Select **New label**.
 1. In the **Title** field, enter the name of the label. Start with `priority::now`.
 1. Optional. Select a color by selecting from the available colors, or enter a hex color value for
@@ -193,8 +193,8 @@ Prerequisites:
 
 To create an iteration cadence:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Iterations**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Iterations**.
 1. Select **New iteration cadence**.
 1. Enter the title and description of the iteration cadence.
 1. Make sure the **Enable automatic scheduling** checkbox is selected.
@@ -306,8 +306,8 @@ The next step is to create an epic board that you will use to develop and mainta
 
 To create a new epic board:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Epic boards**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Epic boards**.
 1. In the upper-left corner, select the dropdown list with the current board name.
 1. Select **Create new board**.
 1. Enter the new board's title: `Release Planning`.
@@ -372,12 +372,12 @@ Let's break that down into stories.
 
 To create your first stories:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Epic boards**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Epic boards**.
 1. In the upper-left corner, make sure the dropdown list with the current board name shows **Release Planning**.
    If not, from the dropdown list, select that board.
 1. Open an epic by clicking the title of the epic card.
-1. In the **Child issues and epics** section, select **Add** > **Add a new issue**.
+1. In the **Child issues and epics** section, select **Add > Add a new issue**.
 1. Enter the following title for the issue:
 
    ```plaintext
@@ -404,8 +404,8 @@ Next, set up an issue board to serve as your canonical location for managing and
 In your group, create a new issue board titled **Backlog**.
 You will use this board to sequence and schedule your stories into upcoming sprints (iterations):
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issue boards**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Issue boards**.
 1. In the upper-left corner, select the dropdown list with the current board name.
 1. Select **Create new board**.
 1. Enter the new board's title: `Backlog`.
@@ -479,8 +479,8 @@ the current sprint.
 Provide all team members the appropriate time to contribute and collaborate.
 
 1. Open the **Backlog** issue board:
-   1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-   1. Select **Plan** > **Issue boards**.
+   1. On the left sidebar, select **Search or go to** and find your group.
+   1. Select **Plan > Issue boards**.
    1. In the upper-left corner, select the dropdown list with the current board name.
    1. Select **Backlog**.
 1. In the list for the upcoming sprint, select **Create new issue** ({{< icon name="plus-square" >}}).
@@ -531,8 +531,8 @@ Teams can also use iteration analytics for additional visibility through burndow
 
 In your group, create a new issue board titled **Current Sprint**:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issue boards**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Issue boards**.
 1. In the upper-left corner, select the dropdown list with the current board name.
 1. Select **Create new board**.
 1. Enter the new board's title: `Current Sprint`.
@@ -569,6 +569,6 @@ Iteration reports provide progress metrics and burndown and burnup charts.
 
 To view your iteration report:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Iterations** and select an iteration cadence.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Iterations** and select an iteration cadence.
 1. Select an iteration.

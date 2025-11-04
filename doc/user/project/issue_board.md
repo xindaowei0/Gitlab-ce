@@ -349,9 +349,15 @@ To change the iteration of issues, [drag issue cards](#move-issues-and-lists) to
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/543862) in GitLab 18.2 [with a flag](../../administration/feature_flags/_index.md) named `work_item_status_feature_flag`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/521286) in GitLab 18.4. Feature flag `work_item_status_feature_flag` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Create lists of issues that have a specific status.
 Status lists help you organize issues by their workflow stage, such as **In progress** or **Done**.
@@ -547,7 +553,11 @@ You can edit the following issue attributes in the right sidebar:
 - [Weight](issues/issue_weight.md)
 - Time tracking
 
-When you select an issue card from the issue board, the [issue opens in a drawer](issues/managing_issues.md#open-issues-in-a-drawer).
+<!-- When issues_list_drawer feature flag is removed, use the following info
+and the ones outlined in issues/managing_issues.md#open-issues-in-a-drawer to update the main previous topic. -->
+
+If your administrator enabled the [issue drawer](issues/managing_issues.md#open-issues-in-a-drawer),
+when you select an issue card from the issue board, the issue opens in a drawer.
 There, you can edit all the fields, including the description, comments, or related items.
 
 ### Create a new list
@@ -562,8 +572,8 @@ You can create a new list between two existing lists or at the right of an issue
 
 To create a new list between two lists:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issue boards**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issue boards**.
 1. Hover or move keyboard focus between two lists.
 1. Select **New list**.
    The new list panel opens.

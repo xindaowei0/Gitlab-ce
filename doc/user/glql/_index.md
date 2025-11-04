@@ -28,40 +28,7 @@ Use it to filter and embed content from anywhere in the platform, using familiar
 Embed queries in Markdown code blocks.
 An embedded view is the rendered output of a GLQL source code block.
 
-Share your feedback in the [embedded views, powered by GLQL, feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/509792).
-
-## Advanced Search integration
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210854) in GitLab 18.6 as a [beta](../../policy/development_stages_support.md#beta) with [feature flags](../../administration/feature_flags/_index.md) named `glql_work_items` and `glql_es_integration`. Enabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-GLQL uses Advanced Search when available to speed up queries. Advanced Search
-provides faster response times for complex queries across large datasets.
-
-Advanced Search is:
-
-- Enabled by default for GitLab.com and GitLab Dedicated paid subscriptions.
-- Available for GitLab Self-Managed when an administrator
-  [enables Advanced Search](../../integration/advanced_search/elasticsearch.md#enable-advanced-search).
-
-If Advanced Search isn't available, GLQL uses PostgreSQL instead.
+Share your feedback in the [GLQL beta feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/509791).
 
 ## Query syntax
 
@@ -153,13 +120,13 @@ title: GLQL table 🎉
 description: This view lists my open issues
 fields: title, state, health, epic, milestone, weight, updated
 limit: 5
-query: group = "gitlab-org" AND assignee = currentUser() AND state = opened
+query: project = "gitlab-org/gitlab" AND assignee = currentUser() AND state = opened
 ```
 ````
 
 This source should render a table like the one below:
 
-![A table listing issues assigned to the current user](img/glql_table_v18_5.png)
+![A table listing issues assigned to the current user](img/glql_table_v17_10.png)
 
 #### Presentation syntax
 
@@ -196,13 +163,9 @@ display: list
 fields: title, health, due
 limit: 5
 sort: due asc
-query: group = "gitlab-org" AND assignee = currentUser() AND state = opened
+query: project = "gitlab-org/gitlab" AND assignee = currentUser() AND state = opened
 ```
 ````
-
-This source should render a list like the one below:
-
-![An embedded view with a list of issues assigned to the current user](img/glql_list_v18_5.png)
 
 #### Pagination
 

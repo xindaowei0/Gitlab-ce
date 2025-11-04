@@ -111,7 +111,7 @@ RSpec.describe 'Group issues page', feature_category: :team_planning do
       end
 
       it 'shows projects only with issues feature enabled', :js do
-        click_button 'Toggle project select', match: :first
+        click_button 'Toggle project select'
 
         expect(page).to have_button project.full_name
         expect(page).not_to have_button project_with_issues_disabled.full_name
@@ -173,7 +173,7 @@ RSpec.describe 'Group issues page', feature_category: :team_planning do
 
       drag_to(selector: '.manual-ordering', from_index: 0, to_index: 2)
 
-      expect(page).to have_text 'An error occurred while reordering work items.'
+      expect(page).to have_text 'An error occurred while reordering issues.'
     end
 
     def select_manual_sort

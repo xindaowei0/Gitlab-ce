@@ -3,7 +3,6 @@ stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Build and push container images to the container registry
-description: Build container images and push them to your GitLab registry with Docker commands or CI/CD pipelines.
 ---
 
 {{< details >}}
@@ -82,7 +81,7 @@ Your `.gitlab-ci.yml` should look similar to this:
 
 ```yaml
 build:
-  image: $CI_REGISTRY/group/project/docker:24.0.5-cli
+  image: $CI_REGISTRY/group/project/docker:24.0.5
   services:
     - name: $CI_REGISTRY/group/project/docker:24.0.5-dind
       alias: docker
@@ -107,7 +106,7 @@ Your `.gitlab-ci.yml` should look similar to this:
 
 ```yaml
 build:
-  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:24.0.5-cli
+  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:24.0.5
   services:
     - name: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:24.0.5-dind
       alias: docker
@@ -134,7 +133,7 @@ If you're using DinD on your runners, your `.gitlab-ci.yml` file should look sim
 
 ```yaml
 build:
-  image: docker:24.0.5-cli
+  image: docker:24.0.5
   stage: build
   services:
     - docker:24.0.5-dind
@@ -148,7 +147,7 @@ You can use [CI/CD variables](../../../ci/variables/_index.md) in your `.gitlab-
 
 ```yaml
 build:
-  image: docker:24.0.5-cli
+  image: docker:24.0.5
   stage: build
   services:
     - docker:24.0.5-dind
@@ -172,7 +171,7 @@ The `build` is stored in the container registry and used by subsequent stages th
 
 ```yaml
 default:
-  image: docker:24.0.5-cli
+  image: docker:24.0.5
   services:
     - docker:24.0.5-dind
   before_script:

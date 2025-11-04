@@ -9,7 +9,8 @@ module Import
     presents ::BulkImport, as: :bulk_import
 
     def show_alert?
-      groups_awaiting_placeholder_assignment.any?
+      Feature.enabled?(:bulk_import_importer_user_mapping, current_user) &&
+        groups_awaiting_placeholder_assignment.any?
     end
 
     def groups_awaiting_placeholder_assignment
@@ -29,7 +30,7 @@ module Import
     end
 
     def source_hostname
-      bulk_import.configuration ? Gitlab::Utils.parse_url(bulk_import.configuration.url).host : ''
+      Gitlab::Utils.parse_url(bulk_import.configuration.url).host
     end
 
     def title

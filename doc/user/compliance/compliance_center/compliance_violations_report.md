@@ -18,7 +18,6 @@ title: Compliance violations report
 - Ability to create and edit compliance frameworks [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/394950) in GitLab 16.0.
 - New dynamic compliance violations report [introduced](https://gitlab.com/groups/gitlab-org/-/epics/12774) in GitLab 18.2 [with a flag](../../../administration/feature_flags/_index.md) named `compliance_violations_report` and `enable_project_compliance_violations`. Disabled by default.
 - Feature flags `compliance_violations_report` and `enable_project_compliance_violations` [enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201027) in GitLab 18.3.
-- Feature flags `compliance_violations_report` and `enable_project_compliance_violations` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201027) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -43,8 +42,8 @@ Prerequisites:
 
 To view the compliance violations report:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Compliance center**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Secure > Compliance center**.
 
 The compliance violations report displays:
 
@@ -131,9 +130,9 @@ Prerequisites:
 
 To export a compliance violations report:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Compliance center**.
-1. In the upper-right corner, select **Export**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Secure > Compliance center**.
+1. In the top-right corner, select **Export**.
 1. Select **Export violations report**.
 
 A report is compiled and delivered to your email inbox as an attachment.
@@ -174,8 +173,8 @@ Prerequisites:
 
 To view the static compliance violations report:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Compliance center**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Secure > Compliance center**.
 
 You can sort the compliance report on:
 
@@ -197,8 +196,8 @@ Each compliance violation has one of the following severities.
 
 <!-- vale gitlab_base.SubstitutionWarning = NO -->
 
-| Icon                                  | Severity level |
-|:--------------------------------------|:---------------|
+| Icon                    | Severity level |
+|:------------------------|:---------------|
 | {{< icon name="severity-critical" >}} | Critical       |
 | {{< icon name="severity-high" >}}     | High           |
 | {{< icon name="severity-medium" >}}   | Medium         |
@@ -209,9 +208,11 @@ Each compliance violation has one of the following severities.
 
 ### Violation types
 
+From [GitLab 14.10](https://gitlab.com/groups/gitlab-org/-/epics/6870), these are the available compliance violations.
+
 | Violation                         | Severity level | Category                                      | Description                                                                                                                                                                                                                                            |
-|:----------------------------------|:---------------|:----------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Author approved merge request     | High           | [Separation of duties](#separation-of-duties) | Author of the merge request approved their own merge request. For more information, see [Prevent approval by merge request creator](../../project/merge_requests/approvals/settings.md#prevent-approval-by-merge-request-creator).                     |
+|:----------------------------------|:---------------|:----------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Author approved merge request     | High           | [Separation of duties](#separation-of-duties) | Author of the merge request approved their own merge request. For more information, see [Prevent approval by author](../../project/merge_requests/approvals/settings.md#prevent-approval-by-author).                                                   |
 | Committers approved merge request | High           | [Separation of duties](#separation-of-duties) | Committers of the merge request approved the merge request they contributed to. For more information, see [Prevent approvals by users who add commits](../../project/merge_requests/approvals/settings.md#prevent-approvals-by-users-who-add-commits). |
 | Fewer than two approvals          | High           | [Separation of duties](#separation-of-duties) | Merge request was merged with fewer than two approvals. For more information, see [Merge request approval rules](../../project/merge_requests/approvals/rules.md).                                                                                     |
 
@@ -220,9 +221,9 @@ Each compliance violation has one of the following severities.
 GitLab supports a separation of duties policy between users who create and approve merge requests. Our criteria for the
 separation of duties is:
 
-- [A merge request creator is not allowed to approve their merge request](../../project/merge_requests/approvals/settings.md#prevent-approval-by-merge-request-creator).
-- [A merge request committer is not allowed to approve a merge request they have added commits to](../../project/merge_requests/approvals/settings.md#prevent-approvals-by-users-who-add-commits).
-- [The minimum number of approvals required to merge a merge request is at least two](../../project/merge_requests/approvals/rules.md).
+- [A merge request author is **not** allowed to approve their merge request](../../project/merge_requests/approvals/settings.md#prevent-approval-by-author).
+- [A merge request committer is **not** allowed to approve a merge request they have added commits to](../../project/merge_requests/approvals/settings.md#prevent-approvals-by-users-who-add-commits).
+- [The minimum number of approvals required to merge a merge request is **at least** two](../../project/merge_requests/approvals/rules.md).
 
 ### Export a report of merge request compliance violations on projects in a group
 
@@ -245,9 +246,9 @@ Prerequisites:
 
 To export a report of merge request compliance violations for projects in a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Compliance center**.
-1. In the upper-right corner, select **Export**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Secure > Compliance center**.
+1. In the top-right corner, select **Export**.
 1. Select **Export violations report**.
 
 A report is compiled and delivered to your email inbox as an attachment.

@@ -79,7 +79,7 @@ module Issuable
     has_many :note_authors, -> { distinct }, through: :notes, source: :author
     has_many :user_note_authors, -> { distinct.where("notes.system = false") }, through: :notes, source: :author
 
-    has_many :label_links, as: :target, inverse_of: :target
+    has_many :label_links, as: :target, inverse_of: :target, dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent -- Polymorphic association, so no FK
     has_many :labels, through: :label_links
     has_many :todos, as: :target
 
@@ -157,7 +157,7 @@ module Issuable
     attr_mentionable :description
 
     participant :author
-    participant :notes_for_participants
+    participant :notes_with_associations
     participant :assignees
 
     strip_attributes! :title
@@ -586,24 +586,11 @@ module Issuable
   end
   # rubocop:enable Metrics/PerceivedComplexity
 
-  def reviewers_hook_attrs(re_requested_reviewer_id: nil)
-    return [] unless allows_reviewers?
-
-    merge_request_reviewers.includes(:reviewer).map do |mr_reviewer|
-      attrs = mr_reviewer.reviewer.hook_attrs.merge(state: mr_reviewer.state)
-      attrs[:re_requested] = !!(re_requested_reviewer_id && mr_reviewer.reviewer.id == re_requested_reviewer_id)
-      attrs
-    end
-  end
-
   def hook_reviewer_changes(old_associations)
     changes = {}
+    old_reviewers = old_associations.fetch(:reviewers, reviewers)
 
-    re_requested_reviewer_id = old_associations.fetch(:re_requested_reviewer_id, nil)
-    old_reviewer_attrs = old_associations.fetch(:reviewers_hook_attrs, [])
-    current_reviewer_attrs = reviewers_hook_attrs(re_requested_reviewer_id: re_requested_reviewer_id)
-
-    changes[:reviewers] = [old_reviewer_attrs, current_reviewer_attrs] if old_reviewer_attrs != current_reviewer_attrs
+    changes[:reviewers] = [old_reviewers.map(&:hook_attrs), reviewers.map(&:hook_attrs)] if old_reviewers != reviewers
 
     changes
   end
@@ -659,10 +646,6 @@ module Issuable
 
   def assignee_username_list
     assignees.map(&:username).to_sentence
-  end
-
-  def notes_for_participants
-    notes_with_associations.limit(Noteable::MAX_NOTES_LIMIT * 2)
   end
 
   def notes_with_associations

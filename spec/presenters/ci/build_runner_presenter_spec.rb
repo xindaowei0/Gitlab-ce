@@ -240,18 +240,6 @@ RSpec.describe Ci::BuildRunnerPresenter, feature_category: :continuous_integrati
       it 'returns its value' do
         expect(git_depth).to eq(1)
       end
-
-      context 'when there are multiple GIT_DEPTH variables' do
-        before do
-          create(:ci_variable, key: 'GIT_DEPTH', value: 2, project: build.project)
-        end
-
-        # The need for this spec indicates an architectural problem with lib/gitlab/ci/variables/builder.rb
-        # Tracked in https://gitlab.com/gitlab-org/gitlab/-/issues/567742
-        it 'returns the higher precedence value' do
-          expect(git_depth).to eq(1)
-        end
-      end
     end
 
     it 'defaults to git depth setting for the project' do
@@ -374,19 +362,19 @@ RSpec.describe Ci::BuildRunnerPresenter, feature_category: :continuous_integrati
     let(:inputs_spec) do
       {
         string_input: {
-          type: 'string',
+          input_type: 'string',
           default: 'default value one'
         },
         array_input: {
-          type: 'array',
+          input_type: 'array',
           default: ['default array']
         },
         boolean_input: {
-          type: 'boolean',
+          input_type: 'boolean',
           default: false
         },
         number_input: {
-          type: 'number',
+          input_type: 'number',
           default: 666
         }
       }

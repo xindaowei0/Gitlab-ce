@@ -1,10 +1,9 @@
 <script>
-import { isEmpty, clamp, throttle } from 'lodash';
+import { isEmpty, clamp } from 'lodash';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import MrWidgetApprovals from 'ee_else_ce/vue_merge_request_widget/components/approvals/approvals.vue';
 import MRWidgetService from 'ee_else_ce/vue_merge_request_widget/services/mr_widget_service';
 import MRWidgetStore from 'ee_else_ce/vue_merge_request_widget/stores/mr_widget_store';
-import getStateQuery from 'ee_else_ce/vue_merge_request_widget/queries/get_state.query.graphql';
 import { stateToComponentMap as classState } from 'ee_else_ce/vue_merge_request_widget/stores/state_maps';
 import { createAlert } from '~/alert';
 import { STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
@@ -43,6 +42,7 @@ import {
 } from './constants';
 import eventHub from './event_hub';
 import mergeRequestQueryVariablesMixin from './mixins/merge_request_query_variables';
+import getStateQuery from './queries/get_state.query.graphql';
 import getStateSubscription from './queries/get_state.subscription.graphql';
 import MrWidgetReadyToMerge from './components/states/new_ready_to_merge.vue';
 import MergeChecks from './components/merge_checks.vue';
@@ -94,20 +94,17 @@ export default {
         return this.pollInterval;
       },
       result(response) {
-        if (!this.initialRequest && response.networkStatus === 6) {
-          this.checkStatus(undefined, undefined, false);
-        }
-
         // 7 is the value for when the network status is ready
-        if (response.networkStatus !== 7 || response.error) return;
+        if (response.networkStatus !== 7) return;
 
-        this.pollInterval = this.apolloStateQueryPollingInterval();
+        this.pollInterval = this.apolloStateQueryPollingInterval;
 
         if (response.data?.project) {
           this.mr.setGraphqlData(response.data.project);
-          this.initialRequest = false;
           this.loading = false;
         }
+
+        this.checkStatus(undefined, undefined, false);
       },
       error() {
         this.pollInterval = null;
@@ -158,10 +155,25 @@ export default {
       loading: true,
       startingPollInterval: STATE_QUERY_POLLING_INTERVAL_DEFAULT,
       pollInterval: STATE_QUERY_POLLING_INTERVAL_DEFAULT,
-      initialRequest: true,
     };
   },
   computed: {
+    apolloStateQueryMaxPollingInterval() {
+      return this.startingPollInterval + FOUR_MINUTES_IN_MS;
+    },
+    apolloStateQueryPollingInterval() {
+      if (this.startingPollInterval < 0) {
+        return 0;
+      }
+
+      const unboundedInterval = STATE_QUERY_POLLING_INTERVAL_BACKOFF * this.pollInterval;
+
+      return clamp(
+        unboundedInterval,
+        this.startingPollInterval,
+        this.apolloStateQueryMaxPollingInterval,
+      );
+    },
     shouldRenderApprovals() {
       return !['preparing', 'nothingToMerge'].includes(this.mr.state);
     },
@@ -262,11 +274,6 @@ export default {
         this.handleNotification();
       },
     },
-    pollInterval(newVal) {
-      if (!newVal) {
-        this.stopPolling();
-      }
-    },
   },
   mounted() {
     MRWidgetService.fetchInitialData()
@@ -318,7 +325,7 @@ export default {
       }
 
       this.bindEventHubListeners();
-      eventHub.$on('mr.discussion.updated', this.refetchState);
+      eventHub.$on('mr.discussion.updated', this.checkStatus);
     },
     getServiceEndpoints(store) {
       return {
@@ -341,12 +348,9 @@ export default {
     createService(store) {
       return new MRWidgetService(this.getServiceEndpoints(store));
     },
-    refetchState() {
-      this.$apollo.queries.state.refetch();
-    },
-    checkStatus: throttle(function checkStatus(cb, isRebased, refetch = true) {
+    checkStatus(cb, isRebased, refetch = true) {
       if (refetch) {
-        this.refetchState();
+        this.$apollo.queries.state.refetch();
       }
 
       return this.service
@@ -366,7 +370,7 @@ export default {
             message: __('Something went wrong. Please try again.'),
           }),
         );
-    }, STATE_QUERY_POLLING_INTERVAL_DEFAULT),
+    },
     setFaviconHelper() {
       if (this.mr.faviconOverlayPath) {
         return setFaviconOverlay(this.mr.faviconOverlayPath);
@@ -494,34 +498,13 @@ export default {
       eventHub.$off('EnablePolling', this.resumePolling);
       eventHub.$off('DisablePolling', this.stopPolling);
       eventHub.$off('FetchDeployments', this.onFetchDeployments);
-      eventHub.$off('mr.discussion.updated', this.refetchState);
+      eventHub.$off('mr.discussion.updated', this.checkStatus);
     },
     dismissSuggestPipelines() {
       this.mr.isDismissedSuggestPipeline = true;
     },
     dismissMigrateFromJenkins() {
       this.mr.isDismissedJenkinsMigration = true;
-    },
-    apolloStateQueryMaxPollingInterval() {
-      return (
-        Math.max(this.startingPollInterval, STATE_QUERY_POLLING_INTERVAL_DEFAULT) +
-        FOUR_MINUTES_IN_MS
-      );
-    },
-    apolloStateQueryPollingInterval() {
-      if (!this.startingPollInterval || this.startingPollInterval <= 0) {
-        return null;
-      }
-
-      const unboundedInterval =
-        STATE_QUERY_POLLING_INTERVAL_BACKOFF *
-        Math.max(STATE_QUERY_POLLING_INTERVAL_DEFAULT, this.pollInterval);
-
-      return clamp(
-        unboundedInterval,
-        this.startingPollInterval,
-        this.apolloStateQueryMaxPollingInterval(),
-      );
     },
   },
 };

@@ -62,7 +62,7 @@ module Gitlab
 
         def map_github_user_info(release)
           {
-            id: release.dig(:author, :id) || Gitlab::GithubImport.ghost_user_id(project.organization_id),
+            id: release.dig(:author, :id) || Gitlab::GithubImport.ghost_user_id,
             login: release.dig(:author, :login) || 'ghost'
           }
         end
@@ -75,7 +75,7 @@ module Gitlab
           description = release[:body].presence || "Release for tag #{release[:tag_name]}"
           user = map_github_user_info(release)
 
-          MarkdownText.format(description, user, user[:id], project: project, client: client)
+          MarkdownText.format(description, user, user[:id], project: project)
         end
 
         def object_type

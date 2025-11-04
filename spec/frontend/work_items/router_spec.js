@@ -67,12 +67,11 @@ describe('Work items router', () => {
       router,
       provide: {
         canAdminLabel: true,
-        duoRemoteFlowsAvailability: false,
+        duoRemoteFlowsEnabled: false,
         fullPath: 'full-path',
         groupPath: '',
         isGroup: false,
         issuesListPath: 'full-path/-/issues',
-        hasDesignManagementFeature: false,
         hasIssueWeightsFeature: false,
         hasIterationsFeature: false,
         hasOkrsFeature: false,
@@ -82,6 +81,7 @@ describe('Work items router', () => {
         labelsManagePath: 'test-project-path/labels',
         reportAbusePath: '/report/abuse/path',
         newTrialPath: '',
+        workItemPlanningViewEnabled: false,
       },
       propsData: {
         rootPageFullPath: '/',

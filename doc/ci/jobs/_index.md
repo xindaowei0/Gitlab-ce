@@ -205,7 +205,7 @@ Selecting an individual job shows you its [job log](job_logs.md), and allows you
 - Run the job again, if it passed.
 - Erase the job log.
 
-### View project jobs
+### View all jobs in a project
 
 {{< details >}}
 
@@ -215,32 +215,24 @@ Selecting an individual job shows you its [job log](job_logs.md), and allows you
 
 {{< history >}}
 
-- Job name filter [added](https://gitlab.com/gitlab-org/gitlab/-/issues/387547) as an [experiment](../../policy/development_stages_support.md) on GitLab.com and GitLab Self-Managed in GitLab 17.3 [with flags](../../administration/feature_flags/_index.md) named `populate_and_use_build_names_table` for the API and `fe_search_build_by_name` for the UI. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/512149) in GitLab 18.5. Feature flags `populate_and_use_build_names_table` and `fe_search_build_by_name` removed.
-- Job kind filter [added](https://gitlab.com/gitlab-org/gitlab/-/issues/555434) in GitLab 18.3.
+- Filtering jobs by job name [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387547) as an [experiment](../../policy/development_stages_support.md) on GitLab.com and GitLab Self-Managed in GitLab 17.3 [with flags](../../administration/feature_flags/_index.md) named `populate_and_use_build_names_table` for the API and `fe_search_build_by_name` for the UI. Disabled by default.
 
 {{< /history >}}
 
-To view jobs that ran in a project:
+{{< alert type="flag" >}}
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Jobs**.
-
-You can filter the list by job status, source, name, and kind.
-
-{{< alert type="note" >}}
-
-The filter by name returns jobs created in the last 30 days. This retention period applies to both UI and API filtering.
+The availability of this feature is controlled by a feature flag. For more information, see the history.
 
 {{< /alert >}}
 
-By default, the filter shows only build jobs. To view trigger jobs, clear the filter, then select **Kind** > **Trigger**.
+Filtering jobs by name is an [experiment](../../policy/development_stages_support.md). For more information about the development of this feature, see [issue 387547](https://gitlab.com/gitlab-org/gitlab/-/issues/387547).
 
-{{< alert type="note" >}}
+To view the full list of jobs that ran in a project:
 
-The **Kind** filter is available only for project jobs. It is not available in the **Admin** area.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Jobs**.
 
-{{< /alert >}}
+You can filter the list by [job name](#job-names), [job status](#available-job-statuses), and [job source](#available-job-sources).
 
 ### Available job statuses
 
@@ -282,7 +274,7 @@ The source attribute can have the following values:
 - `external`: Job initiated by an event in an external repository integrated with GitLab. This does not include pull request events.
 - `external_pull_request_event`: Job initiated by a pull request event in an external repository.
 - `merge_request_event`: Job initiated by a merge request event.
-- `ondemand_dast_scan`: Job initiated by an on-demand DAST scan.
+- `ondemand_dast_scan`:Job initiated by an on-demand DAST scan.
 - `ondemand_dast_validation`: Job initiated by an on-demand DAST validation.
 - `parent_pipeline`: Job initiated by a parent pipeline
 - `pipeline`: Job initiated by a user manually running a pipeline.
@@ -378,7 +370,7 @@ Prerequisites:
 
 To retry a job from a merge request:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. From your merge request, do one of the following:
    - In the pipeline widget, next to the job you want to retry, select **Run again** ({{< icon name="retry" >}}).
    - Select the **Pipelines** tab, next to the job you want to retry, select **Run again** ({{< icon name="retry" >}}).
@@ -390,8 +382,8 @@ To retry a job from the job log:
 
 To retry a job from a pipeline:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Pipelines**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Pipelines**.
 1. Find the pipeline that contains the job you want to retry.
 1. From the pipeline graph, next to the job you want to retry, select **Run again** ({{< icon name="retry" >}}).
 
@@ -399,9 +391,9 @@ To retry a job from a pipeline:
 
 If a pipeline has multiple failed or canceled jobs, you can retry all of them at once:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Do one of the following:
-   - Select **Build** > **Pipelines**.
+   - Select **Build > Pipelines**.
    - Go to a merge request and select the **Pipelines** tab.
 1. For the pipeline with failed or canceled jobs, select **Retry all failed or canceled jobs** ({{< icon name="retry" >}}).
 
@@ -413,13 +405,31 @@ When you cancel a job, what happens next depends on its state and the GitLab Run
 
 - For jobs that haven't started executing yet, the job is canceled immediately.
 - For running jobs:
-  - For GitLab Runner 16.10 and later with GitLab 17.0 and later:
-    1. The job is marked as `canceling`.
-    1. The currently-running command is allowed to complete. The rest of the commands in the job's
-       [`before_script`](../yaml/_index.md#before_script) or [`script`](../yaml/_index.md#script) are skipped.
-    1. If the job has an `after_script` section, it always starts and runs to completion.
-    1. The job is marked as `canceled`.
+  - For GitLab Runner 16.10 and later with GitLab 17.0 and later, the job is marked as `canceling` while the runner runs the job's [`after_script`](../yaml/_index.md#after_script).
+    When `after_script` completes, the job is marked as `canceled`.
   - For GitLab Runner 16.9 and earlier with GitLab 16.11 and earlier, the job is `canceled` immediately without running `after_script`.
+
+```mermaid
+%%{init: { "fontFamily": "GitLab Sans" }}%%
+stateDiagram-v2
+    accTitle: CI/CD job state transitions
+    accDescr: Shows possible state transitions for CI/CD jobs, including cancellation paths.
+
+    direction TB
+    state if_versions <>
+    [*] --> pending: Job created
+    pending --> canceled: Cancel requested
+    canceled --> [*]
+    pending --> running: Runner picks up job
+    running --> success: Job succeeds
+    success --> [*]
+    running --> failed: Job fails
+    failed --> [*]
+    running --> if_versions: Cancel requested
+    if_versions --> canceling: GitLab 17.0 and later with GitLab Runner 16.10 and later
+    if_versions --> canceled: GitLab 16.11 and earlier with GitLab Runner 16.9 and earlier
+    canceling --> canceled: after_script complete
+```
 
 If you need to cancel a job immediately without waiting for the `after_script`, use [force cancel](#force-cancel-a-job).
 
@@ -432,7 +442,7 @@ Prerequisites:
 
 To cancel a job from a merge request:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. From your merge request, do one of the following:
    - In the pipeline widget, next to the job you want to cancel, select **Cancel** ({{< icon name="cancel" >}}).
    - Select the **Pipelines** tab, next to the job you want to cancel, select **Cancel** ({{< icon name="cancel" >}}).
@@ -444,8 +454,8 @@ To cancel a job from the job log:
 
 To cancel a job from a pipeline:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Pipelines**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Pipelines**.
 1. Find the pipeline that contains the job you want to cancel.
 1. From the pipeline graph, next to the job you want to cancel, select **Cancel** ({{< icon name="cancel" >}}).
 
@@ -453,9 +463,9 @@ To cancel a job from a pipeline:
 
 You can cancel all jobs in a running pipeline at once.
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Do one of the following:
-   - Select **Build** > **Pipelines**.
+   - Select **Build > Pipelines**.
    - Go to a merge request and select the **Pipelines** tab.
 1. For the pipeline you want to cancel, select **Cancel the running pipeline** ({{< icon name="cancel" >}}).
 

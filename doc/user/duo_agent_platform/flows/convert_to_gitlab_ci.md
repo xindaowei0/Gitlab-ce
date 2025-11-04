@@ -2,22 +2,21 @@
 stage: AI-powered
 group: Agent Foundations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Convert to GitLab CI/CD Flow
+title: Convert to GitLab CI/CD flow
 ---
 
 {{< details >}}
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
-- Offering: GitLab.com, GitLab Self-Managed
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
 
 {{< /details >}}
 
 {{< history >}}
 
-- Introduced as [a beta](../../../policy/development_stages_support.md) in GitLab 18.3 [with a flag](../../../administration/feature_flags/_index.md) named `duo_workflow_in_ci`. Disabled by default, but can be enabled for the instance or a user.
-- The `duo_workflow` flag must also be enabled, but it is enabled by default.
+- Introduced as [a beta](../../../policy/development_stages_support.md) in GitLab 18.3 [with a flag](../../../administration/feature_flags/_index.md) named `duo_workflow_in_ci`. Disabled by default. The `duo_workflow` flag must also be enabled.
 
 {{< /history >}}
 
@@ -28,7 +27,7 @@ For more information, see the history.
 
 {{< /alert >}}
 
-The Convert to GitLab CI/CD Flow helps you migrate your Jenkins pipelines to GitLab CI/CD. This flow:
+The **Convert to GitLab CI/CD** flow helps you migrate your Jenkins pipelines to GitLab CI/CD. This flow:
 
 - Analyzes your existing Jenkins pipeline configuration.
 - Converts Jenkins pipeline syntax to GitLab CI/CD YAML.
@@ -40,17 +39,18 @@ This flow is available in the GitLab UI only.
 
 ## Prerequisites
 
-To convert a Jenkinsfile, you must:
+Before you can convert a Jenkinsfile, you must have:
 
-- Have access to your Jenkins pipeline configuration.
-- Have at least the Developer role in the target GitLab project.
-- Meet [the other prerequisites](../../duo_agent_platform/_index.md#prerequisites).
+- Access to your Jenkins pipeline configuration.
+- At least Developer role in the target GitLab project.
+- GitLab Duo [turned on for your group or project](../../gitlab_duo/turn_on_off.md).
+- Feature flags [`duo_workflow` and `duo_workflow_in_ci` enabled](../../../administration/feature_flags/_index.md).
 
 ## Use the flow
 
 To convert your Jenkinsfile to GitLab CI/CD:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Open your Jenkinsfile.
 1. Above the file, select **Convert to GitLab CI/CD**.
 1. Monitor progress by selecting **Automate** > **Sessions**.

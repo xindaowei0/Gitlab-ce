@@ -74,8 +74,6 @@ export default {
       config: undefined,
       variables: undefined,
       fields: undefined,
-      aggregate: undefined,
-      groupBy: undefined,
       data: undefined,
 
       preClasses: 'code highlight code-syntax-highlight-theme',
@@ -102,10 +100,6 @@ export default {
     wrappedQuery() {
       // eslint-disable-next-line @gitlab/require-i18n-strings
       return `\`\`\`glql\n${this.queryYaml}\n\`\`\``;
-    },
-    itemsCount() {
-      if (this.aggregate?.length && this.groupBy?.length) return null;
-      return this.data?.count;
     },
   },
   watch: {
@@ -199,15 +193,11 @@ export default {
 
     async parseQuery() {
       try {
-        const { query, config, variables, fields, aggregate, groupBy } = await parse(
-          this.queryYaml,
-        );
+        const { query, config, variables, fields } = await parse(this.queryYaml);
         this.query = query;
         this.config = config;
         this.variables = variables;
         this.fields = fields;
-        this.aggregate = aggregate;
-        this.groupBy = groupBy;
         this.loading = true;
       } catch (error) {
         this.handleQueryError(error.message);
@@ -247,14 +237,6 @@ export default {
       } catch (e) {
         // ignore any tracking errors
       }
-    },
-    onPresenterError(error) {
-      this.error = {
-        variant: 'warning',
-        title: error,
-        message: null,
-        action: null,
-      };
     },
   },
   safeHtmlConfig: { ALLOWED_TAGS: ['code'] },
@@ -323,10 +305,9 @@ export default {
           :anchor-id="crudComponentId"
           :title="title"
           :description="config.description"
-          :count="itemsCount"
+          :count="data && data.count"
           is-collapsible
           :collapsed="isCollapsed"
-          :show-zero-count="!loading"
           persist-collapsed-state
           class="!gl-mt-5"
           :body-class="{
@@ -347,16 +328,12 @@ export default {
             />
           </template>
 
-          <!-- TODO: Replace with resolver.vue (https://gitlab.com/gitlab-org/gitlab/-/issues/577530) -->
           <data-presenter
             ref="presenter"
             :data="data"
             :fields="fields"
-            :aggregate="aggregate"
-            :group-by="groupBy"
             :display-type="config.display"
             :loading="loading"
-            @error="onPresenterError"
           />
           <div
             v-if="data && data.count && data.nodes.length < data.count"
@@ -376,7 +353,7 @@ export default {
         </crud-component>
         <glql-footnote v-if="!isCollapsed" />
       </template>
-      <div v-else class="markdown-code-block gl-relative">
+      <div v-else-if="hasError" class="markdown-code-block gl-relative">
         <pre :class="preClasses"><code>{{ queryYaml }}</code></pre>
       </div>
     </gl-intersection-observer>

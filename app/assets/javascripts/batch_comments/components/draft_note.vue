@@ -1,12 +1,13 @@
 <script>
 import { GlBadge, GlTooltipDirective } from '@gitlab/ui';
-import { mapActions } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions as mapVuexActions } from 'vuex';
+import { mapActions, mapState } from 'pinia';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import NoteableNote from '~/notes/components/noteable_note.vue';
 import * as types from '~/batch_comments/stores/modules/batch_comments/mutation_types';
 import { clearDraft } from '~/lib/utils/autosave';
 import { useBatchComments } from '~/batch_comments/store';
-import { useNotes } from '~/notes/store/legacy_notes';
 
 export default {
   components: {
@@ -44,6 +45,7 @@ export default {
     };
   },
   computed: {
+    ...mapState(useBatchComments, ['isPublishing', 'isPublishingDraft']),
     draftCommands() {
       return this.draft.references.commands;
     },
@@ -61,15 +63,19 @@ export default {
     ...mapActions(useBatchComments, [
       'deleteDraft',
       'updateDraft',
+      'publishSingleDraft',
       'scrollToDraft',
       'toggleResolveDiscussion',
     ]),
     ...mapActions(useBatchComments, {
       setDraftEditing: types.SET_DRAFT_EDITING,
     }),
-    ...mapActions(useNotes, ['setSelectedCommentPositionHover']),
+    ...mapVuexActions(['setSelectedCommentPositionHover']),
     update(data) {
       this.updateDraft(data);
+    },
+    publishNow() {
+      this.publishSingleDraft(this.draft.id);
     },
     handleEditing() {
       this.setDraftEditing({ draftId: this.draft.id, isEditing: true });
@@ -108,7 +114,6 @@ export default {
     class="draft-note !gl-mb-0"
     :autosave-key="autosaveDraftKey"
     :restore-from-autosave="restoreFromAutosave"
-    anchor-prefix="draft"
     data-testid="draft-note"
     @handleEdit="handleEditing"
     @cancelForm="handleNotEditing"
