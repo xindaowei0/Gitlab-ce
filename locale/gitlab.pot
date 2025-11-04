@@ -2674,6 +2674,9 @@ msgstr ""
 msgid "AICatalog|Duplicate this flow with all its settings and configuration."
 msgstr ""
 
+msgid "AICatalog|Edit"
+msgstr ""
+
 msgid "AICatalog|Edit agent"
 msgstr ""
 
@@ -2921,6 +2924,9 @@ msgid "AICatalog|Trigger this flow when the service account user is assigned to 
 msgstr ""
 
 msgid "AICatalog|Trigger this flow when the service account user is mentioned in an issue or merge request."
+msgstr ""
+
+msgid "AICatalog|Use agents in flows and with GitLab Duo Chat."
 msgstr ""
 
 msgid "AICatalog|Use agents in your project."
@@ -3706,9 +3712,6 @@ msgstr ""
 msgid "AccessTokens|At least one scope is required."
 msgstr ""
 
-msgid "AccessTokens|Broad-access token"
-msgstr ""
-
 msgid "AccessTokens|Copy feed token"
 msgstr ""
 
@@ -3790,9 +3793,6 @@ msgstr ""
 msgid "AccessTokens|Fine-grained personal access tokens give you granular control over the specific resources and actions available to the token."
 msgstr ""
 
-msgid "AccessTokens|Fine-grained token"
-msgstr ""
-
 msgid "AccessTokens|For example, the application using the token or the purpose of the token."
 msgstr ""
 
@@ -3806,9 +3806,6 @@ msgid "AccessTokens|Forces new personal, group, project and impersonation tokens
 msgstr ""
 
 msgid "AccessTokens|Generate fine-grained token"
-msgstr ""
-
-msgid "AccessTokens|Generate token"
 msgstr ""
 
 msgid "AccessTokens|How do I use DPoP?"
@@ -3844,9 +3841,6 @@ msgid "AccessTokens|Last used:"
 msgstr ""
 
 msgid "AccessTokens|Lifetime"
-msgstr ""
-
-msgid "AccessTokens|Limit scope to specific groups and projects and fine-grained permissions to resources."
 msgstr ""
 
 msgid "AccessTokens|Make sure you save it - you won't be able to access it again."
@@ -3892,9 +3886,6 @@ msgid "AccessTokens|Rotate"
 msgstr ""
 
 msgid "AccessTokens|Rotate the token '%{tokenName}'?"
-msgstr ""
-
-msgid "AccessTokens|Scoped to all groups and projects with broad permissions to resources."
 msgstr ""
 
 msgid "AccessTokens|Scopes"
@@ -20654,6 +20645,9 @@ msgstr ""
 msgid "CurrentUser|Upgrade subscription"
 msgstr ""
 
+msgid "Currently tracked refs"
+msgstr ""
+
 msgid "Currently unable to fetch data for this pipeline."
 msgstr ""
 
@@ -24833,6 +24827,9 @@ msgstr ""
 msgid "DuoAgentPlatform|Access GitLab Duo features throughout this group by turning on GitLab Duo Core."
 msgstr ""
 
+msgid "DuoAgentPlatform|Access GitLab Duo features throughout this instance by turning on GitLab Duo Core."
+msgstr ""
+
 msgid "DuoAgentPlatform|Access the latest GitLab Duo features"
 msgstr ""
 
@@ -24884,6 +24881,9 @@ msgstr ""
 msgid "DuoAgentPlatform|Request has been sent to the group Owner"
 msgstr ""
 
+msgid "DuoAgentPlatform|Request has been sent to the instance Admin"
+msgstr ""
+
 msgid "DuoAgentPlatform|Session ID"
 msgstr ""
 
@@ -24894,6 +24894,9 @@ msgid "DuoAgentPlatform|Start using GitLab Duo Core"
 msgstr ""
 
 msgid "DuoAgentPlatform|The number of users in your group who have requested access to GitLab Duo Core."
+msgstr ""
+
+msgid "DuoAgentPlatform|The number of users in your instance who have requested access to GitLab Duo Core."
 msgstr ""
 
 msgid "DuoAgentPlatform|Turn on Feature Preview"
@@ -25163,7 +25166,7 @@ msgstr ""
 msgid "DuoChat|AI features are now available"
 msgstr ""
 
-msgid "DuoChat|Agentic mode"
+msgid "DuoChat|Agentic mode (Beta)"
 msgstr ""
 
 msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
@@ -29544,9 +29547,6 @@ msgstr ""
 msgid "Geo|CI Secure Files"
 msgstr ""
 
-msgid "Geo|Checksum"
-msgstr ""
-
 msgid "Geo|Checksum status"
 msgstr ""
 
@@ -30072,9 +30072,6 @@ msgstr ""
 msgid "Geo|Succeeded"
 msgstr ""
 
-msgid "Geo|Successfully recalculated checksum for %{name}."
-msgstr ""
-
 msgid "Geo|Sync failed"
 msgstr ""
 
@@ -30145,9 +30142,6 @@ msgid "Geo|There was an error fetching the Sites's Groups"
 msgstr ""
 
 msgid "Geo|There was an error fetching this replicable's details"
-msgstr ""
-
-msgid "Geo|There was an error recalculating checksum for %{name}."
 msgstr ""
 
 msgid "Geo|There was an error saving this Geo Site"
@@ -33769,7 +33763,10 @@ msgstr ""
 msgid "I'm sorry, you don't have the GitLab Duo subscription required to use Duo Chat. Please contact your administrator."
 msgstr ""
 
-msgid "I'm sorry, you have not selected a default GitLab Duo namespace. Please go to GitLab and in user Preferences - Behavior, select a default namespace for GitLab Duo."
+msgid "I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab namespace for Duo in Preferences &gt Behaviour in GitLab."
+msgstr ""
+
+msgid "I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab namespace for Duo in User Preferences - Behaviour in GitLab."
 msgstr ""
 
 msgid "I'm sorry, you've entered too many prompts. Please run /clear or /reset before asking the next question."
@@ -45324,7 +45321,7 @@ msgstr ""
 msgid "Observability|Length must be a positive integer"
 msgstr ""
 
-msgid "Observability|Loading..."
+msgid "Observability|Loading metrics..."
 msgstr ""
 
 msgid "Observability|Logs explorer"
@@ -57470,9 +57467,6 @@ msgstr ""
 msgid "ScanResultPolicy|%{listType} according to the %{buttonType}"
 msgstr ""
 
-msgid "ScanResultPolicy|%{operator} %{value} chance of exploration"
-msgstr ""
-
 msgid "ScanResultPolicy|Access Token"
 msgstr ""
 
@@ -57563,12 +57557,6 @@ msgstr ""
 msgid "ScanResultPolicy|Clear all"
 msgstr ""
 
-msgid "ScanResultPolicy|Critical Risk (100%%)"
-msgstr ""
-
-msgid "ScanResultPolicy|Custom Value"
-msgstr ""
-
 msgid "ScanResultPolicy|Customized CI Variables"
 msgstr ""
 
@@ -57590,9 +57578,6 @@ msgstr ""
 msgid "ScanResultPolicy|Duplicates will be removed"
 msgstr ""
 
-msgid "ScanResultPolicy|EPSS has a"
-msgstr ""
-
 msgid "ScanResultPolicy|Edge case settings"
 msgstr ""
 
@@ -57603,9 +57588,6 @@ msgid "ScanResultPolicy|Edit denylist"
 msgstr ""
 
 msgid "ScanResultPolicy|Enable automated systems and bots to bypass policies for approved workflows."
-msgstr ""
-
-msgid "ScanResultPolicy|Epss score"
 msgstr ""
 
 msgid "ScanResultPolicy|Error while fetching"
@@ -57659,9 +57641,6 @@ msgstr ""
 msgid "ScanResultPolicy|Groups"
 msgstr ""
 
-msgid "ScanResultPolicy|High Risk (80%%)"
-msgstr ""
-
 msgid "ScanResultPolicy|If Team frequently needs to push infrastructure configuration changes that trigger policy violations but are pre-approved through your change management process, add specific users to bypass infrastructure policies."
 msgstr ""
 
@@ -57701,9 +57680,6 @@ msgstr ""
 msgid "ScanResultPolicy|KEV status"
 msgstr ""
 
-msgid "ScanResultPolicy|Known exploited"
-msgstr ""
-
 msgid "ScanResultPolicy|License is:"
 msgstr ""
 
@@ -57711,9 +57687,6 @@ msgid "ScanResultPolicy|License status"
 msgstr ""
 
 msgid "ScanResultPolicy|License type"
-msgstr ""
-
-msgid "ScanResultPolicy|Low Risk (10%%)"
 msgstr ""
 
 msgid "ScanResultPolicy|Make approval rules optional using execution policies"
@@ -57732,9 +57705,6 @@ msgid "ScanResultPolicy|Maximum of two status criteria allowed"
 msgstr ""
 
 msgid "ScanResultPolicy|Merge request approval settings"
-msgstr ""
-
-msgid "ScanResultPolicy|Moderate Risk (50%%)"
 msgstr ""
 
 msgid "ScanResultPolicy|New age"
@@ -57849,12 +57819,6 @@ msgid "ScanResultPolicy|Select licenses"
 msgstr ""
 
 msgid "ScanResultPolicy|Select list type"
-msgstr ""
-
-msgid "ScanResultPolicy|Select operator"
-msgstr ""
-
-msgid "ScanResultPolicy|Select probability"
 msgstr ""
 
 msgid "ScanResultPolicy|Select role exceptions"
@@ -57983,16 +57947,10 @@ msgstr ""
 msgid "ScanResultPolicy|denylist (%{licenseCount} %{licenses})"
 msgstr ""
 
-msgid "ScanResultPolicy|greater than or equal to"
-msgstr ""
-
 msgid "ScanResultPolicy|input source branch"
 msgstr ""
 
 msgid "ScanResultPolicy|input target branch"
-msgstr ""
-
-msgid "ScanResultPolicy|less than or equal to"
 msgstr ""
 
 msgid "ScanResultPolicy|license status"
@@ -58931,7 +58889,7 @@ msgstr ""
 msgid "SecurityAttributes|Security attributes for %{projectName}"
 msgstr ""
 
-msgid "SecurityAttributes|Security attributes help classify and organize your projects. Attributes are managed at the group level."
+msgid "SecurityAttributes|Security attributes help classify and organize your projects. Attributes are managed at the group level. You can add or remove attributes to this project as needed."
 msgstr ""
 
 msgid "SecurityAttributes|Select security attributes"
@@ -58982,9 +58940,6 @@ msgstr ""
 msgid "SecurityAttributes|View the attributes available in this category"
 msgstr ""
 
-msgid "SecurityAttributes|You can add or remove attributes to this project as needed."
-msgstr ""
-
 msgid "SecurityAttributes|You cannot change the selection type after the category is created. To use a different selection type, create a new category."
 msgstr ""
 
@@ -59030,6 +58985,9 @@ msgid "SecurityConfiguration|Copy code only"
 msgstr ""
 
 msgid "SecurityConfiguration|Could not fetch tracked refs. Please refresh the page, or try again later."
+msgstr ""
+
+msgid "SecurityConfiguration|Could not remove tracked ref. Please refresh the page, or try again later."
 msgstr ""
 
 msgid "SecurityConfiguration|Could not retrieve configuration data. Please refresh the page, or try again later."
@@ -61756,12 +61714,6 @@ msgstr ""
 msgid "SecurityTrackedRefs|Are you sure you want to remove tracking from this %{refType}?"
 msgstr ""
 
-msgid "SecurityTrackedRefs|Could not remove tracked ref. Please refresh the page, or try again later."
-msgstr ""
-
-msgid "SecurityTrackedRefs|Currently tracked refs"
-msgstr ""
-
 msgid "SecurityTrackedRefs|If you do not archive associated vulnerabilities, the data for %{count} vulnerability will be permanently deleted."
 msgid_plural "SecurityTrackedRefs|If you do not archive associated vulnerabilities, the data for %{count} vulnerabilities will be permanently deleted."
 msgstr[0] ""
@@ -61777,9 +61729,6 @@ msgid "SecurityTrackedRefs|Remove tracking for %{refType}"
 msgstr ""
 
 msgid "SecurityTrackedRefs|The default ref cannot be removed from being tracked"
-msgstr ""
-
-msgid "SecurityTrackedRefs|Track new ref"
 msgstr ""
 
 msgid "SecurityTrackedRefs|branch"
@@ -64264,9 +64213,6 @@ msgid "Specify IP ranges that are always allowed for inbound traffic, for use wi
 msgstr ""
 
 msgid "Specify a regular expression for emails. New users with matching emails are not made external users."
-msgstr ""
-
-msgid "Specify default number of replicas per namespace. Currently in development. See: https://gitlab.com/groups/gitlab-org/-/epics/19097"
 msgstr ""
 
 msgid "Specify the input values to use in this pipeline. Any inputs left unselected will use their default values."
@@ -69550,6 +69496,9 @@ msgid "Track important events in your group."
 msgstr ""
 
 msgid "Track important events in your project."
+msgstr ""
+
+msgid "Track new ref"
 msgstr ""
 
 msgid "Track time with quick actions"
