@@ -468,10 +468,10 @@ class Member < ApplicationRecord
       select(member_columns_with_no_access)
     end
 
-    def shared_members(group)
-      columns = member_columns_for_shared_members(group)
+    def with_group_group_sharing_access(group)
+      columns = member_columns_with_group_sharing_access(group)
 
-      joins("JOIN group_group_links ON members.source_id = group_group_links.shared_with_group_id")
+      joins("LEFT OUTER JOIN group_group_links ON members.source_id = group_group_links.shared_with_group_id")
         .select(columns)
         .where(group_group_links: { shared_group_id: group.self_and_ancestors })
     end
@@ -482,7 +482,7 @@ class Member < ApplicationRecord
 
     private
 
-    def member_columns_for_shared_members(group)
+    def member_columns_with_group_sharing_access(group)
       group_group_link_table = GroupGroupLink.arel_table
 
       column_names.map do |column_name|

@@ -1146,6 +1146,10 @@ class Group < Namespace
     ].compact.min
   end
 
+  def work_items_beta_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_items_beta, type: :beta)
+  end
+
   def work_item_tasks_on_boards_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:work_item_tasks_on_boards, type: :wip)
   end
@@ -1188,6 +1192,10 @@ class Group < Namespace
   # overriden in EE
   def enterprise_user_settings_available?(user = nil)
     false
+  end
+
+  def create_group_level_work_items_feature_flag_enabled?
+    ::Feature.enabled?(:create_group_level_work_items, self, type: :wip) && supports_group_work_items?
   end
 
   def supports_lock_on_merge?

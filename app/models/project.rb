@@ -3302,12 +3302,6 @@ class Project < ApplicationRecord
     end
   end
 
-  def root_group
-    return if personal?
-
-    root_namespace
-  end
-
   # for projects that are part of user namespace, return project.
   def self_or_root_group_ids
     if group
@@ -3492,6 +3486,10 @@ class Project < ApplicationRecord
 
   def self_deletion_in_progress_or_hidden?
     self_deletion_in_progress? || hidden?
+  end
+
+  def work_items_beta_feature_flag_enabled?
+    group&.work_items_beta_feature_flag_enabled? || Feature.enabled?(:work_items_beta, type: :beta)
   end
 
   def work_item_tasks_on_boards_feature_flag_enabled?

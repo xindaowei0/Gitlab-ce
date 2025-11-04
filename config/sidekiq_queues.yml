@@ -61,6 +61,10 @@
   - 1
 - - anti_abuse_spam_abuse_events
   - 1
+- - anti_abuse_trust_score
+  - 1
+- - anti_abuse_trust_score_cleanup
+  - 1
 - - app_config_cascade_duo_features_enabled
   - 1
 - - app_config_cascade_duo_settings
@@ -1042,6 +1046,8 @@
 - - security_scan_result_policies_cleanup_merge_request_violations
   - 1
 - - security_scan_result_policies_create_project_warn_mode_audit_events
+  - 1
+- - security_scan_result_policies_create_warn_mode_approval_audit_events
   - 1
 - - security_scan_result_policies_create_warn_mode_audit_events
   - 1
