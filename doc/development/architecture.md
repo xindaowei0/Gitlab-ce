@@ -381,6 +381,8 @@ Component statuses are linked to configuration documentation for each component.
 
 | Component                                             | Description                                                          | [Omnibus GitLab](https://docs.gitlab.com/omnibus/) | [GitLab Environment Toolkit (GET)](https://gitlab.com/gitlab-org/gitlab-environment-toolkit) | [GitLab chart](https://docs.gitlab.com/charts/) | [minikube Minimal](https://docs.gitlab.com/charts/development/minikube/#deploying-gitlab-with-minimal-settings) | [GitLab.com](https://gitlab.com) | [Source](../install/self_compiled/_index.md) | [GDK](https://gitlab.com/gitlab-org/gitlab-development-kit) |  [CE/EE](https://about.gitlab.com/install/ce-or-ee/)  |
 |-------------------------------------------------------|----------------------------------------------------------------------|:--------------:|:--------------:|:------------:|:----------------:|:----------:|:------:|:---:|:-------:|
+| [AI Gateway](#ai-gateway)                             | GitLab AI-native features                                            |       ⤓      |       ❌        |      ✅       |      ❌           |     ✅      |  ⤓      |  ✅  | EE Only |
+| [Duo Workflow Service](#duo-workflow-service)                             | GitLab AI-native features                                            |       ⤓       |       ❌        |      ✅       |      ❌           |     ✅      |   ⤓      |  ✅  | EE Only |
 | [Certificate Management](#certificate-management)     | TLS Settings, Let's Encrypt                                          |       ✅       |       ✅        |      ✅       |        ⚙         |     ✅      |   ⚙    |  ⚙  | CE & EE |
 | [Consul](#consul)                                     | Database node discovery, failover                                    |       ⚙       |       ✅         |      ❌       |        ❌         |     ✅      |   ❌    |  ❌  | EE Only |
 | [Database Migrations](#database-migrations)           | Database migrations                                                  |       ✅       |       ✅        |      ✅       |        ✅         |     ✅      |   ⚙    |  ✅  | CE & EE |
@@ -446,6 +448,31 @@ GitLab can be considered to have two layers from a process perspective:
 - GitLab.com: [Monitoring of GitLab.com](https://handbook.gitlab.com/handbook/engineering/monitoring/)
 
 [Alert manager](https://prometheus.io/docs/alerting/latest/alertmanager/) is a tool provided by Prometheus that _"handles alerts sent by client applications such as the Prometheus server. It takes care of deduplicating, grouping, and routing them to the correct receiver integration such as email, PagerDuty, or Opsgenie. It also takes care of silencing and inhibition of alerts."_ You can read more in [issue #45740](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/45740) about what we alert on.
+
+#### AI gateway
+
+- Project page:
+  - [Charts](https://gitlab.com/gitlab-org/charts/ai-gateway-helm-chart)
+- Configuration:
+  - [Charts](https://gitlab.com/gitlab-org/charts/ai-gateway-helm-chart)
+  - [Source](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/container_registry/3809284?orderBy=PUBLISHED_AT&search%5B%5D=self-hosted)
+- GitLab.com: [Monitoring of GitLab.com](https://runbooks.gitlab.com/ai-gateway/)
+
+The GitLab AI gateway is a standalone-service that gives access to AI features to all users of
+GitLab, no matter which instance they are using: GitLab Self-Managed, GitLab Dedicated, or GitLab.com.
+You can read more about the project [in the project's README](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist).
+
+#### Duo Workflow Service
+
+- Project page:
+  - [Charts](https://gitlab.com/gitlab-org/charts/ai-gateway-helm-chart)
+- Configuration:
+  - [Charts](https://gitlab.com/gitlab-org/charts/ai-gateway-helm-chart)
+  - [Source](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/container_registry/3809284?orderBy=PUBLISHED_AT&search%5B%5D=self-hosted)
+- GitLab.com: [Monitoring of GitLab.com](https://runbooks.gitlab.com/ai-gateway/)
+
+The GitLab Duo Workflow Service includes agentic AI features and is deployed by [the Runway service in the AI gateway](#ai-gateway).
+You can read more about [Architecture Design Document](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/duo_workflow/).
 
 #### Certificate management
 
