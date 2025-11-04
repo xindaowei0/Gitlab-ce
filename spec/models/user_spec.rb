@@ -1896,6 +1896,20 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       end
     end
 
+    describe '.in_organization' do
+      let_it_be(:org1) { create(:organization) }
+      let_it_be(:org2) { create(:organization) }
+      let_it_be(:users) { create_pair(:user, organization: org1) }
+
+      before do
+        create(:user, organization: org2)
+      end
+
+      subject { described_class.in_organization(org1) }
+
+      it { is_expected.to match_array(users) }
+    end
+
     describe '.for_todos' do
       let_it_be(:user1) { create(:user) }
       let_it_be(:user2) { create(:user) }
@@ -3078,6 +3092,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       expect(user.encrypted_otp_secret).not_to be_nil
       expect(user.otp_backup_codes).not_to be_nil
       expect(user.otp_grace_period_started_at).not_to be_nil
+      expect(user.email_otp_required_after).to be_nil
 
       user.disable_two_factor!
 
@@ -3088,6 +3103,18 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       expect(user.otp_backup_codes).to be_nil
       expect(user.otp_grace_period_started_at).to be_nil
       expect(user.otp_secret_expires_at).to be_nil
+      expect(user.email_otp_required_after).to be_nil
+    end
+
+    # Full behavior tests for `set_email_otp_required_after_based_on_restrictions`
+    # are in email_otp_enrollment_spec.rb
+    it 'enrolls the user in email OTP when email OTP is required at minimum', :freeze_time do
+      stub_application_setting(require_minimum_email_based_otp_for_users_with_passwords: true)
+
+      user = create(:user, :two_factor, email_otp_required_after: nil)
+      user.disable_two_factor!
+      expect(user).not_to be_two_factor_enabled
+      expect(user.email_otp_required_after).to eq(Time.current)
     end
   end
 
