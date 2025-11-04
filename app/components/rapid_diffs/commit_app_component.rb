@@ -2,14 +2,13 @@
 
 module RapidDiffs
   class CommitAppComponent < AppComponent
-    delegate :discussions_endpoint, :user_permissions, to: :presenter
+    delegate :discussions_endpoint, to: :presenter
 
     protected
 
     def app_data
       {
         **super,
-        user_permissions: user_permissions,
         discussions_endpoint: discussions_endpoint
       }
     end

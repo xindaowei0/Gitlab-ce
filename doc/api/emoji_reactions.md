@@ -18,10 +18,9 @@ title: Emoji reactions API
 
 {{< /history >}}
 
-Use this API to manage [emoji reactions](../user/emoji_reactions.md).
+An [emoji reaction](../user/emoji_reactions.md) tells a thousand words.
 
-GitLab objects that accept emoji reactions are called awardables.
-You can react with emoji on the following resources:
+We call GitLab objects that accept emoji reactions awardables. You can react with emoji on the following:
 
 - [Epics](../user/group/epics/_index.md) ([API](epics.md)).
 - [Issues](../user/project/issues/_index.md) ([API](issues.md)).

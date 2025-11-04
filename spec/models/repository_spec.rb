@@ -1453,6 +1453,18 @@ RSpec.describe Repository, feature_category: :source_code_management do
       end
     end
 
+    context 'when specifying a wildcard path with **/ that should match root level files' do
+      let(:path) { '**/*.md' }
+
+      it 'returns all matched files including those at root level' do
+        expect(result).to include(
+          'README.md',
+          'CONTRIBUTING.md',
+          'files/markdown/ruby-style-guide.md'
+        )
+      end
+    end
+
     context 'when specifying a wildcard path to one level of subfolders' do
       let(:path) { '*/*.rb' }
 
@@ -2018,17 +2030,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
         is_expected.to eq(true)
       end
-    end
-
-    context 'when the branch name is in Japanise' do
-      let_it_be(:project) { create(:project, :repository) }
-      let(:branch) { '日本' }
-
-      before do
-        repository.add_branch(user, branch, 'master')
-      end
-
-      it { is_expected.to be_truthy }
     end
 
     context 'when "ref_existence_check_gitaly" is disabled' do

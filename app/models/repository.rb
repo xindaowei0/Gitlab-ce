@@ -315,7 +315,7 @@ class Repository
   def lazy_ref_exists?(ref_name)
     BatchLoader.for(ref_name).batch(key: self) do |ref_names, loader, _args|
       # Make a single Gitaly call to check all refs at once
-      existing_refs = list_refs(ref_names).to_h { |r| [Gitlab::Git.ref_name(r.name, types: nil), true] }
+      existing_refs = list_refs(ref_names).to_h { |r| [r.name, true] }
 
       # Load results for each requested ref
       ref_names.each do |ref|
@@ -1143,10 +1143,13 @@ class Repository
     # We need to use RE2 to match Gitaly's regexp engine
     regexp_string = RE2::Regexp.escape(path)
 
-    anything = '.*?'
-    anything_but_not_slash = '([^\/])*?'
-    regexp_string.gsub!('\*\*', anything)
-    regexp_string.gsub!('\*', anything_but_not_slash)
+    any_directories_or_root = '(.*?\/)?'
+    any_characters = '.*?'
+    any_characters_except_slash = '([^\/])*?'
+
+    regexp_string.gsub!('\*\*\/', any_directories_or_root)
+    regexp_string.gsub!('\*\*', any_characters)
+    regexp_string.gsub!('\*', any_characters_except_slash)
 
     raw_repository.search_files_by_regexp("^#{regexp_string}$", ref)
   end
