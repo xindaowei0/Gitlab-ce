@@ -115,7 +115,8 @@ export default {
             ...(sortParamValue && { [SORT_QUERY_PARAM_NAME]: sortParamValue }),
             ...(activeTabParamValue && { [ACTIVE_TAB_QUERY_PARAM_NAME]: activeTabParamValue }),
           },
-          { url: window.location.href, clearParams: true },
+          window.location.href,
+          true,
         ),
       );
     },

@@ -1,3 +1,4 @@
+import { domToBlob } from 'modern-screenshot';
 import vector from './vector';
 import { readFileAsDataURL } from './file_utility';
 
@@ -5,11 +6,6 @@ import { readFileAsDataURL } from './file_utility';
 const METER_TO_INCHES = 39.3701;
 const UNIT_METERS = 1;
 const PNG_DEFAULT_PPI = 72;
-
-const baseImageLimits = {
-  width: 900,
-  height: 600,
-};
 
 const stringToUInt32 = (str) => {
   const buffer = str.split('').map((char) => char.charCodeAt(0));
@@ -50,7 +46,7 @@ const dataToImage = (data) => {
 
 const maybe2xRetina = (name) => name.substring(0, name.lastIndexOf('.')).endsWith('@2x');
 
-const getDetailedPngDimensions = (dataUrl) => {
+const getAppleRetinaPngDimensions = (dataUrl) => {
   const data = atob(dataUrl.split(',')[1]).split('IDAT')[0];
   const pixelsPerInch = getPixelsPerInch(data);
   if (pixelsPerInch.lte(PNG_DEFAULT_PPI, PNG_DEFAULT_PPI)) return null;
@@ -74,7 +70,7 @@ const getDetailedPngDimensions = (dataUrl) => {
     .toSize();
 };
 
-export const getImageDimensions = async (file) => {
+export const getRetinaDimensions = async (file) => {
   if (!file.type.startsWith('image/')) return null;
 
   const data = await readFileAsDataURL(file);
@@ -93,33 +89,12 @@ export const getImageDimensions = async (file) => {
   if (file.type !== 'image/png') return fallbackDimensions;
 
   try {
-    return getDetailedPngDimensions(data) || fallbackDimensions;
+    return getAppleRetinaPngDimensions(data) || fallbackDimensions;
   } catch (e) {
     return fallbackDimensions;
   }
 };
 
-const limitDimensions = (dimensions, limits) => {
-  const { width: maxWidth, height: maxHeight } = limits;
-  let { width, height } = dimensions;
-
-  if (width <= 0 || height <= 0) return null;
-
-  if (width > maxWidth) {
-    height *= maxWidth / width;
-    width = maxWidth;
-  }
-
-  if (height > maxHeight) {
-    width *= maxHeight / height;
-    height = maxHeight;
-  }
-
-  return { width: Math.ceil(width), height: Math.ceil(height) };
-};
-
-export const getLimitedImageDimensions = async (file, limits = baseImageLimits) => {
-  const dimensions = await getImageDimensions(file);
-  if (!dimensions) return null;
-  return limitDimensions(dimensions, limits);
-};
+export function domElementToBlob(domElement) {
+  return domToBlob(domElement);
+}
