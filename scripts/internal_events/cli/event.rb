@@ -15,8 +15,7 @@ module InternalEventsCli
     :product_categories,
     :milestone,
     :introduced_by_url,
-    :tiers,
-    :classification
+    :tiers
   ].freeze
 
   EVENT_DEFAULTS = {

@@ -5,14 +5,11 @@ import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_
 import csrf from '~/lib/utils/csrf';
 import { TYPENAME_PROJECT, TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
-import { helpPagePath } from '~/helpers/help_page_helper';
 import SidebarResizer from './components/sidebar_resizer.vue';
 import Wikis from './wikis';
 import WikiContentApp from './app.vue';
 import WikiSidebarEntries from './components/wiki_sidebar_entries.vue';
-import initCache from './wiki_notes/graphql/cache_init';
-import resolvers from './wiki_notes/graphql/resolvers';
-import typeDefs from './wiki_notes/graphql/typedefs.graphql';
+import initNotesApp from './wiki_notes/index';
 
 const mountSidebarResizer = () => {
   const resizer = document.querySelector('.js-wiki-sidebar-resizer');
@@ -26,8 +23,8 @@ const mountSidebarResizer = () => {
   }
 };
 
-const mountWikiApp = () => {
-  const el = document.querySelector('#js-vue-wiki-app');
+const mountWikiContentApp = () => {
+  const el = document.querySelector('#js-vue-wiki-content-app');
 
   if (!el) return false;
   const {
@@ -53,24 +50,10 @@ const mountWikiApp = () => {
     formatOptions,
     containerId,
     containerType,
-    registerPath,
-    signInPath,
-    currentUserData,
-    markdownPreviewPath,
-    noteableType,
-    isContainerArchived,
-    notesFilters,
-    reportAbusePath,
-    containerName,
-    pageAuthorEmail,
   } = el.dataset;
 
   Vue.use(VueApollo);
-  const apolloProvider = new VueApollo({
-    defaultClient: createApolloClient(resolvers, { typeDefs }),
-  });
-
-  initCache(apolloProvider.defaultClient.cache);
+  const apolloProvider = new VueApollo({ defaultClient: createApolloClient() });
 
   const pageInfoData = convertObjectPropsToCamelCase(JSON.parse(pageInfo));
   const queryVariables = {
@@ -111,20 +94,6 @@ const mountWikiApp = () => {
       templates: JSON.parse(templates),
       drawioUrl: gon.diagramsnet_url,
       pagePersisted: parseBoolean(pagePersisted),
-      containerId,
-      containerType,
-      markdownPreviewPath,
-      currentUserData: JSON.parse(currentUserData || {}),
-      reportAbusePath,
-      registerPath,
-      signInPath,
-      noteableType,
-      noteCount: 5,
-      markdownDocsPath: helpPagePath('user/markdown.md'),
-      notesFilters: JSON.parse(notesFilters || {}),
-      isContainerArchived: parseBoolean(isContainerArchived),
-      containerName,
-      pageAuthorEmail,
     },
     render(createElement) {
       return createElement(WikiContentApp);
@@ -136,7 +105,7 @@ export const mountWikiSidebarEntries = () => {
   const el = document.querySelector('#js-wiki-sidebar-entries');
   if (!el) return false;
 
-  const { hasCustomSidebar, canCreate, viewAllPagesPath, editing } = el.dataset;
+  const { hasCustomSidebar, canCreate, viewAllPagesPath } = el.dataset;
 
   return new Vue({
     el,
@@ -145,7 +114,6 @@ export const mountWikiSidebarEntries = () => {
       canCreate: parseBoolean(canCreate),
       sidebarPagesApi: gl.GfmAutoComplete.dataSources.wikis,
       viewAllPagesPath,
-      editing,
     },
     render(createElement) {
       return createElement(WikiSidebarEntries);
@@ -154,8 +122,9 @@ export const mountWikiSidebarEntries = () => {
 };
 
 export const mountApplications = () => {
-  mountWikiApp();
+  mountWikiContentApp();
   mountSidebarResizer();
+  initNotesApp();
 
   new Wikis(); // eslint-disable-line no-new
 };

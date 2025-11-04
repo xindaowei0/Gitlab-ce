@@ -106,11 +106,6 @@ Cop/StaticTranslationDefinition:
     - 'spec/**/*'
     - 'ee/spec/**/*'
 
-Gitlab/SaasFeatureAvailableOutsideEe:
-  Enabled: true
-  Exclude:
-    - 'ee/**/*'
-
 InternalAffairs/DeprecateCopHelper:
   Enabled: true
   Include:
@@ -183,8 +178,8 @@ RSpec/SpecFilePathFormat:
 RSpec/SpecFilePathSuffix:
   Exclude:
     - 'qa/**/*'
-    - 'spec/frontend/fixtures/**/*'
-    - 'ee/spec/frontend/fixtures/**/*'
+    - 'spec/frontend/fixtures/*'
+    - 'ee/spec/frontend/fixtures/*'
     - 'spec/requests/api/v3/*'
     - 'spec/fixtures/**/*'
 
@@ -687,10 +682,6 @@ Gitlab/PolicyRuleBoolean:
     - 'app/policies/**/*'
     - 'ee/app/policies/**/*'
 
-Gitlab/PolicyConditionScope:
-  Include:
-    - '{,ee/,jh/}app/policies/**/*.rb'
-
 Cop/InjectEnterpriseEditionModule:
   Enabled: true
   Exclude:
@@ -832,31 +823,6 @@ API/GrapeArrayMissingCoerce:
     - 'ee/**/api/**/*.rb'
 
 API/ClassLevelAllowAccessWithScope:
-  Enabled: true
-  Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
-
-API/DescriptionDetail:
-  Enabled: true
-  Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
-
-API/DescriptionSuccessResponse:
-  Enabled: true
-  Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
-
-API/DescriptionTags:
-  Enabled: true
-  SafeAutoCorrect: false
-  Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
-
-API/ParameterDescription:
   Enabled: true
   Include:
     - 'lib/**/api/**/*.rb'
@@ -1297,7 +1263,6 @@ Search/NamespacedClass:
     - 'lib/gitlab/sidekiq_middleware/pause_control/strategies/zoekt.rb'
     - 'lib/tasks/**/*.rake'
     - 'ee/lib/tasks/**/*.rake'
-    - 'ee/app/finders/security/*.rb'
 
 SidekiqLoadBalancing/WorkerDataConsistency:
   Enabled: true
@@ -1469,6 +1434,3 @@ Gitlab/NoHelpersInPresenters:
   Enabled: true
   Include:
     - '{,ee/,jh/}app/presenters/**/*.rb'
-
-Gitlab/PreventOrganizationFirst:
-  Enabled: true

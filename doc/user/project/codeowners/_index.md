@@ -21,7 +21,7 @@ Define the owners of files and directories in a repository to:
   see [Code Owners and protected branches](#code-owners-and-protected-branches).
 - Identify owners. Code Owner names are displayed on the files and directories they own:
 
-  ![File view showing the Code Owners listed below a description of the most recent change.](img/codeowners_in_UI_v15_10.png)
+  ![Code Owners displayed in UI](img/codeowners_in_UI_v15_10.png)
 
 ## Code Owners and approval rules
 
@@ -95,8 +95,8 @@ All changes from users without the **Allowed to push** permission must be routed
 
 To view the Code Owners of a file or directory:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Code** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Code > Repository**.
 1. Go to the file or directory you want to see the Code Owners for.
 1. Optional. Select a branch or tag.
 

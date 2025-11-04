@@ -11,7 +11,6 @@ RSpec.describe 'Issues > User sees empty state', :js, feature_category: :team_pl
     # we won't need the tests for the issues listing page, since we'll be using
     # the work items listing page.
     stub_feature_flags(work_item_planning_view: false)
-    stub_feature_flags(work_item_view_for_issues: true)
   end
 
   shared_examples_for 'empty state with filters' do
@@ -30,7 +29,8 @@ RSpec.describe 'Issues > User sees empty state', :js, feature_category: :team_pl
       it 'user sees empty state' do
         visit project_issues_path(project)
 
-        expect(page).to have_content('Track bugs, plan features, and organize your work with issues')
+        expect(page).to have_content('Use issues to collaborate on ideas, solve problems, and plan work')
+        expect(page).to have_content('Learn more about issues.')
         expect(page).to have_content('Register / Sign In')
       end
 
@@ -47,8 +47,9 @@ RSpec.describe 'Issues > User sees empty state', :js, feature_category: :team_pl
       it 'user sees empty state' do
         visit project_issues_path(project)
 
-        expect(page).to have_content('Track bugs, plan features, and organize your work with issues')
-        expect(page).to have_link('New item')
+        expect(page).to have_content('Use issues to collaborate on ideas, solve problems, and plan work')
+        expect(page).to have_content('Learn more about issues.')
+        expect(page).to have_content('New issue')
       end
 
       it_behaves_like 'empty state with filters'

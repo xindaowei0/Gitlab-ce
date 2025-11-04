@@ -2,7 +2,7 @@
 stage: AI-powered
 group: Agent Foundations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Issue to Merge Request Flow
+title: Issue to MR flow
 ---
 
 {{< details >}}
@@ -28,7 +28,7 @@ For more information, see the history.
 
 {{< /alert >}}
 
-The Issue to Merge Request Flow streamlines the process of converting issues into actionable merge requests. This flow:
+The **Issue to MR** flow streamlines the process of converting issues into actionable merge requests. This flow:
 
 - Analyzes the issue description and requirements.
 - Opens a draft merge request that's linked to the original issue.
@@ -40,59 +40,19 @@ This flow is available in the GitLab UI only.
 
 ## Prerequisites
 
-To create a merge request from an issue, you must:
+Before you can create a merge request from an issue, you must have:
 
-- Have an existing GitLab issue with clear requirements.
-- Have at least the Developer role in the project.
-- Meet [the other prerequisites](../../duo_agent_platform/_index.md#prerequisites).
-- Configure push rules to allow the GitLab Duo service account (if push rules are enabled).
+- An existing GitLab issue with clear requirements.
+- At least Developer role in the project.
+- GitLab Duo [turned on and flows allowed to execute](../../gitlab_duo/turn_on_off.md).
+- Feature flags [`duo_workflow` and `duo_workflow_in_ci` enabled](../../../administration/feature_flags/_index.md).
 
-### Configure push rules for GitLab Duo
+## Use the Issue to MR flow
 
-The Issue to Merge Request Flow uses a service account that:
+To use the **Issue to MR** flow:
 
-- Creates commits with its own email address.
-- Creates branches with the `workloads/` prefix (for example, `workloads/a1b2c3d4e5f`).
-
-If your project or instance has [push rules](../../project/repository/push_rules.md) enabled,
-you must configure them to allow the GitLab Duo service account to create commits and branches.
-
-To configure push rules for a project:
-
-1. Find the email address associated with the service account:
-   1. On the left sidebar, at the bottom, select **Admin**.
-   1. Select **Overview** > **Users** and search for `duo-developer`.
-   1. Locate the `duo-developer` user and copy the email address.
-
-1. Allow the email address to push to the project:
-   1. On the left sidebar, select **Search or go to** and find your project.
-   1. Select **Settings** > **Repository**.
-   1. Expand **Push rules**.
-   1. In **Commit author's email**, add a regular expression that allows the email address you just copied.
-   1. Select **Save push rules**.
-
-1. Allow the `workloads/` branch prefix:
-   1. In the **Push rules** section, find **Branch name**.
-   1. Add a regular expression that allows branches starting with `workloads/`.
-      For example: `^workloads/.*$`
-   1. Select **Save push rules**.
-
-If you are an administrator, you can create push rules for the instance:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Push rules**.
-1. Follow the previous steps to allow **Commit author's email** and **Branch name**.
-1. Select **Save push rules**.
-
-For more information about push rules, see the [push rules documentation](../../project/repository/push_rules.md).
-
-## Use the flow
-
-To convert your issue to a merge request:
-
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Plan** > **Issues**.
-1. Select the issue you want to create a merge request for.
 1. Below the issue header, select **Generate MR with Duo**.
 1. Monitor progress by selecting **Automate** > **Sessions**.
 1. When the pipeline has successfully executed, a link to the merge request

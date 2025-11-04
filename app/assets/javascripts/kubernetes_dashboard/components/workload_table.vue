@@ -50,15 +50,10 @@ export default {
         };
       });
     },
-    totalPages() {
-      return Math.ceil(this.items.length / this.pageSize);
-    },
   },
   watch: {
     items() {
-      if (this.currentPage > this.totalPages && this.totalPages > 0) {
-        this.currentPage = this.totalPages;
-      }
+      this.currentPage = 1;
     },
   },
   methods: {
@@ -70,10 +65,6 @@ export default {
       const actions = item.actions || [];
 
       return actions.find((action) => action.name === 'delete-pod') || null;
-    },
-    // eslint-disable-next-line vue/no-unused-properties -- triggered from outside of the component
-    resetPagination() {
-      this.currentPage = 1;
     },
   },
   i18n: {
@@ -117,7 +108,7 @@ export default {
       </template>
 
       <template #cell(actions)="{ item }">
-        <div class="gl-flex gl-items-center gl-justify-end gl-gap-4 @lg/panel:gl-justify-between">
+        <div class="gl-flex gl-items-center gl-justify-end gl-gap-4 lg:gl-justify-between">
           <pod-logs-button
             v-if="item.containers"
             :namespace="item.namespace"

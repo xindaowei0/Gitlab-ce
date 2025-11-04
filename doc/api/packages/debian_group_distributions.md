@@ -18,7 +18,7 @@ title: Debian group distributions API
 
 {{< /history >}}
 
-Use this API to manage [Debian group distributions](../../user/packages/debian_repository/_index.md). This API is behind a
+This is the reference documentation for the Debian group distributions API. This API is behind a
 feature flag that is disabled by default. To use this API, you must [enable it](#enable-the-debian-group-api).
 
 {{< alert type="warning" >}}
@@ -27,10 +27,13 @@ This API is under development and is not meant for production use.
 
 {{< /alert >}}
 
+For more information about working with Debian packages, see the
+[Debian package registry documentation](../../user/packages/debian_repository/_index.md).
+
 ## Enable the Debian group API
 
 Debian group repository support is still a work in progress. It's gated behind a feature flag that's
-disabled by default.
+**disabled by default**.
 [GitLab administrators with access to the GitLab Rails console](../../administration/feature_flags/_index.md)
 can opt to enable it. To enable it, follow the instructions in
 [Enable the Debian group API](../../user/packages/debian_repository/_index.md#enable-the-debian-group-api).

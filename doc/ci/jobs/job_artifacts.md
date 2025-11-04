@@ -13,19 +13,8 @@ title: Job artifacts
 {{< /details >}}
 
 Jobs can output an archive of files and directories. This output is known as a job artifact.
-Artifacts can include build output or report files. By default, later jobs fetch a copy of
-all artifacts from jobs in earlier stages.
 
-For example, an early job can build a project and save the output as an artifact.
-Then a later job fetches the artifact and runs tests on the saved build output.
-
-For a full list of supported configuration for the `artifacts` keyword,
-see the [GitLab CI/CD YAML syntax reference](../yaml/_index.md#artifacts).
-
-Related topics:
-
-- [Job artifacts API](../../api/job_artifacts.md)
-- [Job artifacts administration](../../administration/cicd/job_artifacts.md)
+You can download job artifacts by using the GitLab UI or the API.
 
 ## Create job artifacts
 
@@ -195,7 +184,7 @@ job:
 
 {{< /history >}}
 
-You can view all artifacts stored in a project from the **Build** > **Artifacts** page.
+You can view all artifacts stored in a project from the **Build > Artifacts** page.
 This list displays all jobs and their associated artifacts. Expand an entry to access
 all artifacts associated with a job, including:
 
@@ -207,9 +196,7 @@ You can download or delete individual artifacts from this list.
 
 ## Download job artifacts
 
-You can download job artifacts by using the GitLab UI or the API.
-
-From the GitLab UI, you can download job artifacts from:
+You can download job artifacts from:
 
 - Any **Pipelines** list. On the right of the pipeline, select **Download artifacts** ({{< icon name="download" >}}).
 - Any **Jobs** list. On the right of the job, select **Download artifacts** ({{< icon name="download" >}}).
@@ -270,18 +257,6 @@ build_submodule:
 ```
 
 To fetch artifacts from a job in the same pipeline, use the `needs:artifacts` keyword.
-
-### Control who can download artifacts
-
-To restrict who can download job artifacts, use the `artifacts:access` keyword in your `.gitlab-ci.yml` file. For example:
-
-```yaml
-job:
-  artifacts:
-    access: maintainer
-    paths:
-      - build/
-```
 
 ## Browse the contents of the artifacts archive
 
@@ -354,14 +329,14 @@ You can also delete individual artifacts from the **Artifacts** page.
 
 You can delete multiple artifacts at the same time:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Artifacts**.
-1. Select the checkboxes next to the artifacts you want to delete. You can select up to 100 artifacts.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Artifacts**.
+1. Select the checkboxes next to the artifacts you want to delete. You can select up to 50 artifacts.
 1. Select **Delete selected**.
 
 ## Link to job artifacts in the merge request UI
 
-Use the `artifacts:expose_as` keyword to provide direct access to artifacts from the merge request UI.
+Use the `artifacts:expose_as` keyword to display a link to job artifacts in the merge request UI.
 
 For example, for an artifact with a single file:
 
@@ -373,9 +348,8 @@ test:
     paths: ['file.txt']
 ```
 
-With this configuration, the **View exposed artifact** section displays a link to `file.txt` labeled **artifact 1**.
-
-![A merge request widget that links to exposed artifacts.](img/mr_artifact_expose_v18_4.png)
+With this configuration, GitLab adds **artifact 1** as a link to `file.txt` to the
+**View exposed artifact** section of the relevant merge request.
 
 ## Keep artifacts from most recent successful jobs
 
@@ -402,8 +376,8 @@ Keeping the latest artifacts can use a large amount of storage space in projects
 with a lot of jobs or large artifacts. If the latest artifacts are not needed in
 a project, you can disable this behavior to save space:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
 1. Expand **Artifacts**.
 1. Clear the **Keep artifacts from most recent successful jobs** checkbox.
 
@@ -416,3 +390,9 @@ You can disable this behavior for all projects on GitLab Self-Managed with the
 
 You can disable this behavior for all projects on GitLab Self-Managed in the
 [instance's CI/CD settings](../../administration/settings/continuous_integration.md#keep-artifacts-from-latest-successful-pipelines).
+
+## Related topics
+
+- [GitLab CI/CD YAML syntax reference](../yaml/_index.md)
+- [Job artifacts API](../../api/job_artifacts.md)
+- [Job artifacts administration](../../administration/cicd/job_artifacts.md)

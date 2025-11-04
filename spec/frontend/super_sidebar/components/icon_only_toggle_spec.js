@@ -26,7 +26,7 @@ describe('IconOnlyToggle', () => {
     });
 
     it('renders button with correct icon', () => {
-      expect(findButton().props('icon')).toBe('collapse-left');
+      expect(findButton().props('icon')).toBe('sidebar');
     });
 
     it('displays shrink text', () => {
@@ -44,7 +44,7 @@ describe('IconOnlyToggle', () => {
     });
 
     it('renders button with correct icon', () => {
-      expect(findButton().props('icon')).toBe('collapse-right');
+      expect(findButton().props('icon')).toBe('sidebar');
     });
 
     it('does not display text content', () => {
