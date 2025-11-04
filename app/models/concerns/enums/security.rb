@@ -44,6 +44,20 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
       non_essential: 4
     }.freeze
 
+    SCAN_PROFILES_TYPES = {
+      sast: 0,
+      sast_advanced: 1,
+      secret_detection_pipeline_based: 2,
+      secret_detection_secret_push_protection: 3,
+      container_scanning_pipeline_based: 4,
+      dependency_scanning: 5
+    }.freeze
+
+    SCAN_PROFILE_TRIGGER_TYPES = {
+      default_branch_pipeline: 0,
+      merge_request_pipeline: 1
+    }.freeze
+
     DEFAULT_CONFIGURATION_SOURCE = :sbom
 
     CONFIGURATION_SOURCE_TYPES = {
@@ -82,6 +96,14 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
 
     def self.configuration_source_types
       CONFIGURATION_SOURCE_TYPES
+    end
+
+    def self.scan_profile_types
+      SCAN_PROFILES_TYPES
+    end
+
+    def self.scan_profile_trigger_types
+      SCAN_PROFILE_TRIGGER_TYPES
     end
   end
 end

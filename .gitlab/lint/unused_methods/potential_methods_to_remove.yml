@@ -437,6 +437,8 @@ enabled_group_deploy_keys:
   file: app/models/project.rb
 updated_today?:
   file: app/models/project_feature_usage.rb
+clear_credentials:
+  file: app/models/project_import_data.rb
 update_wiki_size:
   file: app/models/project_statistics.rb
 update_snippets_size:
@@ -452,6 +454,8 @@ members_in_project_and_ancestors:
 members_with_access_levels:
   file: app/models/project_team.rb
 mark_for_retry!:
+  file: app/models/remote_mirror.rb
+mirror_url_changed?:
   file: app/models/remote_mirror.rb
 owner_class_attribute_default:
   file: app/models/service_desk/custom_email_verification.rb

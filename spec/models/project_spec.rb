@@ -1532,26 +1532,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#root_group' do
-    context 'when root_namespace is not personal' do
-      let_it_be(:group) { build(:group) }
-      let_it_be(:project) { build(:project, group: group) }
-
-      it 'returns the root_namespace' do
-        expect(project.root_group).to eq(group)
-      end
-    end
-
-    context 'when root_namespace is personal' do
-      let_it_be(:user) { build(:user) }
-      let_it_be(:project) { build(:project, namespace: user.namespace) }
-
-      it 'returns nil' do
-        expect(project.root_group).to be_nil
-      end
-    end
-  end
-
   describe '#ci_pipelines' do
     let_it_be(:project) { create(:project) }
 
@@ -9641,6 +9621,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it_behaves_like 'checks parent group and self feature flag' do
       let(:feature_flag_method) { :glql_load_on_click_feature_flag_enabled? }
       let(:feature_flag) { :glql_load_on_click }
+      let(:subject_project) { group_project }
+    end
+  end
+
+  describe '#work_items_beta_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group feature flag' do
+      let(:feature_flag_method) { :work_items_beta_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_beta }
       let(:subject_project) { group_project }
     end
   end

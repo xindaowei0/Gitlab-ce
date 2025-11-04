@@ -66,7 +66,7 @@ export default {
   },
   directives: { SafeHtml },
   mixins: [glFeatureFlagsMixin()],
-  inject: ['projectFullPath', 'vulnerabilityTrainingDocsPath', 'canReadAttributes'],
+  inject: ['projectFullPath', 'vulnerabilityTrainingDocsPath', 'canManageAttributes'],
   props: {
     augmentedSecurityFeatures: {
       type: Array,
@@ -134,7 +134,7 @@ export default {
       return (
         window.gon?.licensed_features?.securityAttributes &&
         this.glFeatures?.securityContextLabels &&
-        this.canReadAttributes
+        this.canManageAttributes
       );
     },
     trackedRefsHelpPagePath() {
