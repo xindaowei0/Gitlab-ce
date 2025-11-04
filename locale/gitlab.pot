@@ -27088,6 +27088,11 @@ msgstr ""
 msgid "Error parsing CSV file. Please make sure it has"
 msgstr ""
 
+msgid "Error processing the Devfile."
+msgid_plural "%{count} Errors processing the Devfile."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Error promoting the note to timeline event: %{error}"
 msgstr ""
 
@@ -76460,6 +76465,12 @@ msgstr ""
 msgid "Workspaces|Devfile"
 msgstr ""
 
+msgid "Workspaces|Devfile Validation Error"
+msgstr ""
+
+msgid "Workspaces|Devfile Validation Rules"
+msgstr ""
+
 msgid "Workspaces|Devfile location"
 msgstr ""
 
@@ -76467,6 +76478,12 @@ msgid "Workspaces|Each workspace is a secure cloud environment for your GitLab p
 msgstr ""
 
 msgid "Workspaces|Error"
+msgstr ""
+
+msgid "Workspaces|Error processing the Devfile."
+msgstr ""
+
+msgid "Workspaces|Errors processing the Devfile."
 msgstr ""
 
 msgid "Workspaces|Failed"
@@ -76512,6 +76529,9 @@ msgid "Workspaces|Learn more about agents."
 msgstr ""
 
 msgid "Workspaces|Learn more."
+msgstr ""
+
+msgid "Workspaces|More Information."
 msgstr ""
 
 msgid "Workspaces|Name"
