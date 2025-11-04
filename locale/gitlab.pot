@@ -2710,9 +2710,6 @@ msgstr ""
 msgid "AICatalog|Failed to delete flow. %{error}"
 msgstr ""
 
-msgid "AICatalog|Failed to load group flows"
-msgstr ""
-
 msgid "AICatalog|Failed to remove agent. %{error}"
 msgstr ""
 
@@ -2720,9 +2717,6 @@ msgid "AICatalog|Failed to remove flow. %{error}"
 msgstr ""
 
 msgid "AICatalog|Flow"
-msgstr ""
-
-msgid "AICatalog|Flow ID: %{id}"
 msgstr ""
 
 msgid "AICatalog|Flow configuration"
@@ -2740,9 +2734,6 @@ msgstr ""
 msgid "AICatalog|Flow enabled in %{name}."
 msgstr ""
 
-msgid "AICatalog|Flow is required."
-msgstr ""
-
 msgid "AICatalog|Flow node"
 msgstr ""
 
@@ -2752,7 +2743,7 @@ msgstr ""
 msgid "AICatalog|Flow not found."
 msgstr ""
 
-msgid "AICatalog|Flow removed from this %{namespaceType}."
+msgid "AICatalog|Flow removed successfully from this project."
 msgstr ""
 
 msgid "AICatalog|Flow updated."
@@ -2827,7 +2818,7 @@ msgstr ""
 msgid "AICatalog|Project is required."
 msgstr ""
 
-msgid "AICatalog|Project members will be able to use this %{itemType}."
+msgid "AICatalog|Project members will be able to run this %{itemType}."
 msgstr ""
 
 msgid "AICatalog|Project-specific automation."
@@ -2845,16 +2836,13 @@ msgstr ""
 msgid "AICatalog|Remove agent from this project"
 msgstr ""
 
-msgid "AICatalog|Remove flow from this %{namespaceType}"
+msgid "AICatalog|Remove flow from this project"
 msgstr ""
 
 msgid "AICatalog|Save changes"
 msgstr ""
 
 msgid "AICatalog|Search and select tools for this agent."
-msgstr ""
-
-msgid "AICatalog|Select a flow"
 msgstr ""
 
 msgid "AICatalog|Select a project for your AI agent to be associated with."
@@ -2938,7 +2926,7 @@ msgstr ""
 msgid "AICatalog|Use agents with GitLab Duo Chat to complete tasks and answer complex questions."
 msgstr ""
 
-msgid "AICatalog|Use flows in your %{namespaceType}."
+msgid "AICatalog|Use flows in your project."
 msgstr ""
 
 msgid "AICatalog|Version"
@@ -2962,12 +2950,6 @@ msgstr ""
 msgid "AICatalog|agents"
 msgstr ""
 
-msgid "AICatalog|can be set only for project consumers"
-msgstr ""
-
-msgid "AICatalog|can be set only for top-level group consumers"
-msgstr ""
-
 msgid "AICatalog|cannot be changed as it has been released"
 msgstr ""
 
@@ -2987,15 +2969,6 @@ msgid "AICatalog|flows"
 msgstr ""
 
 msgid "AICatalog|is private to another project"
-msgstr ""
-
-msgid "AICatalog|must be a service account"
-msgstr ""
-
-msgid "AICatalog|must be provisioned by the group"
-msgstr ""
-
-msgid "AICatalog|must belong to this project's top-level group"
 msgstr ""
 
 msgid "AICatalog|must have at least one node"
@@ -25166,7 +25139,7 @@ msgstr ""
 msgid "DuoChat|AI features are now available"
 msgstr ""
 
-msgid "DuoChat|Agentic mode"
+msgid "DuoChat|Agentic mode (Beta)"
 msgstr ""
 
 msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
@@ -49201,9 +49174,6 @@ msgstr ""
 msgid "Pipeline|Failed to retrieve CI/CD variables."
 msgstr ""
 
-msgid "Pipeline|Fix pipeline with Duo"
-msgstr ""
-
 msgid "Pipeline|Manual"
 msgstr ""
 
@@ -58889,7 +58859,7 @@ msgstr ""
 msgid "SecurityAttributes|Security attributes for %{projectName}"
 msgstr ""
 
-msgid "SecurityAttributes|Security attributes help classify and organize your projects. Attributes are managed at the group level."
+msgid "SecurityAttributes|Security attributes help classify and organize your projects. Attributes are managed at the group level. You can add or remove attributes to this project as needed."
 msgstr ""
 
 msgid "SecurityAttributes|Select security attributes"
@@ -58938,9 +58908,6 @@ msgid "SecurityAttributes|View category settings and associated attributes."
 msgstr ""
 
 msgid "SecurityAttributes|View the attributes available in this category"
-msgstr ""
-
-msgid "SecurityAttributes|You can add or remove attributes to this project as needed."
 msgstr ""
 
 msgid "SecurityAttributes|You cannot change the selection type after the category is created. To use a different selection type, create a new category."
@@ -76023,9 +75990,6 @@ msgid "WorkItem|Start from a default configuration"
 msgstr ""
 
 msgid "WorkItem|Starting statuses"
-msgstr ""
-
-msgid "WorkItem|Status"
 msgstr ""
 
 msgid "WorkItem|Status name is too long. Use maximum 32 characters."
