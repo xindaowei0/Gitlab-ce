@@ -1,16 +1,11 @@
 package staticpages
 
-import (
-	"net/http"
-
-	apipkg "gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
-)
+import "net/http"
 
 // Static represents a package for serving static pages and handling errors.
 type Static struct {
 	DocumentRoot string
 	Exclude      []string
-	API          *apipkg.API
 }
 
 func setNoCacheHeaders(header http.Header) {

@@ -10,16 +10,24 @@ title: Centralized compliance frameworks
 
 - Tier: Ultimate
 - Offering: GitLab Self-Managed
+- Status: Beta
 
 {{< /details >}}
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/15864) in GitLab 18.3 [with feature flags](../../../administration/feature_flags/_index.md) named `security_policies_csp` and `include_csp_frameworks`. Enabled by default.
-- Feature flag `security_policies_csp` [removed](https://gitlab.com/groups/gitlab-org/-/epics/17392) in GitLab 18.5.
-- [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/15864) in GitLab 18.6. Feature flag `include_csp_frameworks` removed.
+- [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/17392) in GitLab 18.5. Feature flag `security_policies_csp` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is subject to change and may not be ready for production use.
+
+{{< /alert >}}
 
 Centralized security compliance frameworks management allows GitLab administrators to centrally manage and enforce
 compliance requirements across all groups and projects in a GitLab instance.
@@ -104,7 +112,7 @@ cannot edit or delete them from your group.
 
 To apply a compliance and security policy framework to projects in your group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Compliance center**.
 1. On the page, select the **Projects** tab.
 1. Compliance and security policy frameworks appear in the list with a special indicator.
@@ -114,7 +122,7 @@ To apply a compliance and security policy framework to projects in your group:
 
 To see which compliance frameworks apply to your projects:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project:
 1. Select **Settings** > **General**.
 1. Expand the **Compliance frameworks** section.
 1. View all applied frameworks, including those from the compliance and security policy group.

@@ -10,7 +10,7 @@ export default {
   inject: ['isIconOnly'],
   computed: {
     icon() {
-      return this.isIconOnly ? 'collapse-right' : 'collapse-left';
+      return 'sidebar';
     },
     text() {
       return this.isIconOnly
@@ -36,7 +36,6 @@ export default {
     :button-text-classes="isIconOnly ? 'gl-hidden' : null"
     :icon="icon"
     category="tertiary"
-    data-testid="super-sidebar-collapse-button"
     @click="emitToggle"
     >{{ text }}</gl-button
   >

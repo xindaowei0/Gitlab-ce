@@ -7,9 +7,10 @@ import {
   GlTooltipDirective,
   GlIcon,
   GlSkeletonLoader,
+  GlDisclosureDropdown,
+  GlDisclosureDropdownItem,
   GlModalDirective,
 } from '@gitlab/ui';
-import produce from 'immer';
 import { isEmpty, unionBy } from 'lodash';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import { createAlert, VARIANT_INFO } from '~/alert';
@@ -56,8 +57,7 @@ import {
   RELATIVE_POSITION_ASC,
 } from '~/issues/list/constants';
 import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
-import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
-import updateWorkItemListUserPreference from '~/work_items/graphql/update_work_item_list_user_preferences.mutation.graphql';
+import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
@@ -123,6 +123,7 @@ import WorkItemListHeading from '../components/work_item_list_heading.vue';
 import WorkItemUserPreferences from '../components/shared/work_item_user_preferences.vue';
 import WorkItemListActions from '../components/work_item_list_actions.vue';
 import WorkItemByEmail from '../components/work_item_by_email.vue';
+import WorkItemsCsvImportModal from '../components/work_items_csv_import_modal.vue';
 import {
   BASE_ALLOWED_CREATE_TYPES,
   CREATION_CONTEXT_LIST_ROUTE,
@@ -136,9 +137,9 @@ import {
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
   METADATA_KEYS,
 } from '../constants';
+import getUserWorkItemsDisplaySettingsPreferences from '../graphql/get_user_preferences.query.graphql';
 import workItemsReorderMutation from '../graphql/work_items_reorder.mutation.graphql';
 import { findHierarchyWidget } from '../utils';
-import getUserWorkItemsPreferences from '../graphql/get_user_preferences.query.graphql';
 
 const EmojiToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/emoji_token.vue');
@@ -190,6 +191,9 @@ export default {
     GlIcon,
     GlSkeletonLoader,
     NewResourceDropdown,
+    GlDisclosureDropdown,
+    GlDisclosureDropdownItem,
+    WorkItemsCsvImportModal,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -206,7 +210,6 @@ export default {
     'autocompleteAwardEmojisPath',
     'canBulkUpdate',
     'canBulkEditEpics',
-    'canCreateProjects',
     'canCreateWorkItem',
     'hasBlockedIssuesFeature',
     'hasEpicsFeature',
@@ -217,6 +220,7 @@ export default {
     'hasOkrsFeature',
     'hasQualityManagementFeature',
     'hasCustomFieldsFeature',
+    'initialSort',
     'isGroup',
     'isProject',
     'isSignedIn',
@@ -226,12 +230,14 @@ export default {
     'hasStatusFeature',
     'canReadCrmContact',
     'releasesPath',
+    'exportCsvPath',
     'metadataLoading',
     'projectImportJiraPath',
     'newWorkItemEmailAddress',
     'isGroupIssuesList',
     'groupId',
     'canImportWorkItems',
+    'canEdit',
     'isIssueRepositioningDisabled',
     'hasProjects',
     'newIssuePath',
@@ -279,17 +285,14 @@ export default {
       showLocalBoard: false,
       namespaceId: null,
       displaySettings: {},
-      workItemTypes: [],
-      isSortKeyInitialized: !this.isSignedIn,
     };
   },
   apollo: {
     displaySettings: {
-      query: getUserWorkItemsPreferences,
+      query: getUserWorkItemsDisplaySettingsPreferences,
       variables() {
         return {
           namespace: this.rootPageFullPath,
-          workItemTypeId: this.workItemTypeId,
         };
       },
       update(data) {
@@ -302,23 +305,10 @@ export default {
           namespacePreferences,
         };
       },
-      result({ data }) {
-        const { sort } = data?.currentUser?.workItemPreferencesWithType ?? {};
-        let sortKey = deriveSortKey({
-          sort: getParameterByName(PARAM_SORT) || sort,
-        });
-        if (this.isIssueRepositioningDisabled && sortKey === RELATIVE_POSITION_ASC) {
-          this.showIssueRepositioningMessage();
-          sortKey = this.state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
-        }
-        this.sortKey = sortKey;
-        this.isSortKeyInitialized = true;
-      },
       skip() {
-        return !this.workItemTypeId || !this.isSignedIn;
+        return !this.isSignedIn;
       },
       error(error) {
-        this.isSortKeyInitialized = true;
         this.error = __('An error occurred while getting work item user preference.');
         Sentry.captureException(error);
       },
@@ -395,20 +385,6 @@ export default {
         Sentry.captureException(error);
       },
     },
-    workItemTypes: {
-      query: namespaceWorkItemTypesQuery,
-      variables() {
-        return {
-          fullPath: this.rootPageFullPath,
-        };
-      },
-      update(data) {
-        return data?.workspace?.workItemTypes?.nodes;
-      },
-      error(error) {
-        Sentry.captureException(error);
-      },
-    },
   },
   computed: {
     workItems() {
@@ -420,11 +396,7 @@ export default {
     },
     shouldShowList() {
       return (
-        this.hasAnyIssues ||
-        this.error ||
-        this.initialLoadWasFiltered ||
-        this.workItems.length > 0 ||
-        !this.isEpicsList
+        this.hasAnyIssues || this.error || this.initialLoadWasFiltered || this.workItems.length > 0
       );
     },
     detailLoading() {
@@ -472,7 +444,19 @@ export default {
       });
     },
     workItemDrawerEnabled() {
-      return this.displaySettings.commonPreferences?.shouldOpenItemsInSidePanel ?? true;
+      const shouldOpenItemsInSidePanel =
+        this.displaySettings.commonPreferences?.shouldOpenItemsInSidePanel ?? true;
+      if (!shouldOpenItemsInSidePanel) return false;
+
+      if (this.glFeatures.workItemViewForIssues) {
+        return shouldOpenItemsInSidePanel;
+      }
+
+      if (this.isEpicsList) {
+        return this.glFeatures?.epicsListDrawer && shouldOpenItemsInSidePanel;
+      }
+
+      return this.glFeatures?.issuesListDrawer && shouldOpenItemsInSidePanel;
     },
     isEpicsList() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
@@ -878,6 +862,29 @@ export default {
         fullPath: this.rootPageFullPath,
       };
     },
+    exportCsvPathWithQuery() {
+      if (!this.isGroup) {
+        return `${this.exportCsvPath}${window.location.search}`;
+      }
+      return null;
+    },
+    showCsvButtons() {
+      return this.isProject && this.isSignedIn;
+    },
+    isJiraImportVisible() {
+      return Boolean(this.projectImportJiraPath) && this.canEdit;
+    },
+    importFromJira() {
+      return {
+        text: s__('WorkItem|Import from Jira'),
+        href: this.projectImportJiraPath,
+      };
+    },
+    importCsv() {
+      return {
+        text: s__('WorkItem|Import CSV'),
+      };
+    },
     showProjectNewWorkItem() {
       return this.showNewWorkItem && !this.isGroupIssuesList;
     },
@@ -897,13 +904,6 @@ export default {
       }
 
       return n__('WorkItem|%d item', 'WorkItem|%d items', count);
-    },
-    workItemTypeId() {
-      const workItemTypeName = this.workItemType || WORK_ITEM_TYPE_NAME_ISSUE;
-      return this.workItemTypes?.find((workItemType) => workItemType.name === workItemTypeName)?.id;
-    },
-    shouldLoad() {
-      return !this.isInitialLoadComplete || (!this.isSortKeyInitialized && !this.error);
     },
   },
   watch: {
@@ -928,7 +928,7 @@ export default {
     },
   },
   created() {
-    this.updateData(getParameterByName(PARAM_SORT));
+    this.updateData(this.initialSort);
     this.addStateToken();
     this.autocompleteCache = new AutocompleteCache();
     window.addEventListener('popstate', this.checkDrawerParams);
@@ -1109,47 +1109,20 @@ export default {
 
       this.$router.push({ query: this.urlParams });
     },
-    async saveSortPreference(sortKey) {
-      try {
-        const { data } = await this.$apollo.mutate({
-          mutation: updateWorkItemListUserPreference,
-          variables: {
-            namespace: this.rootPageFullPath,
-            workItemTypeId: this.workItemTypeId,
-            sort: sortKey,
-          },
-          update: (
-            cache,
-            {
-              data: {
-                workItemUserPreferenceUpdate: { userPreferences },
-              },
-            },
-          ) => {
-            if (!userPreferences) {
-              return;
-            }
-            cache.updateQuery(
-              {
-                query: getUserWorkItemsPreferences,
-                variables: {
-                  namespace: this.rootPageFullPath,
-                  workItemTypeId: this.workItemTypeId,
-                },
-              },
-              (existingData) =>
-                produce(existingData, (draftData) => {
-                  draftData.currentUser.workItemPreferencesWithType.sort = userPreferences.sort;
-                }),
-            );
-          },
+    saveSortPreference(sortKey) {
+      this.$apollo
+        .mutate({
+          mutation: setSortPreferenceMutation,
+          variables: { input: { issuesSort: sortKey } },
+        })
+        .then(({ data }) => {
+          if (data.userPreferencesUpdate.errors.length) {
+            throw new Error(data.userPreferencesUpdate.errors);
+          }
+        })
+        .catch((error) => {
+          Sentry.captureException(error);
         });
-        if (data?.workItemUserPreferenceUpdate?.errors?.length) {
-          throw new Error(data.workItemUserPreferenceUpdate.errors);
-        }
-      } catch (error) {
-        Sentry.captureException(error);
-      }
     },
     deleteItem() {
       this.activeItem = null;
@@ -1382,7 +1355,7 @@ export default {
 </script>
 
 <template>
-  <gl-loading-icon v-if="shouldLoad" class="gl-mt-5" size="lg" />
+  <gl-loading-icon v-if="!isInitialLoadComplete && !error" class="gl-mt-5" size="lg" />
 
   <div v-else-if="shouldShowList">
     <div v-if="showLocalBoard">
@@ -1446,8 +1419,6 @@ export default {
             :full-path="rootPageFullPath"
             :is-epics-list="isEpicsList"
             :is-group="isGroup"
-            :work-item-type-id="workItemTypeId"
-            :sort-key="sortKey"
           />
         </template>
         <template v-if="!isPlanningViewsEnabled" #nav-actions>
@@ -1475,7 +1446,6 @@ export default {
               :full-path="rootPageFullPath"
               :is-group="isGroup"
               :preselected-work-item-type="preselectedWorkItemType"
-              :is-epics-list="isEpicsList"
               @workItemCreated="handleWorkItemCreated"
             />
             <new-resource-dropdown
@@ -1520,7 +1490,6 @@ export default {
                 :full-path="rootPageFullPath"
                 :is-group="isGroup"
                 :preselected-work-item-type="preselectedWorkItemType"
-                :is-epics-list="isEpicsList"
                 @workItemCreated="handleWorkItemCreated"
               />
               <new-resource-dropdown
@@ -1567,7 +1536,6 @@ export default {
         <template #empty-state>
           <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab">
             <empty-state-with-any-issues
-              v-if="hasAnyIssues"
               :has-search="hasSearch"
               :is-open-tab="isOpenTab"
               :is-epic="isEpicsList"
@@ -1581,7 +1549,6 @@ export default {
                   :full-path="rootPageFullPath"
                   :is-group="isGroup"
                   :preselected-work-item-type="preselectedWorkItemType"
-                  :is-epics-list="isEpicsList"
                   @workItemCreated="handleWorkItemCreated"
                 />
                 <new-resource-dropdown
@@ -1593,24 +1560,6 @@ export default {
                 />
               </template>
             </empty-state-with-any-issues>
-            <empty-state-without-any-issues
-              v-else
-              :show-new-issue-dropdown="showGroupNewWorkItem"
-              :has-projects="hasProjects"
-            >
-              <template #new-issue-button>
-                <create-work-item-modal
-                  v-if="showProjectNewWorkItem"
-                  :allowed-work-item-types="allowedWorkItemTypes"
-                  :always-show-work-item-type-select="!isEpicsList"
-                  :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
-                  :full-path="rootPageFullPath"
-                  :is-group="isGroup"
-                  :preselected-work-item-type="preselectedWorkItemType"
-                  @workItemCreated="handleWorkItemCreated"
-                />
-              </template>
-            </empty-state-without-any-issues>
           </slot>
         </template>
 
@@ -1690,7 +1639,55 @@ export default {
   </div>
 
   <div v-else>
-    <slot name="page-empty-state"></slot>
+    <slot name="page-empty-state">
+      <empty-state-without-any-issues :export-csv-path-with-query="exportCsvPathWithQuery">
+        <template #new-issue-button>
+          <create-work-item-modal
+            v-if="showProjectNewWorkItem"
+            :allowed-work-item-types="allowedWorkItemTypes"
+            :always-show-work-item-type-select="!isEpicsList"
+            :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
+            :full-path="rootPageFullPath"
+            :is-group="isGroup"
+            :preselected-work-item-type="preselectedWorkItemType"
+            @workItemCreated="handleWorkItemCreated"
+          />
+          <new-resource-dropdown
+            v-if="showGroupNewWorkItem"
+            :query="$options.searchProjectsQuery"
+            :query-variables="newIssueDropdownQueryVariables"
+            :extract-projects="extractProjects"
+            :group-id="groupId"
+          />
+        </template>
+        <template #import-export-buttons
+          ><gl-disclosure-dropdown
+            v-if="showCsvButtons"
+            class="gl-mx-2 gl-mb-3"
+            :toggle-text="__('Import issues')"
+            data-testid="import-issues-dropdown"
+          >
+            <gl-disclosure-dropdown-item
+              v-if="isJiraImportVisible"
+              data-testid="import-from-jira-link"
+              :item="importFromJira"
+            />
+            <gl-disclosure-dropdown-item
+              v-if="canImportWorkItems"
+              v-gl-modal="$options.importModalId"
+              data-testid="import-csv-button"
+              :item="importCsv"
+            />
+
+            <work-items-csv-import-modal
+              v-if="canImportWorkItems"
+              :modal-id="$options.importModalId"
+              :full-path="rootPageFullPath"
+            />
+          </gl-disclosure-dropdown>
+        </template>
+      </empty-state-without-any-issues>
+    </slot>
     <work-item-by-email
       v-if="showWorkItemByEmail"
       class="gl-pb-7 gl-pt-5 gl-text-center"

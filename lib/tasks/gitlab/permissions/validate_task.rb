@@ -180,9 +180,12 @@ module Tasks
         end
 
         def validate_action(permission)
-          return unless DISALLOWED_ACTIONS.has_key?(permission.action.to_sym)
+          action = permission.name.to_s.split('_').first.to_sym
 
-          violations[:action][permission.name] = permission.action.to_sym
+          preferred_action = DISALLOWED_ACTIONS[action]
+          return unless preferred_action
+
+          violations[:action][permission.name] = action
         end
 
         def validate_name(permission)
@@ -192,10 +195,12 @@ module Tasks
         end
 
         def validate_file(permission)
-          # No need to check the file path with an invalid name
-          return unless permission.action && permission.resource
+          action, resource = permission.name.split('_', 2)
 
-          expected_file = "#{PERMISSION_DIR}/#{permission.resource}/#{permission.action}.yml"
+          # No need to check the file path with an invalid name
+          return unless action && resource
+
+          expected_file = "#{PERMISSION_DIR}/#{resource}/#{action}.yml"
           return if permission.source_file.ends_with?(expected_file)
 
           violations[:file][permission.name] = expected_file

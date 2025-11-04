@@ -92,6 +92,9 @@ FactoryBot.define do
 
   factory :prometheus_integration, class: 'Integrations::Prometheus' do
     project
+    active { true }
+    api_url { 'https://prometheus.example.com/' }
+    manual_configuration { true }
   end
 
   factory :bamboo_integration, class: 'Integrations::Bamboo' do
@@ -140,10 +143,6 @@ FactoryBot.define do
       username { 'jira_user' }
       password { 'my-secret-password' }
       jira_auth_type { 0 }
-    end
-
-    trait :jira_server do
-      deployment_type { 'server' }
     end
 
     after(:build) do |integration, evaluator|

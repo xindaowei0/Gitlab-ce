@@ -268,6 +268,7 @@ create_vulnerability_export
 create_vulnerability_feedback
 create_vulnerability_state_transition
 create_web_ide_terminal
+create_wiki
 create_work_item
 create_workspace
 daily_statistics
@@ -282,6 +283,7 @@ delete_o11y_settings
 delete_pipl_user
 delete_project_secrets
 delete_project_subscription
+delete_runner
 delete_service_account
 delete_tag
 delete_user
@@ -309,6 +311,7 @@ destroy_issue_board_list
 destroy_issue_link
 destroy_iteration
 destroy_label
+destroy_licenses
 destroy_merge_request
 destroy_milestone
 destroy_note
@@ -602,6 +605,7 @@ read_milestone
 read_model_experiments
 read_model_registry
 read_namespace
+read_namespace_catalog
 read_namespace_cluster_agent_mapping
 read_namespace_via_membership
 read_nested_project_resources
@@ -656,6 +660,7 @@ read_resource_label_event
 read_resource_milestone_event
 read_resource_state_event
 read_resource_weight_event
+read_runner
 read_runner_cloud_provisioning_info
 read_runner_gke_provisioning_info
 read_runner_manager
@@ -670,6 +675,7 @@ read_scan
 read_secret_push_protection_info
 read_secure_files
 read_security_attribute
+read_security_category
 read_security_configuration
 read_security_inventory
 read_security_orchestration_policies
@@ -715,6 +721,7 @@ read_vulnerability_scanner
 read_vulnerability_statistics
 read_web_hook
 read_web_ide_terminal
+read_wiki
 read_wiki_page
 read_work_item
 read_work_item_lifecycle
@@ -859,6 +866,7 @@ update_virtual_registry
 update_vulnerability
 update_vulnerability_feedback
 update_web_ide_terminal
+update_wiki
 update_work_item
 update_workspace
 upload_alert_management_metric_image

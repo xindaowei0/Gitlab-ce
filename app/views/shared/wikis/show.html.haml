@@ -1,3 +1,4 @@
+- @content_class = "limit-container-width" unless fluid_layout
 - wiki_page_title @page
 - add_page_specific_style 'page_bundles/wiki'
 - page_history = @page&.persisted? ? wiki_page_path(@wiki, @page, action: :history) : ''
@@ -8,10 +9,9 @@
 
 = form_errors(@page, truncate: :title)
 
-.wiki-overview{ class: fluid_layout ? 'layout-fluid' : 'layout-limited-width' }
-  = render 'shared/wikis/sidebar'
+.wiki-overview
   .wiki-page-details
-    %div
+    %div{ class: project_studio_enabled? && !fluid_layout ? "container-fluid container-limited limit-container-width" : nil }
       #js-vue-wiki-app{ data: {
         testid: 'wiki-app',
         container_id: @wiki.container.id,
@@ -47,3 +47,5 @@
         report_abuse_path: add_category_abuse_reports_path,
         page_author_email: page_version.author_email,
       } }
+
+  = render 'shared/wikis/sidebar'

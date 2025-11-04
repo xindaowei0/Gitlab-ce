@@ -77,7 +77,7 @@ export default {
         { icon: 'issue-type-incident', value: types.INCIDENT, title: incident },
       ];
 
-      if (this.glFeatures.workItemTasksOnBoards) {
+      if (this.glFeatures.workItemsBeta) {
         typeOptions.push({ icon: 'issue-type-task', value: types.TASK, title: task });
       }
 

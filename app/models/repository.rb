@@ -427,6 +427,10 @@ class Repository
     expire_method_caches(CACHED_METHODS)
   end
 
+  def expire_avatar_cache
+    expire_method_caches(%i[avatar])
+  end
+
   # Refreshes the method caches of this repository.
   #
   # types - An Array of file types (e.g. `:readme`) used to refresh extra
@@ -653,7 +657,7 @@ class Repository
   end
 
   delegate :branch_names, to: :raw_repository
-  cache_method_as_redis_set :branch_names, fallback: [], avoid_cache: -> { Feature.enabled?(:avoid_branch_names_cache, project) }
+  cache_method_as_redis_set :branch_names, fallback: []
 
   delegate :tag_names, to: :raw_repository
   cache_method_as_redis_set :tag_names, fallback: []
@@ -1263,6 +1267,12 @@ class Repository
     raw.create_from_bundle(bundle_path).tap do |result|
       after_create if result
     end
+  end
+
+  def blobs_metadata(paths, ref = 'HEAD')
+    references = Array.wrap(paths).map { |path| [ref, path] }
+
+    Gitlab::Git::Blob.batch_metadata(raw, references).map { |raw_blob| Blob.decorate(raw_blob) }
   end
 
   def project
