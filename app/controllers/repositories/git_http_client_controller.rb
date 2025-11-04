@@ -84,6 +84,9 @@ module Repositories
         anchor: 'error-on-git-fetch-http-basic-access-denied'
       )
 
+      # NOTE: Unfortunately user is not available here so we can't check to make
+      #       the message below more helpful in the event email OTP is enabled.
+      #
       render(
         plain: format(_("HTTP Basic: Access denied. If a password was provided for Git authentication, the password was incorrect or you're required to use a token instead of a password. If a token was provided, it was either incorrect, expired, or improperly scoped. See %{help_page_url}"), help_page_url: help_page),
         status: :unauthorized

@@ -3241,6 +3241,46 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
+  describe 'email_based_otp_required?', :freeze_time do
+    subject { user.email_based_otp_required? }
+
+    let_it_be_with_reload(:user) { create(:user) }
+
+    before do
+      stub_feature_flags(email_based_mfa: email_based_mfa_ff)
+    end
+
+    context 'when :email_based_mfa feature flag is disabled' do
+      let(:email_based_mfa_ff) { false }
+
+      it 'returns false' do
+        is_expected.to eq(false)
+      end
+    end
+
+    context 'when :email_based_mfa feature flag is enabled' do
+      let(:email_based_mfa_ff) { true }
+
+      it 'returns false when email_otp_required_after is missing' do
+        user.email_otp_required_after = nil
+
+        is_expected.to eq(false)
+      end
+
+      it 'returns false when email_otp_required_after is in the future' do
+        user.email_otp_required_after = Time.current + 1
+
+        is_expected.to eq(false)
+      end
+
+      it 'returns true when email_otp_required_after is in the past' do
+        user.email_otp_required_after = Time.current - 1
+
+        is_expected.to eq(true)
+      end
+    end
+  end
+
   describe 'update_otp_secret!', :freeze_time do
     let_it_be_with_refind(:user) { create(:user) }
 
