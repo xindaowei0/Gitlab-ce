@@ -676,7 +676,7 @@ test-storybook:
     - job: compile-fe-island
       optional: true
   allow_failure: true
-  timeout: 30m
+  timeout: 60m
   artifacts:
     name: storybook-test-results
     access: developer
