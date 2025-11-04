@@ -44,7 +44,8 @@ module Ci
 
       def to_params(params)
         all_inputs.inject({}) do |hash, input|
-          hash.merge(input.name => input.actual_value(params[input.name]))
+          value = input.actual_value(params[input.name], hash.merge(params))
+          hash.merge(input.name => value)
         end
       end
 

@@ -221,5 +221,54 @@ RSpec.describe Ci::Inputs::Builder, feature_category: :pipeline_composition do
         )
       end
     end
+
+    context 'with rules-based defaults' do
+      let(:specs) do
+        {
+          'cloud_provider' => {
+            type: 'string',
+            options: %w[aws gcp],
+            default: 'aws'
+          },
+          'instance_type' => {
+            type: 'string',
+            rules: [
+              {
+                if: '$[[ inputs.cloud_provider ]] == "aws"',
+                options: ['t3.micro', 't3.small'],
+                default: 't3.micro'
+              },
+              {
+                if: '$[[ inputs.cloud_provider ]] == "gcp"',
+                options: %w[e2-small e2-medium],
+                default: 'e2-small'
+              }
+            ]
+          }
+        }
+      end
+
+      context 'when using default values' do
+        let(:params) { {} }
+
+        it 'returns resolved defaults based on dependencies' do
+          expect(spec_inputs.to_params(params)).to eq(
+            'cloud_provider' => 'aws',
+            'instance_type' => 't3.micro'
+          )
+        end
+      end
+
+      context 'when changing dependent input' do
+        let(:params) { { 'cloud_provider' => 'gcp' } }
+
+        it 'returns resolved default for the new value' do
+          expect(spec_inputs.to_params(params)).to eq(
+            'cloud_provider' => 'gcp',
+            'instance_type' => 'e2-small'
+          )
+        end
+      end
+    end
   end
 end

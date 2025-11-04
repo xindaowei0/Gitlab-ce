@@ -37,9 +37,14 @@ module Ci
         run_validations(param) unless param.nil?
       end
 
-      def actual_value(param)
+      def actual_value(param, all_params = {})
         # nil check is to support boolean values.
-        param.nil? ? coerced_value(default) : coerced_value(param)
+        if param.nil?
+          default_value = rules ? resolved_default(all_params) : default
+          coerced_value(default_value)
+        else
+          coerced_value(param)
+        end
       end
 
       def type
@@ -81,7 +86,31 @@ module Ci
         spec[:regex]
       end
 
+      def rules
+        return unless spec.key?(:rules)
+
+        spec[:rules]&.map { |rule| rule.is_a?(Hash) ? rule.with_indifferent_access : rule }
+      end
+
+      def resolved_options(current_inputs = {})
+        return options unless rules
+
+        rules_evaluator(current_inputs).resolved_options || options
+      end
+
+      def resolved_default(current_inputs = {})
+        return default unless rules
+
+        rules_evaluator(current_inputs).resolved_default || default
+      end
+
       private
+
+      def rules_evaluator(current_inputs)
+        strong_memoize_with(:rules_evaluator, current_inputs) do
+          RulesEvaluator.new(rules, current_inputs)
+        end
+      end
 
       def has_default_through_rules?
         return false unless spec.key?(:rules) && spec[:rules].is_a?(Array)
