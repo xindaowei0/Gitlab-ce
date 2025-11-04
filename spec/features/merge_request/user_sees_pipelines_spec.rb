@@ -6,6 +6,7 @@ RSpec.describe 'Merge request > User sees pipelines', :js, feature_category: :co
   context 'with feature flag `mr_pipelines_graphql turned off`' do
     before do
       stub_feature_flags(mr_pipelines_graphql: false)
+      stub_feature_flags(merge_widget_stop_polling: false)
     end
 
     describe 'pipeline tab' do
