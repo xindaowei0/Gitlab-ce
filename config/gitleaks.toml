@@ -33,4 +33,6 @@ path = "/gitleaks.toml"
     "glrt-2CR8_eVxiioB1QmzPZwa",
     "AKIAIOSFODNN7EXAMPLE",
     "AWSKEY1234567890",
+    # app/assets/javascripts/projects/pipelines/charts/components/job_analytics_table.vue
+    "p95DurationInSeconds"
   ]

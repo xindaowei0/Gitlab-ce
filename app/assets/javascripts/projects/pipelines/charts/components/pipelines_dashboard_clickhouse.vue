@@ -5,12 +5,14 @@ import { getDateInPast } from '~/lib/utils/datetime_utility';
 import { DATE_RANGES_AS_DAYS, DATE_RANGE_DEFAULT, BRANCH_ANY } from '../constants';
 import { updateQueryHistory, paramsFromQuery } from '../url_utils';
 import getPipelineAnalytics from '../graphql/queries/get_pipeline_analytics.query.graphql';
+import getJobAnalytics from '../graphql/queries/get_job_analytics.query.graphql';
 
 import DashboardHeader from './dashboard_header.vue';
 import PipelinesDashboardClickhouseFilters from './pipelines_dashboard_clickhouse_filters.vue';
 import PipelinesStats from './pipelines_stats.vue';
 import PipelineDurationChart from './pipeline_duration_chart.vue';
 import PipelineStatusChart from './pipeline_status_chart.vue';
+import JobAnalyticsTable from './job_analytics_table.vue';
 
 export default {
   name: 'PipelinesDashboardClickhouse',
@@ -20,6 +22,7 @@ export default {
     PipelinesStats,
     PipelineDurationChart,
     PipelineStatusChart,
+    JobAnalyticsTable,
   },
   inject: {
     defaultBranch: {
@@ -56,6 +59,7 @@ export default {
         },
         timeSeries: [],
       },
+      jobAnalytics: [],
     };
   },
   apollo: {
@@ -75,10 +79,22 @@ export default {
         });
       },
     },
+    jobAnalytics: {
+      query: getJobAnalytics,
+      variables() {
+        return this.variables;
+      },
+      update(data) {
+        return data?.project?.jobAnalytics.nodes;
+      },
+    },
   },
   computed: {
-    loading() {
+    pipelineAnalyticsLoading() {
       return this.$apollo.queries.pipelineAnalytics.loading;
+    },
+    jobAnalyticsLoading() {
+      return this.$apollo.queries.jobAnalytics.loading;
     },
     variables() {
       // Use UTC time and take beginning of day
@@ -124,9 +140,19 @@ export default {
       @input="onFiltersInput($event)"
     />
     <div>
-      <pipelines-stats :loading="loading" :aggregate="pipelineAnalytics.aggregate" />
-      <pipeline-duration-chart :loading="loading" :time-series="pipelineAnalytics.timeSeries" />
-      <pipeline-status-chart :loading="loading" :time-series="pipelineAnalytics.timeSeries" />
+      <pipelines-stats
+        :loading="pipelineAnalyticsLoading"
+        :aggregate="pipelineAnalytics.aggregate"
+      />
+      <pipeline-duration-chart
+        :loading="pipelineAnalyticsLoading"
+        :time-series="pipelineAnalytics.timeSeries"
+      />
+      <pipeline-status-chart
+        :loading="pipelineAnalyticsLoading"
+        :time-series="pipelineAnalytics.timeSeries"
+      />
+      <job-analytics-table :loading="jobAnalyticsLoading" :aggregate="jobAnalytics" />
     </div>
   </div>
 </template>

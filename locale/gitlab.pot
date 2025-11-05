@@ -37754,6 +37754,9 @@ msgstr ""
 msgid "Job|Failed"
 msgstr ""
 
+msgid "Job|Failure Rate (%)"
+msgstr ""
+
 msgid "Job|Finished at"
 msgstr ""
 
@@ -37793,10 +37796,16 @@ msgstr ""
 msgid "Job|Manual"
 msgstr ""
 
+msgid "Job|Mean Duration"
+msgstr ""
+
 msgid "Job|No job log"
 msgstr ""
 
 msgid "Job|No search results found"
+msgstr ""
+
+msgid "Job|P95 Duration"
 msgstr ""
 
 msgid "Job|Passed"
@@ -37860,6 +37869,9 @@ msgid "Job|Source"
 msgstr ""
 
 msgid "Job|Status"
+msgstr ""
+
+msgid "Job|Success Rate (%)"
 msgstr ""
 
 msgid "Job|The artifacts were removed"

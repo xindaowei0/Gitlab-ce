@@ -1,0 +1,36 @@
+query getJobAnalytics(
+  $fullPath: ID!
+  $fromTime: Time!
+  $toTime: Time!
+  $source: CiPipelineSources
+  $branch: String
+) {
+  project(fullPath: $fullPath) {
+    id
+    jobAnalytics(
+      fromTime: $fromTime
+      toTime: $toTime
+      source: $source
+      ref: $branch
+      selectFields: [NAME]
+      aggregations: [
+        MEAN_DURATION_IN_SECONDS
+        P95_DURATION_IN_SECONDS
+        RATE_OF_CANCELED
+        RATE_OF_FAILED
+        RATE_OF_SUCCESS
+      ]
+      sort: MEAN_DURATION_ASC
+      first: 10
+    ) {
+      nodes {
+        name
+        meanDurationInSeconds
+        p95DurationInSeconds
+        rateOfCanceled
+        rateOfFailed
+        rateOfSuccess
+      }
+    }
+  }
+}
