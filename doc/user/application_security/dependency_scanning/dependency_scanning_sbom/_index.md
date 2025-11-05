@@ -120,7 +120,7 @@ For Gradle projects use either of the following methods to create a dependency g
 - Nebula Gradle Dependency Lock Plugin
 - Gradle's HtmlDependencyReportTask
 
-###### Dependency lock plugin
+###### Dependency Lock Plugin
 
 This method gives information about dependencies which are direct.
 
@@ -175,6 +175,7 @@ generate nebula lockfile:
   # Collect all generated artifacts and pass them onto jobs in sequential stages.
   artifacts:
     paths:
+      - '**/dependencies*.lock'
       - '**/dependencies*.lock'
 ```
 
@@ -303,8 +304,7 @@ build:
   script:
     - "pip install -r requirements.txt"
     - "pip install pipdeptree"
-    # Run pipdeptree to get project's dependencies and exclude pipdeptree itself to avoid false positives
-    - "pipdeptree -e pipdeptree --json > pipdeptree.json"
+    - "pipdeptree --json > pipdeptree.json"
   artifacts:
     when: on_success
     access: developer
@@ -867,7 +867,7 @@ Use the `latest` dependency scanning CI/CD template `Dependency-Scanning.latest.
 Alternatively you can enable the feature using the [Scan Execution Policies](../../policies/scan_execution_policies.md) with the `latest` template and enforce the new dependency scanning analyzer by setting the CI/CD variable `DS_ENFORCE_NEW_ANALYZER` to `true`.
 
 Please make sure you follow the [language-specific instructions](#language-specific-instructions). 
-If you wish to customize the analyzer behavior use the [available CI/CD variables](#available-cicd-variables)
+If you wish to customise the analyzer behavior use the [available CI/CD variables](#available-cicd-variables)
 
 #### Trigger files for the `latest` template
 
@@ -928,14 +928,3 @@ The analyzer image contains minimal dependencies to decrease the image's attack 
 As a result, utilities commonly found in other images, like `grep`, are missing from the image.
 This may result in a warning like `/usr/bin/bash: line 3: grep: command not found` to appear in
 the job log. This warning does not impact the results of the analyzer and can be ignored.
-
-### Compliance framework compatibility
-
-When using SBOM-based dependency scanning on GitLab Self-Managed instances, there are compatibility considerations with compliance frameworks:
-
-- GitLab.com (SaaS): The "Dependency scanning running" compliance control works correctly with SBOM-based dependency scanning.
-- GitLab Self-Managed from 18.4: The "Dependency scanning running" compliance control may fail when using SBOM-based dependency scanning (`DS_ENFORCE_NEW_ANALYZER: 'true'`) because the traditional `gl-dependency-scanning-report.json` artifact is not generated.
-
-Workaround for Self-Managed instances: If you need to pass compliance framework checks that require the "Dependency scanning running" control, you can use the `v2` template (`Jobs/Dependency-Scanning.v2.gitlab-ci.yml`) which generates both SBOM and dependency scanning reports
-
-For more information about compliance controls, see [GitLab compliance controls](../../../compliance/compliance_frameworks/_index.md#gitlab-compliance-controls).

@@ -40,7 +40,7 @@ Flows are available in IDEs and the GitLab UI.
 
 - In the UI, they run directly in GitLab CI/CD,
   helping you automate common development tasks without the need to leave your browser.
-- In IDEs, flows are available in VS Code, Visual Studio, and JetBrains.
+- In IDEs, flows are available in VS Code and JetBrains.
 
 ## Available flows
 
@@ -64,7 +64,7 @@ To turn flows on or off, use [the GitLab Duo settings](../../gitlab_duo/turn_on_
 
 To view flows that are running for your project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Automate** > **Sessions**.
 
 ## View flow history in the IDEs

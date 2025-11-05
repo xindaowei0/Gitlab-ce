@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Usage::Metrics::Instrumentations::GroupRunnerTokenExpirationEnabledMetric, feature_category: :runner_core do
+RSpec.describe Gitlab::Usage::Metrics::Instrumentations::GroupRunnerTokenExpirationEnabledMetric, feature_category: :runner do
   using RSpec::Parameterized::TableSyntax
 
   context 'for group runner authentication token expiration option' do

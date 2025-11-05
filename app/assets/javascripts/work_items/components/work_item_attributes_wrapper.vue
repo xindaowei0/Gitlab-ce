@@ -66,14 +66,7 @@ export default {
     WorkItemStatus: () => import('ee_component/work_items/components/work_item_status.vue'),
   },
   mixins: [glFeatureFlagMixin()],
-  inject: {
-    hasSubepicsFeature: {
-      default: false,
-    },
-    newTrialPath: {
-      default: '',
-    },
-  },
+  inject: ['hasSubepicsFeature', 'newTrialPath'],
   props: {
     fullPath: {
       type: String,
@@ -150,12 +143,6 @@ export default {
     },
     canUpdateMetadata() {
       return this.workItem?.userPermissions?.setWorkItemMetadata;
-    },
-    canAdminWorkItemLink() {
-      return this.workItem?.userPermissions?.adminWorkItemLink;
-    },
-    canUpdateParent() {
-      return this.canUpdateMetadata || this.canAdminWorkItemLink;
     },
     workItemParticipantNodes() {
       return this.workItemParticipants.nodes || [];
@@ -289,7 +276,7 @@ export default {
     <work-item-parent
       v-if="showParent"
       class="work-item-attributes-item"
-      :can-update="canUpdateParent"
+      :can-update="canUpdateMetadata"
       :full-path="fullPath"
       :work-item-id="workItem.id"
       :work-item-type="workItemType"

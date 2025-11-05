@@ -74,32 +74,10 @@ export const mockCommits = [
         authorGravatar:
           'https://secure.gravatar.com/avatar/0234fd3e726423a4d0b21773b3f2ae487b04bfad5d299f8a6e50fe29ca55c667?s=80\u0026d=identicon',
         author: null,
-        signature: {
-          __typename: 'GpgSignature',
-          gpgKeyPrimaryKeyid: '2CEAFD2671262EC2',
-          verificationStatus: 'VERIFIED',
-        },
+        signature: null,
         pipelines: {
           __typename: 'PipelineConnection',
-          edges: [
-            {
-              __typename: 'PipelineEdge',
-              node: {
-                __typename: 'Pipeline',
-                id: 'gid://gitlab/Ci::Pipeline/621',
-                detailedStatus: {
-                  __typename: 'DetailedStatus',
-                  id: 'success-621-621',
-                  detailsPath: '/gitlab-org/gitlab-shell/-/pipelines/621',
-                  icon: 'status_success',
-                  text: 'Passed',
-                },
-              },
-            },
-          ],
-        },
-        tag: {
-          name: 'very long tag to test out layout is doing okay',
+          edges: [],
         },
       },
     ],
