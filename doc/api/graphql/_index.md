@@ -215,7 +215,7 @@ To avoid having a breaking change affect your integrations, you should:
 - Familiarize yourself with the [deprecation and removal process](#deprecation-and-removal-process).
 - Frequently [verify your API calls against the future breaking-change schema](#verify-against-the-future-breaking-change-schema).
 
-For GitLab Self-Managed, [reverting](../../update/convert_to_ee/revert.md) from an EE instance to CE causes breaking changes.
+For GitLab Self-Managed, [downgrading](../../downgrade_ee_to_ce/_index.md) from an EE instance to CE causes breaking changes.
 
 ### Breaking change exemptions
 
@@ -373,8 +373,8 @@ GraphQL mutations can be detected as spam. If a mutation is detected as spam and
 
 {{< alert type="note" >}}
 
-The GitLab GraphiQL implementation doesn't permit passing of headers, so the request must be
-a cURL query. `--data-binary` is used to properly handle escaped double quotes
+The GitLab GraphiQL implementation doesn't permit passing of headers, so we must write
+this as a cURL query. `--data-binary` is used to properly handle escaped double quotes
 in the JSON-embedded query.
 
 {{< /alert >}}

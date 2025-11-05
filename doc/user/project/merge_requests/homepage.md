@@ -68,7 +68,7 @@ For more information, see the history.
 
 GitLab shows your total **Active** merge requests on the left sidebar on all pages:
 
-![The upper-left area of the GitLab interface showing totals.](img/homepage_totals_v18_3.png)
+![The top left area of the GitLab interface showing totals](img/homepage_totals_v18_3.png)
 
 This user has:
 
@@ -79,9 +79,9 @@ This user has:
 Your merge request homepage shows more information about these merge requests. To see it,
 use any of these methods:
 
-- Use the <kbd>Shift</kbd>+<kbd>m</kbd> [keyboard shortcut](../../shortcuts.md).
+- Use the <kbd>Shift</kbd> + <kbd>m</kbd> [keyboard shortcut](../../shortcuts.md).
 - On the left sidebar, select **Merge requests** ({{< icon name="merge-request-open">}}).
-- On the left sidebar, select **Search or go to**, then from the dropdown list, select **Merge requests**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+- On the left sidebar, select **Search or go to**, then from the dropdown list, select **Merge requests**.
 
 To help you focus on what needs your attention right now, GitLab organizes your merge request homepage
 into three tabs:
@@ -111,7 +111,7 @@ into three tabs:
 
 ### Set your display preferences
 
-In the upper right of your merge request homepage, select **Display preferences** ({{< icon name="preferences">}}):
+On the top right of your merge request homepage, select **Display preferences** ({{< icon name="preferences">}}):
 
 - Toggle **Show labels** to show or hide labels for each merge request.
 - Sorting preferences: **Workflow** or **Role**.

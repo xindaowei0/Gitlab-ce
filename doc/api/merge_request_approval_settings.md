@@ -13,8 +13,9 @@ title: Merge request approval settings API
 
 {{< /details >}}
 
-Use this API to manage group and project [merge request approval settings](../user/project/merge_requests/approvals/settings.md).
-All endpoints require authentication.
+Configuration for
+[approval settings on all merge requests](../user/project/merge_requests/approvals/settings.md)
+in a group or project. All endpoints require authentication.
 
 ## Group MR approval settings
 
