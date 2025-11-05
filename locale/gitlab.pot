@@ -6466,6 +6466,9 @@ msgstr ""
 msgid "Agent Information"
 msgstr ""
 
+msgid "Agent Platform"
+msgstr ""
+
 msgid "Agent not found for provided id."
 msgstr ""
 
@@ -6559,13 +6562,13 @@ msgstr ""
 msgid "AiPowered|AI logs"
 msgstr ""
 
-msgid "AiPowered|Allow GitLab Duo agents to execute flows for the instance. %{linkStart}What are flows%{linkEnd}?"
-msgstr ""
-
-msgid "AiPowered|Allow GitLab Duo agents to execute flows in this group and its subgroups and projects. %{linkStart}What are flows%{linkEnd}?"
-msgstr ""
-
 msgid "AiPowered|Allow GitLab to process your code and project data for AI-powered features throughout this namespace. Your data will be sent to GitLab Duo for processing. Groups, subgroups, and projects can individually opt out if needed."
+msgstr ""
+
+msgid "AiPowered|Allow the Agent Platform to use CI/CD to do work in this group and its subgroups and projects. This checkbox is required for many features of the Agent Platform to work. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "AiPowered|Allow the Agent Platform to use CI/CD to do work in this instance. This checkbox is required for many features of the Agent Platform to work. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "AiPowered|Always off"
@@ -24794,7 +24797,7 @@ msgstr ""
 msgid "Duo Agent Platform|Something went wrong saving Duo Agent Platform settings"
 msgstr ""
 
-msgid "DuoAgentPlatform|%{linkStart}What are flows%{linkEnd}?"
+msgid "DuoAgentPlatform|%{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "DuoAgentPlatform|%{pStart}%{firstLine}%{pEnd} %{pStart}When you turn it on, GitLab Duo will process your code and project data. Also, you accept the %{termsStart}GitLab AI Functionality Terms%{linkEnd}, unless your organization has a separate agreement with GitLab governing AI feature usage.%{pEnd} %{pStart}Groups, subgroups, and projects can opt out as needed. Check the %{eligibilityStart}eligibility requirements%{linkEnd} for details.%{pEnd}"
@@ -24821,10 +24824,10 @@ msgstr ""
 msgid "DuoAgentPlatform|Agent required human input"
 msgstr ""
 
-msgid "DuoAgentPlatform|Allow GitLab Duo agents to execute flows in this project."
+msgid "DuoAgentPlatform|Allow CI/CD execution"
 msgstr ""
 
-msgid "DuoAgentPlatform|Allow flow execution"
+msgid "DuoAgentPlatform|Allow the Agent Platform to use CI/CD. This checkbox is required for many features of the Agent Platform to work."
 msgstr ""
 
 msgid "DuoAgentPlatform|Details"
@@ -28929,9 +28932,6 @@ msgid "FloC|Federated Learning of Cohorts (FLoC)"
 msgstr ""
 
 msgid "FloC|Participate in FLoC"
-msgstr ""
-
-msgid "Flow execution"
 msgstr ""
 
 msgid "Focus file browser"

@@ -61,7 +61,7 @@ export const amazonQHelpPath = helpPagePath('user/duo_amazon_q/_index.md');
 export const duoContextExclusionHelpPath = helpPagePath('user/gitlab_duo/context', {
   anchor: 'exclude-context-from-gitlab-duo',
 });
-export const duoFlowHelpPath = helpPagePath('user/duo_agent_platform/flows/_index.md');
+export const duoFlowHelpPath = helpPagePath('user/duo_agent_platform/execution.md');
 
 export const pipelineExecutionPoliciesHelpPath = helpPagePath(
   'user/application_security/policies/pipeline_execution_policies',

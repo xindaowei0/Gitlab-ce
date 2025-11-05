@@ -214,10 +214,12 @@ export default {
         class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5"
       >
         <project-setting-row
-          :label="s__('DuoAgentPlatform|Allow flow execution')"
+          :label="s__('DuoAgentPlatform|Allow CI/CD execution')"
           class="gl-mt-5"
           :help-text="
-            s__('DuoAgentPlatform|Allow GitLab Duo agents to execute flows in this project.')
+            s__(
+              'DuoAgentPlatform|Allow the Agent Platform to use CI/CD. This checkbox is required for many features of the Agent Platform to work.',
+            )
           "
         >
           <template #label-icon>
@@ -242,7 +244,7 @@ export default {
             data-testid="duo-remote-flows-enabled"
           />
           <template #help-link>
-            <gl-sprintf :message="s__('DuoAgentPlatform|%{linkStart}What are flows%{linkEnd}?')">
+            <gl-sprintf :message="s__('DuoAgentPlatform|%{linkStart}Learn more%{linkEnd}.')">
               <template #link="{ content }">
                 <gl-link :href="$options.duoFlowHelpPath" target="_blank">{{ content }}</gl-link>
               </template>
