@@ -10,17 +10,12 @@ title: Explain code in a file
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Pro or Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
 - LLM for GitLab.com: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -41,13 +36,13 @@ Prerequisites:
 
 To explain the code in a file:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select a file that contains code.
 1. Select the lines you want explained.
 1. On the left side, select the question mark ({{< icon name="question" >}}).
    You might have to scroll to the first line of your selection to view it.
 
-   ![File view showing selected lines and the question mark icon which you can use to explain the code.](img/explain_code_v17_1.png)
+   ![explain code in a file](img/explain_code_v17_1.png)
 
 Duo Chat explains the code. It might take a moment for the explanation to be generated.
 

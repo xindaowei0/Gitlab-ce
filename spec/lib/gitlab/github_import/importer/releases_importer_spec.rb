@@ -20,7 +20,7 @@ RSpec.describe Gitlab::GithubImport::Importer::ReleasesImporter, feature_categor
     }
   end
 
-  let(:client) { instance_double(Gitlab::GithubImport::Client, web_endpoint: 'https://github.com') }
+  let(:client) { double(:client) }
   let(:github_release_name) { 'Initial Release' }
   let(:created_at) { Time.new(2017, 1, 1, 12, 00) }
   let(:released_at) { Time.new(2017, 1, 1, 12, 00) }
@@ -261,9 +261,9 @@ RSpec.describe Gitlab::GithubImport::Importer::ReleasesImporter, feature_categor
 
         it 'returns ghost user when author is empty in Github release' do
           github_release[:author] = nil
-          ghost_author = { id: Gitlab::GithubImport.ghost_user_id(project.organization), login: 'ghost' }
+          ghost_author = { id: Gitlab::GithubImport.ghost_user_id, login: 'ghost' }
 
-          expect(release_hash[:author_id]).to eq(Gitlab::GithubImport.ghost_user_id(project.organization))
+          expect(release_hash[:author_id]).to eq(Gitlab::GithubImport.ghost_user_id)
           expect(importer.github_users).to eq([ghost_author])
         end
       end
@@ -512,7 +512,7 @@ RSpec.describe Gitlab::GithubImport::Importer::ReleasesImporter, feature_categor
         it 'returns ghost user when author is empty in Github release' do
           github_release[:author] = nil
 
-          expect(release_hash[:author_id]).to eq(Gitlab::GithubImport.ghost_user_id(project.organization))
+          expect(release_hash[:author_id]).to eq(Gitlab::GithubImport.ghost_user_id)
         end
 
         context 'when Github author is not found in Gitlab' do

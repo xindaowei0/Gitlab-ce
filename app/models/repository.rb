@@ -272,15 +272,13 @@ class Repository
     end
   end
 
-  def add_branch(user, branch_name, ref, expire_cache: true, skip_ci: false, raise_on_invalid_ref: false)
+  def add_branch(user, branch_name, ref, expire_cache: true, skip_ci: false)
     branch = raw_repository.add_branch(branch_name, user: user, target: ref, skip_ci: skip_ci)
 
     after_create_branch(expire_cache: expire_cache)
 
     branch
-  rescue Gitlab::Git::Repository::InvalidRef => e
-    raise e if raise_on_invalid_ref
-
+  rescue Gitlab::Git::Repository::InvalidRef
     false
   end
 
@@ -312,45 +310,14 @@ class Repository
     branch_names + tag_names
   end
 
-  def lazy_ref_exists?(ref_name)
-    BatchLoader.for(ref_name).batch(key: self) do |ref_names, loader, _args|
-      # Make a single Gitaly call to check all refs at once
-      existing_refs = list_refs(ref_names).to_h { |r| [Gitlab::Git.ref_name(r.name, types: nil), true] }
-
-      # Load results for each requested ref
-      ref_names.each do |ref|
-        loader.call(ref, existing_refs.key?(ref))
-      end
-    end
-  end
-
   def branch_exists?(branch_name)
     return false unless raw_repository
-
-    if Feature.enabled?(:ref_existence_check_gitaly, project)
-      return false unless exists?
-      return false if branch_name.blank?
-
-      # Optimization: Use a root_ref cache to check the presence of the default branch
-      return true if branch_name == root_ref
-
-      Gitlab::Git::RefPreloader.preload_refs_for_project(project)
-
-      return lazy_ref_exists?(Gitlab::Git::BRANCH_REF_PREFIX + branch_name).itself
-    end
 
     branch_names_include?(branch_name)
   end
 
   def tag_exists?(tag_name)
     return false unless raw_repository
-
-    if Feature.enabled?(:ref_existence_check_gitaly, project)
-      return false unless exists?
-      return false if tag_name.blank?
-
-      return lazy_ref_exists?(Gitlab::Git::TAG_REF_PREFIX + tag_name).itself
-    end
 
     tag_names_include?(tag_name)
   end
@@ -400,14 +367,12 @@ class Repository
 
   def expire_tags_cache
     expire_method_caches(%i[tag_names tag_count has_ambiguous_refs?])
-    BatchLoader::Executor.clear_current if Feature.enabled?(:ref_existence_check_gitaly, project)
     @tags = nil
     @tag_names_include = nil
   end
 
   def expire_branches_cache
     expire_method_caches(%i[branch_names merged_branch_names branch_count has_visible_content? has_ambiguous_refs?])
-    BatchLoader::Executor.clear_current if Feature.enabled?(:ref_existence_check_gitaly, project)
     expire_protected_branches_cache
 
     @local_branches = nil
@@ -425,6 +390,10 @@ class Repository
 
   def expire_all_method_caches
     expire_method_caches(CACHED_METHODS)
+  end
+
+  def expire_avatar_cache
+    expire_method_caches(%i[avatar])
   end
 
   # Refreshes the method caches of this repository.
@@ -578,10 +547,7 @@ class Repository
 
   # Runs code after an existing branch has been removed.
   def after_remove_branch(expire_cache: true)
-    if expire_cache
-      expire_branches_cache
-      expire_root_ref_cache
-    end
+    expire_branches_cache if expire_cache
   end
 
   def lookup(sha)
@@ -653,7 +619,7 @@ class Repository
   end
 
   delegate :branch_names, to: :raw_repository
-  cache_method_as_redis_set :branch_names, fallback: [], avoid_cache: -> { Feature.enabled?(:avoid_branch_names_cache, project) }
+  cache_method_as_redis_set :branch_names, fallback: []
 
   delegate :tag_names, to: :raw_repository
   cache_method_as_redis_set :tag_names, fallback: []
@@ -917,6 +883,13 @@ class Repository
     end
   end
 
+  def move_dir_files(user, path, previous_path, **options)
+    actions = move_dir_files_actions(path, previous_path, branch_name: options[:branch_name])
+    return if actions.blank?
+
+    commit_files(user, **options.merge(actions: actions))
+  end
+
   def delete_file(user, path, **options)
     options[:actions] = [{ action: :delete, file_path: path }]
 
@@ -1000,8 +973,6 @@ class Repository
     user, commit, branch_name, message,
     start_branch_name: nil, start_project: project, dry_run: false
   )
-    target_sha = find_branch(branch_name)&.dereferenced_target&.id if branch_name.present?
-
     with_cache_hooks do
       raw_repository.revert(
         user: user,
@@ -1010,8 +981,7 @@ class Repository
         message: message,
         start_branch_name: start_branch_name,
         start_repository: start_project.repository.raw_repository,
-        dry_run: dry_run,
-        target_sha: target_sha
+        dry_run: dry_run
       )
     end
   end
@@ -1265,6 +1235,12 @@ class Repository
     end
   end
 
+  def blobs_metadata(paths, ref = 'HEAD')
+    references = Array.wrap(paths).map { |path| [ref, path] }
+
+    Gitlab::Git::Blob.batch_metadata(raw, references).map { |raw_blob| Blob.decorate(raw_blob) }
+  end
+
   def project
     if container.is_a?(Project)
       container
@@ -1392,24 +1368,6 @@ class Repository
       .diffs_by_changed_paths(diff_refs, offset, batch_size) do |diff_files|
         yield diff_files
       end
-  end
-
-  def granular_ref_name_update(ref)
-    if Gitlab::Git.tag_ref?(ref)
-      cache_key = 'tag_names'
-    elsif Gitlab::Git.branch_ref?(ref)
-      cache_key = 'branch_names'
-    else
-      return
-    end
-
-    cache_value = Gitlab::Git.ref_name(ref)
-
-    exists = ref_exists?(ref)
-    operation = exists ? :add : :remove
-
-    redis_set_cache.granular_update(cache_key, cache_value, operation)
-    clear_memoization(memoizable_name(cache_key))
   end
 
   private

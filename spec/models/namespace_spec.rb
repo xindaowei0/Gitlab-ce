@@ -45,6 +45,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to have_many(:value_streams) }
     it { is_expected.to have_many(:non_archived_projects).class_name('Project') }
     it { is_expected.to have_many(:bot_users).through(:bot_user_details).source(:user) }
+    it { is_expected.to have_one(:deletion_schedule).class_name('Namespaces::DeletionSchedule') }
 
     it do
       is_expected.to have_one(:namespace_settings_with_ancestors_inherited_settings)
@@ -778,53 +779,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         is_expected.not_to include(non_archived_subgroup_with_archived_parent)
       end
     end
-
-    describe '.with_visibility_level_greater_than' do
-      let_it_be(:private_namespace) { create(:group, visibility_level: Gitlab::VisibilityLevel::PRIVATE) }
-      let_it_be(:internal_namespace) { create(:group, visibility_level: Gitlab::VisibilityLevel::INTERNAL) }
-      let_it_be(:public_namespace) { create(:group, visibility_level: Gitlab::VisibilityLevel::PUBLIC) }
-
-      it 'returns namespaces with visibility level greater than private' do
-        result = described_class.with_visibility_level_greater_than(Gitlab::VisibilityLevel::PRIVATE)
-        expect(result).to include(internal_namespace, public_namespace)
-        expect(result).not_to include(private_namespace)
-      end
-
-      it 'returns namespaces with visibility level greater than internal' do
-        result = described_class.with_visibility_level_greater_than(Gitlab::VisibilityLevel::INTERNAL)
-        expect(result).to include(public_namespace)
-        expect(result).not_to include(private_namespace, internal_namespace)
-      end
-
-      it 'returns no namespaces when level is public' do
-        result = described_class.with_visibility_level_greater_than(Gitlab::VisibilityLevel::PUBLIC)
-        expect(result).not_to include(private_namespace, internal_namespace, public_namespace)
-      end
-    end
-
-    describe '.for_owner' do
-      let_it_be(:user1) { create(:user, :with_namespace) }
-      let_it_be(:user2) { create(:user, :with_namespace) }
-      let_it_be(:user3) { create(:user, :with_namespace) }
-
-      it 'returns namespaces that match for a single user' do
-        results = described_class.for_owner(user2)
-
-        expect(results.size).to eq(1)
-        expect(results.first).to eq(user2.namespace)
-      end
-
-      it 'returns namespaces that match any of the given owner ids when passed as array' do
-        results = described_class.for_owner([user1.id, user3.id])
-
-        expect(results.size).to eq(2)
-        expect(results).to match_array([user1.namespace, user3.namespace])
-      end
-
-      it 'returns an empty array if no matches are found' do
-        expect(described_class.for_owner(non_existing_record_id)).to be_empty
-      end
-    end
   end
 
   describe 'delegate' do
@@ -856,6 +810,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:web_based_commit_signing_enabled?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled?).to(:namespace_settings) }
+    it { is_expected.to delegate_method(:deleting_user).to(:deletion_schedule) }
+    it { is_expected.to delegate_method(:marked_for_deletion_at).to(:deletion_schedule) }
 
     it do
       is_expected.to delegate_method(:prevent_sharing_groups_outside_hierarchy=).to(:namespace_settings)
@@ -988,8 +944,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to include_module(Namespaces::Traversal::LinearScopes) }
   end
 
-  it_behaves_like 'an isolatable', :namespace
-
   describe 'archive and unarchive' do
     let_it_be(:namespace) { create(:group) }
 
@@ -1037,14 +991,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
           expect(namespace.unarchive).to be false
         end
       end
-    end
-  end
-
-  describe '#self_archived?' do
-    let_it_be(:namespace) { create(:group) }
-
-    it 'is an alias of #archived?' do
-      expect(namespace.method(:self_archived?).original_name).to eq(:archived?)
     end
   end
 
@@ -1409,6 +1355,55 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
           expect(subgroup.traversal_path(with_organization: true)).to eq("1111/1/2/3/")
         end
       end
+    end
+  end
+
+  describe "after_commit :expire_child_caches" do
+    let(:namespace) { create(:group, organization: organization) }
+
+    it "expires the child caches when updated" do
+      child_1 = create(:group, parent: namespace, updated_at: 1.week.ago)
+      child_2 = create(:group, parent: namespace, updated_at: 1.day.ago)
+      grandchild = create(:group, parent: child_1, updated_at: 1.week.ago)
+      project_1 = create(:project, namespace: namespace, updated_at: 2.days.ago)
+      project_2 = create(:project, namespace: child_1, updated_at: 3.days.ago)
+      project_3 = create(:project, namespace: grandchild, updated_at: 4.years.ago)
+
+      freeze_time do
+        namespace.update!(path: "foo")
+
+        [namespace, child_1, child_2, grandchild, project_1, project_2, project_3].each do |record|
+          expect(record.reload.updated_at).to eq(Time.zone.now)
+        end
+      end
+    end
+
+    it "expires on name changes" do
+      expect(namespace).to receive(:expire_child_caches).once
+
+      namespace.update!(name: "Foo")
+    end
+
+    it "expires on path changes" do
+      expect(namespace).to receive(:expire_child_caches).once
+
+      namespace.update!(path: "bar")
+    end
+
+    it "expires on parent changes" do
+      expect(namespace).to receive(:expire_child_caches).once
+
+      new_parent = create(:group, organization: organization)
+      namespace.update!(parent: new_parent)
+    end
+
+    it "doesn't expire on other field changes" do
+      expect(namespace).not_to receive(:expire_child_caches)
+
+      namespace.update!(
+        description: "Foo bar",
+        max_artifacts_size: 10
+      )
     end
   end
 
@@ -1841,13 +1836,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
 
         it_behaves_like 'returns statistics'
-      end
-
-      it 'is idempotent' do
-        sql_with_one_invocation = described_class.with_statistics.to_sql
-        sql_with_two_invocations = described_class.with_statistics.with_statistics.to_sql
-
-        expect(sql_with_one_invocation).to eq(sql_with_two_invocations)
       end
     end
 
@@ -3182,66 +3170,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: false) }
 
       it { is_expected.to be(false) }
-    end
-  end
-
-  describe '#user_role' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group) { create(:group) }
-
-    using RSpec::Parameterized::TableSyntax
-
-    where(:role, :expected_name) do
-      :guest      | 'Guest'
-      :reporter   | 'Reporter'
-      :developer  | 'Developer'
-      :maintainer | 'Maintainer'
-      :owner      | 'Owner'
-    end
-
-    with_them do
-      before do
-        group.add_member(user, role)
-      end
-
-      it 'returns the correct role name' do
-        expect(group.user_role(user)).to eq(expected_name)
-      end
-    end
-
-    context 'when user has no access' do
-      let_it_be(:user_without_access) { create(:user) }
-
-      it 'returns nil' do
-        expect(group.user_role(user_without_access)).to be_nil
-      end
-    end
-
-    context 'with a user namespace' do
-      let_it_be(:user_namespace) { create(:user_namespace) }
-
-      it 'returns nil' do
-        expect(user_namespace.user_role(user)).to be_nil
-      end
-    end
-
-    context 'when user is nil' do
-      it 'returns nil' do
-        expect(group.user_role(nil)).to be_nil
-      end
-    end
-
-    context 'with a project namespace' do
-      let_it_be(:project) { create(:project) }
-      let(:project_namespace) { project.project_namespace }
-
-      before do
-        project.add_developer(user)
-      end
-
-      it 'returns the role from the project' do
-        expect(project_namespace.user_role(user)).to eq('Developer')
-      end
     end
   end
 end

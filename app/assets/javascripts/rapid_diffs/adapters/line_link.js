@@ -1,5 +1,4 @@
 import { INVISIBLE, VISIBLE } from '~/rapid_diffs/adapter_events';
-import { getScrollingElement, scrollTo } from '~/lib/utils/scroll_utils';
 import { NO_SCROLL_TO_HASH_CLASS } from '~/lib/utils/common_utils';
 
 function disableScrollToLink(e) {
@@ -10,16 +9,15 @@ function disableScrollToLink(e) {
   const target = document.getElementById(hash);
   // adding class on the client helps keep our markup lean for faster streaming
   target.classList.add(NO_SCROLL_TO_HASH_CLASS);
-  const scrollingElement = getScrollingElement(link);
-  const { scrollLeft, scrollTop } = scrollingElement;
+  const { pageXOffset, pageYOffset } = window;
   // replaceHistory won't highlight the element
   window.location.hash = hash;
   // prevent scrolling to the target element
-  scrollTo({ top: scrollTop, left: scrollLeft });
+  window.scrollTo(pageXOffset, pageYOffset);
   // the very top of the page behaves differently, we have to run this again
-  if (scrollTop !== scrollingElement.scrollTop) {
+  if (pageYOffset !== window.pageYOffset) {
     requestAnimationFrame(() => {
-      scrollTo({ top: scrollTop, left: scrollLeft });
+      window.scrollTo(pageXOffset, pageYOffset);
     });
   }
 }

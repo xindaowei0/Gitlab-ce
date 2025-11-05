@@ -2,7 +2,6 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Artifact report types for test results, security scans, code quality checks, and performance metrics.
 title: GitLab CI/CD artifacts reports types
 ---
 
@@ -190,8 +189,8 @@ The [`artifacts:expire_in`](_index.md#artifactsexpire_in) value is set to `1 wee
 
 {{< /details >}}
 
-The `container_scanning` report collects [container scanning vulnerabilities](../../user/application_security/container_scanning/_index.md).
-The collected container scanning report uploads to GitLab as an artifact.
+The `container_scanning` report collects [Container Scanning vulnerabilities](../../user/application_security/container_scanning/_index.md).
+The collected Container Scanning report uploads to GitLab as an artifact.
 
 GitLab can display the results of one or more reports in:
 
@@ -295,27 +294,25 @@ If duplicate environment variables are present in a `dotenv` report, the last on
 
 You should avoid storing sensitive data like credentials in dotenv reports, as the
 reports can be downloaded from the pipeline details page. If necessary, you can use
-[`artifacts:access`](_index.md#artifactsaccess) to restrict the users that can download
+[artifacts:access](_index.md#artifactsaccess) to restrict the users that can download
 the report artifacts in a job.
 
 GitLab uses the [`dotenv` gem](https://github.com/bkeepers/dotenv) for handling dotenv files,
-but applies additional restrictions beyond both [the original dotenv rules](https://github.com/motdotla/dotenv?tab=readme-ov-file#what-rules-does-the-parsing-engine-follow) and the gem's implementation:
+and handles dotenv files differently than [the original dotenv rules](https://github.com/motdotla/dotenv?tab=readme-ov-file#what-rules-does-the-parsing-engine-follow):
 
-- The maximum size of the dotenv file is 5 KB.
+- The variable key can contain only letters, digits, and underscores (`_`).
+- The maximum size of the `.env` file is 5 KB.
   This limit [can be changed on GitLab Self-Managed](../../administration/instance_limits.md#limit-dotenv-file-size).
 - On GitLab.com, [the maximum number of inherited variables](../../user/gitlab_com/_index.md#cicd)
-  is 50 for Free, 100 for Premium, and 150 for Ultimate. The default for
-  GitLab Self-Managed is 20, and can be changed with the
+  is 50 for Free, 100 for Premium and 150 for Ultimate. The default for
+  GitLab Self-Managed is 20, and can be changed by changing the
   `dotenv_variables` [application limit](../../administration/instance_limits.md#limit-dotenv-variables).
+- Variable substitution in the `.env` file is not supported.
+- [Multiline values in the `.env` file](https://github.com/motdotla/dotenv#multiline-values) are not supported.
+- The `.env` file can't have empty lines or comments (starting with `#`).
+- Key values in the `env` file cannot have spaces or newline characters (`\n`), including when using single or double quotes.
+- Quote escaping during parsing (`key = 'value'` -> `{key: "value"}`) is not supported.
 - Only UTF-8 encoding is [supported](../jobs/job_artifacts_troubleshooting.md#error-message-fatal-invalid-argument-when-uploading-a-dotenv-artifact-on-a-windows-runner).
-- The dotenv file cannot contain empty lines or comments (starting with `#`).
-- The variable name can contain only ASCII letters (`A-Za-z`), digits (`0-9`), and underscores (`_`).
-- The dotenv file does not support quoting. Single or double quotes are preserved as-is and cannot be used for escaping.
-  - [Multiline values in the dotenv file](https://github.com/motdotla/dotenv#multiline-values) are not supported.
-    GitLab rejects the dotenv file on upload.
-  - Leading and trailing spaces or newline characters (`\n`) are stripped.
-- Variable substitution (`${var}`) in the dotenv file is not supported.
-  GitLab resolves variable substitutions to empty strings when the file is processed.
 
 ## `artifacts:reports:junit`
 
@@ -393,6 +390,33 @@ artifact and existing [requirements](../../user/project/requirements/_index.md) 
 
 GitLab can display the results of one or more reports in the
 [project requirements](../../user/project/requirements/_index.md#view-a-requirement).
+
+<!--- start_remove The following content will be removed on remove_date: '2025-08-15' -->
+
+## `artifacts:reports:repository_xray` (deprecated)
+
+{{< details >}}
+
+- Tier: Premium, Ultimate
+
+{{< /details >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/432235) in GitLab 16.7.
+
+{{< /history >}}
+
+The `repository_xray` report collects information about your repository for use by GitLab Duo Code Suggestions.
+
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/500146) in GitLab 17.6
+and is planned for removal in 18.0. Use [Enable Repository X-Ray](../../user/project/repository/code_suggestions/repository_xray.md#enable-repository-x-ray) instead.
+
+{{< /alert >}}
+
+<!--- end_remove -->
 
 ## `artifacts:reports:sast`
 

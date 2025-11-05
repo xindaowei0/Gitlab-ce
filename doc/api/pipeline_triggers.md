@@ -24,7 +24,7 @@ GET /projects/:id/triggers
 
 | Attribute | Type           | Required | Description |
 |-----------|----------------|----------|-------------|
-| `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" \
@@ -58,7 +58,7 @@ GET /projects/:id/triggers/:trigger_id
 
 | Attribute    | Type           | Required | Description |
 |--------------|----------------|----------|-------------|
-| `id`         | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`         | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `trigger_id` | integer        | Yes      | The trigger ID |
 
 ```shell
@@ -89,7 +89,7 @@ POST /projects/:id/triggers
 | Attribute     | Type           | Required | Description |
 |---------------|----------------|----------|-------------|
 | `description` | string         | Yes      | The trigger name |
-| `id`          | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`          | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 
 ```shell
 curl --request POST \
@@ -120,7 +120,7 @@ PUT /projects/:id/triggers/:trigger_id
 
 | Attribute     | Type           | Required | Description |
 |---------------|----------------|----------|-------------|
-| `id`          | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`          | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `trigger_id`  | integer        | Yes      | The trigger ID |
 | `description` | string         | No       | The trigger name |
 
@@ -153,7 +153,7 @@ DELETE /projects/:id/triggers/:trigger_id
 
 | Attribute    | Type           | Required | Description |
 |--------------|----------------|----------|-------------|
-| `id`         | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`         | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `trigger_id` | integer        | Yes      | The trigger ID |
 
 ```shell
@@ -189,7 +189,7 @@ Supported attributes:
 
 | Attribute   | Type           | Required | Description |
 |-------------|----------------|----------|-------------|
-| `id`        | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`        | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `ref`       | string         | Yes      | The branch or tag to run the pipeline on. |
 | `token`     | string         | Yes      | The trigger token or CI/CD job token. |
 | `variables` | hash           | No       | A map of key-valued strings containing the pipeline variables. For example: `{ VAR1: "value1", VAR2: "value2" }`. |
@@ -254,7 +254,6 @@ Example response:
     "details_path": "/test-group/test-project/-/pipelines/257",
     "illustration": null,
     "favicon": "/assets/ci_favicons/favicon_status_created-4b975aa976d24e5a3ea7cd9a5713e6ce2cd9afd08b910415e96675de35f64955.png"
-  },
-  "archived": false
+  }
 }
 ```

@@ -1,11 +1,4 @@
-import {
-  GlAlert,
-  GlEmptyState,
-  GlKeysetPagination,
-  GlLink,
-  GlLoadingIcon,
-  GlTabs,
-} from '@gitlab/ui';
+import { GlAlert, GlEmptyState, GlLink, GlLoadingIcon, GlPagination, GlTabs } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { trimText } from 'helpers/text_helper';
@@ -22,7 +15,6 @@ import deletePipelineScheduleMutation from '~/ci/pipeline_schedules/graphql/muta
 import playPipelineScheduleMutation from '~/ci/pipeline_schedules/graphql/mutations/play_pipeline_schedule.mutation.graphql';
 import takeOwnershipMutation from '~/ci/pipeline_schedules/graphql/mutations/take_ownership.mutation.graphql';
 import getPipelineSchedulesQuery from '~/ci/pipeline_schedules/graphql/queries/get_pipeline_schedules.query.graphql';
-import pipelineScheduleStatusUpdatedSubscription from '~/ci/pipeline_schedules/graphql/subscriptions/ci_pipeline_schedule_status_updated.subscription.graphql';
 import { SCHEDULES_PER_PAGE, TABLE_SORT_STORAGE_KEY } from '~/ci/pipeline_schedules/constants';
 import {
   mockGetPipelineSchedulesGraphQLResponse,
@@ -36,7 +28,6 @@ import {
   mockPipelineSchedulesResponsePlanLimitReached,
   mockPipelineSchedulesResponseUnlimited,
   noPlanLimitResponse,
-  mockScheduleUpdateResponse,
 } from '../mock_data';
 
 Vue.use(VueApollo);
@@ -61,7 +52,6 @@ describe('Pipeline schedules app', () => {
     .fn()
     .mockResolvedValue(mockPipelineSchedulesResponseUnlimited);
   const failedHandler = jest.fn().mockRejectedValue(new Error('GraphQL error'));
-  const subscriptionHandler = jest.fn().mockResolvedValue(mockScheduleUpdateResponse);
 
   const deleteMutationHandlerSuccess = jest.fn().mockResolvedValue(deleteMutationResponse);
   const deleteMutationHandlerFailed = jest.fn().mockRejectedValue(new Error('GraphQL error'));
@@ -75,10 +65,7 @@ describe('Pipeline schedules app', () => {
     .mockRejectedValue(new Error('GraphQL error'));
 
   const createMockApolloProvider = (
-    requestHandlers = [
-      [getPipelineSchedulesQuery, successHandler],
-      [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
-    ],
+    requestHandlers = [[getPipelineSchedulesQuery, successHandler]],
   ) => {
     return createMockApollo(requestHandlers);
   };
@@ -88,7 +75,6 @@ describe('Pipeline schedules app', () => {
       provide: {
         projectPath: 'gitlab-org/gitlab',
         newSchedulePath: '/root/ci-project/-/pipeline_schedules/new',
-        projectId: '23',
       },
       mocks: {
         $toast,
@@ -112,10 +98,10 @@ describe('Pipeline schedules app', () => {
   const findInactiveTab = () => wrapper.findByTestId('pipeline-schedules-inactive-tab');
   const findSchedulesCharacteristics = () =>
     wrapper.findByTestId('pipeline-schedules-characteristics');
-  const findPagination = () => wrapper.findComponent(GlKeysetPagination);
+  const findPagination = () => wrapper.findComponent(GlPagination);
   const findLocalStorageSync = () => wrapper.findComponent(LocalStorageSync);
-  const setPage = async (direction) => {
-    findPagination().vm.$emit(direction);
+  const setPage = async (page) => {
+    findPagination().vm.$emit('input', page);
     await waitForPromises();
   };
 
@@ -166,10 +152,7 @@ describe('Pipeline schedules app', () => {
     });
 
     it('shows query error alert', async () => {
-      createComponent([
-        [getPipelineSchedulesQuery, failedHandler],
-        [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
-      ]);
+      createComponent([[getPipelineSchedulesQuery, failedHandler]]);
 
       await waitForPromises();
 
@@ -182,7 +165,6 @@ describe('Pipeline schedules app', () => {
       createComponent([
         [getPipelineSchedulesQuery, successHandler],
         [deletePipelineScheduleMutation, deleteMutationHandlerFailed],
-        [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
       ]);
 
       await waitForPromises();
@@ -198,7 +180,6 @@ describe('Pipeline schedules app', () => {
       createComponent([
         [getPipelineSchedulesQuery, successHandler],
         [deletePipelineScheduleMutation, deleteMutationHandlerSuccess],
-        [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
       ]);
 
       await waitForPromises();
@@ -247,7 +228,6 @@ describe('Pipeline schedules app', () => {
       createComponent([
         [getPipelineSchedulesQuery, successHandler],
         [playPipelineScheduleMutation, playMutationHandlerFailed],
-        [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
       ]);
 
       await waitForPromises();
@@ -263,7 +243,6 @@ describe('Pipeline schedules app', () => {
       createComponent([
         [getPipelineSchedulesQuery, successHandler],
         [playPipelineScheduleMutation, playMutationHandlerSuccess],
-        [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
       ]);
 
       await waitForPromises();
@@ -288,7 +267,6 @@ describe('Pipeline schedules app', () => {
       createComponent([
         [getPipelineSchedulesQuery, successHandler],
         [takeOwnershipMutation, takeOwnershipMutationHandlerFailed],
-        [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
       ]);
 
       await waitForPromises();
@@ -306,7 +284,6 @@ describe('Pipeline schedules app', () => {
       createComponent([
         [getPipelineSchedulesQuery, successHandler],
         [takeOwnershipMutation, takeOwnershipMutationHandlerSuccess],
-        [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
       ]);
 
       await waitForPromises();
@@ -352,10 +329,7 @@ describe('Pipeline schedules app', () => {
 
   describe('pipeline schedule tabs', () => {
     beforeEach(async () => {
-      createComponent([
-        [getPipelineSchedulesQuery, successHandler],
-        [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
-      ]);
+      createComponent([[getPipelineSchedulesQuery, successHandler]]);
 
       await waitForPromises();
     });
@@ -400,10 +374,7 @@ describe('Pipeline schedules app', () => {
 
   describe('Empty pipeline schedules response', () => {
     it('should show an empty state', async () => {
-      createComponent([
-        [getPipelineSchedulesQuery, successEmptyHandler],
-        [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
-      ]);
+      createComponent([[getPipelineSchedulesQuery, successEmptyHandler]]);
 
       await waitForPromises();
 
@@ -426,10 +397,7 @@ describe('Pipeline schedules app', () => {
       });
 
       it('should not show empty state', async () => {
-        createComponent([
-          [getPipelineSchedulesQuery, successEmptyHandler],
-          [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
-        ]);
+        createComponent([[getPipelineSchedulesQuery, successEmptyHandler]]);
 
         await waitForPromises();
 
@@ -442,19 +410,18 @@ describe('Pipeline schedules app', () => {
     const { pageInfo } = mockPipelineSchedulesResponseWithPagination.data.project.pipelineSchedules;
 
     beforeEach(async () => {
-      createComponent([
-        [getPipelineSchedulesQuery, successHandlerWithPagination],
-        [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
-      ]);
+      createComponent([[getPipelineSchedulesQuery, successHandlerWithPagination]]);
 
       await waitForPromises();
     });
 
     it('displays pagination', () => {
       expect(findPagination().exists()).toBe(true);
-      // Extract pageInfo without the __typename field
-      const { __typename, ...expectedPageInfo } = pageInfo;
-      expect(findPagination().props()).toMatchObject(expectedPageInfo);
+      expect(findPagination().props()).toMatchObject({
+        value: 1,
+        prevPage: Number(pageInfo.hasPreviousPage),
+        nextPage: Number(pageInfo.hasNextPage),
+      });
       expect(successHandlerWithPagination).toHaveBeenCalledWith({
         projectPath: 'gitlab-org/gitlab',
         ids: null,
@@ -467,7 +434,7 @@ describe('Pipeline schedules app', () => {
     });
 
     it('updates query variables when going to next page', async () => {
-      await setPage('next');
+      await setPage(2);
 
       expect(successHandlerWithPagination).toHaveBeenCalledWith({
         projectPath: 'gitlab-org/gitlab',
@@ -478,25 +445,19 @@ describe('Pipeline schedules app', () => {
         nextPageCursor: pageInfo.endCursor,
         sortValue: 'ID_DESC',
       });
+      expect(findPagination().props('value')).toEqual(2);
     });
 
     it('when switching tabs pagination should reset', async () => {
-      await setPage('next');
+      await setPage(2);
+
+      expect(findPagination().props('value')).toEqual(2);
 
       await findInactiveTab().trigger('click');
 
       await waitForPromises();
 
-      expect(successHandlerWithPagination).toHaveBeenCalledWith({
-        projectPath: 'gitlab-org/gitlab',
-        ids: null,
-        status: 'INACTIVE',
-        first: SCHEDULES_PER_PAGE,
-        last: null,
-        nextPageCursor: '',
-        prevPageCursor: '',
-        sortValue: 'ID_DESC',
-      });
+      expect(findPagination().props('value')).toEqual(1);
     });
   });
 
@@ -510,10 +471,7 @@ describe('Pipeline schedules app', () => {
           sortDesc: true,
         }),
       );
-      createComponent([
-        [getPipelineSchedulesQuery, successHandler],
-        [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
-      ]);
+      createComponent([[getPipelineSchedulesQuery, successHandler]]);
       await waitForPromises();
     });
 
@@ -546,10 +504,7 @@ describe('Pipeline schedules app', () => {
     const newSort = 'DESCRIPTION_ASC';
 
     beforeEach(async () => {
-      createComponent([
-        [getPipelineSchedulesQuery, successHandler],
-        [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
-      ]);
+      createComponent([[getPipelineSchedulesQuery, successHandler]]);
 
       await waitForPromises();
       await findTable().vm.$emit('update-sorting', newSort, 'description', false);
@@ -579,28 +534,21 @@ describe('Pipeline schedules app', () => {
 
   describe('when update-sorting event is emitted', () => {
     beforeEach(async () => {
-      createComponent([
-        [getPipelineSchedulesQuery, successHandlerWithPagination],
-        [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
-      ]);
+      createComponent([[getPipelineSchedulesQuery, successHandlerWithPagination]]);
       await waitForPromises();
     });
 
-    it('resets pagination when sorting changes', async () => {
-      await setPage('next');
+    it('resets the page count', async () => {
+      expect(findPagination().props('value')).toEqual(1);
+
+      await setPage(2);
+
+      expect(findPagination().props('value')).toEqual(2);
 
       await findTable().vm.$emit('update-sorting', 'DESCRIPTION_DESC', 'description', true);
       await waitForPromises();
 
-      expect(successHandlerWithPagination).toHaveBeenCalledWith({
-        projectPath: 'gitlab-org/gitlab',
-        ids: null,
-        first: SCHEDULES_PER_PAGE,
-        last: null,
-        nextPageCursor: '',
-        prevPageCursor: '',
-        sortValue: 'DESCRIPTION_DESC',
-      });
+      expect(findPagination().props('value')).toEqual(1);
     });
   });
 
@@ -612,10 +560,7 @@ describe('Pipeline schedules app', () => {
   `(
     'Alert should show: $alertExists and button should be disabled: $buttonDisabled when plan limit: $description',
     async ({ handler, buttonDisabled, alertExists }) => {
-      createComponent([
-        [getPipelineSchedulesQuery, handler],
-        [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
-      ]);
+      createComponent([[getPipelineSchedulesQuery, handler]]);
 
       await waitForPromises();
 
@@ -623,34 +568,4 @@ describe('Pipeline schedules app', () => {
       expect(findPlanLimitReachedAlert().exists()).toBe(alertExists);
     },
   );
-
-  describe('subscription', () => {
-    describe('with feature flag enabled', () => {
-      it('calls subscription with correct variables', async () => {
-        createComponent();
-
-        await waitForPromises();
-
-        expect(subscriptionHandler).toHaveBeenCalledWith({ projectId: 'gid://gitlab/Project/23' });
-      });
-
-      it('does not make redundant subscription calls for refetches', async () => {
-        createComponent([
-          [getPipelineSchedulesQuery, successHandler],
-          [deletePipelineScheduleMutation, deleteMutationHandlerSuccess],
-          [pipelineScheduleStatusUpdatedSubscription, subscriptionHandler],
-        ]);
-
-        await waitForPromises();
-
-        findTable().vm.$emit('showDeleteModal', mockPipelineScheduleNodes[0].id);
-
-        findDeleteModal().vm.$emit('deleteSchedule');
-
-        await waitForPromises();
-
-        expect(subscriptionHandler).toHaveBeenCalledTimes(1);
-      });
-    });
-  });
 });

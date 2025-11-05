@@ -28,6 +28,7 @@ describe('BoardApp', () => {
   const createComponent = ({
     issue = rawIssue,
     handler = boardListQueryHandler,
+    workItemDrawerEnabled = true,
     isIssueBoard = true,
   } = {}) => {
     mockApollo = createMockApollo([[boardListsQuery, handler]]);
@@ -48,6 +49,10 @@ describe('BoardApp', () => {
         boardType: isIssueBoard ? 'project' : 'group',
         isIssueBoard,
         isGroupBoard: false,
+        glFeatures: {
+          issuesListDrawer: workItemDrawerEnabled,
+          epicsListDrawer: !workItemDrawerEnabled,
+        },
         hasCustomFieldsFeature: false,
       },
       stubs: ['router-view'],
@@ -69,8 +74,8 @@ describe('BoardApp', () => {
     findBoardContent().vm.$emit('drawer-opened');
     await nextTick();
     const classes = findBoardContent().classes();
-    expect(classes).toContain('@lg/panel:gl-w-[calc(100%-480px)]');
-    expect(classes).toContain('@xl/panel:gl-w-[calc(100%-768px)]');
+    expect(classes).toContain('lg:gl-w-[calc(100%-480px)]');
+    expect(classes).toContain('xl:gl-w-[calc(100%-768px)]');
     expect(classes).toContain('min-[1440px]:gl-w-[calc(100%-912px)]');
   });
 
@@ -79,8 +84,8 @@ describe('BoardApp', () => {
     await nextTick();
 
     const classes = findBoardContent().classes();
-    expect(classes).not.toContain('@lg/panel:gl-w-[calc(100%-480px)]');
-    expect(classes).not.toContain('@xl/panel:gl-w-[calc(100%-768px)]');
+    expect(classes).not.toContain('lg:gl-w-[calc(100%-480px)]');
+    expect(classes).not.toContain('xl:gl-w-[calc(100%-768px)]');
     expect(classes).not.toContain('min-[1440px]:gl-w-[calc(100%-912px)]');
   });
 
@@ -98,5 +103,27 @@ describe('BoardApp', () => {
     await waitForPromises();
 
     expect(cacheUpdates.setError).toHaveBeenCalled();
+  });
+
+  describe('when on issue board', () => {
+    describe('when `issuesListDrawer` feature is disabled', () => {
+      beforeEach(() => {
+        createComponent({ workItemDrawerEnabled: false });
+      });
+
+      it('passes `useWorkItemDrawer` as false', () => {
+        expect(findBoardContent().props('useWorkItemDrawer')).toBe(false);
+      });
+    });
+
+    describe('when `issuesListDrawer` feature is enabled', () => {
+      beforeEach(() => {
+        createComponent({ workItemDrawerEnabled: true });
+      });
+
+      it('passes `useWorkItemDrawer` as true', () => {
+        expect(findBoardContent().props('useWorkItemDrawer')).toBe(true);
+      });
+    });
   });
 });

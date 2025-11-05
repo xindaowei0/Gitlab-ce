@@ -1,4 +1,4 @@
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
+import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import Tracking from '~/tracking';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ShortcutsWiki from '~/behaviors/shortcuts/shortcuts_wiki';
@@ -8,16 +8,13 @@ const TRACKING_CONTEXT_SCHEMA = 'iglu:com.gitlab/wiki_page_context/jsonschema/1-
 
 export default class Wikis {
   constructor() {
-    this.wikiPageHeaderEl = document.querySelector('.js-wiki-page-header');
     this.sidebarEl = document.querySelector('.js-wiki-sidebar');
     this.sidebarExpanded = false;
 
-    document
-      .querySelector('.js-sidebar-wiki-toggle-close')
-      ?.addEventListener('click', this.collapseSidebar.bind(this));
-    document
-      .querySelector('.js-sidebar-wiki-toggle-open')
-      ?.addEventListener('click', this.expandSidebar.bind(this));
+    const sidebarToggles = document.querySelectorAll('.js-sidebar-wiki-toggle');
+    for (let i = 0; i < sidebarToggles.length; i += 1) {
+      sidebarToggles[i].addEventListener('click', (e) => this.handleToggleSidebar(e));
+    }
 
     // Store pages visbility in localStorage
     const pagesToggle = document.querySelector('.js-wiki-expand-pages-list');
@@ -58,36 +55,29 @@ export default class Wikis {
     Wikis.initShortcuts();
   }
 
+  handleToggleSidebar(e) {
+    e.preventDefault();
+    this.sidebarExpanded = !this.sidebarExpanded;
+    this.renderSidebar();
+  }
+
   static sidebarCanCollapse() {
-    return ['xs', 'sm', 'md', 'lg'].includes(PanelBreakpointInstance.getBreakpointSize());
+    const bootstrapBreakpoint = bp.getBreakpointSize();
+    return bootstrapBreakpoint === 'xs' || bootstrapBreakpoint === 'sm';
   }
 
   renderSidebar() {
     if (!this.sidebarEl) return;
     const { classList } = this.sidebarEl;
     if (this.sidebarExpanded || !Wikis.sidebarCanCollapse()) {
-      if (classList.contains('sidebar-collapsed')) {
-        this.expandSidebar();
+      if (!classList.contains('right-sidebar-expanded')) {
+        classList.remove('right-sidebar-collapsed');
+        classList.add('right-sidebar-expanded');
       }
-    } else if (!classList.contains('sidebar-collapsed')) {
-      this.collapseSidebar();
+    } else if (classList.contains('right-sidebar-expanded')) {
+      classList.add('right-sidebar-collapsed');
+      classList.remove('right-sidebar-expanded');
     }
-  }
-
-  collapseSidebar() {
-    if (!this.sidebarEl) return;
-
-    const { classList } = this.sidebarEl;
-    classList.add('sidebar-collapsed');
-    classList.remove('sidebar-expanded');
-  }
-
-  expandSidebar() {
-    if (!this.sidebarEl) return;
-
-    const { classList } = this.sidebarEl;
-    classList.remove('sidebar-collapsed');
-    classList.add('sidebar-expanded');
   }
 
   static trackPageView() {

@@ -297,7 +297,7 @@ export default {
       </gl-alert>
 
       <div
-        class="error-details-header gl-border-b gl-flex gl-flex-col gl-justify-between gl-py-3 @md/panel:gl-flex-row"
+        class="error-details-header gl-border-b gl-flex gl-flex-col gl-justify-between gl-py-3 md:gl-flex-row"
       >
         <div
           v-if="!loadingStacktrace && stacktrace"
@@ -314,7 +314,7 @@ export default {
           </gl-sprintf>
         </div>
         <div>
-          <div class="gl-hidden @md/panel:gl-inline-flex">
+          <div class="gl-hidden md:gl-inline-flex">
             <gl-button
               :loading="updatingIgnoreStatus"
               data-testid="update-ignore-status-btn"
@@ -370,7 +370,7 @@ export default {
           <gl-disclosure-dropdown
             block
             :toggle-text="__('Options')"
-            toggle-class="@md/panel:gl-hidden"
+            toggle-class="md:gl-hidden"
             placement="bottom-end"
             :disabled="issueUpdateInProgress"
             :items="dropdownItems"
@@ -385,7 +385,7 @@ export default {
           <gl-badge v-if="error.tags.level" :variant="errorSeverityVariant" class="gl-mr-3">
             {{ errorLevel }}
           </gl-badge>
-          <gl-badge v-if="error.tags.logger" variant="neutral">{{ error.tags.logger }} </gl-badge>
+          <gl-badge v-if="error.tags.logger" variant="muted">{{ error.tags.logger }} </gl-badge>
         </template>
 
         <error-details-info :error="error" />

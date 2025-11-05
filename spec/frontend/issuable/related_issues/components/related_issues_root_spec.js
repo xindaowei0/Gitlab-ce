@@ -116,19 +116,16 @@ describe('RelatedIssuesRoot', () => {
     describe('when "pendingIssuableRemoveRequest" event is emitted', () => {
       beforeEach(async () => {
         createComponent();
-        findRelatedIssuesBlock().vm.$emit('addIssuableFormInput', {
+        await findRelatedIssuesBlock().vm.$emit('addIssuableFormInput', {
           untouchedRawReferences: [issuable1.reference],
           touchedReference: '',
         });
-
-        await waitForPromises();
       });
 
       it('removes pending related issue', async () => {
         expect(findRelatedIssuesBlock().props('pendingReferences')).toHaveLength(1);
 
         await findRelatedIssuesBlock().vm.$emit('pendingIssuableRemoveRequest', 0);
-        await waitForPromises();
 
         expect(findRelatedIssuesBlock().props('pendingReferences')).toHaveLength(0);
       });
@@ -326,8 +323,7 @@ describe('RelatedIssuesRoot', () => {
       it('adds any references to pending when blurring', async () => {
         const input = '#123';
         expect(findRelatedIssuesBlock().props('pendingReferences')).toEqual([]);
-        findRelatedIssuesBlock().vm.$emit('addIssuableFormBlur', input);
-        await waitForPromises();
+        await findRelatedIssuesBlock().vm.$emit('addIssuableFormBlur', input);
         expect(findRelatedIssuesBlock().props('pendingReferences')).toEqual([input]);
       });
     });

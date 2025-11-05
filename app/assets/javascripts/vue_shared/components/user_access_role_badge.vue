@@ -16,7 +16,7 @@ export default {
 </script>
 
 <template>
-  <gl-badge variant="neutral">
+  <gl-badge variant="muted">
     <slot></slot>
   </gl-badge>
 </template>

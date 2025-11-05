@@ -23,8 +23,7 @@ For guidance not on this page, we defer to these style guides:
 <!-- vale off -->
 
 <!-- Disable trailing punctuation in heading rule https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md#md026---trailing-punctuation-in-heading -->
-<!-- Proper names should have the correct capitalization rule https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md#md044---proper-names-should-have-the-correct-capitalization -->
-<!-- markdownlint-disable MD026 MD044 -->
+<!-- markdownlint-disable MD026 -->
 
 ## `.gitlab-ci.yml` file
 
@@ -41,15 +40,14 @@ Do not use Latin abbreviations. Use **and** instead, unless you are documenting 
 
 ## `@mention`
 
-Try to avoid **@mention**. Say **mention** instead, and consider linking to the
+Try to avoid **`@mention`**. Say **mention** instead, and consider linking to the
 [mentions topic](../../../user/discussions/_index.md#mentions).
 Don't use backticks.
 
 ## 2FA, two-factor authentication
 
 Spell out **two-factor authentication** in sentence case for the first use and in topic titles, and **2FA**
-thereafter. If the first word in a sentence, do not capitalize **factor** or **authentication**.
-For example:
+thereafter. If the first word in a sentence, do not capitalize `factor` or `authentication`. For example:
 
 - Two-factor authentication (2FA) helps secure your account. Set up 2FA when you first sign in.
 
@@ -107,22 +105,6 @@ When you create a user, you choose an access level: **Regular**, **Auditor**, or
 
 Capitalize these words when you refer to the UI. Otherwise use lowercase.
 
-When a specific access level is required, use one of these patterns:
-
-- You must have **at least** the Administrator access level.
-- You must have the Administrator access level **or higher**.
-- You must be an Administrator.
-
-When there is no specific access level, use **minimum** access level as a noun phrase. For example:
-
-- The **minimum** access level for push is the minimum role required to push a package.
-
-Use **higher** and **lower** to describe the hierarchy:
-
-- **Higher** access levels have more permissions.
-- Administrator is a **higher** access level than Regular.
-- Regular is a **lower** access level than Administrator.
-
 ## add
 
 Use **add** when an object already exists. If the object does not exist yet, use [**create**](#create) instead.
@@ -158,14 +140,12 @@ Use title case for **Admin Mode**. The UI uses title case.
 
 ## administrator
 
-Use **administrator access** instead of **admin** when talking about a user's access level
-to instance-wide settings on GitLab Self-Managed or GitLab Dedicated.
+Use **administrator access** instead of **admin** when talking about a user's access level.
 
-For GitLab.com, instead of **administrator** use [**Owner**](#owner) to refer to the highest permission level of a user for groups or projects.
+![admin access level](img/admin_access_level_v15_9.png)
 
 An **administrator** is not a [role](#roles) or [permission](#permissions).
 
-On GitLab Self-Managed and GitLab Dedicated, users can be administrators and modify instance-wide settings.
 Use:
 
 - To do this thing, you must be an administrator.
@@ -190,9 +170,6 @@ For example:
 
 Do not use title case for **GitLab Agent** or **GitLab Agent for Kubernetes**.
 
-Use **GitLab agent for Kubernetes** if **agent** on its own is not clear,
-or to distinguish it from other types of agents.
-
 When referring to the specific component in technical contexts, use `agentk` in backticks.
 
 ## agent for workspace
@@ -206,8 +183,6 @@ in a workspace and is used to access the workspace. Do not use title case for **
 When referring to the specific component in technical contexts, use `agentw` in backticks.
 
 Do not confuse with [agent for Kubernetes](#agent-for-kubernetes).
-Use **agent for workspace** if **agent** on its own is not clear,
-or to distinguish it from other types of agents.
 
 ## agent access token
 
@@ -241,23 +216,23 @@ Use **AI**. Do not spell out **artificial intelligence**.
 
 When writing about AI, the **agent** is an entity that performs actions for the user.
 
-You can use **AI agent** if **agent** on its own is not clear,
-or to distinguish it from other types of agents.
-
-Use lowercase for **agent** on its own. Use title case for the agent name, for example, **Code Review Agent**.
+You can use **AI agent** if **agent** on its own is not clear.
 
 When you're interacting with an AI agent, a [**session**](#session) is running.
 The user can stop a session.
 
 One or more AI agents can be part of a [**flow**](#flows), where they are orchestrated to work together on a problem.
 
-## AI Catalog
-
-Use title case for the **AI Catalog**. Do not use **catalog**.
-
 ## AI gateway
 
 Use lowercase for **AI gateway** and do not hyphenate.
+
+## AI Impact Dashboard
+
+Use title case for **AI Impact Dashboard**.
+
+On first mention on a page, use **GitLab Duo AI Impact Dashboard**.
+Thereafter, use **AI Impact Dashboard** by itself.
 
 ## AI-powered, AI-native
 
@@ -293,7 +268,7 @@ However, if the UI has different capitalization, make the documentation match th
 
 For example:
 
-- You can view merge request analytics for a project. They are displayed in the Merge Request Analytics dashboard.
+- You can view merge request analytics for a project. They are displayed on the Merge Request Analytics dashboard.
 
 ## ancestor
 
@@ -349,6 +324,10 @@ Instead, use **assign**. For example:
 - Assign the issue to an epic.
 - Assign a user to the issue.
 
+## authenticated user
+
+Use **authenticated user** instead of other variations, like **signed in user** or **logged in user**.
+
 ## authenticate
 
 Try to use the most suitable preposition when you use **authenticate** as a verb.
@@ -370,10 +349,6 @@ For example:
 
 - The client authenticates against the LDAP directory.
 - The script authenticates against the local user database.
-
-## authenticated user
-
-Use **authenticated user** instead of other variations, like **signed in user** or **logged in user**.
 
 ## before you begin
 
@@ -449,16 +424,6 @@ Instead of:
 
 - Select the **Run pipelines** button.
 
-## canceled, cancelled
-
-Use **canceled** (one L) instead of **cancelled** (two Ls).
-
-Similarly, use **canceling** instead of **cancelling**.
-
-Use two Ls for the noun **cancellation**.
-
-([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
-
 ## cannot, can not
 
 Use **cannot** instead of **can not**.
@@ -476,7 +441,7 @@ Use:
 
 Instead of:
 
-- In the **Seat utilization** card, select **Assign seats**.
+- On the **Seat utilization** card, select **Assign seats**.
 
 ## Chat, GitLab Duo Chat (Classic)
 
@@ -516,20 +481,6 @@ Use **check out** as a verb. For the Git command, use `checkout`.
 
 Use the hyphenated version of **cherry-pick**. Do not use **cherry pick**.
 
-## child
-
-Always use as a compound noun.
-
-Examples:
-
-- child issue
-- child epic
-- child objective
-- child key result
-- child pipeline
-
-See also: [descendant](#descendant), [parent](#parent) and [subgroup](#subgroup).
-
 ## CI, CD
 
 When talking about GitLab features, use **CI/CD**. Do not use **CI** or **CD** alone.
@@ -546,6 +497,20 @@ You can omit **CI/CD** when the context is clear, especially after the first use
 ## CI/CD minutes
 
 Do not use **CI/CD minutes**. This term was renamed to [**compute minutes**](#compute-minutes).
+
+## child
+
+Always use as a compound noun.
+
+Examples:
+
+- child issue
+- child epic
+- child objective
+- child key result
+- child pipeline
+
+See also: [descendant](#descendant), [parent](#parent) and [subgroup](#subgroup).
 
 ## click
 
@@ -674,7 +639,7 @@ Use **compute** for the resources used by runners to run CI/CD jobs.
 
 Related terms:
 
-- [**compute minutes**](#compute-minutes): How compute usage is calculated. For example, 400 compute minutes.
+- [**compute minutes**](#compute-minutes): How compute usage is calculated. For example, `400 compute minutes`.
 - [**compute quota**](../../../ci/pipelines/compute_minutes.md): The limit of compute minutes that a namespace can use each month.
 - **compute usage**: The number of compute minutes that the namespace has used from the monthly quota.
 
@@ -706,13 +671,13 @@ For example:
 
 Use **confirmation dialog** to describe the dialog that asks you to confirm an action. For example:
 
-- In the confirmation dialog, select **OK**.
+- On the confirmation dialog, select **OK**.
 
 Do not use **confirmation box** or **confirmation dialog box**. See also [**dialog**](#dialog).
 
 ## container registry
 
-When documenting the GitLab **container registry** features and functionality, use lowercase.
+When documenting the GitLab container registry features and functionality, use lowercase.
 
 Use:
 
@@ -799,8 +764,8 @@ Do not use **grandchild**.
 
 Examples:
 
-- A descendant project, a project in the group's hierarchy.
-- A descendant issue, an issue in the epic's hierarchy.
+- An descendant project, a project in the group's hierarchy.
+- An descendant issue, an issue in the epic's hierarchy.
 - A group and all its descendants.
 
 See also: [ancestor](#ancestor), [child](#child), and [subgroup](#subgroup).
@@ -839,11 +804,11 @@ See also [**confirmation dialog**](#confirmation-dialog). For more information, 
 Before you use this term, confirm whether **dialog** or [**drawer**](#drawer) is
 the correct term for your use case.
 
-When the dialog is the location of an action, use **in** as a preposition. For example:
+When the dialog is the location of an action, use **on** as a preposition. For example:
 
-- In the **Grant permission** dialog, select **Group**.
+- On the **Grant permission** dialog, select **Group**.
 
-See also [**in, on**](#in-on).
+See also [**on**](#on).
 
 ## disable
 
@@ -1090,7 +1055,7 @@ Instead of:
 However, you can make an exception when you are writing a task and you want to refer to all
 of the fields at once. For example:
 
-1. In the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 1. Complete the fields.
@@ -1113,8 +1078,6 @@ Filtering is different from [searching](#search).
 ## flows
 
 GitLab provides multiple **flows** that are run by [agents](#ai-agent).
-
-Use lowercase for **flow** on its own. Use title case for the flow name, for example, **Issue to Merge Request Flow**.
 
 Do not use **agent flow**.
 
@@ -1149,9 +1112,13 @@ Use two words for **full screen**.
 
 When possible, use present tense instead of future tense. For example, use **after you execute this command, GitLab displays the result** instead of **after you execute this command, GitLab will display the result**. ([Vale](../testing/vale.md) rule: [`FutureTense.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/FutureTense.yml))
 
-## GB, GiB, gigabytes, gibibytes
+## GB, gigabytes
 
-For **GB** and **GiB**, follow the [Microsoft guidance](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/term-collections/bits-bytes-terms).
+For **GB** and **MB**, follow the [Microsoft guidance](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/term-collections/bits-bytes-terms).
+
+## Geo
+
+Use title case for **Geo**.
 
 ## generally available, general availability
 
@@ -1166,10 +1133,6 @@ do not say:
 - This feature has reached general availability.
 
 Do not use **GA** to abbreviate general availability.
-
-## Geo
-
-Use title case for **Geo**.
 
 ## GitLab
 
@@ -1216,6 +1179,7 @@ Do not use **Duo** by itself. Always use **GitLab Duo**.
 On first use on a page, use **GitLab Duo `<featurename>`**. As of Aug, 2024,
 the following are the names of GitLab Duo features:
 
+- GitLab Duo AI Impact Dashboard
 - GitLab Duo Chat
 - GitLab Duo Code Explanation
 - GitLab Duo Code Review
@@ -1226,7 +1190,6 @@ the following are the names of GitLab Duo features:
 - GitLab Duo Issue Discussion Summary
 - GitLab Duo Merge Commit Message Generation
 - GitLab Duo Merge Request Summary
-- GitLab Duo and SDLC trends
 - GitLab Duo Product Analytics
 - GitLab Duo Root Cause Analysis
 - GitLab Duo Self-Hosted
@@ -1305,16 +1268,6 @@ If you use it in a context of describing the
 [different installation methods](_index.md#how-to-document-different-installation-methods)
 use `Helm chart (Kubernetes)`.
 
-## GitLab Operator
-
-You use **GitLab Operator** to install GitLab.
-
-Do not use **the Operator** or **Operator**.
-
-If you use it in a context of describing the
-[different installation methods](_index.md#how-to-document-different-installation-methods)
-use **GitLab Operator (Kubernetes)**.
-
 ## GitLab Pages
 
 For consistency and branding, use **GitLab Pages** rather than **Pages**.
@@ -1392,6 +1345,11 @@ Use sentence case for **group access token**.
 
 Capitalize the first word when you refer to the UI.
 
+## guide
+
+We want to speak directly to users. On `docs.gitlab.com`, do not use **guide** as part of a page title.
+For example, **Snowplow Guide**. Instead, speak about the feature itself, and how to use it. For example, **Use Snowplow to do xyz**.
+
 ## Guest
 
 When writing about the Guest role:
@@ -1408,11 +1366,6 @@ When writing about the Guest role:
 Do not use bold.
 
 Do not use **Guest permissions**. A user who is assigned the Guest role has a set of associated permissions.
-
-## guide
-
-We want to speak directly to users. On `docs.gitlab.com`, do not use **guide** as part of a page title.
-For example, **Snowplow Guide**. Instead, speak about the feature itself, and how to use it. For example, **Use Snowplow to do xyz**.
 
 ## handy
 
@@ -1457,21 +1410,6 @@ Do not use first-person singular. Use **you** or rewrite the phrase instead.
 
 Do not use Latin abbreviations. Use **that is** instead. ([Vale](../testing/vale.md) rule: [`LatinTerms.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/LatinTerms.yml))
 
-## in, on
-
-Use **in** as a preposition when describing UI element locations. For example:
-
-- In the left sidebar, select **Settings** > **CI/CD**.
-- In the **Grant permission** dialog, select **Group**.
-- In the upper-right corner, select your avatar. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
-
-Use **on** only for:
-
-- Physical objects: Use the arrow keys on your keyboard.
-- Pages as surfaces: On the **Settings** page, you can configure multiple options.
-
-Do not use **from**.
-
 ## in order to
 
 Do not use **in order to**. Use **to** instead. ([Vale](../testing/vale.md) rule: [`Wordy.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/Wordy.yml))
@@ -1506,11 +1444,6 @@ and more precise terms are usually available. For example:
 - Instead of **Delete files using the Edit button**, use **Use the Edit button to delete files**.
 - Instead of **Replicating your server is required**, use **You must replicate your server**.
 
-## IP address
-
-Use **IP address** when referring to addresses used with Internet Protocol (IP). Do not refer to an IP address as an
-**IP**.
-
 ## issue
 
 Use lowercase for **issue**.
@@ -1537,6 +1470,11 @@ Thereafter, use **Issue Discussion Summary** by itself.
 
 Use lowercase for **issue weights**.
 
+## IP address
+
+Use **IP address** when referring to addresses used with Internet Protocol (IP). Do not refer to an IP address as an
+**IP**.
+
 ## it
 
 When you use the word **it**, ensure the word it refers to is obvious.
@@ -1557,10 +1495,6 @@ See also [this, these, that, those](#this-these-that-those).
 Do not use **build** to be synonymous with **job**. A job is defined in the `.gitlab-ci.yml` file and runs as part of a pipeline.
 
 If you want to use **CI** with the word **job**, use **CI/CD job** rather than **CI job**.
-
-## KB, KiB, kilobytes, kibibytes
-
-For **KB** and **KiB**, follow the [Microsoft guidance](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/term-collections/bits-bytes-terms).
 
 ## Kubernetes executor
 
@@ -1598,7 +1532,7 @@ Instead of:
 
 ## level
 
-If you can, avoid **level** in the context of an instance, project, or group.
+If you can, avoid `level` in the context of an instance, project, or group.
 
 Use:
 
@@ -1612,22 +1546,27 @@ Instead of:
 - This setting is turned on at the group level.
 - This is a project-level setting.
 
+## lifecycle, life cycle, life-cycle
+
+Use one word for **lifecycle**. Do not use **life cycle** or **life-cycle**.
+
+([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
+
+## list
+
+Do not use **list** when referring to a [**dropdown list**](#dropdown-list).
+Use the full phrase **dropdown list** instead.
+
+Also, do not use **list** when referring to a page. For example, the **Issues** page
+is populated with a list of issues. However, you should call it the **Issues** page,
+and not the **Issues** list.
+
 ## license
 
 Licenses are different than subscriptions.
 
 - A license grants users access to the subscription they purchased. The license includes information like the number of seats and subscription dates.
 - A subscription is the subscription tier that the user purchases.
-
-Use:
-
-- Add a license to your instance.
-- Purchase a subscription.
-
-Instead of:
-
-- Buy a license.
-- Purchase a license.
 
 Avoid the terms [**cloud license** or **cloud licensing**](#cloud-licensing) if possible.
 
@@ -1643,11 +1582,15 @@ licensing and synchronization process.
 
 However, if you can, rather than the relying on the term, use the more specific description instead.
 
-## lifecycle, life cycle, life-cycle
+Use:
 
-Use one word for **lifecycle**. Do not use **life cycle** or **life-cycle**.
+- Add a license to your instance.
+- Purchase a subscription.
 
-([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
+Instead of:
+
+- Buy a license.
+- Purchase a license.
 
 ## limitations
 
@@ -1655,15 +1598,6 @@ Do not use **Limitations** as a topic title. For more information,
 see [reference topic titles](../topic_types/reference.md#reference-topic-titles).
 
 If you must, you can use the title **Known issues**.
-
-## list
-
-Do not use **list** when referring to a [**dropdown list**](#dropdown-list).
-Use the full phrase **dropdown list** instead.
-
-Also, do not use **list** when referring to a page. For example, the **Issues** page
-is populated with a list of issues. However, you should call it the **Issues** page,
-and not the **Issues** list.
 
 ## log in, log on
 
@@ -1765,9 +1699,9 @@ Instead of:
 - The `committed_date` and `authored_date` fields are generated from different sources, and may not be identical.
 - A typical pipeline might consist of four stages, executed in the following order:
 
-## MB, MiB, megabytes, mebibytes
+## MB, megabytes
 
-For **MB** and **MiB**, follow the [Microsoft guidance](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/term-collections/bits-bytes-terms).
+For **MB** and **GB**, follow the [Microsoft guidance](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/term-collections/bits-bytes-terms).
 
 ## member
 
@@ -1787,7 +1721,7 @@ Do not use **merge request branch**. See [branch](#branch).
 
 ## merge requests
 
-Use lowercase for **merge requests**. Avoid the acronym **MR**, but if you must use it, spell it out on first use.
+Use lowercase for **merge requests**. If you use **MR** as the acronym, spell it out on first use.
 
 ## Merge Request Summary
 
@@ -1834,19 +1768,6 @@ For usage, see [language models](#language-model-large-language-model).
 
 When possible, use **not applicable**. Spelling out the phrase helps non-English speaking users and avoids
 capitalization inconsistencies.
-
-## namespace
-
-Use **namespace** when distinguishing between personal and group namespaces.
-Don't use **namespace** as a synonym for **group** or **top-level group**.
-
-On GitLab.com, top-level group Owners have full control over their groups and projects.
-Regular users can't have administrator access, as GitLab.com is managed by the GitLab team.
-
-For example:
-
-- You can do this thing in a personal namespace or a group namespace.
-- You must have the Owner role for the top-level group.
 
 ## navigate
 
@@ -1895,14 +1816,6 @@ Instead of:
 - In GitLab 14.4 and higher...
 - In GitLab 14.4 and above...
 - In GitLab 14.4 and newer...
-
-## node
-
-An individual server in a GitLab site. A single site can contain multiple nodes. Do not use
-**primary** or **secondary** to describe a node. Use **primary site** or **secondary site** instead.
-([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
-
-See also [**primary, secondary**](#primary-secondary).
 
 ## normal, normally
 
@@ -1973,6 +1886,15 @@ Instead of:
 For more information, see the
 [different installation methods](_index.md#how-to-document-different-installation-methods).
 
+## on
+
+When documenting high-level UI elements, use **on** as a preposition. For example:
+
+- On the left sidebar, select **Settings** > **CI/CD**.
+- On the **Grant permission** dialog, select **Group**.
+
+Do not use **from** or **in**. For more information, see the [Microsoft Style Guide](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/f/from-vs-on).
+
 ## once
 
 The word **once** means **one time**. Don't use it to mean **after** or **when**.
@@ -2003,8 +1925,8 @@ like deleting private projects, or adding users to them.
 ## optional
 
 If something is optional, such as a command argument, parameter value,
-or a file, use **Optional** followed by a period. For optional topics,
-append **(optional)** to the topic title.
+or a file, use `Optional` followed by a period. For optional topics,
+append `(optional)` to the topic title.
 
 For example:
 
@@ -2015,20 +1937,6 @@ For example:
 ```
 
 Follow the same guidance for [optional task steps](_index.md#optional-steps).
-
-## organizations
-
-When referring to the **organizations** top-level entity:
-
-- Use lowercase.
-- Use the plural form of the word.
-
-Use **organization** when referring to an individual organization.
-
-For example:
-
-- Use organizations to manage users, projects, and groups.
-- Add users to your organization.
 
 ## override
 
@@ -2077,11 +1985,6 @@ The docs should match the case in the UI, and the page name should be bold. For 
 
 - On the **Test cases** page, ...
 
-## panel
-
-For guidance about the paneled UI while it is in development, see
-[Names for external communication](https://design.gitlab.com/product-foundations/layout/#names-for-external-communication) in Pajamas.
-
 ## parent
 
 Always use as a compound noun.
@@ -2115,13 +2018,6 @@ Use the specific prepositional phrase instead:
 - according to
 
 ## permissions
-
-When comparing the permissions required for certain actions, use **more** or **fewer**.
-For example:
-
-- The Guest role has fewer permissions than the Developer role.
-- To get more permissions, you must have a higher role.
-- The Owner role has the most permissions.
 
 Do not use [**roles**](#roles) and **permissions** interchangeably. Each user is assigned a role. Each role includes a set of permissions.
 
@@ -2157,14 +2053,14 @@ Do not use **please** in the product documentation.
 In UI text, use **please** when we've inconvenienced the user. For more information,
 see the [Microsoft Style Guide](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/p/please).
 
-## preferences
-
-Use **preferences** to describe user-specific, system-level settings like theme and layout.
-
 ## Premium
 
 Use **Premium**, in uppercase, for the subscription tier. When you refer to **Premium**
 in the context of other subscription tiers, follow [the subscription tier](#subscription-tier) guidance.
+
+## preferences
+
+Use **preferences** to describe user-specific, system-level settings like theme and layout.
 
 ## prerequisites
 
@@ -2181,15 +2077,6 @@ For tutorial page types, use [**before you begin**](#before-you-begin) instead.
 Use **press** when talking about keyboard keys. For example:
 
 - To stop the command, press <kbd>Control</kbd>+<kbd>C</kbd>.
-
-## primary, secondary
-
-Use as adjectives, not as nouns, to reduce confusion. For example:
-
-- primary database, secondary database
-- primary site, secondary site (for Geo)
-
-See [**primary node** or **secondary node**](#node).
 
 ## profanity
 
@@ -2281,6 +2168,17 @@ Git repository, wiki, and other features.
 
 Use title case for **Repository Mirroring**.
 
+## resolution, resolve
+
+Use **resolution** when the troubleshooting solution fixes the issue permanently.
+A resolution usually involves file and code changes to correct the problem.
+For example:
+
+- To resolve this issue, edit the `.gitlab-ci.yml` file.
+- One resolution is to edit the `.gitlab-ci.yml` file.
+
+See also [workaround](#workaround).
+
 ## requirements
 
 When documenting the tasks that must be completed or the conditions that must be met before a user can complete the steps:
@@ -2293,17 +2191,6 @@ Do not use **requirements**.
 ## reset
 
 Use **reset** to describe the action associated with resetting an item to a new state.
-
-## resolution, resolve
-
-Use **resolution** when the troubleshooting solution fixes the issue permanently.
-A resolution usually involves file and code changes to correct the problem.
-For example:
-
-- To resolve this issue, edit the `.gitlab-ci.yml` file.
-- One resolution is to edit the `.gitlab-ci.yml` file.
-
-See also [workaround](#workaround).
 
 ## respectively
 
@@ -2338,21 +2225,11 @@ Instead of:
 
 - You must have the Owner role of the group.
 
-When referring to the minimum role a user must have to perform an action, use **at least**:
-
-- You must have at least the Developer role.
-
 Do not use **roles** and [**permissions**](#permissions) interchangeably. Each user is assigned a role. Each role includes a set of permissions.
 
 Two types of roles exist: [custom](#custom-role) and [default](#default-role).
 
 Roles are not the same as [**access levels**](#access-level).
-
-## roll back
-
-Use **roll back** for changing a GitLab version to an earlier one.
-
-Do not use **roll back** for licensing or subscriptions. Use **change the subscription tier** instead.
 
 ## Root Cause Analysis
 
@@ -2360,6 +2237,12 @@ Use title case for **Root Cause Analysis**.
 
 On first mention on a page, use **GitLab Duo Root Cause Analysis**.
 Thereafter, use **Root Cause Analysis** by itself.
+
+## roll back
+
+Use **roll back** for changing a GitLab version to an earlier one.
+
+Do not use **roll back** for licensing or subscriptions. Use **change the subscription tier** instead.
 
 ## runner, runners
 
@@ -2403,19 +2286,6 @@ To specify offerings and operating systems use:
 
 Do not use **hosted runners** without the **GitLab-** prefix or without the offering or operating system.
 
-## rules
-
-When describing rules and their behavior, use:
-
-- **Restrictive** to describe rules that limit or constrain actions.
-- **Permissive** to describe rules that allow or enable actions.
-
-For example:
-
-- This rule is more restrictive than the default setting.
-- Permissive rules allow broader access.
-- When multiple rules match, the most restrictive rule applies.
-
 ## (s)
 
 Do not use **(s)** to make a word optionally plural. It can slow down comprehension. For example:
@@ -2442,7 +2312,7 @@ to the GitLab [reference architectures](../../../administration/reference_archit
 
 ## search
 
-When you search, you type a string in the search box in the left sidebar.
+When you search, you type a string in the search box on the left sidebar.
 The search results are displayed on a search page.
 
 Searching is different from [filtering](#filter).
@@ -2512,11 +2382,6 @@ The session can start and stop.
 
 Do not use **AI session** or **agent session**.
 
-## settings
-
-A **setting** changes the default behavior of the product. A **setting** consists of a key/value pair,
-typically represented by a label with one or more options.
-
 ## setup, set up
 
 Use **setup** as a noun, and **set up** as a verb. For example:
@@ -2530,10 +2395,10 @@ Do not confuse **set up** with [**configure**](#configure).
 1. Set up your installation.
 1. Configure your installation.
 
-## sidebar
+## settings
 
-For guidance about the paneled UI while it is in development, see
-[Names for external communication](https://design.gitlab.com/product-foundations/layout/#names-for-external-communication) in Pajamas.
+A **setting** changes the default behavior of the product. A **setting** consists of a key/value pair,
+typically represented by a label with one or more options.
 
 ## sign in, sign-in
 
@@ -2582,7 +2447,7 @@ Instead of:
 
 ## slashes
 
-Instead of **and/or**, use **or** or re-write the sentence. This rule also applies to other slashes, like **follow/unfollow**. Some exceptions (like **CI/CD**) are allowed. ([Vale](../testing/vale.md) rule: [`WordSlashWord.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/WordSlashWord.yml))
+Instead of **and/or**, use **or** or re-write the sentence. This rule also applies to other slashes, like **follow/unfollow**. Some exceptions (like **CI/CD**) are allowed.
 
 ## slave
 
@@ -2632,16 +2497,26 @@ Examples:
 - Suggested Reviewers can recommend a person to review your merge request. (This phrase describes the feature.)
 - As you type, Suggested Reviewers are displayed. (This phrase is generic but still uses capital letters.)
 
-## TB, TiB, terabytes, tebibytes
-
-For **TB** and **TiB**, follow the [Microsoft guidance](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/term-collections/bits-bytes-terms).
-
 ## tab
 
 Use bold for tab names. For example:
 
 - The **Pipelines** tab
 - The **Overview** tab
+
+## that
+
+Do not use **that** when describing a noun. For example:
+
+Use:
+
+- The file you save...
+
+Instead of:
+
+- The file **that** you save...
+
+See also [this, these, that, those](#this-these-that-those).
 
 ## terminal
 
@@ -2667,20 +2542,6 @@ Thereafter, use **Test Generation** by itself.
 ## text box
 
 Use **text box** instead of **field** or **box** when referring to the UI element.
-
-## that
-
-Do not use **that** when describing a noun. For example:
-
-Use:
-
-- The file you save...
-
-Instead of:
-
-- The file **that** you save...
-
-See also [this, these, that, those](#this-these-that-those).
 
 ## there is, there are
 
@@ -2919,6 +2780,16 @@ Instead of:
 
 See [VS Code user interface](#vs-code-user-interface).
 
+## workaround
+
+Use **workaround** when the troubleshooting solution is a temporary fix.
+A workaround is usually an immediate fix and might have ongoing issues.
+For example:
+
+- The workaround is to temporarily pin your template to the deprecated version.
+
+See also [resolution](#resolution-resolve).
+
 ## while
 
 Use **while** to refer only to something occurring in time. For example,
@@ -2950,16 +2821,6 @@ When possible, do not use **within**. Use **in** instead, unless you are referri
 - The Wi-Fi signal is accessible within a 30-foot radius.
 
 ([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/SubstitutionWarning.yml))
-
-## workaround
-
-Use **workaround** when the troubleshooting solution is a temporary fix.
-A workaround is usually an immediate fix and might have ongoing issues.
-For example:
-
-- The workaround is to temporarily pin your template to the deprecated version.
-
-See also [resolution](#resolution-resolve).
 
 ## yet
 
@@ -2996,7 +2857,7 @@ For example:
 - Use code review analytics to view merge request data.
 - Create a board to organize your team tasks.
 - Configure variables to restrict pushes to a repository.
-- Add links to external accounts you have, like Discord and X (formerly Twitter).
+- Add links to external accounts you have, like Discord and Twitter.
 
 Use **you can** for optional actions. For example:
 

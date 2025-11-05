@@ -35,7 +35,6 @@ module Observability
       ).execute
 
       if result.success?
-        Observability::CreateGroupO11ySettingWorker.perform_async(current_user.id, group.id)
         success(issue: result[:issue])
       else
         error_message = result.errors.is_a?(Array) ? result.errors.join(', ') : result.errors.to_s
@@ -82,7 +81,7 @@ module Observability
       <<~DESCRIPTION
         ## Observability Access Request
 
-        - **Requesting User:** #{current_user.name} (@#{current_user.username}) - #{current_user.email}
+        - **Requesting User:** #{current_user.name} (@#{current_user.username})
         - **Group:** #{group.name} (#{group.full_path})
         - **Request Date:** #{Time.current.strftime('%Y-%m-%d %H:%M:%S UTC')}
 

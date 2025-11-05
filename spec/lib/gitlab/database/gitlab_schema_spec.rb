@@ -17,8 +17,7 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
         .values
 
       database_connections.permutation(2) do |db, other_db|
-        gitlab_schemas = db.gitlab_schemas -
-          [:gitlab_shared, :gitlab_internal, :gitlab_shared_org, :gitlab_shared_cell_local]
+        gitlab_schemas = db.gitlab_schemas - [:gitlab_shared, :gitlab_internal]
 
         expect(other_db.lock_gitlab_schemas).to include(*gitlab_schemas),
           "Expected `#{other_db.name}` lock_gitlab_schemas to include `#{db.name}` gitlab_schemas:"
@@ -43,8 +42,6 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
       '_test_gitlab_main_org_table'                  | :gitlab_main_org
       '_test_gitlab_pm_table'                        | :gitlab_pm
       '_test_gitlab_sec_table'                       | :gitlab_sec
-      '_test_gitlab_shared_org_table'                | :gitlab_shared_org
-      '_test_gitlab_shared_cell_local_table'         | :gitlab_shared_cell_local
       '_test_my_table'                               | :gitlab_shared
       'pg_attribute'                                 | :gitlab_internal
     end
@@ -85,8 +82,7 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
                 "Missing table/view(s) #{missing_data_sources.to_a} not found in " \
                 "#{described_class}.views_and_tables_to_schema. " \
                 "Any new tables or views must be added to the database dictionary. " \
-                "More info: https://docs.gitlab.com/ee/development/database/database_dictionary.html " \
-                "Use `bin/rake gitlab:db:dictionary:generate` to create a new dictionary file."
+                "More info: https://docs.gitlab.com/ee/development/database/database_dictionary.html"
             end
 
             it 'non-existing data sources are removed' do
@@ -136,7 +132,7 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
     subject { described_class.table_schemas!(tables) }
 
     it 'returns the matched schemas' do
-      expect(subject).to match_array %i[gitlab_main_org gitlab_ci gitlab_main_org].to_set
+      expect(subject).to match_array %i[gitlab_main_cell gitlab_ci gitlab_main_org].to_set
     end
 
     context 'when one of the tables does not have a matching table schema' do
@@ -184,15 +180,14 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
         expect { subject }.to raise_error(
           Gitlab::Database::GitlabSchema::UnknownSchemaError,
           "Could not find gitlab schema for table #{name}: " \
-          "Any new or deleted tables must be added to the database dictionary. " \
-          "Use `bin/rake gitlab:db:dictionary:generate` to create a new dictionary file. " \
+          "Any new or deleted tables must be added to the database dictionary " \
           "See https://docs.gitlab.com/ee/development/database/database_dictionary.html"
         )
       end
     end
 
-    context 'gitlab_main_clusterwide and gitlab_main_org allows' do
-      let!(:gitlab_schemas) { %w[gitlab_main_clusterwide gitlab_main_org] }
+    context 'gitlab_main_clusterwide and gitlab_main_cell allows' do
+      let!(:gitlab_schemas) { %w[gitlab_main_clusterwide gitlab_main_cell] }
 
       it 'forbids explicit allows on cross joins on individual tables' do
         # Because we allow cross joins and cross database modifications across
@@ -205,7 +200,7 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
         end
 
         expect(tables).to be_empty,
-          "Cross join queries are allowed for all gitlab_main_clusterwide and gitlab_main_org by default"
+          "Cross join queries are allowed for all gitlab_main_clusterwide and gitlab_main_cell by default"
       end
 
       it 'forbids explicit allows on cross database modification on individual tables' do
@@ -219,7 +214,7 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
         end
 
         expect(tables).to be_empty,
-          "Cross database modifications are allowed for all gitlab_main_clusterwide and gitlab_main_org by default"
+          "Cross database modifications are allowed for all gitlab_main_clusterwide and gitlab_main_cell by default"
       end
     end
   end
@@ -230,7 +225,7 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
 
       where(:schema_name, :result) do
         :gitlab_main_user | %w[organizations users]
-        :gitlab_main_org | %w[organizations projects namespaces]
+        :gitlab_main_cell | %w[organizations projects namespaces]
         :gitlab_ci | %w[organizations projects namespaces]
         :gitlab_sec | %w[organizations projects namespaces]
       end
@@ -263,9 +258,9 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
         %i[gitlab_main gitlab_ci] | %w[evidences schema_migrations] | false
         %i[gitlab_main_clusterwide gitlab_main gitlab_shared] | %w[users evidences detached_partitions] | true
         %i[gitlab_main_clusterwide gitlab_shared] | %w[users detached_partitions] | true
-        %i[gitlab_main_clusterwide gitlab_main_org] | %w[users namespaces] | true
-        %i[gitlab_main_clusterwide gitlab_main_org] | %w[plans namespaces] | true
-        %i[gitlab_main_clusterwide gitlab_main_org] | %w[users achievements] | true
+        %i[gitlab_main_clusterwide gitlab_main_cell] | %w[users namespaces] | true
+        %i[gitlab_main_clusterwide gitlab_main_cell] | %w[plans namespaces] | true
+        %i[gitlab_main_clusterwide gitlab_main_cell] | %w[users achievements] | true
       end
 
       with_them do
@@ -284,9 +279,9 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
         %i[gitlab_main gitlab_ci] | %w[evidences ci_pipelines] | false
         %i[gitlab_main_clusterwide gitlab_main gitlab_shared] | %w[users evidences detached_partitions] | true
         %i[gitlab_main_clusterwide gitlab_shared] | %w[users detached_partitions] | true
-        %i[gitlab_main_clusterwide gitlab_main_org] | %w[users namespaces] | true
-        %i[gitlab_main_clusterwide gitlab_main_org] | %w[plans namespaces] | true
-        %i[gitlab_main_clusterwide gitlab_main_org] | %w[users achievements] | true
+        %i[gitlab_main_clusterwide gitlab_main_cell] | %w[users namespaces] | true
+        %i[gitlab_main_clusterwide gitlab_main_cell] | %w[plans namespaces] | true
+        %i[gitlab_main_clusterwide gitlab_main_cell] | %w[users achievements] | true
       end
 
       with_them do
@@ -303,10 +298,10 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
         %i[gitlab_main_clusterwide gitlab_internal] | %w[users schema_migrations] | false
         %i[gitlab_main gitlab_ci] | %w[evidences ci_pipelines] | false
         %i[gitlab_main_clusterwide gitlab_shared] | %w[users detached_partitions] | false
-        %i[gitlab_main_clusterwide gitlab_main_org] | %w[users namespaces] | false
-        %i[gitlab_main_clusterwide gitlab_main_org] | %w[plans namespaces] | false
-        %i[gitlab_main_clusterwide gitlab_main_org] | %w[users achievements] | false
-        %i[gitlab_main_clusterwide gitlab_main_org] | %w[users agent_group_authorizations] | false
+        %i[gitlab_main_clusterwide gitlab_main_cell] | %w[users namespaces] | false
+        %i[gitlab_main_clusterwide gitlab_main_cell] | %w[plans namespaces] | false
+        %i[gitlab_main_clusterwide gitlab_main_cell] | %w[users achievements] | false
+        %i[gitlab_main_clusterwide gitlab_main_cell] | %w[users agent_group_authorizations] | false
       end
 
       with_them do

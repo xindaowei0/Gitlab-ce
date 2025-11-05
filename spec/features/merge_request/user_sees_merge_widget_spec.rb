@@ -77,11 +77,11 @@ RSpec.describe 'Merge request > User sees merge widget', :js, feature_category: 
       expect(find('.accept-merge-request')['disabled']).not_to be(true)
     end
 
-    it 'allows me to merge', :sidekiq_inline, quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/9382' do
+    it 'allows me to merge', :sidekiq_inline do
       wait_for_requests
       click_button 'Merge'
 
-      expect(page).to have_content("Merged by #{user.name}", wait: 10.seconds)
+      expect(page).to have_content("Merged by #{user.name}")
     end
 
     context 'when the merge request is already merged' do

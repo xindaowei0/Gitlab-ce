@@ -12,7 +12,9 @@ title: Repository submodules API
 
 {{< /details >}}
 
-Use this API to update [Git submodules](https://git-scm.com/book/en/v2/Git-Tools-Submodules).
+Use this API to update a
+[Git submodule](https://git-scm.com/book/en/v2/Git-Tools-Submodules) reference in a specific
+branch of your Git repository.
 
 ## Update existing submodule reference in repository
 
@@ -25,7 +27,7 @@ PUT /projects/:id/repository/submodules/:submodule
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id` | integer or string | yes | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id` | integer/string | yes | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `submodule` | string | yes | URL-encoded full path to the submodule. For example, `lib%2Fclass%2Erb` |
 | `branch` | string | yes | Name of the branch to commit into |
 | `commit_sha` | string | yes | Full commit SHA to update the submodule to |

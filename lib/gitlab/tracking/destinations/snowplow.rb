@@ -17,6 +17,10 @@ module Gitlab
         def initialize(destination_configuration = DestinationConfiguration.snowplow_configuration)
           @destination_configuration = destination_configuration
           @event_eligibility_checker = Gitlab::Tracking::EventEligibilityChecker.new
+
+          return if batching_disabled?
+
+          Kernel.at_exit { tracker.flush(async: false) }
         end
 
         def event(category, action, label: nil, property: nil, value: nil, context: nil)
@@ -127,21 +131,22 @@ module Gitlab
           return SnowplowTracker::AsyncEmitter if Gitlab::CurrentSettings.snowplow_enabled?
           return SnowplowTracker::AsyncEmitter if disable_product_usage_event_logging?
 
-          ::Gitlab::Tracking::SnowplowLoggingEmitter
+          SnowplowLoggingEmitter
         end
 
         def emitter_options
-          options = {
+          {
             protocol: protocol,
             on_success: method(:increment_successful_events_emissions),
             on_failure: method(:failure_callback),
             method: 'post',
-            buffer_size: 1
+            buffer_size: batching_disabled? ? 1 : 10
           }
+        end
 
-          return options if Feature.disabled?(:track_struct_event_logger, Feature.current_request)
-
-          options.merge(logger: Gitlab::AppLogger)
+        def batching_disabled?
+          # disable batching to make local development and testing easier
+          Rails.env.development? || Rails.env.test?
         end
 
         def failure_callback(success_count, failures)

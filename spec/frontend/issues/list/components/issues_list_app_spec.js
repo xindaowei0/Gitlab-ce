@@ -38,6 +38,7 @@ import EmptyStateWithAnyIssues from '~/issues/list/components/empty_state_with_a
 import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_without_any_issues.vue';
 import IssuesListApp from '~/issues/list/components/issues_list_app.vue';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
+import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import {
   CREATED_DESC,
@@ -59,6 +60,7 @@ import {
   removeParams,
 } from '~/lib/utils/url_utility';
 import {
+  CREATION_CONTEXT_LIST_ROUTE,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_ENUM_TASK,
@@ -125,7 +127,6 @@ describe('CE IssuesListApp component', () => {
     hasIssuableHealthStatusFeature: true,
     hasIssueWeightsFeature: true,
     hasIterationsFeature: true,
-    hasStatusFeature: false,
     hasOkrsFeature: false,
     hasQualityManagementFeature: false,
     hasScopedLabelsFeature: true,
@@ -143,6 +144,7 @@ describe('CE IssuesListApp component', () => {
     signInPath: 'sign/in/path',
     groupId: '',
     timeTrackingLimitToHours: false,
+    hasStatusFeature: true,
   };
 
   let defaultQueryResponse = getIssuesQueryResponse;
@@ -157,7 +159,6 @@ describe('CE IssuesListApp component', () => {
       id: 'gid://gitlab/Epic/1',
     };
     defaultQueryResponse.data.project.issues.nodes[0].status = {
-      category: 'canceled',
       color: '#DD2B0E',
       iconName: 'status-cancelled',
       id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/4',
@@ -171,6 +172,7 @@ describe('CE IssuesListApp component', () => {
   const mockIssuesQueryResponse = jest.fn().mockResolvedValue(defaultQueryResponse);
   const mockIssuesCountsQueryResponse = jest.fn().mockResolvedValue(getIssuesCountsQueryResponse);
 
+  const findCreateWorkItemModal = () => wrapper.findComponent(CreateWorkItemModal);
   const findCsvImportExportButtons = () => wrapper.findComponent(CsvImportExportButtons);
   const findDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
   const findIssuableByEmail = () => wrapper.findComponent(IssuableByEmail);
@@ -233,10 +235,7 @@ describe('CE IssuesListApp component', () => {
       data() {
         return data;
       },
-      stubs: {
-        WorkItemDrawer: true,
-        ...stubs,
-      },
+      stubs,
     });
   };
 
@@ -375,20 +374,43 @@ describe('CE IssuesListApp component', () => {
       });
     });
 
+    describe('create modal', () => {
+      it.each([true, false])(
+        'renders depending on whether issuesListCreateModal=%s',
+        (issuesListCreateModal) => {
+          wrapper = mountComponent({ provide: { glFeatures: { issuesListCreateModal } } });
+
+          expect(findCreateWorkItemModal().exists()).toBe(issuesListCreateModal);
+        },
+      );
+
+      it('renders in "list route" creation context', () => {
+        wrapper = mountComponent({ provide: { glFeatures: { issuesListCreateModal: true } } });
+
+        expect(findCreateWorkItemModal().props('creationContext')).toBe(
+          CREATION_CONTEXT_LIST_ROUTE,
+        );
+      });
+    });
+
     describe('new issue button', () => {
       it('renders when user has permissions', () => {
         wrapper = mountComponent({ provide: { showNewIssueLink: true }, mountFn: mount });
 
-        expect(findGlButton().text()).toBe('Create issue');
+        expect(findGlButton().text()).toBe('New issue');
         expect(findGlButton().attributes('href')).toBe(defaultProvide.newIssuePath);
       });
 
       it('does not render when user does not have permissions', () => {
         wrapper = mountComponent({ provide: { showNewIssueLink: false }, mountFn: mount });
 
-        expect(findGlButtons().filter((button) => button.text() === 'Create issue')).toHaveLength(
-          0,
-        );
+        expect(findGlButtons().filter((button) => button.text() === 'New issue')).toHaveLength(0);
+      });
+
+      it('does not render when `issuesListCreateModal` is enabled', () => {
+        wrapper = mountComponent({ provide: { glFeatures: { issuesListCreateModal: true } } });
+
+        expect(findGlButtons().filter((button) => button.text() === 'New issue')).toHaveLength(0);
       });
     });
 
@@ -405,36 +427,32 @@ describe('CE IssuesListApp component', () => {
         expect(findNewResourceDropdown().exists()).toBe(true);
       });
 
-      it('renders in empty state with issues in group context', () => {
+      it('does not render when `issuesListCreateModal` is enabled', () => {
         wrapper = mountComponent({
-          provide: { hasAnyIssues: true, isProject: false },
-          mountFn: mount,
+          provide: { isProject: false, glFeatures: { issuesListCreateModal: true } },
         });
 
-        const emptyStateComponent = wrapper.findComponent(EmptyStateWithAnyIssues);
-        expect(emptyStateComponent.findComponent(NewResourceDropdown).exists()).toBe(true);
+        expect(findNewResourceDropdown().exists()).toBe(false);
       });
     });
   });
 
   describe('initial url params', () => {
     describe('page', () => {
-      it('page_after is set from the url params', async () => {
+      it('page_after is set from the url params', () => {
         setWindowLocation('?page_after=randomCursorString&first_page_size=20');
         wrapper = mountComponent();
 
-        await waitForPromises();
         expect(wrapper.vm.$route.query).toMatchObject({
           page_after: 'randomCursorString',
           first_page_size: '20',
         });
       });
 
-      it('page_before is set from the url params', async () => {
+      it('page_before is set from the url params', () => {
         setWindowLocation('?page_before=anotherRandomCursorString&last_page_size=20');
         wrapper = mountComponent();
 
-        await waitForPromises();
         expect(wrapper.vm.$route.query).toMatchObject({
           page_before: 'anotherRandomCursorString',
           last_page_size: '20',
@@ -443,11 +461,10 @@ describe('CE IssuesListApp component', () => {
     });
 
     describe('search', () => {
-      it('is set from the url params', async () => {
+      it('is set from the url params', () => {
         setWindowLocation(locationSearch);
         wrapper = mountComponent();
 
-        await waitForPromises();
         expect(wrapper.vm.$route.query).toMatchObject({ search: 'find issues' });
       });
     });
@@ -612,8 +629,10 @@ describe('CE IssuesListApp component', () => {
 
         it('shows EmptyStateWithoutAnyIssues empty state', () => {
           expect(wrapper.findComponent(EmptyStateWithoutAnyIssues).props()).toEqual({
+            currentTabCount: 0,
+            exportCsvPathWithQuery: defaultProvide.exportCsvPath,
+            showCsvButtons: true,
             showNewIssueDropdown: false,
-            hasProjects: true,
           });
         });
       });
@@ -1098,8 +1117,18 @@ describe('CE IssuesListApp component', () => {
 
   describe('when issue drawer is enabled', () => {
     beforeEach(async () => {
-      wrapper = mountComponent();
+      wrapper = mountComponent({
+        provide: {
+          glFeatures: {
+            issuesListDrawer: true,
+          },
+        },
+      });
       await waitForPromises();
+    });
+
+    it('renders issuable drawer component', () => {
+      expect(findWorkItemDrawer().exists()).toBe(true);
     });
 
     it('renders issuable drawer closed by default', () => {
@@ -1252,7 +1281,7 @@ describe('CE IssuesListApp component', () => {
           await waitForPromises();
           // required for cache updates
           jest.runOnlyPendingTimers();
-          await waitForPromises();
+          await nextTick();
 
           expect(findIssuableList().props('issuables')[0].type).toBe('OBJECTIVE');
         });
@@ -1276,7 +1305,13 @@ describe('CE IssuesListApp component', () => {
   });
 
   it('shows an error when deleting from the drawer fails', async () => {
-    wrapper = mountComponent();
+    wrapper = mountComponent({
+      provide: {
+        glFeatures: {
+          issuesListDrawer: true,
+        },
+      },
+    });
 
     findIssuableList().vm.$emit(
       'select-issuable',
@@ -1298,7 +1333,13 @@ describe('CE IssuesListApp component', () => {
       const show = btoa(JSON.stringify(showParams));
       setWindowLocation(`?${DETAIL_VIEW_QUERY_PARAM_NAME}=${show}`);
       getParameterByName.mockReturnValue(show);
-      wrapper = mountComponent();
+      wrapper = mountComponent({
+        provide: {
+          glFeatures: {
+            issuesListDrawer: true,
+          },
+        },
+      });
       await waitForPromises();
     };
     it('calls `getParameterByName` to get the `show` param', async () => {
@@ -1335,7 +1376,13 @@ describe('CE IssuesListApp component', () => {
     const show = btoa(JSON.stringify({ id: getIdFromGraphQLId(id), iid, full_path: fullPath }));
     beforeEach(async () => {
       getParameterByName.mockReturnValue(show);
-      wrapper = mountComponent();
+      wrapper = mountComponent({
+        provide: {
+          glFeatures: {
+            issuesListDrawer: true,
+          },
+        },
+      });
       await waitForPromises();
     });
     describe('and the query contains a `show` parameter', () => {
@@ -1346,12 +1393,10 @@ describe('CE IssuesListApp component', () => {
     });
     describe('and the query does not contain a `show` parameter', () => {
       it('sets the `activeIssuable` to null, closing the drawer', async () => {
-        findIssuableList().vm.$emit('select-issuable', {
-          ...getIssuesQueryResponse.data.project.issues.nodes[0],
-          iid: '1',
-        });
-        await nextTick();
-
+        findIssuableList().vm.$emit(
+          'select-issuable',
+          getIssuesQueryResponse.data.project.issues.nodes[0],
+        );
         expect(findWorkItemDrawer().props('open')).toBe(true);
         await router.push({ query: { otherThing: true } });
         expect(findWorkItemDrawer().props('open')).toBe(false);
@@ -1359,16 +1404,15 @@ describe('CE IssuesListApp component', () => {
     });
     describe('on window `popstate` event', () => {
       it('sets the `activeIssuable` to null, closing the drawer if show parameter is not present', async () => {
-        findIssuableList().vm.$emit('select-issuable', {
-          ...getIssuesQueryResponse.data.project.issues.nodes[0],
-          iid: '1',
-        });
-        await waitForPromises();
+        findIssuableList().vm.$emit(
+          'select-issuable',
+          getIssuesQueryResponse.data.project.issues.nodes[0],
+        );
         expect(findWorkItemDrawer().props('open')).toBe(true);
 
         setWindowLocation('?otherThing=true');
         window.dispatchEvent(new Event('popstate'));
-        await waitForPromises();
+        await nextTick();
         expect(findWorkItemDrawer().props('open')).toBe(false);
       });
     });

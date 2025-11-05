@@ -17,7 +17,7 @@ import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import UserDate from '~/vue_shared/components/user_date.vue';
 
 import { useAccessTokens } from '../stores/access_tokens';
-import { fifteenDaysFromNow, resetCreatedTime, utcExpiredDate } from '../utils';
+import { fifteenDaysFromNow } from '../utils';
 
 const REVOKE = 'revoke';
 const ROTATE = 'rotate';
@@ -170,8 +170,6 @@ export default {
       },
     },
   },
-  resetCreatedTime,
-  utcExpiredDate,
 };
 </script>
 
@@ -255,9 +253,7 @@ export default {
       </template>
 
       <template #cell(lifetime)="{ item: { createdAt, expiresAt } }">
-        <div
-          class="gl-flex gl-flex-col gl-gap-3 gl-justify-self-end @md/panel:gl-justify-self-start"
-        >
+        <div class="gl-flex gl-flex-col gl-gap-3 gl-justify-self-end md:gl-justify-self-start">
           <div class="gl-flex gl-gap-2 gl-whitespace-nowrap" data-testid="field-expires">
             <gl-icon
               v-gl-tooltip
@@ -265,7 +261,7 @@ export default {
               :title="s__('AccessTokens|Expires')"
               name="time-out"
             />
-            <time-ago-tooltip v-if="expiresAt" :time="$options.utcExpiredDate(expiresAt)" />
+            <time-ago-tooltip v-if="expiresAt" :time="expiresAt" />
             <span v-else>{{ s__('AccessTokens|Never until revoked') }}</span>
           </div>
 
@@ -276,7 +272,7 @@ export default {
               :title="s__('AccessTokens|Created')"
               name="clock"
             />
-            <user-date :date="$options.resetCreatedTime(createdAt)" />
+            <user-date :date="createdAt" />
           </div>
         </div>
       </template>

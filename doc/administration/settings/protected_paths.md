@@ -1,6 +1,6 @@
 ---
-stage: Production Engineering
-group: Networking and Incident Management
+stage: none
+group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: yes
 title: Protected paths
@@ -38,8 +38,8 @@ See also:
 Throttling of protected paths is enabled by default and can be disabled or
 customized.
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-1. Select **Settings** > **Network**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Network**.
 1. Expand **Protected paths**.
 
 Requests that exceed the rate limit are logged in `auth.log`.

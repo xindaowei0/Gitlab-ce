@@ -172,14 +172,14 @@ export default {
 
 <template>
   <form class="gl-grow gl-border-subtle">
-    <div class="gl-mt-3 gl-flex gl-flex-col @sm/panel:gl-flex-row">
+    <div class="gl-mt-3 gl-flex gl-flex-col sm:gl-flex-row">
       <gl-form-group :label="__('Date')" class="gl-mr-5">
         <gl-datepicker id="incident-date" ref="datepicker" v-model="datePickerInput" />
       </gl-form-group>
       <div class="gl-flex">
         <gl-form-group :label="__('Time')">
           <div class="gl-flex">
-            <label label-for="timeline-input-hours" class="gl-sr-only"></label>
+            <label label-for="timeline-input-hours" class="sr-only"></label>
             <gl-form-input
               id="timeline-input-hours"
               v-model="hourPickerInput"
@@ -189,7 +189,7 @@ export default {
               min="00"
               max="23"
             />
-            <label label-for="timeline-input-minutes" class="gl-sr-only"></label>
+            <label label-for="timeline-input-minutes" class="sr-only"></label>
             <gl-form-input
               id="timeline-input-minutes"
               v-model="minutePickerInput"

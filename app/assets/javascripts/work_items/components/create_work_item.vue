@@ -218,16 +218,6 @@ export default {
       required: false,
       default: '',
     },
-    isEpicsList: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    fromGlobalMenu: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -617,14 +607,17 @@ export default {
     workItemCustomFields() {
       return findWidget(WIDGET_TYPE_CUSTOM_FIELDS, this.workItem)?.customFieldValues ?? null;
     },
+    showWorkItemStatus() {
+      return this.workItemStatus && this.glFeatures.workItemStatusFeatureFlag;
+    },
     inputNamespacePath() {
-      if (this.shouldShowNamespaceSelector) {
+      if (this.workItemPlanningViewEnabled) {
         return this.selectedNamespacePath;
       }
       return this.selectedProjectFullPath;
     },
     showItemTypeSelect() {
-      if (this.shouldShowNamespaceSelector) {
+      if (this.workItemPlanningViewEnabled) {
         return true;
       }
       return this.showWorkItemTypeSelect || this.alwaysShowWorkItemTypeSelect;
@@ -633,21 +626,6 @@ export default {
       return this.isModal
         ? '-gl-mx-5 gl-px-5 gl-bg-overlap gl-py-3'
         : '-gl-mx-3 -gl-mb-10 gl-px-3 gl-bg-default gl-py-4';
-    },
-    selectedProjectGroupPath() {
-      // Eventually, we should be able to select both groups and projects from a single interface in consolidated list.
-      if (this.selectedProjectFullPath && this.selectedProjectFullPath.indexOf('/') === -1) {
-        return this.selectedProjectFullPath;
-      }
-      return this.selectedProjectFullPath
-        ? this.selectedProjectFullPath.substring(0, this.selectedProjectFullPath.lastIndexOf('/'))
-        : this.groupPath;
-    },
-    shouldShowNamespaceSelector() {
-      if (this.workItemPlanningViewEnabled) {
-        return this.fromGlobalMenu || (this.isGroup && !this.isEpicsList);
-      }
-      return false;
     },
   },
   watch: {
@@ -1031,13 +1009,12 @@ export default {
         <page-heading v-if="!hideFormTitle" :heading="titleText" />
 
         <div class="gl-flex gl-items-center gl-gap-4">
-          <template v-if="shouldShowNamespaceSelector">
+          <template v-if="workItemPlanningViewEnabled">
             <gl-form-group class="gl-mr-4 gl-max-w-26 gl-flex-grow" :label="__('Group/project')">
               <work-item-namespace-listbox
                 v-model="selectedNamespacePath"
                 :full-path="fullPath"
                 :is-group="isGroup"
-                :limit-to-current-namespace="!fromGlobalMenu"
               />
             </gl-form-group>
           </template>
@@ -1105,7 +1082,6 @@ export default {
                 class="create-work-item-description"
                 edit-mode
                 is-create-flow
-                :is-group="isGroup"
                 :autofocus="false"
                 :description="description"
                 :full-path="selectedProjectFullPath"
@@ -1168,7 +1144,7 @@ export default {
             >
               <template v-if="canSetNewWorkItemMetadata">
                 <work-item-status
-                  v-if="workItemStatus"
+                  v-if="showWorkItemStatus"
                   class="work-item-attributes-item"
                   :can-update="canUpdate"
                   :full-path="selectedProjectFullPath"
@@ -1212,7 +1188,7 @@ export default {
                   :can-update="canUpdate"
                   :work-item-id="workItemId"
                   :work-item-type="selectedWorkItemTypeName"
-                  :group-path="selectedProjectGroupPath"
+                  :group-path="groupPath"
                   :full-path="selectedProjectFullPath"
                   :parent="workItemParent"
                   :is-group="isGroup"
@@ -1322,7 +1298,7 @@ export default {
           </template>
         </div>
         <div
-          class="gl-border-t gl-sticky gl-bottom-0 gl-z-1 gl-flex gl-flex-col gl-justify-between gl-gap-2 @sm:gl-flex-row @sm:gl-items-center"
+          class="gl-border-t gl-sticky gl-bottom-0 gl-z-1 gl-flex gl-flex-col gl-justify-between gl-gap-2 sm:gl-flex-row sm:gl-items-center"
           :class="formButtonsClasses"
           data-testid="form-buttons"
         >

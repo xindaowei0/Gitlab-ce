@@ -238,7 +238,7 @@ export default {
               v-gl-tooltip.hover.bottom="$options.i18n.issuesButtonLabel"
               class="gl-mr-3"
               data-testid="issues-link"
-              icon="issue-type-issue"
+              icon="issues"
               :aria-label="$options.i18n.issuesButtonLabel"
               :href="getIssuesPath(groupIssuesPath, id)"
             />
@@ -253,7 +253,7 @@ export default {
           </template>
 
           <template #table-busy>
-            <gl-loading-icon size="lg" color="dark" class="!gl-mt-5" />
+            <gl-loading-icon size="lg" color="dark" class="mt-3" />
           </template>
 
           <template #empty>

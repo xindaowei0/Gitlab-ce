@@ -56,8 +56,8 @@ on GitLab Self-Managed.
 With this integration, your GitLab project can interact with all Jira projects on your instance.
 To configure your project settings in GitLab:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Integrations**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Integrations**.
 1. Select **Jira issues**.
 1. Under **Enable integration**, select the **Active** checkbox.
 1. Provide connection details:
@@ -141,8 +141,8 @@ Prerequisites:
 You can enable Jira issues for a specific group or project, but you can view the issues in GitLab projects only.
 To view issues from one or more Jira projects in a GitLab project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Jira issues**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Jira issues**.
 
 By default, the issues are sorted by **Created date**.
 The most recently created issues appear at the top.
@@ -214,8 +214,8 @@ You can set up verification rules to ensure Jira issues referenced in commit mes
 
 To configure Jira verification:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Integrations**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Integrations**.
 1. Select **Jira issues**.
 1. Go to the **Jira verification** section.
 1. Configure the following verification checks:
@@ -286,8 +286,8 @@ Prerequisites:
 You can create a Jira issue from GitLab to track any action taken to resolve or mitigate a vulnerability.
 To create a Jira issue for a vulnerability:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Vulnerability report**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Secure > Vulnerability report**.
 1. Select the vulnerability's description.
 1. Select **Create Jira issue**.
 
@@ -306,7 +306,7 @@ To create a Jira Cloud API token:
    from an account with write access to Jira projects.
 
    The link opens the **API tokens** page. Alternatively, from your Atlassian
-   profile, select **Account Settings** > **Security** > **Create and manage API tokens**.
+   profile, select **Account Settings > Security > Create and manage API tokens**.
 
 1. Select **Create API token**.
 1. On the dialog, enter a label for your token and select **Create**.
@@ -326,7 +326,5 @@ To migrate from one Jira site to another in GitLab and maintain your Jira issues
 1. Follow the steps in [configure the integration](#configure-the-integration).
 1. Enter the new Jira site URL (for example, `https://myjirasite.atlassian.net`).
 
-In GitLab 18.6 and later, existing Jira issue references are automatically updated to use the new Jira site URL.
-
-In GitLab 18.5 and earlier, you must
-[invalidate the Markdown cache](../../administration/invalidate_markdown_cache.md#invalidate-the-cache) to update existing Jira issue references.
+To update existing Jira issue references in GitLab to use the new Jira site URL, you must
+[invalidate the Markdown cache](../../administration/invalidate_markdown_cache.md#invalidate-the-cache).

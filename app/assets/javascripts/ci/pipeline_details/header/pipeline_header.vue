@@ -1,6 +1,5 @@
 <script>
 import { GlAlert, GlIcon, GlLink, GlLoadingIcon, GlSprintf, GlTooltipDirective } from '@gitlab/ui';
-import DuoWorkflowAction from 'ee_component/ai/components/duo_workflow_action.vue';
 import { timeIntervalInWords } from '~/lib/utils/datetime_utility';
 import { setUrlFragment, visitUrl } from '~/lib/utils/url_utility';
 import { __, n__, sprintf, formatNumber } from '~/locale';
@@ -11,13 +10,13 @@ import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import { FIX_PIPELINE_AGENT_PRIVILEGES } from '~/duo_agent_platform/constants';
+import pipelineCiStatusUpdatedSubscription from '~/graphql_shared/subscriptions/pipeline_ci_status_updated.subscription.graphql';
 import { LOAD_FAILURE, POST_FAILURE, DELETE_FAILURE, DEFAULT } from '../constants';
 import cancelPipelineMutation from '../graphql/mutations/cancel_pipeline.mutation.graphql';
 import deletePipelineMutation from '../graphql/mutations/delete_pipeline.mutation.graphql';
 import retryPipelineMutation from '../graphql/mutations/retry_pipeline.mutation.graphql';
 import { getQueryHeaders } from '../graph/utils';
-import pipelineHeaderStatusUpdatedSubscription from './graphql/subscriptions/pipeline_header_status_updated.subscription.graphql';
+import { POLL_INTERVAL } from '../graph/constants';
 import { MERGE_TRAIN_EVENT_TYPE } from './constants';
 import HeaderActions from './components/header_actions.vue';
 import HeaderBadges from './components/header_badges.vue';
@@ -47,7 +46,6 @@ export default {
     HeaderActions,
     HeaderBadges,
     TimeAgoTooltip,
-    DuoWorkflowAction,
     PipelineAccountVerificationAlert: () =>
       import('ee_component/vue_shared/components/pipeline_account_verification_alert.vue'),
     HeaderMergeTrainsLink: () =>
@@ -86,11 +84,9 @@ export default {
       result({ data }) {
         // we use a manual subscribeToMore call due to issues with
         // the skip hook not working correctly for the subscription
-        if (data?.project?.pipeline?.id && !this.isSubscribed) {
-          this.isSubscribed = true;
-
+        if (data?.project?.pipeline?.id) {
           this.$apollo.queries.pipeline.subscribeToMore({
-            document: pipelineHeaderStatusUpdatedSubscription,
+            document: pipelineCiStatusUpdatedSubscription,
             variables: {
               pipelineId: data.project.pipeline.id,
             },
@@ -108,7 +104,7 @@ export default {
                     ...previousData.project,
                     pipeline: {
                       ...previousData.project.pipeline,
-                      ...ciPipelineStatusUpdated,
+                      detailedStatus: ciPipelineStatusUpdated.detailedStatus,
                     },
                   },
                 };
@@ -123,6 +119,7 @@ export default {
         this.reportFailure(LOAD_FAILURE);
         reportToSentry(this.$options.name, error);
       },
+      pollInterval: POLL_INTERVAL,
       watchLoading(isLoading) {
         if (!isLoading) {
           // To ensure apollo has updated the cache,
@@ -141,7 +138,6 @@ export default {
       isCanceling: false,
       isRetrying: false,
       isDeleting: false,
-      isSubscribed: false,
     };
   },
   computed: {
@@ -255,36 +251,6 @@ export default {
     isMergeTrainPipeline() {
       return this.pipeline.mergeRequestEventType === MERGE_TRAIN_EVENT_TYPE;
     },
-    isFailed() {
-      return this.status === 'FAILED';
-    },
-    pipelinePath() {
-      return this.pipeline?.detailedStatus?.detailsPath
-        ? `${gon.gitlab_url}${this.pipeline.detailedStatus.detailsPath}`
-        : null;
-    },
-    sourceBranch() {
-      return this.pipeline.mergeRequest?.sourceBranch || this.pipeline.ref || null;
-    },
-    showFixPipelineButton() {
-      return this.isFailed && this.pipelinePath && this.sourceBranch;
-    },
-    getAdditionalContext() {
-      return [
-        {
-          Category: 'pipeline',
-          Content: JSON.stringify({
-            source_branch: this.sourceBranch,
-          }),
-        },
-        {
-          Category: 'merge_request',
-          Content: JSON.stringify({
-            url: this.paths.mergeRequestPath,
-          }),
-        },
-      ];
-    },
   },
   methods: {
     reportFailure(errorType, errorMessages = []) {
@@ -308,6 +274,9 @@ export default {
           this.reportFailure(POST_FAILURE, errors);
         } else {
           await this.$apollo.queries.pipeline.refetch();
+          if (!this.isFinished) {
+            this.$apollo.queries.pipeline.startPolling(POLL_INTERVAL);
+          }
         }
       } catch (error) {
         this.isRetrying = false;
@@ -326,6 +295,7 @@ export default {
     },
     async deletePipeline(id) {
       this.isDeleting = true;
+      this.$apollo.queries.pipeline.stopPolling();
 
       try {
         const {
@@ -346,6 +316,8 @@ export default {
           visitUrl(setUrlFragment(this.paths.pipelinesPath, 'delete_success'));
         }
       } catch (error) {
+        this.$apollo.queries.pipeline.startPolling(POLL_INTERVAL);
+
         this.isDeleting = false;
 
         this.reportFailure(DELETE_FAILURE);
@@ -353,7 +325,6 @@ export default {
       }
     },
   },
-  FIX_PIPELINE_AGENT_PRIVILEGES,
 };
 </script>
 
@@ -373,7 +344,7 @@ export default {
 
     <gl-loading-icon v-if="loading" class="gl-mt-5 gl-text-center" size="md" />
 
-    <page-heading v-else inline-actions class="gl-mb-0">
+    <page-heading v-else inline-actions class="gl-mb-0 gl-gap-y-5 sm:gl-gap-y-3">
       <template #heading>
         <span v-if="pipelineName" data-testid="pipeline-name">
           {{ pipelineName }}
@@ -433,11 +404,7 @@ export default {
           </template>
         </div>
 
-        <div
-          v-safe-html="refText"
-          class="gl-my-3 @sm/panel:gl-mt-0"
-          data-testid="pipeline-ref-text"
-        ></div>
+        <div v-safe-html="refText" class="gl-my-3 sm:gl-mt-0" data-testid="pipeline-ref-text"></div>
         <div>
           <header-badges :pipeline="pipeline" />
 
@@ -478,19 +445,6 @@ export default {
       </template>
 
       <template #actions>
-        <duo-workflow-action
-          v-if="showFixPipelineButton"
-          class="gl-self-start"
-          :project-path="paths.fullProject"
-          workflow-definition="fix_pipeline/v1"
-          :goal="pipelinePath"
-          size="medium"
-          :source-branch="sourceBranch"
-          :agent-privileges="$options.FIX_PIPELINE_AGENT_PRIVILEGES"
-          :additional-context="getAdditionalContext"
-        >
-          {{ __('Fix pipeline with Duo') }}
-        </duo-workflow-action>
         <header-actions
           class="gl-self-start"
           :pipeline="pipeline"

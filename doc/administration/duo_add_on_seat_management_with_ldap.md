@@ -3,7 +3,6 @@ stage: Fulfillment
 group: Seat Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Duo add-on seat management with LDAP
-description: Automate the assignment and removal of GitLab Duo add-on seats by synchronizing seat status with user membership in specified LDAP groups.
 ---
 
 {{< details >}}
@@ -35,11 +34,7 @@ GitLab administrators can configure automatic GitLab Duo add-on seat assignment 
 The following diagram illustrates the workflow:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
-    accTitle: Workflow of GitLab Duo add-on seat management with LDAP
-    accDescr: Sequence diagram showing automatic GitLab Duo add-on seat management based on LDAP group membership. Users sign in, GitLab authenticates them, then enqueues a background job to sync seat assignment based on their group membership.
-
     participant User
     participant GitLab
     participant LDAP

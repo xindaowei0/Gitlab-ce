@@ -1,8 +1,9 @@
-import { GlAlert, GlButton } from '@gitlab/ui';
+import { GlAlert, GlFormCheckbox, GlButton } from '@gitlab/ui';
 import { nextTick } from 'vue';
 import WikiCommentForm from '~/wikis/wiki_notes/components/wiki_comment_form.vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import WikiDiscussionsSignedOut from '~/wikis/wiki_notes/components/wiki_discussions_signed_out.vue';
+import WikiDiscussionLocked from '~/wikis/wiki_notes/components/wiki_discussion_locked.vue';
 import * as secretsDetection from '~/lib/utils/secret_detection';
 import * as confirmViaGLModal from '~/lib/utils/confirm_via_gl_modal/confirm_action';
 import { wikiCommentFormProvideData, noteableId } from '../mock_data';
@@ -14,8 +15,8 @@ describe('WikiCommentForm', () => {
     mutate: jest.fn(),
   };
 
-  const createComponent = ({ props, provideData } = {}) => {
-    wrapper = shallowMountExtended(WikiCommentForm, {
+  const createWrapper = ({ props, provideData } = {}) =>
+    shallowMountExtended(WikiCommentForm, {
       propsData: { noteableId, noteId: '12', discussionId: '1', ...props },
       provide: { ...wikiCommentFormProvideData, ...provideData },
       mocks: {
@@ -35,16 +36,12 @@ describe('WikiCommentForm', () => {
         },
       },
     });
-  };
 
-  const findWikiDiscussionsSignedOut = () => wrapper.findComponent(WikiDiscussionsSignedOut);
-  const findWikiNoteCommentForm = () => wrapper.findByTestId('wiki-note-comment-form');
-  const findResolveCheckbox = () => wrapper.findByTestId('wiki-note-resolve-checkbox');
-  const findUnresolveCheckbox = () => wrapper.findByTestId('wiki-note-unresolve-checkbox');
+  const wikiCommentContainer = () => wrapper.findByTestId('wiki-note-comment-form-container');
 
   describe('user is not logged in', () => {
     beforeEach(() => {
-      createComponent({
+      wrapper = createWrapper({
         provideData: {
           currentUserData: null,
         },
@@ -52,35 +49,42 @@ describe('WikiCommentForm', () => {
     });
 
     it('should only render wiki discussion signed out component', () => {
-      expect(findWikiDiscussionsSignedOut().exists()).toBe(true);
-      expect(findWikiNoteCommentForm().exists()).toBe(false);
+      expect(wikiCommentContainer().element.children).toHaveLength(1);
+
+      const wikiDiscussionsSignedOut =
+        wikiCommentContainer().findComponent(WikiDiscussionsSignedOut);
+      expect(wikiDiscussionsSignedOut.exists()).toBe(true);
     });
   });
 
   describe('user is logged in', () => {
     describe('user cannot create note', () => {
       beforeEach(() => {
-        createComponent({
+        wrapper = createWrapper({
           provideData: {
             isContainerArchived: true,
           },
         });
       });
 
-      it('does not render contents', () => {
-        expect(findWikiDiscussionsSignedOut().exists()).toBe(false);
-        expect(findWikiNoteCommentForm().exists()).toBe(false);
+      it('should render only wiki discussion locked component when user cannot create note', () => {
+        expect(wikiCommentContainer().element.children).toHaveLength(1);
+
+        const wikiDiscussionLocked = wikiCommentContainer().findComponent(WikiDiscussionLocked);
+        expect(wikiDiscussionLocked.exists()).toBe(true);
       });
     });
 
     describe('user can create note', () => {
       beforeEach(() => {
-        createComponent();
+        wrapper = createWrapper();
       });
 
-      it('should only render the wiki comment form', () => {
-        expect(findWikiDiscussionsSignedOut().exists()).toBe(false);
-        expect(findWikiNoteCommentForm().exists()).toBe(true);
+      it('should render only the wiki comment form', () => {
+        expect(wikiCommentContainer().element.children).toHaveLength(1);
+
+        const commentForm = wikiCommentContainer().find('[data-testid=wiki-note-comment-form]');
+        expect(commentForm.exists()).toBe(true);
       });
 
       it('should not autofocus on themarkdown editor when isReply and isEdit are false', () => {
@@ -88,39 +92,13 @@ describe('WikiCommentForm', () => {
       });
 
       it('should autofocus on the markdown editor when isReply is true', () => {
-        createComponent({ props: { isReply: true } });
+        wrapper = createWrapper({ props: { isReply: true } });
         expect(wrapper.vm.$refs.markdownEditor.autofocus).toBe(true);
       });
 
       it('should autofocus on the markdown editor when isEdit is true', () => {
-        createComponent({ props: { isEdit: true } });
+        wrapper = createWrapper({ props: { isEdit: true } });
         expect(wrapper.vm.$refs.markdownEditor.autofocus).toBe(true);
-      });
-
-      it('should display resolve checkbox when isReply is true', () => {
-        createComponent({ props: { isReply: true, canResolve: true } });
-        expect(findResolveCheckbox().exists()).toBe(true);
-        expect(findUnresolveCheckbox().exists()).toBe(false);
-      });
-
-      it('should not display resolve checkbox when canResolve is false, even when isReply is true', () => {
-        createComponent({ props: { isReply: true, canResolve: false } });
-        expect(findResolveCheckbox().exists()).toBe(false);
-        expect(findUnresolveCheckbox().exists()).toBe(false);
-      });
-
-      it('should display unresolve checkbox when isReply is true and discussionResolved is true', () => {
-        createComponent({
-          props: { isReply: true, discussionResolved: true, canResolve: true },
-        });
-        expect(findResolveCheckbox().exists()).toBe(false);
-        expect(findUnresolveCheckbox().exists()).toBe(true);
-      });
-
-      it('should not display any resolve checkbox when isReply is false', () => {
-        createComponent({ props: { isReply: false } });
-        expect(findResolveCheckbox().exists()).toBe(false);
-        expect(findUnresolveCheckbox().exists()).toBe(false);
       });
 
       describe('handle errors', () => {
@@ -142,7 +120,7 @@ describe('WikiCommentForm', () => {
 
       describe('handle save', () => {
         const createWrapperWithNote = (props) => {
-          createComponent({
+          wrapper = createWrapper({
             props: {
               discussionId: '1',
               noteableId: '1',
@@ -173,7 +151,7 @@ describe('WikiCommentForm', () => {
         });
 
         it('should not emit the creating-note:start event when note is empty', async () => {
-          createComponent();
+          wrapper = createWrapper();
           await wrapper.vm.handleSave();
           expect(Boolean(wrapper.emitted('creating-note:start'))).toBe(false);
         });
@@ -239,12 +217,12 @@ describe('WikiCommentForm', () => {
             await wrapper.vm.handleSave();
             expect($apollo.mutate).toHaveBeenCalledWith({
               mutation: expect.any(Object),
-              variables: expect.objectContaining({
+              variables: {
                 input: {
                   body: 'Test comment',
                   id: 'gid://gitlab/Note/12',
                 },
-              }),
+              },
             });
           });
 
@@ -253,14 +231,14 @@ describe('WikiCommentForm', () => {
             await wrapper.vm.handleSave();
             expect($apollo.mutate).toHaveBeenCalledWith({
               mutation: expect.any(Object),
-              variables: expect.objectContaining({
-                createNoteInput: {
+              variables: {
+                input: {
                   body: 'Test comment',
                   noteableId: '1',
                   discussionId: '1',
                   internal: false,
                 },
-              }),
+              },
             });
           });
 
@@ -269,42 +247,18 @@ describe('WikiCommentForm', () => {
 
             expect($apollo.mutate).toHaveBeenCalledWith({
               mutation: expect.any(Object),
-              variables: expect.objectContaining({
-                createNoteInput: {
+              variables: {
+                input: {
                   body: 'Test comment',
                   noteableId: '1',
                   discussionId: null,
                   internal: false,
                 },
-              }),
-            });
-          });
-
-          it('should call apollo mutate with the correct data when resolve is selected', async () => {
-            createWrapperWithNote({ canResolve: true, isReply: true, discussionId: '1' });
-            await findResolveCheckbox().vm.$emit('input', true);
-            await wrapper.vm.handleSave();
-
-            expect($apollo.mutate).toHaveBeenCalledWith({
-              mutation: expect.any(Object),
-              variables: {
-                shouldChangeResolvedState: true,
-                shouldCreateNote: true,
-                createNoteInput: {
-                  body: 'Test comment',
-                  noteableId: '1',
-                  discussionId: '1',
-                  internal: false,
-                },
-                discussionToggleResolveInput: {
-                  id: '1',
-                  resolve: true,
-                },
               },
             });
           });
 
-          it('should not start submitting if the user does not confirm to continue with sensitive tokens', async () => {
+          it('should not start sumitting if the user does not confirm to continue with sensitive tokens', async () => {
             jest
               .spyOn(secretsDetection, 'detectAndConfirmSensitiveTokens')
               .mockImplementation(() => false);
@@ -313,7 +267,7 @@ describe('WikiCommentForm', () => {
             expect(Boolean(wrapper.emitted('creating-note:start'))).toBe(false);
           });
 
-          it('should start submitting if the user confirms to continue with sensitive tokens', async () => {
+          it('should start sumitting if the user confirms to continue with sensitive tokens', async () => {
             // also applies to when there are no sensitive tokens in the note
             jest
               .spyOn(secretsDetection, 'detectAndConfirmSensitiveTokens')
@@ -384,10 +338,10 @@ describe('WikiCommentForm', () => {
 
       describe('handle comment button and internal note check box', () => {
         const submitButton = () => wrapper.findByTestId('wiki-note-comment-button');
-        const internalNoteCheckbox = () => wrapper.findByTestId('wiki-internal-note-checkbox');
+        const internalNoteCheckbox = () => wrapper.findComponent(GlFormCheckbox);
 
         beforeEach(() => {
-          createComponent({ props: { canSetInternalNote: true } });
+          wrapper = createWrapper({ props: { canSetInternalNote: true } });
         });
 
         it('should render both correctly', async () => {
@@ -396,13 +350,13 @@ describe('WikiCommentForm', () => {
         });
 
         it('should render neither when isReply is true', () => {
-          createComponent({ props: { isReply: true } });
+          wrapper = createWrapper({ props: { isReply: true } });
           expect(submitButton().exists()).toBe(false);
           expect(internalNoteCheckbox().exists()).toBe(false);
         });
 
         it('should render neither when isEdit is true', () => {
-          createComponent({ props: { isEdit: true } });
+          wrapper = createWrapper({ props: { isEdit: true } });
           expect(submitButton().exists()).toBe(false);
           expect(internalNoteCheckbox().exists()).toBe(false);
         });
@@ -429,7 +383,7 @@ describe('WikiCommentForm', () => {
         const cancelButton = () => wrapper.findByTestId('wiki-note-cancel-button');
 
         beforeEach(() => {
-          createComponent({ props: { isEdit: true } });
+          wrapper = createWrapper({ props: { isEdit: true } });
         });
 
         it('should render both save and cancel with correct text buttons when isEdit is true', async () => {
@@ -438,13 +392,13 @@ describe('WikiCommentForm', () => {
         });
 
         it('should render both save and cancel with correct text buttons when isReply is true', async () => {
-          createComponent({ props: { isReply: true, isEdit: false } });
+          wrapper = createWrapper({ props: { isReply: true, isEdit: false } });
           expect(await saveButton().text()).toBe('Reply');
           expect(await cancelButton().text()).toBe('Cancel');
         });
 
         it('should not render either button when isEdit and isReply are false', () => {
-          createComponent({ props: { isReply: false, isEdit: false } });
+          wrapper = createWrapper({ props: { isReply: false, isEdit: false } });
           expect(saveButton().exists()).toBe(false);
           expect(cancelButton().exists()).toBe(false);
         });
@@ -477,7 +431,7 @@ describe('WikiCommentForm', () => {
 
         describe('when note is not empty', () => {
           const createWrapperWithNote = (props) => {
-            createComponent({
+            wrapper = createWrapper({
               props,
             });
 

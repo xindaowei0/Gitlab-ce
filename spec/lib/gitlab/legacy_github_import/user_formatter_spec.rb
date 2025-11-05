@@ -12,7 +12,7 @@ RSpec.describe Gitlab::LegacyGithubImport::UserFormatter, feature_category: :imp
   end
 
   # GitLab's system ghost user - used as mapping for Gitea ghost user
-  let_it_be(:gitlab_ghost_user) { Users::Internal.for_organization(project.organization).ghost }
+  let_it_be(:gitlab_ghost_user) { Users::Internal.ghost }
 
   let(:source_user_mapper) do
     Gitlab::Import::SourceUserMapper.new(
@@ -137,10 +137,10 @@ RSpec.describe Gitlab::LegacyGithubImport::UserFormatter, feature_category: :imp
       end
     end
 
-    context 'when the user has been deleted on Gitea', :clean_gitlab_redis_shared_state do
+    context 'when the user has been deleted on Gitea' do
       subject(:user_formatter) { described_class.new(client, ghost_user, project, source_user_mapper) }
 
-      it 'returns gitlab ghost user id' do
+      it 'returns gitlab ghost user id', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/537870' do
         expect(user_formatter.gitlab_id).to eq gitlab_ghost_user.id
       end
 
@@ -168,7 +168,7 @@ RSpec.describe Gitlab::LegacyGithubImport::UserFormatter, feature_category: :imp
             ).save!
           end
 
-          it 'returns the gitlab ghost user id', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/565885' do
+          it 'returns the gitlab ghost user id' do
             expect(user_formatter.gitlab_id).to eq(gitlab_ghost_user.id)
           end
         end

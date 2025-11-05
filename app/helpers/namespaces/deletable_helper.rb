@@ -2,8 +2,6 @@
 
 module Namespaces
   module DeletableHelper
-    include NamespaceHelper
-
     def permanent_deletion_date_formatted(container_or_date = Date.current, format: '%F')
       date =
         if container_or_date.respond_to?(:self_deletion_scheduled_deletion_created_on)
@@ -35,7 +33,7 @@ module Namespaces
         project: _('This project is being deleted. Repository and other project resources are read-only.')
       }
 
-      message_for_namespace(namespace, messages)
+      _message_for_namespace(namespace, messages)
     end
 
     def _deletion_scheduled_in_hierarchy_chain_message(namespace)
@@ -56,7 +54,7 @@ module Namespaces
       }
 
       safe_format(
-        message_for_namespace(namespace, messages),
+        _message_for_namespace(namespace, messages),
         date: tag.strong(date)
       )
     end
@@ -73,7 +71,7 @@ module Namespaces
       }
 
       safe_format(
-        message_for_namespace(namespace, messages),
+        _message_for_namespace(namespace, messages),
         date: tag.strong(date)
       )
     end
@@ -89,7 +87,7 @@ module Namespaces
       }
 
       safe_format(
-        message_for_namespace(namespace, messages),
+        _message_for_namespace(namespace, messages),
         deletion_adjourned_period: namespace.deletion_adjourned_period,
         date: tag.strong(permanent_deletion_date_formatted)
       )
@@ -108,7 +106,7 @@ module Namespaces
       }
 
       safe_format(
-        message_for_namespace(namespace, messages),
+        _message_for_namespace(namespace, messages),
         date: tag.strong(permanent_deletion_date_formatted(namespace)),
         strongOpen: '<strong>'.html_safe,
         strongClose: '</strong>'.html_safe
@@ -123,7 +121,7 @@ module Namespaces
       has_security_policy_project: false)
       {
         remove_form_id: remove_form_id,
-        button_text: button_text.nil? ? _('Delete') : button_text,
+        button_text: button_text.nil? ? _('Delete group') : button_text,
         button_testid: 'remove-group-button',
         disabled: (group.linked_to_subscription? || has_security_policy_project).to_s,
         confirm_danger_message: confirm_remove_group_message(group, permanently_remove),
@@ -143,14 +141,16 @@ module Namespaces
       )
     end
 
-    def project_delete_delayed_button_data(project)
-      _project_delete_button_shared_data(project).merge({
+    def project_delete_delayed_button_data(project, button_text = nil)
+      _project_delete_button_shared_data(project, button_text).merge({
+        restore_help_path: help_page_path('user/project/working_with_projects.md', anchor: 'restore-a-project'),
+        delayed_deletion_date: permanent_deletion_date_formatted,
         form_path: project_path(project)
       })
     end
 
-    def project_delete_immediately_button_data(project)
-      _project_delete_button_shared_data(project, s_('ProjectSettings|Delete immediately')).merge({
+    def project_delete_immediately_button_data(project, button_text = nil)
+      _project_delete_button_shared_data(project, button_text).merge({
         form_path: project_path(project, permanently_delete: true)
       })
     end
@@ -161,7 +161,7 @@ module Namespaces
         project: _('Restore project')
       }
 
-      message_for_namespace(namespace, messages)
+      _message_for_namespace(namespace, messages)
     end
 
     def restore_namespace_path(namespace)
@@ -170,7 +170,7 @@ module Namespaces
         project: ->(namespace) { namespace_project_restore_path(namespace.parent, namespace) }
       }
 
-      message_for_namespace(namespace, paths)[namespace]
+      _message_for_namespace(namespace, paths)[namespace]
     end
 
     def restore_namespace_scheduled_for_deletion_message(namespace)
@@ -182,9 +182,21 @@ module Namespaces
       }
 
       safe_format(
-        message_for_namespace(namespace, messages),
+        _message_for_namespace(namespace, messages),
         date: tag.strong(permanent_deletion_date_formatted(namespace))
       )
+    end
+
+    def _message_for_namespace(namespace, messages)
+      # In case `namespace` is a Presenter instance, we match on the model name instead of class name.
+      case namespace.model_name.name
+      when 'Group'
+        messages[:group]
+      when 'Project', 'Namespaces::ProjectNamespace'
+        messages[:project]
+      else
+        raise "Unsupported namespace type: #{namespace.class.name}"
+      end
     end
 
     def _permanently_delete_group_message(group)
@@ -246,9 +258,7 @@ module Namespaces
         merge_requests_count: number_with_delimiter(merge_requests_count),
         forks_count: number_with_delimiter(forks_count),
         stars_count: number_with_delimiter(project.star_count),
-        button_text: button_text.presence || _('Delete'),
-        permanent_deletion_date: permanent_deletion_date_formatted,
-        marked_for_deletion: project.scheduled_for_deletion_in_hierarchy_chain?.to_s
+        button_text: button_text.presence || _('Delete project')
       }
     end
   end

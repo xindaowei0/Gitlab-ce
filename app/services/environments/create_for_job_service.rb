@@ -11,11 +11,8 @@ module Environments
       environment = to_resource(job)
 
       if environment.persisted?
-        job.run_after_commit do
-          job.link_to_environment(environment)
-        end
-
         job.persisted_environment = environment
+        job.assign_attributes(metadata_attributes: { expanded_environment_name: environment.name })
 
         track_environment_usage(job, environment)
       else
@@ -33,7 +30,7 @@ module Environments
                        .safe_find_or_create_by(name: job.expanded_environment_name) do |environment|
         # Initialize the attributes at creation
         environment.auto_stop_in = expanded_auto_stop_in(job)
-        environment.tier = job.expanded_deployment_tier
+        environment.tier = job.environment_tier_from_options
         environment.merge_request = job.pipeline.merge_request
       end
 

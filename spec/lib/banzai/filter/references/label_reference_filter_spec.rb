@@ -836,20 +836,6 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
     end
   end
 
-  context 'when invalid parent used with label_url_method' do
-    let_it_be(:group) { create(:group) }
-    let(:context) { { project: nil, group: nil } }
-
-    it 'does not raise NoMethodError' do
-      context[:label_url_method] = :project_merge_requests_url
-      filter = described_class.new(Nokogiri::HTML::DocumentFragment.parse(''), context)
-
-      result = filter.url_for_object(label, group)
-
-      expect(result).to be_nil
-    end
-  end
-
   context 'checking N+1' do
     let_it_be(:group)              { create(:group) }
     let_it_be(:group2)             { create(:group) }
@@ -922,23 +908,5 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
         reference_filter(markdown)
       end.not_to exceed_all_query_limit(max_count)
     end
-  end
-
-  it_behaves_like 'a reference which does not unescape its content in data-original' do
-    let(:context)     { { project: project } }
-    let(:label_title) { "x&lt;script&gt;alert('xss');&lt;/script&gt;" }
-    let(:resource)    { create(:label, title: label_title, project: project) }
-    let(:reference)   { %(#{resource.class.reference_prefix}"#{label_title}") }
-
-    # This is probably bad (why are we unescaping entities in the input title like this?),
-    # but it is the case today, and we need to be safe in spite of this.
-    let(:expected_resource_title) { "x<script>alert('xss');</script>" }
-
-    let(:expected_href)             { urls.project_issues_url(project, label_name: expected_resource_title) }
-    let(:expected_replacement_text) { expected_resource_title }
-  end
-
-  it_behaves_like 'ReferenceFilter#references_in' do
-    let(:filter_instance) { described_class.new(nil, { project: }) }
   end
 end

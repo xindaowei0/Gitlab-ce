@@ -37,11 +37,8 @@ Before starting this tutorial, you must have:
 For this tutorial, the following hierarchy is used:
 
 ```mermaid
-%%{init: { "theme": "neutral", "fontFamily": "GitLab Sans" }}%%
-graph TD
-    accTitle: Hierarchy structure for GitLab workspaces
-    accDescr: Workspace projects inherit agent access through the group hierarchy with agents connected to separate agent projects.
-
+%%{init: {'theme':'neutral'}}%%
+graph TD;
     classDef active fill:lightgreen, stroke:#green, color:green, stroke-width:1px;
 
     topGroup[Top-level group]
@@ -101,7 +98,7 @@ The GitLab agent server for Kubernetes (KAS) is the component that communicates 
 
 To configure the `remote_development` module in the agent project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. In your project, create a `.gitlab/agents/<agentName>/config.yaml` file.
    `agentName` is the name of the agent you configured when you set up workspace infrastructure.
 1. In `config.yaml`, use the following configuration for workspace settings:
@@ -137,7 +134,7 @@ Only one agent is required. You can create workspaces from all projects in a gro
 
 To allow your GitLab agent for Kubernetes in a group and make it available to all projects in that group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **Workspaces**.
 1. In the **Group agents** section, select the **All agents** tab.
 1. For the GitLab agent for Kubernetes, select **Allow**.
@@ -312,15 +309,9 @@ To install the Helm chart for the GitLab workspaces proxy:
 
    {{< alert type="warning" >}}
 
-   Chart versions 0.1.22 and earlier contain a security vulnerability that exposes sensitive
-   information through command line arguments. For more information, see the
-   [vulnerability](https://gitlab.com/gitlab-org/gitlab/-/issues/567267).
-
-   Chart versions 0.1.20 and earlier also contain a security vulnerability that sets cookies
-   on a wildcard domain. For more information, see the
+   Chart versions 0.1.20 and earlier contain a security vulnerability that sets cookies on a wildcard domain.
+   You should upgrade to chart version 0.1.21 or later. For more information, see the
    [vulnerability fix](https://gitlab.com/gitlab-org/workspaces/gitlab-workspaces-proxy/-/merge_requests/34).
-
-   You should upgrade to chart version 0.1.23 or later to address both vulnerabilities.
 
    {{< /alert >}}
 
@@ -337,7 +328,7 @@ To install the Helm chart for the GitLab workspaces proxy:
 
    helm upgrade --install gitlab-workspaces-proxy \
      gitlab-workspaces-proxy/gitlab-workspaces-proxy \
-     --version=0.1.23 \
+     --version=0.1.22 \
      --namespace="gitlab-workspaces" \
      --set="ingress.enabled=true" \
      --set="ingress.hosts[0].host=${GITLAB_WORKSPACES_PROXY_DOMAIN}" \
