@@ -156,17 +156,12 @@ RSpec.describe RapidDiffs::AppComponent, type: :component, feature_category: :co
     expect(style_added).to be(true)
   end
 
-  it 'has loading indicator' do
-    render_component
-    expect(page).to have_css('[data-list-loading]')
-  end
+  context 'when lazy loading' do
+    let(:lazy) { true }
 
-  context 'when has no diffs for streaming' do
-    let(:diffs_stream_url) { nil }
-
-    it 'hides loading indicator' do
+    it 'shows loading icon' do
       render_component
-      expect(page).to have_css('[data-list-loading][hidden]', visible: :hidden)
+      expect(page).to have_css('[data-testid="rd-diffs-list-loading"]')
     end
   end
 
