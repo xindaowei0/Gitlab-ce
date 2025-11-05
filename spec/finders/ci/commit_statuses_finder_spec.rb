@@ -2,190 +2,178 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::CommitStatusesFinder, '#execute', feature_category: :source_code_management do
+RSpec.describe Ci::CommitStatusesFinder, '#execute' do
   let_it_be(:project) { create(:project, :public, :repository) }
   let_it_be(:release) { create(:release, project: project) }
   let_it_be(:user) { create(:user) }
 
-  let_it_be(:tags) { project.repository.tags }
-  let_it_be(:branches) { project.repository.local_branches }
-  let_it_be(:refs) { tags + branches }
+  context 'tag refs' do
+    let_it_be(:tags) { project.repository.tags }
 
-  let(:ref_type) { nil }
+    let(:subject) { described_class.new(project, project.repository, user, tags).execute }
 
-  subject(:execute) { described_class.new(project, project.repository, user, refs, ref_type: ref_type).execute }
+    context 'no pipelines' do
+      it 'returns nil' do
+        expect(subject).to be_blank
+      end
+    end
 
-  before_all do
-    project.add_developer(user)
+    context 'when multiple tags exist' do
+      before do
+        create(:ci_pipeline,
+          project: project,
+          ref: 'v1.1.0',
+          sha: project.commit('v1.1.0').sha,
+          status: :running)
+        create(:ci_pipeline,
+          project: project,
+          ref: 'v1.0.0',
+          sha: project.commit('v1.0.0').sha,
+          status: :success)
+      end
+
+      it 'all relevant commit statuses are received' do
+        expect(subject['v1.1.0'].group).to eq("running")
+        expect(subject['v1.0.0'].group).to eq("success")
+      end
+    end
+
+    context 'when a tag has multiple pipelines' do
+      before do
+        create(:ci_pipeline,
+          project: project,
+          ref: 'v1.0.0',
+          sha: project.commit('v1.0.0').sha,
+          status: :running,
+          created_at: 6.months.ago)
+        create(:ci_pipeline,
+          project: project,
+          ref: 'v1.0.0',
+          sha: project.commit('v1.0.0').sha,
+          status: :success,
+          created_at: 2.months.ago)
+      end
+
+      it 'chooses the latest to determine status' do
+        expect(subject['v1.0.0'].group).to eq("success")
+      end
+    end
   end
 
-  context 'when no pipelines exist' do
-    it 'returns nil' do
-      expect(execute).to be_blank
+  context 'branch refs' do
+    let(:subject) { described_class.new(project, project.repository, user, branches).execute }
+
+    before do
+      project.add_developer(user)
+    end
+
+    context 'no pipelines' do
+      let(:branches) { BranchesFinder.new(project.repository, {}).execute }
+
+      it 'returns nil' do
+        expect(subject).to be_blank
+      end
+    end
+
+    context 'when a branch has multiple pipelines' do
+      let(:branches) { BranchesFinder.new(project.repository, {}).execute }
+
+      before do
+        sha = project.repository.create_file(user, generate(:branch), 'content', message: 'message', branch_name: 'master')
+        create(:ci_pipeline,
+          project: project,
+          user: user,
+          ref: "master",
+          sha: sha,
+          status: :running,
+          created_at: 6.months.ago)
+        create(:ci_pipeline,
+          project: project,
+          user: user,
+          ref: "master",
+          sha: sha,
+          status: :success,
+          created_at: 2.months.ago)
+      end
+
+      it 'chooses the latest to determine status' do
+        expect(subject["master"].group).to eq("success")
+      end
+    end
+
+    context 'when multiple branches exist' do
+      let(:branches) { BranchesFinder.new(project.repository, {}).execute }
+
+      before do
+        master_sha = project.repository.create_file(user, generate(:branch), 'content', message: 'message', branch_name: 'master')
+        create(:ci_pipeline,
+          project: project,
+          user: user,
+          ref: "master",
+          sha: master_sha,
+          status: :running,
+          created_at: 6.months.ago)
+        test_sha = project.repository.create_file(user, generate(:branch), 'content', message: 'message', branch_name: 'test')
+        create(:ci_pipeline,
+          project: project,
+          user: user,
+          ref: "test",
+          sha: test_sha,
+          status: :success,
+          created_at: 2.months.ago)
+      end
+
+      it 'all relevant commit statuses are received' do
+        expect(subject["master"].group).to eq("running")
+        expect(subject["test"].group).to eq("success")
+      end
     end
   end
 
-  context 'when pipelines exist', :aggregate_failures do
-    let_it_be(:heads_wip_pipeline) do
-      ref = branches.find { |branch| branch.name == 'wip' }
-      create(
-        :ci_pipeline, :success,
-        project: project, user: user,
-        ref: ref.name, sha: ref.dereferenced_target.sha
-      )
-    end
+  context 'CI pipelines visible to' do
+    let_it_be(:tags) { project.repository.tags }
 
-    let_it_be(:heads_master_pipeline_1) do
-      ref = branches.find { |branch| branch.name == 'master' }
-      create(
-        :ci_pipeline, :running,
+    let(:subject) { described_class.new(project, project.repository, user, tags).execute }
+
+    before do
+      create(:ci_pipeline,
         project: project,
-        ref: ref.name, sha: ref.dereferenced_target.sha
-      )
+        ref: 'v1.1.0',
+        sha: project.commit('v1.1.0').sha,
+        status: :running)
     end
 
-    let_it_be(:heads_master_pipeline_2) do
-      ref = branches.find { |branch| branch.name == 'master' }
-      create(
-        :ci_pipeline, :success,
-        project: project, user: user,
-        ref: ref.name, sha: ref.dereferenced_target.sha
-      )
-    end
-
-    let_it_be(:tags_v1_1_0_pipeline) do
-      ref = tags.find { |tag| tag.name == 'v1.1.0' }
-      create(
-        :ci_pipeline, :tag, :running,
-        project: project,
-        ref: ref.name, sha: ref.dereferenced_target.sha
-      )
-    end
-
-    let_it_be(:heads_v1_1_0_pipeline) do
-      ref = branches.find { |branch| branch.name == 'v1.1.0' }
-      create(
-        :ci_pipeline, :success,
-        project: project,
-        ref: ref.name, sha: ref.dereferenced_target.sha
-      )
-    end
-
-    let_it_be(:tags_v1_0_0_pipeline_1) do
-      ref = tags.find { |tag| tag.name == 'v1.0.0' }
-      create(
-        :ci_pipeline, :tag, :running,
-        project: project,
-        ref: ref.name, sha: ref.dereferenced_target.sha
-      )
-    end
-
-    let_it_be(:tags_v1_0_0_pipeline_2) do
-      ref = tags.find { |tag| tag.name == 'v1.0.0' }
-      create(
-        :ci_pipeline, :tag, :success,
-        project: project,
-        ref: ref.name, sha: ref.dereferenced_target.sha
-      )
-    end
-
-    let(:pipeline_for_wip_status) { execute['wip']&.subject }
-    let(:pipeline_for_master_status) { execute['master']&.subject }
-    let(:pipeline_for_v1_1_0_status) { execute['v1.1.0']&.subject }
-    let(:pipeline_for_v1_0_0_status) { execute['v1.0.0']&.subject }
-
-    context 'when ref_type is nil' do
-      it 'returns the statuses from the newest matching branch and tag pipelines' do
-        expect(pipeline_for_wip_status).to eq(heads_wip_pipeline)
-        expect(pipeline_for_master_status).to eq(heads_master_pipeline_2)
-        expect(pipeline_for_v1_1_0_status).to eq(heads_v1_1_0_pipeline)
-        expect(pipeline_for_v1_0_0_status).to eq(tags_v1_0_0_pipeline_2)
+    context 'everyone' do
+      it 'returns something' do
+        expect(subject).not_to be_blank
       end
     end
 
-    context 'when ref_type is :tags' do
-      let(:ref_type) { :tags }
+    context 'project members only' do
+      before do
+        project.project_feature.update!(builds_access_level: ProjectFeature::PRIVATE)
+      end
 
-      it 'returns the latest statuses from the newest matching tags pipelines' do
-        expect(pipeline_for_wip_status).to be_nil
-        expect(pipeline_for_master_status).to be_nil
-        expect(pipeline_for_v1_1_0_status).to eq(tags_v1_1_0_pipeline)
-        expect(pipeline_for_v1_0_0_status).to eq(tags_v1_0_0_pipeline_2)
+      it 'returns a blank hash' do
+        expect(subject).to eq({})
       end
     end
 
-    context 'when ref_type is :heads' do
-      let(:ref_type) { :heads }
+    context 'when not a member of a private project' do
+      let(:private_project) { create(:project, :private, :repository) }
+      let(:private_tags) { private_tags.repository.tags }
+      let(:private_subject) { described_class.new(private_project, private_project.repository, user, tags).execute }
 
-      it 'returns the latest statuses from the newest matching branch pipelines' do
-        expect(pipeline_for_wip_status).to eq(heads_wip_pipeline)
-        expect(pipeline_for_master_status).to eq(heads_master_pipeline_2)
-        expect(pipeline_for_v1_1_0_status).to eq(heads_v1_1_0_pipeline)
-        expect(pipeline_for_v1_0_0_status).to be_nil
-      end
-    end
-
-    describe 'CI pipeline visiblity' do
-      shared_examples 'returns something' do
-        it { is_expected.not_to be_blank }
+      before do
+        create(:ci_pipeline,
+          project: private_project,
+          ref: 'v1.1.0',
+          sha: private_project.commit('v1.1.0').sha,
+          status: :running)
       end
 
-      shared_examples 'returns a blank hash' do
-        it { is_expected.to eq({}) }
-      end
-
-      context 'when everyone can view the pipelines' do
-        it_behaves_like 'returns something'
-      end
-
-      context 'when builds are private' do
-        let_it_be(:project) { create(:project, :repository, builds_access_level: ProjectFeature::PRIVATE) }
-
-        before_all do
-          create(
-            :ci_pipeline, :tag, :running,
-            project: project,
-            ref: 'v1.1.0', sha: project.commit('v1.1.0').sha
-          )
-        end
-
-        context 'and user is a member of the project' do
-          before_all do
-            project.add_developer(user)
-          end
-
-          it_behaves_like 'returns something'
-        end
-
-        context 'and user is not a member of the project' do
-          it_behaves_like 'returns a blank hash'
-        end
-      end
-
-      context 'when not a member of a private project' do
-        let_it_be(:project) { create(:project, :private, :repository) }
-
-        subject(:execute) { described_class.new(project, project.repository, user, refs).execute }
-
-        before_all do
-          create(
-            :ci_pipeline, :tag, :running,
-            project: project,
-            ref: 'v1.1.0', sha: project.commit('v1.1.0').sha
-          )
-        end
-
-        context 'and user is a member of the project' do
-          before_all do
-            project.add_developer(user)
-          end
-
-          it_behaves_like 'returns something'
-        end
-
-        context 'and user is not a member of the project' do
-          it_behaves_like 'returns a blank hash'
-        end
+      it 'returns a blank hash' do
+        expect(private_subject).to eq({})
       end
     end
   end

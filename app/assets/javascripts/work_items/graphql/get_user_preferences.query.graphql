@@ -1,4 +1,4 @@
-query getUserWorkItemsPreferences($namespace: ID!, $workItemTypeId: WorkItemsTypeID!) {
+query getUserWorkItemsDisplaySettingsPreferences($namespace: ID!) {
   currentUser {
     id
     userPreferences {
@@ -6,12 +6,6 @@ query getUserWorkItemsPreferences($namespace: ID!, $workItemTypeId: WorkItemsTyp
     }
     workItemPreferences(namespacePath: $namespace) {
       displaySettings
-    }
-    workItemPreferencesWithType: workItemPreferences(
-      namespacePath: $namespace
-      workItemTypeId: $workItemTypeId
-    ) {
-      sort
     }
   }
 }

@@ -26,6 +26,11 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'member_roles.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444161
       'abuse_trust_scores.user_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/553436
       *['todos.project_id', 'todos.group_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/562437
+      *[
+        'bulk_import_trackers.organization_id',
+        'bulk_import_trackers.project_id',
+        'bulk_import_trackers.namespace_id'
+      ], # https://gitlab.com/gitlab-org/gitlab/-/issues/560846
       *uploads_and_partitions,
       'security_scans.project_id', # NOT NULL constraint NOT VALID
       *['labels.group_id', 'labels.project_id', 'labels.organization_id'], # NOT NULL constraint NOT VALID
@@ -319,8 +324,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "commit_user_mentions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550692",
       "note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550695",
       "slack_integrations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/524680",
-      "diff_note_positions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550693",
-      'award_emoji' => 'https://gitlab.com/gitlab-org/gitlab/-/issues/514604'
+      "diff_note_positions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550693"
     }
 
     columns_to_check = organization_id_columns.reject { |column| work_in_progress[column[0]] }
