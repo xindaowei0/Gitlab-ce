@@ -1460,10 +1460,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.150.0.tgz#52370e0bdd3b6652ed8bb96a9c9c81315b4718c8"
   integrity sha512-gjkFo1CjhXZO4uml6Q3LBzx9IrAXCOHLK4iHgBjth3RarywX5qYBAxPxgRewtiQiEzXS14W1+1Zu8wzrcu1xAQ==
 
-"@gitlab/ui@124.2.0":
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/jobs/11986901542/artifacts/raw/packages/gitlab-ui/gitlab-ui.workloads-47e472e819c.tgz":
   version "124.2.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-124.2.0.tgz#dd2bf59a585e81766e187bbea18611cc379f1595"
-  integrity sha512-iUeOmR//Dr8QHyohVrBglQrjDHGijlR0vmSRJn7vZELjuOkpD3EBmazhSDwCoR0+2w9iopUcbLJoSZ27cSt0ZQ==
+  resolved "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/jobs/11986901542/artifacts/raw/packages/gitlab-ui/gitlab-ui.workloads-47e472e819c.tgz#484d5fd7b2336bb636ad5a2e2e6b29277b3221f6"
   dependencies:
     "@floating-ui/dom" "1.7.4"
     echarts "^5.6.0"
