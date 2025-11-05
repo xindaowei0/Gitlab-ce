@@ -2275,9 +2275,6 @@ msgstr ""
 msgid "A maximum of %{limit} projects can be searched for at one time."
 msgstr ""
 
-msgid "A maximum of one active RecoveryKey can exist at a time"
-msgstr ""
-
 msgid "A new Auto DevOps pipeline has been created, go to the Pipelines page for details"
 msgstr ""
 
@@ -2479,12 +2476,6 @@ msgstr ""
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr ""
 
-msgid "AICatalog| Agent"
-msgstr ""
-
-msgid "AICatalog| Draft node"
-msgstr ""
-
 msgid "AICatalog|A private %{itemType}:"
 msgstr ""
 
@@ -2531,9 +2522,6 @@ msgid "AICatalog|Agents"
 msgstr ""
 
 msgid "AICatalog|Allows %{itemType} to be enabled in projects."
-msgstr ""
-
-msgid "AICatalog|Always use latest version"
 msgstr ""
 
 msgid "AICatalog|Anyone can see your prompts and settings. Don't include sensitive data or reference internal systems."
@@ -2650,9 +2638,6 @@ msgstr ""
 msgid "AICatalog|Delete flow"
 msgstr ""
 
-msgid "AICatalog|Delete node"
-msgstr ""
-
 msgid "AICatalog|Description"
 msgstr ""
 
@@ -2675,6 +2660,9 @@ msgid "AICatalog|Duplicate this agent with all its settings and configuration."
 msgstr ""
 
 msgid "AICatalog|Duplicate this flow with all its settings and configuration."
+msgstr ""
+
+msgid "AICatalog|Edit"
 msgstr ""
 
 msgid "AICatalog|Edit agent"
@@ -2743,12 +2731,6 @@ msgstr ""
 msgid "AICatalog|Flow is required."
 msgstr ""
 
-msgid "AICatalog|Flow node"
-msgstr ""
-
-msgid "AICatalog|Flow nodes"
-msgstr ""
-
 msgid "AICatalog|Flow not found."
 msgstr ""
 
@@ -2800,9 +2782,6 @@ msgstr ""
 msgid "AICatalog|New flow"
 msgstr ""
 
-msgid "AICatalog|Nodes run sequentially."
-msgstr ""
-
 msgid "AICatalog|Only flows enabled in your group will be shown here."
 msgstr ""
 
@@ -2810,9 +2789,6 @@ msgid "AICatalog|Only members of this project can view this agent. This agent ca
 msgstr ""
 
 msgid "AICatalog|Only members of this project can view this flow. This flow can't be shared with other projects."
-msgstr ""
-
-msgid "AICatalog|Only public agents can be used in public flows."
 msgstr ""
 
 msgid "AICatalog|Open source projects."
@@ -2863,9 +2839,6 @@ msgstr ""
 msgid "AICatalog|Select a project for your AI flow to be associated with."
 msgstr ""
 
-msgid "AICatalog|Select agent"
-msgstr ""
-
 msgid "AICatalog|Select the type of your flow."
 msgstr ""
 
@@ -2879,9 +2852,6 @@ msgid "AICatalog|Shared resources."
 msgstr ""
 
 msgid "AICatalog|Source project"
-msgstr ""
-
-msgid "AICatalog|Steps"
 msgstr ""
 
 msgid "AICatalog|System prompt"
@@ -2900,6 +2870,9 @@ msgid "AICatalog|This %{itemType} is private and can only be enabled in the proj
 msgstr ""
 
 msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: injectGatewayToken, image, commands"
+msgstr ""
+
+msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: version, environment, components, routers, flow, prompts."
 msgstr ""
 
 msgid "AICatalog|This agent can be made private if it is not used."
@@ -2936,9 +2909,6 @@ msgid "AICatalog|Use agents with GitLab Duo Chat to complete tasks and answer co
 msgstr ""
 
 msgid "AICatalog|Use flows in your %{namespaceType}."
-msgstr ""
-
-msgid "AICatalog|Version"
 msgstr ""
 
 msgid "AICatalog|Visibility"
@@ -3709,9 +3679,6 @@ msgstr ""
 msgid "AccessTokens|At least one scope is required."
 msgstr ""
 
-msgid "AccessTokens|Broad-access token"
-msgstr ""
-
 msgid "AccessTokens|Copy feed token"
 msgstr ""
 
@@ -3793,9 +3760,6 @@ msgstr ""
 msgid "AccessTokens|Fine-grained personal access tokens give you granular control over the specific resources and actions available to the token."
 msgstr ""
 
-msgid "AccessTokens|Fine-grained token"
-msgstr ""
-
 msgid "AccessTokens|For example, the application using the token or the purpose of the token."
 msgstr ""
 
@@ -3809,9 +3773,6 @@ msgid "AccessTokens|Forces new personal, group, project and impersonation tokens
 msgstr ""
 
 msgid "AccessTokens|Generate fine-grained token"
-msgstr ""
-
-msgid "AccessTokens|Generate token"
 msgstr ""
 
 msgid "AccessTokens|How do I use DPoP?"
@@ -3847,9 +3808,6 @@ msgid "AccessTokens|Last used:"
 msgstr ""
 
 msgid "AccessTokens|Lifetime"
-msgstr ""
-
-msgid "AccessTokens|Limit scope to specific groups and projects and fine-grained permissions to resources."
 msgstr ""
 
 msgid "AccessTokens|Make sure you save it - you won't be able to access it again."
@@ -3895,9 +3853,6 @@ msgid "AccessTokens|Rotate"
 msgstr ""
 
 msgid "AccessTokens|Rotate the token '%{tokenName}'?"
-msgstr ""
-
-msgid "AccessTokens|Scoped to all groups and projects with broad permissions to resources."
 msgstr ""
 
 msgid "AccessTokens|Scopes"
@@ -20655,6 +20610,9 @@ msgid "CurrentUser|Switch to GitLab Next"
 msgstr ""
 
 msgid "CurrentUser|Upgrade subscription"
+msgstr ""
+
+msgid "Currently tracked refs"
 msgstr ""
 
 msgid "Currently unable to fetch data for this pipeline."
@@ -38658,6 +38616,9 @@ msgstr ""
 msgid "Learn More"
 msgstr ""
 
+msgid "Learn More."
+msgstr ""
+
 msgid "Learn about how your subscription works %{url}"
 msgstr ""
 
@@ -43179,6 +43140,9 @@ msgid "Navigation|Plan"
 msgstr ""
 
 msgid "Navigation|Preferences"
+msgstr ""
+
+msgid "Navigation|Preview"
 msgstr ""
 
 msgid "Navigation|Preview new UI"
@@ -54766,9 +54730,6 @@ msgstr ""
 msgid "Reopens this %{quick_action_target}."
 msgstr ""
 
-msgid "Reorder"
-msgstr ""
-
 msgid "Replace"
 msgstr ""
 
@@ -55498,6 +55459,9 @@ msgid "Restore group"
 msgstr ""
 
 msgid "Restore project"
+msgstr ""
+
+msgid "Restoring projects"
 msgstr ""
 
 msgid "Restrict access by IP address"
@@ -57464,9 +57428,6 @@ msgstr ""
 msgid "ScanResultPolicy|%{listType} according to the %{buttonType}"
 msgstr ""
 
-msgid "ScanResultPolicy|%{operator} %{value} chance of exploration"
-msgstr ""
-
 msgid "ScanResultPolicy|Access Token"
 msgstr ""
 
@@ -57557,12 +57518,6 @@ msgstr ""
 msgid "ScanResultPolicy|Clear all"
 msgstr ""
 
-msgid "ScanResultPolicy|Critical Risk (100%%)"
-msgstr ""
-
-msgid "ScanResultPolicy|Custom Value"
-msgstr ""
-
 msgid "ScanResultPolicy|Customized CI Variables"
 msgstr ""
 
@@ -57584,9 +57539,6 @@ msgstr ""
 msgid "ScanResultPolicy|Duplicates will be removed"
 msgstr ""
 
-msgid "ScanResultPolicy|EPSS has a"
-msgstr ""
-
 msgid "ScanResultPolicy|Edge case settings"
 msgstr ""
 
@@ -57597,9 +57549,6 @@ msgid "ScanResultPolicy|Edit denylist"
 msgstr ""
 
 msgid "ScanResultPolicy|Enable automated systems and bots to bypass policies for approved workflows."
-msgstr ""
-
-msgid "ScanResultPolicy|Epss score"
 msgstr ""
 
 msgid "ScanResultPolicy|Error while fetching"
@@ -57653,9 +57602,6 @@ msgstr ""
 msgid "ScanResultPolicy|Groups"
 msgstr ""
 
-msgid "ScanResultPolicy|High Risk (80%%)"
-msgstr ""
-
 msgid "ScanResultPolicy|If Team frequently needs to push infrastructure configuration changes that trigger policy violations but are pre-approved through your change management process, add specific users to bypass infrastructure policies."
 msgstr ""
 
@@ -57695,9 +57641,6 @@ msgstr ""
 msgid "ScanResultPolicy|KEV status"
 msgstr ""
 
-msgid "ScanResultPolicy|Known exploited"
-msgstr ""
-
 msgid "ScanResultPolicy|License is:"
 msgstr ""
 
@@ -57705,9 +57648,6 @@ msgid "ScanResultPolicy|License status"
 msgstr ""
 
 msgid "ScanResultPolicy|License type"
-msgstr ""
-
-msgid "ScanResultPolicy|Low Risk (10%%)"
 msgstr ""
 
 msgid "ScanResultPolicy|Make approval rules optional using execution policies"
@@ -57726,9 +57666,6 @@ msgid "ScanResultPolicy|Maximum of two status criteria allowed"
 msgstr ""
 
 msgid "ScanResultPolicy|Merge request approval settings"
-msgstr ""
-
-msgid "ScanResultPolicy|Moderate Risk (50%%)"
 msgstr ""
 
 msgid "ScanResultPolicy|New age"
@@ -57843,12 +57780,6 @@ msgid "ScanResultPolicy|Select licenses"
 msgstr ""
 
 msgid "ScanResultPolicy|Select list type"
-msgstr ""
-
-msgid "ScanResultPolicy|Select operator"
-msgstr ""
-
-msgid "ScanResultPolicy|Select probability"
 msgstr ""
 
 msgid "ScanResultPolicy|Select role exceptions"
@@ -57977,16 +57908,10 @@ msgstr ""
 msgid "ScanResultPolicy|denylist (%{licenseCount} %{licenses})"
 msgstr ""
 
-msgid "ScanResultPolicy|greater than or equal to"
-msgstr ""
-
 msgid "ScanResultPolicy|input source branch"
 msgstr ""
 
 msgid "ScanResultPolicy|input target branch"
-msgstr ""
-
-msgid "ScanResultPolicy|less than or equal to"
 msgstr ""
 
 msgid "ScanResultPolicy|license status"
@@ -59024,6 +58949,9 @@ msgid "SecurityConfiguration|Copy code only"
 msgstr ""
 
 msgid "SecurityConfiguration|Could not fetch tracked refs. Please refresh the page, or try again later."
+msgstr ""
+
+msgid "SecurityConfiguration|Could not remove tracked ref. Please refresh the page, or try again later."
 msgstr ""
 
 msgid "SecurityConfiguration|Could not retrieve configuration data. Please refresh the page, or try again later."
@@ -61750,12 +61678,6 @@ msgstr ""
 msgid "SecurityTrackedRefs|Are you sure you want to remove tracking from this %{refType}?"
 msgstr ""
 
-msgid "SecurityTrackedRefs|Could not remove tracked ref. Please refresh the page, or try again later."
-msgstr ""
-
-msgid "SecurityTrackedRefs|Currently tracked refs"
-msgstr ""
-
 msgid "SecurityTrackedRefs|If you do not archive associated vulnerabilities, the data for %{count} vulnerability will be permanently deleted."
 msgid_plural "SecurityTrackedRefs|If you do not archive associated vulnerabilities, the data for %{count} vulnerabilities will be permanently deleted."
 msgstr[0] ""
@@ -61771,9 +61693,6 @@ msgid "SecurityTrackedRefs|Remove tracking for %{refType}"
 msgstr ""
 
 msgid "SecurityTrackedRefs|The default ref cannot be removed from being tracked"
-msgstr ""
-
-msgid "SecurityTrackedRefs|Track new ref"
 msgstr ""
 
 msgid "SecurityTrackedRefs|branch"
@@ -67934,6 +67853,9 @@ msgstr[1] ""
 msgid "This process deletes the project repository and all related resources."
 msgstr ""
 
+msgid "This project can be restored until %{date}."
+msgstr ""
+
 msgid "This project can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
@@ -69541,6 +69463,9 @@ msgid "Track important events in your group."
 msgstr ""
 
 msgid "Track important events in your project."
+msgstr ""
+
+msgid "Track new ref"
 msgstr ""
 
 msgid "Track time with quick actions"

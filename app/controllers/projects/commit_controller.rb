@@ -170,9 +170,7 @@ class Projects::CommitController < Projects::ApplicationController
     @rapid_diffs_presenter = RapidDiffs::CommitPresenter.new(
       @commit,
       diff_view,
-      commit_diff_options,
-      nil,
-      current_user
+      commit_diff_options
     )
 
     show
