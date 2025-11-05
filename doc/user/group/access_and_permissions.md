@@ -29,7 +29,7 @@ Group push rules allow group maintainers to set
 
 To configure push rules for a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **Repository**.
 1. Expand the **Pre-defined push rules** section.
 1. Select the settings you want.
@@ -59,7 +59,7 @@ configured by an administrator.
 
 To change the permitted Git access protocols for a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. Choose the permitted protocols from **Enabled Git access protocols**.
@@ -112,7 +112,7 @@ proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 
 To restrict group access by IP address:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. In the **Restrict access by IP address** text box, enter a list of IPv4 or IPv6
@@ -172,10 +172,10 @@ to access that group. Subgroups inherit the same allowlist.
 
 To restrict group access by domain:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
-1. In the **Restrict membership by email domain** text box, enter the domain names to allow.
+1. In the **Restrict membership by email** field, enter the domain names to allow.
 1. Select **Save changes**.
 
 The next time you attempt to add a user to the group, their [primary email](../profile/_index.md#change-your-primary-email)
@@ -193,9 +193,9 @@ When you share a group, both the source and target namespaces must allow the dom
 
 {{< alert type="note" >}}
 
-Removing a domain from the **Restrict membership by email domain** list does not remove existing users with that domain from the group or its projects.
+Removing a domain from the **Restrict membership by email** list does not remove existing users with that domain from the group or its projects.
 Also, if you share a group or project with another group, the target group can add more email domains to its list that are not in the list of the source group.
-Hence, this feature does not ensure that the current members always conform to the **Restrict membership by email domain** list.
+Hence, this feature does not ensure that the current members always conform to the **Restrict membership by email** list.
 
 {{< /alert >}}
 
@@ -204,18 +204,11 @@ Hence, this feature does not ensure that the current members always conform to t
 As a group Owner, you can prevent non-members from requesting access to
 your group.
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. Clear the **Allow users to request access** checkbox.
 1. Select **Save changes**.
-
-{{< alert type="note" >}}
-
-Disabling the **Allow users to request access** setting prevents new access requests.
-Existing pending requests are not removed and can still be approved or denied.
-
-{{< /alert >}}
 
 ## Prevent project forking outside group
 
@@ -244,7 +237,7 @@ Prerequisites:
 
 To prevent projects from being forked outside the group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. Check **Prevent project forking outside current group**.
@@ -276,7 +269,7 @@ The setting does not cascade. Projects in subgroups observe the subgroup configu
 
 To prevent members from being added to projects in a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. Under **Membership**, select **Users cannot be added to projects in this group**.
@@ -374,7 +367,7 @@ To create group links with an LDAP user filter:
 
 {{< /details >}}
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **Active synchronization**.
 1. Identify the group link you want to remove and select **Remove**.
 
@@ -395,7 +388,7 @@ When you remove LDAP group syncing, the existing memberships and role assignment
 
 LDAP user permissions can be manually overridden by an administrator. To override a user's permissions:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Manage** > **Members**. If LDAP synchronization
    has granted a user a role with:
    - More permissions than the parent group membership, that user is displayed as having
@@ -428,7 +421,7 @@ Prerequisites:
 
 To set the default minimum role:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **CI/CD** > **Variables**.
 1. Under **Default role to use pipeline variables** select a minimum role, or select
    **No one allowed** to prevent any user from using pipeline variables.

@@ -1,10 +1,11 @@
 import { createWrapper } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
+import Vue from 'vue';
+import VueApollo from 'vue-apollo';
 import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 import { initSimpleApp } from '~/helpers/init_simple_app_helper';
+import createDefaultClient from '~/lib/graphql';
 
-const MockComponent = defineComponent({
-  name: 'MockComponent',
+const MockComponent = Vue.component('MockComponent', {
   props: {
     someKey: {
       type: String,
@@ -17,7 +18,7 @@ const MockComponent = defineComponent({
       default: 0,
     },
   },
-  render: () => h('span'),
+  render: (createElement) => createElement('span'),
 });
 
 let wrapper;
@@ -84,6 +85,17 @@ describe('helpers/init_simple_app_helper/initSimpleApp', () => {
           initMock('<div id="mount-here"></div>', { withApolloProvider: true });
 
           expect(wrapper.vm.$apollo).not.toBeUndefined();
+        });
+      });
+
+      describe('if VueApollo, sets as default provider', () => {
+        it('uses the provided apolloClient', () => {
+          Vue.use(VueApollo);
+          const apolloProvider = new VueApollo({ defaultClient: createDefaultClient() });
+
+          initMock('<div id="mount-here"></div>', { withApolloProvider: apolloProvider });
+
+          expect(wrapper.vm.$apolloProvider).toBe(apolloProvider);
         });
       });
     });
