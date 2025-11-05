@@ -257,7 +257,7 @@ export default {
       };
 
       updateHistory({
-        url: setUrlParams(params, { url: window.location.href, clearParams: true }),
+        url: setUrlParams(params, window.location.href, true),
         title: document.title,
         replace: true,
       });

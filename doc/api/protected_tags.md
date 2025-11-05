@@ -12,7 +12,7 @@ title: Protected tags API
 
 {{< /details >}}
 
-Use this API to manage [protected tags](../user/project/protected_tags.md).
+Use this API to manage [protected tags](../user/project/protected_tags.md) for your repositories.
 
 ## Valid access levels
 
@@ -60,8 +60,7 @@ following response attributes:
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/5/protected_tags"
 ```
 
@@ -120,8 +119,7 @@ following response attributes:
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/5/protected_tags/release-1-0"
 ```
 

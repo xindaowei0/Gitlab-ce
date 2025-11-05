@@ -102,21 +102,6 @@ describe('Board card', () => {
     window.gon = { features: {} };
   });
 
-  describe('accessible label for outer link', () => {
-    it('adds the issue id to link title correctly', () => {
-      mountComponent({
-        item: {
-          ...mockIssue,
-          iid: 1,
-          title: 'Accessible label test',
-        },
-      });
-      const accessibleLinkLabel = findBoardCardButton().attributes()['aria-label'];
-
-      expect(accessibleLinkLabel).toEqual('Issue number 1: Accessible label test');
-    });
-  });
-
   describe('when GlLabel is clicked in BoardCardInner', () => {
     it("doesn't call setSelectedBoardItemsMutation", async () => {
       mountComponent();
@@ -127,11 +112,11 @@ describe('Board card', () => {
     });
   });
 
-  describe('when issuable title is clicked in BoardCardInner to show drawer', () => {
+  describe('when issuable title is clicked in BoardCardInner and issuesListDrawer feature is enabled', () => {
     it('calls mockSetSelectedBoardItemsResolver', async () => {
-      mountComponent();
+      mountComponent({ provide: { glFeatures: { issuesListDrawer: true } } });
 
-      await findBoardCardButton().trigger('click');
+      await wrapper.findByTestId('board-card-title-link').trigger('click');
 
       await waitForPromises();
 

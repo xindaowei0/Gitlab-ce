@@ -268,11 +268,7 @@ export default {
       handler(params) {
         if (Object.keys(params).length) {
           updateHistory({
-            url: setUrlParams(params, {
-              url: window.location.href,
-              clearParams: true,
-              decodeParams: true,
-            }),
+            url: setUrlParams(params, window.location.href, true, false, true),
             title: document.title,
             replace: true,
           });
@@ -380,7 +376,6 @@ export default {
       </template>
     </issuable-bulk-edit-sidebar>
     <slot name="list-body"></slot>
-    <slot name="before-list-items"></slot>
     <resource-lists-loading-state-list
       v-if="issuablesLoading"
       :left-lines-count="3"

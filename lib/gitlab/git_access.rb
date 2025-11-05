@@ -342,7 +342,7 @@ module Gitlab
         raise ForbiddenError, error_message(:read_only)
       end
 
-      if project&.self_or_ancestors_archived?
+      if project&.archived?
         raise ForbiddenError, error_message(:archived)
       end
 

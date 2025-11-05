@@ -2,7 +2,6 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Deploy applications from GitLab CI/CD to AWS, including ECS and EC2, by using GitLab-provided Docker images and CloudFormation templates.
 title: Deploy to AWS from GitLab CI/CD
 ---
 
@@ -35,9 +34,9 @@ After you set up authentication, you can configure CI/CD to deploy.
 
 1. Sign on to your AWS account.
 1. Create [an IAM user](https://console.aws.amazon.com/iam/home#/home).
-1. Select your user to access its details. Go to **Security credentials** > **Create a new access key**.
+1. Select your user to access its details. Go to **Security credentials > Create a new access key**.
 1. Note the **Access key ID** and **Secret access key**.
-1. In your GitLab project, go to **Settings** > **CI/CD**. Set the following
+1. In your GitLab project, go to **Settings > CI/CD**. Set the following
    [CI/CD variables](../variables/_index.md):
 
    | Environment variable name | Value |
@@ -98,7 +97,7 @@ Prerequisites:
 
 To deploy to your ECS cluster:
 
-1. In your GitLab project, go to **Settings** > **CI/CD**. Set the following
+1. In your GitLab project, go to **Settings > CI/CD**. Set the following
    [CI/CD variables](../variables/_index.md). You can find these names by
    selecting the targeted cluster on your [Amazon ECS dashboard](https://console.aws.amazon.com/ecs/home).
 
@@ -240,7 +239,7 @@ To deploy to EC2, complete the following steps.
 
 ### Error `'ascii' codec can't encode character '\uxxxx'`
 
-This error can occur when the response from the `aws-cli` utility used by the Cloud Deploy images contains a Unicode character. The Cloud Deploy images do not have a defined locale and default to using ASCII. To resolve this error, add the following CI/CD variable:
+This error can occur when the response from the `aws-cli` utility used by the Cloud Deploy images contains a Unicode character. The Cloud Deploy images we provide do not have a defined locale and default to using ASCII. To resolve this error, add the following CI/CD variable:
 
 ```yaml
 variables:

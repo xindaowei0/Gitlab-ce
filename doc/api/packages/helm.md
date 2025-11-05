@@ -12,7 +12,7 @@ title: Helm API
 
 {{< /details >}}
 
-Use this API to interact with [Helm package clients](../../user/packages/helm_repository/_index.md).
+This is the API documentation for [Helm](../../user/packages/helm_repository/_index.md).
 
 {{< alert type="warning" >}}
 
@@ -21,6 +21,9 @@ and [`helm-push`](https://github.com/chartmuseum/helm-push/#readme),
 and is generally not meant for manual consumption.
 
 {{< /alert >}}
+
+For instructions on how to upload and install Helm packages from the GitLab
+package registry, see the [Helm registry documentation](../../user/packages/helm_repository/_index.md).
 
 {{< alert type="note" >}}
 
@@ -31,14 +34,6 @@ for details on which headers and token types are supported. Undocumented authent
 {{< /alert >}}
 
 ## Download a chart index
-
-{{< alert type="note" >}}
-
-To ensure consistent chart download URLs, the `contextPath` field in `index.yaml` responses
-always uses the numeric project ID, whether you access the API with the project ID or the
-full project path.
-
-{{< /alert >}}
 
 Download a chart index:
 

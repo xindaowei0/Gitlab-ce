@@ -1,7 +1,7 @@
-query ciConfigVariables($fullPath: ID!, $ref: String!, $failOnCacheMiss: Boolean = false) {
+query ciConfigVariables($fullPath: ID!, $ref: String!) {
   project(fullPath: $fullPath) {
     id
-    ciConfigVariables(ref: $ref, failOnCacheMiss: $failOnCacheMiss) {
+    ciConfigVariables(ref: $ref) {
       description
       key
       value

@@ -128,6 +128,7 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
     it 'returns default work item type by base type without calling importer' do
       expect(Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter).not_to receive(:upsert_types).and_call_original
       expect(Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter).not_to receive(:upsert_widgets)
+      expect(Gitlab::DatabaseImporters::WorkItems::HierarchyRestrictionsImporter).not_to receive(:upsert_restrictions)
 
       is_expected.to eq(default_issue_type)
     end
@@ -276,10 +277,19 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
 
   describe '.allowed_group_level_types' do
     let_it_be(:group) { create(:group) }
+    let_it_be(:non_ee_types) { described_class.base_types.keys.excluding('epic') }
 
     subject { described_class.allowed_group_level_types(group) }
 
-    it { is_expected.to be_empty }
+    it { is_expected.to include(*non_ee_types) }
+
+    context 'when create_group_level_work_items feature flag is disabled' do
+      before do
+        stub_feature_flags(create_group_level_work_items: false)
+      end
+
+      it { is_expected.to be_empty }
+    end
   end
 
   describe '#supported_conversion_types' do

@@ -1,5 +1,6 @@
 <script>
 import { s__ } from '~/locale';
+
 import CiCards from './ci_cards.vue';
 import CiTemplates from './ci_templates.vue';
 

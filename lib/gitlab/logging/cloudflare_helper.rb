@@ -3,8 +3,8 @@
 module Gitlab
   module Logging
     module CloudflareHelper
-      CLOUDFLARE_CUSTOM_HEADERS = { 'Cf-Request-Id' => :cf_request_id,
-                                    'Cf-IPCountry' => :cf_ipcountry }.freeze
+      CLOUDFLARE_CUSTOM_HEADERS = { 'Cf-Ray' => :cf_ray, 'Cf-Request-Id' => :cf_request_id,
+                                    'Cf-IPCountry' => :cf_ipcountry, 'Cf-Worker' => :cf_worker }.freeze
 
       def store_cloudflare_headers!(payload, request)
         CLOUDFLARE_CUSTOM_HEADERS.each do |header, value|

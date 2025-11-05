@@ -54,10 +54,6 @@ import {
   TOKEN_TITLE_SUBSCRIBED,
   TOKEN_TYPE_SEARCH_WITHIN,
   TOKEN_TITLE_SEARCH_WITHIN,
-  TOKEN_TITLE_MERGED_BEFORE,
-  TOKEN_TYPE_MERGED_BEFORE,
-  TOKEN_TITLE_MERGED_AFTER,
-  TOKEN_TYPE_MERGED_AFTER,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   convertToApiParams,
@@ -80,6 +76,7 @@ import {
 } from '~/issues/list/constants';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import MergeRequestReviewers from '~/issuable/components/merge_request_reviewers.vue';
+import IssuableByEmail from '~/issuable/components/issuable_by_email.vue';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import issuableEventHub from '~/issues/list/eventhub';
 import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
@@ -123,6 +120,7 @@ export default {
     ApprovalCount,
     EmptyState,
     IssuableMilestone,
+    IssuableByEmail,
     DiscussionsBadge,
     NewResourceDropdown: () =>
       import('~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue'),
@@ -146,6 +144,7 @@ export default {
     environmentNamesPath: { default: '' },
     mergeTrainsPath: { default: undefined },
     defaultBranch: { default: '' },
+    initialEmail: { default: '' },
     getMergeRequestsQuery: { default: undefined },
     getMergeRequestsCountsQuery: { default: undefined },
     getMergeRequestsApprovalsQuery: { default: undefined },
@@ -440,20 +439,6 @@ export default {
           multiselect: false,
           unique: true,
           environmentsEndpoint: this.environmentNamesPath,
-        },
-        this.state === STATUS_MERGED && {
-          type: TOKEN_TYPE_MERGED_BEFORE,
-          title: TOKEN_TITLE_MERGED_BEFORE,
-          icon: 'clock',
-          token: DateToken,
-          operators: OPERATORS_IS,
-        },
-        this.state === STATUS_MERGED && {
-          type: TOKEN_TYPE_MERGED_AFTER,
-          title: TOKEN_TITLE_MERGED_AFTER,
-          icon: 'clock',
-          token: DateToken,
-          operators: OPERATORS_IS,
         },
         {
           type: TOKEN_TYPE_DEPLOYED_BEFORE,
@@ -968,5 +953,11 @@ export default {
       </template>
     </issuable-list>
     <empty-state v-else :has-merge-requests="false" />
+    <issuable-by-email
+      v-if="initialEmail"
+      class="gl-pb-7 gl-pt-5 gl-text-center"
+      data-track-action="click_email_issue_project_issues_empty_merge_request_page"
+      data-track-label="email_issue_project_merge_request_empty_list"
+    />
   </div>
 </template>

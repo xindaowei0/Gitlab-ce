@@ -2,13 +2,13 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { createAlert, VARIANT_SUCCESS } from '~/alert';
 
 import AdminNewRunnerApp from '~/ci/runner/admin_new_runner/admin_new_runner_app.vue';
-import { saveAlertToLocalStorage } from '~/lib/utils/local_storage_alert';
+import { saveAlertToLocalStorage } from '~/ci/runner/local_storage_alert/save_alert_to_local_storage';
 import { INSTANCE_TYPE } from '~/ci/runner/constants';
 import RunnerCreateForm from '~/ci/runner/components/runner_create_form.vue';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { runnerCreateResult } from '../mock_data';
 
-jest.mock('~/lib/utils/local_storage_alert');
+jest.mock('~/ci/runner/local_storage_alert/save_alert_to_local_storage');
 jest.mock('~/alert');
 jest.mock('~/lib/utils/url_utility', () => ({
   ...jest.requireActual('~/lib/utils/url_utility'),
@@ -23,11 +23,7 @@ describe('AdminNewRunnerApp', () => {
   const findRunnerCreateForm = () => wrapper.findComponent(RunnerCreateForm);
 
   const createComponent = () => {
-    wrapper = shallowMountExtended(AdminNewRunnerApp, {
-      propsData: {
-        runnersPath: 'example/path',
-      },
-    });
+    wrapper = shallowMountExtended(AdminNewRunnerApp);
   };
 
   beforeEach(() => {

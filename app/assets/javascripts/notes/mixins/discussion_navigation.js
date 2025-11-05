@@ -1,6 +1,5 @@
 import { mapActions, mapState } from 'pinia';
-import { contentTop } from '~/lib/utils/common_utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement, contentTop } from '~/lib/utils/common_utils';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { useNotes } from '~/notes/store/legacy_notes';
 
@@ -18,12 +17,6 @@ function getAllDiscussionElements() {
 }
 
 function hasReachedPageEnd() {
-  const panel = document.querySelector('.js-static-panel-inner');
-
-  if (panel) {
-    return panel.scrollHeight <= Math.ceil(panel.scrollTop + panel.clientHeight);
-  }
-
   return document.body.scrollHeight <= Math.ceil(window.scrollY + window.innerHeight);
 }
 

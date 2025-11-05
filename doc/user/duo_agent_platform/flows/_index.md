@@ -11,14 +11,9 @@ title: Flows
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLM: Anthropic [Claude Sonnet 4](https://www.anthropic.com/claude/sonnet)
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -40,7 +35,7 @@ Flows are available in IDEs and the GitLab UI.
 
 - In the UI, they run directly in GitLab CI/CD,
   helping you automate common development tasks without the need to leave your browser.
-- In IDEs, flows are available in VS Code, Visual Studio, and JetBrains.
+- In IDEs, flows are available in VS Code and JetBrains.
 
 ## Available flows
 
@@ -49,12 +44,12 @@ The following flows are available:
 - [Fix your CI/CD pipeline](fix_pipeline.md).
 - [Convert a Jenkinsfile to `.gitlab-ci.yml` file](convert_to_gitlab_ci.md).
 - [Convert an issue to a merge request](issue_to_mr.md).
-- Work with any aspect of [software development](software_development.md). In this flow,
+- A flow for any aspect of [software development](software_development.md). In this flow,
   you describe your needs and GitLab Duo understands your repository, the codebase,
   and its structure.
 
 For more focused pieces of work, like understanding selected code,
-use [GitLab Duo Chat (Agentic)](../../gitlab_duo_chat/agentic_chat.md).
+use [GitLab Duo Agentic Chat](../../gitlab_duo_chat/agentic_chat.md).
 
 ## Turn on flows
 
@@ -64,7 +59,7 @@ To turn flows on or off, use [the GitLab Duo settings](../../gitlab_duo/turn_on_
 
 To view flows that are running for your project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Automate** > **Sessions**.
 
 ## View flow history in the IDEs
