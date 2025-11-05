@@ -38,6 +38,14 @@ module API
             job.project.ci_outbound_job_token_scope_enabled?
           end
         end
+
+        def presented
+          if ::Feature.enabled?(:fix_jobs_api_gitaly_n_plus_1, ::Project.actor_from_id(object.project_id))
+            object.commit # prevent gitaly N+1
+          end
+
+          super
+        end
       end
     end
   end
