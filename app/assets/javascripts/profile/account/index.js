@@ -5,16 +5,12 @@ import { parseBoolean } from '~/lib/utils/common_utils';
 import DeleteAccountModal from './components/delete_account_modal.vue';
 import UpdateUsername from './components/update_username.vue';
 
-Vue.use(Translate);
+export default () => {
+  Vue.use(Translate);
 
-const initUpdateUsername = () => {
   const updateUsernameElement = document.getElementById('update-username');
-
-  if (!updateUsernameElement) {
-    return false;
-  }
-
-  return new Vue({
+  // eslint-disable-next-line no-new
+  new Vue({
     el: updateUsernameElement,
     components: {
       UpdateUsername,
@@ -25,16 +21,9 @@ const initUpdateUsername = () => {
       });
     },
   });
-};
 
-const initDeleteAccountModal = () => {
   const deleteAccountButton = document.getElementById('delete-account-button');
   const deleteAccountModalEl = document.getElementById('delete-account-modal');
-
-  if (!deleteAccountButton || !deleteAccountModalEl) {
-    return false;
-  }
-
   const { actionUrl, confirmWithPassword, username, delayUserAccountSelfDeletion } =
     deleteAccountModalEl.dataset;
 
@@ -60,9 +49,4 @@ const initDeleteAccountModal = () => {
       });
     },
   });
-};
-
-export default () => {
-  initUpdateUsername();
-  initDeleteAccountModal();
 };

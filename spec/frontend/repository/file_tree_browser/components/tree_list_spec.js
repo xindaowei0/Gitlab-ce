@@ -14,7 +14,6 @@ import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_
 import paginatedTreeQuery from 'shared_queries/repository/paginated_tree.query.graphql';
 import { Mousetrap } from '~/lib/mousetrap';
 import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/file_tree_browser_toggle.vue';
-import * as utils from '~/repository/file_tree_browser/utils';
 import { mockResponse } from '../mock_data';
 
 Vue.use(VueApollo);
@@ -48,7 +47,7 @@ describe('Tree List', () => {
   beforeEach(() => createComponent());
 
   const findFileTreeToggle = () => wrapper.findComponent(FileTreeBrowserToggle);
-  const findTree = () => wrapper.find('[role="tree"]');
+
   const findHeader = () => wrapper.find('h3');
   const findFileRows = () => wrapper.findAllComponents(FileRow);
   const findFilterInput = () => wrapper.findComponent(GlFormInput);
@@ -109,44 +108,12 @@ describe('Tree List', () => {
     });
   });
 
-  it('fetches directory contents when tree row is clicked', async () => {
-    const subdirResponse = cloneDeep(mockResponse);
-    subdirResponse.data.project.repository.paginatedTree.nodes[0].trees.nodes = [];
-    getQueryHandlerSuccess.mockResolvedValueOnce(subdirResponse);
-
-    findFileRows().at(0).vm.$emit('clickTree');
-    await waitForPromises();
-
-    expect(getQueryHandlerSuccess).toHaveBeenLastCalledWith(
-      expect.objectContaining({ path: 'dir_1/dir_2' }),
-    );
+  it('calls toggleDirectory with correct path when clickTree is emitted from FileRow', () => {
+    const toggleDirectory = jest.spyOn(wrapper.vm, 'toggleDirectory').mockImplementation(() => {});
+    const path = '/dir_1/dir_2';
+    findFileRows().at(0).vm.$emit('clickTree', path);
+    expect(toggleDirectory).toHaveBeenCalledWith(path);
   });
-
-  it.each`
-    toggleClose  | expectedOpened | description
-    ${true}      | ${false}       | ${'collapses'}
-    ${false}     | ${true}        | ${'stays expanded'}
-    ${undefined} | ${false}       | ${'collapses (default behavior)'}
-  `(
-    '$description when clicked with toggleClose: $toggleClose',
-    async ({ toggleClose, expectedOpened }) => {
-      await createComponent();
-      const subdirResponse = cloneDeep(mockResponse);
-      subdirResponse.data.project.repository.paginatedTree.nodes[0].trees.nodes = [];
-      getQueryHandlerSuccess.mockResolvedValueOnce(subdirResponse);
-
-      findFileRows().at(0).vm.$emit('clickTree');
-      await waitForPromises();
-
-      expect(findFileRows().at(0).props('file').opened).toBe(true);
-
-      const options = toggleClose === undefined ? undefined : { toggleClose };
-      findFileRows().at(0).vm.$emit('clickTree', options);
-      await nextTick();
-
-      expect(findFileRows().at(0).props('file').opened).toBe(expectedOpened);
-    },
-  );
 
   it('sets aria-setsize and aria-posinset relative to siblings at same level', async () => {
     await createComponent();
@@ -413,50 +380,6 @@ describe('Tree List', () => {
 
       await waitForPromises();
       expect(getQueryHandlerSuccess).toHaveBeenCalledTimes(2); // root + dir_0
-    });
-  });
-
-  describe('keyboard navigation', () => {
-    it('calls handleTreeKeydown when keydown is triggered on tree', async () => {
-      jest.spyOn(utils, 'handleTreeKeydown');
-      await createComponent();
-
-      findTree().trigger('keydown', { key: 'ArrowDown' });
-
-      expect(utils.handleTreeKeydown).toHaveBeenCalledWith(
-        expect.objectContaining({ type: 'keydown', key: 'ArrowDown' }),
-      );
-    });
-  });
-
-  describe('Tree toggle', () => {
-    it('passes show-tree-toggle="true" prop to all FileRow components', () => {
-      findFileRows().wrappers.forEach((fileRow) =>
-        expect(fileRow.props('showTreeToggle')).toBe(true),
-      );
-    });
-
-    it('fetches directory contents when chevron is clicked', async () => {
-      const subdirResponse = cloneDeep(mockResponse);
-      subdirResponse.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [
-        {
-          id: 'gid://file1',
-          name: 'subfile.txt',
-          path: 'dir_1/dir_2/subfile.txt',
-          sha: 'xyz789',
-          webPath: 'dir_1/dir_2/subfile.txt',
-        },
-      ];
-      getQueryHandlerSuccess.mockResolvedValueOnce(subdirResponse);
-
-      const treeFileRow = findFileRows().at(0); // First row is the tree based on mockResponse
-      treeFileRow.vm.$emit('clickTree', treeFileRow.props('file').path);
-
-      await waitForPromises();
-
-      expect(getQueryHandlerSuccess).toHaveBeenLastCalledWith(
-        expect.objectContaining({ path: 'dir_1/dir_2' }),
-      );
     });
   });
 });

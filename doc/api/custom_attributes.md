@@ -12,11 +12,10 @@ title: Custom Attributes API
 
 {{< /details >}}
 
-Use this API to manage custom attributes for users, groups, and projects.
+Every API call to custom attributes must be authenticated as administrator.
 
-Prerequisites:
-
-- You must be an administrator for the instance.
+Custom attributes are currently available on users, groups, and projects,
+which is referred to as "resource" in this documentation.
 
 ## List custom attributes
 

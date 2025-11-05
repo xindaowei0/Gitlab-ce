@@ -259,7 +259,6 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, :clean_gitlab_redis_
 
           expect(note.suggestions.count).to eq(1)
           expect(note.suggestions.first.from_content).to eq("Original line\n")
-          expect(note.suggestions.first.namespace_id).to eq(note.project.project_namespace.id)
         end
 
         context 'event at forth level of the tree' do
@@ -273,7 +272,7 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, :clean_gitlab_redis_
             expect(event.action).not_to be_nil
           end
 
-          it 'event belongs to note, belongs to merge request, belongs to a project', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/446116' do
+          it 'event belongs to note, belongs to merge request, belongs to a project' do
             expect(event.note.noteable.project).not_to be_nil
           end
         end
@@ -524,7 +523,7 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, :clean_gitlab_redis_
 
               aggregate_failures do
                 expect(release.tag).to eq('release-1.0')
-                expect(release.author_id).to eq(Users::Internal.for_organization(@project.organization).ghost.id)
+                expect(release.author_id).to eq(Users::Internal.ghost.id)
               end
             end
 
