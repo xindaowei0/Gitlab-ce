@@ -102,7 +102,7 @@ module RapidDiffs
     end
 
     def render_empty_state
-      response.stream.write render ::RapidDiffs::EmptyStateComponent.new, layout: false
+      response.stream.write render ::RapidDiffs::EmptyStateComponent.new
     end
 
     def sorted?

@@ -121,13 +121,13 @@ tests = [
 
   {
     explanation: 'Migration should map to its non-timestamped spec',
-    changed_file: 'db/migrate/20251020001530_cleanup_duplicate_work_item_type_custom_lifecycles.rb',
-    expected: ['spec/migrations/cleanup_duplicate_work_item_type_custom_lifecycles_spec.rb']
+    changed_file: 'db/migrate/20240228144013_migrate_custom_permissions.rb',
+    expected: ['spec/migrations/migrate_custom_permissions_spec.rb']
   },
   {
     explanation: 'Migration should map to its timestamped spec',
-    changed_file: 'db/post_migrate/20251027104235_queue_backfill_missing_namespace_details.rb',
-    expected: ['spec/migrations/20251027104235_queue_backfill_missing_namespace_details_spec.rb']
+    changed_file: 'db/post_migrate/20241118124301_requeue_backfill_security_policies.rb',
+    expected: ['spec/migrations/20241118124301_requeue_backfill_security_policies_spec.rb']
   },
   {
     explanation: 'FOSS views should map to respective spec',
@@ -403,6 +403,11 @@ tests = [
     ]
   },
   {
+    explanation: 'Map FOSS GraphQL resolvers to request specs',
+    changed_file: 'app/graphql/resolvers/abuse_report_labels_resolver.rb',
+    expected: ['spec/requests/api/graphql/abuse_report_labels_spec.rb']
+  },
+  {
     explanation: 'Map FOSS GraphQL resolvers to request query specs',
     changed_file: 'app/graphql/resolvers/achievements/user_achievements_resolver.rb',
     expected: ['spec/requests/api/graphql/achievements/user_achievements_query_spec.rb']
@@ -411,6 +416,11 @@ tests = [
     explanation: 'Map EE GraphQL resolvers to request specs',
     changed_file: 'ee/app/graphql/resolvers/geo/registries_resolver.rb',
     expected: ['ee/spec/requests/api/graphql/geo/registries_spec.rb']
+  },
+  {
+    explanation: 'Map FOSS GraphQL mutations to request specs',
+    changed_file: 'app/graphql/mutations/admin/abuse_report_labels/create.rb',
+    expected: ['spec/requests/api/graphql/mutations/admin/abuse_report_labels/create_spec.rb']
   },
   {
     explanation: 'Map EE GraphQL mutations to request specs',

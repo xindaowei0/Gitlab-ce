@@ -1,11 +1,8 @@
-import { contentTop } from './common_utils';
-import { getScrollingElement } from './scroll_utils';
+import { contentTop, findParentPanelScrollingEl } from './common_utils';
 
 /**
- * Watches for change in size of a container element
- * (e.g. lazy-loaded images or paginated notes)
+ * Watches for change in size of a container element (e.g. for lazy-loaded images)
  * and scrolls the target note to the top of the content area.
- *
  * Stops watching if the target element is scrolled out of viewport
  *
  * @param {Object} options
@@ -20,30 +17,49 @@ export function scrollToTargetOnResize({
 } = {}) {
   if (!targetId) return null;
 
-  const containerEl = document.querySelector(container);
-  const scrollingElement = getScrollingElement(containerEl);
-
   let targetElement = null;
   let targetTop = 0;
   let currentScrollPosition = 0;
   let userScrollOffset = 0;
 
+  let hasCheckedForPanel = false;
+  let scrollingElement;
+
   // start listening to scroll after the first keepTargetAtTop call
   let scrollListenerEnabled = false;
   let intersectionObserver = null;
 
-  let { scrollHeight } = scrollingElement;
+  const containerEl = document.querySelector(container);
+
+  function getScrollingElement() {
+    const projectStudioEnabled = window.gon?.features?.projectStudioEnabled;
+
+    if (projectStudioEnabled && hasCheckedForPanel) {
+      return scrollingElement;
+    }
+
+    if (projectStudioEnabled && targetElement) {
+      scrollingElement = findParentPanelScrollingEl(targetElement) || document.scrollingElement;
+      hasCheckedForPanel = true;
+    } else {
+      scrollingElement = document.scrollingElement;
+    }
+
+    return scrollingElement;
+  }
+
+  let { scrollHeight } = getScrollingElement();
 
   const ro = new ResizeObserver((entries) => {
     entries.forEach(() => {
-      scrollHeight = scrollingElement.scrollHeight;
+      scrollHeight = getScrollingElement().scrollHeight;
       // eslint-disable-next-line no-use-before-define
       keepTargetAtTop();
     });
   });
 
   function handleScroll() {
-    const diff = scrollingElement.scrollHeight - scrollHeight;
+    const diff = getScrollingElement().scrollHeight - scrollHeight;
     if (Math.abs(diff) > 100) {
       return;
     }
@@ -53,11 +69,11 @@ export function scrollToTargetOnResize({
   }
 
   function addScrollListener() {
-    scrollingElement.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
   }
 
   function removeScrollListener() {
-    scrollingElement.removeEventListener('scroll', handleScroll);
+    window.removeEventListener('scroll', handleScroll);
   }
 
   function setupIntersectionObserver() {
@@ -75,24 +91,23 @@ export function scrollToTargetOnResize({
   }
 
   function keepTargetAtTop() {
-    // once the user has selected or focused on an element, skip auto-scrolling for them
     if (document.activeElement !== document.body) return;
 
     targetElement = document.getElementById(targetId);
 
-    // skip if the element hasn't loaded yet
     if (!targetElement) return;
 
     const anchorTop = targetElement.getBoundingClientRect().top;
+    const scroller = getScrollingElement();
 
-    currentScrollPosition = scrollingElement.scrollTop;
+    currentScrollPosition = scroller.scrollTop;
 
     // Add scrollPosition as getBoundingClientRect is relative to viewport
     // Add the accumulated scroll offset to maintain relative position
     // subtract contentTop so it goes below sticky headers, rather than top of viewport
     targetTop = anchorTop + currentScrollPosition - userScrollOffset - contentTop();
 
-    scrollingElement.scrollTo({ top: targetTop, behavior: 'instant' });
+    scroller.scrollTo({ top: targetTop, behavior: 'instant' });
 
     if (!scrollListenerEnabled) {
       addScrollListener();
