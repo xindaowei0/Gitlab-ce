@@ -142,6 +142,15 @@ module Gitlab
     ORGANIZATION_PATH_REGEX_STR = '[a-zA-Z0-9_][a-zA-Z0-9_\-]' + "{0,#{Namespace::URL_MAX_LENGTH - 1}}"
     ORGANIZATION_PATH_FORMAT_REGEX = /(?:#{ORGANIZATION_PATH_REGEX_STR})/
 
+    OCI_TAG_REGEX = /[a-zA-Z0-9_][a-zA-Z0-9._-]{0,127}/
+    OCI_DIGEST_REGEX = /sha256:[a-f0-9]{64}/
+
+    # https://github.com/opencontainers/distribution-spec/blob/main/spec.md#pulling-manifests
+    OCI_TAG_OR_DIGEST_REGEX = /#{OCI_TAG_REGEX.source}|#{OCI_DIGEST_REGEX.source}/
+
+    # https://github.com/opencontainers/distribution-spec/blob/main/spec.md#pulling-blobs
+    OCI_BLOB_DIGEST_REGEX = /#{OCI_DIGEST_REGEX.source}|[a-zA-Z0-9][a-zA-Z0-9+.-]*:[a-zA-Z0-9]+/
+
     def organization_route_regex
       @organization_route_regex ||= begin
         illegal_words = Regexp.new(Regexp.union(ILLEGAL_ORGANIZATION_PATH_WORDS).source, Regexp::IGNORECASE)
