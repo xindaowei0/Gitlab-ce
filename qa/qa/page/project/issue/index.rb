@@ -10,10 +10,6 @@ module QA
             element 'issuable-search-container'
           end
 
-          view 'app/assets/javascripts/work_items/components/work_item_list_actions.vue' do
-            element 'work-items-list-more-actions-dropdown'
-          end
-
           view 'app/assets/javascripts/issuable/components/issue_assignees.vue' do
             element 'assignee-link'
             element 'avatar-counter-content'
@@ -31,6 +27,10 @@ module QA
 
           view 'app/assets/javascripts/issues/list/components/issues_list_app.vue' do
             element 'issues-list-more-actions-dropdown'
+          end
+
+          view 'app/assets/javascripts/issues/list/components/empty_state_without_any_issues.vue' do
+            element 'import-issues-dropdown'
           end
 
           view 'app/assets/javascripts/vue_shared/issuable/list/components/issuable_tabs.vue' do
@@ -52,17 +52,8 @@ module QA
               # When we no longer use tabs for open/closed/all lists
               click_element('clear-icon')
               click_element('filtered-search-token-segment')
-
-              if has_button?('State')
-                click_button('State')
-                within('.gl-filtered-search-suggestion-list') do
-                  click_button('Closed')
-                end
-              else
-                click_link('State')
-                click_link('Closed')
-              end
-
+              click_link('State')
+              click_link('Closed')
               click_element('search-button')
             end
           end
@@ -79,6 +70,12 @@ module QA
             click_element('import-from-jira-link')
           end
 
+          def click_import_issues_dropdown
+            # When there are no issues, the image that loads causes the buttons to jump
+            has_loaded_all_images?
+            click_element('import-issues-dropdown')
+          end
+
           def click_issues_list_more_actions_dropdown
             click_element('issues-list-more-actions-dropdown')
           end
@@ -88,12 +85,7 @@ module QA
           end
 
           def go_to_jira_import_form
-            unless has_element?('import-from-jira-link', wait: 0)
-              within_element('work-item-router-view') do
-                click_element('work-items-list-more-actions-dropdown')
-              end
-            end
-
+            click_import_issues_dropdown
             click_import_from_jira_link
           end
 

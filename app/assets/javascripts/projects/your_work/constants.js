@@ -103,7 +103,7 @@ export const INACTIVE_TAB = {
   text: __('Inactive'),
   value: 'inactive',
   query: projectsQuery,
-  variables: { active: false, membership: true },
+  variables: { archived: 'ONLY', membership: true },
   queryPath: 'projects',
   countsQueryPath: 'inactive',
   emptyStateComponentProps: {

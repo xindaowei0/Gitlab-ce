@@ -385,6 +385,11 @@
     - !reference [.default-utils-before_script, before_script]
     - !reference [.buildx-setup, before_script]
 
+.use-kube-context:
+  before_script:
+    - export KUBE_CONTEXT="${CI_PROJECT_NAMESPACE}/gitlab:review-apps"
+    - kubectl config use-context ${KUBE_CONTEXT}
+
 .fast-no-clone-job:
   variables:
     GIT_STRATEGY: none  # We will download the required files for the job from the API
@@ -451,11 +456,11 @@
 .fe-island-node-modules-cache: &fe-island-node-modules-cache
   key:
     files:
-      - ee/frontend_islands/yarn.lock
-      - ee/frontend_islands/**/package.json
+      - ee/frontend_islands/apps/duo_next/yarn.lock
+      - ee/frontend_islands/apps/duo_next/package.json
     prefix: fe-island-node-modules-${BUILD_OS}-${OS_VERSION}-${NODE_ENV}-node-${NODE_VERSION}
   paths:
-    - ee/frontend_islands/node_modules/
+    - ee/frontend_islands/apps/duo_next/node_modules/
   policy: pull
 
 .assets-cache: &assets-cache
@@ -551,7 +556,6 @@
     - !reference [.ruby-gems-cache]
     - *node-modules-cache
     - *rubocop-cache
-    - *fe-island-node-modules-cache
 
 .rubocop-job-cache:
   cache:

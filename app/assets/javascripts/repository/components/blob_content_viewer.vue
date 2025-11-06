@@ -122,11 +122,7 @@ export default {
     },
   },
   provide() {
-    return {
-      blobHash: uniqueId(),
-      currentRef: computed(() => this.currentRef),
-      fileType: computed(() => this.viewer.fileType),
-    };
+    return { blobHash: uniqueId(), currentRef: computed(() => this.currentRef) };
   },
   props: {
     path: {
@@ -379,7 +375,6 @@ export default {
       this.forkTarget = target;
     },
     onCopy() {
-      // eslint-disable-next-line no-restricted-properties
       navigator.clipboard.writeText(this.blobInfo.rawTextBlob);
     },
     handleToggleBlame() {
