@@ -4527,22 +4527,6 @@ RETURN NEW;
 END
 $$;
 
-CREATE FUNCTION trigger_f7464057d53e() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."organization_id" IS NULL THEN
-  SELECT "organization_id"
-  INTO NEW."organization_id"
-  FROM "users"
-  WHERE "users"."id" = NEW."reporter_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
 CREATE FUNCTION trigger_fac444e0cae6() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -9924,7 +9908,6 @@ CREATE TABLE abuse_reports (
     user_id_convert_to_bigint bigint,
     organization_id bigint,
     CONSTRAINT abuse_reports_links_to_spam_length_check CHECK ((cardinality(links_to_spam) <= 20)),
-    CONSTRAINT check_1e642c5f94 CHECK ((organization_id IS NOT NULL)),
     CONSTRAINT check_4b0a5120e0 CHECK ((char_length(screenshot) <= 255)),
     CONSTRAINT check_ab1260fa6c CHECK ((char_length(reported_from_url) <= 512)),
     CONSTRAINT check_f3c0947a2d CHECK ((char_length(mitigation_steps) <= 1000)),
@@ -13910,7 +13893,7 @@ CREATE TABLE ci_instance_variables (
     description text,
     CONSTRAINT check_07a45a5bcb CHECK ((char_length(encrypted_value_iv) <= 255)),
     CONSTRAINT check_5aede12208 CHECK ((char_length(key) <= 255)),
-    CONSTRAINT check_956afd70f2 CHECK ((((variable_type = 2) AND (char_length(encrypted_value) <= 67800)) OR (char_length(encrypted_value) <= 13579))),
+    CONSTRAINT check_956afd70f1 CHECK ((char_length(encrypted_value) <= 13579)),
     CONSTRAINT check_a0a9762afa CHECK ((char_length(description) <= 255))
 );
 
@@ -21125,7 +21108,6 @@ CREATE TABLE oauth_applications (
     expire_access_tokens boolean DEFAULT false NOT NULL,
     ropc_enabled boolean DEFAULT true NOT NULL,
     dynamic boolean DEFAULT false NOT NULL,
-    organization_id bigint,
     CONSTRAINT check_75750847b8 CHECK ((char_length(scopes) <= 2048))
 );
 
@@ -25875,23 +25857,6 @@ CREATE SEQUENCE secret_rotation_infos_id_seq
 
 ALTER SEQUENCE secret_rotation_infos_id_seq OWNED BY secret_rotation_infos.id;
 
-CREATE TABLE secrets_management_recovery_keys (
-    id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    active boolean DEFAULT false NOT NULL,
-    key jsonb NOT NULL
-);
-
-CREATE SEQUENCE secrets_management_recovery_keys_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE secrets_management_recovery_keys_id_seq OWNED BY secrets_management_recovery_keys.id;
-
 CREATE TABLE security_attributes (
     id bigint NOT NULL,
     namespace_id bigint NOT NULL,
@@ -27404,8 +27369,7 @@ CREATE TABLE todos (
     resolved_by_action smallint,
     note_id bigint,
     snoozed_until timestamp with time zone,
-    organization_id bigint,
-    CONSTRAINT check_3c13ed1c7a CHECK ((num_nonnulls(group_id, organization_id, project_id) = 1))
+    organization_id bigint
 );
 
 CREATE SEQUENCE todos_id_seq
@@ -31914,8 +31878,6 @@ ALTER TABLE ONLY scim_oauth_access_tokens ALTER COLUMN id SET DEFAULT nextval('s
 
 ALTER TABLE ONLY secret_rotation_infos ALTER COLUMN id SET DEFAULT nextval('secret_rotation_infos_id_seq'::regclass);
 
-ALTER TABLE ONLY secrets_management_recovery_keys ALTER COLUMN id SET DEFAULT nextval('secrets_management_recovery_keys_id_seq'::regclass);
-
 ALTER TABLE ONLY security_attributes ALTER COLUMN id SET DEFAULT nextval('security_attributes_id_seq'::regclass);
 
 ALTER TABLE ONLY security_categories ALTER COLUMN id SET DEFAULT nextval('security_categories_id_seq'::regclass);
@@ -33619,6 +33581,9 @@ ALTER TABLE vulnerability_scanners
 
 ALTER TABLE push_event_payloads
     ADD CONSTRAINT check_37c617d07d CHECK ((project_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE todos
+    ADD CONSTRAINT check_3c13ed1c7a CHECK ((num_nonnulls(group_id, organization_id, project_id) = 1)) NOT VALID;
 
 ALTER TABLE diff_note_positions
     ADD CONSTRAINT check_4c86140f48 CHECK ((namespace_id IS NOT NULL)) NOT VALID;
@@ -35473,9 +35438,6 @@ ALTER TABLE ONLY secret_detection_token_statuses
 
 ALTER TABLE ONLY secret_rotation_infos
     ADD CONSTRAINT secret_rotation_infos_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY secrets_management_recovery_keys
-    ADD CONSTRAINT secrets_management_recovery_keys_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY security_attributes
     ADD CONSTRAINT security_attributes_pkey PRIMARY KEY (id);
@@ -38486,8 +38448,6 @@ CREATE INDEX idx_oauth_access_grants_on_organization_id ON oauth_access_grants U
 
 CREATE INDEX idx_oauth_access_tokens_on_organization_id ON oauth_access_tokens USING btree (organization_id);
 
-CREATE INDEX idx_oauth_applications_organization_id ON oauth_applications USING btree (organization_id);
-
 CREATE INDEX idx_oauth_device_grants_on_organization_id ON oauth_device_grants USING btree (organization_id);
 
 CREATE INDEX idx_oauth_openid_requests_on_organization_id ON oauth_openid_requests USING btree (organization_id);
@@ -38705,8 +38665,6 @@ CREATE INDEX idx_sec_inv_filters_traversals_unarchived_proj_severities_sort ON s
 CREATE INDEX idx_secret_detect_token_on_project_id ON secret_detection_token_statuses USING btree (project_id);
 
 CREATE UNIQUE INDEX idx_secret_rotation_infos_project_secret ON secret_rotation_infos USING btree (project_id, secret_name, secret_metadata_version);
-
-CREATE UNIQUE INDEX idx_secrets_management_recovery_keys_on_active_true ON secrets_management_recovery_keys USING btree (active) WHERE active;
 
 CREATE INDEX idx_security_finding_token_on_created_at ON security_finding_token_statuses USING btree (created_at);
 
@@ -47948,8 +47906,6 @@ CREATE TRIGGER trigger_f6c61cdddf31 BEFORE INSERT OR UPDATE ON ml_model_metadata
 
 CREATE TRIGGER trigger_f6f59d8216b3 BEFORE INSERT OR UPDATE ON protected_environment_deploy_access_levels FOR EACH ROW EXECUTE FUNCTION trigger_f6f59d8216b3();
 
-CREATE TRIGGER trigger_f7464057d53e BEFORE INSERT OR UPDATE ON abuse_reports FOR EACH ROW EXECUTE FUNCTION trigger_f7464057d53e();
-
 CREATE TRIGGER trigger_fac444e0cae6 BEFORE INSERT OR UPDATE ON design_management_designs_versions FOR EACH ROW EXECUTE FUNCTION trigger_fac444e0cae6();
 
 CREATE TRIGGER trigger_fbd42ed69453 BEFORE INSERT OR UPDATE ON external_status_checks_protected_branches FOR EACH ROW EXECUTE FUNCTION trigger_fbd42ed69453();
@@ -50305,9 +50261,6 @@ ALTER TABLE ONLY ml_candidate_metrics
 
 ALTER TABLE ONLY web_hooks
     ADD CONSTRAINT fk_e295b26646 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE NOT VALID;
-
-ALTER TABLE ONLY oauth_applications
-    ADD CONSTRAINT fk_e2fdb31d70 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY approval_merge_request_rules
     ADD CONSTRAINT fk_e33a9aaf67 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;

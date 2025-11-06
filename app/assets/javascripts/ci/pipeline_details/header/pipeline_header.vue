@@ -11,8 +11,7 @@ import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import { FIX_PIPELINE_AGENT_PRIVILEGES } from '~/duo_agent_platform/constants';
-import { setFaviconOverlay, resetFavicon } from '~/lib/utils/favicon';
+import { AGENT_PRIVILEGES } from '~/duo_agent_platform/constants';
 import { LOAD_FAILURE, POST_FAILURE, DELETE_FAILURE, DEFAULT } from '../constants';
 import cancelPipelineMutation from '../graphql/mutations/cancel_pipeline.mutation.graphql';
 import deletePipelineMutation from '../graphql/mutations/delete_pipeline.mutation.graphql';
@@ -82,9 +81,6 @@ export default {
         };
       },
       update(data) {
-        const newFavicon = data?.project?.pipeline?.detailedStatus?.favicon;
-        this.setFavicon(newFavicon);
-
         return data.project.pipeline;
       },
       result({ data }) {
@@ -146,7 +142,6 @@ export default {
       isRetrying: false,
       isDeleting: false,
       isSubscribed: false,
-      favicon: null,
     };
   },
   computed: {
@@ -291,16 +286,7 @@ export default {
       ];
     },
   },
-  beforeDestroy() {
-    resetFavicon();
-  },
   methods: {
-    setFavicon(newFavicon) {
-      if (newFavicon && this.favicon !== newFavicon) {
-        setFaviconOverlay(newFavicon);
-        this.favicon = newFavicon;
-      }
-    },
     reportFailure(errorType, errorMessages = []) {
       this.failureType = errorType;
       this.failureMessages = errorMessages;
@@ -367,7 +353,12 @@ export default {
       }
     },
   },
-  FIX_PIPELINE_AGENT_PRIVILEGES,
+  AGENT_PRIVILEGES: [
+    AGENT_PRIVILEGES.READ_WRITE_FILES,
+    AGENT_PRIVILEGES.READ_ONLY_GITLAB,
+    AGENT_PRIVILEGES.READ_WRITE_GITLAB,
+    AGENT_PRIVILEGES.USE_GIT,
+  ],
 };
 </script>
 
@@ -500,7 +491,7 @@ export default {
           :goal="pipelinePath"
           size="medium"
           :source-branch="sourceBranch"
-          :agent-privileges="$options.FIX_PIPELINE_AGENT_PRIVILEGES"
+          :agent-privileges="$options.AGENT_PRIVILEGES"
           :additional-context="getAdditionalContext"
         >
           {{ __('Fix pipeline with Duo') }}
