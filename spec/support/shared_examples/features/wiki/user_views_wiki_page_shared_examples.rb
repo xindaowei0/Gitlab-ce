@@ -95,7 +95,6 @@ RSpec.shared_examples 'User views a wiki page' do
   context 'when a page does not have history' do
     before do
       visit(wiki_page_path(wiki, wiki_page))
-      click_button('Toggle sidebar') if Users::ProjectStudio.enabled_for_user?(user)
     end
 
     it 'shows all the pages' do
@@ -225,8 +224,6 @@ RSpec.shared_examples 'User views a wiki page' do
     it 'preserves the special characters' do
       visit(wiki_page_path(wiki, wiki_page))
 
-      click_button('Toggle sidebar') if Users::ProjectStudio.enabled_for_user?(user)
-
       expect(page).to have_css('[data-testid="page-heading"]', text: title)
       expect(page).to have_css('.wiki-pages li', text: title)
     end
@@ -266,8 +263,6 @@ RSpec.shared_examples 'User views a wiki page' do
 
     it 'displays the table of contents for the page' do
       visit(wiki_page_path(wiki, wiki_page))
-
-      click_button('Toggle sidebar') if Users::ProjectStudio.enabled_for_user?(user)
 
       within '.js-wiki-toc' do
         expect(page).to have_content('On this page')
