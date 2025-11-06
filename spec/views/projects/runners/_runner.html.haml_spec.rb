@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'projects/runners/runner.html.haml', feature_category: :runner_core do
+RSpec.describe 'projects/runners/runner.html.haml', feature_category: :runner do
   describe 'render' do
     subject(:render_runner) do
       render 'projects/runners/runner', runner: runner, current_user: user

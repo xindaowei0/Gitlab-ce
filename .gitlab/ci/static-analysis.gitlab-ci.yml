@@ -30,7 +30,6 @@ static-analysis:
     SETUP_DB: "true"
   script:
     - yarn_install_script
-    - scripts/install_frontend_islands
     - fail_on_warnings scripts/static-analysis
 
 static-verification-with-database:
@@ -66,8 +65,7 @@ generate-apollo-graphql-schema:
   extends:
     - .static-analysis-base
   needs:
-    - job: generate-apollo-graphql-schema
-      optional: true
+    - generate-apollo-graphql-schema
     - job: compile-fe-island
       optional: true
   variables:

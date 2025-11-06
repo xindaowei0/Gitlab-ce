@@ -4,7 +4,7 @@ module Gitlab
   module BackgroundMigration
     class RecalculateShardingKeyIdForOrphanedProjectRunnerManagers < BatchedMigrationJob
       operation_name :recalculate_sharding_key_id_on_project_runner_managers
-      feature_category :runner_core
+      feature_category :runner
 
       class CiRunnerMachine < ::Ci::ApplicationRecord
         self.table_name = :ci_runner_machines
