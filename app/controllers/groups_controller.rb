@@ -26,7 +26,7 @@ class GroupsController < Groups::ApplicationController
   before_action :authorize_remove_group!, only: [:destroy, :restore]
   before_action :authorize_create_group!, only: [:new]
 
-  before_action :group_projects, only: [:activity, :merge_requests]
+  before_action :group_projects, only: [:activity, :issues, :merge_requests]
   before_action :event_filter, only: [:activity]
 
   before_action :user_actions, only: [:show]
@@ -34,7 +34,11 @@ class GroupsController < Groups::ApplicationController
   before_action :check_export_rate_limit!, only: [:export, :download_export]
 
   before_action only: :issues do
+    push_force_frontend_feature_flag(:work_items, group.work_items_feature_flag_enabled?)
+    push_force_frontend_feature_flag(:work_items_beta, group.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, group.work_items_alpha_feature_flag_enabled?)
+    push_frontend_feature_flag(:issues_list_create_modal, group)
+    push_frontend_feature_flag(:issues_list_drawer, group)
   end
 
   skip_cross_project_access_check :index, :new, :create, :edit, :update, :destroy
@@ -172,9 +176,11 @@ class GroupsController < Groups::ApplicationController
         ::Gitlab::Utils.to_boolean(params.permit(:permanently_remove)[:permanently_remove])
 
       # Admin frontend uses this endpoint to force-delete groups
-      return destroy_immediately if Gitlab::CurrentSettings.allow_immediate_namespaces_deletion_for_user?(current_user)
+      if Feature.enabled?(:disallow_immediate_deletion, current_user) && !current_user.can_admin_all_resources?
+        return access_denied!
+      end
 
-      return access_denied!
+      return destroy_immediately
     end
 
     result = ::Groups::MarkForDeletionService.new(group, current_user).execute
@@ -279,11 +285,13 @@ class GroupsController < Groups::ApplicationController
   def issues
     return super unless html_request?
 
+    @has_issues = IssuesFinder.new(current_user, group_id: group.id, include_subgroups: true).execute
+                              .non_archived
+                              .exists?
+
+    @has_projects = group_projects.exists?
+
     set_sort_order
-
-    return redirect_issues_to_work_items if group&.work_items_consolidated_list_enabled?(current_user)
-
-    return if redirect_if_epic_params
 
     respond_to do |format|
       format.html
@@ -400,19 +408,6 @@ class GroupsController < Groups::ApplicationController
         render json: { message: message }
       end
     end
-  end
-
-  # Overridden in EE
-  def redirect_if_epic_params; end
-
-  def redirect_issues_to_work_items
-    params = work_items_redirect_params.except("type", "type[]").merge('type[]' => 'issue')
-
-    redirect_to group_work_items_path(group, params: params)
-  end
-
-  def work_items_redirect_params
-    request.query_parameters
   end
 end
 

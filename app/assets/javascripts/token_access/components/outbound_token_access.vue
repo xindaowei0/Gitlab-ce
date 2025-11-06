@@ -49,7 +49,7 @@ export default {
     removeNamespaceModalActionText: s__('CICD|Remove group or project'),
   },
   deprecationDocumentationLink: helpPagePath('ci/jobs/ci_job_token', {
-    anchor: 'add-a-group-or-project-to-the-job-token-allowlist',
+    anchor: 'limit-your-projects-job-token-access-removed',
   }),
   components: {
     GlAlert,
@@ -110,7 +110,7 @@ export default {
   },
   computed: {
     ciJobTokenHelpPage() {
-      return helpPagePath('ci/jobs/ci_job_token#add-a-group-or-project-to-the-job-token-allowlist');
+      return helpPagePath('ci/jobs/ci_job_token#limit-your-projects-job-token-access-removed');
     },
     disableTokenToggle() {
       return !this.jobTokenScopeEnabled;
@@ -185,6 +185,7 @@ export default {
         class="gl-mb-3 gl-mt-5"
         variant="warning"
         :dismissible="false"
+        :show-icon="false"
         data-testid="deprecation-alert"
       >
         <gl-sprintf :message="$options.i18n.outboundTokenAlertDeprecationMessage">

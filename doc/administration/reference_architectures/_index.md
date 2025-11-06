@@ -80,25 +80,12 @@ The right architecture size depends primarily on your environment's expected pea
 
 Each architecture is designed to handle specific RPS targets for different types of requests (API, Web, Git). These details are described in the **Testing Methodology** section on each page.
 
-For comprehensive RPS analysis and data-driven sizing decisions, see [reference architecture sizing](sizing.md), which
-provides:
+Finding out the RPS can depend notably on the specific environment setup and monitoring stack. Some potential options include:
 
-- Detailed PromQL queries for extracting peak and sustained RPS metrics.
-- Workload pattern analysis to identify component-specific adjustments.
-- Assessment methodology for monorepos, network usage, and growth planning.
-
-For quick RPS estimation, some potential options include:
-
-- [Prometheus](../monitoring/prometheus/_index.md#sample-prometheus-queries) queries, such as:
-
-  ```prometheus
-  sum(irate(gitlab_transaction_duration_seconds_count{controller!~'HealthController|MetricsController'}[1m])) by (controller, action)
-  ```
-
-- [`get-rps` script](https://gitlab.com/gitlab-com/support/toolbox/dotfiles/-/blob/main/scripts/get-rps.rb?ref_type=heads)
-  from GitLab support.
+- [GitLab Prometheus](../monitoring/prometheus/_index.md#sample-prometheus-queries) with queries like `sum(irate(gitlab_transaction_duration_seconds_count{controller!~'HealthController|MetricsController'}[1m])) by (controller, action)`.
+- [`get-rps` script](https://gitlab.com/gitlab-com/support/toolbox/dotfiles/-/blob/main/scripts/get-rps.rb?ref_type=heads) from GitLab Support.
 - Other monitoring solutions.
-- Load balancer statistics.
+- Load Balancer statistics.
 
 If you can't determine your RPS, we provide an alternative sizing method based on equivalent User Count by Load Category. This count is mapped to typical RPS values, considering both manual and automated usage.
 
@@ -265,12 +252,6 @@ same architecture as the primary or if each site is configured for HA.
 
 [Large monorepos](#large-monorepos) or significant [additional workloads](#additional-workloads) can affect the performance of the environment notably. Some adjustments may be required depending on the context.
 
-For comprehensive analysis of these factors, see [reference architecture sizing](sizing.md), which provides:
-
-- Detailed assessment methodology for monorepo impacts on infrastructure.
-- Component-specific scaling recommendations for different workload patterns.
-- Network bandwidth analysis for heavy data transfer scenarios.
-
 If this situation applies to you, reach out to your GitLab representative or our [Support team](https://about.gitlab.com/support/)
 for further guidance.
 
@@ -285,11 +266,8 @@ For more information, see the [recommended cloud providers and services](#recomm
 Read through the guidance documented previously in full first before you refer to the following decision tree.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
+%%{init: { 'theme': 'base' } }%%
 graph TD
-    accTitle: Decision tree for reference architecture selection
-    accDescr: Key considerations for selecting architecture including expected load, HA requirements, and additional workload factors.
-
    L0A(<b>What Reference Architecture should I use?</b>)
    L1A(<b>What is your <a href=#expected-load-rps--user-count>expected load</a>?</b>)
 
@@ -476,7 +454,7 @@ We don't recommend the use of round-robin algorithms as they are known to not sp
 
 The total network bandwidth available to a load balancer when deployed on a machine can vary notably across cloud providers. Some cloud providers, like [AWS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-network-bandwidth.html), may operate on a burst system with credits to determine the bandwidth at any time.
 
-The required network bandwidth for your load balancers depends on factors such as data shape and workload. The recommended base sizes for each architecture class have been selected based on real data. However, in some scenarios such as consistent clones of [large monorepos](#large-monorepos), heavy usage of [GitLab Container Registry](../../user/packages/container_registry/_index.md), large CI artifacts, or any workloads involving frequent transfer of large files, you might have to adjust the sizes accordingly.
+The required network bandwidth for your load balancers depends on factors such as data shape and workload. The recommended base sizes for each architecture class have been selected based on real data. However, in some scenarios such as consistent clones of [large monorepos](#large-monorepos), you might have to adjust the sizes accordingly.
 
 ### No swap
 
@@ -580,25 +558,15 @@ Additionally, the following cloud provider services are recommended for use as p
 
 ### Best practices for the database services
 
-Instead of the Linux package-bundled PostgreSQL, PgBouncer, and Consul service discovery components, you can use a
-[third-party external service for PostgreSQL](../postgresql/external.md).
+If you choose to use a third-party external service, use an [external database service](../postgresql/external.md) that runs a standard, performant, and [supported PostgreSQL version](../../install/requirements.md#postgresql) and take note of the following considerations:
 
-Use a reputable provider that runs a [supported PostgreSQL version](../../install/requirements.md#postgresql). These services are known to work well:
+1. The HA Linux package PostgreSQL setup encompasses PostgreSQL, PgBouncer, and Consul. All of these components are no longer required when using a third party external service.
+1. For optimal performance, enable [Database Load Balancing](../postgresql/database_load_balancing.md) with Read Replicas. Match the node counts to those used in standard Linux package deployments. This approach is particularly important for larger environments (more than 200 requests per second or 10,000+ users).
+1. Database Connection Poolers are not required for this setup as the options vary per service. As a result, you might have to adjust the connection count configuration, depending on the environment size. If Pooling is desired, a third party option must be explored as the GitLab Linux Package bundled PgBouncer is only compatible with the package bundled Postgres. [Database Load Balancing](../postgresql/database_load_balancing.md) can also be used to spread the load accordingly.
+   - Ensure that if a pooler is included in a Cloud Provider service, it can handle the total load without bottlenecks. For example, Azure Database for PostgreSQL flexible server can optionally deploy a PgBouncer pooler in front of the database. However, PgBouncer is single threaded, which may cause bottlenecks under heavy load. To mitigate this issue, you can use database load balancing to distribute the pooler across multiple nodes.
+1. The number of nodes required for HA may vary depending on the service. The requirements for one deployment may vary from those for Linux package installations.
 
-- [Google Cloud SQL](https://cloud.google.com/sql/docs/postgres/high-availability#normal).
-- [Amazon RDS](https://aws.amazon.com/rds/).
-
-Consider the following when using external database services:
-
-- For optimal performance, enable [database load balancing](../postgresql/database_load_balancing.md) with read replicas. Match the node counts to those used in standard
-  Linux package deployments. This approach is particularly important for larger environments (more than 200 requests per second or 10,000+ users).
-- Database connection poolers are not required because options vary per service. You might need to adjust connection count configuration depending on your environment size.
-  If pooling is desired, explore third-party options because the GitLab-bundled PgBouncer only works with the bundled PostgreSQL.
-  [Database Load Balancing](../postgresql/database_load_balancing.md) can also spread load accordingly. Ensure any cloud provider pooler can handle total load without
-  bottlenecks. For example, Azure Database for PostgreSQL flexible server can optionally deploy PgBouncer, but because PgBouncer is single-threaded, it might bottleneck under
-  heavy load. Use database load balancing across multiple nodes to mitigate this.
-- High availability node requirements might vary by service and differ from Linux package installations.
-- For [GitLab Geo](../geo/_index.md), ensure the service supports cross-region replication.
+1. To use [GitLab Geo](../geo/_index.md), the service should support cross-region replication.
 
 #### Unsupported database services
 
@@ -653,11 +621,13 @@ While we try to have a good range of support for GitLab environment designs, cer
 
 #### Stateful components in Kubernetes
 
-[Running stateful components in Kubernetes, such as Postgres and Redis, is not supported](https://docs.gitlab.com/charts/installation/#configure-the-helm-chart-to-use-external-stateful-data).
+[Running stateful components in Kubernetes, such as Gitaly Cluster (Praefect), is not supported](https://docs.gitlab.com/charts/installation/#configure-the-helm-chart-to-use-external-stateful-data).
 
-You can use other supported cloud provider services, unless specifically called out as unsupported.
+Gitaly Cluster (Praefect) is only supported on conventional virtual machines. Kubernetes strictly limits memory usage. However, the memory usage of Git is unpredictable, which
+can cause sporadic out of memory (OOM) termination of Gitaly pods. The OOM termination leads to significant disruptions and potential data loss. Hence, Gitaly is not tested
+or supported in Kubernetes. For more information, see [epic 6127](https://gitlab.com/groups/gitlab-org/-/epics/6127).
 
-Individual Gitaly nodes can be deployed on Kubernetes in [limited availability](../gitaly/kubernetes.md#timeline). This provides a non-HA solution where each repository is stored on a single node. For context on Gitaly deployment options and limitations, see [Gitaly on Kubernetes](../gitaly/kubernetes.md#context).
+This applies to stateful components such as Postgres and Redis. You can use other supported cloud provider services, unless specifically called out as unsupported.
 
 #### Autoscaling of stateful nodes
 
@@ -745,7 +715,7 @@ You should take an iterative approach when scaling downwards, to ensure there ar
 
 #### Scaling knock on effects
 
-In some cases, scaling a component significantly may result in knock on effects for downstream components, impacting performance. The architectures are designed with balance in mind to ensure components that depend on each other are congruent in terms of specifications. Notably scaling a component may result in additional throughput being passed to the other components it depends on. As a result, you could have to scale these other dependent components as well. To determine this, monitor the saturation metrics of all dependent services before scaling. If multiple interdependent components show saturation, they should be scaled together in a coordinated manner rather than sequentially, preventing bottlenecks from simply shifting between components.
+In some cases, scaling a component significantly may result in knock on effects for downstream components, impacting performance. The architectures are designed with balance in mind to ensure components that depend on each other are congruent in terms of specifications. Notably scaling a component may result in additional throughput being passed to the other components it depends on. As a result, you could have to scale these other dependent components as well.
 
 {{< alert type="note" >}}
 
@@ -848,7 +818,7 @@ You can find a full history of changes [on the GitLab project](https://gitlab.co
 - [2023-02-17](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110379): Updated Praefect configuration examples to the new format.
 - [2023-02-14](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/109798): Added examples of what automation may be considered additional workloads.
 - [2023-02-13](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/111018): Added a new before you start section that gives more context about what's involved with running production software self-managed. Also added more details for Standalone setups and cloud provider services in the decision tree section.
-- [2023-02-01](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110641): Switched to using the word "complex" instead of the less clear "involved".
+- [2023-02-01](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110641): Switched to use more common complex terminology instead of the less known **involved**.
 - [2023-01-31](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110328): Expanded and centralized the requirements section on the main page.
 - [2023-01-26](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110183): Added notes on migrating Git data from NFS, that object data is still supported on NFS and handling SSH keys correctly across multiple Rails nodes.
 

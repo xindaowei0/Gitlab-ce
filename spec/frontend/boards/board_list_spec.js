@@ -15,11 +15,9 @@ import BoardNewIssue from '~/boards/components/board_new_issue.vue';
 import BoardCutLine from '~/boards/components/board_cut_line.vue';
 import BoardCardMoveToPosition from '~/boards/components/board_card_move_to_position.vue';
 import listIssuesQuery from '~/boards/graphql/lists_issues.query.graphql';
-import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 import { getParameterByName } from '~/lib/utils/url_utility';
 import setWindowLocation from 'helpers/set_window_location_helper';
 
-import { namespaceWorkItemTypesQueryResponse } from 'ee_else_ce_jest/work_items/mock_data';
 import { mockIssues, mockIssuesMore, mockGroupIssuesResponse } from './mock_data';
 
 jest.mock('~/lib/utils/url_utility');
@@ -35,9 +33,6 @@ describe('Board list component', () => {
   const findBoardListCount = () => wrapper.find('.board-list-count');
   const findBoardCardButtons = () => wrapper.findAll('a.board-card-button');
   const queryHandlerFailure = jest.fn().mockRejectedValue(new Error('error'));
-  const namespaceWorkItemTypesQueryHandler = jest
-    .fn()
-    .mockResolvedValue(namespaceWorkItemTypesQueryResponse);
 
   const maxIssueWeightOrCountWarningClass = '.gl-bg-red-50';
 
@@ -67,7 +62,6 @@ describe('Board list component', () => {
       wrapper = createComponent({
         apolloQueryHandlers: [
           [listIssuesQuery, jest.fn().mockResolvedValue(mockGroupIssuesResponse())],
-          [namespaceWorkItemTypesQuery, namespaceWorkItemTypesQueryHandler],
         ],
       });
       await waitForPromises();
@@ -348,30 +342,6 @@ describe('Board list component', () => {
         expect(findMoveToPositionComponent().exists()).toBe(false);
       });
     });
-
-    // it should not affect ce lists because there should not be any status lists
-    describe('when dragging between lists', () => {
-      beforeEach(async () => {
-        wrapper = createComponent({
-          componentProps: {
-            draggedType: 'ISSUE',
-          },
-        });
-
-        await waitForPromises();
-
-        startDrag();
-      });
-
-      it('should not mark the list as inapplicable', () => {
-        expect(wrapper.classes()).not.toContain('board-column-not-applicable');
-        expect(wrapper.find('.board-column-not-applicable-content').exists()).toBe(false);
-      });
-
-      it('should not show inapplicable message', () => {
-        expect(wrapper.find('.board-column-not-applicable-content').exists()).toBe(false);
-      });
-    });
   });
 
   describe('when using keyboard', () => {
@@ -441,6 +411,7 @@ describe('Board list component', () => {
     const { id, iid, referencePath } = mockIssues[0];
     const mountForShowParamTests = async ({
       showParams = { id, iid, full_path: referencePath },
+      drawerEnabled = false,
     } = {}) => {
       const show = btoa(JSON.stringify(showParams));
       setWindowLocation(`?${DETAIL_VIEW_QUERY_PARAM_NAME}=${show}`);
@@ -454,18 +425,26 @@ describe('Board list component', () => {
             setActiveBoardItem: mutationHandler,
           },
         },
+        provide: {
+          glFeatures: { issuesListDrawer: drawerEnabled },
+        },
       });
       await waitForPromises();
     };
 
-    it('calls `getParameterByName` to get the `show` parameter', async () => {
+    it('does not call `getParameterByName` if the drawer is disabled', async () => {
       await mountForShowParamTests();
+      expect(getParameterByName).not.toHaveBeenCalled();
+    });
+
+    it('calls `getParameterByName` to get the `show` parameter', async () => {
+      await mountForShowParamTests({ drawerEnabled: true });
       expect(getParameterByName).toHaveBeenCalledWith(DETAIL_VIEW_QUERY_PARAM_NAME);
     });
 
     describe('when the item is found in the list', () => {
       it('calls the `setActiveWorkItem` mutation', async () => {
-        await mountForShowParamTests();
+        await mountForShowParamTests({ drawerEnabled: true });
         expect(mutationHandler).toHaveBeenCalled();
       });
     });
@@ -478,6 +457,7 @@ describe('Board list component', () => {
             iid: '9999',
             full_path: 'does-not-match/at-all',
           },
+          drawerEnabled: true,
         });
         expect(wrapper.emitted('cannot-find-active-item')).toHaveLength(1);
       });
@@ -491,6 +471,7 @@ describe('Board list component', () => {
             iid: '9999',
             full_path: 'does-not-match/at-all',
           },
+          drawerEnabled: true,
         });
         await wrapper.setProps({ filterParams: { first: 50 } });
         expect(listResolver).toHaveBeenCalledTimes(2);
@@ -500,7 +481,7 @@ describe('Board list component', () => {
 
     describe('on window `popstate` event', () => {
       it('calls `getParameterByName` to get the `show` parameter', async () => {
-        await mountForShowParamTests();
+        await mountForShowParamTests({ drawerEnabled: true });
         window.dispatchEvent(new Event('popstate'));
         expect(getParameterByName).toHaveBeenCalledWith(DETAIL_VIEW_QUERY_PARAM_NAME);
       });

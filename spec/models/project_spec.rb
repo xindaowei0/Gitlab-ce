@@ -48,7 +48,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_many(:namespace_requesters) }
     it { is_expected.to have_many(:notes).dependent(:destroy) }
     it { is_expected.to have_many(:snippets).class_name('ProjectSnippet') }
-    it { is_expected.to have_many(:snippet_repositories) }
     it { is_expected.to have_many(:deploy_keys_projects) }
     it { is_expected.to have_many(:deploy_keys) }
     it { is_expected.to have_many(:hooks) }
@@ -243,16 +242,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       expect(project.lfs_objects_projects.size).to eq(2)
       expect(project.lfs_objects.size).to eq(1)
       expect(project.lfs_objects.to_a).to eql([lfs_object])
-    end
-
-    describe '#triggers' do
-      let_it_be(:project) { create(:project) }
-      let_it_be(:expired_trigger) { create(:ci_trigger, expires_at: 5.years.ago, project: project) }
-      let_it_be(:valid_trigger) { create(:ci_trigger, expires_at: 1.month.from_now, project: project) }
-
-      it 'returns non-expired triggers by default' do
-        expect(project.triggers).to contain_exactly(valid_trigger)
-      end
     end
 
     describe 'maintainers association' do
@@ -907,29 +896,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       it { is_expected.to contain_exactly(project_repository_check_success, project_repository_check_nil) }
     end
-
-    describe '.with_visibility_level_greater_than' do
-      let_it_be(:private_project) { create(:project, visibility_level: Gitlab::VisibilityLevel::PRIVATE) }
-      let_it_be(:internal_project) { create(:project, visibility_level: Gitlab::VisibilityLevel::INTERNAL) }
-      let_it_be(:public_project) { create(:project, visibility_level: Gitlab::VisibilityLevel::PUBLIC) }
-
-      it 'returns projects with visibility level greater than private' do
-        result = described_class.with_visibility_level_greater_than(Gitlab::VisibilityLevel::PRIVATE)
-        expect(result).to include(internal_project, public_project)
-        expect(result).not_to include(private_project)
-      end
-
-      it 'returns projects with visibility level greater than internal' do
-        result = described_class.with_visibility_level_greater_than(Gitlab::VisibilityLevel::INTERNAL)
-        expect(result).to include(public_project)
-        expect(result).not_to include(private_project, internal_project)
-      end
-
-      it 'returns no projects when level is public' do
-        result = described_class.with_visibility_level_greater_than(Gitlab::VisibilityLevel::PUBLIC)
-        expect(result).not_to include(private_project, internal_project, public_project)
-      end
-    end
   end
 
   describe 'modules' do
@@ -1356,6 +1322,25 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         'project_org_2'
       )
     end
+
+    context 'when template_labels_scoped_by_org feature flag is disabled' do
+      before do
+        stub_feature_flags(template_labels_scoped_by_org: false)
+      end
+
+      it 'creates all label templates from all organizations' do
+        expect do
+          project.create_labels
+        end.to change { Label.count }.by(4)
+
+        expect(project.reload.labels.pluck(:title)).to contain_exactly(
+          'project_org_1',
+          'project_org_2',
+          'org1_1',
+          'org1_2'
+        )
+      end
+    end
   end
 
   describe '#notification_group' do
@@ -1528,26 +1513,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     context 'when project and any its ancestor are not archived' do
       it 'returns false' do
         expect(user_namespace_project.ancestors_archived?).to eq(false)
-      end
-    end
-  end
-
-  describe '#root_group' do
-    context 'when root_namespace is not personal' do
-      let_it_be(:group) { build(:group) }
-      let_it_be(:project) { build(:project, group: group) }
-
-      it 'returns the root_namespace' do
-        expect(project.root_group).to eq(group)
-      end
-    end
-
-    context 'when root_namespace is personal' do
-      let_it_be(:user) { build(:user) }
-      let_it_be(:project) { build(:project, namespace: user.namespace) }
-
-      it 'returns nil' do
-        expect(project.root_group).to be_nil
       end
     end
   end
@@ -3612,6 +3577,20 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be false }
       it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
       it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
+
+      context 'when the feature flag is disabled' do
+        before do
+          stub_feature_flags(user_namespace_allowed_visibility: false)
+        end
+
+        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be true }
+        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
+        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
+
+        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be true }
+        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
+        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
+      end
     end
   end
 
@@ -9007,6 +8986,26 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#parent_loaded?' do
+    let_it_be(:project) { create(:project) }
+
+    before do
+      project.namespace = create(:namespace)
+
+      project.reload
+    end
+
+    it 'is false when the parent is not loaded' do
+      expect(project.parent_loaded?).to be_falsey
+    end
+
+    it 'is true when the parent is loaded' do
+      project.parent
+
+      expect(project.parent_loaded?).to be_truthy
+    end
+  end
+
   describe '#bots' do
     subject { project.bots }
 
@@ -9635,6 +9634,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#work_items_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group and self feature flag' do
+      let(:feature_flag_method) { :work_items_feature_flag_enabled? }
+      let(:feature_flag) { :work_items }
+      let(:subject_project) { group_project }
+    end
+  end
+
   describe '#glql_load_on_click_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
@@ -9645,12 +9654,32 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#work_items_beta_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group feature flag' do
+      let(:feature_flag_method) { :work_items_beta_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_beta }
+      let(:subject_project) { group_project }
+    end
+  end
+
   describe '#work_items_alpha_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
     it_behaves_like 'checks parent group feature flag' do
       let(:feature_flag_method) { :work_items_alpha_feature_flag_enabled? }
       let(:feature_flag) { :work_items_alpha }
+      let(:subject_project) { group_project }
+    end
+  end
+
+  describe '#work_items_project_issues_list_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group feature flag' do
+      let(:feature_flag_method) { :work_items_project_issues_list_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_project_issues_list }
       let(:subject_project) { group_project }
     end
   end
@@ -9916,12 +9945,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       it { expect(project.archived).to be_falsey }
       it { expect(project.archived?).to be_falsey }
-    end
-  end
-
-  describe '#self_archived?' do
-    it 'is an alias of #archived' do
-      expect(subject.method(:self_archived?).original_name).to eq(:archived)
     end
   end
 
@@ -10417,11 +10440,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       expect { project.ensure_pool_repository }.to change { PoolRepository.count }.by(1)
       expect(project.ensure_pool_repository).to be_a(PoolRepository)
     end
-
-    it 'sets the organization to its own organization' do
-      expect(project.ensure_pool_repository.organization)
-        .to eq(project.organization)
-    end
   end
 
   describe '#assigning_role_too_high?' do
@@ -10466,87 +10484,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         it 'returns false' do
           expect(assigning_role_too_high).to be_falsey
         end
-      end
-    end
-  end
-
-  describe '#owner_entity' do
-    let(:project) { build_stubbed(:project) }
-
-    it 'returns itself' do
-      expect(project.owner_entity).to be(project)
-    end
-  end
-
-  describe '#owner_entity_name' do
-    let(:project) { build_stubbed(:project) }
-
-    it 'returns :project' do
-      expect(project.owner_entity_name).to be(:project)
-    end
-  end
-
-  describe 'export duplication guard' do
-    let_it_be(:user)    { create(:user) }
-    let_it_be(:project) { create(:project) }
-    let(:current_user) { user }
-
-    subject(:run_export) { project.add_export_job(current_user: current_user) }
-
-    def expect_worker_to_be_enqueued(user = current_user)
-      expect(Projects::ImportExport::CreateRelationExportsWorker)
-        .to receive(:perform_async)
-        .with(user.id, project.id, nil, { exported_by_admin: false })
-    end
-
-    shared_examples 'blocks duplicate export' do |status|
-      it "raises an error when status is #{status}" do
-        create(:project_export_job, status, project: project, user: user)
-
-        expect { run_export }
-          .to raise_error(Project::ExportAlreadyInProgress, /An export is already running or queued for this project/)
-      end
-    end
-
-    shared_examples 'allows new export' do |status|
-      it "enqueues worker when last job is #{status}" do
-        create(:project_export_job, status, project: project, user: user)
-
-        expect_worker_to_be_enqueued
-        run_export
-      end
-    end
-
-    context 'when no existing export jobs' do
-      it 'enqueues the worker' do
-        expect_worker_to_be_enqueued
-        run_export
-      end
-    end
-
-    [:queued, :started].each { |status| include_examples 'blocks duplicate export', status }
-    [:finished, :failed].each { |status| include_examples 'allows new export', status }
-
-    context 'when another user exports the same project' do
-      let(:other_user) { create(:user) }
-      let(:current_user) { other_user }
-
-      it 'enqueues worker for the other user' do
-        create(:project_export_job, :started, project: project, user: user)
-
-        expect_worker_to_be_enqueued(other_user)
-        run_export
-      end
-    end
-
-    context 'when user has an export in another project' do
-      let(:other_project) { create(:project) }
-
-      it 'enqueues worker for the current project' do
-        create(:project_export_job, :started, project: other_project, user: user)
-
-        expect_worker_to_be_enqueued
-        run_export
       end
     end
   end
