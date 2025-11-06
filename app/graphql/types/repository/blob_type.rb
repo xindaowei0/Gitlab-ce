@@ -61,7 +61,7 @@ module Types
         calls_gitaly: true,
         complexity: 25
 
-      field :raw_text_blob, GraphQL::Types::String, null: true, method: :raw_plain_data,
+      field :raw_text_blob, GraphQL::Types::String, null: true, method: :text_only_data,
         description: 'Raw content of the blob, if the blob is text data.',
         calls_gitaly: true,
         complexity: 25
@@ -88,7 +88,7 @@ module Types
         description: 'Web path to edit .gitlab-ci.yml file.'
 
       field :gitpod_blob_url, GraphQL::Types::String, null: true,
-        description: 'URL to the blob within Ona.'
+        description: 'URL to the blob within Gitpod.'
 
       field :find_file_path, GraphQL::Types::String, null: true,
         description: 'Web path to find file.'
@@ -139,7 +139,6 @@ module Types
         description: 'Whether the current user can modify the blob with Web IDE.'
 
       field :can_current_user_push_to_branch, GraphQL::Types::Boolean, null: true, method: :can_current_user_push_to_branch?,
-        calls_gitaly: true,
         description: 'Whether the current user can push to the branch.'
 
       field :archived, GraphQL::Types::Boolean, null: true, method: :archived?,
@@ -156,6 +155,10 @@ module Types
 
       field :project_blob_path_root, GraphQL::Types::String, null: true,
         description: 'Web path for the root of the blob.'
+
+      def raw_text_blob
+        object.data unless object.binary?
+      end
 
       def lfs_oid
         Gitlab::Graphql::Loaders::BatchLfsOidLoader.new(object.repository, object.id).find

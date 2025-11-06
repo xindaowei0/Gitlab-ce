@@ -80,9 +80,7 @@ func (s *S3v2Object) Upload(ctx context.Context, r io.Reader) error {
 		return err
 	}
 
-	uploader := manager.NewUploader(client, func(u *manager.Uploader) {
-		u.RequestChecksumCalculation = getRequestChecksumCalculation()
-	})
+	uploader := manager.NewUploader(client)
 
 	input := &s3.PutObjectInput{
 		Bucket: aws.String(s.config.Bucket),

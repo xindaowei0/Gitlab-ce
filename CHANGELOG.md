@@ -714,26 +714,6 @@ entry.
 - [Quarantine a flaky test](https://gitlab.com/gitlab-org/gitlab/-/commit/9b431513405bf1d72c77a0c544d3f7f5e6041568) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202165))
 - [Remove all references to the skip_committer_email_check](https://gitlab.com/gitlab-org/gitlab/-/commit/ed8314ccb8527799595effa96bdbf2c66ba10548) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203920))
 
-## 18.4.3 (2025-10-21)
-
-### Fixed (5 changes)
-
-- [Fix connection pool errors when health check is running](https://gitlab.com/gitlab-org/security/gitlab/-/commit/53f5d29c93ea36cd6f1f6f8c4ccb4a144a53a239)
-- [Downgrade redis-rb gem to v5.4.0](https://gitlab.com/gitlab-org/security/gitlab/-/commit/3fb24f782beb8708fc8e156e3cd8d5ec38f2613b)
-- [Fix zoekt search for API when elasticsearch is disable](https://gitlab.com/gitlab-org/security/gitlab/-/commit/5945f19d1b94d2882faf8c889917f64490db28e5) ([merge request](https://gitilab.com/gitlab-org/gitlab/-/merge_requests/208124))
-- [Fix the undefined method id for nil:NilClass in WorkItem](https://gitlab.com/gitlab-org/security/gitlab/-/commit/400938e318bc34ce3bc90f1ff9c3bd21c8ddb868) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/208091))
-- [Revert discarded database pool check in load balancer](https://gitlab.com/gitlab-org/security/gitlab/-/commit/2c146b05834027cd1fb1dd97f010d108149d33a9)
-
-### Security (7 changes)
-
-- [Non-group members can be added to projects even though the "Users cannot be...](https://gitlab.com/gitlab-org/security/gitlab/-/commit/446dfa32a5d7e8eb4d110caa50db12aefe58dfc0) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5418))
-- [Ensure NPM upload cannot exceed plan limit](https://gitlab.com/gitlab-org/security/gitlab/-/commit/cfff507e924eaab1b0210dd9e3627a0d8dcba8d6) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5428))
-- [Limit JSON request payload for /-/collect_events](https://gitlab.com/gitlab-org/security/gitlab/-/commit/4622a9f0386af48b95613eb2740a15293c5df16a) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5404))
-- [Track pull mirror updates using gitaly_context](https://gitlab.com/gitlab-org/security/gitlab/-/commit/9eb4714f71edb96a9d7d30a05634d5e6bceeca96) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5411))
-- [Reject quick actions for ai_workflows scope](https://gitlab.com/gitlab-org/security/gitlab/-/commit/7ef35ff4d114144ccd635413e89a5b694d6aa17e) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5372))
-- [Use CE policy for runner ability check](https://gitlab.com/gitlab-org/security/gitlab/-/commit/602a6154b75570c966fe752df0d92eca78954121) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5414))
-- [Limit depth, size and total elements when parsing JSON string](https://gitlab.com/gitlab-org/security/gitlab/-/commit/f9d6ed837944160e227aae9a227e7ad3373b8006) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5407))
-
 ## 18.4.2 (2025-10-08)
 
 ### Added (1 change)
@@ -1474,24 +1454,6 @@ entry.
 - [Remove the code related to FF zoekt_syntax_transpile](https://gitlab.com/gitlab-org/gitlab/-/commit/8b96dbfa9888c41c0a48b46a221c201cfb4fed7b) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201465)) **GitLab Enterprise Edition**
 - [Migration to remove sidekiq jobs for confidential epic worker](https://gitlab.com/gitlab-org/gitlab/-/commit/3eed5264bd2a24db76fba79a4b767d5fbc889d7c) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/200894))
 - [Quarantine a flaky test](https://gitlab.com/gitlab-org/gitlab/-/commit/5c73da9d08e0c5732bead4407bfdeeffba00ca80) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197074))
-
-## 18.3.5 (2025-10-21)
-
-### Fixed (3 changes)
-
-- [Downgrade redis-rb gem to v5.4.0](https://gitlab.com/gitlab-org/security/gitlab/-/commit/0c70390c57627b25f78a942083ba3b74533fcf38)
-- [Fix the undefined method id for nil:NilClass in WorkItem](https://gitlab.com/gitlab-org/security/gitlab/-/commit/4bd440fa6f27f70c634bc9645a9026104a08c8f1) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/208109))
-- [Prevent session creation for sessionless users](https://gitlab.com/gitlab-org/security/gitlab/-/commit/133098a99deaa183b3a48956287b66fa26f110d4)
-
-### Security (7 changes)
-
-- [Non-group members can be added to projects even though the "Users cannot be...](https://gitlab.com/gitlab-org/security/gitlab/-/commit/df730b1ca1d1ae481bca03824c2f10cfb5baaecc) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5279))
-- [Ensure NPM upload cannot exceed plan limit](https://gitlab.com/gitlab-org/security/gitlab/-/commit/b7bec383074374690f2a5b5f9e1b1791b5582036) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5429))
-- [Limit JSON request payload for /-/collect_events](https://gitlab.com/gitlab-org/security/gitlab/-/commit/eabab1c4adb4919b4bcd0211b8bb0b7263cb0a76) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5405))
-- [Track pull mirror updates using gitaly_context](https://gitlab.com/gitlab-org/security/gitlab/-/commit/86dee006dcb389a2cce881ace18f27800637ba9b) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5412))
-- [Reject quick actions for ai_workflows scope](https://gitlab.com/gitlab-org/security/gitlab/-/commit/d1577ee72eacf3c0b3f9aa8f531c8b4a1604f990) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5374))
-- [Use CE policy for runner ability check](https://gitlab.com/gitlab-org/security/gitlab/-/commit/ca704d588d90378f4f80e46808274d6edb1072ae) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5415))
-- [Limit depth, size and total elements when parsing JSON string](https://gitlab.com/gitlab-org/security/gitlab/-/commit/ad3192d19fdeaad97211e6cdbd0ea52f7e4fb5a7) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5408))
 
 ## 18.3.4 (2025-10-08)
 

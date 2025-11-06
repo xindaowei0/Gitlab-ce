@@ -44,10 +44,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     push_frontend_feature_flag(:mr_review_batch_submit, current_user)
   end
 
-  before_action do
-    push_frontend_feature_flag(:merge_widget_stop_polling, current_user)
-  end
-
   around_action :allow_gitaly_ref_name_caching, only: [:index, :show, :diffs, :rapid_diffs, :discussions]
 
   after_action :log_merge_request_show, only: [:show, :diffs, :rapid_diffs]
@@ -423,6 +419,9 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
     respond_to do |format|
       format.html do
+        # use next to appease Rubocop
+        next render('invalid') if target_branch_missing?
+
         render_html_page
       end
 
@@ -714,7 +713,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
   def skipped_checks
     if auto_merge_requested?
-      @merge_request.skipped_auto_merge_checks(
+      @merge_request.skipped_mergeable_checks(
         auto_merge_strategy: auto_merge_strategy
       )
     else
