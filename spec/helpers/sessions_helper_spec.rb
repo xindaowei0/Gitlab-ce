@@ -160,6 +160,22 @@ RSpec.describe SessionsHelper, feature_category: :system_access do
     end
   end
 
+  describe '#passkey_authentication_data' do
+    it 'returns correct data' do
+      expect(helper.passkey_authentication_data({
+        render_remember_me: true,
+        remember_me: 1
+      })).to match(a_hash_including({
+        # TODO: Swap out for `user_passkeys_sign_in_path` once passkey backend is complete
+        # path: users_passkeys_sign_in_path,
+        path: '/users/passkeys/sign_in',
+        render_remember_me: 'true',
+        remember_me: 1,
+        sign_in_path: root_path
+      }))
+    end
+  end
+
   describe '#webauthn_authentication_data' do
     let(:user) { build_stubbed(:user) }
     let(:params) { { user: { remember_me: 1 } } }

@@ -1,11 +1,18 @@
-- render_remember_me = remember_me_enabled? && local_assigns.fetch(:render_remember_me, true)
-- step_up_auth_scope = local_assigns[:step_up_auth_scope]
+- admin_mode = local_assigns[:admin_mode]
+- render_remember_me = admin_mode ? false : remember_me_enabled?
+- step_up_auth_scope = admin_mode ? 'admin_mode' : local_assigns[:step_up_auth_scope]
 
 - if any_form_based_providers_enabled? || password_authentication_enabled_for_web?
   - if step_up_auth_scope.blank? || step_up_auth_scope == 'admin_mode'
     = render 'shared/divider', text: _("or sign in with")
 
 .gl-mt-5.gl-text-center.gl-flex.gl-flex-col.gl-gap-3.js-oauth-login
+  - if !admin_mode && Feature.enabled?(:passkeys, :instance)
+    -# TODO: Swap out for `user_passkeys_sign_in_path` once passkey backend is complete
+    -# = render Pajamas::ButtonComponent.new(href: users_passkeys_sign_in_path, method: :post, form: true, block: true, icon: 'passkey', button_options: { data: {testid: 'passkey-login-button' }}) do
+    = render Pajamas::ButtonComponent.new(href: '/users/passkeys/sign_in', method: :post, form: true, block: true, icon: 'passkey', button_options: { data: {testid: 'passkey-login-button' }}) do
+      = hidden_field_tag :render_remember_me, render_remember_me
+      = _('Passkey')
   - enabled_button_based_providers.each do |provider|
     - if step_up_auth_scope.present?
       = render 'devise/shared/omniauth_provider_button',

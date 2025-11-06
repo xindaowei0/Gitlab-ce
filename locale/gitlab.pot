@@ -10057,6 +10057,9 @@ msgstr ""
 msgid "Back to reference %{footnote_id}"
 msgstr ""
 
+msgid "Back to sign-in"
+msgstr ""
+
 msgid "Background Color"
 msgstr ""
 
@@ -47660,10 +47663,16 @@ msgstr ""
 msgid "Passed on"
 msgstr ""
 
+msgid "Passkey"
+msgstr ""
+
 msgid "Passkey deleted"
 msgstr ""
 
 msgid "Passkey registered"
+msgstr ""
+
+msgid "Passkeys only works with HTTPS-enabled websites. Contact your administrator for more details."
 msgstr ""
 
 msgid "Password"
@@ -63216,6 +63225,9 @@ msgstr ""
 msgid "Sign in via 2FA code"
 msgstr ""
 
+msgid "Sign in with Passkeys"
+msgstr ""
+
 msgid "Sign in with single sign-on"
 msgstr ""
 
@@ -73973,6 +73985,9 @@ msgstr ""
 msgid "We have detected that your message might be composed against %{linkStart}our guidelines%{linkEnd}. Please review our findings below:"
 msgstr ""
 
+msgid "We heard back from your device. Authenticating..."
+msgstr ""
+
 msgid "We heard back from your device. You have been authenticated."
 msgstr ""
 
@@ -77740,6 +77755,9 @@ msgid "Your applications"
 msgstr ""
 
 msgid "Your browser doesn't support WebAuthn. Please use a supported browser, e.g. Chrome (67+) or Firefox (60+)."
+msgstr ""
+
+msgid "Your browser doesn't support passkeys."
 msgstr ""
 
 msgid "Your changes can be committed to %{branchName} because a merge request is open."

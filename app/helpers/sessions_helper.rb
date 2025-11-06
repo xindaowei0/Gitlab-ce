@@ -40,6 +40,20 @@ module SessionsHelper
       !treat_as_locked?(user)
   end
 
+  def passkey_authentication_data(params)
+    render_remember_me = params[:render_remember_me]
+    remember_me_value = params.fetch(:remember_me, 0)
+
+    {
+      # TODO: Swap out for `user_passkeys_sign_in_path` once passkey backend is complete
+      # path: users_passkeys_sign_in_path,
+      path: '/users/passkeys/sign_in',
+      render_remember_me: render_remember_me.to_s,
+      remember_me: remember_me_value,
+      sign_in_path: root_path
+    }
+  end
+
   def webauthn_authentication_data(user:, params:, admin_mode: false)
     target_path = admin_mode ? admin_session_path : user_session_path
     render_remember_me = admin_mode ? false : remember_me_enabled?
