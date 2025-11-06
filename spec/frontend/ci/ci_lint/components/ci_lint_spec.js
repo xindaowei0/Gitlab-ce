@@ -8,7 +8,7 @@ import CiLint from '~/ci/ci_lint/components/ci_lint.vue';
 import CiLintResults from '~/ci/pipeline_editor/components/lint/ci_lint_results.vue';
 import ciLintMutation from '~/ci/pipeline_editor/graphql/mutations/ci_lint.mutation.graphql';
 import SourceEditor from '~/vue_shared/components/source_editor.vue';
-import { mockCiLintMutationResponse } from '../../pipeline_editor/mock_data';
+import mockCiLintMutationResponse from 'test_fixtures/graphql/ci/pipeline_editor/graphql/mutations/ci_lint.mutation.graphql.json';
 
 Vue.use(VueApollo);
 

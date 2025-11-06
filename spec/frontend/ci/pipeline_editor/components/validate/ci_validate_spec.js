@@ -16,9 +16,9 @@ import getBlobContent from '~/ci/pipeline_editor/graphql/queries/blob_content.qu
 import ciLintMutation from '~/ci/pipeline_editor/graphql/mutations/ci_lint.mutation.graphql';
 import getCurrentBranch from '~/ci/pipeline_editor/graphql/queries/client/current_branch.query.graphql';
 import { pipelineEditorTrackingOptions } from '~/ci/pipeline_editor/constants';
+import mockCiLintMutationResponse from 'test_fixtures/graphql/ci/pipeline_editor/graphql/mutations/ci_lint.mutation.graphql.json';
 import {
   mockBlobContentQueryResponse,
-  mockCiLintMutationResponse,
   ciLintErrorResponse,
   mockCiLintPath,
   mockCiYml,
