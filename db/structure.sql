@@ -39766,6 +39766,8 @@ CREATE INDEX index_ci_runners_on_organization_id ON ONLY ci_runners USING btree 
 
 CREATE UNIQUE INDEX index_ci_running_builds_on_build_id ON ci_running_builds USING btree (build_id);
 
+CREATE INDEX index_ci_running_builds_on_build_id_created_at_partition_id ON ci_running_builds USING btree (build_id, created_at, partition_id);
+
 CREATE UNIQUE INDEX index_ci_running_builds_on_partition_id_build_id ON ci_running_builds USING btree (partition_id, build_id);
 
 CREATE INDEX index_ci_running_builds_on_project_id ON ci_running_builds USING btree (project_id);

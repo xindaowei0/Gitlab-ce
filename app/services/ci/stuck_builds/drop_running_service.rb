@@ -16,7 +16,11 @@ module Ci
       private
 
       def running_timed_out_builds
-        Ci::Build.running.updated_at_before(BUILD_RUNNING_OUTDATED_TIMEOUT.ago)
+        if Feature.enabled?(:enforce_job_configured_timeouts, :instance)
+          Ci::Build.timed_out_builds
+        else
+          Ci::Build.updated_at_before(BUILD_RUNNING_OUTDATED_TIMEOUT.ago)
+        end
       end
     end
   end

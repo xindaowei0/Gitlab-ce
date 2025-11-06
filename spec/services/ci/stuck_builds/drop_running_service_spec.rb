@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe Ci::StuckBuilds::DropRunningService, feature_category: :continuous_integration do
   let!(:runner) { create :ci_runner }
-  let!(:job) { create(:ci_build, runner: runner, created_at: created_at, updated_at: updated_at, status: status) }
 
   subject(:service) { described_class.new }
 
@@ -12,8 +11,36 @@ RSpec.describe Ci::StuckBuilds::DropRunningService, feature_category: :continuou
     freeze_time { example.run }
   end
 
-  shared_examples 'running builds' do
-    context 'when job is running' do
+  context 'when enforce_job_configured_timeouts is enabled' do
+    let!(:running_build) { create(:ci_running_build, runner: runner, build: job, created_at: created_at) }
+    let(:job) { create(:ci_build, :running, runner: runner, timeout: 600) }
+
+    context 'when builds are running' do
+      let(:status) { 'running' }
+
+      context 'when job timeout has been exceeded' do
+        let(:created_at) { job.timeout.seconds.ago }
+
+        it_behaves_like 'job is dropped with failure reason', 'stuck_or_timeout_failure'
+        it_behaves_like 'when invalid dooms the job bypassing validations'
+      end
+
+      context 'when job timeout has not been exceeded' do
+        let(:created_at) { rand(job.timeout.seconds.ago..Time.current) }
+
+        it_behaves_like 'job is unchanged'
+      end
+    end
+  end
+
+  context 'when enforce_job_configured_timeouts is disabled' do
+    let!(:job) { create(:ci_build, runner: runner, created_at: created_at, updated_at: updated_at, status: status) }
+
+    before do
+      stub_feature_flags(enforce_job_configured_timeouts: false)
+    end
+
+    context 'when builds are running' do
       let(:status) { 'running' }
       let(:outdated_time) { described_class::BUILD_RUNNING_OUTDATED_TIMEOUT.ago - 30.minutes }
       let(:fresh_time) { described_class::BUILD_RUNNING_OUTDATED_TIMEOUT.ago + 30.minutes }
@@ -40,25 +67,23 @@ RSpec.describe Ci::StuckBuilds::DropRunningService, feature_category: :continuou
         it_behaves_like 'job is unchanged'
       end
     end
-  end
 
-  include_examples 'running builds'
+    %w[success skipped failed canceled scheduled pending].each do |status|
+      context "when job is #{status}" do
+        let(:status) { status }
+        let(:updated_at) { 2.days.ago }
 
-  %w[success skipped failed canceled scheduled pending].each do |status|
-    context "when job is #{status}" do
-      let(:status) { status }
-      let(:updated_at) { 2.days.ago }
+        context 'when created_at is the same as updated_at' do
+          let(:created_at) { 2.days.ago }
 
-      context 'when created_at is the same as updated_at' do
-        let(:created_at) { 2.days.ago }
+          it_behaves_like 'job is unchanged'
+        end
 
-        it_behaves_like 'job is unchanged'
-      end
+        context 'when created_at is before updated_at' do
+          let(:created_at) { 3.days.ago }
 
-      context 'when created_at is before updated_at' do
-        let(:created_at) { 3.days.ago }
-
-        it_behaves_like 'job is unchanged'
+          it_behaves_like 'job is unchanged'
+        end
       end
     end
   end
