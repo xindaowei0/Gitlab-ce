@@ -49,11 +49,6 @@ module Namespaces
       proj_namespace
     end
 
-    override :owner_entity
-    def owner_entity
-      project
-    end
-
     def sync_attributes_from_project(project)
       attributes_to_sync = project
                              .changes
@@ -82,10 +77,6 @@ module Namespaces
     # It's always 1 project but it has to be an AR relation
     def all_projects
       Project.where(id: project.id)
-    end
-
-    def max_member_access_for_user(user)
-      project.max_member_access_for_user(user)
     end
   end
 end

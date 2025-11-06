@@ -46,48 +46,21 @@ module MergeRequests
 
       return mapping if remaining.empty?
 
-      merge_requests_for_mapping(mapping, remaining)
-      mapping
-    end
-
-    private
-
-    def merge_requests_for_mapping(mapping, remaining)
-      merge_request_diff_commit_rows =
-        oldest_merge_request_id_per_commit_rows(remaining)
-
-      generated_ref_commit_rows = GeneratedRefCommit.oldest_merge_request_id_per_commit(@project.id, remaining)
-
-      id_rows = merge_request_diff_commit_rows
-      id_rows += generated_ref_commit_rows
+      id_rows = MergeRequestDiffCommit
+        .oldest_merge_request_id_per_commit(@project.id, remaining)
 
       mrs = MergeRequest
         .preload_target_project
         .id_in(id_rows.map { |r| r[:merge_request_id] })
         .index_by(&:id)
 
-      merge_request_diff_commit_rows.each do |row|
+      id_rows.each do |row|
         if (mr = mrs[row[:merge_request_id]])
           mapping[row[:sha]] = mr
         end
       end
 
-      generated_ref_commit_rows.each do |row|
-        if (mr = mrs[row[:merge_request_id]])
-          mapping[row[:commit_sha]] = mr
-        end
-      end
-    end
-
-    def oldest_merge_request_id_per_commit_rows(shas)
-      commits_data_class =
-        if Feature.enabled?(:merge_request_diff_commits_dedup, @project)
-          MergeRequest::CommitsMetadata
-        else
-          MergeRequestDiffCommit
-        end
-
-      commits_data_class.oldest_merge_request_id_per_commit(@project.id, shas)
+      mapping
     end
   end
 end

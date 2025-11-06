@@ -75,8 +75,8 @@ purposes. A security report is a JSON file.
 
 To download a security report:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Pipelines**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Pipelines**.
 1. Select the pipeline.
 1. Select the **Security** tab.
 1. Select **Download results**, then the desired security report.
@@ -112,8 +112,8 @@ branch.
 
 To view a pipeline security report:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Pipelines**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Pipelines**.
 1. Select the latest pipeline.
 
 To see details of a finding or vulnerability, select its description.
@@ -131,8 +131,8 @@ Prerequisites:
 
 To change the status and severity of findings or vulnerabilities:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Pipelines**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Pipelines**.
 1. Select the latest pipeline.
 1. Select the **Security** tab.
 1. In the finding report:
@@ -150,8 +150,8 @@ To change the status and severity of findings or vulnerabilities:
 
 Create an issue to track, document, and manage the remediation work for a finding or vulnerability.
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Pipelines**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Pipelines**.
 1. Select the pipeline.
 1. Select the **Security** tab.
 1. Select a finding's description.
@@ -192,7 +192,7 @@ View the merge request security widget to see the difference in findings the cha
 
 To view the security widget:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Merge requests**.
 1. Select a merge request.
 

@@ -28,6 +28,9 @@ class AbuseReport < ApplicationRecord
   belongs_to :resolved_by, class_name: 'User', inverse_of: :resolved_abuse_reports
 
   has_many :events, class_name: 'ResourceEvents::AbuseReportEvent', inverse_of: :abuse_report
+  has_many :label_links, inverse_of: :abuse_report, class_name: 'AntiAbuse::Reports::LabelLink'
+  has_many :labels, through: :label_links, source: :abuse_report_label,
+    class_name: 'AntiAbuse::Reports::Label'
   has_many :admin_abuse_report_assignees, class_name: "Admin::AbuseReportAssignee"
   has_many :assignees, class_name: "User", through: :admin_abuse_report_assignees
 
@@ -36,9 +39,11 @@ class AbuseReport < ApplicationRecord
   has_many :notes, class_name: 'AntiAbuse::Reports::Note'
   has_many :user_mentions, class_name: 'AntiAbuse::Reports::UserMention'
 
-  validates :reporter, presence: true
+  validates :reporter, presence: true, on: :create
   validates :user, presence: true, on: :create
-  validates :organization_id, presence: true, on: :create
+  validates :organization_id, presence: true, on: :create, if: -> {
+    Feature.enabled?(:abuse_report_populate_organization, :instance)
+  }
   validates :message, presence: true
   validates :category, presence: true
   validates :user_id,
@@ -79,6 +84,7 @@ class AbuseReport < ApplicationRecord
   scope :by_reporter_id, ->(reporter_id) { where(reporter_id: reporter_id) }
   scope :by_category, ->(category) { where(category: category) }
   scope :with_users, -> { includes(:reporter, :user) }
+  scope :with_labels, -> { includes(:labels) }
 
   enum :category, {
     spam: 1,

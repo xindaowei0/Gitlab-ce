@@ -2,7 +2,6 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-description: Guide for using GitLab Duo Workflow to automatically apply Java coding style guidelines to projects, with configuration, execution, and sample use cases.
 title: Duo Workflow Use Case for Applying Coding Style
 ---
 
@@ -31,7 +30,7 @@ This solution provides a GitLab issue as the prompt and the style guide as the c
 1. Understand domain-specific coding standards, and
 1. Apply consistent formatting to Java code while preserving functionality.
 
-For detailed information about GitLab Duo Workflow, review [the document here](../../../user/duo_agent_platform/_index.md).
+For detailed information about GitLab Duo Workflow, review [the document here](../../../user/duo_workflow/_index.md).
 
 ### Key Benefits
 

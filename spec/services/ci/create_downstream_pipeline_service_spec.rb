@@ -107,11 +107,12 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
   end
 
   context 'when user can create pipeline in a downstream project' do
-    let(:stub_ci_yaml) { true }
+    let(:stub_config) { true }
 
     before do
+      stub_feature_flags(ci_validate_config_options: false)
       downstream_project.add_developer(user)
-      stub_ci_pipeline_yaml_file(YAML.dump(rspec: { script: 'rspec' })) if stub_ci_yaml
+      stub_ci_pipeline_yaml_file(YAML.dump(rspec: { script: 'rspec' })) if stub_config
     end
 
     it 'creates only one new pipeline' do
@@ -166,7 +167,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     end
 
     context 'when the bridge contains `inputs` within its options' do
-      let(:stub_ci_yaml) { false }
+      let(:stub_config) { false }
 
       let_it_be(:spec_inputs_config) do
         <<~YAML
@@ -346,7 +347,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
             echo: { script: 'echo' })
         end
 
-        let(:stub_ci_yaml) { false }
+        let(:stub_config) { false }
 
         let(:trigger) do
           {
@@ -688,7 +689,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     end
 
     context 'when downstream pipeline creation errors out' do
-      let(:stub_ci_yaml) { false }
+      let(:stub_config) { false }
 
       before do
         stub_ci_pipeline_yaml_file(YAML.dump(invalid: { yaml: 'error' }))
@@ -715,7 +716,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     end
 
     context 'when bridge job status update raises state machine errors' do
-      let(:stub_ci_yaml) { false }
+      let(:stub_config) { false }
 
       before do
         stub_ci_pipeline_yaml_file(YAML.dump(invalid: { yaml: 'error' }))
@@ -1025,7 +1026,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     end
 
     context 'when trigger:include:artifact is used' do
-      let(:stub_ci_yaml) { false }
+      let(:stub_config) { false }
 
       let!(:build_job) { create(:ci_build, pipeline: upstream_pipeline, name: 'build') }
 

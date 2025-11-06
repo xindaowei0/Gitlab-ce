@@ -33,19 +33,12 @@ export const useViewport = defineStore('viewportStore', () => {
     [breakpoints.narrow, isNarrowScreen],
   ].forEach(registerBreakpoint);
 
-  const setViewportState = (state) => {
-    if (state.isNarrowScreen !== undefined) {
-      isNarrowScreen.value = state.isNarrowScreen;
-    }
-    if (state.isCompactSize !== undefined) {
-      isCompactSize.value = state.isCompactSize;
-    }
-    if (state.isIntermediateSize !== undefined) {
-      isIntermediateSize.value = state.isIntermediateSize;
-    }
-    if (state.isWideSize !== undefined) {
-      isWideSize.value = state.isWideSize;
-    }
+  const updateIsNarrow = (matches) => {
+    isNarrowScreen.value = matches;
+  };
+
+  const updateIsCompact = (matches) => {
+    isCompactSize.value = matches;
   };
 
   const reset = () => {
@@ -57,14 +50,16 @@ export const useViewport = defineStore('viewportStore', () => {
 
   return {
     // used only for testing
-    setViewportState,
+    updateIsNarrow,
+    // used only for testing
+    updateIsCompact,
     // used only for testing
     reset,
 
     isNarrowScreen: computed(() => isNarrowScreen.value),
 
-    isCompactSize: computed(() => isCompactSize.value),
-    isIntermediateSize: computed(() => isIntermediateSize.value),
-    isWideSize: computed(() => isWideSize.value),
+    isCompactViewport: computed(() => isCompactSize.value),
+    isIntermediateViewport: computed(() => isIntermediateSize.value),
+    isWideViewport: computed(() => isWideSize.value),
   };
 });

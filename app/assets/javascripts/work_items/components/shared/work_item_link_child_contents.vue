@@ -62,6 +62,7 @@ export default {
       from: INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
       default: false,
     },
+    isGroup: {},
   },
   props: {
     childItem: {
@@ -72,16 +73,16 @@ export default {
       type: Boolean,
       required: true,
     },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     workItemFullPath: {
       type: String,
       required: true,
     },
     showLabels: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
+    showWeight: {
       type: Boolean,
       required: false,
       default: true,
@@ -304,6 +305,8 @@ export default {
         :reference="displayReference"
         :is-child-item-open="isChildItemOpen"
         :metadata-widgets="metadataWidgets"
+        :show-weight="showWeight"
+        :work-item-type="childItemType"
         class="@xl/panel:!gl-ml-0"
       />
       <div v-if="displayLabels" class="gl-flex gl-flex-wrap">

@@ -4,39 +4,37 @@ module Ci
   class CommitStatusesFinder
     include ::Gitlab::Utils::StrongMemoize
 
-    def initialize(project, repository, current_user, refs, ref_type: nil)
+    def initialize(project, repository, current_user, refs)
       @project = project
       @repository = repository
       @current_user = current_user
       @refs = refs
-      @ref_type = ref_type
     end
 
     def execute
       return {} unless Ability.allowed?(@current_user, :read_pipeline, @project)
 
-      pipelines.to_h do |pipeline|
-        [pipeline.ref, pipeline.detailed_status(current_user)]
-      end
+      commit_statuses
     end
 
     private
 
-    def pipelines
-      project.ci_pipelines.then do |pipelines|
-        case ref_type
-        when :tags then latest_pipeline_per_ref(pipelines.tag)
-        when :heads then latest_pipeline_per_ref(pipelines.no_tag)
-        else latest_pipeline_per_ref(pipelines)
+    def latest_commits
+      strong_memoize(:latest_commits) do
+        refs.to_h do |ref|
+          [ref.name, @repository.commit(ref.dereferenced_target).sha]
         end
       end
     end
 
-    def latest_pipeline_per_ref(pipelines)
-      ref_sha_pairs = refs.map { |ref| [ref.name, ref.dereferenced_target.sha] }
-      pipelines.latest_pipeline_per_ref(ref_sha_pairs)
+    def commit_statuses
+      latest_pipelines = project.ci_pipelines.latest_pipeline_per_commit(latest_commits.values)
+
+      latest_commits.transform_values do |commit_sha|
+        latest_pipelines[commit_sha]&.detailed_status(current_user)
+      end.compact
     end
 
-    attr_reader :project, :repository, :current_user, :refs, :ref_type
+    attr_reader :project, :repository, :current_user, :refs
   end
 end

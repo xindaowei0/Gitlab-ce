@@ -385,6 +385,11 @@
     - !reference [.default-utils-before_script, before_script]
     - !reference [.buildx-setup, before_script]
 
+.use-kube-context:
+  before_script:
+    - export KUBE_CONTEXT="${CI_PROJECT_NAMESPACE}/gitlab:review-apps"
+    - kubectl config use-context ${KUBE_CONTEXT}
+
 .fast-no-clone-job:
   variables:
     GIT_STRATEGY: none  # We will download the required files for the job from the API
@@ -442,20 +447,10 @@
   key:
     files:
       - yarn.lock
-      - package.json
+      - scripts/frontend/postinstall.js
     prefix: node-modules-${BUILD_OS}-${OS_VERSION}-${NODE_ENV}-node-${NODE_VERSION}
   paths:
     - node_modules/
-  policy: pull
-
-.fe-island-node-modules-cache: &fe-island-node-modules-cache
-  key:
-    files:
-      - ee/frontend_islands/yarn.lock
-      - ee/frontend_islands/**/package.json
-    prefix: fe-island-node-modules-${BUILD_OS}-${OS_VERSION}-${NODE_ENV}-node-${NODE_VERSION}
-  paths:
-    - ee/frontend_islands/node_modules/
   policy: pull
 
 .assets-cache: &assets-cache
@@ -464,12 +459,6 @@
     - app/assets/javascripts/locale/**/app.js
     - public/assets/
     - ${GLCI_GITLAB_ASSETS_HASH_FILE}
-  policy: pull-push
-
-.fe-island-dist-cache: &fe-island-dist-cache
-  key: fe-island-dist-${BUILD_OS}-${OS_VERSION}-node-${NODE_VERSION}-${GLCI_FE_ISLAND_HASH}
-  paths:
-    - ee/frontend_islands/apps/duo_next/dist/duo_next.js
   policy: pull-push
 
 # unlike rubocop, webpack cache does not have built in cleanup so it's not safe to use in pull-push configuration
@@ -483,6 +472,11 @@
   paths:
     - tmp/cache
   policy: pull-push
+
+# used in jobs like gdk:compile-test-assets which is just a copy of compile-test-assets
+.assets-cache-pull: &assets-cache-pull
+  <<: *assets-cache
+  policy: pull
 
 .storybook-node-modules-cache: &storybook-node-modules-cache
   key:
@@ -551,7 +545,6 @@
     - !reference [.ruby-gems-cache]
     - *node-modules-cache
     - *rubocop-cache
-    - *fe-island-node-modules-cache
 
 .rubocop-job-cache:
   cache:
@@ -587,32 +580,21 @@
     policy: pull-push
 
 .assets-compile-cache:
-  extends:
-    - .cache-analytics
+  extends: .cache-analytics
   cache:
     - !reference [.ruby-gems-cache]
     - *node-modules-cache
     - *assets-cache
     - *assets-tmp-cache
 
-.assets-compile-cache-pull:
+.assets-compile-cache-pull: # this cache is used only for gdk:compile-test-assets which should only pull, never push
+  extends: .cache-analytics
   cache:
-    - <<: *assets-cache
+    - !reference [.ruby-gems-cache]
+    - *node-modules-cache
+    - *assets-cache-pull
+    - <<: *assets-tmp-cache
       policy: pull
-
-.fe-island-compile-cache:
-  cache:
-    - *fe-island-node-modules-cache
-    - *fe-island-dist-cache
-
-.fe-island-yarn-cache:
-  cache:
-    - <<: *fe-island-node-modules-cache
-
-.fe-island-yarn-pull-push-cache:
-  cache:
-    - <<: *fe-island-node-modules-cache
-      policy: pull-push
 
 .storybook-yarn-cache:
   cache:

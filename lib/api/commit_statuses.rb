@@ -74,8 +74,7 @@ module API
           { code: 400, message: 'Bad request' },
           { code: 401, message: 'Unauthorized' },
           { code: 403, message: 'Forbidden' },
-          { code: 404, message: 'Not found' },
-          { code: 409, message: 'Another update to this commit status is in progress' }
+          { code: 404, message: 'Not found' }
         ]
       end
       params do
@@ -106,12 +105,7 @@ module API
             .execute(optional_commit_status_params: optional_commit_status_params)
 
         if response.error?
-          case response.reason
-          when :conflict
-            conflict!(response.message)
-          else
-            render_api_error!(response.message, response.http_status)
-          end
+          render_api_error!(response.message, response.http_status)
         else
           present response.payload[:job], with: Entities::CommitStatus
         end

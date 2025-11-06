@@ -103,9 +103,7 @@ export default {
           path: exp.path,
         },
         candidateCountColumn: exp.candidateCount,
-        creatorColumn: exp.creator
-          ? { ...exp.creator, iid: getIdFromGraphQLId(exp.creator.id) }
-          : null,
+        creatorColumn: { ...exp.creator, iid: getIdFromGraphQLId(exp.creator.id) },
         lastActivityColumn: exp.updatedAt,
       }));
     },
@@ -186,7 +184,7 @@ export default {
               :src="creator.avatarUrl"
               :size="16"
               :entity-name="creator.name"
-              class="!gl-mr-3"
+              class="mr-2"
             />
             {{ creator.name }}
           </gl-avatar-link>

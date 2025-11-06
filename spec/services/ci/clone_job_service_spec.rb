@@ -67,7 +67,7 @@ RSpec.describe Ci::CloneJobService, feature_category: :continuous_integration do
         job_artifacts_container_scanning job_artifacts_cluster_image_scanning job_artifacts_dast
         job_artifacts_license_scanning
         job_artifacts_performance job_artifacts_browser_performance job_artifacts_load_performance
-        job_artifacts_lsif job_artifacts_scip job_artifacts_terraform job_artifacts_cluster_applications
+        job_artifacts_lsif job_artifacts_terraform job_artifacts_cluster_applications
         job_artifacts_codequality job_artifacts_metrics scheduled_at
         job_variables waiting_for_resource_at job_artifacts_metrics_referee
         job_artifacts_network_referee job_artifacts_dotenv
@@ -111,6 +111,7 @@ RSpec.describe Ci::CloneJobService, feature_category: :continuous_integration do
 
     before do
       job.update!(retried: false, status: :success)
+      job.metadata.update!(interruptible: true)
     end
   end
 
@@ -169,36 +170,26 @@ RSpec.describe Ci::CloneJobService, feature_category: :continuous_integration do
 
       context 'when the job definitions do not exit' do
         before do
-          create(:ci_build_metadata, build: job)
           Ci::JobDefinitionInstance.delete_all
           Ci::JobDefinition.delete_all
         end
 
-        it 'creates a new job definition from metadata' do
+        it 'creates a new job definition' do
           expect(job.job_definition).not_to be_present
           expect(new_job.job_definition).to be_present
         end
       end
 
-      context 'when a job definition for the metadata attributes already exits' do
-        let(:metadata) do
-          create(:ci_build_metadata, build: job,
-            config_options: job.options,
-            config_variables: job.yaml_variables,
-            id_tokens: job.id_tokens,
-            interruptible: job.interruptible
-          )
-        end
-
+      context 'when a job definition already exits' do
         let(:config) do
           {
-            options: metadata.config_options,
-            yaml_variables: metadata.config_variables,
-            id_tokens: metadata.id_tokens,
-            secrets: metadata.secrets,
+            options: job.metadata.config_options,
+            yaml_variables: job.metadata.config_variables,
+            id_tokens: job.metadata.id_tokens,
+            secrets: job.metadata.secrets,
             tag_list: job.tag_list.to_a,
             run_steps: job.try(:execution_config)&.run_steps || [],
-            interruptible: metadata.interruptible
+            interruptible: job.metadata.interruptible
           }
         end
 
@@ -213,7 +204,6 @@ RSpec.describe Ci::CloneJobService, feature_category: :continuous_integration do
         before do
           Ci::JobDefinitionInstance.delete_all
           Ci::JobDefinition.fabricate(**attributes).save!
-          job.reload # clear the associated records
         end
 
         it 'attaches an existing job definition' do
@@ -280,11 +270,27 @@ RSpec.describe Ci::CloneJobService, feature_category: :continuous_integration do
         end
 
         it 'persists the expanded environment name' do
-          expect(new_job.expanded_environment_name).to eq('production')
+          expect(new_job.metadata.expanded_environment_name).to eq('production')
+        end
+      end
+
+      context 'when it has a dynamic environment' do
+        let_it_be(:other_developer) { create(:user, developer_of: project) }
+
+        let(:environment_name) { 'review/$CI_COMMIT_REF_SLUG-$GITLAB_USER_ID' }
+
+        let!(:job) do
+          create(:ci_build, :with_deployment,
+            environment: environment_name,
+            options: { environment: { name: environment_name } },
+            pipeline: pipeline, stage_id: stage.id, project: project,
+            user: other_developer)
         end
 
-        it 'does not write to ci_builds_metadata' do
-          expect { new_job }.to not_change { Ci::BuildMetadata.count }
+        it 're-uses the previous persisted environment' do
+          expect(job.persisted_environment.name).to eq("review/#{job.ref}-#{other_developer.id}")
+
+          expect(new_job.persisted_environment.name).to eq("review/#{job.ref}-#{other_developer.id}")
         end
       end
 
@@ -293,6 +299,24 @@ RSpec.describe Ci::CloneJobService, feature_category: :continuous_integration do
           expect(new_job.job_variables.size).to eq(1)
           expect(new_job.job_variables.first.key).to eq(internal_job_variable.key)
           expect(new_job.job_variables.first.value).to eq(internal_job_variable.value)
+        end
+      end
+
+      # Remove with stop_writing_builds_metadata
+      context 'when writing to builds metadata' do
+        before do
+          job.clear_memoization(:read_from_new_destination?)
+          job.clear_memoization(:can_write_metadata?)
+
+          stub_feature_flags(
+            stop_writing_builds_metadata: false,
+            read_from_new_ci_destinations: false
+          )
+        end
+
+        it 'clones the interruptible job attribute' do
+          expect(new_job.interruptible).not_to be_nil
+          expect(new_job.interruptible).to eq job.interruptible
         end
       end
 
