@@ -14,54 +14,61 @@ description: "Use system hooks to trigger HTTP POST requests from GitLab events.
 
 {{< /details >}}
 
-System hooks send HTTP POST requests to external URLs or
-run local scripts on the server when specific events occur.
+System hooks perform HTTP POST requests and are triggered on the following events:
 
-Unlike project webhooks, system hooks monitor events across
-the entire GitLab instance, not just individual projects.
-These hooks capture events such as user creation, project and
-group changes, and repository pushes from any project.
-
-## Triggered events
-
-| Event type                                | Trigger |
-|-------------------------------------------|---------|
-| `group_create`                            | A group is created. |
-| `group_destroy`                           | A group is deleted. |
-| `group_rename`                            | A group path or name changes. |
-| `key_create`                              | An SSH key is created. |
-| `key_destroy`                             | An SSH key is deleted. |
-| `project_create`                          | A project is created. |
-| `project_destroy`                         | A project is deleted. |
-| `project_rename`                          | A project path or name changes. |
-| `project_transfer`                        | A project is transferred to a new namespace. |
-| `project_update`                          | Project attributes change (except the project path). |
-| `repository_update`                       | A push includes tags or multiple branches. |
-| `user_access_request_revoked_for_group`   | A user's access request to a group is canceled. |
-| `user_access_request_revoked_for_project` | A user's access request to a project is canceled. |
-| `user_access_request_to_group`            | A user requests access to a group. |
-| `user_access_request_to_project`          | A user requests access to a project. |
-| `user_add_to_group`                       | A user is added as a group member. |
-| `user_add_to_team`                        | A user is added as a project member. |
-| `user_create`                             | A user account is created. |
-| `user_destroy`                            | A user account is deleted. |
-| `user_failed_login`                       | A blocked user attempts to sign in. |
-| `user_remove_from_group`                  | A user is deleted from a group. |
-| `user_remove_from_team`                   | A user is deleted from a project. |
-| `user_rename`                             | A user's username changes. |
-| `user_update_for_group`                   | A group member's role changes. |
-| `user_update_for_team`                    | A project member's role changes. |
-| `gitlab_subscription_member_approval`     | Role promotion is requested (`"action": "enqueue"`). |
-| `gitlab_subscription_member_approvals`    | Role promotion is approved (`"action": "approve"`) or denied (`"action": "deny"`). |
-| `push`                                    | A push is made to the repository (except tags). |
-| `tag_push`                                | A tag is added or deleted. |
-| `merge_request`                           | A merge request is created, updated, merged, or closed. |
+- `group_create`
+- `group_destroy`
+- `group_rename`
+- `key_create`
+- `key_destroy`
+- `project_create`
+- `project_destroy`
+- `project_rename`
+- `project_transfer`
+- `project_update`
+- `repository_update`
+- `user_access_request_revoked_for_group`
+- `user_access_request_revoked_for_project`
+- `user_access_request_to_group`
+- `user_access_request_to_project`
+- `user_add_to_group`
+- `user_add_to_team`
+- `user_create`
+- `user_destroy`
+- `user_failed_login`
+- `user_remove_from_group`
+- `user_remove_from_team`
+- `user_rename`
+- `user_update_for_group`
+- `user_update_for_team`
 
 {{< alert type="note" >}}
 
-For push and tag events, the same structure and deprecations are followed as
-[project and group webhooks](../user/project/integrations/webhooks.md).
-However, commits are never displayed.
+Some events follow a newer schema-based format. Instead of `event_name`, these events use `object_kind`, `action`,
+and `object_attributes`:
+
+- `gitlab_subscription_member_approval` (`action`: `enqueue`)
+- `gitlab_subscription_member_approvals` (`action`: `approve`, `deny`)
+
+{{< /alert >}}
+
+The triggers for most of these are self-explanatory, but `project_update` and `project_rename` require clarification:
+
+- `project_update` triggers when an attribute of a project is changed (including name, description, and tags)
+  **except** when the `path` attribute is also changed.
+- `project_rename` triggers when an attribute of a project (including `path`) is changed. If you only care about the
+  repository URL, just listen for `project_rename`.
+
+`user_failed_login` is sent whenever a **blocked** user attempts to sign in and is denied access.
+
+As an example, use system hooks for logging or changing information in an LDAP server.
+
+You can also enable triggers for other events, such as push events, and disable the `repository_update` event
+when you create a system hook.
+
+{{< alert type="note" >}}
+
+For push and tag events, the same structure and deprecations are followed as [project and group webhooks](../user/project/integrations/webhooks.md). However, commits are never displayed.
 
 {{< /alert >}}
 
@@ -75,7 +82,7 @@ However, commits are never displayed.
 
 To create a system hook:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **System hooks**.
 1. Select **Add new webhook**.
 1. In **URL**, enter the URL of the webhook endpoint.
@@ -103,13 +110,13 @@ This limit is controlled by the `push_event_hooks_limit` setting
 
 ## Hooks request example
 
-Request header:
+**Request header**:
 
 ```plaintext
 X-Gitlab-Event: System Hook
 ```
 
-Project created:
+**Project created**:
 
 ```json
 {
@@ -131,7 +138,7 @@ Project created:
 }
 ```
 
-Project destroyed:
+**Project destroyed**:
 
 ```json
 {
@@ -153,7 +160,7 @@ Project destroyed:
 }
 ```
 
-Project renamed:
+**Project renamed**:
 
 ```json
 {
@@ -179,7 +186,7 @@ Project renamed:
 `project_rename` is not triggered if the namespace changes.
 Refer to `group_rename` and `user_rename` for that case.
 
-Project transferred:
+**Project transferred**:
 
 ```json
 {
@@ -202,7 +209,7 @@ Project transferred:
 }
 ```
 
-Project updated:
+**Project updated**:
 
 ```json
 {
@@ -224,7 +231,7 @@ Project updated:
 }
 ```
 
-Access request for group removed:
+**Access request for group removed**:
 
 ```json
 {
@@ -242,7 +249,7 @@ Access request for group removed:
 }
 ```
 
-Access request for project removed:
+**Access request for project removed**:
 
 ```json
 {
@@ -262,7 +269,7 @@ Access request for project removed:
 }
 ```
 
-Access request for group created:
+**Access request for group created**:
 
 ```json
 {
@@ -280,7 +287,7 @@ Access request for group created:
 }
 ```
 
-Access request for project created:
+**Access request for project created**:
 
 ```json
 {
@@ -300,7 +307,7 @@ Access request for project created:
 }
 ```
 
-New team member:
+**New Team Member**:
 
 ```json
 {
@@ -320,7 +327,7 @@ New team member:
 }
 ```
 
-Team member removed:
+**Team Member Removed**:
 
 ```json
 {
@@ -340,7 +347,7 @@ Team member removed:
 }
 ```
 
-Team member updated:
+**Team Member Updated**:
 
 ```json
 {
@@ -360,7 +367,7 @@ Team member updated:
 }
 ```
 
-User created:
+**User created**:
 
 ```json
 {
@@ -374,7 +381,7 @@ User created:
 }
 ```
 
-User removed:
+**User removed**:
 
 ```json
 {
@@ -388,7 +395,7 @@ User removed:
 }
 ```
 
-User failed login:
+**User failed login**:
 
 ```json
 {
@@ -405,7 +412,7 @@ User failed login:
 
 If the user is blocked through LDAP, `state` is `ldap_blocked`.
 
-User renamed:
+**User renamed**:
 
 ```json
 {
@@ -420,7 +427,7 @@ User renamed:
 }
 ```
 
-Key added:
+**Key added**
 
 ```json
 {
@@ -433,7 +440,7 @@ Key added:
 }
 ```
 
-Key removed:
+**Key removed**
 
 ```json
 {
@@ -446,7 +453,7 @@ Key removed:
 }
 ```
 
-Group created:
+**Group created**:
 
 ```json
 {
@@ -459,7 +466,7 @@ Group created:
 }
 ```
 
-Group removed:
+**Group removed**:
 
 ```json
 {
@@ -472,7 +479,7 @@ Group removed:
 }
 ```
 
-Group renamed:
+**Group renamed**:
 
 ```json
 {
@@ -488,7 +495,7 @@ Group renamed:
 }
 ```
 
-New group member:
+**New Group Member**:
 
 ```json
 {
@@ -506,7 +513,7 @@ New group member:
 }
 ```
 
-Group member removed:
+**Group Member Removed**:
 
 ```json
 {
@@ -524,7 +531,7 @@ Group member removed:
 }
 ```
 
-Group member updated:
+**Group Member Updated**:
 
 ```json
 {
@@ -547,13 +554,13 @@ Group member updated:
 Triggered when you push to the repository, except when pushing tags.
 It generates one event per modified branch.
 
-Request header:
+**Request header**:
 
 ```plaintext
 X-Gitlab-Event: System Hook
 ```
 
-Request body:
+**Request body**:
 
 ```json
 {
@@ -613,13 +620,13 @@ Request body:
 Triggered when you create (or delete) tags to the repository.
 It generates one event per modified tag.
 
-Request header:
+**Request header**:
 
 ```plaintext
 X-Gitlab-Event: System Hook
 ```
 
-Request body:
+**Request body**:
 
 ```json
 {
@@ -667,7 +674,7 @@ Request body:
 Triggered when a new merge request is created, an existing merge request was
 updated/merged/closed or a commit is added in the source branch.
 
-Request header:
+**Request header**:
 
 ```plaintext
 X-Gitlab-Event: System Hook
@@ -829,13 +836,13 @@ X-Gitlab-Event: System Hook
 
 Triggered only once when you push to the repository (including tags).
 
-Request header:
+**Request header**:
 
 ```plaintext
 X-Gitlab-Event: System Hook
 ```
 
-Request body:
+**Request body**:
 
 ```json
 {
@@ -876,13 +883,13 @@ Request body:
 
 These events are triggered if [administrator approval for role promotions](settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on.
 
-Request header:
+**Request header**:
 
 ```plaintext
 X-Gitlab-Event: System Hook
 ```
 
-Member queued for promotion management:
+**Member queued for promotion management**:
 
 ```json
 {
@@ -901,7 +908,7 @@ Member queued for promotion management:
 }
 ```
 
-User approved on a billable role by instance administrator:
+**User approved on a billable role by instance admin**:
 
 ```json
 {
@@ -917,7 +924,7 @@ User approved on a billable role by instance administrator:
 }
 ```
 
-User denied on a billable role by instance admin:
+**User denied on a billable role by instance admin**:
 
 ```json
 {

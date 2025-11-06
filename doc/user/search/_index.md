@@ -94,16 +94,16 @@ To restrict `/search` to authenticated users only, do one of the following:
   for the project or group.
 - Restrict access in the **Admin** area:
 
-  1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-  1. Select **Settings** > **Search**.
+  1. On the left sidebar, at the bottom, select **Admin**.
+  1. Select **Settings > Search**.
   1. Expand **Advanced search**.
   1. Clear the **Allow unauthenticated users to use search** checkbox.
   1. Select **Save changes**.
 
 To restrict global search to authenticated users only:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-1. Select **Settings** > **Search**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Search**.
 1. Expand **Visibility and access controls**
 1. Select the **Restrict global search to authenticated users only** checkbox.
 1. Select **Save changes**.
@@ -133,8 +133,8 @@ All global search scopes are enabled by default on GitLab Self-Managed instances
 
 To disable one or more global search scopes:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select your avatar and then select **Admin**.
-1. Select **Settings** > **Search**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Search**.
 1. Expand **Visibility and access controls**.
 1. Clear the checkboxes for the scopes you want to disable.
 1. Select **Save changes**.
@@ -197,7 +197,7 @@ As you type in the search box, autocomplete suggestions are displayed for:
 
 To search in all GitLab:
 
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to**.
 1. Type your search query. You must type at least two characters.
 1. Press <kbd>Enter</kbd> to search, or select from the list.
 
@@ -207,7 +207,7 @@ The results are displayed. To filter the results, on the left sidebar, select a 
 
 To search in a project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Search or go to** again and type the string you want to search for.
 1. Press <kbd>Enter</kbd> to search, or select from the list.
 
@@ -249,7 +249,7 @@ To include archived projects in search results:
 
 To search for code in a project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Search or go to** again and type the code you want to search for.
 1. Press <kbd>Enter</kbd> to search, or select from the list.
 
@@ -287,31 +287,9 @@ To filter code search results by one or more languages:
 
 To search for a commit SHA:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Search or go to** again and type the commit SHA you want to search for.
 1. Press <kbd>Enter</kbd> to search, or select from the list.
 
 If a single result is returned, GitLab redirects to the commit result
 and gives you the option to return to the search results page.
-
-## Syntax
-
-Basic search uses exact substring matching with the following options:
-
-| Syntax       | Description                                     | Example |
-|--------------|-------------------------------------------------|---------|
-| `filename:`  | Filename                                        | `filename:*spec.rb` |
-| `path:`      | Repository location (full or partial matches)   | `path:spec/workers/` |
-| `extension:` | File extension without `.` (exact matches only) | `extension:js` |
-
-### Examples
-
-<!-- markdownlint-disable MD044 -->
-
-| Query                                 | Description |
-|---------------------------------------|-------------|
-| `rails -filename:gemfile.lock`        | Returns `rails` in all files except the `gemfile.lock` file. |
-| `helper -extension:yml -extension:js` | Returns `helper` in all files except files with a `.yml` or `.js` extension. |
-| `helper path:lib/git`                 | Returns `helper` in all files with a `lib/git*` path (for example, `spec/lib/gitlab`). |
-
-<!-- markdownlint-enable MD044 -->

@@ -195,11 +195,7 @@ export default {
       handler(params) {
         if (Object.keys(params).length) {
           updateHistory({
-            url: setUrlParams(params, {
-              url: window.location.href,
-              clearParams: true,
-              decodeParams: true,
-            }),
+            url: setUrlParams(params, window.location.href, true, false, true),
             title: document.title,
             replace: true,
           });
@@ -371,7 +367,7 @@ export default {
           :search-input-placeholder="s__('UserMapping|Search placeholder users')"
           terms-as-tokens
           sync-filter-and-sort
-          class="row-content-block gl-grow gl-border-t-0 @sm/panel:gl-flex"
+          class="row-content-block gl-grow gl-border-t-0 sm:gl-flex"
           @onFilter="onFilter"
           @onSort="onSort"
         />
@@ -401,7 +397,7 @@ export default {
           :search-input-placeholder="s__('UserMapping|Search placeholder users')"
           terms-as-tokens
           sync-filter-and-sort
-          class="row-content-block gl-grow gl-border-t-0 @sm/panel:gl-flex"
+          class="row-content-block gl-grow gl-border-t-0 sm:gl-flex"
           @onFilter="onFilter"
           @onSort="onSort"
         />

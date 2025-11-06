@@ -53,16 +53,6 @@ class JwksController < Doorkeeper::OpenidConnect::DiscoveryController
         .slice(:kty, :kid, :e, :n)
         .merge(use: 'sig', alg: 'RS256')
   end
-
-  def provider_response
-    response = super
-    response[:claims_supported] += %w[project_path ci_config_ref_uri ref_path sha environment jti]
-
-    # Filter scopes for MCP-specific discovery endpoints
-    response[:scopes_supported] = [Gitlab::Auth::MCP_SCOPE.to_s] if request.path.end_with?('/api/v4/mcp')
-
-    response
-  end
 end
 
 JwksController.prepend_mod

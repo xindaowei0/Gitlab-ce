@@ -44,13 +44,12 @@ RSpec.describe Gitlab::SidekiqMiddleware::DuplicateJobs::DuplicateJob,
       before do
         skip_default_enabled_yaml_check
 
-        allow(AuthorizedProjectsWorker).to receive(:get_deduplication_options)
-                                             .and_return(feature_flag: :duplicate_job_feature_flag)
+        allow(AuthorizedProjectsWorker).to receive(:get_deduplication_options).and_return(feature_flag: :my_feature_flag)
       end
 
       context 'when the feature flag is enabled' do
         before do
-          stub_feature_flags(duplicate_job_feature_flag: true)
+          stub_feature_flags(my_feature_flag: true)
         end
 
         it_behaves_like 'scheduling with deduplication class', 'UntilExecuted'
@@ -58,7 +57,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::DuplicateJobs::DuplicateJob,
 
       context 'when the feature flag is disabled' do
         before do
-          stub_feature_flags(duplicate_job_feature_flag: false)
+          stub_feature_flags(my_feature_flag: false)
         end
 
         it_behaves_like 'scheduling with deduplication class', 'None'
@@ -303,25 +302,6 @@ RSpec.describe Gitlab::SidekiqMiddleware::DuplicateJobs::DuplicateJob,
 
       it 'returns true' do
         expect(duplicate_job.scheduled?).to be(true)
-      end
-    end
-  end
-
-  describe '#concurrency_limit_resumed?' do
-    it 'returns false for jobs not resumed by concurrency limit' do
-      expect(duplicate_job.concurrency_limit_resumed?).to be(false)
-    end
-
-    context 'with job resumed by concurrency limit' do
-      let(:job) do
-        { 'class' => 'AuthorizedProjectsWorker',
-          'args' => [1],
-          'jid' => '123',
-          'concurrency_limit_resume' => true }
-      end
-
-      it 'returns true' do
-        expect(duplicate_job.concurrency_limit_resumed?).to be(true)
       end
     end
   end
