@@ -2479,6 +2479,12 @@ msgstr ""
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr ""
 
+msgid "AICatalog| Agent"
+msgstr ""
+
+msgid "AICatalog| Draft node"
+msgstr ""
+
 msgid "AICatalog|A private %{itemType}:"
 msgstr ""
 
@@ -2525,6 +2531,9 @@ msgid "AICatalog|Agents"
 msgstr ""
 
 msgid "AICatalog|Allows %{itemType} to be enabled in projects."
+msgstr ""
+
+msgid "AICatalog|Always use latest version"
 msgstr ""
 
 msgid "AICatalog|Anyone can see your prompts and settings. Don't include sensitive data or reference internal systems."
@@ -2641,6 +2650,9 @@ msgstr ""
 msgid "AICatalog|Delete flow"
 msgstr ""
 
+msgid "AICatalog|Delete node"
+msgstr ""
+
 msgid "AICatalog|Description"
 msgstr ""
 
@@ -2731,6 +2743,12 @@ msgstr ""
 msgid "AICatalog|Flow is required."
 msgstr ""
 
+msgid "AICatalog|Flow node"
+msgstr ""
+
+msgid "AICatalog|Flow nodes"
+msgstr ""
+
 msgid "AICatalog|Flow not found."
 msgstr ""
 
@@ -2782,6 +2800,9 @@ msgstr ""
 msgid "AICatalog|New flow"
 msgstr ""
 
+msgid "AICatalog|Nodes run sequentially."
+msgstr ""
+
 msgid "AICatalog|Only flows enabled in your group will be shown here."
 msgstr ""
 
@@ -2789,6 +2810,9 @@ msgid "AICatalog|Only members of this project can view this agent. This agent ca
 msgstr ""
 
 msgid "AICatalog|Only members of this project can view this flow. This flow can't be shared with other projects."
+msgstr ""
+
+msgid "AICatalog|Only public agents can be used in public flows."
 msgstr ""
 
 msgid "AICatalog|Open source projects."
@@ -2839,6 +2863,9 @@ msgstr ""
 msgid "AICatalog|Select a project for your AI flow to be associated with."
 msgstr ""
 
+msgid "AICatalog|Select agent"
+msgstr ""
+
 msgid "AICatalog|Select the type of your flow."
 msgstr ""
 
@@ -2852,6 +2879,9 @@ msgid "AICatalog|Shared resources."
 msgstr ""
 
 msgid "AICatalog|Source project"
+msgstr ""
+
+msgid "AICatalog|Steps"
 msgstr ""
 
 msgid "AICatalog|System prompt"
@@ -2870,9 +2900,6 @@ msgid "AICatalog|This %{itemType} is private and can only be enabled in the proj
 msgstr ""
 
 msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: injectGatewayToken, image, commands"
-msgstr ""
-
-msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: version, environment, components, routers, flow, prompts."
 msgstr ""
 
 msgid "AICatalog|This agent can be made private if it is not used."
@@ -2909,6 +2936,9 @@ msgid "AICatalog|Use agents with GitLab Duo Chat to complete tasks and answer co
 msgstr ""
 
 msgid "AICatalog|Use flows in your %{namespaceType}."
+msgstr ""
+
+msgid "AICatalog|Version"
 msgstr ""
 
 msgid "AICatalog|Visibility"
@@ -5695,7 +5725,7 @@ msgstr ""
 msgid "AdminSettings|When to delete dormant projects"
 msgstr ""
 
-msgid "AdminSettings|Wildcard domain used by the Web IDE to isolate and test VS Code extensions and third-party code."
+msgid "AdminSettings|Wildcard domain used to isolate the execution of 3rd-party code in the Web IDE. Restarting the GitLab instance is required after changing this field is updated."
 msgstr ""
 
 msgid "AdminSettings|You can enable Registration Features because Service Ping is enabled."
@@ -6817,10 +6847,10 @@ msgstr ""
 msgid "AiPowered|Turn on GitLab Duo Agent Platform"
 msgstr ""
 
-msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
+msgid "AiPowered|Turn on Web and IDE features"
 msgstr ""
 
-msgid "AiPowered|Turn on features for GitLab Duo Core"
+msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr ""
 
 msgid "AiPowered|Turn on prompt caching"
@@ -6853,7 +6883,7 @@ msgstr ""
 msgid "AiPowered|When GitLab Duo is not available, prompt caching cannot be turned on."
 msgstr ""
 
-msgid "AiPowered|When turned on, users can access features included in the GitLab Duo Core add-on. %{linkStart}Which features are included%{linkEnd}?"
+msgid "AiPowered|When turned on, all billable users can access GitLab Duo Chat and Code Suggestions in Web and supported IDEs."
 msgstr ""
 
 msgid "AiPowered|When you save, GitLab Duo will be turned off for all groups, subgroups, and projects."
@@ -11653,6 +11683,9 @@ msgstr ""
 msgid "BranchRules|No data to display"
 msgstr ""
 
+msgid "BranchRules|No default set until defined by user"
+msgstr ""
+
 msgid "BranchRules|No matching results"
 msgstr ""
 
@@ -13934,7 +13967,7 @@ msgstr ""
 msgid "CiVariables|Expanded"
 msgstr ""
 
-msgid "CiVariables|Export variable to pipelines running on protected branches and protected tags only."
+msgid "CiVariables|Export variable to pipelines running on protected branches and tags only."
 msgstr ""
 
 msgid "CiVariables|File"
@@ -18084,9 +18117,6 @@ msgid "ComplianceViolation|Detected"
 msgstr ""
 
 msgid "ComplianceViolation|Dismissed"
-msgstr ""
-
-msgid "ComplianceViolation|Failed to toggle emoji reaction."
 msgstr ""
 
 msgid "ComplianceViolation|Fix suggestion generated for this failed control"
@@ -25894,13 +25924,13 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-msgid "Email %{name} to this project"
-msgstr ""
-
 msgid "Email %{number}"
 msgstr ""
 
 msgid "Email Notification"
+msgstr ""
+
+msgid "Email a new %{name} to this project"
 msgstr ""
 
 msgid "Email address copied"
@@ -29520,12 +29550,6 @@ msgstr ""
 msgid "Geo|Checksum"
 msgstr ""
 
-msgid "Geo|Checksum all"
-msgstr ""
-
-msgid "Geo|Checksum all %{type}"
-msgstr ""
-
 msgid "Geo|Checksum status"
 msgstr ""
 
@@ -29976,9 +30000,6 @@ msgstr ""
 msgid "Geo|Scheduled all %{replicableType} with a failed verification status for reverification."
 msgstr ""
 
-msgid "Geo|Scheduled all %{type} for checksum recalculation."
-msgstr ""
-
 msgid "Geo|Secondary"
 msgstr ""
 
@@ -30150,16 +30171,10 @@ msgstr ""
 msgid "Geo|There was an error scheduling all %{replicableType} with a failed verification status for reverification."
 msgstr ""
 
-msgid "Geo|There was an error scheduling all %{type} for checksum recalculation."
-msgstr ""
-
 msgid "Geo|There was an error updating the Geo Settings"
 msgstr ""
 
 msgid "Geo|This GitLab instance is subscribed to the %{insufficient_license} tier. Geo is only available for users who have at least a Premium subscription."
-msgstr ""
-
-msgid "Geo|This will recalculate checksums for all %{type}. It may take some time to complete. Are you sure you want to continue?"
 msgstr ""
 
 msgid "Geo|This will schedule a future job to retry the secondary verification process for all %{type} that have a failed verification status. It may take some time to complete. Are you sure you want to continue?"
@@ -30460,9 +30475,6 @@ msgid "GitLab Duo Chat history"
 msgstr ""
 
 msgid "GitLab Duo Chat with Amazon Q"
-msgstr ""
-
-msgid "GitLab Duo Core"
 msgstr ""
 
 msgid "GitLab Duo Core is on"
@@ -30979,6 +30991,9 @@ msgid "GithubIntegration|Static status check names (optional)"
 msgstr ""
 
 msgid "GithubIntegration|This requires mirroring your GitHub repository to this project. %{docs_link}"
+msgstr ""
+
+msgid "Gitlab Duo Core"
 msgstr ""
 
 msgid "Gitpod|Enable Ona integration"
@@ -45213,9 +45228,6 @@ msgstr ""
 msgid "Observability|Feature requests"
 msgstr ""
 
-msgid "Observability|Filter by group ID"
-msgstr ""
-
 msgid "Observability|Filter data by month:"
 msgstr ""
 
@@ -51327,24 +51339,6 @@ msgstr ""
 msgid "ProjectActivityRSS|Subscribe"
 msgstr ""
 
-msgid "ProjectCard|AI across the software development lifecycle. To keep this Premium feature, upgrade before your trial ends."
-msgstr ""
-
-msgid "ProjectCard|Accelerate your workflow with GitLab Duo Core"
-msgstr ""
-
-msgid "ProjectCard|Automatically pull from upstream repositories. To keep this Premium feature, upgrade before your trial ends."
-msgstr ""
-
-msgid "ProjectCard|Control your merge request review process with approval rules"
-msgstr ""
-
-msgid "ProjectCard|Keep your repositories synchronized with pull mirroring"
-msgstr ""
-
-msgid "ProjectCard|Set approval requirements and specific reviewers. To keep this Premium feature, upgrade before your trial ends."
-msgstr ""
-
 msgid "ProjectCreationLevel|Administrators"
 msgstr ""
 
@@ -53956,9 +53950,6 @@ msgstr ""
 msgid "Raw blob requests"
 msgstr ""
 
-msgid "Re-add to merge train"
-msgstr ""
-
 msgid "Re-authentication period expired or never requested. Please try again"
 msgstr ""
 
@@ -54773,6 +54764,9 @@ msgid "Reopening…"
 msgstr ""
 
 msgid "Reopens this %{quick_action_target}."
+msgstr ""
+
+msgid "Reorder"
 msgstr ""
 
 msgid "Replace"
@@ -58100,7 +58094,7 @@ msgstr ""
 msgid "Scroll to bottom"
 msgstr ""
 
-msgid "Scroll to the bottom to load more items"
+msgid "Scroll to the bottom to load more projects"
 msgstr ""
 
 msgid "Scroll to top"
@@ -64299,16 +64293,10 @@ msgstr ""
 msgid "SquashSettings|Checkbox is visible and unselected by default."
 msgstr ""
 
-msgid "SquashSettings|Default"
-msgstr ""
-
 msgid "SquashSettings|Do not allow"
 msgstr ""
 
 msgid "SquashSettings|Encourage"
-msgstr ""
-
-msgid "SquashSettings|No explicit squash settings. Inherits project squash settings when available."
 msgstr ""
 
 msgid "SquashSettings|Require"
@@ -68147,9 +68135,6 @@ msgstr ""
 msgid "TierBadgePopover|Explore paid plans"
 msgstr ""
 
-msgid "TierBadgePopover|Get advanced features like GitLab Duo, merge approvals, epics, and code review analytics."
-msgstr ""
-
 msgid "TierBadgePopover|Start a free trial"
 msgstr ""
 
@@ -68157,12 +68142,6 @@ msgid "TierBadgePopover|This group and all its related projects use the %{tier} 
 msgstr ""
 
 msgid "TierBadgePopover|This project uses the %{tier} GitLab tier. %{copyEnd}"
-msgstr ""
-
-msgid "TierBadgePopover|Unlock advanced features"
-msgstr ""
-
-msgid "TierBadgePopover|Upgrade to unlock"
 msgstr ""
 
 msgid "TierBadgePopover|Want to enhance team productivity and access advanced features like Merge Approvals, Push rules, Epics, Code Review Analytics, and Container Scanning? Try all GitLab has to offer for free for %{duration} days. No credit card required."
@@ -70604,9 +70583,6 @@ msgstr ""
 msgid "Upgrade"
 msgstr ""
 
-msgid "Upgrade to Premium"
-msgstr ""
-
 msgid "Upload"
 msgstr ""
 
@@ -70714,16 +70690,16 @@ msgstr ""
 msgid "UsageBilling|Date/Time"
 msgstr ""
 
-msgid "UsageBilling|GitLab Credits - Monthly Waiver"
-msgstr ""
-
 msgid "UsageBilling|GitLab Credits - Monthly committed pool"
 msgstr ""
 
 msgid "UsageBilling|GitLab Credits - On Demand"
 msgstr ""
 
-msgid "UsageBilling|Included credits"
+msgid "UsageBilling|GitLab Credits - One-Time Waiver"
+msgstr ""
+
+msgid "UsageBilling|Included used"
 msgstr ""
 
 msgid "UsageBilling|Increase monthly commitment"
@@ -70747,16 +70723,16 @@ msgstr ""
 msgid "UsageBilling|Location"
 msgstr ""
 
-msgid "UsageBilling|Monthly Waiver credits remaining"
-msgstr ""
-
-msgid "UsageBilling|Monthly Waiver credits used this period"
-msgstr ""
-
 msgid "UsageBilling|Monthly commitments offer significant discounts off list price. Share GitLab Credits across your namespace for flexibility and predictable monthly costs. Learn more about %{linkStart}GitLab Credit pricing%{linkEnd}."
 msgstr ""
 
 msgid "UsageBilling|No user data available"
+msgstr ""
+
+msgid "UsageBilling|One-Time Waiver credits remaining"
+msgstr ""
+
+msgid "UsageBilling|One-Time Waiver credits used this period"
 msgstr ""
 
 msgid "UsageBilling|Purchase monthly commitment"
@@ -75148,6 +75124,9 @@ msgstr ""
 msgid "WorkItem|An error occurred while making status default."
 msgstr ""
 
+msgid "WorkItem|An error occurred while removing the status."
+msgstr ""
+
 msgid "WorkItem|An error occurred while reordering statuses."
 msgstr ""
 
@@ -75203,6 +75182,9 @@ msgid "WorkItem|Are you sure you want to close this blocked %{workItemType}?"
 msgstr ""
 
 msgid "WorkItem|Are you sure you want to delete the %{workItemType}? This action cannot be reversed."
+msgstr ""
+
+msgid "WorkItem|Are you sure you want to remove the %{statusName} status?"
 msgstr ""
 
 msgid "WorkItem|Are you sure you want to remove this lifecycle? This action cannot be undone."
@@ -75424,10 +75406,10 @@ msgstr ""
 msgid "WorkItem|Edit work item"
 msgstr ""
 
-msgid "WorkItem|Email participants"
+msgid "WorkItem|Email a new work item to this project"
 msgstr ""
 
-msgid "WorkItem|Email work item to this project"
+msgid "WorkItem|Email participants"
 msgstr ""
 
 msgid "WorkItem|Emoji reactions"
@@ -76151,6 +76133,9 @@ msgstr ""
 msgid "WorkItem|This %{workItemType} will be closed when the following is merged."
 msgstr ""
 
+msgid "WorkItem|This action cannot be undone."
+msgstr ""
+
 msgid "WorkItem|This group has no active custom fields. Create a custom field to track data that matters to your team."
 msgstr ""
 
@@ -76248,6 +76233,9 @@ msgid "WorkItem|Use for items that have been completed. Applying a done status w
 msgstr ""
 
 msgid "WorkItem|Use for planned work that is not actively being worked on."
+msgstr ""
+
+msgid "WorkItem|Used on types: %{workItemTypes}. Changes affect all items in all subgroups and projects."
 msgstr ""
 
 msgid "WorkItem|View current version"
@@ -79074,9 +79062,7 @@ msgid "greater than or equal to"
 msgstr ""
 
 msgid "group"
-msgid_plural "groups"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "group access token"
 msgstr ""

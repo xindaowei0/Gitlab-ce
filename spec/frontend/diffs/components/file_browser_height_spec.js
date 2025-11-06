@@ -17,7 +17,7 @@ Vue.use(PiniaVuePlugin);
 describe('FileBrowserHeight', () => {
   let wrapper;
   let pinia;
-  let breakpointChangeCallback;
+  let screenChangeCallback;
   let mockBreakpointSize;
 
   const minHeight = 300;
@@ -42,25 +42,14 @@ describe('FileBrowserHeight', () => {
       return '';
     });
   };
-
-  const mockBreakpointInstance = (breakpointSize = 'lg') => {
-    mockBreakpointSize = breakpointSize;
-
-    jest.spyOn(PanelBreakpointInstance, 'isBreakpointDown').mockImplementation((bp) => {
-      const breakpoints = ['xl', 'lg', 'md', 'sm', 'xs'];
-      const currentIndex = breakpoints.indexOf(mockBreakpointSize);
-      const targetIndex = breakpoints.indexOf(bp);
-      return currentIndex >= targetIndex;
+  const mockMatchMedia = (matches = false) => {
+    mockBreakpointSize = matches ? 'sm' : 'lg';
+    jest
+      .spyOn(PanelBreakpointInstance, 'getBreakpointSize')
+      .mockImplementation(() => mockBreakpointSize);
+    jest.spyOn(PanelBreakpointInstance, 'addResizeListener').mockImplementation((callback) => {
+      screenChangeCallback = callback;
     });
-
-    jest.spyOn(PanelBreakpointInstance, 'addBreakpointListener').mockImplementation((callback) => {
-      breakpointChangeCallback = callback;
-    });
-  };
-
-  const triggerBreakpointChange = (newBreakpoint, oldBreakpoint) => {
-    mockBreakpointSize = newBreakpoint;
-    breakpointChangeCallback(newBreakpoint, oldBreakpoint);
   };
 
   beforeEach(() => {
@@ -73,7 +62,7 @@ describe('FileBrowserHeight', () => {
 
   describe('when screen is wide enough', () => {
     beforeEach(() => {
-      mockBreakpointInstance('lg');
+      mockMatchMedia();
     });
 
     it('wraps contents with a sticky viewport filler height', () => {
@@ -82,13 +71,12 @@ describe('FileBrowserHeight', () => {
       expect(findSlotContent().exists()).toBe(true);
     });
 
-    it('swaps to narrow view when breakpoint changes', async () => {
+    it('swaps to narrow view', async () => {
       createComponent();
       await nextTick();
-
-      triggerBreakpointChange('sm', 'lg');
+      mockBreakpointSize = 'sm';
+      screenChangeCallback();
       await nextTick();
-
       expect(wrapper.findComponent(StickyViewportFillerHeight).exists()).toBe(false);
       expect(findSlotContent().exists()).toBe(true);
     });
@@ -105,7 +93,7 @@ describe('FileBrowserHeight', () => {
 
   describe('when screen is narrow', () => {
     beforeEach(() => {
-      mockBreakpointInstance('sm');
+      mockMatchMedia(true);
     });
 
     it('renders just slot content', async () => {
@@ -115,25 +103,14 @@ describe('FileBrowserHeight', () => {
       expect(findSlotContent().exists()).toBe(true);
     });
 
-    it('swaps to widescreen view when breakpoint changes', async () => {
+    it('swaps to widescreen view', async () => {
       createComponent();
       await nextTick();
-
-      triggerBreakpointChange('lg', 'sm');
+      mockBreakpointSize = 'lg';
+      screenChangeCallback();
       await nextTick();
-
       expect(wrapper.findComponent(StickyViewportFillerHeight).exists()).toBe(true);
       expect(findSlotContent().exists()).toBe(true);
     });
-  });
-
-  it('unsubscribes from breakpoint changes on destroy', () => {
-    const unsub = jest.spyOn(PanelBreakpointInstance, 'removeBreakpointListener');
-    mockBreakpointInstance('lg');
-    createComponent();
-
-    wrapper.destroy();
-
-    expect(unsub).toHaveBeenCalled();
   });
 });
