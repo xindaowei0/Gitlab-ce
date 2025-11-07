@@ -28,6 +28,7 @@ If you select a specific LLM for a feature, the feature uses that LLM until you 
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19144) in GitLab 18.4 with a [flag](../../administration/feature_flags/_index.md) named `instance_level_model_selection`. Enabled by default.
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/208017) to GitLab Dedicated in GitLab 18.5.
+- Feature flag removed in GitLab 18.6.
 
 {{< /history >}}
 

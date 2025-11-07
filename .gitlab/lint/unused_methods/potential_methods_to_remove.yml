@@ -5,6 +5,8 @@
 # If it turns out that a method you are attempting to remove is in fact in use,
 #   remove it from this file and add it to `excluded_methods.yml`.
 #
+compliance_frameworks_list_data:
+  file: ee/app/helpers/compliance_management/compliance_framework/group_settings_helper.rb
 project_vulnerability_path:
   file: ee/app/helpers/ee/gitlab_routing_helper.rb
 user_group_saml_omniauth_metadata_path:
@@ -341,6 +343,8 @@ mentioned_groups:
   file: app/models/concerns/user_mention_behaviour.rb
 mentioned_projects:
   file: app/models/concerns/user_mention_behaviour.rb
+root_repository?:
+  file: app/models/container_repository.rb
 knative_services_finder:
   file: app/models/environment.rb
 find_sti_class:
@@ -384,6 +388,8 @@ can_be_closed?:
 short_merge_commit_sha:
   file: app/models/merge_request.rb
 find_assignee:
+  file: app/models/merge_request.rb
+merge_request_assignees_with:
   file: app/models/merge_request.rb
 migrate_files_to_database!:
   file: app/models/merge_request_diff.rb
@@ -479,3 +485,5 @@ can_leave_project?:
   file: app/models/user.rb
 early_access_event_tracking?:
   file: app/models/user_preference.rb
+default_issue?:
+  file: app/models/work_items/type.rb

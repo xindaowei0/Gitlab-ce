@@ -578,7 +578,7 @@ Project permissions for [issues](project/issues/_index.md):
 | Reopen [test cases](../ci/test_cases/_index.md)                                   |       |    ✓    |    ✓     |     ✓     |     ✓      |   ✓   |
 | [Import](project/issues/csv_import.md) issues from a CSV file                     |       |    ✓    |          |     ✓     |     ✓      |   ✓   |
 | [Export](project/issues/csv_export.md) issues to a CSV file                       |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      |   ✓   |
-| Delete issues                                                                     |       |    ✓    |          |           |            |   ✓   |
+| Delete issues                                                                     |       |         |          |           |            |   ✓   |
 | Manage [Feature flags](../operations/feature_flags.md)                            |       |         |          |     ✓     |     ✓      |   ✓   |
 
 **Footnotes**
@@ -852,7 +852,7 @@ Project permissions for [user management](project/members/_index.md).
 | ---------------------------------------------------------------- | :---: | :-----: | :------: | :-------: | :--------: | :---: |
 | View 2FA status of members                                       |       |         |          |           |     ✓      |   ✓   |
 | Manage [project members](project/members/_index.md) <sup>1</sup> |       |         |          |           |     ✓      |   ✓   |
-| Share (invite) projects with groups <sup>2</sup>                 |       |         |          |           |            |   ✓   |
+| Share (invite) projects with groups <sup>2</sup>                 |       |         |          |           |     ✓      |   ✓   |
 
 **Footnotes**
 

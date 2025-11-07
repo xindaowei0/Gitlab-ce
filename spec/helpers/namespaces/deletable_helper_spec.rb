@@ -334,6 +334,8 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
     let(:base_button_data) do
       {
         button_text: 'Delete',
+        restore_help_path: help_page_path('user/project/working_with_projects.md', anchor: 'restore-a-project'),
+        delayed_deletion_date: '2025-02-09',
         form_path: project_path(project),
         confirm_phrase: project.path_with_namespace,
         name_with_namespace: project.name_with_namespace,
@@ -341,9 +343,7 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
         issues_count: '0',
         merge_requests_count: '0',
         forks_count: '0',
-        stars_count: '0',
-        permanent_deletion_date: '2025-02-09',
-        marked_for_deletion: 'false'
+        stars_count: '0'
       }
     end
 
@@ -358,7 +358,7 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
     end
   end
 
-  describe '#project_delete_immediately_button_data', time_travel_to: '2025-02-02' do
+  describe '#project_delete_immediately_button_data' do
     let(:project) { build(:project) }
     let(:base_button_data) do
       {
@@ -370,17 +370,11 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
         issues_count: '0',
         merge_requests_count: '0',
         forks_count: '0',
-        stars_count: '0',
-        permanent_deletion_date: '2025-02-09',
-        marked_for_deletion: 'false'
+        stars_count: '0'
       }
     end
 
     subject(:data) { helper.project_delete_immediately_button_data(project) }
-
-    before do
-      stub_application_setting(deletion_adjourned_period: 7)
-    end
 
     it 'returns expected hash' do
       expect(data).to match(base_button_data)
@@ -447,7 +441,8 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
       let(:namespace) { build_stubbed(:group) }
 
       specify do
-        expect(message).to eq "This group will be restored from scheduled deletion."
+        expect(message).to eq "This group has been scheduled for deletion on <strong>2025-02-09</strong>. " \
+          "To cancel the scheduled deletion, you can restore this group, including all its resources."
       end
     end
 
@@ -456,7 +451,8 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
         let(:namespace) { build_stubbed(entity) }
 
         specify do
-          expect(message).to eq "This project will be restored from scheduled deletion."
+          expect(message).to eq "This project has been scheduled for deletion on <strong>2025-02-09</strong>. " \
+            "To cancel the scheduled deletion, you can restore this project, including all its resources."
         end
       end
     end
