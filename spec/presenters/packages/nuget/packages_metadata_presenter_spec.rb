@@ -2,11 +2,13 @@
 
 require 'spec_helper'
 
-RSpec.describe Packages::Nuget::PackagesMetadataPresenter, feature_category: :package_registry do
+RSpec.describe Packages::Nuget::PackagesMetadataPresenter, :aggregate_failures, feature_category: :package_registry do
   include_context 'with expected presenters dependency groups'
 
   let_it_be(:project) { create(:project) }
-  let_it_be(:packages) { create_list(:nuget_package, 5, :with_metadatum, name: 'Dummy.Package', project: project) }
+  let_it_be(:packages) do
+    create_list(:nuget_package, 5, :with_metadatum, without_package_files: true, name: 'Dummy.Package', project: project)
+  end
 
   let(:presenter) { described_class.new(::Packages::Nuget::Package.for_projects(project)) }
 
@@ -81,6 +83,46 @@ RSpec.describe Packages::Nuget::PackagesMetadataPresenter, feature_category: :pa
 
       expect(item[:lower_version]).to eq sorted_versions.first
       expect(item[:upper_version]).to eq sorted_versions.last
+    end
+
+    context 'when dependencies are persisted in metadatum' do
+      before do
+        packages.each do |pkg|
+          pkg.nuget_metadatum.update!(dependencies: {
+            '.NETStandard2.0' => [{ 'name' => 'Newtonsoft.Json', 'version' => '12.0.3' }],
+            '.NETCoreApp3.1' => [],
+            nil => [{ 'name' => 'Moqi', 'version' => '2.5.6' }]
+          })
+        end
+      end
+
+      it 'uses metadatum dependencies' do
+        item = subject.first
+
+        item[:packages].each do |pkg|
+          catalog_entry = pkg[:catalog_entry]
+          expect(catalog_entry[:dependency_groups]).to match_array(
+            expected_dependency_groups_from_metadatum(project.id, catalog_entry[:package_name], catalog_entry[:package_version])
+          )
+        end
+      end
+
+      context 'when feature flag is disabled' do
+        before do
+          stub_feature_flags(new_nuget_registry_dependencies: false)
+        end
+
+        it 'uses dependency links instead of metadatum dependencies' do
+          item = subject.first
+
+          item[:packages].each do |pkg|
+            catalog_entry = pkg[:catalog_entry]
+            expect(catalog_entry[:dependency_groups]).to match_array(
+              expected_dependency_groups(project.id, catalog_entry[:package_name], catalog_entry[:package_version])
+            )
+          end
+        end
+      end
     end
   end
 end

@@ -14,6 +14,8 @@ module Packages
           create_dependency_links
           create_dependency_link_metadata
         end
+
+        create_metadatum_dependencies
       end
 
       private
@@ -54,7 +56,7 @@ module Packages
       end
 
       def dependencies_for_create_dependency_service
-        names_and_versions = @dependencies.to_h do |dependency|
+        names_and_versions = @dependencies.reject { |dep| !dep[:name] }.to_h do |dependency|
           [dependency[:name], version_or_empty_string(dependency[:version])]
         end
 
@@ -65,6 +67,23 @@ module Packages
         return '' if version.blank?
 
         version
+      end
+
+      def create_metadatum_dependencies
+        return if Feature.disabled?(:new_nuget_registry_dependencies, @package.project)
+
+        deps = @dependencies
+                  .group_by { |dep| dep[:target_framework] }
+                  .transform_values do |deps|
+                    deps.map do |dep|
+                      dep.except(:target_framework).tap do |d|
+                        d[:version] = version_or_empty_string(d[:version]) if d[:name]
+                      end
+                    end.reject(&:empty?)
+                  end
+
+        metadatum = @package.nuget_metadatum || @package.build_nuget_metadatum
+        metadatum.persisted? ? metadatum.update!(dependencies: deps) : metadatum.assign_attributes(dependencies: deps)
       end
     end
   end

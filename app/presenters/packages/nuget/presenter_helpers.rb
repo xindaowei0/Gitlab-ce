@@ -58,6 +58,11 @@ module Packages
       def dependency_groups_for(package)
         base_nuget_id = "#{json_url_for(package)}#dependencyGroup"
 
+        if Feature.enabled?(:new_nuget_registry_dependencies, Project.actor_from_id(package.project_id)) &&
+            package.nuget_metadatum.dependencies.present?
+          return metadatum_dependencies(package.nuget_metadatum.dependencies, base_nuget_id)
+        end
+
         dependency_links_grouped_by_target_framework(package).map do |target_framework, dependency_links|
           nuget_id = target_framework_nuget_id(base_nuget_id, target_framework)
           {
@@ -66,6 +71,26 @@ module Packages
             target_framework: target_framework,
             dependencies: dependencies_for(nuget_id, dependency_links)
           }.compact
+        end
+      end
+
+      def metadatum_dependencies(dependencies, base_nuget_id)
+        dependencies.map do |target_framework, deps|
+          nuget_id = target_framework_nuget_id(base_nuget_id, target_framework)
+
+          {
+            id: nuget_id,
+            type: PACKAGE_DEPENDENCY_GROUP,
+            target_framework: target_framework,
+            dependencies: deps.map do |dep|
+              {
+                id: "#{nuget_id}/#{dep['name']&.downcase}",
+                type: PACKAGE_DEPENDENCY,
+                name: dep['name'],
+                range: dep['version']
+              }
+            end
+          }.compact_blank
         end
       end
 

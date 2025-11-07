@@ -52,6 +52,58 @@ RSpec.describe Packages::Nuget::Metadatum, type: :model, feature_category: :pack
         end
       end
     end
+
+    describe '#dependencies' do
+      it 'validates #dependencies against the nuget_package_metadatum_dependencies schema', :aggregate_failures do
+        is_expected.to allow_values(
+          {
+            '.NETFramework4.7.2' => [
+              { name: 'Newtonsoft.Json', version: '12.0.3' },
+              { name: 'Castle.Core', version: '4.4.1' }
+            ],
+            '.NETStandard2.0' => [
+              { name: 'Newtonsoft.Json', version: '12.0.3' }
+            ],
+            '' => [
+              { name: 'Moqi', version: '2.5.6' },
+              { name: 'Test.Dependency', version: '' }
+            ],
+            '.NETCoreApp3.1' => []
+          },
+          nil
+        ).for(:dependencies)
+
+        is_expected.not_to allow_values(
+          {
+            '.NETFramework4.7.2' => [
+              { name: 'Newtonsoft.Json' }
+            ]
+          },
+          {
+            '.NETFramework4.7.2' => [
+              { version: '12.0.3' }
+            ]
+          },
+          {
+            '.NETFramework4.7.2' => [
+              { name: 'Newtonsoft.Json', version: '12.0.3', extra_field: 'not allowed' }
+            ]
+          },
+          {
+            '.NETFramework4.7.2' => [
+              { name: '', version: '12.0.3' }
+            ]
+          },
+          { '.NETStandard2.0' => [
+            { name: 'Newtonsoft.Json', version: '12.0.3' },
+            { name: 'Newtonsoft.Json', version: '12.0.3' }
+          ] },
+          { '.NETFramework4.7.2' => 'should be an array, not a string' },
+          'invalid',
+          {}
+        ).for(:dependencies)
+      end
+    end
   end
 
   describe 'delegations' do

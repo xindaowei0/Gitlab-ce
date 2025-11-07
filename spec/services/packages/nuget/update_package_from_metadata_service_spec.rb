@@ -232,6 +232,36 @@ RSpec.describe Packages::Nuget::UpdatePackageFromMetadataService, :clean_gitlab_
         # hard reset needed to properly reload package_file.file
         expect(Packages::PackageFile.find(package_file.id).file.size).not_to eq 0
       end
+
+      context 'with empty target frameworks' do
+        let(:nuspec_filepath) { 'packages/nuget/with_empty_groups.nuspec' }
+
+        before do
+          create(:nuget_metadatum, package:)
+        end
+
+        it 'updates package metadatum dependencies', :aggregate_failures do
+          expect { subject }
+            .to change { package.nuget_metadatum.dependencies }.from(nil).to(
+              {
+                '' => [{ 'name' => 'Moqi', 'version' => '2.5.6' }],
+                '.NETFramework4.5' => [],
+                '.NETCore4.5' => [],
+                '.NETStandard2.0' => [{ 'name' => 'System.Net.Http', 'version' => '4.3.1' }]
+              }
+            )
+        end
+
+        context 'when the feature flag is disabled' do
+          before do
+            stub_feature_flags(new_nuget_registry_dependencies: false)
+          end
+
+          it 'does not update metadatum dependencies' do
+            expect { subject }.not_to change { package.nuget_metadatum.dependencies }
+          end
+        end
+      end
     end
 
     context 'with package file not containing a nuspec file' do

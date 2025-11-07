@@ -27,6 +27,9 @@ class Packages::Nuget::Metadatum < ApplicationRecord
   validates :authors, presence: true, length: { maximum: MAX_AUTHORS_LENGTH }
   validates :description, presence: true, length: { maximum: MAX_DESCRIPTION_LENGTH }
   validates :normalized_version, presence: true
+  validates :dependencies,
+    json_schema: { filename: 'nuget_package_metadatum_dependencies', size_limit: 64.kilobytes, detail_errors: true },
+    if: :dependencies
 
   delegate :version, to: :package, prefix: true
 
