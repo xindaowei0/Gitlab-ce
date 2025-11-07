@@ -12,33 +12,17 @@ scope(
   resources :projects, only: [:new, :create]
   resources :groups, only: [:new, :create]
 
-  resource :dashboard, controller: 'dashboard', only: [] do
-    scope module: :dashboard do
-      resources :projects, only: [:index] do
-        collection do
-          get :contributed, :starred, :personal, :member, :inactive, to: 'projects#index'
-        end
-      end
-
-      resources :groups, only: [:index] do
-        collection do
-          get :member, :inactive, to: 'groups#index'
-        end
+  scope path: :dashboard, module: :dashboard, as: :dashboard do
+    resources :projects, only: [:index] do
+      collection do
+        get :contributed, :starred, :personal, :member, :inactive, to: 'projects#index'
       end
     end
 
-    root to: "dashboard/projects#index"
-  end
-
-  scope :emails, path: 'emails', as: :email do
-    resource :confirmation, only: %i[new show create]
-  end
-
-  devise_scope :user do
-    scope :user, path: 'users', as: :user do
-      resource :confirmation, only: %i[new show create]
-      resource :password, only: %i[new edit update create]
-      resource :unlock, only: %i[new show create], controller: 'devise/unlocks'
+    resources :groups, only: [:index] do
+      collection do
+        get :member, :inactive, to: 'groups#index'
+      end
     end
   end
 end

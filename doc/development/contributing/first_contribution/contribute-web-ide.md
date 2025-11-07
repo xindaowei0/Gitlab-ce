@@ -22,14 +22,14 @@ to GitLab code using the Web IDE.
 1. Search the GitLab code for the string `Syntax highlighting`.
    From the [GitLab Community Fork](https://gitlab.com/gitlab-community/gitlab-org/gitlab):
 
-   1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+   1. On the left sidebar, select **Search or go to**.
    1. Enter the search string `"Syntax highlighting"`.
 
 1. Select the filename
    [from the results](https://gitlab.com/search?search=Syntax+highlighting&nav_source=navbar&project_id=41372369&group_id=60717473&search_code=true).
    In this case, `app/views/profiles/preferences/show.html.haml`.
 
-1. Open the file in Web IDE. Select **Edit** > **Open in Web IDE**.
+1. Open the file in Web IDE. Select **Edit > Open in Web IDE**.
 
    - Keyboard shortcut: <kbd>.</kbd>
 

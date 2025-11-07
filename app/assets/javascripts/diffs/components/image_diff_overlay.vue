@@ -54,7 +54,7 @@ export default {
     },
   },
   computed: {
-    ...mapState(useLegacyDiffs, ['getCommentFormForDiffFile']),
+    ...mapState(useLegacyDiffs, ['getDiffFileByHash', 'getCommentFormForDiffFile']),
     currentCommentForm() {
       return this.getCommentFormForDiffFile(this.fileHash);
     },

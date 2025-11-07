@@ -69,9 +69,7 @@ To view the individual test errors, click the `Pipeline` link and view the faili
 
 1. In case the test hasn't failed recently but is flaky, search for a failure issue for the test:
 
-   - From the issues list in the [Test Failure Issues](https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues)
-     project, search the path of the test, for example `browser_ui/2_plan/issue/create_issue_spec.rb`,
-     and exclude test case issue types.
+   - From the [GitLab project](https://gitlab.com/gitlab-org/gitlab/-/issues), search the path of the test, for example `browser_ui/2_plan/issue/create_issue_spec.rb`, and exclude test case issue types.
 
    ![Failed issue search example](img/failure-issue-search_v18_0.png)
 
@@ -83,7 +81,7 @@ To view the individual test errors, click the `Pipeline` link and view the faili
 
 #### Running E2E tests against GDK
 
-If not already done, follow the instructions to [install GDK](https://gitlab-org.gitlab.io/gitlab-development-kit/) as your local GitLab development environment.
+If not already done, follow the instructions to [install GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/_index.md) as your local GitLab development environment.
 
 After GDK is up and running, change the feature flag value in the rails console if needed.
 

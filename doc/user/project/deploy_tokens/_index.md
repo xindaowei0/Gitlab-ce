@@ -94,7 +94,7 @@ echo "$CI_DEPLOY_PASSWORD" | docker login $CI_REGISTRY -u $CI_DEPLOY_USER --pass
 
 In GitLab 15.0 and earlier, the special handling for the `gitlab-deploy-token` deploy token does not
 work for group deploy tokens. To make a group deploy token available for CI/CD jobs, set the
-`CI_DEPLOY_USER` and `CI_DEPLOY_PASSWORD` CI/CD variables in **Settings** > **CI/CD** > **Variables** to the
+`CI_DEPLOY_USER` and `CI_DEPLOY_PASSWORD` CI/CD variables in **Settings > CI/CD > Variables** to the
 name and token of the group deploy token.
 
 {{< /alert >}}
@@ -153,8 +153,8 @@ Prerequisites:
 - To create a group deploy token, you must have the Owner role for the group.
 - To create a project deploy token, you must have at least the Maintainer role for the project.
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Settings > Repository**.
 1. Expand **Deploy tokens**.
 1. Select **Add token**.
 1. Complete the fields, and select the desired [scopes](#scope).
@@ -174,8 +174,8 @@ Prerequisites:
 
 To revoke a deploy token:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Settings > Repository**.
 1. Expand **Deploy tokens**.
 1. In the **Active Deploy Tokens** section, by the token you want to revoke, select **Revoke**.
 

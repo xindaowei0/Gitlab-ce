@@ -72,17 +72,6 @@ module EmailsHelper
     pluralize(valid_length, unit)
   end
 
-  def confirmation_link_for(resource, token)
-    case resource
-    when Email
-      organization_email_confirmation_url(resource.organization, confirmation_token: token)
-    when User
-      organization_user_confirmation_url(resource.organization, confirmation_token: token)
-    else
-      raise ArgumentError, "Resource not confirmable: #{resource}"
-    end
-  end
-
   def header_logo
     if current_appearance&.header_logo? && !current_appearance.header_logo.filename.ends_with?('.svg')
       image_tag(
@@ -239,18 +228,6 @@ module EmailsHelper
     _('Two-factor authentication has been disabled for your GitLab account.')
   end
 
-  def manage_passkeys(format: nil)
-    case format
-    when :html
-      url = generate_link('', profile_two_factor_auth_url)
-      safe_format(_('%{link_start}Visit your account settings%{link_end} to manage your passkeys and other ' \
-        'authentication methods.'), tag_pair(url, :link_start, :link_end))
-    else
-      format(_('To manage your passkeys and other authentication methods, visit %{two_factor_link}'),
-        two_factor_link: profile_two_factor_auth_url)
-    end
-  end
-
   def re_enable_two_factor_authentication_text(format: nil)
     url = profile_two_factor_auth_url
 
@@ -262,23 +239,6 @@ module EmailsHelper
       }
     else
       _('If you want to re-enable two-factor authentication, visit %{two_factor_link}') % {
-        two_factor_link: url
-      }
-    end
-  end
-
-  def manage_two_factor_authentication_text(format: nil)
-    url = profile_two_factor_auth_url
-
-    case format
-    when :html
-      settings_link_to = generate_link(_("two-factor authentication settings"), url).html_safe
-      s_("TwoFactorEmailNotification|To manage your two-factor authentication, visit the %{settings_link_to} page.")
-      .html_safe % {
-        settings_link_to: settings_link_to
-      }
-    else
-      s_("TwoFactorEmailNotification|To manage your two-factor authentication, visit %{two_factor_link}") % {
         two_factor_link: url
       }
     end

@@ -9,7 +9,6 @@ import { keepLatestDownstreamPipelines } from '~/ci/pipeline_details/utils/parsi
 import PipelineFailedJobsWidget from '~/ci/pipelines_page/components/failure_widget/pipeline_failed_jobs_widget.vue';
 import PipelineMiniGraph from '~/ci/pipeline_mini_graph/pipeline_mini_graph.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { FIX_PIPELINE_AGENT_PRIVILEGES } from '~/duo_agent_platform/constants';
 import PipelineOperations from '../pipelines_page/components/pipeline_operations.vue';
 import PipelineTriggerer from '../pipelines_page/components/pipeline_triggerer.vue';
 import PipelineUrl from '../pipelines_page/components/pipeline_url.vue';
@@ -55,9 +54,6 @@ export default {
     useFailedJobsWidget: {
       default: false,
     },
-    mergeRequestPath: {
-      default: null,
-    },
   },
   props: {
     isCreatingPipeline: {
@@ -92,7 +88,7 @@ export default {
           key: 'pipeline',
           label: __('Pipeline'),
           tdClass: `${this.tdClasses}`,
-          columnClass: 'gl-w-5/20',
+          columnClass: 'gl-w-6/20',
           thAttr: { 'data-testid': 'pipeline-th' },
         },
         {
@@ -106,13 +102,13 @@ export default {
           key: 'stages',
           label: s__('Pipeline|Stages'),
           tdClass: this.tdClasses,
-          columnClass: this.glFeatures.aiDuoAgentFixPipelineButton ? 'gl-w-4/20' : 'gl-w-5/20',
+          columnClass: 'gl-w-5/20',
           thAttr: { 'data-testid': 'stages-th' },
         },
         {
           key: 'actions',
           tdClass: this.tdClasses,
-          columnClass: this.glFeatures.aiDuoAgentFixPipelineButton ? 'gl-w-5/20' : 'gl-w-4/20',
+          columnClass: 'gl-w-4/20',
           thAttr: { 'data-testid': 'actions-th' },
         },
       ];
@@ -135,6 +131,9 @@ export default {
 
       return pipelines;
     },
+    agentPrivileges() {
+      return [1, 2, 3, 5];
+    },
   },
   methods: {
     displayFailedJobsWidget(item) {
@@ -151,7 +150,7 @@ export default {
       return cleanLeadingSeparator(item.project.full_path);
     },
     getStages(item) {
-      return item?.details?.stages || item?.stages?.nodes || [];
+      return item?.details?.stages || [];
     },
     onCancelPipeline(pipeline) {
       this.$emit('cancel-pipeline', pipeline);
@@ -171,7 +170,7 @@ export default {
       this.track('click_minigraph', { label: TRACKING_CATEGORIES.table });
     },
     isFailed(item) {
-      return item?.details?.status?.group === 'failed' || item?.detailedStatus?.name === 'FAILED';
+      return item.details.status.group === 'failed';
     },
     getPipelinePath(item) {
       if (item.path) {
@@ -179,13 +178,25 @@ export default {
       }
       return null;
     },
+    mergeRequestPath(item) {
+      if (item.merge_request?.path) {
+        return `${gon.gitlab_url}${item.merge_request.path}`;
+      }
+      return null;
+    },
     currentBranch(item) {
-      return item.merge_request?.source_branch || item.ref?.name || null;
+      if (item.source === 'push') {
+        return item.ref?.name;
+      }
+      if (item.source === 'merge_request_event') {
+        return item.merge_request?.source_branch;
+      }
+      return null;
     },
     showDuoWorkflowAction(item) {
       return (
         this.isFailed(item) &&
-        this.mergeRequestPath &&
+        this.mergeRequestPath(item) &&
         this.currentBranch(item) &&
         this.glFeatures.aiDuoAgentFixPipelineButton
       );
@@ -193,16 +204,12 @@ export default {
     getAdditionalContext(item) {
       return [
         {
-          Category: 'merge_request',
+          Category: 'agent_user_environment',
           Content: JSON.stringify({
-            url: this.mergeRequestPath,
-          }),
-        },
-        {
-          Category: 'pipeline',
-          Content: JSON.stringify({
+            merge_request_url: this.mergeRequestPath(item),
             source_branch: this.currentBranch(item),
           }),
+          Metadata: '{}',
         },
       ];
     },
@@ -210,7 +217,6 @@ export default {
   TBODY_TR_ATTR: {
     'data-testid': 'pipeline-table-row',
   },
-  FIX_PIPELINE_AGENT_PRIVILEGES,
 };
 </script>
 <template>
@@ -287,10 +293,10 @@ export default {
               :project-path="getProjectPath(item)"
               :goal="getPipelinePath(item)"
               :hover-message="__('Fix pipeline with Duo')"
-              :agent-privileges="$options.FIX_PIPELINE_AGENT_PRIVILEGES"
+              :agent-privileges="agentPrivileges"
               :source-branch="currentBranch(item)"
               :additional-context="getAdditionalContext(item)"
-              workflow-definition="fix_pipeline/v1"
+              workflow-definition="fix_pipeline/experimental"
               size="medium"
             />
           </template>

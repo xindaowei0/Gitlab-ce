@@ -3,8 +3,8 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: yes
+description: Two-factor authentication (2FA) adds an extra layer of security to your GitLab account by requiring a second form of verification in addition to your password.
 title: Two-factor authentication
-description: Enable multi-factor authentication for enhanced account protection.
 ---
 
 {{< details >}}
@@ -114,10 +114,10 @@ You can use FortiAuthenticator as an OTP provider in GitLab. Users must:
 - Exist in both FortiAuthenticator and GitLab with the same username.
 - Have FortiToken configured in FortiAuthenticator.
 
-You need a username and access token for FortiAuthenticator. The `access_token` shown below is the FortiAuthenticator
+You need a username and access token for FortiAuthenticator. The `access_token` shown below is the FortAuthenticator
 access key. To get the token, see the REST API Solution Guide at
 [Fortinet Document Library](https://docs.fortinet.com/document/fortiauthenticator/6.2.0/rest-api-solution-guide/158294/the-fortiauthenticator-api).
-Tested with FortiAuthenticator version 6.2.0.
+Tested with FortAuthenticator version 6.2.0.
 
 Configure FortiAuthenticator in GitLab. On your GitLab server:
 
@@ -386,7 +386,7 @@ If you lose the recovery codes, or want to generate new ones, you can use either
 To regenerate 2FA recovery codes, you need access to a desktop browser:
 
 1. Access your [**User settings**](../_index.md#access-your-user-settings).
-1. Select **Account** > **Two-Factor Authentication (2FA)**.
+1. Select **Account > Two-Factor Authentication (2FA)**.
 1. If you've already configured 2FA, select **Manage two-factor authentication**.
 1. In the **Disable two-factor authentication** section, select **Regenerate recovery codes**.
 1. On the dialog, enter your current password and select **Regenerate recovery codes**.

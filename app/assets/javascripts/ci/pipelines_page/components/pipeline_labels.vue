@@ -1,7 +1,7 @@
 <script>
 import { GlLink, GlPopover, GlSprintf, GlTooltipDirective, GlBadge } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { SCHEDULE_ORIGIN, API_ORIGIN, TRIGGER_ORIGIN, AGENT_SESSION_ORIGIN } from '../constants';
+import { SCHEDULE_ORIGIN, API_ORIGIN, TRIGGER_ORIGIN } from '../constants';
 
 export default {
   components: {
@@ -37,17 +37,15 @@ export default {
     showMergedResultsBadge() {
       // A merge train pipeline is technically also a merged results pipeline,
       // but we want the badges to be mutually exclusive.
-      const isMergedResult =
-        this.pipeline?.flags?.merged_result_pipeline ||
-        this.pipeline?.mergeRequestEventType === 'MERGED_RESULT';
-
-      return isMergedResult && !this.isMergeTrainPipeline;
+      return (
+        this.pipeline.flags.merged_result_pipeline && !this.pipeline.flags.merge_train_pipeline
+      );
     },
     showBranchBadge() {
-      return this.pipeline?.flags?.type === 'branch' || this.pipeline?.type === 'branch';
+      return this.pipeline.flags.type === 'branch';
     },
     showTagBadge() {
-      return this.pipeline?.flags?.type === 'tag' || this.pipeline?.type === 'tag';
+      return this.pipeline.flags.type === 'tag';
     },
     autoDevopsTagId() {
       return `pipeline-url-autodevops-${this.pipeline.id}`;
@@ -58,45 +56,12 @@ export default {
     isApi() {
       return this.pipeline.source === API_ORIGIN;
     },
-    hasLatestFlag() {
-      return this.pipeline?.flags?.latest || this.pipeline?.latest;
-    },
-    isMergeTrainPipeline() {
-      return (
-        this.pipeline?.flags?.merge_train_pipeline ||
-        this.pipeline?.mergeRequestEventType === 'MERGE_TRAIN'
-      );
-    },
-    isDetached() {
-      return (
-        this.pipeline?.flags?.detached_merge_request_pipeline ||
-        this.pipeline?.mergeRequestEventType === 'DETACHED'
-      );
-    },
-    hasYamlErrors() {
-      return this.pipeline?.flags?.yaml_errors || this.pipeline?.yamlErrors;
-    },
-    hasFailureReason() {
-      return this.pipeline?.flags?.failure_reason || Boolean(this.pipeline?.failureReason);
-    },
-    failureReason() {
-      return this.pipeline?.failure_reason || this.pipeline?.failureReason;
-    },
-    autoDevopsSource() {
-      return this.pipeline?.flags?.auto_devops || this.pipeline?.configSource === 'AUTO_DEVOPS';
-    },
-    stuck() {
-      return this.pipeline?.flags?.stuck || this.pipeline?.stuck;
-    },
-    isAgentSession() {
-      return this.pipeline?.source === AGENT_SESSION_ORIGIN;
-    },
   },
   buttonClass: '!gl-cursor-default gl-rounded-pill gl-border-none gl-bg-transparent gl-p-0',
 };
 </script>
 <template>
-  <div class="gl-mt-1 gl-leading-24">
+  <div class="label-container gl-mt-1 gl-flex gl-flex-wrap gl-gap-2">
     <gl-badge
       v-if="isScheduled"
       v-gl-tooltip
@@ -118,7 +83,7 @@ export default {
     </button>
 
     <button
-      v-if="hasLatestFlag"
+      v-if="pipeline.flags.latest"
       v-gl-tooltip
       :class="$options.buttonClass"
       :title="__('Latest pipeline for the most recent commit on this ref')"
@@ -128,7 +93,7 @@ export default {
     </button>
 
     <button
-      v-if="isMergeTrainPipeline"
+      v-if="pipeline.flags.merge_train_pipeline"
       v-gl-tooltip
       :title="
         s__(
@@ -142,7 +107,7 @@ export default {
     </button>
 
     <button
-      v-if="hasYamlErrors"
+      v-if="pipeline.flags.yaml_errors"
       v-gl-tooltip
       :title="pipeline.yaml_errors"
       :class="$options.buttonClass"
@@ -152,15 +117,15 @@ export default {
     </button>
 
     <button
-      v-if="hasFailureReason"
+      v-if="pipeline.flags.failure_reason"
       v-gl-tooltip
-      :title="failureReason"
+      :title="pipeline.failure_reason"
       :class="$options.buttonClass"
       data-testid="pipeline-url-failure"
     >
       <gl-badge variant="danger">{{ __('error') }}</gl-badge>
     </button>
-    <template v-if="autoDevopsSource">
+    <template v-if="pipeline.flags.auto_devops">
       <gl-link
         :id="autoDevopsTagId"
         tabindex="0"
@@ -197,7 +162,7 @@ export default {
       </gl-popover>
     </template>
 
-    <gl-badge v-if="stuck" variant="warning" data-testid="pipeline-url-stuck">{{
+    <gl-badge v-if="pipeline.flags.stuck" variant="warning" data-testid="pipeline-url-stuck">{{
       __('stuck')
     }}</gl-badge>
 
@@ -221,7 +186,7 @@ export default {
       <gl-badge variant="info">{{ s__('Pipeline|branch') }}</gl-badge>
     </button>
     <button
-      v-if="isDetached"
+      v-if="pipeline.flags.detached_merge_request_pipeline"
       v-gl-tooltip
       :title="
         s__(
@@ -263,15 +228,6 @@ export default {
       data-testid="pipeline-api-badge"
     >
       <gl-badge variant="info">{{ s__('Pipeline|api') }}</gl-badge>
-    </button>
-    <button
-      v-if="isAgentSession"
-      v-gl-tooltip
-      :title="__('This pipeline ran for an agent session')"
-      :class="$options.buttonClass"
-      data-testid="pipeline-agent-session-badge"
-    >
-      <gl-badge variant="info">{{ s__('Pipeline|agent session') }}</gl-badge>
     </button>
   </div>
 </template>

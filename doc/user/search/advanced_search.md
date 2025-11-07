@@ -37,7 +37,7 @@ Prerequisites:
 
 To use advanced search:
 
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to**.
 1. In the search box, enter your search term.
 
 You can also use advanced search in a project or group.
@@ -77,17 +77,17 @@ which supports both exact and fuzzy queries.
 When you search for a user, the [`fuzzy`](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-fuzzy-query.html) query is used by default.
 You can refine user search with `simple_query_string`.
 
-| Syntax | Description      | Example |
-|--------|------------------|---------|
-| `"`    | Exact search     | `"gem sidekiq"` |
-| `~`    | Fuzzy search     | `J~ Doe` |
-| `\|`   | Or               | `display \| banner` |
-| `+`    | And              | `display +banner` |
-| `-`    | Exclude          | `display -banner` |
-| `*`    | Partial          | `bug error 50*` |
-| ` \ `  | Escape           | `\*md`  |
-| `#`    | Issue ID         | `#23456` |
-| `!`    | Merge request ID | `!23456` |
+| Syntax              | Description      | Example |
+|---------------------|------------------|---------|
+| `"`                 | Exact search     | `"gem sidekiq"` |
+| `~`                 | Fuzzy search     | `J~ Doe` |
+| `\|`                | Or               | `display \| banner` |
+| `+`                 | And              | `display +banner` |
+| `-`                 | Exclude          | `display -banner` |
+| `*`                 | Partial          | `bug error 50*` |
+| ` \ `               | Escape           | `\*md` |
+| `#`                 | Issue ID         | `#23456` |
+| `!`                 | Merge request ID | `!23456` |
 
 ### Code search
 
