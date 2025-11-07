@@ -26,6 +26,7 @@
     "InstanceAuditEventStreamingDestination"
   ],
   "BaseDiscussionInterface": [
+    "AbuseReportDiscussion",
     "Discussion"
   ],
   "BaseHeaderInterface": [
@@ -33,6 +34,7 @@
     "AuditEventsStreamingInstanceHeader"
   ],
   "BaseNoteInterface": [
+    "AbuseReportNote",
     "Note"
   ],
   "CiJobInterface": [
@@ -117,10 +119,6 @@
     "ExternalAuditEventDestination",
     "InstanceExternalAuditEventDestination"
   ],
-  "GitlabSubscriptionUsageEventLocation": [
-    "Group",
-    "Project"
-  ],
   "GoogleCloudArtifactRegistryArtifact": [
     "GoogleCloudArtifactRegistryDockerImage"
   ],
@@ -146,6 +144,7 @@
     "CiJob"
   ],
   "LabelInterface": [
+    "AbuseReportLabel",
     "Label"
   ],
   "MarkdownPaths": [
@@ -249,13 +248,14 @@
     "PackageFileRegistry",
     "PagesDeploymentRegistry",
     "PipelineArtifactRegistry",
-    "ProjectRepositoryRegistry",
     "ProjectWikiRepositoryRegistry",
     "SnippetRepositoryRegistry",
     "TerraformStateVersionRegistry",
     "UploadRegistry"
   ],
   "ResolvableInterface": [
+    "AbuseReportDiscussion",
+    "AbuseReportNote",
     "Discussion",
     "Note"
   ],

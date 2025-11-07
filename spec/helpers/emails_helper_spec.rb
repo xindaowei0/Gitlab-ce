@@ -151,25 +151,6 @@ RSpec.describe EmailsHelper, feature_category: :shared do
     end
   end
 
-  describe '#manage_passkeys' do
-    context 'format is html' do
-      it 'returns HTML' do
-        url = generate_link('', profile_two_factor_auth_url)
-        expect(manage_passkeys(format: :html)).to eq(
-          safe_format(_('%{link_start}Visit your account settings%{link_end} to manage your passkeys and other authentication methods.'), tag_pair(url, :link_start, :link_end))
-        )
-      end
-    end
-
-    context 'format is not specified' do
-      it 'returns text' do
-        expect(manage_passkeys).to eq(
-          format(_('To manage your passkeys and other authentication methods, visit %{two_factor_link}'), two_factor_link: profile_two_factor_auth_url)
-        )
-      end
-    end
-  end
-
   describe '#re_enable_two_factor_authentication_text' do
     context 'format is html' do
       it 'returns HTML' do
@@ -274,34 +255,6 @@ RSpec.describe EmailsHelper, feature_category: :shared do
     context 'when time limit contains fractions of a day' do
       it 'rounds down to the nearest day' do
         validate_time_string(57.hours, '2 days')
-      end
-    end
-  end
-
-  describe 'confirmation_link_for' do
-    let_it_be(:user) { create(:user) }
-
-    let(:resource) { user }
-
-    subject(:confirmation_link_for) { helper.confirmation_link_for(resource, 'faketoken') }
-
-    it 'generates a user confirmation link' do
-      is_expected.to eq(organization_user_confirmation_url(resource.organization, confirmation_token: 'faketoken'))
-    end
-
-    context 'for an Email' do
-      let(:resource) { create(:email, user: user) }
-
-      it 'generates an email confirmation link' do
-        is_expected.to eq(organization_email_confirmation_url(resource.organization, confirmation_token: 'faketoken'))
-      end
-    end
-
-    context 'for an unknown object type' do
-      let(:resource) { Users::Anonymous.new }
-
-      it 'generates a legacy link' do
-        expect { confirmation_link_for }.to raise_error(ArgumentError)
       end
     end
   end

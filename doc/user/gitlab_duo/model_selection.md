@@ -14,6 +14,12 @@ title: GitLab Duo model selection
 
 {{< /details >}}
 
+{{< history >}}
+
+- [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/18818) in GitLab 18.4.
+
+{{< /history >}}
+
 Every GitLab Duo feature has a pre-selected default large language model (LLM), chosen by GitLab.
 
 GitLab can update this default LLM to optimize feature performance. Therefore, a feature's LLM might change without you taking any action.
@@ -24,11 +30,13 @@ If you select a specific LLM for a feature, the feature uses that LLM until you 
 
 ## Select an LLM for a feature
 
+### On GitLab.com
+
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/17570) for top-level groups in GitLab 18.1 with a [flag](../../administration/feature_flags/_index.md) named `ai_model_switching`. Disabled by default.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/526307) to beta in GitLab 18.4.
-- [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/526307) in GitLab 18.4.
+- [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/526307) in GitLab 18.4.
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/568112) model selection for GitLab Duo Agent Platform in GitLab 18.4 with a [flag](../../administration/feature_flags/_index.md) called `duo_agent_platform_model_selection`. Disabled by default.
 
 {{< /history >}}
@@ -53,7 +61,7 @@ Prerequisites:
 
 To select a different LLM for a feature:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **GitLab Duo**.
 
    If **GitLab Duo** is not visible, ensure you have GitLab Duo Core, Pro, or Enterprise turned on for the group.
@@ -73,12 +81,12 @@ To select a different LLM for a feature:
 
 {{< /alert >}}
 
-### Assign a default GitLab Duo namespace
+#### Assign a default GitLab Duo namespace
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/552081) in GitLab 18.3 with a [flag](../../administration/feature_flags/_index.md) named `ai_user_default_duo_namespace`. Disabled by default.
-- [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/560319) in GitLab 18.4.
+- [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/560319) in GitLab 18.4.
 
 {{< /history >}}
 
@@ -94,13 +102,13 @@ If you belong to multiple GitLab Duo namespaces, you must choose one as your def
 You must do this because GitLab Duo might not be able to automatically detect the namespace you are working from, and therefore the LLMs you want to use. For example, when:
 
 - Using GitLab Duo in the CLI.
-- A new project has not been initialized with Git, so the IDE cannot identify an associated namespace.
+- A new project has not been initialised with Git, so the IDE cannot identify an associated namespace.
 
 If this happens, GitLab Duo uses the LLMs you have selected in your default namespace.
 
 To select a default namespace:
 
-1. In GitLab.com, on the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. In GitLab.com, on the left sidebar, select your avatar.
 1. Select **Preferences**.
 1. Go to the **Behavior** section.
 1. From the **Default GitLab Duo namespace** dropdown list, select the namespace to set as your default.
@@ -130,7 +138,7 @@ This might cause increased latency with code completion requests.
 When using a GitLab Duo feature with a selected LLM, you might get an error that states that you have not selected a default GitLab Duo namespace. For example, on:
 
 - GitLab Duo Code Suggestions, you might get `Error 422: No default Duo group found. Select a default Duo group in your user preferences and try again.`
-- GitLab Duo Chat, you might get `Error G3002: I'm sorry, you have not selected a default GitLab Duo namespace. Please go to GitLab and in user Preferences - Behavior, select a default namespace for GitLab Duo.`
+- GitLab Duo Chat, you might get `Error G3002: I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab Duo namespace in your user preferences.`
 
 This issue occurs when:
 

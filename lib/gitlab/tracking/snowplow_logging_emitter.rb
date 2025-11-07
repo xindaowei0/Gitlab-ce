@@ -17,7 +17,7 @@ module Gitlab
       private
 
       def event_logger
-        @event_logger ||= ::Gitlab::Tracking::SnowplowEventLogger.build
+        @event_logger ||= SnowplowEventLogger.build
       end
     end
   end

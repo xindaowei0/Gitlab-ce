@@ -269,7 +269,7 @@ module Gitlab
           )
         end
 
-        verifier = TwoFactorAuthVerifier.new(user, treat_email_otp_as_2fa: true)
+        verifier = TwoFactorAuthVerifier.new(user)
 
         if user.two_factor_enabled? || verifier.two_factor_authentication_enforced?
           raise Gitlab::Auth::MissingPersonalAccessTokenError
@@ -526,8 +526,7 @@ module Gitlab
       def unavailable_scopes_for_resource(resource)
         unavailable_ai_features_scopes +
           unavailable_observability_scopes_for_resource(resource) +
-          unavailable_virtual_registry_scopes_for_resource(resource) +
-          [GRANULAR_SCOPE]
+          unavailable_virtual_registry_scopes_for_resource(resource)
       end
 
       def unavailable_ai_features_scopes

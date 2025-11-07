@@ -75,10 +75,7 @@ class EventsFinder
 
   # rubocop: disable CodeReuse/ActiveRecord
   def by_target_type(events)
-    target_type = Event::TARGET_TYPES[params[:target_type]]
-
-    return events unless target_type
-    return events.for_project if target_type == Project
+    return events unless Event::TARGET_TYPES[params[:target_type]]
 
     events.where(target_type: Event::TARGET_TYPES[params[:target_type]].name)
   end

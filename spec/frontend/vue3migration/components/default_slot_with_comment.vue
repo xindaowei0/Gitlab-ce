@@ -2,7 +2,6 @@
 import SimpleComponent from './simple_component.vue';
 
 export default {
-  name: 'DefaultSlotWithComment',
   components: {
     SimpleComponent,
   },

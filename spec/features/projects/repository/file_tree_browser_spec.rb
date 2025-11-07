@@ -20,20 +20,12 @@ RSpec.describe 'Repository file tree browser', :js, feature_category: :source_co
 
   describe 'basic functionality' do
     it 'shows and hides the file tree browser' do
-      if Users::ProjectStudio.enabled_for_user?(user) # rubocop:disable RSpec/AvoidConditionalStatements -- temporary Project Studio rollout
-        expect(page).to have_css('.file-tree-browser-peek')
-      else
-        expect(page).to have_css('.file-tree-browser-expanded')
-      end
+      expect(page).to have_css('.file-tree-browser-expanded')
 
       click_button 'Hide file tree browser'
       wait_for_requests
 
-      if Users::ProjectStudio.enabled_for_user?(user) # rubocop:disable RSpec/AvoidConditionalStatements -- temporary Project Studio rollout
-        expect(page).not_to have_css('.file-tree-browser-peek')
-      else
-        expect(page).not_to have_css('.file-tree-browser-expanded')
-      end
+      expect(page).not_to have_css('.file-tree-browser-expanded')
     end
 
     it 'displays files and directories' do
@@ -57,10 +49,10 @@ RSpec.describe 'Repository file tree browser', :js, feature_category: :source_co
 
     it 'expands and collapses directories' do
       within('.file-tree-browser') do
-        click_button('Expand files directory')
+        click_file('files')
         expect(page).to have_file('ruby')
 
-        click_button('Collapse files directory')
+        click_file('files')
         expect(page).not_to have_file('ruby')
       end
     end
@@ -78,7 +70,8 @@ RSpec.describe 'Repository file tree browser', :js, feature_category: :source_co
         expect(ruby_folder[:class]).to include('is-open')
 
         # Should highlight the current file
-        expect(find('[aria-current="true"]')).to be_present
+        popen_row = find_button('popen.rb')
+        expect(popen_row['aria-current']).to eq('true')
       end
     end
   end
