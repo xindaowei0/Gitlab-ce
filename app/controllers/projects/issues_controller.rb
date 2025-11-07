@@ -136,10 +136,14 @@ class Projects::IssuesController < Projects::ApplicationController
   def show
     return super unless show_work_item? && request.format.html?
 
-    @right_sidebar = false
-    @work_item = issue.becomes(::WorkItem) # rubocop:disable Cop/AvoidBecomes -- We need the instance to be a work item
+    if project&.work_items_consolidated_list_enabled?(current_user)
+      redirect_to project_work_item_path(project, issue.iid, params: request.query_parameters)
+    else
+      @right_sidebar = false
+      @work_item = issue.becomes(::WorkItem) # rubocop:disable Cop/AvoidBecomes -- We need the instance to be a work item
 
-    render 'projects/work_items/show'
+      render 'projects/work_items/show'
+    end
   end
 
   alias_method :designs, :show
