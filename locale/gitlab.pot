@@ -61134,6 +61134,9 @@ msgstr ""
 msgid "SecurityOrchestration|except groups"
 msgstr ""
 
+msgid "SecurityOrchestration|except personal projects"
+msgstr ""
+
 msgid "SecurityOrchestration|except projects"
 msgstr ""
 
@@ -75281,6 +75284,9 @@ msgid "WorkItem|All activity"
 msgstr ""
 
 msgid "WorkItem|All current statuses must be mapped to a new value."
+msgstr ""
+
+msgid "WorkItem|An error occurred updating the RSS link. Please refresh the page to try again."
 msgstr ""
 
 msgid "WorkItem|An error occurred while exporting issues."
