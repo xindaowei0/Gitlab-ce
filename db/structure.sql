@@ -17566,7 +17566,6 @@ CREATE TABLE granular_scopes (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     permissions jsonb DEFAULT '[]'::jsonb NOT NULL,
-    all_membership_namespaces boolean DEFAULT false NOT NULL,
     CONSTRAINT check_permissions_is_array CHECK ((jsonb_typeof(permissions) = 'array'::text))
 );
 
@@ -17817,6 +17816,23 @@ CREATE SEQUENCE group_scim_identities_id_seq
     CACHE 1;
 
 ALTER SEQUENCE group_scim_identities_id_seq OWNED BY group_scim_identities.id;
+
+CREATE TABLE group_secrets_managers (
+    id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    group_id bigint NOT NULL,
+    status smallint DEFAULT 0 NOT NULL
+);
+
+CREATE SEQUENCE group_secrets_managers_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE group_secrets_managers_id_seq OWNED BY group_secrets_managers.id;
 
 CREATE TABLE group_security_exclusions (
     id bigint NOT NULL,
@@ -19656,8 +19672,7 @@ CREATE TABLE merge_request_cleanup_schedules (
     updated_at timestamp with time zone NOT NULL,
     status smallint DEFAULT 0 NOT NULL,
     failed_count integer DEFAULT 0 NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_8ac5179c82 CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE merge_request_cleanup_schedules_merge_request_id_seq
@@ -20931,8 +20946,7 @@ CREATE TABLE notes (
     namespace_id bigint,
     imported_from smallint DEFAULT 0 NOT NULL,
     organization_id bigint,
-    CONSTRAINT check_1244cbd7d0 CHECK ((noteable_type IS NOT NULL)),
-    CONSTRAINT check_82f260979e CHECK ((num_nonnulls(namespace_id, organization_id, project_id) >= 1))
+    CONSTRAINT check_1244cbd7d0 CHECK ((noteable_type IS NOT NULL))
 );
 
 CREATE SEQUENCE notes_id_seq
@@ -24822,8 +24836,7 @@ CREATE TABLE protected_branch_push_access_levels (
     group_id bigint,
     deploy_key_id bigint,
     protected_branch_project_id bigint,
-    protected_branch_namespace_id bigint,
-    CONSTRAINT check_2b64375289 CHECK ((num_nonnulls(protected_branch_namespace_id, protected_branch_project_id) = 1))
+    protected_branch_namespace_id bigint
 );
 
 CREATE SEQUENCE protected_branch_push_access_levels_id_seq
@@ -24996,8 +25009,7 @@ CREATE TABLE push_event_payloads (
     commit_title character varying(70),
     ref_count integer,
     event_id bigint NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_37c617d07d CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE TABLE push_rules (
@@ -26139,7 +26151,6 @@ CREATE TABLE security_policy_dismissals (
     comment text,
     status smallint DEFAULT 0 NOT NULL,
     licenses jsonb DEFAULT '{}'::jsonb NOT NULL,
-    license_occurrence_uuids text[] DEFAULT '{}'::text[] NOT NULL,
     CONSTRAINT check_654ff06528 CHECK ((char_length(comment) <= 255))
 );
 
@@ -31322,6 +31333,8 @@ ALTER TABLE ONLY group_scim_auth_access_tokens ALTER COLUMN id SET DEFAULT nextv
 
 ALTER TABLE ONLY group_scim_identities ALTER COLUMN id SET DEFAULT nextval('group_scim_identities_id_seq'::regclass);
 
+ALTER TABLE ONLY group_secrets_managers ALTER COLUMN id SET DEFAULT nextval('group_secrets_managers_id_seq'::regclass);
+
 ALTER TABLE ONLY group_security_exclusions ALTER COLUMN id SET DEFAULT nextval('group_security_exclusions_id_seq'::regclass);
 
 ALTER TABLE ONLY group_ssh_certificates ALTER COLUMN id SET DEFAULT nextval('group_ssh_certificates_id_seq'::regclass);
@@ -33611,6 +33624,9 @@ ALTER TABLE epic_issues
 ALTER TABLE workspaces
     ADD CONSTRAINT check_2a89035b04 CHECK ((personal_access_token_id IS NOT NULL)) NOT VALID;
 
+ALTER TABLE protected_branch_push_access_levels
+    ADD CONSTRAINT check_2b64375289 CHECK ((num_nonnulls(protected_branch_namespace_id, protected_branch_project_id) = 1)) NOT VALID;
+
 ALTER TABLE security_scans
     ADD CONSTRAINT check_2d56d882f6 CHECK ((project_id IS NOT NULL)) NOT VALID;
 
@@ -33619,6 +33635,9 @@ ALTER TABLE labels
 
 ALTER TABLE vulnerability_scanners
     ADD CONSTRAINT check_37608c9db5 CHECK ((char_length(vendor) <= 255)) NOT VALID;
+
+ALTER TABLE push_event_payloads
+    ADD CONSTRAINT check_37c617d07d CHECK ((project_id IS NOT NULL)) NOT VALID;
 
 ALTER TABLE diff_note_positions
     ADD CONSTRAINT check_4c86140f48 CHECK ((namespace_id IS NOT NULL)) NOT VALID;
@@ -33635,6 +33654,12 @@ ALTER TABLE note_metadata
 ALTER TABLE ONLY group_type_ci_runners
     ADD CONSTRAINT check_81b90172a6 UNIQUE (id);
 
+ALTER TABLE notes
+    ADD CONSTRAINT check_82f260979e CHECK ((num_nonnulls(namespace_id, organization_id, project_id) >= 1)) NOT VALID;
+
+ALTER TABLE merge_request_cleanup_schedules
+    ADD CONSTRAINT check_8ac5179c82 CHECK ((project_id IS NOT NULL)) NOT VALID;
+
 ALTER TABLE merge_request_context_commit_diff_files
     ADD CONSTRAINT check_90390c308c CHECK ((project_id IS NOT NULL)) NOT VALID;
 
@@ -33644,17 +33669,11 @@ ALTER TABLE system_note_metadata
 ALTER TABLE related_epic_links
     ADD CONSTRAINT check_a6d9d7c276 CHECK ((issue_link_id IS NOT NULL)) NOT VALID;
 
-ALTER TABLE x509_issuers
-    ADD CONSTRAINT check_a8ba635326 CHECK ((project_id IS NOT NULL)) NOT VALID;
-
 ALTER TABLE sprints
     ADD CONSTRAINT check_ccd8a1eae0 CHECK ((start_date IS NOT NULL)) NOT VALID;
 
 ALTER TABLE group_import_states
     ADD CONSTRAINT check_cda75c7c3f CHECK ((user_id IS NOT NULL)) NOT VALID;
-
-ALTER TABLE x509_certificates
-    ADD CONSTRAINT check_cf79fb2fbb CHECK ((project_id IS NOT NULL)) NOT VALID;
 
 ALTER TABLE work_item_custom_statuses
     ADD CONSTRAINT check_custom_status_name_characters CHECK ((name !~ '^["''`]|["''`]$|[\x00-\x1F\x7F]'::text)) NOT VALID;
@@ -34294,6 +34313,9 @@ ALTER TABLE ONLY group_scim_auth_access_tokens
 
 ALTER TABLE ONLY group_scim_identities
     ADD CONSTRAINT group_scim_identities_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY group_secrets_managers
+    ADD CONSTRAINT group_secrets_managers_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY group_security_exclusions
     ADD CONSTRAINT group_security_exclusions_pkey PRIMARY KEY (id);
@@ -35506,9 +35528,6 @@ ALTER TABLE ONLY security_pipeline_execution_project_schedules
 
 ALTER TABLE ONLY security_policies
     ADD CONSTRAINT security_policies_pkey PRIMARY KEY (id);
-
-ALTER TABLE security_policy_dismissals
-    ADD CONSTRAINT security_policy_dismissals_license_occurrence_uuids_size CHECK ((cardinality(license_occurrence_uuids) <= 1000)) NOT VALID;
 
 ALTER TABLE ONLY security_policy_dismissals
     ADD CONSTRAINT security_policy_dismissals_pkey PRIMARY KEY (id);
@@ -40571,6 +40590,8 @@ CREATE UNIQUE INDEX index_group_scim_identities_on_temp_source_id ON group_scim_
 
 CREATE UNIQUE INDEX index_group_scim_identities_on_user_id_and_group_id ON group_scim_identities USING btree (user_id, group_id);
 
+CREATE INDEX index_group_secrets_managers_on_group_id ON group_secrets_managers USING btree (group_id);
+
 CREATE INDEX index_group_security_exclusions_on_group_id ON group_security_exclusions USING btree (group_id);
 
 CREATE UNIQUE INDEX index_group_ssh_certificates_on_fingerprint ON group_ssh_certificates USING btree (fingerprint);
@@ -43406,8 +43427,6 @@ CREATE INDEX index_virtual_reg_pkgs_maven_reg_upstreams_on_group_id ON virtual_r
 CREATE INDEX index_virtual_reg_pkgs_maven_upstreams_on_group_id ON virtual_registries_packages_maven_upstreams USING btree (group_id);
 
 CREATE UNIQUE INDEX index_virtual_registries_cleanup_policies_on_group_id ON virtual_registries_cleanup_policies USING btree (group_id);
-
-CREATE INDEX index_virtual_registries_packages_maven_upstreams_on_url ON virtual_registries_packages_maven_upstreams USING btree (url);
 
 CREATE UNIQUE INDEX index_virtual_registries_settings_on_group_id ON virtual_registries_settings USING btree (group_id);
 
@@ -48904,9 +48923,6 @@ ALTER TABLE ONLY path_locks
 ALTER TABLE ONLY jira_connect_installations
     ADD CONSTRAINT fk_5326fc7be6 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE NOT VALID;
 
-ALTER TABLE ONLY identities
-    ADD CONSTRAINT fk_5373344100 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE NOT VALID;
-
 ALTER TABLE ONLY agent_user_access_group_authorizations
     ADD CONSTRAINT fk_53fd98ccbf FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
@@ -50796,6 +50812,9 @@ ALTER TABLE ONLY gpg_signatures
 
 ALTER TABLE ONLY virtual_registries_container_registry_upstreams
     ADD CONSTRAINT fk_rails_11d127aa33 FOREIGN KEY (registry_id) REFERENCES virtual_registries_container_registries(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY group_secrets_managers
+    ADD CONSTRAINT fk_rails_12159a4355 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY pm_affected_packages
     ADD CONSTRAINT fk_rails_1279c1b9a1 FOREIGN KEY (pm_advisory_id) REFERENCES pm_advisories(id) ON DELETE CASCADE;

@@ -18,11 +18,6 @@ export default {
       type: Object,
       required: true,
     },
-    disableCommitLink: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     refIcon() {
@@ -65,16 +60,12 @@ export default {
 
       <span
         class="gl-inline-flex gl-items-center gl-gap-1 gl-rounded-base gl-bg-strong gl-px-2"
-        data-testid="commit-short-id"
+        data-testid="commit-link"
       >
         <gl-icon name="commit" :size="12" />
-        <gl-link
-          v-if="!disableCommitLink"
-          :href="trackedRef.commit.webPath"
-          class="gl-text-subtle"
-          >{{ trackedRef.commit.shortId }}</gl-link
-        >
-        <span v-else class="gl-text-subtle">{{ trackedRef.commit.shortId }}</span>
+        <gl-link :href="trackedRef.commit.webPath" class="gl-text-subtle">{{
+          trackedRef.commit.shortId
+        }}</gl-link>
       </span>
 
       <span aria-hidden="true">·</span>

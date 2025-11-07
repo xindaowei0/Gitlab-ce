@@ -1389,10 +1389,10 @@
     core-js "^3.29.1"
     mitt "^3.0.1"
 
-"@gitlab/duo-ui@^13.7.0":
-  version "13.7.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-13.7.0.tgz#c27afe6fdf40c342ed8276d1215a571f75c70a71"
-  integrity sha512-1W8xvdFqmUUAeu/S3IqMzrgjzbb0Kc9fQlGwgP2qInKPbhyNkU5Ks+hIxopv5mY10c3XsUP/yZBHKuqHSj0zZA==
+"@gitlab/duo-ui@^13.6.1":
+  version "13.6.1"
+  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-13.6.1.tgz#7b2760fac7ccf8606bec2f1a8943f710d283850b"
+  integrity sha512-9eiKV4zQGeviq3rDmB0HUFkB36tcJX+OSFIaxNh2aPArOkHOsySeMjbGg4OEn7bRhxhO0qMbaqkeaQEeWNW2Uw==
   dependencies:
     "@floating-ui/dom" "1.7.4"
     diff "^8.0.2"
