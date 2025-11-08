@@ -336,12 +336,13 @@ jest:
       - coverage-frontend/
       - junit_jest.xml
       - jest-reports/
+      - jest-test-mapping/
       - tmp/tests/frontend/
     reports:
       junit: junit_jest.xml
   parallel: 11
   script:
-    - scripts/frontend/jest_ci.js
+    - scripts/frontend/jest_ci.js --coverage
 
 jest-with-fixtures:
   extends:
@@ -615,6 +616,7 @@ coverage-frontend:
     paths:
       - coverage-frontend/
       - jest-reports/
+      - jest-test-mapping/
     reports:
       coverage_report:
         coverage_format: cobertura
