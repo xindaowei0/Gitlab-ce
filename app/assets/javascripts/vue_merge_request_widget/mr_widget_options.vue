@@ -345,10 +345,8 @@ export default {
     createService(store) {
       return new MRWidgetService(this.getServiceEndpoints(store));
     },
-    async refetchState(cb = () => {}) {
-      await this.$apollo.queries.state.refetch();
-
-      cb();
+    refetchState() {
+      this.$apollo.queries.state.refetch();
     },
     checkStatus: throttle(function checkStatus(cb, isRebased, refetch = true) {
       if (refetch) {
@@ -480,7 +478,7 @@ export default {
       }
     },
     bindEventHubListeners() {
-      eventHub.$on('MRWidgetUpdateRequested', this.refetchState);
+      eventHub.$on('MRWidgetUpdateRequested', this.checkStatus);
       eventHub.$on('MRWidgetRebaseSuccess', this.checkRebasedStatus);
       eventHub.$on('SetBranchRemoveFlag', this.setIsRemovingSourceBranch);
       eventHub.$on('FailedToMerge', this.setMergeError);
@@ -491,7 +489,7 @@ export default {
       eventHub.$on('FetchDeployments', this.onFetchDeployments);
     },
     unbindEventListeners() {
-      eventHub.$off('MRWidgetUpdateRequested', this.refetchState);
+      eventHub.$off('MRWidgetUpdateRequested', this.checkStatus);
       eventHub.$off('MRWidgetRebaseSuccess', this.checkRebasedStatus);
       eventHub.$off('SetBranchRemoveFlag', this.setIsRemovingSourceBranch);
       eventHub.$off('FailedToMerge', this.setMergeError);

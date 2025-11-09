@@ -1,12 +1,12 @@
-- @no_container = true
+- @content_class = "limit-container-width" unless fluid_layout
 - @gfm_form = true
 - @noteable_type = 'Wiki'
 - wiki_page_title @page, _('History')
 - add_page_specific_style 'page_bundles/wiki'
 
-.wiki-overview{ class: fluid_layout ? 'layout-fluid' : 'layout-limited-width' }
+.wiki-overview{ class: project_studio_enabled? && !fluid_layout ? "container-fluid container-xl limit-container-width" : nil }
   = render 'shared/wikis/sidebar'
-  .wiki-page-details
+  %div
     .wiki-page-header
       = wiki_sidebar_toggle_button
       = render ::Layouts::PageHeadingComponent.new(_('History')) do |c|

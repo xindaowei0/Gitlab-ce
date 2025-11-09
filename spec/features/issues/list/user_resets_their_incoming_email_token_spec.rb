@@ -24,9 +24,7 @@ RSpec.describe 'Issues > User resets their incoming email token', feature_catego
   end
 
   it 'changes incoming email address token', :js do
-    find_by_testid('work-items-list-more-actions-dropdown').click
-
-    click_button('Email work item to this project')
+    click_button 'Email a new work item to this project'
 
     within_modal do
       previous_token = page.find('input[type="text"]').value

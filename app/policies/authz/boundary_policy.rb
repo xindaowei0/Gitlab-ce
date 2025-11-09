@@ -15,11 +15,7 @@ module Authz
         token.permitted_for_boundary?(boundary, permission)
       end
 
-      condition(:member) do
-        boundary.member?(token.user)
-      end
-
-      rule { granular_pat & try(permission) & member }.policy do
+      rule { granular_pat & try(permission) }.policy do
         enable permission
       end
     end

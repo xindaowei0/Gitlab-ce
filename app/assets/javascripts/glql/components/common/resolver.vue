@@ -38,9 +38,6 @@ export default {
     };
   },
   computed: {
-    hasDisplayType() {
-      return Boolean(this.config?.display);
-    },
     hasNextPage() {
       return Boolean(this.data?.count && this.data.nodes?.length < this.data.count);
     },
@@ -160,7 +157,7 @@ export default {
 <template>
   <div>
     <data-presenter
-      v-if="hasDisplayType"
+      v-if="data"
       :data="data"
       :fields="fields"
       :aggregate="aggregate"

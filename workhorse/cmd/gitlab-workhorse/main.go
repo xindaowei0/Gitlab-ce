@@ -292,8 +292,7 @@ func run(boot bootConfig, cfg config.Config) error {
 		defer healthCancel()
 	}
 
-	shutdown := make(chan struct{})
-	up := wrapRaven(upstream.NewUpstream(cfg, accessLogger, watchKeyFn, rdb, healthCheckServer, shutdown))
+	up := wrapRaven(upstream.NewUpstream(cfg, accessLogger, watchKeyFn, rdb, healthCheckServer))
 
 	done := make(chan os.Signal, 1)
 	signal.Notify(done, syscall.SIGINT, syscall.SIGTERM)
@@ -329,11 +328,6 @@ func run(boot bootConfig, cfg config.Config) error {
 		var gracefulShutdownDelay time.Duration
 		if healthCheckServer != nil {
 			healthCheckServer.InitiateShutdown()
-			// Signal upstream to stop accepting long polling requests because
-			// requests can arrive during the graceful shutdown time.
-			close(shutdown)
-			// Kick out any long poll requests
-			redisKeyWatcher.Shutdown()
 			gracefulShutdownDelay = healthCheckServer.GetGracefulShutdownDelay()
 		}
 
@@ -346,9 +340,7 @@ func run(boot bootConfig, cfg config.Config) error {
 		ctx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout.Duration) // lint:allow context.Background
 		defer cancel()
 
-		if healthCheckServer == nil {
-			redisKeyWatcher.Shutdown()
-		}
+		redisKeyWatcher.Shutdown()
 
 		return srv.Shutdown(ctx)
 	}
