@@ -77,9 +77,9 @@ export default {
       {{ $options.i18n.alertText }}
     </gl-alert>
     <wiki-alert v-if="error" :error="error" :wiki-page-path="wikiUrl" class="gl-mt-5" />
-    <wiki-header v-if="!isEditing" @is-editing="setEditingMode" />
+    <wiki-header v-if="!isEditing" class="text-block" @is-editing="setEditingMode" />
     <wiki-edit-form v-if="isEditingPath || isEditing" @is-editing="setEditingMode" />
     <wiki-content v-else :is-editing="isEditing" />
-    <wiki-notes-app v-if="pagePersisted" />
+    <wiki-notes-app v-if="pagePersisted" class="text-block" />
   </div>
 </template>

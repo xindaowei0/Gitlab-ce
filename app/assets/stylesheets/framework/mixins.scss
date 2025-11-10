@@ -562,3 +562,13 @@
     }
   }
 }
+
+/**
+* Mixin that selects all elements that can be considered text blocks
+* for the purpose of eg. limiting width for readability.
+*/
+@mixin text-block-elements {
+  p, h1, h2, h3, h4, h5, h6, address, blockquote, caption, dl, dt, figcaption, hr, legend, li, ol, pre, ul, plaintext, summary, .text-block {
+    @content;
+  }
+}
