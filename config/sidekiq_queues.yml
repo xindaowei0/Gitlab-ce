@@ -61,6 +61,10 @@
   - 1
 - - anti_abuse_spam_abuse_events
   - 1
+- - anti_abuse_trust_score
+  - 1
+- - anti_abuse_trust_score_cleanup
+  - 1
 - - app_config_cascade_duo_features_enabled
   - 1
 - - app_config_cascade_duo_settings
@@ -689,8 +693,6 @@
   - 1
 - - ml_experiment_tracking_associate_ml_candidate_to_package
   - 1
-- - namespaces
-  - 1
 - - namespaces_cascade_duo_features_enabled
   - 1
 - - namespaces_cascade_duo_settings
@@ -885,8 +887,6 @@
   - 1
 - - search_elastic_delete
   - 1
-- - search_elastic_group_archived_event
-  - 1
 - - search_elastic_group_association_deletion
   - 1
 - - search_elastic_trigger_indexing
@@ -953,13 +953,9 @@
   - 1
 - - security_analyzer_namespace_statuses_process_group_deleted_events
   - 1
-- - security_analyzer_namespace_statuses_recalculate
-  - 1
 - - security_analyzers_status_process_archived_events
   - 1
 - - security_analyzers_status_process_deleted_events
-  - 1
-- - security_analyzers_status_process_group_archived_events
   - 1
 - - security_analyzers_status_process_group_transfer_events
   - 1
@@ -968,12 +964,6 @@
 - - security_analyzers_status_schedule_setting_changed_update
   - 1
 - - security_analyzers_status_setting_changed_update
-  - 1
-- - security_analyzers_status_update_archived_analyzer_status
-  - 1
-- - security_attributes_bulk_update
-  - 1
-- - security_attributes_bulk_update_scheduler
   - 1
 - - security_attributes_cleanup_batch
   - 1
@@ -1045,8 +1035,6 @@
   - 1
 - - security_scan_result_policies_create_project_warn_mode_audit_events
   - 1
-- - security_scan_result_policies_create_warn_mode_approval_audit_events
-  - 1
 - - security_scan_result_policies_create_warn_mode_audit_events
   - 1
 - - security_scan_result_policies_delete_scan_result_policy_reads
@@ -1054,8 +1042,6 @@
 - - security_scan_result_policies_fallback_behavior_tracking
   - 1
 - - security_scan_result_policies_process_pipeline_completion
-  - 1
-- - security_scan_result_policies_recreate_project_warn_mode_audit_events
   - 1
 - - security_scan_result_policies_sync_any_merge_request_approval_rules
   - 1
@@ -1146,8 +1132,6 @@
 - - users_track_namespace_visits
   - 1
 - - virtual_registries_cleanup_execute_policy
-  - 1
-- - virtual_registries_destroy_local_upstreams
   - 1
 - - vulnerabilities_archival_archive
   - 1

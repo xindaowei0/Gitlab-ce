@@ -105,68 +105,40 @@ RSpec.describe Gitlab::Database::LoadBalancing::Sticking, :redis, feature_catego
   end
 
   shared_examples 'sticking' do
-    let(:hash_id) { false }
+    it 'sticks an entity to the primary', :aggregate_failures do
+      allow(ActiveRecord::Base.load_balancer)
+        .to receive(:primary_only?)
+        .and_return(false)
 
-    context 'when replicas are used' do
-      before do
-        allow(ActiveRecord::Base.load_balancer)
-          .to receive(:primary_only?)
-          .and_return(false)
+      ids.each do |id|
+        expect(redis)
+          .to receive(:set)
+          .with("database-load-balancing/write-location/#{load_balancer.name}/user/#{id}", 'the-primary-lsn', ex: 30)
       end
 
-      it 'sticks an entity to the primary', :aggregate_failures do
-        ids.each do |id|
-          expect(redis)
-            .to receive(:set)
-            .with("database-load-balancing/write-location/#{load_balancer.name}/user/#{id}", 'the-primary-lsn', ex: 30)
-        end
+      expect(Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer)).to receive(:use_primary!)
 
-        expect(Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer)).to receive(:use_primary!)
-
-        subject
-      end
-
-      context 'with hash_id: true' do
-        let(:hash_id) { true }
-
-        it 'sticks a hash instead of the actual id' do
-          ids.each do |id|
-            hashed_id = Digest::SHA2.hexdigest(id.to_s)
-
-            expect(redis)
-              .to receive(:set)
-              .with("database-load-balancing/write-location/#{load_balancer.name}/user/#{hashed_id}",
-                'the-primary-lsn',
-                ex: 30)
-          end
-
-          expect(Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer)).to receive(:use_primary!)
-
-          subject
-        end
-      end
+      subject
     end
 
-    context 'when replicas are not used' do
-      it 'does not update the write location when no replicas are used' do
-        expect(sticking).not_to receive(:set_write_location_for)
+    it 'does not update the write location when no replicas are used' do
+      expect(sticking).not_to receive(:set_write_location_for)
 
-        subject
-      end
+      subject
     end
   end
 
   describe '#stick' do
     it_behaves_like 'sticking' do
       let(:ids) { [42] }
-      subject { sticking.stick(:user, ids.first, hash_id: hash_id) }
+      subject { sticking.stick(:user, ids.first) }
     end
   end
 
   describe '#bulk_stick' do
     it_behaves_like 'sticking' do
       let(:ids) { [42, 43] }
-      subject { sticking.bulk_stick(:user, ids, hash_id: hash_id) }
+      subject { sticking.bulk_stick(:user, ids) }
     end
   end
 end

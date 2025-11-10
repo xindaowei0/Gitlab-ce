@@ -19,26 +19,26 @@ GitLabのHelmチャートレジストリは開発中であり、機能が限ら�
 
 {{< /alert >}}
 
-プロジェクトのパッケージレジストリにHelmパッケージを公開します。これにより、依存関係として使用する必要がある場合に、いつでもパッケージをインストールできるようになります。
+プロジェクトのパッケージレジストリにHelmパッケージを公開します。すると、依存関係として使用する必要がある場合に、いつでもパッケージをインストールできるようになります。
 
-Helmパッケージマネージャーのクライアントが使用する特定のAPIエンドポイントのドキュメントについては、[Helm APIドキュメント](../../../api/packages/helm.md)を参照してください。
+Helmパッケージマネージャークライアントが使用する特定のAPIエンドポイントのドキュメントについては、[Helm APIドキュメント](../../../api/packages/helm.md)を参照してください。
 
-## Helmパッケージをビルドする {#build-a-helm-package}
+## Helmパッケージをビルドする
 
-これらのトピックに関するHelmドキュメントの詳細については、次をご覧ください:
+これらのトピックに関するHelmドキュメントの詳細については、次をご覧ください。
 
-- [独自のHelm Chartを作成する](https://helm.sh/docs/intro/using_helm/#creating-your-own-charts)
+- [独自のHelmチャートを作成する](https://helm.sh/docs/intro/using_helm/#creating-your-own-charts)
 - [Helmチャートをチャートアーカイブにパッケージ化する](https://helm.sh/docs/helm/helm_package/#helm-package)
 
-## Helmリポジトリへの認証を行う {#authenticate-to-the-helm-repository}
+## Helmリポジトリへの認証を行う
 
-Helmリポジトリへの認証を行うには、次のいずれかが必要です:
+Helmリポジトリへの認証を行うには、次のいずれかが必要です。
 
-- スコープが`api`に設定された[パーソナルアクセストークン](../../../api/rest/authentication.md#personalprojectgroup-access-tokens)。
-- スコープが`read_package_registry`と`write_package_registry`のどちらか、または両方に設定された[デプロイトークン](../../project/deploy_tokens/_index.md)。
+- `api`にスコープが設定された[パーソナルアクセストークン](../../../api/rest/authentication.md#personalprojectgroup-access-tokens)。
+- スコープが`read_package_registry`、`write_package_registry`、またはその両方に設定された[デプロイトークン](../../project/deploy_tokens/_index.md)。
 - [CI/CDジョブトークン](../../../ci/jobs/ci_job_token.md)。
 
-## パッケージを公開する {#publish-a-package}
+## パッケージを公開する
 
 {{< alert type="note" >}}
 
@@ -46,9 +46,9 @@ Helmリポジトリへの認証を行うには、次のいずれかが必要で�
 
 {{< /alert >}}
 
-`curl`または`helm cm-push`を使用して、ビルドが完了したら、目的のチャンネルにチャートをアップロードできます:
+`curl`または`helm cm-push`を使用して、ビルドが完了したら、目的のチャンネルにチャートをアップロードできます。
 
-- `curl`を使用する場合:
+- `curl`の場合は次の通りです。
 
   ```shell
   curl --fail-with-body --request POST \
@@ -62,7 +62,7 @@ Helmリポジトリへの認証を行うには、次のいずれかが必要で�
   - `<project_id>`: プロジェクトID（`42`など）またはプロジェクトの[URLエンコード](../../../api/rest/_index.md#namespaced-paths)されたパス（`group%2Fproject`など）。
   - `<channel>`: チャンネルの名前（`stable`など）。
 
-- [`helm cm-push`](https://github.com/chartmuseum/helm-push/#readme)プラグインを使用する場合:
+- [`helm cm-push`](https://github.com/chartmuseum/helm-push/#readme)プラグインの場合は次の通りです。
 
   ```shell
   helm repo add --username <username> --password <access_token> project-1 https://gitlab.example.com/api/v4/projects/<project_id>/packages/helm/<channel>
@@ -71,18 +71,18 @@ Helmリポジトリへの認証を行うには、次のいずれかが必要で�
 
   - `<username>`: GitLabユーザー名またはデプロイトークンユーザー名。
   - `<access_token>`: パーソナルアクセストークンまたはデプロイトークン。
-  - `<project_id>`: プロジェクトID（`42`など）。
+  - `<project_id>`: プロジェクト ID（`42`など）。
   - `<channel>`: チャンネルの名前（`stable`など）。
 
-### リリースチャンネル {#release-channels}
+### リリースチャンネル
 
 GitLabのチャンネルにHelmチャートを公開できます。チャンネルは、Helmチャートリポジトリを区別するために使用できるメソッドです。たとえば、`stable`と`devel`をチャンネルとして使用して、`devel`チャートが分離されている間に、ユーザーが`stable`リポジトリを追加できるようにします。
 
-## CI/CDを使用してHelmパッケージを公開する {#use-cicd-to-publish-a-helm-package}
+## CI/CDを使用してHelmパッケージを公開する
 
 [GitLab CI/CD](../../../ci/_index.md)を使用して自動化されたHelmパッケージを公開するには、コマンドでパーソナルアクセストークンの代わりに`CI_JOB_TOKEN`を使用できます。
 
-次に例を示します:
+次に例を示します。
 
 ```yaml
 stages:
@@ -99,15 +99,15 @@ upload:
 - `<access_token>`: パーソナルアクセストークンまたはデプロイトークン。
 - `<channel>`: チャンネルの名前（`stable`など）。
 
-## パッケージをインストールする {#install-a-package}
+## パッケージをインストールする
 
 {{< alert type="note" >}}
 
-パッケージごとに、最新のパッケージファイルのみが返されます。
+パッケージをリクエストするとき、GitLabは、構成された制限までの最新のパッケージのみを考慮します （デフォルトは1000パッケージで、管理者が構成可能）。パッケージごとに、最新のパッケージファイルのみが返されます。
 
 {{< /alert >}}
 
-チャートの最新バージョンをインストールするには、次のコマンドを使用します:
+チャートの最新バージョンをインストールするには、次のコマンドを使用します。
 
 ```shell
 helm repo add --username <username> --password <access_token> project-1 https://gitlab.example.com/api/v4/projects/<project_id>/packages/helm/<channel>
@@ -116,10 +116,10 @@ helm install my-release project-1/mychart
 
 - `<username>`: GitLabユーザー名またはデプロイトークンユーザー名。
 - `<access_token>`: パーソナルアクセストークンまたはデプロイトークン。
-- `<project_id>`: プロジェクトID（`42`など）。
+- `<project_id>`: プロジェクト ID（`42`など）。
 - `<channel>`: チャンネルの名前（`stable`など）。
 
-リポジトリが以前に追加されている場合は、次のコマンドを実行する必要がある場合があります:
+リポジトリが以前に追加されている場合は、次のコマンドを実行する必要がある場合があります。
 
 ```shell
 helm repo update
@@ -129,12 +129,14 @@ helm repo update
 
 詳細については、[Helmを使用する](https://helm.sh/docs/intro/using_helm/)を参照してください。
 
-## トラブルシューティング {#troubleshooting}
+## トラブルシューティング
 
-### アップロード後、チャートがパッケージレジストリに表示されない {#the-chart-is-not-visible-in-the-package-registry-after-uploading}
+### アップロード後、チャートがパッケージレジストリに表示されない
 
-関連するエラーがないか[Sidekiqログ](../../../administration/logs/_index.md#sidekiqlog)を確認してください。`Validation failed: Version is invalid`が表示される場合は、`Chart.yaml`ファイルのバージョンが[Helmチャートのバージョニング仕様](https://helm.sh/docs/topics/charts/#charts-and-versioning)に従っていないことを意味します。エラーを修正するには、正しいバージョンの構文を使用し、チャートを再度アップロードしてください。
+関連するエラーがないか[Sidekiqログ](../../../administration/logs/_index.md#sidekiqlog)を確認してください。`Validation failed: Version is invalid`が表示される場合は、`Chart.yaml`ファイルのバージョンが[Helm Chartのバージョニング仕様](https://helm.sh/docs/topics/charts/#charts-and-versioning)に従っていないことを意味します。エラーを修正するには、正しいバージョンの構文を使用し、チャートを再度アップロードしてください。
 
-### `helm push`でエラーが発生する {#helm-push-results-in-an-error}
+UIでのパッケージ処理エラーに対するより適切なエラーメッセージの提供に関するサポートは、イシュー[330515](https://gitlab.com/gitlab-org/gitlab/-/issues/330515)で提案されています。
+
+### `helm push`でエラーが発生する
 
 Helm 3.7では、`helm-push`プラグインに破壊的な変更が導入されました。`helm cm-push`を使用するように[Chart Museumプラグイン](https://github.com/chartmuseum/helm-push/#readme)を更新できます。

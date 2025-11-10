@@ -7,10 +7,7 @@ import initAmbiguousRefModal from '~/ref/init_ambiguous_ref_modal';
 import initCommitListApp from '~/projects/commits/init_commit_list_app';
 
 if (document.querySelector('.js-project-commits-show')) {
-  // eslint-disable-next-line no-new
-  new CommitsList(
-    parseInt(document.querySelector('.js-project-commits-show').dataset.commitsLimit, 10),
-  );
+  new CommitsList(document.querySelector('.js-project-commits-show').dataset.commitsLimit); // eslint-disable-line no-new
 } else {
   initCommitListApp();
 }

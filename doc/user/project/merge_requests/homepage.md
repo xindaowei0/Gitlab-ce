@@ -68,7 +68,7 @@ For more information, see the history.
 
 GitLab shows your total **Active** merge requests on the left sidebar on all pages:
 
-![Upper area of the GitLab left sidebar displaying user activity summary: 9 open issues, 1 active merge request, and 1 to-do item.](img/homepage_totals_v18_3.png)
+![The upper-left area of the GitLab interface showing totals.](img/homepage_totals_v18_3.png)
 
 This user has:
 
@@ -81,7 +81,7 @@ use any of these methods:
 
 - Use the <kbd>Shift</kbd>+<kbd>m</kbd> [keyboard shortcut](../../shortcuts.md).
 - On the left sidebar, select **Merge requests** ({{< icon name="merge-request-open">}}).
-- On the left sidebar, select **Search or go to**, then from the dropdown list, select **Merge requests**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+- On the left sidebar, select **Search or go to**, then from the dropdown list, select **Merge requests**.
 
 To help you focus on what needs your attention right now, GitLab organizes your merge request homepage
 into three tabs:
@@ -111,12 +111,6 @@ into three tabs:
 
 ### Set your display preferences
 
-{{< history >}}
-
-- **Show your drafts** preference [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/551475) in GitLab 18.6.
-
-{{< /history >}}
-
 In the upper right of your merge request homepage, select **Display preferences** ({{< icon name="preferences">}}):
 
 - Toggle **Show labels** to show or hide labels for each merge request.
@@ -124,7 +118,6 @@ In the upper right of your merge request homepage, select **Display preferences*
   - **Workflow** groups merge requests by their status. GitLab shows the merge requests
     needing your attention first, regardless of whether you are the author or the reviewer.
   - **Role** groups merge requests by whether you are the reviewer or the author.
-- Toggle **Show your drafts** to show or hide draft merge requests from the **Your merge requests** list.
 
 Active merge requests count toward the total shown on the left sidebar. GitLab excludes **Inactive**
 merge requests from your review count.

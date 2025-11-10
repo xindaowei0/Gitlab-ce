@@ -17,10 +17,16 @@ title: GitLab MCP server
 {{< history >}}
 
 - Introduced in GitLab 18.3 [with flags](../../../administration/feature_flags/_index.md) named `mcp_server` and `oauth_dynamic_client_registration`. Disabled by default.
-- [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/556448) feature flag `mcp_server` in GitLab 18.6.
-- [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/555942) feature flag `oauth_dynamic_client_registration` in GitLab 18.6.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by feature flags.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -51,15 +57,9 @@ your GitLab MCP server for the first time, it:
 For a click-through demo, see [Duo Agent Platform - MCP server](https://gitlab.navattic.com/gitlab-mcp-server).
 <!-- Demo published on 2025-09-11 -->
 
-## Prerequisites
-
-To use the MCP server:
-
-- [Beta and experimental features must be turned on](../../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
-
 ## Connect Cursor to a GitLab MCP server
 
-You can configure the GitLab MCP server in Cursor by using:
+You can configure the GitLab MCP sever in Cursor by using:
 
 - **HTTP transport (recommended)**: Direct connection without additional dependencies.
 - **stdio transport with `mcp-remote`**: Connection through a proxy (requires Node.js).
@@ -425,20 +425,17 @@ Show me all jobs in pipeline 12345 for project gitlab-org/gitlab
 {{< /history >}}
 
 Searches for a term across the entire GitLab instance with the search API.
-This tool is available only for global, group and project search. Available scopes
-differ depending on the [search types available](../../search/_index.md).
+This tool is available only for global search.
 
-| Parameter      | Type    | Required | Description                                                            |
-|----------------|---------|----------|------------------------------------------------------------------------|
+| Parameter      | Type    | Required | Description |
+|----------------|---------|----------|-------------|
 | `scope`        | string  | Yes      | Search scope (for example, `issues`, `merge_requests`, or `projects`). |
-| `search`       | string  | Yes      | Search term.                                                           |
-| `group_id`     | string  | No       | Group to search in.                                                    |
-| `project_id`   | string  | No       | Project to search in.                                                  |
-| `state`        | string  | No       | State of search results.                                               |
-| `confidential` | boolean | No       | Filters results by confidentiality. Default is `false`.                |
-| `per_page`     | integer | No       | Number of results per page.                                            |
-| `page`         | integer | No       | Current page number.                                                   |
-| `fields`       | string  | No       | Comma-separated list of fields you want to search.                     |
+| `search`       | string  | Yes      | Search term. |
+| `state`        | string  | No       | State of search results. |
+| `confidential` | boolean | No       | Filters results by confidentiality. Default is `false`. |
+| `per_page`     | integer | No       | Number of results per page. |
+| `page`         | integer | No       | Current page number. |
+| `fields`       | string  | No       | Comma-separated list of fields you want to search. |
 
 Example:
 

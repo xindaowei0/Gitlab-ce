@@ -14,6 +14,12 @@ title: GitLab Duo model selection
 
 {{< /details >}}
 
+{{< history >}}
+
+- [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/18818) in GitLab 18.4.
+
+{{< /history >}}
+
 Every GitLab Duo feature has a pre-selected default large language model (LLM), chosen by GitLab.
 
 GitLab can update this default LLM to optimize feature performance. Therefore, a feature's LLM might change without you taking any action.
@@ -23,6 +29,8 @@ If you do not want to use the default LLM for each feature, or have specific req
 If you select a specific LLM for a feature, the feature uses that LLM until you select another.
 
 ## Select an LLM for a feature
+
+### On GitLab.com
 
 {{< history >}}
 
@@ -53,7 +61,7 @@ Prerequisites:
 
 To select a different LLM for a feature:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **GitLab Duo**.
 
    If **GitLab Duo** is not visible, ensure you have GitLab Duo Core, Pro, or Enterprise turned on for the group.
@@ -73,7 +81,7 @@ To select a different LLM for a feature:
 
 {{< /alert >}}
 
-### Assign a default GitLab Duo namespace
+#### Assign a default GitLab Duo namespace
 
 {{< history >}}
 
@@ -100,7 +108,7 @@ If this happens, GitLab Duo uses the LLMs you have selected in your default name
 
 To select a default namespace:
 
-1. In GitLab.com, on the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. In GitLab.com, on the left sidebar, select your avatar.
 1. Select **Preferences**.
 1. Go to the **Behavior** section.
 1. From the **Default GitLab Duo namespace** dropdown list, select the namespace to set as your default.
@@ -130,7 +138,7 @@ This might cause increased latency with code completion requests.
 When using a GitLab Duo feature with a selected LLM, you might get an error that states that you have not selected a default GitLab Duo namespace. For example, on:
 
 - GitLab Duo Code Suggestions, you might get `Error 422: No default Duo group found. Select a default Duo group in your user preferences and try again.`
-- GitLab Duo Chat, you might get `Error G3002: I'm sorry, you have not selected a default GitLab Duo namespace. Please go to GitLab and in user Preferences - Behavior, select a default namespace for GitLab Duo.`
+- GitLab Duo Chat, you might get `Error G3002: I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab Duo namespace in your user preferences.`
 
 This issue occurs when:
 

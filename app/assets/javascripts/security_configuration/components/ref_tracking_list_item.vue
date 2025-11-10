@@ -1,5 +1,5 @@
 <script>
-import { GlDisclosureDropdown, GlTooltipDirective } from '@gitlab/ui';
+import { GlDisclosureDropdown } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import RefTrackingMetadata from './ref_tracking_metadata.vue';
 
@@ -9,9 +9,6 @@ export default {
     GlDisclosureDropdown,
     RefTrackingMetadata,
   },
-  directives: {
-    GlTooltip: GlTooltipDirective,
-  },
   props: {
     trackedRef: {
       type: Object,
@@ -19,19 +16,19 @@ export default {
     },
   },
   computed: {
-    untrackAction() {
+    removeAction() {
       return [
         {
           text: s__('SecurityTrackedRefs|Remove ref tracking'),
-          action: () => this.handleUntrack(),
+          action: () => this.handleRemove(),
           variant: 'danger',
         },
       ];
     },
   },
   methods: {
-    handleUntrack() {
-      this.$emit('untrack', this.trackedRef);
+    handleRemove() {
+      this.$emit('remove', this.trackedRef.id);
     },
   },
 };
@@ -56,12 +53,7 @@ export default {
           }}
         </span>
         <gl-disclosure-dropdown
-          v-gl-tooltip="
-            trackedRef.isDefault
-              ? s__('SecurityTrackedRefs|The default ref cannot be removed from being tracked')
-              : ''
-          "
-          :items="untrackAction"
+          :items="removeAction"
           icon="ellipsis_v"
           no-caret
           category="tertiary"
@@ -69,7 +61,6 @@ export default {
           text-sr-only
           placement="bottom-end"
           data-testid="ref-actions-dropdown"
-          :disabled="trackedRef.isDefault"
         />
       </div>
     </div>
