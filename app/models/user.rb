@@ -315,6 +315,7 @@ class User < ApplicationRecord
   has_many :revoked_user_achievements, class_name: 'Achievements::UserAchievement', foreign_key: 'revoked_by_user_id', inverse_of: :revoked_by_user
   has_many :achievements, through: :user_achievements, class_name: 'Achievements::Achievement', inverse_of: :users
   has_many :vscode_settings, class_name: 'VsCode::Settings::VsCodeSetting', inverse_of: :user
+  has_many :designated_beneficiaries, class_name: 'Users::DesignatedBeneficiary', dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent -- fk cascade delete is also implemented
 
   has_many :broadcast_message_dismissals, class_name: 'Users::BroadcastMessageDismissal'
 
@@ -502,7 +503,6 @@ class User < ApplicationRecord
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
     :project_studio_enabled, :project_studio_enabled=,
-    :new_ui_enabled,
     :text_editor, :text_editor=,
     :default_text_editor_enabled, :default_text_editor_enabled=,
     :merge_request_dashboard_list_type, :merge_request_dashboard_list_type=,
@@ -665,7 +665,6 @@ class User < ApplicationRecord
   scope :banned, -> { with_states(:banned) }
   scope :external, -> { where(external: true) }
   scope :non_external, -> { where(external: false) }
-  scope :in_organization, ->(organization) { where(organization: organization) }
   scope :confirmed, -> { where.not(confirmed_at: nil) }
   scope :active, -> { with_state(:active).non_internal }
   scope :without_active, -> { without_state(:active) }
@@ -1372,11 +1371,6 @@ class User < ApplicationRecord
     return true unless otp_secret_expires_at
 
     otp_secret_expires_at.past?
-  end
-
-  def email_based_otp_required?
-    Feature.enabled?(:email_based_mfa, self) &&
-      !!email_otp_required_after&.past?
   end
 
   def update_otp_secret!

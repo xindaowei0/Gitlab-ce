@@ -5,6 +5,10 @@
 # If it turns out that a method you are attempting to remove is in fact in use,
 #   remove it from this file and add it to `excluded_methods.yml`.
 #
+compliance_frameworks_list_data:
+  file: ee/app/helpers/compliance_management/compliance_framework/group_settings_helper.rb
+project_vulnerability_path:
+  file: ee/app/helpers/ee/gitlab_routing_helper.rb
 user_group_saml_omniauth_metadata_path:
   file: ee/app/helpers/ee/gitlab_routing_helper.rb
 saas_user_caps_i18n_string:
@@ -35,6 +39,8 @@ trim!:
   file: ee/app/models/cloud_connector/keys.rb
 truncated_pem:
   file: ee/app/models/cloud_connector/keys.rb
+delete_compliance_requirements_controls:
+  file: ee/app/models/compliance_management/compliance_framework/compliance_requirement.rb
 notification_sent!:
   file: ee/app/models/compliance_management/pipl_user.rb
 blocked_issuables_for_collection:
@@ -399,6 +405,8 @@ saved_change_to_parent?:
   file: app/models/namespace.rb
 saved_change_to_path_or_parent?:
   file: app/models/namespace.rb
+normal_select:
+  file: app/models/namespaces/traversal/linear_scopes.rb
 user_admin?:
   file: app/models/personal_access_token.rb
 import_scheduled?:
@@ -473,3 +481,5 @@ can_leave_project?:
   file: app/models/user.rb
 early_access_event_tracking?:
   file: app/models/user_preference.rb
+default_issue?:
+  file: app/models/work_items/type.rb

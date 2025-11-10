@@ -603,7 +603,7 @@ export default {
       category="tertiary"
       :auto-close="false"
       no-caret
-      placement="bottom-end"
+      right
       @shown="showDropdown"
       @hidden="hideDropdown"
     >

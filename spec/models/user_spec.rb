@@ -159,8 +159,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to delegate_method(:merge_request_dashboard_show_drafts).to(:user_preference) }
     it { is_expected.to delegate_method(:merge_request_dashboard_show_drafts=).to(:user_preference).with_arguments(:args) }
 
-    it { is_expected.to delegate_method(:new_ui_enabled).to(:user_preference) }
-
     it { is_expected.to delegate_method(:text_editor).to(:user_preference) }
     it { is_expected.to delegate_method(:text_editor=).to(:user_preference).with_arguments(:args) }
 
@@ -1898,20 +1896,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       end
     end
 
-    describe '.in_organization' do
-      let_it_be(:org1) { create(:organization) }
-      let_it_be(:org2) { create(:organization) }
-      let_it_be(:users) { create_pair(:user, organization: org1) }
-
-      before do
-        create(:user, organization: org2)
-      end
-
-      subject { described_class.in_organization(org1) }
-
-      it { is_expected.to match_array(users) }
-    end
-
     describe '.for_todos' do
       let_it_be(:user1) { create(:user) }
       let_it_be(:user2) { create(:user) }
@@ -3267,40 +3251,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       user.otp_secret_expires_at = 20.minutes.from_now
 
       is_expected.to eq(false)
-    end
-  end
-
-  describe 'email_based_otp_required?', :freeze_time do
-    subject { user.email_based_otp_required? }
-
-    let_it_be_with_reload(:user) { create(:user) }
-
-    it 'returns false when email_otp_required_after is missing' do
-      user.email_otp_required_after = nil
-
-      is_expected.to eq(false)
-    end
-
-    it 'returns false when email_otp_required_after is in the future' do
-      user.email_otp_required_after = 1.second.since
-
-      is_expected.to eq(false)
-    end
-
-    it 'returns true when email_otp_required_after is in the past' do
-      user.email_otp_required_after = 1.second.ago
-
-      is_expected.to eq(true)
-    end
-
-    context 'when :email_based_mfa feature flag is disabled' do
-      it 'returns false' do
-        stub_feature_flags(email_based_mfa: false)
-
-        user.email_otp_required_after = 1.second.ago
-
-        is_expected.to eq(false)
-      end
     end
   end
 

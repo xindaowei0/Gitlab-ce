@@ -260,7 +260,7 @@ export default {
       this.$refs.userDropdown.close();
     },
     closeDapWelcomeModal() {
-      localStorage.setItem('showDapWelcomeModal', 'false');
+      localStorage.removeItem('showDapWelcomeModal');
     },
     initBuyCIMinsCallout() {
       const el = this.$refs?.buyPipelineMinutesNotificationCallout?.$el;
