@@ -11,8 +11,7 @@ module Gitlab
 
           def initialize(values, context)
             @values = values
-            @context = context
-            @external_files = mapper.process
+            @external_files = External::Mapper.new(values, context).process
             @content = {}
             @logger = context.logger
           rescue External::Mapper::Error,
@@ -30,10 +29,6 @@ module Gitlab
           end
 
           private
-
-          def mapper
-            External::Mapper.new(@values, @context)
-          end
 
           def validate_external_files!
             @external_files.each do |file|

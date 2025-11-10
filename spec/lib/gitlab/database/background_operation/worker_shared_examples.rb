@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.shared_examples 'background operation worker functionality' do |worker_factory, job_factory|
+RSpec.shared_examples 'background operation worker functionality' do |worker_factory|
   using RSpec::Parameterized::TableSyntax
 
   it { is_expected.to be_a Gitlab::Database::SharedModel }
@@ -193,127 +193,6 @@ RSpec.shared_examples 'background operation worker functionality' do |worker_fac
 
         # and we only have the newly created partition left.
         expect(described_class.count).to eq(1)
-      end
-    end
-  end
-
-  describe '#should_stop?' do
-    let(:worker) { create(worker_factory, :active, started_at: started_at) }
-
-    subject(:should_stop?) { worker.should_stop? }
-
-    before do
-      stub_const('Gitlab::Database::BackgroundOperation::CommonWorker::MINIMUM_JOBS_FOR_FAILURE_CHECK', 1)
-    end
-
-    context 'when started_at is nil' do
-      let(:started_at) { nil }
-
-      it { expect(should_stop?).to be_falsey }
-    end
-
-    context 'when the number of jobs is less than MINIMUM_JOBS_FOR_FAILURE_CHECK' do
-      let(:started_at) { 6.days.ago }
-
-      before do
-        stub_const('Gitlab::Database::BackgroundOperation::CommonWorker::MINIMUM_JOBS_FOR_FAILURE_CHECK', 10)
-        create_list(job_factory, 1, :succeeded, worker: worker)
-        create_list(job_factory, 3, :failed, worker: worker)
-      end
-
-      it { expect(should_stop?).to be_falsey }
-    end
-
-    context 'when the calculated value is greater than the threshold' do
-      let(:started_at) { 6.days.ago }
-
-      before do
-        stub_const('Gitlab::Database::BackgroundOperation::CommonWorker::MAXIMUM_FAILURE_RATIO', 0.70)
-        create_list(job_factory, 1, :succeeded, worker: worker)
-        create_list(job_factory, 3, :failed, worker: worker)
-      end
-
-      it { expect(should_stop?).to be_truthy }
-    end
-
-    context 'when the calculated value is lesser than the threshold' do
-      let(:started_at) { 6.days.ago }
-
-      before do
-        create_list(job_factory, 2, :succeeded, worker: worker)
-      end
-
-      it { expect(should_stop?).to be_falsey }
-    end
-  end
-
-  describe '#on_hold?', :freeze_time do
-    let_it_be(:worker) { create(worker_factory, :queued) }
-
-    subject(:on_hold) { worker.on_hold? }
-
-    context 'when on_hold_until is nil' do
-      it { expect(on_hold).to be_falsey }
-    end
-
-    context 'when on_hold_until is set' do
-      before do
-        worker.update!(on_hold_until: on_hold_until)
-      end
-
-      context 'when the hold duration is in the past' do
-        let(:on_hold_until) { 1.minute.ago }
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when the hold duration is in the future' do
-        let(:on_hold_until) { 1.minute.from_now }
-
-        it { is_expected.to be_truthy }
-      end
-    end
-  end
-
-  describe '.hold!', :freeze_time do
-    subject(:worker) { create(worker_factory, :queued) }
-
-    it 'defaults to 10 minutes' do
-      expect { worker.hold! }.to change { worker.on_hold_until }.from(nil).to(10.minutes.from_now)
-    end
-  end
-
-  describe '#optimize!' do
-    subject(:optimize) { worker.optimize! }
-
-    let(:batch_size) { 10_000 }
-    let(:worker) { create(worker_factory, batch_size: batch_size) }
-
-    it 'does not update batch_size when efficiency is nil' do
-      expect { optimize }.not_to change { worker.reload.batch_size }
-    end
-
-    context 'when efficiency is low' do
-      before do
-        allow(worker).to receive(:smoothed_time_efficiency).and_return(0.7)
-      end
-
-      it 'updates batch_size' do
-        # With efficiency 0.7: multiplier = 0.95/0.7 = 1.357, capped at 1.2
-        # New size = 10,000 * 1.2 = 12,000
-        expect { optimize }.to change { worker.reload.batch_size }.from(batch_size).to(12_000)
-      end
-    end
-
-    context 'when efficiency is high' do
-      before do
-        allow(worker).to receive(:smoothed_time_efficiency).and_return(1.5)
-      end
-
-      it 'updates batch_size' do
-        # With efficiency 1.5: multiplier = 0.95/1.5 = 0.633
-        # New size = 10,000 * 0.633 = 6,333
-        expect { optimize }.to change { worker.reload.batch_size }.from(batch_size).to(6_333)
       end
     end
   end

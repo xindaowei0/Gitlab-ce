@@ -191,6 +191,7 @@ module Ci
     validates :yaml_errors, bytesize: { maximum: -> { YAML_ERRORS_MAX_LENGTH } }, if: :yaml_errors_changed?
 
     after_create :keep_around_commits, unless: :importing?
+    after_commit :trigger_status_change_subscriptions, if: :saved_change_to_status?
     after_commit :track_ci_pipeline_created_event, on: :create, if: :internal_pipeline?
     after_find :observe_age_in_minutes, unless: :importing?
 
@@ -436,12 +437,6 @@ module Ci
           end
         end
       end
-
-      after_transition any => any do |pipeline|
-        pipeline.run_after_commit do
-          trigger_status_change_subscriptions
-        end
-      end
     end
 
     scope :with_unlockable_status, -> { with_status(*UNLOCKABLE_STATUSES) }
@@ -475,7 +470,6 @@ module Ci
     end
     scope :for_branch, ->(branch) { for_ref(branch).where(tag: false) }
     scope :for_iid, ->(iid) { where(iid: iid) }
-    scope :for_pipeline_schedule, ->(pipeline_schedule) { where(pipeline_schedule: pipeline_schedule) }
     scope :for_project, ->(project_id) { where(project_id: project_id) }
     scope :for_name, ->(name) do
       name_column = Ci::PipelineMetadata.arel_table[:name]
@@ -484,6 +478,7 @@ module Ci
     end
     scope :for_status, ->(status) { where(status: status) }
     scope :created_after, ->(time) { where(arel_table[:created_at].gt(time)) }
+    scope :created_on_or_after, ->(time) { where(arel_table[:created_at].gteq(time)) }
     scope :created_before, ->(time) { where(arel_table[:created_at].lt(time)) }
     scope :created_before_id, ->(id) { where(arel_table[:id].lt(id)) }
     scope :before_pipeline, ->(pipeline) { created_before_id(pipeline.id).outside_pipeline_family(pipeline) }
@@ -519,6 +514,7 @@ module Ci
 
     scope :order_id_asc, -> { order(id: :asc) }
     scope :order_id_desc, -> { order(id: :desc) }
+    scope :order_created_at_asc_id_asc, -> { order(created_at: :asc, id: :asc) }
 
     scope :not_archived, -> do
       archive_cutoff = Gitlab::CurrentSettings.archive_builds_older_than
@@ -686,21 +682,12 @@ module Ci
       :ci_pipelines
     end
 
-    def ci_pipeline_statuses_rate_limited?
-      Gitlab::ApplicationRateLimiter.throttled?(
-        :ci_pipeline_statuses_subscription,
-        scope: project
-      )
-    end
-
     def trigger_status_change_subscriptions
       GraphqlTriggers.ci_pipeline_status_updated(self)
 
-      GraphqlTriggers.ci_pipeline_schedule_status_updated(self.pipeline_schedule) if self.pipeline_schedule_id.present?
+      return unless self.pipeline_schedule_id.present?
 
-      return if ci_pipeline_statuses_rate_limited?
-
-      GraphqlTriggers.ci_pipeline_statuses_updated(self)
+      GraphqlTriggers.ci_pipeline_schedule_status_updated(self.pipeline_schedule)
     end
 
     def uses_needs?

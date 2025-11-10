@@ -76,14 +76,6 @@
     }
   }
 
-  .header-message + .super-topbar {
-    @apply gl-mt-5;
-  }
-
-  &.page-with-panels:has(.footer-message) .layout-page {
-    @apply gl-mb-5;
-  }
-
   // Quick search overlay
   #super-sidebar-search-modal {
     @apply gl-pt-0;
@@ -335,7 +327,7 @@
   // Contextual panel
   .paneled-view.contextual-panel {
     @apply gl-overflow-y-auto gl-flex-1 gl-rounded-lg gl-bg-default empty:gl-hidden gl-h-full;
-    @apply gl-z-[252] gl-w-full sm:gl-w-8/10 gl-right-0;
+    @apply gl-z-[252] gl-w-8/10 gl-right-0;
     display: flex;
     flex-direction: column;
   }
@@ -445,7 +437,7 @@
   }
 
   .panel-content-inner {
-    @apply gl-px-3;
+    @apply gl-px-2;
     flex: 1;
   }
 
@@ -485,7 +477,7 @@
       @apply gl-w-full gl-border-b-subtle;
 
       .work-item-sticky-header-text {
-        @apply gl-px-3 @lg/panel:gl-px-4 gl-py-2;
+        @apply @xl/panel:gl-px-4 gl-py-2;
       }
     }
 
@@ -535,6 +527,11 @@
     // Sticky flash alert
     .flash-container:has(.gl-alert) {
       top: auto !important;
+    }
+
+    // Compare revision: File tree sidebar alignment
+    .rd-app .rd-app-sidebar {
+      top: calc(1rem + -1px) !important;
     }
 
     // Commits diff file tree header
@@ -657,10 +654,6 @@
 
   .paneled-view:has(.fullscreen) {
     @apply gl-grow;
-  }
-
-  .gl-drawer {
-    width: min(calc(100% - #{$gl-spacing-scale-6}), 400px);
   }
 
 }

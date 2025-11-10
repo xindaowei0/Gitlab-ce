@@ -115,15 +115,14 @@ import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import getWorkItemStateCountsQuery from 'ee_else_ce/work_items/graphql/list/get_work_item_state_counts.query.graphql';
 import getWorkItemsQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_full.query.graphql';
 import getWorkItemsSlimQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_slim.query.graphql';
-import getWorkItemsCountOnlyQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_count_only.query.graphql';
 import searchProjectsQuery from '~/issues/list/queries/search_projects.query.graphql';
-import hasWorkItemsQuery from '~/work_items/graphql/list/has_work_items.query.graphql';
 import CreateWorkItemModal from '../components/create_work_item_modal.vue';
 import WorkItemHealthStatus from '../components/work_item_health_status.vue';
 import WorkItemDrawer from '../components/work_item_drawer.vue';
 import WorkItemListHeading from '../components/work_item_list_heading.vue';
 import WorkItemUserPreferences from '../components/shared/work_item_user_preferences.vue';
 import WorkItemListActions from '../components/work_item_list_actions.vue';
+import WorkItemByEmail from '../components/work_item_by_email.vue';
 import {
   BASE_ALLOWED_CREATE_TYPES,
   CREATION_CONTEXT_LIST_ROUTE,
@@ -187,6 +186,7 @@ export default {
     WorkItemListHeading,
     WorkItemUserPreferences,
     WorkItemListActions,
+    WorkItemByEmail,
     GlIcon,
     GlSkeletonLoader,
     NewResourceDropdown,
@@ -281,15 +281,10 @@ export default {
       displaySettings: {},
       workItemTypes: [],
       isSortKeyInitialized: !this.isSignedIn,
-      hasWorkItems: null,
-      workItemsCount: null,
     };
   },
   apollo: {
     displaySettings: {
-      context: {
-        featureCategory: 'portfolio_management',
-      },
       query: getUserWorkItemsPreferences,
       variables() {
         return {
@@ -329,9 +324,6 @@ export default {
       },
     },
     workItemsFull: {
-      context: {
-        featureCategory: 'portfolio_management',
-      },
       query() {
         return getWorkItemsQuery;
       },
@@ -356,9 +348,6 @@ export default {
       },
     },
     workItemsSlim: {
-      context: {
-        featureCategory: 'portfolio_management',
-      },
       query() {
         return getWorkItemsSlimQuery;
       },
@@ -381,24 +370,6 @@ export default {
         Sentry.captureException(error);
       },
     },
-    workItemsCount: {
-      query() {
-        return getWorkItemsCountOnlyQuery;
-      },
-      variables() {
-        return this.queryVariables;
-      },
-      update(data) {
-        return data?.namespace.workItems.count || 0;
-      },
-      skip() {
-        return isEmpty(this.pageParams) || this.metadataLoading || !this.isPlanningViewsEnabled;
-      },
-      error(error) {
-        Sentry.captureException(error);
-      },
-    },
-    // TODO: remove entirely once consolidated list is GA
     workItemStateCounts: {
       query: getWorkItemStateCountsQuery,
       variables() {
@@ -408,35 +379,20 @@ export default {
         return data?.[this.namespace].workItemStateCounts ?? {};
       },
       skip() {
-        return this.isPlanningViewsEnabled || isEmpty(this.pageParams) || this.metadataLoading;
+        return isEmpty(this.pageParams);
       },
-      error(error) {
-        Sentry.captureException(error);
-      },
-    },
-    hasWorkItems: {
-      query: hasWorkItemsQuery,
-      variables() {
-        const singleWorkItemType = this.workItemType ? NAME_TO_ENUM_MAP[this.workItemType] : null;
-        return {
-          fullPath: this.rootPageFullPath,
-          types: singleWorkItemType || this.defaultWorkItemTypes,
-        };
-      },
-      update(data) {
-        return data?.namespace.workItems.nodes.length > 0 || false;
+      result({ data }) {
+        const { all } = data?.[this.namespace].workItemStateCounts ?? {};
+
+        if (!this.isInitialLoadComplete) {
+          this.hasAnyIssues = Boolean(all);
+          this.isInitialLoadComplete = true;
+          this.initialLoadWasFiltered = this.filterTokens.length > 0;
+        }
       },
       error(error) {
         this.error = s__('WorkItem|An error occurred while getting work item counts.');
         Sentry.captureException(error);
-      },
-      result({ data }) {
-        const count = data?.namespace.workItems.nodes.length || 0;
-        if (!this.isInitialLoadComplete) {
-          this.hasAnyIssues = Boolean(count);
-          this.isInitialLoadComplete = true;
-          this.initialLoadWasFiltered = this.filterTokens.length > 0;
-        }
       },
     },
     workItemTypes: {
@@ -464,7 +420,6 @@ export default {
     },
     shouldShowList() {
       return (
-        this.hasWorkItems === true ||
         this.hasAnyIssues ||
         this.error ||
         this.initialLoadWasFiltered ||
@@ -669,7 +624,7 @@ export default {
         tokens.push({
           type: TOKEN_TYPE_TYPE,
           title: TOKEN_TITLE_TYPE,
-          icon: 'issue-type-issue',
+          icon: 'issues',
           unique: true,
           token: GlFilteredSearchToken,
           operators: OPERATORS_IS_NOT,
@@ -833,7 +788,7 @@ export default {
       return this.workItems.length > 0;
     },
     showWorkItemByEmail() {
-      return Boolean(this.canCreateWorkItem && !this.isGroup && this.newWorkItemEmailAddress);
+      return this.canCreateWorkItem && !this.isGroup && this.newWorkItemEmailAddress;
     },
     sortOptions() {
       return getSortOptions({
@@ -930,10 +885,18 @@ export default {
       return this.isGroupIssuesList && this.hasProjects;
     },
     workItemTotalStateCount() {
-      if (this.workItemsCount === null) {
-        return '';
+      const stateToken = this.filterTokens?.find((token) => token.type === TOKEN_TYPE_STATE);
+      const stateValue = stateToken?.value?.data;
+
+      let count = this.workItemStateCounts?.all || 0;
+
+      if (stateValue === STATUS_OPEN) {
+        count = this.workItemStateCounts?.opened || 0;
+      } else if (stateValue === STATUS_CLOSED) {
+        count = this.workItemStateCounts?.closed || 0;
       }
-      return n__('WorkItem|%d item', 'WorkItem|%d items', this.workItemsCount);
+
+      return n__('WorkItem|%d item', 'WorkItem|%d items', count);
     },
     workItemTypeId() {
       const workItemTypeName = this.workItemType || WORK_ITEM_TYPE_NAME_ISSUE;
@@ -952,8 +915,6 @@ export default {
       this.$apollo.queries.workItemStateCounts.refetch();
       this.$apollo.queries.workItemsFull.refetch();
       this.$apollo.queries.workItemsSlim.refetch();
-      this.$apollo.queries.hasWorkItems.refetch();
-      this.$apollo.queries.workItemsCount.refetch();
     },
     $route(newValue, oldValue) {
       if (newValue.fullPath !== oldValue.fullPath) {
@@ -1005,6 +966,7 @@ export default {
         document.title = this.calculateDocumentTitle(listData);
       }
       if (!this.withTabs) {
+        this.hasAnyIssues = Boolean(listData?.namespace.workItems.nodes);
         this.isInitialLoadComplete = true;
       }
       this.checkDrawerParams();
@@ -1468,7 +1430,6 @@ export default {
         :prevent-redirect="workItemDrawerEnabled"
         :detail-loading="detailLoading"
         :hidden-metadata-keys="hiddenMetadataKeys"
-        :always-allow-custom-empty-state="isPlanningViewsEnabled"
         @click-tab="handleClickTab"
         @dismiss-alert="error = undefined"
         @filter="handleFilter"
@@ -1526,11 +1487,9 @@ export default {
             />
             <work-item-list-actions
               :show-import-export-buttons="showImportExportButtons"
-              :show-work-item-by-email-button="showWorkItemByEmail"
               :work-item-count="currentTabCount"
               :query-variables="csvExportQueryVariables"
               :full-path="rootPageFullPath"
-              :url-params="urlParams"
             />
           </div>
         </template>
@@ -1573,17 +1532,15 @@ export default {
               />
               <work-item-list-actions
                 :show-import-export-buttons="showImportExportButtons"
-                :show-work-item-by-email-button="showWorkItemByEmail"
                 :work-item-count="currentTabCount"
                 :query-variables="csvExportQueryVariables"
                 :full-path="rootPageFullPath"
-                :url-params="urlParams"
               />
             </div>
           </work-item-list-heading>
         </template>
 
-        <template v-if="isPlanningViewsEnabled" #before-list-items>
+        <template v-if="isPlanningViewsEnabled && workItems.length" #before-list-items>
           <!-- state-count -->
           <div class="gl-border-b gl-py-3">
             {{ workItemTotalStateCount }}
@@ -1724,9 +1681,21 @@ export default {
         </template>
       </issuable-list>
     </template>
+    <work-item-by-email
+      v-if="showWorkItemByEmail"
+      class="gl-pb-7 gl-pt-5 gl-text-center"
+      data-track-action="click_email_work_item_project_work_items_empty_list_page"
+      data-track-label="email_work_item_project_work_items_empty_list"
+    />
   </div>
 
   <div v-else>
     <slot name="page-empty-state"></slot>
+    <work-item-by-email
+      v-if="showWorkItemByEmail"
+      class="gl-pb-7 gl-pt-5 gl-text-center"
+      data-track-action="click_email_work_item_project_work_items_empty_list_page"
+      data-track-label="email_work_item_project_work_items_empty_list"
+    />
   </div>
 </template>

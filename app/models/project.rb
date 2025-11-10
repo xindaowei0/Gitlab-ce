@@ -992,15 +992,6 @@ class Project < ApplicationRecord
     left_outer_joins(:fork_network_member).where(fork_network_member: { forked_from_project_id: nil })
   }
 
-  scope :in_fork_network, -> {
-    joins(:fork_network_member)
-  }
-
-  # This prevents N+1 queries since the UnlinkForkService service accesses these associations for each project.
-  scope :with_fork_network_associations, -> {
-    includes(:fork_network, :forked_from_project, :fork_network_member)
-  }
-
   scope :last_repository_check_failed, -> { where(last_repository_check_failed: true) }
   scope :last_repository_check_not_failed, -> { where(last_repository_check_failed: [false, nil]) }
 
@@ -1336,14 +1327,6 @@ class Project < ApplicationRecord
     @init_attributes = attributes
 
     super
-  end
-
-  def owner_entity
-    self
-  end
-
-  def owner_entity_name
-    :project
   end
 
   # Remove along with ProjectFeaturesCompatibility module
@@ -3319,12 +3302,6 @@ class Project < ApplicationRecord
     end
   end
 
-  def root_group
-    return if personal?
-
-    root_namespace
-  end
-
   # for projects that are part of user namespace, return project.
   def self_or_root_group_ids
     if group
@@ -3511,8 +3488,16 @@ class Project < ApplicationRecord
     self_deletion_in_progress? || hidden?
   end
 
+  def work_items_beta_feature_flag_enabled?
+    group&.work_items_beta_feature_flag_enabled? || Feature.enabled?(:work_items_beta, type: :beta)
+  end
+
   def work_item_tasks_on_boards_feature_flag_enabled?
     group&.work_item_tasks_on_boards_feature_flag_enabled? || Feature.enabled?(:work_item_tasks_on_boards, type: :wip)
+  end
+
+  def work_items_alpha_feature_flag_enabled?
+    group&.work_items_alpha_feature_flag_enabled? || Feature.enabled?(:work_items_alpha)
   end
 
   def glql_load_on_click_feature_flag_enabled?
@@ -3527,12 +3512,10 @@ class Project < ApplicationRecord
     group&.allow_iframes_in_markdown_feature_flag_enabled? || Feature.enabled?(:allow_iframes_in_markdown, self, type: :wip)
   end
 
-  def work_items_consolidated_list_enabled?(user = nil)
+  def work_items_consolidated_list_enabled?
     # work_item_planning_view is the feature flag used to determine whether the consolidated list is enabled or not
     # The global check is required for projects which do not have an associated group (i.e. from a user namespace)
-    return true if group&.work_items_consolidated_list_enabled?(user) || Feature.enabled?(:work_item_planning_view, type: :wip)
-
-    user.present? && Feature.enabled?(:work_items_consolidated_list_user, user)
+    group&.work_items_consolidated_list_enabled? || Feature.enabled?(:work_item_planning_view, type: :wip)
   end
 
   def enqueue_record_project_target_platforms

@@ -97,9 +97,7 @@ module Gitlab
             end
 
             def project_access_allowed?(user, project)
-              context.logger.instrument(:config_file_project_validate_access_download_code) do
-                Ability.allowed?(user, :download_code, project)
-              end
+              Ability.allowed?(user, :download_code, project)
             end
 
             def sha

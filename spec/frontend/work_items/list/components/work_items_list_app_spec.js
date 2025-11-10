@@ -60,13 +60,11 @@ import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_ro
 import IssuableItem from '~/vue_shared/issuable/list/components/issuable_item.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import WorkItemUserPreferences from '~/work_items/components/shared/work_item_user_preferences.vue';
+import WorkItemByEmail from '~/work_items/components/work_item_by_email.vue';
 import WorkItemsListApp from '~/work_items/pages/work_items_list_app.vue';
-import WorkItemListActions from '~/work_items/components/work_item_list_actions.vue';
 import getWorkItemStateCountsQuery from 'ee_else_ce/work_items/graphql/list/get_work_item_state_counts.query.graphql';
 import getWorkItemsFullQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_full.query.graphql';
 import getWorkItemsSlimQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_slim.query.graphql';
-import hasWorkItemsQuery from '~/work_items/graphql/list/has_work_items.query.graphql';
-import getWorkItemsCountOnlyQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_count_only.query.graphql';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
 import {
@@ -94,7 +92,6 @@ import {
   userPreferenceQueryResponse,
   workItemUserPreferenceUpdateMutationResponse,
   workItemUserPreferenceUpdateMutationResponseWithErrors,
-  workItemCountsOnlyResponse,
 } from '../../mock_data';
 
 jest.mock('~/lib/utils/scroll_utils', () => ({ scrollUp: jest.fn() }));
@@ -111,17 +108,6 @@ const skipReason = new SkipReason({
 });
 
 const RELEASES_ENDPOINT = '/test/project/-/releases.json';
-
-const hasWorkItemsData = {
-  data: {
-    namespace: {
-      id: 'namespace',
-      workItems: {
-        nodes: [{ id: 'thing' }],
-      },
-    },
-  },
-};
 
 describeSkipVue3(skipReason, () => {
   /** @type {import('helpers/vue_test_utils_helper').ExtendedWrapper} */
@@ -147,8 +133,6 @@ describeSkipVue3(skipReason, () => {
     },
   });
   const namespaceQueryHandler = jest.fn().mockResolvedValue(namespaceWorkItemTypesQueryResponse);
-  const defaultHasWorkItemsHandler = jest.fn().mockResolvedValue(hasWorkItemsData);
-  const defaultCountsOnlyHandler = jest.fn().mockResolvedValue(workItemCountsOnlyResponse);
 
   const findIssuableList = () => wrapper.findComponent(IssuableList);
   const findIssueCardStatistics = () => wrapper.findComponent(IssueCardStatistics);
@@ -162,20 +146,18 @@ describeSkipVue3(skipReason, () => {
   const findBulkEditSidebar = () => wrapper.findComponent(WorkItemBulkEditSidebar);
   const findWorkItemListHeading = () => wrapper.findComponent(WorkItemListHeading);
   const findWorkItemUserPreferences = () => wrapper.findComponent(WorkItemUserPreferences);
+  const findWorkItemByEmail = () => wrapper.findComponent(WorkItemByEmail);
   const findChildItem1 = () => wrapper.findAllComponents(IssuableItem).at(0);
   const findChildItem2 = () => wrapper.findAllComponents(IssuableItem).at(1);
   const findSubChildIndicator = (item) =>
     item.find('[data-testid="sub-child-work-item-indicator"]');
   const findNewResourceDropdown = () => wrapper.findComponent(NewResourceDropdown);
-  const findWorkItemListActions = () => wrapper.findComponent(WorkItemListActions);
 
   const mountComponent = ({
     provide = {},
     queryHandler = defaultQueryHandler,
     slimQueryHandler = defaultSlimQueryHandler,
     countsQueryHandler = defaultCountsQueryHandler,
-    hasWorkItemsHandler = defaultHasWorkItemsHandler,
-    countsOnlyHandler = defaultCountsOnlyHandler,
     mockPreferencesHandler = mockPreferencesQueryHandler,
     userPreferenceMutationResponse = userPreferenceMutationHandler,
     workItemsToggleEnabled = true,
@@ -204,8 +186,6 @@ describeSkipVue3(skipReason, () => {
         [getUserWorkItemsPreferences, mockPreferencesHandler],
         [namespaceWorkItemTypesQuery, namespaceQueryHandler],
         [updateWorkItemListUserPreference, userPreferenceMutationResponse],
-        [hasWorkItemsQuery, hasWorkItemsHandler],
-        [getWorkItemsCountOnlyQuery, countsOnlyHandler],
         ...additionalHandlers,
       ]),
       provide: {
@@ -1460,28 +1440,15 @@ describeSkipVue3(skipReason, () => {
       closed: 0,
       opened: 0,
     };
-
-    const emptyHasWorkItemsResponse = {
-      data: {
-        namespace: {
-          id: 'namespace',
-          workItems: {
-            nodes: [],
-          },
-        },
-      },
-    };
     const getEmptyQueryHandler = ({
       emptyWorkItems = emptyWorkItemsResponse,
       emptyWorkItemsSlim = emptyWorkItemsSlimResponse,
       emptyCounts = emptyCountsResponse,
-      emptyHasWorkItems = emptyHasWorkItemsResponse,
     } = {}) => {
       return {
         queryHandler: jest.fn().mockResolvedValue(emptyWorkItems),
         slimQueryHandler: jest.fn().mockResolvedValue(emptyWorkItemsSlim),
         countsQueryHandler: jest.fn().mockResolvedValue(emptyCounts),
-        hasWorkItemsHandler: jest.fn().mockResolvedValue(emptyHasWorkItems),
       };
     };
 
@@ -1592,10 +1559,7 @@ describeSkipVue3(skipReason, () => {
           opened: 0,
         };
         const emptyStateConfig = {
-          ...getEmptyQueryHandler({
-            emptyCounts: emptyCountsWithIssueResponse,
-            emptyHasWorkItems: hasWorkItemsData,
-          }),
+          ...getEmptyQueryHandler({ emptyCounts: emptyCountsWithIssueResponse }),
         };
 
         it('renders the with issues empty state and the new resource dropdown', async () => {
@@ -1625,10 +1589,7 @@ describeSkipVue3(skipReason, () => {
           },
         };
         const emptyStateConfig = {
-          ...getEmptyQueryHandler({
-            emptyCounts: emptyCountsWithIssueResponse,
-            emptyHasWorkItems: hasWorkItemsData,
-          }),
+          ...getEmptyQueryHandler({ emptyCounts: emptyCountsWithIssueResponse }),
         };
 
         it('renders the with issues empty state and the CreateWorkItemModal', async () => {
@@ -1887,6 +1848,17 @@ describeSkipVue3(skipReason, () => {
 
       expect(wrapper.text()).toContain('3 items');
     });
+
+    it('includes closed/opened in tab counts', async () => {
+      mountComponent({ workItemPlanningView: true });
+      await waitForPromises();
+
+      const tabCounts = findIssuableList().props('tabCounts');
+
+      expect(tabCounts.all).toBe(3);
+      expect(tabCounts.closed).toBeDefined();
+      expect(tabCounts.opened).toBeDefined();
+    });
   });
 
   describe('when "reorder" event is emitted by IssuableList', () => {
@@ -1940,9 +1912,9 @@ describeSkipVue3(skipReason, () => {
     });
   });
 
-  describe('showWorkItemByEmail computed property', () => {
+  describe('WorkItemByEmail component', () => {
     describe.each`
-      canCreateWorkItem | isGroup  | newWorkItemEmailAddress | expected
+      canCreateWorkItem | isGroup  | newWorkItemEmailAddress | exists
       ${false}          | ${true}  | ${null}                 | ${false}
       ${false}          | ${true}  | ${'test@example.com'}   | ${false}
       ${true}           | ${true}  | ${null}                 | ${false}
@@ -1953,8 +1925,8 @@ describeSkipVue3(skipReason, () => {
       ${true}           | ${false} | ${'test@example.com'}   | ${true}
     `(
       'when canCreateWorkItem=$canCreateWorkItem, isGroup=$isGroup, newWorkItemEmailAddress=$newWorkItemEmailAddress',
-      ({ canCreateWorkItem, isGroup, newWorkItemEmailAddress, expected }) => {
-        it(`${expected ? 'returns true' : 'returns false'}`, async () => {
+      ({ canCreateWorkItem, isGroup, newWorkItemEmailAddress, exists }) => {
+        it(`${exists ? 'renders' : 'does not render'}`, async () => {
           mountComponent({
             provide: {
               canCreateWorkItem,
@@ -1964,10 +1936,26 @@ describeSkipVue3(skipReason, () => {
           });
           await waitForPromises();
 
-          expect(findWorkItemListActions().props('showWorkItemByEmailButton')).toBe(expected);
+          expect(findWorkItemByEmail().exists()).toBe(exists);
         });
       },
     );
+
+    it('passes correct tracking attributes when rendered', async () => {
+      mountComponent({
+        provide: {
+          canCreateWorkItem: true,
+          isGroup: false,
+          newWorkItemEmailAddress: 'test@example.com',
+        },
+      });
+      await waitForPromises();
+
+      expect(findWorkItemByEmail().attributes()).toMatchObject({
+        'data-track-action': 'click_email_work_item_project_work_items_empty_list_page',
+        'data-track-label': 'email_work_item_project_work_items_empty_list',
+      });
+    });
   });
 
   describe('iid filter search', () => {

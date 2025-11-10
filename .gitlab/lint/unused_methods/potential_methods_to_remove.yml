@@ -5,6 +5,10 @@
 # If it turns out that a method you are attempting to remove is in fact in use,
 #   remove it from this file and add it to `excluded_methods.yml`.
 #
+compliance_frameworks_list_data:
+  file: ee/app/helpers/compliance_management/compliance_framework/group_settings_helper.rb
+project_vulnerability_path:
+  file: ee/app/helpers/ee/gitlab_routing_helper.rb
 user_group_saml_omniauth_metadata_path:
   file: ee/app/helpers/ee/gitlab_routing_helper.rb
 saas_user_caps_i18n_string:
@@ -35,6 +39,8 @@ trim!:
   file: ee/app/models/cloud_connector/keys.rb
 truncated_pem:
   file: ee/app/models/cloud_connector/keys.rb
+delete_compliance_requirements_controls:
+  file: ee/app/models/compliance_management/compliance_framework/compliance_requirement.rb
 notification_sent!:
   file: ee/app/models/compliance_management/pipl_user.rb
 blocked_issuables_for_collection:
@@ -337,6 +343,8 @@ mentioned_groups:
   file: app/models/concerns/user_mention_behaviour.rb
 mentioned_projects:
   file: app/models/concerns/user_mention_behaviour.rb
+root_repository?:
+  file: app/models/container_repository.rb
 knative_services_finder:
   file: app/models/environment.rb
 find_sti_class:
@@ -381,6 +389,8 @@ short_merge_commit_sha:
   file: app/models/merge_request.rb
 find_assignee:
   file: app/models/merge_request.rb
+merge_request_assignees_with:
+  file: app/models/merge_request.rb
 migrate_files_to_database!:
   file: app/models/merge_request_diff.rb
 can_be_closed?:
@@ -399,6 +409,8 @@ saved_change_to_parent?:
   file: app/models/namespace.rb
 saved_change_to_path_or_parent?:
   file: app/models/namespace.rb
+normal_select:
+  file: app/models/namespaces/traversal/linear_scopes.rb
 user_admin?:
   file: app/models/personal_access_token.rb
 import_scheduled?:
@@ -425,6 +437,8 @@ enabled_group_deploy_keys:
   file: app/models/project.rb
 updated_today?:
   file: app/models/project_feature_usage.rb
+clear_credentials:
+  file: app/models/project_import_data.rb
 update_wiki_size:
   file: app/models/project_statistics.rb
 update_snippets_size:
@@ -440,6 +454,8 @@ members_in_project_and_ancestors:
 members_with_access_levels:
   file: app/models/project_team.rb
 mark_for_retry!:
+  file: app/models/remote_mirror.rb
+mirror_url_changed?:
   file: app/models/remote_mirror.rb
 owner_class_attribute_default:
   file: app/models/service_desk/custom_email_verification.rb
@@ -473,3 +489,5 @@ can_leave_project?:
   file: app/models/user.rb
 early_access_event_tracking?:
   file: app/models/user_preference.rb
+default_issue?:
+  file: app/models/work_items/type.rb

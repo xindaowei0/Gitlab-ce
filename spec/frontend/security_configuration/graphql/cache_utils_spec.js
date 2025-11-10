@@ -125,30 +125,31 @@ describe('EE - Security configuration graphQL cache utils', () => {
   });
 
   describe('updateUntrackedRefsCache', () => {
-    const initialCacheData = {
-      project: {
-        id: 'gid://gitlab/Project/1',
-        __typename: 'Project',
-        securityTrackedRefs: {
-          nodes: [
+    let mockCache;
+
+    beforeEach(() => {
+      const mockCacheData = {
+        project: {
+          id: 'gid://gitlab/Project/1',
+          __typename: 'Project',
+          securityTrackedRefs: [
             { id: 'gid://gitlab/TrackedRef/1', name: 'main' },
             { id: 'gid://gitlab/TrackedRef/2', name: 'develop' },
             { id: 'gid://gitlab/TrackedRef/3', name: 'feature' },
           ],
-          count: 3,
         },
-      },
-    };
+      };
 
-    const createMockCache = () => ({
-      updateQuery: jest.fn((options, updateFn) => updateFn(initialCacheData)),
+      mockCache = {
+        updateQuery: jest.fn((options, updateFn) => {
+          const result = updateFn(mockCacheData);
+          return result;
+        }),
+      };
     });
-
-    const getUpdateQueryResults = (mockCache) => mockCache.updateQuery.mock.results[0].value;
 
     it('removes untracked refs from the cache', () => {
-      const refsToUntrack = ['gid://gitlab/TrackedRef/1', 'gid://gitlab/TrackedRef/2'];
-      const mockCache = createMockCache();
+      const untrackedRefIds = ['gid://gitlab/TrackedRef/1', 'gid://gitlab/TrackedRef/2'];
 
       updateUntrackedRefsCache({
         query: 'GraphQL query',
@@ -156,37 +157,28 @@ describe('EE - Security configuration graphQL cache utils', () => {
       })(mockCache, {
         data: {
           securityTrackedRefsUntrack: {
-            untrackedRefIds: refsToUntrack,
+            untrackedRefIds,
           },
         },
       });
-      const result = getUpdateQueryResults(mockCache);
 
-      refsToUntrack.forEach((refId) => {
-        expect(result.project.securityTrackedRefs.nodes.some((ref) => ref.id === refId)).toBe(
-          false,
-        );
-      });
-    });
-
-    it('decrements the count by the number of untracked refs', () => {
-      const refsToUntrack = ['gid://gitlab/TrackedRef/1', 'gid://gitlab/TrackedRef/2'];
-      const initialCount = initialCacheData.project.securityTrackedRefs.count;
-      const mockCache = createMockCache();
-
-      updateUntrackedRefsCache({
-        query: 'GraphQL query',
-        variables: { fullPath: 'gitlab/project' },
-      })(mockCache, {
-        data: {
-          securityTrackedRefsUntrack: {
-            untrackedRefIds: refsToUntrack,
-          },
+      expect(mockCache.updateQuery).toHaveBeenCalled();
+      const updateFn = mockCache.updateQuery.mock.calls[0][1];
+      const result = updateFn({
+        project: {
+          id: 'gid://gitlab/Project/1',
+          __typename: 'Project',
+          securityTrackedRefs: [
+            { id: 'gid://gitlab/TrackedRef/1', name: 'main' },
+            { id: 'gid://gitlab/TrackedRef/2', name: 'develop' },
+            { id: 'gid://gitlab/TrackedRef/3', name: 'feature' },
+          ],
         },
       });
-      const result = getUpdateQueryResults(mockCache);
 
-      expect(result.project.securityTrackedRefs.count).toBe(initialCount - refsToUntrack.length);
+      untrackedRefIds.forEach((refId) => {
+        expect(result.project.securityTrackedRefs.some((ref) => ref.id === refId)).toBe(false);
+      });
     });
   });
 });

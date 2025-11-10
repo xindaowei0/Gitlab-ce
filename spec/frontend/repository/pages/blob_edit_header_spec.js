@@ -8,16 +8,16 @@ import {
   HTTP_STATUS_UNPROCESSABLE_ENTITY,
   HTTP_STATUS_FORBIDDEN,
 } from '~/lib/utils/http_status';
-import { saveAlertToLocalStorage } from '~/lib/utils/local_storage_alert';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
 import BlobEditHeader from '~/repository/pages/blob_edit_header.vue';
+import { saveAlertToLocalStorage } from '~/repository/local_storage_alert/save_alert_to_local_storage';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import { stubComponent } from 'helpers/stub_component';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 jest.mock('~/alert');
-jest.mock('~/lib/utils/local_storage_alert');
+jest.mock('~/repository/local_storage_alert/save_alert_to_local_storage');
 jest.mock('lodash/uniqueId', () => {
   return jest.fn((input) => `${input}1`);
 });
@@ -39,7 +39,7 @@ describe('BlobEditHeader', () => {
   };
 
   const createWrapper = ({ action = 'update', glFeatures = {}, provided = {} } = {}) => {
-    wrapper = shallowMountExtended(BlobEditHeader, {
+    return shallowMountExtended(BlobEditHeader, {
       provide: {
         action,
         editor: mockEditor,
@@ -76,7 +76,7 @@ describe('BlobEditHeader', () => {
 
     visitUrlSpy = jest.spyOn(urlUtility, 'visitUrl');
     mock = new MockAdapter(axios);
-    createWrapper();
+    wrapper = createWrapper();
   });
 
   afterEach(() => {
@@ -174,13 +174,18 @@ describe('BlobEditHeader', () => {
         );
       });
 
-      it('on submit to the same branch, saves shorter success message to localStorage', async () => {
+      it('on submit to same branch, saves shorter success message to localStorage', async () => {
         mock.onPut().replyOnce(HTTP_STATUS_OK, {
           branch: 'main', // Same as originalBranch
           file_path: 'test.js',
         });
 
-        await submitForm();
+        const formData = new FormData();
+        formData.append('commit_message', 'Test commit');
+        formData.append('branch_name', 'main');
+        formData.append('original_branch', 'main');
+
+        findCommitChangesModal().vm.$emit('submit-form', formData);
         await axios.waitForAll();
 
         expect(saveAlertToLocalStorage).toHaveBeenCalledWith({
@@ -197,47 +202,14 @@ describe('BlobEditHeader', () => {
         );
       });
 
-      it('on submit to the same branch from the existing MR, redirects back to the MR', async () => {
-        // Mock URL with from_merge_request_iid parameter
-        const originalLocation = window.location;
-        delete window.location;
-        window.location = new URL(
-          'http://test.host/gitlab-org/gitlab/-/edit/main/test.js?from_merge_request_iid=19',
-        );
-
-        const removeParamsSpy = jest.spyOn(urlUtility, 'removeParams');
-        removeParamsSpy.mockReturnValue('http://test.host/gitlab-org/gitlab/-/merge_requests/19');
-
-        mock.onPut().replyOnce(HTTP_STATUS_OK, {
-          branch: 'main', // Same as originalBranch
-          file_path: 'test.js',
-        });
-
-        await submitForm();
-        await axios.waitForAll();
-
-        expect(removeParamsSpy).toHaveBeenCalledWith(
-          ['from_merge_request_iid'],
-          'http://test.host/gitlab-org/gitlab/-/merge_requests/19?from_merge_request_iid=19',
-        );
-        expect(visitUrlSpy).toHaveBeenCalledWith(
-          'http://test.host/gitlab-org/gitlab/-/merge_requests/19',
-        );
-        expect(saveAlertToLocalStorage).not.toHaveBeenCalled();
-
-        // Restore original location
-        window.location = originalLocation;
-        removeParamsSpy.mockRestore();
-      });
-
       it('on submit to new branch to a fork repo, saves success message with "original project" text', async () => {
         // Create wrapper with canPushToBranch: false to simulate fork scenario
-        createWrapper({
+        wrapper = createWrapper({
           glFeatures: { blobEditRefactor: true },
           provided: { canPushToBranch: false },
         });
 
-        // Need to click the commit button first to open modal and set up file content
+        // First click the commit button to open the modal and set up the file content
         clickCommitChangesButton();
 
         mock.onPut().replyOnce(HTTP_STATUS_OK, {
@@ -398,7 +370,7 @@ describe('BlobEditHeader', () => {
 
     describe('when blobEditRefactor is disabled', () => {
       beforeEach(() => {
-        createWrapper({ glFeatures: { blobEditRefactor: false } });
+        wrapper = createWrapper({ glFeatures: { blobEditRefactor: false } });
         clickCommitChangesButton();
       });
 
@@ -468,7 +440,7 @@ describe('BlobEditHeader', () => {
 
   describe('for create blob', () => {
     beforeEach(() => {
-      createWrapper({ action: 'create' });
+      wrapper = createWrapper({ action: 'create' });
     });
 
     it('shows confirmation message on cancel button', () => {

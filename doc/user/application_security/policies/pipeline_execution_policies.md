@@ -58,7 +58,7 @@ the following sections and tables provide an alternative.
 | `policy_scope` | `object` of [`policy_scope`](_index.md#configure-the-policy-scope) | false | Scopes the policy based on projects, groups, or compliance framework labels you specify. |
 | `suffix` | `string` | false | Can either be `on_conflict` (default), or `never`. Defines the behavior for handling job naming conflicts. `on_conflict` applies a unique suffix to the job names for jobs that would break the uniqueness. `never` causes the pipeline to fail if the job names across the project and all applicable policies are not unique. |
 | `skip_ci` | `object` of [`skip_ci`](pipeline_execution_policies.md#skip_ci-type) | false | Defines whether users can apply the `skip-ci` directive. By default, the use of `skip-ci` is ignored and as a result, pipelines with pipeline execution policies cannot be skipped. |
-| `variables_override` | `object` of [`variables_override`](pipeline_execution_policies.md#variables_override-type) | false | Controls whether users can override the behavior of policy variables in the jobs created by the policy. By default, the policy variables are enforced with the highest precedence and users cannot override them. |
+| `variables_override` | `object` of [`variables_override`](pipeline_execution_policies.md#variables_override-type) | false | Controls whether users can override the behavior of policy variables. By default, the policy variables are enforced with the highest precedence and users cannot override them. |
 
 Note the following:
 
@@ -762,9 +762,8 @@ in a Git repository.
 
 {{< /alert >}}
 
-Pipeline execution policy variables cannot be overridden from the outside. Pipeline execution jobs are executed in isolation, so variables defined in another policy or in the project's `.gitlab-ci.yml` file are never available to the pipeline execution policy.
-
-The [`variables_override` type](#variables_override-type) only allows you to configure user-defined variables to override the policy variables. This includes variables that users specify in the CI/CD settings or when running a new pipeline.
+Pipeline execution jobs are executed in isolation. Variables defined in another policy or in the project's `.gitlab-ci.yml` file are not available in the pipeline execution policy
+and cannot be overwritten from the outside, unless permitted by the [`variables_override` type](#variables_override-type).
 
 Variables can be shared with pipeline execution policies using group or project settings, which follow the standard [CI/CD variable precedence](../../../ci/variables/_index.md#cicd-variable-precedence) rules. However, the precedence rules are more complex when using a pipeline execution policy as they can vary depending on the pipeline execution policy strategy:
 
@@ -842,7 +841,7 @@ To recreate a pipeline execution policy:
 
 <!-- markdownlint-disable MD044 -->
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Policies**.
 1. Select the pipeline execution policy you want to recreate.
 1. On the right sidebar, select the **YAML** tab and copy the contents of the entire policy file.
@@ -854,91 +853,6 @@ To recreate a pipeline execution policy:
 1. Select **Update via merge request** and merge the generated merge request.
 
 <!-- markdownlint-enable MD044 -->
-
-## Ensuring that security-critical policies execute
-
-When you implement pipeline execution policies for security and compliance purposes, consider the following best practices to ensure your policies cannot be bypassed or compromised.
-
-### Avoid `changes:` rules for security-critical jobs
-
-In security-critical pipeline policies, avoid using the `changes:` rules as they can produce unexpected results on branch pipelines. The `changes:` keyword relies on SHA-based diffs and can be bypassed in certain scenarios, such as when using `git commit --amend` followed by force push.
-
-When using `git commit --amend` followed by a force push, GitLab calculates changed files differently:
-
-1. First push (standard commit):
-   1. GitLab compares the new commit against its parent.
-   1. GitLab detects that the target file was changed.
-   1. The `changes: [filename]` rule triggers correctly.
-
-1. Second push (amended commit with `--force`):
-   1. The amended commit replaces the previous one entirely with a new SHA.
-   1. GitLab calculates changes using `git diff HEAD~`, which compares against the previous commit on the branch.
-   1. Because the previous commit on that branch also had the same file changes, the diff shows **no new changes**.
-   1. The `changes:` rule does not trigger.
-
-Instead, use conditions that cannot be bypassed:
-
-```yaml
-check-critical-files:
-  stage: .pipeline-policy-pre
-  script:
-    - |
-      # Check if critical files differ from the target branch
-      if git diff origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME --name-only | grep -q "Makefile\|\.gitlab-ci\.yml"; then
-        echo "Critical files have been modified"
-        exit 1
-      fi
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      when: always
-```
-
-Alternatively, run the policy check on every pipeline without the `changes:` condition:
-
-```yaml
-security-check:
-  stage: .pipeline-policy-pre
-  script:
-    - echo "Running security checks"
-    - ./run-security-checks.sh
-  rules:
-    - when: always
-```
-
-For more information about `changes:` behavior, see [jobs or pipelines run unexpectedly when using `changes`](../../../ci/jobs/job_troubleshooting.md#jobs-or-pipelines-run-unexpectedly-when-using-changes).
-
-### Use the `.pipeline-policy-pre` stage for critical security checks
-
-Jobs in the `.pipeline-policy-pre` stage are designed for security and compliance use cases. All other pipeline jobs wait until this stage completes before they start.
-
-For improved security, consider enabling the experimental `ensure_pipeline_policy_pre_succeeds` feature to ensure that if the `.pipeline-policy-pre` stage fails, all subsequent jobs are skipped.
-
-### Control variable overrides
-
-Use the [`variables_override`](#variables_override-type) configuration to prevent users from overriding critical security variables by disabling security scans or modifying critical security configurations.
-
-```yaml
-variables_override:
-  allowed: false
-  exceptions:
-    - CS_IMAGE  # Allow customization of container image only
-```
-
-### Secure job naming
-
-Use unique, descriptive job names with prefixes to prevent conflicts and make it clear to users that jobs are security-enforced:
-
-```yaml
-# Good: Clear security policy job name
-security-policy:sast-scan:
-  stage: .pipeline-policy-pre
-  script: ...
-
-# Avoid: Generic name that could conflict
-sast:
-  stage: .pipeline-policy-pre
-  script: ...
-```
 
 ## Behavior with `[skip ci]`
 

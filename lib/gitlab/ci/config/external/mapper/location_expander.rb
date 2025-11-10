@@ -31,7 +31,7 @@ module Gitlab
               return location unless location[:local].include?('*')
 
               context.project.repository.search_files_by_wildcard_path(location[:local], context.sha).map do |path|
-                location.merge(local: path)
+                { local: path }
               end
             end
           end

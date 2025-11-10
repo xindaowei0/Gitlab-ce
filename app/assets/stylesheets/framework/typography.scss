@@ -39,7 +39,6 @@
 
     video {
       max-width: 100%;
-      height: auto;
     }
   }
 
@@ -686,7 +685,7 @@
   h4,
   h5,
   h6 {
-    $anchor-offset: 16px;
+    $anchor-offset: 20px;
 
     a.anchor {
       margin-left: calc(-1 * $anchor-offset);
