@@ -941,6 +941,10 @@ vulnerability_feedback:
   - table: projects
     column: project_id
     on_delete: async_delete
+vulnerability_flip_guards:
+  - table: projects
+    column: project_id
+    on_delete: async_delete
 vulnerability_finding_evidences:
   - table: projects
     column: project_id
