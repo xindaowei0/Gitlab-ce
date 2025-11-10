@@ -78,6 +78,10 @@ class Plan < ApplicationRecord
     false
   end
 
+  def ultimate?
+    false
+  end
+
   private
 
   def set_plan_name_uid
