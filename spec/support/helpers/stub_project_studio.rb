@@ -7,4 +7,8 @@ module StubProjectStudio
 
     user.project_studio_enabled = true
   end
+
+  def dismiss_welcome_banner_if_present(page)
+    page&.first('#dap_welcome_modal header button[aria-label="Close"]')&.click
+  end
 end
