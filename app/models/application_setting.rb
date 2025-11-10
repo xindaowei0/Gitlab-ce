@@ -757,7 +757,7 @@ class ApplicationSetting < ApplicationRecord
   validates :search, json_schema: { filename: 'application_setting_search' }
   validates :default_search_scope,
     inclusion: {
-      in: Gitlab::Search::AbuseDetection::ALLOWED_SCOPES + ['system default'],
+      in: -> { ::Search::Scopes.all_scope_names + ['system default'] },
       message: 'invalid scope selected'
     },
     allow_blank: true
