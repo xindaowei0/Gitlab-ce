@@ -17,6 +17,7 @@ module API
       expose :milestone_events, documentation: { type: 'boolean' }
       expose :emoji_events, documentation: { type: 'boolean' }
       expose :resource_access_token_events, documentation: { type: 'boolean' }
+      expose :resource_deploy_token_events, documentation: { type: 'boolean' }
       expose :vulnerability_events, documentation: { type: 'boolean' }
     end
   end
