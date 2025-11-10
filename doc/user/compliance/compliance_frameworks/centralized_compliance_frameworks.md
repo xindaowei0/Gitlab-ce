@@ -9,7 +9,7 @@ title: Centralized compliance frameworks
 {{< details >}}
 
 - Tier: Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
