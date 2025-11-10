@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+class AddCustomDashboardsProjectFk < Gitlab::Database::Migration[2.3]
+  disable_ddl_transaction!
+  milestone '18.6'
+
+  def up
+    add_concurrent_foreign_key :custom_dashboards, :projects, column: :project_id, on_delete: :nullify
+  end
+
+  def down
+    with_lock_retries do
+      remove_foreign_key :custom_dashboards, column: :project_id
+    end
+  end
+end

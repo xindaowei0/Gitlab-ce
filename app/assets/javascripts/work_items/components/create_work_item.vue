@@ -232,9 +232,7 @@ export default {
   data() {
     return {
       isTitleValid: true,
-      isConfidential:
-        Boolean(getParameterByName('vulnerability_id')) ||
-        parseBoolean(getParameterByName('issue[confidential]')),
+      isConfidential: parseBoolean(getParameterByName('issue[confidential]')),
       isRelatedToItem: true,
       localTitle: this.title || '',
       error: null,
