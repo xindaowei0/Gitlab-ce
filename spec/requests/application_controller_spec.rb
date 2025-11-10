@@ -62,61 +62,54 @@ RSpec.describe ApplicationController, type: :request, feature_category: :shared 
     end
   end
 
-  describe 'studio cookie for anonymous users' do
+  describe 'logged out studio cookie' do
+    let(:dot_com) { true }
+
     before do
       allow(Gitlab).to receive(:com?).and_return(dot_com)
     end
 
-    context 'when not on dot_com' do
-      let(:dot_com) { false }
-
-      it 'does not set the studio cookie' do
-        get root_path
-
-        expect(response.cookies['studio']).not_to be_present
-      end
-    end
-
-    context 'when on dot_com' do
-      let(:dot_com) { true }
-      let(:default_value_for_anonymous_users) { 'false' }
-
-      context 'when user is logged in' do
-        before do
-          sign_in(user)
-
+    context 'when user is not logged in' do
+      context 'when studio cookie does not exist' do
+        it 'sets the studio cookie' do
           get root_path
+
+          expect(response.cookies['studio']).to eq('true')
+        end
+      end
+
+      context 'when studio cookie already exists' do
+        before do
+          cookies['studio'] = 'false'
         end
 
-        it 'does not set the studio cookie' do
+        it 'does not attempt to set the studio cookie' do
+          get root_path
+
           expect(response.cookies['studio']).not_to be_present
         end
       end
 
-      context 'when user is not logged in' do
-        context 'when the force_studio_true_for_anonymous cookie is set to true' do
-          before do
-            cookies['force_studio_true_for_anonymous'] = 'true'
-          end
+      context 'when not on Gitlab.com' do
+        let(:dot_com) { false }
 
-          it 'sets the studio cookie to true' do
-            get root_path
+        it 'does not attempt to set the studio cookie' do
+          get root_path
 
-            expect(response.cookies['studio']).to eq('true')
-          end
+          expect(response.cookies['studio']).not_to be_present
         end
+      end
+    end
 
-        context 'when the force_studio_true_for_anonymous cookie is not set to true' do
-          before do
-            cookies['force_studio_true_for_anonymous'] = 'false'
-          end
+    context 'when user is logged in' do
+      before do
+        sign_in(user)
 
-          it 'sets the studio cookie to the default value for anonymous users' do
-            get root_path
+        get root_path
+      end
 
-            expect(response.cookies['studio']).to eq(default_value_for_anonymous_users)
-          end
-        end
+      it 'does not set the studio cookie' do
+        expect(response.cookies['studio']).not_to be_present
       end
     end
   end

@@ -85,7 +85,7 @@ export default {
 <template>
   <header
     class="super-topbar js-super-topbar gl-grid gl-grid-cols-[1fr_auto_1fr] gl-items-center gl-outline-none"
-    tabindex="0"
+    tabindex="1"
     autofocus
   >
     <gl-button

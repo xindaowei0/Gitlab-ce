@@ -302,17 +302,15 @@ export default {
               return createAlert({
                 message: error.message,
                 captureError: true,
-                error,
               });
             }
             visitUrl(this.branchRulesPath);
           },
         )
-        .catch((error) => {
+        .catch(() => {
           return createAlert({
-            message: this.$options.i18n.deleteBranchRuleError,
+            message: s__('BranchRules|Something went wrong while deleting branch rule.'),
             captureError: true,
-            error,
           });
         });
     },
@@ -396,32 +394,13 @@ export default {
             ? data.branchRuleSquashOptionDelete
             : data.branchRuleSquashOptionUpdate;
           if (result?.errors.length) {
-            const errorMessage = isDelete
-              ? this.$options.i18n.deleteBranchRuleError
-              : this.$options.i18n.updateBranchRuleError;
-            createAlert({ message: errorMessage });
-            return;
-          }
-
-          if (result?.errors.length) {
-            const [error] = result.errors;
-            createAlert({
-              message: error,
-              captureError: true,
-              error,
-            });
+            createAlert({ message: this.$options.i18n.updateBranchRuleError });
             return;
           }
 
           this.$apollo.queries.squashOption.refetch();
         })
-        .catch((error) =>
-          createAlert({
-            message: this.$options.i18n.updateBranchRuleError,
-            captureError: true,
-            error,
-          }),
-        )
+        .catch(() => createAlert({ message: this.$options.i18n.updateBranchRuleError }))
         .finally(() => {
           this.isSquashSettingsDrawerOpen = false;
           this.isRuleUpdating = false;
@@ -456,8 +435,7 @@ export default {
         })
         .then(({ data: { branchRuleUpdate } }) => {
           if (branchRuleUpdate.errors.length) {
-            const [error] = branchRuleUpdate.errors;
-            createAlert({ message: error, captureError: true, error });
+            createAlert({ message: this.$options.i18n.updateBranchRuleError });
             return;
           }
 
@@ -475,12 +453,8 @@ export default {
             this.$toast.show(toastMessage);
           }
         })
-        .catch((error) => {
-          createAlert({
-            message: this.$options.i18n.updateBranchRuleError,
-            captureError: true,
-            error,
-          });
+        .catch(() => {
+          createAlert({ message: this.$options.i18n.updateBranchRuleError });
         })
         .finally(() => {
           this.isRuleUpdating = false;
