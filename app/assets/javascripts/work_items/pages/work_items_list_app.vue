@@ -200,6 +200,7 @@ export default {
     return {
       showExportButton: computed(() => this.showImportExportButtons && this.workItems.length > 0),
       projectImportJiraPath: this.projectImportJiraPath,
+      isEpicsList: computed(() => this.isEpicsList),
     };
   },
   inject: [

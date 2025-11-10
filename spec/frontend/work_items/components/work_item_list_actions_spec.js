@@ -36,6 +36,8 @@ describe('WorkItemsListActions component', () => {
         calendarPath: null,
         canImportWorkItems: false,
         canEdit: false,
+        isGroupIssuesList: false,
+        isEpicsList: false,
         ...injectedProperties,
       },
       propsData: {
@@ -204,6 +206,61 @@ describe('WorkItemsListActions component', () => {
       wrapper = createComponent({ rssPath: null }, { urlParams: { state: 'opened' } });
 
       expect(findRssLink().exists()).toBe(false);
+    });
+
+    describe('default type parameters', () => {
+      it('excludes epics for group issues page using negative filter', () => {
+        wrapper = createComponent(
+          { rssPath: baseRssPath, isGroupIssuesList: true, isEpicsList: false },
+          { urlParams: {} },
+        );
+
+        const rssLink = findRssLink();
+        const href = rssLink.attributes('href');
+
+        // Check that epic is excluded using negative filter
+        expect(href).toContain('type%5B%5D=epic');
+        expect(href).toContain('not%5B%5D=type');
+      });
+
+      it('adds type=epic for group epics page', () => {
+        wrapper = createComponent(
+          { rssPath: baseRssPath, isGroupIssuesList: false, isEpicsList: true },
+          { urlParams: {} },
+        );
+
+        const rssLink = findRssLink();
+        expect(rssLink.attributes('href')).toContain('type=epic');
+      });
+
+      it('does not add default type for project work items page', () => {
+        wrapper = createComponent(
+          { rssPath: baseRssPath, isGroupIssuesList: false, isEpicsList: false },
+          { urlParams: {} },
+        );
+
+        const rssLink = findRssLink();
+        expect(rssLink.attributes('href')).toBe(baseRssPath);
+      });
+
+      it('merges default type exclusion with user-provided urlParams', () => {
+        const urlParams = {
+          assignee_username: 'john-doe',
+        };
+
+        wrapper = createComponent(
+          { rssPath: baseRssPath, isGroupIssuesList: true, isEpicsList: false },
+          { urlParams },
+        );
+
+        const rssLink = findRssLink();
+        const href = rssLink.attributes('href');
+
+        // Check that both default type exclusion and user params are present
+        expect(href).toContain('assignee_username=john-doe');
+        expect(href).toContain('type%5B%5D=epic');
+        expect(href).toContain('not%5B%5D=type');
+      });
     });
 
     describe('error handling', () => {

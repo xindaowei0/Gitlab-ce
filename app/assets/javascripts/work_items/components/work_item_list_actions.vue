@@ -56,6 +56,12 @@ export default {
     canEdit: {
       default: false,
     },
+    isGroupIssuesList: {
+      default: false,
+    },
+    isEpicsList: {
+      default: false,
+    },
   },
   props: {
     workItemCount: {
@@ -117,10 +123,13 @@ export default {
     filteredRssPath() {
       if (!this.rssPath) return null;
 
-      if (isEmpty(this.urlParams)) return this.rssPath;
+      const defaultTypeParams = this.getDefaultTypeParams();
+      const combinedParams = { ...defaultTypeParams, ...this.urlParams };
+
+      if (isEmpty(combinedParams)) return this.rssPath;
 
       try {
-        return mergeUrlParams(this.urlParams, this.rssPath);
+        return mergeUrlParams(combinedParams, this.rssPath);
       } catch (error) {
         this.$emit('error', this.$options.i18n.rssLinkUpdateError);
 
@@ -168,6 +177,20 @@ export default {
     },
     hideDropdown() {
       this.showTooltip = false;
+    },
+    getDefaultTypeParams() {
+      // For group issues page, exclude epics by using negative filter
+      if (this.isGroupIssuesList) {
+        return { 'not[type][]': 'epic' };
+      }
+
+      // For group epics page, add 'epic' as default type filter
+      if (this.isEpicsList) {
+        return { 'type[]': 'epic' };
+      }
+
+      // For other pages (project work items), no default type filter
+      return {};
     },
   },
 };
