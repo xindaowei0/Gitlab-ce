@@ -15,7 +15,8 @@ RSpec.describe 'new tables with gitlab_main schema', feature_category: :cell do
     [
       'abuse_report_notes', # gitlab_main_clusterwide now deprecated
       # temporary table to be removed in https://gitlab.com/gitlab-org/gitlab/-/issues/562154
-      'ai_settings' # awaiting schema decision: https://gitlab.com/gitlab-org/gitlab/-/issues/531356
+      'user_permission_export_upload_uploads',                  # gitlab_main_clusterwide now deprecated
+      'ai_settings'                                             # awaiting schema decision: https://gitlab.com/gitlab-org/gitlab/-/issues/531356
     ]
   end
 

@@ -321,7 +321,6 @@ export default {
       'saveDiffDiscussion',
       'toggleFileCommentForm',
       'toggleFileDiscussion',
-      'setFileViewEffectsProcessed',
     ]),
     handleFileCommentCancel() {
       this.toggleFileCommentForm(this.file.file_path);
@@ -330,13 +329,13 @@ export default {
     },
     manageViewedEffects() {
       if (
-        !this.file.viewEffectsProcessed &&
+        !this.idState.hasToggled &&
         this.reviewed &&
         !this.isCollapsed &&
         this.showLocalFileReviews
       ) {
         this.handleToggle();
-        this.setFileViewEffectsProcessed(this.file, true);
+        this.idState.hasToggled = true;
       }
     },
     expandAllListener() {

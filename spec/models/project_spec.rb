@@ -9645,6 +9645,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#work_items_alpha_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group feature flag' do
+      let(:feature_flag_method) { :work_items_alpha_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_alpha }
+      let(:subject_project) { group_project }
+    end
+  end
+
   describe 'serialization' do
     let(:object) { build(:project) }
 
@@ -10457,22 +10467,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           expect(assigning_role_too_high).to be_falsey
         end
       end
-    end
-  end
-
-  describe '#owner_entity' do
-    let(:project) { build_stubbed(:project) }
-
-    it 'returns itself' do
-      expect(project.owner_entity).to be(project)
-    end
-  end
-
-  describe '#owner_entity_name' do
-    let(:project) { build_stubbed(:project) }
-
-    it 'returns :project' do
-      expect(project.owner_entity_name).to be(:project)
     end
   end
 

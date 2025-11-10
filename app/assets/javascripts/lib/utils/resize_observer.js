@@ -75,10 +75,8 @@ export function scrollToTargetOnResize({
   }
 
   function keepTargetAtTop() {
-    const superTopbar = document.querySelector('.js-super-topbar');
-
     // once the user has selected or focused on an element, skip auto-scrolling for them
-    if (![document.body, superTopbar].includes(document.activeElement)) return;
+    if (document.activeElement !== document.body) return;
 
     targetElement = document.getElementById(targetId);
 

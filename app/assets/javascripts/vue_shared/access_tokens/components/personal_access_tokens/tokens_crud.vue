@@ -2,8 +2,6 @@
 import { GlDisclosureDropdown, GlBadge } from '@gitlab/ui';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { __, s__ } from '~/locale';
-import TokensTable from './tokens_table.vue';
-import DetailsDrawer from './details_drawer.vue';
 
 export default {
   name: 'TokenCard',
@@ -11,25 +9,8 @@ export default {
     CrudComponent,
     GlDisclosureDropdown,
     GlBadge,
-    TokensTable,
-    DetailsDrawer,
   },
   inject: ['accessTokenNew'],
-  props: {
-    tokens: {
-      type: Array,
-      required: true,
-    },
-    loading: {
-      type: Boolean,
-      required: true,
-    },
-  },
-  data() {
-    return {
-      selectedToken: null,
-    };
-  },
   computed: {
     newTokenDropdownItems() {
       return [
@@ -76,8 +57,5 @@ export default {
         </template>
       </gl-disclosure-dropdown>
     </template>
-
-    <tokens-table :tokens="tokens" :loading="loading" @select="selectedToken = $event" />
-    <details-drawer :token="selectedToken" @close="selectedToken = null" />
   </crud-component>
 </template>

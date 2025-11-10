@@ -338,10 +338,10 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
         confirm_phrase: project.path_with_namespace,
         name_with_namespace: project.name_with_namespace,
         is_fork: 'false',
-        issues_count: 0,
-        merge_requests_count: 0,
-        forks_count: 0,
-        stars_count: 0,
+        issues_count: '0',
+        merge_requests_count: '0',
+        forks_count: '0',
+        stars_count: '0',
         permanent_deletion_date: '2025-02-09',
         marked_for_deletion: 'false'
       }
@@ -367,10 +367,10 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
         confirm_phrase: project.path_with_namespace,
         name_with_namespace: project.name_with_namespace,
         is_fork: 'false',
-        issues_count: 0,
-        merge_requests_count: 0,
-        forks_count: 0,
-        stars_count: 0,
+        issues_count: '0',
+        merge_requests_count: '0',
+        forks_count: '0',
+        stars_count: '0',
         permanent_deletion_date: '2025-02-09',
         marked_for_deletion: 'false'
       }
@@ -447,7 +447,8 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
       let(:namespace) { build_stubbed(:group) }
 
       specify do
-        expect(message).to eq "This group will be restored from scheduled deletion."
+        expect(message).to eq "This group has been scheduled for deletion on <strong>2025-02-09</strong>. " \
+          "To cancel the scheduled deletion, you can restore this group, including all its resources."
       end
     end
 
@@ -456,7 +457,8 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
         let(:namespace) { build_stubbed(entity) }
 
         specify do
-          expect(message).to eq "This project will be restored from scheduled deletion."
+          expect(message).to eq "This project has been scheduled for deletion on <strong>2025-02-09</strong>. " \
+            "To cancel the scheduled deletion, you can restore this project, including all its resources."
         end
       end
     end

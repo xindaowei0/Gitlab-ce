@@ -62,14 +62,13 @@ func TestRouting(t *testing.T) {
 		main   = ""
 	)
 
-	shutdownChan := make(chan struct{})
 	u := newUpstream(config.Config{}, logrus.StandardLogger(), func(u *upstream) {
 		u.Routes = []routeEntry{
 			handle(u, foobar),
 			handle(u, quxbaz),
 			handle(u, main),
 		}
-	}, nil, nil, nil, shutdownChan)
+	}, nil, nil, nil)
 	ts := httptest.NewServer(u)
 	defer ts.Close()
 
@@ -457,8 +456,7 @@ func startWorkhorseServer(t *testing.T, railsServerURL string, enableGeoProxyFea
 		configureRoutes(u)
 	}
 	cfg := newUpstreamConfig(railsServerURL)
-	shutdownChan := make(chan struct{})
-	upstreamHandler := newUpstream(*cfg, logrus.StandardLogger(), myConfigureRoutes, nil, nil, nil, shutdownChan)
+	upstreamHandler := newUpstream(*cfg, logrus.StandardLogger(), myConfigureRoutes, nil, nil, nil)
 	ws := httptest.NewServer(upstreamHandler)
 
 	t.Cleanup(func() {
@@ -541,12 +539,11 @@ func TestAdoptCfRayHeaderCorrelation(t *testing.T) {
 				w.WriteHeader(http.StatusOK)
 			})
 
-			shutdownChan := make(chan struct{})
 			upstreamHandler := newUpstream(*cfg, logrus.StandardLogger(), func(u *upstream) {
 				u.Routes = []routeEntry{
 					u.route("", routeMetadata{}, handler),
 				}
-			}, nil, nil, nil, shutdownChan)
+			}, nil, nil, nil)
 
 			// Create a test request
 			req := httptest.NewRequest("GET", "/", nil)
