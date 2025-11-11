@@ -237,10 +237,6 @@ ci_resource_groups:
   - table: projects
     column: project_id
     on_delete: async_delete
-ci_runner_machines:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
 ci_runner_namespaces:
   - table: namespaces
     column: namespace_id
@@ -772,13 +768,6 @@ sbom_graph_paths:
   - table: projects
     column: project_id
     on_delete: async_delete
-sbom_occurrence_refs:
-  - table: p_ci_pipelines
-    column: pipeline_id
-    on_delete: async_nullify
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 sbom_occurrences:
   - table: p_ci_pipelines
     column: pipeline_id
@@ -817,10 +806,6 @@ security_inventory_filters:
 security_project_tracked_contexts:
   - table: projects
     column: project_id
-    on_delete: async_delete
-security_scan_profiles:
-  - table: namespaces
-    column: namespace_id
     on_delete: async_delete
 security_scans:
   - table: p_ci_builds
@@ -1052,13 +1037,6 @@ vulnerability_statistics:
   - table: p_ci_pipelines
     column: latest_pipeline_id
     on_delete: async_nullify
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-vulnerability_triggered_workflows:
-  - table: duo_workflows_workflows
-    column: workflow_id
-    on_delete: async_delete
   - table: projects
     column: project_id
     on_delete: async_delete

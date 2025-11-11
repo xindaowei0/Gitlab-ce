@@ -105,24 +105,7 @@ describe('SpaBreadcrumbs', () => {
       );
     });
 
-    it('uses route param id as breadcrumb text when meta useId is true', () => {
-      createWrapper(
-        {},
-        {
-          params: { id: '123' },
-          matched: [
-            {
-              path: '/projects/:id',
-              parent: true,
-              meta: {
-                useId: true,
-                defaultRoute: 'project-detail',
-              },
-            },
-          ],
-        },
-      );
-
+    it('uses route param id as breadcrumb text when meta is missing', () => {
       const expectedCrumbs = [
         { text: 'Home', href: '/' },
         { text: 'Projects', href: '/projects' },
@@ -161,40 +144,11 @@ describe('SpaBreadcrumbs', () => {
     });
 
     it('combines static and route breadcrumbs correctly', () => {
-      createWrapper(
-        {},
-        {
-          params: { id: '456' },
-          matched: [
-            {
-              path: '/projects',
-              meta: {
-                text: 'All Projects',
-              },
-            },
-            {
-              path: '/projects/:id',
-              parent: true,
-              meta: {
-                useId: true,
-                defaultRoute: 'project-detail',
-              },
-            },
-            {
-              path: '/projects/:id/project-issues',
-              name: 'project-issues',
-              parent: true,
-              meta: { text: 'Issues' },
-            },
-          ],
-        },
-      );
-
       const expectedCrumbs = [
         { text: 'Home', href: '/' },
         { text: 'Projects', href: '/projects' },
         { text: 'All Projects', to: { path: '/projects' } },
-        { text: '456', to: { name: 'project-detail' } },
+        { text: '456', to: { path: '/projects/:id' } },
         { text: 'Issues', to: { name: 'project-issues' } },
       ];
 

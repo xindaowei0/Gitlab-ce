@@ -39,26 +39,17 @@ and [must be turned on](../../user/gitlab_duo/turn_on_off.md#turn-on-beta-and-ex
 
 ## Allow inbound connections from clients to the GitLab instance
 
-Your GitLab instance must allow inbound connections from IDE clients.
-
-1. Allow WebSocket Protocol upgrade requests with headers:
-   - `Connection: upgrade`
-   - `Upgrade: websocket`
-   - `HTTP/2` protocol support
-   - Standard WebSocket security headers: `Sec-WebSocket-*`
-1. Enable `wss://` (WebSocket Secure) protocol support.
-1. Add specific endpoints to allow:
-   - Primary endpoint: `wss://<customer-instance>/-/cable`
-   - Ensure `HTTP/2` protocol is not downgraded to `HTTP/1.1`.
-   - Port: `443` (HTTPS/WSS)
-
-If you have issues:
-
-- Check for restrictions on WebSocket traffic to `wss://gitlab.example.com/-/cable` and other `.com` domains.
-- If you use reverse proxies like Apache, you might see GitLab Duo Chat connection issues in your
+- GitLab instances must allow inbound connections from Duo clients ([IDEs](../../editor_extensions/_index.md),
+  Code Editors, and GitLab Web Frontend) on port 443 with `https://` and `wss://`.
+- Both `HTTP2` and the `'upgrade'` header must be allowed, because GitLab Duo
+  uses both REST and WebSockets.
+- Check for restrictions on WebSocket (`wss://`) traffic to `wss://gitlab.example.com/-/cable` and other `.com` domains.
+  Network policy restrictions on `wss://` traffic can cause issues with some GitLab Duo Chat
+  services. Consider policy updates to allow these services.
+- If you use reverse proxies, such as Apache, you might see GitLab Duo Chat connection issues in your
   logs, like **WebSocket connection to .... failures**.
 
-To resolve this issue, edit your proxy settings:
+To resolve this problem, try editing your Apache proxy settings:
 
 ```apache
 # Enable WebSocket reverse Proxy
@@ -95,9 +86,9 @@ Prerequisites:
 
 To run a health check:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **GitLab Duo**.
-1. In the upper-right corner, select **Run health check**.
+1. On the upper-right corner, select **Run health check**.
 1. Optional. In GitLab 17.5 and later, after the health check is complete, you can select **Download report** to save a detailed report of the health check results.
 
 These tests are performed:
@@ -121,3 +112,11 @@ If you want to host your own language models or AI gateway:
   This option provides full control over your data and security.
 - Use a [hybrid configuration](../../administration/gitlab_duo_self_hosted/_index.md#hybrid-ai-gateway-and-model-configuration),
   where you host your own AI gateway and models for some features, but configure other features to use the GitLab AI gateway and vendor models.
+
+## Hide sidebar widget that shows GitLab Duo Core availability
+
+On the left sidebar, near the bottom, a widget shows the availability of GitLab Duo
+Core.
+To hide this widget, disable the `duo_agent_platform_widget_self_managed` feature flag.
+
+![A widget that shows the availability of GitLab Duo Core](img/widget_v18_5.png)
