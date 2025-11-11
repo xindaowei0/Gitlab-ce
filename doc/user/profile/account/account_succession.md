@@ -4,23 +4,19 @@ group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Designate an account successor or account manager
 description: Designate an account successor or account manager for your GitLab account.
+ignore_in_report: true
+noindex: true
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab.com
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
 
 You can grant individuals permission to access your GitLab account if you are unable to manage it
 yourself. This ensures continuity of your work and projects.
-
-{{< alert type="note" >}}
-
-This feature is not available for enterprise users.
-
-{{< /alert >}}
 
 ## Account manager
 
@@ -34,7 +30,7 @@ comments display your username.
 
 To add an account manager:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Account**.
 1. Select **Add account manager**.
@@ -45,7 +41,7 @@ To add an account manager:
 
 To edit an account manager:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Account**.
 1. Next to the account manager, select **Edit** ({{< icon name="pencil" >}}).
@@ -56,7 +52,7 @@ To edit an account manager:
 
 To delete an account manager:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Account**.
 1. Next to the account manager, select **Delete** ({{< icon name="remove" >}}).
@@ -74,7 +70,7 @@ also specify their relationship to you.
 
 To add an account successor:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Account**.
 1. Select **Add account successor**.
@@ -85,7 +81,7 @@ To add an account successor:
 
 To edit an account successor:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Account**.
 1. Next to the account successor, select **Edit** ({{< icon name="pencil" >}}).
@@ -96,7 +92,7 @@ To edit an account successor:
 
 To delete an account successor:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Account**.
 1. Next to the account successor, select **Delete** ({{< icon name="remove" >}}).

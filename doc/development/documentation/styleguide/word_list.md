@@ -1090,7 +1090,7 @@ Instead of:
 However, you can make an exception when you are writing a task and you want to refer to all
 of the fields at once. For example:
 
-1. In the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. In the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 1. Complete the fields.
@@ -1263,13 +1263,6 @@ Always use **GitLab Duo Enterprise** for the add-on. Do not use **Duo Enterprise
 You can use **the GitLab Duo Enterprise add-on** (with this capitalization) but you are not required to use **add-on**
 and should leave it off when you can.
 
-## GitLab Duo plugin for JetBrains IDEs
-
-Use **GitLab Duo plugin for JetBrains IDEs** to refer to the extension. You can also use **Plugins for JetBrains IDEs**
-or **Plugins for JetBrains**.
-
-Do not use **GitLab plugin**. Ensure you include **Duo** in the name.
-
 ## GitLab Duo Pro
 
 Always use **GitLab Duo Pro** for the add-on. Do not use **Duo Pro** unless approved by legal.
@@ -1380,7 +1373,7 @@ Use **GitLab.com** to refer to the URL or product offering. GitLab.com is the in
 Use **GitLab Workflow extension for VS Code** to refer to the extension.
 You can also use **GitLab Workflow for VS Code** or **GitLab Workflow**.
 
-For terms in VS Code, see [VS Code user interface](#vs-code-user-interface).
+For terms in VS Code, see [VS Code user interface](#vs-code-user-interface)
 
 ## GraphiQL
 
@@ -1470,7 +1463,7 @@ Use **in** as a preposition when describing UI element locations. For example:
 
 - In the left sidebar, select **Settings** > **CI/CD**.
 - In the **Grant permission** dialog, select **Group**.
-- In the upper-right corner, select your avatar. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+- In the upper-right corner, select your avatar.
 
 Use **on** only for:
 

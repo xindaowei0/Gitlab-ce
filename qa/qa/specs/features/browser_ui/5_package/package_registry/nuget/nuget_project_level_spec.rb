@@ -45,17 +45,17 @@ module QA
           'using a personal access token' => {
             authentication_token_type: :personal_access_token,
             maven_header_name: 'Private-Token',
-            testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/556461'
+            testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/354351'
           },
           'using a project deploy token' => {
             authentication_token_type: :project_deploy_token,
             maven_header_name: 'Deploy-Token',
-            testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/556459'
+            testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/354352'
           },
           'using a ci job token' => {
             authentication_token_type: :ci_job_token,
             maven_header_name: 'Job-Token',
-            testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/556460'
+            testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/354353'
           }
         }
       end

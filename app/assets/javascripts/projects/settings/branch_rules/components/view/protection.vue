@@ -80,8 +80,7 @@ export default {
     },
     emptyStateCopy: {
       type: String,
-      required: false,
-      default: null,
+      required: true,
     },
     helpText: {
       type: String,
@@ -146,7 +145,7 @@ export default {
       }}</gl-link>
     </template>
     <span
-      v-if="showEmptyState && emptyStateCopy && !$scopedSlots.content"
+      v-if="showEmptyState && !$scopedSlots.content"
       class="gl-text-subtle"
       data-testid="protection-empty-state"
     >

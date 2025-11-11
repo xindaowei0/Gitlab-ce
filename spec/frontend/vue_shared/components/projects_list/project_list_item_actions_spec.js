@@ -13,6 +13,7 @@ import { archiveProject, unarchiveProject, restoreProject, deleteProject } from 
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import ProjectListItemActions from '~/vue_shared/components/projects_list/project_list_item_actions.vue';
 import DeleteModal from '~/projects/components/shared/delete_modal.vue';
+import ProjectListItemDelayedDeletionModalFooter from '~/vue_shared/components/projects_list/project_list_item_delayed_deletion_modal_footer.vue';
 import {
   ACTION_EDIT,
   ACTION_RESTORE,
@@ -54,6 +55,10 @@ describe('ProjectListItemActions', () => {
 
   const defaultProps = {
     project: projectWithActions,
+    openMergeRequestsCount: '2',
+    openIssuesCount: '3',
+    forksCount: '4',
+    starCount: '5',
   };
 
   const createComponent = ({ props = {} } = {}) => {
@@ -65,6 +70,8 @@ describe('ProjectListItemActions', () => {
   const findListActions = () => wrapper.findComponent(ListActions);
   const findListActionsLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findDeleteModal = () => wrapper.findComponent(DeleteModal);
+  const findDelayedDeletionModalFooter = () =>
+    wrapper.findComponent(ProjectListItemDelayedDeletionModalFooter);
   const fireAction = async (action) => {
     findListActions().props('actions')[action].action();
     await nextTick();
@@ -301,13 +308,16 @@ describe('ProjectListItemActions', () => {
         confirmPhrase: project.fullPath,
         nameWithNamespace: project.nameWithNamespace,
         isFork: false,
-        mergeRequestsCount: 0,
-        issuesCount: 0,
-        forksCount: 0,
-        starsCount: 0,
-        markedForDeletion: false,
-        permanentDeletionDate: project.permanentDeletionDate,
+        mergeRequestsCount: '2',
+        issuesCount: '3',
+        forksCount: '4',
+        starsCount: '5',
+        confirmLoading: false,
       });
+    });
+
+    it('renders modal footer', () => {
+      expect(findDelayedDeletionModalFooter().exists()).toBe(true);
     });
 
     describe('when deletion is confirmed', () => {

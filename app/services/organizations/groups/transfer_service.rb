@@ -15,29 +15,8 @@ module Organizations
         @current_user = current_user
       end
 
-      def async_execute
-        return ServiceResponse.error(message: error) unless transfer_allowed?
-
-        Organizations::Groups::TransferWorker.perform_async(
-          {
-            'group_id' => group.id,
-            'organization_id' => new_organization.id,
-            'current_user_id' => current_user.id
-          }
-        )
-
-        ServiceResponse.success(
-          message: s_("TransferOrganization|Group transfer to organization initiated")
-        )
-      end
-
       def execute
         return ServiceResponse.error(message: error) unless transfer_allowed?
-
-        # Find or create bot users before transaction to avoid exclusive lease errors.
-        # If the transaction is rolled back, new bots will still exist
-        # but this does not affect data integrity
-        new_organization_bots
 
         Group.transaction do
           transfer_namespaces_and_projects

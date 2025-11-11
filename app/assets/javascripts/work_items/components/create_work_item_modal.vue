@@ -101,16 +101,6 @@ export default {
       required: false,
       default: '',
     },
-    isEpicsList: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    fromGlobalMenu: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     const draftWorkItemType = getDraftWorkItemType({
@@ -147,10 +137,7 @@ export default {
       if (this.relatedItem) {
         query += previousQueryParam ? '&' : '?';
         query += `${RELATED_ITEM_ID_URL_QUERY_PARAM}=${this.relatedItem.id}`;
-        previousQueryParam = true;
       }
-      query += previousQueryParam ? '&' : '?';
-      query += `initialCreationContext=${this.creationContext}`;
       return query;
     },
     newWorkItemPath() {
@@ -172,7 +159,7 @@ export default {
       });
     },
     workItemCreatedText() {
-      return sprintf(s__('WorkItem|%{workItemType} created.'), {
+      return sprintf(s__('WorkItem|%{workItemType} created'), {
         workItemType: NAME_TO_TEXT_MAP[this.selectedWorkItemTypeName],
       });
     },
@@ -247,9 +234,7 @@ export default {
         autoHideDelay: 10000,
         action: {
           text: __('View details'),
-          href: workItem.webUrl,
-          onClick: (e) => {
-            e?.preventDefault();
+          onClick: () => {
             // Take incidents to the legacy detail view with a full page load
             if (
               this.useVueRouter &&
@@ -281,7 +266,6 @@ export default {
           query: {
             [RELATED_ITEM_ID_URL_QUERY_PARAM]: this.relatedItem?.id,
             type: NAME_TO_ENUM_MAP[this.selectedWorkItemTypeName],
-            initialCreationContext: this.creationContext,
           },
         });
       } else {
@@ -359,8 +343,6 @@ export default {
         :should-discard-draft="shouldDiscardDraft"
         :namespace-full-name="namespaceFullName"
         :is-modal="true"
-        :is-epics-list="isEpicsList"
-        :from-global-menu="fromGlobalMenu"
         @changeType="selectedWorkItemTypeName = $event"
         @confirmCancel="handleConfirmCancellation"
         @discardDraft="handleDiscardDraft('createModal')"

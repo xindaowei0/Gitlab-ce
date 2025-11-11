@@ -1,12 +1,5 @@
-import {
-  GlAlert,
-  GlBadge,
-  GlButton,
-  GlCard,
-  GlSkeletonLoader,
-  GlKeysetPagination,
-} from '@gitlab/ui';
-import Vue, { nextTick } from 'vue';
+import { GlAlert, GlBadge, GlButton, GlCard, GlSkeletonLoader } from '@gitlab/ui';
+import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -15,10 +8,8 @@ import RefTrackingList, {
   MAX_TRACKED_REFS,
 } from '~/security_configuration/components/ref_tracking_list.vue';
 import RefTrackingListItem from '~/security_configuration/components/ref_tracking_list_item.vue';
-import RefUntrackingConfirmation from '~/security_configuration/components/ref_untracking_confirmation.vue';
-import RefTrackingSelection from '~/security_configuration/components/ref_tracking_selection.vue';
 import securityTrackedRefsQuery from '~/security_configuration/graphql/security_tracked_refs.query.graphql';
-import { createTrackedRef, createMockTrackedRefsResponse } from '../mock_data';
+import { createTrackedRef } from '../mock_data';
 
 Vue.use(VueApollo);
 
@@ -52,9 +43,15 @@ const mockTrackedRefs = [
   }),
 ];
 
-const mockTrackedRefsResponse = createMockTrackedRefsResponse({
-  nodes: mockTrackedRefs,
-});
+const mockTrackedRefsResponse = {
+  data: {
+    project: {
+      id: 'gid://gitlab/Project/1',
+      __typename: 'Project',
+      securityTrackedRefs: mockTrackedRefs,
+    },
+  },
+};
 
 describe('RefTrackingList component', () => {
   let wrapper;
@@ -84,14 +81,6 @@ describe('RefTrackingList component', () => {
   const findRefListItems = () => wrapper.findAllComponents(RefTrackingListItem);
   const findSkeletonLoaders = () => wrapper.findAllComponents(GlSkeletonLoader);
   const findErrorAlert = () => wrapper.findComponent(GlAlert);
-  const findUntrackConfirmation = () => wrapper.findComponent(RefUntrackingConfirmation);
-  const findPagination = () => wrapper.findComponent(GlKeysetPagination);
-  const findTrackingSelection = () => wrapper.findComponent(RefTrackingSelection);
-
-  const triggerUntrackRefItem = async (refToUntrack) => {
-    findRefListItems().at(0).vm.$emit('untrack', refToUntrack);
-    await nextTick();
-  };
 
   describe('rendering', () => {
     beforeEach(async () => {
@@ -108,13 +97,11 @@ describe('RefTrackingList component', () => {
     });
 
     it('renders count badge with current and max values', () => {
-      expect(findCountBadge().text()).toBe(
-        `${mockTrackedRefsResponse.data.project.securityTrackedRefs.count}/${MAX_TRACKED_REFS}`,
-      );
+      expect(findCountBadge().text()).toBe(`${mockTrackedRefs.length}/${MAX_TRACKED_REFS}`);
     });
 
     it('renders Track new ref button', () => {
-      expect(findTrackNewRefButton().text()).toBe('Track new ref(s)');
+      expect(findTrackNewRefButton().text()).toBe('Track new ref');
     });
 
     it('renders unordered list for refs', () => {
@@ -140,24 +127,6 @@ describe('RefTrackingList component', () => {
         expect(findRefListItems().at(index).props('trackedRef')).toEqual(trackedRef);
       },
     );
-  });
-
-  describe('data querying', () => {
-    const queryHandler = jest.fn().mockResolvedValue(mockTrackedRefsResponse);
-
-    beforeEach(async () => {
-      createComponent({ queryHandler });
-      await waitForPromises();
-    });
-
-    it('queries the correct data when the component is created', () => {
-      expect(queryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          first: MAX_TRACKED_REFS,
-          fullPath: 'namespace/project',
-        }),
-      );
-    });
   });
 
   describe('loading state', () => {
@@ -207,183 +176,6 @@ describe('RefTrackingList component', () => {
 
     it('does not show the ref list', () => {
       expect(findRefList().exists()).toBe(false);
-    });
-  });
-
-  describe('untrack functionality', () => {
-    beforeEach(async () => {
-      createComponent();
-      await waitForPromises();
-    });
-
-    it('passes the tracked ref to the untrack confirmation modal when a list item emits the "untrack" event', async () => {
-      const refToUntrack = mockTrackedRefs[0];
-
-      expect(findUntrackConfirmation().props('refToUntrack')).toBeNull();
-
-      await triggerUntrackRefItem(refToUntrack);
-
-      expect(findUntrackConfirmation().props('refToUntrack')).toEqual(refToUntrack);
-    });
-
-    it('calls the mutation with the correct variables when the untrack confirmation modal emits the "confirm" event', async () => {
-      const refToUntrack = mockTrackedRefs[0];
-      // Note: Once we have the actual mutation available on the BE, we can move from using a spy to mocking the actual mutation.
-      // Currently this would cause an error with mock-apollo
-      const mutateSpy = jest.spyOn(wrapper.vm.$apollo, 'mutate').mockResolvedValue({
-        data: {
-          securityTrackedRefsUntrack: {
-            success: true,
-            untrackedRefIds: [refToUntrack.id],
-          },
-        },
-      });
-
-      await triggerUntrackRefItem(refToUntrack);
-
-      expect(findUntrackConfirmation().props('refToUntrack')).toEqual(refToUntrack);
-
-      findUntrackConfirmation().vm.$emit('confirm', {
-        refId: refToUntrack.id,
-        archiveVulnerabilities: false,
-      });
-      await waitForPromises();
-
-      expect(mutateSpy).toHaveBeenCalled();
-    });
-
-    it('resets the tracked ref to `null` when the untrack confirmation modal emits the "cancel" event', async () => {
-      const refToUntrack = mockTrackedRefs[0];
-
-      await triggerUntrackRefItem(refToUntrack);
-
-      expect(findUntrackConfirmation().props('refToUntrack')).toEqual(refToUntrack);
-
-      findUntrackConfirmation().vm.$emit('cancel');
-      await nextTick();
-
-      expect(findUntrackConfirmation().props('refToUntrack')).toBeNull();
-    });
-  });
-
-  describe('pagination', () => {
-    it('does not show the pagination when there is no next page', async () => {
-      createComponent({
-        queryHandler: jest.fn().mockResolvedValue(
-          createMockTrackedRefsResponse({
-            nodes: mockTrackedRefs,
-            pageInfo: {
-              hasNextPage: false,
-              hasPreviousPage: false,
-              startCursor: null,
-              endCursor: null,
-            },
-          }),
-        ),
-      });
-      await waitForPromises();
-
-      expect(findPagination().exists()).toBe(false);
-    });
-
-    describe('when there are more pages', () => {
-      const queryHandler = jest.fn().mockResolvedValue(
-        createMockTrackedRefsResponse({
-          nodes: mockTrackedRefs,
-          hasNextPage: true,
-          hasPreviousPage: true,
-          startCursor: 'start-cursor',
-          endCursor: 'end-cursor',
-        }),
-      );
-
-      beforeEach(async () => {
-        createComponent({ queryHandler });
-        await waitForPromises();
-      });
-
-      it('shows the pagination', () => {
-        expect(findPagination().exists()).toBe(true);
-      });
-
-      it('passes the correct props to the pagination', () => {
-        expect(findPagination().props()).toMatchObject({
-          hasNextPage: true,
-          hasPreviousPage: true,
-          startCursor: 'start-cursor',
-          endCursor: 'end-cursor',
-        });
-      });
-
-      it('queries the next page when the next page button is clicked', async () => {
-        findPagination().vm.$emit('next');
-        await waitForPromises();
-
-        expect(queryHandler).toHaveBeenCalledWith(
-          expect.objectContaining({
-            first: MAX_TRACKED_REFS,
-            after: 'end-cursor',
-            last: null,
-            before: null,
-          }),
-        );
-      });
-
-      it('queries the previous page when the previous page button is clicked', async () => {
-        findPagination().vm.$emit('prev');
-        await waitForPromises();
-
-        expect(queryHandler).toHaveBeenCalledWith(
-          expect.objectContaining({
-            last: MAX_TRACKED_REFS,
-            before: 'start-cursor',
-            first: null,
-            after: null,
-          }),
-        );
-      });
-
-      it.each(['next', 'prev'])(
-        'shows the loading state when the %s page is requested',
-        async (direction) => {
-          findPagination().vm.$emit(direction);
-          await nextTick();
-
-          expect(findSkeletonLoaders()).toHaveLength(4);
-        },
-      );
-    });
-  });
-
-  describe('track functionality', () => {
-    beforeEach(async () => {
-      createComponent();
-      await waitForPromises();
-    });
-
-    it('modal is initially hidden', () => {
-      expect(findTrackingSelection().props('isVisible')).toBe(false);
-    });
-
-    it('opens the tracking selection modal when "Track new ref" button is clicked', async () => {
-      expect(findTrackingSelection().props('isVisible')).toBe(false);
-
-      findTrackNewRefButton().vm.$emit('click');
-      await nextTick();
-
-      expect(findTrackingSelection().props('isVisible')).toBe(true);
-    });
-
-    it('closes the tracking selection modal when the modal emits the "cancel" event', async () => {
-      findTrackNewRefButton().vm.$emit('click');
-      await nextTick();
-
-      expect(findTrackingSelection().props('isVisible')).toBe(true);
-
-      findTrackingSelection().vm.$emit('cancel');
-      await nextTick();
-
-      expect(findTrackingSelection().props('isVisible')).toBe(false);
     });
   });
 });

@@ -538,7 +538,7 @@ describe('ProjectsListItem', () => {
     });
 
     it('displays actions dropdown', () => {
-      expect(findListActions().props('project')).toBe(projectWithActions);
+      expect(findListActions().exists()).toBe(true);
     });
   });
 

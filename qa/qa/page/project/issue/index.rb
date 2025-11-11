@@ -10,10 +10,6 @@ module QA
             element 'issuable-search-container'
           end
 
-          view 'app/assets/javascripts/work_items/components/work_item_list_actions.vue' do
-            element 'work-items-list-more-actions-dropdown'
-          end
-
           view 'app/assets/javascripts/issuable/components/issue_assignees.vue' do
             element 'assignee-link'
             element 'avatar-counter-content'
@@ -52,17 +48,8 @@ module QA
               # When we no longer use tabs for open/closed/all lists
               click_element('clear-icon')
               click_element('filtered-search-token-segment')
-
-              if has_button?('State')
-                click_button('State')
-                within('.gl-filtered-search-suggestion-list') do
-                  click_button('Closed')
-                end
-              else
-                click_link('State')
-                click_link('Closed')
-              end
-
+              click_link('State')
+              click_link('Closed')
               click_element('search-button')
             end
           end
@@ -88,12 +75,6 @@ module QA
           end
 
           def go_to_jira_import_form
-            unless has_element?('import-from-jira-link', wait: 0)
-              within_element('work-item-router-view') do
-                click_element('work-items-list-more-actions-dropdown')
-              end
-            end
-
             click_import_from_jira_link
           end
 

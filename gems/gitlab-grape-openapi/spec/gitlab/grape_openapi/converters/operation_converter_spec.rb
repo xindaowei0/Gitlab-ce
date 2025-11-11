@@ -1,21 +1,32 @@
 # frozen_string_literal: true
 
 RSpec.describe Gitlab::GrapeOpenapi::Converters::OperationConverter do
-  let(:schema_registry) { Gitlab::GrapeOpenapi::SchemaRegistry.new }
-  let(:api_classes) { [TestApis::NestedApi] }
-  let(:routes) { api_classes.flat_map(&:routes) }
+  let(:api_prefix) { '/api' }
+  let(:api_version) { 'v1' }
+
+  def api_prefix_camelized
+    "Api#{api_version.capitalize}"
+  end
+
+  def find_route_by_method(routes, method)
+    routes.find { |r| r.instance_variable_get(:@options)[:method] == method }
+  end
+
+  def find_route_by_pattern(routes, pattern)
+    routes.find do |r|
+      r.instance_variable_get(:@pattern).instance_variable_get(:@origin) == pattern
+    end
+  end
 
   describe '.convert' do
     context 'with simple routes' do
-      let(:api_classes) { [TestApis::UsersApi] }
+      let(:routes) { TestApis::UsersApi.routes }
 
       context 'with GET route' do
-        let(:route) { routes.find { |r| r.instance_variable_get(:@options)[:method] == 'GET' } }
-
-        subject(:operation) { described_class.convert(route, schema_registry) }
+        subject(:operation) { described_class.convert(find_route_by_method(routes, 'GET')) }
 
         it 'generates correct operation_id' do
-          expect(operation.operation_id).to eq('getApiV1Users')
+          expect(operation.operation_id).to eq("get#{api_prefix_camelized}Users")
         end
 
         it 'extracts description' do
@@ -23,21 +34,15 @@ RSpec.describe Gitlab::GrapeOpenapi::Converters::OperationConverter do
         end
 
         it 'extracts tags' do
-          expect(operation.tags).to eq(['users_api'])
-        end
-
-        it 'extracts operations' do
-          expect(operation.parameters.size).to eq(3)
+          expect(operation.tags).to eq(['users'])
         end
       end
 
       context 'with POST route' do
-        let(:route) { routes.find { |r| r.instance_variable_get(:@options)[:method] == 'POST' } }
-
-        subject(:operation) { described_class.convert(route, schema_registry) }
+        subject(:operation) { described_class.convert(find_route_by_method(routes, 'POST')) }
 
         it 'generates correct operation_id' do
-          expect(operation.operation_id).to eq('postApiV1Users')
+          expect(operation.operation_id).to eq("post#{api_prefix_camelized}Users")
         end
 
         it 'extracts description' do
@@ -45,91 +50,81 @@ RSpec.describe Gitlab::GrapeOpenapi::Converters::OperationConverter do
         end
 
         it 'extracts tags' do
-          expect(operation.tags).to eq(['users_api'])
+          expect(operation.tags).to eq(['users'])
         end
       end
     end
 
     context 'with nested routes to ensure uniqueness' do
-      let(:operations) do
-        routes.map { |route| described_class.convert(route, schema_registry) }
-      end
+      let(:routes) { TestApis::NestedApi.routes }
 
       it 'generates unique operation IDs for all routes' do
-        operation_ids = operations.map(&:operation_id)
+        operation_ids = routes.map { |route| described_class.convert(route).operation_id }
 
-        expect(operation_ids).to eq(%w[
-          getApiV1Users
-          getApiV1AdminUsers
-          getApiV1ProjectsProjectIdUsers
-          postApiV1ProjectsProjectIdUsers
-          getApiV1ProjectsProjectIdMergeRequests
-          getApiV1ProjectsProjectIdMergeRequestsMergeRequestIdComments
-          postApiV1ProjectsProjectIdMergeRequestsMergeRequestIdComments
-        ])
+        expect(operation_ids).to contain_exactly(
+          "get#{api_prefix_camelized}Users",
+          "get#{api_prefix_camelized}AdminUsers",
+          "get#{api_prefix_camelized}ProjectsProjectIdUsers",
+          "get#{api_prefix_camelized}ProjectsProjectIdMergeRequests",
+          "get#{api_prefix_camelized}ProjectsProjectIdMergeRequestsMergeRequestIdComments",
+          "post#{api_prefix_camelized}ProjectsProjectIdMergeRequestsMergeRequestIdComments",
+          "post#{api_prefix_camelized}ProjectsProjectIdUsers"
+        )
       end
 
       it 'has no duplicate operation IDs' do
-        operation_ids = operations.map(&:operation_id)
-        expect(operation_ids.uniq.length).to eq(operation_ids.length)
+        operation_ids = routes.map { |route| described_class.convert(route).operation_id }
+
+        expect(operation_ids.uniq.size).to eq(operation_ids.size)
       end
 
       context 'with /api/:version/users route' do
-        let(:route) do
-          routes.find do |r|
-            r.instance_variable_get(:@pattern).instance_variable_get(:@origin) == '/api/:version/users'
-          end
-        end
-
-        subject(:operation) { described_class.convert(route, schema_registry) }
-
         it 'generates simple operation_id' do
-          expect(operation.operation_id).to eq('getApiV1Users')
+          route = find_route_by_pattern(routes, "#{api_prefix}/:version/users")
+          operation = described_class.convert(route)
+          expect(operation.operation_id).to eq("get#{api_prefix_camelized}Users")
         end
       end
 
       context 'with /api/:version/admin/users route' do
-        let(:route) do
-          routes.find do |r|
-            r.instance_variable_get(:@pattern).instance_variable_get(:@origin) == '/api/:version/admin/users'
-          end
+        it 'generates operation_id with admin prefix' do
+          route = find_route_by_pattern(routes, "#{api_prefix}/:version/admin/users")
+          operation = described_class.convert(route)
+          expect(operation.operation_id).to eq("get#{api_prefix_camelized}AdminUsers")
         end
 
-        subject(:operation) { described_class.convert(route, schema_registry) }
-
-        it 'generates operation_id with admin prefix' do
-          expect(operation.operation_id).to eq('getApiV1AdminUsers')
+        it 'extracts correct tags' do
+          route = find_route_by_pattern(routes, "#{api_prefix}/:version/admin/users")
+          operation = described_class.convert(route)
+          expect(operation.tags).to eq(['admin'])
         end
       end
 
       context 'with /api/:version/projects/:project_id/users route' do
-        let(:route) do
-          routes.find do |r|
-            r.instance_variable_get(:@pattern).instance_variable_get(:@origin) ==
-              '/api/:version/projects/:project_id/users' &&
-              r.instance_variable_get(:@options)[:method] == 'GET'
-          end
+        it 'generates operation_id with all segments' do
+          route = find_route_by_pattern(routes, "#{api_prefix}/:version/projects/:project_id/users")
+          operation = described_class.convert(route)
+          expect(operation.operation_id).to eq("get#{api_prefix_camelized}ProjectsProjectIdUsers")
         end
 
-        subject(:operation) { described_class.convert(route, schema_registry) }
-
-        it 'generates operation_id with all segments' do
-          expect(operation.operation_id).to eq('getApiV1ProjectsProjectIdUsers')
+        it 'extracts correct tags from first segment' do
+          route = find_route_by_pattern(routes, "#{api_prefix}/:version/projects/:project_id/users")
+          operation = described_class.convert(route)
+          expect(operation.tags).to eq(['projects'])
         end
       end
 
       context 'with /api/:version/projects/:project_id/merge_requests route' do
-        let(:route) do
-          routes.find do |r|
-            r.instance_variable_get(:@pattern).instance_variable_get(:@origin) ==
-              '/api/:version/projects/:project_id/merge_requests'
-          end
+        it 'generates operation_id with camelized segments' do
+          route = find_route_by_pattern(routes, "#{api_prefix}/:version/projects/:project_id/merge_requests")
+          operation = described_class.convert(route)
+          expect(operation.operation_id).to eq("get#{api_prefix_camelized}ProjectsProjectIdMergeRequests")
         end
 
-        subject(:operation) { described_class.convert(route, schema_registry) }
-
-        it 'generates operation_id with camelized segments' do
-          expect(operation.operation_id).to eq('getApiV1ProjectsProjectIdMergeRequests')
+        it 'preserves underscores in tags' do
+          route = find_route_by_pattern(routes, "#{api_prefix}/:version/projects/:project_id/merge_requests")
+          operation = described_class.convert(route)
+          expect(operation.tags).to eq(['projects'])
         end
       end
     end

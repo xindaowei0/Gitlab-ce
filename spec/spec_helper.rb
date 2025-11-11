@@ -277,26 +277,6 @@ RSpec.configure do |config|
     ::Ci::ApplicationRecord.reset_open_transactions_baseline
   end
 
-  # Cell is disabled on CI but enabled by default with GDK. This is also
-  # fully dependent on the local `config/gitlab.yml` which is not
-  # version controlled and can be changed by developers manually or
-  # via GDK configuration.
-  #
-  # Tests are mostly written with Cell disabled in mind, so here we're
-  # making sure it's disabled consistently for all tests. For tests that
-  # requiring Cell being enabled, we can do so in each individual tests.
-  config.before(:all) do
-    # We're not using `stub_config_cell` here because in before(:all),
-    # we cannot use stubs. We have to use `before(:all)` because
-    # `let_it_be` family uses `before(:all)` underneath, which runs
-    # before `before`, therefore to ensure `let_it_be` see our values,
-    # we have to do it in `before(:all)`.
-    # This is a partial implementation to freeze `gitlab.yml` for tests:
-    # https://gitlab.com/gitlab-com/gl-infra/tenant-scale/cells-infrastructure/team/-/issues/543#note_2866696304
-    # Tests should not rely on developers' own `gitlab.yml`
-    Gitlab.config.cell.enabled = false
-  end
-
   config.before do |example|
     if example.metadata.fetch(:stub_feature_flags, true)
       # The following can be removed when we remove the staged rollout strategy
@@ -386,20 +366,6 @@ RSpec.configure do |config|
       # Using the new indexes causes many specs to fail on the group issues list when joining on project in the finder
       # Default to false, since switching the finders over is still a WIP
       stub_feature_flags(use_namespace_id_for_issue_and_work_item_finders: false)
-
-      # AutoFlow is disabled by default to prevent timing-dependent test failures.
-      # Enable explicitly in tests that need it.
-      stub_feature_flags(autoflow_enabled: false)
-
-      # Short lived feature flag to enable user-based rollout to internal users before main feature flag
-      # `work_item_planning_view` is rolled out. `work_item_planning_view` is disabled for specific specs, so stubbing
-      # out `work_items_consolidated_list_user` is an easy work around.
-      stub_feature_flags(work_items_consolidated_list_user: false)
-
-      stub_feature_flags(merge_widget_stop_polling: false)
-
-      # This feature has global impact and most tests aren't ready for it yet
-      stub_feature_flags(cells_unique_claims: false)
     else
       unstub_all_feature_flags
     end
@@ -612,17 +578,17 @@ RSpec.configure do |config|
     allow_any_instance_of(UserPreference).to receive(:text_editor_type).and_return(0) # not_set
   end
 
-  # Labkit::UserExperienceSli hooks
+  # Labkit::CoveredExperience hooks
   config.around do |example|
-    Labkit::UserExperienceSli.configure do |config|
+    Labkit::CoveredExperience.configure do |config|
       # Ignore logs by default in tests
       config.logger = Labkit::Logging::JsonLogger.new("/dev/null")
     end
 
     example.run
 
-    Labkit::UserExperienceSli::Current.reset
-    Labkit::UserExperienceSli.reset_configuration
+    Labkit::CoveredExperience::Current.reset
+    Labkit::CoveredExperience.reset_configuration
   end
 
   config.backtrace_exclusion_patterns << %r{lib/gitlab/database}

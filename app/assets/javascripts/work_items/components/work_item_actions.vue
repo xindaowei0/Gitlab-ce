@@ -428,7 +428,6 @@ export default {
   methods: {
     copyToClipboard(text, message) {
       if (this.isModal) {
-        // eslint-disable-next-line no-restricted-properties
         navigator.clipboard.writeText(text);
       }
       toast(message);
@@ -603,7 +602,7 @@ export default {
       category="tertiary"
       :auto-close="false"
       no-caret
-      placement="bottom-end"
+      right
       @shown="showDropdown"
       @hidden="hideDropdown"
     >

@@ -16,20 +16,12 @@ title: Sessions
 
 Sessions show the status of the agents and flows you've run in GitLab.
 
-## Which actions create sessions
-
-In the Agent Platform, sessions are created when you:
-
-- Run an agent or flow in the GitLab UI. This includes:
-  - Flows like the [Fix your CI/CD Pipeline Flow](../flows/convert_to_gitlab_ci.md).
-  - Any flow invoked with a trigger.
-
-Sessions are not created when:
-
-- You use Agentic Duo Chat in VS Code or the GitLab UI.
-- You invoke a custom flow from the GitLab Duo Chat UI.
-
 ## View the sessions for your project
+
+You can view all the sessions for a project. This list includes
+all agents and flows triggered in the GitLab UI and in IDEs.
+
+The list does not include agents and flows triggered from GitLab Duo Chat.
 
 Prerequisites:
 
@@ -37,7 +29,7 @@ Prerequisites:
 
 To view the sessions for your project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Automate** > **Sessions**.
 1. Select any session to view more details.
 
