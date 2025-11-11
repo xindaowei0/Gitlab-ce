@@ -170,39 +170,15 @@ RSpec.describe RootController, feature_category: :shared do
         end
       end
 
-      context 'who has customized their dashboard setting for merge requests dashboard' do
-        before do
-          user.dashboard = 'merge_requests'
-        end
-
-        it 'redirects to merge requests dashboard' do
-          get :index
-
-          expect(response).to redirect_to merge_requests_dashboard_path
-        end
-      end
-
       context 'who has customized their dashboard setting for assigned merge requests' do
         before do
-          user.dashboard = 'assigned_merge_requests'
+          user.dashboard = 'merge_requests'
         end
 
         it 'redirects to their assigned merge requests' do
           get :index
 
-          expect(response).to redirect_to merge_requests_search_dashboard_path(assignee_username: user.username)
-        end
-      end
-
-      context 'who has customized their dashboard setting for merge request reviews' do
-        before do
-          user.dashboard = 'review_merge_requests'
-        end
-
-        it 'redirects to their merge request reviews' do
-          get :index
-
-          expect(response).to redirect_to merge_requests_search_dashboard_path(reviewer_username: user.username)
+          expect(response).to redirect_to merge_requests_dashboard_path(assignee_username: user.username)
         end
       end
 
@@ -228,21 +204,48 @@ RSpec.describe RootController, feature_category: :shared do
             expect { get :index }.not_to trigger_internal_events('user_views_homepage')
           end
 
-          it 'passes the correct data to the view' do
-            get :index
+          context 'when the `merge_request_dashboard` feature flag is enabled' do
+            before do
+              stub_feature_flags(merge_request_dashboard: true)
+            end
 
-            expect(assigns[:homepage_app_data]).to eq({
-              review_requested_path: "/dashboard/merge_requests",
-              activity_path: "/dashboard/activity",
-              assigned_merge_requests_path: "/dashboard/merge_requests",
-              assigned_work_items_path: "/dashboard/issues?assignee_username=#{user.username}",
-              authored_work_items_path: "/dashboard/issues?author_username=#{user.username}",
-              duo_code_review_bot_username: duo_code_review_bot.username,
-              merge_requests_review_requested_title: "Review requested",
-              merge_requests_your_merge_requests_title: "Your merge requests",
-              last_push_event: nil,
-              show_feedback_widget: "true"
-            })
+            it 'passes the correct data to the view' do
+              get :index
+
+              expect(assigns[:homepage_app_data]).to eq({
+                review_requested_path: "/dashboard/merge_requests",
+                activity_path: "/dashboard/activity",
+                assigned_merge_requests_path: "/dashboard/merge_requests",
+                assigned_work_items_path: "/dashboard/issues?assignee_username=#{user.username}",
+                authored_work_items_path: "/dashboard/issues?author_username=#{user.username}",
+                duo_code_review_bot_username: duo_code_review_bot.username,
+                merge_requests_review_requested_title: "Review requested",
+                merge_requests_your_merge_requests_title: "Your merge requests",
+                last_push_event: nil
+              })
+            end
+          end
+
+          context 'when the `merge_request_dashboard` feature flag is disabled' do
+            before do
+              stub_feature_flags(merge_request_dashboard: false)
+            end
+
+            it 'passes the correct data to the view' do
+              get :index
+
+              expect(assigns[:homepage_app_data]).to eq({
+                review_requested_path: "/dashboard/merge_requests?reviewer_username=#{user.username}",
+                activity_path: "/dashboard/activity",
+                assigned_merge_requests_path: "/dashboard/merge_requests?assignee_username=#{user.username}",
+                assigned_work_items_path: "/dashboard/issues?assignee_username=#{user.username}",
+                authored_work_items_path: "/dashboard/issues?author_username=#{user.username}",
+                duo_code_review_bot_username: duo_code_review_bot.username,
+                merge_requests_review_requested_title: "Review requested",
+                merge_requests_your_merge_requests_title: "Your merge requests",
+                last_push_event: nil
+              })
+            end
           end
         end
 

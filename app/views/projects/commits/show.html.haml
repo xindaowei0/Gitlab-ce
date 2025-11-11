@@ -26,7 +26,7 @@
         #js-author-dropdown{ data: { 'commits_path': project_commits_path(@project), 'project_id': @project.id } }
         .tree-controls
           .control
-            = link_button_to _('Browse files'), path_to_browse_file_or_directory(@project, @ref, @path), class: 'gl-mt-3 @sm/panel:gl-mt-0'
+            = link_button_to _('Browse files'), path_to_browse_file_or_directory(@project, @ref, @path), class: 'gl-mt-3 @md/panel:gl-mt-0'
           - if @merge_request.present?
             .control.gl-hidden{ class: '@md/panel:gl-block' }
               = link_button_to _("View open merge request"), project_merge_request_path(@project, @merge_request)
@@ -44,12 +44,9 @@
     = render_if_exists 'projects/commits/mirror_status'
 
     %div{ id: dom_id(@project) }
-      #commits-list.js-infinite-scrolling-root
-        %ol.list-unstyled.content_list.js-infinite-scrolling-content
-          = render 'commits', project: @project, ref: @ref, is_commits_page: true
-        .js-infinite-scrolling-page-end
-          .js-infinite-scrolling-loading
-            = gl_loading_icon(size: 'lg', css_class: 'loading')
+      %ol#commits-list.list-unstyled.content_list
+        = render 'commits', project: @project, ref: @ref, is_commits_page: true
+    = gl_loading_icon(size: 'lg', css_class: 'loading hide')
 
 -# https://gitlab.com/gitlab-org/gitlab/-/issues/408388#note_1578533983
 #js-ambiguous-ref-modal{ data: { ambiguous: @is_ambiguous_ref.to_s, ref: current_ref } }

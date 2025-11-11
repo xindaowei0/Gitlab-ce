@@ -6,13 +6,8 @@ FactoryBot.define do
     namespace
     permissions { [:create_issue] }
 
-    trait :standalone do
+    trait :instance do
       namespace { nil }
-    end
-
-    trait :all_membership_namespaces do
-      namespace { nil }
-      all_membership_namespaces { true }
     end
   end
 end

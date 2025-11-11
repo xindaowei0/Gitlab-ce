@@ -12,6 +12,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
   let(:ref_name) { 'refs/heads/master' }
 
   before do
+    stub_feature_flags(ci_validate_config_options: false)
     project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
     stub_ci_pipeline_to_return_yaml_file
   end
@@ -264,6 +265,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
 
         context 'interruptible builds' do
           before do
+            stub_feature_flags(stop_writing_builds_metadata: false)
             stub_ci_pipeline_yaml_file(YAML.dump(config))
           end
 
@@ -300,19 +302,21 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
             }
           end
 
+          # Remove metadata interruptible with stop_writing_builds_metadata
           it 'properly configures interruptible status' do
             interruptible_status =
               pipeline_on_previous_commit
                 .builds
+                .joins(:metadata)
                 .joins(:job_definition)
-                .pluck(:name, "#{Ci::JobDefinition.quoted_table_name}.interruptible")
+                .pluck(:name, "#{Ci::BuildMetadata.quoted_table_name}.interruptible", "#{Ci::JobDefinition.quoted_table_name}.interruptible")
 
             expect(interruptible_status).to contain_exactly(
-              ['build_1_1', true],
-              ['build_1_2', true],
-              ['build_2_1', true],
-              ['build_3_1', false],
-              ['build_4_1', false]
+              ['build_1_1', true, true],
+              ['build_1_2', true, true],
+              ['build_2_1', true, true],
+              ['build_3_1', false, false],
+              ['build_4_1', nil, false]
             )
           end
 
@@ -765,7 +769,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
         stub_ci_pipeline_yaml_file(YAML.dump({
           rspec: { script: 'rspec', retry: retry_value }
         }))
-        stub_ci_job_definition(rspec_job, options: { retry: retry_value })
+        allow(rspec_job).to receive(:options).and_return({ retry: retry_value })
       end
 
       context 'as an integer' do
@@ -878,6 +882,24 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
     end
 
     it_behaves_like 'when resource group is defined for review app deployment'
+
+    context 'when FF `stop_writing_builds_metadata` is disabled' do
+      before do
+        stub_feature_flags(stop_writing_builds_metadata: false)
+      end
+
+      it_behaves_like 'with resource group'
+      it_behaves_like 'when resource group is defined for review app deployment'
+
+      context 'when FF `read_from_new_ci_destinations` is disabled' do
+        before do
+          stub_feature_flags(read_from_new_ci_destinations: false)
+        end
+
+        it_behaves_like 'with resource group'
+        it_behaves_like 'when resource group is defined for review app deployment'
+      end
+    end
 
     context 'with timeout' do
       context 'when builds with custom timeouts are configured' do
@@ -1409,8 +1431,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
 
               pipeline
 
-              expect(MergeRequests::UpdateHeadPipelineWorker).to have_received(:perform_async).with(
-                'Ci::PipelineCreatedEvent', { 'pipeline_id' => pipeline.id, 'partition_id' => pipeline.partition_id })
+              expect(MergeRequests::UpdateHeadPipelineWorker).to have_received(:perform_async).with('Ci::PipelineCreatedEvent', { 'pipeline_id' => pipeline.id })
             end
 
             context 'when target sha is specified' do
@@ -1784,29 +1805,6 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
           expect(failed_request['error']).to eq('Insufficient permissions to create a new pipeline')
           expect(failed_request['status']).to eq(::Ci::PipelineCreation::Requests::FAILED)
         end
-      end
-    end
-
-    describe 'stop writing to ci_builds_metadata' do
-      # This config includes all non-EE metadata attributes that are written on pipeline creation
-      let(:config) do
-        YAML.dump(
-          job: {
-            interruptible: true,
-            script: 'echo',
-            variables: { VAR: 'test' },
-            environment: { name: 'env' },
-            id_tokens: { ID_TOKEN: { aud: 'https://test' } }
-          }
-        )
-      end
-
-      before do
-        stub_ci_pipeline_yaml_file(config)
-      end
-
-      it 'does not write to ci_builds_metadata' do
-        expect { execute_service }.to not_change { Ci::BuildMetadata.count }
       end
     end
   end

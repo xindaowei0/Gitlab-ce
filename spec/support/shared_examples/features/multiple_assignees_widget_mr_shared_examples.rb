@@ -8,7 +8,8 @@ RSpec.shared_examples 'multiple assignees widget merge request' do |action, save
       click_link user2.name
     end
 
-    find('.dropdown-menu-close-icon').click
+    # Extra click needed in order to toggle the dropdown
+    find('.js-assignee-search').click
 
     expect(all('input[name="merge_request[assignee_ids][]"]', visible: false).map(&:value))
       .to match_array([user.id.to_s, user2.id.to_s])

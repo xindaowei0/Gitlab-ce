@@ -41,8 +41,6 @@ tags:
   description: Operations about members
 - name: personal_access_tokens
   description: Operations about personal_access_tokens
-- name: search
-  description: Operations about searches
 - name: wikis
   description: Operations about wikis
 - name: alert_management
@@ -101,6 +99,8 @@ tags:
   description: Operations about namespaces
 - name: organizations
   description: Operations about organizations
+- name: search
+  description: Operations about searches
 - name: snippets
   description: Operations about snippets
 - name: hooks
@@ -2100,42 +2100,6 @@ paths:
       tags:
       - groups
       operationId: postApiV4GroupsIdTransfer
-  "/api/v4/groups/{id}/transfer_to_organization":
-    post:
-      description: Transfer a group to an organization
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of a group
-        type: string
-        required: true
-      - name: postApiV4GroupsIdTransferToOrganization
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4GroupsIdTransferToOrganization"
-      responses:
-        '201':
-          description: Transfer a group to an organization
-          schema:
-            "$ref": "#/definitions/API_Entities_GroupDetail"
-        '400':
-          description: Bad request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Group or Organization not found
-        '422':
-          description: Unprocessable entity
-      tags:
-      - groups
-      operationId: postApiV4GroupsIdTransferToOrganization
   "/api/v4/groups/{id}/share":
     post:
       description: Share a group with a group
@@ -4163,7 +4127,6 @@ paths:
         - terraform_module
         - rpm
         - ml_model
-        - cargo
         required: false
       - in: query
         name: package_name
@@ -8979,14 +8942,14 @@ paths:
       operationId: postApiV4GroupsIdAccessTokensSelfRotate
   "/api/v4/groups/{id}/(-/)search":
     get:
-      summary: Search on GitLab within a group
+      summary: Search on GitLab
       description: This feature was introduced in GitLab 10.5.
       produces:
       - application/json
       parameters:
       - in: path
         name: id
-        description: The ID or URL-encoded path of the group
+        description: The ID of a group
         type: string
         required: true
       - in: query
@@ -9051,9 +9014,8 @@ paths:
         example: 20
       responses:
         '200':
-          description: Search on GitLab within a group
+          description: Search on GitLab
       tags:
-      - search
       - groups
       operationId: getApiV4GroupsId(-)search
   "/api/v4/groups/{id}/wikis":
@@ -11642,35 +11604,6 @@ paths:
       tags:
       - ci_resource_groups
       operationId: putApiV4ProjectsIdResourceGroupsKey
-  "/api/v4/projects/{id}/resource_groups/{key}/current_job":
-    get:
-      description: Show current job for a specific resource group
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project owned by the authenticated
-          user
-        type: string
-        required: true
-      - in: path
-        name: key
-        description: The key of the resource group
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Show current job for a specific resource group
-          schema:
-            "$ref": "#/definitions/API_Entities_Ci_JobBasic"
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not found
-      tags:
-      - ci_resource_groups
-      operationId: getApiV4ProjectsIdResourceGroupsKeyCurrentJob
   "/api/v4/projects/{id}/resource_groups/{key}/upcoming_jobs":
     get:
       description: List upcoming jobs for a specific resource group
@@ -12209,7 +12142,6 @@ paths:
         example: asc
       - in: query
         name: source
-        description: The source of pipelines
         type: string
         enum:
         - unknown
@@ -12959,22 +12891,6 @@ paths:
         type: string
         required: true
         example: 18
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
       - in: path
         name: pipeline_schedule_id
         description: The pipeline schedule ID
@@ -12982,80 +12898,6 @@ paths:
         format: int32
         required: true
         example: 13
-      - in: query
-        name: scope
-        description: The scope of pipelines
-        type: string
-        enum:
-        - running
-        - pending
-        - finished
-        - branches
-        - tags
-        required: false
-        example: pending
-      - in: query
-        name: status
-        description: The status of pipelines
-        type: string
-        enum:
-        - created
-        - waiting_for_resource
-        - preparing
-        - waiting_for_callback
-        - pending
-        - running
-        - success
-        - failed
-        - canceling
-        - canceled
-        - skipped
-        - manual
-        - scheduled
-        required: false
-        example: pending
-      - in: query
-        name: updated_before
-        description: 'Return pipelines updated before the specified datetime. Format:
-          ISO 8601 YYYY-MM-DDTHH:MM:SSZ'
-        type: string
-        format: date-time
-        required: false
-        example: '2015-12-24T15:51:21.880Z'
-      - in: query
-        name: updated_after
-        description: 'Return pipelines updated after the specified datetime. Format:
-          ISO 8601 YYYY-MM-DDTHH:MM:SSZ'
-        type: string
-        format: date-time
-        required: false
-        example: '2015-12-24T15:51:21.880Z'
-      - in: query
-        name: created_before
-        description: 'Return pipelines created before the specified datetime. Format:
-          ISO 8601 YYYY-MM-DDTHH:MM:SSZ'
-        type: string
-        format: date-time
-        required: false
-        example: '2015-12-24T15:51:21.880Z'
-      - in: query
-        name: created_after
-        description: 'Return pipelines created after the specified datetime. Format:
-          ISO 8601 YYYY-MM-DDTHH:MM:SSZ'
-        type: string
-        format: date-time
-        required: false
-        example: '2015-12-24T15:51:21.880Z'
-      - in: query
-        name: sort
-        description: Sort pipelines
-        type: string
-        default: asc
-        enum:
-        - asc
-        - desc
-        required: false
-        example: desc
       responses:
         '200':
           description: Get all pipelines triggered from a pipeline schedule
@@ -14604,8 +14446,6 @@ paths:
           description: Forbidden
         '404':
           description: Not found
-        '409':
-          description: Another update to this commit status is in progress
       tags:
       - projects
       operationId: postApiV4ProjectsIdStatusesSha
@@ -26657,6 +26497,187 @@ paths:
       tags:
       - members
       operationId: getApiV4ProjectsIdMembersAllUserId
+  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/approvals":
+    get:
+      description: List approvals for merge request
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        type: integer
+        format: int32
+        required: true
+      - in: path
+        name: merge_request_iid
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: List approvals for merge request
+          schema:
+            "$ref": "#/definitions/API_Entities_MergeRequestApprovals"
+        '404':
+          description: Not found
+      tags:
+      - projects
+      operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
+    post:
+      summary: 'Deprecated in 16.0: Use the merge request approvals API instead. Change
+        approval-related configuration'
+      description: This feature was introduced in 10.6 and deprecated in 16.0
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project
+        type: string
+        required: true
+      - in: path
+        name: merge_request_iid
+        description: The IID of a merge request
+        type: integer
+        format: int32
+        required: true
+      - name: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
+        in: body
+        required: true
+        schema:
+          "$ref": "#/definitions/postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals"
+      responses:
+        '201':
+          description: 'Deprecated in 16.0: Use the merge request approvals API instead.
+            Change approval-related configuration'
+          schema:
+            "$ref": "#/definitions/EE_API_Entities_ApprovalState"
+      tags:
+      - projects
+      operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
+      deprecated: true
+  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/approve":
+    post:
+      description: Approve a merge request
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        type: integer
+        format: int32
+        required: true
+      - in: path
+        name: merge_request_iid
+        type: integer
+        format: int32
+        required: true
+      - name: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove
+        in: body
+        required: true
+        schema:
+          "$ref": "#/definitions/postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove"
+      responses:
+        '201':
+          description: Approve a merge request
+          schema:
+            "$ref": "#/definitions/API_Entities_MergeRequestApprovals"
+        '404':
+          description: Not found
+        '401':
+          description: Unauthorized
+      tags:
+      - projects
+      operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove
+  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/unapprove":
+    post:
+      description: Remove an approval from a merge request
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        type: integer
+        format: int32
+        required: true
+      - in: path
+        name: merge_request_iid
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '201':
+          description: Remove an approval from a merge request
+          schema:
+            "$ref": "#/definitions/API_Entities_MergeRequestApprovals"
+        '404':
+          description: Not found
+        '401':
+          description: Unauthorized
+      tags:
+      - projects
+      operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidUnapprove
+  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/reset_approvals":
+    put:
+      summary: Remove all merge request approvals
+      description: Clear all approvals of merge request. This feature was added in
+        GitLab 15.4
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        type: integer
+        format: int32
+        required: true
+      - in: path
+        name: merge_request_iid
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: Remove all merge request approvals
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not found
+      tags:
+      - merge_requests
+      operationId: putApiV4ProjectsIdMergeRequestsMergeRequestIidResetApprovals
+  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/approval_state":
+    get:
+      description: Get approval state of merge request
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project
+        type: string
+        required: true
+      - in: path
+        name: merge_request_iid
+        description: The IID of a merge request
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: Get approval state of merge request
+          schema:
+            "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalState"
+      tags:
+      - projects
+      operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalState
   "/api/v4/projects/{id}/create_ci_config":
     post:
       description: Creates merge request for missing ci config in project
@@ -27999,187 +28020,6 @@ paths:
       tags:
       - merge_requests
       operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidRelatedIssues
-  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/approvals":
-    get:
-      description: List approvals for merge request
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        type: integer
-        format: int32
-        required: true
-      - in: path
-        name: merge_request_iid
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: List approvals for merge request
-          schema:
-            "$ref": "#/definitions/API_Entities_MergeRequestApprovals"
-        '404':
-          description: Not found
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
-    post:
-      summary: 'Deprecated in 16.0: Use the merge request approvals API instead. Change
-        approval-related configuration'
-      description: This feature was introduced in 10.6 and deprecated in 16.0
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: merge_request_iid
-        description: The IID of a merge request
-        type: integer
-        format: int32
-        required: true
-      - name: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals"
-      responses:
-        '201':
-          description: 'Deprecated in 16.0: Use the merge request approvals API instead.
-            Change approval-related configuration'
-          schema:
-            "$ref": "#/definitions/EE_API_Entities_ApprovalState"
-      tags:
-      - projects
-      operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
-      deprecated: true
-  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/approve":
-    post:
-      description: Approve a merge request
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        type: integer
-        format: int32
-        required: true
-      - in: path
-        name: merge_request_iid
-        type: integer
-        format: int32
-        required: true
-      - name: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove"
-      responses:
-        '201':
-          description: Approve a merge request
-          schema:
-            "$ref": "#/definitions/API_Entities_MergeRequestApprovals"
-        '404':
-          description: Not found
-        '401':
-          description: Unauthorized
-      tags:
-      - projects
-      operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove
-  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/unapprove":
-    post:
-      description: Remove an approval from a merge request
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        type: integer
-        format: int32
-        required: true
-      - in: path
-        name: merge_request_iid
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '201':
-          description: Remove an approval from a merge request
-          schema:
-            "$ref": "#/definitions/API_Entities_MergeRequestApprovals"
-        '404':
-          description: Not found
-        '401':
-          description: Unauthorized
-      tags:
-      - projects
-      operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidUnapprove
-  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/reset_approvals":
-    put:
-      summary: Remove all merge request approvals
-      description: Clear all approvals of merge request. This feature was added in
-        GitLab 15.4
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        type: integer
-        format: int32
-        required: true
-      - in: path
-        name: merge_request_iid
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Remove all merge request approvals
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not found
-      tags:
-      - merge_requests
-      operationId: putApiV4ProjectsIdMergeRequestsMergeRequestIidResetApprovals
-  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/approval_state":
-    get:
-      description: Get approval state of merge request
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: merge_request_iid
-        description: The IID of a merge request
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Get approval state of merge request
-          schema:
-            "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalState"
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalState
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/versions":
     get:
       summary: Get a list of merge request diff versions
@@ -31132,7 +30972,6 @@ paths:
       parameters:
       - in: query
         name: status
-        description: HTTP status code of the event
         type: array
         items:
           type: string
@@ -33790,7 +33629,6 @@ paths:
         - terraform_module
         - rpm
         - ml_model
-        - cargo
         required: false
       - in: query
         name: package_name
@@ -38201,7 +38039,7 @@ paths:
       operationId: getApiV4ProjectsIdPackagesRubygemsApiV1Dependencies
   "/api/v4/projects/{id}/(-/)search":
     get:
-      summary: Search on GitLab within a project
+      summary: Search on GitLab
       description: This feature was introduced in GitLab 10.5.
       produces:
       - application/json
@@ -38278,9 +38116,8 @@ paths:
         example: 20
       responses:
         '200':
-          description: Search on GitLab within a project
+          description: Search on GitLab
       tags:
-      - search
       - projects
       operationId: getApiV4ProjectsId(-)search
   "/api/v4/projects/{id}/repository/submodules/{submodule}":
@@ -38322,37 +38159,6 @@ paths:
       tags:
       - projects
       operationId: putApiV4ProjectsIdRepositorySubmodulesSubmodule
-  "/api/v4/projects/{id}/attestations/{subject_digest}":
-    get:
-      summary: Fetch the list of all attestations for a specific project and artifact
-        hash
-      description: This feature was introduced in GitLab 18.5
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: subject_digest
-        description: The SHA-256 hash of the artifact
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Fetch the list of all attestations for a specific project and
-            artifact hash
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Artifact not found
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdAttestationsSubjectDigest
   "/api/v4/projects/{id}/repository/tags":
     get:
       description: Get a project repository tags
@@ -40631,13 +40437,6 @@ paths:
         type: integer
         format: int32
         required: true
-      - in: query
-        name: include_projects
-        description: Include projects in the response. Set to false to improve performance
-          for runners with many projects.
-        type: boolean
-        default: true
-        required: false
       responses:
         '200':
           description: Get runner's details
@@ -40737,51 +40536,6 @@ paths:
       tags:
       - runners
       operationId: getApiV4RunnersIdManagers
-  "/api/v4/runners/{id}/projects":
-    get:
-      summary: List runner's projects
-      description: Get a paginated list of all projects associated with the specified
-        runner. Access is restricted based on user permissions.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of a runner
-        type: integer
-        format: int32
-        required: true
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      responses:
-        '200':
-          description: Get projects associated with a runner
-          schema:
-            "$ref": "#/definitions/API_Entities_BasicProjectDetails"
-        '401':
-          description: Unauthorized
-        '403':
-          description: No access granted
-        '404':
-          description: Runner not found
-      tags:
-      - runners
-      - projects
-      operationId: getApiV4RunnersIdProjects
   "/api/v4/runners/{id}/jobs":
     get:
       summary: List runner's jobs
@@ -40944,8 +40698,6 @@ paths:
           description: Conflict
         '422':
           description: Runner is orphaned
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: postApiV4JobsRequest
@@ -40977,10 +40729,6 @@ paths:
           description: Unknown parameters
         '403':
           description: Forbidden
-        '409':
-          description: Conflict
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: putApiV4JobsId
@@ -41012,8 +40760,6 @@ paths:
           description: Forbidden
         '416':
           description: Range not satisfiable
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: patchApiV4JobsIdTrace
@@ -41045,8 +40791,6 @@ paths:
           description: Artifacts support not enabled
         '413':
           description: File too large
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: postApiV4JobsIdArtifactsAuthorize
@@ -41080,8 +40824,6 @@ paths:
           description: Artifacts support not enabled
         '413':
           description: File too large
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: postApiV4JobsIdArtifacts
@@ -41119,8 +40861,6 @@ paths:
           description: Forbidden
         '404':
           description: Artifact not found
-        '429':
-          description: Too Many Requests
       tags:
       - jobs
       operationId: getApiV4JobsIdArtifacts
@@ -42425,12 +42165,11 @@ paths:
         required: true
       - in: path
         name: module_name
-        description: Name of the module
+        description: ''
         type: string
         required: true
       - in: path
         name: module_system
-        description: System of the module
         type: string
         required: true
       responses:
@@ -42459,12 +42198,11 @@ paths:
         required: true
       - in: path
         name: module_name
-        description: Name of the module
+        description: ''
         type: string
         required: true
       - in: path
         name: module_system
-        description: System of the module
         type: string
         required: true
       responses:
@@ -42491,12 +42229,11 @@ paths:
         required: true
       - in: path
         name: module_name
-        description: Name of the module
+        description: ''
         type: string
         required: true
       - in: path
         name: module_system
-        description: System of the module
         type: string
         required: true
       responses:
@@ -42525,17 +42262,16 @@ paths:
         required: true
       - in: path
         name: module_name
-        description: Name of the module
+        description: ''
         type: string
         required: true
       - in: path
         name: module_system
-        description: System of the module
         type: string
         required: true
       - in: query
         name: module_version
-        description: Version of the module
+        description: Module version
         type: string
         required: true
       responses:
@@ -42562,17 +42298,16 @@ paths:
         required: true
       - in: path
         name: module_name
-        description: Name of the module
+        description: ''
         type: string
         required: true
       - in: path
         name: module_system
-        description: System of the module
         type: string
         required: true
       - in: query
         name: module_version
-        description: Version of the module
+        description: Module version
         type: string
         required: true
       responses:
@@ -42601,17 +42336,16 @@ paths:
         required: true
       - in: path
         name: module_name
-        description: Name of the module
+        description: ''
         type: string
         required: true
       - in: path
         name: module_system
-        description: System of the module
         type: string
         required: true
       - in: query
         name: module_version
-        description: Version of the module
+        description: Module version
         type: string
         required: true
       responses:
@@ -43623,8 +43357,7 @@ paths:
       operationId: postApiV4GeoStatus
   "/api/v4/geo/proxy_git_ssh/info_refs_upload_pack":
     post:
-      summary: Internal endpoint that returns info refs upload pack for clone or pull
-        operations
+      summary: Internal endpoint that returns info refs upload pack for git clone/pull
       description: |-
         Responsible for making HTTP GET /repo.git/info/refs?service=git-upload-pack
                           request from secondary gitlab-shell to primary
@@ -43650,7 +43383,7 @@ paths:
       operationId: postApiV4GeoProxyGitSshInfoRefsUploadPack
   "/api/v4/geo/proxy_git_ssh/upload_pack":
     post:
-      summary: Internal endpoint that posts git-upload-pack for clone or pull operations
+      summary: Internal endpoint that posts git-upload-pack for git clone/pull
       description: |-
         Responsible for making HTTP POST /repo.git/git-upload-pack
                           request from secondary gitlab-shell to primary
@@ -44938,11 +44671,6 @@ paths:
       produces:
       - application/json
       parameters:
-      - in: query
-        name: domain
-        description: The domain of the GitLab Pages site to filter on.
-        type: string
-        required: false
       - in: query
         name: page
         description: Current page number
@@ -48096,10 +47824,6 @@ definitions:
         type: boolean
         description: Prevent sharing groups within this namespace with any groups
           outside the namespace. Only available on top-level groups.
-      step_up_auth_required_oauth_provider:
-        type: string
-        description: OAuth provider required for step-up authentication. Pass empty
-          string to disable.
       lock_math_rendering_limits_enabled:
         type: boolean
         description: Indicates if math rendering limits are locked for all descendent
@@ -48300,9 +48024,6 @@ definitions:
         type: string
       prevent_sharing_groups_outside_hierarchy:
         type: string
-      step_up_auth_required_oauth_provider:
-        type: string
-        description: OAuth provider required for step-up authentication.
       projects:
         "$ref": "#/definitions/API_Entities_Project"
       shared_projects:
@@ -48926,16 +48647,6 @@ definitions:
           to.If not provided, the source group will be promoted to a top-level group.
     description: Transfer a group to a new parent group or promote a subgroup to a
       top-level group
-  postApiV4GroupsIdTransferToOrganization:
-    type: object
-    properties:
-      organization_id:
-        type: integer
-        format: int32
-        description: The ID of the organization to transfer the group to
-    required:
-    - organization_id
-    description: Transfer a group to an organization
   postApiV4GroupsIdShare:
     type: object
     properties:
@@ -50889,10 +50600,6 @@ definitions:
       jira_allowed_statuses_as_string:
         type: string
         description: Comma-separated list of allowed Jira issue statuses.
-      comment_on_event_enabled:
-        type: boolean
-        description: Enable comments inside Jira issues on each GitLab event (commit
-          / merge request)
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -52406,12 +52113,12 @@ definitions:
         type: integer
         format: int32
         enum:
-        - 5
         - 10
         - 15
         - 20
         - 30
         - 40
+        - 5
         example: 40
       admin_merge_request:
         type: boolean
@@ -52420,6 +52127,8 @@ definitions:
       remove_group:
         type: boolean
       remove_project:
+        type: boolean
+      admin_security_attributes:
         type: boolean
       manage_security_policy_link:
         type: boolean
@@ -52449,8 +52158,6 @@ definitions:
         type: boolean
       admin_runners:
         type: boolean
-      admin_security_attributes:
-        type: boolean
       admin_security_testing:
         type: boolean
       admin_terraform_state:
@@ -52474,8 +52181,6 @@ definitions:
       read_code:
         type: boolean
       read_runners:
-        type: boolean
-      read_security_attribute:
         type: boolean
       read_admin_subscription:
         type: boolean
@@ -53253,11 +52958,10 @@ definitions:
         description: Title of a wiki page
       front_matter:
         type: object
-        description: Object that contains YAML frontmatter
         properties:
           title:
             type: string
-            description: Frontmatter title of a wiki page
+            description: Front matter title of a wiki page
       content:
         type: string
         description: Content of a wiki page
@@ -53283,11 +52987,10 @@ definitions:
         description: Title of a wiki page
       front_matter:
         type: object
-        description: Object that contains YAML frontmatter
         properties:
           title:
             type: string
-            description: Frontmatter title of a wiki page
+            description: Front matter title of a wiki page
       content:
         type: string
         description: Content of a wiki page
@@ -53776,7 +53479,6 @@ definitions:
         - annotations
         - repository_xray
         - jacoco
-        - scip
         example: archive
       size:
         type: integer
@@ -54138,9 +53840,6 @@ definitions:
         example: 98.29
       detailed_status:
         "$ref": "#/definitions/DetailedStatusEntity"
-      archived:
-        type: boolean
-        example: false
     description: API_Entities_Ci_Pipeline model
   DetailedStatusEntity:
     type: object
@@ -54276,9 +53975,6 @@ definitions:
         example: 98.29
       detailed_status:
         "$ref": "#/definitions/DetailedStatusEntity"
-      archived:
-        type: boolean
-        example: false
       name:
         type: string
         example: Build pipeline
@@ -56004,7 +55700,6 @@ definitions:
         description: The associated discussion should be resolved.
       position:
         type: object
-        description: Position when creating a note
         properties:
           base_sha:
             type: string
@@ -56054,11 +55749,10 @@ definitions:
             description: Y coordinate in the image
           line_range:
             type: object
-            description: Line range for a multi-line note
+            description: Multi-line start and end
             properties:
               start:
                 type: object
-                description: Start line for a multi-line note
                 properties:
                   line_code:
                     type: string
@@ -56067,16 +55761,13 @@ definitions:
                     type: string
                     description: Start line type for multi-line note
                   old_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: Start old_line line number
                   new_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: Start new_line line number
               end:
                 type: object
-                description: End line for a multi-line note
                 properties:
                   line_code:
                     type: string
@@ -56085,12 +55776,10 @@ definitions:
                     type: string
                     description: End line type for multi-line note
                   old_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: End old_line line number
                   new_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: End new_line line number
         required:
         - base_sha
@@ -56108,7 +55797,6 @@ definitions:
         description: The content of a note.
       position:
         type: object
-        description: Position when creating a note
         properties:
           base_sha:
             type: string
@@ -56158,11 +55846,10 @@ definitions:
             description: Y coordinate in the image
           line_range:
             type: object
-            description: Line range for a multi-line note
+            description: Multi-line start and end
             properties:
               start:
                 type: object
-                description: Start line for a multi-line note
                 properties:
                   line_code:
                     type: string
@@ -56171,16 +55858,13 @@ definitions:
                     type: string
                     description: Start line type for multi-line note
                   old_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: Start old_line line number
                   new_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: Start new_line line number
               end:
                 type: object
-                description: End line for a multi-line note
                 properties:
                   line_code:
                     type: string
@@ -56189,12 +55873,10 @@ definitions:
                     type: string
                     description: End line type for multi-line note
                   old_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: End old_line line number
                   new_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: End new_line line number
         required:
         - base_sha
@@ -56503,7 +56185,6 @@ definitions:
           Omit to create a Legacy feature flag.
       strategies:
         type: array
-        description: Array of feature flag strategies
         items:
           type: object
           properties:
@@ -56522,7 +56203,6 @@ definitions:
               description: The ID of the feature flag user list. If strategy is `gitlabUserList`.
             scopes:
               type: array
-              description: Array of scopes for the strategy
               items:
                 type: object
                 properties:
@@ -56551,7 +56231,6 @@ definitions:
         description: The active state of the flag. Supported in GitLab 13.3 and later
       strategies:
         type: array
-        description: Array of feature flag strategies
         items:
           type: object
           properties:
@@ -56575,7 +56254,6 @@ definitions:
               description: Delete the strategy when true
             scopes:
               type: array
-              description: Array of scopes for the strategy
               items:
                 type: object
                 properties:
@@ -56831,11 +56509,9 @@ definitions:
         - hidden
       file:
         type: file
-        description: The package file to publish (generated by Multipart middleware)
+        description: The package file to be published (generated by Multipart middleware)
       select:
         type: string
-        description: Response format selector. If set to "package_file", returns the
-          created package file object in the response
         enum:
         - package_file
     required:
@@ -57674,10 +57350,6 @@ definitions:
       jira_allowed_statuses_as_string:
         type: string
         description: Comma-separated list of allowed Jira issue statuses.
-      comment_on_event_enabled:
-        type: boolean
-        description: Enable comments inside Jira issues on each GitLab event (commit
-          / merge request)
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -59538,10 +59210,6 @@ definitions:
       jira_allowed_statuses_as_string:
         type: string
         description: Comma-separated list of allowed Jira issue statuses.
-      comment_on_event_enabled:
-        type: boolean
-        description: Enable comments inside Jira issues on each GitLab event (commit
-          / merge request)
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -61359,6 +61027,208 @@ definitions:
     required:
     - access_level
     description: Updates a member of a group or project.
+  API_Entities_MergeRequestApprovals:
+    type: object
+    properties:
+      user_has_approved:
+        type: boolean
+      user_can_approve:
+        type: boolean
+      approved:
+        type: boolean
+      approved_by:
+        "$ref": "#/definitions/API_Entities_Approvals"
+    description: API_Entities_MergeRequestApprovals model
+  API_Entities_Approvals:
+    type: object
+    properties:
+      user:
+        "$ref": "#/definitions/API_Entities_UserBasic"
+      approved_at:
+        type: string
+        format: date-time
+        example: '2025-01-01T10:00:00Z'
+  postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove:
+    type: object
+    properties:
+      sha:
+        type: string
+        description: When present, must have the HEAD SHA of the source branch
+      approval_password:
+        type: string
+        description: Current user's password if project is set to require explicit
+          auth on approval
+        example: secret
+    description: Approve a merge request
+  EE_API_Entities_MergeRequestApprovalState:
+    type: object
+    properties:
+      approval_rules_overwritten:
+        type: boolean
+      rules:
+        type: array
+        items:
+          "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalStateRule"
+    description: EE_API_Entities_MergeRequestApprovalState model
+  EE_API_Entities_MergeRequestApprovalStateRule:
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int32
+        example: 1
+      name:
+        type: string
+        example: QA
+      rule_type:
+        type: string
+        example: regular
+      eligible_approvers:
+        type: array
+        items:
+          "$ref": "#/definitions/API_Entities_UserBasic"
+      approvals_required:
+        type: integer
+        format: int32
+        example: 2
+      users:
+        type: array
+        items:
+          "$ref": "#/definitions/API_Entities_UserBasic"
+      groups:
+        type: array
+        items:
+          "$ref": "#/definitions/API_Entities_Group"
+      contains_hidden_groups:
+        type: boolean
+      report_type:
+        type: string
+      section:
+        type: string
+        example: Backend
+      source_rule:
+        "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalRule_SourceRule"
+      overridden:
+        type: boolean
+      code_owner:
+        type: boolean
+      approved_by:
+        type: array
+        items:
+          "$ref": "#/definitions/API_Entities_UserBasic"
+      approved:
+        type: boolean
+  EE_API_Entities_MergeRequestApprovalRule_SourceRule:
+    type: object
+    properties:
+      approvals_required:
+        type: integer
+        format: int32
+        example: 2
+  postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals:
+    type: object
+    properties:
+      approvals_required:
+        type: integer
+        format: int32
+        description: The amount of approvals required. Must be higher than the project
+          approvals
+        example: 2
+    required:
+    - approvals_required
+    description: 'Deprecated in 16.0: Use the merge request approvals API instead.
+      Change approval-related configuration'
+  EE_API_Entities_ApprovalState:
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int32
+        example: 84
+      iid:
+        type: integer
+        format: int32
+        example: 14
+      project_id:
+        type: integer
+        format: int32
+        example: 4
+      title:
+        type: string
+        example: Impedit et ut et dolores vero provident ullam est
+      description:
+        type: string
+        example: Repellendus impedit et vel velit dignissimos.
+      state:
+        type: string
+        example: closed
+      created_at:
+        type: string
+        format: date-time
+        example: '2022-08-17T12:46:35.053Z'
+      updated_at:
+        type: string
+        format: date-time
+        example: '2022-11-14T17:22:01.470Z'
+      merge_status:
+        type: string
+        example: can_be_merged
+      approved:
+        type: boolean
+      approvals_required:
+        type: integer
+        format: int32
+        example: 2
+      approvals_left:
+        type: integer
+        format: int32
+        example: 2
+      require_password_to_approve:
+        type: boolean
+      approved_by:
+        type: array
+        items:
+          "$ref": "#/definitions/API_Entities_Approvals"
+      suggested_approvers:
+        type: array
+        items:
+          "$ref": "#/definitions/API_Entities_UserBasic"
+      approvers:
+        type: string
+      approver_groups:
+        type: string
+      user_has_approved:
+        type: boolean
+      user_can_approve:
+        type: boolean
+      approval_rules_left:
+        type: array
+        items:
+          "$ref": "#/definitions/EE_API_Entities_ApprovalRuleShort"
+      has_approval_rules:
+        type: boolean
+      merge_request_approvers_available:
+        type: boolean
+      multiple_approval_rules_available:
+        type: boolean
+      invalid_approvers_rules:
+        type: array
+        items:
+          "$ref": "#/definitions/EE_API_Entities_ApprovalRuleShort"
+    description: EE_API_Entities_ApprovalState model
+  EE_API_Entities_ApprovalRuleShort:
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int32
+        example: 1
+      name:
+        type: string
+        example: QA
+      rule_type:
+        type: string
+        example: regular
   postApiV4ProjectsIdMergeRequestsMergeRequestIidTimeEstimate:
     type: object
     properties:
@@ -61948,211 +61818,6 @@ definitions:
       author:
         "$ref": "#/definitions/API_Entities_UserBasic"
     description: API_Entities_MRNote model
-  API_Entities_MergeRequestApprovals:
-    type: object
-    properties:
-      user_has_approved:
-        type: boolean
-      user_can_approve:
-        type: boolean
-      approved:
-        type: boolean
-      approved_by:
-        "$ref": "#/definitions/API_Entities_Approvals"
-    description: API_Entities_MergeRequestApprovals model
-  API_Entities_Approvals:
-    type: object
-    properties:
-      user:
-        "$ref": "#/definitions/API_Entities_UserBasic"
-      approved_at:
-        type: string
-        format: date-time
-        example: '2025-01-01T10:00:00Z'
-  postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove:
-    type: object
-    properties:
-      sha:
-        type: string
-        description: When present, must have the HEAD SHA of the source branch
-      publish_review:
-        type: boolean
-        description: When `true` submits pending review comments
-      approval_password:
-        type: string
-        description: Current user's password if project is set to require explicit
-          auth on approval
-        example: secret
-    description: Approve a merge request
-  EE_API_Entities_MergeRequestApprovalState:
-    type: object
-    properties:
-      approval_rules_overwritten:
-        type: boolean
-      rules:
-        type: array
-        items:
-          "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalStateRule"
-    description: EE_API_Entities_MergeRequestApprovalState model
-  EE_API_Entities_MergeRequestApprovalStateRule:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 1
-      name:
-        type: string
-        example: QA
-      rule_type:
-        type: string
-        example: regular
-      eligible_approvers:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_UserBasic"
-      approvals_required:
-        type: integer
-        format: int32
-        example: 2
-      users:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_UserBasic"
-      groups:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_Group"
-      contains_hidden_groups:
-        type: boolean
-      report_type:
-        type: string
-      section:
-        type: string
-        example: Backend
-      source_rule:
-        "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalRule_SourceRule"
-      overridden:
-        type: boolean
-      code_owner:
-        type: boolean
-      approved_by:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_UserBasic"
-      approved:
-        type: boolean
-  EE_API_Entities_MergeRequestApprovalRule_SourceRule:
-    type: object
-    properties:
-      approvals_required:
-        type: integer
-        format: int32
-        example: 2
-  postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals:
-    type: object
-    properties:
-      approvals_required:
-        type: integer
-        format: int32
-        description: The amount of approvals required. Must be higher than the project
-          approvals
-        example: 2
-    required:
-    - approvals_required
-    description: 'Deprecated in 16.0: Use the merge request approvals API instead.
-      Change approval-related configuration'
-  EE_API_Entities_ApprovalState:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 84
-      iid:
-        type: integer
-        format: int32
-        example: 14
-      project_id:
-        type: integer
-        format: int32
-        example: 4
-      title:
-        type: string
-        example: Impedit et ut et dolores vero provident ullam est
-      description:
-        type: string
-        example: Repellendus impedit et vel velit dignissimos.
-      state:
-        type: string
-        example: closed
-      created_at:
-        type: string
-        format: date-time
-        example: '2022-08-17T12:46:35.053Z'
-      updated_at:
-        type: string
-        format: date-time
-        example: '2022-11-14T17:22:01.470Z'
-      merge_status:
-        type: string
-        example: can_be_merged
-      approved:
-        type: boolean
-      approvals_required:
-        type: integer
-        format: int32
-        example: 2
-      approvals_left:
-        type: integer
-        format: int32
-        example: 2
-      require_password_to_approve:
-        type: boolean
-      approved_by:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_Approvals"
-      suggested_approvers:
-        type: array
-        items:
-          "$ref": "#/definitions/API_Entities_UserBasic"
-      approvers:
-        type: string
-      approver_groups:
-        type: string
-      user_has_approved:
-        type: boolean
-      user_can_approve:
-        type: boolean
-      approval_rules_left:
-        type: array
-        items:
-          "$ref": "#/definitions/EE_API_Entities_ApprovalRuleShort"
-      has_approval_rules:
-        type: boolean
-      merge_request_approvers_available:
-        type: boolean
-      multiple_approval_rules_available:
-        type: boolean
-      invalid_approvers_rules:
-        type: array
-        items:
-          "$ref": "#/definitions/EE_API_Entities_ApprovalRuleShort"
-    description: EE_API_Entities_ApprovalState model
-  EE_API_Entities_ApprovalRuleShort:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 1
-      name:
-        type: string
-        example: QA
-      rule_type:
-        type: string
-        example: regular
   API_Entities_MergeRequestDiff:
     type: object
     properties:
@@ -62944,7 +62609,6 @@ definitions:
         description: Override the project description
       upload:
         type: object
-        description: Object that contains information on the upload
         properties:
           url:
             type: string
@@ -63011,10 +62675,6 @@ definitions:
         type: boolean
       enable_ssl_verification:
         type: boolean
-      organization_id:
-        type: integer
-        format: int32
-        example: 1
       alert_status:
         type: symbol
         example: executable
@@ -64048,8 +63708,6 @@ definitions:
           indication if the container registry is enabled for that project'
       container_expiration_policy_attributes:
         type: object
-        description: Object that contains information on the container expiration
-          policy
         properties:
           cadence:
             type: string
@@ -64491,8 +64149,6 @@ definitions:
           indication if the container registry is enabled for that project'
       container_expiration_policy_attributes:
         type: object
-        description: Object that contains information on the container expiration
-          policy
         properties:
           cadence:
             type: string
@@ -65415,8 +65071,6 @@ definitions:
           indication if the container registry is enabled for that project'
       container_expiration_policy_attributes:
         type: object
-        description: Object that contains information on the container expiration
-          policy
         properties:
           cadence:
             type: string
@@ -65882,15 +65536,13 @@ definitions:
         - 60
       allowed_to_push:
         type: array
-        description: Array of users, groups, deploy keys, or access levels allowed
-          to push to protected branches
+        description: An array of users/groups allowed to push
         items:
           type: object
           properties:
             access_level:
               type: integer
               format: int32
-              description: Access level allowed to push
               enum:
               - 30
               - 40
@@ -65899,37 +65551,31 @@ definitions:
             deploy_key_id:
               type: integer
               format: int32
-              description: Deploy key allowed to push
               example: 1
             user_id:
               type: integer
               format: int32
-              description: ID of a user
               example: 1
             group_id:
               type: integer
               format: int32
-              description: ID of a group
               example: 1
             id:
               type: integer
               format: int32
-              description: ID of a project
-              example: 40
+              example: 1
             _destroy:
               type: boolean
               description: Delete the object when true
       allowed_to_merge:
         type: array
-        description: Array of users, groups, or access levels allowed to merge protected
-          branches
+        description: An array of users/groups allowed to merge
         items:
           type: object
           properties:
             access_level:
               type: integer
               format: int32
-              description: Access level allowed to merge
               enum:
               - 30
               - 40
@@ -65938,32 +65584,27 @@ definitions:
             user_id:
               type: integer
               format: int32
-              description: ID of a user
               example: 1
             group_id:
               type: integer
               format: int32
-              description: ID of a group
               example: 1
             id:
               type: integer
               format: int32
-              description: ID of a project
-              example: 40
+              example: 1
             _destroy:
               type: boolean
               description: Delete the object when true
       allowed_to_unprotect:
         type: array
-        description: Array of users, groups, or access levels allowed to unprotect
-          protected branches
+        description: An array of users/groups allowed to unprotect
         items:
           type: object
           properties:
             access_level:
               type: integer
               format: int32
-              description: Access level allowed to unprotect
               enum:
               - 30
               - 40
@@ -65971,18 +65612,15 @@ definitions:
             user_id:
               type: integer
               format: int32
-              description: ID of a user
               example: 1
             group_id:
               type: integer
               format: int32
-              description: ID of a group
               example: 1
             id:
               type: integer
               format: int32
-              description: ID of a project
-              example: 40
+              example: 1
             _destroy:
               type: boolean
               description: Delete the object when true
@@ -66009,15 +65647,13 @@ definitions:
         - 60
       allowed_to_push:
         type: array
-        description: Array of users, groups, deploy keys, or access levels allowed
-          to push to protected branches
+        description: An array of users/groups allowed to push
         items:
           type: object
           properties:
             access_level:
               type: integer
               format: int32
-              description: Access level allowed to push
               enum:
               - 30
               - 40
@@ -66026,37 +65662,31 @@ definitions:
             deploy_key_id:
               type: integer
               format: int32
-              description: Deploy key allowed to push
               example: 1
             user_id:
               type: integer
               format: int32
-              description: ID of a user
               example: 1
             group_id:
               type: integer
               format: int32
-              description: ID of a group
               example: 1
             id:
               type: integer
               format: int32
-              description: ID of a project
-              example: 40
+              example: 1
             _destroy:
               type: boolean
               description: Delete the object when true
       allowed_to_merge:
         type: array
-        description: Array of users, groups, or access levels allowed to merge protected
-          branches
+        description: An array of users/groups allowed to merge
         items:
           type: object
           properties:
             access_level:
               type: integer
               format: int32
-              description: Access level allowed to merge
               enum:
               - 30
               - 40
@@ -66065,32 +65695,27 @@ definitions:
             user_id:
               type: integer
               format: int32
-              description: ID of a user
               example: 1
             group_id:
               type: integer
               format: int32
-              description: ID of a group
               example: 1
             id:
               type: integer
               format: int32
-              description: ID of a project
-              example: 40
+              example: 1
             _destroy:
               type: boolean
               description: Delete the object when true
       allowed_to_unprotect:
         type: array
-        description: Array of users, groups, or access levels allowed to unprotect
-          protected branches
+        description: An array of users/groups allowed to unprotect
         items:
           type: object
           properties:
             access_level:
               type: integer
               format: int32
-              description: Access level allowed to unprotect
               enum:
               - 30
               - 40
@@ -66098,18 +65723,15 @@ definitions:
             user_id:
               type: integer
               format: int32
-              description: ID of a user
               example: 1
             group_id:
               type: integer
               format: int32
-              description: ID of a group
               example: 1
             id:
               type: integer
               format: int32
-              description: ID of a project
-              example: 40
+              example: 1
             _destroy:
               type: boolean
               description: Delete the object when true
@@ -66146,15 +65768,13 @@ definitions:
         example: 30
       allowed_to_create:
         type: array
-        description: Array of users, groups, deploy keys, or access levels allowed
-          to create protected branches
+        description: An array of users/groups allowed to create
         items:
           type: object
           properties:
             access_level:
               type: integer
               format: int32
-              description: ID of an access level
               enum:
               - 30
               - 40
@@ -66163,15 +65783,12 @@ definitions:
             user_id:
               type: integer
               format: int32
-              description: ID of a user
             group_id:
               type: integer
               format: int32
-              description: ID of a group
             deploy_key_id:
               type: integer
               format: int32
-              description: ID of a deploy key
     required:
     - name
     description: Protect a single tag or wildcard
@@ -66183,46 +65800,35 @@ definitions:
         description: The package file to be published (generated by Multipart middleware)
       name:
         type: string
-        description: Name of the package
         example: my.pypi.package
       version:
         type: string
-        description: Version of the package
         example: 1.3.7
       requires_python:
         type: string
-        description: PyPI version required for the package
         example: ">=3.7"
       md5_digest:
         type: string
-        description: MD5 checksum of the package
         example: 900150983cd24fb0d6963f7d28e17f72
       sha256_digest:
         type: string
-        description: SHA256 checksum of the package
         example: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
       metadata_version:
         type: string
-        description: Metadata version of the package
         example: '2.3'
       author_email:
         type: string
-        description: Email address for the package author
         example: cschultz@example.com, snoopy@peanuts.com
       description:
         type: string
-        description: Description of the package
       description_content_type:
         type: string
-        description: Type of content for the package description
         example: text/markdown; charset=UTF-8; variant=GFM
       summary:
         type: string
-        description: Short summary of the package
         example: A module for collecting votes from beagles.
       keywords:
         type: string
-        description: Keywords listed for the package
         example: dog,puppy,voting,election
     required:
     - content
@@ -66251,11 +65857,9 @@ definitions:
           tag name, or a branch name.
       assets:
         type: object
-        description: Object that contains assets for the release
         properties:
           links:
             type: array
-            description: Link information about the release
             items:
               type: object
               properties:
@@ -66915,11 +66519,10 @@ definitions:
         description: Title of a wiki page
       front_matter:
         type: object
-        description: Object that contains YAML frontmatter
         properties:
           title:
             type: string
-            description: Frontmatter title of a wiki page
+            description: Front matter title of a wiki page
       content:
         type: string
         description: Content of a wiki page
@@ -66945,11 +66548,10 @@ definitions:
         description: Title of a wiki page
       front_matter:
         type: object
-        description: Object that contains YAML frontmatter
         properties:
           title:
             type: string
-            description: Frontmatter title of a wiki page
+            description: Front matter title of a wiki page
       content:
         type: string
         description: Content of a wiki page
@@ -67929,10 +67531,10 @@ definitions:
     properties:
       token:
         type: string
-        description: Job's authentication token
+        description: Job token
       state:
         type: string
-        description: 'Job''s status: pending, running, success, failed'
+        description: 'Job''s status: success, failed'
       checksum:
         type: string
         description: Job's trace CRC32 checksum
@@ -67965,7 +67567,7 @@ definitions:
         description: Job's authentication token
       debug_trace:
         type: boolean
-        description: Enable or disable the debug trace
+        description: Enable or Disable the debug trace
     description: Append a patch to the job trace
   postApiV4JobsIdArtifactsAuthorize:
     type: object
@@ -68013,7 +67615,6 @@ definitions:
         - annotations
         - repository_xray
         - jacoco
-        - scip
         default: archive
     description: Authorize uploading job artifact
   postApiV4JobsIdArtifacts:
@@ -68064,7 +67665,6 @@ definitions:
         - annotations
         - repository_xray
         - jacoco
-        - scip
         default: archive
       artifact_format:
         type: string
@@ -68238,9 +67838,6 @@ definitions:
     properties:
       data:
         type: object
-        description: |-
-          Object that contains status information
-                        and replication metrics for the Geo node
         properties:
           geo_node_id:
             type: integer
@@ -68293,9 +67890,6 @@ definitions:
             description: Gitlab revision
           status:
             type: object
-            description: |-
-              Object that contains information on replication and verification
-                              status metrics for GitLab resources on Geo nodes
             properties:
               projects_count:
                 type: integer
@@ -68424,46 +68018,6 @@ definitions:
                 type: integer
                 format: int32
                 description: Packages files verification failed count
-              packages_nuget_symbols_count:
-                type: integer
-                format: int32
-                description: NuGet symbols count
-              packages_nuget_symbols_checksum_total_count:
-                type: integer
-                format: int32
-                description: NuGet symbols checksum total count
-              packages_nuget_symbols_checksummed_count:
-                type: integer
-                format: int32
-                description: NuGet symbols checksummed count
-              packages_nuget_symbols_checksum_failed_count:
-                type: integer
-                format: int32
-                description: NuGet symbols checksum failed count
-              packages_nuget_symbols_synced_count:
-                type: integer
-                format: int32
-                description: NuGet symbols synced count
-              packages_nuget_symbols_failed_count:
-                type: integer
-                format: int32
-                description: NuGet symbols failed count
-              packages_nuget_symbols_registry_count:
-                type: integer
-                format: int32
-                description: NuGet symbols registry count
-              packages_nuget_symbols_verification_total_count:
-                type: integer
-                format: int32
-                description: NuGet symbols verification total count
-              packages_nuget_symbols_verified_count:
-                type: integer
-                format: int32
-                description: NuGet symbols verified count
-              packages_nuget_symbols_verification_failed_count:
-                type: integer
-                format: int32
-                description: NuGet symbols verification failed count
               terraform_state_versions_count:
                 type: integer
                 format: int32
@@ -69192,26 +68746,6 @@ definitions:
         type: string
       uploads_verification_failed_count:
         type: string
-      packages_nuget_symbols_count:
-        type: string
-      packages_nuget_symbols_checksum_total_count:
-        type: string
-      packages_nuget_symbols_checksummed_count:
-        type: string
-      packages_nuget_symbols_checksum_failed_count:
-        type: string
-      packages_nuget_symbols_synced_count:
-        type: string
-      packages_nuget_symbols_failed_count:
-        type: string
-      packages_nuget_symbols_registry_count:
-        type: string
-      packages_nuget_symbols_verification_total_count:
-        type: string
-      packages_nuget_symbols_verified_count:
-        type: string
-      packages_nuget_symbols_verification_failed_count:
-        type: string
       git_fetch_event_count_weekly:
         type: string
       git_push_event_count_weekly:
@@ -69292,10 +68826,6 @@ definitions:
         type: string
       uploads_verified_in_percentage:
         type: string
-      packages_nuget_symbols_synced_in_percentage:
-        type: string
-      packages_nuget_symbols_verified_in_percentage:
-        type: string
       repositories_count:
         type: string
       replication_slots_count:
@@ -69363,14 +68893,13 @@ definitions:
         description: Secret token to authenticate by gitlab shell
       data:
         type: object
-        description: Object that contains the payload data for the Geo operation
         properties:
           gl_id:
             type: string
-            description: ID of the user performing the operation
+            description: GitLab identifier of user that initiated the clone/pull
           primary_repo:
             type: string
-            description: Primary repository to clone or pull from
+            description: Primary repository to clone/pull
         required:
         - gl_id
         - primary_repo
@@ -69385,19 +68914,13 @@ definitions:
     properties:
       secret_token:
         type: string
-        description: |-
-          Secret token used to authenticate requests from gitlab-shell
-                          to Geo proxy endpoints
       data:
         type: object
-        description: Object that contains the payload data for the Geo operation
         properties:
           gl_id:
             type: string
-            description: ID of the user performing the operation
           primary_repo:
             type: string
-            description: Primary repository to clone or pull from
         required:
         - gl_id
         - primary_repo
@@ -69416,19 +68939,13 @@ definitions:
     properties:
       secret_token:
         type: string
-        description: |-
-          Secret token used to authenticate requests from gitlab-shell
-                          to Geo proxy endpoints
       data:
         type: object
-        description: Object that contains the payload data for the Geo operation
         properties:
           gl_id:
             type: string
-            description: ID of the user performing the operation
           primary_repo:
             type: string
-            description: Primary repository to push to
         required:
         - gl_id
         - primary_repo
@@ -69443,19 +68960,13 @@ definitions:
     properties:
       secret_token:
         type: string
-        description: |-
-          Secret token used to authenticate requests from gitlab-shell
-                          to Geo proxy endpoints
       data:
         type: object
-        description: Object that contains the payload data for the Geo operation
         properties:
           gl_id:
             type: string
-            description: ID of the user performing the operation
           primary_repo:
             type: string
-            description: Primary repository to push to
         required:
         - gl_id
         - primary_repo
@@ -69743,7 +69254,6 @@ definitions:
         description: End of subscription of the additional purchased storage
       gitlab_subscription_attributes:
         type: object
-        description: Object that contains information on the GitLab subscription
         properties:
           start_date:
             type: string
@@ -70442,10 +69952,6 @@ definitions:
         type: boolean
       enable_ssl_verification:
         type: boolean
-      organization_id:
-        type: integer
-        format: int32
-        example: 1
       alert_status:
         type: symbol
         example: executable
@@ -70918,18 +70424,6 @@ definitions:
         type: integer
         format: int32
         example: 15000
-      web_hook_calls:
-        type: integer
-        format: int32
-        example: 500
-      web_hook_calls_low:
-        type: integer
-        format: int32
-        example: 500
-      web_hook_calls_mid:
-        type: integer
-        format: int32
-        example: 500
     description: API_Entities_PlanLimit model
   putApiV4ApplicationPlanLimits:
     type: object
@@ -71042,21 +70536,6 @@ definitions:
         format: int32
         description: Maximum number of downstream pipelines in a pipeline's hierarchy
           tree
-      web_hook_calls:
-        type: integer
-        format: int32
-        description: Maximum number of times a webhook can be called per minute, per
-          top-level namespace. 0 for unlimited.
-      web_hook_calls_low:
-        type: integer
-        format: int32
-        description: Maximum number of times a webhook can be called per minute, per
-          top-level namespace. 0 for unlimited (GitLab.com only).
-      web_hook_calls_mid:
-        type: integer
-        format: int32
-        description: Maximum number of times a webhook can be called per minute, per
-          top-level namespace. 0 for unlimited (GitLab.com only).
     required:
     - plan_name
     description: Change plan limits

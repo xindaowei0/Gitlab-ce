@@ -15,36 +15,48 @@ RSpec.describe 'Project issue boards sidebar', :js, feature_category: :portfolio
   let_it_be(:issue, reload: true) { create(:issue, project: project, relative_position: 1) }
 
   before do
-    stub_feature_flags(work_item_view_for_issues: true)
     project.add_maintainer(user)
   end
 
-  context 'when project studio is enabled' do
+  context 'when issues drawer is disabled' do
     before do
-      enable_project_studio!(user)
+      stub_feature_flags(issues_list_drawer: false)
+      stub_feature_flags(notifications_todos_buttons: false)
       sign_in(user)
 
       visit project_board_path(project, board)
-      dismiss_welcome_banner_if_present(page)
-      click_button 'Collapse sidebar' # otherwise panel opens as drawer and intercepts clicks
 
       wait_for_requests
     end
 
-    it_behaves_like 'work item drawer on the boards'
+    it_behaves_like 'issue boards sidebar'
   end
 
-  context 'when project studio is disabled' do
-    before do
-      sign_in(user)
+  context 'when issues drawer is enabled' do
+    context 'when project studio is enabled' do
+      before do
+        enable_project_studio!(user)
+        sign_in(user)
 
-      visit project_board_path(project, board)
-      dismiss_welcome_banner_if_present(page)
+        visit project_board_path(project, board)
 
-      wait_for_requests
+        wait_for_requests
+      end
+
+      it_behaves_like 'work item drawer on the boards'
     end
 
-    it_behaves_like 'work item drawer on the boards'
+    context 'when project studio is disabled' do
+      before do
+        sign_in(user)
+
+        visit project_board_path(project, board)
+
+        wait_for_requests
+      end
+
+      it_behaves_like 'work item drawer on the boards'
+    end
   end
 
   def first_card

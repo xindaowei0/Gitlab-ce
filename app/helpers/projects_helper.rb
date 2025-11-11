@@ -710,8 +710,7 @@ module ProjectsHelper
   def dashboard_projects_app_data
     {
       initial_sort: project_list_sort_by,
-      programming_languages: programming_languages,
-      base_path: root_path
+      programming_languages: programming_languages
     }.to_json
   end
 
@@ -758,7 +757,9 @@ module ProjectsHelper
   end
 
   def show_archived_badge?(project)
-    project.self_or_ancestors_archived?
+    return true if project.archived?
+
+    Feature.enabled?(:archive_group, project.root_ancestor) && project.ancestors_archived?
   end
 
   private

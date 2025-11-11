@@ -119,7 +119,6 @@ describe('Create work item component', () => {
     namespaceQueryResponse = namespaceWorkItemTypesQueryResponse,
     preselectedWorkItemType = WORK_ITEM_TYPE_NAME_EPIC,
     isGroupWorkItem = false,
-    fullPath = 'full-path',
   } = {}) => {
     const namespaceResponseCopy = cloneDeep(namespaceQueryResponse);
     namespaceResponseCopy.data.workspace.id = 'gid://gitlab/Group/33';
@@ -140,8 +139,8 @@ describe('Create work item component', () => {
       apolloProvider: mockApollo,
       propsData: {
         creationContext: CREATION_CONTEXT_LIST_ROUTE,
-        fullPath,
-        projectNamespaceFullPath: fullPath,
+        fullPath: 'full-path',
+        projectNamespaceFullPath: 'full-path',
         preselectedWorkItemType,
         ...props,
       },
@@ -248,25 +247,6 @@ describe('Create work item component', () => {
 
       expect(wrapper.emitted('discardDraft')).toEqual([[]]);
     });
-
-    it.each`
-      scenario                               | fullPath                               | expectedGroupPath
-      ${'group-path'}                        | ${'group-path'}                        | ${'group-path'}
-      ${'group-path/sub-group-path'}         | ${'group-path/sub-group-path'}         | ${'group-path'}
-      ${'group-path/project'}                | ${'group-path/project'}                | ${'group-path'}
-      ${'group-path/sub-group-path/project'} | ${'group-path/sub-group-path/project'} | ${'group-path/sub-group-path'}
-    `(
-      'passes correct group path "$expectedGroupPath" for fullpath $scenario',
-      async ({ fullPath, expectedGroupPath }) => {
-        createComponent({
-          fullPath,
-        });
-
-        await waitForPromises();
-
-        expect(findParentWidget().props().groupPath).toBe(expectedGroupPath);
-      },
-    );
   });
 
   describe('Cache clearing', () => {
@@ -366,34 +346,12 @@ describe('Create work item component', () => {
 
   describe('Group/project selector', () => {
     it('renders with the current namespace selected by default', async () => {
-      createComponent({
-        props: { isGroup: true },
-        provide: { workItemPlanningViewEnabled: true },
-      });
+      createComponent({ provide: { workItemPlanningViewEnabled: true } });
       await waitForPromises();
 
       expect(findGroupProjectSelector().exists()).toBe(true);
       expect(findGroupProjectSelector().props('fullPath')).toBe('full-path');
     });
-
-    it.each`
-      scenario                   | isGroup  | fromGlobalMenu | isEpicsList | workItemPlanningViewEnabled | expected
-      ${'group list page'}       | ${true}  | ${false}       | ${false}    | ${true}                     | ${true}
-      ${'project global menu'}   | ${false} | ${true}        | ${false}    | ${true}                     | ${true}
-      ${'legacy epics list'}     | ${true}  | ${false}       | ${true}     | ${false}                    | ${false}
-      ${'disabled feature flag'} | ${true}  | ${false}       | ${false}    | ${false}                    | ${false}
-    `(
-      '$scenario shows selector: $expected',
-      async ({ isGroup, fromGlobalMenu, isEpicsList, workItemPlanningViewEnabled, expected }) => {
-        createComponent({
-          props: { isGroup, fromGlobalMenu, isEpicsList },
-          provide: { workItemPlanningViewEnabled },
-        });
-
-        await waitForPromises();
-        expect(findGroupProjectSelector().exists()).toBe(expected);
-      },
-    );
   });
 
   describe('Work item types dropdown', () => {
@@ -840,22 +798,6 @@ describe('Create work item component', () => {
 
     it('is not checked when parameter issue[confidential]!=true', async () => {
       setWindowLocation('?issue[confidential]=tru');
-      createComponent();
-      await waitForPromises();
-
-      expect(findConfidentialCheckbox().attributes('checked')).toBeUndefined();
-    });
-
-    it('is checked when parameter vulnerability_id exists', async () => {
-      setWindowLocation('?vulnerability_id=123');
-      createComponent();
-      await waitForPromises();
-
-      expect(findConfidentialCheckbox().attributes('checked')).toBe('true');
-    });
-
-    it('is not checked when parameter vulnerability_id does not exist', async () => {
-      setWindowLocation('?vulnerability_id_is_not_here=123');
       createComponent();
       await waitForPromises();
 

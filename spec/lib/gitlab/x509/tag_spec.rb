@@ -14,8 +14,7 @@ RSpec.describe Gitlab::X509::Tag, feature_category: :source_code_management do
       allow(tag).to receive(:has_signature?).and_return(true)
       allow(tag).to receive(:user_email).and_return(user.email)
       allow(tag).to receive(:date).and_return(X509Helpers::User1.signed_tag_time)
-      allow(Gitlab::Git::Tag).to receive(:extract_signature_lazily).with(project.repository, tag_id,
-        timeout: Gitlab::GitalyClient.fast_timeout)
+      allow(Gitlab::Git::Tag).to receive(:extract_signature_lazily).with(project.repository, tag_id)
         .and_return([X509Helpers::User1.signed_tag_signature, X509Helpers::User1.signed_tag_base_data])
     end
 
@@ -25,8 +24,7 @@ RSpec.describe Gitlab::X509::Tag, feature_category: :source_code_management do
           subject_key_identifier: X509Helpers::User1.tag_certificate_subject_key_identifier,
           subject: X509Helpers::User1.certificate_subject,
           email: X509Helpers::User1.certificate_email,
-          serial_number: X509Helpers::User1.tag_certificate_serial,
-          project_id: project.id
+          serial_number: X509Helpers::User1.tag_certificate_serial
         }
       end
 
@@ -34,8 +32,7 @@ RSpec.describe Gitlab::X509::Tag, feature_category: :source_code_management do
         {
           subject_key_identifier: X509Helpers::User1.tag_issuer_subject_key_identifier,
           subject: X509Helpers::User1.tag_certificate_issuer,
-          crl_url: X509Helpers::User1.tag_certificate_crl,
-          project_id: project.id
+          crl_url: X509Helpers::User1.tag_certificate_crl
         }
       end
 
