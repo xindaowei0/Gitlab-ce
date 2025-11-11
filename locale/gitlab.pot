@@ -923,6 +923,9 @@ msgstr ""
 msgid "%{emailPrefix}@company.com"
 msgstr ""
 
+msgid "%{errorMessage}, defaulting to 365 days."
+msgstr ""
+
 msgid "%{extra} more downstream pipelines"
 msgstr ""
 
@@ -3704,9 +3707,6 @@ msgstr ""
 msgid "AccessTokens|Description is too long (maximum is 255 characters)."
 msgstr ""
 
-msgid "AccessTokens|Details for '%{name}'"
-msgstr ""
-
 msgid "AccessTokens|Disable access tokens"
 msgstr ""
 
@@ -3788,9 +3788,6 @@ msgstr ""
 msgid "AccessTokens|How do I use DPoP?"
 msgstr ""
 
-msgid "AccessTokens|IP Usage"
-msgstr ""
-
 msgid "AccessTokens|IP: %{ips}"
 msgid_plural "AccessTokens|IPs: %{ips}"
 msgstr[0] ""
@@ -3817,16 +3814,10 @@ msgstr ""
 msgid "AccessTokens|Keep this token secret. Anyone who has it can read activity and issue RSS feeds or your calendar feed as if they were you. If that happens, %{linkStart}reset this token%{linkEnd}."
 msgstr ""
 
-msgid "AccessTokens|Last used"
-msgstr ""
-
 msgid "AccessTokens|Last used:"
 msgstr ""
 
 msgid "AccessTokens|Last used: %{date}"
-msgstr ""
-
-msgid "AccessTokens|Legacy token"
 msgstr ""
 
 msgid "AccessTokens|Lifetime"
@@ -3845,9 +3836,6 @@ msgid "AccessTokens|Never until revoked"
 msgstr ""
 
 msgid "AccessTokens|No access tokens"
-msgstr ""
-
-msgid "AccessTokens|No description provided."
 msgstr ""
 
 msgid "AccessTokens|Not eligible to rotate tokens with permissions not held by the user"
@@ -3925,15 +3913,6 @@ msgstr ""
 msgid "AccessTokens|The token was revoked successfully."
 msgstr ""
 
-msgid "AccessTokens|This token expires soon. If still needed, generate a new token with the same settings."
-msgstr ""
-
-msgid "AccessTokens|This token has expired."
-msgstr ""
-
-msgid "AccessTokens|This token was revoked."
-msgstr ""
-
 msgid "AccessTokens|Token already revoked"
 msgstr ""
 
@@ -3947,9 +3926,6 @@ msgid "AccessTokens|Token name"
 msgstr ""
 
 msgid "AccessTokens|Token name is required."
-msgstr ""
-
-msgid "AccessTokens|Token scope"
 msgstr ""
 
 msgid "AccessTokens|Tokens expiring in 2 weeks"
@@ -22342,6 +22318,9 @@ msgstr ""
 msgid "Date range must be shorter than %{max_range} days."
 msgstr ""
 
+msgid "Date range too large"
+msgstr ""
+
 msgid "Date updated"
 msgstr ""
 
@@ -25257,9 +25236,6 @@ msgstr ""
 msgid "DuoCodeReview|GitLab Duo Code Review"
 msgstr ""
 
-msgid "DuoCodeReview|GitLab Duo Code Review was not automatically added because your account requires GitLab Duo Enterprise. Contact your administrator to upgrade your account."
-msgstr ""
-
 msgid "DuoCodeReview|I encountered some problems while responding to your query. Please try again later."
 msgstr ""
 
@@ -25275,7 +25251,7 @@ msgstr ""
 msgid "DuoCodeReview|When enabled, GitLab Duo will automatically review new merge requests. Draft merge requests and merge requests without changes are skipped."
 msgstr ""
 
-msgid "DuoCodeReview|You don't have access to GitLab Duo Code Review. This feature requires GitLab Duo Enterprise. Contact your administrator to upgrade your account."
+msgid "DuoCodeReview|Your account doesn't have GitLab Duo access. Please contact your system administrator for access."
 msgstr ""
 
 msgid "DuoCodeReview|is reviewing your merge request and will let you know when it's finished"
@@ -35860,6 +35836,9 @@ msgstr ""
 msgid "Invalid date format. Please use UTC format as YYYY-MM-DD"
 msgstr ""
 
+msgid "Invalid dates set"
+msgstr ""
+
 msgid "Invalid feature"
 msgstr ""
 
@@ -41096,6 +41075,9 @@ msgstr ""
 msgid "Merge request actions"
 msgstr ""
 
+msgid "Merge request analytics"
+msgstr ""
+
 msgid "Merge request approvals"
 msgstr ""
 
@@ -41256,6 +41238,33 @@ msgid "MergeConflict|conflict"
 msgstr ""
 
 msgid "MergeConflict|conflicts"
+msgstr ""
+
+msgid "MergeRequestAnalytics|Assignees"
+msgstr ""
+
+msgid "MergeRequestAnalytics|Date Merged"
+msgstr ""
+
+msgid "MergeRequestAnalytics|Line changes"
+msgstr ""
+
+msgid "MergeRequestAnalytics|Merge Request"
+msgstr ""
+
+msgid "MergeRequestAnalytics|Merge request analytics is moving"
+msgstr ""
+
+msgid "MergeRequestAnalytics|Milestone"
+msgstr ""
+
+msgid "MergeRequestAnalytics|Pipelines"
+msgstr ""
+
+msgid "MergeRequestAnalytics|This page will move to %{dashboardsListLinkStart}Analytics dashboards%{dashboardsListLinkEnd} &gt; %{mrDashboardLinkStart}Merge request analytics%{mrDashboardLinkEnd} in GitLab 18.6."
+msgstr ""
+
+msgid "MergeRequestAnalytics|Time to merge"
 msgstr ""
 
 msgid "MergeRequestApprovals|Define approval rules and settings to ensure %{link_start}separation of duties%{link_end} for new merge requests."
@@ -66896,6 +66905,9 @@ msgstr ""
 msgid "The number of documents waiting for updates to existing indexed content. These represent changes to previously indexed files, commits, or metadata."
 msgstr ""
 
+msgid "The number of merge requests merged by month."
+msgstr ""
+
 msgid "The number of projects that have no repository data indexed. A value of 0 means all projects have had repository data indexed at least once, though some may need updates. This metric tracks only projects completely missing repository data from the index, not those needing incremental updates."
 msgstr ""
 
@@ -67231,6 +67243,9 @@ msgstr ""
 msgid "There is already a to-do item for this design."
 msgstr ""
 
+msgid "There is no chart data available."
+msgstr ""
+
 msgid "There is no data available."
 msgstr ""
 
@@ -67238,6 +67253,9 @@ msgid "There is no data available. Please change your selection."
 msgstr ""
 
 msgid "There is no job log to troubleshoot."
+msgstr ""
+
+msgid "There is no table data available."
 msgstr ""
 
 msgid "There is too much data to calculate. Please change your selection."
@@ -67463,6 +67481,12 @@ msgid "There was an error when subscribing to this label."
 msgstr ""
 
 msgid "There was an error when unsubscribing from this label."
+msgstr ""
+
+msgid "There was an error while fetching the chart data. Please refresh the page to try again."
+msgstr ""
+
+msgid "There was an error while fetching the table data. Please refresh the page to try again."
 msgstr ""
 
 msgid "There was an error while fetching value stream analytics data."
@@ -68260,6 +68284,9 @@ msgid "Threshold in bytes at which to compress Sidekiq job arguments."
 msgstr ""
 
 msgid "Threshold in bytes at which to reject Sidekiq jobs. Set this to 0 to if you don't want to limit Sidekiq jobs."
+msgstr ""
+
+msgid "Throughput"
 msgstr ""
 
 msgid "Thu"
@@ -69758,9 +69785,6 @@ msgid "TransferOrganization|Group is already in the target organization."
 msgstr ""
 
 msgid "TransferOrganization|Group organization transfer failed: %{error_message}"
-msgstr ""
-
-msgid "TransferOrganization|Group transfer to organization initiated"
 msgstr ""
 
 msgid "TransferOrganization|Only root groups can be transferred to a different organization."

@@ -1370,7 +1370,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="querynamespacesecurityprojectsattributefilters"></a>`attributeFilters` | [`[AttributeFilterInput!]`](#attributefilterinput) | Filter projects by security attributes. Up to 20 items. |
 | <a id="querynamespacesecurityprojectsincludesubgroups"></a>`includeSubgroups` | [`Boolean`](#boolean) | Include also subgroup projects. |
 | <a id="querynamespacesecurityprojectsnamespaceid"></a>`namespaceId` | [`NamespaceID!`](#namespaceid) | Global ID of the namespace. |
 | <a id="querynamespacesecurityprojectssearch"></a>`search` | [`String`](#string) | Search projects by name. |
@@ -2836,6 +2835,31 @@ Input type: `AiCatalogItemConsumerUpdateInput`
 | <a id="mutationaicatalogitemconsumerupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationaicatalogitemconsumerupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationaicatalogitemconsumerupdateitemconsumer"></a>`itemConsumer` | [`AiCatalogItemConsumer`](#aicatalogitemconsumer) | Item consumer that was updated. |
+
+### `Mutation.aiCatalogItemReport`
+
+{{< details >}}
+**Introduced** in GitLab 18.7.
+**Status**: Experiment.
+{{< /details >}}
+
+Input type: `AiCatalogItemReportInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationaicatalogitemreportbody"></a>`body` | [`String`](#string) | Additional details about the report. Limited to 1000 characters. |
+| <a id="mutationaicatalogitemreportclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationaicatalogitemreportid"></a>`id` | [`AiCatalogItemID!`](#aicatalogitemid) | Global ID of the catalog item to report. |
+| <a id="mutationaicatalogitemreportreason"></a>`reason` | [`AiCatalogItemReportReason!`](#aicatalogitemreportreason) | Reason for reporting the catalog item. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationaicatalogitemreportclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationaicatalogitemreporterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 
 ### `Mutation.aiCatalogThirdPartyFlowCreate`
 
@@ -24096,7 +24120,6 @@ Requires ClickHouse. Premium and Ultimate with GitLab Duo Pro and Enterprise onl
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="aimetricscodecontributorscount"></a>`codeContributorsCount` | [`Int`](#int) | Number of code contributors. |
-| <a id="aimetricscodereview"></a>`codeReview` | [`codeReviewMetrics`](#codereviewmetrics) | Code review metrics. |
 | <a id="aimetricscodesuggestionsacceptedcount"></a>`codeSuggestionsAcceptedCount` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Deprecated** in GitLab 18.0. moved to codeSuggestions field. |
 | <a id="aimetricscodesuggestionscontributorscount"></a>`codeSuggestionsContributorsCount` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Deprecated** in GitLab 18.0. moved to codeSuggestions field. |
 | <a id="aimetricscodesuggestionsshowncount"></a>`codeSuggestionsShownCount` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Deprecated** in GitLab 18.0. moved to codeSuggestions field. |
@@ -39771,7 +39794,7 @@ Returns [`AiAgent`](#aiagent).
 **Status**: Experiment.
 {{< /details >}}
 
-AI Catalog item of the project.
+AI Catalog item of the project. This field can only be resolved for one project in any single request.
 
 Returns [`AiCatalogItem`](#aicatalogitem).
 
@@ -39780,7 +39803,6 @@ Returns [`AiCatalogItem`](#aicatalogitem).
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="projectaicatalogitemid"></a>`id` | [`AiCatalogItemID!`](#aicatalogitemid) | Global ID of the catalog item to find. |
-| <a id="projectaicatalogitemshowsoftdeleted"></a>`showSoftDeleted` | [`Boolean`](#boolean) | Whether to show the item if it has been soft-deleted. Defaults to `false`. |
 
 ##### `Project.aiCatalogItems`
 
@@ -43551,7 +43573,7 @@ Total risk score information.
 | <a id="riskscorefactors"></a>`factors` {{< icon name="warning-solid" >}} | [`RiskFactors`](#riskfactors) | **Introduced** in GitLab 18.4. **Status**: Experiment. Risk factors contributing to the score. |
 | <a id="riskscoreprojectcount"></a>`projectCount` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 18.5. **Status**: Experiment. Total number of projects with risk scores. |
 | <a id="riskscorerating"></a>`rating` {{< icon name="warning-solid" >}} | [`RiskRating!`](#riskrating) | **Introduced** in GitLab 18.4. **Status**: Experiment. Overall risk rating. |
-| <a id="riskscorescore"></a>`score` {{< icon name="warning-solid" >}} | [`Float!`](#float) | **Introduced** in GitLab 18.4. **Status**: Experiment. Overall risk score. |
+| <a id="riskscorescore"></a>`score` {{< icon name="warning-solid" >}} | [`Int!`](#int) | **Introduced** in GitLab 18.4. **Status**: Experiment. Overall risk score. |
 
 ### `RiskScoreByProject`
 
@@ -46691,8 +46713,6 @@ Represents a count of vulnerabilities for a specific severity level.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="vulnerabilityseveritycountcount"></a>`count` | [`Int!`](#int) | Number of vulnerabilities. |
-| <a id="vulnerabilityseveritycountmeanage"></a>`meanAge` | [`Float`](#float) | Average age in days of vulnerabilities since detection. |
-| <a id="vulnerabilityseveritycountmedianage"></a>`medianAge` | [`Float`](#float) | Median age in days of vulnerabilities since detection. |
 | <a id="vulnerabilityseveritycountseverity"></a>`severity` | [`VulnerabilitySeverity!`](#vulnerabilityseverity) | Severity level. |
 
 ### `VulnerabilityStateTransitionType`
@@ -47905,24 +47925,6 @@ X.509 signature for a signed commit.
 | <a id="x509signatureverificationstatus"></a>`verificationStatus` | [`VerificationStatus`](#verificationstatus) | Indicates verification status of the associated key or certificate. |
 | <a id="x509signaturex509certificate"></a>`x509Certificate` | [`X509Certificate`](#x509certificate) | Certificate used for the signature. |
 
-### `codeReviewMetrics`
-
-Requires ClickHouse. Premium and Ultimate with GitLab Duo Enterprise only.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="codereviewmetricsencounterduocodereviewerrorduringrevieweventcount"></a>`encounterDuoCodeReviewErrorDuringReviewEventCount` | [`Int`](#int) | Total count of `encounter_duo_code_review_error_during_review` event. |
-| <a id="codereviewmetricsexcludedfilesfromduocoderevieweventcount"></a>`excludedFilesFromDuoCodeReviewEventCount` | [`Int`](#int) | Total count of `excluded_files_from_duo_code_review` event. |
-| <a id="codereviewmetricsfindnoissuesduocodereviewafterrevieweventcount"></a>`findNoIssuesDuoCodeReviewAfterReviewEventCount` | [`Int`](#int) | Total count of `find_no_issues_duo_code_review_after_review` event. |
-| <a id="codereviewmetricsfindnothingtoreviewduocodereviewonmreventcount"></a>`findNothingToReviewDuoCodeReviewOnMrEventCount` | [`Int`](#int) | Total count of `find_nothing_to_review_duo_code_review_on_mr` event. |
-| <a id="codereviewmetricspostcommentduocodereviewondiffeventcount"></a>`postCommentDuoCodeReviewOnDiffEventCount` | [`Int`](#int) | Total count of `post_comment_duo_code_review_on_diff` event. |
-| <a id="codereviewmetricsreactthumbsdownonduocodereviewcommenteventcount"></a>`reactThumbsDownOnDuoCodeReviewCommentEventCount` | [`Int`](#int) | Total count of `react_thumbs_down_on_duo_code_review_comment` event. |
-| <a id="codereviewmetricsreactthumbsuponduocodereviewcommenteventcount"></a>`reactThumbsUpOnDuoCodeReviewCommentEventCount` | [`Int`](#int) | Total count of `react_thumbs_up_on_duo_code_review_comment` event. |
-| <a id="codereviewmetricsrequestreviewduocodereviewonmrbyauthoreventcount"></a>`requestReviewDuoCodeReviewOnMrByAuthorEventCount` | [`Int`](#int) | Total count of `request_review_duo_code_review_on_mr_by_author` event. |
-| <a id="codereviewmetricsrequestreviewduocodereviewonmrbynonauthoreventcount"></a>`requestReviewDuoCodeReviewOnMrByNonAuthorEventCount` | [`Int`](#int) | Total count of `request_review_duo_code_review_on_mr_by_non_author` event. |
-
 ### `codeSuggestionMetrics`
 
 Requires ClickHouse. Premium and Ultimate with GitLab Duo Pro and Enterprise only.
@@ -48034,6 +48036,18 @@ Possible flow configuration types for AI Catalog agents.
 | Value | Description |
 | ----- | ----------- |
 | <a id="aicatalogflowconfigtypechat"></a>`CHAT` | Chat flow configuration. |
+
+### `AiCatalogItemReportReason`
+
+Possible reasons for reporting an AI catalog item.
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="aicatalogitemreportreasonexcessive_resource_usage"></a>`EXCESSIVE_RESOURCE_USAGE` | Wasting compute or causing performance issues. |
+| <a id="aicatalogitemreportreasonimmediate_security_threat"></a>`IMMEDIATE_SECURITY_THREAT` | Contains dangerous code, exploits, or harmful actions. |
+| <a id="aicatalogitemreportreasonother"></a>`OTHER` | Please describe below. |
+| <a id="aicatalogitemreportreasonpotential_security_threat"></a>`POTENTIAL_SECURITY_THREAT` | Hypothetical or low risk security flaws that could be exploited. |
+| <a id="aicatalogitemreportreasonspam_or_low_quality"></a>`SPAM_OR_LOW_QUALITY` | Frequently failing or nuisance activity. |
 
 ### `AiCatalogItemType`
 
@@ -48356,15 +48370,6 @@ Assignee ID wildcard values.
 | ----- | ----------- |
 | <a id="assigneewildcardidany"></a>`ANY` | An assignee is assigned. |
 | <a id="assigneewildcardidnone"></a>`NONE` | No assignee is assigned. |
-
-### `AttributeFilterOperator`
-
-Operators for filtering by security attributes.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="attributefilteroperatoris_not_one_of"></a>`IS_NOT_ONE_OF` | Project does not have any of the specified attributes. |
-| <a id="attributefilteroperatoris_one_of"></a>`IS_ONE_OF` | Project has one or more of the specified attributes. |
 
 ### `AutoStopSetting`
 
@@ -55625,17 +55630,6 @@ Input type for filtering projects by analyzer type and status.
 | ---- | ---- | ----------- |
 | <a id="analyzerfilterinputanalyzertype"></a>`analyzerType` | [`AnalyzerTypeEnum!`](#analyzertypeenum) | Type of analyzer to filter by. |
 | <a id="analyzerfilterinputstatus"></a>`status` | [`AnalyzerStatusEnum!`](#analyzerstatusenum) | Status of the analyzer to filter by. |
-
-### `AttributeFilterInput`
-
-Input type for filtering projects by security attributes.
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="attributefilterinputattributes"></a>`attributes` | [`[SecurityAttributeID!]!`](#securityattributeid) | Global IDs of the security attributes to filter by. Up to 20 values. |
-| <a id="attributefilterinputoperator"></a>`operator` | [`AttributeFilterOperator!`](#attributefilteroperator) | Operator to apply for the attribute filter. |
 
 ### `BoardIssueInput`
 
