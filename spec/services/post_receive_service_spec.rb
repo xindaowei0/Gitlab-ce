@@ -396,6 +396,15 @@ RSpec.describe PostReceiveService, feature_category: :team_planning do
     end
   end
 
+  context 'with secret push protection warning' do
+    it 'returns secret push protection warning message on the response' do
+      spp_warning = Gitlab::Checks::SecretPushProtection::PostPushWarning.new(project.repository, user, 'http')
+      spp_warning.add_message
+
+      expect(subject).to include(build_basic_message(spp_warning.message))
+    end
+  end
+
   describe '#process_mr_push_options' do
     context 'when repository belongs to a snippet' do
       context 'with PersonalSnippet' do

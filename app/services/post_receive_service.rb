@@ -99,9 +99,11 @@ class PostReceiveService
 
     redirect_message = Gitlab::Checks::ContainerMoved.fetch_message(user, repository)
     project_created_message = Gitlab::Checks::ProjectCreated.fetch_message(user, repository)
+    spp_warning_message = Gitlab::Checks::SecretPushProtection::PostPushWarning.fetch_message(user, repository)
 
     response.add_basic_message(redirect_message)
     response.add_basic_message(project_created_message)
+    response.add_basic_message(spp_warning_message)
   end
 
   def broadcast_message
