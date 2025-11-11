@@ -7,8 +7,7 @@
   .sidebar-container
     .blocks-container
       .gl-flex.gl-items-center.gl-pb-3.gl-pr-1{ class: (@sidebar_page ? 'wiki-list collapsed' : '') }
-        .toggle-close.block.gl-block.gl-flex-none.gl-mr-3{ class: '!gl-pt-0' }
-          = render Pajamas::ButtonComponent.new(category: :tertiary, icon: 'chevron-double-lg-left', button_options: { class: 'gutter-toggle js-sidebar-wiki-toggle-close' })
+        .toggle-close.block.gl-block.gl-flex-none.gl-mr-3.js-wiki-sidebar-header{ class: '!gl-pt-0' }
 
         .gl-flex.gl-items-center.gl-overflow-hidden{ class: (@sidebar_page ? 'js-wiki-expand-pages-list' : '') }
           %h2.gl-text-lg.gl-my-0.gl-mr-3.gl-whitespace-nowrap= s_('Wiki|Wiki Pages')

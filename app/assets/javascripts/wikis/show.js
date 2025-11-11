@@ -7,12 +7,13 @@ import { TYPENAME_PROJECT, TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import SidebarResizer from './components/sidebar_resizer.vue';
-import Wikis from './wikis';
+import { mountWiki } from './wikis';
 import WikiContentApp from './app.vue';
 import WikiSidebarEntries from './components/wiki_sidebar_entries.vue';
 import initCache from './wiki_notes/graphql/cache_init';
 import resolvers from './wiki_notes/graphql/resolvers';
 import typeDefs from './wiki_notes/graphql/typedefs.graphql';
+import { mountSidebarHeader } from './utils/mount_helpers';
 
 const mountSidebarResizer = () => {
   const resizer = document.querySelector('.js-wiki-sidebar-resizer');
@@ -156,6 +157,7 @@ export const mountWikiSidebarEntries = () => {
 export const mountApplications = () => {
   mountWikiApp();
   mountSidebarResizer();
+  mountSidebarHeader();
 
-  new Wikis(); // eslint-disable-line no-new
+  mountWiki();
 };
