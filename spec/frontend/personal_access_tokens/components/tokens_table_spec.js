@@ -6,9 +6,9 @@ import {
   GlButton,
 } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
-import TokensTable from '~/vue_shared/access_tokens/components/personal_access_tokens/tokens_table.vue';
+import TokensTable from '~/personal_access_tokens/components/tokens_table.vue';
 import { stubComponent } from 'helpers/stub_component';
-import DateWithTooltip from '~/vue_shared/access_tokens/components/personal_access_tokens/date_with_tooltip.vue';
+import DateWithTooltip from '~/personal_access_tokens/components/date_with_tooltip.vue';
 
 const ACTIVE_TOKEN = {
   name: 'Active',

@@ -1,6 +1,6 @@
 import { GlBadge, GlIcon } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import DateWithTooltip from '~/vue_shared/access_tokens/components/personal_access_tokens/date_with_tooltip.vue';
+import DateWithTooltip from '~/personal_access_tokens/components/date_with_tooltip.vue';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { toISODateFormat } from '~/lib/utils/datetime/date_format_utility';
 import { nDaysAfter } from '~/lib/utils/datetime/date_calculation_utility';

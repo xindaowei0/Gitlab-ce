@@ -2,7 +2,7 @@
 import { GlTooltipDirective, GlIcon, GlBadge } from '@gitlab/ui';
 import { localeDateFormat } from '~/lib/utils/datetime_utility';
 import { __ } from '~/locale';
-import { isWithin2Weeks } from '~/vue_shared/access_tokens/utils';
+import { isWithin2Weeks } from '../utils';
 
 export default {
   name: 'DateWithTooltip',

@@ -3,7 +3,7 @@ import { GlDrawer, GlSprintf, GlButton, GlIcon, GlAlert } from '@gitlab/ui';
 import { getContentWrapperHeight } from '~/lib/utils/dom_utils';
 import { DRAWER_Z_INDEX } from '~/lib/utils/constants';
 import { localeDateFormat } from '~/lib/utils/datetime_utility';
-import { isWithin2Weeks } from '../../utils';
+import { isWithin2Weeks } from '../utils';
 import DateWithTooltip from './date_with_tooltip.vue';
 
 export default {

@@ -1,9 +1,9 @@
 import { GlDrawer, GlSprintf, GlButton, GlAlert, GlIcon } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import DetailsDrawer from '~/vue_shared/access_tokens/components/personal_access_tokens/details_drawer.vue';
+import DetailsDrawer from '~/personal_access_tokens/components/details_drawer.vue';
 import { getContentWrapperHeight } from '~/lib/utils/dom_utils';
 import { stubComponent, RENDER_ALL_SLOTS_TEMPLATE } from 'helpers/stub_component';
-import DateWithTooltip from '~/vue_shared/access_tokens/components/personal_access_tokens/date_with_tooltip.vue';
+import DateWithTooltip from '~/personal_access_tokens/components/date_with_tooltip.vue';
 
 jest.mock('~/lib/utils/dom_utils');
 
