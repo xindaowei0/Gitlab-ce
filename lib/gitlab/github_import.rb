@@ -19,16 +19,15 @@ module Gitlab
     end
 
     # Returns the ID of the ghost user.
-    def self.ghost_user_id(organization_id)
-      key = "github-import/ghost-user-id/#{organization_id}"
+    def self.ghost_user_id
+      key = 'github-import/ghost-user-id'
 
-      Gitlab::Cache::Import::Caching.read_integer(key) ||
-        Gitlab::Cache::Import::Caching.write(key, Users::Internal.for_organization(organization_id).ghost.id)
+      Gitlab::Cache::Import::Caching.read_integer(key) || Gitlab::Cache::Import::Caching.write(key, Users::Internal.ghost.id)
     end
 
     # Get formatted GitHub import URL. If github.com is in the import URL, this will return nil and octokit will use the default github.com API URL
     def self.formatted_import_url(project)
-      url = URI.parse(project.unsafe_import_url)
+      url = URI.parse(project.import_url)
 
       unless url.host == 'github.com'
         url.user = nil

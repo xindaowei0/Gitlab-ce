@@ -1,11 +1,10 @@
 <script>
 import { GlLabel, GlTooltipDirective, GlIcon, GlLoadingIcon } from '@gitlab/ui';
 import { sortBy, uniqueId } from 'lodash';
-import SafeHtml from '~/vue_shared/directives/safe_html';
 import boardCardInner from 'ee_else_ce/boards/mixins/board_card_inner';
 import { isScopedLabel, convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { updateHistory, queryToObject } from '~/lib/utils/url_utility';
-import { processEmojiInTitle } from '~/emoji';
 import { sprintf, __ } from '~/locale';
 import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
 import UserAvatarLink from '~/vue_shared/components/user_avatar/user_avatar_link.vue';
@@ -30,7 +29,8 @@ export default {
     IssueIteration: () => import('ee_component/boards/components/issue_iteration.vue'),
     WorkItemTypeIcon,
     IssueMilestone,
-    IssueHealthStatus: () => import('ee_component/issues/components/issue_health_status.vue'),
+    IssueHealthStatus: () =>
+      import('ee_component/related_items_tree/components/issue_health_status.vue'),
     EpicCountables: () =>
       import('ee_else_ce/vue_shared/components/epic_countables/epic_countables.vue'),
     WorkItemStatusBadge: () =>
@@ -38,9 +38,8 @@ export default {
   },
   directives: {
     GlTooltip: GlTooltipDirective,
-    SafeHtml,
   },
-  mixins: [boardCardInner],
+  mixins: [boardCardInner, glFeatureFlagsMixin()],
   inject: [
     'allowSubEpics',
     'rootPath',
@@ -176,6 +175,12 @@ export default {
     workItemType() {
       return this.isEpicBoard ? WORK_ITEM_TYPE_NAME_EPIC : this.item.type;
     },
+    workItemDrawerEnabled() {
+      if (this.glFeatures.workItemViewForIssues) {
+        return true;
+      }
+      return this.isEpicBoard ? this.glFeatures.epicsListDrawer : this.glFeatures.issuesListDrawer;
+    },
     workItemFullPath() {
       return this.item.namespace?.fullPath || this.item.referencePath?.split(this.itemPrefix)[0];
     },
@@ -195,15 +200,11 @@ export default {
       return this.item?.status?.id !== this.list?.status?.id;
     },
     showStatus() {
-      return this.hasStatus && this.isNotListStatus;
+      return this.hasStatus && this.glFeatures.workItemStatusFeatureFlag && this.isNotListStatus;
     },
     hasStatus() {
       return Boolean(this.item.status);
     },
-  },
-  processEmojiInTitle,
-  safeHtmlConfig: {
-    ADD_TAGS: ['use', 'gl-emoji'],
   },
   methods: {
     assigneeUrl(assignee) {
@@ -244,15 +245,6 @@ export default {
     showScopedLabel(label) {
       return this.scopedLabelsAvailable && isScopedLabel(label);
     },
-    createIssueNumberAriaLabel() {
-      const itemType = this.item.type;
-      const formattedItemType = `${itemType.charAt(0)}${itemType.slice(1).toLowerCase()}`;
-
-      return sprintf(__(`%{itemType} number %{itemIid}`), {
-        itemType: formattedItemType,
-        itemIid: this.item.iid,
-      });
-    },
   },
 };
 </script>
@@ -285,15 +277,17 @@ export default {
         <a
           :href="item.path || item.webUrl || ''"
           :title="item.title"
-          :class="{ '!gl-text-disabled': isLoading }"
-          class="js-no-trigger-title gl-text-default hover:gl-text-default"
+          :class="{
+            '!gl-text-disabled': isLoading,
+            'js-no-trigger': !workItemDrawerEnabled,
+            'js-no-trigger-title': workItemDrawerEnabled,
+          }"
+          class="gl-text-default hover:gl-text-default"
           data-testid="board-card-title-link"
-          aria-hidden="true"
           @mousemove.stop
-          @click.exact.prevent
+          @click.prevent
+          >{{ item.title }}</a
         >
-          <span v-safe-html="$options.processEmojiInTitle(item.title)"></span>
-        </a>
       </h3>
       <slot></slot>
     </div>
@@ -315,7 +309,7 @@ export default {
       class="board-card-footer gl-mt-3 gl-flex gl-flex-wrap gl-items-end gl-justify-between gl-gap-y-3"
     >
       <div
-        class="board-card-number-container gl-flex gl-flex-wrap-reverse gl-items-start gl-overflow-hidden"
+        class="align-items-start board-card-number-container gl-flex gl-flex-wrap-reverse gl-overflow-hidden"
       >
         <span class="board-info-items gl-inline-block gl-leading-20">
           <gl-loading-icon v-if="isLoading" size="lg" class="gl-mt-5" />
@@ -326,13 +320,7 @@ export default {
           >
             <work-item-type-icon
               v-if="showWorkItemTypeIcon"
-              :aria-label="createIssueNumberAriaLabel()"
               :work-item-type="item.type"
-              :show-derived-text="itemId"
-              class="gl-text-subtle"
-              icon-class="gl-flex-shrink-0 gl-fill-icon-subtle"
-              variant="subtle"
-              show-text
               show-tooltip-on-hover
             />
             <span
@@ -344,9 +332,7 @@ export default {
             >
               {{ directNamespaceReference }}
             </span>
-            <span v-if="!showWorkItemTypeIcon" data-testid="work-item-id-textOnly">{{
-              itemId
-            }}</span>
+            {{ itemId }}
           </span>
           <epic-countables
             v-if="shouldRenderEpicCountables"
@@ -360,12 +346,7 @@ export default {
             :closed-issues-weight="descendantWeightSum.closedIssues"
           />
           <span v-if="!isEpicBoard">
-            <issue-weight
-              v-if="validIssueWeight(item)"
-              data-testid="issue-weight"
-              class="gl-isolate gl-mr-3"
-              :weight="item.weight"
-            />
+            <issue-weight v-if="validIssueWeight(item)" class="gl-isolate" :weight="item.weight" />
             <issue-milestone
               v-if="item.milestone"
               data-testid="issue-milestone"
@@ -376,24 +357,21 @@ export default {
               v-if="item.iteration"
               data-testid="issue-iteration"
               :iteration="item.iteration"
-              class="gl-isolate gl-mr-3 gl-align-bottom"
+              class="gl-isolate gl-align-bottom"
             />
             <issue-due-date
               v-if="item.dueDate"
-              data-testid="issue-dueDate"
               class="gl-isolate"
               :date="item.dueDate"
               :closed="Boolean(item.closedAt)"
             />
             <issue-time-estimate
               v-if="item.timeEstimate"
-              data-testid="issue-estimate"
-              class="gl-isolate gl-mr-3"
+              class="gl-isolate"
               :estimate="item.timeEstimate"
             />
             <issue-health-status
               v-if="item.healthStatus"
-              data-testid="issue-healthStatus"
               class="gl-isolate"
               :health-status="item.healthStatus"
             />

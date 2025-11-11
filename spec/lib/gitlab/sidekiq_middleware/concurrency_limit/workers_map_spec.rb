@@ -46,18 +46,6 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap, feature_
       end
     end
 
-    context 'when concurrency_limit is set to 0' do
-      before do
-        worker_class.class_eval do
-          concurrency_limit -> { 0 }
-        end
-      end
-
-      it 'returns 0' do
-        expect(described_class.limit_for(worker: worker_class)).to eq(0)
-      end
-    end
-
     context 'with concurrency_limit and max_concurrency_limit_percentage attributes defined' do
       let(:expected_limit) { 60 }
 
@@ -103,7 +91,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap, feature_
       with_them do
         before do
           worker_class.urgency urgency
-          stub_env("GITLAB_SIDEKIQ_MAX_REPLICAS", sidekiq_max_replicas)
+          stub_env("SIDEKIQ_MAX_REPLICAS", sidekiq_max_replicas)
           stub_env("SIDEKIQ_CONCURRENCY", sidekiq_concurrency)
         end
 
@@ -125,7 +113,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap, feature_
         end
 
         before do
-          stub_env("GITLAB_SIDEKIQ_MAX_REPLICAS", 10)
+          stub_env("SIDEKIQ_MAX_REPLICAS", 10)
           stub_env("SIDEKIQ_CONCURRENCY", 10)
         end
 
@@ -144,9 +132,19 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap, feature_
         end
       end
 
-      context 'with only GITLAB_SIDEKIQ_MAX_REPLICAS environment variable defined' do
+      context 'with only SIDEKIQ_MAX_REPLICAS environment variable defined' do
         before do
-          stub_env("GITLAB_SIDEKIQ_MAX_REPLICAS", 10)
+          stub_env("SIDEKIQ_MAX_REPLICAS", 10)
+        end
+
+        it 'returns 0' do
+          expect(described_class.limit_for(worker: worker_class)).to eq(0)
+        end
+      end
+
+      context 'when use_max_concurrency_limit_percentage_as_default_limit FF is disabled' do
+        before do
+          stub_feature_flags(use_max_concurrency_limit_percentage_as_default_limit: false)
         end
 
         it 'returns 0' do
@@ -175,7 +173,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap, feature_
         allow(described_class).to receive(:limit_for).and_return(limit)
         allow(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService)
           .to receive(:concurrent_worker_count)
-                .and_return(current)
+          .and_return(current)
       end
 
       it 'returns correct result' do

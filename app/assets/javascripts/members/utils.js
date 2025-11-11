@@ -29,7 +29,7 @@ export const generateBadges = ({ member, isCurrentUser, canManageMembers }) => [
   {
     show: member.user?.isBot,
     text: I18N_USER_BOT,
-    variant: 'neutral',
+    variant: 'muted',
   },
   {
     show: member.user?.twoFactorEnabled && (canManageMembers || isCurrentUser),
@@ -132,10 +132,7 @@ export const buildSortHref = ({
     filterParams[filteredSearchBarSearchParam] = getParameterByName(filteredSearchBarSearchParam);
   }
 
-  return setUrlParams(
-    { ...filterParams, sort: sortParam },
-    { url: window.location.href, clearParams: true },
-  );
+  return setUrlParams({ ...filterParams, sort: sortParam }, window.location.href, true);
 };
 
 // Defined in `ee/app/assets/javascripts/members/utils.js`

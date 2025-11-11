@@ -100,6 +100,8 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     subject(:for_projects) { described_class.for_projects(projects.select(:id)) }
 
     it 'returns package1 and package2' do
+      expect(projects).not_to receive(:any?)
+
       expect(for_projects).to match_array([package1, package2])
     end
   end
@@ -110,7 +112,7 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     it { is_expected.to validate_presence_of(:project) }
     it { is_expected.to validate_uniqueness_of(:name).scoped_to(:project_id, :version, :package_type) }
 
-    Packages::Package.package_types.keys.without('conan', 'composer').each do |pt|
+    Packages::Package.package_types.keys.without('conan').each do |pt|
       context "for project id, name, version and package type uniqueness for package type #{pt}" do
         let(:package) { create("#{pt}_package") }
 
@@ -125,31 +127,6 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
 
           it "allows a #{pt} package with same project, name, version and package_type" do
             new_package = build("#{pt}_package", project: package.project, name: package.name, version: package.version)
-            expect(new_package).to be_valid
-          end
-        end
-      end
-    end
-
-    context 'when composer' do
-      context 'for project id, name, version and package type uniqueness for package composer type' do
-        let_it_be_with_reload(:package) { create(:composer_package_sti) }
-
-        let_it_be(:new_package) do
-          build(:composer_package_sti, project: package.project, name: package.name, version: package.version)
-        end
-
-        it 'does not allow a composer package with same project, name, version and package_type' do
-          expect(new_package).not_to be_valid
-          expect(new_package.errors.to_a).to include('Name has already been taken')
-        end
-
-        context 'with pending_destruction package' do
-          before_all do
-            package.pending_destruction!
-          end
-
-          it 'allows a composer package with same project, name, version and package_type' do
             expect(new_package).to be_valid
           end
         end
@@ -185,6 +162,16 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
         described_class.by_name_and_file_name('foo', 'foo-5.5.5.tgz')
       end.to raise_error(ActiveRecord::RecordNotFound)
     end
+  end
+
+  describe '.with_package_type' do
+    let!(:package1) { create(:terraform_module_package) }
+    let!(:package2) { create(:npm_package) }
+    let(:package_type) { :terraform_module }
+
+    subject { described_class.with_package_type(package_type) }
+
+    it { is_expected.to eq([package1]) }
   end
 
   describe '.without_package_type' do
@@ -272,29 +259,28 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     end
 
     describe '.with_name_like' do
-      where(:name_term, :case_sensitive, :result) do
-        'foobar' | false | [ref(:package1), ref(:package2)]
-        '%ar'    | false | [ref(:package1), ref(:package2)]
-        'foo%'   | false | [ref(:package1), ref(:package2)]
-        '%ooba%' | false | [ref(:package1), ref(:package2)]
+      subject { described_class.with_name_like(name_term) }
 
-        'foobar' | true  | [ref(:package2)]
-        '%ar'    | true  | [ref(:package1), ref(:package2)]
-        '%Bar'   | true  | [ref(:package1)]
-        'foo%'   | true  | [ref(:package2)]
-        '%ooba%' | true  | [ref(:package2)]
-        '%ooBa%' | true  | [ref(:package1)]
-        'Foo%'   | true  | [ref(:package1)]
+      context 'with downcase name' do
+        let(:name_term) { 'foobar' }
+
+        it { is_expected.to match_array([package1, package2]) }
       end
 
-      with_them do
-        subject { described_class.with_name_like(name_term, case_sensitive:) }
+      context 'with prefix wildcard' do
+        let(:name_term) { '%ar' }
 
-        it { is_expected.to match_array(result) }
+        it { is_expected.to match_array([package1, package2]) }
       end
 
-      context 'when case_sensitive is not set' do
-        subject { described_class.with_name_like('foobar') }
+      context 'with suffix wildcard' do
+        let(:name_term) { 'foo%' }
+
+        it { is_expected.to match_array([package1, package2]) }
+      end
+
+      context 'with surrounding wildcards' do
+        let(:name_term) { '%ooba%' }
 
         it { is_expected.to match_array([package1, package2]) }
       end
@@ -429,17 +415,6 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
 
     it 'preloads tags' do
       expect(packages.first.association(:tags)).to be_loaded
-    end
-  end
-
-  describe '.preload_project' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:package) { create_list(:npm_package, 2, project: project) }
-
-    subject(:packages) { described_class.preload_project }
-
-    it 'preloads project' do
-      expect(packages.first.association(:project)).to be_loaded
     end
   end
 
@@ -711,7 +686,6 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
     described_class
       .package_types
       .keys
-      .without('composer')
       .map(&:to_sym)
       .each do |package_format|
       if described_class.inheritance_column_to_class_map[package_format].nil?
@@ -730,14 +704,6 @@ RSpec.describe Packages::Package, feature_category: :package_registry do
             is_expected.to eq(described_class.inheritance_column_to_class_map[package_format].constantize)
           end
         end
-      end
-    end
-
-    context 'when composer' do
-      let(:package) { create(:composer_package_sti, project: project) }
-
-      it 'maps to the correct class' do
-        is_expected.to eq(Packages::Composer::Sti::Package)
       end
     end
   end

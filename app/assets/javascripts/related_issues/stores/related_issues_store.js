@@ -41,7 +41,9 @@ class RelatedIssuesStore {
   }
 
   removePendingRelatedIssue(indexToRemove) {
-    this.state.pendingReferences.splice(indexToRemove, 1);
+    this.state.pendingReferences = this.state.pendingReferences.filter(
+      (reference, index) => index !== indexToRemove,
+    );
   }
 }
 

@@ -116,11 +116,12 @@
 
         = render 'remove_fork', project: @project
 
-        = render 'shared/groups_projects/settings/restore', context: @project
+        = render_if_exists 'shared/groups_projects/settings/restore', context: @project
         = render 'delete'
 - else
   = render 'projects/settings/archive', project: @project
-  = render 'delete'
+  - if can?(current_user, :remove_project, @project)
+    = render 'delete'
 
 .save-project-loader.hide
   .center

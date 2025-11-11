@@ -1,7 +1,6 @@
-- helpers.add_page_specific_style 'page_bundles/rapid_diffs'
 - if !lazy?
-  - prefetch_endpoints.each do |endpoint|
-    - helpers.add_page_startup_api_call endpoint
+  - helpers.add_page_startup_api_call diffs_stats_endpoint
+  - helpers.add_page_startup_api_call diff_files_endpoint
   - if diffs_stream_url
     - helpers.content_for :startup_js do
       - javascript_tag nonce: content_security_policy_nonce do
@@ -32,7 +31,10 @@
           -# performance optimization: using a sibling element to cover diffs list is faster than changing opacity on the parent
           .rd-app-diffs-list-loading-overlay{ data: { diffs_overlay: true } }
           %div{ data: { diffs_list: true } }
-            - unless lazy?
+            - if lazy?
+              .rd-app-diffs-loading{ data: { testid: 'rd-diffs-list-loading' } }
+                = helpers.gl_loading_icon(size: 'lg')
+            - else
               = javascript_tag nonce: content_security_policy_nonce do
                 :plain
                   requestAnimationFrame(() => { window.performance.mark('rapid-diffs-first-diff-file-shown') })
@@ -50,5 +52,3 @@
                       window.performance.mark('rapid-diffs-list-loaded');
                       window.performance.measure('rapid-diffs-list-loading', 'rapid-diffs-first-diff-file-shown', 'rapid-diffs-list-loaded');
                     })
-          .rd-app-diffs-loading{ data: { list_loading: true }, hidden: !diffs_stream_url }
-            = render Pajamas::SpinnerComponent.new(size: :lg)

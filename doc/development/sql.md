@@ -11,7 +11,7 @@ either using ActiveRecord/Arel or raw SQL queries.
 ## Using `LIKE` Statements
 
 The most common way to search for data is using the `LIKE` statement. For
-example, to get all issues with a title starting with `Draft:` you'd write the
+example, to get all issues with a title starting with "Draft:" you'd write the
 following query:
 
 ```sql
@@ -182,10 +182,12 @@ SELECT projects.path, merge_requests.user_id FROM "projects"...
 When the raw SQL query is parameterized (needs escaping):
 
 ```ruby
+include ActiveRecord::ConnectionAdapters::Quoting
+
 """
 SELECT
-  #{Gitlab::Database.quote_table_name('projects')}.#{Gitlab::Database.quote_column_name('path')},
-  #{Gitlab::Database.quote_table_name('merge_requests')}.#{Gitlab::Database.quote_column_name('user_id')}
+  #{quote_table_name('projects')}.#{quote_column_name('path')},
+  #{quote_table_name('merge_requests')}.#{quote_column_name('user_id')}
 FROM ...
 """
 ```
@@ -434,16 +436,6 @@ User.connection.execute(Gitlab::SQL::Union.new([scope1, scope2]).to_sql)
 ```
 
 ## Ordering by Creation Date (`created_at`)
-
-{{< alert type="warning" >}}
-
-With the [Cells architecture](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/),
-ordering by `id` no longer reliably reflects creation order. Each Cell has a [provisioned database sequence range](cells/_index.md#database-sequences).
-When data moves between Cells, records retain their original IDs from the source Cell.
-
-For accurate sorting by creation date, use `ORDER BY created_at, id` with appropriate indexing.
-
-{{< /alert >}}
 
 In short, you should prefer `ORDER BY id` over `ORDER BY created_at` unless you
 are sure it is going to cause problems for your feature.

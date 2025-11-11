@@ -204,33 +204,6 @@ module QA
         response.code == HTTP_STATUS_NOT_FOUND
       end
 
-      # Returns the appropriate personal access token for API authentication
-      #
-      # Retrieves and memoizes a GitLab personal access token, prioritizing admin tokens
-      # when available. Admin tokens (GITLAB_QA_ADMIN_ACCESS_TOKEN) are preferred for
-      # environments that support admin scope operations, as they're required for
-      # cleaning up User resources and other admin-level operations.
-      #
-      # Admin tokens will soon be required for resource cleanup
-      #
-      # @return [String] Personal access token for GitLab API authentication
-      # @raise [SystemExit] Aborts program execution if neither token environment variable is set
-      def personal_access_token
-        @personal_access_token ||= begin
-          admin_token = ENV['GITLAB_QA_ADMIN_ACCESS_TOKEN']
-          user_token = ENV['GITLAB_QA_ACCESS_TOKEN']
-
-          if admin_token.blank? && user_token.blank?
-            abort("\nPlease provide either GITLAB_QA_ADMIN_ACCESS_TOKEN or GITLAB_QA_ACCESS_TOKEN")
-          end
-
-          token_type = admin_token.present? ? 'GITLAB_QA_ADMIN_ACCESS_TOKEN' : 'GITLAB_QA_ACCESS_TOKEN'
-          logger.info("Using #{token_type}...")
-
-          admin_token || user_token
-        end
-      end
-
       # Prints failed deletion attempts
       #
       # @param [Array<Hash{path=>String, response=>Hash}>] failed_deletions List of hashes of failed deletion attempts
@@ -319,16 +292,6 @@ module QA
             unassign_security_policy_project(subgroup[:fullPath])
           end
         end
-
-        attempt = 0
-        wait_until(max_duration: 10, sleep_interval: 2, raise_on_failure: false) do
-          attempt += 1
-          logger.info("Waiting for security policy unassignment - attempt #{attempt}/5")
-
-          !has_security_policy_project?(resource) &&
-            projects_with_security_policy_projects(resource).blank? &&
-            subgroups_with_security_policy_projects(resource).blank?
-        end
       end
 
       private
@@ -365,7 +328,7 @@ module QA
       # @param [Hash] response
       # @return [Boolean]
       def deletion_successful?(response)
-        success?(response&.code) || response.include?("already been marked for deletion")
+        success?(response&.code) || response.include?("already marked for deletion")
       end
 
       # Handles successful deletion
@@ -396,7 +359,7 @@ module QA
         return log_failure(resource, response) unless mark_for_deletion_possible?(resource)
 
         if permanent && resource[:type] != 'sandbox'
-          delete_permanently(resource, delayed_verification, skip_verification)
+          delete_permanently(resource, delayed_verification)
         else
           log_marked_for_deletion(resource)
         end

@@ -3,7 +3,7 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Service accounts
-description: Create non-human accounts for automated processes and third-party service integrations.
+description: Machine user, rate limits, and personal access tokens.
 ---
 
 {{< details >}}
@@ -35,12 +35,10 @@ Service accounts:
 
 - Do not use a seat.
 - Cannot sign in to GitLab through the UI.
-- Cannot be managed through services such as LDAP.
 - Are identified in the group and project membership as service accounts.
 - Do not receive notification emails without [adding a custom email address](../../api/service_accounts.md#create-an-instance-service-account).
 - Are not [billable users](../../subscriptions/manage_users_and_seats.md#billable-users) or [internal users](../../administration/internal_users.md).
-- Are available for [trial versions](https://gitlab.com/-/trial_registrations/new?glm_source=docs.gitlab.com&glm_content=free-user-limit-faq/ee/user/free_user_limit.html)
-of GitLab.com after the Owner of the top-level group verifies their identity.
+- Cannot be used with [trial versions](https://gitlab.com/-/trial_registrations/new?glm_source=docs.gitlab.com&glm_content=free-user-limit-faq/ee/user/free_user_limit.html) of GitLab.com.
 - Can be used with trial versions of GitLab Self-Managed and GitLab Dedicated.
 
 You can also manage service accounts through the [service accounts API](../../api/service_accounts.md).
@@ -73,8 +71,8 @@ The service accounts page displays information about service accounts in your to
 
 To view service accounts for the entire instance:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Service accounts**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Service accounts**.
 
 {{< /tab >}}
 
@@ -82,8 +80,8 @@ To view service accounts for the entire instance:
 
 To view service accounts for a top-level group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Service accounts**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Service accounts**.
 
 {{< /tab >}}
 
@@ -140,19 +138,11 @@ There is no limit to the number of service accounts you can add to a group or pr
 can have different roles in each group, subgroup, or project they are a member of.
 On GitLab.com, service accounts for groups can only belong to a single top-level group.
 
-Service account access to groups and projects is managed the same way as
-human users in the UI. For more information, see
+You can manage service account access to groups and projects the same way you manage access for
+human users. For more information, see
 [groups](../group/_index.md#add-users-to-a-group) and [members of a project](../project/members/_index.md#add-users-to-a-project).
 
-You can assign service accounts to groups and projects using the UI or the [members API](../../api/members.md).
-For more information about using the UI, see [add users to a group](../group/_index.md#add-users-to-a-group)
-and [add users to a project](../project/members/_index.md#add-users-to-a-project).
-
-You must use the API when the
-[global SAML group memberships lock](../group/saml_sso/group_sync.md#global-saml-group-memberships-lock)
-or the
-[global LDAP group memberships lock](../../administration/auth/ldap/ldap_synchronization.md#global-ldap-group-memberships-lock)
-is enabled.
+You can also manage group and project assignments with the [members API](../../api/members.md).
 
 ### Delete a service account
 

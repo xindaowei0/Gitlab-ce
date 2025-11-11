@@ -5,12 +5,6 @@ require 'spec_helper'
 RSpec.describe Organizations::Organization, type: :model, feature_category: :organization do
   let_it_be_with_refind(:organization) { create(:organization) }
 
-  it_behaves_like 'cells claimable model',
-    subject_type: Cells::Claimable::CLAIMS_SUBJECT_TYPE::ORGANIZATION,
-    subject_key: :id,
-    source_type: Cells::Claimable::CLAIMS_SOURCE_TYPE::RAILS_TABLE_ORGANIZATIONS,
-    claiming_attributes: [:path]
-
   describe 'associations' do
     it { is_expected.to have_one(:organization_detail).inverse_of(:organization).autosave(true) }
 
@@ -30,10 +24,8 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
 
     it { is_expected.to have_many(:users).through(:organization_users).inverse_of(:organizations) }
     it { is_expected.to have_many(:organization_users).inverse_of(:organization) }
-    it { is_expected.to have_many :pool_repositories }
     it { is_expected.to have_many :projects }
     it { is_expected.to have_many :snippets }
-    it { is_expected.to have_many :snippet_repositories }
     it { is_expected.to have_many :topics }
   end
 
@@ -137,55 +129,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
         end
       end
     end
-
-    describe 'check_organization_reserved_name validation', :aggregate_failures do
-      context 'for an existing record' do
-        let(:existing_namespace) { instance_double(Namespace, full_path: 'o') }
-
-        before do
-          allow(Namespace).to receive(:find_by_full_path).with('o').and_return(existing_namespace)
-        end
-
-        it 'skips reserved name validation' do
-          expect(organization).not_to receive(:check_organization_reserved_name)
-          expect(organization).to be_valid
-        end
-      end
-
-      context 'when creating a new organization' do
-        let(:organization) { build(:organization, name: 'Test Org', path: 'test-org') }
-
-        it 'is valid' do
-          expect(organization).to be_valid
-        end
-
-        context 'when reserved path "o" exists as a namespace' do
-          let(:existing_namespace) { instance_double(Namespace, full_path: 'o') }
-
-          before do
-            allow(Namespace).to receive_message_chain(:filter_by_path, :top_level, :exists?).and_return(true)
-          end
-
-          it 'is invalid and adds error' do
-            expect(organization).not_to be_valid
-            expect(organization.errors[:base])
-              .to include(
-                _('Cannot create organization. The `o` namespace is a reserved path. ' \
-                  'Please rename the group or user before creating an organization.')
-              )
-          end
-
-          context 'when organization is the default organization' do
-            let(:organization) { build(:organization, :default, name: 'Default', path: 'default') }
-
-            it 'skips validation and is valid' do
-              expect(organization).to be_valid
-              expect(organization.errors[:base]).to be_empty
-            end
-          end
-        end
-      end
-    end
   end
 
   describe 'delegations' do
@@ -232,8 +175,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
       it { is_expected.to eq([organization, second_organization]) }
     end
   end
-
-  it_behaves_like 'an isolatable', :organization
 
   describe '#owner_user_ids' do
     let_it_be(:organization_users) { create_list(:organization_user, 3, :owner, organization: organization) }
@@ -372,10 +313,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
 
   describe '#scoped_paths?' do
     it { expect(organization.scoped_paths?).to eq(true) }
-  end
-
-  describe '#root_path' do
-    it { expect(organization.root_path).to eq("/o/#{organization.path}") }
   end
 
   describe '#full_path' do
@@ -531,10 +468,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
 
     describe '#scoped_paths?' do
       it { expect(default_organization.scoped_paths?).to eq(false) }
-    end
-
-    describe '#root_path' do
-      it { expect(default_organization.root_path).to eq('/') }
     end
 
     describe '#full_path' do

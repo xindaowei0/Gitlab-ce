@@ -15,6 +15,8 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
     # the work items listing page.
     stub_feature_flags(work_item_planning_view: false)
     stub_feature_flags(work_item_view_for_issues: true)
+    stub_feature_flags(work_items_alpha: false)
+    stub_feature_flags(work_items_project_issues_list: false)
   end
 
   context "when unauthenticated" do
@@ -149,14 +151,13 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
       it "cancels a file upload correctly", :capybara_ignore_server_errors do
         slow_requests do
           dropzone_file([Rails.root.join('spec', 'fixtures', 'dk.png')], 0, false)
+        end
+        within_testid 'markdown-field' do
+          click_button 'Cancel'
 
-          within_testid 'markdown-field' do
-            click_button 'Cancel'
-
-            expect(page).to have_button('Attach a file or image')
-            expect(page).not_to have_button('Cancel')
-            expect(page).not_to have_selector('.uploading-progress-container', visible: true)
-          end
+          expect(page).to have_button('Attach a file or image')
+          expect(page).not_to have_button('Cancel')
+          expect(page).not_to have_selector('.uploading-progress-container', visible: true)
         end
       end
     end

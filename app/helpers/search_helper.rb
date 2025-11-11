@@ -64,7 +64,8 @@ module SearchHelper
   def generic_results(term)
     search_pattern = Regexp.new(Regexp.escape(term), "i")
 
-    generic_results = combined_generic_results
+    generic_results = project_autocomplete + default_autocomplete + help_autocomplete
+    generic_results.concat(default_autocomplete_admin) if current_user.can_read_all_resources?
     generic_results.select { |result| result[:label] =~ search_pattern }
   end
 
@@ -217,19 +218,13 @@ module SearchHelper
         hash[:group] = { id: search_group.id, name: search_group.name, full_name: search_group.full_name }
         hash[:group_metadata] = {
           issues_path: issues_group_path(search_group),
-          mr_path: merge_requests_group_path(search_group, assignee_username: current_user&.username)
+          mr_path: merge_requests_group_path(search_group)
         }
       end
 
       if search_has_project?
         hash[:project] = { id: @project.id, name: @project.name }
-        hash[:project_metadata] = {}
-
-        if @project.feature_available?(:merge_requests, current_user)
-          mr_path = project_merge_requests_path(@project, assignee_username: current_user&.username)
-          hash[:project_metadata][:mr_path] = mr_path
-        end
-
+        hash[:project_metadata] = { mr_path: project_merge_requests_path(@project) }
         if @project.feature_available?(:issues, current_user)
           hash[:project_metadata][:issues_path] =
             project_issues_path(@project)
@@ -280,10 +275,6 @@ module SearchHelper
 
   private
 
-  def combined_generic_results
-    project_autocomplete + default_autocomplete + help_autocomplete + default_autocomplete_admin
-  end
-
   def formatted_count(scope)
     return "0" if @timeout
 
@@ -301,8 +292,6 @@ module SearchHelper
 
   # Autocomplete results for settings pages, for admins
   def default_autocomplete_admin
-    return [] unless current_user.can_read_all_resources?
-
     [
       { category: "Jump to", label: _("Admin area / Dashboard"), url: admin_root_path }
     ]
@@ -413,7 +402,7 @@ module SearchHelper
       term,
       include_namespace: true,
       use_minimum_char_limit: false
-    ).sorted_by_stars_desc.self_and_ancestors_non_archived.limit(limit)
+    ).sorted_by_stars_desc.non_archived.limit(limit)
 
     projects.map do |p|
       {

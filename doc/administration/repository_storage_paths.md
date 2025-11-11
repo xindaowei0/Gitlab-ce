@@ -35,6 +35,13 @@ For more information on:
 
 ## Hashed storage
 
+{{< history >}}
+
+- Support for legacy storage, where repository paths were generated based on the project path, has been completely removed in GitLab 14.0.
+- **Storage name** field [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128416) from **Gitaly storage name** and **Relative path** field [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128416) from **Gitaly relative path** in GitLab 16.3.
+
+{{< /history >}}
+
 Hashed storage stores projects on disk in a location based on a hash of the project's ID. This makes the folder
 structure immutable and eliminates the need to synchronize state from URLs to disk structure. This means that renaming a
 group, user, or project:
@@ -68,12 +75,6 @@ translate between the human-readable project name and the hashed storage path. Y
 
 #### From project name to hashed path
 
-{{< history >}}
-
-- **Relative path** field [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128416) from **Gitaly relative path** in GitLab 16.3.
-
-{{< /history >}}
-
 Administrators can look up a project's hashed path from its name or ID using:
 
 - The [**Admin** area](admin_area.md#administering-projects).
@@ -81,8 +82,8 @@ Administrators can look up a project's hashed path from its name or ID using:
 
 To look up a project's hash path in the **Admin** area:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Projects** and select the project.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Projects** and select the project.
 1. Locate the **Relative path** field. The value is similar to:
 
    ```plaintext
@@ -123,28 +124,6 @@ The output includes the project ID and the project name. For example:
 
 ```plaintext
 => #<Project id:16 it/supportteam/ticketsystem>
-```
-
-#### From hashed path to full path of a project
-
-To look up a project's full path using the Rails console:
-
-1. Start a [Rails console](operations/rails_console.md#starting-a-rails-console-session).
-1. Run a command similar to this example:
-
-   ```ruby
-   ProjectRepository.find_by(disk_path: '@hashed/b1/7e/b17ef6d19c7a5b1ee83b907c595526dcb1eb06db8227d650d5dda0a9f4ce8cd9').project.full_path
-   ```
-
-   In the example, the quoted string in that command is the directory tree on your GitLab server.
-   For example, on a default Linux package installation, this string would be
-   `/var/opt/gitlab/git-data/repositories/@hashed/b1/7e/b17ef6d19c7a5b1ee83b907c595526dcb1eb06db8227d650d5dda0a9f4ce8cd9.git`,
-   with `.git` removed from the end of the directory name.
-
-The output includes the full path of the project. For example:
-
-```plaintext
-=> "it/supportteam/ticketsystem"
 ```
 
 ### Hashed object pools
@@ -319,8 +298,8 @@ LFS objects are also [S3-compatible](lfs/_index.md#storing-lfs-objects-in-remote
 
 After you [configure multiple repository storages](https://docs.gitlab.com/omnibus/settings/configuration.html#store-git-data-in-an-alternative-directory), you can choose where new repositories are stored:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Repository**.
 1. Expand **Repository storage**.
 1. Enter values in the **Storage nodes for new repositories** fields.
 1. Select **Save changes**.

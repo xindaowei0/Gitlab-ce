@@ -19,12 +19,49 @@ RSpec.describe Ci::BuildMetadata, feature_category: :continuous_integration do
   let_it_be_with_reload(:runner) { create(:ci_runner) }
 
   let(:job) { create(:ci_build, pipeline: pipeline, runner: runner) }
-  let(:metadata) { create(:ci_build_metadata, build: job) }
+  let(:metadata) { job.metadata }
 
   it_behaves_like 'having unique enum values'
 
   it { is_expected.to belong_to(:build) }
   it { is_expected.to belong_to(:project) }
+
+  describe '#update_timeout_state' do
+    subject { metadata }
+
+    let(:calculator) { instance_double(::Ci::Builds::TimeoutCalculator) }
+
+    before do
+      allow(::Ci::Builds::TimeoutCalculator).to receive(:new).with(job).and_return(calculator)
+    end
+
+    context 'when no timeouts defined anywhere' do
+      before do
+        allow(calculator).to receive(:applicable_timeout).and_return(nil)
+      end
+
+      it 'does not change anything' do
+        expect { subject.update_timeout_state }
+          .to not_change { subject.reload.timeout_source }
+          .and not_change { subject.reload.timeout }
+      end
+    end
+
+    context 'when at least a timeout is defined' do
+      before do
+        allow(calculator)
+          .to receive(:applicable_timeout)
+          .and_return(
+            ::Ci::Builds::Timeout.new(25, ::Ci::BuildMetadata.timeout_sources.fetch(:job_timeout_source)))
+      end
+
+      it 'sets the timeout' do
+        expect { subject.update_timeout_state }
+          .to change { subject.reload.timeout_source }.to('job_timeout_source')
+          .and change { subject.reload.timeout }.to(25)
+      end
+    end
+  end
 
   describe 'validations' do
     context 'when attributes are valid' do
@@ -59,20 +96,6 @@ RSpec.describe Ci::BuildMetadata, feature_category: :continuous_integration do
             'Secrets must be a valid json schema',
             'Id tokens must be a valid json schema'
           )
-        end
-      end
-    end
-
-    describe 'config_options schema edge validation' do
-      context 'with invalid edge cases' do
-        it 'rejects parallel.matrix missing required keys' do
-          metadata.config_options = {
-            script: ['echo'],
-            parallel: {
-              foo: 'bar'
-            }
-          }
-          expect(metadata).to be_invalid
         end
       end
     end

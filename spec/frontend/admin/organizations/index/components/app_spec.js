@@ -46,7 +46,7 @@ describe('AdminOrganizationsIndexApp', () => {
   };
 
   beforeEach(() => {
-    gon.features = { organizationSwitching: true };
+    gon.features = { allowOrganizationCreation: true };
   });
 
   afterEach(() => {

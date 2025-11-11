@@ -16,16 +16,6 @@ module Gitlab
               @params = params
               @context = context
               @errors = []
-              @inputs_only = false
-            end
-
-            def inputs_only!
-              @inputs_only = true
-              self
-            end
-
-            def inputs_only?
-              @inputs_only
             end
 
             def matching?
@@ -95,7 +85,7 @@ module Gitlab
               raise NotImplementedError, 'subclass must implement `validate_context!`'
             end
 
-            def validate_content_presence!
+            def validate_content!
               errors.push("Included file `#{masked_location}` is empty or does not exist!") if content.blank?
             end
 
@@ -112,18 +102,6 @@ module Gitlab
               end
 
               validate_hash!
-              validate_content_keys! if inputs_only?
-            end
-
-            def validate_content_keys!
-              return unless expanded_content_hash
-
-              allowed_keys = %i[inputs]
-              unknown_keys = expanded_content_hash.keys - allowed_keys
-
-              return unless unknown_keys.any?
-
-              errors.push("Header include file `#{masked_location}` contains unknown keys: #{unknown_keys}")
             end
 
             def load_uninterpolated_yaml
@@ -139,7 +117,7 @@ module Gitlab
             def content_result
               context.logger.instrument(:config_file_fetch_content_hash) do
                 ::Gitlab::Ci::Config::Yaml::Loader.new(
-                  content, inputs: content_inputs, context: yaml_context, external_context: context
+                  content, inputs: content_inputs, context: yaml_context
                 ).load
               end
             end
@@ -151,8 +129,7 @@ module Gitlab
 
             def yaml_context_attributes
               {
-                variables: context.variables,
-                component: (ci_component_context_interpolation_enabled? ? context.component_data : {})
+                variables: context.variables
               }
             end
 
@@ -171,8 +148,6 @@ module Gitlab
             end
 
             def expand_includes(hash)
-              return hash if inputs_only?
-
               External::Processor.new(hash, context.mutate(expand_context_attrs)).perform
             end
 
@@ -185,11 +160,6 @@ module Gitlab
                 context.mask_variables_from(location)
               end
             end
-
-            def ci_component_context_interpolation_enabled?
-              ::Feature.enabled?(:ci_component_context_interpolation, context.project)
-            end
-            strong_memoize_attr :ci_component_context_interpolation_enabled?
           end
         end
       end

@@ -15,7 +15,7 @@
       "jh/images/*"
     ],
     "skipProxy": true,
-    "publicOutputDir": "assets/vite",
+    "publicOutputDir": "vite-dev",
     "devServerConnectTimeout": 3
   }
 }

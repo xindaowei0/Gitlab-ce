@@ -3,7 +3,6 @@ import { GlLoadingIcon, GlModal } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { HTTP_STATUS_FORBIDDEN } from '~/lib/utils/http_status';
 import { mergeUrlParams, getParameterByName } from '~/lib/utils/url_utility';
-import { scrollTo } from '~/lib/utils/scroll_utils';
 import { __, s__, sprintf } from '~/locale';
 
 import { COMMON_STR } from '../constants';
@@ -107,7 +106,7 @@ export default {
         })
         .catch(() => {
           this.isLoading = false;
-          scrollTo({ top: 0, behavior: 'smooth' }, this.$el);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
 
           createAlert({ message: COMMON_STR.FAILURE });
         });
@@ -150,7 +149,7 @@ export default {
         updatePagination: true,
       }).then((res) => {
         this.isLoading = false;
-        scrollTo({ top: 0, behavior: 'smooth' }, this.$el);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
 
         const currentPath = mergeUrlParams({ page }, window.location.href);
         window.history.replaceState(
@@ -195,7 +194,7 @@ export default {
       this.service
         .leaveGroup(this.targetGroup.leavePath)
         .then((res) => {
-          scrollTo({ top: 0, behavior: 'smooth' }, this.$el);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
           this.store.removeGroup(this.targetGroup, this.targetParentGroup);
           this.$toast.show(res.data.notice);
         })
@@ -214,7 +213,11 @@ export default {
     updateGroups(groups, fromSearch) {
       this.fromSearch = fromSearch;
 
-      this.store.setGroups(groups);
+      if (fromSearch) {
+        this.store.setSearchedGroups(groups);
+      } else {
+        this.store.setGroups(groups);
+      }
     },
   },
 };

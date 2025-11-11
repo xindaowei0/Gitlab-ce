@@ -33,14 +33,7 @@ export default {
     WorkItemGroupsListbox,
   },
   mixins: [glFeatureFlagsMixin()],
-  inject: {
-    hasIterationsFeature: {
-      default: false,
-    },
-    projectNamespaceFullPath: {
-      default: '',
-    },
-  },
+  inject: ['hasIterationsFeature'],
   props: {
     fullPath: {
       type: String,
@@ -231,6 +224,9 @@ export default {
     parentMilestoneId() {
       return this.parentMilestone?.id;
     },
+    canCreateGroupLevelWorkItems() {
+      return this.glFeatures.createGroupLevelWorkItems;
+    },
     hasSuppliedNewItemName() {
       return this.search.length > 0;
     },
@@ -244,8 +240,10 @@ export default {
             // must supply name, project will be ignored in request
             return this.hasSuppliedNewItemName;
           }
-          // must supply name and project
-          return this.hasSuppliedNewItemName && this.hasSelectedProject;
+          if (!this.canCreateGroupLevelWorkItems) {
+            // must supply name and project
+            return this.hasSuppliedNewItemName && this.hasSelectedProject;
+          }
         }
         return this.hasSuppliedNewItemName;
       }
@@ -453,7 +451,6 @@ export default {
             :full-path="fullPath"
             :current-project-name="fullName"
             :is-group="isGroup"
-            :project-namespace-full-path="projectNamespaceFullPath"
           />
         </gl-form-group>
         <gl-form-group
@@ -475,7 +472,7 @@ export default {
         ref="confidentialityCheckbox"
         v-model="confidential"
         name="isConfidential"
-        class="gl-mb-5 @md/panel:!gl-mb-3"
+        class="gl-mb-5 md:!gl-mb-3"
         :disabled="parentConfidential"
         >{{ confidentialityCheckboxLabel }}</gl-form-checkbox
       >

@@ -32,26 +32,26 @@ You can access the Web IDE through several methods.
 
 ### With a keyboard shortcut
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Use the <kbd>.</kbd> keyboard shortcut.
 
 ### From a directory
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to your directory.
-1. Select **Code** > **Open in Web IDE**.
+1. Select **Code > Open in Web IDE**.
 
 ### From a file
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to your file.
-1. Select **Edit** > **Open in Web IDE**.
+1. Select **Edit > Open in Web IDE**.
 
 ### From a merge request
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to your merge request.
-1. In the upper right, select **Code** > **Open in Web IDE**.
+1. In the upper right, select **Code > Open in Web IDE**.
 
 The Web IDE opens new and modified files in separate tabs, and displays changes side by side.
 To reduce load time, only 10 files with the most lines changed open automatically.
@@ -146,9 +146,9 @@ these steps to create a branch from a different base:
 
 1. On the left side of the Web IDE, select **Source Control** ({{< icon name="branch" >}}), or
    press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>.
-1. Select the ellipsis menu ({{< icon name="ellipsis_h" >}}) in the upper-right side of the
+1. Select the ellipsis menu ({{< icon name="ellipsis_h" >}}) on the top-right side of the
    Source Control panel.
-1. From the dropdown list, select **Branch** > **Create branch from...**.
+1. From the dropdown list, select **Branch** -> **Create branch from...**. 
 1. From the dropdown list, select the branch that you want to use as base.
 
 If you do not have write access to the repository, **Create new branch** is not visible.
@@ -157,9 +157,9 @@ If you do not have write access to the repository, **Create new branch** is not 
 
 1. On the left side of the Web IDE, select **Source Control** ({{< icon name="branch" >}}), or
    press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>.
-1. Select the ellipsis menu ({{< icon name="ellipsis_h" >}}) in the upper-right side of the
+1. Select the ellipsis menu ({{< icon name="ellipsis_h" >}}) on the top-right side of the
    Source Control panel.
-1. From the dropdown list, select **Branch** > **Delete branch**.
+1. From the dropdown list, select **Branch** -> **Delete branch**. 
 1. From the dropdown list, select the branch that you want to delete.
 
 You can't delete protected branches from the Web IDE.
@@ -224,7 +224,7 @@ To open the Command Palette and run a command in the Web IDE:
 You can use the settings editor to view and edit your user and workspace settings.
 To open the settings editor in the Web IDE:
 
-- On the top menu bar, select **File** > **Preferences** > **Settings**,
+- On the top menu bar, select **File > Preferences > Settings**,
   or press <kbd>Command</kbd>+<kbd>,</kbd>.
 
 In the settings editor, you can search for the settings you want to change.
@@ -235,7 +235,7 @@ You can use the keyboard shortcuts editor to view and change
 the default keybindings for all available commands.
 To open the keyboard shortcuts editor in the Web IDE:
 
-- On the top menu bar, select **File** > **Preferences** > **Keyboard Shortcuts**,
+- On the top menu bar, select **File > Preferences > Keyboard Shortcuts**,
   or press <kbd>Command</kbd>+<kbd>K</kbd> then <kbd>Command</kbd>+<kbd>S</kbd>.
 
 In the keyboard shortcuts editor, you can search for:
@@ -253,7 +253,7 @@ The default theme is **GitLab Dark**.
 
 To change the color theme in the Web IDE:
 
-1. On the top menu bar, select **File** > **Preferences** > **Theme** > **Color Theme**,
+1. On the top menu bar, select **File > Preferences > Theme > Color Theme**,
    or press <kbd>Command</kbd>+<kbd>K</kbd> then <kbd>Command</kbd>+<kbd>T</kbd>.
 1. From the dropdown list, preview the themes with the arrow keys.
 1. Select a theme.
@@ -291,7 +291,7 @@ To view any notification you might have missed:
 
 {{< details >}}
 
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab.com, GitLab Self-Managed
 
 {{< /details >}}
 
@@ -307,28 +307,31 @@ To view any notification you might have missed:
 
 {{< /history >}}
 
-The VS Code Extension Marketplace provides access to extensions that enhance the functionality of the
-Web IDE. By default, the GitLab Web IDE connects to the [Open VSX Registry](https://open-vsx.org/).
+The VS Code Extension Marketplace provides you with access to extensions that enhance the
+functionality of the Web IDE. By default, the GitLab Web IDE instance is configured to use the
+[Open VSX Registry](https://open-vsx.org/).
 
 {{< alert type="note" >}}
 
-To access the VS Code Extension Marketplace, your browser must be able to access the `.cdn.web-ide.gitlab-static.net` assets host.
-This security requirement ensures that third-party extensions run in isolation and cannot access your account.
-This applies to both GitLab.com and GitLab Self-Managed.
+To access the VS Code Extension Marketplace, your web browser must have access to the `.cdn.web-ide.gitlab-static.net` assets host. This security requirement ensures that third-party extensions run in isolation, and cannot access your account.
 
 {{< /alert >}}
 
-Prerequisites:
+Before you can manage and use extensions in the Web IDE:
 
-- You must [integrate the extension marketplace](../../profile/preferences.md#integrate-with-the-extension-marketplace) in your user preferences.
-- For GitLab Self-Managed and GitLab Dedicated, a GitLab administrator must [enable the extension registry](../../../administration/settings/vscode_extension_marketplace.md).
-- For enterprise users, a group Owner must [enable the Extension Marketplace for enterprise users](../../enterprise_user/_index.md#enable-the-extension-marketplace-for-enterprise-users).
+- A GitLab administrator must [enable the extension marketplace](../../../administration/settings/vscode_extension_marketplace.md)
+  in the **Admin** area.
+- You must [enable the extension marketplace](../../profile/preferences.md#integrate-with-the-extension-marketplace)
+  in your user preferences.
+- For enterprise users, a person with the Owner role must
+  [enable the extension marketplace](../../enterprise_user/_index.md#enable-the-extension-marketplace-for-the-web-ide-and-workspaces)
+  in group settings.
 
 ### Install an extension
 
 To install an extension in the Web IDE:
 
-1. On the top menu bar, select **View** > **Extensions**,
+1. On the top menu bar, select **View > Extensions**,
    or press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>.
 1. In the search box, enter the extension name.
 1. Select the extension you want to install.
@@ -338,7 +341,7 @@ To install an extension in the Web IDE:
 
 To uninstall an extension in the Web IDE:
 
-1. On the top menu bar, select **View** > **Extensions**,
+1. On the top menu bar, select **View > Extensions**,
    or press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>.
 1. From the list of installed extensions, select the extension you want to uninstall.
 1. Select **Uninstall**.
@@ -372,7 +375,7 @@ When working with the Web IDE, you might encounter the following issues.
 When you type in the Web IDE, you might get a four-character offset.
 As a workaround:
 
-1. On the top menu bar, select **File** > **Preferences** > **Settings**,
+1. On the top menu bar, select **File > Preferences > Settings**,
    or press <kbd>Command</kbd>+<kbd>,</kbd>.
 1. In the upper-right corner, select **Open Settings (JSON)**.
 1. In the `settings.json` file, add `"editor.disableMonospaceOptimizations": true`
@@ -403,7 +406,7 @@ To resolve this issue, you must update the OAuth callback URL to match the URL u
 
 To update the OAuth callback URL:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Applications**.
 1. For **GitLab Web IDE**, select **Edit**.
 1. Enter the OAuth callback URL.
@@ -448,7 +451,7 @@ on Rails for this effort.
 ### CORS issues
 
 The Web IDE requires specific Cross-Origin Resource Sharing (CORS) configuration to function properly on GitLab Self-Managed instances.
-GitLab API endpoints (`/api/*`) must include the following HTTP response headers to support the Web IDE:
+GitLab API endpoints (`/api/*`) must include the following HTTP response headers to support the Web IDE: 
 
 | Header | Value | Description |
 |--------|-------|-------------|
@@ -470,7 +473,7 @@ instance is behind an HTTP reverse proxy server or it uses a custom CORS policy 
 
 {{< alert type="note" >}}
 
-If these headers are not provided, the Web IDE will still work on GitLab Self-Managed although
+If these headers are not provided, the Web IDE will still work on GitLab Self-Managed although 
 features such as Extension Marketplace will be disabled for security reasons. The Web IDE uses
 the `https://*.cdn.web-ide.gitlab-static.net` origin to run third-party extensions in a sandboxed
 environment.
@@ -480,11 +483,11 @@ environment.
 ### Air-gapped or offline environments
 
 The Web IDE disables the Extension Marketplace and Web Views in air-gapped or offline environments where a
-user's web browser can't connect to the `https://*.cdn.web-ide.gitlab-static.net` external assets host.
+user's web browser can't connect to the `https://*.cdn.web-ide.gitlab-static.net` external assets host. 
 The Web IDE uses the external assets host to run third-party code coming from VSCode Extensions and Web Views
 in a sandboxed environment to secure user data.
 
-The Web IDE engineering team will provide better support for air-gapped environments in the future.
+The Web IDE engineering team will provide better support for air-gapped environments in the future. 
 You can keep track of the latest developments in this [epic](https://gitlab.com/groups/gitlab-org/-/epics/15146).
 
 ### Report a problem

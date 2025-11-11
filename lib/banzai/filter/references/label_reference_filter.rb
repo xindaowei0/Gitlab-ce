@@ -70,10 +70,23 @@ module Banzai
         end
 
         def references_in(text, pattern = Label.reference_pattern)
-          replace_references_in_text_with_html(text.gsub(pattern)) do |match_data|
-            ident = identifier(match_data)
-            yield match_data[0], ident, match_data[:project], match_data[:namespace], match_data
+          labels = {}
+
+          unescaped_html = unescape_html_entities(text).gsub(pattern).with_index do |match, index|
+            ident = identifier($~)
+            label = yield match, ident, $~[:project], $~[:namespace], $~
+
+            if label != match
+              labels[index] = label
+              "#{REFERENCE_PLACEHOLDER}#{index}"
+            else
+              match
+            end
           end
+
+          return text if labels.empty?
+
+          escape_with_placeholders(unescaped_html, labels)
         end
 
         def find_labels(parent, absolute_path: false)
@@ -108,13 +121,7 @@ module Banzai
 
           return unless label_url_method
 
-          begin
-            Gitlab::Routing.url_helpers.public_send(label_url_method, parent, label_name: label.name, only_path: context[:only_path]) # rubocop:disable GitlabSecurity/PublicSend
-          rescue NoMethodError
-            # This can happen when a parent object does not have the right access for the url method.
-            # Since any `label_url_method` can be passed into the context, we can't check
-            # every combination. So let's just catch and return nil
-          end
+          Gitlab::Routing.url_helpers.public_send(label_url_method, parent, label_name: label.name, only_path: context[:only_path]) # rubocop:disable GitlabSecurity/PublicSend
         end
 
         def object_link_text(object, matches)

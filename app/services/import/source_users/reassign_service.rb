@@ -34,9 +34,8 @@ module Import
           return ServiceResponse.error(payload: import_source_user, message: import_source_user.errors.full_messages)
         end
 
-        if skip_reassignment_confirmation?
-          Import::ReassignPlaceholderUserRecordsWorker.perform_async(import_source_user.id,
-            'confirmation_skipped' => true)
+        if bypass_confirmation?
+          Import::ReassignPlaceholderUserRecordsWorker.perform_async(import_source_user.id)
           track_reassignment_event('reassign_placeholder_user_without_confirmation')
         else
           send_user_reassign_email
@@ -54,7 +53,7 @@ module Import
         import_source_user.reassign_to_user = assignee_user
         import_source_user.reassigned_by_user = current_user
 
-        return import_source_user.reassign_without_confirmation if skip_reassignment_confirmation?
+        return import_source_user.reassign_without_confirmation if bypass_confirmation?
 
         import_source_user.reassign
       end
@@ -88,36 +87,21 @@ module Import
       end
 
       def invalid_assignee_message
-        if assignee_user&.project_bot?
-          s_('UserMapping|Group or project bot does not belong to top level group.')
-        elsif assignee_user&.service_account?
-          s_('UserMapping|Service account does not belong to top level group.')
-        elsif admin_skip_reassignment_confirmation? && allow_mapping_to_admins?
-          s_('UserMapping|You can assign users with regular, auditor, or administrator access, ' \
-            'service accounts and group or project bots only.')
+        if admin_bypass_confirmation? && allow_mapping_to_admins?
+          s_('UserMapping|You can assign users with regular, auditor, or administrator access only.')
         elsif allow_mapping_to_admins?
-          s_('UserMapping|You can assign active users with regular, auditor, or administrator access, ' \
-            'service accounts and group or project bots only.')
-        elsif admin_skip_reassignment_confirmation?
-          s_('UserMapping|You can assign users with regular or auditor access, ' \
-            'service accounts and group or project bots only.')
+          s_('UserMapping|You can assign active users with regular, auditor, or administrator access only.')
+        elsif admin_bypass_confirmation?
+          s_('UserMapping|You can assign users with regular or auditor access only.')
         else
-          s_('UserMapping|You can assign active users with regular or auditor access, ' \
-            'service accounts and group or project bots only.')
+          s_('UserMapping|You can assign active users with regular or auditor access only.')
         end
       end
 
-      # Overridden in EE
       def valid_assignee?
-        return false unless assignee_user.present?
-
-        valid_human_assignee? || project_bot_reassignment?
-      end
-
-      def valid_human_assignee?
-        return false unless assignee_user&.human?
-
-        (admin_skip_reassignment_confirmation? || assignee_user.active?) &&
+        assignee_user.present? &&
+          assignee_user.human? &&
+          (admin_bypass_confirmation? || assignee_user.active?) &&
           # rubocop:disable Cop/UserAdmin -- This should not be affected by admin mode.
           # We just want to know whether the user CAN have admin privileges or not.
           (allow_mapping_to_admins? || !assignee_user.admin?)
@@ -128,20 +112,23 @@ module Import
         ::Gitlab::CurrentSettings.allow_contribution_mapping_to_admins?
       end
 
-      # Overridden in EE
-      def skip_reassignment_confirmation?
-        admin_skip_reassignment_confirmation? || project_bot_reassignment?
+      def bypass_confirmation?
+        admin_bypass_confirmation? || enterprise_bypass_confirmation?
       end
 
-      def admin_skip_reassignment_confirmation?
+      def admin_bypass_confirmation?
         Import::UserMapping::AdminBypassAuthorizer.new(current_user).allowed?
       end
-      strong_memoize_attr :admin_skip_reassignment_confirmation?
+      strong_memoize_attr :admin_bypass_confirmation?
 
-      def project_bot_reassignment?
-        Import::UserMapping::ProjectBotBypassAuthorizer.new(root_namespace, assignee_user, current_user).allowed?
+      # rubocop:disable Gitlab/NoCodeCoverageComment -- method is tested in EE
+      # :nocov:
+      # Overridden in EE
+      def enterprise_bypass_confirmation?
+        false
       end
-      strong_memoize_attr :project_bot_reassignment?
+      # :nocov:
+      # rubocop:enable Gitlab/NoCodeCoverageComment
     end
   end
 end

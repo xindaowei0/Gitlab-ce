@@ -10,8 +10,7 @@ import { hasDiff } from '~/helpers/diffs_helper';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { diffViewerErrors } from '~/ide/constants';
 import { clearDraft } from '~/lib/utils/autosave';
-import { isElementStuck } from '~/lib/utils/common_utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement, isElementStuck } from '~/lib/utils/common_utils';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import { sprintf } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -93,6 +92,11 @@ export default {
       type: Boolean,
       required: true,
     },
+    active: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     codequalityData: {
       type: Object,
       required: false,
@@ -123,6 +127,7 @@ export default {
   },
   computed: {
     ...mapState(useLegacyDiffs, [
+      'currentDiffFileId',
       'conflictResolutionPath',
       'canMerge',
       'getDiffFileDiscussions',
@@ -130,7 +135,7 @@ export default {
       'linkedFile',
     ]),
     ...mapState(useMrNotes, ['isLoggedIn']),
-    ...mapState(useNotes, ['getNoteableData', 'noteableType']),
+    ...mapState(useNotes, ['isNotesFetched', 'getNoteableData', 'noteableType']),
     autosaveKey() {
       if (!this.isLoggedIn) return '';
 
@@ -321,7 +326,6 @@ export default {
       'saveDiffDiscussion',
       'toggleFileCommentForm',
       'toggleFileDiscussion',
-      'setFileViewEffectsProcessed',
     ]),
     handleFileCommentCancel() {
       this.toggleFileCommentForm(this.file.file_path);
@@ -330,13 +334,13 @@ export default {
     },
     manageViewedEffects() {
       if (
-        !this.file.viewEffectsProcessed &&
+        !this.idState.hasToggled &&
         this.reviewed &&
         !this.isCollapsed &&
         this.showLocalFileReviews
       ) {
         this.handleToggle();
-        this.setFileViewEffectsProcessed(this.file, true);
+        this.idState.hasToggled = true;
       }
     },
     expandAllListener() {
@@ -376,7 +380,7 @@ export default {
         contentElement &&
         isElementStuck(this.$refs.header.$el)
       ) {
-        scrollToElement(contentElement, { behavior: 'auto' });
+        scrollToElement(contentElement, { duration: 0 });
       }
 
       if (!this.hasDiff && !collapsingNow && this.file?.viewer?.expandable) {
@@ -455,7 +459,7 @@ export default {
     'gl-py-4',
     'gl-flex',
     'gl-flex-col',
-    '@sm/panel:gl-items-start',
+    'sm:gl-items-start',
     'gl-gap-3',
   ],
   CONFLICT_TEXT,
@@ -485,7 +489,7 @@ export default {
       variant="danger"
       :dismissible="false"
       data-testid="conflictsAlert"
-      class="gl-rounded-b-none gl-rounded-t-base"
+      class="gl-rounded-t-base"
     >
       {{ $options.CONFLICT_TEXT[file.conflict_type] }}
       <template v-if="!canMerge">

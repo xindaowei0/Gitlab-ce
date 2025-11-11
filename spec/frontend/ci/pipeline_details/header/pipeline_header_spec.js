@@ -7,14 +7,13 @@ import waitForPromises from 'helpers/wait_for_promises';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import PipelineHeader from '~/ci/pipeline_details/header/pipeline_header.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
-import { setFaviconOverlay, resetFavicon } from '~/lib/utils/favicon';
 import cancelPipelineMutation from '~/ci/pipeline_details/graphql/mutations/cancel_pipeline.mutation.graphql';
 import deletePipelineMutation from '~/ci/pipeline_details/graphql/mutations/delete_pipeline.mutation.graphql';
 import retryPipelineMutation from '~/ci/pipeline_details/graphql/mutations/retry_pipeline.mutation.graphql';
 import HeaderActions from '~/ci/pipeline_details/header/components/header_actions.vue';
 import HeaderBadges from '~/ci/pipeline_details/header/components/header_badges.vue';
 import getPipelineDetailsQuery from '~/ci/pipeline_details/header/graphql/queries/get_pipeline_header_data.query.graphql';
-import pipelineHeaderStatusUpdatedSubscription from '~/ci/pipeline_details/header/graphql/subscriptions/pipeline_header_status_updated.subscription.graphql';
+import pipelineCiStatusUpdatedSubscription from '~/graphql_shared/subscriptions/pipeline_ci_status_updated.subscription.graphql';
 
 import {
   pipelineHeaderSuccess,
@@ -30,8 +29,6 @@ import {
   mockPipelineStatusUpdatedResponse,
   mockPipelineStatusNullResponse,
 } from '../mock_data';
-
-jest.mock('~/lib/utils/favicon');
 
 Vue.use(VueApollo);
 
@@ -90,7 +87,7 @@ describe('Pipeline header', () => {
 
   const defaultHandlers = [
     [getPipelineDetailsQuery, successHandler],
-    [pipelineHeaderStatusUpdatedSubscription, subscriptionNullHandler],
+    [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
   ];
 
   const defaultProvideOptions = {
@@ -179,7 +176,7 @@ describe('Pipeline header', () => {
     it('passes pipeline prop to HeaderBadges component', async () => {
       await createComponent([
         [getPipelineDetailsQuery, successHandler],
-        [pipelineHeaderStatusUpdatedSubscription, subscriptionNullHandler],
+        [pipelineCiStatusUpdatedSubscription, subscriptionNullHandler],
       ]);
 
       expect(findBadges().props('pipeline')).toEqual(pipelineHeaderSuccess.data.project.pipeline);
@@ -211,7 +208,7 @@ describe('Pipeline header', () => {
     it('displays commit title', async () => {
       await createComponent([
         [getPipelineDetailsQuery, runningHandler],
-        [pipelineHeaderStatusUpdatedSubscription, subscriptionNullHandler],
+        [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
       ]);
 
       const expectedTitle = pipelineHeaderSuccess.data.project.pipeline.commit.title;
@@ -242,7 +239,7 @@ describe('Pipeline header', () => {
     beforeEach(() => {
       return createComponent([
         [getPipelineDetailsQuery, runningHandler],
-        [pipelineHeaderStatusUpdatedSubscription, subscriptionNullHandler],
+        [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
       ]);
     });
 
@@ -268,7 +265,7 @@ describe('Pipeline header', () => {
     beforeEach(() => {
       return createComponent([
         [getPipelineDetailsQuery, runningHandlerWithDuration],
-        [pipelineHeaderStatusUpdatedSubscription, subscriptionNullHandler],
+        [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
       ]);
     });
 
@@ -282,7 +279,7 @@ describe('Pipeline header', () => {
       await createComponent([
         [getPipelineDetailsQuery, failedHandler],
         [retryPipelineMutation, retryMutationHandlerSuccess],
-        [pipelineHeaderStatusUpdatedSubscription, subscriptionNullHandler],
+        [pipelineCiStatusUpdatedSubscription, subscriptionNullHandler],
       ]);
 
       expect(findHeaderActions().props()).toEqual({
@@ -298,7 +295,7 @@ describe('Pipeline header', () => {
         return createComponent([
           [getPipelineDetailsQuery, failedHandler],
           [retryPipelineMutation, retryMutationHandlerSuccess],
-          [pipelineHeaderStatusUpdatedSubscription, subscriptionNullHandler],
+          [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
         ]);
       });
 
@@ -324,7 +321,7 @@ describe('Pipeline header', () => {
         return createComponent([
           [getPipelineDetailsQuery, failedHandler],
           [retryPipelineMutation, retryMutationHandlerFailed],
-          [pipelineHeaderStatusUpdatedSubscription, subscriptionNullHandler],
+          [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
         ]);
       });
 
@@ -355,7 +352,7 @@ describe('Pipeline header', () => {
           await createComponent([
             [getPipelineDetailsQuery, runningHandler],
             [cancelPipelineMutation, cancelMutationHandlerSuccess],
-            [pipelineHeaderStatusUpdatedSubscription, subscriptionNullHandler],
+            [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
           ]);
 
           clickActionButton('cancelPipeline', pipelineHeaderRunning.data.project.pipeline.id);
@@ -377,7 +374,7 @@ describe('Pipeline header', () => {
           await createComponent([
             [getPipelineDetailsQuery, runningHandler],
             [cancelPipelineMutation, cancelMutationHandlerFailed],
-            [pipelineHeaderStatusUpdatedSubscription, subscriptionNullHandler],
+            [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
           ]);
 
           clickActionButton('cancelPipeline', pipelineHeaderRunning.data.project.pipeline.id);
@@ -394,7 +391,7 @@ describe('Pipeline header', () => {
         await createComponent([
           [getPipelineDetailsQuery, successHandler],
           [deletePipelineMutation, deleteMutationHandlerSuccess],
-          [pipelineHeaderStatusUpdatedSubscription, subscriptionNullHandler],
+          [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
         ]);
 
         clickActionButton('deletePipeline', pipelineHeaderSuccess.data.project.pipeline.id);
@@ -415,7 +412,7 @@ describe('Pipeline header', () => {
         await createComponent([
           [getPipelineDetailsQuery, successHandler],
           [deletePipelineMutation, deleteMutationHandlerFailed],
-          [pipelineHeaderStatusUpdatedSubscription, subscriptionNullHandler],
+          [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
         ]);
 
         clickActionButton('deletePipeline', pipelineHeaderSuccess.data.project.pipeline.id);
@@ -429,7 +426,7 @@ describe('Pipeline header', () => {
         await createComponent([
           [getPipelineDetailsQuery, successHandler],
           [deletePipelineMutation, deleteMutationHandlerFailed],
-          [pipelineHeaderStatusUpdatedSubscription, subscriptionNullHandler],
+          [pipelineCiStatusUpdatedSubscription, subscriptionHandler],
         ]);
 
         clickActionButton('deletePipeline', pipelineHeaderSuccess.data.project.pipeline.id);
@@ -446,10 +443,7 @@ describe('Pipeline header', () => {
 
     describe('subscription', () => {
       it('calls subscription with correct variables', async () => {
-        await createComponent([
-          [getPipelineDetailsQuery, successHandler],
-          [pipelineHeaderStatusUpdatedSubscription, subscriptionHandler],
-        ]);
+        await createComponent();
 
         const {
           data: {
@@ -461,68 +455,6 @@ describe('Pipeline header', () => {
           pipelineId: pipeline.id,
         });
       });
-
-      it('does not make redundant subscription calls for refetches', async () => {
-        await createComponent([
-          [getPipelineDetailsQuery, runningHandler],
-          [cancelPipelineMutation, cancelMutationHandlerSuccess],
-          [pipelineHeaderStatusUpdatedSubscription, subscriptionHandler],
-        ]);
-
-        expect(subscriptionHandler).toHaveBeenCalledTimes(1);
-
-        clickActionButton('cancelPipeline', pipelineHeaderRunning.data.project.pipeline.id);
-
-        await nextTick();
-
-        expect(subscriptionHandler).toHaveBeenCalledTimes(1);
-      });
-    });
-  });
-
-  describe('favicon', () => {
-    beforeEach(() => {
-      setFaviconOverlay.mockClear();
-      resetFavicon.mockClear();
-    });
-
-    it('sets favicon overlay when pipeline has a favicon', async () => {
-      await createComponent();
-
-      const {
-        data: {
-          project: {
-            pipeline: { detailedStatus },
-          },
-        },
-      } = pipelineHeaderSuccess;
-
-      expect(setFaviconOverlay).toHaveBeenCalledWith(detailedStatus.favicon);
-    });
-
-    it('resets favicon when component is destroyed', async () => {
-      await createComponent();
-
-      wrapper.destroy();
-
-      expect(resetFavicon).toHaveBeenCalled();
-    });
-
-    it('updates favicon when pipeline status changes', async () => {
-      await createComponent([
-        [getPipelineDetailsQuery, runningHandler],
-        [pipelineHeaderStatusUpdatedSubscription, subscriptionNullHandler],
-      ]);
-
-      const {
-        data: {
-          project: {
-            pipeline: { detailedStatus },
-          },
-        },
-      } = pipelineHeaderRunning;
-
-      expect(setFaviconOverlay).toHaveBeenCalledWith(detailedStatus.favicon);
     });
   });
 });

@@ -59,7 +59,7 @@ RSpec.describe DeploymentPlatform do
           create(
             :cluster,
             :provided_by_user,
-            :group,
+            cluster_type: :group_type,
             groups: [group],
             environment_scope: '*'
           )
@@ -69,7 +69,7 @@ RSpec.describe DeploymentPlatform do
           create(
             :cluster,
             :provided_by_user,
-            :group,
+            cluster_type: :group_type,
             environment_scope: 'review/*',
             groups: [group]
           )
@@ -112,7 +112,7 @@ RSpec.describe DeploymentPlatform do
               create(
                 :cluster,
                 :provided_by_user,
-                :group,
+                cluster_type: :group_type,
                 environment_scope: '*',
                 groups: [parent_group]
               )
@@ -126,7 +126,7 @@ RSpec.describe DeploymentPlatform do
               create(
                 :cluster,
                 :provided_by_user,
-                :group,
+                cluster_type: :group_type,
                 environment_scope: 'review/name',
                 groups: [parent_group]
               )
@@ -183,7 +183,7 @@ RSpec.describe DeploymentPlatform do
           create(
             :cluster,
             :provided_by_user,
-            :group,
+            cluster_type: :group_type,
             groups: [group],
             environment_scope: '*'
           )

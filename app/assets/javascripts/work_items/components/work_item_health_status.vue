@@ -3,7 +3,8 @@ import { findHealthStatusWidget } from '~/work_items/utils';
 
 export default {
   components: {
-    IssueHealthStatus: () => import('ee_component/issues/components/issue_health_status.vue'),
+    IssueHealthStatus: () =>
+      import('ee_component/related_items_tree/components/issue_health_status.vue'),
   },
   inject: ['hasIssuableHealthStatusFeature'],
   props: {
@@ -33,8 +34,7 @@ export default {
     display-as-text
     text-size="sm"
     :class="{
-      '@md/panel:gl-border-r @md/panel:gl-mr-3 @md/panel:gl-border-gray-100 @md/panel:gl-pr-3':
-        hasUpdateTimeStamp,
+      'md:gl-border-r md:gl-mr-3 md:gl-border-gray-100 md:gl-pr-3': hasUpdateTimeStamp,
     }"
     :health-status="healthStatus"
   />

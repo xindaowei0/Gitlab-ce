@@ -1,21 +1,19 @@
 ---
 key_path: redis_hll_counters.ci_templates.p_ci_templates_security_dast_api_latest_monthly
-description: Count of distinct projects that included the Security/DAST-API.latest.gitlab-ci.yml template in a pipeline
+description: Monthly counts for DAST API latest CI template
 product_group: dynamic_analysis
 value_type: number
 status: active
-milestone: '14.6'
+milestone: "14.6"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/73876
 time_frame: 28d
-data_source: internal_events
+data_source: redis_hll
 data_category: optional
+instrumentation_class: RedisHLLMetric
 tiers:
 - free
 - premium
 - ultimate
-events:
-- name: ci_template_included
-  unique: project.id
-  filter:
-    label: security_dast_api_latest
-    property: 'false'
+options:
+  events:
+  - p_ci_templates_security_dast_api_latest

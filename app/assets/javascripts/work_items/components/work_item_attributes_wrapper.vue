@@ -66,14 +66,7 @@ export default {
     WorkItemStatus: () => import('ee_component/work_items/components/work_item_status.vue'),
   },
   mixins: [glFeatureFlagMixin()],
-  inject: {
-    hasSubepicsFeature: {
-      default: false,
-    },
-    newTrialPath: {
-      default: '',
-    },
-  },
+  inject: ['hasSubepicsFeature', 'newTrialPath'],
   props: {
     fullPath: {
       type: String,
@@ -151,12 +144,6 @@ export default {
     canUpdateMetadata() {
       return this.workItem?.userPermissions?.setWorkItemMetadata;
     },
-    canAdminWorkItemLink() {
-      return this.workItem?.userPermissions?.adminWorkItemLink;
-    },
-    canUpdateParent() {
-      return this.canUpdateMetadata || this.canAdminWorkItemLink;
-    },
     workItemParticipantNodes() {
       return this.workItemParticipants.nodes || [];
     },
@@ -224,6 +211,9 @@ export default {
     customFields() {
       return this.isWidgetPresent(WIDGET_TYPE_CUSTOM_FIELDS)?.customFieldValues;
     },
+    showWorkItemStatus() {
+      return this.glFeatures.workItemStatusFeatureFlag && this.workItemStatus;
+    },
   },
   methods: {
     isWidgetPresent(type, workItem = this.workItem) {
@@ -247,7 +237,7 @@ export default {
 <template>
   <div class="work-item-attributes-wrapper work-item-sidebar-container">
     <work-item-status
-      v-if="workItemStatus"
+      v-if="showWorkItemStatus"
       class="work-item-attributes-item"
       :can-update="canUpdateMetadata"
       :work-item-id="workItem.id"
@@ -289,7 +279,7 @@ export default {
     <work-item-parent
       v-if="showParent"
       class="work-item-attributes-item"
-      :can-update="canUpdateParent"
+      :can-update="canUpdateMetadata"
       :full-path="fullPath"
       :work-item-id="workItem.id"
       :work-item-type="workItemType"

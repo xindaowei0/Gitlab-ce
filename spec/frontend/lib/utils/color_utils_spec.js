@@ -3,7 +3,6 @@ import {
   validateHexColor,
   darkModeEnabled,
   getAdaptiveStatusColor,
-  gradientStyle,
 } from '~/lib/utils/color_utils';
 import { getSystemColorScheme } from '~/lib/utils/css_utils';
 
@@ -83,19 +82,6 @@ describe('Color utils', () => {
 
       colors.forEach((color) => {
         expect(getAdaptiveStatusColor(color)).toBe(color);
-      });
-    });
-  });
-
-  describe('gradientStyle', () => {
-    it.each`
-      color
-      ${'#0066cc'}
-      ${'rgba(255, 0, 0, 0.5)'}
-      ${'var(--gl-brand-color)'}
-    `('returns a radial gradient style for $color', ({ color }) => {
-      expect(gradientStyle(color)).toEqual({
-        background: `radial-gradient(circle at center, white 20%, ${color} 100%)`,
       });
     });
   });

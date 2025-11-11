@@ -13,6 +13,11 @@ module WorkItems
     self.table_name = 'work_item_types'
 
     include CacheMarkdownField
+    include ReactiveCaching
+
+    self.reactive_cache_work_type = :no_dependency
+    self.reactive_cache_refresh_interval = 10.minutes
+    self.reactive_cache_lifetime = 1.hour
 
     # type name is used in restrictions DB seeder to assure restrictions for
     # default types are pre-filled
@@ -59,11 +64,22 @@ module WorkItems
     has_many :widget_definitions, foreign_key: :work_item_type_id, inverse_of: :work_item_type
     has_many :enabled_widget_definitions, -> { where(disabled: false) }, foreign_key: :work_item_type_id,
       inverse_of: :work_item_type, class_name: 'WorkItems::WidgetDefinition'
+    has_many :child_restrictions, class_name: 'WorkItems::HierarchyRestriction', foreign_key: :parent_type_id,
+      inverse_of: :parent_type
+    has_many :parent_restrictions, class_name: 'WorkItems::HierarchyRestriction', foreign_key: :child_type_id,
+      inverse_of: :child_type
+    has_many :allowed_child_types_by_name, -> { order_by_name_asc },
+      through: :child_restrictions, class_name: 'WorkItems::Type',
+      foreign_key: :child_type_id, source: :child_type
+    has_many :allowed_parent_types_by_name, -> { order_by_name_asc },
+      through: :parent_restrictions, class_name: 'WorkItems::Type',
+      foreign_key: :parent_type_id, source: :parent_type
     has_many :user_preferences,
       class_name: 'WorkItems::UserPreference',
       inverse_of: :work_item_type
 
     before_validation :strip_whitespace
+    after_save :clear_reactive_cache!
 
     # TODO: review validation rules
     # https://gitlab.com/gitlab-org/gitlab/-/issues/336919
@@ -101,8 +117,12 @@ module WorkItems
     end
 
     # method overridden in EE to perform the corresponding checks for the Epic type
-    def self.allowed_group_level_types(_resource_parent)
-      []
+    def self.allowed_group_level_types(resource_parent)
+      if Feature.enabled?(:create_group_level_work_items, resource_parent, type: :wip)
+        base_types.keys.excluding('epic')
+      else
+        []
+      end
     end
 
     # resource_parent is used in EE
@@ -122,19 +142,15 @@ module WorkItems
       widget_classes(resource_parent).include?(::WorkItems::Widgets::TimeTracking)
     end
 
-    def allowed_child_types_by_name
-      child_type_ids = WorkItems::SystemDefined::HierarchyRestriction
-        .where(parent_type_id: id)
-        .map(&:child_type_id)
-
-      WorkItems::Type.where(id: child_type_ids).order_by_name_asc
+    def default_issue?
+      name == WorkItems::Type::TYPE_NAMES[:issue]
     end
 
-    def allowed_parent_types_by_name
-      parent_type_ids = WorkItems::SystemDefined::HierarchyRestriction
-        .where(child_type_id: id)
-        .map(&:parent_type_id)
-      WorkItems::Type.where(id: parent_type_ids).order_by_name_asc
+    def calculate_reactive_cache
+      {
+        allowed_child_types_by_name: allowed_child_types_by_name,
+        allowed_parent_types_by_name: allowed_parent_types_by_name
+      }
     end
 
     def supported_conversion_types(resource_parent, user)
@@ -149,16 +165,20 @@ module WorkItems
       source_widgets.reject { |widget| target_widget_types.include?(widget.widget_type) }
     end
 
-    def allowed_child_types(authorize: false, resource_parent: nil)
-      types = allowed_child_types_by_name
+    def allowed_child_types(cache: false, authorize: false, resource_parent: nil)
+      cached_data = cache ? with_reactive_cache { |query_data| query_data[:allowed_child_types_by_name] } : nil
+
+      types = cached_data || allowed_child_types_by_name
 
       return types unless authorize
 
       authorized_types(types, resource_parent, :child)
     end
 
-    def allowed_parent_types(authorize: false, resource_parent: nil)
-      types = allowed_parent_types_by_name
+    def allowed_parent_types(cache: false, authorize: false, resource_parent: nil)
+      cached_data = cache ? with_reactive_cache { |query_data| query_data[:allowed_parent_types_by_name] } : nil
+
+      types = cached_data || allowed_parent_types_by_name
 
       return types unless authorize
 
@@ -167,13 +187,15 @@ module WorkItems
 
     def descendant_types
       descendant_types = []
-      next_level_child_types = allowed_child_types
+      next_level_child_types = allowed_child_types(cache: true)
 
       loop do
         descendant_types += next_level_child_types
 
         # We remove types that we've already seen to avoid circular dependencies
-        next_level_child_types = next_level_child_types.flat_map(&:allowed_child_types) - descendant_types
+        next_level_child_types = next_level_child_types.flat_map do |type|
+          type.allowed_child_types(cache: true)
+        end - descendant_types
 
         break if next_level_child_types.empty?
       end

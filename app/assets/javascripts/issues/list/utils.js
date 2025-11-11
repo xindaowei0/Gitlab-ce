@@ -1,5 +1,5 @@
 import produce from 'immer';
-import { TYPENAME_ITERATIONS_CADENCE, TYPENAME_WORK_ITEM } from '~/graphql_shared/constants';
+import { TYPENAME_ITERATIONS_CADENCE } from '~/graphql_shared/constants';
 import { getIdFromGraphQLId, convertToGraphQLId } from '~/graphql_shared/utils';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
@@ -24,7 +24,6 @@ import {
   TOKEN_TYPE_EPIC,
   TOKEN_TYPE_WEIGHT,
   TOKEN_TYPE_STATE,
-  TOKEN_TYPE_PARENT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import { DEFAULT_PAGE_SIZE } from '~/vue_shared/issuable/list/constants';
 import {
@@ -33,7 +32,6 @@ import {
   WIDGET_TYPE_AWARD_EMOJI,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_LABELS,
-  WIDGET_TYPE_TIME_TRACKING,
   WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_TASK,
@@ -55,8 +53,6 @@ import {
   filtersMap,
   HEALTH_STATUS_ASC,
   HEALTH_STATUS_DESC,
-  STATUS_ASC,
-  STATUS_DESC,
   LABEL_PRIORITY_ASC,
   LABEL_PRIORITY_DESC,
   MILESTONE_DUE_ASC,
@@ -133,7 +129,6 @@ export const getSortOptions = ({
   hasBlockedIssuesFeature,
   hasIssuableHealthStatusFeature,
   hasIssueWeightsFeature,
-  hasStatusFeature,
   hasPriority = true,
   hasMilestoneDueDate = true,
   hasDueDate = true,
@@ -256,17 +251,6 @@ export const getSortOptions = ({
     });
   }
 
-  if (hasStatusFeature) {
-    sortOptions.push({
-      id: sortOptions.length + 1,
-      title: __('Status'),
-      sortDirection: {
-        ascending: STATUS_ASC,
-        descending: STATUS_DESC,
-      },
-    });
-  }
-
   if (hasIssueWeightsFeature && hasWeight) {
     sortOptions.push({
       id: sortOptions.length + 1,
@@ -372,10 +356,6 @@ export const isIterationCadenceIdParam = (type, data) => {
   return type === TOKEN_TYPE_ITERATION && data?.includes('&');
 };
 
-export const isParentIdParam = (type) => {
-  return type === TOKEN_TYPE_PARENT;
-};
-
 const getFilterType = ({ type, value: { data, operator } }) => {
   const isUnionedAuthor = type === TOKEN_TYPE_AUTHOR && operator === OPERATOR_OR;
   const isUnionedLabel = type === TOKEN_TYPE_LABEL && operator === OPERATOR_OR;
@@ -462,19 +442,6 @@ export const convertToApiParams = (filterTokens) => {
           ? [obj.get(secondApiField), iterationWildCardId].flat()
           : iterationWildCardId,
       );
-    } else if (isParentIdParam(token.type)) {
-      // Due to complex nature of the hierarchy filters we had to add this block
-      // https://gitlab.com/gitlab-org/gitlab/-/issues/565597
-      if (token.value.operator === OPERATOR_NOT) {
-        obj.set(apiField, [convertToGraphQLId(TYPENAME_WORK_ITEM, data)]);
-      } else {
-        obj.set('hierarchyFilters', {
-          [apiField]: wildcardFilterValues.includes(data)
-            ? data.toUpperCase()
-            : [convertToGraphQLId(TYPENAME_WORK_ITEM, data)],
-          includeDescendantWorkItems: true,
-        });
-      }
     } else {
       obj.set(apiField, obj.has(apiField) ? [obj.get(apiField), data].flat() : data);
     }
@@ -562,12 +529,6 @@ export function mapWorkItemWidgetsToIssuableFields({
         currentWidget[property]
       ) {
         activeItem[property] = { __persist: true, ...currentWidget[property] };
-        return;
-      }
-
-      // handling the case for time tracking
-      if (property === WORK_ITEM_TO_ISSUABLE_MAP[WIDGET_TYPE_TIME_TRACKING]) {
-        activeItem[property] = currentWidget.humanReadableAttributes?.timeEstimate;
         return;
       }
       activeItem[property] = currentWidget[property];
