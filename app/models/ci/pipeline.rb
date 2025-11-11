@@ -829,7 +829,7 @@ module Ci
     end
 
     def cancelable?
-      CANCELABLE_STATUSES.include?(self.status) && internal_pipeline?
+      cancelable_statuses.any? && internal_pipeline?
     end
 
     def auto_canceled?

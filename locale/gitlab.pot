@@ -2540,9 +2540,6 @@ msgstr ""
 msgid "AICatalog|Are you sure you want to remove flow %{name}?"
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to remove flow %{name}? The flow will also be removed from any projects in this group."
-msgstr ""
-
 msgid "AICatalog|Available tools"
 msgstr ""
 
@@ -2678,10 +2675,13 @@ msgstr ""
 msgid "AICatalog|Enable flow in project"
 msgstr ""
 
-msgid "AICatalog|Enable in group"
+msgid "AICatalog|Enable in"
 msgstr ""
 
 msgid "AICatalog|Enable in project"
+msgstr ""
+
+msgid "AICatalog|Enable in project or group"
 msgstr ""
 
 msgid "AICatalog|Explore AI Catalog agents"
@@ -12548,6 +12548,12 @@ msgstr ""
 msgid "CICDAnalytics|All time"
 msgstr ""
 
+msgid "CICDAnalytics|Change failure rate"
+msgstr ""
+
+msgid "CICDAnalytics|Deployment frequency"
+msgstr ""
+
 msgid "CICDAnalytics|Failure rate"
 msgstr ""
 
@@ -12555,6 +12561,9 @@ msgid "CICDAnalytics|Instance runner duration is the total runtime of all jobs t
 msgstr ""
 
 msgid "CICDAnalytics|Instance runner pipeline minute duration by month"
+msgstr ""
+
+msgid "CICDAnalytics|Lead time"
 msgstr ""
 
 msgid "CICDAnalytics|Median duration"
@@ -12590,6 +12599,9 @@ msgid "CICDAnalytics|The percentage of pipelines that failed."
 msgstr ""
 
 msgid "CICDAnalytics|The total number of pipelines that have run in the selected time period."
+msgstr ""
+
+msgid "CICDAnalytics|Time to restore service"
 msgstr ""
 
 msgid "CICDAnalytics|Total pipeline runs"
@@ -52941,9 +52953,6 @@ msgstr ""
 msgid "Project|already in use"
 msgstr ""
 
-msgid "PrometheusService|Monitor application health with Prometheus metrics and dashboards"
-msgstr ""
-
 msgid "Promote"
 msgstr ""
 
@@ -53983,9 +53992,6 @@ msgid "RapidDiffs|Failed to expand lines, please try again."
 msgstr ""
 
 msgid "RapidDiffs|Failed to load changes, please try again."
-msgstr ""
-
-msgid "RapidDiffs|Failed to load discussions. Try to reload the page."
 msgstr ""
 
 msgid "RapidDiffs|File browser"
@@ -58248,9 +58254,6 @@ msgstr ""
 msgid "Search branches and tags"
 msgstr ""
 
-msgid "Search branches and tags (min. 3 characters)"
-msgstr ""
-
 msgid "Search branches, tags, and commits"
 msgstr ""
 
@@ -61886,13 +61889,7 @@ msgstr ""
 msgid "SecurityTrackedRefs|Are you sure you want to remove tracking from this %{refType}?"
 msgstr ""
 
-msgid "SecurityTrackedRefs|Could not fetch available refs. Please try again later."
-msgstr ""
-
 msgid "SecurityTrackedRefs|Could not remove tracked ref. Please refresh the page, or try again later."
-msgstr ""
-
-msgid "SecurityTrackedRefs|Could not search refs. Please try again later."
 msgstr ""
 
 msgid "SecurityTrackedRefs|Currently tracked refs"
@@ -61903,12 +61900,6 @@ msgid_plural "SecurityTrackedRefs|If you do not archive associated vulnerabiliti
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "SecurityTrackedRefs|Most recently updated"
-msgstr ""
-
-msgid "SecurityTrackedRefs|No refs available"
-msgstr ""
-
 msgid "SecurityTrackedRefs|Remove ref tracking"
 msgstr ""
 
@@ -61918,13 +61909,13 @@ msgstr ""
 msgid "SecurityTrackedRefs|Remove tracking for %{refType}"
 msgstr ""
 
-msgid "SecurityTrackedRefs|Search results for \"%{searchTerm}\""
+msgid "SecurityTrackedRefs|Search branches and tags"
 msgstr ""
 
 msgid "SecurityTrackedRefs|The default ref cannot be removed from being tracked"
 msgstr ""
 
-msgid "SecurityTrackedRefs|There are no refs available to track."
+msgid "SecurityTrackedRefs|Track new ref"
 msgstr ""
 
 msgid "SecurityTrackedRefs|Track new ref(s)"
