@@ -5,9 +5,6 @@ require 'spec_helper'
 RSpec.describe 'Protected Branches', :js, feature_category: :source_code_management,
   quarantine: {
     issue: [
-      'https://gitlab.com/gitlab-org/gitlab/-/issues/569151',
-      'https://gitlab.com/gitlab-org/gitlab/-/issues/568869',
-      'https://gitlab.com/gitlab-org/gitlab/-/issues/568866',
       'https://gitlab.com/gitlab-org/gitlab/-/issues/564954',
       'https://gitlab.com/gitlab-org/gitlab/-/issues/564962',
       'https://gitlab.com/gitlab-org/gitlab/-/issues/564961',
@@ -19,8 +16,7 @@ RSpec.describe 'Protected Branches', :js, feature_category: :source_code_managem
       'https://gitlab.com/gitlab-org/gitlab/-/issues/500044',
       'https://gitlab.com/gitlab-org/gitlab/-/issues/500043',
       'https://gitlab.com/gitlab-org/gitlab/-/issues/500042',
-      'https://gitlab.com/gitlab-org/gitlab/-/issues/500041',
-      'https://gitlab.com/gitlab-org/gitlab/-/issues/499969'
+      'https://gitlab.com/gitlab-org/gitlab/-/issues/500041'
     ]
   } do
   include ProtectedBranchHelpers
