@@ -1,3 +1,3 @@
-import { initGenerateFineGrainedTokenApp } from '~/access_tokens';
+import { initGenerateFineGrainedTokenApp } from '~/personal_access_tokens';
 
 initGenerateFineGrainedTokenApp();
