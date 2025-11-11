@@ -62,6 +62,10 @@ module ShardingKeySpecHelpers
             # https://gitlab.com/gitlab-org/gitlab/-/issues/558353
             when %w[labels group_id organization_id project_id]
               "\\ACHECK \\(\\(num_nonnulls\\(#{column_names.sort.join(', ')}\\) = 1\\)\\) NOT VALID\\Z"
+            when %w[notes namespace_id organization_id project_id]
+              # TODO: Remove once we enforce correct NULL constraint
+              # https://gitlab.com/gitlab-org/gitlab/-/issues/569520
+              "\\ACHECK \\(\\(num_nonnulls\\(#{column_names.sort.join(', ')}\\) >= 1\\)\\)\\Z"
             end
 
     # Match "> N", ">= N" (where N >= 1), or "= N" (where N >= 1)
