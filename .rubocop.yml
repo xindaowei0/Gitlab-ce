@@ -646,6 +646,26 @@ Gitlab/RSpec/MisplacedEeSpecFile:
     - 'ee/spec/**/ee/**/*_spec.rb'
     - 'ee/spec/lib/remote_development/**/*_spec.rb'
 
+# Detects CE specs testing EE-only classes
+Gitlab/RSpec/MisplacedEeSpecFileInCe:
+  Enabled: true
+  Include:
+    - 'spec/lib/**/*_spec.rb'
+    - 'spec/components/**/*_spec.rb'
+    - 'spec/controllers/**/*_spec.rb'
+    - 'spec/experiments/**/*_spec.rb'
+    - 'spec/finders/**/*_spec.rb'
+    - 'spec/graphql/**/*_spec.rb'
+    - 'spec/helpers/**/*_spec.rb'
+    - 'spec/mailers/**/*_spec.rb'
+    - 'spec/models/**/*_spec.rb'
+    - 'spec/policies/**/*_spec.rb'
+    - 'spec/presenters/**/*_spec.rb'
+    - 'spec/serializers/**/*_spec.rb'
+    - 'spec/services/**/*_spec.rb'
+    - 'spec/validators/**/*_spec.rb'
+    - 'spec/workers/**/*_spec.rb'
+
 RSpec/DuplicateSpecLocation:
   Enabled: true
 
