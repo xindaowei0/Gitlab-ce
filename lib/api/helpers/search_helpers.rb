@@ -29,6 +29,11 @@ module API
       def self.gitlab_search_mcp_params
         search_param_keys + [:id]
       end
+
+      # No-op method for CE - EE will override this to apply context exclusion
+      def filter_search_results_for_mcp(results, _scope, _project)
+        results
+      end
     end
   end
 end
