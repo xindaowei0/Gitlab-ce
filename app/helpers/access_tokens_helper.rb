@@ -72,6 +72,12 @@ module AccessTokensHelper
     }
   end
 
+  def max_token_lifetime
+    return unless Gitlab::CurrentSettings.require_personal_access_token_expiry?
+
+    ::PersonalAccessToken.max_expiration_lifetime_in_days
+  end
+
   private
 
   def max_date_allowed

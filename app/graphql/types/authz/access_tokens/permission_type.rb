@@ -7,27 +7,27 @@ module Types
       class PermissionType < BaseObject
         graphql_name 'AccessTokenPermission'
 
-        description 'Permission that belongs to a granular scope.'
+        description 'A permission added to a fine-grained access token'
 
         field :name,
           GraphQL::Types::String,
           null: false,
-          description: 'Name of the permission.'
+          description: 'Permission name.'
 
         field :description,
           GraphQL::Types::String,
           null: false,
-          description: 'Description of the permission.'
+          description: 'Permission description.'
 
         field :action,
           GraphQL::Types::String,
           null: false,
-          description: 'Action of the permission.'
+          description: 'Permission action.'
 
         field :resource,
           GraphQL::Types::String,
           null: false,
-          description: 'Resource of the permission.'
+          description: 'Permission resource.'
       end
       # rubocop:enable Graphql/AuthorizeTypes
     end

@@ -3677,6 +3677,9 @@ msgstr ""
 msgid "AccessTokens|Broad-access token"
 msgstr ""
 
+msgid "AccessTokens|By default, tokens expire after 365 days."
+msgstr ""
+
 msgid "AccessTokens|Copy feed token"
 msgstr ""
 
@@ -3803,6 +3806,9 @@ msgid "AccessTokens|Incoming email token"
 msgstr ""
 
 msgid "AccessTokens|Instance token prefix"
+msgstr ""
+
+msgid "AccessTokens|Invalid field"
 msgstr ""
 
 msgid "AccessTokens|It cannot be used to access any other data."
@@ -52951,9 +52957,6 @@ msgid "Projects|You haven't starred any projects yet."
 msgstr ""
 
 msgid "Project|already in use"
-msgstr ""
-
-msgid "PrometheusService|Monitor application health with Prometheus metrics and dashboards"
 msgstr ""
 
 msgid "Promote"
