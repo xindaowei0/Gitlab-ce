@@ -611,7 +611,6 @@ class ProjectPolicy < BasePolicy
     enable :create_merge_request_from
     enable :create_wiki
     enable :push_code
-    enable :resolve_note
     enable :create_container_image
     enable :update_container_image
     enable :destroy_container_image
