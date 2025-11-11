@@ -5,7 +5,7 @@ module Search
     include Search::Filter
     include Gitlab::Utils::StrongMemoize
 
-    ALLOWED_SCOPES = %w[blobs issues merge_requests wiki_blobs commits notes milestones users].freeze
+    LEGACY_ALLOWED_SCOPES = %w[blobs issues merge_requests wiki_blobs commits notes milestones users].freeze
 
     attr_accessor :project, :current_user, :params
 
@@ -27,7 +27,18 @@ module Search
     end
 
     def allowed_scopes
-      ALLOWED_SCOPES
+      if Feature.enabled?(:search_scope_registry, :instance)
+        Search::Scopes.available_for_context(
+          context: :project,
+          search_type: allowed_scopes_search_type
+        )
+      else
+        legacy_allowed_scopes
+      end
+    end
+
+    def search_type
+      'basic'
     end
 
     def scope
@@ -36,10 +47,39 @@ module Search
         scope = params[:scope]
         next scope if allowed_scopes.include?(scope) && search_navigation.tab_enabled_for_project?(scope.to_sym)
 
-        allowed_scopes.find do |s|
-          search_navigation.tab_enabled_for_project?(s.to_sym)
+        # Use centralized default scope logic with automatic fallback
+        if Feature.enabled?(:search_scope_registry, :instance)
+          default = Search::Scopes.default_scope(
+            context: :project,
+            search_type: allowed_scopes_search_type,
+            user: current_user
+          )
+
+          # Check if default is enabled for this project, otherwise find first enabled scope
+          if default && search_navigation.tab_enabled_for_project?(default.to_sym)
+            default
+          else
+            allowed_scopes.find do |s|
+              search_navigation.tab_enabled_for_project?(s.to_sym)
+            end
+          end
+        else
+          # Legacy fallback
+          allowed_scopes.find do |s|
+            search_navigation.tab_enabled_for_project?(s.to_sym)
+          end
         end
       end
+    end
+
+    private
+
+    def legacy_allowed_scopes
+      LEGACY_ALLOWED_SCOPES
+    end
+
+    def allowed_scopes_search_type
+      :basic
     end
   end
 end

@@ -149,24 +149,24 @@ export default {
     hasStarData() {
       return Number.isInteger(this.project.starCount);
     },
-    starCountWithMetricPrefix() {
+    starCount() {
       return this.hasStarData ? numberToMetricPrefix(this.project.starCount) : undefined;
     },
-    openMergeRequestsCountWithMetricPrefix() {
+    openMergeRequestsCount() {
       if (!this.isMergeRequestsEnabled) {
         return null;
       }
 
       return numberToMetricPrefix(this.project.openMergeRequestsCount);
     },
-    forksCountWithMetricPrefix() {
+    forksCount() {
       if (!this.isForkingEnabled) {
         return null;
       }
 
       return numberToMetricPrefix(this.project.forksCount);
     },
-    openIssuesCountWithMetricPrefix() {
+    openIssuesCount() {
       if (!this.isIssuesEnabled) {
         return null;
       }
@@ -183,51 +183,43 @@ export default {
       return `projects-list-item-${this.project.id}`;
     },
     starA11yText() {
-      if (!this.hasStarData) return '';
-
       return sprintf(
         n__(
           '%{project} has %{number} star',
           '%{project} has %{number} stars',
           this.project.starCount,
         ),
-        { project: this.project.avatarLabel, number: this.starCountWithMetricPrefix },
+        { project: this.project.avatarLabel, number: this.starCount },
       );
     },
     forkA11yText() {
-      if (!this.isForkingEnabled) return '';
-
       return sprintf(
         n__(
           '%{project} has %{number} fork',
           '%{project} has %{number} forks',
           this.project.forksCount,
         ),
-        { project: this.project.avatarLabel, number: this.forksCountWithMetricPrefix },
+        { project: this.project.avatarLabel, number: this.forksCount },
       );
     },
     mrA11yText() {
-      if (!this.isMergeRequestsEnabled) return '';
-
       return sprintf(
         n__(
           '%{project} has %{number} open merge request',
           '%{project} has %{number} open merge requests',
           this.project.openMergeRequestsCount,
         ),
-        { project: this.project.avatarLabel, number: this.openMergeRequestsCountWithMetricPrefix },
+        { project: this.project.avatarLabel, number: this.openMergeRequestsCount },
       );
     },
     openIssueA11yText() {
-      if (!this.isIssuesEnabled) return '';
-
       return sprintf(
         n__(
           '%{project} has %{number} open issue',
           '%{project} has %{number} open issues',
           this.project.openIssuesCount,
         ),
-        { project: this.project.avatarLabel, number: this.openIssuesCountWithMetricPrefix },
+        { project: this.project.avatarLabel, number: this.openIssuesCount },
       );
     },
   },
@@ -292,7 +284,7 @@ export default {
         :tooltip-text="$options.i18n.stars"
         :a11y-text="starA11yText"
         icon-name="star-o"
-        :stat="starCountWithMetricPrefix"
+        :stat="starCount"
         data-testid="stars-btn"
         @hover="$emit('hover-stat', 'stars-count')"
         @click="$emit('click-stat', 'stars-count')"
@@ -303,7 +295,7 @@ export default {
         :tooltip-text="$options.i18n.forks"
         :a11y-text="forkA11yText"
         icon-name="fork"
-        :stat="forksCountWithMetricPrefix"
+        :stat="forksCount"
         data-testid="forks-btn"
         @hover="$emit('hover-stat', 'forks-count')"
         @click="$emit('click-stat', 'forks-count')"
@@ -314,7 +306,7 @@ export default {
         :tooltip-text="$options.i18n.mergeRequests"
         :a11y-text="mrA11yText"
         icon-name="merge-request"
-        :stat="openMergeRequestsCountWithMetricPrefix"
+        :stat="openMergeRequestsCount"
         data-testid="mrs-btn"
         @hover="$emit('hover-stat', 'mrs-count')"
         @click="$emit('click-stat', 'mrs-count')"
@@ -325,7 +317,7 @@ export default {
         :tooltip-text="$options.i18n.issues"
         :a11y-text="openIssueA11yText"
         icon-name="issues"
-        :stat="openIssuesCountWithMetricPrefix"
+        :stat="openIssuesCount"
         data-testid="issues-btn"
         @hover="$emit('hover-stat', 'issues-count')"
         @click="$emit('click-stat', 'issues-count')"
@@ -333,7 +325,14 @@ export default {
     </template>
 
     <template v-if="hasActions" #actions>
-      <project-list-item-actions :project="project" @refetch="$emit('refetch')" />
+      <project-list-item-actions
+        :project="project"
+        :open-merge-requests-count="openMergeRequestsCount"
+        :open-issues-count="openIssuesCount"
+        :forks-count="forksCount"
+        :star-count="starCount"
+        @refetch="$emit('refetch')"
+      />
     </template>
   </list-item>
 </template>

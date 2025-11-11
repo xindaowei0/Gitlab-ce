@@ -82,10 +82,6 @@ module QA
           click_element(option_name)
         end
 
-        def go_to_merge_request_dashboard
-          click_element('merge-requests-shortcut-button')
-        end
-
         def go_to_todos
           click_element('todos-shortcut-button')
         end
@@ -110,24 +106,12 @@ module QA
           click_element 'user-avatar-content' if has_element?('user-profile-link', wait: 0)
         end
 
-        def dismiss_welcome_modal_if_present
-          return unless has_element?('#dap_welcome_modal___BV_modal_footer_', wait: 1)
-
-          click_button 'Get started'
-          within(find('#dap_welcome_modal___BV_modal_content_')) { click_element('close-icon') }
-          wait_until(reload: false) do
-            !has_css?('#dap_welcome_modal___BV_modal_footer_')
-          end
-        end
-
         def enable_project_studio
-          dismiss_welcome_modal_if_present
           click_element 'user-avatar-content'
 
           if find_element('toggle-project-studio-link').find('button[role="switch"]')['aria-checked'] == 'false'
             QA::Runtime::Logger.info("Enabling Project Studio UI")
             click_element 'toggle-project-studio-link'
-            dismiss_welcome_modal_if_present
             expand_sidebar_if_collapsed
           else
             QA::Runtime::Logger.info("Project Studio UI already enabled!")

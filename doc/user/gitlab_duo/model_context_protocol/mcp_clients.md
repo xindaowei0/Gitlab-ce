@@ -9,7 +9,6 @@ title: GitLab MCP clients
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
 
@@ -32,13 +31,6 @@ title: GitLab MCP clients
 The Model Context Protocol (MCP) provides a standardized way for GitLab Duo features
 to securely connect to different external data sources and tools.
 
-MCP is supported in:
-
-- Visual Studio Code (VS Code) and VSCodium
-- JetBrains IDEs
-
-The same MCP configuration file works across all supported IDEs.
-
 The following features can act as MCP clients and connect to external tools from MCP servers:
 
 - [GitLab Duo Chat (Agentic)](../../../user/gitlab_duo_chat/agentic_chat.md)
@@ -58,26 +50,18 @@ For a click-through demo, see [Duo Agent Platform - MCP integration](https://git
 
 Before using a GitLab Duo feature with MCP, you must:
 
-- Meet [the prerequisites for the GitLab Duo Agent Platform](../../duo_agent_platform/_index.md#prerequisites).
-
-In addition, for VS Code:
-
 - Install [VSCodium](https://vscodium.com/) or [Visual Studio Code](https://code.visualstudio.com/download) (VS Code).
 - Set up the GitLab Workflow extension from the [Open VSX Registry](https://open-vsx.org/extension/GitLab/gitlab-workflow)
   or the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow).
   - MCP support requires version 6.28.2 and later.
   - Workspace and user configuration features require version 6.35.6 and later.
-
-For JetBrains IDEs:
-
-- Install a JetBrains IDE.
-- Install and set up the [GitLab Duo plugin for JetBrains IDEs](../../../editor_extensions/jetbrains_ide/setup.md).
+- Meet [the prerequisites for the GitLab Duo Agent Platform](../../duo_agent_platform/_index.md#prerequisites).
 
 ## Turn on MCP for your group
 
 To turn MCP on or off for your group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Change configuration**.
 1. Under **Model Context Protocol**, select or clear the
@@ -125,7 +109,7 @@ To set up user configuration:
 1. Save the file.
 1. Restart your IDE.
 
-For JetBrains IDEs, or to manually create the file in VS Code, use this location:
+Alternatively, manually create the file in this location:
 
 - Windows: `C:\Users\<username>\AppData\Roaming\GitLab\duo\mcp.json`
 - All other operating systems: `~/.gitlab/duo/mcp.json`
@@ -254,9 +238,6 @@ you must review that tool unless you've approved it for the entire session:
 
    - For Chat, if you deny the tool, the **Provide Rejection Reason** dialog appears.
      Enter a rejection reason, then select **Submit Rejection**.
-
-     Chat might take action based on the reason you provide, such as
-     suggesting a new approach, or creating an issue.
 
 ## Related topics
 

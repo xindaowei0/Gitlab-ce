@@ -200,7 +200,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         personal_access_token_prefix: 'glpat-',
         plantuml_enabled: false,
         project_api_limit: 400,
-        project_members_api_limit: 60,
         project_download_export_limit: 1,
         project_export_enabled: true,
         project_export_limit: 6,
@@ -809,6 +808,34 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         expect(setting).not_to be_valid
         expect(setting.errors[:default_search_scope]).to be_present
         expect(setting.errors[:default_search_scope].first).to include('invalid scope selected')
+      end
+    end
+
+    describe '#global_search_default_scope' do
+      it 'returns nil when set to "system default"' do
+        setting.default_search_scope = 'system default'
+
+        expect(setting.global_search_default_scope).to be_nil
+      end
+
+      it 'returns nil when blank' do
+        setting.default_search_scope = ''
+
+        expect(setting.global_search_default_scope).to be_nil
+      end
+
+      it 'returns the configured scope when set to a specific value' do
+        setting.default_search_scope = 'issues'
+
+        expect(setting.global_search_default_scope).to eq('issues')
+      end
+
+      it 'returns the configured scope for all valid scopes' do
+        %w[projects issues merge_requests blobs users].each do |scope|
+          setting.default_search_scope = scope
+
+          expect(setting.global_search_default_scope).to eq(scope)
+        end
       end
     end
 

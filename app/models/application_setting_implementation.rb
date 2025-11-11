@@ -164,7 +164,7 @@ module ApplicationSettingImplementation
         password_authentication_enabled_for_git: true,
         password_authentication_enabled_for_web: Settings.gitlab['signin_enabled'],
         performance_bar_allowed_group_id: nil,
-        personal_access_token_prefix: PersonalAccessToken::PERSONAL_TOKEN_PREFIX,
+        personal_access_token_prefix: 'glpat-',
         instance_token_prefix: '',
         plantuml_enabled: false,
         plantuml_url: nil,
@@ -320,7 +320,6 @@ module ApplicationSettingImplementation
         group_projects_api_limit: 600,
         group_shared_groups_api_limit: 60,
         groups_api_limit: 200,
-        project_members_api_limit: 60,
         create_organization_api_limit: 10,
         project_api_limit: 400,
         project_invited_groups_api_limit: 60,
@@ -504,6 +503,15 @@ module ApplicationSettingImplementation
 
   def search_rate_limit_allowlist_raw=(values)
     self.search_rate_limit_allowlist = strings_to_array(values).map(&:downcase)
+  end
+
+  # Returns the effective default search scope
+  # Returns nil if set to 'system default' or blank, which triggers automatic fallback in Search::Scopes
+  def global_search_default_scope
+    scope = default_search_scope
+    return if scope.blank? || scope == 'system default'
+
+    scope
   end
 
   def asset_proxy_whitelist=(values)

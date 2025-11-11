@@ -60,9 +60,6 @@ RSpec.shared_examples 'User views a wiki page' do
 
     it 'shows an old version of a page', :js do
       expect(page).to have_current_path(%r{one/two/three-test})
-
-      click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
-
       expect(find('.wiki-pages')).to have_content('three')
 
       first(:link, text: 'three').click
@@ -117,6 +114,7 @@ RSpec.shared_examples 'User views a wiki page' do
 
     it 'shows the page doesn\'t exist if file does not exist' do
       expect(page).to have_link('image', href: "#{wiki.wiki_base_path}/#{path}")
+
       click_on('image')
 
       expect(page).to have_current_path(%r{wikis/#{path}})

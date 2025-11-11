@@ -26,9 +26,6 @@ This file is where you define the CI/CD jobs that make up your pipeline.
 When you are editing your `.gitlab-ci.yml` file, you can validate it with the
 [CI Lint](lint.md) tool.
 
-GitLab CI/CD configuration uses YAML formatting, so the order of keywords is not important
-unless otherwise specified.
-
 Use [CI/CD expressions](expressions.md) for more dynamic pipeline configuration options.
 
 <!--
@@ -114,17 +111,15 @@ or import additional pipeline configuration.
 {{< /history >}}
 
 You can set global defaults for some keywords. Each default keyword is copied to every job
-that doesn't already have it defined.
-
-Default configuration does not merge with job configuration. If the job already has a keyword defined,
-the job keyword takes precedence and the default configuration for that keyword is not used.
+that doesn't already have it defined. If the job already has a keyword defined, that default
+is not used.
 
 **Keyword type**: Global keyword.
 
 **Supported values**: These keywords can have custom defaults:
 
 - [`after_script`](#after_script)
-- [`artifacts`](#artifacts)
+- [`artifacts`](#artifacts), though due to [issue 404563](https://gitlab.com/gitlab-org/gitlab/-/issues/404563), the nested keyword `artifacts:expire_in` has no effect.
 - [`before_script`](#before_script)
 - [`cache`](#cache)
 - [`hooks`](#hooks)
@@ -1210,70 +1205,6 @@ title: The pipeline configuration would follow...
 
 ---
 
-##### `spec:component`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438275) in GitLab 18.6 as a [beta](../../policy/development_stages_support.md#beta) [with a flag](../../administration/feature_flags/_index.md) named `ci_component_context_interpolation`. Enabled by default.
-
-{{< /history >}}
-
-Use `spec:component` to define which component context data is available for interpolation
-in a [CI/CD component](../components/_index.md).
-
-Component context provides metadata about the component itself, such as its name, version,
-and the commit SHA. This allows component templates to reference their own metadata dynamically.
-
-Use the interpolation format `$[[ component.field-name ]]` to reference component context
-values in the component template.
-
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
-in a header section.
-
-**Supported values**: An array of strings. Each string must be one of:
-
-- `name`: The component name as specified in the component path.
-- `sha`: The commit SHA of the component.
-- `version`: The resolved semantic version from the catalog resource. Returns `null` if:
-  - The component is not a catalog resource.
-  - The reference is a branch name or commit SHA (not a released version).
-- `reference`: The original reference specified after `@` in the component path.
-  For example, `1.0`, `~latest`, a branch name, or a commit SHA.
-
-**Example of `spec:component`**:
-
-```yaml
-spec:
-  component: [name, version, reference]
-  inputs:
-    image_tag:
-      default: latest
----
-
-build-image:
-  image: registry.example.com/$[[ component.name ]]:$[[ component.version ]]
-  script:
-    - echo "Building with component version $[[ component.version ]]"
-    - echo "Component reference: $[[ component.reference ]]"
-```
-
-**Additional details**:
-
-- The `version` field resolves to the actual semantic version when using:
-  - A full version like `@1.0.0` (returns `1.0.0`)
-  - A partial version like `@1.0` (returns the latest matching version, for example `1.0.2`)
-  - `@~latest` (returns the latest version)
-- The `reference` field always returns the exact value specified after `@`:
-  - `@1.0` returns `1.0` (while `version` might return `1.0.2`)
-  - `@~latest` returns `~latest` (while `version` returns the actual version number)
-  - `@abc123` returns `abc123` (while `version` returns `null`)
-
-**Related topics**:
-
-- [Use component context in components](../components/_index.md#use-component-context-in-components).
-
----
-
 ## Job keywords
 
 The following topics explain how to use keywords to configure CI/CD pipelines.
@@ -1293,10 +1224,6 @@ Use `after_script` to define an array of commands to run last, after a job's `be
 
 - The job is canceled while the `before_script` or `script` sections are still running.
 - The job fails with failure type of `script_failure`, but not [other failure types](#retrywhen).
-
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:after_script`](#default) defined, and the job also has `after_script`,
-the job configuration takes precedence and the default configuration is not used.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -1519,10 +1446,6 @@ artifacts from the jobs defined in the `needs` configuration.
 
 Job artifacts are only collected for successful jobs by default, and
 artifacts are restored after [caches](#cache).
-
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:artifacts`](#default) defined, and the job also has `artifacts`,
-the job configuration takes precedence and the default configuration is not used.
 
 [Read more about artifacts](../jobs/job_artifacts.md).
 
@@ -1953,9 +1876,6 @@ job:
 
 - [Use `before_script` with `default`](script.md#set-a-default-before_script-or-after_script-for-all-jobs)
   to define a default array of commands that should run before the `script` commands in all jobs.
-  - Job configuration and default configuration does not merge together.
-    If the pipeline has [`default:before_script`](#default) defined, and the job also has `before_script`,
-    the job configuration takes precedence and the default configuration is not used.
 - You can [ignore non-zero exit codes](script.md#ignore-non-zero-exit-codes).
 - [Use color codes with `before_script`](script.md#add-color-codes-to-script-output)
   to make job logs easier to review.
@@ -1989,10 +1909,6 @@ for example to override:
 
 - A default cache defined with [`default`](#default).
 - The configuration for a job added with [`include`](#include).
-
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:cache`](#default) defined, and the job also has `cache`,
-the job configuration takes precedence and the default configuration is not used.
 
 For more information about caches, see [Caching in GitLab CI/CD](../caching/_index.md).
 
@@ -2999,10 +2915,6 @@ rubocop:
 Use `hooks` to specify lists of commands to execute on the runner
 at certain stages of job execution, like before retrieving the Git repository.
 
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:hooks`](#default) defined, and the job also has `hooks`,
-the job configuration takes precedence and the default configuration is not used.
-
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
@@ -3106,10 +3018,6 @@ job_with_workload_identity:
 Use `id_tokens` to create [ID tokens](../secrets/id_token_authentication.md) to authenticate with third party services. All
 JWTs created this way support OIDC authentication. The required `aud` sub-keyword is used to configure the `aud` claim for the JWT.
 
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:id_tokens`](#default) defined, and the job also has `id_tokens`,
-the job configuration takes precedence and the default configuration is not used.
-
 **Supported values**:
 
 - Token names with their `aud` claims. `aud` supports:
@@ -3147,10 +3055,6 @@ job_with_id_tokens:
 ### `image`
 
 Use `image` to specify a Docker image that the job runs in.
-
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:image`](#default) defined, and the job also has `image`,
-the job configuration takes precedence and the default configuration is not used.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -5807,10 +5711,6 @@ job:
 Use `services` to specify any additional Docker images that your scripts require to run successfully. The [`services` image](../services/_index.md) is linked
 to the image specified in the [`image`](#image) keyword.
 
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:services`](#default) defined, and the job also has `services`,
-the job configuration takes precedence and the default configuration is not used.
-
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
@@ -6144,10 +6044,6 @@ available for the project.
 When you register a runner, you can specify the runner's tags, for
 example `ruby`, `postgres`, or `development`. To pick up and run a job, a runner must
 be assigned every tag listed in the job.
-
-Job configuration and default configuration does not merge together.
-If the pipeline has [`default:tags`](#default) defined, and the job also has `tags`,
-the job configuration takes precedence and the default configuration is not used.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).

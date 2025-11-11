@@ -5,27 +5,26 @@ module Gitlab
     class Generator
       attr_reader :tag_registry
 
-      def initialize(options = {})
-        @api_classes = Array(options[:api_classes])
-        @entity_classes = Array(options[:entity_classes])
+      def initialize(api_classes, options = {})
+        @api_classes = api_classes
+        @options = options
         @schema_registry = SchemaRegistry.new
         @tag_registry = TagRegistry.new
       end
 
       def generate
         initialize_tags
-        register_explicit_entities
-        register_entities_from_routes
 
+        # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/572530
         {
           openapi: '3.0.0',
           info: Gitlab::GrapeOpenapi.configuration.info.to_h,
           tags: tag_registry.tags,
           servers: Gitlab::GrapeOpenapi.configuration.servers.map(&:to_h),
+
           paths: paths,
           components: {
-            securitySchemes: security_schemes,
-            schemas: schemas
+            securitySchemes: security_schemes
           },
           security: security_schemes.keys.map { |s| { s => [] } }
         }
@@ -43,32 +42,9 @@ module Gitlab
         end
       end
 
-      def register_explicit_entities
-        @entity_classes.each do |entity_class|
-          Converters::EntityConverter.register(entity_class, @schema_registry)
-        end
-      end
-
-      def register_entities_from_routes
-        all_routes = @api_classes.flat_map(&:routes)
-
-        all_routes.each do |route|
-          entity = route.options[:entity]
-          next unless entity
-
-          Converters::EntityConverter.register(entity, @schema_registry)
-        end
-      end
-
       def paths
         all_routes = @api_classes.flat_map(&:routes)
-        Converters::PathConverter.convert(all_routes, @schema_registry)
-      end
-
-      private
-
-      def schemas
-        @schema_registry.schemas.transform_values(&:to_h)
+        Converters::PathConverter.convert(all_routes)
       end
     end
   end

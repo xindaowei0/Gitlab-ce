@@ -1247,11 +1247,8 @@ module Ci
     #
     # Support for two-phase runner job acceptance acknowledgement
     #
-    def runner_ack_wait_status
-      return :not_waiting unless pending? && runner_id.present?
-      return :waiting if runner_manager_id_waiting_for_ack.present?
-
-      :wait_expired
+    def waiting_for_runner_ack?
+      pending? && runner_id.present? && runner_manager_id_waiting_for_ack.present?
     end
 
     protected
@@ -1403,8 +1400,12 @@ module Ci
       )
     end
 
+    def partition_id_prefix_in_16_bit_encode
+      "#{partition_id.to_s(16)}_"
+    end
+
     def prefix_and_partition_for_token
-      ::Ci::Builds::TokenPrefix.encode(self)
+      TOKEN_PREFIX + partition_id_prefix_in_16_bit_encode
     end
 
     def runner_ack_queue

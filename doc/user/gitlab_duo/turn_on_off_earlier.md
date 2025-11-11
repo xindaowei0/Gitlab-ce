@@ -45,7 +45,7 @@ for a group, including its subgroups and projects.
 
 Prerequisites:
 
-- You must have the Owner role for the group.
+- You must have the Owner or Maintainer role for the group.
 
 To turn GitLab Duo on or off for a group or subgroup:
 
@@ -76,7 +76,7 @@ In GitLab 17.7:
 
 Prerequisites:
 
-- You must have the Owner role for the group.
+- You must have the Owner or Maintainer role for the group.
 
 To turn GitLab Duo on or off for a top-level group:
 
@@ -105,7 +105,7 @@ In GitLab 17.4 to 17.6:
 
 Prerequisites:
 
-- You must have the Owner role for the group.
+- You must have the Owner or Maintainer role for the group.
 
 To turn GitLab Duo on or off for a top-level group:
 
@@ -124,7 +124,7 @@ and its subgroups and projects.
 
 Prerequisites:
 
-- You must have the Owner role for the group.
+- You must have the Owner or Maintainer role for the group.
 
 To turn GitLab Duo on or off for a group or subgroup:
 
@@ -198,7 +198,7 @@ Prerequisites:
 
 To turn GitLab Duo on or off for an instance:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **GitLab Duo**.
 1. Select **Change configuration**.
 1. Choose an option.
@@ -216,7 +216,7 @@ Prerequisites:
 
 To turn GitLab Duo on or off for an instance:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo features**.
 1. Choose an option.
@@ -234,7 +234,7 @@ Prerequisites:
 
 To turn GitLab Duo on or off for an instance:
 
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **AI-powered features**.
 1. Select or clear the **Use Duo features** checkbox.

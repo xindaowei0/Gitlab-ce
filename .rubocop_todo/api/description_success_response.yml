@@ -1,4 +1,3 @@
----
 API/DescriptionSuccessResponse:
   Details: grace period
   Exclude:
@@ -16,6 +15,9 @@ API/DescriptionSuccessResponse:
     - 'ee/lib/api/project_google_cloud_integration.rb'
     - 'ee/lib/api/project_security_settings.rb'
     - 'ee/lib/api/protected_environments.rb'
+    - 'ee/lib/api/remote_development/internal/agents/agentw/agent_info.rb'
+    - 'ee/lib/api/remote_development/internal/agents/agentw/authorize_user_access.rb'
+    - 'ee/lib/api/remote_development/internal/agents/agentw/server_config.rb'
     - 'ee/lib/api/sbom/occurrences.rb'
     - 'ee/lib/api/scim/group_scim.rb'
     - 'ee/lib/api/virtual_registries/cleanup/policies.rb'
@@ -60,6 +62,7 @@ API/DescriptionSuccessResponse:
     - 'lib/api/releases.rb'
     - 'lib/api/rpm_project_packages.rb'
     - 'lib/api/rubygem_packages.rb'
+    - 'lib/api/search.rb'
     - 'lib/api/snippets.rb'
     - 'lib/api/supply_chain/attestations.rb'
     - 'lib/api/topics.rb'

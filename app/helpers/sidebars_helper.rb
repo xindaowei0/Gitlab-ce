@@ -52,7 +52,7 @@ module SidebarsHelper
   def super_sidebar_logged_out_context(panel:, panel_type:)
     sidebar_context = super_sidebar_shared_context(panel: panel, panel_type: panel_type)
 
-    return sidebar_context unless project_studio_enabled?
+    return sidebar_context unless Users::ProjectStudio.new(current_user).enabled?
 
     sidebar_context.merge({
       sign_in_visible: header_link?(:sign_in).to_s,
@@ -112,8 +112,7 @@ module SidebarsHelper
       stop_impersonation_path: admin_impersonation_path,
       shortcut_links: shortcut_links(user: user, project: project),
       track_visits_path: track_namespace_visits_path,
-      work_items: work_items_modal_data(group, project),
-      has_multiple_organizations: user.has_multiple_organizations?
+      work_items: work_items_modal_data(group, project)
     })
   end
 
@@ -147,7 +146,7 @@ module SidebarsHelper
         can_admin_label: can?(current_user, :admin_label, project).to_s,
         has_issue_weights_feature: project.licensed_feature_available?(:issue_weights).to_s,
         has_iterations_feature: project.licensed_feature_available?(:iterations).to_s,
-        work_item_planning_view_enabled: project.work_items_consolidated_list_enabled?(current_user).to_s
+        work_item_planning_view_enabled: project.work_items_consolidated_list_enabled?.to_s
       }
     end
 
@@ -160,7 +159,7 @@ module SidebarsHelper
       labels_manage_path: group_labels_path(group),
       can_admin_label: can?(current_user, :admin_label, group).to_s,
       has_issue_weights_feature: group.licensed_feature_available?(:issue_weights).to_s,
-      work_item_planning_view_enabled: group.work_items_consolidated_list_enabled?(current_user).to_s
+      work_item_planning_view_enabled: group.work_items_consolidated_list_enabled?.to_s
     }
   end
 

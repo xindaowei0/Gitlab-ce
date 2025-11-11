@@ -237,6 +237,7 @@ create_package
 create_pages
 create_path_lock
 create_pipeline
+create_pipeline_schedule
 create_project
 create_project_secrets
 create_projects
@@ -374,6 +375,7 @@ import_work_items
 invite_group_members
 invite_member
 invite_project_members
+jailbreak
 keep_job_artifacts
 link
 link_forked_project
@@ -416,6 +418,7 @@ owner_access
 pages_multiple_versions
 planner_access
 play_job
+play_pipeline_schedule
 project_bot_access
 promote_to_epic
 provide_status_check_response
@@ -617,7 +620,9 @@ read_pages_content
 read_pages_deployments
 read_parent
 read_path_locks
+read_pipeline
 read_pipeline_metadata
+read_pipeline_schedule
 read_pipeline_schedule_variables
 read_pipeline_variable
 read_pod_logs
@@ -665,6 +670,7 @@ read_scan
 read_secret_push_protection_info
 read_secure_files
 read_security_attribute
+read_security_category
 read_security_configuration
 read_security_inventory
 read_security_orchestration_policies
@@ -825,6 +831,7 @@ update_package
 update_pages
 update_pages_deployments
 update_pipeline
+update_pipeline_schedule
 update_project_member
 update_project_secrets
 update_protected_branch

@@ -184,6 +184,7 @@ Performance/StringIdentifierArgument:
     - 'spec/support/helpers/redis_helpers.rb'
     - 'spec/support/redis.rb'
     - 'spec/support/shared_contexts/requests/api/debian_repository_shared_context.rb'
+    - 'spec/support/shared_examples/banzai/filters/reference_filter_shared_examples.rb'
     - 'spec/support/shared_examples/ci/jwt_shared_examples.rb'
     - 'spec/support/shared_examples/controllers/application_settings_shared_examples.rb'
     - 'spec/support/shared_examples/controllers/githubish_import_controller_shared_examples.rb'

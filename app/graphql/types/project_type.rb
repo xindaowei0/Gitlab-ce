@@ -321,10 +321,6 @@ module Types
       null: true,
       description: 'Group of the project.'
 
-    field :root_group, 'Types::GroupType',
-      null: true,
-      description: 'Top-level group of the project.'
-
     field :namespace, Types::NamespaceType,
       null: true,
       description: 'Namespace of the project.'
@@ -562,6 +558,10 @@ module Types
 
     field :services, Types::Projects::ServiceType.connection_type,
       null: true,
+      deprecated: {
+        reason: 'A `Project.integrations` field is proposed instead in [issue 389904](https://gitlab.com/gitlab-org/gitlab/-/issues/389904)',
+        milestone: '15.9'
+      },
       description: 'Project services.',
       resolver: Resolvers::Projects::ServicesResolver
 

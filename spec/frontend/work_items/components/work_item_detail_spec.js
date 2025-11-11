@@ -166,6 +166,7 @@ describe('WorkItemDetail component', () => {
     handler = successHandler,
     workItemByIdHandler = workItemByIdQueryHandler,
     mutationHandler,
+    workItemsAlphaEnabled = false,
     router = true,
     workspacePermissionsHandler = workspacePermissionsAllowedHandler,
     uploadDesignMutationHandler = uploadSuccessDesignMutationHandler,
@@ -200,14 +201,14 @@ describe('WorkItemDetail component', () => {
         };
       },
       provide: {
+        glFeatures: {
+          workItemsAlpha: workItemsAlphaEnabled,
+        },
         groupPath: 'group',
         hasDesignManagementFeature: true,
         hasLinkedItemsEpicsFeature: true,
         hasSubepicsFeature: true,
         isGroup: false,
-        glFeatures: {
-          workItemViewForIssues: true,
-        },
         ...provide,
       },
       stubs: {
@@ -591,6 +592,7 @@ describe('WorkItemDetail component', () => {
         createComponent({
           props: { isModal: true },
           handler: jest.fn().mockRejectedValue('Oops, problemo'),
+          workItemsAlphaEnabled: true,
         });
 
         await waitForPromises();
@@ -708,7 +710,7 @@ describe('WorkItemDetail component', () => {
       );
 
       it('opens the drawer with the child when `show-modal` is emitted', async () => {
-        createComponent({ handler: objectiveHandler });
+        createComponent({ handler: objectiveHandler, workItemsAlphaEnabled: true });
         await waitForPromises();
 
         const event = {
@@ -726,7 +728,7 @@ describe('WorkItemDetail component', () => {
       });
 
       it('closes the drawer when `close-drawer` is emitted from the selected work item', async () => {
-        createComponent({ handler: objectiveHandler });
+        createComponent({ handler: objectiveHandler, workItemsAlphaEnabled: true });
         await waitForPromises();
 
         const event = {
@@ -750,7 +752,7 @@ describe('WorkItemDetail component', () => {
       });
 
       it('closes the drawer when `show-modal` is emitted with `null`', async () => {
-        createComponent({ handler: objectiveHandler });
+        createComponent({ handler: objectiveHandler, workItemsAlphaEnabled: true });
         await waitForPromises();
         const event = {
           preventDefault: jest.fn(),
@@ -778,6 +780,7 @@ describe('WorkItemDetail component', () => {
           createComponent({
             props: { isModal: true },
             handler: objectiveHandler,
+            workItemsAlphaEnabled: true,
           });
 
           await waitForPromises();
@@ -843,6 +846,7 @@ describe('WorkItemDetail component', () => {
       it('opens the modal with the linked item when `showModal` is emitted', async () => {
         createComponent({
           handler,
+          workItemsAlphaEnabled: true,
         });
         await waitForPromises();
 
@@ -865,6 +869,7 @@ describe('WorkItemDetail component', () => {
           createComponent({
             props: { isModal: true },
             handler,
+            workItemsAlphaEnabled: true,
           });
 
           await waitForPromises();
@@ -1167,8 +1172,8 @@ describe('WorkItemDetail component', () => {
     });
   });
 
-  describe('design management disabled message', () => {
-    it('renders message when hasDesignManagementFeature=false', async () => {
+  describe('hasDesignManagementFeature', () => {
+    it('renders disabled message when hasDesignManagementFeature=false', async () => {
       createComponent({ provide: { hasDesignManagementFeature: false } });
       await waitForPromises();
 
@@ -1180,19 +1185,7 @@ describe('WorkItemDetail component', () => {
       );
     });
 
-    it('does not render message when design widget is not available', async () => {
-      createComponent({
-        provide: { hasDesignManagementFeature: false },
-        handler: jest
-          .fn()
-          .mockResolvedValue(workItemByIidResponseFactory({ designWidgetPresent: false })),
-      });
-      await waitForPromises();
-
-      expect(findDesignManagementDisabledMessage().exists()).toBe(false);
-    });
-
-    it('does not render message when hasDesignManagementFeature=true', async () => {
+    it('does not render disabled message when hasDesignManagementFeature=true', async () => {
       createComponent({ provide: { hasDesignManagementFeature: true } });
       await waitForPromises();
 
@@ -1580,17 +1573,5 @@ describe('WorkItemDetail component', () => {
     await waitForPromises();
 
     expect(findRefetchAlert().classes()).toEqual(['gl-sticky', 'gl-top-0']);
-  });
-
-  describe.each([true, false])('when archived is %s', (archived) => {
-    const mockResponse = workItemByIidResponseFactory({ archived });
-    const mockHandler = jest.fn().mockResolvedValue(mockResponse);
-
-    it('passes correct props', async () => {
-      createComponent({ handler: mockHandler });
-      await waitForPromises();
-
-      expect(findStickyHeader().props('archived')).toBe(archived);
-    });
   });
 });

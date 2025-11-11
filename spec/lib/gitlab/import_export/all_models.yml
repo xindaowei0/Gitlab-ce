@@ -482,7 +482,6 @@ builds:
 - job_artifacts_metrics_referee
 - job_artifacts_network_referee
 - job_artifacts_lsif
-- job_artifacts_scip
 - job_artifacts_dotenv
 - job_artifacts_cobertura
 - job_artifacts_jacoco
@@ -979,7 +978,6 @@ project:
 - approval_policies
 - project_requirement_compliance_statuses
 - analyzer_statuses
-- security_inventory_filters
 - configured_ai_catalog_items
 - security_project_tracked_contexts
 - security_attributes
@@ -988,8 +986,6 @@ project:
 award_emoji:
 - awardable
 - user
-- namespace
-- organization
 priorities:
 - label
 timelogs:
@@ -1310,7 +1306,6 @@ vulnerability_finding:
   - cve_identifiers
   - cve_enrichments
   - triggered_workflows
-  - flip_guard
 scanner:
   - findings
   - security_findings
@@ -1326,4 +1321,3 @@ vulnerability_read:
   - vulnerability
   - scanner
   - vulnerability_occurrence
-

@@ -23,11 +23,10 @@ title: Static reachability analysis
 
 {{< /history >}}
 
-Dependency scanning identifies all vulnerable dependencies in your project. However, not all
-vulnerabilities pose equal risk. Static reachability analysis (SRA) helps you prioritize remediation
-by determining which vulnerable packages are reachable, meaning they are imported by your
-application. By focusing on reachable vulnerabilities, SRA enables you to prioritize remediation
-based on actual threat exposure rather than theoretical risk.
+Static reachability analysis (SRA) helps you prioritize remediation of vulnerabilities in
+dependencies. SRA identifies which dependencies your application actually uses. While dependency
+scanning finds all vulnerable dependencies, SRA focuses on those that are reachable and pose higher
+security risks, helping you prioritize remediation based on actual threat exposure.
 
 Static reachability analysis is production-ready but marked as Limited Availability because it is bundled with [Dependency Scanning](dependency_scanning_sbom/_index.md), which is in Limited Availability maturity level.
 
@@ -66,7 +65,7 @@ Performance impact:
 
 To enable SRA:
 
-- On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+- On the left sidebar, select **Search or go to** and find your project.
 - Edit the `.gitlab-ci.yml` file, and add the following.
 
 ```yaml
@@ -92,24 +91,16 @@ A dependency can have one of the following reachability values:
 Yes
 : The package linked to this vulnerability is confirmed reachable in code.
 
-  When a direct dependency is marked as reachable its transitive dependencies are also
-  marked as reachable.
-
 Not Found
-: SRA ran successfully but did not detect usage of the vulnerable package.
+: SRA ran successfully but did not detect usage of the vulnerable package. If a vulnerable
+dependency's reachability value is shown as **Not Found**, exercise caution rather than completely
+dismissing it, as SRA cannot always definitively determine package usage.
 
 Not Available
 : SRA was not executed, so no reachability data exists.
 
-### Not Found reachability value
-
-If a vulnerable dependency's reachability value is shown as **Not Found**, exercise caution rather than completely
-dismissing it, as SRA cannot always definitively determine package usage.
-
-Dependencies in excluded directories might appear in the SBOM but be marked as **Not Found**. This occurs when lock files
-are in scope of dependency scanning but the source code that uses those dependencies is excluded. For example, you configure the
-CI/CD variable `DS_EXCLUDED_PATHS` to exclude the directory `tests/` from dependency scanning. All dependencies identified from
-the lock file are listed in the SBOM, but SRA does not scan source code in excluded paths.
+When a direct dependency is marked as in use, all its transitive dependencies are also marked as
+in use.
 
 ## Supported languages and package managers
 

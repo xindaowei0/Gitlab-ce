@@ -5,10 +5,9 @@ import createDefaultClient from '~/lib/graphql';
 import { sanitize } from '~/lib/dompurify';
 import { loadingIconForLegacyJS } from '~/loading_icon_for_legacy_js';
 import commitDetailsQuery from '~/projects/commits/graphql/queries/commit_details.query.graphql';
-import { getParameterByName, removeParams } from '~/lib/utils/url_utility';
-import { InfiniteScroller } from '~/infinite_scroller';
 import axios from './lib/utils/axios_utils';
 import { localTimeAgo } from './lib/utils/datetime_utility';
+import Pager from './pager';
 
 const NEWLINE_CHAR = '&#x000A;';
 
@@ -40,27 +39,7 @@ export default class CommitsList {
 
     this.$contentList = $('.content_list');
 
-    const scroller = new InfiniteScroller({
-      root: document.querySelector('.js-infinite-scrolling-root'),
-      fetchNextPage: async (offset, signal) => {
-        return axios
-          .get(removeParams(['limit', 'offset']), {
-            params: { limit, offset },
-            signal,
-          })
-          .then(({ data }) => {
-            const html = this.processCommits(data);
-            return { count: data.count, html };
-          })
-          .catch((error) => {
-            if (axios.isCancel(error)) return null;
-            throw error;
-          });
-      },
-      limit,
-      startingOffset: parseInt(getParameterByName('offset'), 10) || limit,
-    });
-    scroller.initialize();
+    Pager.init({ limit: parseInt(limit, 10), prepareData: this.processCommits.bind(this) });
 
     this.content = $('#commits-list');
     this.searchField = $('#commits-search');
@@ -142,8 +121,8 @@ export default class CommitsList {
 
   // Prepare loaded data.
   processCommits(data) {
-    let { html } = data;
-    const $processedData = $(data);
+    let processedData = data;
+    const $processedData = $(processedData);
     const $commitsHeadersLast = this.$contentList.find('li.js-commit-header').last();
     const lastShownDay = $commitsHeadersLast.data('day');
     const $loadedCommitsHeadersFirst = $processedData.filter('li.js-commit-header').first();
@@ -156,11 +135,8 @@ export default class CommitsList {
       // Last shown commits count under the last commits header.
       commitsCount = $commitsHeadersLast.nextUntil('li.js-commit-header').find('li.commit').length;
 
-      const processedData = $processedData.not(
-        `li.js-commit-header[data-day='${loadedShownDayFirst}']`,
-      );
       // Remove duplicate of commits header.
-      html = processedData.html();
+      processedData = $processedData.not(`li.js-commit-header[data-day='${loadedShownDayFirst}']`);
 
       // Update commits count in the previous commits header.
       commitsCount += Number(
@@ -174,6 +150,6 @@ export default class CommitsList {
 
     localTimeAgo($processedData.find('.js-timeago').get());
 
-    return html;
+    return processedData;
   }
 }

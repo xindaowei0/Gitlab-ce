@@ -83,12 +83,14 @@ class SentNotificationsController < ApplicationController
 
   def noteable_path(noteable)
     case noteable
-    when Issue, MergeRequest
-      Gitlab::UrlBuilder.build(noteable, only_path: true)
+    when Issue
+      issue_path(noteable)
+    when MergeRequest
+      merge_request_path(noteable)
     else
       root_path
     end
   end
 end
 
-SentNotificationsController.prepend_mod
+SentNotificationsController.prepend_mod_with('SentNotificationsController')

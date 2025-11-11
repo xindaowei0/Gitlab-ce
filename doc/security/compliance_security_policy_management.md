@@ -9,8 +9,8 @@ title: Instance-wide compliance and security policy management
 {{< details >}}
 
 - Tier: Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
+- Offering: GitLab Self-Managed
+- Status: Beta
 {{< /details >}}
 
 {{< history >}}
@@ -31,6 +31,7 @@ To apply security policies and compliance frameworks across multiple groups and 
 
 ## Prerequisites
 
+- GitLab Self-Managed.
 - GitLab 18.2 or later.
 - You must be instance administrator.
 - You must have an existing top-level group to serve as the compliance and security policy group.
@@ -46,8 +47,7 @@ You can designate a compliance and security policy group using either the GitLab
 
 #### Using the GitLab UI
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Security and Compliance**.
+1. Go to **Admin Area** > **Settings** > **Security and Compliance**.
 1. In the **Designate CSP Group** section, select an existing top-level group from the dropdown list.
 1. Select **Save changes**.
 
@@ -278,7 +278,7 @@ CspDesignation.new(csp_group_id, backup_filename).public_send(action)
 
 ## Feedback and support
 
-Because this is a Beta release, user feedback is encouraged. Share your experience, suggestions, and any issues through:
+As this is a Beta release, we actively seek feedback from users. Share your experience, suggestions, and any issues through:
 
 - [GitLab Issues](https://gitlab.com/gitlab-org/gitlab/-/issues).
 - Your regular GitLab support channels.

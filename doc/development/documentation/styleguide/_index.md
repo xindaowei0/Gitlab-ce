@@ -188,7 +188,6 @@ GitLab documentation uses the following shortcodes:
 - [Cards](#cards)
 - [Maintained versions](#maintained-versions)
 - [Collapsible panels](#collapsible-panels)
-- [Guide](#guide)
 
 ## Language
 
@@ -763,61 +762,6 @@ You can nest lists in other lists.
 - Unordered list item three.
 ```
 
-## Guide
-
-Use the guide shortcode to create a stylized ordered list of steps.
-You can nest other shortcodes (like alerts) in guides.
-However, do this sparingly as the rendered styling can make the content difficult to scan.
-
-Do not use a guide in a guide.
-
-To create a guide, follow this example:
-
-```markdown
-{{</* guide */>}}
-
-1. Guide item with text
-
-   An item with text only.
-
-1. Guide item with alert
-
-   This is an item with an alert.
-
-   {{</* alert type="note" */>}}
-
-   This is a note.
-
-   {{</* /alert */>}}
-
-{{</* /guide */>}}
-```
-
-This code renders on the GitLab documentation site as:
-
-{{< guide >}}
-
-1. Guide item with text
-
-   An item with text only.
-
-1. Guide item with alert
-
-   An item with an alert.
-
-   {{< alert type="note" >}}
-
-   This is a note.
-
-   {{< /alert >}}
-
-{{< /guide >}}
-
-Guide styling renders only on the GitLab documentation site (`https://docs.gitlab.com`).
-In the GitLab product help, a guide appears as a regular ordered list of items.
-
-Use guides for tutorials only. For most tasks, use an ordered list.
-
 ## Tables
 
 Tables should be used to describe complex information in a straightforward
@@ -1216,7 +1160,7 @@ elements:
 
 All UI elements [should be **bold**](#bold). The `>` in the navigation path should not be bold.
 
-Guidance for individual UI elements is in [the word list](word_list.md).
+Guidance for individual UI elements is in [the word list](word_list.md). 
 For guidance about the paneled UI while it is in development, see
 [Names for external communication](https://design.gitlab.com/product-foundations/layout/#names-for-external-communication) in Pajamas.
 
@@ -1229,7 +1173,7 @@ use these steps instead.
 To open project settings:
 
 ```markdown
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1237,7 +1181,7 @@ To open project settings:
 To open group settings:
 
 ```markdown
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1245,7 +1189,7 @@ To open group settings:
 To open settings for a top-level group:
 
 ```markdown
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
@@ -1254,7 +1198,7 @@ To open settings for a top-level group:
 To open either project or group settings:
 
 ```markdown
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project or group.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1262,19 +1206,19 @@ To open either project or group settings:
 To create a project:
 
 ```markdown
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 ```
 
 To create a group:
 
 ```markdown
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**.
 ```
 
 To open the **Admin** area:
 
 ```markdown
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **CI/CD**.
 ```
 
@@ -1283,14 +1227,14 @@ You do not have to repeat `On the left sidebar` in your second step.
 To open the **Your work** menu item:
 
 ```markdown
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to**.
 1. Select **Your work**.
 ```
 
 To select your avatar:
 
 ```markdown
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 ```
 
 To save the selection in some dropdown lists:
@@ -1305,14 +1249,14 @@ To save the selection in some dropdown lists:
 To view all your projects:
 
 ```markdown
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to**.
 1. Select **View all my projects**.
 ```
 
 To view all your groups:
 
 ```markdown
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to**.
 1. Select **View all my groups**.
 ```
 
@@ -1352,7 +1296,7 @@ Use the phrase **Complete the fields**.
 
 For example:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **Repository**.
 1. Expand **Push rules**.
 1. Complete the fields.
@@ -1438,7 +1382,6 @@ To emphasize an area in a screenshot, use an arrow.
   - Width should be 1000 pixels or less.
   - Height should be 500 pixels or less.
   - Make sure the screenshot is still clear after being resized and compressed.
-- Use PNG images instead of JPEG.
 - All images **must** be [compressed](#compress-images) to 100 KB or less.
   In many cases, 25-50 KB or less is often possible without reducing image quality.
 - Save the image with a lowercase filename that's descriptive of the feature
@@ -1452,86 +1395,49 @@ To emphasize an area in a screenshot, use an arrow.
 - Place images in a separate directory named `img/` in the same directory where
   the `.md` document that you're working on is located.
   - Do not link to externally-hosted images. Download a copy and store it in the appropriate `img` directory within the docs directory.
+- Consider PNG images instead of JPEG.
 - Compress GIFs with <https://ezgif.com/optimize> or similar tool.
 
 See also how to link and embed [videos](#videos) to illustrate the documentation.
 
 #### Compress images
 
-Compress new images you add to the documentation.
-This helps reduce file sizes and improve page loading performance.
-
-You can use [`pngquant`](https://pngquant.org/), which is cross-platform and
+You should always compress any new images you add to the documentation. One
+known tool is [`pngquant`](https://pngquant.org/), which is cross-platform and
 open source. Install it by visiting the official website and following the
 instructions for your OS.
 
-You can compress images automatically or manually:
+If you use macOS and want all screenshots to be compressed automatically, read
+[One simple trick to make your screenshots 80% smaller](https://about.gitlab.com/blog/2020/01/30/simple-trick-for-smaller-screenshots/).
 
-- For automatic compression on macOS, see
-  [One simple trick to make your screenshots 80% smaller](https://about.gitlab.com/blog/2020/01/30/simple-trick-for-smaller-screenshots/).
-- For manual compression, use the [`pngquant` script](https://gitlab.com/gitlab-org/gitlab/-/blob/master/bin/pngquant).
+GitLab has a [Ruby script](https://gitlab.com/gitlab-org/gitlab/-/blob/master/bin/pngquant)
+to simplify the manual process. In the root directory of your local
+copy of `https://gitlab.com/gitlab-org/gitlab`, run in a terminal:
 
-To use the `pngquant` script, in the root directory of your local copy of `https://gitlab.com/gitlab-org/gitlab`,
-run the following commands as needed:
-
-- To check that all documentation PNG images are compressed:
+- Before compressing, if you want, check that all documentation PNG images have
+  been compressed:
 
   ```shell
   bin/pngquant lint
   ```
 
-- To compress all documentation PNG images:
+- Compress all documentation PNG images by using `pngquant`:
 
   ```shell
   bin/pngquant compress
   ```
 
-- To compress specific files:
+- Compress specific files:
 
   ```shell
   bin/pngquant compress doc/user/img/award_emoji_select.png doc/user/img/markdown_logo.png
   ```
 
-- To compress all PNG files in a specific directory:
+- Compress all PNG files in a specific directory:
 
   ```shell
   bin/pngquant compress doc/user/img
   ```
-
-##### Convert image files to PNG format
-
-If the compression script creates files with `.compressed` extensions instead of compressing
-the original files in place, the files likely have PNG extensions but are actually other
-image formats.
-
-This issue occurs when the `png_quantizator` gem crashes trying to process files that aren't
-actual PNG format, preventing the script from completing its workflow.
-
-To convert image files to PNG format:
-
-1. Check the file format:
-
-   ```shell
-   file doc/user/img/problematic_file.png
-   ```
-
-   The `file` command examines the actual file contents (magic bytes/headers) rather than
-   the extension. A misnamed JPEG file shows:
-
-   ```shell
-   doc/user/img/problematic_file.png: JPEG image data, JFIF standard 1.01...
-   ```
-
-1. Convert the file to actual PNG format:
-
-   ```shell
-   gm convert problematic_file.png corrected_file.png
-   ```
-
-1. Run the compression script again.
-
-If the original was a JPEG file, the converted PNG file might appear larger
-because PNG uses lossless compression while JPEG uses lossy compression.
 
 #### Animated images
 
@@ -1792,7 +1698,7 @@ Don't use the Markdown emoji format, for example `:smile:`, for any purpose. Use
 
 ## GitLab SVG icons
 
-You can use icons from the [GitLab SVG library](https://design.gitlab.com/svgs/)
+You can use icons from the [GitLab SVG library](https://gitlab-org.gitlab.io/gitlab-svgs/)
 directly in the documentation. For example, `{{</* icon name="tanuki" */>}}` renders as: {{< icon name="tanuki" >}}.
 
 In most cases, avoid icons in text.

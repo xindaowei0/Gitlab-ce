@@ -133,9 +133,18 @@ RSpec.describe SearchController, type: :request, feature_category: :global_searc
     context 'for code search' do
       let(:params_for_code_search) { { search: 'blob: hello' } }
 
-      it 'sets scope to blobs if code search literals are used' do
+      it 'does not auto-redirect to blobs scope for code search literals' do
         send_search_request(params_for_code_search)
-        expect(response).to redirect_to(search_path(params_for_code_search.merge({ scope: 'blobs' })))
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(response).not_to redirect_to(anything)
+        # Should use default scope, not force 'blobs'
+        expect(assigns(:scope)).not_to be_nil
+      end
+
+      it 'respects explicit blobs scope selection with code search literals' do
+        send_search_request(params_for_code_search.merge({ scope: 'blobs' }))
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(assigns(:scope)).to eq('blobs')
       end
     end
 
