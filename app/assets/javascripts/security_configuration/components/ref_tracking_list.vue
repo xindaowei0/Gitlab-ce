@@ -210,10 +210,6 @@ export default {
       />
     </template>
 
-    <ref-tracking-selection
-      v-if="showTrackingModal"
-      :tracked-refs="trackedRefs"
-      @cancel="showTrackingModal = false"
-    />
+    <ref-tracking-selection :is-visible="showTrackingModal" @cancel="showTrackingModal = false" />
   </gl-card>
 </template>
