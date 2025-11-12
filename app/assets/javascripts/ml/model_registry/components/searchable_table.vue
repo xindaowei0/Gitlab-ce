@@ -105,7 +105,7 @@ export default {
     },
     fetchPage(variables) {
       updateHistory({
-        url: setUrlParams(variables, { url: window.location.href, clearParams: true }),
+        url: setUrlParams(variables, window.location.href, true),
         title: document.title,
         replace: true,
       });
@@ -136,7 +136,7 @@ export default {
       :filters="filters"
       :sorting="sorting"
       :sortable-fields="sortableFields"
-      class="!gl-mt-3"
+      class="mt-2"
       @sorting:changed="updateSortingAndEmitUpdate"
       @filter:changed="updateFilters"
       @filter:submit="submitFilters"

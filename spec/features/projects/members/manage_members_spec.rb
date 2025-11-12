@@ -26,8 +26,7 @@ RSpec.describe 'Projects > Members > Manage members', :js, feature_category: :gr
     sign_in(current_user)
   end
 
-  it 'show members from project and group', :aggregate_failures,
-    quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/560627' do
+  it 'show members from project and group', :aggregate_failures do
     visit_members_page
 
     expect(first_row).to have_content(group_owner.name)
@@ -121,7 +120,7 @@ RSpec.describe 'Projects > Members > Manage members', :js, feature_category: :gr
           page.within role_dropdown_selector do
             wait_for_requests
             toggle_listbox
-            expect_listbox_items(%w[Guest Reporter Developer Maintainer])
+            expect_listbox_items(%w[Guest Planner Reporter Developer Maintainer])
           end
         end
       end

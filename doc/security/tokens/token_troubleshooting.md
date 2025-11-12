@@ -39,10 +39,10 @@ You must:
 To identify which `401 Unauthorized` requests are failing due to
 expired access tokens, use the following fields in the `api_json.log` file:
 
-| Field name                | Description |
-|---------------------------|-------------|
-| `meta.auth_fail_reason`   | The reason the request was rejected. Possible values: `token_expired`, `token_revoked`, `insufficient_scope`, and `impersonation_disabled`. |
-| `meta.auth_fail_token_id` | A string describing the type and ID of the attempted token. |
+|Field name|Description|
+|----------|-----------|
+|`meta.auth_fail_reason`|The reason the request was rejected. Possible values: `token_expired`, `token_revoked`, `insufficient_scope`, and `impersonation_disabled`.|
+|`meta.auth_fail_token_id`|A string describing the type and ID of the attempted token.|
 
 When a user attempts to use an expired token, the `meta.auth_fail_reason`
 is `token_expired`. The following shows an excerpt from a log
@@ -269,7 +269,7 @@ was upgraded to GitLab 16.0.
 expires_at_date = "2024-05-22"
 
 # Check for expiring personal access tokens
-PersonalAccessToken.for_user_types(:human).where(expires_at: expires_at_date).find_each do |token|
+PersonalAccessToken.owner_is_human.where(expires_at: expires_at_date).find_each do |token|
   if token.user.blocked?
     next
     # Hide unusable, blocked PATs from output
@@ -342,7 +342,7 @@ For more information, see the [Rails Runner troubleshooting section](../../admin
 date_range = 1.month
 
 # Check for personal access tokens
-PersonalAccessToken.for_user_types(:human).where(expires_at: Date.today .. Date.today + date_range).find_each do |token|
+PersonalAccessToken.owner_is_human.where(expires_at: Date.today .. Date.today + date_range).find_each do |token|
   puts "Expired personal access token ID: #{token.id}, User Email: #{token.user.email}, Name: #{token.name}, Scopes: #{token.scopes}, Last used: #{token.last_used_at}"
 end
 
@@ -460,7 +460,7 @@ This script finds tokens without a value set for `expires_at`.
    # This script finds tokens which do not have an expires_at value set.
 
    # Check for expiring personal access tokens
-   PersonalAccessToken.for_user_types(:human).where(expires_at: nil).find_each do |token|
+   PersonalAccessToken.owner_is_human.where(expires_at: nil).find_each do |token|
      puts "Expires_at is nil for personal access token ID: #{token.id}, User Email: #{token.user.email}, Name: #{token.name}, Scopes: #{token.scopes}, Last used: #{token.last_used_at}"
    end
 

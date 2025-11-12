@@ -27,86 +27,31 @@ RSpec.describe ProjectMember, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#prevent_role_assignement?' do
-    let_it_be(:project) { create(:project) }
-    let_it_be_with_reload(:current_user) { create(:user) }
-    let_it_be_with_reload(:member) do
-      create(:project_member, access_level: Gitlab::Access::GUEST, project: project)
+  describe '#permissible_access_level_roles' do
+    let_it_be(:owner) { create(:user) }
+    let_it_be(:maintainer) { create(:user) }
+    let_it_be(:group) { create(:group) }
+    let_it_be(:project) { create(:project, group: group) }
+
+    before do
+      project.add_owner(owner)
+      project.add_maintainer(maintainer)
     end
 
-    let(:access_level) { Gitlab::Access::GUEST }
-    let(:params) { { access_level: access_level } }
-
-    subject(:prevent_assignement?) { member.prevent_role_assignement?(current_user, params) }
-
-    context 'when current user is a DEVELOPER' do
-      before_all do
-        project.add_developer(current_user)
-      end
-
-      context 'without assigning_access_level param' do
-        let(:access_level) { nil }
-
-        it 'returns false' do
-          expect(prevent_assignement?).to be(false)
-        end
-      end
-
-      context 'with MAINTAINER as access_role param' do
-        let(:access_level) { Gitlab::Access::MAINTAINER }
-
-        it 'returns true' do
-          expect(prevent_assignement?).to be(true)
-        end
+    context 'when member can manage owners' do
+      it 'returns Gitlab::Access.options_with_owner' do
+        expect(described_class.permissible_access_level_roles(owner, project)).to eq(Gitlab::Access.options_with_owner)
       end
     end
 
-    context 'when current user is a MAINTAINER' do
-      before_all do
-        project.add_maintainer(current_user)
-      end
-
-      context 'without assigning_access_level param' do
-        let(:access_level) { nil }
-
-        it 'returns false' do
-          expect(prevent_assignement?).to be(false)
-        end
-      end
-
-      context 'with OWNER as access_role param' do
-        let(:access_level) { Gitlab::Access::OWNER }
-
-        it 'returns true' do
-          expect(prevent_assignement?).to be(true)
-        end
-      end
-    end
-
-    context 'when current user is an admin', :enable_admin_mode do
-      before do
-        current_user.update!(admin: true)
-      end
-
-      context 'without assigning_access_level param' do
-        let(:access_level) { nil }
-
-        it 'returns false' do
-          expect(prevent_assignement?).to be(false)
-        end
-      end
-
-      context 'with OWNER as access_role param' do
-        let(:access_level) { Gitlab::Access::OWNER }
-
-        it 'returns false' do
-          expect(prevent_assignement?).to be(false)
-        end
+    context 'when member cannot manage owners' do
+      it 'returns Gitlab::Access.options' do
+        expect(described_class.permissible_access_level_roles(maintainer, project)).to eq(Gitlab::Access.options)
       end
     end
   end
 
-  describe '.permissible_access_level_roles' do
+  describe '.permissible_access_level_roles_for_project_access_token' do
     let_it_be(:owner) { create(:user) }
     let_it_be(:maintainer) { create(:user) }
     let_it_be(:developer) { create(:user) }
@@ -120,7 +65,7 @@ RSpec.describe ProjectMember, feature_category: :groups_and_projects do
       project.add_developer(developer)
     end
 
-    subject(:access_levels) { described_class.permissible_access_level_roles(user, project) }
+    subject(:access_levels) { described_class.permissible_access_level_roles_for_project_access_token(user, project) }
 
     context 'when member can manage owners' do
       let(:user) { owner }
@@ -154,25 +99,21 @@ RSpec.describe ProjectMember, feature_category: :groups_and_projects do
       end
     end
 
-    context 'when the user is a maintainer' do
+    context 'when member cannot manage owners' do
       let(:user) { maintainer }
 
-      it 'returns valid Gitlab::Access.options for a maintainer' do
-        expect(access_levels).to eq({
-          "Guest" => 10,
-          "Reporter" => 20,
-          "Developer" => 30,
-          "Maintainer" => 40
-        })
+      it 'returns Gitlab::Access.options' do
+        expect(access_levels).to eq(Gitlab::Access.options)
       end
     end
 
     context 'when the user is a developer' do
       let(:user) { developer }
 
-      it 'returns valid Gitlab::Access.options for a developer' do
+      it 'returns Gitlab::Access.options' do
         expect(access_levels).to eq({
           "Guest" => 10,
+          "Planner" => 15,
           "Reporter" => 20,
           "Developer" => 30
         })

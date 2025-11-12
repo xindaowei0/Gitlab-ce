@@ -38,7 +38,7 @@ export default {
       }
 
       if (!this.hasMergeRequests) {
-        return __('Create a merge request to suggest changes to the repository.');
+        return __('Make a merge request to propose changes to this project.');
       }
 
       if (this.isOpenTab) {
@@ -53,9 +53,7 @@ export default {
       }
 
       if (!this.hasMergeRequests) {
-        return __(
-          'Use merge requests to propose, collaborate, and review code changes with others.',
-        );
+        return __('Others can contribute by pushing commits to the same branch.');
       }
 
       return null;
@@ -73,7 +71,6 @@ export default {
     :title="title"
     :svg-path="svgPath"
     data-testid="issuable-empty-state"
-    content-class="gl-max-w-75"
   >
     <template #actions>
       <gl-button
@@ -83,7 +80,7 @@ export default {
         data-event-tracking="click_new_merge_request_empty_list"
         data-testid="new-merge-request-button"
       >
-        {{ __('Create merge request') }}
+        {{ __('New merge request') }}
       </gl-button>
     </template>
   </gl-empty-state>

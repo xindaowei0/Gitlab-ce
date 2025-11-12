@@ -89,7 +89,6 @@ export default class MergeRequestStore {
     this.mergeRequestDiffsPath = data.diffs_path;
     this.approvalsWidgetType = data.approvals_widget_type;
     this.mergeRequestWidgetPath = data.merge_request_widget_path;
-    this.mergeRequestPath = this.mergeRequestPath || data.merge_request_path;
 
     if (data.issues_links) {
       const links = data.issues_links;
@@ -213,11 +212,6 @@ export default class MergeRequestStore {
   setGraphqlSubscriptionData(data) {
     this.commitsCount = data.commitCount || this.commitsCount;
     this.detailedMergeStatus = data.detailedMergeStatus || this.detailedMergeStatus;
-    this.availableAutoMergeStrategies =
-      data.availableAutoMergeStrategies || this.availableAutoMergeStrategies;
-    this.preferredAutoMergeStrategy = MergeRequestStore.getPreferredAutoMergeStrategy(
-      this.availableAutoMergeStrategies,
-    );
 
     this.setState();
   }

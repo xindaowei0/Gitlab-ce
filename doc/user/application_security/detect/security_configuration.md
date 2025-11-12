@@ -55,7 +55,7 @@ To enable the following security scanning tools, with default settings, enable
 - [Auto Secret Detection](../../../topics/autodevops/stages.md#auto-secret-detection)
 - [Auto DAST](../../../topics/autodevops/stages.md#auto-dast)
 - [Auto Dependency Scanning](../../../topics/autodevops/stages.md#auto-dependency-scanning)
-- [Auto container scanning](../../../topics/autodevops/stages.md#auto-container-scanning)
+- [Auto Container Scanning](../../../topics/autodevops/stages.md#auto-container-scanning)
 
 While you cannot directly customize Auto DevOps, you can
 [include the Auto DevOps template in your project's `.gitlab-ci.yml` file](../../../topics/autodevops/customize.md#customize-gitlab-ciyml)
@@ -80,8 +80,8 @@ Not enabled
 
 To view a project's security configuration:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Security configuration**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Secure > Security configuration**.
 
 To see a historic view of changes to the CI/CD configuration file, select **Configuration history**.
 
@@ -89,8 +89,8 @@ To see a historic view of changes to the CI/CD configuration file, select **Conf
 
 To edit a project's security configuration:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Security configuration**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Secure > Security configuration**.
 1. Select the security scanner you want to enable or configure and follow the instructions.
 
 For more details on how to enable and configure individual security scanners, see their
@@ -162,7 +162,7 @@ By default, GitLab security scanners use `registry.gitlab.com/security-products`
 base address for Docker images. You can override this for most scanners by setting the CI/CD variable
 `SECURE_ANALYZERS_PREFIX` to another location. This affects all scanners at once.
 
-The [container scanning](../container_scanning/_index.md) analyzer is an exception, and it
+The [Container Scanning](../container_scanning/_index.md) analyzer is an exception, and it
 does not use the `SECURE_ANALYZERS_PREFIX` variable. To override its Docker image, see
 the instructions for
 [Running container scanning in an offline environment](../container_scanning/_index.md#running-container-scanning-in-an-offline-environment).
@@ -180,7 +180,7 @@ For example, to run both SAST and Dependency Scanning with merge request pipelin
 
 ```yaml
 include:
-  - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
   - template: Jobs/SAST.gitlab-ci.yml
 
 variables:
@@ -197,7 +197,7 @@ For more information about overriding security jobs, see:
 
 - [Overriding SAST jobs](../sast/_index.md#overriding-sast-jobs).
 - [Overriding Dependency Scanning jobs](../dependency_scanning/_index.md#overriding-dependency-scanning-jobs).
-- [Overriding container scanning jobs](../container_scanning/_index.md#overriding-the-container-scanning-template).
+- [Overriding Container Scanning jobs](../container_scanning/_index.md#overriding-the-container-scanning-template).
 - [Overriding Secret Detection jobs](../secret_detection/pipeline/configure.md).
 - [Overriding DAST jobs](../dast/browser/_index.md).
 
@@ -216,14 +216,14 @@ To resolve this, either:
 - Add a `test` stage in your `.gitlab-ci.yml`:
 
   ```yaml
+  include:
+    - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+    - template: Jobs/SAST.gitlab-ci.yml
+    - template: Jobs/Secret-Detection.gitlab-ci.yml
+
   stages:
     - test
     - unit-tests
-
-  include:
-    - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
-    - template: Jobs/SAST.gitlab-ci.yml
-    - template: Jobs/Secret-Detection.gitlab-ci.yml
 
   custom job:
     stage: unit-tests
@@ -234,15 +234,16 @@ To resolve this, either:
 - Override the default stage of each security job. For example, to use a pre-defined stage named `unit-tests`:
 
   ```yaml
+  include:
+    - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+    - template: Jobs/SAST.gitlab-ci.yml
+    - template: Jobs/Secret-Detection.gitlab-ci.yml
+
   stages:
     - unit-tests
 
-  include:
-    - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
-      inputs:
-        stage: unit-tests
-    - template: Jobs/SAST.gitlab-ci.yml
-    - template: Jobs/Secret-Detection.gitlab-ci.yml
+  dependency_scanning:
+    stage: unit-tests
 
   sast:
     stage: unit-tests

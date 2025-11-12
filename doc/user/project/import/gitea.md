@@ -62,7 +62,7 @@ When importing:
 
 The Gitea importer page is visible when you create a new project. To begin a Gitea import:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Gitea** to start the import authorization process.
 
 ### Authorize access to your repositories using a personal access token
@@ -114,9 +114,8 @@ of mapping user contributions for GitLab.com and GitLab Self-Managed.
 
 ### Old method of user contribution mapping
 
-In GitLab 18.5 and earlier, you can disable the `gitea_user_mapping` feature flag to use the legacy
-user contribution mapping method for imports to GitLab Self-Managed and GitLab Dedicated instances.
-
+You can use the old user contribution mapping method for imports to GitLab Self-Managed and GitLab Dedicated instances.
+To use this method, `gitea_user_mapping` must be disabled.
 For imports to GitLab.com, you must
 use the [improved method](_index.md#user-contribution-and-membership-mapping) instead.
 

@@ -19,9 +19,6 @@ import (
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/gitaly"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/healthcheck"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/helper/shutdown"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/listener"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/queueing"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/redis"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/secret"
@@ -171,13 +168,7 @@ func buildConfig(arg0 string, args []string) (*bootConfig, *config.Config, error
 	cfg.TrustedCIDRsForXForwardedFor = cfgFromFile.TrustedCIDRsForXForwardedFor
 	cfg.TrustedCIDRsForPropagation = cfgFromFile.TrustedCIDRsForPropagation
 	cfg.Listeners = cfgFromFile.Listeners
-	cfg.HealthCheckListener = cfgFromFile.HealthCheckListener
-
-	// Apply default health check configuration if not provided
-	cfg.ApplyHealthCheckDefaults()
-
 	cfg.CircuitBreakerConfig = cfgFromFile.CircuitBreakerConfig
-	cfg.AdoptCfRayHeader = cfgFromFile.AdoptCfRayHeader
 
 	return boot, cfg, nil
 }
@@ -241,7 +232,7 @@ func run(boot bootConfig, cfg config.Config) error {
 
 	monitoringOpts := []monitoring.Option{monitoring.WithBuildInformation(Version, BuildTime)}
 	if cfg.MetricsListener != nil {
-		l, err = listener.New("metrics", *cfg.MetricsListener)
+		l, err = newListener("metrics", *cfg.MetricsListener)
 		if err != nil {
 			return err
 		}
@@ -284,14 +275,7 @@ func run(boot bootConfig, cfg config.Config) error {
 
 	gitaly.InitializeSidechannelRegistry(accessLogger)
 
-	// Initialize health check server
-	healthCheckServer, healthCancel, err := healthcheck.InitializeAndStart(cfg, accessLogger, finalErrors)
-	if err != nil {
-		return err
-	}
-	if healthCancel != nil {
-		defer healthCancel()
-	}
+	up := wrapRaven(upstream.NewUpstream(cfg, accessLogger, watchKeyFn, rdb))
 
 	done := make(chan os.Signal, 1)
 	signal.Notify(done, syscall.SIGINT, syscall.SIGTERM)
@@ -303,7 +287,7 @@ func run(boot bootConfig, cfg config.Config) error {
 	var listeners []net.Listener
 	oldUmask := syscall.Umask(boot.listenUmask)
 	for _, cfg := range append(cfg.Listeners, listenerFromBootConfig) {
-		l, err := listener.New("upstream", cfg)
+		l, err := newListener("upstream", cfg)
 		if err != nil {
 			return err
 		}
@@ -311,18 +295,7 @@ func run(boot bootConfig, cfg config.Config) error {
 	}
 	syscall.Umask(oldUmask)
 
-	shutdownCh := make(chan struct{})
-	upgradedConnsManager := &upstream.UpgradedConnsManager{}
-	up := upstream.NewUpstream(
-		cfg,
-		accessLogger,
-		watchKeyFn,
-		rdb,
-		healthCheckServer,
-		shutdownCh,
-		upgradedConnsManager,
-	)
-	srv := &http.Server{Handler: wrapRaven(up)}
+	srv := &http.Server{Handler: up}
 
 	for _, l := range listeners {
 		go func(l net.Listener) { finalErrors <- srv.Serve(l) }(l)
@@ -334,31 +307,11 @@ func run(boot bootConfig, cfg config.Config) error {
 	case sig := <-done:
 		log.WithFields(log.Fields{"shutdown_timeout_s": cfg.ShutdownTimeout.Duration.Seconds(), "signal": sig.String()}).Infof("shutdown initiated")
 
-		// Initiate graceful shutdown for health check server
-		var gracefulShutdownDelay time.Duration
-		if healthCheckServer != nil {
-			healthCheckServer.InitiateShutdown()
-			// Signal upstream to stop accepting long polling requests because
-			// requests can arrive during the graceful shutdown time.
-			close(shutdownCh)
-			// Kick out any long poll requests
-			redisKeyWatcher.Shutdown()
-			gracefulShutdownDelay = healthCheckServer.GetGracefulShutdownDelay()
-		}
-
-		// Wait for the graceful shutdown delay to complete before shutting down the server
-		if gracefulShutdownDelay > 0 {
-			log.WithField("shutdown_delay_s", gracefulShutdownDelay.Seconds()).Info("Waiting for graceful shutdown delay")
-			time.Sleep(gracefulShutdownDelay)
-		}
-
-		if healthCheckServer == nil {
-			redisKeyWatcher.Shutdown()
-		}
-
 		ctx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout.Duration) // lint:allow context.Background
 		defer cancel()
 
-		return shutdown.ShutdownAll(ctx, srv, upgradedConnsManager)
+		redisKeyWatcher.Shutdown()
+
+		return srv.Shutdown(ctx)
 	}
 }

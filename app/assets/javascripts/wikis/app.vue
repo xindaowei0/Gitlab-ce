@@ -5,7 +5,6 @@ import WikiHeader from './components/wiki_header.vue';
 import WikiContent from './components/wiki_content.vue';
 import WikiEditForm from './components/wiki_form.vue';
 import WikiAlert from './components/wiki_alert.vue';
-import WikiNotesApp from './wiki_notes/components/wiki_notes_app.vue';
 
 export default {
   components: {
@@ -14,7 +13,6 @@ export default {
     WikiContent,
     WikiEditForm,
     WikiAlert,
-    WikiNotesApp,
   },
   inject: {
     isEditingPath: { default: null },
@@ -22,7 +20,6 @@ export default {
     wikiUrl: { default: null },
     historyUrl: { default: null },
     error: { default: null },
-    pagePersisted: { default: false },
   },
   i18n: {
     alertText: s__('WikiHistoricalPage|This is an old version of this page.'),
@@ -80,6 +77,5 @@ export default {
     <wiki-header v-if="!isEditing" @is-editing="setEditingMode" />
     <wiki-edit-form v-if="isEditingPath || isEditing" @is-editing="setEditingMode" />
     <wiki-content v-else :is-editing="isEditing" />
-    <wiki-notes-app v-if="pagePersisted" />
   </div>
 </template>

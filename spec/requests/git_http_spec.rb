@@ -683,39 +683,8 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
                     ).plaintext_token
                   end
 
-                  context 'when service account does not have access to the project' do
-                    it 'rejects pulls with 404 not found' do
-                      download(path, **env) do |response|
-                        expect(response).to have_gitlab_http_status(:not_found)
-                      end
-                    end
-
-                    it 'rejects pushes with 404 not found' do
-                      upload(path, **env) do |response|
-                        expect(response).to have_gitlab_http_status(:not_found)
-                      end
-                    end
-                  end
-
-                  context 'when service account has developer access to the project' do
-                    before do
-                      project.add_developer(service_account)
-                    end
-
-                    it_behaves_like 'pulls are allowed'
-                    it_behaves_like 'pushes are allowed'
-
-                    shared_examples 'correct git user attribution' do |action|
-                      it "has the correct git user attribution for #{action}" do
-                        send(action, path, **env) do |response|
-                          expect(json_response['GL_USERNAME']).to eq(service_account.username)
-                        end
-                      end
-                    end
-
-                    it_behaves_like 'correct git user attribution', :upload
-                    it_behaves_like 'correct git user attribution', :download
-                  end
+                  it_behaves_like 'pulls are allowed'
+                  it_behaves_like 'pushes are allowed'
                 end
 
                 context "when oauth token has api scope" do
@@ -847,39 +816,6 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
                         end
                       end
                     end
-                  end
-                end
-              end
-
-              context 'when user has email OTP enabled' do
-                let(:user) { create(:user, email_otp_required_after: 1.second.ago) }
-                let(:access_token) { create(:personal_access_token, user: user) }
-                let(:path) { "#{project.full_path}.git" }
-
-                before do
-                  project.add_maintainer(user)
-                end
-
-                context 'when username and password are provided' do
-                  it_behaves_like 'pulls are disallowed'
-                  it_behaves_like 'pushes are disallowed'
-                end
-
-                context 'when username and personal access token are provided' do
-                  let(:env) { { user: user.username, password: access_token.token } }
-
-                  it_behaves_like 'pulls are allowed'
-                  it_behaves_like 'pushes are allowed'
-                end
-
-                context 'when :email_based_mfa feature flag disabled' do
-                  before do
-                    stub_feature_flags(email_based_mfa: false)
-                  end
-
-                  context 'when username and password are provided' do
-                    it_behaves_like 'pulls are allowed'
-                    it_behaves_like 'pushes are allowed'
                   end
                 end
               end

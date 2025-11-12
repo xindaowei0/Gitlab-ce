@@ -9,7 +9,7 @@ When working with GitLab Duo Chat, you might encounter the following issues.
 
 ## The **GitLab Duo Chat** button is not displayed
 
-If the button is not visible in the upper right of the UI,
+If the button is not visible in the upper-right of the UI,
 ensure GitLab Duo Chat [is enabled](turn_on_off.md).
 
 The **GitLab Duo Chat** button is not displayed on
@@ -169,7 +169,7 @@ Some possible reasons:
 
 To resolve the issue, try your request again.
 
-If the error persists, use the `/new` or `/reset` command to start a new conversation.
+If the error persists, use the `/clear` command to reset the chat.
 If the problem continues, report the issue to the GitLab Support team.
 
 ## `Error A1002`
@@ -205,7 +205,7 @@ This error occurs when the length of prompts exceeds the max token limit of the 
 You might get an error that states
 `I'm sorry, Duo Chat agent reached the limit before finding an answer for your question. Please try a different prompt or clear your conversation history with /clear. Error code: A1006`.
 
-This error occurs when ReAct agent failed to find a solution for your query. Try a different prompt or start a new conversation with `/new` or `/reset`.
+This error occurs when ReAct agent failed to find a solution for your query. Try a different prompt or clear your conversation history with `/clear`.
 
 ## `Error A1007`
 
@@ -225,7 +225,7 @@ You might get an error that states
 `I'm sorry, I couldn't respond in time. Please try a more specific request or enter /clear to start a new chat. Error code: A6000`.
 
 This is a fallback error that occurs when there is a problem with GitLab Duo Chat.
-Try a more specific request, enter `/new` to start a new chat, or leave feedback to help us improve.
+Try a more specific request, enter `/clear` to start a new chat, or leave feedback to help us improve.
 
 ## `Error A9999`
 
@@ -253,27 +253,6 @@ To resolve this, you can do either of the following:
 
 - [Assign a default GitLab Duo namespace](../gitlab_duo/model_selection.md#assign-a-default-gitlab-duo-namespace).
 - To opt out of this requirement whilst the model selection feature is in beta, ask [GitLab Support](https://about.gitlab.com/support/) to disable the `ai_user_default_duo_namespace` feature flag.
-
-## Agentic Chat-specific issues
-
-### Slow response times
-
-Agentic Chat can be slower than Classic Chat in processing and responding to requests.
-
-This issue occurs because Agentic Chat makes multiple API calls to gather information,
-so responses can take much longer.
-
-### Limited permissions
-
-Agentic Chat can access the same resources that your GitLab user has permission to
-access. If you find that Agentic Chat cannot access the resources needed to answer
-your request, check your [user permissions](../permissions.md).
-
-### Search limitations
-
-Agentic Chat uses keyword-based search instead of semantic search.
-Agentic Chat might miss relevant content that does not contain the exact keywords
-used in the search.
 
 ## Header mismatch issue
 

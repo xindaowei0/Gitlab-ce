@@ -2,7 +2,8 @@ import { setActivePinia } from 'pinia';
 import { nextTick } from 'vue';
 import { resetHTMLFixture, setHTMLFixture } from 'helpers/fixtures';
 import initFileTreeBrowser from '~/repository/file_tree_browser/index';
-import { useMainContainer } from '~/pinia/global_stores/main_container';
+import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
+import { useViewport } from '~/pinia/global_stores/viewport';
 import { pinia } from '~/pinia/instance';
 import createRouter from '~/repository/router';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -21,23 +22,16 @@ jest.mock('~/repository/file_tree_browser/file_tree_browser.vue', () => ({
   },
 }));
 
-jest.mock('~/pinia/global_stores/main_container', () => ({ useMainContainer: jest.fn() }));
-
 describe('initFileTreeBrowser', () => {
-  let mockMainContainerStore;
   const getFileTreeBrowserComponent = () =>
     document.querySelector('[data-file-tree-browser-component]');
 
   beforeEach(() => {
     setActivePinia(pinia);
-    setHTMLFixture('<div id="js-file-browser"></div>');
-    mockMainContainerStore = {
-      isCompact: false,
-      isIntermediate: false,
-      isWide: true,
-    };
+    useViewport().reset();
+    useFileTreeBrowserVisibility().$reset();
 
-    useMainContainer.mockReturnValue(mockMainContainerStore);
+    setHTMLFixture('<div id="js-file-browser"></div>');
   });
 
   afterEach(() => {
@@ -45,15 +39,20 @@ describe('initFileTreeBrowser', () => {
   });
 
   describe.each`
-    routeName            | isCompactSize | expectedVisible
-    ${'blobPathDecoded'} | ${true}       | ${false}
-    ${'blobPathDecoded'} | ${false}      | ${true}
-    ${'projectRoot'}     | ${false}      | ${false}
+    routeName            | isCompactViewport | fileTreeVisible | expectedVisible
+    ${'blobPathDecoded'} | ${false}          | ${true}         | ${true}
+    ${'blobPathDecoded'} | ${true}           | ${true}         | ${false}
+    ${'blobPathDecoded'} | ${false}          | ${false}        | ${false}
+    ${'projectRoot'}     | ${true}           | ${false}        | ${false}
   `(
-    'visibility logic when route is $routeName, compact screen: $isCompactSize',
-    ({ routeName, isCompactSize, expectedVisible }) => {
+    'visibility logic when route is $routeName, compact screen: $isCompactViewport, file tree visible: $fileTreeVisible',
+    ({ routeName, isCompactViewport, fileTreeVisible, expectedVisible }) => {
+      beforeEach(() => {
+        useViewport().updateIsCompact(isCompactViewport);
+        useFileTreeBrowserVisibility().setFileTreeVisibility(fileTreeVisible);
+      });
+
       it(`${expectedVisible ? 'shows' : 'hides'} file tree browser`, async () => {
-        mockMainContainerStore.isCompact = isCompactSize;
         const apolloProvider = createMockApollo([]);
 
         const options = {

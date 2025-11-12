@@ -1,5 +1,5 @@
 ---
-stage: Runtime
+stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Project forks API
@@ -42,14 +42,6 @@ POST /projects/:id/fork
 | `namespace`              | integer or string | No       | _(Deprecated)_ The ID or path of the namespace that the project is forked to. |
 | `path`                   | string            | No       | The path assigned to the resultant project after forking. |
 | `visibility`             | string            | No       | The [visibility level](projects.md#project-visibility-level) assigned to the resultant project after forking. |
-
-{{< alert type="note" >}}
-
-When using a service account to fork a project, you must provide either `namespace_id` or `namespace_path`.
-Service accounts cannot fork projects to their personal namespace. For more information, see
-[service account access to groups and projects](../user/profile/service_accounts.md#service-account-access-to-groups-and-projects).
-
-{{< /alert >}}
 
 ## List forks of a project
 

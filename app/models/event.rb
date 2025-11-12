@@ -29,7 +29,6 @@ class Event < ApplicationRecord
 
   private_constant :ACTIONS
 
-  PROJECT_ACTIONS = [:created, :pushed, :joined, :left, :expired].freeze
   WIKI_ACTIONS = [:created, :updated, :destroyed].freeze
   DESIGN_ACTIONS = [:created, :updated, :destroyed].freeze
   TEAM_ACTIONS = [:joined, :left, :expired].freeze
@@ -82,7 +81,7 @@ class Event < ApplicationRecord
 
   # Callbacks
   before_save :ensure_sharding_key
-  after_create :update_project, unless: :imported?
+  after_create :update_project
 
   # Scopes
   scope :recent, -> { reorder(id: :desc) }
@@ -90,19 +89,6 @@ class Event < ApplicationRecord
   scope :for_design, -> { where(target_type: 'DesignManagement::Design') }
   scope :for_issue, -> { where(target_type: ISSUE_TYPES) }
   scope :for_merge_request, -> { where(target_type: 'MergeRequest') }
-  scope :for_project, -> do
-    table = arel_table
-
-    legacy_condition = table.grouping(
-      table[:target_type].eq(nil)
-        .and(table[:action].in(PROJECT_ACTIONS))
-        .and(table[:project_id].not_eq(nil))
-    )
-
-    project_condition = table[:target_type].eq('Project')
-
-    where(legacy_condition.or(project_condition))
-  end
   scope :for_fingerprint, ->(fingerprint) do
     fingerprint.present? ? where(fingerprint: fingerprint) : none
   end
@@ -201,7 +187,10 @@ class Event < ApplicationRecord
   end
 
   def created_project_action?
-    project? && created_action?
+    # TODO: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/565789 is complete
+    no_target_type = !target && target_type.nil?
+
+    (project? || no_target_type) && created_action?
   end
 
   def created_wiki_page?
@@ -246,24 +235,6 @@ class Event < ApplicationRecord
 
   def project?
     target_type == 'Project'
-  end
-
-  def target_id
-    return project_id if project_as_target?(super)
-
-    super
-  end
-
-  def target_type
-    return 'Project' if project_as_target?(super)
-
-    super
-  end
-
-  def target
-    return project if project_as_target?(super)
-
-    super
   end
 
   def milestone
@@ -385,8 +356,6 @@ class Event < ApplicationRecord
     # Commit#to_reference returns the full SHA, but we want the short one here
     if commit_note?
       note_target.short_id
-    elsif wiki_page_note?
-      note_target.reference_link_text
     else
       note_target.to_reference
     end
@@ -475,7 +444,7 @@ class Event < ApplicationRecord
   private
 
   def permission_object
-    if self[:target_id].present?
+    if target_id.present?
       target
     else
       project
@@ -524,14 +493,6 @@ class Event < ApplicationRecord
 
   def action_enum_value
     self.class.actions[action]
-  end
-
-  def project_as_target?(original_value)
-    return false if original_value.present?
-    return false unless project_id
-    return false unless action
-
-    PROJECT_ACTIONS.include?(action.to_sym)
   end
 end
 
