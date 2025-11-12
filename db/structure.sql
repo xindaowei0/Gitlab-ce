@@ -10584,7 +10584,9 @@ CREATE TABLE ai_settings (
     duo_core_features_enabled boolean,
     duo_agent_platform_service_url text,
     duo_agent_platform_request_count integer DEFAULT 0 NOT NULL,
-    foundational_agents_default_enabled boolean DEFAULT true,
+    minimum_access_level_execute smallint,
+    minimum_access_level_manage smallint,
+    minimum_access_level_enable_on_projects smallint,
     CONSTRAINT check_3cf9826589 CHECK ((char_length(ai_gateway_url) <= 2048)),
     CONSTRAINT check_900d7a89b3 CHECK ((char_length(duo_agent_platform_service_url) <= 2048)),
     CONSTRAINT check_a02bd8868c CHECK ((char_length(amazon_q_role_arn) <= 2048)),
@@ -15056,8 +15058,7 @@ CREATE TABLE clusters (
     helm_major_version integer DEFAULT 3 NOT NULL,
     project_id bigint,
     group_id bigint,
-    organization_id bigint,
-    CONSTRAINT check_1a12345d3a CHECK ((num_nonnulls(group_id, organization_id, project_id) = 1))
+    organization_id bigint
 );
 
 CREATE SEQUENCE clusters_id_seq
@@ -16652,13 +16653,10 @@ CREATE TABLE duo_workflows_workflows (
     environment smallint,
     namespace_id bigint,
     ai_catalog_item_version_id bigint,
-    issue_id bigint,
-    merge_request_id bigint,
     CONSTRAINT check_30ca07a4ef CHECK ((char_length(goal) <= 16384)),
     CONSTRAINT check_3a9162f1ae CHECK ((char_length(image) <= 2048)),
     CONSTRAINT check_73884a5839 CHECK ((num_nonnulls(namespace_id, project_id) = 1)),
-    CONSTRAINT check_ec723e2a1a CHECK ((char_length(workflow_definition) <= 255)),
-    CONSTRAINT check_workflows_single_noteable CHECK ((num_nonnulls(issue_id, merge_request_id) <= 1))
+    CONSTRAINT check_ec723e2a1a CHECK ((char_length(workflow_definition) <= 255))
 );
 
 CREATE SEQUENCE duo_workflows_workflows_id_seq
@@ -17822,23 +17820,6 @@ CREATE SEQUENCE group_scim_identities_id_seq
     CACHE 1;
 
 ALTER SEQUENCE group_scim_identities_id_seq OWNED BY group_scim_identities.id;
-
-CREATE TABLE group_secrets_managers (
-    id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    group_id bigint NOT NULL,
-    status smallint DEFAULT 0 NOT NULL
-);
-
-CREATE SEQUENCE group_secrets_managers_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE group_secrets_managers_id_seq OWNED BY group_secrets_managers.id;
 
 CREATE TABLE group_security_exclusions (
     id bigint NOT NULL,
@@ -20521,7 +20502,9 @@ CREATE TABLE namespace_aggregation_schedules (
 CREATE TABLE namespace_ai_settings (
     namespace_id bigint NOT NULL,
     duo_workflow_mcp_enabled boolean DEFAULT false NOT NULL,
-    foundational_agents_default_enabled boolean DEFAULT true
+    minimum_access_level_execute smallint,
+    minimum_access_level_manage smallint,
+    minimum_access_level_enable_on_projects smallint
 );
 
 CREATE TABLE namespace_bans (
@@ -26163,8 +26146,7 @@ CREATE TABLE security_policy_dismissals (
     status smallint DEFAULT 0 NOT NULL,
     licenses jsonb DEFAULT '{}'::jsonb NOT NULL,
     license_occurrence_uuids text[] DEFAULT '{}'::text[] NOT NULL,
-    CONSTRAINT check_654ff06528 CHECK ((char_length(comment) <= 255)),
-    CONSTRAINT check_88beed9dc9 CHECK ((security_findings_uuids IS NOT NULL))
+    CONSTRAINT check_654ff06528 CHECK ((char_length(comment) <= 255))
 );
 
 CREATE SEQUENCE security_policy_dismissals_id_seq
@@ -26243,28 +26225,6 @@ CREATE SEQUENCE security_project_tracked_contexts_id_seq
     CACHE 1;
 
 ALTER SEQUENCE security_project_tracked_contexts_id_seq OWNED BY security_project_tracked_contexts.id;
-
-CREATE TABLE security_scan_profiles (
-    id bigint NOT NULL,
-    namespace_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    scan_type smallint NOT NULL,
-    gitlab_recommended boolean DEFAULT false NOT NULL,
-    name text NOT NULL,
-    description text,
-    CONSTRAINT check_58c7066495 CHECK ((char_length(description) <= 2047)),
-    CONSTRAINT check_f1e9f004bb CHECK ((char_length(name) <= 255))
-);
-
-CREATE SEQUENCE security_scan_profiles_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE security_scan_profiles_id_seq OWNED BY security_scan_profiles.id;
 
 CREATE TABLE security_scans (
     id bigint NOT NULL,
@@ -27028,6 +26988,51 @@ CREATE SEQUENCE system_access_group_microsoft_graph_access_tokens_id_seq
     CACHE 1;
 
 ALTER SEQUENCE system_access_group_microsoft_graph_access_tokens_id_seq OWNED BY system_access_group_microsoft_graph_access_tokens.id;
+
+CREATE TABLE system_access_instance_microsoft_applications (
+    id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    enabled boolean DEFAULT false NOT NULL,
+    tenant_xid text NOT NULL,
+    client_xid text NOT NULL,
+    login_endpoint text DEFAULT 'https://login.microsoftonline.com'::text NOT NULL,
+    graph_endpoint text DEFAULT 'https://graph.microsoft.com'::text NOT NULL,
+    encrypted_client_secret bytea NOT NULL,
+    encrypted_client_secret_iv bytea NOT NULL,
+    CONSTRAINT check_75bf46c253 CHECK ((char_length(login_endpoint) <= 255)),
+    CONSTRAINT check_80a40c5b74 CHECK ((char_length(client_xid) <= 255)),
+    CONSTRAINT check_e00a5d3a61 CHECK ((char_length(graph_endpoint) <= 255)),
+    CONSTRAINT check_e63bb275fa CHECK ((char_length(tenant_xid) <= 255))
+);
+
+CREATE SEQUENCE system_access_instance_microsoft_applications_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE system_access_instance_microsoft_applications_id_seq OWNED BY system_access_instance_microsoft_applications.id;
+
+CREATE TABLE system_access_instance_microsoft_graph_access_tokens (
+    id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    system_access_instance_microsoft_application_id bigint,
+    expires_in integer NOT NULL,
+    encrypted_token bytea NOT NULL,
+    encrypted_token_iv bytea NOT NULL
+);
+
+CREATE SEQUENCE system_access_instance_microsoft_graph_access_tokens_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE system_access_instance_microsoft_graph_access_tokens_id_seq OWNED BY system_access_instance_microsoft_graph_access_tokens.id;
 
 CREATE TABLE system_access_microsoft_applications (
     id bigint NOT NULL,
@@ -28683,17 +28688,6 @@ CREATE SEQUENCE vulnerability_flags_id_seq
     CACHE 1;
 
 ALTER SEQUENCE vulnerability_flags_id_seq OWNED BY vulnerability_flags.id;
-
-CREATE TABLE vulnerability_flip_guards (
-    vulnerability_finding_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    first_automatic_transition_at timestamp with time zone NOT NULL,
-    automated_transition_count smallint DEFAULT 1,
-    is_guarded boolean DEFAULT false NOT NULL,
-    last_automatic_transition_at timestamp with time zone NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL
-);
 
 CREATE TABLE vulnerability_historical_statistics (
     id bigint NOT NULL,
@@ -31334,8 +31328,6 @@ ALTER TABLE ONLY group_scim_auth_access_tokens ALTER COLUMN id SET DEFAULT nextv
 
 ALTER TABLE ONLY group_scim_identities ALTER COLUMN id SET DEFAULT nextval('group_scim_identities_id_seq'::regclass);
 
-ALTER TABLE ONLY group_secrets_managers ALTER COLUMN id SET DEFAULT nextval('group_secrets_managers_id_seq'::regclass);
-
 ALTER TABLE ONLY group_security_exclusions ALTER COLUMN id SET DEFAULT nextval('group_security_exclusions_id_seq'::regclass);
 
 ALTER TABLE ONLY group_ssh_certificates ALTER COLUMN id SET DEFAULT nextval('group_ssh_certificates_id_seq'::regclass);
@@ -31964,8 +31956,6 @@ ALTER TABLE ONLY security_policy_settings ALTER COLUMN id SET DEFAULT nextval('s
 
 ALTER TABLE ONLY security_project_tracked_contexts ALTER COLUMN id SET DEFAULT nextval('security_project_tracked_contexts_id_seq'::regclass);
 
-ALTER TABLE ONLY security_scan_profiles ALTER COLUMN id SET DEFAULT nextval('security_scan_profiles_id_seq'::regclass);
-
 ALTER TABLE ONLY security_scans ALTER COLUMN id SET DEFAULT nextval('security_scans_id_seq'::regclass);
 
 ALTER TABLE ONLY security_training_providers ALTER COLUMN id SET DEFAULT nextval('security_training_providers_id_seq'::regclass);
@@ -32029,6 +32019,10 @@ ALTER TABLE ONLY suggestions ALTER COLUMN id SET DEFAULT nextval('suggestions_id
 ALTER TABLE ONLY system_access_group_microsoft_applications ALTER COLUMN id SET DEFAULT nextval('system_access_group_microsoft_applications_id_seq'::regclass);
 
 ALTER TABLE ONLY system_access_group_microsoft_graph_access_tokens ALTER COLUMN id SET DEFAULT nextval('system_access_group_microsoft_graph_access_tokens_id_seq'::regclass);
+
+ALTER TABLE ONLY system_access_instance_microsoft_applications ALTER COLUMN id SET DEFAULT nextval('system_access_instance_microsoft_applications_id_seq'::regclass);
+
+ALTER TABLE ONLY system_access_instance_microsoft_graph_access_tokens ALTER COLUMN id SET DEFAULT nextval('system_access_instance_microsoft_graph_access_tokens_id_seq'::regclass);
 
 ALTER TABLE ONLY system_access_microsoft_applications ALTER COLUMN id SET DEFAULT nextval('system_access_microsoft_applications_id_seq'::regclass);
 
@@ -34307,9 +34301,6 @@ ALTER TABLE ONLY group_scim_auth_access_tokens
 ALTER TABLE ONLY group_scim_identities
     ADD CONSTRAINT group_scim_identities_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY group_secrets_managers
-    ADD CONSTRAINT group_secrets_managers_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY group_security_exclusions
     ADD CONSTRAINT group_security_exclusions_pkey PRIMARY KEY (id);
 
@@ -35540,9 +35531,6 @@ ALTER TABLE ONLY security_policy_settings
 ALTER TABLE ONLY security_project_tracked_contexts
     ADD CONSTRAINT security_project_tracked_contexts_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY security_scan_profiles
-    ADD CONSTRAINT security_scan_profiles_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY security_scans
     ADD CONSTRAINT security_scans_pkey PRIMARY KEY (id);
 
@@ -35662,6 +35650,12 @@ ALTER TABLE ONLY system_access_group_microsoft_applications
 
 ALTER TABLE ONLY system_access_group_microsoft_graph_access_tokens
     ADD CONSTRAINT system_access_group_microsoft_graph_access_tokens_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY system_access_instance_microsoft_applications
+    ADD CONSTRAINT system_access_instance_microsoft_applications_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY system_access_instance_microsoft_graph_access_tokens
+    ADD CONSTRAINT system_access_instance_microsoft_graph_access_tokens_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY system_access_microsoft_applications
     ADD CONSTRAINT system_access_microsoft_applications_pkey PRIMARY KEY (id);
@@ -35905,9 +35899,6 @@ ALTER TABLE ONLY vulnerability_findings_remediations
 
 ALTER TABLE ONLY vulnerability_flags
     ADD CONSTRAINT vulnerability_flags_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY vulnerability_flip_guards
-    ADD CONSTRAINT vulnerability_flip_guards_pkey PRIMARY KEY (vulnerability_finding_id);
 
 ALTER TABLE ONLY vulnerability_historical_statistics
     ADD CONSTRAINT vulnerability_historical_statistics_pkey PRIMARY KEY (id);
@@ -38276,6 +38267,8 @@ CREATE INDEX idx_catalog_resource_cpmt_last_usages_on_cpmt_project_id ON catalog
 
 CREATE UNIQUE INDEX idx_ci_job_token_authorizations_on_accessed_and_origin_project ON ci_job_token_authorizations USING btree (accessed_project_id, origin_project_id);
 
+CREATE UNIQUE INDEX idx_ci_runner_machines_on_runner_id_type_system_xid_org_id ON ONLY ci_runner_machines USING btree (runner_id, runner_type, system_xid, organization_id);
+
 CREATE INDEX index_ci_runner_taggings_on_runner_id_and_runner_type ON ONLY ci_runner_taggings USING btree (runner_id, runner_type);
 
 CREATE INDEX idx_ci_runner_taggings_group_type_on_runner_id_and_runner_type ON ci_runner_taggings_group_type USING btree (runner_id, runner_type);
@@ -38380,6 +38373,8 @@ CREATE INDEX index_ci_runners_on_token_expires_at_desc_and_id_desc ON ONLY ci_ru
 
 CREATE INDEX idx_group_type_ci_runners_on_token_expires_at_desc_and_id_desc ON group_type_ci_runners USING btree (token_expires_at DESC, id DESC);
 
+CREATE UNIQUE INDEX idx_grp_ci_runner_machines_on_runner_id_type_system_xid_org_id ON group_type_ci_runner_machines USING btree (runner_id, runner_type, system_xid, organization_id);
+
 CREATE INDEX idx_headers_instance_external_audit_event_destination_id ON instance_audit_events_streaming_headers USING btree (instance_external_audit_event_destination_id);
 
 CREATE INDEX idx_hosted_runner_usage_on_namespace_billing_month ON ci_gitlab_hosted_runner_monthly_usages USING btree (root_namespace_id, billing_month);
@@ -38403,6 +38398,8 @@ CREATE INDEX idx_incident_management_pending_alert_escalations_on_project_id ON 
 CREATE INDEX idx_incident_management_pending_issue_esc_on_namespace_id ON ONLY incident_management_pending_issue_escalations USING btree (namespace_id);
 
 CREATE INDEX idx_incident_management_timeline_event_tag_links_on_project_id ON incident_management_timeline_event_tag_links USING btree (project_id);
+
+CREATE UNIQUE INDEX idx_inst_ci_runner_machines_on_runner_id_type_system_xid_org_id ON instance_type_ci_runner_machines USING btree (runner_id, runner_type, system_xid, organization_id);
 
 CREATE INDEX idx_installable_conan_pkgs_on_project_id_id ON packages_packages USING btree (project_id, id) WHERE ((package_type = 3) AND (status = ANY (ARRAY[0, 1])));
 
@@ -38616,6 +38613,8 @@ CREATE UNIQUE INDEX idx_pks_npm_metadata_caches_on_object_storage_key_project_id
 
 CREATE INDEX idx_policy_violations_on_project_id_policy_rule_id_and_id ON scan_result_policy_violations USING btree (project_id, approval_policy_rule_id, id);
 
+CREATE UNIQUE INDEX idx_proj_ci_runner_machines_on_runner_id_type_system_xid_org_id ON project_type_ci_runner_machines USING btree (runner_id, runner_type, system_xid, organization_id);
+
 CREATE UNIQUE INDEX idx_proj_comp_viol_issues_on_viol_id_issue_id ON project_compliance_violations_issues USING btree (project_compliance_violation_id, issue_id);
 
 CREATE INDEX idx_proj_feat_usg_on_jira_dvcs_cloud_last_sync_at_and_proj_id ON project_feature_usages USING btree (jira_dvcs_cloud_last_sync_at, project_id) WHERE (jira_dvcs_cloud_last_sync_at IS NOT NULL);
@@ -38793,8 +38792,6 @@ CREATE UNIQUE INDEX idx_user_member_roles_on_user_id_unique ON user_member_roles
 CREATE INDEX idx_vr_cleanup_policies_on_next_run_at_when_runnable ON virtual_registries_cleanup_policies USING btree (next_run_at) WHERE ((enabled = true) AND (status = ANY (ARRAY[0, 2])));
 
 CREATE INDEX idx_vreg_container_reg_upst_on_group ON virtual_registries_container_registry_upstreams USING btree (group_id);
-
-CREATE INDEX idx_vuln_flip_guards_on_project_and_finding_id ON vulnerability_flip_guards USING btree (project_id, vulnerability_finding_id);
 
 CREATE INDEX idx_vuln_reads_for_filtering ON vulnerability_reads USING btree (project_id, state, dismissal_reason, severity DESC, vulnerability_id DESC NULLS LAST);
 
@@ -40256,10 +40253,6 @@ CREATE INDEX index_duo_workflows_events_on_workflow_id ON duo_workflows_events U
 
 CREATE INDEX index_duo_workflows_workflows_on_ai_catalog_item_version_id ON duo_workflows_workflows USING btree (ai_catalog_item_version_id);
 
-CREATE INDEX index_duo_workflows_workflows_on_issue_id ON duo_workflows_workflows USING btree (issue_id);
-
-CREATE INDEX index_duo_workflows_workflows_on_merge_request_id ON duo_workflows_workflows USING btree (merge_request_id);
-
 CREATE INDEX index_duo_workflows_workflows_on_namespace_id ON duo_workflows_workflows USING btree (namespace_id);
 
 CREATE INDEX index_duo_workflows_workflows_on_project_id ON duo_workflows_workflows USING btree (project_id);
@@ -40496,8 +40489,6 @@ CREATE INDEX index_gin_ci_namespace_mirrors_on_traversal_ids ON ci_namespace_mir
 
 CREATE INDEX index_gin_ci_pending_builds_on_namespace_traversal_ids ON ci_pending_builds USING gin (namespace_traversal_ids);
 
-CREATE INDEX index_gitlab_subscription_histories_on_end_date ON gitlab_subscription_histories USING btree (end_date);
-
 CREATE INDEX index_gitlab_subscription_histories_on_gitlab_subscription_id ON gitlab_subscription_histories USING btree (gitlab_subscription_id);
 
 CREATE INDEX index_gitlab_subscriptions_on_end_date_and_namespace_id ON gitlab_subscriptions USING btree (end_date, namespace_id);
@@ -40585,8 +40576,6 @@ CREATE UNIQUE INDEX index_group_scim_identities_on_lower_extern_uid_group_id ON 
 CREATE UNIQUE INDEX index_group_scim_identities_on_temp_source_id ON group_scim_identities USING btree (temp_source_id);
 
 CREATE UNIQUE INDEX index_group_scim_identities_on_user_id_and_group_id ON group_scim_identities USING btree (user_id, group_id);
-
-CREATE INDEX index_group_secrets_managers_on_group_id ON group_secrets_managers USING btree (group_id);
 
 CREATE INDEX index_group_security_exclusions_on_group_id ON group_security_exclusions USING btree (group_id);
 
@@ -42836,8 +42825,6 @@ CREATE UNIQUE INDEX index_security_policy_settings_on_organization_id ON securit
 
 CREATE UNIQUE INDEX index_security_project_tracked_contexts_on_project_context ON security_project_tracked_contexts USING btree (project_id, context_name, context_type);
 
-CREATE UNIQUE INDEX index_security_scan_profiles_namespace_scan_type_name ON security_scan_profiles USING btree (namespace_id, scan_type, lower(name));
-
 CREATE INDEX index_security_scans_for_non_purged_records ON security_scans USING btree (created_at, id) WHERE (status <> 6);
 
 CREATE INDEX index_security_scans_on_created_at ON security_scans USING btree (created_at);
@@ -44363,6 +44350,8 @@ CREATE UNIQUE INDEX unique_index_for_credit_card_validation_payment_method_xid O
 CREATE UNIQUE INDEX unique_index_for_project_pages_unique_domain ON project_settings USING btree (pages_unique_domain) WHERE (pages_unique_domain IS NOT NULL);
 
 CREATE UNIQUE INDEX unique_index_group_ms_access_tokens_on_ms_app_id ON system_access_group_microsoft_graph_access_tokens USING btree (system_access_group_microsoft_application_id);
+
+CREATE UNIQUE INDEX unique_index_instance_ms_access_tokens_on_ms_app_id ON system_access_instance_microsoft_graph_access_tokens USING btree (system_access_instance_microsoft_application_id);
 
 CREATE UNIQUE INDEX unique_index_ml_model_metadata_name ON ml_model_metadata USING btree (model_id, name);
 
@@ -47044,6 +47033,10 @@ ALTER INDEX index_ci_runners_on_token_expires_at_and_id_desc ATTACH PARTITION id
 
 ALTER INDEX index_ci_runners_on_token_expires_at_desc_and_id_desc ATTACH PARTITION idx_group_type_ci_runners_on_token_expires_at_desc_and_id_desc;
 
+ALTER INDEX idx_ci_runner_machines_on_runner_id_type_system_xid_org_id ATTACH PARTITION idx_grp_ci_runner_machines_on_runner_id_type_system_xid_org_id;
+
+ALTER INDEX idx_ci_runner_machines_on_runner_id_type_system_xid_org_id ATTACH PARTITION idx_inst_ci_runner_machines_on_runner_id_type_system_xid_org_id;
+
 ALTER INDEX index_ci_runner_machines_on_created_at_and_id_desc ATTACH PARTITION idx_instance_type_ci_runner_machines_on_created_at_and_id_desc;
 
 ALTER INDEX index_ci_runners_on_active_and_id ATTACH PARTITION idx_instance_type_ci_runners_on_active_and_id;
@@ -47055,6 +47048,8 @@ ALTER INDEX index_ci_runners_on_contacted_at_and_id_where_inactive ATTACH PARTIT
 ALTER INDEX index_ci_runners_on_token_encrypted_and_runner_type ATTACH PARTITION idx_instance_type_ci_runners_on_token_encrypted_and_runner_type;
 
 ALTER INDEX index_ci_runners_on_token_expires_at_desc_and_id_desc ATTACH PARTITION idx_instance_type_ci_runners_on_token_expires_at_desc_id_desc;
+
+ALTER INDEX idx_ci_runner_machines_on_runner_id_type_system_xid_org_id ATTACH PARTITION idx_proj_ci_runner_machines_on_runner_id_type_system_xid_org_id;
 
 ALTER INDEX index_ci_runners_on_active_and_id ATTACH PARTITION idx_project_type_ci_runners_on_active_and_id;
 
@@ -48197,9 +48192,6 @@ ALTER TABLE ONLY subscription_seat_assignments
 
 ALTER TABLE ONLY approval_group_rules_protected_branches
     ADD CONSTRAINT fk_0b85e6c388 FOREIGN KEY (protected_branch_id) REFERENCES protected_branches(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY vulnerability_flip_guards
-    ADD CONSTRAINT fk_0bbe7b420c FOREIGN KEY (vulnerability_finding_id) REFERENCES vulnerability_occurrences(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY audit_events_amazon_s3_configurations
     ADD CONSTRAINT fk_0bcc22194d FOREIGN KEY (stream_destination_id) REFERENCES audit_events_group_external_streaming_destinations(id) ON DELETE SET NULL;
@@ -50256,9 +50248,6 @@ ALTER TABLE ONLY packages_helm_file_metadata
 ALTER TABLE ONLY bulk_import_failures
     ADD CONSTRAINT fk_dad28985ee FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY duo_workflows_workflows
-    ADD CONSTRAINT fk_daffbfef9a FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY project_topics
     ADD CONSTRAINT fk_db13576296 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -50429,9 +50418,6 @@ ALTER TABLE ONLY merge_requests_compliance_violations
 
 ALTER TABLE ONLY issue_emails
     ADD CONSTRAINT fk_ed0f4c4b51 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY duo_workflows_workflows
-    ADD CONSTRAINT fk_ed58162ace FOREIGN KEY (merge_request_id) REFERENCES merge_requests(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY cluster_agent_migrations
     ADD CONSTRAINT fk_ed8ffda028 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -50816,9 +50802,6 @@ ALTER TABLE ONLY gpg_signatures
 
 ALTER TABLE ONLY virtual_registries_container_registry_upstreams
     ADD CONSTRAINT fk_rails_11d127aa33 FOREIGN KEY (registry_id) REFERENCES virtual_registries_container_registries(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY group_secrets_managers
-    ADD CONSTRAINT fk_rails_12159a4355 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY pm_affected_packages
     ADD CONSTRAINT fk_rails_1279c1b9a1 FOREIGN KEY (pm_advisory_id) REFERENCES pm_advisories(id) ON DELETE CASCADE;
@@ -51725,6 +51708,9 @@ ALTER TABLE ONLY packages_debian_publications
 
 ALTER TABLE ONLY boards_epic_user_preferences
     ADD CONSTRAINT fk_rails_76c4e9732d FOREIGN KEY (epic_id) REFERENCES epics(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY system_access_instance_microsoft_graph_access_tokens
+    ADD CONSTRAINT fk_rails_76e46ea251 FOREIGN KEY (system_access_instance_microsoft_application_id) REFERENCES system_access_instance_microsoft_applications(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY packages_debian_group_distribution_keys
     ADD CONSTRAINT fk_rails_779438f163 FOREIGN KEY (distribution_id) REFERENCES packages_debian_group_distributions(id) ON DELETE CASCADE;

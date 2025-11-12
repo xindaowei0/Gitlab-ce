@@ -63,9 +63,6 @@ VS Code and JetBrains IDEs:
   1. On the left sidebar, select **Tools** > **GitLab Duo**.
   1. In the **GitLab Duo Agent Platform** > **Connection Type** section, select `WebSocket`.
 
-If you are seeing `HTTP/1.1` responses from Duo rather than `/-/cable` WebSocket endpoints in your logs, your WebSocket connections may be blocked.
-Ensure you allow [WebSocket connections](../../administration/gitlab_duo/setup.md) through your proxy.
-
 ## View debugging logs in VS Code
 
 In VS Code, you can troubleshoot some issues by viewing debugging logs.
@@ -166,20 +163,6 @@ If you are trying to run a flow but it's not visible in the GitLab UI:
 1. Ensure you have at least Developer role in the project.
 1. Ensure GitLab Duo is [turned on and flows are allowed to execute](../gitlab_duo/turn_on_off.md).
 1. Ensure the required feature flags, [`duo_workflow` and `duo_workflow_in_ci`](../../administration/feature_flags/_index.md), are enabled.
-
-## Sessions stuck in created state
-
-If a session for your flow does not start:
-
-- Ensure you're not [preventing members from being added to projects]( ../group/access_and_permissions.md#prevent-members-from-being-added-to-projects-in-a-group).
-
-Flows that use a [composite identity](security.md) need to add the `@duo-developer`
-service account to your project. If your group is restricted, you cannot add users directly to projects,
-and your flows will not run. 
-
-Turn off the setting prior to running a flow in your project.
-This step only needs to be done one time, for the first flow to run.
-After that, you can turn the setting back on.
 
 ## IDE commands fail or run indefinitely
 

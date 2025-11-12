@@ -338,14 +338,6 @@ Conversations that existed before you created any custom rules do not follow tho
 
 For more information, see the [Custom rules in GitLab Duo Agentic Chat blog](https://about.gitlab.com/blog/custom-rules-duo-agentic-chat-deep-dive/).
 
-#### Update custom rules
-
-To update your custom rules, edit and save the custom rules file.
-
-You cannot use Chat to edit your custom rules file directly.
-
-To manage who must approve any changes to custom rules, use [Code Owners](../project/codeowners/_index.md).
-
 ### Select a model
 
 {{< details >}}
@@ -535,9 +527,29 @@ For more information about these security capabilities, see [epic 19639](https:/
 
 ## Troubleshooting
 
-When working with GitLab Duo Chat, you might encounter issues.
+When working with GitLab Duo Chat, you might encounter the following issues.
 
-For information on resolving these issues, see [Troubleshooting](troubleshooting.md).
+### Trouble connecting or viewing
+
+To ensure you are connected properly and can view Chat, see [Troubleshooting](../duo_agent_platform/troubleshooting.md).
+
+### Slow response times
+
+Chat has significant latency when processing requests.
+
+This issue occurs because Chat makes multiple API calls to gather information,
+so responses often take much longer compared to Chat.
+
+### Limited permissions
+
+Chat can access the same resources that your GitLab user has permission to
+access.
+
+### Search limitations
+
+Chat uses keyword-based search instead of semantic search. This means that
+Chat might miss relevant content that does not contain the exact keywords
+used in the search.
 
 ## Feedback
 

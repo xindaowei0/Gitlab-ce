@@ -1,5 +1,4 @@
 <script>
-import axios from '~/lib/utils/axios_utils';
 import { createAlert } from '~/alert';
 import { getAutoSaveKeyFromDiscussion } from '~/lib/utils/autosave';
 import { isLoggedIn } from '~/lib/utils/common_utils';
@@ -10,9 +9,9 @@ import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
 import DiscussionReplyPlaceholder from '~/notes/components/discussion_reply_placeholder.vue';
 import { createNoteErrorMessages } from '~/notes/utils';
+import DiscussionNotes from '~/notes/components/discussion_notes.vue';
 import NoteForm from '~/notes/components/note_form.vue';
 import NoteSignedOutWidget from '~/notes/components/note_signed_out_widget.vue';
-import DiscussionNotes from './discussion_notes.vue';
 
 export default {
   name: 'NoteableDiscussion',
@@ -34,6 +33,10 @@ export default {
   props: {
     discussion: {
       type: Object,
+      required: true,
+    },
+    saveNote: {
+      type: Function,
       required: true,
     },
   },
@@ -118,10 +121,7 @@ export default {
 
       try {
         // TODO: fix after we support adding discussions
-        const {
-          data: { note },
-        } = await axios.post(this.endpoints.createNote, postData);
-        this.$emit('replyAdded', note);
+        await this.saveNote(this.endpoints.createNote, postData);
       } catch (error) {
         if (error.response) {
           const errorMessage = createNoteErrorMessages(
@@ -153,19 +153,16 @@ export default {
         <div class="discussion-body">
           <div class="card discussion-wrapper">
             <discussion-notes
-              :notes="discussion.notes"
-              :expanded="discussion.repliesExpanded"
+              :discussion="discussion"
               @toggleDiscussionReplies="$emit('toggleDiscussionReplies')"
               @startReplying="showReplyForm"
-              @noteUpdated="$emit('noteUpdated', $event)"
-              @noteDeleted="$emit('noteDeleted', $event)"
             >
               <template #avatar-badge>
                 <slot name="avatar-badge"></slot>
               </template>
-              <template #footer="{ repliesVisible }">
+              <template #footer="{ showReplies }">
                 <li
-                  v-if="repliesVisible"
+                  v-if="showReplies"
                   data-testid="reply-wrapper"
                   class="discussion-reply-holder gl-bg-subtle gl-clearfix"
                   :class="discussionHolderClass"

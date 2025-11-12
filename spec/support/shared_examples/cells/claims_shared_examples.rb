@@ -1,16 +1,15 @@
 # frozen_string_literal: true
 
-RSpec.shared_context 'with claiming tools' do
+RSpec.shared_examples 'creating new claims' do |factory_name:|
+  subject! { build(factory_name) }
+
   let(:claim_service) { Gitlab::TopologyServiceClient::ClaimService.instance }
   let(:deadline) { 10.seconds.from_now.to_i }
   let(:lease_uuid) { SecureRandom.uuid }
   let(:fake_error) { Class.new(RuntimeError) }
+  let(:claims_records) { claims_records_for(subject) }
   let(:create_records) { [] }
   let(:destroy_records) { [] }
-
-  def claims_records(only: {})
-    claims_records_for(subject, only: only)
-  end
 
   def claims_records_for(instance, only: {})
     instance.class.cells_claims_attributes.filter_map do |attribute, config|
@@ -36,90 +35,6 @@ RSpec.shared_context 'with claiming tools' do
     allow(GRPC::Core::TimeConsts).to receive(:from_relative_time)
       .and_return(deadline)
   end
-
-  def expect_begin_update(type, success: true)
-    allow(Cells::OutstandingLease).to receive(:create_from_request!)
-      .and_wrap_original do |original, *args|
-        actual_create_records = args.dig(0, :create_records)
-        actual_destroy_records = args.dig(0, :destroy_records)
-        # This way we ignore the orders for the records
-        original.call(
-          create_records: sort_records(actual_create_records),
-          destroy_records: sort_records(actual_destroy_records),
-          deadline: args.dig(0, :deadline)
-        )
-      end
-
-    allow(subject).to receive(:"cells_claims_#{type}_changes")
-      .and_wrap_original do |original, *args|
-        # We delay defining this mock because only after saving we have
-        # the id we can use for the metadata.
-        mock = expect(claim_service).to receive(:begin_update).with(
-          Gitlab::Cells::TopologyService::Claims::V1::BeginUpdateRequest.new(
-            create_records: sort_records(create_records),
-            destroy_records: sort_records(destroy_records),
-            cell_id: claim_service.cell_id
-          ),
-          deadline: deadline
-        )
-
-        if success
-          mock.and_return(
-            Gitlab::Cells::TopologyService::Claims::V1::BeginUpdateResponse.new(
-              lease_uuid: Gitlab::Cells::TopologyService::Types::V1::UUID.new(
-                value: lease_uuid)))
-        else
-          mock.and_raise(fake_error.new)
-        end
-
-        original.call(*args)
-      end
-  end
-
-  def expect_commit_update(success: true)
-    mock = expect(claim_service).to receive(:commit_update).with(
-      Gitlab::Cells::TopologyService::Claims::V1::CommitUpdateRequest.new(
-        lease_uuid: Gitlab::Cells::TopologyService::Types::V1::UUID.new(
-          value: lease_uuid),
-        cell_id: claim_service.cell_id),
-      deadline: deadline
-    )
-
-    mock.and_raise(fake_error.new) unless success
-  end
-
-  def expect_rollback_update
-    expect(claim_service).to receive(:rollback_update).with(
-      Gitlab::Cells::TopologyService::Claims::V1::RollbackUpdateRequest.new(
-        lease_uuid: Gitlab::Cells::TopologyService::Types::V1::UUID.new(
-          value: lease_uuid),
-        cell_id: claim_service.cell_id),
-      deadline: deadline
-    )
-  end
-
-  def expect_abort_commit
-    expect_next_instance_of(Cells::TransactionRecord) do |record|
-      expect(record).to receive(:before_committed!)
-        .and_wrap_original do |original_method, *args|
-          original_method.call(*args)
-          raise fake_error, 'Abort commit'
-        end
-    end
-  end
-
-  def sort_records(records)
-    # We don't care about the actual order, but need a consistent order
-    # within this test run, so that when we compare two arrays we're only
-    # checking that they contain the same records regardless of order.
-    # This is reliable unless we hit hash collisions, which could cause
-    # test flakiness.
-    records.sort_by(&:hash)
-  end
-end
-
-RSpec.shared_examples 'creating new claims' do
-  include_context 'with claiming tools'
 
   context 'when creating the record' do
     let(:create_records) { claims_records }
@@ -165,13 +80,9 @@ RSpec.shared_examples 'creating new claims' do
       end
     end
   end
-end
-
-RSpec.shared_examples 'deleting existing claims' do
-  include_context 'with claiming tools'
 
   context 'when deleting the record' do
-    subject! { super().tap(&:save!) }
+    subject! { create(factory_name) } # rubocop:disable Rails/SaveBang -- This is a factory, there's no bang equivalent
 
     let(:destroy_records) { claims_records }
 
@@ -219,16 +130,17 @@ RSpec.shared_examples 'deleting existing claims' do
       end
     end
   end
-end
-
-RSpec.shared_examples 'updating existing claims' do
-  include_context 'with claiming tools'
 
   context 'when updating the record' do
-    subject! { super().tap(&:save!) }
+    subject! { create(factory_name) } # rubocop:disable Rails/SaveBang -- This is a factory, there's no bang equivalent
 
-    let!(:destroy_records) { claims_records(only: original_attributes) }
-    let!(:create_records) { claims_records(only: transform_attributes) }
+    let!(:destroy_records) do
+      claims_records_for(subject, only: original_attributes)
+    end
+
+    let!(:create_records) do
+      claims_records_for(subject, only: transform_attributes)
+    end
 
     let(:original_attributes) do
       transform_attributes.each_key.index_with do |key|
@@ -290,6 +202,65 @@ RSpec.shared_examples 'updating existing claims' do
 
         expect(Cells::OutstandingLease.count).to eq(1)
       end
+    end
+  end
+
+  def expect_begin_update(type, success: true)
+    allow(subject).to receive(:"cells_claims_#{type}_changes")
+      .and_wrap_original do |original, *args|
+        # We delay defining this mock because only after saving we have
+        # the id we can use for the metadata.
+        mock = expect(claim_service).to receive(:begin_update).with(
+          Gitlab::Cells::TopologyService::Claims::V1::BeginUpdateRequest.new(
+            create_records: create_records,
+            destroy_records: destroy_records,
+            cell_id: claim_service.cell_id
+          ),
+          deadline: deadline
+        )
+
+        if success
+          mock.and_return(
+            Gitlab::Cells::TopologyService::Claims::V1::BeginUpdateResponse.new(
+              lease_uuid: Gitlab::Cells::TopologyService::Types::V1::UUID.new(
+                value: lease_uuid)))
+        else
+          mock.and_raise(fake_error.new)
+        end
+
+        original.call(*args)
+      end
+  end
+
+  def expect_commit_update(success: true)
+    mock = expect(claim_service).to receive(:commit_update).with(
+      Gitlab::Cells::TopologyService::Claims::V1::CommitUpdateRequest.new(
+        lease_uuid: Gitlab::Cells::TopologyService::Types::V1::UUID.new(
+          value: lease_uuid),
+        cell_id: claim_service.cell_id),
+      deadline: deadline
+    )
+
+    mock.and_raise(fake_error.new) unless success
+  end
+
+  def expect_rollback_update
+    expect(claim_service).to receive(:rollback_update).with(
+      Gitlab::Cells::TopologyService::Claims::V1::RollbackUpdateRequest.new(
+        lease_uuid: Gitlab::Cells::TopologyService::Types::V1::UUID.new(
+          value: lease_uuid),
+        cell_id: claim_service.cell_id),
+      deadline: deadline
+    )
+  end
+
+  def expect_abort_commit
+    expect_next_instance_of(Cells::TransactionRecord) do |record|
+      expect(record).to receive(:before_committed!)
+        .and_wrap_original do |original_method, *args|
+          original_method.call(*args)
+          raise fake_error, 'Abort commit'
+        end
     end
   end
 end

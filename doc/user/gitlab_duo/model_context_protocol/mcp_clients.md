@@ -9,7 +9,6 @@ title: GitLab MCP clients
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
 
@@ -254,9 +253,6 @@ you must review that tool unless you've approved it for the entire session:
 
    - For Chat, if you deny the tool, the **Provide Rejection Reason** dialog appears.
      Enter a rejection reason, then select **Submit Rejection**.
-
-     Chat might take action based on the reason you provide, such as
-     suggesting a new approach, or creating an issue.
 
 ## Related topics
 

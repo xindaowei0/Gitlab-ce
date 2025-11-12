@@ -1476,11 +1476,6 @@ msgstr[1] ""
 msgid "%{strongStart}%{firstSelected}%{strongEnd} +%{length} more"
 msgstr ""
 
-msgid "%{strongStart}%{selectedCount}%{strongEnd} item selected"
-msgid_plural "%{strongStart}%{selectedCount}%{strongEnd} items selected"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%{strongStart}Merge reports (%{reportsCount}):%{strongEnd} %{summaryText}"
 msgstr ""
 
@@ -2545,9 +2540,6 @@ msgstr ""
 msgid "AICatalog|Are you sure you want to remove flow %{name}?"
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to remove flow %{name}? The flow will also be removed from any projects in this group."
-msgstr ""
-
 msgid "AICatalog|Available tools"
 msgstr ""
 
@@ -2683,10 +2675,13 @@ msgstr ""
 msgid "AICatalog|Enable flow in project"
 msgstr ""
 
-msgid "AICatalog|Enable in group"
+msgid "AICatalog|Enable in"
 msgstr ""
 
 msgid "AICatalog|Enable in project"
+msgstr ""
+
+msgid "AICatalog|Enable in project or group"
 msgstr ""
 
 msgid "AICatalog|Explore AI Catalog agents"
@@ -3259,9 +3254,6 @@ msgstr ""
 msgid "APIFuzzing|folder/openapi.json"
 msgstr ""
 
-msgid "ATTENTION: %{name} flagged"
-msgstr ""
-
 msgid "AWS"
 msgstr ""
 
@@ -3712,9 +3704,6 @@ msgstr ""
 msgid "AccessTokens|Description is too long (maximum is 255 characters)."
 msgstr ""
 
-msgid "AccessTokens|Details for '%{name}'"
-msgstr ""
-
 msgid "AccessTokens|Disable access tokens"
 msgstr ""
 
@@ -3796,9 +3785,6 @@ msgstr ""
 msgid "AccessTokens|How do I use DPoP?"
 msgstr ""
 
-msgid "AccessTokens|IP Usage"
-msgstr ""
-
 msgid "AccessTokens|IP: %{ips}"
 msgid_plural "AccessTokens|IPs: %{ips}"
 msgstr[0] ""
@@ -3825,16 +3811,10 @@ msgstr ""
 msgid "AccessTokens|Keep this token secret. Anyone who has it can read activity and issue RSS feeds or your calendar feed as if they were you. If that happens, %{linkStart}reset this token%{linkEnd}."
 msgstr ""
 
-msgid "AccessTokens|Last used"
-msgstr ""
-
 msgid "AccessTokens|Last used:"
 msgstr ""
 
 msgid "AccessTokens|Last used: %{date}"
-msgstr ""
-
-msgid "AccessTokens|Legacy token"
 msgstr ""
 
 msgid "AccessTokens|Lifetime"
@@ -3853,9 +3833,6 @@ msgid "AccessTokens|Never until revoked"
 msgstr ""
 
 msgid "AccessTokens|No access tokens"
-msgstr ""
-
-msgid "AccessTokens|No description provided."
 msgstr ""
 
 msgid "AccessTokens|Not eligible to rotate tokens with permissions not held by the user"
@@ -3933,15 +3910,6 @@ msgstr ""
 msgid "AccessTokens|The token was revoked successfully."
 msgstr ""
 
-msgid "AccessTokens|This token expires soon. If still needed, generate a new token with the same settings."
-msgstr ""
-
-msgid "AccessTokens|This token has expired."
-msgstr ""
-
-msgid "AccessTokens|This token was revoked."
-msgstr ""
-
 msgid "AccessTokens|Token already revoked"
 msgstr ""
 
@@ -3955,9 +3923,6 @@ msgid "AccessTokens|Token name"
 msgstr ""
 
 msgid "AccessTokens|Token name is required."
-msgstr ""
-
-msgid "AccessTokens|Token scope"
 msgstr ""
 
 msgid "AccessTokens|Tokens expiring in 2 weeks"
@@ -4297,9 +4262,6 @@ msgid "Add another link"
 msgstr ""
 
 msgid "Add approval rule"
-msgstr ""
-
-msgid "Add attributes"
 msgstr ""
 
 msgid "Add branch target"
@@ -6748,7 +6710,7 @@ msgstr ""
 msgid "AiPowered|Get started with GitLab Duo"
 msgstr ""
 
-msgid "AiPowered|GitLab Credits dashboard"
+msgid "AiPowered|GitLab Credit usage analytics"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Agent Platform composite identity"
@@ -8793,9 +8755,6 @@ msgstr ""
 msgid "Apply a template"
 msgstr ""
 
-msgid "Apply selected attributes to projects (keeps existing attributes)"
-msgstr ""
-
 msgid "Apply suggestion"
 msgstr ""
 
@@ -9570,9 +9529,6 @@ msgid "Attribute 'container-overrides' is not yet supported"
 msgstr ""
 
 msgid "Attribute 'pod-overrides' is not yet supported"
-msgstr ""
-
-msgid "Attributes"
 msgstr ""
 
 msgid "Attributes you add will appear here."
@@ -12190,9 +12146,6 @@ msgstr ""
 msgid "Bulk update"
 msgstr ""
 
-msgid "Bulk update behavior"
-msgstr ""
-
 msgid "BulkImports|The date must be in the future."
 msgstr ""
 
@@ -12568,6 +12521,12 @@ msgstr ""
 msgid "CICDAnalytics|All time"
 msgstr ""
 
+msgid "CICDAnalytics|Change failure rate"
+msgstr ""
+
+msgid "CICDAnalytics|Deployment frequency"
+msgstr ""
+
 msgid "CICDAnalytics|Failure rate"
 msgstr ""
 
@@ -12575,6 +12534,9 @@ msgid "CICDAnalytics|Instance runner duration is the total runtime of all jobs t
 msgstr ""
 
 msgid "CICDAnalytics|Instance runner pipeline minute duration by month"
+msgstr ""
+
+msgid "CICDAnalytics|Lead time"
 msgstr ""
 
 msgid "CICDAnalytics|Median duration"
@@ -12610,6 +12572,9 @@ msgid "CICDAnalytics|The percentage of pipelines that failed."
 msgstr ""
 
 msgid "CICDAnalytics|The total number of pipelines that have run in the selected time period."
+msgstr ""
+
+msgid "CICDAnalytics|Time to restore service"
 msgstr ""
 
 msgid "CICDAnalytics|Total pipeline runs"
@@ -13242,9 +13207,6 @@ msgstr ""
 msgid "CascadingSettings|cannot be nil when locking the attribute"
 msgstr ""
 
-msgid "Catalog item:"
-msgstr ""
-
 msgid "Category"
 msgstr ""
 
@@ -13603,9 +13565,6 @@ msgid "Choose emoji"
 msgstr ""
 
 msgid "Choose file…"
-msgstr ""
-
-msgid "Choose how to apply the selected attributes to your projects."
 msgstr ""
 
 msgid "Choose protected branch"
@@ -25271,9 +25230,6 @@ msgstr ""
 msgid "DuoCodeReview|GitLab Duo Code Review"
 msgstr ""
 
-msgid "DuoCodeReview|GitLab Duo Code Review was not automatically added because your account requires GitLab Duo Enterprise. Contact your administrator to upgrade your account."
-msgstr ""
-
 msgid "DuoCodeReview|I encountered some problems while responding to your query. Please try again later."
 msgstr ""
 
@@ -25289,7 +25245,7 @@ msgstr ""
 msgid "DuoCodeReview|When enabled, GitLab Duo will automatically review new merge requests. Draft merge requests and merge requests without changes are skipped."
 msgstr ""
 
-msgid "DuoCodeReview|You don't have access to GitLab Duo Code Review. This feature requires GitLab Duo Enterprise. Contact your administrator to upgrade your account."
+msgid "DuoCodeReview|Your account doesn't have GitLab Duo access. Please contact your system administrator for access."
 msgstr ""
 
 msgid "DuoCodeReview|is reviewing your merge request and will let you know when it's finished"
@@ -28063,9 +28019,6 @@ msgstr ""
 msgid "Failed to assign you issues related to the merge request."
 msgstr ""
 
-msgid "Failed to authenticate passkey. Log in with your username and passwordto add a passkey for your account. Learn more about setting up passkeys."
-msgstr ""
-
 msgid "Failed to cancel auto stop because failed to update the environment."
 msgstr ""
 
@@ -29280,24 +29233,6 @@ msgid "ForksDivergence|Update fork"
 msgstr ""
 
 msgid "ForksDivergence|View merge request"
-msgstr ""
-
-msgid "FoundationalAgents|Control availability of %{linkStart}GitLab Duo Foundational agents%{linkEnd}"
-msgstr ""
-
-msgid "FoundationalAgents|Foundational agents"
-msgstr ""
-
-msgid "FoundationalAgents|Foundational agents are disabled by default."
-msgstr ""
-
-msgid "FoundationalAgents|New foundational agents are automatically enabled for projects in this group."
-msgstr ""
-
-msgid "FoundationalAgents|Off by default"
-msgstr ""
-
-msgid "FoundationalAgents|On by default"
 msgstr ""
 
 msgid "Framework id(s) %{missing_ids} are invalid."
@@ -30691,9 +30626,6 @@ msgid "GitLab project export"
 msgstr ""
 
 msgid "GitLab single sign-on URL"
-msgstr ""
-
-msgid "GitLab user %{username} flagged the AI Catalog item %{item_name} for review."
 msgstr ""
 
 msgid "GitLab username"
@@ -33466,9 +33398,6 @@ msgstr ""
 msgid "Hello %{name},"
 msgstr ""
 
-msgid "Hello Admin,"
-msgstr ""
-
 msgid "Hello, %{name}!"
 msgstr ""
 
@@ -33560,9 +33489,6 @@ msgid "Hide Live Preview"
 msgstr ""
 
 msgid "Hide all comments"
-msgstr ""
-
-msgid "Hide an item from the AI Catalog. The item is not deleted and can still be used:"
 msgstr ""
 
 msgid "Hide archived projects"
@@ -34294,9 +34220,6 @@ msgid "If enabled, all branches will be mirrored."
 msgstr ""
 
 msgid "If enabled, only protected branches will be mirrored."
-msgstr ""
-
-msgid "If everything looks okay, you can ignore this message."
 msgstr ""
 
 msgid "If selected, successful pipelines do not trigger a notification event."
@@ -47726,19 +47649,10 @@ msgstr ""
 msgid "Passed on"
 msgstr ""
 
-msgid "Passkey added successfully! Next time you sign in, select the sign-in with passkey option."
-msgstr ""
-
 msgid "Passkey deleted"
 msgstr ""
 
-msgid "Passkey has been deleted!"
-msgstr ""
-
 msgid "Passkey registered"
-msgstr ""
-
-msgid "Passkey successfully authenticated."
 msgstr ""
 
 msgid "Password"
@@ -53009,9 +52923,6 @@ msgstr ""
 msgid "Project|already in use"
 msgstr ""
 
-msgid "PrometheusService|Monitor application health with Prometheus metrics and dashboards"
-msgstr ""
-
 msgid "Promote"
 msgstr ""
 
@@ -54053,9 +53964,6 @@ msgstr ""
 msgid "RapidDiffs|Failed to load changes, please try again."
 msgstr ""
 
-msgid "RapidDiffs|Failed to load discussions. Try to reload the page."
-msgstr ""
-
 msgid "RapidDiffs|File browser"
 msgstr ""
 
@@ -54190,9 +54098,6 @@ msgstr ""
 msgid "Ready to merge!"
 msgstr ""
 
-msgid "Reason:"
-msgstr ""
-
 msgid "Reauthenticating with SAML provider."
 msgstr ""
 
@@ -54242,9 +54147,6 @@ msgid "Recently used"
 msgstr ""
 
 msgid "Recently viewed"
-msgstr ""
-
-msgid "Recommended. Permanently delete an item:"
 msgstr ""
 
 msgid "Reconfigure"
@@ -54641,9 +54543,6 @@ msgstr ""
 msgid "Remove alert"
 msgstr ""
 
-msgid "Remove all existing attributes and apply only the selected ones"
-msgstr ""
-
 msgid "Remove all or specific assignees"
 msgstr ""
 
@@ -54666,9 +54565,6 @@ msgid "Remove asset link"
 msgstr ""
 
 msgid "Remove assignee"
-msgstr ""
-
-msgid "Remove attributes"
 msgstr ""
 
 msgid "Remove avatar"
@@ -54795,9 +54691,6 @@ msgid "Remove search filter"
 msgstr ""
 
 msgid "Remove secondary email"
-msgstr ""
-
-msgid "Remove selected attributes from projects"
 msgstr ""
 
 msgid "Remove spent time"
@@ -54976,9 +54869,6 @@ msgstr ""
 msgid "Replace %{name}"
 msgstr ""
 
-msgid "Replace all attributes"
-msgstr ""
-
 msgid "Replace all labels"
 msgstr ""
 
@@ -55075,9 +54965,6 @@ msgid "ReportAbuse|Why are you reporting this user?"
 msgstr ""
 
 msgid "Reported %{timeAgo} by %{reportedBy}"
-msgstr ""
-
-msgid "Reported by: %{username} at %{time}"
 msgstr ""
 
 msgid "Reporter"
@@ -55705,9 +55592,6 @@ msgid "Restore group"
 msgstr ""
 
 msgid "Restore project"
-msgstr ""
-
-msgid "Restore this version"
 msgstr ""
 
 msgid "Restrict access by IP address"
@@ -56759,7 +56643,7 @@ msgstr ""
 msgid "Runners|Registration token"
 msgstr ""
 
-msgid "Runners|Registration token copied to clipboard."
+msgid "Runners|Registration token copied!"
 msgstr ""
 
 msgid "Runners|Remove Node Pool"
@@ -58340,9 +58224,6 @@ msgstr ""
 msgid "Search branches and tags"
 msgstr ""
 
-msgid "Search branches and tags (min. 3 characters)"
-msgstr ""
-
 msgid "Search branches, tags, and commits"
 msgstr ""
 
@@ -59003,9 +58884,6 @@ msgstr ""
 msgid "SecurityAttributes|An error has occurred while applying security attributes."
 msgstr ""
 
-msgid "SecurityAttributes|An error has occurred while bulk editing security attributes."
-msgstr ""
-
 msgid "SecurityAttributes|An error has occurred while deleting the security attribute."
 msgstr ""
 
@@ -59111,14 +58989,6 @@ msgstr ""
 msgid "SecurityAttributes|Edit security attribute"
 msgstr ""
 
-msgid "SecurityAttributes|Edit security attributes"
-msgstr ""
-
-msgid "SecurityAttributes|Edit security attributes for %d item"
-msgid_plural "SecurityAttributes|Edit security attributes for %d items"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "SecurityAttributes|Limited edits allowed"
 msgstr ""
 
@@ -59168,9 +59038,6 @@ msgid "SecurityAttributes|Successfully added %{addedCount} and removed %{removed
 msgstr ""
 
 msgid "SecurityAttributes|Successfully added %{addedCount} security attributes"
-msgstr ""
-
-msgid "SecurityAttributes|Successfully applied security attributes"
 msgstr ""
 
 msgid "SecurityAttributes|Successfully removed \"%{name}\" security attribute from this project"
@@ -61992,13 +61859,7 @@ msgstr ""
 msgid "SecurityTrackedRefs|Are you sure you want to remove tracking from this %{refType}?"
 msgstr ""
 
-msgid "SecurityTrackedRefs|Could not fetch available refs. Please try again later."
-msgstr ""
-
 msgid "SecurityTrackedRefs|Could not remove tracked ref. Please refresh the page, or try again later."
-msgstr ""
-
-msgid "SecurityTrackedRefs|Could not search refs. Please try again later."
 msgstr ""
 
 msgid "SecurityTrackedRefs|Currently tracked refs"
@@ -62009,12 +61870,6 @@ msgid_plural "SecurityTrackedRefs|If you do not archive associated vulnerabiliti
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "SecurityTrackedRefs|Most recently updated"
-msgstr ""
-
-msgid "SecurityTrackedRefs|No refs available"
-msgstr ""
-
 msgid "SecurityTrackedRefs|Remove ref tracking"
 msgstr ""
 
@@ -62024,13 +61879,13 @@ msgstr ""
 msgid "SecurityTrackedRefs|Remove tracking for %{refType}"
 msgstr ""
 
-msgid "SecurityTrackedRefs|Search results for \"%{searchTerm}\""
+msgid "SecurityTrackedRefs|Search branches and tags"
 msgstr ""
 
 msgid "SecurityTrackedRefs|The default ref cannot be removed from being tracked"
 msgstr ""
 
-msgid "SecurityTrackedRefs|There are no refs available to track."
+msgid "SecurityTrackedRefs|Track new ref"
 msgstr ""
 
 msgid "SecurityTrackedRefs|Track new ref(s)"
@@ -62180,9 +62035,6 @@ msgid "Select action"
 msgstr ""
 
 msgid "Select all"
-msgstr ""
-
-msgid "Select all items"
 msgstr ""
 
 msgid "Select all vulnerabilities on current page"
@@ -67949,9 +67801,6 @@ msgstr ""
 msgid "This is a security log of authentication events involving your account."
 msgstr ""
 
-msgid "This is an automated message. Please don't reply to this message."
-msgstr ""
-
 msgid "This is an experimental feature developed by GitLab Incubation Engineering."
 msgstr ""
 
@@ -70741,9 +70590,6 @@ msgstr ""
 msgid "Update it"
 msgstr ""
 
-msgid "Update method"
-msgstr ""
-
 msgid "Update now"
 msgstr ""
 
@@ -70977,9 +70823,6 @@ msgstr ""
 msgid "UsageBilling|GitLab Credits - On Demand"
 msgstr ""
 
-msgid "UsageBilling|GitLab Credits dashboard"
-msgstr ""
-
 msgid "UsageBilling|Included credits"
 msgstr ""
 
@@ -71026,6 +70869,9 @@ msgid "UsageBilling|Total credits used"
 msgstr ""
 
 msgid "UsageBilling|Unlock more discounts for your GitLab usage. Pool GitLab Credits across your namespace for flexibility and predictable monthly costs. %{linkStart}GitLab Credit pricing%{linkEnd}."
+msgstr ""
+
+msgid "UsageBilling|Usage Billing"
 msgstr ""
 
 msgid "UsageBilling|Used in this billing period"
@@ -75029,9 +74875,6 @@ msgstr ""
 msgid "Wiki|Add custom sidebar"
 msgstr ""
 
-msgid "Wiki|Commit message"
-msgstr ""
-
 msgid "Wiki|Could not access the Wiki Repository at this time."
 msgstr ""
 
@@ -75045,9 +74888,6 @@ msgid "Wiki|Edit page"
 msgstr ""
 
 msgid "Wiki|Edit template"
-msgstr ""
-
-msgid "Wiki|Enter commit message"
 msgstr ""
 
 msgid "Wiki|Home"
@@ -75072,15 +74912,6 @@ msgid "Wiki|Page history"
 msgstr ""
 
 msgid "Wiki|Pages"
-msgstr ""
-
-msgid "Wiki|Restore this version"
-msgstr ""
-
-msgid "Wiki|Restore version modal"
-msgstr ""
-
-msgid "Wiki|Restored from %{from}"
 msgstr ""
 
 msgid "Wiki|Search pages"
@@ -75135,12 +74966,6 @@ msgid "Wiki|Wiki templates"
 msgstr ""
 
 msgid "Wiki|WikiPage::Meta should belong to either project or namespace."
-msgstr ""
-
-msgid "Wiki|old version"
-msgstr ""
-
-msgid "Wiki|v%{version}"
 msgstr ""
 
 msgid "Will be created"
@@ -75968,6 +75793,9 @@ msgid "WorkItem|New custom field"
 msgstr ""
 
 msgid "WorkItem|New item"
+msgstr ""
+
+msgid "WorkItem|New related %{workItemType}"
 msgstr ""
 
 msgid "WorkItem|New related item"
@@ -77226,9 +77054,6 @@ msgstr ""
 msgid "You can create new ones at your personal access tokens settings %{pat_link}"
 msgstr ""
 
-msgid "You can edit up to %{maximumCount} items at once"
-msgstr ""
-
 msgid "You can enable group access token creation in %{link_start}group settings%{link_end}."
 msgstr ""
 
@@ -77290,9 +77115,6 @@ msgid "You can still use and manage existing tokens. %{link_start}Learn more.%{l
 msgstr ""
 
 msgid "You can unsubscribe from further updates to this ticket. To receive updates in the future, you will have to be added again as a participant."
-msgstr ""
-
-msgid "You can use our GraphQL API to remove an item:"
 msgstr ""
 
 msgid "You can view it in your %{pat_link_start}personal access tokens%{pat_link_end} settings."
@@ -77949,9 +77771,6 @@ msgid "Your GitLab version"
 msgstr ""
 
 msgid "Your Groups"
-msgstr ""
-
-msgid "Your Passkey did not send a valid JSON response."
 msgstr ""
 
 msgid "Your Personal Access Token was revoked"
