@@ -648,7 +648,6 @@ class ApplicationSetting < ApplicationRecord
       :group_projects_api_limit,
       :group_shared_groups_api_limit,
       :groups_api_limit,
-      :project_members_api_limit,
       :inactive_projects_min_size_mb,
       :issues_create_limit,
       :jobs_per_stage_page_size,
@@ -740,8 +739,7 @@ class ApplicationSetting < ApplicationRecord
   jsonb_accessor :sign_in_restrictions,
     disable_password_authentication_for_users_with_sso_identities: [:boolean, { default: false }],
     root_moved_permanently_redirection: [:boolean, { default: false }],
-    session_expire_from_init: [:boolean, { default: false }],
-    require_minimum_email_based_otp_for_users_with_passwords: [:boolean, { default: false }]
+    session_expire_from_init: [:boolean, { default: false }]
 
   validates :sign_in_restrictions, json_schema: { filename: 'application_setting_sign_in_restrictions' }
 
@@ -751,16 +749,9 @@ class ApplicationSetting < ApplicationRecord
     global_search_snippet_titles_enabled: [:boolean, { default: true }],
     global_search_users_enabled: [:boolean, { default: true }],
     global_search_block_anonymous_searches_enabled: [:boolean, { default: false }],
-    anonymous_searches_allowed: [:boolean, { default: true }],
-    default_search_scope: [:string, { default: 'system default' }]
+    anonymous_searches_allowed: [:boolean, { default: true }]
 
   validates :search, json_schema: { filename: 'application_setting_search' }
-  validates :default_search_scope,
-    inclusion: {
-      in: Gitlab::Search::AbuseDetection::ALLOWED_SCOPES + ['system default'],
-      message: 'invalid scope selected'
-    },
-    allow_blank: true
 
   jsonb_accessor :transactional_emails,
     resource_access_token_notify_inherited: [:boolean, { default: false }],
@@ -1034,11 +1025,7 @@ class ApplicationSetting < ApplicationRecord
     json_schema: { filename: "application_setting_vscode_extension_marketplace", detail_errors: true }
 
   jsonb_accessor :vscode_extension_marketplace,
-    vscode_extension_marketplace_enabled: [:boolean, { default: false, store_key: :enabled }],
-    vscode_extension_marketplace_extension_host_domain: [
-      :string,
-      { default: ::WebIde::ExtensionMarketplace::DEFAULT_EXTENSION_HOST_DOMAIN, store_key: :extension_host_domain }
-    ]
+    vscode_extension_marketplace_enabled: [:boolean, { default: false, store_key: :enabled }]
 
   jsonb_accessor :editor_extensions,
     enable_language_server_restrictions: [:boolean, { default: false }],
@@ -1086,6 +1073,10 @@ class ApplicationSetting < ApplicationRecord
 
   def validate_kroki_url
     validate_url(parsed_kroki_url, :kroki_url, KROKI_URL_ERROR_MESSAGE)
+  end
+
+  def kroki_url_absolute?
+    parsed_kroki_url&.absolute?
   end
 
   def sourcegraph_url_is_com?
@@ -1184,7 +1175,6 @@ class ApplicationSetting < ApplicationRecord
       group_archive_unarchive_api_limit: [:integer, { default: 60 }],
       project_invited_groups_api_limit: [:integer, { default: 60 }],
       projects_api_limit: [:integer, { default: 2000 }],
-      project_members_api_limit: [:integer, { default: 60 }],
       runner_jobs_request_api_limit: [:integer, { default: 2000 }],
       runner_jobs_patch_trace_api_limit: [:integer, { default: 200 }],
       runner_jobs_endpoints_api_limit: [:integer, { default: 200 }],
@@ -1253,14 +1243,6 @@ class ApplicationSetting < ApplicationRecord
     return false if session_expire_from_init?
 
     remember_me_enabled?
-  end
-
-  def push_rule
-    if Feature.enabled?(:update_organization_push_rules, Feature.current_request)
-      nil
-    else
-      super
-    end
   end
 
   private

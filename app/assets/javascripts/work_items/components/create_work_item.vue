@@ -218,23 +218,11 @@ export default {
       required: false,
       default: '',
     },
-    isEpicsList: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    fromGlobalMenu: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
       isTitleValid: true,
-      isConfidential:
-        Boolean(getParameterByName('vulnerability_id')) ||
-        parseBoolean(getParameterByName('issue[confidential]')),
+      isConfidential: parseBoolean(getParameterByName('issue[confidential]')),
       isRelatedToItem: true,
       localTitle: this.title || '',
       error: null,
@@ -340,7 +328,7 @@ export default {
           const defaultSelectedWorkItemType =
             this.findWorkItemType(WORK_ITEM_TYPE_NAME_ISSUE) || this.workItemTypes?.at(0);
           this.selectedWorkItemTypeId = defaultSelectedWorkItemType?.id;
-          this.$emit('changeType', defaultSelectedWorkItemType?.name);
+          this.$emit('changeType', defaultSelectedWorkItemType);
         }
       },
       error() {
@@ -620,13 +608,13 @@ export default {
       return findWidget(WIDGET_TYPE_CUSTOM_FIELDS, this.workItem)?.customFieldValues ?? null;
     },
     inputNamespacePath() {
-      if (this.shouldShowNamespaceSelector) {
+      if (this.workItemPlanningViewEnabled) {
         return this.selectedNamespacePath;
       }
       return this.selectedProjectFullPath;
     },
     showItemTypeSelect() {
-      if (this.shouldShowNamespaceSelector) {
+      if (this.workItemPlanningViewEnabled) {
         return true;
       }
       return this.showWorkItemTypeSelect || this.alwaysShowWorkItemTypeSelect;
@@ -644,12 +632,6 @@ export default {
       return this.selectedProjectFullPath
         ? this.selectedProjectFullPath.substring(0, this.selectedProjectFullPath.lastIndexOf('/'))
         : this.groupPath;
-    },
-    shouldShowNamespaceSelector() {
-      if (this.workItemPlanningViewEnabled) {
-        return this.fromGlobalMenu || (this.isGroup && !this.isEpicsList);
-      }
-      return false;
     },
   },
   watch: {
@@ -1033,13 +1015,12 @@ export default {
         <page-heading v-if="!hideFormTitle" :heading="titleText" />
 
         <div class="gl-flex gl-items-center gl-gap-4">
-          <template v-if="shouldShowNamespaceSelector">
+          <template v-if="workItemPlanningViewEnabled">
             <gl-form-group class="gl-mr-4 gl-max-w-26 gl-flex-grow" :label="__('Group/project')">
               <work-item-namespace-listbox
                 v-model="selectedNamespacePath"
                 :full-path="fullPath"
                 :is-group="isGroup"
-                :limit-to-current-namespace="!fromGlobalMenu"
               />
             </gl-form-group>
           </template>

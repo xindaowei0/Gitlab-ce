@@ -381,7 +381,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  context 'with self or ancestor archived' do
+  context 'with archive_group feature flag' do
     let_it_be_with_reload(:group) { create(:group) }
     let_it_be_with_reload(:subgroup) { create(:group, parent: group) }
     let_it_be_with_reload(:group_project) { create(:project, :repository, group: group) }
@@ -416,12 +416,68 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
     end
 
-    context 'when parent group is archived' do
-      before do
-        group.archive
+    context 'when archive_group feature flag is enabled' do
+      context 'when parent group is archived' do
+        before do
+          group.archive
+        end
+
+        context 'project in parent group' do
+          let(:project) { group_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it_behaves_like 'archived project behavior'
+        end
+
+        context 'project in subgroup of parent group' do
+          let(:project) { subgroup_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it_behaves_like 'archived project behavior'
+        end
+
+        context 'project with no group' do
+          let(:project) { user_namespace_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it 'allows read and write operations' do
+            expect_allowed(:create_issue, :push_code, :create_merge_request_in)
+          end
+        end
       end
 
-      context 'project in parent group' do
+      context 'when ancestor group is archived' do
+        before do
+          subgroup.archive
+        end
+
+        context 'project in subgroup (with ancestor archived)' do
+          let(:project) { subgroup_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it_behaves_like 'archived project behavior'
+        end
+
+        context 'project in parent group (not archived)' do
+          let(:project) { group_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it 'allows read and write operations' do
+            expect_allowed(:create_issue, :push_code, :create_merge_request_in)
+          end
+        end
+      end
+
+      context 'when project itself is archived' do
+        before do
+          group_project.update!(archived: true)
+        end
+
         let(:project) { group_project }
 
         subject(:policy) { described_class.new(current_user, project) }
@@ -429,81 +485,59 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         it_behaves_like 'archived project behavior'
       end
 
-      context 'project in subgroup of parent group' do
-        let(:project) { subgroup_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it_behaves_like 'archived project behavior'
-      end
-
-      context 'project with no group' do
-        let(:project) { user_namespace_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it 'allows read and write operations' do
-          expect_allowed(:create_issue, :push_code, :create_merge_request_in)
+      context 'when both project and group are archived' do
+        before do
+          group.archive
+          group_project.update!(archived: true)
         end
-      end
-    end
 
-    context 'when ancestor group is archived' do
-      before do
-        subgroup.archive
-      end
-
-      context 'project in subgroup (with ancestor archived)' do
-        let(:project) { subgroup_project }
+        let(:project) { group_project }
 
         subject(:policy) { described_class.new(current_user, project) }
 
         it_behaves_like 'archived project behavior'
       end
 
-      context 'project in parent group (not archived)' do
+      context 'when neither project nor group is archived' do
         let(:project) { group_project }
 
         subject(:policy) { described_class.new(current_user, project) }
 
         it 'allows read and write operations' do
-          expect_allowed(:create_issue, :push_code, :create_merge_request_in)
+          expect_allowed(:create_issue, :push_code, :create_merge_request_in, :create_wiki)
         end
       end
     end
 
-    context 'when project itself is archived' do
+    context 'when archive_group feature flag is disabled' do
       before do
-        group_project.update!(archived: true)
+        stub_feature_flags(archive_group: false)
       end
 
-      let(:project) { group_project }
+      context 'when group is archived but project is not' do
+        before do
+          group.archive
+        end
 
-      subject(:policy) { described_class.new(current_user, project) }
+        let(:project) { group_project }
 
-      it_behaves_like 'archived project behavior'
-    end
+        subject(:policy) { described_class.new(current_user, project) }
 
-    context 'when both project and group are archived' do
-      before do
-        group.archive
-        group_project.update!(archived: true)
+        it 'ignores group archived status' do
+          expect_allowed(:create_issue, :push_code, :create_merge_request_in, :create_wiki)
+        end
       end
 
-      let(:project) { group_project }
+      context 'when project is archived' do
+        before do
+          group_project.update!(archived: true)
+        end
 
-      subject(:policy) { described_class.new(current_user, project) }
+        let(:project) { group_project }
 
-      it_behaves_like 'archived project behavior'
-    end
+        subject(:policy) { described_class.new(current_user, project) }
 
-    context 'when neither project nor group is archived' do
-      let(:project) { group_project }
-
-      subject(:policy) { described_class.new(current_user, project) }
-
-      it 'allows read and write operations' do
-        expect_allowed(:create_issue, :push_code, :create_merge_request_in, :create_wiki)
+        it_behaves_like 'archived project behavior'
       end
     end
   end
@@ -542,7 +576,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
       it 'disallows all permissions except pipeline when the feature is disabled' do
         builds_permissions = [
-          :create_build, :read_build, :update_build, :cancel_build, :admin_build, :destroy_build, :admin_cicd_variables,
+          :create_build, :read_build, :update_build, :cancel_build, :admin_build, :destroy_build,
           :create_pipeline_schedule, :read_pipeline_schedule_variables, :update_pipeline_schedule, :admin_pipeline_schedule, :destroy_pipeline_schedule,
           :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
           :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment,
@@ -575,7 +609,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     let(:repository_permissions) do
       [
         :create_pipeline, :update_pipeline, :cancel_pipeline, :admin_pipeline, :destroy_pipeline,
-        :create_build, :read_build, :cancel_build, :update_build, :admin_build, :destroy_build, :admin_cicd_variables,
+        :create_build, :read_build, :cancel_build, :update_build, :admin_build, :destroy_build,
         :create_pipeline_schedule, :read_pipeline_schedule, :update_pipeline_schedule, :admin_pipeline_schedule, :destroy_pipeline_schedule,
         :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
         :create_cluster, :read_cluster, :update_cluster, :admin_cluster,
@@ -3714,6 +3748,12 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
+  describe 'read_namespace_catalog' do
+    let(:current_user) { owner }
+
+    it { is_expected.to be_disallowed(:read_namespace_catalog) }
+  end
+
   describe 'add_catalog_resource' do
     using RSpec::Parameterized::TableSyntax
 
@@ -3739,30 +3779,35 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     using RSpec::Parameterized::TableSyntax
 
     where(:ability, :current_user, :access_level, :allowed) do
+      :admin_pages | ref(:owner)      | Featurable::ENABLED  | true
       :admin_pages | ref(:maintainer) | Featurable::ENABLED  | true
       :admin_pages | ref(:reporter)   | Featurable::ENABLED  | false
       :admin_pages | ref(:planner)    | Featurable::ENABLED  | false
       :admin_pages | ref(:guest)      | Featurable::ENABLED  | false
       :admin_pages | ref(:non_member) | Featurable::ENABLED  | false
 
+      :update_pages | ref(:owner)      | Featurable::ENABLED  | true
       :update_pages | ref(:maintainer) | Featurable::ENABLED  | true
       :update_pages | ref(:reporter)   | Featurable::ENABLED  | false
       :update_pages | ref(:planner)    | Featurable::ENABLED  | false
       :update_pages | ref(:guest)      | Featurable::ENABLED  | false
       :update_pages | ref(:non_member) | Featurable::ENABLED  | false
 
+      :remove_pages | ref(:owner)      | Featurable::ENABLED  | true
       :remove_pages | ref(:maintainer) | Featurable::ENABLED  | true
       :remove_pages | ref(:reporter)   | Featurable::ENABLED  | false
       :remove_pages | ref(:planner)    | Featurable::ENABLED  | false
       :remove_pages | ref(:guest)      | Featurable::ENABLED  | false
       :remove_pages | ref(:non_member) | Featurable::ENABLED  | false
 
+      :read_pages | ref(:owner)      | Featurable::ENABLED  | true
       :read_pages | ref(:maintainer) | Featurable::ENABLED  | true
       :read_pages | ref(:reporter)   | Featurable::ENABLED  | false
       :read_pages | ref(:planner)    | Featurable::ENABLED  | false
       :read_pages | ref(:guest)      | Featurable::ENABLED  | false
       :read_pages | ref(:non_member) | Featurable::ENABLED  | false
 
+      :read_pages_content | ref(:owner)      | Featurable::ENABLED  | true
       :read_pages_content | ref(:maintainer) | Featurable::ENABLED  | true
       :read_pages_content | ref(:reporter)   | Featurable::ENABLED  | true
       :read_pages_content | ref(:reporter)   | Featurable::PRIVATE  | true
@@ -3773,6 +3818,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       :read_pages_content | ref(:guest)      | Featurable::ENABLED  | true
       :read_pages_content | ref(:guest)      | Featurable::PRIVATE  | true
       :read_pages_content | ref(:guest)      | Featurable::DISABLED | false
+      :read_pages_content | ref(:non_member) | Featurable::PUBLIC   | true
       :read_pages_content | ref(:non_member) | Featurable::ENABLED  | true
       :read_pages_content | ref(:non_member) | Featurable::PRIVATE  | false
       :read_pages_content | ref(:non_member) | Featurable::DISABLED | false
@@ -3780,6 +3826,48 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     with_them do
       before do
         project.project_feature.update!(pages_access_level: access_level)
+      end
+
+      if params[:allowed]
+        it { expect_allowed(ability) }
+      else
+        it { expect_disallowed(ability) }
+      end
+    end
+  end
+
+  describe 'pages with ancestor access control enabled' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:ability, :current_user, :access_level, :allowed) do
+      :read_pages_content | ref(:owner)      | Featurable::ENABLED  | true
+      :read_pages_content | ref(:maintainer) | Featurable::ENABLED  | true
+      :read_pages_content | ref(:reporter)   | Featurable::PUBLIC   | true
+      :read_pages_content | ref(:reporter)   | Featurable::ENABLED  | true
+      :read_pages_content | ref(:reporter)   | Featurable::PRIVATE  | true
+      :read_pages_content | ref(:reporter)   | Featurable::DISABLED | false
+      :read_pages_content | ref(:planner)    | Featurable::PUBLIC   | true
+      :read_pages_content | ref(:planner)    | Featurable::ENABLED  | true
+      :read_pages_content | ref(:planner)    | Featurable::PRIVATE  | true
+      :read_pages_content | ref(:planner)    | Featurable::DISABLED | false
+      :read_pages_content | ref(:developer)  | Featurable::PUBLIC   | true
+      :read_pages_content | ref(:developer)  | Featurable::ENABLED  | true
+      :read_pages_content | ref(:developer)  | Featurable::PRIVATE  | true
+      :read_pages_content | ref(:developer)  | Featurable::DISABLED | false
+      :read_pages_content | ref(:guest)      | Featurable::PUBLIC   | true
+      :read_pages_content | ref(:guest)      | Featurable::ENABLED  | true
+      :read_pages_content | ref(:guest)      | Featurable::PRIVATE  | true
+      :read_pages_content | ref(:guest)      | Featurable::DISABLED | false
+      :read_pages_content | ref(:non_member) | Featurable::PUBLIC   | true
+      :read_pages_content | ref(:non_member) | Featurable::ENABLED  | true
+      :read_pages_content | ref(:non_member) | Featurable::PRIVATE  | false
+      :read_pages_content | ref(:non_member) | Featurable::DISABLED | false
+    end
+
+    with_them do
+      before do
+        project.project_feature.update!(pages_access_level: access_level)
+        allow(project).to receive(:pages_access_control_forced_by_ancestor?).and_return(true)
       end
 
       if params[:allowed]

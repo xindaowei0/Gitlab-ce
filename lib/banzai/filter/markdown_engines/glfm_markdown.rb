@@ -16,7 +16,6 @@ module Banzai
         OPTIONS = {
           alerts: true,
           autolink: true,
-          cjk_friendly_emphasis: true,
           description_lists: true,
           escaped_char_spans: true,
           footnotes: true,
@@ -46,7 +45,8 @@ module Banzai
           autolink: true,
           hardbreaks: false,
           strikethrough: true,
-          unsafe: false
+          unsafe: false,
+          relaxed_autolinks: true
         }.freeze
 
         def render(text)

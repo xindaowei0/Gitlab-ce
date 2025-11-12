@@ -22,7 +22,9 @@ title: Agents
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/549914) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `global_ai_catalog`. Enabled on GitLab.com. This feature is an [experiment](../../../policy/development_stages_support.md).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/549914) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `global_ai_catalog`. Disabled by default. This feature is an [experiment](../../../policy/development_stages_support.md).
+- Agent tools [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/569043) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `ai_catalog_agent_tools`. Disabled by default.
+- Feature flag `ai_catalog_agent_tools` removed in GitLab 18.5.
 
 {{< /history >}}
 
@@ -38,7 +40,7 @@ Create custom agents to accomplish specific tasks, like creating
 merge requests or reviewing code. Or, use the AI Catalog to discover
 agents created by GitLab.
 
-When you're ready to interact with an agent, you can enable it to start using it with GitLab Duo Chat.
+When you're ready to interact with an agent, you can add it to a project or execute a test run.
 
 ## Prerequisites
 
@@ -48,12 +50,11 @@ There are additional requirements depending on the agent's visibility.
 
 ### Agent visibility
 
-When you create an agent, you associate it with a source project and choose whether it is public or private.
+When you create an agent, you associate it with a project and choose whether it is public or private.
 
-- A public agent can be viewed by anyone and can be enabled in any project that meets the prerequisites.
-- A private agent can be viewed only by members of the source project who have at least the Developer role.
-  Private agents cannot be enabled in projects other than the source project.
-  You cannot make a private agent public if the agent is currently enabled.
+- A public agent can be viewed by anyone and can be added to any project that meets the prerequisites.
+- A private agent can be viewed only by members of the associated project who have at least the Developer role.
+  Private agents cannot be added to projects other than the associated project.
 
 ## Create an agent
 
@@ -63,46 +64,55 @@ Prerequisites:
 
 To create an agent:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Automate** > **Agents**.
+1. On the left sidebar, select **Search or go to** > **Explore**.
+1. Select **AI Catalog**.
 1. Select **New agent**.
-1. Under **Basic information**:
-   1. In **Display name**, enter a name for the agent.
-   1. In **Description**, enter a description for the agent.
-1. Under **Visibility & access**:
-   1. For **Visibility**, select **Private** or **Public**.
-1. Under **Prompts**, in **System prompt**, enter a prompt to define
-   the agent's personality, expertise, and behavior.
-1. Optional. Under **Available tools**, from the **Tools** dropdown list,
-   select which tools the agent can access.
-   For example, for the agent to create issues automatically, select **Create issue**.
-
-   For a list of available tools, see the [built-in tool definitions](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/ai/catalog/built_in_tool_definitions.rb).
+1. Complete the fields:
+   1. **Project**: From the dropdown list, select a project. This is the agent's associated project.
+   1. **Name**: Enter the name of your agent.
+   1. **Description**: Enter a description of the agent.
+   1. **Tools**: Optional. Select which built-in tools the agent can use.
+      For example, select **Create issue** if you want the agent to be able to create issues automatically.
+   1. **System prompt**: Enter guidelines to define the agent's personality or shape how it behaves.
+   1. **Visibility level**: Choose whether the agent is public or private.
 1. Select **Create agent**.
 
-The agent appears in the AI Catalog. To use the agent with Chat, enable it in a project.
+The agent is added to the AI Catalog.
 
-## Enable an agent
+## Add an agent to a project
 
-Enable an agent in a project to use it with Chat.
+Add an agent to a project to use it with Chat.
 
 Prerequisites:
 
 - You must have at least the Maintainer role for the project.
 
-1. On the left sidebar, select **Search or go to** > **Explore**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **AI Catalog** and select the agent you want to enable.
-1. In the upper-right corner, select **Enable in project**.
-1. From the **Project** dropdown list, select your project.
-1. Select **Enable**.
+1. On the left sidebar, select **Search or go to** > **Explore**.
+1. Select **AI Catalog** and find the agent you want to add.
+1. Next to the agent name, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Add to project**.
 
-The agent appears on the project's **Automate** > **Agents** page.
-In the project, you can start a new chat with the agent.
-For more information, see [select an agent](../../gitlab_duo_chat/agentic_chat.md#select-an-agent).
+The agent appears on the project's **Agents** page.
+
+## Run an agent
+
+Execute a test run to start a session with the agent.
+
+Prerequisites:
+
+- You must be a member of the associated project and have at least the Maintainer role.
+
+To run an agent:
+
+1. On the left sidebar, select **Search or go to** > **Explore**.
+1. Select **AI Catalog**, find and click on the agent you want to run.
+1. In the top right, click on `Test` button which opens a modal.
+1. Enter instructions, then select **Run**.
+
+The session starts on the associated project's **Agent sessions** page.
 
 ## Duplicate an agent
 
-Create a copy of an existing agent in a different source project.
+Create a copy of an existing agent and associate it with a different project.
 Do this if you want to use an agent someone else created, or make changes to an agent without overwriting the original.
 
 Prerequisites:
@@ -111,9 +121,9 @@ Prerequisites:
 
 To duplicate an agent:
 
-1. On the left sidebar, select **Search or go to** > **Explore**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **AI Catalog** and select the agent you want to duplicate.
-1. In the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Duplicate**.
+1. On the left sidebar, select **Search or go to** > **Explore**.
+1. Select **AI Catalog** and find the agent you want to duplicate.
+1. Next to the agent name, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Duplicate**.
 1. Optional. Edit any fields you want to change.
 1. Select **Create agent**.
 
@@ -123,13 +133,14 @@ Edit an agent to change its configuration, or delete it to remove it from the AI
 
 Prerequisites:
 
-- You must be a member of the source project and have at least the Maintainer role.
+- You must be a member of the associated project and have at least the Maintainer role.
 
-1. On the left sidebar, select **Search or go to** > **Explore**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **AI Catalog** and select the agent you want to manage.
+1. On the left sidebar, select **Search or go to** > **Explore**.
+1. Select **AI Catalog** and find the agent you want to manage.
+1. Next to the agent name, select **Actions** ({{< icon name="ellipsis_v" >}}).
    - To edit an agent:
-     1. In the upper-right corner, select **Edit**.
+     1. Select **Edit**.
      1. Edit any fields you want to change, then select **Save changes**.
    - To delete an agent:
-     1. In the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Delete**.
+     1. Select **Delete**.
      1. On the confirmation dialog, select **Delete**.

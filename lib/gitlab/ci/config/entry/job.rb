@@ -13,7 +13,7 @@ module Gitlab
           ALLOWED_WHEN = %w[on_success on_failure always manual delayed].freeze
           ALLOWED_KEYS = %i[tags script image services start_in artifacts
             cache dependencies before_script after_script hooks
-            coverage retry parallel timeout inputs
+            coverage retry parallel timeout
             release id_tokens publish pages manual_confirmation run].freeze
 
           PUBLIC_DIR = 'public'
@@ -45,10 +45,6 @@ module Gitlab
             validates :start_in, duration: { limit: '1 week' }, if: :delayed?
             validates :start_in, absence: true, if: -> { has_rules? || !delayed? }
 
-            validates :publish,
-              absence: { message: "can only be used within a `pages` job" },
-              unless: -> { config.is_a?(Hash) && pages_job? }
-
             validate on: :composed do
               next unless dependencies.present?
               next unless needs_value.present?
@@ -62,23 +58,9 @@ module Gitlab
               end
             end
 
-            validate on: :composed do
-              if config.is_a?(Hash) && config.key?(:inputs) && !Gitlab::Ci::Config::FeatureFlags.enabled?(:ci_job_inputs)
-                errors.add(:config, "contains unknown keys: inputs")
-              end
-
-              next unless inputs_defined?
-
-              inputs_spec = inputs_value || {}
-              builder = ::Ci::Inputs::Builder.new(inputs_spec)
-
-              builder.validate_input_params!({})
-
-              builder.errors.each do |error|
-                clean_error = error.sub(' input:', ':')
-                errors.add(:inputs, clean_error)
-              end
-            end
+            validates :publish,
+              absence: { message: "can only be used within a `pages` job" },
+              unless: -> { config.is_a?(Hash) && pages_job? }
           end
 
           entry :before_script, Entry::Commands,
@@ -159,11 +141,6 @@ module Gitlab
             inherit: false,
             description: 'Pages configuration.'
 
-          entry :inputs, ::Gitlab::Config::Entry::ComposableHash,
-            description: 'Job input parameters.',
-            inherit: false,
-            metadata: { composable_class: ::Gitlab::Ci::Config::Entry::JobInput }
-
           attributes :script, :tags, :when, :dependencies,
             :needs, :retry, :parallel, :start_in,
             :timeout, :release,
@@ -208,8 +185,7 @@ module Gitlab
               publish: publish,
               pages: pages,
               manual_confirmation: self.manual_confirmation,
-              run: run,
-              inputs: inputs_value
+              run: run
             ).compact
           end
 

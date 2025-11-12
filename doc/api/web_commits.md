@@ -18,7 +18,7 @@ title: Web Commits API
 
 {{< /history >}}
 
-Use this API to retrieve information about [web commits](../user/project/repository/web_editor.md).
+Use this API to retrieve information about commits created with the Web UI.
 
 ## Get public signing key
 

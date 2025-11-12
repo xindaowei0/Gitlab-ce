@@ -69,7 +69,7 @@ class ProjectPolicy < BasePolicy
   condition(:external_user) { user.external? }
 
   desc "Project is archived"
-  condition(:archived, scope: :subject, score: 0) { project.self_or_ancestors_archived? }
+  condition(:archived, scope: :subject, score: 0) { project_archived_or_ancestors_archived? }
 
   desc "Project user pipeline variables minimum override role"
   condition(:project_pipeline_override_role_owner) { project.ci_pipeline_variables_minimum_override_role == 'owner' }
@@ -175,6 +175,16 @@ class ProjectPolicy < BasePolicy
   desc "If the project is either public or internal"
   condition(:public_or_internal) do
     project.public? || project.internal?
+  end
+
+  desc "If the pages is public"
+  condition(:public_pages) do
+    project.public_pages?
+  end
+
+  desc "If the pages is internal"
+  condition(:internal_pages) do
+    project.project_feature.pages_access_level == ProjectFeature::ENABLED
   end
 
   with_scope :subject
@@ -307,6 +317,8 @@ class ProjectPolicy < BasePolicy
     !Gitlab.config.terraform_state.enabled
   end
 
+  condition(:namespace_catalog_available) { namespace_catalog_available? }
+
   desc "User has either planner or reporter access"
   condition(:planner_or_reporter_access) do
     can?(:reporter_access) || can?(:planner_access)
@@ -318,7 +330,11 @@ class ProjectPolicy < BasePolicy
 
   # `:read_project` may be prevented in EE, but `:read_project_for_iids` should
   # not.
-  rule { guest | admin | organization_owner }.enable :read_project_for_iids
+  rule { guest | admin | organization_owner }.policy do
+    enable :read_project_for_iids
+    # We cannot use `guest_access` because that includes non-members on public projects
+    enable :read_pages_content
+  end
 
   rule { admin }.policy do
     enable :update_max_artifacts_size
@@ -388,11 +404,18 @@ class ProjectPolicy < BasePolicy
     enable :upload_file
     enable :read_cycle_analytics
     enable :award_emoji
-    enable :read_pages_content
     enable :read_release
     enable :read_analytics
     enable :read_insights
     enable :read_upload
+  end
+
+  rule { internal_pages & ~anonymous & ~external_user }.policy do
+    enable :read_pages_content
+  end
+
+  rule { public_pages }.policy do
+    enable :read_pages_content
   end
 
   rule { can?(:planner_access) }.policy do
@@ -400,7 +423,6 @@ class ProjectPolicy < BasePolicy
     enable :admin_issue_board
     enable :admin_issue_board_list
     enable :update_issue
-    enable :destroy_issue
     enable :reopen_issue
     enable :admin_issue
     enable :admin_work_item
@@ -854,7 +876,6 @@ class ProjectPolicy < BasePolicy
     prevent :create_build
     prevent :admin_build
     prevent :destroy_build
-    prevent :admin_cicd_variables
 
     prevent :read_pipeline_schedule
     prevent :create_pipeline_schedule
@@ -1010,7 +1031,6 @@ class ProjectPolicy < BasePolicy
     enable :read_release
     enable :download_wiki_code
     enable :read_cycle_analytics
-    enable :read_pages_content
     enable :read_analytics
     enable :read_insights
     enable :read_upload
@@ -1219,6 +1239,10 @@ class ProjectPolicy < BasePolicy
     enable :read_project_metadata
   end
 
+  rule { can?(:developer_access) & namespace_catalog_available }.policy do
+    enable :read_namespace_catalog
+  end
+
   rule { public_project & model_registry_enabled }.policy do
     enable :read_model_registry
   end
@@ -1262,6 +1286,10 @@ class ProjectPolicy < BasePolicy
   rule { can?(:read_project) }.enable :read_attestation
 
   private
+
+  def project_archived_or_ancestors_archived?
+    project.archived? || (Feature.enabled?(:archive_group, project.root_ancestor) && project.self_or_ancestors_archived?)
+  end
 
   def team_member?
     return false if @user.nil?
@@ -1368,6 +1396,10 @@ class ProjectPolicy < BasePolicy
 
   def project
     @subject
+  end
+
+  def namespace_catalog_available?
+    false
   end
 end
 

@@ -172,7 +172,7 @@ export default {
     },
   },
   mounted() {
-    if (this.item.is_active && !this.isFlyout) {
+    if (this.item.is_active) {
       this.$el.scrollIntoView({
         behavior: 'instant',
         block: 'center',

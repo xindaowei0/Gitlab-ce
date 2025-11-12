@@ -43,45 +43,9 @@ RSpec.describe Banzai::Pipeline::FullPipeline, feature_category: :markdown do
 
       markdown.delete!("\n")
 
-      # Part of understanding this spec means knowing how the above is actually treated
-      # by the FullPipeline.  The PlainMarkdownPipeline runs first and produces the DOM
-      # which is actually operated on by the GfmPipeline.
-      #
-      # Here we recreate the PlainMarkdownPipeline's effects by themselves and assert the
-      # result, to clarify what the malicious input is interpreted as:
-
-      html_after_plain_markdown_pipeline = Banzai::Pipeline::PlainMarkdownPipeline.to_html(markdown, project:)
-      expect(html_after_plain_markdown_pipeline).to eq_html(<<-HTML, trim_text_nodes: true)
-        <div>
-          <a href="#{reference_link}&lt;i&gt;&lt;a%20alt='&quot;#{reference_link}'&gt;&lt;/a&gt;&lt;/i&gt;">
-            #{reference_link}
-            <i>
-              <a alt='"#{reference_link}'></a>
-            </i>
-          </a>
-        </div>
-      HTML
-
       result = described_class.to_html(markdown, project: project)
-      expect(result).to include "<a alt='\"#{reference_link}'></a>"
 
-      # As above, we assert the full result to clarify the full result. We used to interpret
-      # this input as a valid reference link, which eventually lead to the original XSS whose
-      # fix this spec initially accompanied.
-      #
-      # We no longer do; we do not compare the full inner HTML of the link with the href
-      # attribute, but only its textual contents.
-      expect(result).to eq_html(<<-HTML, trim_text_nodes: true)
-        <div>
-          <a href="#{reference_link}&lt;i&gt;&lt;a%20alt='%22#{reference_link}'&gt;&lt;/a&gt;&lt;/i&gt;"
-             rel="nofollow noreferrer noopener" target="_blank">
-            #{reference_link}
-            <i>
-              <a alt='"#{reference_link}'></a>
-            </i>
-          </a>
-        </div>
-      HTML
+      expect(result).to include "<a alt='\"#{reference_link}'></a>"
     end
 
     it 'escapes the data-original attribute on a reference' do
@@ -362,6 +326,23 @@ RSpec.describe Banzai::Pipeline::FullPipeline, feature_category: :markdown do
         result = described_class.call(input, project: nil)[:output]
         expect(result.css('a').first).to be_nil
       end
+    end
+  end
+
+  describe 'pathological input' do
+    it 'does not crash on deeply nested emphasis when run in a thread' do
+      thread = Thread.start do
+        n = 5000
+        markdown = ("*a **a " * n) + (" a** a*" * n)
+
+        rendered = described_class.to_html(markdown, project: nil)
+
+        # Nokogiri (libxml2) by default will limit parse depth to 256; we get
+        # the outer <p> tag, and then 127 each of the alternating <em> and <strong>.
+        expect(rendered).to include("<em").exactly(127).times
+        expect(rendered).to include("<strong").exactly(127).times
+      end
+      thread.join
     end
   end
 end
