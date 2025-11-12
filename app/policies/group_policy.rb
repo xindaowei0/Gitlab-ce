@@ -199,6 +199,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     prevent :create_incident
     prevent :admin_software_license_policy
     prevent :create_test_case
+    prevent :admin_ai_catalog_item
     prevent :set_issue_created_at
     prevent :set_issue_updated_at
     prevent :set_epic_created_at
@@ -282,7 +283,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :admin_issue_board_list
     enable :admin_issue
     enable :admin_work_item
-    enable :destroy_issue
     enable :update_issue
     enable :read_confidential_issues
     enable :read_crm_organization

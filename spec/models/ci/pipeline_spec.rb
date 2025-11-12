@@ -323,53 +323,25 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     let(:pipeline) { build(:ci_pipeline, user: user) }
 
     %w[run! succeed! drop! skip! cancel! block! delay!].each do |action|
-      context 'with rate limiting enabled' do
-        before do
-          allow(Gitlab::ApplicationRateLimiter).to receive(:throttled?)
-                                                    .with(:ci_pipeline_statuses_subscription, scope: pipeline.project)
-                                                    .and_return(true)
-        end
-
-        it 'does not trigger GraphQL subscription ciPipelineStatusUpdated' do
-          expect(GraphqlTriggers).not_to receive(:ci_pipeline_statuses_updated).with(pipeline)
-
-          pipeline.public_send(action)
-        end
-      end
-
-      context 'with rate limiting disabled' do
-        before do
-          allow(Gitlab::ApplicationRateLimiter).to receive(:throttled?)
-                                                    .with(:ci_pipeline_statuses_subscription, scope: pipeline.project)
-                                                    .and_return(false)
-        end
-
-        context "when pipeline receives #{action} event" do
-          it 'triggers GraphQL subscription ciPipelineStatusesUpdated' do
-            expect(GraphqlTriggers).to receive(:ci_pipeline_statuses_updated).with(pipeline)
+      context "when pipeline receives #{action} event" do
+        context 'without a schedule' do
+          it 'triggers only GraphQL subscription ciPipelineStatusUpdated' do
+            expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
+            expect(GraphqlTriggers).not_to receive(:ci_pipeline_schedule_status_updated)
 
             pipeline.public_send(action)
           end
+        end
 
-          context 'without a schedule' do
-            it 'triggers only GraphQL subscription ciPipelineStatusUpdated' do
-              expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
-              expect(GraphqlTriggers).not_to receive(:ci_pipeline_schedule_status_updated)
+        context 'with a schedule' do
+          let(:schedule) { create(:ci_pipeline_schedule, :nightly, project: project) }
+          let(:pipeline) { build(:ci_pipeline, pipeline_schedule: schedule, project: project, user: user) }
 
-              pipeline.public_send(action)
-            end
-          end
+          it 'triggers both GraphQL subscriptions' do
+            expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
+            expect(GraphqlTriggers).to receive(:ci_pipeline_schedule_status_updated).with(schedule)
 
-          context 'with a schedule' do
-            let(:schedule) { create(:ci_pipeline_schedule, :nightly, project: project) }
-            let(:pipeline) { build(:ci_pipeline, pipeline_schedule: schedule, project: project, user: user) }
-
-            it 'triggers both GraphQL subscriptions' do
-              expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
-              expect(GraphqlTriggers).to receive(:ci_pipeline_schedule_status_updated).with(schedule)
-
-              pipeline.public_send(action)
-            end
+            pipeline.public_send(action)
           end
         end
       end
@@ -584,18 +556,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
     let(:iid) { '1234' }
     let!(:pipeline) { create(:ci_pipeline, iid: '1234') }
-
-    it 'returns the pipeline' do
-      is_expected.to contain_exactly(pipeline)
-    end
-  end
-
-  describe '.for_pipeline_schedule' do
-    subject { described_class.for_pipeline_schedule(pipeline_schedule) }
-
-    let(:pipeline_schedule) { create(:ci_pipeline_schedule) }
-    let!(:pipeline) { create(:ci_pipeline, pipeline_schedule: pipeline_schedule) }
-    let!(:_) { create(:ci_pipeline) }
 
     it 'returns the pipeline' do
       is_expected.to contain_exactly(pipeline)
@@ -3135,7 +3095,8 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
     context 'when kubernetes is active' do
       context 'when user configured kubernetes from CI/CD > Clusters' do
-        let!(:cluster) { create(:cluster, :instance, :provided_by_user) }
+        let!(:cluster) { create(:cluster, :project, :provided_by_gcp) }
+        let(:project) { cluster.project }
 
         it 'returns true' do
           expect(pipeline).to have_kubernetes_active
@@ -3928,7 +3889,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       context "when there is a build #{status}" do
         before do
           create(:ci_build, status, pipeline: pipeline)
-          pipeline.update!(status: status)
         end
 
         it 'is not cancelable' do
@@ -3944,18 +3904,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         it 'is not cancelable' do
           expect(pipeline.cancelable?).to be_falsey
         end
-      end
-    end
-
-    context "when pipeline is finished with a manual job" do
-      before do
-        create(:ci_build, :success, pipeline: pipeline)
-        create(:ci_build, :manual, pipeline: pipeline)
-        pipeline.update!(status: 'success')
-      end
-
-      it 'is not cancelable' do
-        expect(pipeline.cancelable?).to be_falsey
       end
     end
   end
@@ -6549,7 +6497,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   end
 
   it_behaves_like 'it has loose foreign keys' do
-    let(:worker_class) { LooseForeignKeys::CiPipelinesBuildsCleanupCronWorker }
     let(:factory_name) { :ci_pipeline }
   end
 

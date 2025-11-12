@@ -40,8 +40,7 @@ describe('TargetLink', () => {
 
   describe('when target type is not defined', () => {
     beforeEach(() => {
-      const event = { ...eventPushed(), target: {} };
-      createComponent({ propsData: { event } });
+      createComponent({ propsData: { event: eventPushed() } });
     });
 
     it('renders nothing', () => {

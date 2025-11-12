@@ -260,7 +260,7 @@ export default {
       this.$refs.userDropdown.close();
     },
     closeDapWelcomeModal() {
-      localStorage.setItem('showDapWelcomeModal', 'false');
+      localStorage.removeItem('showDapWelcomeModal');
     },
     initBuyCIMinsCallout() {
       const el = this.$refs?.buyPipelineMinutesNotificationCallout?.$el;
@@ -453,7 +453,7 @@ export default {
         </gl-disclosure-dropdown-item>
       </gl-disclosure-dropdown-group>
 
-      <user-menu-upgrade-subscription v-if="data.upgrade_link" :upgrade-link="data.upgrade_link" />
+      <user-menu-upgrade-subscription v-if="data.upgrade_url" :upgrade-url="data.upgrade_url" />
 
       <gl-disclosure-dropdown-group v-if="addBuyPipelineMinutesMenuItem" bordered>
         <gl-disclosure-dropdown-item

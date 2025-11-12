@@ -2,7 +2,6 @@
 
 require 'fast_spec_helper'
 require_relative Rails.root.join('lib/ci/inputs/base_input.rb')
-require_relative Rails.root.join('lib/ci/inputs/rules_evaluator.rb')
 
 RSpec.describe Ci::Inputs::BaseInput, feature_category: :pipeline_composition do
   describe '.matches?' do
@@ -113,38 +112,6 @@ RSpec.describe Ci::Inputs::BaseInput, feature_category: :pipeline_composition do
           input = described_class.new(name: :test, spec: spec)
           expect(input).to be_required
         end
-      end
-    end
-  end
-
-  describe '#rules' do
-    let(:input) { described_class.new(name: :test_input, spec: spec) }
-
-    context 'when rules are present' do
-      let(:spec) do
-        {
-          type: 'string',
-          rules: [
-            { if: '$[[ inputs.env ]] == "prod"', options: %w[opt1 opt2] }
-          ]
-        }
-      end
-
-      it 'returns the rules with indifferent access' do
-        rules = input.rules
-
-        expect(rules).to be_an(Array)
-        expect(rules.size).to eq(1)
-        expect(rules.first[:if]).to eq('$[[ inputs.env ]] == "prod"')
-        expect(rules.first['if']).to eq('$[[ inputs.env ]] == "prod"')
-      end
-    end
-
-    context 'when rules are not present' do
-      let(:spec) { { type: 'string' } }
-
-      it 'returns nil' do
-        expect(input.rules).to be_nil
       end
     end
   end

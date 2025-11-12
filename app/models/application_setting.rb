@@ -648,7 +648,6 @@ class ApplicationSetting < ApplicationRecord
       :group_projects_api_limit,
       :group_shared_groups_api_limit,
       :groups_api_limit,
-      :project_members_api_limit,
       :inactive_projects_min_size_mb,
       :issues_create_limit,
       :jobs_per_stage_page_size,
@@ -1088,6 +1087,10 @@ class ApplicationSetting < ApplicationRecord
     validate_url(parsed_kroki_url, :kroki_url, KROKI_URL_ERROR_MESSAGE)
   end
 
+  def kroki_url_absolute?
+    parsed_kroki_url&.absolute?
+  end
+
   def sourcegraph_url_is_com?
     !!(sourcegraph_url =~ %r{\Ahttps://(www\.)?sourcegraph\.com})
   end
@@ -1184,7 +1187,6 @@ class ApplicationSetting < ApplicationRecord
       group_archive_unarchive_api_limit: [:integer, { default: 60 }],
       project_invited_groups_api_limit: [:integer, { default: 60 }],
       projects_api_limit: [:integer, { default: 2000 }],
-      project_members_api_limit: [:integer, { default: 60 }],
       runner_jobs_request_api_limit: [:integer, { default: 2000 }],
       runner_jobs_patch_trace_api_limit: [:integer, { default: 200 }],
       runner_jobs_endpoints_api_limit: [:integer, { default: 200 }],
@@ -1253,14 +1255,6 @@ class ApplicationSetting < ApplicationRecord
     return false if session_expire_from_init?
 
     remember_me_enabled?
-  end
-
-  def push_rule
-    if Feature.enabled?(:update_organization_push_rules, Feature.current_request)
-      nil
-    else
-      super
-    end
   end
 
   private

@@ -95,10 +95,6 @@ mapping:
   - source: 'ee/spec/(?<directory>.*/)ee/(?<rest>.+\.rb)'
     test: 'spec/%{directory}%{rest}'
 
-  # Map spec support to corresponding support specs
-  - source: '(?<prefix>ee/)?spec/support/(?<rest>.+)\.rb'
-    test: '%{prefix}spec/support_specs/%{rest}_spec.rb'
-
   # FOSS+EE factories map to FOSS/EE model specs
   - source:
       - '(?<prefix>ee/)?spec/factories/(?<model>.+)\.rb'
@@ -427,17 +423,3 @@ mapping:
       - '.*\.yaml'
       - '\.devfile/.*\.yaml'
     test: 'spec/dot_gitlab_ci/rules_spec.rb'
-
-  # Cells claims related specs
-  - source:
-    - 'app/models/cells/transaction_record\.rb'
-    - 'app/models/cells/outstanding_lease\.rb'
-    - 'app/models/concerns/cells/claimable\.rb'
-    - 'config/initializers/active_record_connection_adapters_transaction\.rb'
-    - 'spec/support/shared_examples/cells/claims_shared_examples\.rb'
-    test: 'spec/cells/claims/**/*_spec.rb'
-
-  # For individual models
-  - source:
-    - 'app/models/(?<model>.+)\.rb'
-    test: 'spec/cells/claims/**/%{model}_spec.rb'

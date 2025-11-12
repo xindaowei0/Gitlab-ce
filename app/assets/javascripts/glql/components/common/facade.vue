@@ -122,7 +122,6 @@ export default {
     },
 
     copySource() {
-      // eslint-disable-next-line no-restricted-properties
       navigator.clipboard.writeText(this.wrappedQuery);
     },
 
@@ -348,7 +347,6 @@ export default {
             />
           </template>
 
-          <!-- TODO: Replace with resolver.vue (https://gitlab.com/gitlab-org/gitlab/-/issues/577530) -->
           <data-presenter
             ref="presenter"
             :data="data"

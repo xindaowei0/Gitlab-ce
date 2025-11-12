@@ -54,9 +54,7 @@ module QA
           end
 
           Page::Project::Wiki::List.perform do |list|
-            within('.wiki-page-details') do
-              list.click_page_link random_page
-            end
+            list.click_page_link random_page
           end
 
           Page::Project::Wiki::Show.perform do |wiki|

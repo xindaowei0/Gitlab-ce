@@ -1532,26 +1532,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#root_group' do
-    context 'when root_namespace is not personal' do
-      let_it_be(:group) { build(:group) }
-      let_it_be(:project) { build(:project, group: group) }
-
-      it 'returns the root_namespace' do
-        expect(project.root_group).to eq(group)
-      end
-    end
-
-    context 'when root_namespace is personal' do
-      let_it_be(:user) { build(:user) }
-      let_it_be(:project) { build(:project, namespace: user.namespace) }
-
-      it 'returns nil' do
-        expect(project.root_group).to be_nil
-      end
-    end
-  end
-
   describe '#ci_pipelines' do
     let_it_be(:project) { create(:project) }
 
@@ -9007,6 +8987,26 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#parent_loaded?' do
+    let_it_be(:project) { create(:project) }
+
+    before do
+      project.namespace = create(:namespace)
+
+      project.reload
+    end
+
+    it 'is false when the parent is not loaded' do
+      expect(project.parent_loaded?).to be_falsey
+    end
+
+    it 'is true when the parent is loaded' do
+      project.parent
+
+      expect(project.parent_loaded?).to be_truthy
+    end
+  end
+
   describe '#bots' do
     subject { project.bots }
 
@@ -9641,6 +9641,26 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it_behaves_like 'checks parent group and self feature flag' do
       let(:feature_flag_method) { :glql_load_on_click_feature_flag_enabled? }
       let(:feature_flag) { :glql_load_on_click }
+      let(:subject_project) { group_project }
+    end
+  end
+
+  describe '#work_items_beta_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group feature flag' do
+      let(:feature_flag_method) { :work_items_beta_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_beta }
+      let(:subject_project) { group_project }
+    end
+  end
+
+  describe '#work_items_alpha_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group feature flag' do
+      let(:feature_flag_method) { :work_items_alpha_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_alpha }
       let(:subject_project) { group_project }
     end
   end
@@ -10457,22 +10477,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           expect(assigning_role_too_high).to be_falsey
         end
       end
-    end
-  end
-
-  describe '#owner_entity' do
-    let(:project) { build_stubbed(:project) }
-
-    it 'returns itself' do
-      expect(project.owner_entity).to be(project)
-    end
-  end
-
-  describe '#owner_entity_name' do
-    let(:project) { build_stubbed(:project) }
-
-    it 'returns :project' do
-      expect(project.owner_entity_name).to be(:project)
     end
   end
 

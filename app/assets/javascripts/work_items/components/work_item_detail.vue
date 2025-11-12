@@ -372,6 +372,9 @@ export default {
     isDiscussionLocked() {
       return this.workItemNotes?.discussionLocked;
     },
+    workItemsAlphaEnabled() {
+      return this.glFeatures.workItemsAlpha;
+    },
     newTodoAndNotificationsEnabled() {
       return this.glFeatures.notificationsTodosButtons;
     },
@@ -480,6 +483,7 @@ export default {
       return {
         '@sm/panel:!gl-block': !this.shouldShowAncestors,
         'gl-hidden @sm/panel:!gl-block !gl-mt-3': this.shouldShowAncestors,
+        'editable-wi-title': this.workItemsAlphaEnabled,
       };
     },
     shouldShowEditButton() {
@@ -538,7 +542,7 @@ export default {
       return this.workItem?.namespace?.fullName || '';
     },
     contextualViewEnabled() {
-      return this.glFeatures?.workItemViewForIssues;
+      return this.workItemsAlphaEnabled || this.glFeatures?.workItemViewForIssues;
     },
     hasChildren() {
       return this.workItemHierarchy?.hasChildren;
@@ -591,11 +595,6 @@ export default {
     },
     isDuoWorkflowEnabled() {
       return this.duoRemoteFlowsAvailability && this.glFeatures.duoWorkflowInCi;
-    },
-    duoWorkflowDefinition() {
-      return this.glFeatures.duoDeveloperButton
-        ? 'developer/experimental'
-        : 'issue_to_merge_request';
     },
     agentPrivileges() {
       return [1, 2, 3, 4, 5];
@@ -1225,7 +1224,7 @@ export default {
                         :project-path="workItemFullPath"
                         :hover-message="__('Generate merge request with Duo')"
                         :goal="workItem.webUrl"
-                        :workflow-definition="duoWorkflowDefinition"
+                        workflow-definition="issue_to_merge_request"
                         :agent-privileges="agentPrivileges"
                         size="medium"
                         >{{ __('Generate MR with Duo') }}</duo-workflow-action

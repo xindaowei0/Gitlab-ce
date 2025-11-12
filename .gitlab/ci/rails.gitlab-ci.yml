@@ -227,17 +227,16 @@ rspec system pg16 project-studio-enabled:
   extends:
     - .rspec-base-pg16
     - .rspec-system-parallel
-    - .rails:rules:ee-only-system
+    - .rails:rules:ee-and-foss-system
   variables:
     DEBUG_GITLAB_TRANSACTION_STACK: "true"
-    GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED: "true"
-    GLCI_EXPORT_TEST_METRICS: "false"
+    GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED: true
+    GLCI_EXPORT_TEST_METRICS: false
+  allow_failure: true
   rules:
-    - if: '$CI_MERGE_REQUEST_IID == null'
-      when: never
     - if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS !~ /Project Studio/'
       when: never
-    - !reference [.rails:rules:ee-only-system, rules]
+    - !reference [.rails:rules:ee-and-foss-system, rules]
 
 rspec system pg16 vue3:
   extends:
@@ -656,38 +655,10 @@ rspec:coverage:
       - coverage/index.html
       - coverage/assets/
       - coverage/lcov/
-      - rspec/
-      - crystalball/
     reports:
       coverage_report:
         coverage_format: cobertura
         path: coverage/coverage-*.xml
-
-test-coverage:export:
-  extends:
-    - .coverage-base
-    - .rails:rules:coverage-export
-  stage: post-test
-  needs:
-    - job: rspec:coverage
-      artifacts: true
-    - job: update-tests-metadata
-      artifacts: true
-  variables:
-    CLICKHOUSE_URL: $GLCI_CLICKHOUSE_METRICS_URL
-    CLICKHOUSE_DATABASE: $GLCI_CLICKHOUSE_TEST_COVERAGE_DB
-    CLICKHOUSE_USERNAME: $GLCI_CLICKHOUSE_METRICS_USERNAME
-    CLICKHOUSE_PASSWORD: $GLCI_CLICKHOUSE_METRICS_PASSWORD
-  script:
-    - |
-      if [ -n "${GLCI_CLICKHOUSE_METRICS_URL}" ] && [ -n "${GLCI_CLICKHOUSE_TEST_COVERAGE_DB}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_USERNAME}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_PASSWORD}" ]; then
-        bundle exec test-coverage \
-          --rspec-reports 'rspec/rspec-*.json' \
-          --coverage-report 'coverage/lcov/gitlab.lcov' \
-          --test-map 'crystalball/packed-mapping.json.gz' || echo -e "\e[31mCoverage export failed\e[0m"
-      else
-        echo "Skipping coverage export: ClickHouse credentials not configured"
-      fi
 
 rspec:undercoverage:
   extends:
@@ -1038,11 +1009,10 @@ rspec-ee system pg16 project-studio-enabled:
     - .rspec-ee-system-parallel
     - .rails:rules:ee-only-system
   variables:
-    GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED: "true"
-    GLCI_EXPORT_TEST_METRICS: "false"
+    GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED: true
+    GLCI_EXPORT_TEST_METRICS: false
+  allow_failure: true
   rules:
-    - if: '$CI_MERGE_REQUEST_IID == null'
-      when: never
     - if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS !~ /Project Studio/'
       when: never
     - !reference [.rails:rules:ee-only-system, rules]

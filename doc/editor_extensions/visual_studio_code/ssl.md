@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Using the VS Code extension with self-signed certificates
@@ -17,8 +17,6 @@ all existing SSL issues for the GitLab Workflow extension.
 Prerequisites:
 
 - Your GitLab instance uses a certificate signed with a self-signed certificate authority (CA).
-- Your VS Code version is 1.101.2 (May 2025) or later.
-- The `gitlab.ca` VS Code setting is **not** in use.
 
 1. Ensure your CA certificate is correctly added to your system for the extension to work. VS Code reads
    the system certificate store, and changes all node `http` requests to trust the certificates:

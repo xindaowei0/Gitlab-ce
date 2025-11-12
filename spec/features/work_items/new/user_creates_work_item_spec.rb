@@ -42,13 +42,13 @@ RSpec.describe 'User creates work items', :js, feature_category: :team_planning 
       visit project_work_items_path(project)
     end
 
-    context 'when creating a work item' do
+    context 'when creating an work item' do
       let_it_be(:label) { create(:label, title: 'Label 1', project: project) }
       let_it_be(:milestone) { create(:milestone, project: project, title: 'Milestone') }
       let(:issuable_container) { '[data-testid="issuable-container"]' }
 
       before do
-        first(:link, 'New item').click
+        click_link 'New item'
       end
 
       it_behaves_like 'creates work item with widgets from a modal', 'issue', %w[
@@ -91,7 +91,6 @@ RSpec.describe 'User creates work items', :js, feature_category: :team_planning 
       let_it_be(:project_with_issues_disabled) { create(:project, :issues_disabled, group: group) }
 
       before do
-        stub_feature_flags(work_item_planning_view: false)
         [project, project_with_issues_disabled].each { |project| project.add_maintainer(user_in_group) }
         sign_in(user_in_group)
         visit issues_group_path(group)

@@ -1,19 +1,11 @@
 <script>
 import { GlModal, GlButton } from '@gitlab/ui';
-import { __ } from '~/locale';
 import ExplainerAi from './explainer_ai.vue';
 import ExplainerFeedback from './explainer_feedback.vue';
 import ExplainerPanels from './explainer_panels.vue';
 import ExplainerSearch from './explainer_search.vue';
+import ExplainerSidebar from './explainer_sidebar.vue';
 import ExplainerUi from './explainer_ui.vue';
-
-const TITLES = [
-  __('Welcome to the redesigned GitLab UI'),
-  __('Find what you need faster'),
-  __('Stay in context'),
-  __('Ask GitLab Duo'),
-  __('Share your feedback!'),
-];
 
 export default {
   name: 'DapWelcomeModalApp',
@@ -24,23 +16,20 @@ export default {
     ExplainerFeedback,
     ExplainerPanels,
     ExplainerSearch,
+    ExplainerSidebar,
     ExplainerUi,
   },
-  slides: [ExplainerUi, ExplainerSearch, ExplainerPanels, ExplainerAi, ExplainerFeedback],
   data() {
     return {
       currentStep: 1,
     };
   },
   computed: {
-    currentTitle() {
-      return TITLES[this.currentStep - 1];
-    },
     footerClasses() {
       if (this.currentStep === 1) {
         return 'gl-w-full gl-flex gl-gap-3 gl-items-center gl-flex-row-reverse gl-justify-center gl-m-0';
       }
-      if (this.currentStep < this.$options.slides.length) {
+      if (this.currentStep < 6) {
         return 'gl-w-full gl-flex gl-gap-3 gl-items-center gl-flex-row-reverse gl-justify-between gl-m-0';
       }
       return 'gl-w-full gl-flex gl-flex-wrap gl-gap-3 gl-items-center gl-flex-col md:gl-flex-row-reverse gl-justify-center md:gl-justify-between gl-m-0';
@@ -77,15 +66,15 @@ export default {
     @close="close"
     @hide="close"
   >
-    <h2 class="gl-heading-2">{{ currentTitle }}</h2>
+    <h2 class="gl-heading-2">{{ __('Welcome to the redesigned GitLab UI') }}</h2>
 
     <div class="slides" :style="`--_currentStep: ${currentStep - 1}`">
-      <component
-        :is="component"
-        v-for="(component, index) in $options.slides"
-        :key="index"
-        :class="{ active: currentStep === index + 1 }"
-      />
+      <explainer-ui :class="{ active: currentStep === 1 }" />
+      <explainer-search :class="{ active: currentStep === 2 }" />
+      <explainer-sidebar :class="{ active: currentStep === 3 }" />
+      <explainer-panels :class="{ active: currentStep === 4 }" />
+      <explainer-ai :class="{ active: currentStep === 5 }" />
+      <explainer-feedback :class="{ active: currentStep === 6 }" />
     </div>
 
     <div class="particles">
@@ -100,16 +89,16 @@ export default {
     <template #modal-footer>
       <div :class="footerClasses">
         <gl-button v-if="currentStep === 1" variant="confirm" class="!gl-m-0" @click="onNext">
-          {{ __('Get started') }}
+          {{ __('Get Started') }}
         </gl-button>
-        <template v-else-if="currentStep < $options.slides.length">
+        <template v-else-if="currentStep < 6">
           <gl-button variant="confirm" class="!gl-m-0" @click="onNext">
-            {{ __('Next') }}
+            {{ __('Go Next') }}
           </gl-button>
 
           <div class="bullets">
             <button
-              v-for="i in $options.slides.length - 1"
+              v-for="i in 5"
               :key="i"
               :class="['item', { active: currentStep === i + 1 }]"
               :aria-label="`Open slide ${i + 1}`"
@@ -117,14 +106,21 @@ export default {
             ></button>
           </div>
         </template>
-        <template v-else-if="currentStep === $options.slides.length">
+        <template v-else-if="currentStep === 6">
           <gl-button variant="confirm" autofocus class="!gl-m-0" @click="close">
             {{ __('Go to GitLab') }}
+          </gl-button>
+          <gl-button
+            href="https://gitlab.com/gitlab-org/gitlab/-/issues/577554"
+            class="!gl-m-0"
+            @click="close"
+          >
+            {{ __('Open feedback issue') }}
           </gl-button>
         </template>
 
         <gl-button v-if="currentStep > 1" variant="default" class="!gl-m-0" @click="onBack">
-          {{ __('Back') }}
+          {{ __('Go Back') }}
         </gl-button>
       </div>
     </template>

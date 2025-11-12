@@ -2816,6 +2816,18 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
           expect(explanations).not_to be_empty
         end
+
+        context 'when feature flag disabled' do
+          before do
+            stub_feature_flags(work_items_alpha: false)
+          end
+
+          it 'is not available' do
+            _, explanations = service.explain(command, work_item)
+
+            expect(explanations).to be_empty
+          end
+        end
       end
 
       context 'when group work item' do
@@ -3285,39 +3297,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         service.execute(content, merge_request)
 
         expect(merge_request.approved_by_users).to eq([developer])
-      end
-
-      context 'when user has review comments' do
-        it 'submits the users current review' do
-          draft_note = create(:draft_note, merge_request: merge_request, author: developer)
-
-          _, _, message = service.execute(content, merge_request)
-
-          expect { draft_note.reload }.to raise_error(ActiveRecord::RecordNotFound)
-          expect(merge_request.notes.reload.size).to eq(1)
-          expect(merge_request.approved_by_users).to eq([developer])
-          expect(message).to eq("Submitted the current review. Approved the current merge request.")
-        end
-
-        it 'does not submit review if there is no draft notes' do
-          _, _, message = service.execute(content, merge_request)
-
-          expect(merge_request.approved_by_users).to eq([developer])
-          expect(message).to eq("Approved the current merge request.")
-        end
-
-        context 'when the draft note has /approve quick action' do
-          it 'submits the users current review' do
-            draft_note = create(:draft_note, merge_request: merge_request, author: developer, note: 'Test\n/approve')
-
-            _, _, message = service.execute(content, merge_request)
-
-            expect { draft_note.reload }.to raise_error(ActiveRecord::RecordNotFound)
-            expect(merge_request.notes.reload.size).to eq(1)
-            expect(merge_request.approved_by_users).to eq([developer])
-            expect(message).to eq("Submitted the current review. Approved the current merge request.")
-          end
-        end
       end
 
       context "when the user can't approve" do

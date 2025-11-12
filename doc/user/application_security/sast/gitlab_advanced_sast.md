@@ -137,7 +137,7 @@ GitLab Advanced SAST supports the following languages with cross-function and cr
 **Footnotes**:
 
 1. Support for C/C++ is currently in Beta and requires additional configuration (such as a compilation database) to be used with GitLab Advanced SAST.
-For details, see [C/C++ configuration](advanced_sast_cpp.md).
+For details, see [C/C++ configuration](cpp_advanced_sast.md).
 GitLab Advanced SAST CPP does not exclude Semgrep for C/C++ projects; both analyzers run in parallel with different rule sets.
 
 ### PHP known issues
@@ -404,7 +404,7 @@ expected, reach out to GitLab Support for further assistance with the following 
 
 To identify the GitLab Advanced SAST analyzer version:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build** > **Jobs**.
 1. Locate the `gitlab-advanced-sast` job.
 1. In the output of the job, search for the string `GitLab GitLab Advanced SAST analyzer`.

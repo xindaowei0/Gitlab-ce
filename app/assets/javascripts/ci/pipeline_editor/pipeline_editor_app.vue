@@ -6,7 +6,6 @@ import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { mergeUrlParams, queryToObject, visitUrl } from '~/lib/utils/url_utility';
 import { scrollTo } from '~/lib/utils/scroll_utils';
 import { __, s__ } from '~/locale';
-import { unwrapStagesFromMutation } from '~/ci/pipeline_details/utils/unwrapping_utils';
 import ConfirmUnsavedChangesDialog from './components/ui/confirm_unsaved_changes_dialog.vue';
 import PipelineEditorEmptyState from './components/ui/pipeline_editor_empty_state.vue';
 import PipelineEditorMessages from './components/ui/pipeline_editor_messages.vue';
@@ -371,14 +370,7 @@ export default {
             ref: this.currentBranch,
           },
         });
-
-        const config = structuredClone(data?.ciLint?.config || {});
-        if (config.stages) {
-          config.stages = unwrapStagesFromMutation(config.stages);
-        }
-
-        this.ciConfigData = config;
-
+        this.ciConfigData = data?.ciLint?.config || {};
         if (this.ciConfigData?.status) {
           this.setAppStatus(this.ciConfigData.status);
           if (this.isLintUnavailable) {

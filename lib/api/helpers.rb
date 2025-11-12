@@ -327,7 +327,7 @@ module API
       ::IssuesFinder.new(
         current_user,
         project_id: project.id,
-        issue_types: ::WorkItems::TypesFilter.allowed_types_for_issues
+        issue_types: WorkItems::Type.allowed_types_for_issues
       ).find_by!(iid: iid)
     end
     # rubocop: enable CodeReuse/ActiveRecord
@@ -1036,11 +1036,12 @@ module API
     end
 
     def url_with_project_id(project)
-      path_values = params.merge(id: project.id).transform_values { |v| v.is_a?(String) ? CGI.escape(v) : v }
-      path = GrapePathHelpers::DecoratedRoute.new(route).path_segments_with_values(path_values).join('/')
-      extension = File.extname(request.path_info)
+      new_params = params.merge(id: project.id.to_s).transform_values { |v| v.is_a?(String) ? CGI.escape(v) : v }
+      new_path = GrapePathHelpers::DecoratedRoute.new(route).path_segments_with_values(new_params).join('/')
 
-      Rack::Request.new(env).tap { |r| r.path_info = "/#{path}#{extension}" }.url
+      Rack::Request.new(env).tap do |r|
+        r.path_info = "/#{new_path}"
+      end.url
     end
 
     def handle_job_token_failure!(project)

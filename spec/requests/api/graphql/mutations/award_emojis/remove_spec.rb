@@ -49,8 +49,7 @@ RSpec.describe 'Removing an AwardEmoji', feature_category: :shared do
     let!(:award_emoji) { create_award_emoji(current_user) }
 
     context 'when the given awardable is not an Awardable' do
-      let(:label) { create(:label) }
-      let(:input) { { awardable_id: label.to_gid.to_s, name: emoji_name } }
+      let(:awardable) { create(:label) }
 
       it_behaves_like 'a mutation that does not destroy an AwardEmoji'
 

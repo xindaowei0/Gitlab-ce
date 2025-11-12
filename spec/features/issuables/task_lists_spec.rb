@@ -5,9 +5,9 @@ require 'spec_helper'
 RSpec.describe 'Task Lists', :js, feature_category: :team_planning do
   include Warden::Test::Helpers
 
-  let_it_be(:project) { create(:project, :public, :repository) }
-  let_it_be(:user)    { create(:user, maintainer_of: project) }
-  let_it_be(:user2)   { create(:user, guest_of: project) }
+  let!(:project) { create(:project, :public, :repository) }
+  let!(:user)    { create(:user, maintainer_of: project) }
+  let!(:user2)   { create(:user, guest_of: project) }
 
   let(:markdown) do
     <<-MARKDOWN.strip_heredoc
@@ -79,7 +79,7 @@ RSpec.describe 'Task Lists', :js, feature_category: :team_planning do
         expect(page).to have_checked_field('Complete entry 1')
 
         logout(:user)
-        sign_in(user2)
+        login_as(user2)
         visit current_path
 
         expect(page).to have_checked_field('Complete entry 1', disabled: true)
@@ -136,7 +136,7 @@ RSpec.describe 'Task Lists', :js, feature_category: :team_planning do
         expect(page).to have_checked_field('Complete entry 1')
 
         logout(:user)
-        sign_in(user2)
+        login_as(user2)
         visit current_path
 
         expect(page).to have_checked_field('Complete entry 1', disabled: true)
@@ -207,7 +207,7 @@ RSpec.describe 'Task Lists', :js, feature_category: :team_planning do
         expect(page).to have_selector('li.task-list-item.enabled', count: 6)
 
         logout(:user)
-        sign_in(user2)
+        login_as(user2)
         visit current_path
         wait_for_requests
 

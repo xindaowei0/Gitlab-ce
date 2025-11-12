@@ -1,3 +1,4 @@
 ---
 Gitlab/SaasFeatureAvailableOutsideEe:
   Details: grace period
+  Exclude:

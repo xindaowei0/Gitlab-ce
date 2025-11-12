@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Foundations
 group: Global Search
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 検索API
@@ -8,19 +8,22 @@ title: 検索API
 {{< details >}}
 
 - プラン: Free、Premium、Ultimate
-- 提供形態: GitLab.com、GitLab Self-Managed、GitLab Dedicated
+- 製品: GitLab.com、GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
 検索に対するすべてのAPIコールは認証されている必要があります。
 
-一部のスコープは、[基本検索](../user/search/_index.md#available-scopes)で利用できます。[高度な検索](../user/search/advanced_search.md#available-scopes)または[完全一致コードの検索](../user/search/exact_code_search.md#available-scopes)が有効になっている場合、[グローバル検索](#global-search) 、[グループ検索](#group-search) 、および[プロジェクト検索](#project-search) APIで追加のスコープを利用できます。
+[高度な検索が有効](../user/search/advanced_search.md#enable-advanced-search)になっている場合、これらの追加スコープは、[高度な検索](#advanced-search-api)、[グループ検索](#group-search-api)、および[プロジェクト検索](#project-search-api)のAPIで使用できます。
+
+- `wiki_blobs`
+- `commits`
+- `blobs`
+- `notes`
 
 代わりに基本的な検索を使用する場合は、[検索タイプを指定する](../user/search/_index.md#specify-a-search-type)を参照してください。
 
-検索APIは、[オフセットベースのページネーション](rest/_index.md#offset-based-pagination)をサポートしています。
-
-## グローバル検索 {#global-search}
+## 高度な検索API
 
 GitLabインスタンス全体で[用語](../user/search/advanced_search.md#syntax)を検索します。応答は、リクエストされたスコープによって異なります。
 
@@ -32,22 +35,19 @@ GET /search
 | ------------- | -------- | ---------- | ------------|
 | `scope`       | 文字列   | はい | 検索するスコープ。値には、`projects`、`issues`、`merge_requests`、`milestones`、`snippet_titles`、`users`が含まれます。追加のスコープは、`wiki_blobs`、`commits`、`blobs`、`notes`です。 |
 | `search`      | 文字列   | はい | 検索語。 |
-| `search_type` | 文字列   | いいえ | 使用する検索タイプ。値には、`basic`、`advanced`、`zoekt`が含まれます。 |
 | `confidential` | ブール値   | いいえ | 機密性でフィルターします。`issues`スコープをサポートします。他のスコープは無視されます。 |
 | `order_by`    | 文字列   | いいえ | 使用できる値は`created_at`のみです。設定されていない場合、結果は、基本検索では`created_at`で降順にソートされ、高度な検索では最も関連性の高いドキュメントでソートされます。|
 | `sort`    | 文字列   | いいえ | 使用できる値は`asc`または`desc`のみです。設定されていない場合、結果は、基本検索では`created_at`で降順にソートされ、高度な検索では最も関連性の高いドキュメントでソートされます。|
 | `state`       | 文字列   | いいえ | 状態でフィルターします。`issues`および`merge_requests`スコープをサポートします。他のスコープは無視されます。 |
-| `fields` | 文字列の配列 | いいえ | 検索するフィールドの配列。使用できる値は`title`のみです。`issues`および`merge_requests`スコープをサポートします。他のスコープは無視されます。PremiumおよびUltimateのみです。 |
+| `fields` | 文字列の配列 | いいえ | 検索するフィールドの配列。使用できる値は`title`のみです。`issues`および`merge_requests`スコープをサポートします。他のスコープは無視されます。PremiumおよびUltimateのみ。 |
 
-### スコープ: `projects` {#scope-projects}
+### スコープ: `projects`
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/search?scope=projects&search=flight"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/search?scope=projects&search=flight"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -74,15 +74,13 @@ curl --request GET \
 ]
 ```
 
-### スコープ: `issues` {#scope-issues}
+### スコープ: `issues`
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/search?scope=issues&search=file"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/search?scope=issues&search=file"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -145,15 +143,13 @@ curl --request GET \
 
 {{< /alert >}}
 
-### スコープ: `merge_requests` {#scope-merge_requests}
+### スコープ: `merge_requests`
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/search?scope=merge_requests&search=file"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/search?scope=merge_requests&search=file"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -226,15 +222,13 @@ curl --request GET \
 ]
 ```
 
-### スコープ: `milestones` {#scope-milestones}
+### スコープ: `milestones`
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/search?scope=milestones&search=release"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/search?scope=milestones&search=release"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -253,15 +247,13 @@ curl --request GET \
 ]
 ```
 
-### スコープ: `snippet_titles` {#scope-snippet_titles}
+### スコープ: `snippet_titles`
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/search?scope=snippet_titles&search=sample"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/search?scope=snippet_titles&search=sample"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -286,15 +278,13 @@ curl --request GET \
 ]
 ```
 
-### スコープ: `users` {#scope-users}
+### スコープ: `users`
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/search?scope=users&search=doe"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/search?scope=users&search=doe"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -309,7 +299,7 @@ curl --request GET \
 ]
 ```
 
-### スコープ: `wiki_blobs` {#scope-wiki_blobs}
+### スコープ: `wiki_blobs`
 
 {{< details >}}
 
@@ -317,17 +307,13 @@ curl --request GET \
 
 {{< /details >}}
 
-このスコープを使用して、Wikiを検索します。
-
-このスコープは、[高度な検索が有効](../user/search/advanced_search.md#use-advanced-search)になっている場合にのみ使用できます。
+このスコープは、[高度な検索が有効](../user/search/advanced_search.md#enable-advanced-search)になっている場合にのみ使用できます。
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/search?scope=wiki_blobs&search=bye"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/search?scope=wiki_blobs&search=bye"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 
@@ -352,7 +338,7 @@ curl --request GET \
 
 {{< /alert >}}
 
-### スコープ: `commits` {#scope-commits}
+### スコープ: `commits`
 
 {{< details >}}
 
@@ -360,15 +346,13 @@ curl --request GET \
 
 {{< /details >}}
 
-このスコープは、[高度な検索が有効](../user/search/advanced_search.md#use-advanced-search)になっている場合にのみ使用できます。
+このスコープは、[高度な検索が有効](../user/search/advanced_search.md#enable-advanced-search)になっている場合にのみ使用できます。
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/search?scope=commits&search=bye"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/search?scope=commits&search=bye"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 
@@ -393,7 +377,7 @@ curl --request GET \
 ]
 ```
 
-### スコープ: `blobs` {#scope-blobs}
+### スコープ: `blobs`
 
 {{< details >}}
 
@@ -401,11 +385,9 @@ curl --request GET \
 
 {{< /details >}}
 
-このスコープを使用して、コードを検索します。
+このスコープは、[高度な検索が有効](../user/search/advanced_search.md#enable-advanced-search)になっている場合にのみ使用できます。
 
-このスコープは、[高度な検索](../user/search/advanced_search.md#use-advanced-search)または[完全一致コードの検索](../user/search/exact_code_search.md#use-exact-code-search)が有効になっている場合にのみ使用できます。
-
-このスコープで使用できるフィルターは次のとおりです:
+このスコープで使用できるフィルターは次のとおりです。
 
 - `filename`
 - `path`
@@ -419,7 +401,7 @@ curl --request GET \
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/search?scope=blobs&search=installation"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 
@@ -443,7 +425,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /alert >}}
 
-### スコープ: `notes` {#scope-notes}
+### スコープ: `notes`
 
 {{< details >}}
 
@@ -451,13 +433,13 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /details >}}
 
-このスコープは、[高度な検索が有効](../user/search/advanced_search.md#use-advanced-search)になっている場合にのみ使用できます。
+このスコープは、[高度な検索が有効](../user/search/advanced_search.md#enable-advanced-search)になっている場合にのみ使用できます。
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/search?scope=notes&search=maxime"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -484,7 +466,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-## グループ検索 {#group-search}
+## グループ検索API
 
 指定されたグループの[用語](../user/search/_index.md)を検索します。
 
@@ -499,7 +481,6 @@ GET /groups/:id/search
 | `id`                | 整数または文字列   | はい | グループのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths)。 |
 | `scope`       | 文字列   | はい | 検索するスコープ。値には、`projects`、`issues`、`merge_requests`、`milestones`、`users`が含まれます。追加のスコープは、`wiki_blobs`、`commits`、`blobs`、`notes`です。 |
 | `search`      | 文字列   | はい | 検索語。 |
-| `search_type` | 文字列   | いいえ | 使用する検索タイプ。値には、`basic`、`advanced`、`zoekt`が含まれます。 |
 | `confidential` | ブール値   | いいえ | 機密性でフィルターします。`issues`スコープのみをサポートします。他のスコープは無視されます。 |
 | `order_by`    | 文字列   | いいえ | 使用できる値は`created_at`のみです。設定されていない場合、結果は、基本検索では`created_at`で降順にソートされ、高度な検索では最も関連性の高いドキュメントでソートされます。|
 | `sort`    | 文字列   | いいえ | 使用できる値は`asc`または`desc`のみです。設定されていない場合、結果は、基本検索では`created_at`で降順にソートされ、高度な検索では最も関連性の高いドキュメントでソートされます。|
@@ -507,13 +488,13 @@ GET /groups/:id/search
 
 応答は、リクエストされたスコープによって異なります。
 
-### スコープ: `projects` {#scope-projects-1}
+### スコープ: `projects`
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/search?scope=projects&search=flight"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -540,13 +521,13 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-### スコープ: `issues` {#scope-issues-1}
+### スコープ: `issues`
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/search?scope=issues&search=file"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -609,13 +590,13 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /alert >}}
 
-### スコープ: `merge_requests` {#scope-merge_requests-1}
+### スコープ: `merge_requests`
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/search?scope=merge_requests&search=file"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -688,13 +669,13 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-### スコープ: `milestones` {#scope-milestones-1}
+### スコープ: `milestones`
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/search?scope=milestones&search=release"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -713,13 +694,13 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-### スコープ: `users` {#scope-users-1}
+### スコープ: `users`
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/3/search?scope=users&search=doe"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -734,7 +715,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-### スコープ: `wiki_blobs` {#scope-wiki_blobs-1}
+### スコープ: `wiki_blobs`
 
 {{< details >}}
 
@@ -742,15 +723,13 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /details >}}
 
-このスコープを使用して、Wikiを検索します。
-
-このスコープは、[高度な検索が有効](../user/search/advanced_search.md#use-advanced-search)になっている場合にのみ使用できます。
+このスコープは、[高度な検索が有効](../user/search/advanced_search.md#enable-advanced-search)になっている場合にのみ使用できます。
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/6/search?scope=wiki_blobs&search=bye"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 
@@ -775,7 +754,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /alert >}}
 
-### スコープ: `commits` {#scope-commits-1}
+### スコープ: `commits`
 
 {{< details >}}
 
@@ -783,13 +762,13 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /details >}}
 
-このスコープは、[高度な検索が有効](../user/search/advanced_search.md#use-advanced-search)になっている場合にのみ使用できます。
+このスコープは、[高度な検索が有効](../user/search/advanced_search.md#enable-advanced-search)になっている場合にのみ使用できます。
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/6/search?scope=commits&search=bye"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 
@@ -814,7 +793,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-### スコープ: `blobs` {#scope-blobs-1}
+### スコープ: `blobs`
 
 {{< details >}}
 
@@ -822,11 +801,9 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /details >}}
 
-このスコープを使用して、コードを検索します。
+このスコープは、[高度な検索が有効](../user/search/advanced_search.md#enable-advanced-search)になっている場合にのみ使用できます。
 
-このスコープは、[高度な検索](../user/search/advanced_search.md#use-advanced-search)または[完全一致コードの検索](../user/search/exact_code_search.md#use-exact-code-search)が有効になっている場合にのみ使用できます。
-
-このスコープで使用できるフィルターは次のとおりです:
+このスコープで使用できるフィルターは次のとおりです。
 
 - `filename`
 - `path`
@@ -840,7 +817,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/6/search?scope=blobs&search=installation"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 
@@ -864,7 +841,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /alert >}}
 
-### スコープ: `notes` {#scope-notes-1}
+### スコープ: `notes`
 
 {{< details >}}
 
@@ -872,13 +849,13 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /details >}}
 
-このスコープは、[高度な検索が有効](../user/search/advanced_search.md#use-advanced-search)になっている場合にのみ使用できます。
+このスコープは、[高度な検索が有効](../user/search/advanced_search.md#enable-advanced-search)になっている場合にのみ使用できます。
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/6/search?scope=notes&search=maxime"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -905,7 +882,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-## プロジェクト検索 {#project-search}
+## プロジェクト検索API
 
 指定されたプロジェクトの[用語](../user/search/_index.md)を検索します。
 
@@ -917,10 +894,9 @@ GET /projects/:id/search
 
 | 属性 | 型 | 必須 | 説明 |
 | --------- | ---- | -------- | ------------|
-| `id` | 整数または文字列 | はい | プロジェクトの[IDまたはURLエンコードされたパス](rest/_index.md#namespaced-paths)。 |
+| `id` | 整数または文字列 | はい | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths)。 |
 | `scope`       | 文字列   | はい | 検索するスコープ。値には、`issues`、`merge_requests`、`milestones`、`users`が含まれます。追加のスコープは、`wiki_blobs`、`commits`、`blobs`、`notes`です。 |
 | `search`      | 文字列   | はい | 検索語。 |
-| `search_type` | 文字列   | いいえ | 使用する検索タイプ。値には、`basic`、`advanced`、`zoekt`が含まれます。 |
 | `confidential` | ブール値   | いいえ | 機密性でフィルターします。`issues`スコープをサポートします。他のスコープは無視されます。 |
 | `ref`         | 文字列   | いいえ | 検索するリポジトリブランチまたはタグの名前。プロジェクトのデフォルトブランチはデフォルトで使用されます。`blobs`、`commits`、および`wiki_blobs`スコープにのみ適用可能です。 |
 | `order_by`    | 文字列   | いいえ | 使用できる値は`created_at`のみです。設定されていない場合、結果は、基本検索では`created_at`で降順にソートされ、高度な検索では最も関連性の高いドキュメントでソートされます。|
@@ -929,13 +905,13 @@ GET /projects/:id/search
 
 応答は、リクエストされたスコープによって異なります。
 
-### スコープ: `issues` {#scope-issues-2}
+### スコープ: `issues`
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/12/search?scope=issues&search=file"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -998,13 +974,13 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /alert >}}
 
-### スコープ: `merge_requests` {#scope-merge_requests-2}
+### スコープ: `merge_requests`
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/6/search?scope=merge_requests&search=file"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -1077,13 +1053,13 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-### スコープ: `milestones` {#scope-milestones-2}
+### スコープ: `milestones`
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/12/search?scope=milestones&search=release"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -1102,13 +1078,13 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-### スコープ: `users` {#scope-users-2}
+### スコープ: `users`
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/6/search?scope=users&search=doe"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -1123,11 +1099,17 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-### スコープ: `wiki_blobs` {#scope-wiki_blobs-2}
+### スコープ: `wiki_blobs`
 
-このスコープを使用して、Wikiを検索します。
+{{< details >}}
 
-このスコープで使用できるフィルターは次のとおりです:
+- プラン: Premium、Ultimate
+
+{{< /details >}}
+
+このスコープは、[高度な検索が有効](../user/search/advanced_search.md#enable-advanced-search)になっている場合にのみ使用できます。
+
+このスコープで使用できるフィルターは次のとおりです。
 
 - `filename`
 - `path`
@@ -1135,7 +1117,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 フィルターを使用するには、フィルターをクエリに含めます。例: `a query filename:some_name*`。グロブマッチングを使用するときは、ワイルドカード（`*`）を使用できます。
 
-Wiki blobの検索は、ファイル名とコンテンツの両方で実行されます。検索結果は次のようになります:
+Wiki blobの検索は、ファイル名とコンテンツの両方で実行されます。検索結果は次のようになります。
 
 - ファイル名で見つかった結果は、コンテンツで見つかった結果の前に表示されます。
 - 検索文字列がファイル名とコンテンツの両方で見つかったり、コンテンツに複数回表示されたりする可能性があるため、同じblobに対して複数の一致が含まれる場合があります。
@@ -1144,7 +1126,7 @@ Wiki blobの検索は、ファイル名とコンテンツの両方で実行さ�
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/6/search?scope=wiki_blobs&search=bye"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 
@@ -1169,13 +1151,21 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /alert >}}
 
-### スコープ: `commits` {#scope-commits-2}
+### スコープ: `commits`
+
+{{< details >}}
+
+- プラン: Premium、Ultimate
+
+{{< /details >}}
+
+このスコープは、[高度な検索が有効](../user/search/advanced_search.md#enable-advanced-search)になっている場合にのみ使用できます。
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/6/search?scope=commits&search=bye"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 
@@ -1200,11 +1190,17 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-### スコープ: `blobs` {#scope-blobs-2}
+### スコープ: `blobs`
 
-このスコープを使用して、コードを検索します。
+{{< details >}}
 
-このスコープで使用できるフィルターは次のとおりです:
+- プラン: Premium、Ultimate
+
+{{< /details >}}
+
+このスコープは、[高度な検索が有効](../user/search/advanced_search.md#enable-advanced-search)になっている場合にのみ使用できます。
+
+このスコープで使用できるフィルターは次のとおりです。
 
 - `filename`
 - `path`
@@ -1212,7 +1208,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 フィルターを使用するには、フィルターをクエリに含めます。例: `a query filename:some_name*`。グロブマッチングを使用するときは、ワイルドカード（`*`）を使用できます。
 
-blobの検索は、ファイル名とコンテンツの両方で実行されます。検索結果は次のようになります:
+blobの検索は、ファイル名とコンテンツの両方で実行されます。検索結果は次のようになります。
 
 - ファイル名で見つかった結果は、コンテンツで見つかった結果の前に表示されます。
 - 検索文字列がファイル名とコンテンツの両方で見つかったり、コンテンツに複数回表示されたりする可能性があるため、同じblobに対して複数の一致が含まれる場合があります。
@@ -1221,7 +1217,7 @@ blobの検索は、ファイル名とコンテンツの両方で実行されま�
 curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" https://gitlab.example.com/api/v4/projects/6/search?scope=blobs&search=keyword%20filename:*.py
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 
@@ -1245,13 +1241,19 @@ curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" https://gitlab.
 
 {{< /alert >}}
 
-### スコープ: `notes` {#scope-notes-2}
+### スコープ: `notes`
+
+{{< details >}}
+
+- プラン: Premium、Ultimate
+
+{{< /details >}}
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/6/search?scope=notes&search=maxime"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
