@@ -172,6 +172,11 @@
     "ProjectNamespaceLinks",
     "UserNamespaceLinks"
   ],
+  "NamespacesMetadata": [
+    "GroupNamespaceMetadataType",
+    "ProjectNamespaceMetadataType",
+    "UserNamespaceMetadataType"
+  ],
   "NoteableInterface": [
     "AlertManagementAlert",
     "BoardEpic",
