@@ -60,6 +60,9 @@ module Snippets
         params[:file_name] = snippet_actions[0].file_path
       end
 
+      # Prevent organization_id from being changed on PersonalSnippets
+      params.delete(:organization_id) if snippet.is_a?(PersonalSnippet)
+
       snippet.assign_attributes(params)
     end
 

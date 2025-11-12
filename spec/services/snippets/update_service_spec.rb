@@ -769,6 +769,21 @@ RSpec.describe Snippets::UpdateService, feature_category: :source_code_managemen
       it_behaves_like 'invalid params error response'
       it_behaves_like 'checking spam'
 
+      context 'when trying to change organization_id' do
+        let(:new_org) { create(:organization) }
+        let(:extra_opts) { { organization_id: new_org.id } }
+
+        subject(:update_result) { service.execute(snippet) }
+
+        it 'does not update organization_id' do
+          original_org_id = snippet.organization_id
+
+          expect(update_result).to be_success
+          expect(snippet.reload.organization_id).to eq(original_org_id)
+          expect(snippet.organization_id).not_to eq(new_org.id)
+        end
+      end
+
       context 'when snippet does not have a repository' do
         let!(:snippet) { create(:personal_snippet, author: user, project: project) }
 
