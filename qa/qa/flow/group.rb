@@ -11,7 +11,7 @@ module QA
 
         Page::Admin::Overview::Groups::Index.perform do |index|
           index.search_group(group.name)
-          index.click_group(group.name)
+          index.click_group(group)
         end
 
         return unless EE::Page::Admin::Overview::Groups::Show.perform(&:group_plan) != 'Ultimate'

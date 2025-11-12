@@ -6,13 +6,8 @@ module QA
       module Overview
         module Groups
           class Index < QA::Page::Base
-            view 'app/assets/javascripts/admin/groups/components/filtered_search_and_sort.vue' do
+            view 'app/assets/javascripts/admin/groups/index/components/app.vue' do
               element 'admin-groups-filtered-search-and-sort', required: true
-            end
-
-            view 'app/views/admin/groups/_group.html.haml' do
-              element 'group-row-content'
-              element 'group-name-link'
             end
 
             def search_group(group_name)
@@ -21,9 +16,9 @@ module QA
               end
             end
 
-            def click_group(group_name)
-              within_element('group-row-content', text: group_name) do
-                click_element('group-name-link')
+            def click_group(group)
+              within_element("groups-list-item-#{group.id}") do
+                click_link(group.full_name)
               end
             end
           end
