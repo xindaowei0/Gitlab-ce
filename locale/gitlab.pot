@@ -291,16 +291,6 @@ msgid_plural "%d files"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d file addition"
-msgid_plural "%d file additions"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%d file deletion"
-msgid_plural "%d file deletions"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d finding must be resolved"
 msgid_plural "%d findings must be resolved"
 msgstr[0] ""
@@ -935,7 +925,7 @@ msgstr ""
 msgid "%{filePath} deleted"
 msgstr ""
 
-msgid "%{filesChanged}, %{fileAdditions}, %{fileDeletions}"
+msgid "%{filesChanged}, %{lineAdditions}, %{lineDeletions}"
 msgstr ""
 
 msgid "%{firstLabel} +%{labelCount} more"
@@ -25061,9 +25051,6 @@ msgstr ""
 msgid "DuoAgentsPlatform|Flow trigger updated successfully."
 msgstr ""
 
-msgid "DuoAgentsPlatform|Flow triggers"
-msgstr ""
-
 msgid "DuoAgentsPlatform|From the flows configured for this project, select the flow that this trigger will execute."
 msgstr ""
 
@@ -25173,6 +25160,9 @@ msgid "DuoAgentsPlatform|This session has no activity"
 msgstr ""
 
 msgid "DuoAgentsPlatform|To learn more about this session, view the %{boldStart}Details%{boldEnd} tab."
+msgstr ""
+
+msgid "DuoAgentsPlatform|Triggers"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Unknown"
