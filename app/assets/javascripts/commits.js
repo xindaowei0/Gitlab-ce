@@ -49,8 +49,7 @@ export default class CommitsList {
             signal,
           })
           .then(({ data }) => {
-            const html = this.processCommits(data);
-            return { count: data.count, html };
+            return this.processCommits(data);
           })
           .catch((error) => {
             if (axios.isCancel(error)) return null;
@@ -142,8 +141,8 @@ export default class CommitsList {
 
   // Prepare loaded data.
   processCommits(data) {
-    let { html } = data;
-    const $processedData = $(data);
+    let processedData = data;
+    const $processedData = $(processedData);
     const $commitsHeadersLast = this.$contentList.find('li.js-commit-header').last();
     const lastShownDay = $commitsHeadersLast.data('day');
     const $loadedCommitsHeadersFirst = $processedData.filter('li.js-commit-header').first();
@@ -156,11 +155,8 @@ export default class CommitsList {
       // Last shown commits count under the last commits header.
       commitsCount = $commitsHeadersLast.nextUntil('li.js-commit-header').find('li.commit').length;
 
-      const processedData = $processedData.not(
-        `li.js-commit-header[data-day='${loadedShownDayFirst}']`,
-      );
       // Remove duplicate of commits header.
-      html = processedData.html();
+      processedData = $processedData.not(`li.js-commit-header[data-day='${loadedShownDayFirst}']`);
 
       // Update commits count in the previous commits header.
       commitsCount += Number(
@@ -174,6 +170,6 @@ export default class CommitsList {
 
     localTimeAgo($processedData.find('.js-timeago').get());
 
-    return html;
+    return processedData;
   }
 }

@@ -76,14 +76,6 @@
     }
   }
 
-  .header-message + .super-topbar {
-    @apply gl-mt-5;
-  }
-
-  &.page-with-panels:has(.footer-message) .layout-page {
-    @apply gl-mb-5;
-  }
-
   // Quick search overlay
   #super-sidebar-search-modal {
     @apply gl-pt-0;
@@ -152,11 +144,11 @@
       top: 0;
 
       &:not(.super-sidebar-is-icon-only) {
-        width: calc(#{$super-sidebar-width} - var(--gl-spacing-scale-3));
+        width: calc(#{$super-sidebar-width} - var(--ai-panels-gap));
       }
 
       &.super-sidebar-is-icon-only {
-        width: calc(#{$gl-button-medium-size} + var(--gl-spacing-scale-3));
+        width: var(--ai-navigation-rail-size-with-gap);
       }
     }
 
@@ -335,7 +327,7 @@
   // Contextual panel
   .paneled-view.contextual-panel {
     @apply gl-overflow-y-auto gl-flex-1 gl-rounded-lg gl-bg-default empty:gl-hidden gl-h-full;
-    @apply gl-z-[252] gl-w-full sm:gl-w-8/10 gl-right-0;
+    @apply gl-z-[252] gl-w-8/10 gl-right-0;
     display: flex;
     flex-direction: column;
   }
@@ -537,6 +529,11 @@
       top: auto !important;
     }
 
+    // Compare revision: File tree sidebar alignment
+    .rd-app .rd-app-sidebar {
+      top: calc(1rem + -1px) !important;
+    }
+
     // Commits diff file tree header
     .diff-file .file-title-flex-parent {
       @include media-breakpoint-up(md) {
@@ -659,10 +656,6 @@
     @apply gl-grow;
   }
 
-  .gl-drawer {
-    width: min(calc(100% - #{$gl-spacing-scale-6}), 400px);
-  }
-
 }
 
 /*
@@ -715,6 +708,7 @@
     // --theme-background-color: color-mix(in srgb, var(--gl-background-color-default), var(--theme-color) 2%);
     --theme-background-color: var(--gl-background-color-default);
     --theme-border-color: hsl(from var(--theme-color) h 24 90);
+    --theme-scrim-color: hsla(from var(--theme-color) h calc(s - 25) calc(l - 10) / 15%);
 
     body {
       background:
@@ -787,6 +781,7 @@
     // --theme-background-color: color-mix(in srgb, var(--gl-background-color-default), var(--theme-color) 1%);
     --theme-background-color: var(--gl-background-color-default);
     --theme-border-color: hsl(from var(--theme-color) h 12 25);
+    --theme-scrim-color: hsla(from var(--theme-color) h calc(s - 5) calc(l - 35) / 60%);
 
     body {
       background:
@@ -839,6 +834,14 @@
 
   .super-sidebar:not(.super-sidebar-is-mobile) {
     background: transparent !important;
+  }
+
+  .super-sidebar .bottom-scrim-wrapper .bottom-scrim {
+    background: radial-gradient(farthest-side at 50% 100%, var(--theme-scrim-color) 25%, transparent);
+  }
+
+  .super-sidebar .top-scrim-wrapper .top-scrim {
+    background: radial-gradient(farthest-side at 50% 0%, var(--theme-scrim-color) 25%, transparent);
   }
 
   .bottom-scrim-visible,

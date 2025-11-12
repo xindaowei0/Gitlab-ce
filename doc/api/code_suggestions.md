@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Code Creation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Documentation for the REST API for Code Suggestions.
@@ -141,7 +141,7 @@ Example request:
 ```shell
 curl --request POST \
   --url "https://gitlab.example.com/api/v4/code_suggestions/enabled"
-  --header "PRIVATE-TOKEN: <YOUR_ACCESS_TOKEN>" \
+  --header "Private-Token: <YOUR_ACCESS_TOKEN>" \
   --header "Content-Type: application/json" \
   --data '{
       "project_path": "group/project_name"

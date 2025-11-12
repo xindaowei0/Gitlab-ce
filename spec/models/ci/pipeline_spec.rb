@@ -590,18 +590,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '.for_pipeline_schedule' do
-    subject { described_class.for_pipeline_schedule(pipeline_schedule) }
-
-    let(:pipeline_schedule) { create(:ci_pipeline_schedule) }
-    let!(:pipeline) { create(:ci_pipeline, pipeline_schedule: pipeline_schedule) }
-    let!(:_) { create(:ci_pipeline) }
-
-    it 'returns the pipeline' do
-      is_expected.to contain_exactly(pipeline)
-    end
-  end
-
   describe '.for_name' do
     subject { described_class.for_name(name) }
 
@@ -3928,7 +3916,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       context "when there is a build #{status}" do
         before do
           create(:ci_build, status, pipeline: pipeline)
-          pipeline.update!(status: status)
         end
 
         it 'is not cancelable' do
@@ -3944,18 +3931,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         it 'is not cancelable' do
           expect(pipeline.cancelable?).to be_falsey
         end
-      end
-    end
-
-    context "when pipeline is finished with a manual job" do
-      before do
-        create(:ci_build, :success, pipeline: pipeline)
-        create(:ci_build, :manual, pipeline: pipeline)
-        pipeline.update!(status: 'success')
-      end
-
-      it 'is not cancelable' do
-        expect(pipeline.cancelable?).to be_falsey
       end
     end
   end
@@ -6549,7 +6524,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   end
 
   it_behaves_like 'it has loose foreign keys' do
-    let(:worker_class) { LooseForeignKeys::CiPipelinesBuildsCleanupCronWorker }
     let(:factory_name) { :ci_pipeline }
   end
 

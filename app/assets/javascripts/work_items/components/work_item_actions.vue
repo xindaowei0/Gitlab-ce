@@ -314,6 +314,13 @@ export default {
         ),
       };
     },
+    newRelatedItemLabel() {
+      return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC
+        ? sprintf(s__('WorkItem|New related %{workItemType}'), {
+            workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType],
+          })
+        : s__('WorkItem|New related item');
+    },
     areYouSureDeleteMessage() {
       const message = this.hasChildren
         ? s__(
@@ -421,7 +428,6 @@ export default {
   methods: {
     copyToClipboard(text, message) {
       if (this.isModal) {
-        // eslint-disable-next-line no-restricted-properties
         navigator.clipboard.writeText(text);
       }
       toast(message);
@@ -596,7 +602,7 @@ export default {
       category="tertiary"
       :auto-close="false"
       no-caret
-      placement="bottom-end"
+      right
       @shown="showDropdown"
       @hidden="hideDropdown"
     >
@@ -648,7 +654,7 @@ export default {
       >
         <template #list-item>
           <gl-icon name="plus" class="gl-mr-2" variant="subtle" />
-          {{ s__('WorkItem|New related item') }}
+          {{ newRelatedItemLabel }}
         </template>
       </gl-disclosure-dropdown-item>
 

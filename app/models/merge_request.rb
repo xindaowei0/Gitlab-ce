@@ -1480,7 +1480,7 @@ class MergeRequest < ApplicationRecord
   end
   alias_method :wip_title, :draft_title
 
-  def skipped_auto_merge_checks(options = {})
+  def skipped_mergeable_checks(options = {})
     merge_when_checks_pass_strat = options[:auto_merge_strategy] == ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS || options[:auto_merge_strategy] == ::AutoMergeService::STRATEGY_ADD_TO_MERGE_TRAIN_WHEN_CHECKS_PASS
 
     {
@@ -2280,6 +2280,10 @@ class MergeRequest < ApplicationRecord
     @squash_commit ||= project.commit(squash_commit_sha) if squash_commit_sha
   end
 
+  def short_merge_commit_sha
+    Commit.truncate_sha(merge_commit_sha) if merge_commit_sha
+  end
+
   def merged_commit_sha
     return unless merged?
 
@@ -2512,6 +2516,10 @@ class MergeRequest < ApplicationRecord
 
   def find_assignee(user)
     merge_request_assignees.find_by(user_id: user.id)
+  end
+
+  def merge_request_assignees_with(user_ids)
+    merge_request_assignees.where(user_id: user_ids)
   end
 
   def find_reviewer(user)
