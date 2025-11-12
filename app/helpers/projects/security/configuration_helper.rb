@@ -13,6 +13,10 @@ module Projects
           anchor: 'enable-security-training-for-vulnerabilities'
         )
       end
+
+      def group_configuration_path
+        nil
+      end
     end
   end
 end
