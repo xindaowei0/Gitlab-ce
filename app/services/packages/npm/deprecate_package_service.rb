@@ -29,7 +29,7 @@ module Packages
         end
 
         if enqueue_metadata_cache_worker
-          ::Packages::Npm::CreateMetadataCacheWorker.perform_async(project.id, params['package_name'])
+          ::Packages::Npm::CreateMetadataCacheWorker.perform_async(project.id, params['name'])
         end
 
         ServiceResponse.success
@@ -41,7 +41,7 @@ module Packages
         ::Packages::Npm::PackageFinder.new(
           project: project,
           params: {
-            package_name: params['package_name'],
+            package_name: params['name'],
             package_version: params['versions'].keys
           }
         ).execute

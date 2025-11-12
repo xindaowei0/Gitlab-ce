@@ -29,7 +29,7 @@ RSpec.describe Packages::Npm::DeprecatePackageService, feature_category: :packag
     shared_examples 'enqueues metadata cache worker' do
       it 'enqueues metadata cache worker' do
         expect(::Packages::Npm::CreateMetadataCacheWorker).to receive(:perform_async)
-          .with(project.id, params['package_name'])
+          .with(project.id, params['name'])
 
         execute
       end
@@ -172,7 +172,7 @@ RSpec.describe Packages::Npm::DeprecatePackageService, feature_category: :packag
 
   def build_params(versions, deprecation_msg = 'This version is deprecated')
     {
-      'package_name' => package_name,
+      'name' => package_name,
       'versions' => versions.index_with do |version|
         {
           'name' => package_name,
