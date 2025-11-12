@@ -700,9 +700,8 @@ test-storybook:
 bundle-size-review:
   extends:
     - .default-retry
-    - .default-before_script
     - .assets-compile-cache-pull
-    - .repo-from-artifacts
+    - .fast-no-clone-job
     - .frontend:rules:bundle-size-review
   stage: test-frontend
   needs:
@@ -712,8 +711,12 @@ bundle-size-review:
       optional: true
   variables:
     SETUP_DB: "false"
-  script:
+    FILES_TO_DOWNLOAD: >
+      scripts/bundle_size_review
+  before_script:
+    - !reference [.fast-no-clone-job, before_script]
     - yarn_install_script
+  script:
     - scripts/bundle_size_review
   cache:
     - !reference [.yarn-cache, cache]
