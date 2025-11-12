@@ -50,7 +50,7 @@ module AuditEvents
 
     class_methods do
       def supported_keyset_orderings
-        { id: [:desc], created_at: [:desc] }
+        { id: [:desc] }
       end
 
       def order_by(method, use_created_at: false)

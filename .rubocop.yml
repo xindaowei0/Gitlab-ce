@@ -575,13 +575,6 @@ Gitlab/AvoidCurrentOrganization:
     - 'spec/**/*'
     - 'ee/spec/**/*'
 
-Gitlab/AvoidUserOrganization:
-  Enabled: true
-  Exclude:
-    - 'lib/gitlab/current/organization.rb'
-    - 'spec/**/*'
-    - 'ee/spec/**/*'
-
 Gitlab/DisallowCurrentOrganizationIdSafeNavigation:
   Description: 'Use `Current.organization.id` instead of `Current.organization&.id`. `Current.organization` is expected to be assigned.'
   Enabled: true
@@ -627,16 +620,24 @@ Gitlab/RSpec/AvoidSetup:
 Gitlab/RSpec/MisplacedEeSpecFile:
   Enabled: true
   Include:
-    - 'spec/**/*_spec.rb'
+    - 'ee/spec/lib/**/*_spec.rb'
+    - 'ee/spec/components/**/*_spec.rb'
+    - 'ee/spec/controllers/**/*_spec.rb'
+    - 'ee/spec/experiments/**/*_spec.rb'
+    - 'ee/spec/finders/**/*_spec.rb'
+    - 'ee/spec/graphql/**/*_spec.rb'
+    - 'ee/spec/helpers/**/*_spec.rb'
+    - 'ee/spec/mailers/**/*_spec.rb'
+    - 'ee/spec/models/**/*_spec.rb'
+    - 'ee/spec/policies/**/*_spec.rb'
+    - 'ee/spec/presenters/**/*_spec.rb'
+    - 'ee/spec/serializers/**/*_spec.rb'
+    - 'ee/spec/services/**/*_spec.rb'
+    - 'ee/spec/validators/**/*_spec.rb'
+    - 'ee/spec/workers/**/*_spec.rb'
   Exclude:
     - 'ee/spec/**/ee/**/*_spec.rb'
     - 'ee/spec/lib/remote_development/**/*_spec.rb'
-
-# Detects CE specs testing EE-only classes
-Gitlab/RSpec/MisplacedEeSpecFileInCe:
-  Enabled: true
-  Include:
-    - 'spec/**/*_spec.rb'
 
 RSpec/DuplicateSpecLocation:
   Enabled: true
@@ -1297,9 +1298,6 @@ Search/NamespacedClass:
     - 'lib/gitlab/sidekiq_middleware/pause_control/strategies/zoekt.rb'
     - 'lib/tasks/**/*.rake'
     - 'ee/lib/tasks/**/*.rake'
-    - 'app/services/mcp/tools/**/*.rb'
-    - 'ee/app/services/mcp/tools/**/*.rb'
-    - 'ee/app/services/ee/mcp/tools/**/*.rb'
     - 'ee/app/finders/security/*.rb'
 
 SidekiqLoadBalancing/WorkerDataConsistency:

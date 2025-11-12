@@ -216,10 +216,6 @@
     "PendingGroupMember",
     "PendingProjectMember"
   ],
-  "PersonalAccessTokenScope": [
-    "AccessTokenGranularScope",
-    "AccessTokenLegacyScope"
-  ],
   "PipelineInterface": [
     "Pipeline",
     "PipelineMinimalAccess"
@@ -251,7 +247,6 @@
     "LfsObjectRegistry",
     "MergeRequestDiffRegistry",
     "PackageFileRegistry",
-    "PackagesNugetSymbolRegistry",
     "PagesDeploymentRegistry",
     "PipelineArtifactRegistry",
     "ProjectRepositoryRegistry",

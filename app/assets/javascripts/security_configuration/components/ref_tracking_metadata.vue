@@ -2,7 +2,6 @@
 import { GlBadge, GlIcon, GlLink } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import ProtectedBadge from '~/vue_shared/components/badges/protected_badge.vue';
-import { isValidDate, newDate } from '~/lib/utils/datetime_utility';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 
 export default {
@@ -19,11 +18,6 @@ export default {
       type: Object,
       required: true,
     },
-    disableCommitLink: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     refIcon() {
@@ -36,9 +30,6 @@ export default {
     },
     refType() {
       return this.trackedRef.refType.toLowerCase() === 'tag' ? 'tag' : 'branch';
-    },
-    hasValidAuthoredDate() {
-      return isValidDate(newDate(this.trackedRef.commit.authoredDate));
     },
   },
 };
@@ -69,26 +60,21 @@ export default {
 
       <span
         class="gl-inline-flex gl-items-center gl-gap-1 gl-rounded-base gl-bg-strong gl-px-2"
-        data-testid="commit-short-id"
+        data-testid="commit-link"
       >
         <gl-icon name="commit" :size="12" />
-        <gl-link
-          v-if="!disableCommitLink"
-          :href="trackedRef.commit.webPath"
-          class="gl-text-subtle"
-          >{{ trackedRef.commit.shortId }}</gl-link
-        >
-        <span v-else class="gl-text-subtle">{{ trackedRef.commit.shortId }}</span>
+        <gl-link :href="trackedRef.commit.webPath" class="gl-text-subtle">{{
+          trackedRef.commit.shortId
+        }}</gl-link>
       </span>
 
       <span aria-hidden="true">·</span>
 
       <span class="gl-line-clamp-1" data-testid="commit-title">{{ trackedRef.commit.title }}</span>
 
-      <template v-if="hasValidAuthoredDate">
-        <span aria-hidden="true">·</span>
-        <time-ago-tooltip :time="trackedRef.commit.authoredDate" />
-      </template>
+      <span aria-hidden="true">·</span>
+
+      <time-ago-tooltip :time="trackedRef.commit.authoredDate" />
     </div>
   </div>
 </template>
