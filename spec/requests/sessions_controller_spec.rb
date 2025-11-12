@@ -44,4 +44,42 @@ RSpec.describe SessionsController, type: :request, feature_category: :system_acc
 
     include_examples 'set_current_context'
   end
+
+  describe '#new_passkey' do
+    shared_examples 'does not call handle_passwordless_flow' do
+      it 'does not call handle_passwordless_flow' do
+        expect_next_instance_of(described_class) do |instance|
+          expect(instance).not_to receive(:handle_passwordless_flow)
+        end
+
+        perform_request
+      end
+    end
+
+    shared_examples 'calls handle_passwordless_flow' do
+      it 'calls handle_passwordless_flow' do
+        expect_next_instance_of(described_class) do |instance|
+          expect(instance).to receive(:handle_passwordless_flow)
+        end
+
+        perform_request
+      end
+    end
+
+    def perform_request
+      post users_passkeys_sign_in_path
+    end
+
+    context 'when :passkeys feature flag is off' do
+      before do
+        stub_feature_flags(passkeys: false)
+      end
+
+      it_behaves_like 'does not call handle_passwordless_flow'
+    end
+
+    context 'when :passkeys feature flag is on' do
+      it_behaves_like 'calls handle_passwordless_flow'
+    end
+  end
 end

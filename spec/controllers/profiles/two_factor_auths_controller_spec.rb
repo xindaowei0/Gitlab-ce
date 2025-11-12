@@ -315,9 +315,18 @@ RSpec.describe Profiles::TwoFactorAuthsController, feature_category: :system_acc
     def challenge
       @_challenge ||= begin
         options_for_create = WebAuthn::Credential.options_for_create(
-          user: { id: user.webauthn_xid, name: user.username },
-          authenticator_selection: { user_verification: 'discouraged' },
-          rp: { name: 'GitLab' }
+          user: {
+            id: user.webauthn_xid,
+            name: user.username,
+            display_name: user.name
+          },
+          exclude: user.get_all_webauthn_credential_ids,
+          authenticator_selection: {
+            user_verification: 'discouraged',
+            resident_key: 'preferred'
+          },
+          rp: { name: 'GitLab' },
+          extensions: { credProps: true }
         )
         options_for_create.challenge
       end
