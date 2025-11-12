@@ -178,10 +178,10 @@ COPY --from=gitlab-topology-service --chown=gdk:gdk ${GDK_DIR}/gitlab-topology-s
 COPY --from=frontend-islands --chown=gdk:gdk ${GDK_DIR}/gitlab/ee/frontend_islands/islands_dist/ ./gitlab/ee/frontend_islands/apps
 COPY --from=frontend-assets --chown=gdk:gdk ${GDK_DIR}/gitlab/public/assets ./gitlab/public/assets
 # Copy all mise tools, gems and node_modules for main rails app
-COPY --from=gitlab-node-modules --chown=gdk:gdk ${GDK_DIR}/gitlab/node_modules ./gitlab/node_modules/
-COPY --from=gitlab-gems --chown=gdk:gdk ${MISE_DATA_DIR}/installs/ ${MISE_DATA_DIR}/installs/
-COPY --from=gitlab-gems --chown=gdk:gdk ${MISE_DATA_DIR}/shims/ ${MISE_DATA_DIR}/shims/
-COPY --from=gitlab-gems --chown=gdk:gdk ${MISE_DATA_DIR}/plugins/ ${MISE_DATA_DIR}/plugins/
+COPY --from=gitlab-node-modules --link --chown=gdk:gdk ${GDK_DIR}/gitlab/node_modules ./gitlab/node_modules/
+COPY --from=gitlab-gems --link --chown=gdk:gdk ${MISE_DATA_DIR}/installs/ ${MISE_DATA_DIR}/installs/
+COPY --from=gitlab-gems --link --chown=gdk:gdk ${MISE_DATA_DIR}/shims/ ${MISE_DATA_DIR}/shims/
+COPY --from=gitlab-gems --link --chown=gdk:gdk ${MISE_DATA_DIR}/plugins/ ${MISE_DATA_DIR}/plugins/
 
 # Copy code
 COPY --chown=gdk:gdk --exclude=ee/spec/frontend --exclude=spec/frontend ./ ./gitlab/
