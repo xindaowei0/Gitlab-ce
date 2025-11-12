@@ -9,7 +9,10 @@
       "type": "number"
     },
     "last_error": {
-      "type": "string"
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "additionalProperties": false
