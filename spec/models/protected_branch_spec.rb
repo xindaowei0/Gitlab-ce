@@ -275,6 +275,60 @@ RSpec.describe ProtectedBranch, feature_category: :source_code_management do
     end
   end
 
+  describe '.after_name_and_id' do
+    let_it_be(:project) { create(:project) }
+
+    let!(:branch_a) { create(:protected_branch, project: project, name: 'abranch') }
+    let!(:branch_b) { create(:protected_branch, project: project, name: 'bbranch') }
+    let!(:branch_c) { create(:protected_branch, project: project, name: 'gbranch') }
+    let!(:branch_d) { create(:protected_branch, project: project, name: 'dbranch') }
+
+    it 'returns branches after the given name' do
+      result = described_class.where(project: project).after_name_and_id('abranch', branch_a.id)
+
+      expect(result).to include(branch_b, branch_c, branch_d)
+      expect(result).not_to include(branch_a)
+    end
+
+    it 'returns branches with name alphabetically after cursor' do
+      result = described_class.where(project: project).after_name_and_id('bbranch', branch_b.id)
+
+      expect(result).to include(branch_c, branch_d)
+      expect(result).not_to include(branch_a, branch_b)
+    end
+
+    it 'excludes the exact cursor record' do
+      result = described_class.where(project: project).after_name_and_id('bbranch', branch_b.id)
+
+      expect(result).not_to include(branch_b)
+    end
+
+    it 'returns empty when cursor name is alphabetically last' do
+      result = described_class.where(project: project).after_name_and_id('gbranch', branch_c.id)
+
+      expect(result).to be_empty
+    end
+
+    it 'returns all records when name and id are nil' do
+      result = described_class.where(project: project).after_name_and_id(nil, nil)
+
+      expect(result).to match_array([branch_a, branch_b, branch_c, branch_d])
+    end
+
+    context 'with branches having same name in different projects' do
+      let_it_be(:other_project) { create(:project) }
+      let!(:branch_beta_other) { create(:protected_branch, project: other_project, name: 'bbranch') }
+
+      it 'handles ID ordering for same-named branches across projects' do
+        all_branches = described_class.where(project: [project, other_project])
+        result = all_branches.after_name_and_id('bbranch', [branch_b, branch_beta_other].min_by(&:id).id)
+
+        expect(result.where(name: 'bbranch').count).to eq(1)
+        expect(result).to include(branch_c, branch_d)
+      end
+    end
+  end
+
   describe '#default_branch?' do
     context 'when group level' do
       subject { build_stubbed(:protected_branch, project: nil, group: build(:group)) }

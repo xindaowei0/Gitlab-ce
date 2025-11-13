@@ -777,7 +777,12 @@ module Types
     field :branch_rules, Types::Projects::BranchRuleType.connection_type,
       null: true,
       description: "Branch rules configured for the project.",
-      resolver: Resolvers::Projects::BranchRulesResolver
+      resolver: Resolvers::Projects::BranchRulesResolver,
+      connection_extension: Gitlab::Graphql::Extensions::ForwardOnlyExternallyPaginatedArrayExtension,
+      default_page_size: 20,
+      calls_gitaly: true do
+        extension(::Gitlab::Graphql::Limit::FieldCallCount, limit: 1)
+      end
 
     field :languages, [Types::Projects::RepositoryLanguageType],
       null: true,
