@@ -2014,10 +2014,30 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     subject(:tag_list) { build.reload.tag_list }
 
+    context 'with various tag input formats' do
+      where(:tag_input, :expected_tags, :description) do
+        ['tag1,tag2']       | %w[tag1 tag2]      | 'comma-delimited string in array'
+        ['tag1, tag2']      | %w[tag1 tag2]      | 'comma-delimited string with spaces'
+        %w[tag1 tag2]       | %w[tag1 tag2]      | 'array of strings'
+        ['']                | []                 | 'empty string in array'
+        []                  | []                 | 'empty array'
+        ['  tag1  , tag2 '] | %w[tag1 tag2]      | 'string with extra whitespace'
+        'tag1,tag2'         | %w[tag1 tag2]      | 'plain comma-delimited string'
+        'tag1, tag2, tag3'  | %w[tag1 tag2 tag3] | 'multiple tags with spaces'
+      end
+
+      with_them do
+        let(:build) { create(:ci_build, tag_list: tag_input, pipeline: pipeline) }
+
+        it 'parses job_definition tags correctly' do
+          expect(tag_list).to match_array(expected_tags)
+        end
+      end
+    end
+
     context 'when tags are preloaded' do
       it 'does not trigger queries' do
         build_with_tags = described_class.eager_load_tags.id_in([build]).to_a.first
-        build_with_tags.project # Preload project being used in ci_build_uses_job_definition_tag_list FF check
 
         expect { build_with_tags.tag_list }.not_to exceed_all_query_limit(0)
         expect(build_with_tags.tag_list).to eq(['tag'])
@@ -2037,16 +2057,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it 'returns tag_list from job_definition config' do
         is_expected.to eq(job_definition_tags)
-      end
-
-      context 'when ci_build_uses_job_definition_tag_list FF is disabled' do
-        before do
-          stub_feature_flags(ci_build_uses_job_definition_tag_list: false)
-        end
-
-        it 'returns tag_list from tags relation' do
-          is_expected.to contain_exactly('tag')
-        end
       end
     end
 
@@ -5606,27 +5616,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
             [build_without_tags.id, build_without_tags_in_job_def.id],
             match_array([build_with_tags.id, other_build_with_tags.id])
           )
-        end
-      end
-
-      context 'when ci_build_uses_job_definition_tag_list feature flag is disabled' do
-        before do
-          stub_feature_flags(ci_build_uses_job_definition_tag_list: false)
-        end
-
-        context 'when builds have job_definition with tag_list' do
-          let!(:build_with_job_def_tags) do
-            create(:ci_build, tag_list: %w[tag1 tag2], pipeline: pipeline).tap do |build|
-              stub_ci_job_definition(build, tag_list: %w[docker ruby])
-            end
-          end
-
-          it 'ignores job_definition and uses tags table' do
-            expect(matchers.map(&:build_ids)).to contain_exactly(
-              [build_without_tags.id],
-              match_array([build_with_tags.id, other_build_with_tags.id, build_with_job_def_tags.id])
-            )
-          end
         end
       end
     end
