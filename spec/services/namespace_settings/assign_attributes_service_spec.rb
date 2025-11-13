@@ -200,7 +200,7 @@ RSpec.describe NamespaceSettings::AssignAttributesService, feature_category: :gr
           it "doesn't change early_access_program_joined_by" do
             expect { service.execute }
               .to not_change { namespace_settings.early_access_program_participant }
-              .and not_change { namespace_settings.early_access_program_joined_by_id }
+                    .and not_change { namespace_settings.early_access_program_joined_by_id }
           end
         end
 
@@ -297,6 +297,57 @@ RSpec.describe NamespaceSettings::AssignAttributesService, feature_category: :gr
           expect { service.execute }.not_to change { subgroup.namespace_settings.jwt_ci_cd_job_token_enabled }
 
           expect(subgroup.namespace_settings.errors.messages[:jwt_ci_cd_job_token_enabled]).to include('only available on top-level groups.')
+        end
+      end
+    end
+
+    describe 'validating settings param for admin' do
+      using RSpec::Parameterized::TableSyntax
+
+      where(:setting_key, :setting_changes_from, :setting_changes_to) do
+        :duo_features_enabled | false | true
+        :lock_duo_features_enabled | false | true
+        :duo_remote_flows_enabled | true | false
+        :lock_duo_remote_flows_enabled | false | true
+        :duo_foundational_flows_enabled | false | true
+        :lock_duo_foundational_flows_enabled | false | true
+      end
+
+      with_them do
+        let(:settings) do
+          { setting_key => setting_changes_to }
+        end
+
+        before do
+          group.namespace_settings.update_column(setting_key, setting_changes_from)
+        end
+
+        context 'when user is not a group admin' do
+          before do
+            group.add_developer(user)
+          end
+
+          it 'does not change settings' do
+            expect { service.execute }.not_to change { group.namespace_settings.public_send(setting_key) }
+          end
+
+          it 'returns the group admin error' do
+            service.execute
+
+            expect(group.namespace_settings.errors.messages[setting_key]).to include('can only be changed by a group admin.')
+          end
+        end
+
+        context 'when user is a group admin' do
+          before do
+            group.add_owner(user)
+          end
+
+          it 'changes settings' do
+            expect { service.execute }
+              .to change { group.namespace_settings.public_send(setting_key) }
+                    .from(setting_changes_from).to(setting_changes_to)
+          end
         end
       end
     end
