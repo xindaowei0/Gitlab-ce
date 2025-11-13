@@ -6,8 +6,8 @@ module Gitlab
       module Chain
         class ComponentUsage < Chain::Base
           def perform!
-            included_catalog_components.each do |component|
-              track_event(component)
+            included_components.each do |component_hash|
+              enqueue_tracking_job(component_hash)
             end
           end
 
@@ -17,27 +17,22 @@ module Gitlab
 
           private
 
-          def track_event(component)
-            Gitlab::InternalEvents.track_event(
-              'ci_catalog_component_included',
-              namespace: project.namespace,
-              project: project,
-              user: current_user,
-              additional_properties: {
-                label: "#{component.project.full_path}/#{component.name}",
-                value: component.component_type_before_type_cast,
-                property: component.version.name
-              }
-            )
+          def enqueue_tracking_job(component_hash)
+            serialized_hash = {
+              'project_id' => component_hash[:project].id,
+              'sha' => component_hash[:sha],
+              'name' => component_hash[:name]
+            }
 
-            ::Ci::Components::Usages::CreateService.new(component, used_by_project: project).execute
+            ::Ci::Catalog::Resources::TrackComponentUsageWorker.perform_async(
+              serialized_hash,
+              project.id,
+              current_user&.id
+            )
           end
 
-          def included_catalog_components
-            command.yaml_processor_result.included_components.filter_map do |hash|
-              ::Ci::Catalog::ComponentsProject.new(hash[:project], hash[:sha])
-                .find_catalog_component(hash[:name])
-            end
+          def included_components
+            command.yaml_processor_result.included_components
           end
         end
       end
