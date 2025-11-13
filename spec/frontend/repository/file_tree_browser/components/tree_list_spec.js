@@ -5,6 +5,7 @@ import { cloneDeep } from 'lodash';
 import { PiniaVuePlugin } from 'pinia';
 import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { useMockIntersectionObserver } from 'helpers/mock_dom_observer';
 import TreeList from '~/repository/file_tree_browser/components/tree_list.vue';
 import FileRow from '~/vue_shared/components/file_row.vue';
 import { FOCUS_FILE_TREE_BROWSER_FILTER_BAR, keysFor } from '~/behaviors/shortcuts/keybindings';
@@ -30,6 +31,14 @@ describe('Tree List', () => {
   let pinia;
   let getQueryHandlerSuccess;
 
+  const { trigger: triggerIntersection } = useMockIntersectionObserver();
+  const triggerIntersectionForAll = () => {
+    const listItems = wrapper.element.querySelectorAll('[data-item-id]');
+    listItems.forEach((item) => {
+      triggerIntersection(item, { entry: { isIntersecting: true } });
+    });
+  };
+
   const createComponent = async (apiResponse = mockResponse) => {
     getQueryHandlerSuccess = jest.fn().mockResolvedValue(apiResponse);
 
@@ -43,6 +52,7 @@ describe('Tree List', () => {
     });
 
     await waitForPromises();
+    triggerIntersectionForAll();
   };
 
   beforeEach(() => createComponent());
@@ -51,6 +61,7 @@ describe('Tree List', () => {
   const findTree = () => wrapper.find('[role="tree"]');
   const findHeader = () => wrapper.find('h3');
   const findFileRows = () => wrapper.findAllComponents(FileRow);
+  const findFileRowPlaceholders = () => wrapper.findAll('[data-placeholder-item]');
   const findFilterInput = () => wrapper.findComponent(GlFormInput);
   const findFilterIcon = () => wrapper.findComponent(GlIcon);
   const findNoFilesMessage = () => wrapper.findByText('No files found');
@@ -112,6 +123,7 @@ describe('Tree List', () => {
   it('fetches directory contents when tree row is clicked', async () => {
     const subdirResponse = cloneDeep(mockResponse);
     subdirResponse.data.project.repository.paginatedTree.nodes[0].trees.nodes = [];
+    subdirResponse.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [];
     getQueryHandlerSuccess.mockResolvedValueOnce(subdirResponse);
 
     findFileRows().at(0).vm.$emit('clickTree');
@@ -133,6 +145,7 @@ describe('Tree List', () => {
       await createComponent();
       const subdirResponse = cloneDeep(mockResponse);
       subdirResponse.data.project.repository.paginatedTree.nodes[0].trees.nodes = [];
+      subdirResponse.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [];
       getQueryHandlerSuccess.mockResolvedValueOnce(subdirResponse);
 
       findFileRows().at(0).vm.$emit('clickTree');
@@ -150,13 +163,13 @@ describe('Tree List', () => {
 
   it('sets aria-setsize and aria-posinset relative to siblings at same level', async () => {
     await createComponent();
-    const fileRows = findFileRows();
+    const treeItems = wrapper.findAll('[role="treeitem"]');
 
-    expect(fileRows.at(0).attributes('aria-setsize')).toBe('2');
-    expect(fileRows.at(0).attributes('aria-posinset')).toBe('1');
+    expect(treeItems.at(0).attributes('aria-setsize')).toBe('2');
+    expect(treeItems.at(0).attributes('aria-posinset')).toBe('1');
 
-    expect(fileRows.at(1).attributes('aria-setsize')).toBe('2');
-    expect(fileRows.at(1).attributes('aria-posinset')).toBe('2');
+    expect(treeItems.at(1).attributes('aria-setsize')).toBe('2');
+    expect(treeItems.at(1).attributes('aria-posinset')).toBe('2');
   });
 
   describe('pagination', () => {
@@ -171,6 +184,10 @@ describe('Tree List', () => {
     });
 
     it('fetches the next page', () => {
+      const secondPageResponse = cloneDeep(mockResponse);
+      secondPageResponse.data.project.repository.paginatedTree.nodes[0].trees.nodes = [];
+      secondPageResponse.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [];
+      getQueryHandlerSuccess.mockResolvedValueOnce(secondPageResponse);
       findFileRows().at(2).vm.$emit('showMore');
 
       expect(getQueryHandlerSuccess).toHaveBeenCalledWith({
@@ -334,9 +351,7 @@ describe('Tree List', () => {
   describe('deep path navigation with pagination', () => {
     it('paginates to find directories not on first page', async () => {
       const page1 = cloneDeep(mockResponse);
-      page1.data.project.repository.paginatedTree.nodes[0].trees.nodes = [
-        { id: 'gid://dir_1', name: 'dir_1', path: 'dir_1', webPath: 'dir_1' },
-      ];
+      page1.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [];
       page1.data.project.repository.paginatedTree.pageInfo = {
         __typename: 'PageInfo',
         hasNextPage: true,
@@ -386,9 +401,9 @@ describe('Tree List', () => {
           startCursor: null,
           endCursor: `cursor_${i}`,
         };
-        page.data.project.repository.paginatedTree.nodes[0].trees.nodes = [
-          { id: `gid://dir_${i}`, name: `dir_${i}`, path: `dir_${i}`, webPath: `dir_${i}` },
-        ];
+
+        page.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [];
+        page.data.project.repository.paginatedTree.nodes[0].trees.nodes = [];
         getQueryHandlerSuccess.mockResolvedValueOnce(page);
       }
 
@@ -457,6 +472,34 @@ describe('Tree List', () => {
       expect(getQueryHandlerSuccess).toHaveBeenLastCalledWith(
         expect.objectContaining({ path: 'dir_1/dir_2' }),
       );
+    });
+  });
+
+  describe('intersection observer', () => {
+    it('renders placeholders before intersection and FileRows after', async () => {
+      getQueryHandlerSuccess = jest.fn().mockResolvedValue(mockResponse);
+      apolloProvider = createMockApollo([[paginatedTreeQuery, getQueryHandlerSuccess]]);
+
+      wrapper = shallowMountExtended(TreeList, {
+        apolloProvider,
+        pinia,
+        propsData: { projectPath: 'group/project', currentRef: 'main', refType: 'branch' },
+        mocks: { $route: { params: {} } },
+      });
+
+      await waitForPromises();
+      await nextTick();
+
+      // Before intersection: placeholders only
+      expect(findFileRowPlaceholders()).toHaveLength(2);
+      expect(findFileRows()).toHaveLength(0);
+
+      // After intersection: FileRows rendered
+      triggerIntersectionForAll();
+      await nextTick();
+
+      expect(findFileRows()).toHaveLength(2);
+      expect(findFileRowPlaceholders()).toHaveLength(0);
     });
   });
 });
