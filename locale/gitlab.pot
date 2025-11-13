@@ -2481,7 +2481,7 @@ msgstr ""
 msgid "AICatalog|AI Catalog"
 msgstr ""
 
-msgid "AICatalog|Add flow triggers"
+msgid "AICatalog|Add triggers"
 msgstr ""
 
 msgid "AICatalog|Agent configuration"
