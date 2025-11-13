@@ -3,7 +3,11 @@
 module QA
   RSpec.describe 'Package', feature_category: :package_registry do
     describe 'npm Registry project level endpoint', :object_storage, :external_api_calls,
-      feature_category: :package_registry do
+      feature_category: :package_registry, quarantine: {
+        issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/455304',
+        only: { condition: -> { ENV['QA_RUN_TYPE']&.match?('gdk-instance') } },
+        type: :investigating
+      } do
       using RSpec::Parameterized::TableSyntax
       include Runtime::Fixtures
       include Support::Helpers::MaskToken

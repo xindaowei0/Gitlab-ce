@@ -306,7 +306,14 @@ module QA
               next definitions[pipeline_type] = noop_pipeline_yml("no-op run, pipeline has no executable tests")
             end
 
-            pipeline = jobs.reduce(functional_pipeline_definitions[pipeline_type]) do |pipeline_yml, job|
+            # Use special template for test_on_gdk that includes build-gdk-image
+            base_pipeline = if pipeline_type == :test_on_gdk
+                              full_gdk_pipeline_yml
+                            else
+                              functional_pipeline_definitions[pipeline_type]
+                            end
+
+            pipeline = jobs.reduce(base_pipeline) do |pipeline_yml, job|
               runtime_min = (job[:runtime] / 60).ceil
               logger.info("  Updating '#{job[:name]}' job based on total runtime of '#{runtime_min}' minutes")
               updated_job(job[:name], job[:runtime], pipeline_yml, pipeline_type)
@@ -390,6 +397,32 @@ module QA
               SKIP_MESSAGE: "#{reason}"
 
             #{noop_pipeline}
+          YML
+        end
+
+        # Generate full test-on-gdk pipeline including build-gdk-image job
+        #
+        # @return [String]
+        def full_gdk_pipeline_yml
+          <<~YML
+          include:
+            - local: .gitlab/ci/test-on-gdk/main.gitlab-ci.yml
+
+          build-gdk-image:
+            extends:
+              - .base-image-build-buildx
+              - .assets-compile-cache-pull
+            tags:
+              - $GITLAB_LARGE_RUNNER_OPTIONAL
+            stage: .pre
+            needs:
+              - pipeline: $PARENT_PIPELINE_ID
+                job: cache:assets-hash
+              - pipeline: $PARENT_PIPELINE_ID
+                job: retag-gdk-image
+                optional: true
+            script:
+              - scripts/build_gdk_image
           YML
         end
       end

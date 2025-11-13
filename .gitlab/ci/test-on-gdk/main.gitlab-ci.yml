@@ -52,6 +52,7 @@ workflow:
   tags:
     - e2e
   needs:
+    - job: build-gdk-image
     - pipeline: $PARENT_PIPELINE_ID
       job: clone-gitlab-repo
   variables:

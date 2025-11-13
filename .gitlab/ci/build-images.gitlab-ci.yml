@@ -37,17 +37,3 @@ retag-gdk-image:
       tag=$(awk '/ARG GDK_SHA=/ {print $2}' qa/gdk/Dockerfile.gdk | sed 's/.*=//g')
       docker buildx imagetools create --tag "${image}:stable-${tag}" "${image}:${tag}"
 
-build-gdk-image:
-  extends:
-    - .base-image-build-buildx
-    - .assets-compile-cache-pull
-    - .qa:rules:e2e:test-on-gdk
-  tags:
-    - $GITLAB_LARGE_RUNNER_OPTIONAL
-  stage: build-images
-  needs:
-    - job: cache:assets-hash
-    - job: retag-gdk-image
-      optional: true
-  script:
-    - scripts/build_gdk_image

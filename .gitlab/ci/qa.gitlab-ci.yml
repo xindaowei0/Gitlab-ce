@@ -177,7 +177,6 @@ e2e:test-on-gdk:
     - .qa:rules:e2e:test-on-gdk
   stage: qa
   needs:
-    - build-gdk-image
     - e2e-test-pipeline-generate
   variables:
     QA_RUN_TYPE: e2e-test-on-gdk
