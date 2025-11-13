@@ -95,8 +95,10 @@ module API
 
         Gitlab::InternalEvents.track_event('perform_search', category: 'API::Search', user: current_user)
 
-        paginate(@results)
+        # TODO - fix this HACK!
+        @results.each(&:lazy_latest_pipeline) if search_scope == 'commits'
 
+        paginate(@results)
       ensure
         # If we raise an error somewhere in the @search_duration_s benchmark block, we will end up here
         # with a 200 status code, but an empty @search_duration_s.
@@ -167,14 +169,17 @@ module API
         detail 'This feature was introduced in GitLab 10.5.'
         tags ['search']
       end
+
       params do
         requires :search, type: String, desc: 'The expression it should be searched for'
-        requires :scope,
-          type: String,
-          desc: 'The scope of the search',
+        requires :scope, type: String, desc: 'The scope of the search',
           values: Helpers::SearchHelpers.global_search_scopes
+
         optional :state, type: String, desc: 'Filter results by state', values: Helpers::SearchHelpers.search_states
         optional :confidential, type: Boolean, desc: 'Filter results by confidentiality'
+        optional :include_archived, type: Boolean, default: false,
+          desc: "Includes archived projects in the search. Always true for project search."
+
         use :search_params_ee
         use :pagination
       end
@@ -194,15 +199,18 @@ module API
         detail 'This feature was introduced in GitLab 10.5.'
         tags %w[search groups]
       end
+
       params do
         requires :id, types: [String, Integer], desc: 'The ID or URL-encoded path of the group'
         requires :search, type: String, desc: 'The expression it should be searched for'
-        requires :scope,
-          type: String,
-          desc: 'The scope of the search',
+        requires :scope, type: String, desc: 'The scope of the search',
           values: Helpers::SearchHelpers.group_search_scopes
+
         optional :state, type: String, desc: 'Filter results by state', values: Helpers::SearchHelpers.search_states
         optional :confidential, type: Boolean, desc: 'Filter results by confidentiality'
+        optional :include_archived, type: Boolean, default: false,
+          desc: "Includes archived projects in the search. Always true for project search."
+
         use :search_params_ee
         use :pagination
       end
@@ -221,17 +229,20 @@ module API
         detail 'This feature was introduced in GitLab 10.5.'
         tags %w[search projects]
       end
+
       params do
         requires :id, types: [String, Integer], desc: 'The ID or URL-encoded path of the project'
         requires :search, type: String, desc: 'The expression it should be searched for'
-        requires :scope,
-          type: String,
-          desc: 'The scope of the search',
+        requires :scope, type: String, desc: 'The scope of the search',
           values: Helpers::SearchHelpers.project_search_scopes
+
         optional :ref, type: String,
           desc: 'The name of a repository branch or tag. If not given, the default branch is used'
         optional :state, type: String, desc: 'Filter results by state', values: Helpers::SearchHelpers.search_states
         optional :confidential, type: Boolean, desc: 'Filter results by confidentiality'
+        optional :include_archived, type: Boolean, default: false,
+          desc: "Includes archived projects in the search. Always true for project search."
+
         use :search_params_ee
         use :pagination
       end

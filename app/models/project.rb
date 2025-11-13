@@ -943,7 +943,7 @@ class Project < ApplicationRecord
   end
 
   scope :with_api_commit_entity_associations, -> {
-    preload(:project_feature, :route, namespace: [:route, :owner])
+    preload(:ci_pipelines, :project_feature, :route, namespace: [:route, :owner])
   }
 
   scope :with_group_child_entity_associations, -> {

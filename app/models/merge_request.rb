@@ -434,13 +434,26 @@ class MergeRequest < ApplicationRecord
   end
   scope :references_project, -> { references(:target_project) }
   scope :with_api_entity_associations, -> {
-    preload_routables.preload(
+    data = preload(
       :assignees, :author, :unresolved_notes, :labels, :milestone,
-      :timelogs, :latest_merge_request_diff, :reviewers,
+      :timelogs, :reviewers,
       :merge_schedule, :merge_user,
-      target_project: [:project_feature, :project_setting, { namespace: :namespace_settings_with_ancestors_inherited_settings }],
+      target_project:
+        [:project_feature, :project_setting, { namespace: :namespace_settings_with_ancestors_inherited_settings }],
       metrics: [:latest_closed_by, :merged_by]
-    )
+    ).preload_routables
+
+    if Feature.enabled?(:merge_request_diff_commits_dedup)
+      data.preload(latest_merge_request_diff: {
+        merge_request_diff_commits: [{
+          merge_request_commits_metadata: [:commit_author, :committer]
+        }]
+      })
+    else
+      data.preload(latest_merge_request_diff: {
+        merge_request_diff_commits: [:commit_author, :committer]
+      })
+    end
   }
 
   scope :with_csv_entity_associations, -> { preload(:assignees, :approved_by_users, :author, :milestone, metrics: [:merged_by]) }
