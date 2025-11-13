@@ -6,6 +6,7 @@ RSpec.describe Import::Offline::Export, feature_category: :importers do
   describe 'associations' do
     it { is_expected.to belong_to(:user) }
     it { is_expected.to belong_to(:organization) }
+    it { is_expected.to have_one(:configuration).class_name('Import::Offline::Configuration') }
     it { is_expected.to have_many(:bulk_import_exports).class_name('BulkImports::Export') }
   end
 

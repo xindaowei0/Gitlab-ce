@@ -10,6 +10,8 @@ module Import
       belongs_to :user
       belongs_to :organization, class_name: 'Organizations::Organization'
 
+      has_one :configuration, class_name: 'Import::Offline::Configuration', foreign_key: :offline_export_id,
+        inverse_of: :offline_export
       has_many :bulk_import_exports, class_name: 'BulkImports::Export', inverse_of: :offline_export
 
       validates :source_hostname, :status, presence: true
