@@ -2874,6 +2874,12 @@ msgstr ""
 msgid "AICatalog|This flow specializes in... It can help you with... Best suited for..."
 msgstr ""
 
+msgid "AICatalog|To change visibility, remove this item from all groups and projects."
+msgstr ""
+
+msgid "AICatalog|To change visibility, remove this item from any flows that use it."
+msgstr ""
+
 msgid "AICatalog|Tools"
 msgstr ""
 
@@ -2929,12 +2935,6 @@ msgid "AICatalog|can be set only for top-level group consumers"
 msgstr ""
 
 msgid "AICatalog|cannot be changed as it has been released"
-msgstr ""
-
-msgid "AICatalog|cannot be changed from public to private as it has catalog consumers"
-msgstr ""
-
-msgid "AICatalog|cannot be changed from public to private as it is used by other flows"
 msgstr ""
 
 msgid "AICatalog|e.g., Research Assistant, Creative Writer, Code Helper"
@@ -59250,6 +59250,9 @@ msgid "SecurityConfiguration|An error occurred while creating the merge request.
 msgstr ""
 
 msgid "SecurityConfiguration|Available with Ultimate"
+msgstr ""
+
+msgid "SecurityConfiguration|Available with Ultimate. Enabled by default for all public projects."
 msgstr ""
 
 msgid "SecurityConfiguration|Configuration guide"
