@@ -422,7 +422,7 @@ const Api = {
   projectProtectedBranch(id, branchName) {
     const url = Api.buildUrl(Api.projectProtectedBranchesNamePath)
       .replace(':id', encodeURIComponent(id))
-      .replace(':name', encodeURIComponent(branchName));
+      .replace(':name', branchName);
 
     return axios.get(url).then(({ data }) => data);
   },

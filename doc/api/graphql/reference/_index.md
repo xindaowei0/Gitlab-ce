@@ -2837,31 +2837,6 @@ Input type: `AiCatalogItemConsumerUpdateInput`
 | <a id="mutationaicatalogitemconsumerupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationaicatalogitemconsumerupdateitemconsumer"></a>`itemConsumer` | [`AiCatalogItemConsumer`](#aicatalogitemconsumer) | Item consumer that was updated. |
 
-### `Mutation.aiCatalogItemReport`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Input type: `AiCatalogItemReportInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationaicatalogitemreportbody"></a>`body` | [`String`](#string) | Additional details about the report. Limited to 1000 characters. |
-| <a id="mutationaicatalogitemreportclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationaicatalogitemreportid"></a>`id` | [`AiCatalogItemID!`](#aicatalogitemid) | Global ID of the catalog item to report. |
-| <a id="mutationaicatalogitemreportreason"></a>`reason` | [`AiCatalogItemReportReason!`](#aicatalogitemreportreason) | Reason for reporting the catalog item. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationaicatalogitemreportclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationaicatalogitemreporterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-
 ### `Mutation.aiCatalogThirdPartyFlowCreate`
 
 {{< details >}}
@@ -8749,7 +8724,6 @@ Input type: `JobRetryInput`
 | ---- | ---- | ----------- |
 | <a id="mutationjobretryclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationjobretryid"></a>`id` | [`CiProcessableID!`](#ciprocessableid) | ID of the job to mutate. |
-| <a id="mutationjobretryinputs"></a>`inputs` | [`[CiInputsInput!]`](#ciinputsinput) | Inputs to use when retrying the job. |
 | <a id="mutationjobretryvariables"></a>`variables` | [`[CiVariableInput!]`](#civariableinput) | Variables to use when retrying a manual job. |
 
 #### Fields
@@ -23217,8 +23191,6 @@ Permission that belongs to a granular scope.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="accesstokenpermissionaction"></a>`action` | [`String!`](#string) | Action of the permission. |
-| <a id="accesstokenpermissionboundaries"></a>`boundaries` | [`[PermissionBoundary!]`](#permissionboundary) | List of resource types that the permission can be applied to. |
-| <a id="accesstokenpermissioncategory"></a>`category` | [`String!`](#string) | Permission category. |
 | <a id="accesstokenpermissiondescription"></a>`description` | [`String!`](#string) | Description of the permission. |
 | <a id="accesstokenpermissionname"></a>`name` | [`String!`](#string) | Name of the permission. |
 | <a id="accesstokenpermissionresource"></a>`resource` | [`String!`](#string) | Resource of the permission. |
@@ -48440,18 +48412,6 @@ Possible flow configuration types for AI Catalog agents.
 | ----- | ----------- |
 | <a id="aicatalogflowconfigtypechat"></a>`CHAT` | Chat flow configuration. |
 
-### `AiCatalogItemReportReason`
-
-Possible reasons for reporting an AI catalog item.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="aicatalogitemreportreasonexcessive_resource_usage"></a>`EXCESSIVE_RESOURCE_USAGE` | Wasting compute or causing performance issues. |
-| <a id="aicatalogitemreportreasonimmediate_security_threat"></a>`IMMEDIATE_SECURITY_THREAT` | Contains dangerous code, exploits, or harmful actions. |
-| <a id="aicatalogitemreportreasonother"></a>`OTHER` | Please describe below. |
-| <a id="aicatalogitemreportreasonpotential_security_threat"></a>`POTENTIAL_SECURITY_THREAT` | Hypothetical or low risk security flaws that could be exploited. |
-| <a id="aicatalogitemreportreasonspam_or_low_quality"></a>`SPAM_OR_LOW_QUALITY` | Frequently failing or nuisance activity. |
-
 ### `AiCatalogItemType`
 
 Possible item types for AI items.
@@ -51264,17 +51224,6 @@ Package type of a package protection rule resource.
 | <a id="packagesprotectionrulepackagetypenuget"></a>`NUGET` | Packages of the NuGet format. |
 | <a id="packagesprotectionrulepackagetypepypi"></a>`PYPI` | Packages of the PyPI format. |
 
-### `PermissionBoundary`
-
-Type of resource that the permission can be applied to.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="permissionboundarygroup"></a>`GROUP` | Group. |
-| <a id="permissionboundaryinstance"></a>`INSTANCE` | Instance. |
-| <a id="permissionboundaryproject"></a>`PROJECT` | Project. |
-| <a id="permissionboundaryuser"></a>`USER` | User. |
-
 ### `PipelineAnalyticsJobStatus`
 
 | Value | Description |
@@ -52824,8 +52773,8 @@ The environment of a workflow.
 | <a id="workflowenvironmentambient"></a>`AMBIENT` | Ambient environment. |
 | <a id="workflowenvironmentchat"></a>`CHAT` | Chat environment. |
 | <a id="workflowenvironmentchat_partial"></a>`CHAT_PARTIAL` | Chat Partial environment. |
-| <a id="workflowenvironmentide"></a>`IDE` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 18.6. This was renamed. Use: `CHAT`. |
-| <a id="workflowenvironmentweb"></a>`WEB` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 18.6. This was renamed. Use: `AMBIENT`. |
+| <a id="workflowenvironmentide"></a>`IDE` | Ide environment. |
+| <a id="workflowenvironmentweb"></a>`WEB` | Web environment. |
 
 ### `WorkspaceVariableInputType`
 

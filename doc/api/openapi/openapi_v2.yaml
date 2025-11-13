@@ -11441,11 +11441,6 @@ paths:
         type: integer
         format: int32
         required: true
-      - name: postApiV4ProjectsIdJobsJobIdRetry
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4ProjectsIdJobsJobIdRetry"
       responses:
         '201':
           description: Retry a specific job of a project
@@ -47900,6 +47895,21 @@ definitions:
           foundational_agents_default_enabled:
             type: boolean
             description: Whether new foundational agents are enabled by default
+          minimum_access_level_execute:
+            type: integer
+            format: int32
+            description: The minimum access level required to execute Duo Agent Platform
+              flows
+          minimum_access_level_manage:
+            type: integer
+            format: int32
+            description: The minimum access level required to manage Duo Agent Platform
+              agents, flows, and triggers
+          minimum_access_level_enable_on_projects:
+            type: integer
+            format: int32
+            description: The minimum access level required to enable Duo Agent Platform
+              on projects
     required:
     - name
     - path
@@ -48103,6 +48113,21 @@ definitions:
           foundational_agents_default_enabled:
             type: boolean
             description: Whether new foundational agents are enabled by default
+          minimum_access_level_execute:
+            type: integer
+            format: int32
+            description: The minimum access level required to execute Duo Agent Platform
+              flows
+          minimum_access_level_manage:
+            type: integer
+            format: int32
+            description: The minimum access level required to manage Duo Agent Platform
+              agents, flows, and triggers
+          minimum_access_level_enable_on_projects:
+            type: integer
+            format: int32
+            description: The minimum access level required to enable Duo Agent Platform
+              on projects
       prevent_sharing_groups_outside_hierarchy:
         type: boolean
         description: Prevent sharing groups within this namespace with any groups
@@ -53852,15 +53877,6 @@ definitions:
         description: Force cancellation for a job with a state of `canceling`
         example: true
     description: Cancel a specific job of a project
-  postApiV4ProjectsIdJobsJobIdRetry:
-    type: object
-    properties:
-      inputs:
-        type: object
-        description: Input values for the job
-        example:
-          environment: production
-    description: Retry a specific job of a project
   postApiV4ProjectsIdJobsJobIdPlay:
     type: object
     properties:
