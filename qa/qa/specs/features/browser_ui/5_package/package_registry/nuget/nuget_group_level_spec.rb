@@ -6,7 +6,7 @@ module QA
     only: { condition: -> { ENV['QA_RUN_TYPE']&.match?('gdk-instance') } },
     type: :investigating
   } do
-    describe 'NuGet group level endpoint', :external_api_calls do
+    describe 'NuGet test group level endpoint', :external_api_calls do
       using RSpec::Parameterized::TableSyntax
       include Runtime::Fixtures
       include Support::Helpers::MaskToken
