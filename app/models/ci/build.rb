@@ -862,7 +862,8 @@ module Ci
       return super if job_definition.nil?
       return super if Feature.disabled?(:ci_build_uses_job_definition_tag_list, project)
 
-      Gitlab::Ci::Tags::TagList.new(job_definition.config.fetch(:tag_list, []))
+      tag_list = Gitlab::Ci::Tags::TagList.new(job_definition.config.fetch(:tag_list, []))
+      Gitlab::Ci::Tags::Parser.new(tag_list).parse
     end
     strong_memoize_attr :tag_list
 
