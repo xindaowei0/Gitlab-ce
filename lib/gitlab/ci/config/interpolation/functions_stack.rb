@@ -18,7 +18,7 @@ module Gitlab
           FUNCTIONS = [
             Functions::Truncate,
             Functions::ExpandVars,
-            Functions::PosixEscape
+            Functions::PosixQuote
           ].freeze
 
           attr_reader :errors

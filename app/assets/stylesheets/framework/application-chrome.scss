@@ -9,10 +9,6 @@
   // Scroll bars styles
   * {
     scrollbar-color: var(--gl-color-neutral-400) transparent;
-
-    @media (forced-colors: active) {
-      scrollbar-color: var(--gl-color-neutral-950) transparent;
-    }
   }
 
   // Variable overrides
@@ -72,10 +68,6 @@
 
       kbd {
         @apply gl-border-strong gl-font-semibold gl-text-subtle gl-shadow-none dark:gl-border-transparent;
-      }
-
-      @media (forced-colors: active) {
-        border: 1px solid !important;
       }
     }
 
@@ -335,14 +327,9 @@
     }
   }
 
-  // All panels
-  .paneled-view.static-panel,
-  .paneled-view.contextual-panel,
-  .paneled-view.ai-panels .ai-panel
-  {
-    @media (forced-colors: active) {
-      border: 1px solid;
-    }
+  // Static panel
+  .paneled-view.static-panel {
+    // Specifics here
   }
 
   // Contextual panel
@@ -512,7 +499,7 @@
 
     // Legacy merge request sticky header (Firefox)
     .issue-sticky-header.merge-request-sticky-header .issue-sticky-header-text {
-      @apply gl-px-3;
+      @apply gl-px-6 @xl/panel:gl-px-4;
     }
 
     // Issue boards height
@@ -737,7 +724,6 @@
         radial-gradient(farthest-side at 50% 0%, var(--_shade-2), transparent 70vw),
         linear-gradient(-10deg, var(--_shade-4), transparent 70%),
         var(--gl-background-color-default);
-      background-color: var(--super-sidebar-bg);
     }
 
     .ai-panels,
@@ -809,7 +795,6 @@
         radial-gradient(farthest-side at 50% 0%, var(--_shade-3), transparent 65vw),
         linear-gradient(-10deg, var(--_shade-5), transparent),
         var(--_shade-2);
-      background-color: var(--super-sidebar-bg);
     }
 
     .ai-panels,

@@ -46,8 +46,7 @@ module Banzai
           autolink: true,
           hardbreaks: false,
           strikethrough: true,
-          unsafe: false,
-          relaxed_autolinks: true
+          unsafe: false
         }.freeze
 
         def render(text)

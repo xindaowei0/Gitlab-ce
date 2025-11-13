@@ -389,9 +389,16 @@ To select a model:
 
 ### Select an agent
 
+{{< details >}}
+
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Experiment
+
+{{< /details >}}
+
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/562708) in GitLab 18.4.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/562708) in GitLab 18.4 for the GitLab UI as an [experiment](../../policy/development_stages_support.md#experiment).
 - [Added](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/merge_requests/2196) to VS Code and JetBrains IDEs in GitLab 18.5.
 
 {{< /history >}}
@@ -409,13 +416,13 @@ Prerequisites:
 To select an agent:
 
 1. In the GitLab UI or your IDE, open a new conversation in GitLab Duo Chat.
-1. In the dropdown list, select an agent. If you have not set up any
+1. In the dropdown list, select a custom agent. If you have not set up any custom
    agents, there is no dropdown list, and Chat uses the default GitLab Duo agent.
 1. Enter your question and press <kbd>Enter</kbd> or select **Send**.
 
-After you create a conversation with an agent:
+After you create a conversation with a custom agent:
 
-- The conversation remembers the agent you selected. You cannot select a different
+- The conversation remembers the custom agent you selected. You cannot select a different
   agent for that conversation.
 - If you use the chat history to go back to the same conversation, it uses the same agent.
 - If you go back to a conversation and the associated agent is no longer available,
@@ -528,9 +535,29 @@ For more information about these security capabilities, see [epic 19639](https:/
 
 ## Troubleshooting
 
-When working with GitLab Duo Chat, you might encounter issues.
+When working with GitLab Duo Chat, you might encounter the following issues.
 
-For information on resolving these issues, see [Troubleshooting](troubleshooting.md).
+### Trouble connecting or viewing
+
+To ensure you are connected properly and can view Chat, see [Troubleshooting](../duo_agent_platform/troubleshooting.md).
+
+### Slow response times
+
+Chat has significant latency when processing requests.
+
+This issue occurs because Chat makes multiple API calls to gather information,
+so responses often take much longer compared to Chat.
+
+### Limited permissions
+
+Chat can access the same resources that your GitLab user has permission to
+access.
+
+### Search limitations
+
+Chat uses keyword-based search instead of semantic search. This means that
+Chat might miss relevant content that does not contain the exact keywords
+used in the search.
 
 ## Feedback
 

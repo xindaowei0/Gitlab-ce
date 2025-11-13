@@ -16,7 +16,11 @@ module QA
 
       it(
         'allows 2FA code recovery via ssh',
-        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347938'
+        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347938',
+        quarantine: {
+          issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/580275',
+          type: :bug
+        }
       ) do
         recovery_code = Support::SSH.perform do |ssh|
           ssh.key = ssh_key
@@ -33,7 +37,6 @@ module QA
         end
 
         expect(Page::Main::Menu.perform(&:signed_in?)).to be_truthy
-        Page::Main::Menu.perform(&:dismiss_welcome_modal_if_present)
 
         Page::Main::Menu.perform(&:sign_out)
         Flow::Login.sign_in(as: user, skip_page_validation: true)
