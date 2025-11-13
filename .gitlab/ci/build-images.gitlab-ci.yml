@@ -49,5 +49,7 @@ build-gdk-image:
     - job: cache:assets-hash
     - job: retag-gdk-image
       optional: true
+  variables:
+    BABEL_ENV: "istanbul"
   script:
     - scripts/build_gdk_image

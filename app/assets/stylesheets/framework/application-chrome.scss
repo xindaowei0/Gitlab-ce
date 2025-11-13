@@ -152,11 +152,11 @@
       top: 0;
 
       &:not(.super-sidebar-is-icon-only) {
-        width: calc(#{$super-sidebar-width} - var(--gl-spacing-scale-3));
+        width: calc(#{$super-sidebar-width} - var(--ai-panels-gap));
       }
 
       &.super-sidebar-is-icon-only {
-        width: calc(#{$gl-button-medium-size} + var(--gl-spacing-scale-3));
+        width: var(--ai-navigation-rail-size-with-gap);
       }
     }
 
@@ -499,7 +499,7 @@
 
     // Legacy merge request sticky header (Firefox)
     .issue-sticky-header.merge-request-sticky-header .issue-sticky-header-text {
-      @apply gl-px-3;
+      @apply gl-px-6 @xl/panel:gl-px-4;
     }
 
     // Issue boards height
@@ -715,6 +715,7 @@
     // --theme-background-color: color-mix(in srgb, var(--gl-background-color-default), var(--theme-color) 2%);
     --theme-background-color: var(--gl-background-color-default);
     --theme-border-color: hsl(from var(--theme-color) h 24 90);
+    --theme-scrim-color: hsla(from var(--theme-color) h calc(s - 25) calc(l - 10) / 15%);
 
     body {
       background:
@@ -724,7 +725,6 @@
         radial-gradient(farthest-side at 50% 0%, var(--_shade-2), transparent 70vw),
         linear-gradient(-10deg, var(--_shade-4), transparent 70%),
         var(--gl-background-color-default);
-      background-color: var(--super-sidebar-bg);
     }
 
     .ai-panels,
@@ -788,6 +788,7 @@
     // --theme-background-color: color-mix(in srgb, var(--gl-background-color-default), var(--theme-color) 1%);
     --theme-background-color: var(--gl-background-color-default);
     --theme-border-color: hsl(from var(--theme-color) h 12 25);
+    --theme-scrim-color: hsla(from var(--theme-color) h calc(s - 5) calc(l - 35) / 60%);
 
     body {
       background:
@@ -796,7 +797,6 @@
         radial-gradient(farthest-side at 50% 0%, var(--_shade-3), transparent 65vw),
         linear-gradient(-10deg, var(--_shade-5), transparent),
         var(--_shade-2);
-      background-color: var(--super-sidebar-bg);
     }
 
     .ai-panels,
@@ -841,6 +841,14 @@
 
   .super-sidebar:not(.super-sidebar-is-mobile) {
     background: transparent !important;
+  }
+
+  .super-sidebar .bottom-scrim-wrapper .bottom-scrim {
+    background: radial-gradient(farthest-side at 50% 100%, var(--theme-scrim-color) 25%, transparent);
+  }
+
+  .super-sidebar .top-scrim-wrapper .top-scrim {
+    background: radial-gradient(farthest-side at 50% 0%, var(--theme-scrim-color) 25%, transparent);
   }
 
   .bottom-scrim-visible,

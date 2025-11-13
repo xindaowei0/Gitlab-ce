@@ -1389,10 +1389,10 @@
     core-js "^3.29.1"
     mitt "^3.0.1"
 
-"@gitlab/duo-ui@^13.10.3":
-  version "13.10.3"
-  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-13.10.3.tgz#0afdd0a4404b08e2eda5e90e9d153536fb30925b"
-  integrity sha512-Zgz0YFNnUbz5dTvL+CordOGdbbw5OqQ9Gg/JDhRxN3FNy3qBOI46NCc9lUyYjlbVc9zFwm2wNsSHITjKM8WJZg==
+"@gitlab/duo-ui@^13.7.0":
+  version "13.7.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-13.7.0.tgz#c27afe6fdf40c342ed8276d1215a571f75c70a71"
+  integrity sha512-1W8xvdFqmUUAeu/S3IqMzrgjzbb0Kc9fQlGwgP2qInKPbhyNkU5Ks+hIxopv5mY10c3XsUP/yZBHKuqHSj0zZA==
   dependencies:
     "@floating-ui/dom" "1.7.4"
     diff "^8.0.2"
@@ -1460,10 +1460,10 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.150.0.tgz#52370e0bdd3b6652ed8bb96a9c9c81315b4718c8"
   integrity sha512-gjkFo1CjhXZO4uml6Q3LBzx9IrAXCOHLK4iHgBjth3RarywX5qYBAxPxgRewtiQiEzXS14W1+1Zu8wzrcu1xAQ==
 
-"@gitlab/ui@124.4.0":
-  version "124.4.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-124.4.0.tgz#849216895834c84b1d0abf9aa4aa060c99d28168"
-  integrity sha512-8cVPTCUOmdhqcqTFfCeCZmub/JoQK/kkxNhtc3dnu40EYPNIlFjffR1iliQMx9TkjcPsoq2Cv4CXGvbPftSU1w==
+"@gitlab/ui@124.2.0":
+  version "124.2.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-124.2.0.tgz#dd2bf59a585e81766e187bbea18611cc379f1595"
+  integrity sha512-iUeOmR//Dr8QHyohVrBglQrjDHGijlR0vmSRJn7vZELjuOkpD3EBmazhSDwCoR0+2w9iopUcbLJoSZ27cSt0ZQ==
   dependencies:
     "@floating-ui/dom" "1.7.4"
     echarts "^5.6.0"
@@ -15337,10 +15337,10 @@ vite-plugin-ruby@^5.1.1:
     debug "^4.3.4"
     fast-glob "^3.3.2"
 
-vite@7.2.2:
-  version "7.2.2"
-  resolved "https://registry.yarnpkg.com/vite/-/vite-7.2.2.tgz#17dd62eac2d0ca0fa90131c5f56e4fefb8845362"
-  integrity sha512-BxAKBWmIbrDgrokdGZH1IgkIk/5mMHDreLDmCJ0qpyJaAteP8NvMhkwr/ZCQNqNH97bw/dANTE9PDzqwJghfMQ==
+vite@7.1.12:
+  version "7.1.12"
+  resolved "https://registry.yarnpkg.com/vite/-/vite-7.1.12.tgz#8b29a3f61eba23bcb93fc9ec9af4a3a1e83eecdb"
+  integrity sha512-ZWyE8YXEXqJrrSLvYgrRP7p62OziLW7xI5HYGWFzOvupfAlrLvURSzv/FyGyy0eidogEM3ujU+kUG1zuHgb6Ug==
   dependencies:
     esbuild "^0.25.0"
     fdir "^6.5.0"
