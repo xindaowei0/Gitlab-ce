@@ -63,18 +63,8 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
   const router = createRouter({ fullPath, workspaceType, defaultBranch });
-  let listPath = issuesListPath;
 
-  const breadcrumbParams = { workItemType, isGroup };
-
-  if (workItemType === WORK_ITEM_TYPE_NAME_EPIC) {
-    listPath = epicsListPath;
-    breadcrumbParams.listPath = epicsListPath;
-  } else {
-    breadcrumbParams.listPath = issuesListPath;
-  }
-
-  injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, breadcrumbParams);
+  injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, { workItemType });
 
   apolloProvider.clients.defaultClient.cache.writeQuery({
     query: activeDiscussionQuery,
@@ -101,7 +91,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       isGroupIssuesList: parseBoolean(isGroupIssuesList),
       hasBlockedIssuesFeature: parseBoolean(hasBlockedIssuesFeature),
       hasGroupBulkEditFeature: parseBoolean(hasGroupBulkEditFeature),
-      issuesListPath: listPath,
+      issuesListPath: workItemType === WORK_ITEM_TYPE_NAME_EPIC ? epicsListPath : issuesListPath,
       hasCustomFieldsFeature: parseBoolean(hasCustomFieldsFeature),
       newTrialPath,
       groupPath,

@@ -884,9 +884,7 @@ class Issue < ApplicationRecord
   def show_as_work_item?
     # Service Desk issues and incidents should not use the work item view, since these have not been migrated over to
     # using the work items framework. These should continue to use the .../issues/... path and render as issues.
-    !from_service_desk? &&
-      !work_item_type&.incident? &&
-      Feature.enabled?(:work_item_view_for_issues, project&.group)
+    !from_service_desk? && !work_item_type&.incident?
   end
 
   def ensure_work_item_description

@@ -18,12 +18,6 @@ export default {
     workItemType: {
       default: null,
     },
-    listPath: {
-      default: null,
-    },
-    isGroup: {
-      default: false,
-    },
   },
   props: {
     staticBreadcrumbs: {
@@ -49,19 +43,12 @@ export default {
 
       return __('Issues');
     },
-    workItemsViewEnabled() {
-      return this.glFeatures.workItemViewForIssues || this.isWorkItemOnly || this.isGroup;
-    },
     crumbs() {
       const indexCrumb = {
         text: this.listName,
       };
 
-      if (this.workItemsViewEnabled) {
-        indexCrumb.to = { name: ROUTES.index, query: this.$route.query };
-      } else {
-        indexCrumb.href = this.listPath;
-      }
+      indexCrumb.to = { name: ROUTES.index, query: this.$route.query };
 
       const crumbs = [...this.staticBreadcrumbs, indexCrumb];
 
