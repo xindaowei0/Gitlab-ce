@@ -10,6 +10,7 @@ module QA
 
         result = yield
 
+        Page::Main::Menu.perform(&:dismiss_welcome_modal_if_present)
         Page::Main::Menu.perform(&:sign_out)
         result
       end
