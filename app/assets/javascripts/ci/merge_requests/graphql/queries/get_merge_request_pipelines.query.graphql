@@ -1,13 +1,4 @@
-#import "~/graphql_shared/fragments/page_info.fragment.graphql"
-
-query getMergeRequestPipelines(
-  $mergeRequestIid: String!
-  $fullPath: ID!
-  $first: Int
-  $last: Int
-  $after: String
-  $before: String
-) {
+query getMergeRequestPipelines($mergeRequestIid: String!, $fullPath: ID!) {
   project(fullPath: $fullPath) {
     id
     fullPath
@@ -16,7 +7,7 @@ query getMergeRequestPipelines(
       iid
       title
       webPath
-      pipelines(first: $first, last: $last, after: $after, before: $before) {
+      pipelines {
         count
         nodes {
           id
@@ -59,9 +50,6 @@ query getMergeRequestPipelines(
             name
             path: webPath
           }
-        }
-        pageInfo {
-          ...PageInfo
         }
       }
     }

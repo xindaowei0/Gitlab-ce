@@ -46,7 +46,7 @@ module Gitlab
       'bg' => 0,
       'cs_CZ' => 0,
       'da_DK' => 15,
-      'de' => 96,
+      'de' => 94,
       'en' => 100,
       'eo' => 0,
       'es' => 50,
@@ -63,13 +63,13 @@ module Gitlab
       'pl_PL' => 1,
       'pt_BR' => 95,
       'ro_RO' => 39,
-      'ru' => 67,
+      'ru' => 68,
       'si_LK' => 7,
       'tr_TR' => 4,
       'uk' => 29,
       'zh_CN' => 86,
       'zh_HK' => 0,
-      'zh_TW' => 81
+      'zh_TW' => 80
     }.freeze
     private_constant :TRANSLATION_LEVELS
 

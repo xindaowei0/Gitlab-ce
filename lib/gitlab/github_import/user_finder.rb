@@ -398,7 +398,8 @@ module Gitlab
       end
 
       def map_to_personal_namespace_owner?
-        project.root_ancestor.user_namespace?
+        project.root_ancestor.user_namespace? &&
+          project.import_data.user_mapping_to_personal_namespace_owner_enabled?
       end
     end
   end

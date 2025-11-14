@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# currently included in Note, Snippet
+# currently included in Note, Snippet, AntiAbuse::Reports::Note
 # via Issuable: Issue, MergeRequest
 module Editable
   extend ActiveSupport::Concern
