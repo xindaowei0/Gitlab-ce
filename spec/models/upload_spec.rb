@@ -14,6 +14,92 @@ RSpec.describe Upload do
     it { is_expected.to validate_presence_of(:uploader) }
   end
 
+  describe 'triggers' do
+    def save_upload_and_verify_trigger
+      partition.reload
+      upload = build(:upload, model: partition)
+      sharding_key_value = partition.public_send(partition_sharding_column)
+
+      expect(sharding_key_value).not_to be_nil
+      expect(upload.public_send(sharding_column)).to be_nil
+
+      expect do
+        described_class.connection.select_value(<<~SQL)
+          INSERT INTO #{described_class.table_name}
+            (size, path, uploader, created_at, model_type, model_id)
+            VALUES (#{upload.size}, '#{upload.path}', '#{upload.uploader}', '#{Time.now.utc}', '#{upload.model_type}', #{upload.model_id})
+        SQL
+      end.to change {
+        described_class.connection.select_value(<<~SQL)
+          SELECT COUNT(*)
+          FROM #{table_name}
+          WHERE
+            model_id = #{partition.id}
+            AND #{sharding_column} = #{sharding_key_value}
+        SQL
+      }.by(1)
+    end
+
+    using RSpec::Parameterized::TableSyntax
+    with_them do
+      let(:partition) { create(partition_name) } # rubocop:disable Rails/SaveBang -- this is a factory
+
+      it { save_upload_and_verify_trigger } # rubocop:disable RSpec/NoExpectationExample -- Expectation in function
+    end
+
+    where(:table_name, :sharding_column, :partition_name, :partition_sharding_column) do
+      :abuse_report_uploads                                 | :organization_id      | :abuse_report                   | :organization_id
+      :achievement_uploads                                  | :namespace_id         | :achievement                    | :namespace_id
+      :ai_vectorizable_file_uploads                         | :project_id           | :ai_vectorizable_file           | :project_id
+      :alert_management_alert_metric_image_uploads          | :project_id           | :alert_metric_image             | :project_id
+      :bulk_import_export_upload_uploads                    | :namespace_id         | :bulk_import_export_upload      | :group_id
+      :design_management_action_uploads                     | :namespace_id         | :design_action                  | :namespace_id
+      :import_export_upload_uploads                         | :project_id           | :import_export_upload           | :project_id
+      :issuable_metric_image_uploads                        | :namespace_id         | :issuable_metric_image          | :namespace_id
+      :namespace_uploads                                    | :namespace_id         | :namespace                      | :id
+      :organization_detail_uploads                          | :organization_id      | :organization_detail            | :organization_id
+      :project_import_export_relation_export_upload_uploads | :project_id           | :relation_export_upload         | :project_id
+      :project_topic_uploads                                | :organization_id      | :topic                          | :organization_id
+      :project_uploads                                      | :project_id           | :project                        | :id
+      :snippet_uploads                                      | :organization_id      | :personal_snippet               | :organization_id
+      :user_permission_export_upload_uploads                | :uploaded_by_user_id  | :user_permission_export_upload  | :user_id
+      :user_uploads                                         | :organization_id      | :user                           | :organization_id
+    end
+
+    context 'bulk_import_export_upload_uploads' do
+      let(:table_name) { :bulk_import_export_upload_uploads }
+      let(:partition_name) { :bulk_import_export_upload }
+      let(:partition_sharding_column) { sharding_column }
+
+      let_it_be(:project) { create(:project) }
+      let_it_be(:export) { create(:bulk_import_export, project: project) }
+
+      let(:partition) { create(partition_name, export: export) }
+
+      context 'sharded by project_id' do
+        let(:sharding_column) { :project_id }
+
+        it { save_upload_and_verify_trigger } # rubocop:disable RSpec/NoExpectationExample -- Expectation in function
+      end
+    end
+
+    context 'import_export_upload_uploads' do
+      let(:table_name) { :import_export_upload_uploads }
+      let(:partition_name) { :import_export_upload }
+      let(:partition_sharding_column) { :group_id }
+
+      let_it_be(:group) { create(:group) }
+
+      let(:partition) { create(partition_name, group: group) }
+
+      context 'sharded by group_id' do
+        let(:sharding_column) { :namespace_id }
+
+        it { save_upload_and_verify_trigger } # rubocop:disable RSpec/NoExpectationExample -- Expectation in function
+      end
+    end
+  end
+
   describe 'callbacks' do
     context 'for a file above the checksum threshold' do
       it 'schedules checksum calculation' do
@@ -22,7 +108,7 @@ RSpec.describe Upload do
         upload = described_class.create!(
           path: __FILE__,
           size: described_class::CHECKSUM_THRESHOLD + 1.kilobyte,
-          model: build_stubbed(:user),
+          model: create(:user),
           uploader: double('ExampleUploader'),
           store: ObjectStorage::Store::LOCAL
         )
@@ -37,7 +123,7 @@ RSpec.describe Upload do
         upload = described_class.new(
           path: __FILE__,
           size: described_class::CHECKSUM_THRESHOLD,
-          model: build_stubbed(:user),
+          model: create(:user),
           uploader: double('ExampleUploader'),
           store: ObjectStorage::Store::LOCAL
         )
