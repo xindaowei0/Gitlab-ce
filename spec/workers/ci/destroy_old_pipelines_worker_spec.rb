@@ -20,6 +20,7 @@ RSpec.describe Ci::DestroyOldPipelinesWorker, :clean_gitlab_redis_shared_state, 
     subject(:perform) { worker.perform_work }
 
     it 'destroys the configured amount of pipelines' do
+      stub_feature_flags(ci_optimized_old_pipelines_query: false) # this spec applicable only on older code
       stub_const("#{described_class.name}::LIMIT", 1)
 
       expect(worker).to receive(:log_extra_metadata_on_done).with(:removed_count, 1)
