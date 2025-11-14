@@ -2133,9 +2133,6 @@ msgstr ""
 msgid "404|Application cannot get access to a branch or commit in your repository. It might have been moved"
 msgstr ""
 
-msgid "404|Expired link"
-msgstr ""
-
 msgid "404|Make sure the address is correct and the page has not moved."
 msgstr ""
 
@@ -2143,12 +2140,6 @@ msgid "404|Not found"
 msgstr ""
 
 msgid "404|Please contact your GitLab administrator if you think this is a mistake."
-msgstr ""
-
-msgid "404|This link is no longer valid."
-msgstr ""
-
-msgid "404|Use a direct link to the item to unsubscribe."
 msgstr ""
 
 msgid "409|409: There was a conflict with your request"
@@ -28254,9 +28245,6 @@ msgstr ""
 msgid "Failed to load milestones. Please try again."
 msgstr ""
 
-msgid "Failed to load more commits. Please try to reload the page"
-msgstr ""
-
 msgid "Failed to load projects"
 msgstr ""
 
@@ -34367,9 +34355,6 @@ msgstr ""
 msgid "If this was a mistake, you can retain the project before %{deletion_date}: %{retention_url}"
 msgstr ""
 
-msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{linkStart}More info%{linkEnd}"
-msgstr ""
-
 msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{more_info_link}"
 msgstr ""
 
@@ -34612,9 +34597,6 @@ msgid "ImportAProjectModal|You're importing members to the %{strongStart}%{name}
 msgstr ""
 
 msgid "ImportButtons|Connect repositories from"
-msgstr ""
-
-msgid "ImportButtons|Connect repositories from GitHub"
 msgstr ""
 
 msgid "ImportHistory|%{groupName} import history"
@@ -51561,9 +51543,6 @@ msgid "ProjectFileTree|Show more"
 msgstr ""
 
 msgid "ProjectImportByURL|Check connection"
-msgstr ""
-
-msgid "ProjectImportByURL|Connection failed"
 msgstr ""
 
 msgid "ProjectImportByURL|Connection failed: %{error}"

@@ -44,4 +44,33 @@ RSpec.describe Ci::Pipelines::HookService, feature_category: :continuous_integra
       end
     end
   end
+
+  describe '#execute observability hooks' do
+    let_it_be(:group) { create(:group) }
+    let_it_be(:project) { create(:project, :repository, namespace: group) }
+    let_it_be(:pipeline, reload: true) { create(:ci_empty_pipeline, :created, project: project) }
+    let(:observability_setting) { instance_double(Observability::GroupO11ySetting) }
+
+    subject(:service) { described_class.new(pipeline) }
+
+    before do
+      allow(project).to receive_messages(
+        has_active_hooks?: false,
+        has_active_integrations?: false
+      )
+      allow(observability_setting).to receive(:present?).and_return(true)
+      allow(Observability::GroupO11ySetting).to receive(:observability_settings_for)
+        .with(project)
+        .and_return(observability_setting)
+    end
+
+    it 'calls Ci::Observability::ExportWorker via run_after_commit_or_now' do
+      expect(pipeline).to receive(:run_after_commit_or_now) do |&block|
+        pipeline.instance_eval(&block)
+      end
+      expect(Ci::Observability::ExportWorker).to receive(:perform_async).with(pipeline.id)
+
+      service.execute
+    end
+  end
 end
