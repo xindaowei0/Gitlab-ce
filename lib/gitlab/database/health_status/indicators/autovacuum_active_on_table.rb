@@ -12,12 +12,10 @@ module Gitlab
           def evaluate
             return Signals::NotAvailable.new(self.class, reason: 'indicator disabled') unless enabled?
 
-            autovacuum_active_on = active_autovacuums_for(tables)
-
-            if autovacuum_active_on.empty?
+            if active_autovacuums.empty?
               Signals::Normal.new(self.class, reason: 'no autovacuum running on any relevant tables')
             else
-              Signals::Stop.new(self.class, reason: "autovacuum running on: #{autovacuum_active_on.join(', ')}")
+              Signals::Stop.new(self.class, reason: "autovacuum running on: #{active_autovacuums.join(', ')}")
             end
           end
 
@@ -29,8 +27,8 @@ module Gitlab
             Feature.enabled?(:batched_migrations_health_status_autovacuum, type: :ops)
           end
 
-          def active_autovacuums_for(tables)
-            Gitlab::Database::PostgresAutovacuumActivity.for_tables(tables)
+          def active_autovacuums
+            @active_autovacuums ||= Gitlab::Database::PostgresAutovacuumActivity.for_tables(tables)
           end
         end
       end

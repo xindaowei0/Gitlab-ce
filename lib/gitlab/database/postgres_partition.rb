@@ -3,6 +3,11 @@
 module Gitlab
   module Database
     class PostgresPartition < SharedModel
+      FOR_VALUES_IN_PATTERN = /\AFOR VALUES IN/
+      FOR_VALUES_FROM_PATTERN = /\AFOR VALUES FROM/
+      INTEGER_PATTERN = /\d+/
+      QUOTED_VALUE_PATTERN = /'([^']+)'/
+
       self.primary_key = :identifier
 
       belongs_to :postgres_partitioned_table, foreign_key: 'parent_identifier', primary_key: 'identifier'
@@ -57,8 +62,32 @@ module Gitlab
         !!result
       end
 
+      def condition_values
+        case condition
+        when FOR_VALUES_IN_PATTERN
+          extract_list_values
+        when FOR_VALUES_FROM_PATTERN
+          extract_range_values
+        else
+          raise ArgumentError, "Unsupported partitioning strategy: #{condition}"
+        end
+      end
+
       def to_s
         name
+      end
+
+      private
+
+      def extract_list_values
+        condition.scan(INTEGER_PATTERN).map(&:to_i)
+      end
+
+      def extract_range_values
+        condition
+          .scan(QUOTED_VALUE_PATTERN)
+          .flatten.map { |date| ::DateTime.parse(date) }
+          .then { |dates| Range.new(*dates) }
       end
     end
   end

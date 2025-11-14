@@ -291,7 +291,7 @@ module Gitlab
           @health_context ||= Gitlab::Database::HealthStatus::Context.new(
             self,
             connection,
-            [table_name]
+            table_names_for_health_context
           )
         end
 
@@ -355,6 +355,34 @@ module Gitlab
             max_batch_size: max_batch_size,
             time_efficiency: time_efficiency
           )
+        end
+
+        def table_partitioning_key
+          return [] if job_arguments.empty?
+
+          @table_partitioning_key ||= Array.wrap(job_arguments).flatten & (partitioned_table&.key_columns || [])
+        end
+
+        def uses_partition_pruning?
+          table_partitioning_key.any?
+        end
+
+        def partitioned_table
+          @partitioned_table ||= Gitlab::Database::PostgresPartitionedTable.find_by_name_in_current_schema(table_name)
+        end
+
+        def relevant_table_partitions
+          partitioned_table.postgres_partitions.to_a.select do |partition|
+            (partition.condition_values & job_arguments.flatten).any?
+          end
+        end
+
+        def table_names_for_health_context
+          if partitioned_table&.list_strategy? && uses_partition_pruning?
+            relevant_table_partitions.map(&:identifier)
+          else
+            [table_name]
+          end
         end
       end
     end

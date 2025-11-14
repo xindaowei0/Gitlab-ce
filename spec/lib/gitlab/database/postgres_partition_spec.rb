@@ -147,6 +147,44 @@ RSpec.describe Gitlab::Database::PostgresPartition, type: :model, feature_catego
     end
   end
 
+  describe '#condition_values' do
+    context 'with range partitioning' do
+      it 'returns the condition values for the partition' do
+        expect(find(identifier).condition_values)
+          .to eq(DateTime.parse('2020-01-01 00:00:00+00')..DateTime.parse('2020-02-01 00:00:00+00'))
+      end
+    end
+
+    context 'with list partitioning' do
+      before do
+        ActiveRecord::Base.connection.execute(<<~SQL)
+          DROP TABLE IF EXISTS public._test_partitioned_table;
+
+          CREATE TABLE public._test_partitioned_table (
+            id serial NOT NULL,
+            partition bigint NOT NULL,
+            PRIMARY KEY (id, partition)
+          ) PARTITION BY LIST(partition);
+
+          CREATE TABLE #{identifier} PARTITION OF public._test_partitioned_table
+          FOR VALUES IN (100, 101, 102);
+        SQL
+      end
+
+      it 'returns the condition values for the partition' do
+        expect(find(identifier).condition_values).to match_array([100, 101, 102])
+      end
+    end
+
+    context 'when the partitioning condition is not recognized' do
+      it 'raises an error' do
+        partition = described_class.new(condition: 'something')
+
+        expect { partition.condition_values }.to raise_error(/Unsupported partitioning strategy/)
+      end
+    end
+  end
+
   describe '.partition_exists?' do
     subject { described_class.partition_exists?(table_name) }
 

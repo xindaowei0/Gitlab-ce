@@ -1032,4 +1032,41 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
       expect(migration.finalize_command).to eq("sudo gitlab-rake gitlab:background_migrations:finalize[CopyColumnUsingBackgroundMigrationJob,events,id,'[[\"column_1\"]\\,[\"column_1_convert_to_bigint\"]]']")
     end
   end
+
+  describe '#health_context' do
+    subject(:health_context) { migration.health_context }
+
+    context 'with partition pruning' do
+      let_it_be(:migration) do
+        create(:batched_background_migration, :active, total_tuple_count: 100,
+          table_name: :p_ci_builds, job_arguments: ["partition_id", [100]])
+      end
+
+      before do
+        migration.connection.execute(<<~SQL)
+          CREATE TABLE IF NOT EXISTS gitlab_partitions_dynamic.ci_builds_100
+            PARTITION OF p_ci_builds FOR VALUES IN (100);
+        SQL
+      end
+
+      it 'uses only the partition name for the health context' do
+        expect(health_context).to be_a(Gitlab::Database::HealthStatus::Context)
+        expect(health_context.status_checker).to eq(migration)
+        expect(health_context.tables).to eq(['gitlab_partitions_dynamic.ci_builds_100'])
+      end
+    end
+
+    context 'without partition pruning' do
+      let_it_be(:migration) do
+        create(:batched_background_migration, :active, total_tuple_count: 100,
+          table_name: :p_ci_builds, job_arguments: [])
+      end
+
+      it 'uses the table name for the health context' do
+        expect(health_context).to be_a(Gitlab::Database::HealthStatus::Context)
+        expect(health_context.status_checker).to eq(migration)
+        expect(health_context.tables).to eq(['p_ci_builds'])
+      end
+    end
+  end
 end
