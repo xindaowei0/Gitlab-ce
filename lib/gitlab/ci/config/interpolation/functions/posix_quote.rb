@@ -5,13 +5,13 @@ module Gitlab
     class Config
       module Interpolation
         module Functions
-          class PosixEscape < Base
+          class PosixQuote < Base
             def self.function_expression_pattern
               /^#{name}$/
             end
 
             def self.name
-              'posix_escape'
+              'posix_quote'
             end
 
             def execute(input_value)
