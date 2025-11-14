@@ -2,44 +2,28 @@
 
 module Authz
   class Permission
+    include Authz::Concerns::YamlLoadable
+
     class << self
-      def all
-        @permissions ||= load_permissions
-      end
-
-      def get(name)
-        all[name.to_sym]
-      end
-
-      def defined?(name)
-        all.key?(name.to_sym)
-      end
-
       def all_for_tokens
-        all.values.select(&:available_for_tokens?)
+        permissions_in_groups = permission_groups_for_tokens.flat_map(&:permissions)
+        permissions_for_tokens_not_in_groups = permissions_for_tokens.reject do |p|
+          permissions_in_groups.include?(p.name.to_sym)
+        end
+        permission_groups_for_tokens + permissions_for_tokens_not_in_groups
       end
 
       private
 
-      def load_permissions
-        permissions = {}
-
-        Dir.glob(permission_path).each do |file|
-          permission = load_from_file(file)
-          permissions[permission.name.to_sym] = permission
-        end
-
-        permissions
+      def permissions_for_tokens
+        all.values.select(&:available_for_tokens?)
       end
 
-      def load_from_file(path)
-        definition_data = File.read(path)
-        definition = YAML.safe_load(definition_data)
-        definition.deep_symbolize_keys!
-        new(definition, path)
+      def permission_groups_for_tokens
+        Authz::PermissionGroup.all.values.select(&:available_for_tokens?)
       end
 
-      def permission_path
+      def config_path
         Rails.root.join("config/authz/permissions/**/*.yml")
       end
     end
@@ -71,10 +55,6 @@ module Authz
       return name.delete_prefix("#{action}_") if definition[:action]
 
       name.split('_', 2)[1]
-    end
-
-    def boundaries
-      definition[:boundaries] || []
     end
 
     def feature_category

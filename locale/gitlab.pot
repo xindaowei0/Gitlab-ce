@@ -2853,7 +2853,7 @@ msgstr ""
 msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: injectGatewayToken, image, commands"
 msgstr ""
 
-msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: version, environment, components, prompts, routers, flow."
+msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: version, environment, components, routers, flow, prompts."
 msgstr ""
 
 msgid "AICatalog|This agent can be made private if it is not used."
@@ -20026,9 +20026,6 @@ msgstr ""
 msgid "Create a new repository"
 msgstr ""
 
-msgid "Create a new wiki page using this template"
-msgstr ""
-
 msgid "Create a personal access token on your account to pull or push via %{protocol}."
 msgstr ""
 
@@ -20069,9 +20066,6 @@ msgid "Create epic"
 msgstr ""
 
 msgid "Create from"
-msgstr ""
-
-msgid "Create from template"
 msgstr ""
 
 msgid "Create group"
@@ -25900,9 +25894,6 @@ msgid "Edit your search and try again."
 msgstr ""
 
 msgid "Edit your search filter and try again."
-msgstr ""
-
-msgid "Edit your search or add a filter."
 msgstr ""
 
 msgid "Edit, lint, and visualize your pipeline."
@@ -34668,6 +34659,9 @@ msgstr ""
 msgid "ImportProjects|Update of imported projects with realtime changes failed"
 msgstr ""
 
+msgid "ImportProjects|When you import to a personal namespace, all contributions are assigned to a single non-functional user and they cannot be reassigned. To map contributions to real users, import to a group instead."
+msgstr ""
+
 msgid "ImportProjects|When you import to a personal namespace, all contributions are assigned to the personal namespace owner and they cannot be reassigned. To map contributions to real users, import to a group instead."
 msgstr ""
 
@@ -39039,9 +39033,6 @@ msgid "Let's Encrypt does not accept emails on example.com"
 msgstr ""
 
 msgid "Let's Encrypt is a free, automated, and open certificate authority (CA) that gives digital certificates in order to enable HTTPS (SSL/TLS) for websites. Learn more about Let's Encrypt configuration by following the %{docs_link_start}documentation on GitLab Pages%{docs_link_end}."
-msgstr ""
-
-msgid "Let's create your first group and project"
 msgstr ""
 
 msgid "License"
@@ -49979,6 +49970,9 @@ msgstr ""
 msgid "Preferences|Enable default text editor"
 msgstr ""
 
+msgid "Preferences|Enable exact code search"
+msgstr ""
+
 msgid "Preferences|Enable extension marketplace"
 msgstr ""
 
@@ -49992,6 +49986,9 @@ msgid "Preferences|Enable integrated code intelligence on code views"
 msgstr ""
 
 msgid "Preferences|Enable keyboard shortcuts"
+msgstr ""
+
+msgid "Preferences|Exact code search"
 msgstr ""
 
 msgid "Preferences|Failed to save preferences."
@@ -50091,6 +50088,9 @@ msgid "Preferences|Type in plain text, using Markdown."
 msgstr ""
 
 msgid "Preferences|Type in rich text, as you see it."
+msgstr ""
+
+msgid "Preferences|Use exact code search instead of advanced search to search for code in GitLab."
 msgstr ""
 
 msgid "Preferences|Use relative times"
@@ -52693,9 +52693,6 @@ msgstr[1] ""
 msgid "ProjectsNew|(optional)"
 msgstr ""
 
-msgid "ProjectsNew|Add a Getting Started README"
-msgstr ""
-
 msgid "ProjectsNew|Allows you to immediately clone this project’s repository. Skip this if you plan to push up an existing repository."
 msgstr ""
 
@@ -52786,9 +52783,6 @@ msgstr ""
 msgid "ProjectsNew|Group name"
 msgstr ""
 
-msgid "ProjectsNew|Groups organize your team members and projects."
-msgstr ""
-
 msgid "ProjectsNew|Import"
 msgstr ""
 
@@ -52819,9 +52813,6 @@ msgstr ""
 msgid "ProjectsNew|Initialize repository with a README"
 msgstr ""
 
-msgid "ProjectsNew|Learn more about %{groups_and_projects_link_start}setting up your organization%{groups_and_projects_link_end} with groups and projects."
-msgstr ""
-
 msgid "ProjectsNew|Might break existing functionality with other repositories or APIs. It's not possible to change SHA-256 repositories back to the default SHA-1 hashing algorithm."
 msgstr ""
 
@@ -52829,9 +52820,6 @@ msgid "ProjectsNew|Migrate your data from an external source like GitHub, Bitbuc
 msgstr ""
 
 msgid "ProjectsNew|Migrate your data from another GitLab instance."
-msgstr ""
-
-msgid "ProjectsNew|Mobile apps - "
 msgstr ""
 
 msgid "ProjectsNew|More templates are available after sign-up."
@@ -52847,9 +52835,6 @@ msgid "ProjectsNew|New project"
 msgstr ""
 
 msgid "ProjectsNew|No import options available"
-msgstr ""
-
-msgid "ProjectsNew|One group can contain multiple projects, for example:"
 msgstr ""
 
 msgid "ProjectsNew|Password/Personal access token"
@@ -52915,9 +52900,6 @@ msgstr ""
 msgid "ProjectsNew|Projects are organized into groups"
 msgstr ""
 
-msgid "ProjectsNew|Projects contain your repository and management tools."
-msgstr ""
-
 msgid "ProjectsNew|Recommended if you're new to GitLab"
 msgstr ""
 
@@ -52937,9 +52919,6 @@ msgid "ProjectsNew|To move or copy an entire GitLab project from another GitLab 
 msgstr ""
 
 msgid "ProjectsNew|Unable to suggest a path. Please refresh and try again."
-msgstr ""
-
-msgid "ProjectsNew|Understanding groups and projects"
 msgstr ""
 
 msgid "ProjectsNew|Use SHA-256 for repository hashing algorithm"
@@ -52963,19 +52942,10 @@ msgstr ""
 msgid "ProjectsNew|Your project will be created at:"
 msgstr ""
 
-msgid "ProjectsNew|api-backend - "
-msgstr ""
-
 msgid "ProjectsNew|https://mycompany.fogbugz.com"
 msgstr ""
 
-msgid "ProjectsNew|mobile-ios - "
-msgstr ""
-
 msgid "ProjectsNew|my-awesome-project"
-msgstr ""
-
-msgid "ProjectsNew|ui-frontend - "
 msgstr ""
 
 msgid "Projects|An error occurred archiving the project. Please refresh the page to try again."
@@ -58354,6 +58324,9 @@ msgstr ""
 msgid "Search branches and tags"
 msgstr ""
 
+msgid "Search branches and tags (min. 3 characters)"
+msgstr ""
+
 msgid "Search branches, tags, and commits"
 msgstr ""
 
@@ -59241,9 +59214,6 @@ msgid "SecurityConfiguration|An error occurred while creating the merge request.
 msgstr ""
 
 msgid "SecurityConfiguration|Available with Ultimate"
-msgstr ""
-
-msgid "SecurityConfiguration|Available with Ultimate. Enabled by default for all public projects."
 msgstr ""
 
 msgid "SecurityConfiguration|Configuration guide"
@@ -61380,16 +61350,13 @@ msgstr ""
 msgid "SecurityReports|%{supStart}*%{supEnd}Base score (associated with severity level) + EPSS modifier + KEV modifier"
 msgstr ""
 
-msgid "SecurityReports|%{supStart}§%{supEnd}Diversity factor = 0.4"
-msgstr ""
-
 msgid "SecurityReports|%{supStart}†%{supEnd}Sum of vulnerability ages in months * 0.005"
 msgstr ""
 
 msgid "SecurityReports|%{supStart}‡%{supEnd}Diminishing factor = 1.0 / √(vulnerability count)"
 msgstr ""
 
-msgid "SecurityReports|(Sum of open vulnerability scores%{supStart}*%{supEnd} + Age penalty%{supStart}†%{supEnd}) * Diminishing factor%{supStart}‡%{supEnd} * Diversity factor%{supStart}§%{supEnd}"
+msgid "SecurityReports|(Sum of open vulnerability scores%{supStart}*%{supEnd} + Age penalty%{supStart}†%{supEnd}) * Diminishing factor%{supStart}‡%{supEnd}"
 msgstr ""
 
 msgid "SecurityReports|1 vulnerability attached to %{nrIssues} issues"
@@ -62047,9 +62014,6 @@ msgid "SecurityTrackedRefs|Remove tracking"
 msgstr ""
 
 msgid "SecurityTrackedRefs|Remove tracking for %{refType}"
-msgstr ""
-
-msgid "SecurityTrackedRefs|Search branches and tags (enter at least 3 characters)"
 msgstr ""
 
 msgid "SecurityTrackedRefs|Search results for \"%{searchTerm}\""
@@ -69553,9 +69517,6 @@ msgstr ""
 msgid "Too many references. Quick actions are limited to at most %{max_count} user references"
 msgstr ""
 
-msgid "Too many results to display"
-msgstr ""
-
 msgid "Too many results to display. Edit your search or add a filter."
 msgstr ""
 
@@ -73955,13 +73916,7 @@ msgstr ""
 msgid "Vulnerability|Detection method"
 msgstr ""
 
-msgid "Vulnerability|Dismiss False Positive Flag"
-msgstr ""
-
-msgid "Vulnerability|Dismiss as False Positive"
-msgstr ""
-
-msgid "Vulnerability|Dismiss false positive flag for this vulnerability?"
+msgid "Vulnerability|Dismissed as false positive detected by Duo AI"
 msgstr ""
 
 msgid "Vulnerability|Duo Generating Fix"
@@ -73992,9 +73947,6 @@ msgid "Vulnerability|External Security Report"
 msgstr ""
 
 msgid "Vulnerability|False positive detected"
-msgstr ""
-
-msgid "Vulnerability|False positive flag dismissed successfully."
 msgstr ""
 
 msgid "Vulnerability|File:"
@@ -75079,12 +75031,6 @@ msgid "Wiki|Could not access the Wiki Repository at this time."
 msgstr ""
 
 msgid "Wiki|Create a new page under \"%{page_title}\""
-msgstr ""
-
-msgid "Wiki|Create a new wiki page using this template"
-msgstr ""
-
-msgid "Wiki|Create from template"
 msgstr ""
 
 msgid "Wiki|Edit custom sidebar"
