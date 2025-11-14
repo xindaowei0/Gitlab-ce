@@ -10,7 +10,6 @@ import { createAlert, VARIANT_INFO, VARIANT_WARNING } from '~/alert';
 import { fetchPolicies } from '~/lib/graphql';
 import { s__, __ } from '~/locale';
 import Tracking from '~/tracking';
-import { limitedCounterWithDelimiter } from '~/lib/utils/text_utility';
 import { getParameterByName, setUrlParams, updateHistory } from '~/lib/utils/url_utility';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { isLoggedIn } from '~/lib/utils/common_utils';
@@ -46,7 +45,6 @@ const DEFAULT_PAGINATION = {
 };
 
 export default {
-  name: 'PipelinesList',
   errorStateSvgPath: ERROR_STATE_SVG,
   noPipelinesSvgPath: NO_PIPELINES_SVG,
   scopes: {
@@ -226,9 +224,6 @@ export default {
     isLoading() {
       return this.$apollo.queries.pipelines.loading;
     },
-    isCountLoading() {
-      return this.$apollo.queries.pipelinesCount.loading;
-    },
     hasPipelines() {
       return this.pipelines.list.length > 0;
     },
@@ -268,9 +263,8 @@ export default {
         {
           name: __('All'),
           scope: scopes.all,
-          count: limitedCounterWithDelimiter(this.pipelinesCount),
+          count: this.pipelinesCount,
           isActive: this.scope === scopes.all,
-          isLoading: this.isCountLoading,
         },
         {
           name: __('Finished'),

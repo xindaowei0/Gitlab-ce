@@ -5,12 +5,10 @@
  * Application chrome
  */
 
-.application-chrome {
+:where(.application-chrome) {
   // Scroll bars styles
-  scrollbar-color: var(--gl-color-neutral-400) transparent;
-
-  @media (forced-colors: active) {
-    scrollbar-color: var(--gl-color-neutral-950) transparent;
+  * {
+    scrollbar-color: var(--gl-color-neutral-400) transparent;
   }
 
   // Variable overrides
@@ -71,10 +69,6 @@
       kbd {
         @apply gl-border-strong gl-font-semibold gl-text-subtle gl-shadow-none dark:gl-border-transparent;
       }
-
-      @media (forced-colors: active) {
-        border: 1px solid !important;
-      }
     }
 
     .topbar-search-button:not(:hover):not(:focus):not(:active) {
@@ -82,9 +76,12 @@
     }
   }
 
-  .header-message,
-  .footer-message {
-    position: static !important;
+  .header-message + .super-topbar {
+    @apply gl-mt-5;
+  }
+
+  &.page-with-panels:has(.footer-message) .layout-page {
+    @apply gl-mb-5;
   }
 
   // Quick search overlay
@@ -155,11 +152,11 @@
       top: 0;
 
       &:not(.super-sidebar-is-icon-only) {
-        width: calc(#{$super-sidebar-width} - var(--gl-spacing-scale-3));
+        width: calc(#{$super-sidebar-width} - var(--ai-panels-gap));
       }
 
       &.super-sidebar-is-icon-only {
-        width: calc(#{$gl-button-medium-size} + var(--gl-spacing-scale-3));
+        width: var(--ai-navigation-rail-size-with-gap);
       }
     }
 
@@ -238,7 +235,7 @@
  * Panels
  */
 
-.page-with-panels {
+:where(.page-with-panels) {
   --ai-panel-height: 3rem; //= 48px
 
   @include media-breakpoint-up(lg) {
@@ -330,14 +327,9 @@
     }
   }
 
-  // All panels
-  .paneled-view.static-panel,
-  .paneled-view.contextual-panel,
-  .paneled-view.ai-panels .ai-panel
-  {
-    @media (forced-colors: active) {
-      border: 1px solid;
-    }
+  // Static panel
+  .paneled-view.static-panel {
+    // Specifics here
   }
 
   // Contextual panel
@@ -507,7 +499,7 @@
 
     // Legacy merge request sticky header (Firefox)
     .issue-sticky-header.merge-request-sticky-header .issue-sticky-header-text {
-      @apply gl-px-3;
+      @apply gl-px-6 @xl/panel:gl-px-4;
     }
 
     // Issue boards height
@@ -677,7 +669,7 @@
  * Duo chat
  */
 
- .application-chrome {
+ :where(.application-chrome) {
 
   // Your messages
   .duo-chat-message-container:has(.duo-chat-message .gl-avatar) {
@@ -723,6 +715,7 @@
     // --theme-background-color: color-mix(in srgb, var(--gl-background-color-default), var(--theme-color) 2%);
     --theme-background-color: var(--gl-background-color-default);
     --theme-border-color: hsl(from var(--theme-color) h 24 90);
+    --theme-scrim-color: hsla(from var(--theme-color) h calc(s - 25) calc(l - 10) / 15%);
 
     body {
       background:
@@ -732,7 +725,6 @@
         radial-gradient(farthest-side at 50% 0%, var(--_shade-2), transparent 70vw),
         linear-gradient(-10deg, var(--_shade-4), transparent 70%),
         var(--gl-background-color-default);
-      background-color: var(--super-sidebar-bg);
     }
 
     .ai-panels,
@@ -796,6 +788,7 @@
     // --theme-background-color: color-mix(in srgb, var(--gl-background-color-default), var(--theme-color) 1%);
     --theme-background-color: var(--gl-background-color-default);
     --theme-border-color: hsl(from var(--theme-color) h 12 25);
+    --theme-scrim-color: hsla(from var(--theme-color) h calc(s - 5) calc(l - 35) / 60%);
 
     body {
       background:
@@ -804,7 +797,6 @@
         radial-gradient(farthest-side at 50% 0%, var(--_shade-3), transparent 65vw),
         linear-gradient(-10deg, var(--_shade-5), transparent),
         var(--_shade-2);
-      background-color: var(--super-sidebar-bg);
     }
 
     .ai-panels,
@@ -851,6 +843,14 @@
     background: transparent !important;
   }
 
+  .super-sidebar .bottom-scrim-wrapper .bottom-scrim {
+    background: radial-gradient(farthest-side at 50% 100%, var(--theme-scrim-color) 25%, transparent);
+  }
+
+  .super-sidebar .top-scrim-wrapper .top-scrim {
+    background: radial-gradient(farthest-side at 50% 0%, var(--theme-scrim-color) 25%, transparent);
+  }
+
   .bottom-scrim-visible,
   .top-scrim-visible {
     border-color: var(--theme-border-color);
@@ -877,7 +877,7 @@
  * Animations
  */
 
-.application-chrome {
+:where(.application-chrome) {
   .nav-flyout-menu {
     @include gl-prefers-reduced-motion-transition;
     transition: opacity .2s .1s $gl-easing-out-cubic;
@@ -944,7 +944,7 @@
 
 // Issue sidebar
 @include gl-container-width-up(md) {
-  &.application-chrome {
+  &:where(.application-chrome) {
     .work-item-attributes-wrapper {
       top: calc(#{$work-item-sticky-header-height} + #{$gl-spacing-scale-3}) !important;
       height: calc(var(--panel-content-inner-height) - var(--work-item-sticky-header-height) - 1.5rem + 1px) !important; // 1.5rem is to account for padding, the +1px is to account for a border
@@ -957,7 +957,7 @@
 }
 
 @include gl-container-width-up(xl) {
-  &.application-chrome {
+  &:where(.application-chrome) {
     .boards-app.boards-app .issues-details-filters {
       @apply gl-px-5;
     }
@@ -965,7 +965,7 @@
 }
 
 @include gl-container-width-down(xl) {
-  &.application-chrome {
+  &:where(.application-chrome) {
     .board-content {
       @apply gl-pt-3;
       @apply gl-px-3;

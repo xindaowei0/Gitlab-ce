@@ -1,5 +1,5 @@
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import GenerateTokenApp from '~/vue_shared/access_tokens/components/fine_grained_tokens/generate_token_app.vue';
+import GenerateTokenApp from '~/personal_access_tokens/components/create/generate_token_app.vue';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 
 describe('Generate Token app', () => {

@@ -208,6 +208,14 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::QueueManager,
       end
     end
 
+    context 'when concurrency_limit_current_limit_from_redis FF is disabled' do
+      before do
+        stub_feature_flags(concurrency_limit_current_limit_from_redis: false)
+      end
+
+      it_behaves_like 'resumes jobs respecting concurrency limit'
+    end
+
     context 'when worker limit is 0' do
       before do
         worker_class.concurrency_limit -> { 0 }
@@ -224,24 +232,6 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::QueueManager,
         end.exactly(3).times
 
         service.resume_processing!
-      end
-    end
-
-    context 'when concurrency_limit_eager_resume_processing FF is disabled' do
-      before do
-        stub_feature_flags(concurrency_limit_eager_resume_processing: false)
-      end
-
-      it 'resumes processing once' do
-        expect_next_instance_of(Gitlab::ExclusiveLease) do |el|
-          expect(el).to receive(:try_obtain).and_call_original
-        end
-        expect(worker_class).to receive(:bulk_perform_async).once.and_call_original
-
-        resumed = service.resume_processing!
-
-        expect(resumed).to eq(2)
-        expect(service.queue_size).to eq(1)
       end
     end
   end

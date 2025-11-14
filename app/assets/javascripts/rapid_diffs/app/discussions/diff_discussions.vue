@@ -16,12 +16,9 @@ export default {
   },
   methods: {
     ...mapActions(useDiffDiscussions, [
-      'addNote',
-      'updateNote',
-      'deleteNote',
+      'saveNote',
       'expandDiscussionReplies',
       'toggleDiscussionReplies',
-      'requestLastNoteEditing',
     ]),
   },
 };
@@ -37,12 +34,9 @@ export default {
       <ul class="notes">
         <noteable-discussion
           :discussion="discussion"
-          :request-last-note-editing="requestLastNoteEditing"
+          :save-note="saveNote"
           @showReplyForm="expandDiscussionReplies(discussion)"
           @toggleDiscussionReplies="toggleDiscussionReplies(discussion)"
-          @replyAdded="addNote"
-          @noteUpdated="updateNote"
-          @noteDeleted="deleteNote"
         />
       </ul>
     </div>

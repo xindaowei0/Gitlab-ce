@@ -30,15 +30,6 @@ describe('DiffDiscussions', () => {
     ).toStrictEqual([discussion1, discussion2]);
   });
 
-  it('provides data', () => {
-    const discussion = { id: '1' };
-    createComponent({ discussions: [discussion] });
-    const props = wrapper.findComponent(NoteableDiscussion).props();
-    props.requestLastNoteEditing();
-    expect(props.discussion).toBe(discussion);
-    expect(useDiffDiscussions().requestLastNoteEditing).toHaveBeenCalled();
-  });
-
   it('expands replies on showReplyForm', () => {
     const discussion = { id: '1' };
     createComponent({ discussions: [discussion] });
@@ -51,26 +42,5 @@ describe('DiffDiscussions', () => {
     createComponent({ discussions: [discussion] });
     wrapper.findComponent(NoteableDiscussion).vm.$emit('toggleDiscussionReplies');
     expect(useDiffDiscussions().toggleDiscussionReplies).toHaveBeenCalledWith(discussion);
-  });
-
-  it('handles replyAdded event', () => {
-    const note = { id: '1' };
-    createComponent({ discussions: [{ id: '1' }] });
-    wrapper.findComponent(NoteableDiscussion).vm.$emit('replyAdded', note);
-    expect(useDiffDiscussions().addNote).toHaveBeenCalledWith(note);
-  });
-
-  it('handles noteUpdated event', () => {
-    const note = { id: '1' };
-    createComponent({ discussions: [{ id: '1' }] });
-    wrapper.findComponent(NoteableDiscussion).vm.$emit('noteUpdated', note);
-    expect(useDiffDiscussions().updateNote).toHaveBeenCalledWith(note);
-  });
-
-  it('handles noteDeleted event', () => {
-    const note = { id: '1' };
-    createComponent({ discussions: [{ id: '1' }] });
-    wrapper.findComponent(NoteableDiscussion).vm.$emit('noteDeleted', note);
-    expect(useDiffDiscussions().deleteNote).toHaveBeenCalledWith(note);
   });
 });

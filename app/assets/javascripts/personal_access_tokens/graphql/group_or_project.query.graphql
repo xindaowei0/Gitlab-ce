@@ -1,0 +1,12 @@
+query groupOrProject($fullPath: ID!) {
+  group(fullPath: $fullPath) {
+    id
+    fullName
+    projectsCount
+    descendantGroupsCount
+  }
+  project(fullPath: $fullPath) {
+    id
+    nameWithNamespace
+  }
+}
