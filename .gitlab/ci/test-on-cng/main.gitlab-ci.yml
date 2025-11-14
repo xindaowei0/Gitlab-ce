@@ -192,6 +192,16 @@ e2e-test-report:
   variables:
     ALLURE_REPORT_RESULTS_GLOB: "qa/tmp/allure-results"
 
+process-frontend-coverage:
+  extends:
+    - .process-frontend-coverage
+
+export-frontend-coverage:
+  extends:
+    - .export-frontend-coverage
+  needs:
+    - process-frontend-coverage
+
 notify-slack:
   extends:
     - .notify-slack

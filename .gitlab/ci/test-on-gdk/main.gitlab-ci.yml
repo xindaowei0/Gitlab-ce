@@ -96,6 +96,17 @@ gdk-instance:
     - when: manual  # Make this job manual as is covered against CNG
       allow_failure: true
 
+# TEMPORARY: Test E2E frontend coverage collection
+gdk-instance-test-coverage:
+  extends:
+    - .gdk-qa-base
+  variables:
+    QA_SCENARIO: Test::Instance::Smoke
+    BABEL_ENV: istanbul
+  parallel: 2
+  rules:
+    - when: on_success
+
 # Run E2E tests with Project Studio UI
 gdk-instance-project-studio:
   extends: gdk-instance
@@ -150,6 +161,16 @@ export-code-paths-mapping:
 export-frontend-code-paths-mapping:
   extends:
     - .export-frontend-code-paths-mapping
+
+process-frontend-coverage:
+  extends:
+    - .process-frontend-coverage
+
+export-frontend-coverage:
+  extends:
+    - .export-frontend-coverage
+  needs:
+    - process-frontend-coverage
 
 notify-slack:
   extends:

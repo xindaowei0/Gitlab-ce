@@ -30,11 +30,7 @@ module Gitlab
             def expand_wildcard_paths(location)
               return location unless location[:local].include?('*')
 
-              paths = context.project.repository.search_files_by_wildcard_path(location[:local], context.sha)
-
-              paths.filter_map do |path|
-                next if context.expandset.any? { |f| f.location == path && f.class.name.demodulize == 'Local' }
-
+              context.project.repository.search_files_by_wildcard_path(location[:local], context.sha).map do |path|
                 location.merge(local: path)
               end
             end

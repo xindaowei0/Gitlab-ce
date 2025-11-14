@@ -131,6 +131,65 @@ stages:
   rules:
     - if: '$BABEL_ENV == "istanbul"'
 
+.process-frontend-coverage:
+  extends:
+    - .qa-install
+    - .yarn-cache
+  stage: report
+  when: always
+  needs:
+    - pipeline: $PARENT_PIPELINE_ID
+      job: coverage-frontend
+      artifacts: true
+  before_script:
+    - cd $CI_PROJECT_DIR
+    - source scripts/utils.sh
+    - yarn_install_script
+  script:
+    - echo "Processing E2E Istanbul coverage..."
+    - node scripts/frontend/merge_e2e_coverage.js
+    - echo "Merging Jest + E2E coverage..."
+    - node scripts/frontend/merge_coverage_frontend.js
+  artifacts:
+    paths:
+      - coverage-frontend/
+      - coverage-e2e-frontend/
+      - jest-reports/
+      - jest-test-mapping/
+    expire_in: 31d
+    when: always
+  rules:
+    - if: '$BABEL_ENV == "istanbul"'
+
+.export-frontend-coverage:
+  extends:
+    - .qa-install
+    - .ruby-cache
+  stage: report
+  variables:
+    CLICKHOUSE_URL: $GLCI_CLICKHOUSE_METRICS_URL
+    CLICKHOUSE_DATABASE: $GLCI_CLICKHOUSE_TEST_COVERAGE_DB
+    CLICKHOUSE_USERNAME: $GLCI_CLICKHOUSE_METRICS_USERNAME
+  before_script:
+    - cd $CI_PROJECT_DIR
+    - eval "bundle install ${BUNDLE_INSTALL_FLAGS}"
+  script:
+    - |
+      if [ -n "${GLCI_CLICKHOUSE_METRICS_URL}" ] && [ -n "${GLCI_CLICKHOUSE_TEST_COVERAGE_DB}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_USERNAME}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_PASSWORD}" ]; then
+        echo "Exporting merged Jest + E2E coverage to ClickHouse..."
+        bundle exec test-coverage \
+          --test-reports 'jest-reports/**/*.json' \
+          --coverage-report 'coverage-frontend/lcov.info' \
+          --test-map 'jest-test-mapping/jest-source-to-test.json' \
+          --clickhouse-url "${CLICKHOUSE_URL}" \
+          --clickhouse-database "${CLICKHOUSE_DATABASE}" \
+          --clickhouse-username "${CLICKHOUSE_USERNAME}" || echo -e "\e[31mMerged frontend coverage export failed\e[0m"
+      else
+        echo "Skipping merged frontend coverage export: ClickHouse credentials not configured"
+      fi
+  rules:
+    - if: '$BABEL_ENV == "istanbul"'
+
 .notify-slack:
   extends:
     - .post-to-slack

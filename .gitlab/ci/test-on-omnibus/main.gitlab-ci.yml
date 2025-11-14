@@ -536,6 +536,16 @@ e2e-test-report:
   variables:
     ALLURE_RESULTS_GLOB: "gitlab-qa-run-*/**/allure-results"
 
+process-frontend-coverage:
+  extends:
+    - .process-frontend-coverage
+
+export-frontend-coverage:
+  extends:
+    - .export-frontend-coverage
+  needs:
+    - process-frontend-coverage
+
 upload-test-runtime-data:
   extends:
     - .upload-test-runtime-data

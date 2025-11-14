@@ -184,6 +184,8 @@ e2e:test-on-gdk:
     PIPELINE_NAME: E2E GDK
     DYNAMIC_PIPELINE_YML: ${CI_PROJECT_DIR}/qa/tmp/test-on-gdk-pipeline.yml
     GDK_IMAGE: "${CI_REGISTRY_IMAGE}/gitlab-qa-gdk:${CI_COMMIT_SHA}"
+    # TEMPORARY: Enable Istanbul coverage for testing
+    BABEL_ENV: "istanbul"
 
 e2e:test-on-cng:
   extends:

@@ -1,0 +1,64 @@
+# Coverage export jobs for both RSpec and Jest test suites
+
+.coverage-export-base:
+  extends:
+    - .default-retry
+    - .ruby-cache
+  stage: post-test
+  before_script:
+    - !reference [.default-utils-before_script, before_script]
+    - eval "bundle install ${BUNDLE_INSTALL_FLAGS}"
+  variables:
+    CLICKHOUSE_URL: $GLCI_CLICKHOUSE_METRICS_URL
+    CLICKHOUSE_DATABASE: $GLCI_CLICKHOUSE_TEST_COVERAGE_DB
+    CLICKHOUSE_USERNAME: $GLCI_CLICKHOUSE_METRICS_USERNAME
+    CLICKHOUSE_PASSWORD: $GLCI_CLICKHOUSE_METRICS_PASSWORD
+
+test-coverage:export-rspec:
+  extends:
+    - .coverage-export-base
+    - .rails:rules:coverage-export
+  needs:
+    - job: rspec:coverage
+      artifacts: true
+    - job: update-tests-metadata
+      artifacts: true
+  script:
+    - |
+      if [ -n "${GLCI_CLICKHOUSE_METRICS_URL}" ] && [ -n "${GLCI_CLICKHOUSE_TEST_COVERAGE_DB}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_USERNAME}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_PASSWORD}" ]; then
+        echo "Exporting RSpec coverage to ClickHouse..."
+        bundle exec test-coverage \
+          --rspec-reports 'rspec/rspec-*.json' \
+          --coverage-report 'coverage/lcov/gitlab.lcov' \
+          --test-map 'crystalball/packed-mapping.json.gz' || echo -e "\e[31mRSpec coverage export failed\e[0m"
+      else
+        echo "Skipping RSpec coverage export: ClickHouse credentials not configured"
+      fi
+
+test-coverage:export-jest:
+  extends:
+    - .coverage-export-base
+    - .rails:rules:coverage-export
+  needs:
+    - job: coverage-frontend
+      artifacts: true
+  script:
+    - |
+      if [ "$BABEL_ENV" == "istanbul" ]; then
+        echo "Skipping Jest-only coverage export because E2E tests with Istanbul are running."
+        echo "Merged Jest + E2E coverage will be exported from the child pipeline instead."
+        exit 0
+      fi
+    - |
+      if [ -n "${GLCI_CLICKHOUSE_METRICS_URL}" ] && [ -n "${GLCI_CLICKHOUSE_TEST_COVERAGE_DB}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_USERNAME}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_PASSWORD}" ]; then
+        echo "Exporting Jest coverage to ClickHouse..."
+        bundle exec test-coverage \
+          --test-reports 'jest-reports/**/*.json' \
+          --coverage-report 'coverage-frontend/lcov.info' \
+          --test-map 'jest-test-mapping/jest-source-to-test.json' \
+          --clickhouse-url "${CLICKHOUSE_URL}" \
+          --clickhouse-database "${CLICKHOUSE_DATABASE}" \
+          --clickhouse-username "${CLICKHOUSE_USERNAME}" || echo -e "\e[31mJest coverage export failed\e[0m"
+      else
+        echo "Skipping Jest coverage export: ClickHouse credentials not configured"
+      fi

@@ -89,7 +89,8 @@ module Gitlab
       strong_memoize_attr :user_mapping_enabled?
 
       def map_to_personal_namespace_owner?
-        project.root_ancestor.user_namespace?
+        project.root_ancestor.user_namespace? &&
+          project.import_data.user_mapping_to_personal_namespace_owner_enabled?
       end
       strong_memoize_attr :map_to_personal_namespace_owner?
     end
