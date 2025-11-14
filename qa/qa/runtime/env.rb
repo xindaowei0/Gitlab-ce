@@ -101,7 +101,7 @@ module QA
       end
 
       def istanbul_coverage_enabled?
-        ENV['GLCI_E2E_FRONTEND_COVERAGE_TRACKING'] == 'true'
+        ENV['BABEL_ENV'] == 'istanbul'
       end
 
       def selective_execution_improved_enabled?
@@ -713,7 +713,7 @@ module QA
       #
       # @return [Boolean]
       def project_studio_enabled?
-        enabled?(ENV["QA_PROJECT_STUDIO"], default: true)
+        enabled?(ENV["QA_PROJECT_STUDIO"], default: false)
       end
 
       private

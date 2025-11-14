@@ -2133,9 +2133,6 @@ msgstr ""
 msgid "404|Application cannot get access to a branch or commit in your repository. It might have been moved"
 msgstr ""
 
-msgid "404|Expired link"
-msgstr ""
-
 msgid "404|Make sure the address is correct and the page has not moved."
 msgstr ""
 
@@ -2143,12 +2140,6 @@ msgid "404|Not found"
 msgstr ""
 
 msgid "404|Please contact your GitLab administrator if you think this is a mistake."
-msgstr ""
-
-msgid "404|This link is no longer valid."
-msgstr ""
-
-msgid "404|Use a direct link to the item to unsubscribe."
 msgstr ""
 
 msgid "409|409: There was a conflict with your request"
@@ -2502,9 +2493,6 @@ msgstr ""
 msgid "AICatalog|Agent deleted."
 msgstr ""
 
-msgid "AICatalog|Agent disabled in this project."
-msgstr ""
-
 msgid "AICatalog|Agent does not exist"
 msgstr ""
 
@@ -2536,9 +2524,6 @@ msgid "AICatalog|Are you sure you want to delete agent %{name}?"
 msgstr ""
 
 msgid "AICatalog|Are you sure you want to delete flow %{name}?"
-msgstr ""
-
-msgid "AICatalog|Are you sure you want to disable agent %{name}? The agent and any associated flows and triggers will no longer work in this project."
 msgstr ""
 
 msgid "AICatalog|Are you sure you want to remove agent %{name}?"
@@ -2652,9 +2637,6 @@ msgstr ""
 msgid "AICatalog|Description is required."
 msgstr ""
 
-msgid "AICatalog|Disable agent"
-msgstr ""
-
 msgid "AICatalog|Display name"
 msgstr ""
 
@@ -2701,9 +2683,6 @@ msgid "AICatalog|Failed to delete agent. %{error}"
 msgstr ""
 
 msgid "AICatalog|Failed to delete flow. %{error}"
-msgstr ""
-
-msgid "AICatalog|Failed to disable agent. %{error}"
 msgstr ""
 
 msgid "AICatalog|Failed to load group flows"
@@ -20047,9 +20026,6 @@ msgstr ""
 msgid "Create a new repository"
 msgstr ""
 
-msgid "Create a new wiki page using this template"
-msgstr ""
-
 msgid "Create a personal access token on your account to pull or push via %{protocol}."
 msgstr ""
 
@@ -20090,9 +20066,6 @@ msgid "Create epic"
 msgstr ""
 
 msgid "Create from"
-msgstr ""
-
-msgid "Create from template"
 msgstr ""
 
 msgid "Create group"
@@ -25210,7 +25183,7 @@ msgstr ""
 msgid "DuoChat|AI features are now available"
 msgstr ""
 
-msgid "DuoChat|Agentic mode (Beta)"
+msgid "DuoChat|Agentic mode"
 msgstr ""
 
 msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
@@ -28252,9 +28225,6 @@ msgid "Failed to load labels. Please try again."
 msgstr ""
 
 msgid "Failed to load milestones. Please try again."
-msgstr ""
-
-msgid "Failed to load more commits. Please try to reload the page"
 msgstr ""
 
 msgid "Failed to load projects"
@@ -33185,9 +33155,6 @@ msgstr ""
 msgid "Groups|Checking group URL availability…"
 msgstr ""
 
-msgid "Groups|Copy group ID: %{id}"
-msgstr ""
-
 msgid "Groups|Create and add README"
 msgstr ""
 
@@ -33201,9 +33168,6 @@ msgid "Groups|Enter a path for your group."
 msgstr ""
 
 msgid "Groups|Group ID"
-msgstr ""
-
-msgid "Groups|Group ID copied to clipboard."
 msgstr ""
 
 msgid "Groups|Group README"
@@ -34367,9 +34331,6 @@ msgstr ""
 msgid "If this was a mistake, you can retain the project before %{deletion_date}: %{retention_url}"
 msgstr ""
 
-msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{linkStart}More info%{linkEnd}"
-msgstr ""
-
 msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{more_info_link}"
 msgstr ""
 
@@ -34614,9 +34575,6 @@ msgstr ""
 msgid "ImportButtons|Connect repositories from"
 msgstr ""
 
-msgid "ImportButtons|Connect repositories from GitHub"
-msgstr ""
-
 msgid "ImportHistory|%{groupName} import history"
 msgstr ""
 
@@ -34702,6 +34660,9 @@ msgid "ImportProjects|To import collaborators, or if your project has Git LFS fi
 msgstr ""
 
 msgid "ImportProjects|Update of imported projects with realtime changes failed"
+msgstr ""
+
+msgid "ImportProjects|When you import to a personal namespace, all contributions are assigned to a single non-functional user and they cannot be reassigned. To map contributions to real users, import to a group instead."
 msgstr ""
 
 msgid "ImportProjects|When you import to a personal namespace, all contributions are assigned to the personal namespace owner and they cannot be reassigned. To map contributions to real users, import to a group instead."
@@ -50015,6 +49976,9 @@ msgstr ""
 msgid "Preferences|Enable default text editor"
 msgstr ""
 
+msgid "Preferences|Enable exact code search"
+msgstr ""
+
 msgid "Preferences|Enable extension marketplace"
 msgstr ""
 
@@ -50028,6 +49992,9 @@ msgid "Preferences|Enable integrated code intelligence on code views"
 msgstr ""
 
 msgid "Preferences|Enable keyboard shortcuts"
+msgstr ""
+
+msgid "Preferences|Exact code search"
 msgstr ""
 
 msgid "Preferences|Failed to save preferences."
@@ -50127,6 +50094,9 @@ msgid "Preferences|Type in plain text, using Markdown."
 msgstr ""
 
 msgid "Preferences|Type in rich text, as you see it."
+msgstr ""
+
+msgid "Preferences|Use exact code search instead of advanced search to search for code in GitLab."
 msgstr ""
 
 msgid "Preferences|Use relative times"
@@ -51561,9 +51531,6 @@ msgid "ProjectFileTree|Show more"
 msgstr ""
 
 msgid "ProjectImportByURL|Check connection"
-msgstr ""
-
-msgid "ProjectImportByURL|Connection failed"
 msgstr ""
 
 msgid "ProjectImportByURL|Connection failed: %{error}"
@@ -53029,16 +52996,10 @@ msgstr ""
 msgid "Projects|An error occurred unarchiving the project. Please refresh the page to try again."
 msgstr ""
 
-msgid "Projects|Copy project ID: %{id}"
-msgstr ""
-
 msgid "Projects|Delete %{nameWithNamespace}"
 msgstr ""
 
 msgid "Projects|No projects found."
-msgstr ""
-
-msgid "Projects|Project ID copied to clipboard."
 msgstr ""
 
 msgid "Projects|Projects that are archived or pending deletion will appear here."
@@ -59288,9 +59249,6 @@ msgstr ""
 msgid "SecurityConfiguration|Available with Ultimate"
 msgstr ""
 
-msgid "SecurityConfiguration|Available with Ultimate. Enabled by default for all public projects."
-msgstr ""
-
 msgid "SecurityConfiguration|Configuration guide"
 msgstr ""
 
@@ -61425,16 +61383,13 @@ msgstr ""
 msgid "SecurityReports|%{supStart}*%{supEnd}Base score (associated with severity level) + EPSS modifier + KEV modifier"
 msgstr ""
 
-msgid "SecurityReports|%{supStart}§%{supEnd}Diversity factor = 0.4"
-msgstr ""
-
 msgid "SecurityReports|%{supStart}†%{supEnd}Sum of vulnerability ages in months * 0.005"
 msgstr ""
 
 msgid "SecurityReports|%{supStart}‡%{supEnd}Diminishing factor = 1.0 / √(vulnerability count)"
 msgstr ""
 
-msgid "SecurityReports|(Sum of open vulnerability scores%{supStart}*%{supEnd} + Age penalty%{supStart}†%{supEnd}) * Diminishing factor%{supStart}‡%{supEnd} * Diversity factor%{supStart}§%{supEnd}"
+msgid "SecurityReports|(Sum of open vulnerability scores%{supStart}*%{supEnd} + Age penalty%{supStart}†%{supEnd}) * Diminishing factor%{supStart}‡%{supEnd}"
 msgstr ""
 
 msgid "SecurityReports|1 vulnerability attached to %{nrIssues} issues"
@@ -71032,6 +70987,9 @@ msgstr ""
 msgid "UsageBilling|An error occurred while fetching data"
 msgstr ""
 
+msgid "UsageBilling|Billing period:"
+msgstr ""
+
 msgid "UsageBilling|Credit amount"
 msgstr ""
 
@@ -71101,14 +71059,14 @@ msgstr ""
 msgid "UsageBilling|Unlock more discounts for your GitLab usage. Pool GitLab Credits across your namespace for flexibility and predictable monthly costs. %{linkStart}GitLab Credit pricing%{linkEnd}."
 msgstr ""
 
-msgid "UsageBilling|Usage period:"
+msgid "UsageBilling|Used in this billing period"
 msgstr ""
 
-msgid "UsageBilling|Used this month"
+msgid "UsageBilling|Used this billing period"
 msgstr ""
 
-msgid "UsageBilling|Used this month, resets in %{days} day"
-msgid_plural "UsageBilling|Used this month, resets in %{days} days"
+msgid "UsageBilling|Used this billing period, resets in %{days} day"
+msgid_plural "UsageBilling|Used this billing period, resets in %{days} days"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -73997,13 +73955,7 @@ msgstr ""
 msgid "Vulnerability|Detection method"
 msgstr ""
 
-msgid "Vulnerability|Dismiss False Positive Flag"
-msgstr ""
-
-msgid "Vulnerability|Dismiss as False Positive"
-msgstr ""
-
-msgid "Vulnerability|Dismiss false positive flag for this vulnerability?"
+msgid "Vulnerability|Dismissed as false positive detected by Duo AI"
 msgstr ""
 
 msgid "Vulnerability|Duo Generating Fix"
@@ -74034,9 +73986,6 @@ msgid "Vulnerability|External Security Report"
 msgstr ""
 
 msgid "Vulnerability|False positive detected"
-msgstr ""
-
-msgid "Vulnerability|False positive flag dismissed successfully."
 msgstr ""
 
 msgid "Vulnerability|File:"
@@ -75121,12 +75070,6 @@ msgid "Wiki|Could not access the Wiki Repository at this time."
 msgstr ""
 
 msgid "Wiki|Create a new page under \"%{page_title}\""
-msgstr ""
-
-msgid "Wiki|Create a new wiki page using this template"
-msgstr ""
-
-msgid "Wiki|Create from template"
 msgstr ""
 
 msgid "Wiki|Edit custom sidebar"
