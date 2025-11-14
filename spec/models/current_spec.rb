@@ -109,18 +109,20 @@ RSpec.describe Current, feature_category: :organization do
     end
   end
 
-  describe '.cells_claims_leases?' do
-    subject(:cells_claims_leases?) { described_class.cells_claims_leases? }
+  describe '.cells_claims_leases_for?' do
+    let(:model_name) { 'Organizations::Organization' }
+
+    subject(:cells_claims_leases_for?) { described_class.cells_claims_leases_for?(model_name) }
 
     context 'when value is already set' do
       before do
-        described_class.cells_claims_leases = true
+        described_class.cells_claims_leases = { model_name => true }
       end
 
       it 'returns the cached value without re-evaluating flags' do
         expect(Gitlab.config.cell).not_to receive(:enabled)
         expect(Feature).not_to receive(:enabled)
-        expect(cells_claims_leases?).to be(true)
+        expect(cells_claims_leases_for?).to be(true)
       end
     end
 
@@ -128,23 +130,28 @@ RSpec.describe Current, feature_category: :organization do
       before do
         allow(Gitlab.config.cell).to receive(:enabled).and_return(cell_enabled)
         stub_feature_flags(cells_unique_claims: feature_enabled)
+        stub_feature_flags(cells_unique_claims_organization: enabled_for_model)
       end
 
-      where(:cell_enabled, :feature_enabled, :expected_result) do
+      where(:cell_enabled, :feature_enabled, :enabled_for_model, :expected_result) do
         [
-          [true,  true,  true],
-          [true,  false, false],
-          [false, true,  false],
-          [false, false, false]
+          [true,  true,  true,  true],
+          [true,  true,  false, false],
+          [true,  false, true,  false],
+          [true,  false, false, false],
+          [false, true,  true,  false],
+          [false, true,  false, false],
+          [false, false, true,  false],
+          [false, false, false, false]
         ]
       end
 
       with_them do
         it 'returns expected result and memoizes the value' do
-          expect(cells_claims_leases?).to eq(expected_result)
+          expect(cells_claims_leases_for?).to eq(expected_result)
           expect(Gitlab.config.cell).not_to receive(:enabled)
           expect(Feature).not_to receive(:enabled?)
-          expect(described_class.cells_claims_leases?).to eq(expected_result)
+          expect(described_class.cells_claims_leases_for?(model_name)).to eq(expected_result)
         end
       end
     end

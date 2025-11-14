@@ -31,10 +31,16 @@ RSpec.shared_context 'with claiming tools' do
 
   before do
     stub_config_cell(enabled: true)
-    allow(Current).to receive(:cells_claims_leases?).and_return(true)
+    stub_feature_flags(cells_unique_claims: true)
 
     allow(GRPC::Core::TimeConsts).to receive(:from_relative_time)
       .and_return(deadline)
+
+    Current.reset # Need to reset from other before hooks
+  end
+
+  after do
+    Current.reset # Avoid affecting other tests
   end
 
   def expect_begin_update(type, success: true)

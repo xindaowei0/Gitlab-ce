@@ -1,0 +1,10 @@
+---
+name: cells_unique_claims_organization
+description:
+feature_issue_url: https://gitlab.com/gitlab-com/gl-infra/tenant-scale/cells-infrastructure/team/-/issues/365
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/212433
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/580489
+milestone: '18.6'
+group: group::cells infrastructure
+type: beta
+default_enabled: false

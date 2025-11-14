@@ -3,31 +3,30 @@
 require 'spec_helper'
 
 RSpec.describe Cells::TransactionRecord, feature_category: :cell do
-  let(:connection) { ApplicationRecord.connection }
+  let(:model) { Class.new(ActiveRecord::Base) }
+  let(:connection) { model.connection }
   let(:transaction) do
     instance_double(ActiveRecord::ConnectionAdapters::NullTransaction, add_record: nil)
   end
 
-  let(:current_transaction) { transaction }
-
   before do
-    allow(connection).to receive(:current_transaction).and_return(current_transaction)
+    allow(connection).to receive(:current_transaction).and_return(transaction)
     allow(GRPC::Core::TimeConsts).to receive(:from_relative_time).and_return("fake-deadline")
   end
 
-  describe ".current_transaction" do
-    subject(:transaction_record) { described_class.current_transaction(connection) }
+  describe ".current_for" do
+    subject(:transaction_record) { described_class.current_for(model) }
 
     before do
       transaction.extend(Cells::TransactionRecord::TransactionExtension)
 
-      allow(Current).to receive(:cells_claims_leases?).and_return(true)
+      allow(Current).to receive(:cells_claims_leases_for?).and_return(true)
       allow(transaction).to receive(:closed?).and_return(false)
     end
 
     context "when Current.cells_claims_leases? is false" do
       before do
-        allow(Current).to receive(:cells_claims_leases?).and_return(false)
+        allow(Current).to receive(:cells_claims_leases_for?).and_return(false)
       end
 
       it { is_expected.to be_nil }

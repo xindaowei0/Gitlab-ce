@@ -57,8 +57,8 @@ RSpec.describe Cells::Claimable, feature_category: :cell do
     let(:transaction_record) { instance_double(Cells::TransactionRecord) }
 
     before do
-      allow(Cells::TransactionRecord).to receive(:current_transaction)
-        .with(instance.connection)
+      allow(Cells::TransactionRecord).to receive(:current_for)
+        .with(instance_of(instance.class))
         .and_return(transaction_record)
     end
 
@@ -137,7 +137,7 @@ RSpec.describe Cells::Claimable, feature_category: :cell do
 
       context 'when transaction record does not exist' do
         before do
-          allow(Cells::TransactionRecord).to receive(:current_transaction).and_return(nil)
+          allow(Cells::TransactionRecord).to receive(:current_for).and_return(nil)
         end
 
         it 'does not process claims' do

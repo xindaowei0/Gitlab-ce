@@ -35,8 +35,10 @@ module Cells
     # in `cells_current_transaction_record`. Each transaction object is unique,
     # and Rails manages their lifecycle, so explicit cleanup isn't required.
     # Nested transactions aren't supported or expected in this design.
-    def self.current_transaction(connection)
-      return unless Current.cells_claims_leases?
+    def self.current_for(record)
+      return unless Current.cells_claims_leases_for?(record.class.name)
+
+      connection = record.connection
 
       # The Cells::OutstandingLease requires a transaction to be open
       # to ensure that the lease is only created if the transaction

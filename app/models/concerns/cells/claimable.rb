@@ -39,7 +39,7 @@ module Cells
     private
 
     def cells_claims_save_changes
-      transaction_record = ::Cells::TransactionRecord.current_transaction(connection)
+      transaction_record = ::Cells::TransactionRecord.current_for(self)
       return unless transaction_record
 
       self.class.cells_claims_attributes.each do |attribute, config|
@@ -60,7 +60,7 @@ module Cells
     end
 
     def cells_claims_destroy_changes
-      transaction_record = ::Cells::TransactionRecord.current_transaction(connection)
+      transaction_record = ::Cells::TransactionRecord.current_for(self)
       return unless transaction_record
 
       self.class.cells_claims_attributes.each do |attribute, config|
