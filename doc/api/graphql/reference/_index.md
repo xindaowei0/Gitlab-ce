@@ -23853,6 +23853,21 @@ Warning object for a connected Agent.
 | ---- | ---- | ----------- |
 | <a id="agentwarningversion"></a>`version` | [`AgentVersionWarning`](#agentversionwarning) | Agent warning related to the version. |
 
+### `AgenticChatMetrics`
+
+Agentic Chat metrics for a user. Requires ClickHouse. Premium and Ultimate with GitLab Duo Enterprise only.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="agenticchatmetricsagentplatformsessioncreatedeventcount"></a>`agentPlatformSessionCreatedEventCount` | [`Int`](#int) | Total count of `agent_platform_session_created` event. |
+| <a id="agenticchatmetricsagentplatformsessiondroppedeventcount"></a>`agentPlatformSessionDroppedEventCount` | [`Int`](#int) | Total count of `agent_platform_session_dropped` event. |
+| <a id="agenticchatmetricsagentplatformsessionfinishedeventcount"></a>`agentPlatformSessionFinishedEventCount` | [`Int`](#int) | Total count of `agent_platform_session_finished` event. |
+| <a id="agenticchatmetricsagentplatformsessionresumedeventcount"></a>`agentPlatformSessionResumedEventCount` | [`Int`](#int) | Total count of `agent_platform_session_resumed` event. |
+| <a id="agenticchatmetricsagentplatformsessionstartedeventcount"></a>`agentPlatformSessionStartedEventCount` | [`Int`](#int) | Total count of `agent_platform_session_started` event. |
+| <a id="agenticchatmetricsagentplatformsessionstoppedeventcount"></a>`agentPlatformSessionStoppedEventCount` | [`Int`](#int) | Total count of `agent_platform_session_stopped` event. |
+
 ### `AggregationStatus`
 
 #### Fields
@@ -24422,8 +24437,14 @@ Pre-aggregated per-user metrics for GitLab Code Suggestions and GitLab Duo Chat.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="aiusermetricscodesuggestionsacceptedcount"></a>`codeSuggestionsAcceptedCount` | [`Int`](#int) | Total count of code suggestions accepted by the user. |
-| <a id="aiusermetricsduochatinteractionscount"></a>`duoChatInteractionsCount` | [`Int`](#int) | Number of user interactions with GitLab Duo Chat. |
+| <a id="aiusermetricsagenticchat"></a>`agenticChat` | [`AgenticChatMetrics`](#agenticchatmetrics) | Agentic Chat metrics for the user. |
+| <a id="aiusermetricschat"></a>`chat` | [`ChatMetrics`](#chatmetrics) | Chat metrics for the user. |
+| <a id="aiusermetricscodereview"></a>`codeReview` | [`codeReviewMetrics`](#codereviewmetrics) | Code Review metrics for the user. |
+| <a id="aiusermetricscodesuggestions"></a>`codeSuggestions` | [`CodeSuggestionsMetrics`](#codesuggestionsmetrics) | Code Suggestions metrics for the user. |
+| <a id="aiusermetricscodesuggestionsacceptedcount"></a>`codeSuggestionsAcceptedCount` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Deprecated** in GitLab 18.7. Use `codeSuggestions.codeSuggestionAcceptedInIdeEventCount` instead. |
+| <a id="aiusermetricsduochatinteractionscount"></a>`duoChatInteractionsCount` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Deprecated** in GitLab 18.7. Use `chat.requestDuoChatResponseEventCount` instead. |
+| <a id="aiusermetricstotaleventcount"></a>`totalEventCount` | [`Int`](#int) | Total count of all tracked events for the user. |
+| <a id="aiusermetricstroubleshootjob"></a>`troubleshootJob` | [`TroubleshootJobMetrics`](#troubleshootjobmetrics) | Troubleshoot Job metrics for the user. |
 | <a id="aiusermetricsuser"></a>`user` | [`AddOnUser!`](#addonuser) | User associated with metrics. |
 
 ### `AiXrayReport`
@@ -25845,6 +25866,16 @@ Check user's permission for the car.
 | ---- | ---- | ----------- |
 | <a id="carpermissionsdeletemergetraincar"></a>`deleteMergeTrainCar` | [`Boolean!`](#boolean) | If `true`, the user can perform `delete_merge_train_car` on this resource. |
 
+### `ChatMetrics`
+
+Chat metrics for a user. Requires ClickHouse. Premium and Ultimate with GitLab Duo Pro or GitLab Duo Enterprise.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="chatmetricsrequestduochatresponseeventcount"></a>`requestDuoChatResponseEventCount` | [`Int`](#int) | Total count of `request_duo_chat_response` event. |
+
 ### `CiApplicationSettings`
 
 #### Fields
@@ -27129,6 +27160,20 @@ Code Quality report for a pipeline.
 | <a id="codesuggestioneventtimestamp"></a>`timestamp` | [`Time!`](#time) | When the event happened. |
 | <a id="codesuggestioneventuniquetrackingid"></a>`uniqueTrackingId` | [`String`](#string) | Unique tracking number of sequence of events for one suggestion. |
 | <a id="codesuggestioneventuser"></a>`user` | [`UserCore!`](#usercore) | User associated with the event. |
+
+### `CodeSuggestionsMetrics`
+
+Code Suggestions metrics for a user. Requires ClickHouse. Premium and Ultimate with GitLab Duo Pro or GitLab Duo Enterprise.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="codesuggestionsmetricscodesuggestionacceptedinideeventcount"></a>`codeSuggestionAcceptedInIdeEventCount` | [`Int`](#int) | Total count of `code_suggestion_accepted_in_ide` event. |
+| <a id="codesuggestionsmetricscodesuggestiondirectaccesstokenrefresheventcount"></a>`codeSuggestionDirectAccessTokenRefreshEventCount` | [`Int`](#int) | Total count of `code_suggestion_direct_access_token_refresh` event. |
+| <a id="codesuggestionsmetricscodesuggestionrejectedinideeventcount"></a>`codeSuggestionRejectedInIdeEventCount` | [`Int`](#int) | Total count of `code_suggestion_rejected_in_ide` event. |
+| <a id="codesuggestionsmetricscodesuggestionshowninideeventcount"></a>`codeSuggestionShownInIdeEventCount` | [`Int`](#int) | Total count of `code_suggestion_shown_in_ide` event. |
+| <a id="codesuggestionsmetricscodesuggestionsrequestedeventcount"></a>`codeSuggestionsRequestedEventCount` | [`Int`](#int) | Total count of `code_suggestions_requested` event. |
 
 ### `CodequalityReportsComparer`
 
@@ -45381,6 +45426,16 @@ Represents a directory.
 | <a id="treeentrytype"></a>`type` | [`EntryType!`](#entrytype) | Type of tree entry. |
 | <a id="treeentrywebpath"></a>`webPath` | [`String`](#string) | Web path for the tree entry (directory). |
 | <a id="treeentryweburl"></a>`webUrl` | [`String`](#string) | Web URL for the tree entry (directory). |
+
+### `TroubleshootJobMetrics`
+
+Troubleshoot job metrics for a user. Requires ClickHouse. Premium and Ultimate with GitLab Duo Enterprise only.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="troubleshootjobmetricstroubleshootjobeventcount"></a>`troubleshootJobEventCount` | [`Int`](#int) | Total count of `troubleshoot_job` event. |
 
 ### `UnprotectAccessLevel`
 

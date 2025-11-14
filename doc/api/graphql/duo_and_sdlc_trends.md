@@ -179,29 +179,113 @@ To see which events are being tracked, you can examine the events declared in th
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/483049) in GitLab 17.6.
+- Nested metric types for Duo Code Suggestions, Chat, Code Review, and Agentic Chat [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210409) in GitLab 18.6.
 
 {{< /history >}}
 
-The `AiUserMetrics` endpoint provides pre-aggregated per-user metrics for Code Suggestions and GitLab Duo Chat.
+The `AiUserMetrics` endpoint provides pre-aggregated per-user metrics for GitLab Duo features including Code Suggestions, Duo Chat, Code Review, and Agentic Chat.
 
-You can use this endpoint to list all Duo users and their usage frequency for Code Suggestions and Duo Chat.
+You can use this endpoint to list all Duo users and their usage frequency across different Duo features.
 
 Prerequisites:
 
 - You must have ClickHouse configured.
 
-For example, to retrieve the number of accepted Code Suggestions and interactions with Duo Chat for all users
-in the `gitlab-org` group:
+### Total event count
+
+The `totalEventCount` field returns the sum of all event count fields. You can use this field to get an aggregate count across all event types.
+
+For example, to retrieve the total count of Code Suggestions accepted, shown events, and other events that were not requested:
 
 ```graphql
 query {
   group(fullPath:"gitlab-org") {
     aiUserMetrics {
       nodes {
-        codeSuggestionsAcceptedCount
-        duoChatInteractionsCount
         user {
           username
+        }
+        codeSuggestions {
+          codeSuggestionAcceptedInIdeEventCount
+          codeSuggestionShownInIdeEventCount
+        }
+        totalEventCount
+      }
+    }
+  }
+}
+```
+
+The query returns the following output:
+
+```graphql
+{
+  "data": {
+    "group": {
+      "aiUserMetrics": {
+        "nodes": [
+          {
+            "user": {
+              "username": "USER_1"
+            },
+            "codeSuggestions": {
+              "codeSuggestionAcceptedInIdeEventCount": 10,
+              "codeSuggestionShownInIdeEventCount": 50
+            },
+            "totalEventCount": 65
+          },
+          {
+            "user": {
+              "username": "USER_2"
+            },
+            "codeSuggestions": {
+              "codeSuggestionAcceptedInIdeEventCount": 12,
+              "codeSuggestionShownInIdeEventCount": 60
+            },
+            "totalEventCount": 90
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+In this example, `totalEventCount` is the sum of `codeSuggestionAcceptedInIdeEventCount` and `codeSuggestionShownInIdeEventCount` for each user.
+
+### Nested metric types
+
+The `AiUserMetrics` endpoint provides detailed metrics through nested types for different Duo features:
+
+- `codeSuggestions`: Code Suggestions-specific metrics
+- `chat`: Duo Chat-specific metrics
+- `codeReview`: Code Review-specific metrics
+- `agenticChat`: Agentic Chat-specific metrics
+
+Each nested type exposes event count fields for all tracked events related to that feature. The available fields are dynamically generated based on the events tracked in the system.
+
+For example, to retrieve detailed Code Suggestions and Chat metrics:
+
+```graphql
+query {
+  group(fullPath:"gitlab-org") {
+    aiUserMetrics {
+      nodes {
+        user {
+          username
+        }
+        codeSuggestions {
+          codeSuggestionAcceptedInIdeEventCount
+          codeSuggestionShownInIdeEventCount
+        }
+        chat {
+          requestDuoChatResponseEventCount
+        }
+        codeReview {
+          requestReviewDuoCodeReviewOnMrByAuthorEventCount
+        }
+        agenticChat {
+          agentPlatformSessionStartedEventCount
         }
       }
     }
@@ -218,17 +302,39 @@ The query returns the following output:
       "aiUserMetrics": {
         "nodes": [
           {
-            "codeSuggestionsAcceptedCount": 10,
-            "duoChatInteractionsCount": 22,
             "user": {
               "username": "USER_1"
+            },
+            "codeSuggestions": {
+              "codeSuggestionAcceptedInIdeEventCount": 10,
+              "codeSuggestionShownInIdeEventCount": 50
+            },
+            "chat": {
+              "requestDuoChatResponseEventCount": 22
+            },
+            "codeReview": {
+              "requestReviewDuoCodeReviewOnMrByAuthorEventCount": 5
+            },
+            "agenticChat": {
+              "agentPlatformSessionStartedEventCount": 8
             }
           },
           {
-            "codeSuggestionsAcceptedCount": 12,
-            "duoChatInteractionsCount": 30,
             "user": {
               "username": "USER_2"
+            },
+            "codeSuggestions": {
+              "codeSuggestionAcceptedInIdeEventCount": 12,
+              "codeSuggestionShownInIdeEventCount": 60
+            },
+            "chat": {
+              "requestDuoChatResponseEventCount": 30
+            },
+            "codeReview": {
+              "requestReviewDuoCodeReviewOnMrByAuthorEventCount": 3
+            },
+            "agenticChat": {
+              "agentPlatformSessionStartedEventCount": 12
             }
           }
         ]
