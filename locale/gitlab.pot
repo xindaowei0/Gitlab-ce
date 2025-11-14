@@ -34703,9 +34703,6 @@ msgid_plural "Importing %d repositories"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Importing GitLab projects? Migrating GitLab projects when migrating groups by direct transfer is in Beta. %{link_start}Learn more.%{link_end}"
-msgstr ""
-
 msgid "Importing…"
 msgstr ""
 
@@ -38796,9 +38793,6 @@ msgid "Learn more about group-level project templates"
 msgstr ""
 
 msgid "Learn more about groups."
-msgstr ""
-
-msgid "Learn more about importing GitLab projects"
 msgstr ""
 
 msgid "Learn more about linking epics"
