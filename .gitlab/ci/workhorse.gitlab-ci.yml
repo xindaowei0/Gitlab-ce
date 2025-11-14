@@ -55,6 +55,7 @@ workhorse:test go:
     expire_in: 30 days
     paths:
       - workhorse/coverage.html
+      - workhorse/cover.out
       - log/gitaly-test.log
 
 workhorse:test no_gitaly_transactions:
@@ -86,3 +87,33 @@ workhorse:test race:
       - REDIS_VERSION: ["7.0", "6.2"]
   script:
     - make -C workhorse test-race
+
+workhorse-coverage:
+  extends:
+    - .workhorse-job-cache-pull
+    - .workhorse:rules:workhorse
+  image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}golang:${GO_VERSION}
+  stage: post-test
+  needs:
+    - job: workhorse:test go
+      artifacts: true
+      parallel:
+        matrix:
+          - GO_VERSION: "1.25"
+            REDIS_VERSION: "7.0"
+  variables:
+    GO_VERSION: "1.25"
+  script:
+    - echo "Installing gcov2lcov tool..."
+    - go install github.com/jandelgado/gcov2lcov@v1.1.1
+    - echo "Converting Go coverage to LCOV format..."
+    - $(go env GOPATH)/bin/gcov2lcov -infile=workhorse/cover.out -outfile=workhorse/coverage.lcov
+    - echo "Normalizing file paths with workhorse/ prefix..."
+    - sed -i 's|^SF:|SF:workhorse/|g' workhorse/coverage.lcov
+    - echo "Coverage conversion complete"
+    - head -20 workhorse/coverage.lcov
+  artifacts:
+    expire_in: 31d
+    paths:
+      - workhorse/coverage.lcov
+      - workhorse/coverage.html
