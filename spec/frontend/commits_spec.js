@@ -1,13 +1,14 @@
 import MockAdapter from 'axios-mock-adapter';
 import $ from 'jquery';
+import 'vendor/jquery.endless-scroll';
 import waitForPromises from 'helpers/wait_for_promises';
 import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 import CommitsList from '~/commits';
 import axios from '~/lib/utils/axios_utils';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import { sanitize } from '~/lib/dompurify';
+import Pager from '~/pager';
 
-jest.mock('~/infinite_scroller');
 jest.mock('~/lib/dompurify', () => ({
   sanitize: jest.fn().mockImplementation((html) => html),
 }));
@@ -30,19 +31,12 @@ describe('Commits List', () => {
       <form class="commits-search-form" action="/h5bp/html5-boilerplate/commits/main">
         <input id="commits-search">
       </form>
-      <div id="commits-list" class="js-infinite-scrolling-root">
-        <ol class="content_list">
-          <li>
-            Commit
-            <button class="js-toggle-button" data-commit-id="123">Toggle</button>
-            <div class="js-toggle-content" data-commit-id="123"></div>
-          </li>
-        </ol>
-        <div class="js-infinite-scrolling-page-end">
-          <div class="js-infinite-scrolling-loading"></div>
-        </div>
-      </div>
+      <ol id="commits-list">
+        <button class="js-toggle-button" data-commit-id="123">Toggle</button>
+        <div class="js-toggle-content" data-commit-id="123"></div>
+      </ol>
     `);
+    jest.spyOn(Pager, 'init').mockImplementation(() => {});
     commitsList = new CommitsList(25);
   });
 
@@ -66,7 +60,7 @@ describe('Commits List', () => {
         </div>
       `);
 
-      const html = `
+      const data = `
         <li class="commit-header" data-day="2016-09-20">
           <span class="day">20 Sep, 2016</span>
           <span class="commits-count">1 commit</span>
@@ -76,9 +70,7 @@ describe('Commits List', () => {
 
       // The last commit header should be removed
       // since the previous one has the same data-day value.
-      expect(
-        $(commitsList.processCommits({ html, count: 1 })).find('li.commit-header'),
-      ).toHaveLength(0);
+      expect(commitsList.processCommits(data).find('li.commit-header')).toHaveLength(0);
     });
   });
 

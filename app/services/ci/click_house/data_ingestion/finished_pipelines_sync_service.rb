@@ -37,11 +37,10 @@ module Ci
           ::Gitlab::ClickHouse.configured?
         end
 
-        def initialize(worker_index: 0, total_workers: 1, logger: Gitlab::AppJsonLogger)
+        def initialize(worker_index: 0, total_workers: 1)
           @runtime_limiter = Gitlab::Metrics::RuntimeLimiter.new(MAX_RUNTIME)
           @worker_index = worker_index
           @total_workers = total_workers
-          @logger = logger
         end
 
         def execute
@@ -67,8 +66,6 @@ module Ci
         end
 
         private
-
-        attr_reader :logger
 
         def continue?
           !@reached_end_of_table && !@runtime_limiter.over_time?
@@ -108,19 +105,10 @@ module Ci
           }
         end
 
-        def use_simplified_query_for_ch_pipeline_ingestion?
-          @total_workers == 1 && Feature.enabled?(:use_simplified_query_for_ch_pipeline_ingestion, :instance)
-        end
-
         def csv_batches
           events_batches_enumerator = Enumerator.new do |small_batches_yielder|
             # Main loop to page through the events
-            if use_simplified_query_for_ch_pipeline_ingestion?
-              scope.each_batch(of: PIPELINES_BATCH_SIZE) { |batch| small_batches_yielder << batch }
-            else
-              keyset_iterator_scope.each_batch(of: PIPELINES_BATCH_SIZE) { |batch| small_batches_yielder << batch }
-            end
-
+            keyset_iterator_scope.each_batch(of: PIPELINES_BATCH_SIZE) { |batch| small_batches_yielder << batch }
             @reached_end_of_table = true
           end
 
@@ -159,34 +147,14 @@ module Ci
             .left_outer_joins(project_mirror: :namespace_mirror, pipeline_metadata: [])
             .select(:finished_at, *finished_pipeline_projections)
             .each do |pipeline|
-              pipeline_attrs = pipeline.attributes.symbolize_keys
-              err_reason = pipeline_attrs_error(pipeline_attrs)
-              if err_reason.present?
-                log_pipeline_problem(pipeline, err_reason)
-                pipeline_ids -= [pipeline.id]
-                next
+              records_yielder << pipeline.attributes.symbolize_keys.tap do |record|
+                # add the project namespace ID segment to the path selected in the query
+                record[:path] += "#{project_namespace_ids[record[:id]]}/"
+                record[:duration] = 0 if record[:duration].nil? || record[:duration] < 0
               end
-
-              # append the project namespace ID segment to the path selected in the query
-              pipeline_attrs[:path] += "#{project_namespace_ids[pipeline_attrs[:id]]}/"
-              pipeline_attrs[:duration] = 0 if pipeline_attrs[:duration].nil? || pipeline_attrs[:duration] < 0
-
-              records_yielder << pipeline_attrs
             end
 
           @processed_record_ids += pipeline_ids
-        end
-
-        def pipeline_attrs_error(pipeline_attrs)
-          'Missing namespace traversal path' unless pipeline_attrs[:path].present?
-        end
-
-        def log_pipeline_problem(pipeline, reason)
-          logger.warn(
-            message: 'A problematic pipeline sync event has been encountered',
-            reason: reason,
-            pipeline_id: pipeline.id
-          )
         end
 
         def finished_pipeline_projections
@@ -199,10 +167,6 @@ module Ci
           ]
         end
         strong_memoize_attr :finished_pipeline_projections
-
-        def scope
-          Ci::FinishedPipelineChSyncEvent.pending.order_by_pipeline_id
-        end
 
         def keyset_iterator_scope
           lower_bound = (@worker_index * PIPELINE_ID_PARTITIONS / @total_workers).to_i
@@ -223,7 +187,8 @@ module Ci
             }
           }
 
-          Gitlab::Pagination::Keyset::Iterator.new(scope: scope, **opts)
+          Gitlab::Pagination::Keyset::Iterator.new(
+            scope: Ci::FinishedPipelineChSyncEvent.pending.order_by_pipeline_id, **opts)
         end
       end
     end

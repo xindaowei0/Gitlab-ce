@@ -22,7 +22,6 @@ import {
   shouldStopPagination,
   hasMorePages,
   isExpandable,
-  handleTreeKeydown,
 } from '../utils';
 
 export default {
@@ -299,7 +298,7 @@ export default {
       await expand();
     },
 
-    toggleDirectory(normalizedPath, { toggleClose = true } = {}) {
+    toggleDirectory(normalizedPath) {
       if (!this.expandedPathsMap[normalizedPath]) {
         // If directory is collapsed, expand it
         this.expandedPathsMap = {
@@ -307,8 +306,8 @@ export default {
           [normalizedPath]: true,
         };
         this.fetchDirectory(normalizedPath);
-      } else if (toggleClose) {
-        // If directory is already expanded and toggleClose=true, collapse it
+      } else {
+        // If directory is already expanded, collapse it
         const newExpandedPaths = { ...this.expandedPathsMap };
         delete newExpandedPaths[normalizedPath];
         this.expandedPathsMap = newExpandedPaths;
@@ -351,9 +350,6 @@ export default {
     siblingInfo(item) {
       const siblings = this.siblingMap.get(`${item.parentPath || ''}-${item.level}`);
       return [siblings.length, siblings.indexOf(item.id) + 1];
-    },
-    onTreeKeydown(event) {
-      handleTreeKeydown(event);
     },
   },
   filterPlaceholder: s__('Repository|Filter files (*.vue, *.rb...)'),
@@ -401,9 +397,8 @@ export default {
     >
       <div
         v-if="filteredFlatFilesList.length"
-        class="gl-h-full gl-min-h-0 gl-flex-grow gl-overflow-y-auto gl-pl-2"
+        class="gl-h-full gl-min-h-0 gl-flex-grow gl-overflow-y-auto"
         role="tree"
-        @keydown="onTreeKeydown"
       >
         <file-row
           v-for="(item, index) in filteredFlatFilesList"
@@ -413,8 +408,7 @@ export default {
           :level="item.level"
           :opened="item.opened"
           :loading="item.loading"
-          show-tree-toggle
-          tabindex="-1"
+          :tabindex="item.loading ? -1 : 0"
           :aria-current="isCurrentPath(item.path)"
           role="treeitem"
           :aria-expanded="item.opened"
@@ -429,7 +423,7 @@ export default {
           }"
           class="gl-relative !gl-mx-0"
           truncate-middle
-          @clickTree="(options) => toggleDirectory(item.path, options)"
+          @clickTree="toggleDirectory(item.path)"
           @showMore="fetchDirectory(item.parentPath)"
         />
       </div>

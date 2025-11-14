@@ -9,7 +9,7 @@ import {
   GlModalDirective,
   GlTooltipDirective,
 } from '@gitlab/ui';
-import SimpleCopyButton from '~/vue_shared/components/simple_copy_button.vue';
+import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import { getHTTPProtocol } from '~/lib/utils/url_utility';
 import { __, sprintf } from '~/locale';
 
@@ -19,6 +19,8 @@ export default {
       step1: __('Clone repository'),
     },
     cloneWithSsh: __('Clone with SSH'),
+    copyToClipboard: __('Copy to clipboard'),
+    copyURLTooltip: __('Copy URL'),
   },
   components: {
     GlButton,
@@ -27,7 +29,7 @@ export default {
     GlFormGroup,
     GlFormInputGroup,
     GlModal,
-    SimpleCopyButton,
+    ClipboardButton,
   },
   directives: {
     GlModal: GlModalDirective,
@@ -114,9 +116,10 @@ export default {
             select-on-click
           >
             <template #append>
-              <simple-copy-button
-                data-testid="wiki-copy-ssh-url-button"
+              <clipboard-button
                 :text="cloneSshUrlDisplay"
+                :title="$options.i18n.copyToClipboard"
+                data-clipboard-target="#clone-ssh-url"
               />
             </template>
           </gl-form-input-group>
@@ -131,9 +134,10 @@ export default {
             select-on-click
           >
             <template #append>
-              <simple-copy-button
-                data-testid="wiki-copy-http-url-button"
+              <clipboard-button
                 :text="cloneHttpUrlDisplay"
+                :title="$options.i18n.copyToClipboard"
+                data-clipboard-target="#clone-http-url"
               />
             </template>
           </gl-form-input-group>

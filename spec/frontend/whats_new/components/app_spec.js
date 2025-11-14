@@ -104,13 +104,23 @@ describe('App', () => {
     }
   });
 
-  describe("the what's new feature carousel", () => {
-    it('renders properly', () => {
+  describe('with feature flag `whatsNewFeaturedCarousel`', () => {
+    it('when enabled it renders FeaturedCarousel component', () => {
       createWrapper({
+        glFeatures: { whatsNewFeaturedCarousel: true },
         shallow: true,
       });
 
       expect(findFeaturedCarousel().exists()).toBe(true);
+    });
+
+    it('when disabled it does not render FeaturedCarousel component', () => {
+      createWrapper({
+        glFeatures: { whatsNewFeaturedCarousel: false },
+        shallow: true,
+      });
+
+      expect(findFeaturedCarousel().exists()).toBe(false);
     });
   });
 

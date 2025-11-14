@@ -20,7 +20,6 @@ import (
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/gitaly"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/healthcheck"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/helper/shutdown"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/listener"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/queueing"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/redis"
@@ -293,6 +292,8 @@ func run(boot bootConfig, cfg config.Config) error {
 		defer healthCancel()
 	}
 
+	up := wrapRaven(upstream.NewUpstream(cfg, accessLogger, watchKeyFn, rdb))
+
 	done := make(chan os.Signal, 1)
 	signal.Notify(done, syscall.SIGINT, syscall.SIGTERM)
 
@@ -311,18 +312,7 @@ func run(boot bootConfig, cfg config.Config) error {
 	}
 	syscall.Umask(oldUmask)
 
-	shutdownCh := make(chan struct{})
-	upgradedConnsManager := &upstream.UpgradedConnsManager{}
-	up := upstream.NewUpstream(
-		cfg,
-		accessLogger,
-		watchKeyFn,
-		rdb,
-		healthCheckServer,
-		shutdownCh,
-		upgradedConnsManager,
-	)
-	srv := &http.Server{Handler: wrapRaven(up)}
+	srv := &http.Server{Handler: up}
 
 	for _, l := range listeners {
 		go func(l net.Listener) { finalErrors <- srv.Serve(l) }(l)
@@ -338,11 +328,6 @@ func run(boot bootConfig, cfg config.Config) error {
 		var gracefulShutdownDelay time.Duration
 		if healthCheckServer != nil {
 			healthCheckServer.InitiateShutdown()
-			// Signal upstream to stop accepting long polling requests because
-			// requests can arrive during the graceful shutdown time.
-			close(shutdownCh)
-			// Kick out any long poll requests
-			redisKeyWatcher.Shutdown()
 			gracefulShutdownDelay = healthCheckServer.GetGracefulShutdownDelay()
 		}
 
@@ -352,13 +337,11 @@ func run(boot bootConfig, cfg config.Config) error {
 			time.Sleep(gracefulShutdownDelay)
 		}
 
-		if healthCheckServer == nil {
-			redisKeyWatcher.Shutdown()
-		}
-
 		ctx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout.Duration) // lint:allow context.Background
 		defer cancel()
 
-		return shutdown.ShutdownAll(ctx, srv, upgradedConnsManager)
+		redisKeyWatcher.Shutdown()
+
+		return srv.Shutdown(ctx)
 	}
 }
