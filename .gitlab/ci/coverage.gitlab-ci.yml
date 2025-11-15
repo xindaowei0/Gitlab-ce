@@ -1,0 +1,144 @@
+# Coverage export jobs for both RSpec and Jest test suites
+
+.coverage-export-base:
+  extends:
+    - .default-retry
+    - .ruby-cache
+  stage: post-test
+  before_script:
+    - !reference [.default-utils-before_script, before_script]
+    - eval "bundle install ${BUNDLE_INSTALL_FLAGS}"
+  variables:
+    CLICKHOUSE_URL: $GLCI_CLICKHOUSE_METRICS_URL
+    CLICKHOUSE_DATABASE: $GLCI_CLICKHOUSE_TEST_COVERAGE_DB
+    CLICKHOUSE_USERNAME: $GLCI_CLICKHOUSE_METRICS_USERNAME
+    CLICKHOUSE_PASSWORD: $GLCI_CLICKHOUSE_METRICS_PASSWORD
+
+test-coverage:export-rspec:
+  extends:
+    - .coverage-export-base
+    - .rails:rules:coverage-export
+  needs:
+    - job: rspec:coverage
+      artifacts: true
+    - job: update-tests-metadata
+      artifacts: true
+  script:
+    - |
+      if [ "$COVERBAND_ENABLED" == "true" ]; then
+        echo "Skipping RSpec-only coverage export because E2E tests with Coverband are running."
+        echo "Merged RSpec + E2E coverage will be exported from the child pipeline instead."
+        exit 0
+      fi
+    - |
+      if [ -n "${GLCI_CLICKHOUSE_METRICS_URL}" ] && [ -n "${GLCI_CLICKHOUSE_TEST_COVERAGE_DB}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_USERNAME}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_PASSWORD}" ]; then
+        echo "Exporting RSpec coverage to ClickHouse..."
+        bundle exec test-coverage \
+          --rspec-reports 'rspec/rspec-*.json' \
+          --coverage-report 'coverage/lcov/gitlab.lcov' \
+          --test-map 'crystalball/packed-mapping.json.gz' || echo -e "\e[31mRSpec coverage export failed\e[0m"
+      else
+        echo "Skipping RSpec coverage export: ClickHouse credentials not configured"
+      fi
+
+test-coverage:export-jest:
+  extends:
+    - .coverage-export-base
+    - .rails:rules:coverage-export
+  needs:
+    - job: coverage-frontend
+      artifacts: true
+  script:
+    - |
+      if [ "$BABEL_ENV" == "istanbul" ]; then
+        echo "Skipping Jest-only coverage export because E2E tests with Istanbul are running."
+        echo "Merged Jest + E2E coverage will be exported from test-coverage:export-jest-and-e2e job instead."
+        exit 0
+      fi
+    - |
+      if [ -n "${GLCI_CLICKHOUSE_METRICS_URL}" ] && [ -n "${GLCI_CLICKHOUSE_TEST_COVERAGE_DB}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_USERNAME}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_PASSWORD}" ]; then
+        echo "Exporting Jest coverage to ClickHouse..."
+        bundle exec test-coverage \
+          --test-reports 'jest-reports/**/*.json' \
+          --coverage-report 'coverage-frontend/lcov.info' \
+          --test-map 'jest-test-mapping/jest-source-to-test.json' \
+          --clickhouse-url "${CLICKHOUSE_URL}" \
+          --clickhouse-database "${CLICKHOUSE_DATABASE}" \
+          --clickhouse-username "${CLICKHOUSE_USERNAME}" || echo -e "\e[31mJest coverage export failed\e[0m"
+      else
+        echo "Skipping Jest coverage export: ClickHouse credentials not configured"
+      fi
+
+test-coverage:export-rspec-and-e2e:
+  extends:
+    - .coverage-export-base
+    - .qa:rules:e2e:test-on-gdk
+  stage: post-qa
+  needs:
+    - job: e2e:test-on-gdk
+    - job: rspec:coverage
+      artifacts: true
+    - job: update-tests-metadata
+      artifacts: true
+  before_script:
+    - !reference [.default-utils-before_script, before_script]
+    - eval "bundle install ${BUNDLE_INSTALL_FLAGS}"
+  script:
+    # Get the child pipeline ID from the trigger job
+    - |
+      echo "Finding child pipeline ID from e2e:test-on-gdk trigger job..."
+      CHILD_PIPELINE_ID=$(curl --silent --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/pipelines/$CI_PIPELINE_ID/bridges" | \
+        jq -r '.[] | select(.name == "e2e:test-on-gdk") | .downstream_pipeline.id')
+
+      if [ -z "$CHILD_PIPELINE_ID" ] || [ "$CHILD_PIPELINE_ID" == "null" ]; then
+        echo "Could not find child pipeline ID. Skipping E2E backend coverage export."
+        exit 0
+      fi
+
+      echo "Child pipeline ID: $CHILD_PIPELINE_ID"
+    # Download the E2E backend coverage artifacts from the child pipeline
+    - |
+      echo "Downloading E2E backend coverage artifacts from child pipeline..."
+      CHILD_JOB_ID=$(curl --silent --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/pipelines/$CHILD_PIPELINE_ID/jobs" | \
+        jq -r '.[] | select(.name == "process-backend-coverage") | .id')
+
+      if [ -z "$CHILD_JOB_ID" ] || [ "$CHILD_JOB_ID" == "null" ]; then
+        echo "Could not find process-backend-coverage job in child pipeline. Skipping E2E backend coverage export."
+        exit 0
+      fi
+
+      echo "Downloading artifacts from job $CHILD_JOB_ID..."
+      curl --location --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+        --output artifacts.zip \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/$CHILD_JOB_ID/artifacts"
+
+      unzip -o artifacts.zip
+      rm artifacts.zip
+    # Merge RSpec + E2E Coverband coverage
+    - |
+      echo "Merging RSpec + E2E Coverband coverage..."
+      bash scripts/coverage/merge_backend_coverage.sh
+    # Export merged RSpec + E2E coverage to ClickHouse
+    - |
+      if [ -n "${GLCI_CLICKHOUSE_METRICS_URL}" ] && [ -n "${GLCI_CLICKHOUSE_TEST_COVERAGE_DB}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_USERNAME}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_PASSWORD}" ]; then
+        echo "Exporting merged RSpec + E2E coverage to ClickHouse..."
+        bundle exec test-coverage \
+          --rspec-reports 'rspec/rspec-*.json' \
+          --coverage-report 'coverage-backend/coverage.lcov' \
+          --test-map 'crystalball/packed-mapping.json.gz' \
+          --clickhouse-url "${CLICKHOUSE_URL}" \
+          --clickhouse-database "${CLICKHOUSE_DATABASE}" \
+          --clickhouse-username "${CLICKHOUSE_USERNAME}" || echo -e "\e[31mMerged backend coverage export failed\e[0m"
+      else
+        echo "Skipping merged backend coverage export: ClickHouse credentials not configured"
+      fi
+  artifacts:
+    paths:
+      - coverage-backend/
+      - coverage-e2e-backend/
+      - coverage/
+      - crystalball/
+      - rspec/
+    expire_in: 31d

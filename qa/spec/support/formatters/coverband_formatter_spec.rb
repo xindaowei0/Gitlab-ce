@@ -72,7 +72,7 @@ describe QA::Support::Formatters::CoverbandFormatter do
   context 'when example finished' do
     context 'with success response and non empty coverage' do
       let(:status) { :passed }
-      let(:body) { '{"test mapping":1}' }
+      let(:body) { '{"app/models/user.rb":{"1":"5","2":"10"},"app/controllers/application_controller.rb":{"1":"3"}}' }
 
       it 'logs success message and does not log any errors' do
         formatter.example_finished(rspec_example_notification)
@@ -133,6 +133,64 @@ describe QA::Support::Formatters::CoverbandFormatter do
 
         expect(logger).to have_received(:error)
           .with("Failed to save test coverage mapping data, error: some error")
+          .once
+      end
+    end
+  end
+
+  context 'when save_full_coverage is called' do
+    let(:file_name_pattern) { "coverband-coverage-job-name" }
+    let(:full_coverage) do
+      {
+        "./qa/specs/features/browser_ui/2_plan/issue/create_issue_spec.rb:5" => {
+          "app/models/user.rb" => { "1" => "5" }
+        }
+      }
+    end
+
+    before do
+      stub_env('CI_JOB_NAME_SLUG', 'job-name')
+    end
+
+    context 'with full coverage data present' do
+      before do
+        allow(formatter).to receive(:full_coverage_by_example).and_return(full_coverage)
+        allow(::File).to receive(:write)
+      end
+
+      it 'writes to file' do
+        formatter.save_full_coverage
+
+        expect(::File).to have_received(:write).with(/#{file_name_pattern}/, full_coverage.to_json).once
+        expect(logger).to have_received(:info).with(/Saved full Coverband coverage data to \S+\.json/).once
+      end
+    end
+
+    context 'with empty coverage data' do
+      before do
+        allow(formatter).to receive(:full_coverage_by_example).and_return({})
+        allow(::File).to receive(:write)
+      end
+
+      it 'does not write to file' do
+        formatter.save_full_coverage
+
+        expect(::File).not_to have_received(:write)
+        expect(logger).not_to have_received(:info)
+      end
+    end
+
+    context 'when writing to file throws an error' do
+      before do
+        allow(formatter).to receive(:full_coverage_by_example).and_return(full_coverage)
+        allow(::File).to receive(:write).and_raise("some error")
+      end
+
+      it 'raises an error' do
+        formatter.save_full_coverage
+
+        expect(logger).to have_received(:error)
+          .with("Failed to save full Coverband coverage data, error: some error")
           .once
       end
     end

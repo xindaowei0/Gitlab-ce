@@ -131,6 +131,25 @@ stages:
   rules:
     - if: '$BABEL_ENV == "istanbul"'
 
+.process-backend-coverage:
+  extends:
+    - .qa-install
+    - .ruby-cache
+  stage: report
+  before_script:
+    - cd $CI_PROJECT_DIR
+    - !reference [.default-utils-before_script, before_script]
+  script:
+    - echo "Processing E2E Coverband coverage..."
+    - ruby scripts/coverage/merge_e2e_backend_coverage.rb
+  artifacts:
+    paths:
+      - coverage-e2e-backend/
+    expire_in: 31d
+    when: always
+  rules:
+    - if: '$COVERBAND_ENABLED == "true"'
+
 .notify-slack:
   extends:
     - .post-to-slack

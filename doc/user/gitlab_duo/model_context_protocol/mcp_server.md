@@ -11,14 +11,14 @@ title: GitLab MCP server
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
+- Status: Experiment
 
 {{< /details >}}
 
 {{< history >}}
 
-- Introduced as an [experiment](../../../policy/development_stages_support.md#experiment) in GitLab 18.3 [with flags](../../../administration/feature_flags/_index.md) named `mcp_server` and `oauth_dynamic_client_registration`. Disabled by default.
-- Changed from experiment to [beta](../../../policy/development_stages_support.md#beta) in GitLab 18.6. Feature flags [`mcp_server`](https://gitlab.com/gitlab-org/gitlab/-/issues/556448) and [`oauth_dynamic_client_registration`](https://gitlab.com/gitlab-org/gitlab/-/issues/555942) removed.
+- Introduced in GitLab 18.3 [with flags](../../../administration/feature_flags/_index.md) named `mcp_server` and `oauth_dynamic_client_registration`. Disabled by default.
+- Feature flags [`mcp_server`](https://gitlab.com/gitlab-org/gitlab/-/issues/556448) and [`oauth_dynamic_client_registration`](https://gitlab.com/gitlab-org/gitlab/-/issues/555942) removed in GitLab 18.6.
 
 {{< /history >}}
 
@@ -451,12 +451,6 @@ Search issues for "flaky test" across GitLab
 
 ### `semantic_code_search`
 
-{{< details >}}
-
-Offering: GitLab.com
-
-{{< /details >}}
-
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/569624) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `code_snippet_search_graphqlapi`. Disabled by default.
@@ -473,14 +467,6 @@ This feature is available for testing, but not ready for production use.
 {{< /alert >}}
 
 Searches for relevant code snippets in a project.
-
-This tool is available only for projects with
-[GitLab Duo turned on](../../gitlab_duo/turn_on_off.md#turn-gitlab-duo-on-or-off).
-Project files must be indexed into vector embeddings.
-
-If this tool is invoked for a project without vector embeddings,
-indexing is triggered ad-hoc and the agent uses a different tool.
-This tool then becomes available after a few minutes.
 
 | Parameter        | Type    | Required | Description |
 |------------------|---------|----------|-------------|

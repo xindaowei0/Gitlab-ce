@@ -13,6 +13,7 @@ module QA
           super
 
           @test_mapping = Hash.new { |hsh, key| hsh[key] = [] }
+          @full_coverage_by_example = {}
           @logger = Runtime::Logger.logger
           @cov_api_endpoint = "#{Runtime::Scenario.gitlab_address}/api/v4/internal/coverage"
           @headers_access_token = {
@@ -33,6 +34,7 @@ module QA
         # @return [void]
         def stop(_notification)
           save_test_mapping
+          save_full_coverage
         end
 
         # Example start event
@@ -71,7 +73,14 @@ module QA
           end
 
           example_path = example_notification.example.metadata[:location]
-          test_mapping[example_path] = JSON.parse(response.body)
+          full_coverage_data = JSON.parse(response.body)
+
+          # Store file paths for test selection
+          test_mapping[example_path] = full_coverage_data.keys
+
+          # Store full coverage data for LCOV conversion
+          full_coverage_by_example[example_path] = full_coverage_data
+
           logger.info("Fetched coverage data")
         rescue StandardError
           logger.error("Failed to fetch coverage data, code: #{response.code}, body: #{response.body}")
@@ -81,7 +90,7 @@ module QA
           example_notification.example.execution_result.status == :failed
         end
 
-        # Save coverage test mapping file
+        # Save coverage test mapping file for test selection
         #
         # @return [void]
         def save_test_mapping
@@ -94,9 +103,23 @@ module QA
           logger.error("Failed to save test coverage mapping data, error: #{e}")
         end
 
+        # Save full coverage data (for LCOV conversion)
+        #
+        # @return [void]
+        def save_full_coverage
+          return if full_coverage_by_example.empty?
+
+          file = "tmp/coverband-coverage-#{ENV['CI_JOB_NAME_SLUG'] || 'local'}-#{SecureRandom.hex(6)}.json"
+
+          File.write(file, full_coverage_by_example.to_json)
+          logger.info("Saved full Coverband coverage data to #{file}")
+        rescue StandardError => e
+          logger.error("Failed to save full Coverband coverage data, error: #{e}")
+        end
+
         private
 
-        attr_reader :test_mapping, :logger, :headers_access_token, :cov_api_endpoint
+        attr_reader :test_mapping, :full_coverage_by_example, :logger, :headers_access_token, :cov_api_endpoint
       end
     end
   end

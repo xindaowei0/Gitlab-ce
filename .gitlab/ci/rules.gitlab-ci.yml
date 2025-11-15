@@ -1886,11 +1886,7 @@
       changes: *gdk-component-patterns
     - <<: *if-merge-request
       changes: *code-backstage-qa-patterns
-    - <<: *if-dot-com-gitlab-org-schedule
-      variables:
-        E2E_RUNTIME_COEFFICIENT_GDK: "1.2"
-        # calculate_parallel_jobs_count method in qa/qa/tools/ci/pipeline_creator.rb
-        # uses this coefficient to determine the number of parallel job instances
+    - *if-dot-com-gitlab-org-schedule
     - *if-default-branch-schedule-nightly
     # Rules to support e2e test execution
     - <<: *if-merge-request
@@ -2039,6 +2035,8 @@
     # Certain components trigger a rebuild of the e2e GDK image so we want to test it too
     - <<: *if-merge-request
       changes: *gdk-component-patterns
+    # TEMPORARY: Allow running in MR pipelines for backend coverage testing
+    - <<: *if-merge-request
     - !reference [".prevent-tier-2-and-below", rules]
     - !reference [".qa:rules:e2e-blocking-base-after", rules]
     - <<: *if-dot-com-gitlab-org-schedule
@@ -2646,6 +2644,8 @@
       when: never
     - <<: *if-merge-request
       changes: *code-backstage-patterns
+    # TEMPORARY: Allow running in all MR pipelines for backend coverage testing
+    - <<: *if-merge-request
     - <<: *if-schedule-maintenance
     - <<: *if-merge-request-labels-run-all-rspec
 
@@ -3127,6 +3127,8 @@
       changes:
         - ".gitlab/ci/test-metadata.gitlab-ci.yml"
         - "scripts/rspec_helpers.sh"
+    # TEMPORARY: Allow running in all MR pipelines for backend coverage testing
+    - <<: *if-merge-request
     - <<: *if-merge-request-not-approved
       when: never
     - <<: *if-merge-request
