@@ -1,5 +1,5 @@
 import { GlAlert, GlModal, GlButton, GlSkeletonLoader } from '@gitlab/ui';
-import { GlBreakpointInstance } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance as bp } from '@gitlab/ui/src/utils';
 import { ErrorWrapper } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
@@ -20,22 +20,20 @@ const mockPlatformList = mockRunnerPlatforms.data.runnerPlatforms.nodes;
 Vue.use(VueApollo);
 
 let resizeCallback;
-
 const MockResizeObserver = {
-  bind: (...args) => MockResizeObserver.mounted(...args),
-  unbind: (...args) => MockResizeObserver.unmounted(...args),
-
-  mounted(el, { value }) {
+  bind(el, { value }) {
     resizeCallback = value;
   },
-  unmounted() {
+  mockResize(size) {
+    bp.getBreakpointSize.mockReturnValue(size);
+    resizeCallback();
+  },
+  unbind() {
     resizeCallback = null;
   },
-  mockResize(size) {
-    GlBreakpointInstance.getBreakpointSize.mockReturnValue(size);
-    resizeCallback?.();
-  },
 };
+
+Vue.directive('gl-resize-observer', MockResizeObserver);
 
 jest.mock('@gitlab/ui/src/utils');
 
@@ -67,7 +65,6 @@ describe('RunnerInstructionsModal component', () => {
         registrationToken: 'MY_TOKEN',
         ...props,
       },
-      directives: { GlResizeObserver: MockResizeObserver },
       apolloProvider: fakeApollo,
       ...options,
     });
@@ -112,7 +109,6 @@ describe('RunnerInstructionsModal component', () => {
 
     describe('when the modal resizes', () => {
       it('to an xs viewport', async () => {
-        await waitForPromises();
         MockResizeObserver.mockResize('xs');
         await nextTick();
 

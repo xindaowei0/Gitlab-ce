@@ -15,7 +15,6 @@ export const portalState = Vue.observable({
 export const sidebarState = Vue.observable({
   isCollapsed: false,
   isMobile: false,
-  isIconOnly: false,
   hasPeeked: false,
   isPeek: false,
   isPeekable: false,
@@ -23,18 +22,10 @@ export const sidebarState = Vue.observable({
   wasHoverPeek: false,
 });
 
-export const CHAT_MODES = {
-  CLASSIC: 'classic',
-  AGENTIC: 'agentic',
-};
-
 export const duoChatGlobalState = Vue.observable({
   commands: [],
   isShown: false,
   isAgenticChatShown: false,
-  chatMode: CHAT_MODES.CLASSIC, // CHAT_MODES.CLASSIC or CHAT_MODES.AGENTIC - single source of truth for chat mode
-  activeTab: null, // For embedded mode: which tab is active in the AI panel ('chat', 'history', etc.)
-  lastRoutePerTab: {}, // Tracks the last visited route for each tab (e.g., { sessions: '/agent-sessions/123' })
 });
 
 export const SUPER_SIDEBAR_PEEK_OPEN_DELAY = 200;

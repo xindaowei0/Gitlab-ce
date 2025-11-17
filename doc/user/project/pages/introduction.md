@@ -76,8 +76,8 @@ This is permanent and cannot be undone.
 
 To delete your pages:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Deploy** > **Pages**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Pages**.
 1. Select **Delete pages**.
 
 Your Pages site is no longer deployed.
@@ -344,7 +344,7 @@ Prerequisites
 
 To regenerate a unique domain for your GitLab Pages site:
 
-1. On the left sidebar, select  **Deploy** > **Pages**.
+1. On the left sidebar, select  **Deploy > Pages**.
 1. Next to **Access pages**, press **Regenerate unique domain**.
 1. GitLab generates a new unique domain for your Pages site.
 

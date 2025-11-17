@@ -35,7 +35,7 @@ export const defaultVariableState = {
   masked: true,
   hidden: false,
   protected: false,
-  raw: true,
+  raw: false,
   value: '',
   variableType: variableTypes.envType,
 };

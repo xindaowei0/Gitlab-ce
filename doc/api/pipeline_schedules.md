@@ -28,9 +28,7 @@ GET /projects/:id/pipeline_schedules
 | `scope`   | string            | No       | Scope of pipeline schedules, must be one of: `active`, `inactive`. |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules"
 ```
 
 ```json
@@ -71,9 +69,7 @@ GET /projects/:id/pipeline_schedules/:pipeline_schedule_id
 | `pipeline_schedule_id` | integer           | Yes      | ID of the pipeline schedule. |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13"
 ```
 
 ```json
@@ -136,20 +132,11 @@ Supported attributes:
 | ---------------------- | ----------------- | -------- | ----------- |
 | `id`                   | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `pipeline_schedule_id` | integer           | Yes      | ID of the pipeline schedule. |
-| `scope`                | string            | No       | Scope of pipelines. One of: `running`, `pending`, `finished`, `branches`, `tags`. |
-| `sort`                 | string            | No       | Sort pipelines in `asc` or `desc` order. Default is `asc`. |
-| `status`               | string            | No       | Status of pipelines. One of: `created`, `waiting_for_resource`, `preparing`, `pending`, `running`, `success`, `failed`, `canceled`, `skipped`, `manual`, `scheduled`. |
-| `updated_after`        | datetime          | No       | Return pipelines updated after the specified date. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
-| `updated_before`       | datetime          | No       | Return pipelines updated before the specified date. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
-| `created_after`        | datetime          | No       | Return pipelines created after the specified date. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
-| `created_before`       | datetime          | No       | Return pipelines created before the specified date. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/pipelines"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/pipelines"
 ```
 
 Example response:
@@ -211,14 +198,9 @@ POST /projects/:id/pipeline_schedules
 Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules" \
-  --form "description=Build packages" \
-  --form "ref=main" \
-  --form "cron=0 1 * * 5" \
-  --form "cron_timezone=UTC" \
-  --form "active=true"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form description="Build packages" --form ref="main" --form cron="0 1 * * 5" --form cron_timezone="UTC" \
+     --form active="true" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules"
 ```
 
 Example response:
@@ -249,16 +231,11 @@ Example response:
 Example request with `inputs`:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules" \
-  --form "description=Build packages" \
-  --form "ref=main" \
-  --form "cron=0 1 * * 5" \
-  --form "cron_timezone=UTC" \
-  --form "active=true" \
-  --form "inputs[][name]=deploy_strategy" \
-  --form "inputs[][value]=blue-green"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form description="Build packages" --form ref="main" --form cron="0 1 * * 5" --form cron_timezone="UTC" \
+     --form active="true" \
+     --form "inputs[][name]=deploy_strategy" --form "inputs[][value]=blue-green" \
+     "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules"
 ```
 
 ## Edit a pipeline schedule
@@ -283,10 +260,8 @@ PUT /projects/:id/pipeline_schedules/:pipeline_schedule_id
 Example request:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13" \
-  --form "cron=0 2 * * *"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form cron="0 2 * * *" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13"
 ```
 
 Example response:
@@ -322,14 +297,11 @@ Example response:
 Example request with `inputs`:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13" \
-  --form "cron=0 2 * * *" \
-  --form "inputs[][name]=deploy_strategy" \
-  --form "inputs[][value]=rolling" \
-  --form "inputs[][name]=existing_input" \
-  --form "inputs[][_destroy]=true"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form cron="0 2 * * *" \
+     --form "inputs[][name]=deploy_strategy" --form "inputs[][value]=rolling" \
+     --form "inputs[][name]=existing_input"  --form "inputs[][_destroy]=true" \
+     "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13"
 ```
 
 ## Take ownership of a pipeline schedule
@@ -346,9 +318,7 @@ POST /projects/:id/pipeline_schedules/:pipeline_schedule_id/take_ownership
 | `pipeline_schedule_id` | integer           | Yes      | ID of the pipeline schedule. |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/take_ownership"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/take_ownership"
 ```
 
 ```json
@@ -393,9 +363,7 @@ DELETE /projects/:id/pipeline_schedules/:pipeline_schedule_id
 | `pipeline_schedule_id` | integer           | Yes      | ID of the pipeline schedule. |
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13"
 ```
 
 ```json
@@ -443,9 +411,7 @@ POST /projects/:id/pipeline_schedules/:pipeline_schedule_id/play
 Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/42/pipeline_schedules/1/play"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/42/pipeline_schedules/1/play"
 ```
 
 Example response:
@@ -475,11 +441,8 @@ POST /projects/:id/pipeline_schedules/:pipeline_schedule_id/variables
 | `variable_type`        | string            | No       | Type of a variable. Available types are: `env_var` (default) and `file`. |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables" \
-  --form "key=NEW_VARIABLE" \
-  --form "value=new value"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" --form "key=NEW_VARIABLE" \
+     --form "value=new value" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables"
 ```
 
 ```json
@@ -507,10 +470,9 @@ PUT /projects/:id/pipeline_schedules/:pipeline_schedule_id/variables/:key
 | `variable_type`        | string            | No       | Type of a variable. Available types are: `env_var` (default) and `file`. |
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables/NEW_VARIABLE" \
-  --form "value=updated value"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form "value=updated value" \
+     "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables/NEW_VARIABLE"
 ```
 
 ```json
@@ -536,9 +498,7 @@ DELETE /projects/:id/pipeline_schedules/:pipeline_schedule_id/variables/:key
 | `pipeline_schedule_id` | integer           | Yes      | ID of the pipeline schedule. |
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables/NEW_VARIABLE"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables/NEW_VARIABLE"
 ```
 
 ```json

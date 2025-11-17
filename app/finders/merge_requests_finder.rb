@@ -95,6 +95,7 @@ class MergeRequestsFinder < IssuableFinder
     items = by_blob_path(items)
     items = by_no_review_requested_or_only_user(items)
     items = by_review_states_or_no_reviewer(items)
+    items = by_generated_ref_commit(items)
     by_valid_or_no_reviewers(items)
   end
 
@@ -120,6 +121,27 @@ class MergeRequestsFinder < IssuableFinder
     items.group(grouping_columns) # rubocop:disable CodeReuse/ActiveRecord
   end
 
+  # This method handles commit lookup for gitlab generated refs used to run pipelines and merge code and associated with
+  # merge requests. When merge requests are processed through merge trains, new commit SHAs are generated that
+  # are not stored in the original merge request diff. This method provides a way to find the
+  # merge request associated with GitLab-generated references for MR pipelines. These commits
+  # are merged/rebased into the target branch via MergeRequests::MergeStrategies::FromSourceBranch
+  # and MergeRequests::MergeStrategies::FromTrainRef.
+  # Lookup of Refs generated via `MergeRequests::MergeToRefService` is not currently supported
+  # See: https://gitlab.com/gitlab-org/gitlab/-/issues/421025
+  def by_generated_ref_commit(items)
+    return items unless params[:project_id].present? && params[:commit_sha].present?
+
+    # Only perform generated ref commit lookup as fallback when no items found
+    return items unless items.empty?
+
+    ::MergeRequests::GeneratedRefCommit
+      .merge_request_for_sha(
+        params[:project_id],
+        params[:commit_sha]
+      )
+  end
+
   def by_author(items)
     MergeRequests::AuthorFilter.new(
       current_user: current_user,
@@ -129,9 +151,8 @@ class MergeRequestsFinder < IssuableFinder
 
   def by_commit(items)
     return items unless params[:commit_sha].presence
-    return items unless params.project
 
-    items.by_related_commit_sha(params.project, params[:commit_sha])
+    items.by_related_commit_sha(params[:commit_sha])
   end
 
   def source_branch
@@ -321,6 +342,7 @@ class MergeRequestsFinder < IssuableFinder
   end
 
   def by_assignee_or_reviewer(items)
+    return items unless current_user&.merge_request_dashboard_enabled?
     return items unless params.assigned_user
 
     items.assignee_or_reviewer(
@@ -337,15 +359,6 @@ class MergeRequestsFinder < IssuableFinder
     return items.none unless params.project
 
     items.by_blob_path(blob_path)
-  end
-
-  def by_closed_at(items)
-    closed_after = params[:closed_after]
-    closed_before = params[:closed_before]
-
-    return items unless closed_after || closed_before
-
-    items.with_closed_between(closed_after, closed_before)
   end
 
   def parse_datetime(input)

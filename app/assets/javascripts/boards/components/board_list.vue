@@ -2,18 +2,17 @@
 import { GlLoadingIcon, GlIntersectionObserver, GlIcon } from '@gitlab/ui';
 import Draggable from 'vuedraggable';
 import { STATUS_CLOSED } from '~/issues/constants';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { sprintf, __, s__ } from '~/locale';
 import { ESC_KEY_CODE } from '~/lib/utils/keycodes';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 import { sortableStart, sortableEnd } from '~/sortable/utils';
 import Tracking from '~/tracking';
 import { getParameterByName } from '~/lib/utils/url_utility';
-import { getWorkItemTypeAllowedStatusMap } from '~/work_items/utils';
 import listQuery from 'ee_else_ce/boards/graphql/board_lists_deferred.query.graphql';
 import setActiveBoardItemMutation from 'ee_else_ce/boards/graphql/client/set_active_board_item.mutation.graphql';
 import BoardNewIssue from 'ee_else_ce/boards/components/board_new_issue.vue';
 import BoardCardMoveToPosition from '~/boards/components/board_card_move_to_position.vue';
-import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 import {
   DEFAULT_BOARD_LIST_ITEMS_SIZE,
   DraggableItemTypes,
@@ -53,7 +52,7 @@ export default {
     BoardCardMoveToPosition,
     GlIcon,
   },
-  mixins: [Tracking.mixin()],
+  mixins: [Tracking.mixin(), glFeatureFlagsMixin()],
   inject: [
     'isEpicBoard',
     'isIssueBoard',
@@ -102,7 +101,6 @@ export default {
       updateIssueOrderInProgress: false,
       dragCancelled: false,
       hasMadeDrawerAttempt: false,
-      workItemTypeAllowedStatusMap: {},
     };
   },
   apollo: {
@@ -117,26 +115,6 @@ export default {
       },
       skip() {
         return this.isEpicBoard;
-      },
-    },
-    workItemTypeAllowedStatusMap: {
-      query: namespaceWorkItemTypesQuery,
-      variables() {
-        return {
-          fullPath: this.fullPath,
-        };
-      },
-      update(data) {
-        return getWorkItemTypeAllowedStatusMap(data.workspace?.workItemTypes?.nodes);
-      },
-      skip() {
-        return this.isEpicBoard;
-      },
-      error(error) {
-        setError({
-          error,
-          message: s__('Boards|An error occurred while fetching the statuses. Please try again.'),
-        });
       },
     },
     currentList: {
@@ -331,28 +309,17 @@ export default {
     shouldCloneCard() {
       return shouldCloneCard(this.list.listType, this.toList.listType);
     },
+    issuesDrawerEnabled() {
+      if (this.glFeatures.workItemViewForIssues) return true;
+      return Boolean(
+        this.isIssueBoard ? this.glFeatures.issuesListDrawer : this.glFeatures.epicsListDrawer,
+      );
+    },
     isInapplicable() {
-      if (!this.draggedType || !this.list?.status?.id) {
+      if (!this.draggedType) {
         return false;
       }
-
-      // Only check applicability for status lists
-      if (this.list.listType !== ListType.status) {
-        return false;
-      }
-
-      const listStatusId = this.list.status.id;
-
-      // Incidents are always inapplicable for status lists
-      if (this.draggedType === INCIDENT) {
-        return true;
-      }
-
-      // Check if the dragged work item type supports the current list status
-      const allowedStatuses = this.workItemTypeAllowedStatusMap[this.draggedType] || [];
-      const hasMatchingStatus = allowedStatuses.some((status) => status.id === listStatusId);
-
-      return !hasMatchingStatus;
+      return this.draggedType === INCIDENT && this.list.listType === ListType.status;
     },
   },
   watch: {
@@ -735,6 +702,10 @@ export default {
       });
     },
     checkDrawerParams() {
+      if (!this.issuesDrawerEnabled) {
+        return;
+      }
+
       const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
 
       if (!queryParam) {

@@ -254,6 +254,124 @@ describe('common_utils', () => {
     });
   });
 
+  describe('scrollToElement*', () => {
+    let parentElem;
+    let elem;
+    const windowHeight = 550;
+    const elemTop = 100;
+    const parentId = 'parent_scroll_test';
+    const id = 'scroll_test';
+
+    beforeEach(() => {
+      parentElem = document.createElement('div');
+      parentElem.id = parentId;
+      elem = document.createElement('div');
+      elem.id = id;
+      parentElem.appendChild(elem);
+      document.body.appendChild(parentElem);
+
+      window.innerHeight = windowHeight;
+      window.mrTabs = { currentAction: 'show' };
+
+      jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+      jest.spyOn(parentElem, 'scrollTo').mockImplementation(() => {});
+      jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ top: elemTop });
+    });
+
+    afterEach(() => {
+      window.scrollTo.mockRestore();
+      parentElem.scrollTo.mockRestore();
+      Element.prototype.getBoundingClientRect.mockRestore();
+      elem.remove();
+      parentElem.remove();
+    });
+
+    describe('scrollToElement with HTMLElement', () => {
+      it('scrolls to element', () => {
+        commonUtils.scrollToElement(elem);
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elemTop,
+        });
+      });
+
+      it('scrolls to element with offset', () => {
+        const offset = 50;
+        commonUtils.scrollToElement(elem, { offset });
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elemTop + offset,
+        });
+      });
+
+      it('scrolls to element within a parent', () => {
+        commonUtils.scrollToElement(elem, { parent: parentElem });
+        expect(parentElem.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elemTop,
+        });
+      });
+    });
+
+    describe('scrollToElement with Selector', () => {
+      it('scrolls to element', () => {
+        commonUtils.scrollToElement(`#${id}`);
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elemTop,
+        });
+      });
+
+      it('scrolls to element with offset', () => {
+        const offset = 50;
+        commonUtils.scrollToElement(`#${id}`, { offset });
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elemTop + offset,
+        });
+      });
+
+      it('scrolls to element within a parent', () => {
+        commonUtils.scrollToElement(`#${id}`, { parent: `#${parentId}` });
+        expect(parentElem.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elemTop,
+        });
+      });
+    });
+
+    describe('scrollToElementWithContext', () => {
+      // This is what the implementation of scrollToElementWithContext
+      // scrolls to, in case we change tha implementation
+      // it needs to be adjusted
+      const elementTopWithContext = elemTop - windowHeight * 0.1;
+
+      it('with HTMLElement scrolls with context', () => {
+        commonUtils.scrollToElementWithContext(elem);
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elementTopWithContext,
+        });
+      });
+
+      it('with Selector scrolls with context', () => {
+        commonUtils.scrollToElementWithContext(`#${id}`);
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elementTopWithContext,
+        });
+      });
+
+      it('passes through behaviour', () => {
+        commonUtils.scrollToElementWithContext(`#${id}`, { behavior: 'smooth' });
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elementTopWithContext,
+        });
+      });
+    });
+  });
+
   describe('debounceByAnimationFrame', () => {
     it('debounces a function to allow a maximum of one call per animation frame', () => {
       const spy = jest.fn();

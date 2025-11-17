@@ -66,7 +66,7 @@ anyone else.
 
 To edit your notification settings:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Preferences**.
 1. On the left sidebar, select **Notifications**.
 1. In **Global notification email**, enter the email address your notifications are sent to.
@@ -137,7 +137,7 @@ You can select a notification level and email address for each group.
 
 To select a notification level for a group, use either of these methods:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Preferences**.
 1. On the left sidebar, select **Notifications**.
 1. Locate the group in the **Groups** section.
@@ -145,7 +145,7 @@ To select a notification level for a group, use either of these methods:
 
 Or:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select the notification dropdown list, next to the bell icon ({{< icon name="notifications" >}}).
 1. Select the desired [notification level](#notification-levels).
 
@@ -154,7 +154,7 @@ Or:
 You can select an email address to receive notifications for each group you belong to.
 You can use group notifications, for example, if you work freelance, and want to keep email about clients' projects separate.
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Preferences**.
 1. On the left sidebar, select **Notifications**.
 1. Locate the group in the **Groups** section.
@@ -166,7 +166,7 @@ To help you stay up to date, you can select a notification level for each projec
 
 To select a notification level for a project, use either of these methods:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Preferences**.
 1. On the left sidebar, select **Notifications**.
 1. Locate the project in the **Projects** section.
@@ -174,7 +174,7 @@ To select a notification level for a project, use either of these methods:
 
 Or:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select the notification dropdown list, next to the bell icon ({{< icon name="notifications" >}}).
 1. Select the desired [notification level](#notification-levels).
 
@@ -217,18 +217,6 @@ Users are notified of the following events:
 | Project access expired                   | Project members | Sent when user's access to a project expires in seven days. _[Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/12704) in GitLab 16.3._                                                                                                   |
 | Group scheduled for deletion             | Group Owners    | Sent when group is scheduled for deletion. _[Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/522883) in GitLab 17.11_         |
 | Project scheduled for deletion           | Project Owners  | Sent when project is scheduled for deletion. _[Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/522883) in GitLab 17.11_          |
-
-To disable `always sent` emails on GitLab Self-Managed and GitLab Dedicated, you must disable individual [background jobs](../../administration/maintenance_mode/_index.md#background-jobs), for example:
-
-- `personal_access_tokens_expiring_worker`
-- `personal_access_tokens_expired_notification_worker`
-- `ssh_keys_expiring_soon_notification_worker`
-- `ssh_keys_expired_notification_worker`
-- `send_recurring_notifications_worker`
-- `deploy_tokens_expiring_worker`
-- `members_expiring_worker`
-
-To disable background jobs, you must be an administrator.
 
 ## Notifications on issues, merge requests, and epics
 
@@ -429,7 +417,7 @@ This reminds group or project members to extend their access duration if they wa
 
 If you no longer wish to receive any email notifications:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Preferences**.
 1. On the left sidebar, select **Notifications**.
 1. Set your **Global notification level** to **Disabled**.
@@ -437,10 +425,8 @@ If you no longer wish to receive any email notifications:
 1. If you belong to any groups or projects, set their notification setting to **Global** or
    **Disabled**.
 
-On GitLab Self-Managed and Dedicated instances, even after doing this, certain event notifications are still sent:
-
-- Your instance administrator [can still email you](../../administration/email_from_gitlab.md)
-- [Notification events](#notification-events) that are `always sent`
+On GitLab Self-Managed instances, even after doing this, your instance administrator
+[can still email you](../../administration/email_from_gitlab.md).
 
 ## Unsubscribe from notification emails
 

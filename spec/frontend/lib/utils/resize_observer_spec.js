@@ -2,10 +2,7 @@ import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 import { contentTop } from '~/lib/utils/common_utils';
 import { scrollToTargetOnResize } from '~/lib/utils/resize_observer';
 
-jest.mock('~/lib/utils/common_utils', () => ({
-  ...jest.requireActual('~/lib/utils/common_utils'),
-  contentTop: jest.fn(),
-}));
+jest.mock('~/lib/utils/common_utils');
 
 function mockStickyHeaderSize(val) {
   contentTop.mockReturnValue(val);
@@ -32,18 +29,20 @@ describe('scrollToTargetOnResize', () => {
 
     mockStickyHeaderSize(mockHeaderSize);
 
-    jest.spyOn(document.documentElement, 'scrollTop', 'get').mockReturnValue(0);
-    jest.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(1000);
+    Object.defineProperty(document, 'scrollingElement', {
+      value: {
+        scrollTo: jest.fn(),
+        scrollTop: 0,
+        scrollHeight: 1000,
+      },
+      writable: true,
+    });
 
     setHTMLFixture(
-      `<div>
-        <header class="js-super-topbar"></header>
-        <div id="content-body">
-          <div id="target-element">Target content</div>
-          <div id="other-content">Other content</div>
-        </div>
-      </div>
-      `,
+      `<div id="content-body">
+        <div id="target-element">Target content</div>
+        <div id="other-content">Other content</div>
+      </div>`,
     );
   });
 
@@ -147,23 +146,6 @@ describe('scrollToTargetOnResize', () => {
       expect(document.scrollingElement.scrollTo).not.toHaveBeenCalled();
     });
 
-    it('does scroll when the super topbar is focused', () => {
-      const otherElement = document.querySelector('.js-super-topbar');
-      jest.spyOn(document, 'activeElement', 'get').mockReturnValue(otherElement);
-
-      cleanup = scrollToTargetOnResize({
-        targetId: 'target-element',
-        container: '#content-body',
-      });
-
-      resizeObserverCallback([{ target: document.querySelector('#content-body') }]);
-
-      expect(document.scrollingElement.scrollTo).toHaveBeenCalledWith({
-        top: 200 - 0 - mockHeaderSize,
-        behavior: 'instant',
-      });
-    });
-
     it('does nothing if target element does not exist', () => {
       cleanup = scrollToTargetOnResize({
         targetId: 'non-existent-id',
@@ -188,13 +170,13 @@ describe('scrollToTargetOnResize', () => {
         behavior: 'instant',
       });
 
-      jest.spyOn(document.documentElement, 'scrollTop', 'get').mockReturnValue(100);
+      document.scrollingElement.scrollTop = 100;
 
       jest
         .spyOn(document.getElementById('target-element'), 'getBoundingClientRect')
         .mockReturnValue({ top: 100 });
 
-      document.scrollingElement.dispatchEvent(new Event('scroll'));
+      window.dispatchEvent(new Event('scroll'));
 
       jest
         .spyOn(document.getElementById('target-element'), 'getBoundingClientRect')
@@ -205,62 +187,6 @@ describe('scrollToTargetOnResize', () => {
       expect(document.scrollingElement.scrollTo).toHaveBeenLastCalledWith({
         top: 200,
         behavior: 'instant',
-      });
-    });
-
-    describe('when project studio is enabled', () => {
-      beforeEach(() => {
-        window.gon = {
-          features: {
-            projectStudioEnabled: true,
-          },
-        };
-      });
-
-      it('scrolls the static panel', () => {
-        setHTMLFixture(
-          `<div class="js-static-panel">
-            <div class="js-static-panel-inner">
-              <div id="target-element">Target content</div>
-              <div id="other-content">Other content</div>
-            </div>
-          </div>`,
-        );
-
-        const panelScroller = document.querySelector('.js-static-panel-inner');
-
-        cleanup = scrollToTargetOnResize({
-          targetId: 'target-element',
-          container: '#content-body',
-        });
-
-        resizeObserverCallback([{ target: panelScroller }]);
-
-        expect(panelScroller.scrollTo).toHaveBeenCalled();
-      });
-
-      it('scrolls the dynamic panel', () => {
-        setHTMLFixture(
-          `<div class="js-dynamic-panel">
-            <div class="js-dynamic-panel-inner">
-              <div id="content-other-body">
-                <div id="target-element">Target content</div>
-              </div>
-              <div id="other-content">Other content</div>
-            </div>
-          </div>`,
-        );
-
-        const panelScroller = document.querySelector('.js-dynamic-panel-inner');
-
-        cleanup = scrollToTargetOnResize({
-          targetId: 'target-element',
-          container: '#content-other-body',
-        });
-
-        resizeObserverCallback([{ target: panelScroller }]);
-
-        expect(panelScroller.scrollTo).toHaveBeenCalled();
       });
     });
   });
@@ -343,7 +269,7 @@ describe('scrollToTargetOnResize', () => {
 
     document.scrollingElement.scrollTo.mockClear();
 
-    jest.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(1200);
+    document.scrollingElement.scrollHeight = 1200;
 
     window.dispatchEvent(new Event('scroll'));
 
