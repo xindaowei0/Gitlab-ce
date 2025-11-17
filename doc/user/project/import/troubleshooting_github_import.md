@@ -2,7 +2,7 @@
 stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshoot GitHub migration
+title: Troubleshooting importing a project from GitHub to GitLab
 description: "Troubleshooting GitHub import issues including failed processes, missing prefixes, and large project errors."
 ---
 

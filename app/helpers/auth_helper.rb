@@ -166,13 +166,7 @@ module AuthHelper
   end
 
   def step_up_auth_params(provider_name, step_up_auth_scope)
-    return {} if step_up_auth_scope.blank?
-
-    return {} if Feature.disabled?(:omniauth_step_up_auth_for_admin_mode, current_user) &&
-      step_up_auth_scope.to_s == ::Gitlab::Auth::Oidc::StepUpAuthentication::SCOPE_ADMIN_MODE.to_s
-
-    return {} if Feature.disabled?(:omniauth_step_up_auth_for_namespace, current_user) &&
-      step_up_auth_scope.to_s == ::Gitlab::Auth::Oidc::StepUpAuthentication::SCOPE_NAMESPACE.to_s
+    return {} if Feature.disabled?(:omniauth_step_up_auth_for_admin_mode, current_user)
 
     # Get provider configuration for step up auth scope
     provider_config = Gitlab::Auth::OAuth::Provider
@@ -333,10 +327,6 @@ module AuthHelper
       # v2.x will change to RubySaml::XML::SHA256
       XMLSecurity::Document::SHA256
     end
-  end
-
-  def current_password_required?
-    !current_user.password_automatically_set? && current_user.allow_password_authentication_for_web?
   end
 
   extend self

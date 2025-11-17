@@ -42,7 +42,7 @@ integration in GitLab.
 
 ## Configure GitLab
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **Integrations**.
 1. Select **Atlassian Bamboo**.
 1. Ensure the **Active** checkbox is selected.
@@ -103,7 +103,7 @@ For example:
 
    repo_url="${bamboo_planRepository_repositoryUrl}"
 
-   # Check if SSH or HTTPS is in use
+   # Check if we use SSH or HTTPS
    protocol=${repo_url::4}
    if [ "$protocol" == "git@" ]; then
      repo=${repo_url:${#protocol}};

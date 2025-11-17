@@ -11,19 +11,15 @@
 #
 module Features
   module NotesHelpers
-    def add_note(text, issuable_type = nil)
-      if issuable_type == :issue
-        fill_in 'Add a reply', with: text
-        click_button 'Comment'
-      else
-        perform_enqueued_jobs do
-          page.within(".js-main-target-form") do
-            fill_in("note[note]", with: text)
-            find(".js-comment-submit-button").click
-          end
+    def add_note(text)
+      perform_enqueued_jobs do
+        page.within(".js-main-target-form") do
+          fill_in("note[note]", with: text)
+          find(".js-comment-submit-button").click
         end
-        wait_for_requests
       end
+
+      wait_for_requests
     end
 
     def edit_note(note_text_to_edit, new_note_text)
@@ -36,17 +32,14 @@ module Features
       wait_for_requests
     end
 
-    def preview_note(text, issuable_type = nil)
+    def preview_note(text)
       page.within('.js-main-target-form') do
-        if issuable_type == :issue
-          fill_in 'Add a reply', with: text
-        else
-          filled_text = fill_in('note[note]', with: text)
-          # Wait for quick action prompt to load and then dismiss it with ESC
-          # because it may block the Preview button
-          wait_for_requests
-          filled_text.send_keys(:escape)
-        end
+        filled_text = fill_in('note[note]', with: text)
+
+        # Wait for quick action prompt to load and then dismiss it with ESC
+        # because it may block the Preview button
+        wait_for_requests
+        filled_text.send_keys(:escape)
 
         click_button("Preview")
 

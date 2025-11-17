@@ -1,12 +1,6 @@
 import getStateKey from 'ee_else_ce/vue_merge_request_widget/stores/get_state_key';
 import { STATUS_CLOSED, STATUS_MERGED, STATUS_OPEN } from '~/issues/constants';
-import {
-  formatDate,
-  getTimeago,
-  localeDateFormat,
-  newDate,
-  timeagoLanguageCode,
-} from '~/lib/utils/datetime_utility';
+import { formatDate, getTimeago, newDate, timeagoLanguageCode } from '~/lib/utils/datetime_utility';
 import { machine } from '~/lib/utils/finite_state_machine';
 import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
 import { badgeState } from '~/merge_requests/badge_state';
@@ -95,7 +89,6 @@ export default class MergeRequestStore {
     this.mergeRequestDiffsPath = data.diffs_path;
     this.approvalsWidgetType = data.approvals_widget_type;
     this.mergeRequestWidgetPath = data.merge_request_widget_path;
-    this.mergeRequestPath = this.mergeRequestPath || data.merge_request_path;
 
     if (data.issues_links) {
       const links = data.issues_links;
@@ -219,11 +212,6 @@ export default class MergeRequestStore {
   setGraphqlSubscriptionData(data) {
     this.commitsCount = data.commitCount || this.commitsCount;
     this.detailedMergeStatus = data.detailedMergeStatus || this.detailedMergeStatus;
-    this.availableAutoMergeStrategies =
-      data.availableAutoMergeStrategies || this.availableAutoMergeStrategies;
-    this.preferredAutoMergeStrategy = MergeRequestStore.getPreferredAutoMergeStrategy(
-      this.availableAutoMergeStrategies,
-    );
 
     this.setState();
   }
@@ -330,8 +318,8 @@ export default class MergeRequestStore {
     return {
       mergedBy: MergeRequestStore.formatUserObject(metrics.merged_by),
       closedBy: MergeRequestStore.formatUserObject(metrics.closed_by),
+      mergedAt: formatDate(metrics.merged_at),
       closedAt: formatDate(metrics.closed_at),
-      mergedAt: localeDateFormat.asDateTimeFull.format(newDate(metrics.merged_at)),
       readableMergedAt: MergeRequestStore.getReadableDate(metrics.merged_at),
       readableClosedAt: MergeRequestStore.getReadableDate(metrics.closed_at),
     };
