@@ -4,7 +4,7 @@
   "type": "array",
   "items": {
     "type": "string",
-    "format": "known_permissions"
+    "format": "known_permissions_and_permission_groups"
   },
   "uniqueItems": true,
   "minItems": 1,

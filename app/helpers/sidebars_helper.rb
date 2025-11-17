@@ -462,7 +462,7 @@ module SidebarsHelper
   end
 
   def terms_link
-    Gitlab::CurrentSettings.terms ? terms_path : nil
+    Gitlab::CurrentSettings.terms ? '/-/users/terms' : nil
   end
 
   def admin_area_link

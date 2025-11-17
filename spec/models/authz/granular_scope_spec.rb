@@ -40,12 +40,20 @@ RSpec.describe ::Authz::GranularScope, feature_category: :permissions do
 
   describe 'validations' do
     describe 'permissions' do
+      # These are actual permission and permission groups with existing YAML
+      # definition files in config/authz/permission{_group}s/
+      let(:permission) { :create_issue }
+      let(:permission_group) { :run_job }
+
       where(:permissions, :valid) do
-        nil              | false
-        'create_issue'   | false
-        []               | false
-        %w[xxx]          | false
-        %w[create_issue] | true
+        nil                                        | false
+        'create_issue'                             | false
+        []                                         | false
+        %w[invalid_permission]                     | false
+        %w[invalid_permission_group]               | false
+        [ref(:permission)]                         | true
+        [ref(:permission_group)]                   | true
+        [ref(:permission), ref(:permission_group)] | true
       end
 
       with_them do

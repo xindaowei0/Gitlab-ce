@@ -8,7 +8,7 @@ JSONSchemer.configure do |config|
     feature_categories.include?(category)
   end
 
-  config.formats['known_permissions'] = proc do |permission, _format|
-    Authz::Permission.defined?(permission)
+  config.formats['known_permissions_and_permission_groups'] = proc do |permission_or_group, _format|
+    Authz::Permission.defined?(permission_or_group) || Authz::PermissionGroup.defined?(permission_or_group)
   end
 end
