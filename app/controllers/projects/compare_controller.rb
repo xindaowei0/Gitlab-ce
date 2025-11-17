@@ -42,7 +42,8 @@ class Projects::CompareController < Projects::ApplicationController
         compare,
         diff_view,
         diff_options,
-        compare_params
+        compare_params,
+        @environment
       )
       return render action: :rapid_diffs
     end

@@ -14,7 +14,6 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
   let(:spam_action_response_fields) { { 'stub_spam_action_response_fields' => true } }
 
   before do
-    stub_feature_flags(work_item_view_for_issues: false)
     # We need the spam_params object to be present in the request context
     Gitlab::RequestContext.start_request_context(request: request)
   end
@@ -42,7 +41,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
         it 'redirects to work items index page' do
           get :index, params: { namespace_id: project.namespace, project_id: project }
 
-          expect(response).to redirect_to(project_work_items_path(project))
+          expect(response).to redirect_to(project_work_items_path(project, 'type[]' => 'issue'))
         end
 
         context 'when work_item_planning_view: false' do
@@ -94,7 +93,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       it 'redirects to work items index page' do
         get :index, params: { namespace_id: project.namespace, project_id: project }
 
-        expect(response).to redirect_to(project_work_items_path(project))
+        expect(response).to redirect_to(project_work_items_path(project, 'type[]' => 'issue'))
       end
 
       context 'when work_item_planning_view: false' do

@@ -29,7 +29,6 @@
         = render RapidDiffs::EmptyStateComponent.new
       .rd-app-code-theme.code.code-syntax-highlight-theme
         .rd-app-diffs-list
-          = before_diffs_list
           -# performance optimization: using a sibling element to cover diffs list is faster than changing opacity on the parent
           .rd-app-diffs-list-loading-overlay{ data: { diffs_overlay: true } }
           %div{ data: { diffs_list: true } }
@@ -41,7 +40,7 @@
                 - if diffs_list?
                   = diffs_list
                 - else
-                  = render RapidDiffs::DiffFileComponent.with_collection(diffs_slice, parallel_view: parallel_view?)
+                  = render RapidDiffs::DiffFileComponent.with_collection(diffs_slice, parallel_view: parallel_view?, environment: environment)
               - if diffs_stream_url
                 %div{ data: { stream_remaining_diffs: true } }
               - else
