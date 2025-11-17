@@ -340,8 +340,7 @@ export default {
         return;
       }
 
-      const isUploadingFile = this.$el.querySelector('.uploading-progress-container:not(.hide)');
-      if (this.isSubmitting || isUploadingFile) {
+      if (this.isSubmitting) {
         return;
       }
 

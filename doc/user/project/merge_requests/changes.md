@@ -254,7 +254,8 @@ To change how a merge request shows changed lines:
 
 {{< collapsible title="Model information" >}}
 
-- Default LLM: Anthropic [Claude Sonnet 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5)
+- LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
+- LLM for GitLab.com: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
 - LLM for Amazon Q: Amazon Q Developer
 
 {{< /collapsible >}}
@@ -263,7 +264,6 @@ To change how a merge request shows changed lines:
 
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/429915) in GitLab 16.8.
 - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-- [Updated default LLM](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/issues/1541) to Claude Sonnet 4.5 in GitLab 18.6.
 
 {{< /history >}}
 
@@ -298,7 +298,7 @@ Duo Chat explains the code. It might take a moment for the explanation to be gen
 
 If you'd like, you can provide feedback about the quality of the explanation.
 
-GitLab cannot guarantee that the large language model produces results that are correct. Use the explanation with caution.
+We cannot guarantee that the large language model produces results that are correct. Use the explanation with caution.
 
 You can also explain code in:
 
@@ -355,10 +355,10 @@ Files marked as viewed are not shown to you again unless either:
 
 ## Show merge request conflicts in diff
 
-To avoid displaying changes already on target branch, GitLab compares the merge request's
+To avoid displaying changes already on target branch, we compare the merge request's
 source branch with the `HEAD` of the target branch.
 
-When the source and target branch conflict, GitLab show an alert
+When the source and target branch conflict, we show an alert
 per conflicted file on the merge request diff:
 
 ![A conflict alert in a merge request diff.](img/conflict_ui_v15_6.png)

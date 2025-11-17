@@ -152,13 +152,6 @@ RSpec.configure do |config|
     metadata[:ci_config_validation] = true
   end
 
-  # Auto-include organization URL helpers for spec types that need organization-scoped paths
-  [:feature, :request, :controller].each do |spec_type|
-    config.define_derived_metadata(type: spec_type) do |metadata|
-      metadata[:with_organization_url_helpers] = true
-    end
-  end
-
   config.include LicenseHelpers
   config.include ActiveJob::TestHelper
   config.include ActiveSupport::Testing::TimeHelpers
@@ -364,6 +357,10 @@ RSpec.configure do |config|
       # Please see https://gitlab.com/groups/gitlab-org/-/epics/17482 for tracking the progress.
       stub_feature_flags(project_commits_refactor: false)
 
+      # New issue page can cause tests to fail if they link to issue or issue list page
+      # Default false while we make it compatible
+      stub_feature_flags(work_item_view_for_issues: false)
+
       # New approval rules cause tests to fail
       # Default false while we make them compatible
       stub_feature_flags(v2_approval_rules: false)
@@ -507,7 +504,6 @@ RSpec.configure do |config|
       ).call(chain)
 
       chain.insert_after ::Gitlab::SidekiqMiddleware::RequestStoreMiddleware, IsolatedRequestStore
-      chain.insert_after ::Gitlab::SidekiqMiddleware::RequestStoreMiddleware, IsolatedCurrent
 
       example.run
     end
