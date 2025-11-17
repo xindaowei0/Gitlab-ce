@@ -31,11 +31,27 @@ describe('ProjectsStore', () => {
       const store = new GroupsStore();
       jest.spyOn(store, 'formatGroupItem');
 
-      store.setGroups(mockGroups, false);
+      store.setGroups(mockGroups);
 
       expect(store.state.groups).toHaveLength(mockGroups.length);
       expect(store.formatGroupItem).toHaveBeenCalledWith(expect.any(Object));
       expect(Object.keys(store.state.groups[0]).indexOf('fullName')).toBeGreaterThan(-1);
+    });
+  });
+
+  describe('setSearchedGroups', () => {
+    it('should set searched groups to state', () => {
+      const store = new GroupsStore();
+      jest.spyOn(store, 'formatGroupItem');
+
+      store.setSearchedGroups(mockSearchedGroups);
+
+      expect(store.state.groups).toHaveLength(mockSearchedGroups.length);
+      expect(store.formatGroupItem).toHaveBeenCalledWith(expect.any(Object));
+      expect(Object.keys(store.state.groups[0]).indexOf('fullName')).toBeGreaterThan(-1);
+      expect(Object.keys(store.state.groups[0].children[0]).indexOf('fullName')).toBeGreaterThan(
+        -1,
+      );
     });
   });
 
@@ -80,18 +96,6 @@ describe('ProjectsStore', () => {
       expect(updatedGroupItem.isChildrenLoading).toBe(false);
       expect(updatedGroupItem.isBeingRemoved).toBe(false);
       expect(updatedGroupItem.microdata).toEqual({});
-    });
-
-    it('formats children', () => {
-      const store = new GroupsStore();
-      const updatedGroupItem = store.formatGroupItem(mockSearchedGroups[0]);
-      const [child] = updatedGroupItem.children;
-
-      expect(child.childrenCount).toBe(6);
-      expect(child.hasChildren).toBe(true);
-      expect(child.isChildrenLoading).toBe(false);
-      expect(child.isBeingRemoved).toBe(false);
-      expect(child.microdata).toEqual({});
     });
 
     it('with hideProjects', () => {

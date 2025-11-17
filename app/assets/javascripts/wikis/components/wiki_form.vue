@@ -15,7 +15,6 @@ import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
 import csrf from '~/lib/utils/csrf';
 import { setUrlFragment } from '~/lib/utils/url_utility';
 import { __, s__, sprintf } from '~/locale';
-import { helpPagePath } from '~/helpers/help_page_helper';
 import Tracking from '~/tracking';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
@@ -102,7 +101,7 @@ export default {
       placeholder: s__('WikiPage|Write your content or drag files here…'),
     },
     linksHelpText: s__(
-      'WikiPage|To link to a (new) page, type %{linkExample}. %{linkStart}What types of links are supported?%{linkEnd}',
+      'WikiPage|To link to a (new) page, simply type %{linkExample}. More examples are in the %{linkStart}documentation%{linkEnd}.',
     ),
     commitMessage: {
       label: s__('WikiPage|Commit message'),
@@ -231,7 +230,7 @@ export default {
       return this.pageInfo.wikiPath;
     },
     wikiSpecificMarkdownHelpPath() {
-      return helpPagePath('user/project/wiki/markdown', { anchor: 'links' });
+      return setUrlFragment(this.pageInfo.markdownHelpPath, 'wiki-specific-markdown');
     },
     contentEditorHelpPath() {
       return setUrlFragment(this.pageInfo.helpPath, 'gitlab-flavored-markdown-support');
@@ -509,7 +508,7 @@ export default {
     />
 
     <div class="row">
-      <div class="gl-col-12">
+      <div class="col-12">
         <gl-form-group
           :label="$options.i18n.title.label"
           label-for="wiki_title"
@@ -535,7 +534,7 @@ export default {
         </gl-form-group>
       </div>
 
-      <div class="gl-col-12">
+      <div class="col-12">
         <gl-form-group :label="$options.i18n.path.label" label-for="wiki_path">
           <gl-form-input
             id="wiki_path"
@@ -556,7 +555,7 @@ export default {
     </div>
 
     <div class="row">
-      <div class="gl-col-sm-6">
+      <div class="col-sm-6">
         <gl-form-group :label="$options.i18n.format.label" label-for="wiki_format">
           <gl-form-select
             id="wiki_format"
@@ -571,7 +570,7 @@ export default {
           </gl-form-select>
         </gl-form-group>
       </div>
-      <div v-if="!isTemplate" class="gl-col-sm-6">
+      <div v-if="!isTemplate" class="col-sm-6">
         <gl-form-group :label="$options.i18n.template.label" label-for="wiki_template">
           <wiki-template :format="format" :templates="templates" @input="setTemplate" />
         </gl-form-group>
@@ -579,7 +578,7 @@ export default {
     </div>
 
     <div class="row">
-      <div class="gl-col-sm-12 row-sm-5">
+      <div class="col-sm-12 row-sm-5">
         <gl-form-group :label="$options.i18n.content.label" label-for="wiki_content">
           <markdown-editor
             ref="markdownEditor"
@@ -628,7 +627,7 @@ export default {
     </div>
 
     <div class="row">
-      <div class="gl-col-sm-12 row-sm-5">
+      <div class="col-sm-12 row-sm-5">
         <gl-form-group :label="$options.i18n.commitMessage.label" label-for="wiki_message">
           <gl-form-input
             id="wiki_message"

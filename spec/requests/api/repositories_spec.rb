@@ -155,17 +155,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         let(:request) { get api(route, guest) }
       end
     end
-
-    context 'when authenticated using a token with ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      it 'returns repository tree' do
-        get api(route, oauth_access_token: oauth_token)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to be_an(Array)
-      end
-    end
   end
 
   describe "GET /projects/:id/repository/blobs/:sha" do
@@ -435,36 +424,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
       it_behaves_like "hotlink interceptor" do
         let(:http_request) do
           get api(route, current_user), headers: headers
-        end
-      end
-
-      context 'when a project is moved' do
-        where(:url_suffix) do
-          [
-            %w[repository/archive],
-            %w[repository/archive?sha=123],
-            %w[repository/archive.zip],
-            %w[repository/archive.zip?sha=123]
-          ]
-        end
-
-        with_them do
-          let(:redirect_route) { 'new/project/location' }
-          let(:route) { "/projects/#{CGI.escape(redirect_route)}/#{url_suffix}" }
-          let(:location) { "#{request.base_url}/api/v4/projects/#{project.id}/#{url_suffix}" }
-
-          before do
-            project.route.create_redirect(redirect_route)
-          end
-
-          it 'redirects to the new project location' do
-            get api(route, current_user)
-
-            expect(response).to have_gitlab_http_status(:moved_permanently)
-            # We use `start_with?` instead of `eq` because `api` appends a
-            # personal token to the query string.
-            expect(response.headers['Location']).to start_with(location)
-          end
         end
       end
     end
@@ -1186,19 +1145,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
       )
 
       expect(response).to have_gitlab_http_status(:too_many_requests)
-    end
-
-    context 'when version is empty' do
-      it 'returns an error' do
-        get(
-          api("/projects/#{project.id}/repository/changelog", user),
-          params: {
-            version: nil
-          }
-        )
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-      end
     end
 
     context 'when previous tag version does not exist' do

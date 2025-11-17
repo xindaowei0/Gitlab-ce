@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe TriggerableHooks, feature_category: :webhooks do
-  let_it_be(:project) { create(:project) }
-
   before do
     stub_const('TestableHook', Class.new(WebHook))
 
@@ -28,7 +26,7 @@ RSpec.describe TriggerableHooks, feature_category: :webhooks do
   describe '.hooks_for' do
     context 'the model has the required trigger scope' do
       it 'returns the record' do
-        hook = TestableHook.create!(url: 'http://example.com', project_id: project.id, push_events: true)
+        hook = TestableHook.create!(url: 'http://example.com', push_events: true)
 
         expect(TestableHook.hooks_for(:push_hooks)).to eq [hook]
       end
@@ -36,7 +34,7 @@ RSpec.describe TriggerableHooks, feature_category: :webhooks do
 
     context 'the model does not have the required trigger scope' do
       it 'returns an empty relation' do
-        TestableHook.create!(url: 'http://example.com', project_id: project.id)
+        TestableHook.create!(url: 'http://example.com')
 
         expect(TestableHook.hooks_for(:tag_push_hooks)).to eq []
       end
@@ -44,7 +42,7 @@ RSpec.describe TriggerableHooks, feature_category: :webhooks do
 
     context 'the stock scope ".all" is accepted' do
       it 'returns the record' do
-        hook = TestableHook.create!(url: 'http://example.com', project_id: project.id)
+        hook = TestableHook.create!(url: 'http://example.com')
 
         expect(TestableHook.hooks_for(:all)).to eq [hook]
       end
@@ -53,8 +51,8 @@ RSpec.describe TriggerableHooks, feature_category: :webhooks do
 
   describe '.select_active' do
     it 'returns hooks that match the active filter' do
-      TestableHook.create!(url: 'http://example1.com', project_id: project.id, push_events: true)
-      TestableHook.create!(url: 'http://example.org', project_id: project.id, push_events: true)
+      TestableHook.create!(url: 'http://example1.com', push_events: true)
+      TestableHook.create!(url: 'http://example.org', push_events: true)
       filter1 = double(:filter1)
       filter2 = double(:filter2)
       allow(ActiveHookFilter).to receive(:new).twice.and_return(filter1, filter2)
@@ -66,7 +64,7 @@ RSpec.describe TriggerableHooks, feature_category: :webhooks do
     end
 
     it 'returns empty list if no hooks match the active filter' do
-      TestableHook.create!(url: 'http://example1.com', project_id: project.id, push_events: true)
+      TestableHook.create!(url: 'http://example1.com', push_events: true)
       filter = double(:filter)
       allow(ActiveHookFilter).to receive(:new).and_return(filter)
       expect(filter).to receive(:matches?).and_return(false)

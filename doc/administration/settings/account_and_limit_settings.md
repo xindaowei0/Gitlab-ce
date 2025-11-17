@@ -32,7 +32,7 @@ the [project limits for existing users](#projects-limit-for-a-user).
 
 To configure the maximum number of projects in personal namespaces for new users:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Increase or decrease that **Default projects limit** value.
@@ -45,7 +45,7 @@ in their user's personal namespace. However, projects can still be created in a 
 You can edit a specific user, and change the maximum number of projects this user
 can create in their personal namespace:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Overview** > **Users**.
 1. From the list of users, select a user.
 1. Select **Edit**.
@@ -56,7 +56,7 @@ can create in their personal namespace:
 The maximum file size for attachments in GitLab comments and replies is 100 MB.
 To change the maximum attachment size:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Increase or decrease by changing the value in **Maximum attachment size (MiB)**.
@@ -70,7 +70,7 @@ For GitLab.com repository size limits, see [accounts and limit settings](../../u
 
 You can change the maximum push size for your instance:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Increase or decrease by changing the value in **Maximum push size (MiB)**.
@@ -137,7 +137,7 @@ These settings can be found in:
   1. Fill in the **Repository size limit (MiB)** field in the **Naming, visibility** section.
   1. Select **Save changes**.
 - GitLab global settings:
-  1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+  1. On the left sidebar, at the bottom, select **Admin**.
   1. Select **Settings** > **General**.
   1. Expand the **Account and limit** section.
   1. Fill in the **Size limit per repository (MiB)** field.
@@ -169,7 +169,7 @@ To reduce repository size, see
 
 You can change how long users can remain signed in without activity.
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Fill in the **Session duration (minutes)** field.
@@ -207,7 +207,7 @@ When the session duration is met, the session ends and the user is signed out ev
 - The user is still actively using the session.
 - The user selected [remember me](#configure-the-remember-me-option) during sign in.
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Select the **Expire session from creation date** checkbox.
@@ -227,7 +227,7 @@ period of time when accessed from that specific browser. Turn off this setting t
 security or compliance purposes. Turning off this setting ensures users' sessions expire after the
 number of minutes of inactivity set when you [customize your session duration](#customize-the-default-session-duration).
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Select or clear the **Remember me** checkbox to turn this setting on or off.
@@ -261,7 +261,7 @@ when 2FA is enabled. The default is 15 and this can be set to a value between 1 
 
 To set a limit on how long these sessions are valid:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand the **Account and limit** section.
 1. Fill in the **Session duration for Git operations when 2FA is enabled (minutes)** field.
@@ -292,7 +292,7 @@ Prerequisites:
 
 To allow top-level group Owners to create service accounts:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Under **Service account creation**, select the **Allow top-level group owners to create Service accounts** checkbox.
@@ -329,7 +329,7 @@ setting in the [Application Settings API](../../api/settings.md).
 
 To require expiration dates for new access tokens:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Select the **Personal / Project / Group access token expiration** checkbox.
@@ -342,31 +342,23 @@ When you require expiration dates for new access tokens:
 
 ## Personal access token prefix
 
-You can specify a prefix for personal access tokens. Benefits of using a custom prefix include:
+You can specify a prefix for personal access tokens. You might use a prefix
+to find tokens more quickly, or for use with automation tools.
 
-- Tokens are distinct and identifiable.
-- Leaked tokens are more easily identifiable during security scans.
-- Reduces the risk of token confusion between different instances.
+The default prefix is `glpat-` but administrators can change it.
 
-The default prefix for personal access tokens is `glpat-` but administrators can change it.
 [Project access tokens](../../user/project/settings/project_access_tokens.md) and
 [group access tokens](../../user/group/settings/group_access_tokens.md) also inherit this prefix.
 
-{{< alert type="warning" >}}
-
-By default, client-side secret detection, secret push protection, and pipeline secret detection do
-not detect tokens that have a custom prefix. This might result in an increase in false negatives.
-However, you can
-[customize pipeline secret detection](../../user/application_security/secret_detection/pipeline/configure.md#customize-analyzer-rulesets)
-to detect these tokens.
-
-{{< /alert >}}
+By default, [secret push protection](../../user/application_security/secret_detection/secret_push_protection/_index.md) and
+[pipeline secret detection](../../user/application_security/secret_detection/pipeline/_index.md#detected-secrets) do not detect custom prefixes.
+Custom prefixes might cause an increase in false negatives. To use custom instance prefixes with your pipeline secret detection ruleset, consider [extending the pipeline configuration](../../user/application_security/secret_detection/pipeline/configure.md#ignore-patterns-and-paths).
 
 ### Set a prefix
 
 To change the default global prefix:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand the **Account and limit** section.
 1. Fill in the **Personal access token prefix** field.
@@ -391,35 +383,16 @@ This feature is available for testing, but not ready for production use.
 
 {{< /alert >}}
 
-You can set a custom prefix that is prepended to all tokens generated on your instance. Benefits of
-using a custom prefix include:
-
-- Tokens are distinct and identifiable.
-- Leaked tokens are more easily identifiable during security scans.
-- Reduces the risk of token confusion between different instances.
-
-{{< alert type="warning" >}}
-
-By default, client-side secret detection, secret push protection, and pipeline secret detection do
-not detect tokens that have a custom prefix. This might result in an increase in false negatives.
-However, you can
-[customize pipeline secret detection](../../user/application_security/secret_detection/pipeline/configure.md#customize-analyzer-rulesets)
-to detect these tokens.
-
-{{< /alert >}}
+You can set a custom prefix that is prepended to all tokens generated on your instance.
 
 Custom token prefixes apply only to the following tokens:
 
-- [CI/CD Job Tokens](../../security/tokens/_index.md#cicd-job-tokens)
-- [Cluster agent tokens](../../security/tokens/_index.md#gitlab-cluster-agent-tokens)
+- [Feed tokens](../../security/tokens/_index.md#feed-token)
 - [Deploy tokens](../../user/project/deploy_tokens/_index.md)
 - [Feature flags client tokens](../../operations/feature_flags.md#get-access-credentials)
-- [Feed tokens](../../security/tokens/_index.md#feed-token)
 - [Incoming email tokens](../../security/tokens/_index.md#incoming-email-token)
 - [OAuth application secrets](../../integration/oauth_provider.md)
-- [Personal access tokens](../../user/profile/personal_access_tokens.md)
 - [Pipeline trigger tokens](../../ci/triggers/_index.md#create-a-pipeline-trigger-token)
-- [Runner authentication tokens](../../security/tokens/_index.md#runner-authentication-tokens)
 
 Prerequisites:
 
@@ -427,11 +400,26 @@ Prerequisites:
 
 To set a custom token prefix:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand the **Account and limit** section.
 1. In the **Instance token prefix** field, enter your custom prefix.
 1. Select **Save changes**.
+
+{{< alert type="note" >}}
+
+By default, [secret push protection](../../user/application_security/secret_detection/secret_push_protection/_index.md), [client-side secret detection](../../user/application_security/secret_detection/client/_index.md) and
+[pipeline secret detection](../../user/application_security/secret_detection/pipeline/_index.md#detected-secrets) do not detect custom instance token prefixes. This may result in an increase in false negatives. To use custom instance prefixes with your pipeline secret detection ruleset, consider [extending the pipeline configuration](../../user/application_security/secret_detection/pipeline/configure.md#ignore-patterns-and-paths).
+
+{{< /alert >}}
+
+### Token prefix benefits
+
+Using custom token prefixes provides the following benefits:
+
+- Makes your tokens distinct and identifiable.
+- Helps identify leaked tokens during security scans.
+- Reduces the risk of token confusion between different instances.
 
 ## Limit the lifetime of access tokens
 
@@ -482,7 +470,7 @@ there are no restrictions.
 
 To set a lifetime on how long access tokens are valid:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand the **Account and limit** section.
 1. Fill in the **Maximum allowable lifetime for access tokens (days)** field.
@@ -534,7 +522,7 @@ there are no restrictions.
 
 To set a lifetime on how long SSH keys are valid:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand the **Account and limit** section.
 1. Fill in the **Maximum allowable lifetime for SSH keys (days)** field.
@@ -574,7 +562,7 @@ applications owned by groups.
 
 To turn the **User OAuth applications** setting on or off:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand the **Account and limit** section.
 1. Select or clear the **User OAuth applications** checkbox.
@@ -604,7 +592,7 @@ credentials flow to authorize themselves without client credentials.
 
 To turn this setting on or off:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, under **Settings**, select **Admin area**.
 1. Select **OAuth**.
 1. Select **OAuth authorizations**.
 1. Select or clear the **Allow user to use resource owner password credentials flow without OAuth client credentials** checkbox.
@@ -624,7 +612,7 @@ GitLab administrators can prevent users from changing their profile name.
 
 To do this:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Select **Prevent users from changing their profile name**.
@@ -657,7 +645,7 @@ this feature is not available. This feature is not ready for production use.
 
 By default, users can create organizations. GitLab administrators can prevent users from creating organizations.
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Clear the **Allow users to create organizations** checkbox.
@@ -669,17 +657,10 @@ By default, new users can create top-level groups. GitLab administrators can pre
 - In the GitLab UI, with the steps in this section.
 - With the [Application settings API](../../api/settings.md#update-application-settings).
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Clear the **Allow new users to create top-level groups** checkbox.
-
-{{< alert type="note" >}}
-
-This setting applies only to users added after you turn off the setting. Existing users
-can still create top-level groups.
-
-{{< /alert >}}
 
 ## Prevent non-members from creating projects and groups
 
@@ -692,7 +673,7 @@ can still create top-level groups.
 By default, users with the Guest role can create projects and groups.
 GitLab administrators can prevent this behavior:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Clear the **Allow users with up to Guest role to create groups and personal projects** checkbox.
@@ -720,7 +701,7 @@ This setting does not affect [internal users](../internal_users.md) (sometimes r
 
 To prevent users from making their profiles private:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Clear the **Allow users to make their profiles private** checkbox.
@@ -739,7 +720,7 @@ When you re-enable this setting, the user's
 
 By default, newly created users have a public profile. GitLab administrators can set new users to have a private profile by default:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Select the **Make new users' profiles private by default** checkbox.
@@ -769,7 +750,7 @@ If [**Allow users to make their profiles private**](#prevent-users-from-making-t
 By default, users can delete their own accounts. GitLab administrators can prevent
 users from deleting their own accounts:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Clear the **Allows users to delete their own accounts** checkbox.

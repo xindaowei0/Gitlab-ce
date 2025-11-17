@@ -718,17 +718,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
         end
       end
 
-      context 'when using OAuth token with nil application' do
-        let(:oauth_token) { create(:oauth_access_token, user: user, application: nil, scopes: 'api') }
-
-        it 'successfully creates the commit without raising NoMethodError' do
-          post api(url, user, oauth_access_token: oauth_token), params: valid_c_params
-
-          expect(response).to have_gitlab_http_status(:created)
-          expect(json_response['title']).to eq(message)
-        end
-      end
-
       context 'when using personal access token', :snowplow, :clean_gitlab_redis_sessions do
         let(:personal_access_token) { create(:personal_access_token, scopes: ['api'], user: user) }
         let(:web_ide_oauth_app) { create(:oauth_application, name: 'GitLab Web IDE', trusted: true, confidential: false, scopes: "api") }
@@ -1561,13 +1550,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
     let(:commit) { project.repository.commit }
     let(:commit_id) { commit.id }
     let(:route) { "/projects/#{project_id}/repository/commits/#{commit_id}" }
-
-    it_behaves_like 'enforcing job token policies', :read_repositories,
-      allow_public_access_for_enabled_project_features: [:repository] do
-      let(:request) do
-        get api(route), params: { job_token: target_job.token }
-      end
-    end
 
     shared_examples_for 'ref commit' do
       it 'returns the ref last commit' do
@@ -2615,14 +2597,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
 
     let(:merged_mr) { create(:merge_request, source_project: project, source_branch: 'master', target_branch: 'feature') }
     let(:commit) { merged_mr.merge_request_diff.commits.last }
-
-    it_behaves_like 'enforcing job token policies', :read_repositories,
-      allow_public_access_for_enabled_project_features: [:repository, :merge_requests] do
-      let(:request) do
-        get api("/projects/#{project.id}/repository/commits/#{commit.id}/merge_requests"),
-          params: { job_token: target_job.token }
-      end
-    end
 
     def perform_request(user)
       get api("/projects/#{project.id}/repository/commits/#{commit.id}/merge_requests", user)

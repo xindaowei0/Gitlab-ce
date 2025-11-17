@@ -370,12 +370,12 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
     it { expect(submodule_url('six')).to eq('git://github.com/randx/six.git') }
     it { expect(submodule_url('test_inside_folder/another_folder/six')).to eq('git://github.com/randx/six.git') }
-    it { expect(submodule_url('invalid/path')).to be_nil }
+    it { expect(submodule_url('invalid/path')).to eq(nil) }
 
     context 'uncommitted submodule dir' do
       let(:ref) { 'fix-existing-submodule-dir' }
 
-      it { expect(submodule_url('submodule-existing-dir')).to be_nil }
+      it { expect(submodule_url('submodule-existing-dir')).to eq(nil) }
     end
 
     context 'tags' do
@@ -387,13 +387,13 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     context 'no .gitmodules at commit' do
       let(:ref) { '9596bc54a6f0c0c98248fe97077eb5ccf48a98d0' }
 
-      it { expect(submodule_url('six')).to be_nil }
+      it { expect(submodule_url('six')).to eq(nil) }
     end
 
     context 'no gitlink entry' do
       let(:ref) { '6d39438' }
 
-      it { expect(submodule_url('six')).to be_nil }
+      it { expect(submodule_url('six')).to eq(nil) }
     end
   end
 
@@ -549,7 +549,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
   describe '#has_local_branches?' do
     context 'check for local branches' do
-      it { expect(repository.has_local_branches?).to be(true) }
+      it { expect(repository.has_local_branches?).to eq(true) }
     end
   end
 
@@ -1620,7 +1620,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     it 'handles non-existent branch' do
       branch = repository.find_branch('this-is-garbage')
 
-      expect(branch).to be_nil
+      expect(branch).to eq(nil)
     end
 
     context 'when branch is ambiguous' do
@@ -1637,7 +1637,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       it 'returns nil for ambiguous branch' do
         expect(repository.find_branch(branch_with_prefix)).to be_a_kind_of(Gitlab::Git::Branch)
-        expect(repository.find_branch(ambiguous_branch)).to be_nil
+        expect(repository.find_branch(ambiguous_branch)).to eq(nil)
       end
     end
   end
@@ -1654,8 +1654,8 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       end
 
       it 'returns the local and remote branches' do
-        expect(subject.any? { |b| b.name == 'joe/remote_branch' }).to be(true)
-        expect(subject.any? { |b| b.name == 'local_branch' }).to be(true)
+        expect(subject.any? { |b| b.name == 'joe/remote_branch' }).to eq(true)
+        expect(subject.any? { |b| b.name == 'local_branch' }).to eq(true)
       end
     end
 
@@ -1839,8 +1839,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       [
         Gitlab::Git::ChangedPath.new(
           status: :ADDED, path: "files/executables/ls", old_path: '', old_mode: "0", new_mode: "100755",
-          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: 'c84acd1ff0b844201312052f9bb3b7259eb2e177',
-          commit_id: '6b8dc4a827797aa025ff6b8f425e583858a10d4f'
+          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: 'c84acd1ff0b844201312052f9bb3b7259eb2e177'
         )
       ]
     end
@@ -1849,8 +1848,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       [
         Gitlab::Git::ChangedPath.new(
           status: :ADDED, path: "bar/branch-test.txt", old_path: '', old_mode: "0", new_mode: "100644",
-          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '93e123ac8a3e6a0b600953d7598af629dec7b735',
-          commit_id: 'b83d6e391c22777fca1ed3012fce84f633d7fed0'
+          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '93e123ac8a3e6a0b600953d7598af629dec7b735'
         )
       ]
     end
@@ -1859,13 +1857,11 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       [
         Gitlab::Git::ChangedPath.new(
           status: :MODIFIED, path: ".gitmodules", old_path: '', old_mode: "100644", new_mode: "100644",
-          old_blob_id: 'fdaada1754989978413d618ee1fb1c0469d6a664', new_blob_id: '0792c58905eff3432b721f8c4a64363d8e28d9ae',
-          commit_id: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9'
+          old_blob_id: 'fdaada1754989978413d618ee1fb1c0469d6a664', new_blob_id: '0792c58905eff3432b721f8c4a64363d8e28d9ae'
         ),
         Gitlab::Git::ChangedPath.new(
           status: :ADDED, path: "gitlab-shell", old_path: '', old_mode: "0", new_mode: "160000",
-          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '79bceae69cb5750d6567b223597999bfa91cb3b9',
-          commit_id: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9'
+          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '79bceae69cb5750d6567b223597999bfa91cb3b9'
         )
       ]
     end
@@ -1874,18 +1870,15 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       [
         Gitlab::Git::ChangedPath.new(
           status: :ADDED, path: ".gitignore", old_path: '', old_mode: "0", new_mode: "100644",
-          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '470ad2fcf1e33798f1afc5781d08e60c40f51e7a',
-          commit_id: '1a0b36b3cdad1d2ee32457c102a8c0b7056fa863'
+          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '470ad2fcf1e33798f1afc5781d08e60c40f51e7a'
         ),
         Gitlab::Git::ChangedPath.new(
           status: :ADDED, path: "LICENSE", old_path: '', old_mode: "0", new_mode: "100644",
-          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '50b27c6518be44c42c4d87966ae2481ce895624c',
-          commit_id: '1a0b36b3cdad1d2ee32457c102a8c0b7056fa863'
+          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '50b27c6518be44c42c4d87966ae2481ce895624c'
         ),
         Gitlab::Git::ChangedPath.new(
           status: :ADDED, path: "README.md", old_path: '', old_mode: "0", new_mode: "100644",
-          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: 'faaf198af3a36dbf41961466703cc1d47c61d051',
-          commit_id: '1a0b36b3cdad1d2ee32457c102a8c0b7056fa863'
+          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: 'faaf198af3a36dbf41961466703cc1d47c61d051'
         )
       ]
     end
@@ -2020,24 +2013,24 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       end
 
       it 'returns nil if nothing matches' do
-        expect(repository.gitattribute("report.xslt", 'gitlab-language')).to be_nil
+        expect(repository.gitattribute("report.xslt", 'gitlab-language')).to eq(nil)
       end
     end
 
     context 'without gitattributes' do
       it 'returns nil' do
-        expect(repository.gitattribute("README.md", 'gitlab-language')).to be_nil
+        expect(repository.gitattribute("README.md", 'gitlab-language')).to eq(nil)
       end
     end
   end
 
   describe '#ref_exists?' do
     it 'returns true for an existing tag' do
-      expect(repository.ref_exists?('refs/heads/master')).to be(true)
+      expect(repository.ref_exists?('refs/heads/master')).to eq(true)
     end
 
     it 'returns false for a non-existing tag' do
-      expect(repository.ref_exists?('refs/tags/THIS_TAG_DOES_NOT_EXIST')).to be(false)
+      expect(repository.ref_exists?('refs/tags/THIS_TAG_DOES_NOT_EXIST')).to eq(false)
     end
 
     it 'raises an ArgumentError for an empty string' do
@@ -2053,25 +2046,25 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     it 'returns true for an existing tag' do
       tag = repository.tag_names.first
 
-      expect(repository.tag_exists?(tag)).to be(true)
+      expect(repository.tag_exists?(tag)).to eq(true)
     end
 
     it 'returns false for a non-existing tag' do
-      expect(repository.tag_exists?('v9000')).to be(false)
+      expect(repository.tag_exists?('v9000')).to eq(false)
     end
   end
 
   describe '#branch_exists?' do
     it 'returns true for an existing branch' do
-      expect(repository.branch_exists?('master')).to be(true)
+      expect(repository.branch_exists?('master')).to eq(true)
     end
 
     it 'returns false for a non-existing branch' do
-      expect(repository.branch_exists?('kittens')).to be(false)
+      expect(repository.branch_exists?('kittens')).to eq(false)
     end
 
     it 'returns false when using an invalid branch name' do
-      expect(repository.branch_exists?('.bla')).to be(false)
+      expect(repository.branch_exists?('.bla')).to eq(false)
     end
   end
 
@@ -2084,8 +2077,8 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     end
 
     it 'returns the local branches' do
-      expect(repository.local_branches.any? { |branch| branch.name == 'remote_branch' }).to be(false)
-      expect(repository.local_branches.any? { |branch| branch.name == 'local_branch' }).to be(true)
+      expect(repository.local_branches.any? { |branch| branch.name == 'remote_branch' }).to eq(false)
+      expect(repository.local_branches.any? { |branch| branch.name == 'local_branch' }).to eq(true)
     end
 
     it 'returns a Branch with UTF-8 fields' do
@@ -2167,16 +2160,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       expect(lang[:label]).to eq('Ruby')
     end
-
-    context 'when branch name included non-ASCII characters' do
-      it 'returns correct results without failures' do
-        mutable_repository.create_branch('Äpfel', 'master')
-
-        lang = mutable_repository.languages('Äpfel').first
-
-        expect(lang[:label]).to eq('Ruby')
-      end
-    end
   end
 
   describe '#license' do
@@ -2237,7 +2220,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         end
 
         it 'writes the ref' do
-          expect(repository.fetch_source_branch!(source_repository, source_branch, local_ref)).to be(true)
+          expect(repository.fetch_source_branch!(source_repository, source_branch, local_ref)).to eq(true)
           expect(repository.commit(local_ref).sha).to eq(new_oid)
         end
       end
@@ -2250,7 +2233,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
           # Sanity check: the commit should already exist
           expect(repository.commit(expected_oid)).not_to be_nil
 
-          expect(repository.fetch_source_branch!(source_repository, source_branch, local_ref)).to be(true)
+          expect(repository.fetch_source_branch!(source_repository, source_branch, local_ref)).to eq(true)
           expect(repository.commit(local_ref).sha).to start_with(expected_oid)
         end
       end
@@ -2260,7 +2243,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       let(:source_branch) { 'definitely-not-master' }
 
       it 'does not write the ref' do
-        expect(repository.fetch_source_branch!(source_repository, source_branch, local_ref)).to be(false)
+        expect(repository.fetch_source_branch!(source_repository, source_branch, local_ref)).to eq(false)
         expect(repository.commit(local_ref)).to be_nil
       end
     end
@@ -2348,16 +2331,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       refs.each do |reference|
         expect(reference.name).to include(Gitlab::Git::TAG_REF_PREFIX)
-      end
-    end
-
-    context 'when pattern includes non-ASCII characters' do
-      it 'finds and returns matching reference' do
-        mutable_repository.create_branch('Äpfel', 'master')
-
-        refs = mutable_repository.list_refs(['refs/heads/Äpfel'])
-
-        expect(refs.map { |r| Gitlab::Git.ref_name(r.name) }).to match_array(['Äpfel'])
       end
     end
 
@@ -2483,8 +2456,8 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
           end
 
       expect(result.newrev).to eq(merge_commit_id)
-      expect(result.repo_created).to be(false)
-      expect(result.branch_created).to be(false)
+      expect(result.repo_created).to eq(false)
+      expect(result.branch_created).to eq(false)
     end
 
     it 'returns nil if there was a concurrent branch update' do
@@ -3220,114 +3193,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       it 'raises an error' do
         expect { cherry_pick }.to raise_error(Gitlab::Git::CommandError)
-      end
-    end
-  end
-
-  describe '#revert' do
-    let(:commit) { mutable_repository.commit('7d3b0f7cff5f37573aea97cebfd5692ea1689924') }
-    let(:target_sha) { mutable_repository.commit.id }
-    let(:args) do
-      {
-        user: user,
-        message: 'revert message',
-        commit: commit,
-        branch_name: 'master',
-        target_sha: target_sha,
-        start_branch_name: 'master',
-        start_repository: mutable_repository
-      }
-    end
-
-    subject(:revert) do
-      mutable_repository.revert(**args)
-    end
-
-    it 'delegates to user_revert' do
-      expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |service|
-        expect(service).to receive(:user_revert).with(a_hash_including(args)).and_return(
-          Gitlab::Git::OperationService::BranchUpdate.new(
-            'new_commit_sha',
-            false,
-            false
-          )
-        )
-      end
-
-      result = revert
-      expect(result).to be_a(Gitlab::Git::OperationService::BranchUpdate)
-    end
-
-    context 'when target_sha does not exist' do
-      let(:target_sha) { '0000000000000000000000000000000000000000' }
-
-      it 'raises an error' do
-        # Mock operation service to return CommandError (as it would after processing GRPC::InvalidArgument)
-        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |service|
-          expect(service).to receive(:user_revert).and_raise(Gitlab::Git::CommandError.new('cannot resolve expected old object ID'))
-        end
-
-        expect { revert }.to raise_error(Gitlab::Git::CommandError)
-      end
-    end
-
-    context 'when branch changes after target sha' do
-      let(:target_sha) { mutable_repository.commit.id }
-
-      it 'raises an error' do
-        # Mock operation service to return CommandError (as it would after processing GRPC::Internal)
-        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |service|
-          expect(service).to receive(:user_revert).and_raise(Gitlab::Git::CommandError.new('reference update failed: expected old object ID does not match'))
-        end
-
-        expect { revert }.to raise_error(Gitlab::Git::CommandError)
-      end
-    end
-
-    context 'when target_sha is nil' do
-      let(:target_sha) { nil }
-
-      it 'delegates to user_revert with target_sha nil' do
-        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |service|
-          expect(service).to receive(:user_revert).with(a_hash_including(target_sha: nil)).and_return(
-            Gitlab::Git::OperationService::BranchUpdate.new(
-              'new_commit_sha',
-              false,
-              false
-            )
-          )
-        end
-
-        result = revert
-        expect(result).to be_a(Gitlab::Git::OperationService::BranchUpdate)
-      end
-    end
-
-    context 'target_sha parameter validation' do
-      it 'accepts target_sha parameter and passes it to operation service' do
-        custom_target_sha = mutable_repository.commit('master').id
-
-        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |service|
-          expect(service).to receive(:user_revert).with(a_hash_including(target_sha: custom_target_sha)).and_return(
-            Gitlab::Git::OperationService::BranchUpdate.new(
-              'new_commit_sha',
-              false,
-              false
-            )
-          )
-        end
-
-        result = mutable_repository.revert(
-          user: user,
-          commit: commit,
-          branch_name: 'master',
-          message: 'revert message',
-          start_branch_name: 'master',
-          start_repository: mutable_repository,
-          target_sha: custom_target_sha
-        )
-
-        expect(result).to be_a(Gitlab::Git::OperationService::BranchUpdate)
       end
     end
   end

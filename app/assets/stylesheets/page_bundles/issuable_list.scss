@@ -36,7 +36,7 @@
       }
     }
 
-    @include gl-container-width-down(sm, panel) {
+    @include media-breakpoint-down(xs) {
       .issuable-meta {
         .controls li {
           margin-right: 0;
@@ -78,7 +78,7 @@
       }
     }
 
-    @include gl-container-width-down(lg, panel) {
+    @media(max-width: map-get($grid-breakpoints, lg)-1) {
       .task-status,
       .issuable-due-date,
       .issuable-weight,

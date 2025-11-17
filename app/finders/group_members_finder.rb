@@ -72,7 +72,6 @@ class GroupMembersFinder < UnionFinder
 
     members = members.filter_by_2fa(params[:two_factor]) if params[:two_factor].present? && can_manage_members
     members = members.by_access_level(params[:access_levels]) if params[:access_levels].present?
-    members = members.including_user_ids(params[:ids]) if params[:ids].present?
 
     members = filter_by_user_type(members)
     members = filter_by_max_role(members)
@@ -96,12 +95,6 @@ class GroupMembersFinder < UnionFinder
     members_of_groups(groups).non_minimal_access
   end
 
-  def shared_members(shared_from_groups)
-    [
-      GroupMember.non_request.of_groups(shared_from_groups).shared_members(group)
-    ]
-  end
-
   def members_of_groups(groups)
     groups_except_from_sharing = groups.except(:shared_from_groups).values
     groups_as_union = find_union(groups_except_from_sharing, Group)
@@ -113,8 +106,13 @@ class GroupMembersFinder < UnionFinder
     # We limit the `access_level` of the shared members to the access levels of the `group_group_links` created
     # with the group or its ancestors because the shared members cannot have access greater than the `group_group_links`
     # with itself or its ancestors.
-
-    find_union([members.select(Member.column_names), *shared_members(shared_from_groups)], GroupMember)
+    shared_members = GroupMember.non_request.of_groups(shared_from_groups)
+                                .with_group_group_sharing_access(
+                                  group.self_and_ancestors,
+                                  custom_role_for_group_link_enabled?(group)
+                                )
+    # `members` and `shared_members` should have even select values
+    find_union([members.select(Member.column_names), shared_members], GroupMember)
   end
 
   def check_relation_arguments!(include_relations)
@@ -143,6 +141,11 @@ class GroupMembersFinder < UnionFinder
 
   def static_roles_only?
     true
+  end
+
+  # overridden in EE
+  def custom_role_for_group_link_enabled?(_group)
+    false
   end
 end
 

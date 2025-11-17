@@ -3,7 +3,6 @@ stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Internal users
-description: Enable automated system operations through internal bot users for GitLab functionality.
 ---
 
 {{< details >}}
@@ -24,7 +23,7 @@ to a regular user.
 
 Internal users:
 
-- Are created automatically by GitLab and do not count towards a license limit. You cannot create internal users manually.
+- Are created programmatically and do not count towards a license limit.
 - Are used when a traditional user account isn't applicable. For example, when generating alerts or automatic review
   feedback.
 - Have reduced access and a very specific purpose. They cannot be used for regular user actions, such as authentication
@@ -70,5 +69,5 @@ GitLab Security Bot is an internal user responsible for commenting on merge requ
 ## GitLab Security Policy Bot
 
 GitLab Security Policy Bot is an internal user responsible for triggering scheduled pipelines
-defined in [security policies](../user/application_security/policies/_index.md#gitlab-security-policy-bot-user). This account is
+defined in [security policies](../user/application_security/policies/_index.md). This account is
 created in every project on which a security policy is enforced.

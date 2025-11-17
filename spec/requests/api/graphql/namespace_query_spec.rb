@@ -158,12 +158,10 @@ RSpec.describe 'Query', feature_category: :groups_and_projects do
     end
 
     describe 'linkPaths' do
-      let_it_be(:test_project) { create(:project, :public) }
-      let_it_be(:target_namespace) { test_project.project_namespace }
-
-      let(:current_user) { user }
-
       describe 'newWorkItemEmailAddress' do
+        let_it_be(:test_project) { create(:project, :public) }
+        let_it_be(:target_namespace) { test_project.project_namespace }
+
         let(:query_fields) do
           <<~QUERY
           linkPaths {
@@ -175,6 +173,8 @@ RSpec.describe 'Query', feature_category: :groups_and_projects do
         end
 
         let(:query_string) { graphql_query_for(:namespace, { 'fullPath' => test_project.full_path }, query_fields) }
+
+        let(:current_user) { user }
 
         context 'when work item creation via email is supported' do
           before do
@@ -237,107 +237,6 @@ RSpec.describe 'Query', feature_category: :groups_and_projects do
             post_graphql(query_string, current_user: current_user)
 
             expect(graphql_dig_at(graphql_data, :namespace, :link_paths, :new_work_item_email_address)).to be_nil
-          end
-        end
-      end
-
-      describe 'releasesPath, projectImportJiraPath, rssPath, calendarPath' do
-        let(:query_fields) do
-          <<~QUERY
-          linkPaths {
-            ... on ProjectNamespaceLinks {
-              releasesPath
-              projectImportJiraPath
-              rssPath
-              calendarPath
-            }
-          }
-          QUERY
-        end
-
-        let(:query_string) { graphql_query_for(:namespace, { 'fullPath' => test_project.full_path }, query_fields) }
-
-        it 'returns the project link paths' do
-          post_graphql(query_string, current_user: current_user)
-
-          link_paths = graphql_dig_at(graphql_data, :namespace, :link_paths)
-
-          expect(link_paths['releasesPath']).to eq(
-            ::Gitlab::Routing.url_helpers.project_releases_path(test_project, format: :json)
-          )
-          expect(link_paths['projectImportJiraPath']).to eq(
-            ::Gitlab::Routing.url_helpers.project_import_jira_path(test_project)
-          )
-          expect(link_paths['rssPath']).to match(
-            %r{^/#{Regexp.escape(test_project.full_path)}/-/work_items\.atom\?feed_token=glft-.+-#{user.id}$}
-          )
-          expect(link_paths['calendarPath']).to match(
-            %r{^/#{Regexp.escape(test_project.full_path)}/-/work_items\.ics\?feed_token=glft-.+-#{user.id}$}
-          )
-        end
-
-        context 'when user is anonymous' do
-          let(:current_user) { nil }
-
-          it 'returns paths without feed tokens' do
-            post_graphql(query_string, current_user: current_user)
-
-            link_paths = graphql_dig_at(graphql_data, :namespace, :link_paths)
-
-            expect(link_paths['rssPath']).to eq(
-              ::Gitlab::Routing.url_helpers.project_work_items_path(test_project, format: :atom)
-            )
-            expect(link_paths['calendarPath']).to eq(
-              ::Gitlab::Routing.url_helpers.project_work_items_path(test_project, format: :ics)
-            )
-          end
-        end
-      end
-
-      describe 'group namespace link paths' do
-        let_it_be(:test_group) { create(:group, :public) }
-        let_it_be(:target_namespace) { test_group }
-
-        let(:query_fields) do
-          <<~QUERY
-          linkPaths {
-            ... on GroupNamespaceLinks {
-              rssPath
-              calendarPath
-            }
-          }
-          QUERY
-        end
-
-        let(:query_string) { graphql_query_for(:namespace, { 'fullPath' => test_group.full_path }, query_fields) }
-
-        it 'returns the group link paths with feed tokens' do
-          post_graphql(query_string, current_user: current_user)
-
-          link_paths = graphql_dig_at(graphql_data, :namespace, :link_paths)
-
-          expect(link_paths['rssPath']).to match(
-            %r{^/groups/#{Regexp.escape(test_group.full_path)}/-/work_items\.atom\?feed_token=glft-.+-#{user.id}$}
-          )
-          expect(link_paths['calendarPath']).to match(
-            %r{^/groups/#{Regexp.escape(test_group.full_path)}/-/work_items\.ics\?feed_token=glft-.+-#{user.id}$}
-          )
-        end
-
-        context 'when user is anonymous' do
-          let(:current_user) { nil }
-
-          it 'returns paths without feed tokens' do
-            post_graphql(query_string, current_user: current_user)
-
-            link_paths = graphql_dig_at(graphql_data, :namespace, :link_paths)
-
-            expect(link_paths['rssPath']).to eq(
-              ::Gitlab::Routing.url_helpers.group_work_items_path(test_group, format: :atom)
-            )
-            expect(link_paths['calendarPath']).to eq(
-              ::Gitlab::Routing.url_helpers.group_work_items_path(test_group, format: :ics)
-            )
           end
         end
       end

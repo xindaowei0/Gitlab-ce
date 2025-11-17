@@ -2,7 +2,6 @@
 stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: View the compliance standards adherence dashboard and export the report for projects.
 title: Compliance standards adherence dashboard (deprecated)
 ---
 
@@ -50,8 +49,8 @@ Prerequisites:
 
 To view the compliance standards adherence dashboard:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Compliance center**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Secure > Compliance center**.
 
 You can filter the compliance standards adherence dashboard on:
 
@@ -72,15 +71,15 @@ The GitLab standard consists of the following rules:
 - Prevent authors as approvers.
 - Prevent committers as approvers.
 - At least two approvals.
-- Static application security testing (SAST) scanner artifact.
+- Static Application Security Testing (SAST) scanner artifact.
 - Dynamic Application Security Testing (DAST) scanner artifact.
 
 ### Prevent authors as approvers
 
 To comply with the GitLab standard, you must prevent users from approving their own merge requests. For more information,
-see [Prevent approval by merge request creator](../../project/merge_requests/approvals/settings.md#prevent-approval-by-merge-request-creator).
+see [Prevent approval by author](../../project/merge_requests/approvals/settings.md#prevent-approval-by-author).
 
-On GitLab Self-Managed, when instance-level setting for [prevent approval by merge request creator](../../../administration/merge_requests_approvals.md)
+On GitLab Self-Managed, when instance-level setting for [prevent approval by author](../../../administration/merge_requests_approvals.md)
 is updated, the adherence status for all the projects on the instance is not updated automatically.
 To update the adherence status for these projects, the group-level or the project-level setting must be updated.
 
@@ -101,7 +100,7 @@ information, see [Merge request approval rules](../../project/merge_requests/app
 ### SAST scanner artifact
 
 To comply with the GitLab standard, you must have the SAST scanner enabled, configured, and producing an artifact in the project's pipeline. For more
-information, see [static application security testing (SAST)](../../application_security/sast/_index.md).
+information, see [Static Application Security Testing (SAST)](../../application_security/sast/_index.md).
 
 ### DAST scanner artifact
 
@@ -125,7 +124,7 @@ The SOC 2 standard consists of one rule:
 To comply with the SOC 2 standard, you must:
 
 - Prevent users from approving their own merge requests. For more information, see
-  [Prevent approval by merge request creator](../../project/merge_requests/approvals/settings.md#prevent-approval-by-merge-request-creator).
+  [Prevent approval by author](../../project/merge_requests/approvals/settings.md#prevent-approval-by-author).
 - Prevent users from approving merge requests where they've added commits, see
   [Prevent approvals by users who add commits](../../project/merge_requests/approvals/settings.md#prevent-approvals-by-users-who-add-commits).
 - At least one approval is required, see [Merge request approval rules](../../project/merge_requests/approvals/rules.md).
@@ -134,7 +133,7 @@ These settings are available for an entire instance. However, when these setting
 the adherence status for all the projects on the instance is not updated automatically. To update the adherence status
 for these projects, you must update the group-level or project-level setting. For more information on the instance-level settings, see:
 
-- [Prevent approval by merge request creator](../../../administration/merge_requests_approvals.md).
+- [Prevent approval by author](../../../administration/merge_requests_approvals.md).
 - [Prevent approvals by users who add commits](../../../administration/merge_requests_approvals.md).
 
 ## Export compliance standards adherence report for projects in a group
@@ -154,9 +153,9 @@ Prerequisites:
 
 To export the compliance standards adherence report for projects in a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Compliance center**.
-1. In the upper-right corner, select **Export**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Secure > Compliance center**.
+1. In the top-right corner, select **Export**.
 1. Select **Export standards adherence report**.
 
 A report is compiled and delivered to your email inbox as an attachment.

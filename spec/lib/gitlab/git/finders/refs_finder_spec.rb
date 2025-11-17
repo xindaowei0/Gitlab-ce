@@ -25,8 +25,8 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
 
         ref = subject.first
 
-        expect(ref).to be_a(Gitlab::Git::Ref)
-        expect(ref.name).to eq("master")
+        expect(ref).to be_a(Gitaly::ListRefsResponse::Reference)
+        expect(ref.name).to eq("refs/heads/master")
         expect(ref.target).to be_a(String)
       end
     end
@@ -43,8 +43,8 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
 
         ref = subject.first
 
-        expect(ref).to be_a(Gitlab::Git::Ref)
-        expect(ref.name).to eq("v1.0.0")
+        expect(ref).to be_a(Gitaly::ListRefsResponse::Reference)
+        expect(ref.name).to eq("refs/tags/v1.0.0")
         expect(ref.target).to be_a(String)
       end
     end
@@ -68,7 +68,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
         it "returns matching ref object" do
           expect(subject.length).to eq(1)
 
-          expect(subject.first.name).to eq("master")
+          expect(subject.first.name).to eq("refs/heads/master")
         end
       end
 
@@ -80,7 +80,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
         it "returns matching ref object" do
           expect(subject.length).to eq(1)
 
-          expect(subject.first.name).to eq("improve/awesome")
+          expect(subject.first.name).to eq("refs/heads/improve/awesome")
         end
 
         context 'when mixed part is provided' do
@@ -91,7 +91,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
           it "returns matching ref object" do
             expect(subject.length).to eq(1)
 
-            expect(subject.first.name).to eq("improve/awesome")
+            expect(subject.first.name).to eq("refs/heads/improve/awesome")
           end
         end
 
@@ -111,7 +111,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
           it "returns matching ref object" do
             expect(subject.length).to eq(1)
 
-            expect(subject.first.name).to eq("some/branch/deep")
+            expect(subject.first.name).to eq("refs/heads/some/branch/deep")
           end
         end
       end
@@ -126,7 +126,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
         it "returns refs sorted by name in ascending order" do
           refs = subject
 
-          expect(refs.map(&:name)).to eq(['v1.0.0', 'v1.1.0', 'v1.1.1'])
+          expect(refs.map(&:name)).to eq(['refs/tags/v1.0.0', 'refs/tags/v1.1.0', 'refs/tags/v1.1.1'])
         end
       end
 
@@ -138,7 +138,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
         it "returns refs sorted by name in descending order" do
           refs = subject
 
-          expect(refs.map(&:name)).to eq(['v1.1.1', 'v1.1.0', 'v1.0.0'])
+          expect(refs.map(&:name)).to eq(['refs/tags/v1.1.1', 'refs/tags/v1.1.0', 'refs/tags/v1.0.0'])
         end
       end
 
@@ -150,43 +150,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
         it "returns refs sorted by created timestamp in descending order" do
           refs = subject
 
-          expect(refs.map(&:name)).to eq(['v1.1.1', 'v1.1.0', 'v1.0.0'])
-        end
-      end
-
-      context 'when sort_by is invalid' do
-        context 'with invalid sort option' do
-          let(:params) do
-            { ref_type: :tags, sort_by: 'invalid_option' }
-          end
-
-          it 'raises ArgumentError with clear message' do
-            expect { subject }.to raise_error(ArgumentError, /Invalid sort_by option.*Allowed values/)
-          end
-        end
-
-        context 'with nil sort_by' do
-          let(:params) do
-            { ref_type: :tags, sort_by: nil }
-          end
-
-          it 'does not raise error' do
-            expect { subject }.not_to raise_error
-          end
-        end
-
-        context 'with valid sort options' do
-          %w[name_asc name_desc updated_asc updated_desc].each do |sort_option|
-            context "with #{sort_option}" do
-              let(:params) do
-                { ref_type: :tags, sort_by: sort_option }
-              end
-
-              it 'does not raise error' do
-                expect { subject }.not_to raise_error
-              end
-            end
-          end
+          expect(refs.map(&:name)).to eq(['refs/tags/v1.1.1', 'refs/tags/v1.1.0', 'refs/tags/v1.0.0'])
         end
       end
     end
@@ -201,7 +165,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
           refs = subject
 
           expect(refs.length).to eq(2)
-          expect(refs.map(&:name)).to match_array(["v1.0.0", "v1.1.0"])
+          expect(refs.map(&:name)).to match_array(["refs/tags/v1.0.0", "refs/tags/v1.1.0"])
         end
       end
 
@@ -214,7 +178,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
           refs = subject
 
           expect(refs.length).to eq(1)
-          expect(refs.map(&:name)).to match_array(["v1.1.1"])
+          expect(refs.map(&:name)).to match_array(["refs/tags/v1.1.1"])
         end
       end
 
@@ -227,7 +191,7 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
           refs = subject
 
           expect(refs.length).to eq(3)
-          expect(refs.map(&:name)).to match_array(['v1.0.0', 'v1.1.0', 'v1.1.1'])
+          expect(refs.map(&:name)).to match_array(['refs/tags/v1.0.0', 'refs/tags/v1.1.0', 'refs/tags/v1.1.1'])
         end
       end
 
@@ -259,117 +223,6 @@ RSpec.describe Gitlab::Git::Finders::RefsFinder, feature_category: :source_code_
           refs = subject
 
           expect(refs.length).to eq(3)
-        end
-      end
-    end
-
-    describe 'Exact match by ref names' do
-      context 'when ref_names is provided for branches' do
-        let(:params) do
-          { ref_type: :branches, ref_names: ['master', 'improve/awesome'] }
-        end
-
-        it 'returns only the specified branches' do
-          refs = subject
-
-          expect(refs.map(&:name)).to match_array(['master', 'improve/awesome'])
-        end
-      end
-
-      context 'when ref_names is provided for tags' do
-        let(:params) do
-          { ref_type: :tags, ref_names: ['v1.0.0', 'v1.1.1'] }
-        end
-
-        it 'returns only the specified tags' do
-          refs = subject
-
-          expect(refs.map(&:name)).to match_array(['v1.0.0', 'v1.1.1'])
-        end
-      end
-
-      context 'when ref_names contains non-existent refs' do
-        let(:params) do
-          { ref_type: :branches, ref_names: %w[master non-existent-branch] }
-        end
-
-        it 'returns only existing refs' do
-          refs = subject
-
-          expect(refs.map(&:name)).to match_array(['master'])
-        end
-      end
-
-      context 'when ref_names is empty' do
-        let(:params) do
-          { ref_type: :branches, ref_names: [] }
-        end
-
-        it 'falls back to normal search behavior' do
-          refs = subject
-
-          expect(refs.length).to be > 0
-          expect(refs.map(&:name)).to include('master')
-        end
-      end
-
-      context 'when ref_names includes empty elements' do
-        let(:params) do
-          { ref_type: :branches, ref_names: ['', 'master'] }
-        end
-
-        it 'ignores empty elements' do
-          refs = subject
-
-          expect(refs.map(&:name)).to match_array(['master'])
-        end
-      end
-
-      context 'when ref_names is not array' do
-        let(:params) do
-          { ref_type: :branches, ref_names: 'master' }
-        end
-
-        it 'converts input to array' do
-          refs = subject
-
-          expect(refs.map(&:name)).to match_array(['master'])
-        end
-      end
-
-      context 'when both search and ref_names are provided' do
-        let(:params) do
-          { ref_type: :branches, search: 'master', ref_names: ['improve/awesome'] }
-        end
-
-        it 'prioritizes ref_names over search' do
-          refs = subject
-
-          expect(refs.map(&:name)).to match_array(['improve/awesome'])
-        end
-      end
-
-      context 'when ref_names is provided with pagination' do
-        let(:params) do
-          { ref_type: :tags, ref_names: ['v1.0.0', 'v1.1.0', 'v1.1.1'], per_page: 2 }
-        end
-
-        it 'respects pagination limits' do
-          refs = subject
-
-          expect(refs.map(&:name)).to match_array(['v1.0.0', 'v1.1.0'])
-        end
-      end
-
-      context 'when ref_names is provided with sorting' do
-        let(:params) do
-          { ref_type: :tags, ref_names: ['v1.1.1', 'v1.0.0', 'v1.1.0'], sort_by: 'name_desc' }
-        end
-
-        it 'respects sort order' do
-          refs = subject
-
-          expect(refs.map(&:name)).to eq(['v1.1.1', 'v1.1.0', 'v1.0.0'])
         end
       end
     end

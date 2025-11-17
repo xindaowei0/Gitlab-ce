@@ -17,6 +17,7 @@ module Projects
 
       before_action do
         push_frontend_feature_flag(:ci_variables_pages, current_user)
+        push_frontend_feature_flag(:allow_push_repository_for_job_token, @project)
         push_frontend_ability(ability: :admin_project, resource: @project, user: current_user)
         push_frontend_ability(ability: :admin_protected_environments, resource: @project, user: current_user)
       end
@@ -35,8 +36,6 @@ module Projects
         )
 
         @triggers_json = Gitlab::Json.dump(triggers)
-
-        audit_project_cicd_settings_access
 
         render
       end
@@ -101,25 +100,6 @@ module Projects
       end
 
       private
-
-      def audit_project_cicd_settings_access
-        audit_context = {
-          name: 'project_ci_cd_settings_accessed',
-          author: current_user,
-          scope: project,
-          target: project,
-          message: 'User accessed CI/CD settings for project',
-          additional_details: {
-            project_path: project.full_path,
-            project_id: project.id,
-            ip_address: request.remote_ip,
-            timestamp: Time.current.iso8601,
-            action: 'project_ci_cd_settings_page_viewed'
-          }
-        }
-
-        ::Gitlab::Audit::Auditor.audit(audit_context)
-      end
 
       def authorize_reset_cache!
         return if can_any?(current_user, [

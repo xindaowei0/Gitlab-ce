@@ -21,7 +21,7 @@ build plan before you configure the integration in GitLab.
 
 ## Configure Bamboo
 
-1. In Bamboo, go to a build plan and choose **Actions** > **Configure plan**.
+1. In Bamboo, go to a build plan and choose **Actions > Configure plan**.
 1. Select the **Triggers** tab.
 1. Select **Add trigger**.
 1. Enter a description like `GitLab trigger`.
@@ -42,8 +42,8 @@ integration in GitLab.
 
 ## Configure GitLab
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Integrations**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Integrations**.
 1. Select **Atlassian Bamboo**.
 1. Ensure the **Active** checkbox is selected.
 1. Enter the base URL of your Bamboo server. For example, `https://bamboo.example.com`.
@@ -68,7 +68,7 @@ Bamboo. For example, `https://bamboo.example.com/browse/PROJ-PLAN`.
 
 ## Update Bamboo build status in GitLab
 
-You can use a script that uses the [commit status API](../../../api/commits.md#set-commit-pipeline-status)
+You can use a script that uses the [commit status API](../../../api/commits.md#set-the-pipeline-status-of-a-commit)
 and Bamboo build variables to:
 
 - Update the commit with the build status.
@@ -103,7 +103,7 @@ For example:
 
    repo_url="${bamboo_planRepository_repositoryUrl}"
 
-   # Check if SSH or HTTPS is in use
+   # Check if we use SSH or HTTPS
    protocol=${repo_url::4}
    if [ "$protocol" == "git@" ]; then
      repo=${repo_url:${#protocol}};

@@ -171,21 +171,6 @@ module API
       rack_response({ 'message' => exception.message }.to_json, 503, exception.headers)
     end
 
-    rescue_from GRPC::Unavailable, GRPC::DeadlineExceeded do |e|
-      Gitlab::ErrorTracking.track_exception(e)
-      rack_response({ 'message' => 'Gitaly service temporarily unavailable' }.to_json, 503)
-    end
-
-    rescue_from Gitlab::Git::CommandError do |e|
-      # Check if this is a Gitaly connection issue (wrapped GRPC errors)
-      if e.cause.is_a?(GRPC::Unavailable) || e.cause.is_a?(GRPC::DeadlineExceeded)
-        Gitlab::ErrorTracking.track_exception(e)
-        rack_response({ 'message' => 'Gitaly service temporarily unavailable' }.to_json, 503)
-      else
-        handle_api_exception(e)
-      end
-    end
-
     rescue_from :all do |exception|
       handle_api_exception(exception)
     end
@@ -304,15 +289,14 @@ module API
         mount ::API::Integrations::JiraConnect::Subscriptions
         mount ::API::Invitations
         mount ::API::IssueLinks
-        mount ::API::Issues
         mount ::API::Keys
         mount ::API::Lint
         mount ::API::Markdown
         mount ::API::MarkdownUploads
         mount ::API::MavenPackages
         mount ::API::Members
-        mount ::API::MergeRequests
         mount ::API::MergeRequestApprovals
+        mount ::API::MergeRequests
         mount ::API::MergeRequestDiffs
         mount ::API::Metadata
         mount ::API::MlModelPackages
@@ -357,12 +341,10 @@ module API
         mount ::API::ResourceMilestoneEvents
         mount ::API::RpmProjectPackages
         mount ::API::RubygemPackages
-        mount ::API::Search
         mount ::API::Snippets
         mount ::API::Statistics
         mount ::API::Submodules
         mount ::API::Suggestions
-        mount ::API::SupplyChain::Attestations
         mount ::API::SystemHooks
         mount ::API::Tags
         mount ::API::Terraform::Modules::V1::NamespacePackages
@@ -394,6 +376,7 @@ module API
       mount ::API::GroupBoards
       mount ::API::GroupLabels
       mount ::API::GroupMilestones
+      mount ::API::Issues
       mount ::API::Labels
       mount ::API::Mcp::Base # MCP uses JSON-RPC for base protocol, omit from OpenAPI V2 documentation for REST API
       mount ::API::Notes
@@ -405,6 +388,7 @@ module API
       mount ::API::ResourceAccessTokens
       mount ::API::ResourceLabelEvents
       mount ::API::ResourceStateEvents
+      mount ::API::Search
       mount ::API::Settings
       mount ::API::SidekiqMetrics
       mount ::API::SnippetRepositoryStorageMoves

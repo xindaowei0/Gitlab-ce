@@ -17,9 +17,9 @@ module ShardingKeySpecHelpers
   end
 
   def has_null_check_constraint?(table_name, column_name)
-    # This is a heuristic query to look for all check constraints on the table and see if any of them contain a
-    # **validated** clause column IS NOT NULL. This is to match tables that will have multiple sharding keys where
-    # either of them can be not null. Such cases may look like:
+    # This is a heuristic query to look for all check constraints on the table and see if any of them contain a clause
+    # column IS NOT NULL. This is to match tables that will have multiple sharding keys where either of them can be not
+    # null. Such cases may look like:
     #    (project_id IS NOT NULL) OR (group_id IS NOT NULL)
     # It's possible that this will sometimes incorrectly find a check constraint that isn't exactly as strict as we want
     # but it should be pretty unlikely.
@@ -29,7 +29,6 @@ module ShardingKeySpecHelpers
     INNER JOIN pg_class ON pg_constraint.conrelid = pg_class.oid
     WHERE pg_class.relname = '#{table_name}'
     AND contype = 'c'
-    AND convalidated = true
     AND (
       pg_get_constraintdef(pg_constraint.oid) ILIKE '%#{column_name} IS NOT NULL%'
       OR
@@ -43,12 +42,11 @@ module ShardingKeySpecHelpers
   end
 
   def has_multi_column_null_check_constraint?(table_name, column_names)
-    # This regex searches for **validated** constraints that ensure at least one of a set of columns is NOT NULL.
+    # This regex searches for constraints that ensure at least one of a set of columns is NOT NULL.
     # It assumes the constraint was created using the #add_multi_column_not_null_constraint helper, which also
     # sorts the list of columns.
     #
     # The constraint for some tables does not follow this convention hence the custom search below.
-    convalidated = true
     regex = case ([table_name] + column_names.sort)
             when %w[events group_id personal_namespace_id project_id]
               '\\ACHECK \\(\\(\\(group_id IS NOT NULL\\) OR \\(project_id IS NOT NULL\\) ' \
@@ -59,14 +57,8 @@ module ShardingKeySpecHelpers
               '\\ACHECK \\(\\(\\(project_id IS NULL\\) <> \\(group_id IS NULL\\)\\)\\)\\Z'
             when %w[security_orchestration_policy_configurations namespace_id project_id]
               '\\ACHECK \\(\\(\\(project_id IS NULL\\) <> \\(namespace_id IS NULL\\)\\)\\)\\Z'
-            # TODO: Remove when we validate constraint
-            # https://gitlab.com/gitlab-org/gitlab/-/issues/558353
-            when %w[labels group_id organization_id project_id]
-              convalidated = false
-              "\\ACHECK \\(\\(num_nonnulls\\(#{column_names.sort.join(', ')}\\) = 1\\)\\) NOT VALID\\Z"
             end
 
-    # Match "> N", ">= N" (where N >= 1), or "= N" (where N >= 1)
     regex ||= "\\ACHECK \\(\\(num_nonnulls\\(#{column_names.sort.join(', ')}\\) (> [0-9]{1,}|>?= [1-9]{1,})\\)\\)\\Z"
 
     sql = <<~SQL
@@ -75,7 +67,6 @@ module ShardingKeySpecHelpers
     INNER JOIN pg_class ON pg_constraint.conrelid = pg_class.oid
     WHERE pg_class.relname = '#{table_name}'
     AND contype = 'c'
-    AND convalidated = #{convalidated}
     AND pg_get_constraintdef(pg_constraint.oid) ~ '#{regex}'
     SQL
 

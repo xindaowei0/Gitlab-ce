@@ -54,7 +54,7 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
     let(:mock_resource) { instance_double(::Commit) }
     let(:mock_diffs) { instance_double(Gitlab::Diff::FileCollection::Commit, diff_files: diff_files) }
     let(:diff_files) { [build(:diff_file)] }
-    let(:stream) { instance_double(ActionDispatch::Response::Buffer, write: nil, close: nil, closed?: false) }
+    let(:stream) { instance_double(ActionDispatch::Response::Buffer, write: nil, close: nil) }
     let(:response) { instance_double(ActionDispatch::Response, stream: stream) }
 
     let(:empty_state_html) { '<empty-state>No changes</empty-state>' }
@@ -72,11 +72,11 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
       allow(mock_resource).to receive(:diffs_for_streaming).and_return(mock_diffs)
       allow(mock_resource).to receive(:first_diffs_slice).with(1, any_args).and_return(diff_files)
       allow(RapidDiffs::DiffFileComponent).to receive_message_chain(:with_collection, :render_in)
-                                                .and_return(diff_html)
+        .and_return(diff_html)
       allow(RapidDiffs::DiffFileComponent).to receive_message_chain(:new, :call)
-                                                .and_return(diff_html)
+        .and_return(diff_html)
       allow(RapidDiffs::DiffFileComponent).to receive_message_chain(:new, :render_in)
-                                                .and_return(diff_html)
+        .and_return(diff_html)
     end
 
     it 'renders diffs' do
@@ -108,7 +108,7 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
 
       before do
         allow(controller_instance).to receive(:params).and_return(ActionController::Parameters.new)
-        allow(controller_instance).to receive(:render).with(anything, layout: false), &:call
+        allow(controller_instance).to receive(:render), &:call
         allow(RapidDiffs::EmptyStateComponent).to receive_message_chain(:new, :call).and_return(empty_state_html)
       end
 
@@ -126,20 +126,6 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
       it 'renders diffs' do
         controller_instance.send(:diffs)
         expect(response.stream).to have_received(:write).with(diff_html)
-      end
-    end
-
-    context 'when stream is already closed' do
-      before do
-        allow(controller_instance).to receive(:stream_diff_files).and_wrap_original do |original_method, *args|
-          original_method.call(*args)
-          allow(stream).to receive(:closed?).and_return(true)
-        end
-      end
-
-      it 'does not raise an IOError when closing the stream' do
-        expect { controller_instance.send(:diffs) }.not_to raise_error
-        expect(stream).not_to have_received(:close)
       end
     end
   end

@@ -188,7 +188,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers::AutomaticLockWritesOnTables,
         it_behaves_like 'locks writes on table', Gitlab::Database.database_base_models[:ci]
       end
 
-      context 'for creating a gitlab_main_org table' do
+      context 'for creating a gitlab_main_cell table' do
         let(:table_name) { gitlab_main_cell_table_name }
 
         it_behaves_like 'does not lock writes on table', Gitlab::Database.database_base_models[:main]
@@ -277,8 +277,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers::AutomaticLockWritesOnTables,
           expect { run_migration }.to raise_error(
             Gitlab::Database::GitlabSchema::UnknownSchemaError,
             "Could not find gitlab schema for table foobar: " \
-            "Any new or deleted tables must be added to the database dictionary. " \
-            "Use `bin/rake gitlab:db:dictionary:generate` to create a new dictionary file. " \
+            "Any new or deleted tables must be added to the database dictionary " \
             "See https://docs.gitlab.com/ee/development/database/database_dictionary.html"
           )
         end

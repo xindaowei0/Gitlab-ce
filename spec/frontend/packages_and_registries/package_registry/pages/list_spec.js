@@ -10,7 +10,7 @@ import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { WORKSPACE_GROUP, WORKSPACE_PROJECT } from '~/issues/constants';
 import * as urlUtility from '~/lib/utils/url_utility';
-import { smoothScrollTop } from '~/lib/utils/scroll_utils';
+import { smoothScrollTop } from '~/behaviors/smooth_scroll';
 import ListPage from '~/packages_and_registries/package_registry/pages/list.vue';
 import PackageTitle from '~/packages_and_registries/package_registry/components/list/package_title.vue';
 import PackageSearch from '~/packages_and_registries/package_registry/components/list/package_search.vue';
@@ -20,6 +20,7 @@ import PackageErrorsCount from '~/packages_and_registries/package_registry/compo
 import {
   GRAPHQL_PAGE_SIZE,
   EMPTY_LIST_HELP_URL,
+  PACKAGE_HELP_URL,
 } from '~/packages_and_registries/package_registry/constants';
 import PersistedPagination from '~/packages_and_registries/shared/components/persisted_pagination.vue';
 import PageSizeSelector from '~/vue_shared/components/page_size_selector.vue';
@@ -35,7 +36,7 @@ import {
 } from '../mock_data';
 
 jest.mock('~/alert');
-jest.mock('~/lib/utils/scroll_utils');
+jest.mock('~/behaviors/smooth_scroll');
 
 describe('PackagesListApp', () => {
   useLocalStorageSpy();
@@ -223,6 +224,7 @@ describe('PackagesListApp', () => {
     expect(findPackageTitle().exists()).toBe(true);
     expect(findPackageTitle().props()).toMatchObject({
       count: 2,
+      helpUrl: PACKAGE_HELP_URL,
     });
   });
 

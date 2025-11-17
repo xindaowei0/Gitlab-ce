@@ -166,13 +166,7 @@ module AuthHelper
   end
 
   def step_up_auth_params(provider_name, step_up_auth_scope)
-    return {} if step_up_auth_scope.blank?
-
-    return {} if Feature.disabled?(:omniauth_step_up_auth_for_admin_mode, current_user) &&
-      step_up_auth_scope.to_s == ::Gitlab::Auth::Oidc::StepUpAuthentication::SCOPE_ADMIN_MODE.to_s
-
-    return {} if Feature.disabled?(:omniauth_step_up_auth_for_namespace, current_user) &&
-      step_up_auth_scope.to_s == ::Gitlab::Auth::Oidc::StepUpAuthentication::SCOPE_NAMESPACE.to_s
+    return {} if Feature.disabled?(:omniauth_step_up_auth_for_admin_mode, current_user)
 
     # Get provider configuration for step up auth scope
     provider_config = Gitlab::Auth::OAuth::Provider
@@ -190,15 +184,6 @@ module AuthHelper
       .transform_values do |v|
         v.is_a?(Hash) ? v.to_json : v
       end
-  end
-
-  def step_up_auth_documentation_link(flow)
-    link_url = flow.documentation_link
-
-    return unless link_url
-
-    provider_label = ::Gitlab::Auth::OAuth::Provider.label_for(flow.provider)
-    link_to(provider_label, link_url, target: '_blank', rel: 'noopener noreferrer', class: 'gl-link')
   end
 
   def provider_image_tag(provider, size = 64)
@@ -263,21 +248,6 @@ module AuthHelper
       password_required: password_required.to_s }
   end
 
-  def delete_passkey_data(password_required, path)
-    message = if password_required
-                s_('ProfilesAuthentication|Are you sure you want to delete this passkey? ' \
-                  'Enter your password to continue.')
-              else
-                s_('ProfilesAuthentication|Are you sure you want to delete this passkey?')
-              end
-
-    { button_text: s_('ProfilesAuthentication|Delete passkey'),
-      icon: 'remove',
-      message: message,
-      path: path,
-      password_required: password_required.to_s }
-  end
-
   def delete_webauthn_device_data(password_required, path)
     message = if password_required
                 _('Are you sure you want to delete this WebAuthn device? ' \
@@ -301,10 +271,11 @@ module AuthHelper
                 _('Are you sure you want to invalidate your one-time password authenticator and WebAuthn devices?')
               end
 
-    { button_text: _('Disable 2FA'),
+    { button_text: _('Disable two-factor authentication'),
       message: message,
       path: profile_two_factor_auth_path,
-      password_required: password_required.to_s }
+      password_required: password_required.to_s,
+      size: 'small' }
   end
 
   def codes_two_factor_authentication_data(password_required)
@@ -333,10 +304,6 @@ module AuthHelper
       # v2.x will change to RubySaml::XML::SHA256
       XMLSecurity::Document::SHA256
     end
-  end
-
-  def current_password_required?
-    !current_user.password_automatically_set? && current_user.allow_password_authentication_for_web?
   end
 
   extend self

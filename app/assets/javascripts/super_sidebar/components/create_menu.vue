@@ -42,7 +42,7 @@ export default {
     createNew: __('Create new…'),
   },
   mixins: [glFeatureFlagsMixin()],
-  inject: ['isGroup', 'fullPath', 'workItemPlanningViewEnabled', 'projectStudioEnabled'],
+  inject: ['isGroup', 'fullPath', 'workItemPlanningViewEnabled'],
   props: {
     groups: {
       type: Array,
@@ -57,6 +57,9 @@ export default {
     };
   },
   computed: {
+    superTopbarEnabled() {
+      return this.glFeatures.globalTopbar;
+    },
     allowedWorkItemTypes() {
       if (this.isGroup) {
         return [];
@@ -66,16 +69,13 @@ export default {
     dropdownOffset() {
       return {
         mainAxis: DROPDOWN_Y_OFFSET,
-        crossAxis: this.projectStudioEnabled ? -8 : DROPDOWN_X_OFFSET_BASE,
+        crossAxis: this.superTopbarEnabled ? -8 : DROPDOWN_X_OFFSET_BASE,
       };
     },
-    isEpicsList() {
-      // If consolidated list is disabled and is group
-      // New epic is show which is similar to epic list experience
-      return !this.workItemPlanningViewEnabled && this.isGroup;
-    },
     preselectedWorkItemType() {
-      return this.isEpicsList ? WORK_ITEM_TYPE_NAME_EPIC : undefined;
+      return !this.workItemPlanningViewEnabled && this.isGroup
+        ? WORK_ITEM_TYPE_NAME_EPIC
+        : undefined;
     },
   },
   methods: {
@@ -116,13 +116,14 @@ export default {
   <gl-disclosure-dropdown
     v-gl-tooltip.bottom="dropdownOpen ? '' : $options.i18n.createNew"
     category="tertiary"
-    :icon="projectStudioEnabled ? 'plus-square-o' : 'plus'"
+    :icon="superTopbarEnabled ? 'plus-square-o' : 'plus'"
     no-caret
     text-sr-only
     :toggle-text="$options.i18n.createNew"
     :toggle-id="$options.toggleId"
     :dropdown-offset="dropdownOffset"
     class="super-sidebar-new-menu-dropdown"
+    :toggle-class="{ '!gl-rounded-lg': superTopbarEnabled }"
     data-testid="new-menu-toggle"
     @shown="dropdownOpen = true"
     @hidden="dropdownOpen = false"
@@ -171,8 +172,6 @@ export default {
       :is-group="isGroup"
       :preselected-work-item-type="preselectedWorkItemType"
       :visible="isCreateWorkItemModalVisible"
-      :is-epics-list="isEpicsList"
-      from-global-menu
       data-testid="new-work-item-modal"
       @hideModal="isCreateWorkItemModalVisible = false"
     />

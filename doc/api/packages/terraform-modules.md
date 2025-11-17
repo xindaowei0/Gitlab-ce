@@ -12,7 +12,7 @@ title: Terraform Module Registry API
 
 {{< /details >}}
 
-Use this API to interact with the [Terraform CLI](../../user/packages/terraform_module_registry/_index.md).
+This is the API documentation for the [Terraform Module Registry](../../user/packages/terraform_module_registry/_index.md).
 
 {{< alert type="warning" >}}
 
@@ -20,6 +20,9 @@ This API is used by the [Terraform CLI](https://www.terraform.io/)
 and is generally not meant for manual consumption. Undocumented authentication methods might be removed in the future.
 
 {{< /alert >}}
+
+For instructions on how to upload and install Terraform modules from the GitLab
+Terraform Module Registry, see the [Terraform Module Registry documentation](../../user/packages/terraform_module_registry/_index.md).
 
 ## List available versions for a specific module
 
@@ -36,8 +39,7 @@ GET packages/terraform/modules/v1/:module_namespace/:module_name/:module_system/
 | `module_system` | string | yes | The name of the module system or [provider](https://www.terraform.io/registry/providers). |
 
 ```shell
-curl --header "Authorization: Bearer <personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/packages/terraform/modules/v1/group/hello-world/local/versions"
+curl --header "Authorization: Bearer <personal_access_token>" "https://gitlab.example.com/api/v4/packages/terraform/modules/v1/group/hello-world/local/versions"
 ```
 
 Example response:
@@ -95,8 +97,7 @@ GET packages/terraform/modules/v1/:module_namespace/:module_name/:module_system
 | `module_system` | string | yes | The name of the module system or [provider](https://www.terraform.io/registry/providers). |
 
 ```shell
-curl --header "Authorization: Bearer <personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/packages/terraform/modules/v1/group/hello-world/local"
+curl --header "Authorization: Bearer <personal_access_token>" "https://gitlab.example.com/api/v4/packages/terraform/modules/v1/group/hello-world/local"
 ```
 
 Example response:
@@ -135,8 +136,7 @@ GET packages/terraform/modules/v1/:module_namespace/:module_name/:module_system/
 | `module_system` | string | yes | The name of the module system or [provider](https://www.terraform.io/registry/providers). |
 
 ```shell
-curl --header "Authorization: Bearer <personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/packages/terraform/modules/v1/group/hello-world/local/1.0.0"
+curl --header "Authorization: Bearer <personal_access_token>" "https://gitlab.example.com/api/v4/packages/terraform/modules/v1/group/hello-world/local/1.0.0"
 ```
 
 Example response:
@@ -175,8 +175,7 @@ GET packages/terraform/modules/v1/:module_namespace/:module_name/:module_system/
 | `module_system` | string | yes | The name of the module system or [provider](https://www.terraform.io/registry/providers). |
 
 ```shell
-curl --header "Authorization: Bearer <personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/packages/terraform/modules/v1/group/hello-world/local/download"
+curl --header "Authorization: Bearer <personal_access_token>" "https://gitlab.example.com/api/v4/packages/terraform/modules/v1/group/hello-world/local/download"
 ```
 
 Example response:
@@ -205,8 +204,7 @@ GET packages/terraform/modules/v1/:module_namespace/:module_name/:module_system/
 | `module_version` | string | yes | Specific module version to download. |
 
 ```shell
-curl --header "Authorization: Bearer <personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/packages/terraform/modules/v1/group/hello-world/local/1.0.0/download"
+curl --header "Authorization: Bearer <personal_access_token>" "https://gitlab.example.com/api/v4/packages/terraform/modules/v1/group/hello-world/local/1.0.0/download"
 ```
 
 Example response:
@@ -233,16 +231,13 @@ GET packages/terraform/modules/v1/:module_namespace/:module_name/:module_system/
 | `module_version` | string | yes | Specific module version to download. |
 
 ```shell
-curl --header "Authorization: Bearer <personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/packages/terraform/modules/v1/group/hello-world/local/1.0.0/file"
+curl --header "Authorization: Bearer <personal_access_token>" "https://gitlab.example.com/api/v4/packages/terraform/modules/v1/group/hello-world/local/1.0.0/file"
 ```
 
 To write the output to file:
 
 ```shell
-curl --header "Authorization: Bearer <personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/packages/terraform/modules/v1/group/hello-world/local/1.0.0/file" \
-  --output hello-world-local.tgz
+curl --header "Authorization: Bearer <personal_access_token>" "https://gitlab.example.com/api/v4/packages/terraform/modules/v1/group/hello-world/local/1.0.0/file" --output hello-world-local.tgz
 ```
 
 ### From a project
@@ -253,22 +248,19 @@ GET /projects/:id/packages/terraform/modules/:module_name/:module_system/:module
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id` | integer or string | yes | The ID or URL-encoded path of the project. |
+| `id` | integer/string | yes | The ID or URL-encoded path of the project. |
 | `module_name` | string | yes | The module name. |
 | `module_system` | string | yes | The name of the module system or [provider](https://www.terraform.io/registry/providers). |
 | `module_version` | string | no | Specific module version to download. If omitted, the latest version is downloaded. |
 
 ```shell
-curl --user "<username>:<personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/packages/terraform/modules/hello-world/local/1.0.0"
+curl --user "<username>:<personal_access_token>" "https://gitlab.example.com/api/v4/projects/1/packages/terraform/modules/hello-world/local/1.0.0"
 ```
 
 To write the output to file:
 
 ```shell
-curl --user "<username>:<personal_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/packages/terraform/modules/hello-world/local/1.0.0" \
-  --output hello-world-local.tgz
+curl --user "<username>:<personal_access_token>" "https://gitlab.example.com/api/v4/projects/1/packages/terraform/modules/hello-world/local/1.0.0" --output hello-world-local.tgz
 ```
 
 ## Upload module

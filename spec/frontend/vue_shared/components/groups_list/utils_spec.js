@@ -4,14 +4,9 @@ import {
   renderLeaveSuccessToast,
   renderRestoreSuccessToast,
   availableGraphQLGroupActions,
-  renderArchiveSuccessToast,
-  renderUnarchiveSuccessToast,
 } from '~/vue_shared/components/groups_list/utils';
 import {
-  ACTION_COPY_ID,
   ACTION_EDIT,
-  ACTION_ARCHIVE,
-  ACTION_UNARCHIVE,
   ACTION_RESTORE,
   ACTION_DELETE,
   ACTION_LEAVE,
@@ -29,43 +24,29 @@ const MOCK_GROUP = {
 const MOCK_GROUP_WITH_DELAY_DELETION = {
   ...MOCK_GROUP,
   markedForDeletion: false,
-  isSelfDeletionScheduled: false,
   permanentDeletionDate: '2024-03-31',
 };
 
 const MOCK_GROUP_PENDING_DELETION = {
   ...MOCK_GROUP,
   markedForDeletion: true,
-  isSelfDeletionScheduled: true,
   permanentDeletionDate: '2024-03-31',
 };
 
-afterEach(() => {
-  window.gon = {};
-});
-
 describe('availableGraphQLGroupActions', () => {
   describe.each`
-    userPermissions                                              | markedForDeletion | isSelfDeletionInProgress | isSelfDeletionScheduled | archived | features                   | availableActions
-    ${{ viewEditPage: false, removeGroup: false }}               | ${false}          | ${false}                 | ${false}                | ${false} | ${{}}                      | ${[ACTION_COPY_ID]}
-    ${{ viewEditPage: true, removeGroup: false }}                | ${false}          | ${false}                 | ${false}                | ${false} | ${{}}                      | ${[ACTION_COPY_ID, ACTION_EDIT]}
-    ${{ viewEditPage: false, removeGroup: true }}                | ${false}          | ${false}                 | ${false}                | ${false} | ${{}}                      | ${[ACTION_COPY_ID, ACTION_DELETE]}
-    ${{ viewEditPage: true, removeGroup: true }}                 | ${false}          | ${false}                 | ${false}                | ${false} | ${{}}                      | ${[ACTION_COPY_ID, ACTION_EDIT, ACTION_DELETE]}
-    ${{ viewEditPage: true, removeGroup: false }}                | ${true}           | ${false}                 | ${false}                | ${false} | ${{}}                      | ${[ACTION_COPY_ID, ACTION_EDIT]}
-    ${{ viewEditPage: true, removeGroup: true }}                 | ${true}           | ${false}                 | ${false}                | ${false} | ${{}}                      | ${[ACTION_COPY_ID, ACTION_EDIT]}
-    ${{ viewEditPage: true, removeGroup: true }}                 | ${true}           | ${false}                 | ${true}                 | ${false} | ${{}}                      | ${[ACTION_COPY_ID, ACTION_EDIT, ACTION_RESTORE, ACTION_DELETE_IMMEDIATELY]}
-    ${{ viewEditPage: true, removeGroup: true, canLeave: true }} | ${true}           | ${false}                 | ${false}                | ${false} | ${{}}                      | ${[ACTION_COPY_ID, ACTION_EDIT, ACTION_LEAVE]}
-    ${{ viewEditPage: true, removeGroup: true, canLeave: true }} | ${true}           | ${false}                 | ${true}                 | ${false} | ${{}}                      | ${[ACTION_COPY_ID, ACTION_EDIT, ACTION_RESTORE, ACTION_LEAVE, ACTION_DELETE_IMMEDIATELY]}
-    ${{ viewEditPage: true, removeGroup: true }}                 | ${true}           | ${true}                  | ${false}                | ${false} | ${{}}                      | ${[]}
-    ${{ viewEditPage: true, removeGroup: true }}                 | ${true}           | ${true}                  | ${true}                 | ${false} | ${{}}                      | ${[]}
-    ${{ archiveGroup: true }}                                    | ${false}          | ${false}                 | ${false}                | ${false} | ${{ archiveGroup: true }}  | ${[ACTION_COPY_ID, ACTION_ARCHIVE]}
-    ${{ archiveGroup: true }}                                    | ${false}          | ${false}                 | ${false}                | ${true}  | ${{ archiveGroup: true }}  | ${[ACTION_COPY_ID, ACTION_UNARCHIVE]}
-    ${{ archiveGroup: false }}                                   | ${false}          | ${false}                 | ${false}                | ${false} | ${{ archiveGroup: true }}  | ${[ACTION_COPY_ID]}
-    ${{ archiveGroup: false }}                                   | ${false}          | ${false}                 | ${false}                | ${true}  | ${{ archiveGroup: true }}  | ${[ACTION_COPY_ID]}
-    ${{ archiveGroup: true }}                                    | ${false}          | ${false}                 | ${false}                | ${false} | ${{ archiveGroup: false }} | ${[ACTION_COPY_ID]}
-    ${{ archiveGroup: true }}                                    | ${false}          | ${false}                 | ${false}                | ${true}  | ${{ archiveGroup: false }} | ${[ACTION_COPY_ID, ACTION_UNARCHIVE]}
-    ${{ archiveGroup: false }}                                   | ${false}          | ${false}                 | ${false}                | ${false} | ${{ archiveGroup: false }} | ${[ACTION_COPY_ID]}
-    ${{ archiveGroup: false }}                                   | ${false}          | ${false}                 | ${false}                | ${true}  | ${{ archiveGroup: false }} | ${[ACTION_COPY_ID]}
+    userPermissions                                              | markedForDeletion | isSelfDeletionInProgress | isSelfDeletionScheduled | availableActions
+    ${{ viewEditPage: false, removeGroup: false }}               | ${false}          | ${false}                 | ${false}                | ${[]}
+    ${{ viewEditPage: true, removeGroup: false }}                | ${false}          | ${false}                 | ${false}                | ${[ACTION_EDIT]}
+    ${{ viewEditPage: false, removeGroup: true }}                | ${false}          | ${false}                 | ${false}                | ${[ACTION_DELETE]}
+    ${{ viewEditPage: true, removeGroup: true }}                 | ${false}          | ${false}                 | ${false}                | ${[ACTION_EDIT, ACTION_DELETE]}
+    ${{ viewEditPage: true, removeGroup: false }}                | ${true}           | ${false}                 | ${false}                | ${[ACTION_EDIT]}
+    ${{ viewEditPage: true, removeGroup: true }}                 | ${true}           | ${false}                 | ${false}                | ${[ACTION_EDIT]}
+    ${{ viewEditPage: true, removeGroup: true }}                 | ${true}           | ${false}                 | ${true}                 | ${[ACTION_EDIT, ACTION_RESTORE, ACTION_DELETE_IMMEDIATELY]}
+    ${{ viewEditPage: true, removeGroup: true, canLeave: true }} | ${true}           | ${false}                 | ${false}                | ${[ACTION_EDIT, ACTION_LEAVE]}
+    ${{ viewEditPage: true, removeGroup: true, canLeave: true }} | ${true}           | ${false}                 | ${true}                 | ${[ACTION_EDIT, ACTION_RESTORE, ACTION_LEAVE, ACTION_DELETE_IMMEDIATELY]}
+    ${{ viewEditPage: true, removeGroup: true }}                 | ${true}           | ${true}                  | ${false}                | ${[]}
+    ${{ viewEditPage: true, removeGroup: true }}                 | ${true}           | ${true}                  | ${true}                 | ${[]}
   `(
     'availableGraphQLGroupActions',
     ({
@@ -73,49 +54,20 @@ describe('availableGraphQLGroupActions', () => {
       markedForDeletion,
       isSelfDeletionInProgress,
       isSelfDeletionScheduled,
-      archived,
-      features,
       availableActions,
     }) => {
-      beforeEach(() => {
-        window.gon = {
-          features,
-          allow_immediate_namespaces_deletion: true,
-        };
-      });
-
-      it(`when userPermissions = ${JSON.stringify(userPermissions)}, markedForDeletion is ${markedForDeletion}, isSelfDeletionInProgress is ${isSelfDeletionInProgress}, isSelfDeletionScheduled is ${isSelfDeletionScheduled}, and archived is ${archived} then availableActions = [${availableActions}] and is sorted correctly`, () => {
+      it(`when userPermissions = ${JSON.stringify(userPermissions)}, markedForDeletion is ${markedForDeletion}, isSelfDeletionInProgress is ${isSelfDeletionInProgress}, and isSelfDeletionScheduled is ${isSelfDeletionScheduled} then availableActions = [${availableActions}] and is sorted correctly`, () => {
         expect(
           availableGraphQLGroupActions({
             userPermissions,
             markedForDeletion,
             isSelfDeletionInProgress,
             isSelfDeletionScheduled,
-            archived,
           }),
         ).toStrictEqual(availableActions);
       });
     },
   );
-
-  describe('when allow_immediate_namespaces_deletion is disabled', () => {
-    beforeEach(() => {
-      window.gon = {
-        allow_immediate_namespaces_deletion: false,
-      };
-    });
-
-    it('does not allow deleting immediately', () => {
-      expect(
-        availableGraphQLGroupActions({
-          userPermissions: { viewEditPage: true, removeGroup: true },
-          markedForDeletion: true,
-          isSelfDeletionInProgress: false,
-          isSelfDeletionScheduled: true,
-        }),
-      ).toStrictEqual([ACTION_COPY_ID, ACTION_EDIT, ACTION_RESTORE]);
-    });
-  });
 });
 
 describe('renderDeleteSuccessToast', () => {
@@ -150,26 +102,6 @@ describe('renderRestoreSuccessToast', () => {
 
     expect(toast).toHaveBeenCalledWith(
       `Group '${MOCK_GROUP.fullName}' has been successfully restored.`,
-    );
-  });
-});
-
-describe('renderArchiveSuccessToast', () => {
-  it('calls toast correctly', () => {
-    renderArchiveSuccessToast(MOCK_GROUP);
-
-    expect(toast).toHaveBeenCalledWith(
-      `Group '${MOCK_GROUP.fullName}' has been successfully archived.`,
-    );
-  });
-});
-
-describe('renderUnarchiveSuccessToast', () => {
-  it('calls toast correctly', () => {
-    renderUnarchiveSuccessToast(MOCK_GROUP);
-
-    expect(toast).toHaveBeenCalledWith(
-      `Group '${MOCK_GROUP.fullName}' has been successfully unarchived.`,
     );
   });
 });

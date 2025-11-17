@@ -57,8 +57,8 @@ The following video gives you an overview of GitLab merge request approval polic
 - You can assign a maximum of five merge request approval policies to each security policy project.
 - Policies created for a group or subgroup can take some time to apply to all the merge requests in
   the group. The time it takes is determined by the number of projects and the number of merge requests
-  in those projects. Typically, the time taken is a matter of seconds. From previous observations,
-  the process can take several minutes for groups with many thousands of projects and merge requests.
+  in those projects. Typically, the time taken is a matter of seconds. For groups with many thousands of projects
+  and merge requests, this could take several minutes, based on what we've previously observed.
 - Merge request approval policies do not check the integrity or authenticity of the scan results
   generated in the artifact reports.
 - A merge request approval policy is evaluated according to its rules. By default, if the rules are
@@ -205,16 +205,8 @@ the following sections and tables provide an alternative.
 {{< history >}}
 
 - The `approval_settings` fields were [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/418752) in GitLab 16.4 [with flags](../../../administration/feature_flags/_index.md) named `scan_result_policies_block_unprotecting_branches`, `scan_result_any_merge_request`, or `scan_result_policies_block_force_push`. See the `approval_settings` section below for more information.
-- The `enforcement_type` field was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202746) in GitLab 18.4 [with flag](../../../administration/feature_flags/_index.md) named `security_policy_approval_warn_mode`.
-- The `enforcement_type` field was [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/505352) in GitLab 18.6.
 
 {{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag. For more information, see the history.
-
-{{< /alert >}}
 
 | Field               | Type               | Required | Possible values | Description                                              |
 |---------------------|--------------------|----------|-----------------|----------------------------------------------------------|
@@ -228,7 +220,6 @@ The availability of this feature is controlled by a feature flag. For more infor
 | `policy_scope`      | `object` of [`policy_scope`](_index.md#configure-the-policy-scope) | false |  | Defines the scope of the policy based on the projects, groups, or compliance framework labels you specify. |
 | `policy_tuning`     | `object`           | false    |                 | (Experimental) Settings that affect policy comparison logic.     |
 | `bypass_settings`   | `object`           | false    |                 | Settings that affect when certain branches, tokens, or accounts can bypass a policy .     |
-| `enforcement_type`  | `string`           | false    | `enforce`, `warn` | Defines how the policy is enforced. The default value (if not specified) is `enforce`, which blocks merge requests when violations are detected. The value `warn` allows merge requests to proceed but shows warnings and bot comments. |
 
 ## `scan_finding` rule type
 
@@ -339,74 +330,11 @@ If you specify multiple approvers in the same `require_approval` block, any of t
 |-------|------|----------|-----------------|-------------|
 | `type` | `string` | true | `require_approval` | The action's type. |
 | `approvals_required` | `integer` | true | Greater than or equal to zero | The number of MR approvals required. |
-| `user_approvers` | `array` of `string` | Conditional | Username of one of more users | The users to consider as approvers. Users must have access to the project to be eligible to approve. |
-| `user_approvers_ids` | `array` of `integer` | Conditional <sup>1</sup> | ID of one of more users | The IDs of users to consider as approvers. Users must have access to the project to be eligible to approve. |
-| `group_approvers` | `array` of `string` | Conditional <sup>1</sup> | Path of one of more groups | The groups to consider as approvers. Users with [direct membership in the group](../../project/merge_requests/approvals/rules.md#group-approvers) are eligible to approve. |
-| `group_approvers_ids` | `array` of `integer` | Conditional <sup>1</sup> | ID of one of more groups | The IDs of groups to consider as approvers. Users with [direct membership in the group](../../project/merge_requests/approvals/rules.md#group-approvers) are eligible to approve. |
-| `role_approvers` | `array` of `string` | Conditional <sup>1</sup> | One or more [roles](../../permissions.md#roles) (for example: `owner`, `maintainer`). You can also specify custom roles (or custom role identifiers in YAML mode) as `role_approvers` if the custom roles have the permission to approve merge requests. The custom roles can be selected along with user and group approvers. | The roles that are eligible to approve. |
-
-**Footnotes:**
-
-1. You must specify at least one approver using the approver fields (`user_approvers`, `user_approvers_ids`, `group_approvers`, `group_approvers_ids`, or `role_approvers`).
-
-### Valid configuration examples
-
-**Valid `user_approvers`:**
-
-```yaml
-actions:
-  - type: require_approval
-    approvals_required: 2
-    user_approvers:
-      - alice
-      - bob
-```
-
-**Valid `group_approvers`:**
-
-```yaml
-actions:
-  - type: require_approval
-    approvals_required: 1
-    group_approvers:
-      - security-team
-```
-
-**Valid `role_approvers`:**
-
-```yaml
-actions:
-  - type: require_approval
-    approvals_required: 1
-    role_approvers:
-      - maintainer
-```
-
-**Valid with multiple approver types:**
-
-```yaml
-actions:
-  - type: require_approval
-    approvals_required: 2
-    user_approvers:
-      - alice
-    group_approvers:
-      - security-team
-    role_approvers:
-      - maintainer
-```
-
-### Invalid configuration example
-
-**Invalid because no approvers specified:**
-
-```yaml
-actions:
-  - type: require_approval
-    approvals_required: 2
-    # ERROR: At least one approver field must be specified
-    # This configuration will fail validation
-```
+| `user_approvers` | `array` of `string` | false | Username of one of more users | The users to consider as approvers. Users must have access to the project to be eligible to approve. |
+| `user_approvers_ids` | `array` of `integer` | false | ID of one of more users | The IDs of users to consider as approvers. Users must have access to the project to be eligible to approve. |
+| `group_approvers` | `array` of `string` | false | Path of one of more groups | The groups to consider as approvers. Users with [direct membership in the group](../../project/merge_requests/approvals/rules.md#group-approvers) are eligible to approve. |
+| `group_approvers_ids` | `array` of `integer` | false | ID of one of more groups | The IDs of groups to consider as approvers. Users with [direct membership in the group](../../project/merge_requests/approvals/rules.md#group-approvers) are eligible to approve. |
+| `role_approvers` | `array` of `string` | false | One or more [roles](../../permissions.md#roles) (for example: `owner`, `maintainer`). You can also specify custom roles (or custom role identifiers in YAML mode) as `role_approvers` if the custom roles have the permission to approve merge requests. The custom roles can be selected along with user and group approvers. | The roles that are eligible to approve. |
 
 ## `send_bot_message` action type
 
@@ -432,78 +360,19 @@ the bot message is sent as long as at least one of those policies has the `send_
 
 ### Example bot messages
 
-![Example bot message showing vulnerabilities detected by security scans.](img/scan_result_policy_example_bot_message_vulnerabilities_v17_0.png)
+![scan_results_example_bot_message_v17_0](img/scan_result_policy_example_bot_message_vulnerabilities_v17_0.png)
 
-![Example bot message showing missing or incomplete scan artifacts required for policy evaluation.](img/scan_result_policy_example_bot_message_artifacts_v17_0.png)
+![scan_results_example_bot_message_v17_0](img/scan_result_policy_example_bot_message_artifacts_v17_0.png)
 
 ## Warn mode
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/15552) in GitLab 17.8 [with a flag](../../../administration/feature_flags/_index.md) named `security_policy_approval_warn_mode`. Disabled by default
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/505352) in GitLab 18.6.
 
 {{< /history >}}
 
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag. For more information, see the history.
-
-{{< /alert >}}
-
-Warn mode allows security teams to test and validate the impact of security policies before applying full enforcement, reducing developer friction when applying new security policies. When a policy is configured with `enforcement_type: warn`, the merge request provides an option to bypass any merge request approval policy violations.
-
-When warn mode is enabled (`enforcement_type: warn`) and a merge request triggers a security policy violation, the policy enforcement is different in several ways:
-
-- Non-blocking validation: The policy generates informative bot comments listing the policy violations.
-- Optional approvals: Approvals are optional if the user bypasses the policy and provides the reasoning for the dismissal.
-- Enhanced auditing: After the merge request is merged with a bypassed security policy, audit events are created.
-- Vulnerability report integration: If a vulnerability was introduced by a merge request with a bypassed policy, the bypass details are visible in the vulnerability report.
-- Disabled approval settings: Approval setting overrides are not enforced.
-
-### Configuring warn mode
-
-To enable warn mode for a merge request approval policy, set the `enforcement_type` field to `warn`:
-
-```yaml
-approval_policy:
-  - name: Warn mode policy
-    description: ''
-    enabled: true
-    enforcement_type: warn
-    policy_scope:
-      projects:
-        excluding: []
-    rules:
-      - type: scan_finding
-        scanners:
-          - secret_detection
-        vulnerabilities_allowed: 0
-        severity_levels: []
-        vulnerability_states: []
-        branch_type: protected
-    actions:
-      - type: require_approval
-        approvals_required: 1
-        role_approvers:
-          - developer
-          - maintainer
-      - type: send_bot_message
-        enabled: true
-```
-
-### Supported rule types
-
-Warn mode supports the following rule types:
-
-- `scan_finding`: For security scan results
-- `any_merge_request`: For general merge request conditions
-
-{{< alert type="note" >}}
-
-The `license_finding` rule type is not supported with warn mode enforcement.
-
-{{< /alert >}}
+When warn mode is enabled and a merge request triggers a security policy that doesn't require any additional approvers, a bot comment is added to the merge request. The comment directs users to the policy for more information.
 
 ## `approval_settings`
 
@@ -561,8 +430,6 @@ On GitLab Self-Managed, by default the `fallback_behavior` field is available. T
 
 ## `policy_tuning`
 
-### `unblock_rules_using_execution_policies`
-
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/498624) support for use in pipeline execution policies in GitLab 17.10 [with a flag](../../../administration/feature_flags/_index.md) named `unblock_rules_using_pipeline_execution_policies`. Enabled by default.
@@ -570,15 +437,19 @@ On GitLab Self-Managed, by default the `fallback_behavior` field is available. T
 
 {{< /history >}}
 
+{{< alert type="flag" >}}
+
+The availability of support for pipeline execution policies is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
+
 | Field  | Type     | Required | Possible values    | Description                                                                                                          |
 |--------|----------|----------|--------------------|----------------------------------------------------------------------------------------------------------------------|
 | `unblock_rules_using_execution_policies` | `boolean` | false    | `true`, `false` | When enabled, approval rules do not block merge requests when a scan is required by a scan execution policy or a pipeline execution policy but a required scan artifact is missing from the target branch. This option only works when the project or group has an existing scan execution policy or pipeline execution policy with matching scanners. |
 
-You can only exclude [license finding rules](#license_finding-rule-type) if they target newly detected states only (`license_states` is set to `newly_detected`).
+### Examples
 
-#### Examples
-
-##### Example of `policy_tuning` with a scan execution policy
+#### Example of `policy_tuning` with a scan execution policy
 
 You can use this example in a `.gitlab/security-policies/policy.yml` file stored in a
 [security policy project](enforcement/security_policy_projects.md):
@@ -624,7 +495,7 @@ approval_policy:
     unblock_rules_using_execution_policies: true
 ```
 
-##### Example of `policy_tuning` with a pipeline execution policy
+#### Example of `policy_tuning` with a pipeline execution policy
 
 {{< alert type="warning" >}}
 
@@ -658,7 +529,7 @@ include:
   - template: Jobs/Dependency-Scanning.gitlab-ci.yml
 ```
 
-###### Recreate pipeline execution policies created before GitLab 17.10
+##### Recreate pipeline execution policies created before GitLab 17.10
 
 Pipeline execution policies created before GitLab 17.10 do not contain the data required
 to use the `policy_tuning` feature. To use this feature with older pipeline execution policies,
@@ -670,35 +541,16 @@ For a video walkthrough, see [Security policies: Recreate a pipeline execution p
 
 To recreate a pipeline execution policy:
 
-<!-- markdownlint-disable MD044 -->
-
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Policies**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Secure > Policies**.
 1. Select the pipeline execution policy you want to recreate.
 1. On the right sidebar, select the **YAML** tab and copy the contents of the entire policy file.
 1. Next to the policies table, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and select **Delete**.
 1. Merge the generated merge request.
-1. Go back to **Secure** > **Policies** and select **New policy**.
+1. Go back to **Secure > Policies** and select **New policy**.
 1. In the **Pipeline execution policy** section, select **Select policy**.
-1. In the **.yaml mode**, paste the contents of the old policy.
+1. In the **.YAML mode**, paste the contents of the old policy.
 1. Select **Update via merge request** and merge the generated merge request.
-
-<!-- markdownlint-enable MD044 -->
-
-### `security_report_time_window`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/525509) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `approval_policy_time_window`.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/543027) in GitLab 18.5. Feature flag `approval_policy_time_window` removed.
-
-{{< /history >}}
-
-In busy projects, the most recent pipeline may not have completed security scans available right away, which blocks security report comparisons. Use the `security_report_time_window` setting to security reports from recently completed pipelines instead. The security reports cannot be older than the time window, specified in minutes prior to the creation of the target branch pipeline. This setting does not apply if the selected pipeline already has completed security reports.
-
-| Field  | Type     | Required | Possible values    | Description                                                                                                          |
-|--------|----------|----------|--------------------|----------------------------------------------------------------------------------------------------------------------|
-| `security_report_time_window` | `integer` | false    | 1 to 10080 (7 days) | Specifies the time window in minutes for choosing the target pipeline for the security report comparison. |
 
 ## Policy scope schema
 
@@ -715,10 +567,6 @@ The `bypass_settings` field allows you to specify exceptions to the policy for c
 | `branches`        | array   | false    | List of source and target branches (by name or pattern) that bypass the policy. |
 | `access_tokens`   | array   | false    | List of access token IDs that bypass the policy.                                |
 | `service_accounts`| array   | false    | List of service account IDs that bypass the policy.                             |
-| `users`           | array   | false    | List of user IDs that can bypass the policy.                                        |
-| `groups`          | array   | false    | List of group IDs that can bypass the policy.                                       |
-| `roles`           | array   | false    | List of default roles that can bypass the policy.                                   |
-| `custom_roles`    | array   | false    | List of custom role IDs that can bypass the policy.                                 |
 
 ### Source branch exceptions
 
@@ -745,33 +593,11 @@ With branch-based exceptions, you can configure merge request approval policies 
 
 {{< /history >}}
 
-With access token and service account exceptions, you can designate specific service accounts and access tokens that can bypass branch protections enforced by merge request approval policies when necessary. This approach enables automations that you trust to operate without manual approval while maintaining restrictions for human users. For example, trusted automations might include CI/CD pipelines, repository mirroring, and automated updates. Bypass events are fully audited to allow you to support your compliance and emergency access needs.
+With access token and service account exceptions, you can designate specific service accounts and access tokens that can bypass merge request approval policies when necessary. This approach enables automations that you trust to operate without manual approval while maintaining restrictions for human users. For example, trusted automations might include CI/CD pipelines, repository mirroring, and automated updates. Bypass events are fully audited to allow you to support your compliance and emergency access needs.
 
 | Field | Type    | Required | Description                                    |
 |-------|---------|----------|------------------------------------------------|
 | `id`  | integer | true     | The ID of the access token or service account. |
-
-### Allowing users to bypass security policies
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18114) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `security_policies_bypass_options_group_roles`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/551920) in GitLab 18.6. Feature flag `security_policies_bypass_options_group_roles` removed.
-
-{{< /history >}}
-
-You can prepare for urgent situations by designating specific users, groups, roles, or custom roles that can bypass merge request approval policies. This capability provides flexibility for emergency responses, while providing comprehensive audit trails and maintaining governance controls. To allow a user, group, role, or custom role the ability to bypass security policies, you grant them an exception.
-
-Users who have these exceptions can bypass at two levels:
-
-- Merge request approval requirements: The user can bypass an approval requirement by providing a reason from the merge request UI.
-- Branch protections: The user can push directly to a branch with push protection from merge request approval policy by providing a reason in the [`security_policy.bypass_reason` Git push options](../../../topics/git/commit.md#push-options-for-security-policy)
-
-{{< alert type="note" >}}
-
-The `security_policy.bypass_reason` push option works only for branches with push protection from a merge request approval policy configured with [approval_settings](merge_request_approval_policies.md#approval_settings). Pushes to protected branches that are not covered by a merge request approval policy cannot be bypassed with this option.
-
-{{< /alert >}}
 
 #### Example YAML
 
@@ -781,18 +607,6 @@ bypass_settings:
     - id: 123
     - id: 456
   service_accounts:
-    - id: 789
-    - id: 1011
-  users:
-    - id: 123
-    - id: 456
-  groups:
-    - id: 789
-    - id: 1011
-  roles:
-    - maintainer
-    - developer
-  custom_roles:
     - id: 789
     - id: 1011
 ```
@@ -851,34 +665,14 @@ approval_policy:
     role_approvers:
     - owner
     - 1002816 # Example custom role identifier called "AppSec Engineer"
-- name: critical vulnerability CS approvals
-  description: high/critical severity level only for SAST scanning
-  enabled: true
-  enforcement_type: warn
-  rules:
-  - type: scan_finding
-    branch_type: default
-    scanners:
-    - sast
-    vulnerabilities_allowed: 0
-    severity_levels:
-    - critical
-    - high
-    vulnerability_states: []
-  actions:
-  - type: require_approval
-    approvals_required: 1
-    role_approvers:
-    - maintainer
 ```
 
 In this example:
 
 - Every MR that contains new `critical` vulnerabilities identified by container scanning requires
   one approval from `alberto.dare`.
-- Every merge request that contains more than one preexisting `low` or `unknown` vulnerability older than 30 days identified by
+- Every MR that contains more than one preexisting `low` or `unknown` vulnerability older than 30 days identified by
   container scanning requires one approval from either a project member with the Owner role or a user with the custom role `AppSec Engineer`.
-- Every merge request that contains new `critical` or `high` severity vulnerabilities, identified by SAST scanning, triggers the warn mode policy. Warn mode generates a bot comment and blocks the merge request. A developer can then bypass the policy violation. Optionally, a maintainer can also approve the merge request.
 
 ## Example for Merge Request Approval Policy editor
 
@@ -918,7 +712,7 @@ actions:
 
 ### Scope of merge request approval policy comparison
 
-- To determine when approval is required on a merge request, GitLab compares completed pipelines for each supported pipeline source for the source and target branch (for example, `feature`/`main`). This ensures the most comprehensive evaluation of scan results.
+- To determine when approval is required on a merge request, we compare completed pipelines for each supported pipeline source for the source and target branch (for example, `feature`/`main`). This ensures the most comprehensive evaluation of scan results.
 - For the source branch, the comparison pipelines are all completed pipelines for each supported pipeline source for the latest commit in the source branch.
 - If the merge request approval policy looks only for the newly detected states (`new_needs_triage` & `new_dismissed`), the comparison is performed against all the supported pipeline sources in the common ancestor between the source and the target branch. An exception is when using Merged Results pipelines, in which case the comparison is done against the tip of the MR's target branch.
 - If the merge request approval policy looks for pre-existing states (`detected`, `confirmed`, `resolved`, `dismissed`), the comparison is always done against the tip of the default branch (for example, `main`).
@@ -960,13 +754,13 @@ Merge request approval policies require an additional approval step in some situ
 
 Merge request approval policies evaluate the artifact reports generated by scanners in your pipelines after the pipeline has completed. Merge request approval policies focus on evaluating the results and determining approvals based on the scan result findings to identify potential risks, block merge requests, and require approval.
 
-Merge request approval policies do not extend beyond that scope to reach into artifact files or scanners. Instead, GitLab trusts the results from artifact reports. This gives teams flexibility in managing their scan execution and supply chain, and customizing scan results generated in artifact reports (for example, to filter out false positives) if needed.
+Merge request approval policies do not extend beyond that scope to reach into artifact files or scanners. Instead, we trust the results from artifact reports. This gives teams flexibility in managing their scan execution and supply chain, and customizing scan results generated in artifact reports (for example, to filter out false positives) if needed.
 
 Lock file tampering, for example, is outside of the scope of security policy management, but may be mitigated through use of [Code owners](../../project/codeowners/_index.md#codeowners-file) or [external status checks](../../project/merge_requests/status_checks.md). For more information, see [issue 433029](https://gitlab.com/gitlab-org/gitlab/-/issues/433029).
 
 ![Evaluating scan result findings](img/scan_results_evaluation_white-bg_v16_8.png)
 
-### Filter out policy violations with the attributes **Fix Available** or **False Positive**
+### Filter out policy violations with the attributes "Fix Available" or "False Positive"
 
 To avoid unnecessary approval requirements, these additional filters help ensure you only block MRs on the most actionable findings.
 
@@ -982,7 +776,7 @@ The **Resolve with Merge Request** button only appears when one of the following
 
 By using the **False Positive** attribute, similarly, you can ignore findings detected by a policy by setting `false_positive` to `false` (or set attribute to **Is not** and **False Positive** in the policy editor).
 
-The **False Positive** attribute only applies to findings detected by the Vulnerability Extraction Tool for SAST results.
+The **False Positive** attribute only applies to findings detected by our Vulnerability Extraction Tool for SAST results.
 
 ### Policy evaluation and vulnerability state changes
 
@@ -997,36 +791,6 @@ merge request is updated, but not immediately when the vulnerability state chang
 
 To reflect vulnerability state changes in the policies immediately
 manually run the pipeline or push a new commit to the merge request.
-
-## Understanding security widget and policy bot discrepancies
-
-You may notice inconsistencies between what the merge request security widget displays and what the security bot comments indicate regarding vulnerabilities. These features use different data sources and comparison methods for security findings, which can result in differences in what they display.
-
-Data sources:
-
-- **Merge request security widget**: Compares results from the latest source branch pipeline with vulnerabilities previously stored in the database for the default branch.
-- **Security Bot (and approval policy logic)**: Compares results between actual pipeline artifacts, specifically between the latest successful target branch pipeline and the latest successful source branch pipeline.
-
-### Common scenarios where inconsistencies occur
-
-The difference in data sources can lead to inconsistent behavior in several scenarios.
-
-#### Missing or failed security scans in target branch
-
-When the latest pipeline on your target branch fails to run security scans properly (for example, due to a misconfiguration or job failures), the security bot might report new findings and require approval as a precautionary measure because it cannot compare results effectively. Meanwhile, the security widget might show no new vulnerabilities because it uses previously stored vulnerability data.
-
-#### Changes in target branch between comparisons
-
-If there are multiple commits on the target branch that change the security profile between when the widget makes its comparison and when the bot makes its comparison, results can differ.
-
-### Best practices for consistent results
-
-To minimize confusion when using these security features:
-
-- Ensure complete pipeline execution: Make sure security scans complete successfully on both source and target branches.
-- Maintain consistent CI/CD configuration: Avoid removing or breaking security scan configurations in your pipeline.
-- For new projects: Run a security scan on the default branch before creating merge requests to establish baseline vulnerability data.
-- Consider using scan execution policies: When combined with merge request approval policies, they help ensure security scans always run where needed.
 
 ## Troubleshooting
 
@@ -1048,16 +812,16 @@ Project.joins(:approval_rules).where(approval_rules: { report_type: %i[scan_find
   batch.map do |project|
     # Get projects and their configuration_ids for applicable project rules
     [project, project.approval_rules.where(report_type: %i[scan_finding license_scanning]).pluck(:security_orchestration_policy_configuration_id).uniq]
-  end.uniq.map do |project, configuration_ids| # Take only unique combinations of project + configuration_ids
-    # If you find more configurations than what is available for the project, take records with the extra configurations
+  end.uniq.map do |project, configuration_ids| # We take only unique combinations of project + configuration_ids
+    # If we find more configurations than what is available for the project, we take records with the extra configurations
     [project, configuration_ids - project.all_security_orchestration_policy_configurations.pluck(:id)]
   end.select { |_project, configuration_ids| configuration_ids.any? }
 end.each do |project, configuration_ids|
-  # For each found pair project + ghost configuration, remove these rules for a given project
+  # For each found pair project + ghost configuration, we remove these rules for a given project
   Security::OrchestrationPolicyConfiguration.where(id: configuration_ids).each do |configuration|
     configuration.delete_scan_finding_rules_for_project(project.id)
   end
-  # Ensure you sync any potential rules from new group's policy
+  # Ensure we sync any potential rules from new group's policy
   Security::ScanResultPolicies::SyncProjectWorker.perform_async(project.id)
 end
 ```

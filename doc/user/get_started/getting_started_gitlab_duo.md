@@ -35,7 +35,8 @@ For more information, see:
 
 ## Step 2: Try GitLab Duo Chat in the UI
 
-Now, try using Chat in the GitLab UI.
+If your organization has either the GitLab Duo Pro or Enterprise add-on,
+you can try using Chat in the GitLab UI.
 
 Go to a project and in the upper-right corner, a button named **GitLab Duo Chat** should be displayed.
 If this button is available, it means everything is configured properly.
@@ -63,8 +64,7 @@ For example, if you have access to:
 
 For more information, see:
 
-- [A decision tree, to help you decide which GitLab Duo features match your workflow](../gitlab_duo/_index.md).
-- [The complete list of GitLab Duo features by add-on](../gitlab_duo/feature_summary.md).
+- [The complete list of GitLab Duo features](../gitlab_duo/_index.md).
 - [Turn on GitLab Duo features that are still in development](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
 
 ## Step 4: Prepare to use GitLab Duo in your IDE

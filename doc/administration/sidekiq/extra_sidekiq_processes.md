@@ -53,8 +53,8 @@ to all available queues:
 
 To view the Sidekiq processes in GitLab:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Monitoring** > **Background jobs**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Monitoring > Background jobs**.
 
 ## Concurrency
 
@@ -66,12 +66,6 @@ These threads run inside a single Ruby process, and each process can only use a
 single CPU core. The usefulness of threading depends on the work having some
 external dependencies to wait on, like database queries or HTTP requests. Most
 Sidekiq deployments benefit from this threading.
-
-## Database connection planning
-
-Before increasing Sidekiq processes or concurrency, consider the database connection impact on your PostgreSQL `max_connections` setting.
-
-For detailed connection planning and calculations, see the [Tune PostgreSQL](../postgresql/tune.md) page.
 
 ### Manage thread counts explicitly
 

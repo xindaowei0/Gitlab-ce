@@ -1,6 +1,6 @@
 ---
-stage: Developer Experience
-group: API
+stage: none
+group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: Backend GraphQL API guide
 ---
@@ -2768,7 +2768,7 @@ For example, a conditional complexity method in a resolver:
 ```ruby
 def self.resolver_complexity(args, child_complexity:)
   complexity = super
-  complexity += 2 if args[:label_name]
+  complexity += 2 if args[:labelName]
 
   complexity
 end

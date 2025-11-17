@@ -118,90 +118,7 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
     end
   end
 
-  shared_examples 'composite identity authentication' do
-    context 'with composite identity', :request_store do
-      let_it_be(:oauth_application) { create(:oauth_application) }
-      let_it_be_with_reload(:primary_user) { create(:user, :service_account, composite_identity_enforced: true) }
-      let_it_be(:scoped_user) { create(:user) }
-
-      let(:scopes) { ['api', "user:#{scoped_user.id}"] }
-
-      let(:oauth_access_token) do
-        create(:oauth_access_token,
-          application_id: oauth_application.id,
-          resource_owner_id: primary_user.id,
-          scopes: scopes,
-          organization_id: organization.id)
-      end
-
-      before do
-        set_bearer_token(oauth_access_token.plaintext_token)
-      end
-
-      context 'when the token resource owner has composite_identity_enforced' do
-        context 'when linked composite identity is available' do
-          it 'returns the scoped user' do
-            expect(subject).to eq(scoped_user)
-          end
-
-          it 'sets the scoped user to composite_identity_enforced' do
-            expect(subject.composite_identity_enforced?).to be(true)
-          end
-        end
-
-        context 'when linked composite identity is not available' do
-          before do
-            allow(Gitlab::Auth::Identity).to(receive(:currently_linked).and_return(nil))
-          end
-
-          it 'raises an error' do
-            expect { subject }.to raise_error(::Gitlab::Auth::UnauthorizedError)
-          end
-        end
-      end
-
-      context 'when the token resource owner does not have composite_identity_enforced' do
-        before do
-          primary_user.update!(composite_identity_enforced: false)
-        end
-
-        it 'returns the resource owner user' do
-          expect(subject).to eq(primary_user)
-        end
-
-        it 'does not set the user to composite_identity_enforced' do
-          expect(subject.composite_identity_enforced?).to be(false)
-        end
-      end
-    end
-  end
-
   describe '#find_user_from_bearer_token' do
-    context 'with composite CI_JOB_TOKEN (JWT)', :request_store do
-      let_it_be(:scoped_user) { create(:user) }
-      let_it_be(:service_account) { create(:user, :service_account, composite_identity_enforced: true) }
-      let_it_be(:project, reload: true) { create(:project, :private, developers: scoped_user) }
-      let_it_be(:pipeline, reload: true) { create(:ci_pipeline, project: project, user: service_account) }
-      let_it_be(:job, reload: true) do
-        create(:ci_build, :running, pipeline: pipeline, project: project, user: service_account, options: { scoped_user_id: scoped_user.id })
-      end
-
-      let(:route_authentication_setting) { { job_token_allowed: true } }
-
-      it 'returns the scoped human user' do
-        set_bearer_token(job.token)
-        expect(find_user_from_bearer_token).to eq(scoped_user)
-        expect(@current_authenticated_job).to eq(job)
-      end
-
-      it 'raises UnauthorizedError if linked identity missing' do
-        set_bearer_token(job.token)
-        allow(Gitlab::Auth::Identity).to receive(:currently_linked).and_return(nil)
-
-        expect { find_user_from_bearer_token }.to raise_error(Gitlab::Auth::UnauthorizedError)
-      end
-    end
-
     subject { find_user_from_bearer_token }
 
     context 'when the token is passed as an oauth token' do
@@ -650,10 +567,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
       end
     end
 
-    it_behaves_like 'composite identity authentication' do
-      subject { find_user_from_access_token }
-    end
-
     context 'automatic reuse detection' do
       let(:token_3) { create(:personal_access_token, :revoked) }
       let(:token_2) { create(:personal_access_token, :revoked, previous_personal_access_token_id: token_3.id) }
@@ -696,111 +609,101 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
   end
 
   describe '#find_user_from_web_access_token' do
-    context 'with personal access tokens' do
-      before do
-        set_header(described_class::PRIVATE_TOKEN_HEADER, personal_access_token.token)
+    before do
+      set_header(described_class::PRIVATE_TOKEN_HEADER, personal_access_token.token)
+    end
+
+    it 'returns exception if token has no user' do
+      allow_any_instance_of(PersonalAccessToken).to receive(:user).and_return(nil)
+
+      expect { find_user_from_access_token }.to raise_error(Gitlab::Auth::UnauthorizedError)
+    end
+
+    context 'no feed, API, archive or download requests' do
+      it 'returns nil if the request is not RSS' do
+        expect(find_user_from_web_access_token(:rss)).to be_nil
       end
 
-      it 'returns exception if token has no user' do
-        allow_any_instance_of(PersonalAccessToken).to receive(:user).and_return(nil)
-
-        expect { find_user_from_access_token }.to raise_error(Gitlab::Auth::UnauthorizedError)
+      it 'returns nil if the request is not ICS' do
+        expect(find_user_from_web_access_token(:ics)).to be_nil
       end
 
-      context 'no feed, API, archive or download requests' do
-        it 'returns nil if the request is not RSS' do
-          expect(find_user_from_web_access_token(:rss)).to be_nil
-        end
-
-        it 'returns nil if the request is not ICS' do
-          expect(find_user_from_web_access_token(:ics)).to be_nil
-        end
-
-        it 'returns nil if the request is not API' do
-          expect(find_user_from_web_access_token(:api)).to be_nil
-        end
-
-        it 'returns nil if the request is not ARCHIVE' do
-          expect(find_user_from_web_access_token(:archive)).to be_nil
-        end
-
-        it 'returns nil if the request is not DOWNLOAD' do
-          expect(find_user_from_web_access_token(:download)).to be_nil
-        end
+      it 'returns nil if the request is not API' do
+        expect(find_user_from_web_access_token(:api)).to be_nil
       end
 
-      it 'returns the user for RSS requests' do
-        set_header('SCRIPT_NAME', 'url.atom')
-
-        expect(find_user_from_web_access_token(:rss)).to eq(user)
+      it 'returns nil if the request is not ARCHIVE' do
+        expect(find_user_from_web_access_token(:archive)).to be_nil
       end
 
-      it 'returns the user for ICS requests' do
-        set_header('SCRIPT_NAME', 'url.ics')
-
-        expect(find_user_from_web_access_token(:ics)).to eq(user)
-      end
-
-      it 'returns the user for ARCHIVE requests' do
-        set_header('SCRIPT_NAME', '/-/archive/main.zip')
-
-        expect(find_user_from_web_access_token(:archive)).to eq(user)
-      end
-
-      it 'returns the user for DOWNLOAD requests' do
-        set_header('SCRIPT_NAME', '/-/1.0.0/downloads/main.zip')
-
-        expect(find_user_from_web_access_token(:download)).to eq(user)
-      end
-
-      context 'for API requests' do
-        it 'returns the user' do
-          set_header('SCRIPT_NAME', '/api/endpoint')
-
-          expect(find_user_from_web_access_token(:api)).to eq(user)
-        end
-
-        it 'returns nil if URL does not start with /api/' do
-          set_header('SCRIPT_NAME', '/relative_root/api/endpoint')
-
-          expect(find_user_from_web_access_token(:api)).to be_nil
-        end
-
-        context 'when the token has read_api scope' do
-          let_it_be(:personal_access_token, freeze: true) { create(:personal_access_token, user: user, scopes: ['read_api']) }
-
-          before do
-            set_header('SCRIPT_NAME', '/api/endpoint')
-          end
-
-          it 'raises InsufficientScopeError by default' do
-            expect { find_user_from_web_access_token(:api) }.to raise_error(Gitlab::Auth::InsufficientScopeError)
-          end
-
-          it 'finds the user when the read_api scope is passed' do
-            expect(find_user_from_web_access_token(:api, scopes: [:api, :read_api])).to eq(user)
-          end
-        end
-
-        context 'when relative_url_root is set' do
-          before do
-            stub_config_setting(relative_url_root: '/relative_root')
-          end
-
-          it 'returns the user' do
-            set_header('SCRIPT_NAME', '/relative_root/api/endpoint')
-
-            expect(find_user_from_web_access_token(:api)).to eq(user)
-          end
-        end
+      it 'returns nil if the request is not DOWNLOAD' do
+        expect(find_user_from_web_access_token(:download)).to be_nil
       end
     end
 
-    it_behaves_like 'composite identity authentication' do
-      subject { find_user_from_web_access_token(:api) }
+    it 'returns the user for RSS requests' do
+      set_header('SCRIPT_NAME', 'url.atom')
 
-      before do
+      expect(find_user_from_web_access_token(:rss)).to eq(user)
+    end
+
+    it 'returns the user for ICS requests' do
+      set_header('SCRIPT_NAME', 'url.ics')
+
+      expect(find_user_from_web_access_token(:ics)).to eq(user)
+    end
+
+    it 'returns the user for ARCHIVE requests' do
+      set_header('SCRIPT_NAME', '/-/archive/main.zip')
+
+      expect(find_user_from_web_access_token(:archive)).to eq(user)
+    end
+
+    it 'returns the user for DOWNLOAD requests' do
+      set_header('SCRIPT_NAME', '/-/1.0.0/downloads/main.zip')
+
+      expect(find_user_from_web_access_token(:download)).to eq(user)
+    end
+
+    context 'for API requests' do
+      it 'returns the user' do
         set_header('SCRIPT_NAME', '/api/endpoint')
+
+        expect(find_user_from_web_access_token(:api)).to eq(user)
+      end
+
+      it 'returns nil if URL does not start with /api/' do
+        set_header('SCRIPT_NAME', '/relative_root/api/endpoint')
+
+        expect(find_user_from_web_access_token(:api)).to be_nil
+      end
+
+      context 'when the token has read_api scope' do
+        let_it_be(:personal_access_token, freeze: true) { create(:personal_access_token, user: user, scopes: ['read_api']) }
+
+        before do
+          set_header('SCRIPT_NAME', '/api/endpoint')
+        end
+
+        it 'raises InsufficientScopeError by default' do
+          expect { find_user_from_web_access_token(:api) }.to raise_error(Gitlab::Auth::InsufficientScopeError)
+        end
+
+        it 'finds the user when the read_api scope is passed' do
+          expect(find_user_from_web_access_token(:api, scopes: [:api, :read_api])).to eq(user)
+        end
+      end
+
+      context 'when relative_url_root is set' do
+        before do
+          stub_config_setting(relative_url_root: '/relative_root')
+        end
+
+        it 'returns the user' do
+          set_header('SCRIPT_NAME', '/relative_root/api/endpoint')
+
+          expect(find_user_from_web_access_token(:api)).to eq(user)
+        end
       end
     end
   end
@@ -838,22 +741,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
       expect(find_personal_access_token).to be_nil
     end
 
-    context 'with instance wide prefix configured' do
-      let(:instance_prefix) { 'instanceprefix' }
-
-      before do
-        stub_application_setting(instance_token_prefix: instance_prefix)
-      end
-
-      it 'returns nil if PAT looks like a build token with instance wide prefix' do
-        set_header('SCRIPT_NAME', nil)
-        set_header('PATH_INFO', '/api/v4/jobs/1')
-        set_header(described_class::PRIVATE_TOKEN_HEADER, "#{instance_prefix}-#{::Ci::Build::TOKEN_PREFIX}ABCD")
-
-        expect(find_personal_access_token).to be_nil
-      end
-    end
-
     it 'returns exception if invalid personal_access_token' do
       set_header(described_class::PRIVATE_TOKEN_HEADER, 'invalid_token')
 
@@ -879,12 +766,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
 
       it 'returns token if valid oauth_access_token' do
         expect(find_oauth_access_token.token).to eq oauth_access_token.token
-      end
-
-      it 'calls find_caught_up_replica to ensure a recent replica is used' do
-        expect(OauthAccessToken.sticking).to receive(:find_caught_up_replica)
-
-        find_oauth_access_token
       end
     end
 
@@ -995,24 +876,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
   end
 
   describe '#find_user_from_job_token_basic_auth' do
-    context 'with composite CI_JOB_TOKEN over basic auth', :request_store do
-      let_it_be(:scoped_user) { create(:user) }
-      let_it_be(:service_account) { create(:user, :service_account, composite_identity_enforced: true) }
-      let_it_be(:project, reload: true) { create(:project, :private, developers: scoped_user) }
-      let_it_be(:pipeline, reload: true) { create(:ci_pipeline, project: project, user: service_account) }
-      let_it_be(:job, reload: true) do
-        create(:ci_build, :running, pipeline: pipeline, project: project, user: service_account, options: { scoped_user_id: scoped_user.id })
-      end
-
-      let(:route_authentication_setting) { { job_token_allowed: :basic_auth } }
-
-      it 'returns the scoped human user' do
-        set_basic_auth_header(::Gitlab::Auth::CI_JOB_USER, job.token)
-        expect(find_user_from_job_token_basic_auth).to eq(scoped_user)
-        expect(@current_authenticated_job).to eq(job)
-      end
-    end
-
     subject { find_user_from_job_token_basic_auth }
 
     context 'when the request does not have AUTHORIZATION header' do
@@ -1350,68 +1213,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
 
           validate_and_save_access_token!
         end
-      end
-    end
-  end
-
-  describe '#find_job_from_job_token' do
-    let(:token) { job.token }
-
-    subject { find_job_from_job_token }
-
-    shared_examples "job from token" do
-      it { is_expected.to eq(job) }
-
-      context 'when the job is not running' do
-        let(:token) { failed_job.token }
-
-        it 'raises UnauthorizedError' do
-          expect { subject }.to raise_error(Gitlab::Auth::UnauthorizedError)
-        end
-      end
-    end
-
-    context 'with API requests' do
-      before do
-        set_header('SCRIPT_NAME', '/api/endpoint')
-      end
-
-      context 'when the token is in the headers' do
-        before do
-          set_header(described_class::JOB_TOKEN_HEADER, token)
-        end
-
-        it_behaves_like "job from token"
-      end
-
-      context 'when the token is in the job_token param' do
-        before do
-          set_param(described_class::JOB_TOKEN_PARAM, token)
-        end
-
-        it_behaves_like "job from token"
-      end
-
-      context 'when the token is in the token param' do
-        before do
-          set_param(described_class::RUNNER_JOB_TOKEN_PARAM, token)
-        end
-
-        it_behaves_like "job from token"
-      end
-    end
-
-    context 'not in an API request' do
-      before do
-        set_header('SCRIPT_NAME', 'url.ics')
-      end
-
-      context 'when the token is in the headers' do
-        before do
-          set_header(described_class::JOB_TOKEN_HEADER, token)
-        end
-
-        it { is_expected.to be_nil }
       end
     end
   end

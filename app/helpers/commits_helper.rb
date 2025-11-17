@@ -24,7 +24,7 @@ module CommitsHelper
       user: committer,
       user_name: committer.name,
       user_email: committer.email,
-      css_class: 'gl-hidden @sm/panel:gl-inline-block !gl-float-none !gl-mr-0 gl-align-text-bottom'
+      css_class: 'gl-hidden sm:gl-inline-block float-none !gl-mr-0 gl-align-text-bottom'
     }))
   end
 
@@ -45,9 +45,9 @@ module CommitsHelper
       'escaped_ref' => ActionDispatch::Journey::Router::Utils.escape_path(@ref),
       'ref_type' => @ref_type.to_s,
       'root_ref' => @project.default_branch,
-      'browse_files_path' => path_to_browse_file_or_directory(@project, @ref, @path),
-      'commits_feed_path' => project_commits_path(@project, @id, rss_url_options),
-      'base_path' => project_commits_root_path(@project)
+      'path' => @path,
+      "browse_files_path" => path_to_browse_file_or_directory(@project, @ref, @path),
+      "commits_feed_path" => project_commits_path(@project, @id, rss_url_options)
     }
   end
 
@@ -84,6 +84,31 @@ module CommitsHelper
     crumbs.html_safe
   end
 
+  # Returns a link formatted as a commit branch link
+  def commit_branch_link(url, text)
+    gl_badge_tag(text, { variant: :info, icon: 'branch' }, { href: url, class: 'gl-font-monospace gl-mb-1' })
+  end
+
+  # Returns the sorted alphabetically links to branches, separated by a comma
+  def commit_branches_links(project, branches)
+    branches.sort.map do |branch|
+      commit_branch_link(project_ref_path(project, branch), branch)
+    end.join(' ').html_safe
+  end
+
+  # Returns a link formatted as a commit tag link
+  def commit_tag_link(url, text)
+    gl_badge_tag(text, { variant: :info, icon: 'tag' }, { href: url, class: 'gl-font-monospace' })
+  end
+
+  # Returns the sorted links to tags, separated by a comma
+  def commit_tags_links(project, tags)
+    sorted = VersionSorter.rsort(tags)
+    sorted.map do |tag|
+      commit_tag_link(project_ref_path(project, tag), tag)
+    end.join(' ').html_safe
+  end
+
   def commit_blob
     @repo.blob_at(@ref, @path)
   end
@@ -103,8 +128,7 @@ module CommitsHelper
       tooltip = _("Browse Directory")
     end
 
-    render Pajamas::ButtonComponent.new(href: url,
-      button_options: { title: tooltip, class: 'has-tooltip btn-icon', data: { container: 'body' } }) do
+    render Pajamas::ButtonComponent.new(href: url, button_options: { title: tooltip, class: 'has-tooltip btn-icon', data: { container: 'body' } }) do
       sprite_icon('folder-open')
     end
   end
@@ -140,8 +164,7 @@ module CommitsHelper
       project = diffs.project
       repo = project.repository
 
-      Gitlab::Utils::BatchLoader.clear_key([:repository_blobs, repo,
-        Gitlab::Diff::FileCollection::MergeRequestDiffBase.max_blob_size(project)])
+      Gitlab::Utils::BatchLoader.clear_key([:repository_blobs, repo, Gitlab::Diff::FileCollection::MergeRequestDiffBase.max_blob_size(project)])
       Gitlab::Utils::BatchLoader.clear_key([:repository_blobs, repo, Gitlab::Git::Blob::MAX_DATA_DISPLAY_SIZE])
 
       Kaminari.paginate_array(diff_files).page(page).per(per).tap do |diff_files|
@@ -252,8 +275,7 @@ module CommitsHelper
     if user.nil?
       mail_to(source_email, text, link_options)
     else
-      link_to(text, user_path(user),
-        { class: "commit-#{options[:source]}-link js-user-link", data: { user_id: user.id } })
+      link_to(text, user_path(user), { class: "commit-#{options[:source]}-link js-user-link", data: { user_id: user.id } })
     end
   end
 
@@ -272,17 +294,7 @@ module CommitsHelper
     external_url = environment.external_url_for(diff_new_path, commit_sha)
     return unless external_url
 
-    render Pajamas::ButtonComponent.new(
-      href: external_url,
-      icon: 'external-link',
-      target: '_blank',
-      button_options: {
-        rel: 'noopener noreferrer',
-        title: "View on #{environment.formatted_external_url}",
-        class: 'has-tooltip',
-        data: { container: 'body' }
-      }
-    )
+    render Pajamas::ButtonComponent.new(href: external_url, icon: 'external-link', target: '_blank', button_options: { rel: 'noopener noreferrer', title: "View on #{environment.formatted_external_url}", class: 'has-tooltip', data: { container: 'body' } })
   end
 
   def truncate_sha(sha)

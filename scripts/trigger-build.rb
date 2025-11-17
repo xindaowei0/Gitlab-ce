@@ -653,8 +653,7 @@ module Trigger
       {
         "BRANCH_#{project_slug.upcase}" => ENV['CI_COMMIT_REF_NAME'],
         "MERGE_REQUEST_IID_#{project_slug.upcase}" => ENV['CI_MERGE_REQUEST_IID'],
-        "REVIEW_SLUG" => review_slug,
-        "HUGO_ENVIRONMENT" => ENV['HUGO_ENVIRONMENT']
+        "REVIEW_SLUG" => review_slug
       }
     end
 
@@ -672,8 +671,6 @@ module Trigger
         'charts'
       when 'gitlab-org/cloud-native/gitlab-operator'
         'operator'
-      when 'gitlab-org/gitlab-environment-toolkit'
-        'get'
       end
     end
 

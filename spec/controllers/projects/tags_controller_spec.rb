@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Projects::TagsController, feature_category: :source_code_management do
+RSpec.describe Projects::TagsController do
   let(:project) { create(:project, :public, :repository) }
   let!(:release) { create(:release, project: project, tag: "v1.1.0") }
   let!(:invalid_release) { create(:release, project: project, tag: 'does-not-exist') }
@@ -75,14 +75,16 @@ RSpec.describe Projects::TagsController, feature_category: :source_code_manageme
 
       context 'when multiple tags exist' do
         before do
-          create(
-            :ci_pipeline, :running, :tag,
-            project: project, ref: 'v1.1.0', sha: project.commit('v1.1.0').sha
-          )
-          create(
-            :ci_pipeline, :success, :tag,
-            project: project, ref: 'v1.0.0', sha: project.commit('v1.0.0').sha
-          )
+          create(:ci_pipeline,
+            project: project,
+            ref: 'v1.1.0',
+            sha: project.commit('v1.1.0').sha,
+            status: :running)
+          create(:ci_pipeline,
+            project: project,
+            ref: 'v1.0.0',
+            sha: project.commit('v1.0.0').sha,
+            status: :success)
         end
 
         it 'all relevant commit statuses are received' do
@@ -95,21 +97,18 @@ RSpec.describe Projects::TagsController, feature_category: :source_code_manageme
 
       context 'when a tag has multiple pipelines' do
         before do
-          create(
-            :ci_pipeline, :running, :tag,
-            project: project, ref: 'v1.0.0', sha: project.commit('v1.0.0').sha,
-            created_at: 6.months.ago
-          )
-          create(
-            :ci_pipeline, :success, :tag,
-            project: project, ref: 'v1.0.0', sha: project.commit('v1.0.0').sha,
-            created_at: 2.months.ago
-          )
-          create(
-            :ci_pipeline, :failed,
-            project: project, ref: 'v1.0.0', sha: project.commit('v1.0.0').sha,
-            created_at: 1.month.ago
-          )
+          create(:ci_pipeline,
+            project: project,
+            ref: 'v1.0.0',
+            sha: project.commit('v1.0.0').sha,
+            status: :running,
+            created_at: 6.months.ago)
+          create(:ci_pipeline,
+            project: project,
+            ref: 'v1.0.0',
+            sha: project.commit('v1.0.0').sha,
+            status: :success,
+            created_at: 2.months.ago)
         end
 
         it 'chooses the latest to determine status' do
@@ -209,45 +208,22 @@ RSpec.describe Projects::TagsController, feature_category: :source_code_manageme
     end
   end
 
-  # rubocop:disable RSpec/InstanceVariable -- Needed to stub HTTP_REFERER.
   describe 'DELETE #destroy' do
     let(:tag) { project.repository.add_tag(user, 'fake-tag', 'master') }
-    let(:perform_request) do
-      delete :destroy, params: {
-        id: tag.name,
-        namespace_id: project.namespace.to_param,
-        project_id: project
-      }
+    let(:request) do
+      delete(:destroy, params: { id: tag.name, namespace_id: project.namespace.to_param, project_id: project })
     end
 
     before do
       project.add_developer(user)
       sign_in(user)
+      request
     end
 
-    context 'with referrer' do
-      it 'deletes tag and redirects back to the referrer page with sort_params preserved' do
-        # Setting a referrer with sorting params
-        @request.env['HTTP_REFERER'] = project_tags_path(project, sort: 'updated_desc')
-        perform_request
-
-        expect(response).to redirect_to(project_tags_path(project, sort: 'updated_desc'))
-        expect(project.repository.find_tag(tag.name)).not_to be_present
-        expect(controller).to set_flash[:notice].to(/Tag was removed/)
-      end
-    end
-
-    context 'without referer' do
-      it 'deletes tag and redirects to tags path' do
-        # Ensure no referrer is set so we can test the fallback
-        @request.env['HTTP_REFERER'] = nil
-        perform_request
-
-        expect(project.repository.find_tag(tag.name)).not_to be_present
-        expect(controller).to set_flash[:notice].to(/Tag was removed/)
-        expect(response).to redirect_to(project_tags_path(project))
-      end
+    it 'deletes tag and redirects to tags path' do
+      expect(project.repository.find_tag(tag.name)).not_to be_present
+      expect(controller).to set_flash[:notice].to(/Tag was removed/)
+      expect(response).to redirect_to(project_tags_path(project))
     end
   end
-  # rubocop:enable RSpec/InstanceVariable
 end

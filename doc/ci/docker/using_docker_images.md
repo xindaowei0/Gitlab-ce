@@ -1,6 +1,6 @@
 ---
 stage: Verify
-group: Runner Core
+group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Learn how to run your CI/CD jobs in Docker containers hosted on dedicated CI/CD build servers or your local machine.
 title: Run your CI/CD jobs in Docker containers
@@ -85,7 +85,7 @@ services that you want to use during runtime:
 default:
   image: ruby:2.6
   services:
-    - postgres:16.10
+    - postgres:11.7
   before_script:
     - bundle install
 
@@ -124,7 +124,7 @@ For example, the following two definitions are equal:
   image: "registry.example.com/my/image:latest"
 
   services:
-    - postgresql:16.10
+    - postgresql:14.3
     - redis:latest
   ```
 
@@ -136,7 +136,7 @@ For example, the following two definitions are equal:
     name: "registry.example.com/my/image:latest"
 
   services:
-    - name: postgresql:16.10
+    - name: postgresql:14.3
     - name: redis:latest
   ```
 
@@ -241,10 +241,9 @@ For more details, see [CI/CD job token](../jobs/ci_job_token.md#control-job-toke
 
 To define which option should be used, the runner process reads the configuration in this order:
 
-- A `config.json` file in the `/root/.docker` directory.
 - A `DOCKER_AUTH_CONFIG` [CI/CD variable](../variables/_index.md).
 - A `DOCKER_AUTH_CONFIG` environment variable set in the runner's `config.toml` file.
-- A `config.json` file in the `$HOME/.docker` directory of the user who runs the process.
+- A `config.json` file in `$HOME/.docker` directory of the user running the process.
   If the `--user` flag is provided to run the child processes as unprivileged user,
   the home directory of the main runner process user is used.
 

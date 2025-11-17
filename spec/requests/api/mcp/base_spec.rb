@@ -6,10 +6,6 @@ RSpec.describe API::Mcp::Base, feature_category: :mcp_server do
   let_it_be(:user) { create(:user) }
   let_it_be(:access_token) { create(:oauth_access_token, user: user, scopes: [:mcp]) }
 
-  before do
-    stub_application_setting(instance_level_ai_beta_features_enabled: true)
-  end
-
   describe 'POST /mcp' do
     context 'when unauthenticated' do
       it 'returns authentication error' do
@@ -20,27 +16,16 @@ RSpec.describe API::Mcp::Base, feature_category: :mcp_server do
     end
 
     context 'when authenticated' do
-      it 'is successful' do
-        post api('/mcp', user, oauth_access_token: access_token),
-          params: { jsonrpc: '2.0', method: 'initialize', id: '1' }
+      context 'when feature flag is disabled' do
+        before do
+          stub_feature_flags(mcp_server: false)
+        end
 
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(Gitlab::Json.parse(response.body)).to eq({
-          "id" => "1",
-          "jsonrpc" => "2.0",
-          "result" => {
-            "capabilities" => {
-              "tools" => {
-                "listChanged" => false
-              }
-            },
-            "protocolVersion" => "2025-06-18",
-            "serverInfo" => {
-              "name" => "Official GitLab MCP Server",
-              "version" => Gitlab::VERSION
-            }
-          }
-        })
+        it 'returns not found' do
+          post api('/mcp', user)
+
+          expect(response).to have_gitlab_http_status(:not_found)
+        end
       end
 
       context 'when access token is PAT' do
@@ -59,17 +44,6 @@ RSpec.describe API::Mcp::Base, feature_category: :mcp_server do
             params: { jsonrpc: '2.0', method: 'initialize', id: '1' }
 
           expect(response).to have_gitlab_http_status(:forbidden)
-        end
-      end
-
-      context 'when access token OAuth token has multiple scopes' do
-        let(:insufficient_access_token) { create(:oauth_access_token, user: user, scopes: [:api, :mcp]) }
-
-        it 'returns forbidden' do
-          post api('/mcp', user, oauth_access_token: insufficient_access_token),
-            params: { jsonrpc: '2.0', method: 'initialize', id: '1' }
-
-          expect(response).to have_gitlab_http_status(:ok)
         end
       end
 
@@ -160,10 +134,22 @@ RSpec.describe API::Mcp::Base, feature_category: :mcp_server do
     end
 
     context 'when authenticated' do
-      it 'returns method not allowed' do
+      context 'when feature flag is disabled' do
+        before do
+          stub_feature_flags(mcp_server: false)
+        end
+
+        it 'returns not found' do
+          get api('/mcp', user, oauth_access_token: access_token)
+
+          expect(response).to have_gitlab_http_status(:not_found)
+        end
+      end
+
+      it 'returns not implemented' do
         get api('/mcp', user, oauth_access_token: access_token)
 
-        expect(response).to have_gitlab_http_status(:method_not_allowed)
+        expect(response).to have_gitlab_http_status(:not_implemented)
       end
     end
   end
