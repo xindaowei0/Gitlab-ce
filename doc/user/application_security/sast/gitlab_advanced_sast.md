@@ -117,15 +117,9 @@ SAST diff-based scanning option.
 
 ### Supported languages
 
-{{< history >}}
-
-- C# version support [increased from 10.0 to 13.0](https://gitlab.com/gitlab-org/gitlab/-/issues/570499) in GitLab 18.6.
-
-{{< /history >}}
-
 GitLab Advanced SAST supports the following languages with cross-function and cross-file taint analysis:
 
-- C# (up to and including 13.0)
+- C# (up to and including 10.0)
 - C/C++<sup>1</sup>
 - Go
 - Java, including Java Server Pages (JSP)
@@ -136,8 +130,8 @@ GitLab Advanced SAST supports the following languages with cross-function and cr
 
 **Footnotes**:
 
-1. Support for C/C++ is currently in Beta and requires additional configuration (such as a compilation database) to be used with GitLab Advanced SAST.
-For details, see [C/C++ configuration](advanced_sast_cpp.md).
+1. GitLab Advanced SAST CPP is currently in Beta and requires additional configuration (such as a compilation database) to be used with GitLab Advanced SAST.
+For details, see [C/C++ configuration](cpp_advanced_sast.md).
 GitLab Advanced SAST CPP does not exclude Semgrep for C/C++ projects; both analyzers run in parallel with different rule sets.
 
 ### PHP known issues
@@ -152,10 +146,14 @@ When analyzing PHP code, GitLab Advanced SAST has the following limitations:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16790) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `vulnerability_partial_scans`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/552051) in GitLab 18.5.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/552051) in GitLab 18.6. Feature flag `vulnerability_partial_scans` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
 
 Diff-based scanning analyzes only the files modified in a merge request, along with their dependent files. This targeted approach reduces scan times and delivers faster feedback during development.
 
@@ -164,7 +162,7 @@ To ensure complete coverage, a full scan runs on the default branch after the me
 When diff-based scanning is enabled:
 
 - Only files that were modified or added in the merge request, along with their dependent files, are scanned in merge request pipelines.
-- If enabled, you'll see the job log print: `Running differential scan`
+- If enabled, you’ll see the job log print: `Running differential scan`
   If disabled, it prints: `Running full scan`
 - In the **merge request security widget**, a dedicated **Diff-based** tab shows relevant scan findings.
 - In the **Pipeline Security** tab, an alert labeled **Partial SAST report** indicates that only partial findings are included.
@@ -205,7 +203,8 @@ For example, consider a merge request that modifies file B:
 
 ##### False negatives and positives
 
-Diff-based scanning may not capture the full call graph in the scanned files, which can lead to missed vulnerabilities (false negatives) or resurfacing of resolved ones (false positives). This trade-off reduces scan times and provides faster feedback during development. For comprehensive coverage, a full scan always runs on the default branch.
+Diff-based scanning may not capture the full call graph in the scanned files, which can lead to missed vulnerabilities (false negatives) or resurfacing of resolved ones (false positives). This trade-off reduces scan times and provides faster feedback during development. For comprehensive coverage, a full scan always runs on the default branch."
++Diff-based scanning may not capture the full call graph in the scanned files, which can lead to missed vulnerabilities (false negatives) or resurfacing of resolved ones (false positives). This trade-off reduces scan times and provides faster feedback during development. For comprehensive coverage, a full scan always runs on the default branch.
 
 ##### Fixed vulnerabilities not reported
 
@@ -399,7 +398,7 @@ expected, reach out to GitLab Support for further assistance with the following 
 
 To identify the GitLab Advanced SAST analyzer version:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build** > **Jobs**.
 1. Locate the `gitlab-advanced-sast` job.
 1. In the output of the job, search for the string `GitLab GitLab Advanced SAST analyzer`.

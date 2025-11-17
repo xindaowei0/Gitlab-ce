@@ -1,4 +1,5 @@
 #import "~/graphql_shared/fragments/page_info.fragment.graphql"
+#import "ee_else_ce/work_items/graphql/work_item_permissions.fragment.graphql"
 #import "ee_else_ce/work_items/graphql/work_item_metadata_widgets.fragment.graphql"
 
 fragment WorkItemHierarchy on WorkItem {
@@ -11,11 +12,10 @@ fragment WorkItemHierarchy on WorkItem {
   title
   confidential
   userPermissions {
-    updateWorkItem
-    adminParentLink
-    setWorkItemMetadata
+    ...WorkItemPermissions
   }
-  widgets(onlyTypes: [HIERARCHY]) {
+  widgets {
+    type
     ... on WorkItemWidgetHierarchy {
       type
       hasChildren
@@ -67,9 +67,7 @@ fragment WorkItemHierarchy on WorkItem {
           closedAt
           webUrl
           reference(full: true)
-          widgets(
-            onlyTypes: [HIERARCHY, ASSIGNEES, LABELS, LINKED_ITEMS, MILESTONE, START_AND_DUE_DATE]
-          ) {
+          widgets {
             ... on WorkItemWidgetHierarchy {
               type
               hasChildren
@@ -90,5 +88,6 @@ fragment WorkItemHierarchy on WorkItem {
         }
       }
     }
+    ...WorkItemMetadataWidgets
   }
 }

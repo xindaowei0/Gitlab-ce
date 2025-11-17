@@ -125,23 +125,9 @@ describe('CreateWorkItemModal', () => {
     createComponent();
 
     await waitForPromises();
-    const workItem = { webUrl: '/full-path/-/issues/22' };
-    findForm().vm.$emit('workItemCreated', {
-      webUrl: '/',
-      workItem,
-      workItemType: { name: 'Epic' },
-    });
+    findForm().vm.$emit('workItemCreated', { webUrl: '/', workItemType: { name: 'Epic' } });
 
-    expect(showToast).toHaveBeenCalledWith(
-      'Epic created.',
-      expect.objectContaining({
-        action: {
-          text: 'View details',
-          onClick: expect.any(Function),
-          href: workItem.webUrl,
-        },
-      }),
-    );
+    expect(showToast).toHaveBeenCalledWith('Epic created', expect.any(Object));
   });
 
   describe('default trigger', () => {
@@ -242,13 +228,13 @@ describe('CreateWorkItemModal', () => {
     ${WORK_ITEM_TYPE_NAME_TEST_CASE}    | ${WORK_ITEM_TYPE_ROUTE_WORK_ITEM}
     ${WORK_ITEM_TYPE_NAME_TICKET}       | ${WORK_ITEM_TYPE_ROUTE_WORK_ITEM}
   `(
-    `has link to new work item page in modal header for $workItemType and it appends initialCreationContext params to the url`,
+    `has link to new work item page in modal header for $workItemType`,
     async ({ workItemType, routeParamName }) => {
       createComponent({ preselectedWorkItemType: workItemType });
       await waitForPromises();
 
       expect(findOpenInFullPageButton().attributes().href).toBe(
-        `/full-path/-/${routeParamName}/new?initialCreationContext=${CREATION_CONTEXT_LIST_ROUTE}`,
+        `/full-path/-/${routeParamName}/new`,
       );
     },
   );
@@ -267,9 +253,9 @@ describe('CreateWorkItemModal', () => {
       await nextTick();
     });
 
-    it('appends the related item id and initialCreationContext params to the full page button href', () => {
+    it('appends the related item id to the full page button href', () => {
       expect(findOpenInFullPageButton().attributes('href')).toBe(
-        `/full-path/-/epics/new?related_item_id=gid://gitlab/WorkItem/843&initialCreationContext=${CREATION_CONTEXT_LIST_ROUTE}`,
+        '/full-path/-/epics/new?related_item_id=gid://gitlab/WorkItem/843',
       );
     });
   });
@@ -282,11 +268,11 @@ describe('CreateWorkItemModal', () => {
 
       findForm().vm.$emit('changeType', WORK_ITEM_TYPE_NAME_KEY_RESULT);
       await nextTick();
-      findForm().vm.$emit('workItemCreated', { webUrl: '/', workItem: {} });
+      findForm().vm.$emit('workItemCreated', { webUrl: '/' });
 
       expect(wrapper.find('h2').text()).toBe('New key result');
       expect(findTrigger().text()).toBe('New key result');
-      expect(showToast).toHaveBeenCalledWith('Key result created.', expect.any(Object));
+      expect(showToast).toHaveBeenCalledWith('Key result created', expect.any(Object));
     });
   });
 

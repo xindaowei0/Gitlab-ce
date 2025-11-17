@@ -129,11 +129,7 @@ Example response:
 ]
 ```
 
-{{< alert type="note" >}}
-
-The `assignee` column is deprecated. It is now a single-sized `assignees` array.
-
-{{< /alert >}}
+**Note**: `assignee` column is deprecated, now we show it as a single-sized array `assignees` to conform to the GitLab EE API.
 
 ## Assign an issue to the epic
 
@@ -241,11 +237,7 @@ Example response:
 }
 ```
 
-{{< alert type="note" >}}
-
-The `assignee` column is deprecated. It is now a single-sized `assignees` array.
-
-{{< /alert >}}
+**Note**: `assignee` column is deprecated, now we show it as a single-sized array `assignees` to conform to the GitLab EE API.
 
 ## Remove an issue from the epic
 
@@ -354,11 +346,7 @@ Example response:
 }
 ```
 
-{{< alert type="note" >}}
-
-The `assignee` column is deprecated. It is now a single-sized `assignees` array.
-
-{{< /alert >}}
+**Note**: `assignee` column is deprecated, now we show it as a single-sized array `assignees` to conform to the GitLab EE API.
 
 ## Update epic - issue association
 
