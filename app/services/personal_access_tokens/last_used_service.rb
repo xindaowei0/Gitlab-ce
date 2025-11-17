@@ -41,6 +41,12 @@ module PersonalAccessTokens
       @lease_key ||= "pat:last_used_update_lock:#{@personal_access_token.id}"
     end
 
+    def lease_release?
+      return super unless Feature.enabled?(:stop_release_lease_for_pat_last_used_service, Feature.current_request)
+
+      false
+    end
+
     def lease_taken_log_level
       :info
     end
