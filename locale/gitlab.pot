@@ -22172,6 +22172,9 @@ msgstr ""
 msgid "Data type"
 msgstr ""
 
+msgid "Data updated"
+msgstr ""
+
 msgid "DataExplorer|// TYPE YOUR QUERY HERE"
 msgstr ""
 
@@ -55253,9 +55256,6 @@ msgid "Reports|Test summary failed to load results"
 msgstr ""
 
 msgid "Reports|Test summary results are being parsed"
-msgstr ""
-
-msgid "Reports|Tool"
 msgstr ""
 
 msgid "Reports|View partial report"
