@@ -28,6 +28,7 @@ module Authz
         .where(namespace_id: namespace_ids)
         .or(where(all_membership_namespaces: true))
         .pluck(Arel.sql('DISTINCT jsonb_array_elements_text(permissions)'))
+        .flat_map { |p| Permission.expand(p) }
         .map(&:to_sym)
       # rubocop:enable Database/AvoidUsingPluckWithoutLimit
     end

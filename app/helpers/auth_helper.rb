@@ -335,10 +335,6 @@ module AuthHelper
     end
   end
 
-  def current_password_required?
-    !current_user.password_automatically_set? && current_user.allow_password_authentication_for_web?
-  end
-
   extend self
 end
 

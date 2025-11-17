@@ -148,10 +148,23 @@ RSpec.describe ::Authz::GranularScope, feature_category: :permissions do
       ref(:other_namespace_boundary)  | [:i]
     end
 
-    subject { described_class.token_permissions(boundary) }
+    subject(:token_permissions) { described_class.token_permissions(boundary) }
 
     with_them do
       it { is_expected.to match_array(expected_result) }
+    end
+
+    context 'with permission groups' do
+      let(:permission_group) { Authz::PermissionGroup.new({ name: :a, permissions: %i[a1 a2] }, 'test.yaml') }
+      let(:boundary) { nil_boundary }
+
+      before do
+        allow(::Authz::PermissionGroup).to receive(:all).and_return({ a: permission_group })
+      end
+
+      it 'expands permission groups and retains individual permissions' do
+        expect(token_permissions).to match_array(permission_group.permissions + [:i])
+      end
     end
   end
 end
