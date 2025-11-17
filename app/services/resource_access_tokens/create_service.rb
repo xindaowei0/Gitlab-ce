@@ -145,7 +145,7 @@ module ResourceAccessTokens
     end
 
     def validate_access_level(access_level)
-      return true if current_user.bot?
+      # return true if current_user.bot? && current_user.internal?
 
       user_access_level = resource.max_member_access_for_user(current_user)
 
