@@ -7,7 +7,7 @@ module API
 
     helpers ::API::Helpers::EventsHelpers
 
-    feature_category :groups_and_projects
+    feature_category :user_profile
 
     # TODO: Set higher urgency after resolving https://gitlab.com/gitlab-org/gitlab/-/issues/357839
     urgency :low

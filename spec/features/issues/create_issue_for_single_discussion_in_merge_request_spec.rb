@@ -3,6 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe 'Resolve an open thread in a merge request by creating an issue', :js, feature_category: :team_planning do
+  # Ensure support bot user is created so creation doesn't count towards query limit
+  # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
+  let_it_be(:support_bot) { Users::Internal.support_bot }
+
   let(:user) { create(:user) }
   let(:project) { create(:project, :repository, only_allow_merge_if_all_discussions_are_resolved: true) }
   let(:merge_request) { create(:merge_request, source_project: project) }
@@ -34,45 +38,57 @@ RSpec.describe 'Resolve an open thread in a merge request by creating an issue',
     end
 
     context 'resolving the thread' do
-      it 'hides and shows the link for creating a new issue' do
-        within_testid('reply-wrapper') do
-          expect(page).to have_link('Create issue to resolve thread', href: new_project_issue_path(project, discussion_to_resolve: discussion.id, merge_request_to_resolve_discussions_of: merge_request.iid, merge_request_id: merge_request.id))
-
-          click_button 'Resolve thread'
-
-          expect(page).not_to have_link('Create issue to resolve thread', href: new_project_issue_path(project, discussion_to_resolve: discussion.id, merge_request_to_resolve_discussions_of: merge_request.iid, merge_request_id: merge_request.id))
-
-          click_button 'Reopen thread'
-
-          expect(page).to have_link('Create issue to resolve thread', href: new_project_issue_path(project, discussion_to_resolve: discussion.id, merge_request_to_resolve_discussions_of: merge_request.iid, merge_request_id: merge_request.id))
-        end
+      before do
+        find('button[data-testid="resolve-discussion-button"]').click
       end
+
+      it 'hides the link for creating a new issue' do
+        expect(page).not_to have_css resolve_discussion_selector
+      end
+
+      it 'shows the link for creating a new issue when unresolving a thread' do
+        page.within '.diff-content' do
+          click_button 'Reopen thread'
+        end
+
+        expect(page).to have_css resolve_discussion_selector
+      end
+    end
+
+    it 'has a link to create a new issue for a thread' do
+      expect(page).to have_css resolve_discussion_selector
     end
 
     context 'creating the issue' do
       before do
-        allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(200)
+        find(resolve_discussion_selector, match: :first).click
       end
 
-      it 'creates an issue to resolve thread' do
-        within_testid('reply-wrapper') do
-          click_link('Create issue to resolve thread')
-        end
+      it 'has a hidden field for the thread' do
+        discussion_field = find('#discussion_to_resolve', visible: false)
 
-        expect(find_field('Title').value).to include(merge_request.title)
-        expect(find_field('Description').value).to include(discussion.first_note.note)
-        expect(page).to have_text("Creating this issue will resolve the thread in !#{merge_request.iid}")
-
-        # Actually creates an issue for the project
-        expect { click_button 'Create issue' }.to change { project.issues.reload.size }.by(1)
-
-        # Resolves the discussion in the merge request
-        discussion.first_note.reload
-        expect(discussion.resolved?).to be(true)
-
-        # Issue title includes MR title
-        expect(page).to have_content(%(Follow-up from "#{merge_request.title}"))
+        expect(discussion_field.value).to eq(discussion.id.to_s)
       end
+
+      it_behaves_like 'creating an issue for a thread'
+    end
+  end
+
+  describe 'as a reporter' do
+    before do
+      project.add_reporter(user)
+      sign_in user
+      visit new_project_issue_path(
+        project,
+        merge_request_to_resolve_discussions_of: merge_request.iid,
+        discussion_to_resolve: discussion.id
+      )
+    end
+
+    it 'shows a notice to ask someone else to resolve the threads' do
+      expect(page).to have_content("The thread at #{merge_request.to_reference} "\
+                                   "(discussion #{discussion.first_note.id}) will stay open. "\
+                                   "Ask someone with permission to resolve it.")
     end
   end
 end

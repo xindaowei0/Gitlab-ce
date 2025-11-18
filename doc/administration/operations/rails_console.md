@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Rails console
 ---
@@ -557,7 +557,7 @@ def disable_two_factor!
       otp_grace_period_started_at: nil,
       otp_backup_codes:            nil
     )
-    self.second_factor_webauthn_registrations.destroy_all # rubocop: disable DestroyAll
+    self.webauthn_registrations.destroy_all # rubocop: disable DestroyAll
   end
 end
 

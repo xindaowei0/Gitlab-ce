@@ -13,7 +13,7 @@ import {
   GlSkeletonLoader,
   GlResizeObserverDirective,
 } from '@gitlab/ui';
-import { GlBreakpointInstance } from '@gitlab/ui/src/utils'; // eslint-disable-line no-restricted-syntax -- This content is shown in a modal, we can refer to viewport breakpoints
+import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { __, s__ } from '~/locale';
 import getRunnerPlatformsQuery from './graphql/get_runner_platforms.query.graphql';
 import {
@@ -147,8 +147,11 @@ export default {
       this.showErrorAlert = state;
     },
     onPlatformsButtonResize() {
-      // Note, this component is a modal, so it should not be migrated to PanelBreakpointInstance
-      this.platformsButtonGroupVertical = GlBreakpointInstance.getBreakpointSize() === 'xs';
+      if (bp.getBreakpointSize() === 'xs') {
+        this.platformsButtonGroupVertical = true;
+      } else {
+        this.platformsButtonGroupVertical = false;
+      }
     },
   },
   i18n: {

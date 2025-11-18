@@ -78,7 +78,7 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_detail.vue', (
     });
 
     it('formats metrics data correctly', () => {
-      expect(findParametersTable().props('items')).toEqual([
+      expect(findParametersTable().vm.$attrs.items).toEqual([
         { name: 'Algorithm', value: 'Decision Tree' },
         { name: 'MaxDepth', value: '3' },
       ]);
@@ -134,7 +134,7 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_detail.vue', (
     });
 
     it('formats metrics data correctly', () => {
-      expect(findMetricsTable().props('items')).toContainEqual({
+      expect(findMetricsTable().vm.$attrs.items).toContainEqual({
         name: 'Accuracy',
         1: '.99',
         2: '.98',

@@ -35,6 +35,13 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
   let(:items_data) { graphql_data['project']['workItems']['nodes'] }
   let(:item_filter_params) { {} }
 
+  before_all do
+    # Ensure support bot user is created so creation doesn't count towards query limit
+    # and we don't try to obtain an exclusive lease within a transaction.
+    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
+    Users::Internal.support_bot_id
+  end
+
   shared_examples 'work items resolver without N + 1 queries' do |threshold: 0|
     it 'avoids N+1 queries', :use_sql_query_cache do
       post_graphql(query, current_user: current_user) # warm-up
@@ -442,8 +449,7 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
       create(:award_emoji, :downvote, awardable: item1)
     end
 
-    it 'executes limited number of N+1 queries', :use_sql_query_cache,
-      quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/2407' do
+    it 'executes limited number of N+1 queries', :use_sql_query_cache do
       control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
         post_graphql(query, current_user: current_user)
       end
@@ -500,8 +506,7 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
       create(:work_item_link, source: item2, target: related_items[0], link_type: 'relates_to')
     end
 
-    it 'avoids N+1 queries', :use_sql_query_cache,
-      quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/2302' do
+    it 'avoids N+1 queries', :use_sql_query_cache do
       post_graphql(query, current_user: current_user) # warm-up
 
       control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
@@ -557,8 +562,7 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
       expect(participants_usernames).to match_array(work_items.flat_map(&:participants).map(&:username))
     end
 
-    it 'executes limited number of N+1 queries', :use_sql_query_cache,
-      quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/2428' do
+    it 'executes limited number of N+1 queries', :use_sql_query_cache do
       control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
         post_graphql(query, current_user: current_user)
       end
@@ -570,7 +574,7 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
     end
   end
 
-  context 'with development widget', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/508211' do
+  context 'with development widget' do
     context 'for closing merge requests field' do
       let(:work_items) { [item1, item2] }
       let(:fields) do
@@ -604,8 +608,7 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
         end
       end
 
-      it 'avoids N+1 queries',
-        quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/2145' do
+      it 'avoids N+1 queries' do
         post_graphql(query, current_user: current_user) # warmup
 
         control = ActiveRecord::QueryRecorder.new(skip_cached: false) do

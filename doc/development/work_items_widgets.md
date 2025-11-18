@@ -174,7 +174,7 @@ To resolve this, update the mocked `Gitlab::QueryLimiting::Transaction.threshold
 
 Since create view is almost identical to detail view, and we wanted to store in the draft data of each widget, each new work item for a specific type has a new cache entry apollo.
 
-For example, when we initialize the create view, we have a function `setNewWorkItemCache` [in work items cache utils](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/assets/javascripts/work_items/graphql/cache_utils) which is called in both [create view work item modal](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/assets/javascripts/work_items/components/create_work_item_modal.vue) and also [create work item component](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/assets/javascripts/work_items/components/create_work_item.vue)
+For example, when we initialise the create view, we have a function `setNewWorkItemCache` [in work items cache utils](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/assets/javascripts/work_items/graphql/cache_utils) which is called in both [create view work item modal](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/assets/javascripts/work_items/components/create_work_item_modal.vue) and also [create work item component](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/assets/javascripts/work_items/components/create_work_item.vue)
 
 You can include the create work item view in any vue file depending on usage. If you pass the `workItemType` of the create view, it will only include the applicable work item widgets which are fetched from [work item types query](../api/graphql/reference/_index.md#workitemtype) and only showing the ones in [widget definitions](../api/graphql/reference/_index.md#workitemwidgetdefinition)
 
@@ -379,7 +379,7 @@ Refer to [merge request #158688](https://gitlab.com/gitlab-org/gitlab/-/merge_re
        # Include this helper module as it's not included in Gitlab::Database::migration by default
        include Gitlab::Database::MigrationHelpers::WorkItems::Widgets
 
-       restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+       restrict_gitlab_migration gitlab_schema: :gitlab_main
        milestone '17.9'
 
        WORK_ITEM_TYPE_ENUM_VALUES = 8 # ticket, use [8,9] for multiple types
@@ -412,7 +412,7 @@ At this point you should be able to use the [GraphQL query and mutation](#graphq
 
 Now you can update tests for existing files and write tests for the new files:
 
-1. `spec/graphql/types/work_items/widget_interface_spec.rb` or `ee/spec/graphql/ee/types/work_items/widget_interface_spec.rb`.
+1. `spec/graphql/types/work_items/widget_interface_spec.rb` or `ee/spec/graphql/types/work_items/widget_interface_spec.rb`.
 1. `spec/models/work_items/widget_definition_spec.rb` or `ee/spec/models/ee/work_items/widget_definition_spec.rb`.
 1. `spec/models/work_items/widgets/<widget_name>_spec.rb` or `ee/spec/models/work_items/widgets/<widget_name>_spec.rb`.
 1. Request:

@@ -2,6 +2,7 @@ package git
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -68,7 +69,7 @@ func TestUploadPackTimesOut(t *testing.T) {
 	a := &api.Response{GitalyServer: api.GitalyServer{Address: addr}}
 
 	_, err := handleUploadPack(NewHTTPResponseWriter(w), r, a)
-	require.ErrorIs(t, err, context.DeadlineExceeded)
+	require.True(t, errors.Is(err, context.DeadlineExceeded))
 }
 
 func startSmartHTTPServer(t testing.TB, s gitalypb.SmartHTTPServiceServer) string {

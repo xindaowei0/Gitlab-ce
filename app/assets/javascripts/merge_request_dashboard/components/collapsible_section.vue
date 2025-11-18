@@ -43,11 +43,6 @@ export default {
       required: false,
       default: false,
     },
-    error: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     mergeRequests: {
       type: Array,
       required: false,
@@ -59,11 +54,6 @@ export default {
       default: () => [],
     },
     activeList: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    hideCount: {
       type: Boolean,
       required: false,
       default: false,
@@ -139,15 +129,13 @@ export default {
     >
       <template #title>
         {{ title }}
-        <gl-badge v-if="!hideCount" size="sm" data-testid="merge-request-list-count">{{
-          count === null ? '-' : count
-        }}</gl-badge>
+        <gl-badge v-if="count !== null" size="sm">{{ count }}</gl-badge>
       </template>
 
       <template #actions>
         <gl-badge
           v-if="!open && newMergeRequests.length"
-          :variant="activeList ? 'success' : 'neutral'"
+          :variant="activeList ? 'success' : 'muted'"
           class="gl-font-bold"
         >
           {{ newMergeRequestsBadgeText }}
@@ -162,16 +150,14 @@ export default {
         />
       </template>
 
-      <template v-if="!hasMergeRequests && !loading && !error" #empty>
+      <template v-if="!hasMergeRequests && !loading" #empty>
         <p class="gl-pt-1 gl-text-center gl-text-subtle">
           {{ __('No merge requests match this list.') }}
         </p>
-        <slot name="drafts"></slot>
       </template>
 
       <template #default>
         <slot></slot>
-        <slot name="drafts"></slot>
       </template>
 
       <template v-if="open" #pagination>

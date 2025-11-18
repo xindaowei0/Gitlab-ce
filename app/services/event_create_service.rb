@@ -105,19 +105,19 @@ class EventCreateService
   def join_source(source, current_user)
     return unless source.is_a?(Project)
 
-    create_record_event(source, current_user, :joined)
+    create_event(source, current_user, :joined)
   end
 
   def leave_project(project, current_user)
-    create_record_event(project, current_user, :left)
+    create_event(project, current_user, :left)
   end
 
   def expired_leave_project(project, current_user)
-    create_record_event(project, current_user, :expired)
+    create_event(project, current_user, :expired)
   end
 
   def create_project(project, current_user)
-    create_record_event(project, current_user, :created)
+    create_event(project, current_user, :created)
   end
 
   def push(project, current_user, push_data)
@@ -247,11 +247,6 @@ class EventCreateService
 
     Gitlab::UsageDataCounters::HLLRedisCounter.track_event(:project_action, values: current_user.id)
     Gitlab::UsageDataCounters::HLLRedisCounter.track_event(:git_write_action, values: current_user.id)
-
-    # Track human users only (excluding bots) for customer health scoring
-    unless current_user.bot?
-      Gitlab::UsageDataCounters::HLLRedisCounter.track_event(:project_action_human_users, values: current_user.id)
-    end
 
     namespace = project.namespace
     Gitlab::Tracking.event(

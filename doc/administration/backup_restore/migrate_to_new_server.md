@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Geo
+stage: Data Access
+group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Migrate to a new server
 ---
@@ -90,18 +90,16 @@ To prepare the new server:
       ```
 
 1. Disable periodic background jobs:
-   1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-   1. On the left sidebar, select **Monitoring** > **Background jobs** to show the Sidekiq dashboard.
-   1. On the Sidekiq dashboard, on its top menu, select **Cron**.
-   1. On the Sidekiq dashboard, on its upper right, select **Disable All**.
+   1. On the left sidebar, at the bottom, select **Admin**.
+   1. On the left sidebar, select **Monitoring** > **Background jobs**.
+   1. Under the Sidekiq dashboard, select **Cron** tab and then
+      **Disable All**.
 1. Wait for the running CI/CD jobs to finish, or accept that jobs that have not completed may be lost.
-   To view all running jobs:
-   1. On the left sidebar, select **CI/CD** > **Jobs**.
-   1. In the filter bar, select **Status** > **Running**.
+   To view jobs running, on the left sidebar, select **Overviews** > **Jobs**,
+   and then select **Running**.
 1. Wait for Sidekiq jobs to finish:
    1. On the left sidebar, select **Monitoring** > **Background jobs**.
-   1. On the Sidekiq dashboard, on its top menu, select **Queues**.
-   1. On the Sidekiq dashboard, on its upper right, select **Live Poll**.
+   1. Under the Sidekiq dashboard, select **Queues** and then **Live Poll**.
       Wait for **Busy** and **Enqueued** to drop to 0.
       These queues contain work that has been submitted by your users;
       shutting down before these jobs complete may cause the work to be lost.
@@ -173,9 +171,8 @@ backups may take a long time. In that case, you may find it easier to transfer t
 
 The main volumes that you might need to migrate manually are:
 
-- The `/var/opt/gitlab/git-data` directory which contains all the Git data. Be sure to read
-  [the moving repositories documentation section](../operations/moving_repositories.md#migrate-to-another-gitlab-instance)
-  to eliminate the chance of Git data corruption.
+- The `/var/opt/gitlab/git-data` directory which contains all the Git data.
+  Be sure to read [the moving repositories documentation section](../operations/moving_repositories.md#migrating-to-another-gitlab-instance) to eliminate the chance of Git data corruption.
 - The `/var/opt/gitlab/gitlab-rails/shared` directory which contains object data, like artifacts.
 - If you are using the bundled PostgreSQL included with the Linux package,
   you also need to migrate the [PostgreSQL data directory](https://docs.gitlab.com/omnibus/settings/database.html#store-postgresql-data-in-a-different-directory)
@@ -205,7 +202,7 @@ to the new environment.
 
 1. [Restore the GitLab backup](restore_gitlab.md).
 1. Verify that the Redis database restored correctly:
-   1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin**.
    1. On the left sidebar, select **Monitoring** > **Background jobs**.
    1. Under the Sidekiq dashboard, verify that the numbers
       match with what was shown on the old server.

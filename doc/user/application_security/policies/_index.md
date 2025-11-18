@@ -119,7 +119,7 @@ Development teams:
 To enforce a security policy project on a group, subgroup, or project, you must have either:
 
 - The Owner role in that group, subgroup, or project.
-- A custom role in that group, subgroup, or project with the `manage_security_policy_link` permission.
+- A [custom role](../../custom_roles/_index.md) in that group, subgroup, or project with the `manage_security_policy_link` permission.
 
 The Owner role and custom roles with the `manage_security_policy_link` permission follow the standard hierarchy rules across groups, subgroups, and projects:
 
@@ -170,7 +170,7 @@ occurs:
 Branch name `update-policy-<timestamp>` does not follow the pattern `<branch_name_regex>`.
 ```
 
-In GitLab 17.4 and later, security policy
+In [GitLab 17.4 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/463064), security policy
 projects are excluded from push rules that enforce branch name validation.
 
 ### Security policy projects
@@ -202,8 +202,8 @@ The Policies page displays deployed policies for all available environments. You
 policy's information (for example, description or enforcement status), and create and edit deployed
 policies:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Policies**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Secure > Policies**.
 
 ![Policies List Page](img/policies_list_v17_7.png)
 
@@ -213,23 +213,29 @@ A green checkmark in the first column indicates that the policy is enabled and e
 
 Use the policy editor to create, edit, and delete policies:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Policies**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Secure > Policies**.
    - To create a new policy, select **New policy** which is located in the **Policies** page's header.
      You can then select which type of policy to create.
    - To edit an existing policy, select **Edit policy** in the selected policy drawer.
 
    The policy editor has two modes:
 
-   Rule mode
-   : Construct and preview policy rules using rule blocks and related controls.
+   - The visual **Rule mode** allows you to construct and preview policy
+     rules using rule blocks and related controls.
 
-   YAML mode
-   : Enter a policy definition in YAML format. Suitable for expert users and cases that the rule
-   mode doesn't support.
+     ![Policy Editor Rule Mode](img/policy_rule_mode_v15_9.png)
 
-   You can switch between rule mode and YAML mode at any time. If your YAML has errors or
-   unsupported data, rule mode turns off automatically. Fix the YAML first to use rule mode again.
+   - **YAML mode** allows you to enter a policy definition in `.yaml` format
+     and is aimed at expert users and cases that the Rule mode doesn't
+     support.
+
+     ![Policy Editor YAML Mode](img/policy_yaml_mode_v15_9.png)
+
+     You can use both modes interchangeably and switch between them at any time. If a YAML resource
+     is incorrect or contains data not supported by the Rule mode, Rule mode is automatically
+     disabled. If the YAML is incorrect, you must use YAML mode to fix your policy before Rule mode
+     is available again.
 
 1. Select **Configure with a merge request** to save and apply the changes.
 
@@ -297,92 +303,6 @@ approval_policy:
 When you apply annotations for the first time, GitLab creates the annotations for all IDs in the `policy.yml` file, including those in policies that you aren't editing.
 
 {{< /alert >}}
-
-## GitLab Security Policy Bot user
-
-GitLab Security Policy Bot is an internal user that executes security policies across your GitLab instance. This bot is essential for security policies and scheduled pipelines to function properly.
-
-The Security Policy Bot is responsible for:
-
-- Scheduled pipeline execution: Triggers pipelines defined in scan execution policies with `type: schedule` rules.
-- Container scanning automation: Triggers container scanning jobs when images are pushed with the `latest` tag.
-- Policy enforcement: Executes security scans and compliance checks as defined in your security policies.
-- Pipeline creation: Creates and manages policy-driven pipelines in projects where security policies are enforced.
-
-### Account characteristics
-
-The Security Policy Bot has the following characteristics:
-
-- Created automatically in every project where a security policy is enforced.
-- Runs with Guest role permissions in projects, with specific additional permissions.
-- Does not count toward license limits as it is marked as an internal user.
-- Each project gets its own Security Policy Bot instance when policies are applied.
-
-### Permissions and access
-
-The Security Policy Bot operates with minimal but essential permissions:
-
-- Repository access: Read-only access to the repository content required for policy execution.
-- Pipeline creation: Ability to create and trigger pipelines for policy enforcement.
-- CI/CD variables: Access to project and group variables according to the variable precedence rules.
-- Registry access: Can authenticate to container registries when configured with appropriate credentials.
-
-### Limitations and restrictions
-
-Be aware of the following limitations for the GitLab Security Policy Bot:
-
-- Cannot be manually deleted: You cannot delete the bot in the UI.
-- Cannot be modified: You cannot manually change the user settings or permissions.
-- Project-bound: Each bot instance is tied to a specific project and you cannot shared an instance across projects.
-- Policy-dependent: The bot's functionality is entirely dependent on the security policies configured for the project.
-
-### Security troubleshooting
-
-{{< alert type="warning" >}}
-
-Vulnerability with abuse reports: GitLab Security Policy Bot instances can be banned or deleted through the abuse reporting system, which can prevent scheduled pipelines from running. Administrators should be aware that:
-
-- Reporting a Security Policy Bot for abuse can lead to the bot being banned or deleted.
-- Banning or deleting the bot causes scheduled pipelines to fail.
-- Once banned, you cannot easily restore the bot through standard administrative actions.
-- Security policy enforcement is completely disrupted until the bot is restored.
-
-To prevent accidental disruption of security policies, administrators should exercise caution when processing abuse reports for internal user accounts.
-
-{{< /alert >}}
-
-If you experience issues with Security Policy Bot functionality:
-
-#### Scheduled pipelines not running
-
-If the scheduled pipelines are not running as configured:
-
-- Verify the bot account exists and is not banned or deleted.
-- Check that the security policy configuration is valid.
-- Ensure the bot has the necessary permissions in the project.
-
-#### Policy jobs failing
-
-If the policy job are failing:
-
-- Verify the bot has access to required CI/CD variables.
-- Check that referenced CI/CD configuration files exist and are accessible.
-- Review pipeline logs for specific error messages.
-
-#### Container scanning not triggering
-
-If container scanning is not triggering as configured:
-
-- Confirm container scanning policies are properly configured.
-- Verify the bot has registry authentication credentials, if required.
-- Check that the `latest` tag push triggered the expected policy rules.
-
-#### Bot account missing
-
-If the bot account no longer exists:
-
-- Re-apply or update the security policy to recreate the bot account.
-- Contact your GitLab administrator if the bot was accidentally banned or deleted through abuse reports.
 
 ## Troubleshooting
 

@@ -10,6 +10,10 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
   let!(:project) { create(:project, :repository, :public) }
   let(:issue) { create(:issue, project: project, title: 'Cherry-Coloured Funk') }
 
+  before do
+    stub_feature_flags(work_item_view_for_issues: true)
+  end
+
   context 'when signed out' do
     before do
       visit project_issue_path(project, issue)
@@ -33,9 +37,9 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
       end
 
       it 'shows elements' do
-        within_testid('create-options-dropdown') do
-          click_button "More options"
+        click_button 'More options'
 
+        within_testid('create-options-dropdown') do
           expect(page).to have_button('Create merge request')
           expect(page).to have_button('Create branch')
 
@@ -79,9 +83,7 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
         end
 
         it 'creates a branch' do
-          within_testid('create-options-dropdown') do
-            click_button "More options"
-          end
+          click_button 'More options'
           click_button 'Create branch'
           within_modal do
             click_button 'Create branch'
@@ -111,9 +113,7 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
         end
 
         it 'creates a branch' do
-          within_testid('create-options-dropdown') do
-            click_button "More options"
-          end
+          click_button 'More options'
           click_button 'Create branch'
           within_modal do
             fill_in 'Branch name', with: branch_name
@@ -127,9 +127,7 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
           let(:source_branch) { 'feature' }
 
           it 'creates a branch' do
-            within_testid('create-options-dropdown') do
-              click_button "More options"
-            end
+            click_button 'More options'
             click_button 'Create branch'
             within_modal do
               fill_in 'Source (branch or tag)', with: source_branch
@@ -156,9 +154,7 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
 
         context 'when creating a branch' do
           it 'has error message' do
-            within_testid('create-options-dropdown') do
-              click_button "More options"
-            end
+            click_button 'More options'
             click_button 'Create branch'
             within_modal do
               fill_in 'Branch name', with: 'custom-branch-name w~th ^bad chars?'
@@ -172,6 +168,7 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
 
     context 'when merge requests are disabled' do
       before do
+        stub_feature_flags(work_item_view_for_issues: false)
         project.project_feature.update!(merge_requests_access_level: 0)
 
         visit project_issue_path(project, issue)
@@ -188,6 +185,7 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
       let(:branch_name) { "#{issue.iid}-foo" }
 
       before do
+        stub_feature_flags(work_item_view_for_issues: false)
         project.repository.create_branch(branch_name)
 
         visit project_issue_path(project, issue)
@@ -195,7 +193,7 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
 
       context 'when user is developer' do
         it 'shows related branches' do
-          within_testid('work-item-development') do
+          within('#related-branches', match: :first) do
             expect(page).to have_link(branch_name)
           end
         end
@@ -205,7 +203,7 @@ RSpec.describe 'User creates branch and merge request on issue page', :js, featu
         let(:membership_level) { :guest }
 
         it 'does not show related branches' do
-          expect(page).not_to have_testid('work-item-development')
+          expect(page).not_to have_css('[data-testid="work-item-development"]')
         end
       end
     end

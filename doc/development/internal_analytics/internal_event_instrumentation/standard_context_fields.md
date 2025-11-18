@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Analytics Instrumentation
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: GitLab Standard Context Fields
@@ -33,7 +33,6 @@ Standard context, also referred to as [Cloud context](https://gitlab.com/gitlab-
 | `host_name`      | string, null  | Hostname of the GitLab instance.                        | `"gitlab-host-id"`        |
 | `instance_version` | string, null | Version of the GitLab instance.                         | `"15.8.0"`                |
 | `realm`          | string, null  | Deployment type of GitLab. Must be one of: `"self-managed"`, `"saas"`, `"dedicated"`. | `"saas"`                  |
-| `deployment_type`          | string, null  | Deployment type of GitLab. Created to replace `realm`, which never sent "dedicated" value. Must be one of: `"self-managed"`, `".com"`, `"dedicated"`. | `".com"`                  |
 
 ### Client Information
 

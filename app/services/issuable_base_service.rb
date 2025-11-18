@@ -235,7 +235,7 @@ class IssuableBaseService < ::BaseContainerService
 
       after_create(issuable)
       set_crm_contacts(issuable, add_crm_contact_emails)
-      execute_triggers(issuable)
+      execute_triggers
       execute_hooks(issuable)
       invalidate_cache_counts(issuable, users: issuable.assignees) unless issuable.allows_reviewers?
 
@@ -250,11 +250,11 @@ class IssuableBaseService < ::BaseContainerService
     author_id = params.delete(:author_id)
 
     if author
-      issuable.author = Gitlab::Auth::Identity.invert_composite_identity(author)
+      issuable.author = author
     elsif author_id
       issuable.author_id = author_id
     else
-      issuable.author ||= Gitlab::Auth::Identity.invert_composite_identity(current_user)
+      issuable.author ||= current_user
     end
   end
 
@@ -281,11 +281,7 @@ class IssuableBaseService < ::BaseContainerService
     handle_label_changes(issuable, old_associations[:labels])
   end
 
-  def execute_triggers(_issuable, _old_associations = {})
-    # This is overridden in EE
-  end
-
-  def execute_flow_triggers(_issuable, _users, _event_type)
+  def execute_triggers
     # This is overridden in EE
   end
 
@@ -355,7 +351,7 @@ class IssuableBaseService < ::BaseContainerService
           old_associations: old_associations
         )
 
-        execute_triggers(issuable, old_associations)
+        execute_triggers
         issuable.invalidate_project_counter_caches if update_project_counters
       end
     end
@@ -543,12 +539,7 @@ class IssuableBaseService < ::BaseContainerService
     associations[:total_time_spent] = issuable.total_time_spent if issuable.respond_to?(:total_time_spent)
     associations[:time_change] = issuable.time_change if issuable.respond_to?(:time_change)
     associations[:description] = issuable.description
-
-    if issuable.allows_reviewers?
-      associations[:reviewers] = issuable.reviewers.to_a
-      associations[:reviewers_hook_attrs] = issuable.reviewers_hook_attrs
-    end
-
+    associations[:reviewers] = issuable.reviewers.to_a if issuable.allows_reviewers?
     associations[:severity] = issuable.severity if issuable.supports_severity?
     associations[:target_branch] = issuable.target_branch if issuable.is_a?(MergeRequest)
 

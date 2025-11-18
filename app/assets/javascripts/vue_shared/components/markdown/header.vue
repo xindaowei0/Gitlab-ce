@@ -1,7 +1,7 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
 import { GlPopover, GlButton, GlTooltipDirective, GlFormInput } from '@gitlab/ui';
-import { GL_COLOR_ORANGE_50, GL_COLOR_ORANGE_200 } from '@gitlab/ui/src/tokens/build/js/tokens';
+import { GL_COLOR_ORANGE_50, GL_COLOR_ORANGE_200 } from '@gitlab/ui/dist/tokens/build/js/tokens';
 import $ from 'jquery';
 import { escapeRegExp } from 'lodash';
 import {
@@ -26,7 +26,6 @@ import ToolbarButton from './toolbar_button.vue';
 import DrawioToolbarButton from './drawio_toolbar_button.vue';
 import CommentTemplatesModal from './comment_templates_modal.vue';
 import HeaderDivider from './header_divider.vue';
-import ToolbarMoreDropdown from './toolbar_more_dropdown.vue';
 
 export default {
   findAndReplace: {
@@ -48,7 +47,6 @@ export default {
     HeaderDivider,
     SummarizeCodeChanges: () =>
       import('ee_component/merge_requests/components/summarize_code_changes.vue'),
-    ToolbarMoreDropdown,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -60,7 +58,6 @@ export default {
     },
     mrGeneratedContent: { default: null },
     canSummarizeChanges: { default: false },
-    summarizeDisabledReason: { default: null },
     canUseComposer: { default: false },
     legacyEditorAiActions: { default: () => [] },
   },
@@ -168,6 +165,10 @@ export default {
         codeblockChars,
       ].join('\n');
     },
+    mdCollapsibleSection() {
+      const expandText = s__('MarkdownEditor|Click to expand');
+      return [`<details><summary>${expandText}</summary>`, `{text}`, '</details>'].join('\n');
+    },
     hideDividerBeforeTable() {
       return (
         this.previewMarkdown ||
@@ -203,37 +204,6 @@ export default {
           modifierKey: this.modifierKey,
         },
       );
-    },
-    indentButtonText() {
-      return sprintf(s__('MarkdownEditor|Indent line (%{modifierKey}])'), {
-        modifierKey: this.modifierKey,
-      });
-    },
-    outdentButtonText() {
-      return sprintf(s__('MarkdownEditor|Outdent line (%{modifierKey}[)'), {
-        modifierKey: this.modifierKey,
-      });
-    },
-    boldButtonText() {
-      return sprintf(s__('MarkdownEditor|Add bold text (%{modifierKey}B)'), {
-        modifierKey: this.modifierKey,
-      });
-    },
-    italicButtonText() {
-      return sprintf(s__('MarkdownEditor|Add italic text (%{modifierKey}I)'), {
-        modifierKey: this.modifierKey,
-      });
-    },
-    strikethroughButtonText() {
-      return sprintf(s__('MarkdownEditor|Add strikethrough text (%{modifierKey}%{shiftKey}X)'), {
-        modifierKey: this.modifierKey,
-        shiftKey: this.shiftKey,
-      });
-    },
-    linkButtonText() {
-      return sprintf(s__('MarkdownEditor|Add a link (%{modifierKey}K)'), {
-        modifierKey: this.modifierKey,
-      });
     },
   },
   watch: {
@@ -603,7 +573,7 @@ export default {
                 ref="suggestButton"
                 :tag="mdSuggestion"
                 :prepend="true"
-                :button-title="s__('MarkdownEditor|Insert suggestion')"
+                :button-title="__('Insert suggestion')"
                 :cursor-offset="4"
                 :tag-content="lineContent"
                 tracking-property="codeSuggestion"
@@ -620,11 +590,11 @@ export default {
                 :show="suggestPopoverVisible"
                 triggers=""
               >
-                <strong>{{ s__('MarkdownEditor|New! Suggest changes directly') }}</strong>
-                <p class="!gl-mb-3">
+                <strong>{{ __('New! Suggest changes directly') }}</strong>
+                <p class="mb-2">
                   {{
-                    s__(
-                      'MarkdownEditor|Suggest code changes which can be immediately applied in one click. Try it out!',
+                    __(
+                      'Suggest code changes which can be immediately applied in one click. Try it out!',
                     )
                   }}
                 </p>
@@ -654,7 +624,12 @@ export default {
           <toolbar-button
             v-show="!previewMarkdown"
             tag="**"
-            :button-title="boldButtonText"
+            :button-title="
+              /* eslint-disable @gitlab/vue-no-new-non-primitive-in-template */
+              sprintf(s__('MarkdownEditor|Add bold text (%{modifierKey}B)'), {
+                modifierKey,
+              }) /* eslint-enable @gitlab/vue-no-new-non-primitive-in-template */
+            "
             :shortcuts="$options.shortcuts.bold"
             icon="bold"
             tracking-property="bold"
@@ -662,7 +637,12 @@ export default {
           <toolbar-button
             v-show="!previewMarkdown"
             tag="_"
-            :button-title="italicButtonText"
+            :button-title="
+              /* eslint-disable @gitlab/vue-no-new-non-primitive-in-template */
+              sprintf(s__('MarkdownEditor|Add italic text (%{modifierKey}I)'), {
+                modifierKey,
+              }) /* eslint-enable @gitlab/vue-no-new-non-primitive-in-template */
+            "
             :shortcuts="$options.shortcuts.italic"
             icon="italic"
             tracking-property="italic"
@@ -672,7 +652,13 @@ export default {
               v-if="!restrictedToolBarItems.includes('strikethrough')"
               v-show="!previewMarkdown"
               tag="~~"
-              :button-title="strikethroughButtonText"
+              :button-title="
+                /* eslint-disable @gitlab/vue-no-new-non-primitive-in-template */
+                sprintf(s__('MarkdownEditor|Add strikethrough text (%{modifierKey}%{shiftKey}X)'), {
+                  modifierKey,
+                  shiftKey /* eslint-enable @gitlab/vue-no-new-non-primitive-in-template */,
+                })
+              "
               :shortcuts="$options.shortcuts.strikethrough"
               icon="strikethrough"
               tracking-property="strike"
@@ -684,7 +670,7 @@ export default {
             v-show="!previewMarkdown"
             :prepend="true"
             :tag="tag"
-            :button-title="s__('MarkdownEditor|Insert a quote')"
+            :button-title="__('Insert a quote')"
             icon="quote"
             tracking-property="blockquote"
             @click="handleQuote"
@@ -694,7 +680,7 @@ export default {
             v-show="!previewMarkdown"
             tag="`"
             tag-block="```"
-            :button-title="s__('MarkdownEditor|Insert code')"
+            :button-title="__('Insert code')"
             icon="code"
             tracking-property="code"
           />
@@ -702,7 +688,12 @@ export default {
             v-show="!previewMarkdown"
             tag="[{text}](url)"
             tag-select="url"
-            :button-title="linkButtonText"
+            :button-title="
+              /* eslint-disable @gitlab/vue-no-new-non-primitive-in-template */
+              sprintf(s__('MarkdownEditor|Add a link (%{modifierKey}K)'), {
+                modifierKey,
+              }) /* eslint-enable @gitlab/vue-no-new-non-primitive-in-template */
+            "
             :shortcuts="$options.shortcuts.link"
             icon="link"
             tracking-property="link"
@@ -712,7 +703,7 @@ export default {
             v-show="!previewMarkdown"
             :prepend="true"
             tag="- "
-            :button-title="s__('MarkdownEditor|Add a bullet list')"
+            :button-title="__('Add a bullet list')"
             icon="list-bulleted"
             tracking-property="bulletList"
           />
@@ -721,7 +712,7 @@ export default {
             v-show="!previewMarkdown"
             :prepend="true"
             tag="1. "
-            :button-title="s__('MarkdownEditor|Add a numbered list')"
+            :button-title="__('Add a numbered list')"
             icon="list-numbered"
             tracking-property="orderedList"
           />
@@ -730,7 +721,7 @@ export default {
             v-show="!previewMarkdown"
             :prepend="true"
             tag="- [ ] "
-            :button-title="s__('MarkdownEditor|Add a checklist')"
+            :button-title="__('Add a checklist')"
             icon="list-task"
             tracking-property="taskList"
           />
@@ -738,7 +729,12 @@ export default {
             v-if="!restrictedToolBarItems.includes('indent')"
             v-show="!previewMarkdown"
             class="gl-hidden"
-            :button-title="indentButtonText"
+            :button-title="
+              /* eslint-disable @gitlab/vue-no-new-non-primitive-in-template */
+              sprintf(s__('MarkdownEditor|Indent line (%{modifierKey}])'), {
+                modifierKey /* eslint-enable @gitlab/vue-no-new-non-primitive-in-template */,
+              })
+            "
             :shortcuts="$options.shortcuts.indent"
             command="indentLines"
             icon="list-indent"
@@ -748,20 +744,34 @@ export default {
             v-if="!restrictedToolBarItems.includes('outdent')"
             v-show="!previewMarkdown"
             class="gl-hidden"
-            :button-title="outdentButtonText"
+            :button-title="
+              /* eslint-disable @gitlab/vue-no-new-non-primitive-in-template */
+              sprintf(s__('MarkdownEditor|Outdent line (%{modifierKey}[)'), {
+                modifierKey /* eslint-enable @gitlab/vue-no-new-non-primitive-in-template */,
+              })
+            "
             :shortcuts="$options.shortcuts.outdent"
             command="outdentLines"
             icon="list-outdent"
             tracking-property="outdent"
           />
           <div class="gl-flex gl-gap-y-2">
-            <header-divider v-if="!hideDividerBeforeTable" />
-            <toolbar-table-button
+            <toolbar-button
+              v-if="!restrictedToolBarItems.includes('collapsible-section')"
               v-show="!previewMarkdown"
-              v-if="!restrictedToolBarItems.includes('table')"
-              @insert-table="insertTable"
+              :tag="mdCollapsibleSection"
+              tag-select="Click to expand"
+              :button-title="__('Add a collapsible section')"
+              icon="details-block"
+              tracking-property="details"
             />
+            <header-divider v-if="!hideDividerBeforeTable" />
           </div>
+          <toolbar-table-button
+            v-show="!previewMarkdown"
+            v-if="!restrictedToolBarItems.includes('table')"
+            @insert-table="insertTable"
+          />
           <!--
             The attach file button's click behavior is added by
             dropzone_input.js.
@@ -770,7 +780,7 @@ export default {
             v-show="!previewMarkdown && !restrictedToolBarItems.includes('attach-file')"
             data-testid="button-attach-file"
             data-button-type="attach-file"
-            :button-title="s__('MarkdownEditor|Attach a file or image')"
+            :button-title="__('Attach a file or image')"
             icon="paperclip"
             class="gl-mr-2"
             tracking-property="upload"
@@ -786,22 +796,18 @@ export default {
             v-show="!previewMarkdown"
             :prepend="true"
             tag="/"
-            :button-title="s__('MarkdownEditor|Add a quick action')"
+            :button-title="__('Add a quick action')"
             icon="quick-actions"
             tracking-property="quickAction"
           />
-          <div v-if="!previewMarkdown" class="gl-flex gl-gap-y-2">
-            <header-divider />
-            <comment-templates-modal
-              v-if="!previewMarkdown && commentTemplatePaths.length"
-              :new-comment-template-paths="commentTemplatePaths"
-              @select="insertSavedReply"
-            />
-            <toolbar-more-dropdown />
-          </div>
+          <comment-templates-modal
+            v-if="!previewMarkdown && commentTemplatePaths.length"
+            :new-comment-template-paths="commentTemplatePaths"
+            @select="insertSavedReply"
+          />
           <template v-if="!previewMarkdown && canSummarizeChanges && !canUseComposer">
             <header-divider />
-            <summarize-code-changes :disabled-reason="summarizeDisabledReason" />
+            <summarize-code-changes />
           </template>
           <slot v-if="!previewMarkdown" name="header-buttons"></slot>
         </div>
@@ -810,7 +816,7 @@ export default {
             v-if="!restrictedToolBarItems.includes('full-screen')"
             class="js-zen-enter !gl-mr-0"
             icon="maximize"
-            :button-title="s__('MarkdownEditor|Go full screen')"
+            :button-title="__('Go full screen')"
             :prepend="true"
             tracking-property="fullScreen"
           />
@@ -832,7 +838,7 @@ export default {
     >
       <gl-form-input
         v-model="findAndReplace.find"
-        :placeholder="s__('MarkdownEditor|Find')"
+        :placeholder="__('Find')"
         autofocus
         data-testid="find-btn"
         @keydown="findAndReplace_handleKeyDown"

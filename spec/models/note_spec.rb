@@ -51,18 +51,6 @@ RSpec.describe Note, feature_category: :team_planning do
     it { is_expected.to validate_presence_of(:project) }
     it { is_expected.to validate_presence_of(:namespace) }
 
-    context 'when note is on a personal snippet' do
-      before do
-        allow(subject).to receive(:for_personal_snippet?).and_return(true)
-      end
-
-      it { is_expected.to validate_presence_of(:organization) }
-
-      it { is_expected.not_to validate_presence_of(:namespace) }
-
-      it { is_expected.not_to validate_presence_of(:project) }
-    end
-
     context 'when note is on commit' do
       before do
         allow(subject).to receive(:for_commit?).and_return(true)
@@ -106,6 +94,14 @@ RSpec.describe Note, feature_category: :team_planning do
 
       it 'is valid without project' do
         is_expected.to be_valid
+      end
+    end
+
+    context 'when noteable is an abuse report' do
+      subject { build(:note, noteable: build_stubbed(:abuse_report), project: nil, namespace: nil) }
+
+      it 'is not valid without project or namespace' do
+        is_expected.to be_invalid
       end
     end
 
@@ -391,20 +387,6 @@ RSpec.describe Note, feature_category: :team_planning do
       end
     end
 
-    describe '#ensure_organization_id' do
-      context 'for a personal snippet note' do
-        let_it_be(:snippet) { create(:personal_snippet) }
-
-        it 'sets organization_id of the personal snippet' do
-          note = build(:note, noteable: snippet, project: nil)
-
-          note.valid?
-
-          expect(note.organization_id).to eq(snippet.organization_id)
-        end
-      end
-    end
-
     describe '#ensure_namespace_id' do
       context 'for issues' do
         let!(:issue) { create(:issue) }
@@ -468,12 +450,20 @@ RSpec.describe Note, feature_category: :team_planning do
       context 'for a personal snippet note' do
         let_it_be(:snippet) { create(:personal_snippet) }
 
-        it 'sets namespace_id to nil' do
+        it 'copies the personal namespace_id of the author' do
           note = build(:note, noteable: snippet, project: nil)
 
           note.valid?
 
-          expect(note.namespace_id).to be_nil
+          expect(note.namespace_id).to eq(snippet.author.namespace.id)
+        end
+
+        context 'when snippet author is missing' do
+          it 'does not raise an exception' do
+            note = build(:note, noteable: build(:personal_snippet, author: nil), project: nil)
+
+            expect { note.valid? }.not_to raise_error
+          end
         end
       end
 
@@ -805,7 +795,7 @@ RSpec.describe Note, feature_category: :team_planning do
       end
 
       it 'returns the ghost user' do
-        expect(note.last_edited_by).to eq(Users::Internal.for_organization(note.organization_id).ghost)
+        expect(note.last_edited_by).to eq(Users::Internal.ghost)
       end
     end
 
@@ -1955,18 +1945,6 @@ RSpec.describe Note, feature_category: :team_planning do
 
           expect(notes_by_author).to contain_exactly(note)
         end
-      end
-    end
-
-    describe '.order_created_at_id_asc' do
-      it 'returns notes in ascending order' do
-        expect(described_class.order_created_at_id_asc).to eq([note1, note2])
-      end
-    end
-
-    describe '.order_created_at_id_desc' do
-      it 'returns notes in descending order' do
-        expect(described_class.order_created_at_id_desc).to eq([note2, note1])
       end
     end
   end

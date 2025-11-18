@@ -242,7 +242,7 @@ RSpec.describe Banzai::Filter::References::UserReferenceFilter, feature_category
 
     context 'with no context for filter' do
       let!(:user) { create(:user) }
-      let!(:org_user_detail) { create(:organization_user_detail, user: user) }
+      let!(:org_user_detail) { create(:organization_user_detail, user: user, organization: user.organizations.first) }
 
       it 'supports mentioning user aliases from default organization' do
         expect(Organizations::Organization.count).to eq(1)
@@ -321,9 +321,5 @@ RSpec.describe Banzai::Filter::References::UserReferenceFilter, feature_category
   it_behaves_like 'limits the number of filtered items' do
     let(:text) { "#{reference} #{reference} #{reference}" }
     let(:ends_with) { "</a> #{reference}" }
-  end
-
-  it_behaves_like 'ReferenceFilter#references_in' do
-    let(:filter_instance) { described_class.new(nil, { project: nil }) }
   end
 end

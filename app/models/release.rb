@@ -9,7 +9,7 @@ class Release < ApplicationRecord
   include FromUnion
   include UpdatedAtFilterable
 
-  cache_markdown_field :description, issuable_reference_expansion_enabled: true
+  cache_markdown_field :description
 
   belongs_to :project, touch: true
   belongs_to :author, class_name: 'User'
@@ -121,6 +121,10 @@ class Release < ApplicationRecord
     strong_memoize(:commit) do
       repository.commit(actual_sha)
     end
+  end
+
+  def tag_missing?
+    actual_tag.nil?
   end
 
   def assets_count(except: [])

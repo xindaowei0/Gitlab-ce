@@ -57,10 +57,7 @@ export default {
       return this.referenceType === REFERENCE_TYPES.MERGE_REQUEST;
     },
     isEpic() {
-      return (
-        this.referenceType === REFERENCE_TYPES.EPIC ||
-        this.referenceType === REFERENCE_TYPES.EPIC_ALTERNATIVE
-      );
+      return this.referenceType === REFERENCE_TYPES.EPIC;
     },
     isExpandable() {
       return (
@@ -136,7 +133,6 @@ export default {
       this.tiptapEditor.chain().focus().deleteSelection().run();
     },
     copyReferenceURL() {
-      // eslint-disable-next-line no-restricted-properties
       navigator.clipboard.writeText(this.href);
     },
     applyFormat(value) {
@@ -170,7 +166,7 @@ export default {
   <editor-state-observer :debounce="0" @transaction="updateReferenceInfoToState">
     <bubble-menu
       v-show="isExpandable"
-      class="gl-rounded-lg gl-bg-overlap gl-shadow"
+      class="gl-rounded-base gl-bg-overlap gl-shadow"
       plugin-key="bubbleMenuReference"
       :should-show="shouldShow"
       :tippy-options="$options.tippyOptions"

@@ -1,6 +1,5 @@
 import jsYaml from 'js-yaml';
 import { glql } from '@gitlab/query-language-rust';
-import omit from 'lodash/omit';
 import { DEFAULT_DISPLAY_FIELDS, DEFAULT_DISPLAY_TYPE } from '../constants';
 import { extractGroupOrProject } from '../utils/common';
 import { glqlAggregationEnabled, glqlFeatureFlags } from '../utils/feature_flags';
@@ -26,24 +25,17 @@ export const parseQueryTextWithFrontmatter = (text) => {
 };
 
 export const parseQuery = async (query, config) => {
-  const { output, success, variables, fields, groupBy, aggregate } = await glql.compile(query, {
-    ...omit(config, ['groupBy', 'aggregate']),
+  const { output, success, variables, fields } = await glql.compile(query, {
+    ...config,
     ...extractGroupOrProject(),
-    ...(glqlAggregationEnabled() ? { groupBy: config.groupBy, aggregate: config.aggregate } : {}),
+    aggregate: glqlAggregationEnabled() ? config.aggregate : undefined,
     username: gon.current_username,
     featureFlags: glqlFeatureFlags(),
   });
 
   if (!success) throw new Error(output);
 
-  return {
-    query: output,
-    variables,
-    config,
-    fields,
-    groupBy,
-    aggregate,
-  };
+  return { query: output, variables, config, fields };
 };
 
 export const parseYAML = (yaml) => {

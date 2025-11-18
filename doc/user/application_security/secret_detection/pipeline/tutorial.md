@@ -32,7 +32,7 @@ Before you begin this tutorial, make sure you have the following:
 
 First, create a project and enable secret detection:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) > **New project/repository**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) > **New project/repository**.
 1. Select **Create blank project**.
 1. Enter the project details:
    1. Enter a name and project slug.
@@ -61,7 +61,7 @@ To check the results of the most recent scan:
 
 ## Enable merge request pipelines
 
-So far, you have used pipeline secret detection to scan commits in the
+So far, we've used pipeline secret detection to scan commits in the
 default branch. But to analyze commits in merge requests before you
 merge them to the default branch, you need to enable merge request
 pipelines.
@@ -86,7 +86,7 @@ Next, let's complicate the output of the job by "leaking" a fake secret in a mer
    ```shell
    git checkout -b pipeline-sd-tutorial
    ```
-
+   
 1. Edit your project README and add the following lines.
    Be sure to remove the spaces before and after the `-` to match the exact format of a personal access token:
 

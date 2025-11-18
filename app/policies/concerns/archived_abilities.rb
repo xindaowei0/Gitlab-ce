@@ -5,7 +5,6 @@ module ArchivedAbilities
 
   ARCHIVED_ABILITIES = %i[
     admin_tag
-    change_namespace
     push_code
     push_to_delete_protected_branch
     request_access

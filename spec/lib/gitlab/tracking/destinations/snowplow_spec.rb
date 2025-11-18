@@ -2,24 +2,23 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_by_default, feature_category: :application_instrumentation do
+RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_by_default do
   let(:emitter) { SnowplowTracker::Emitter.new(endpoint: 'localhost', options: { buffer_size: 1 }) }
   let(:event_eligibility_checker) { instance_double(Gitlab::Tracking::EventEligibilityChecker) }
   let(:event_eligible) { true }
-  let(:track_struct_event_logger) { false }
   let(:tracker) do
     SnowplowTracker::Tracker.new(emitters: [emitter], subject: SnowplowTracker::Subject.new, namespace: 'namespace',
       app_id: 'app_id')
   end
 
   before do
-    stub_feature_flags(track_struct_event_logger: track_struct_event_logger)
     stub_application_setting(
       snowplow_enabled?: true,
       snowplow_collector_hostname: 'gitfoo.com',
       snowplow_app_id: '_abc123_'
     )
 
+    allow(Kernel).to receive(:at_exit)
     allow(Gitlab::Tracking::EventEligibilityChecker).to receive(:new).and_return(event_eligibility_checker)
     allow(event_eligibility_checker).to receive(:eligible?).and_return(event_eligible)
   end
@@ -28,9 +27,17 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
     freeze_time { example.run }
   end
 
-  context 'when not in test environment' do
+  context 'when in production environment' do
     before do
-      allow(Rails.env).to receive(:test?).and_return(false)
+      allow(Rails.env).to receive_messages(
+        development?: false,
+        test?: false
+      )
+    end
+
+    it "adds Kernel.at_exit hook" do
+      subject.event('category', 'action', label: 'label', property: 'property', value: 1.5)
+      expect(Kernel).to have_received(:at_exit)
     end
 
     describe '#event' do
@@ -45,7 +52,7 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
                   .with(endpoint: 'gitfoo.com',
                     options: { protocol: 'https',
                                method: 'post',
-                               buffer_size: 1,
+                               buffer_size: 10,
                                on_success: subject.method(:increment_successful_events_emissions),
                                on_failure: subject.method(:failure_callback) })
                   .and_return(emitter)
@@ -101,6 +108,12 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
         end
       end
     end
+  end
+
+  context "when in development environment" do
+    before do
+      allow(Rails.env).to receive_messages(test?: false, development?: true)
+    end
 
     it "initializes POST emitter with buffer_size 1" do
       allow(SnowplowTracker::Tracker).to receive(:new).and_return(tracker)
@@ -112,15 +125,21 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
 
       expect(SnowplowTracker::AsyncEmitter)
         .to receive(:new)
-              .with(endpoint: 'gitfoo.com',
-                options: { protocol: 'https',
-                           method: 'post',
-                           buffer_size: 1,
-                           on_success: subject.method(:increment_successful_events_emissions),
-                           on_failure: subject.method(:failure_callback) })
-              .and_return(emitter)
+        .with(endpoint: 'gitfoo.com',
+          options: { protocol: 'https',
+                     method: 'post',
+                     buffer_size: 1,
+                     on_success: subject.method(:increment_successful_events_emissions),
+                     on_failure: subject.method(:failure_callback) })
+        .and_return(emitter)
 
       subject.event('category', 'action', label: 'label', property: 'property', value: 1.5)
+    end
+
+    it "doesn't add Kernel.at_exit hook" do
+      expect(Kernel).not_to receive(:at_exit)
+
+      subject
     end
   end
 

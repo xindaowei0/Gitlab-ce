@@ -2,7 +2,7 @@
 stage: GitLab Dedicated
 group: Switchboard
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Discover available features and benefits of a single-tenant SaaS solution.
+description: Available features and benefits.
 title: GitLab Dedicated
 ---
 
@@ -21,8 +21,8 @@ GitLab Dedicated is a single-tenant SaaS solution that is:
 
 Each instance provides:
 
-- [High availability](../../administration/dedicated/create_instance/data_residency_high_availability.md) with disaster recovery.
-- [Regular updates](../../administration/dedicated/maintenance.md) with the latest features.
+- [High availability](data_residency_and_high_availability.md) with disaster recovery.
+- [Regular updates](maintenance.md) with the latest features.
 - Enterprise-grade security measures.
 
 With GitLab Dedicated, you can:
@@ -42,7 +42,7 @@ GitLab Dedicated provides the following security features to protect your data a
 
 #### Authentication and authorization
 
-GitLab Dedicated supports [SAML](../../administration/dedicated/configure_instance/authentication/saml.md) and [OpenID Connect (OIDC)](../../administration/dedicated/configure_instance/authentication/openid_connect.md) providers for single sign-on (SSO).
+GitLab Dedicated supports [SAML](../../administration/dedicated/configure_instance/saml.md) and [OpenID Connect (OIDC)](../../administration/dedicated/configure_instance/openid_connect.md) providers for single sign-on (SSO).
 
 You can configure single sign-on (SSO) using the supported providers for authentication. Your instance acts as the service provider, and you provide the necessary configuration for GitLab to communicate with your Identity Providers (IdPs).
 
@@ -53,22 +53,7 @@ Two connectivity options are available:
 - Public connectivity with IP allowlists: By default, your instance is publicly accessible. You can [configure an IP allowlist](../../administration/dedicated/configure_instance/network_security.md#ip-allowlist) to restrict access to specified IP addresses.
 - Private connectivity with AWS PrivateLink: You can configure [AWS PrivateLink](https://aws.amazon.com/privatelink/) for [inbound](../../administration/dedicated/configure_instance/network_security.md#inbound-private-link) and [outbound](../../administration/dedicated/configure_instance/network_security.md#outbound-private-link) connections.
 
-For private connections to internal resources using non-public certificates, you can also [specify trusted certificates](../../administration/dedicated/configure_instance/network_security.md#custom-certificate-authority).
-
-##### Private connectivity for webhooks and integrations
-
-If your webhooks and integrations need to connect to services that are not accessible from the public internet,
-you can use AWS PrivateLink for private connectivity. Because GitLab Dedicated is a SaaS service,
-it cannot directly connect to local IP addresses in your network.
-
-To set up private connectivity for your internal services:
-
-1. Assign hostnames to your internal services.
-1. Configure your Private Hosted Zone (PHZ) records to route to these hostnames through outbound private links.
-1. Plan for the 10-endpoint limit on outbound private links.
-
-If you need to connect to more than 10 endpoints, implement a reverse proxy or TLS passthrough on your infrastructure.
-This approach routes multiple services through fewer private link connections.
+For private connections to internal resources using non-public certificates, you can also [specify trusted certificates](../../administration/dedicated/configure_instance/network_security.md#custom-certificates).
 
 #### Data encryption
 
@@ -81,18 +66,6 @@ For more information, see [encrypted data at rest (BYOK)](../../administration/d
 #### Email service
 
 By default, [Amazon Simple Email Service (Amazon SES)](https://aws.amazon.com/ses/) is used to send emails securely. As an alternative, you can [configure your own email service](../../administration/dedicated/configure_instance/users_notifications.md#smtp-email-service) using SMTP.
-
-#### Web application firewall
-
-{{< details >}}
-
-- Status: Limited availability
-
-{{< /details >}}
-
-Cloudflare is implemented as a web application firewall (WAF) for distributed denial-of-service (DDoS)
-protection and related security capabilities. The WAF implementation and configuration is managed by the GitLab SRE team.
-Direct access to WAF configuration or logs is not available.
 
 ### Compliance
 
@@ -133,60 +106,25 @@ You can access [application logs](../../administration/dedicated/monitor.md) for
 
 ### Bring your own domain
 
-You can use your own custom domain to access your GitLab Dedicated instance
-instead of the default `tenant_name.gitlab-dedicated.com` URL.
-For example, you could use `gitlab.company.com` to access your instance.
+You can use your own hostname to access your GitLab Dedicated instance. Instead of `tenant_name.gitlab-dedicated.com`, you can use a hostname for a domain that you own, like `gitlab.my-company.com`. Optionally, you can also provide a custom hostname for the bundled container registry and KAS services for your GitLab Dedicated instance. For example, `gitlab-registry.my-company.com` and `gitlab-kas.my-company.com`.
 
-Use a custom domain when you need to:
+Add a custom hostname to:
 
-- Migrate from an existing GitLab Self-Managed instance without changing URLs.
-- Maintain consistent branding across your organization's tools.
-- Integrate with existing certificate management or domain policies.
+- Increase control over branding
+- Avoid having to migrate away from an existing domain already configured for a GitLab Self-Managed instance
 
-You can configure a custom domain for your main GitLab instance and for the bundled
-container registry and GitLab agent server for Kubernetes.
+When you add a custom hostname:
 
-For more information, see [bring your own domain (BYOD)](../../administration/dedicated/configure_instance/network_security.md#bring-your-own-domain-byod).
+- The hostname is included in the external URL used to access your instance.
+- Any connections to your instance using the previous domain names are no longer available.
 
-{{< alert type="note" >}}
-
-GitLab Pages does not support custom domains. Pages sites are accessible only at
-`tenant_name.gitlab-dedicated.site`, regardless of any custom domain configured for your
-GitLab Dedicated instance.
-
-{{< /alert >}}
-
-### Object storage downloads
-
-By default, GitLab Dedicated enables direct downloads from S3 for optimal performance (`proxy_download = false`). The object types that support direct downloads include:
-
-- [CI/CD job artifacts](../../administration/cicd/job_artifacts.md)
-- [Dependency Proxy files](../../administration/packages/dependency_proxy.md)
-- [Merge request diffs](../../administration/merge_request_diffs.md)
-- [Git Large File Storage (LFS) objects](../../administration/lfs/_index.md)
-- [Project packages (for example, PyPI, Maven, or NuGet)](../../administration/packages/_index.md)
-- [Container registry containers](../../administration/packages/container_registry.md)
-- [User uploads](../../administration/uploads.md)
-
-When you download one of the above object types, your browser or client connects directly to Amazon S3 rather than routing through GitLab infrastructure.
-
-If your network security policies prevent direct access to S3 endpoints, you can request proxied downloads through GitLab infrastructure. This configuration (`proxy_download = true`) ensures all downloads route through your GitLab Dedicated instance.
-
-#### Request proxied downloads
-
-To request proxied downloads:
-
-1. Contact your account executive with your use case details.
-1. Include information about your network security requirements.
-1. Specify which object types need proxied access.
+For more information about using a custom hostname for your GitLab Dedicated instance, see [bring your own domain (BYOD)](../../administration/dedicated/configure_instance/network_security.md#bring-your-own-domain-byod).
 
 {{< alert type="note" >}}
 
-Proxied downloads impact performance compared to direct S3 access.
+Custom hostnames for GitLab Pages are not supported. If you use GitLab Pages, the URL to access the Pages site for your GitLab Dedicated instance would be `tenant_name.gitlab-dedicated.site`.
 
 {{< /alert >}}
-
-For more information, see [proxy download](../../administration/object_storage.md#proxy-download).
 
 ### Application
 
@@ -196,37 +134,46 @@ GitLab Dedicated comes with the self-managed [Ultimate feature set](https://abou
 
 GitLab Dedicated uses the [advanced search functionality](../../integration/advanced_search/elasticsearch.md).
 
-#### ClickHouse Cloud
+#### ClickHouse
 
-You can access [advanced analytical features](../../integration/clickhouse.md) through the
-ClickHouse Cloud integration, which is enabled by default for eligible customers. You are eligible if:
+You can access [advanced analytical features](../../integration/clickhouse.md) through the ClickHouse integration,
+which is enabled by default for eligible customers. You are eligible if:
 
-- Your GitLab Dedicated tenant is deployed to a commercial AWS region.
-  GitLab Dedicated for Government is not supported.
-- Your tenant's primary region supports ClickHouse Cloud. For supported regions, see
-  [primary regions](../../administration/dedicated/create_instance/data_residency_high_availability.md#primary-regions).
+- Your GitLab Dedicated tenant is deployed to a commercial AWS region. GitLab Dedicated for Government is not supported.
+- Your tenant's primary region is supported by ClickHouse Cloud. For a list of supported regions, see [supported regions for ClickHouse Cloud](https://clickhouse.com/docs/cloud/reference/supported-regions#aws-regions).
+
+ClickHouse serves as a secondary data store for your GitLab Dedicated instance, enabling advanced analytics capabilities.
+
+Your GitLab Dedicated instance includes a ClickHouse Cloud database deployed in your tenant's primary region.
+The database is not publicly accessible and connects through AWS PrivateLink.
+Your data is encrypted in transit and at rest using cloud provider-managed AES 256 keys and transparent data encryption.
+The ClickHouse endpoint address is automatically added to the allowlist when you have configured your GitLab Dedicated instance to [filter outbound requests](../../security/webhooks.md#allow-outbound-requests-to-certain-ip-addresses-and-domains).
+
+ClickHouse on GitLab Dedicated has the following limitations:
+
+- [Bring your own key (BYOK)](../../administration/dedicated/encryption.md#bring-your-own-key-byok) is not supported.
+- No SLAs apply. Recovery Time Objective (RTO) and Recovery Point Objective (RPO) are best efforts.
 
 #### GitLab Pages
 
-You can use [GitLab Pages](../../user/project/pages/_index.md) on GitLab Dedicated to host your static website. Pages is enabled by default.
-
-Your website uses the domain `tenant_name.gitlab-dedicated.site`, where `tenant_name` matches your instance URL.
+You can use [GitLab Pages](../../user/project/pages/_index.md) on GitLab Dedicated to host your static website. The domain name is `tenant_name.gitlab-dedicated.site`, where `tenant_name` is the same as your instance URL.
 
 {{< alert type="note" >}}
 
-Custom domains are not supported. If you add a custom domain like `gitlab.my-company.com`,
-you still access your website at `tenant_name.gitlab-dedicated.site`.
+Custom domains for GitLab Pages are not supported. For example, if you added a custom domain named `gitlab.my-company.com`, the URL to access the Pages site for your GitLab Dedicated instance would still be `tenant_name.gitlab-dedicated.site`.
 
 {{< /alert >}}
 
-Control access to your website with:
+You can control access to your Pages website with:
 
-- [GitLab Pages access control](../../user/project/pages/pages_access_control.md)
-- [IP allowlists](../../administration/dedicated/configure_instance/network_security.md#ip-allowlist)
+- [GitLab Pages access control](../../user/project/pages/pages_access_control.md).
+- [IP allowlists](../../administration/dedicated/configure_instance/network_security.md#ip-allowlist). Any existing IP allowlists for your GitLab Dedicated instances are applied.
 
-Your existing IP allowlists are applied to your Pages websites.
+GitLab Pages for Dedicated:
 
-If failover occurs during disaster recovery, your site continues to work from the secondary region.
+- Is enabled by default.
+- Only works in the primary site if [Geo](../../administration/geo/_index.md) is enabled.
+- Is not included as part of instance migrations to GitLab Dedicated.
 
 #### Hosted runners
 
@@ -273,16 +220,16 @@ This section lists the features that are not available for GitLab Dedicated.
 
 ### Authentication, security, and networking
 
-| Feature                                       | Description                                                           | Impact                                                       |
-| --------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------ |
-| LDAP authentication                           | Authentication using corporate LDAP/Active Directory credentials.     | Must use GitLab-specific passwords or access tokens instead. |
-| Smart card authentication                     | Authentication using smart cards for enhanced security.               | Cannot use existing smart card infrastructure.               |
-| Kerberos authentication                       | Single sign-on authentication using Kerberos protocol.                | Must authenticate separately to GitLab.                      |
-| Multiple login providers                      | Configuration of multiple OAuth/SAML providers (Google, GitHub).      | Limited to a single identity provider.                       |
-| FortiAuthenticator/FortiToken 2FA             | Two-factor authentication using Fortinet security solutions.          | Cannot integrate existing Fortinet 2FA infrastructure.       |
-| Git clone using HTTPS with username/password  | Git operations using username and password authentication over HTTPS. | Must use access tokens for Git operations.                   |
-| [Sigstore](../../ci/yaml/signing_examples.md) | Keyless signing and verification for software supply chain security.  | Must use traditional code signing methods.                   |
-| Port remapping                                | Remap ports like SSH (22) to different inbound ports.                 | GitLab Dedicated only uses default communication ports.      |
+| Feature                                       | Description                                                           | Impact                                                         |
+| --------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------- |
+| LDAP authentication                           | Authentication using corporate LDAP/Active Directory credentials.     | Must use GitLab-specific passwords or access tokens instead.   |
+| Smart card authentication                     | Authentication using smart cards for enhanced security.               | Cannot use existing smart card infrastructure.                 |
+| Kerberos authentication                       | Single sign-on authentication using Kerberos protocol.                | Must authenticate separately to GitLab.                        |
+| Multiple login providers                      | Configuration of multiple OAuth/SAML providers (Google, GitHub).      | Limited to a single identity provider.                         |
+| FortiAuthenticator/FortiToken 2FA             | Two-factor authentication using Fortinet security solutions.          | Cannot integrate existing Fortinet 2FA infrastructure.         |
+| Git clone using HTTPS with username/password  | Git operations using username and password authentication over HTTPS. | Must use access tokens for Git operations.                     |
+| [Sigstore](../../ci/yaml/signing_examples.md) | Keyless signing and verification for software supply chain security.  | Must use traditional code signing methods.                     |
+| Port remapping                                | Remap ports like SSH (22) to different inbound ports.     | GitLab Dedicated only uses default communication ports. |
 
 ### Communication and collaboration
 
@@ -318,21 +265,24 @@ its own [release schedule](maintenance.md) for version deployments.
 
 ### GitLab Pages
 
-| Feature                | Description                                                     | Impact |
-| ---------------------- | --------------------------------------------------------------- | ------ |
-| Custom domains         | Host GitLab Pages sites on custom domain names.                 | Pages sites accessible only using `tenant_name.gitlab-dedicated.site`. |
-| PrivateLink access     | Private network access to GitLab Pages through AWS PrivateLink. | Pages sites are accessible over the public internet only. You can configure IP allowlists to restrict access to specific IP addresses. |
-| Namespaces in URL path | Organize Pages sites with namespace-based URL structure.        | Limited URL organization options. |
+| Feature                      | Description                                                     | Impact                                                                 |
+| ---------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Custom domains               | Host GitLab Pages sites on custom domain names.                 | Pages sites accessible only using `tenant_name.gitlab-dedicated.site`. |
+| PrivateLink access           | Private network access to GitLab Pages through AWS PrivateLink. | Pages sites must be accessed over public internet.                     |
+| Namespaces in URL path       | Organize Pages sites with namespace-based URL structure.        | Limited URL organization options.                                      |
+| Let's Encrypt integration    | Automatic SSL certificate provisioning for Pages sites.         | Must manage SSL certificates manually.                                 |
+| Reduced authentication scope | Fine-grained access controls for Pages sites.                   | Less flexible authentication options.                                  |
+| Running Pages behind a proxy | Deploy Pages sites behind reverse proxy configurations.         | Limited deployment architecture options.                               |
 
 ### Operational features
 
 The following operational features are not available:
 
-- Multiple secondary regions for Geo replication beyond the default secondary region
+- Multiple Geo secondaries (Geo replicas) beyond the secondary site included by default
 - [Geo proxying](../../administration/geo/secondary_proxy/_index.md) and using a unified URL
 - Self-serve purchasing and configuration
 - Support for deploying to non-AWS cloud providers, such as GCP or Azure
-- Observability dashboards in Switchboard, such as Grafana and OpenSearch
+- Observability dashboard in Switchboard
 
 ### Features that require server access
 
@@ -345,9 +295,10 @@ The following features require direct server access and cannot be configured:
 
 {{< alert type="note" >}}
 
-Server-side Git hooks are not supported for security and performance reasons.
-Instead, use [push rules](../../user/project/repository/push_rules.md) to enforce repository policies
-or [webhooks](../../user/project/integrations/webhooks.md) to trigger external actions on Git events.
+Access to the underlying infrastructure is only available to GitLab team members.
+Due to the server-side configuration, there is a security concern with running arbitrary code on services,
+and the possible impact on the service SLA. As an alternative, use [push rules](../../user/project/repository/push_rules.md)
+or [webhooks](../../user/project/integrations/webhooks.md) instead.
 
 {{< /alert >}}
 
@@ -384,27 +335,6 @@ To migrate your data to GitLab Dedicated:
   - Use [the import sources](../../user/project/import/_index.md#supported-import-sources).
 - For complex migrations:
   - Engage [Professional Services](../../user/project/import/_index.md#migrate-by-engaging-professional-services).
-
-## Expired subscriptions
-
-Before your subscription expires, you receive a notification that the end date is approaching.
-
-When your subscription expires, you can access your instance for 30 days.
-
-To preserve your data, contact your account team or email Support within 15 days
-of expiration to request data preservation.
-
-During this 30-day period, you can:
-
-- Email Support to request additional time to retrieve data.
-- Engage Professional Services for migration assistance or offboarding support.
-
-After 30 days, if your data is not archived or migrated to another instance,
-your instance is terminated and all Customer Content is deleted.
-This includes all projects, repositories, issues, merge requests, and other data.
-
-You can request confirmation of account removal 90 days after instance termination.
-Confirmation is provided as an email from AWS stating that your account is closed.
 
 ## Get started
 

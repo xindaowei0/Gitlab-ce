@@ -266,8 +266,7 @@ module Gitlab
               old_mode: path.old_mode.to_s(8),
               new_mode: path.new_mode.to_s(8),
               old_blob_id: path.old_blob_id,
-              new_blob_id: path.new_blob_id,
-              commit_id: path.commit_id
+              new_blob_id: path.new_blob_id
             )
           end
         end
@@ -398,7 +397,7 @@ module Gitlab
       end
 
       def languages(ref = nil)
-        request = Gitaly::CommitLanguagesRequest.new(repository: @gitaly_repo, revision: encode_binary(ref) || '')
+        request = Gitaly::CommitLanguagesRequest.new(repository: @gitaly_repo, revision: ref || '')
         response = gitaly_client_call(@repository.storage, :commit_service, :commit_languages, request, timeout: GitalyClient.long_timeout)
 
         response.languages.map { |l| { value: l.share.round(2), label: l.name, color: l.color, highlight: l.color } }
@@ -564,7 +563,7 @@ module Gitlab
 
           signatures[current_commit_id][:author_email] << message.author.email if message.author&.email.present?
 
-          if message.committer&.email.present?
+          if Feature.enabled?(:committer_email, repository_container) && message.committer&.email.present?
             signatures[current_commit_id][:committer_email] << message.committer.email
           end
 

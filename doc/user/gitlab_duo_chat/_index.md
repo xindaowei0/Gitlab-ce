@@ -10,28 +10,21 @@ title: GitLab Duo Chat (Classic)
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- LLMs: Anthropic Claude and Vertex AI Search. The LLM depends on the question asked.
+- LLM for Amazon Q: Amazon Q Developer
+- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
-- Default LLM: Anthropic [Claude Sonnet 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5)
-- LLM for Amazon Q: Amazon Q Developer
-- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
-
-{{< /collapsible>}}
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117695) as an [experiment](../../policy/development_stages_support.md#experiment) for SaaS in GitLab 16.0.
 - Changed to [beta](../../policy/development_stages_support.md#beta) for SaaS in GitLab 16.6.
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11251) as a beta for GitLab Self-Managed in GitLab 16.8.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142808) from Ultimate to Premium tier in GitLab 16.9 while in beta.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11251) as a [beta](../../policy/development_stages_support.md#beta) for GitLab Self-Managed in GitLab 16.8.
+- Changed from Ultimate to [Premium](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142808) tier in GitLab 16.9 while in [beta](../../policy/development_stages_support.md#beta).
 - [Generally available](../../policy/development_stages_support.md#generally-available) in GitLab 16.11.
 - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-- Updated naming to GitLab Duo Chat (Classic) in GitLab 18.3.
-- [Added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201721) to GitLab Duo Core in GitLab 18.3.
-- [Updated default LLM](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/issues/1541) to Claude Sonnet 4.5 in GitLab 18.6.
+- Updated naming to GitLab Duo Chat (Classic) in 18.3.
 
 {{< /history >}}
 
@@ -71,84 +64,31 @@ If you have GitLab Self-Managed: Use GitLab 17.2 and later for the best user exp
 
 ## Use GitLab Duo Chat in the GitLab UI
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/562168) to be available on all pages in the GitLab UI for GitLab.com in GitLab 18.5.
-- New navigation and GitLab Duo sidebar introduced on GitLab.com in GitLab 18.6 with a [flag](../../administration/feature_flags/_index.md) named `paneled_view`. Enabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of the new navigation and GitLab Duo sidebar is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
 Prerequisites:
 
 - You must have access to GitLab Duo Chat and GitLab Duo must be turned on.
-- On GitLab Self-Managed, you must be where Chat is available. It is not available on:
+- You must be where Chat is available. It is not available on:
   - The **Your work** pages, like the To-Do List.
   - Your **User settings** page.
   - The **Help** menu.
 
-Instructions are provided for the new navigation and classic navigation.
-Select the tab for your navigation type, or [learn how to switch](../interface_redesign.md#turn-new-navigation-on-or-off).
+To use GitLab Duo Chat in the GitLab UI:
 
-{{< tabs >}}
-
-{{< tab title="New navigation" >}}
-
-1. On the top bar, select **Search or go to** and find your project.
-1. On the GitLab Duo sidebar, select either **Current GitLab Duo Chat** ({{< icon name="comment" >}}) or **New GitLab Duo Chat** ({{< icon name="plus" >}}).
-   A Chat conversation opens in the GitLab Duo sidebar on the right side of your screen.
+1. In the upper-right corner, select **GitLab Duo Chat**. A drawer opens on the right side of your screen.
 1. Enter your question in the message box and press <kbd>Enter</kbd> or select **Send**.
    - You can provide additional [context](../gitlab_duo/context.md#gitlab-duo-chat) for your chat.
-   - It might take a few seconds for the interactive AI chat to produce an answer.
-1. Optional. You can:
-   - Ask a follow-up question.
-   - Start [another conversation](#have-multiple-conversations).
+   - It may take a few seconds for the interactive AI chat to produce an answer.
+1. Optional. Ask a follow-up question.
 
-{{< /tab >}}
-
-{{< tab title="Classic navigation" >}}
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. In the upper-right corner, select **Open GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
-   A drawer opens on the right side of your screen.
-1. Enter your question in the message box and press <kbd>Enter</kbd> or select **Send**.
-   - You can provide additional [context](../gitlab_duo/context.md#gitlab-duo-chat) for your chat.
-   - It might take a few seconds for the interactive AI chat to produce an answer.
-1. Optional. You can:
-   - Ask a follow-up question.
-   - Start [another conversation](#have-multiple-conversations).
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-To ask a new, unrelated question, type `/reset` and select **Send** to clear the context.
+To ask a new, unrelated question, clear the context by typing `/reset` or `/clear` and selecting **Send**.
 
 ### View the Chat history
 
 The 25 most recent messages are retained in the chat history.
 
-{{< tabs >}}
+To view the history:
 
-{{< tab title="New navigation" >}}
-
-On the GitLab Duo sidebar, select **GitLab Duo Chat history** ({{< icon name="history" >}}).
-
-{{< /tab >}}
-
-{{< tab title="Classic navigation" >}}
-
-In the upper-right corner of the Chat, select **Chat history** ({{< icon name="history" >}}).
-
-{{< /tab >}}
-
-{{< /tabs >}}
+- In the upper-right corner of the Chat drawer, select **Chat history** ({{< icon name="history" >}}).
 
 ### Have multiple conversations
 
@@ -162,32 +102,15 @@ In the upper-right corner of the Chat, select **Chat history** ({{< icon name="h
 
 In GitLab 17.10 and later, you can have an unlimited number of simultaneous conversations with Chat.
 
-{{< tabs >}}
-
-{{< tab title="New navigation" >}}
-
-1. Create a new Chat conversation by doing either of the following:
-   - On the GitLab Duo sidebar, select **New GitLab Duo Chat** ({{< icon name="plus" >}}).
+1. In the upper-right corner, select **GitLab Duo Chat**. A drawer opens on the right side of your screen.
+1. Enter your question in the message box and press <kbd>Enter</kbd> or select **Send**.
+1. Create a new conversation with Chat by selecting one of the following:
+   - In the upper-right corner of the drawer, select **New chat** ({{< icon name="duo-chat-new" >}}).
    - In the message box, type `/new` and press <kbd>Enter</kbd> or select **Send**.
-   A new Chat conversation replaces the previous one.
-1. To view all of your conversations, view the [Chat history](#view-the-chat-history).
+   A new Chat drawer replaces the previous one.
+1. Create another new conversation.
+1. To view all of your conversations, in the upper-right corner of the Chat drawer, select **Chat history** ({{< icon name="history" >}}).
 1. To switch between conversations, in your Chat history, select the appropriate conversation.
-
-{{< /tab >}}
-
-{{< tab title="Classic navigation" >}}
-
-1. In the upper-right corner, select **Open GitLab Duo Chat** ({{< icon name="duo-chat" >}}). A drawer opens on the right side of your screen.
-1. Create a new Chat conversation by doing either of the following:
-   - In the upper-right corner of an existing conversation, select **New chat** ({{< icon name="duo-chat-new" >}}).
-   - In the message box, type `/new` and press <kbd>Enter</kbd> or select **Send**.
-   A new Chat conversation replaces the previous one.
-1. To view all of your conversations, view the [Chat history](#view-the-chat-history).
-1. To switch between conversations, in your Chat history, select the appropriate conversation.
-
-{{< /tab >}}
-
-{{< /tabs >}}
 
 Every conversation persists an unlimited number of messages. However, only the last 25 messages are sent to the LLM to fit the content in the LLM's context window.
 
@@ -197,11 +120,10 @@ Conversations created before this feature was enabled are not visible in the Cha
 
 To delete a conversation:
 
-1. Select the [Chat history](#view-the-chat-history).
-1. In the history, select **Delete this chat** ({{< icon name="remove" >}}).
+1. In the upper-right corner of the Chat drawer, select **Chat history** ({{< icon name="history" >}}).
+1. In the history, select **Delete conversation** ({{< icon name="remove" >}}).
 
 By default, individual conversations expire and are automatically deleted after 30 days of inactivity.
-
 However, administrators can [change this expiration period](#configure-chat-conversation-expiration).
 
 ## Use GitLab Duo Chat in the Web IDE
@@ -217,7 +139,7 @@ To use GitLab Duo Chat in the Web IDE on GitLab:
 
 1. Open the Web IDE:
    1. In the GitLab UI, on the left sidebar, select **Search or go to** and find your project.
-   1. Select a file. Then in the upper right, select **Edit** > **Open in Web IDE**.
+   1. Select a file. Then in the upper right, select **Edit > Open in Web IDE**.
 1. Open Chat by using one of the following methods:
    - On the left sidebar, select **GitLab Duo Chat**.
    - In the file that you have open in the editor, select some code.
@@ -230,13 +152,6 @@ To use GitLab Duo Chat in the Web IDE on GitLab:
 
 If you have selected code in the editor, this selection is included with your question to GitLab Duo Chat.
 For example, you can select code and ask Chat, `Can you simplify this?`.
-
-### Check configuration diagnostics
-
-To check your GitLab Duo configuration diagnostics and system settings, including
-system versioning, feature state management, and feature flags:
-
-- In the Chat pane, in the upper-right corner, select **Status**.
 
 ## Use GitLab Duo Chat in VS Code
 
@@ -275,7 +190,7 @@ To open GitLab Duo Chat in the editor window, use any of these methods:
 - From a keyboard shortcut:
   - On Windows and Linux: <kbd>ALT</kbd>+<kbd>c</kbd>
   - On macOS: <kbd>Option</kbd>+<kbd>c</kbd>
-- In the currently open file in your IDE, right-click and select **GitLab Duo Chat** > **Open Quick Chat**.
+- In the currently open file in your IDE, right-click and select **GitLab Duo Chat > Open Quick Chat**.
   Select some code to provide additional context.
 - Open the Command Palette, then select **GitLab Duo Chat: Open Quick Chat**.
 
@@ -283,7 +198,7 @@ After Quick Chat opens:
 
 1. In the message box, enter your question. You can also:
    - Type `/` to display all available commands.
-   - Type `/re` to display `/refactor` and `/reset`.
+   - Type `/re` to display `/refactor`.
 1. To send your question, select **Send**, or press <kbd>Command</kbd>+<kbd>Enter</kbd>.
 1. To interact with the responses, above the code blocks, use the **Copy Snippet** and **Insert Snippet** links.
 1. To exit chat, select the chat icon in the gutter, or press **Escape** while focused on the chat.
@@ -312,7 +227,7 @@ To use GitLab Duo Chat in the GitLab extension for Visual Studio:
 
 1. In Visual Studio, open a file. The file does not need to be a file in a Git repository.
 1. Open Chat by using one of the following methods:
-   - In the top menu bar, select **Extensions**, and then select **Open Duo Chat**.
+   - In the top menu bar, click on **Extensions** and then select **Open Duo Chat**.
    - In the file that you have open in the editor, select some code.
      1. Right-click and select **GitLab Duo Chat**.
      1. Select **Explain selected code** or **Generate Tests**.
@@ -355,7 +270,7 @@ To open GitLab Duo Chat in a chat window, use any of these methods:
 - From a highlighted code issue:
   1. Right-click and select **Show Context Actions**.
   1. Select **Fix with Duo**.
-- With a keyboard or mouse shortcut for a GitLab Duo action, which you can set in **Settings** > **Keymap**.
+- With a keyboard or mouse shortcut for a GitLab Duo action, which you can set in **Settings > Keymap**.
 
 After GitLab Duo Chat opens:
 
@@ -380,7 +295,7 @@ To open GitLab Duo Chat in the editor window, use any of these methods:
   - On macOS: <kbd>Option</kbd>+<kbd>c</kbd>
 - In an open file in your IDE, select some code,
   then, in the floating toolbar, select **GitLab Duo Quick Chat** ({{< icon name="tanuki-ai" >}}).
-- Right-click and select **GitLab Duo Chat** > **Open Quick Chat**.
+- Right-click and select **GitLab Duo Chat > Open Quick Chat**.
 
 After Quick Chat opens:
 
@@ -433,7 +348,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **GitLab Duo**.
 1. In the lower-right corner, select **Change configuration**.
 1. In the **GitLab Duo Chat conversation expiration** section, select either of the following options:
@@ -462,8 +377,8 @@ For each Chat conversation, input and output length is limited:
 
 ## Give feedback
 
-Your feedback is important as GitLab continually enhances the GitLab Duo Chat experience.
-Feedback helps customize Chat for your needs and improve its performance for everyone.
+Your feedback is important to us as we continually enhance the GitLab Duo Chat experience.
+Leaving feedback helps us customize the Chat for your needs and improve its performance for everyone.
 
 To give feedback about a specific response, use the feedback buttons in the response message.
 Or, you can add a comment in the [feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/430124).

@@ -70,10 +70,23 @@ module Banzai
         end
 
         def references_in(text, pattern = Label.reference_pattern)
-          replace_references_in_text_with_html(text.gsub(pattern)) do |match_data|
-            ident = identifier(match_data)
-            yield match_data[0], ident, match_data[:project], match_data[:namespace], match_data
+          labels = {}
+
+          unescaped_html = unescape_html_entities(text).gsub(pattern).with_index do |match, index|
+            ident = identifier($~)
+            label = yield match, ident, $~[:project], $~[:namespace], $~
+
+            if label != match
+              labels[index] = label
+              "#{REFERENCE_PLACEHOLDER}#{index}"
+            else
+              match
+            end
           end
+
+          return text if labels.empty?
+
+          escape_with_placeholders(unescaped_html, labels)
         end
 
         def find_labels(parent, absolute_path: false)
@@ -108,27 +121,23 @@ module Banzai
 
           return unless label_url_method
 
-          begin
-            Gitlab::Routing.url_helpers.public_send(label_url_method, parent, label_name: label.name, only_path: context[:only_path]) # rubocop:disable GitlabSecurity/PublicSend
-          rescue NoMethodError
-            # This can happen when a parent object does not have the right access for the url method.
-            # Since any `label_url_method` can be passed into the context, we can't check
-            # every combination. So let's just catch and return nil
-          end
+          Gitlab::Routing.url_helpers.public_send(label_url_method, parent, label_name: label.name, only_path: context[:only_path]) # rubocop:disable GitlabSecurity/PublicSend
         end
 
         def object_link_text(object, matches)
-          reference = nil
+          label_suffix = ''
           parent = project || group
 
           if matches[:absolute_path].blank? && (project || full_path_ref?(matches))
             project_path    = reference_cache.full_project_path(matches[:namespace], matches[:project], matches)
             parent_from_ref = from_ref_cached(project_path)
             reference       = parent_from_ref.to_human_reference(parent)
+
+            label_suffix = " <i>in #{ERB::Util.html_escape(reference)}</i>" if reference.present?
           end
 
           presenter = object.present(issuable_subject: parent)
-          LabelsHelper.render_colored_label(presenter, in_reference: reference)
+          LabelsHelper.render_colored_label(presenter, suffix: label_suffix)
         end
 
         def wrap_link(link, label)
@@ -144,7 +153,6 @@ module Banzai
           super + ' gl-link gl-label-link'
         end
 
-        # Returns a String containing text.
         def object_link_title(object, matches)
           presenter = object.present(issuable_subject: project || group)
           LabelsHelper.label_tooltip_title(presenter)

@@ -6,6 +6,8 @@ RSpec.describe Gitlab::Database::LoadBalancing::Sticking, :redis, feature_catego
   let(:load_balancer) { ActiveRecord::Base.load_balancer }
   let(:primary_write_location) { 'the-primary-lsn' }
   let(:last_write_location) { 'the-last-write-lsn' }
+  let(:namespace) { 'user' }
+  let(:location) { '0/1234ABED' }
 
   let(:sticking) do
     described_class.new(load_balancer)
@@ -105,68 +107,124 @@ RSpec.describe Gitlab::Database::LoadBalancing::Sticking, :redis, feature_catego
   end
 
   shared_examples 'sticking' do
-    let(:hash_id) { false }
+    it 'sticks an entity to the primary', :aggregate_failures do
+      allow(ActiveRecord::Base.load_balancer)
+        .to receive(:primary_only?)
+        .and_return(false)
 
-    context 'when replicas are used' do
-      before do
-        allow(ActiveRecord::Base.load_balancer)
-          .to receive(:primary_only?)
-          .and_return(false)
+      ids.each do |id|
+        expect(redis)
+          .to receive(:set)
+          .with("database-load-balancing/write-location/#{load_balancer.name}/user/#{id}", 'the-primary-lsn', ex: 30)
       end
 
-      it 'sticks an entity to the primary', :aggregate_failures do
-        ids.each do |id|
-          expect(redis)
-            .to receive(:set)
-            .with("database-load-balancing/write-location/#{load_balancer.name}/user/#{id}", 'the-primary-lsn', ex: 30)
-        end
+      expect(Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer)).to receive(:use_primary!)
 
-        expect(Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer)).to receive(:use_primary!)
-
-        subject
-      end
-
-      context 'with hash_id: true' do
-        let(:hash_id) { true }
-
-        it 'sticks a hash instead of the actual id' do
-          ids.each do |id|
-            hashed_id = Digest::SHA2.hexdigest(id.to_s)
-
-            expect(redis)
-              .to receive(:set)
-              .with("database-load-balancing/write-location/#{load_balancer.name}/user/#{hashed_id}",
-                'the-primary-lsn',
-                ex: 30)
-          end
-
-          expect(Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer)).to receive(:use_primary!)
-
-          subject
-        end
-      end
+      subject
     end
 
-    context 'when replicas are not used' do
-      it 'does not update the write location when no replicas are used' do
-        expect(sticking).not_to receive(:set_write_location_for)
+    it 'does not update the write location when no replicas are used' do
+      expect(sticking).not_to receive(:set_write_location_for)
 
-        subject
-      end
+      subject
     end
   end
 
   describe '#stick' do
     it_behaves_like 'sticking' do
       let(:ids) { [42] }
-      subject { sticking.stick(:user, ids.first, hash_id: hash_id) }
+      subject { sticking.stick(:user, ids.first) }
     end
   end
 
   describe '#bulk_stick' do
     it_behaves_like 'sticking' do
       let(:ids) { [42, 43] }
-      subject { sticking.bulk_stick(:user, ids, hash_id: hash_id) }
+      subject { sticking.bulk_stick(:user, ids) }
+    end
+  end
+
+  describe '#log_database_sticking_operations_enabled?' do
+    it 'returns true when the feature flag is enabled' do
+      stub_feature_flags(log_database_sticking_operations: true)
+      expect(sticking.send(:log_database_sticking_operations_enabled?)).to be true
+    end
+
+    it 'returns false when the feature flag is disabled' do
+      stub_feature_flags(log_database_sticking_operations: false)
+      expect(sticking.send(:log_database_sticking_operations_enabled?)).to be false
+    end
+  end
+
+  describe '#capture_stick_logs' do
+    let(:id) { 123 }
+    let(:ids) { [124, 125, 16] }
+
+    context 'when logging is enabled and namespace is user' do
+      before do
+        stub_feature_flags(log_database_sticking_operations: true)
+
+        allow(sticking).to receive(:with_primary_write_location).and_yield(location)
+        allow(sticking).to receive(:set_write_location_for)
+        allow(sticking).to receive(:use_primary!)
+      end
+
+      it 'logs the sticking operation with correct parameters' do
+        expect(::Gitlab::Database::LoadBalancing::Logger).to receive(:info).with(
+          event: :load_balancer_stick_logging,
+          client_id: "#{namespace}/#{id}",
+          stick_id: id,
+          stick_type: namespace,
+          current_lsn: location
+        )
+        sticking.stick(namespace, id)
+      end
+
+      it 'logs only the first ID for bulk sticking operations with correct parameters' do
+        expect(::Gitlab::Database::LoadBalancing::Logger).to receive(:info).with(
+          event: :load_balancer_stick_logging,
+          client_id: "#{namespace}/#{ids.first}",
+          stick_id: ids.first,
+          stick_type: namespace,
+          current_lsn: location
+        )
+
+        sticking.bulk_stick(namespace, ids)
+      end
+    end
+
+    context 'when logging is disabled' do
+      before do
+        stub_feature_flags(log_database_sticking_operations: false)
+
+        allow(sticking).to receive(:with_primary_write_location).and_yield(location)
+        allow(sticking).to receive(:set_write_location_for)
+        allow(sticking).to receive(:use_primary!)
+      end
+
+      it 'does not log anything' do
+        expect(::Gitlab::Database::LoadBalancing::Logger).not_to receive(:info)
+
+        sticking.stick(namespace, id)
+      end
+    end
+
+    context 'when logging is enabled and namespace is not user' do
+      let(:namespace) { 'project' }
+
+      before do
+        stub_feature_flags(log_database_sticking_operations: true)
+
+        allow(sticking).to receive(:with_primary_write_location).and_yield(location)
+        allow(sticking).to receive(:set_write_location_for)
+        allow(sticking).to receive(:use_primary!)
+      end
+
+      it 'does not log anything' do
+        expect(::Gitlab::Database::LoadBalancing::Logger).not_to receive(:info)
+
+        sticking.bulk_stick(namespace, ids)
+      end
     end
   end
 end

@@ -4,12 +4,9 @@ module Packages
   module Nuget
     class Symbol < ApplicationRecord
       include FileStoreMounter
-      include ObjectStorable
       include ShaAttribute
       include Packages::Destructible
       include UpdateProjectStatistics
-
-      STORE_COLUMN = :file_store
 
       # Used in destroying orphan symbols in worker
       enum :status, default: 0, processing: 1, error: 3
@@ -20,7 +17,7 @@ module Packages
       update_project_statistics project_statistics_name: :packages_size
 
       validates :package, :project, :file, :file_path, :signature, :object_storage_key, :size, presence: true
-      validates :object_storage_key, uniqueness: { scope: :project_id }
+      validates :object_storage_key, uniqueness: true
 
       validate :unique_signature_and_file_path_when_installable_package, on: :create
 
@@ -69,5 +66,3 @@ module Packages
     end
   end
 end
-
-Packages::Nuget::Symbol.prepend_mod

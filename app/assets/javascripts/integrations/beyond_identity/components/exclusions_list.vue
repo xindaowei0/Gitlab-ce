@@ -80,9 +80,6 @@ export default {
     isEmpty() {
       return !this.isLoading && !this.exclusions.length;
     },
-    canRemoveExclusion() {
-      return this.exclusionToRemove && this.isConfirmRemovalModalOpen;
-    },
   },
   methods: {
     async handleAddExclusions(exclusions) {
@@ -178,6 +175,9 @@ export default {
         },
       });
     },
+    toggleDrawer() {
+      this.isDrawerOpen = !this.isDrawerOpen;
+    },
   },
   i18n: {
     errorCreate: s__('Integrations|Failed to add the exclusion. Try adding it again.'),
@@ -232,7 +232,7 @@ export default {
     />
 
     <confirm-removal-modal
-      v-if="canRemoveExclusion"
+      v-if="exclusionToRemove && isConfirmRemovalModalOpen"
       :visible="isConfirmRemovalModalOpen"
       :name="exclusionToRemove.name"
       :type="exclusionToRemove.type"

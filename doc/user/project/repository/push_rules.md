@@ -37,14 +37,6 @@ Each regular expression is limited to 511 characters.
 
 For custom push rules use [server hooks](../../../administration/server_hooks.md).
 
-{{< alert type="note" >}}
-
-Push rules are bypassed during fork synchronization.
-When you [update your fork](forking_workflow.md#update-your-fork) from its upstream project, changes
-are applied directly without validation against the fork's push rules.
-
-{{< /alert >}}
-
 ## Enable global push rules
 
 You can create push rules for all new projects to inherit, but they can be overridden
@@ -59,7 +51,7 @@ Prerequisites:
 
 To create global push rules:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Push rules**.
 1. Expand **Push rules**.
 1. Set the rule you want.
@@ -71,8 +63,8 @@ The push rule of an individual project overrides the global push rule.
 To override global push rules for a specific project, or to update the rules
 for an existing project to match new global push rules:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Push rules**.
 1. Set the rule you want.
 1. Select **Save push rules**.
@@ -330,8 +322,8 @@ When you enable this rule:
 
 To enable the **Reject unsigned commits** push rule:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Push rules**.
 1. Select **Reject unsigned commits**.
 1. Select **Save push rules**.
@@ -345,7 +337,6 @@ You can require all commits to your project to comply with the DCO. This push ru
 
 ## Related topics
 
-- [Protect your repository](protect.md)
 - [Git server hooks](../../../administration/server_hooks.md) (previously called server hooks), to create complex custom push rules
 - [Signed commits](signed_commits/_index.md)
 - [Protected branches](branches/protected.md)

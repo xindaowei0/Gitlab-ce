@@ -19,20 +19,19 @@ The following models are currently available to GitLab team members for developm
 - `Llama 3.3 70b` on AWS Bedrock
 - `Llama 3.1 8b` on AWS Bedrock
 - `Llama 3.1 70b` on AWS Bedrock
-- `Mistral Small` on Fireworks AI
-- `Mixtral 8x22b` on Fireworks AI
-- `Codestral 22b v0.1` on Fireworks AI
-- `Llama 3.1 70b` on Fireworks AI
-- `Llama 3.1 8b` on Fireworks AI
-- `Llama 3.3 70b` on Fireworks AI
+- `Mistral Small` on FireworksAI
+- `Mixtral 8x22b` on FireworksAI
+- `Codestral 22b v0.1` on FireworksAI
+- `Llama 3.1 70b` on FireworksAI
+- `Llama 3.1 8b` on FireworksAI
+- `Llama 3.3 70b` on FireworksAI
 
 Development environments provide access to a limited set of models for cost optimization. The [complete model catalog](../../administration/gitlab_duo_self_hosted/supported_models_and_hardware_requirements.md#supported-models) is available in production deployments.
 
-### Gaining access to models on Fireworks AI
+### Gaining access to models on FireworksAI
 
-To gain access to Fireworks AI, first create an [access request in the Lumos App Store](https://handbook.gitlab.com/handbook/security/corporate/systems/lumos/ar/).
-
-Our Fireworks AI account is managed by [Code Creation Group](https://handbook.gitlab.com/handbook/engineering/ai/code-creation/). Once access is granted, navigate to `https://app.fireworks.ai/settings/users/api-keys` to create an API key.
+To gain access to FireworksAI, first create an [Access Request](https://gitlab.com/gitlab-com/team-member-epics/access-requests). See [this example access request](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/37505) if you aren't sure what information to fill in.
+Our FireworksAI account is managed by `Create::Code Creation`. Once access is granted, navigate to `https://fireworks.ai/` to create an API key.
 
 ### Gaining access to models on AWS Bedrock
 
@@ -43,7 +42,7 @@ Once your access request is approved, you can gain access to AWS credentials by 
 After logging into `gitlabsandbox.cloud`, perform the following steps:
 
 1. Select the `cstm-mdls-dev-bedrock` AWS account.
-1. On the upper-right corner of the page, select **View IAM Credentials**.
+1. On the top right corner of the page, select **View IAM Credentials**.
 1. In the model that opens up, you should be able to see `AWS Console URL`, `Username` and `Password`. Visit this AWS Console URL and input the obtained username and password to sign in.
 
 On AWS Bedrock, you must gain access to the models you want to use. To do this:
@@ -74,7 +73,7 @@ Alternatively, to generate access keys on AWS, you can follow this [video on how
 
 GitLab Duo Self-Hosted requires that your GDK environment runs on Self-Managed mode. It does not work in Multi-Tenant/SaaS mode.
 
-To set up your GDK environment to run the GitLab Duo Self-Hosted, follow the steps in this [AI development documentation](_index.md#run-gitlabduosetup-script), under **GitLab Self-Managed / Dedicated mode**.
+To set up your GDK environment to run the GitLab Duo Self-Hosted, follow the steps in this [AI development documentation](_index.md#required-run-gitlabduosetup-script), under **GitLab Self-Managed / Dedicated mode**.
 
 ### Setting up Environment Variables
 
@@ -130,10 +129,6 @@ To use the created self-hosted model to power AI-native features:
 ![GitLab Duo Self-Hosted Features Configuration](img/ai_features_page_v18_1.png)
 
 With this, you have successfully configured the self-hosted model to power AI-native features in your GitLab instance. To test the feature using, for example, Chat, open Chat and say `Hello`. You should see the response powered by your self-hosted model in the chat.
-
-### Cleaning up Duo Self-hosted
-
-To revert to using .com configuration and remove any duo self-hosted related data, use `bundle exec rake gitlab:duo:clean_up_duo_self_hosted`.
 
 ## Moving a feature available in GitLab.com or GitLab Self-Managed to GitLab Duo Self-Hosted
 

@@ -59,9 +59,7 @@ GET /member_roles
 Example request:
 
 ```shell
-curl --request GET \
-  --header "Authorization: Bearer <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/member_roles"
+curl --header "Authorization: Bearer <your_access_token>" "https://gitlab.example.com/api/v4/member_roles"
 ```
 
 Example response:
@@ -139,11 +137,7 @@ For more information on available permissions, see [custom permissions](../user/
 Example request:
 
 ```shell
-curl --request POST \
-  --header "Content-Type: application/json" \
-  --header "Authorization: Bearer <your_access_token>" \
-  --data '{"name" : "Custom guest (instance)", "base_access_level" : 10, "read_code" : true}' \
-  --url "https://gitlab.example.com/api/v4/member_roles"
+ curl --request POST --header "Content-Type: application/json" --header "Authorization: Bearer <your_access_token>" --data '{"name" : "Custom guest (instance)", "base_access_level" : 10, "read_code" : true}' "https://gitlab.example.com/api/v4/member_roles"
 ```
 
 Example response:
@@ -197,10 +191,7 @@ If successful, returns [`204`](rest/troubleshooting.md#status-codes) and an empt
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "Content-Type: application/json" \
-  --header "Authorization: Bearer <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/member_roles/1"
+curl --request DELETE --header "Content-Type: application/json" --header "Authorization: Bearer <your_access_token>" "https://gitlab.example.com/api/v4/member_roles/1"
 ```
 
 ## Manage group member roles
@@ -226,14 +217,12 @@ Supported attributes:
 
 | Attribute | Type | Required | Description |
 |:----------|:--------|:---------|:-------------------------------------|
-| `id`      | integer or string | yes | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group of the group |
+| `id`      | integer/string | yes | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) of the group |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "Authorization: Bearer <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/84/member_roles"
+curl --header "Authorization: Bearer <your_access_token>" "https://gitlab.example.com/api/v4/groups/84/member_roles"
 ```
 
 Example response:
@@ -315,7 +304,7 @@ Parameters:
 
 | Attribute | Type                | Required | Description |
 |:----------|:--------|:---------|:-------------------------------------|
-| `id`      | integer or string      | yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group of the group. |
+| `id`      | integer/string      | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) of the group. |
 | `admin_cicd_variables` | boolean | no       | Permission to create, read, update, and delete CI/CD variables. |
 | `admin_compliance_framework` | boolean | no       | Permission to administer compliance frameworks. |
 | `admin_group_member` | boolean | no       | Permission to add, remove and assign members in a group. |
@@ -340,11 +329,7 @@ Parameters:
 Example request:
 
 ```shell
-curl --request POST \
-  --header "Content-Type: application/json" \
-  --header "Authorization: Bearer <your_access_token>" \
-  --data '{"name" : "Custom guest", "base_access_level" : 10, "read_code" : true}' \
-  --url "https://gitlab.example.com/api/v4/groups/84/member_roles"
+ curl --request POST --header "Content-Type: application/json" --header "Authorization: Bearer <your_access_token>" --data '{"name" : "Custom guest", "base_access_level" : 10, "read_code" : true}' "https://gitlab.example.com/api/v4/groups/84/member_roles"
 ```
 
 Example response:
@@ -395,7 +380,7 @@ DELETE /groups/:id/member_roles/:member_role_id
 
 | Attribute | Type | Required | Description |
 |:----------|:--------|:---------|:-------------------------------------|
-| `id`      | integer or string | yes | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group of the group. |
+| `id`      | integer/string | yes | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) of the group. |
 | `member_role_id` | integer | yes   | The ID of the member role. |
 
 If successful, returns [`204`](rest/troubleshooting.md#status-codes) and an empty response.
@@ -403,8 +388,5 @@ If successful, returns [`204`](rest/troubleshooting.md#status-codes) and an empt
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "Content-Type: application/json" \
-  --header "Authorization: Bearer <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/84/member_roles/1"
+curl --request DELETE --header "Content-Type: application/json" --header "Authorization: Bearer <your_access_token>" "https://gitlab.example.com/api/v4/groups/84/member_roles/1"
 ```

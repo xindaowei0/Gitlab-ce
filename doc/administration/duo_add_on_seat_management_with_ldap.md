@@ -3,7 +3,6 @@ stage: Fulfillment
 group: Seat Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Duo add-on seat management with LDAP
-description: Automate the assignment and removal of GitLab Duo add-on seats by synchronizing seat status with user membership in specified LDAP groups.
 ---
 
 {{< details >}}
@@ -23,7 +22,7 @@ GitLab administrators can configure automatic GitLab Duo add-on seat assignment 
 
 ## Seat management workflow
 
-1. **Configuration**: Administrators specify LDAP groups in the `duo_add_on_groups` [configuration settings](#configure-gitlab-duo-add-on-seat-management).
+1. **Configuration**: Administrators specify LDAP groups in the `duo_add_on_groups` [configuration settings](#configure-duo-add-on-seat-management).
 1. **Seat synchronization**: GitLab checks LDAP group memberships in two ways:
    - **On user sign-in**: When a user signs in through LDAP, GitLab immediately checks their group memberships.
    - **Scheduled sync**: GitLab automatically syncs all LDAP users daily at 02:00 AM to ensure seat assignments are up to date even without user sign-ins.
@@ -35,11 +34,7 @@ GitLab administrators can configure automatic GitLab Duo add-on seat assignment 
 The following diagram illustrates the workflow:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
-    accTitle: Workflow of GitLab Duo add-on seat management with LDAP
-    accDescr: Sequence diagram showing automatic GitLab Duo add-on seat management based on LDAP group membership. Users sign in, GitLab authenticates them, then enqueues a background job to sync seat assignment based on their group membership.
-
     participant User
     participant GitLab
     participant LDAP
@@ -63,13 +58,13 @@ sequenceDiagram
     Note over GitLab, Background Job: Additionally, LdapAllAddOnSeatSyncWorker runs daily at 2 AM to sync all LDAP users
 ```
 
-## Configure GitLab Duo add-on seat management
+## Configure Duo add-on seat management
 
 To turn on add-on seat management with LDAP:
 
 1. Open the GitLab configuration file you have edited for the [installation](auth/ldap/ldap_synchronization.md#gitlab-duo-add-on-for-groups).
 1. Add the `duo_add_on_groups` setting to your LDAP server configuration.
-1. Specify an array of LDAP group names that should have GitLab Duo add-on seats.
+1. Specify an array of LDAP group names that should have Duo Add-on seats.
 
 The following example is a `gitlab.rb` configuration for Linux package installations:
 

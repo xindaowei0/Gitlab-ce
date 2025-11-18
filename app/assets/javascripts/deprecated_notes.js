@@ -35,10 +35,10 @@ import {
   getCookie,
   isInViewport,
   getPagePath,
+  scrollToElement,
   isModifierKey,
   isInMRPage,
 } from './lib/utils/common_utils';
-import { scrollToElement } from './lib/utils/scroll_utils';
 import { localTimeAgo } from './lib/utils/datetime_utility';
 import { getLocationHash } from './lib/utils/url_utility';
 import { sprintf, s__, __ } from './locale';
@@ -1547,7 +1547,7 @@ export default class Notes {
                <div class="note-header">
                   <div class="note-header-info">
                      <a href="/${escape(currentUsername)}">
-                       <span class="gl-hidden @sm/panel:gl-inline-block gl-font-bold">${escape(
+                       <span class="gl-hidden sm:gl-inline-block gl-font-bold">${escape(
                          currentUsername,
                        )}</span>
                        <span class="note-headline-light">${escape(currentUsername)}</span>
@@ -1564,7 +1564,7 @@ export default class Notes {
       </li>`,
     );
 
-    $tempNote.find('.gl-hidden.\\@sm\\/panel\\:gl-inline-block').text(escape(currentUserFullname));
+    $tempNote.find('.gl-hidden.sm:gl-inline-block').text(escape(currentUserFullname));
     $tempNote.find('.note-headline-light').text(`@${escape(currentUsername)}`);
 
     return $tempNote;

@@ -11,7 +11,8 @@ export default {
     WorkItemTypeIcon,
     IssueMilestone,
     IssueWeight: () => import('ee_component/issues/components/issue_weight.vue'),
-    IssueHealthStatus: () => import('ee_component/issues/components/issue_health_status.vue'),
+    IssueHealthStatus: () =>
+      import('ee_component/related_items_tree/components/issue_health_status.vue'),
   },
   props: {
     item: {
@@ -59,6 +60,7 @@ export default {
             :href="item.path || item.webUrl || ''"
             :title="item.title"
             class="gl-text-default hover:gl-text-default"
+            data-testid="board-card-title-link"
             @mousemove.stop
             >{{ item.title }}</a
           >
@@ -78,7 +80,7 @@ export default {
       </div>
       <div class="board-card-footer gl-mt-3 gl-flex gl-items-end gl-justify-between">
         <div
-          class="board-card-number-container gl-flex gl-flex-wrap-reverse !gl-items-start gl-overflow-hidden"
+          class="align-items-start board-card-number-container gl-flex gl-flex-wrap-reverse gl-overflow-hidden"
         >
           <span class="board-info-items gl-inline-block gl-leading-20">
             <span

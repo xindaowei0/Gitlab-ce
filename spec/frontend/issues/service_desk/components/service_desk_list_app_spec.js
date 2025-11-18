@@ -265,14 +265,11 @@ describe('CE ServiceDeskListApp', () => {
 
   describe('Initial url params', () => {
     describe('search', () => {
-      it('is set from the url params', async () => {
+      it('is set from the url params', () => {
         setWindowLocation(locationSearch);
         wrapper = createComponent();
-        await waitForPromises();
 
-        const { query } = router?.currentRoute || router.history.current;
-
-        expect(query).toMatchObject({ search: 'find issues' });
+        expect(router.history.current.query).toMatchObject({ search: 'find issues' });
       });
     });
 

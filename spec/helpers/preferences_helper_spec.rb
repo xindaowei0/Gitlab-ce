@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe PreferencesHelper, feature_category: :settings do
+RSpec.describe PreferencesHelper, feature_category: :shared do
   let_it_be(:user) { build(:user) }
 
   before do
@@ -14,25 +14,6 @@ RSpec.describe PreferencesHelper, feature_category: :settings do
       allow(user).to receive(:dashboard).and_return('your_activity')
 
       expect(helper.dashboard_value).to eq('your_activity')
-    end
-
-    context 'with flipped dashboard mapping for rollout' do
-      before do
-        stub_feature_flags(personal_homepage: user)
-        allow(user).to receive(:should_use_flipped_dashboard_mapping_for_rollout?).and_return(true)
-        allow(user).to receive(:effective_dashboard_for_routing).and_return('homepage')
-      end
-
-      it 'returns effective dashboard value when flipped mapping is enabled' do
-        expect(helper.dashboard_value).to eq('homepage')
-      end
-
-      it 'returns raw dashboard value when flipped mapping is disabled' do
-        allow(user).to receive(:should_use_flipped_dashboard_mapping_for_rollout?).and_return(false)
-        allow(user).to receive(:dashboard).and_return('projects')
-
-        expect(helper.dashboard_value).to eq('projects')
-      end
     end
   end
 
@@ -65,9 +46,7 @@ RSpec.describe PreferencesHelper, feature_category: :settings do
         { text: "Your Groups", value: 'groups' },
         { text: "Your To-Do List", value: 'todos' },
         { text: "Assigned issues", value: 'issues' },
-        { text: "Merge request homepage", value: 'merge_requests' },
-        { text: "Assigned merge requests", value: 'assigned_merge_requests' },
-        { text: "Merge request reviews", value: 'review_merge_requests' }
+        { text: "Assigned merge requests", value: 'merge_requests' }
       ]
     end
 
@@ -77,53 +56,7 @@ RSpec.describe PreferencesHelper, feature_category: :settings do
       end
 
       it 'has an additional option' do
-        expect(helper.dashboard_choices).to include({ text: "Personal homepage (default)", value: 'homepage' })
-      end
-
-      context 'with flipped dashboard mapping for rollout' do
-        before do
-          allow(user).to receive(:should_use_flipped_dashboard_mapping_for_rollout?).and_return(true)
-        end
-
-        it 'uses localized_dashboard_choices_for_user for text labels' do
-          choices = helper.dashboard_choices
-          homepage_choice = choices.find { |choice| choice[:value] == 'homepage' }
-          projects_choice = choices.find { |choice| choice[:value] == 'projects' }
-
-          expect(homepage_choice[:text]).to eq('Personal homepage (default)')
-          expect(projects_choice[:text]).to eq('Your Contributed Projects')
-        end
-      end
-    end
-  end
-
-  describe '#localized_dashboard_choices_for_user' do
-    context 'when flipped dashboard mapping is disabled' do
-      before do
-        allow(user).to receive(:should_use_flipped_dashboard_mapping_for_rollout?).and_return(false)
-      end
-
-      it 'returns standard localized dashboard choices' do
-        expect(helper.localized_dashboard_choices_for_user).to eq(helper.localized_dashboard_choices)
-      end
-    end
-
-    context 'when flipped dashboard mapping is enabled' do
-      before do
-        stub_feature_flags(personal_homepage: user)
-        allow(user).to receive(:should_use_flipped_dashboard_mapping_for_rollout?).and_return(true)
-      end
-
-      it 'returns modified choices with flipped labels' do
-        choices = helper.localized_dashboard_choices_for_user
-
-        expect(choices[:projects]).to eq('Your Contributed Projects')
-        expect(choices[:homepage]).to eq('Personal homepage (default)')
-        expect(choices[:stars]).to eq('Starred Projects') # unchanged
-      end
-
-      it 'returns a frozen hash' do
-        expect(helper.localized_dashboard_choices_for_user).to be_frozen
+        expect(helper.dashboard_choices).to include({ text: "Personal homepage", value: 'homepage' })
       end
     end
   end
@@ -436,21 +369,21 @@ RSpec.describe PreferencesHelper, feature_category: :settings do
       end
     end
 
-    context 'when Ona is enabled' do
+    context 'when Gitpod is enabled' do
       let(:gitpod_enabled) { true }
 
-      it 'includes Ona integration' do
+      it 'includes Gitpod integration' do
         expect(helper.integration_views).to include(
           a_hash_including({ name: 'gitpod', message_url: gitpod_url })
         )
       end
 
-      context 'when Ona url is not set' do
+      context 'when Gitpod url is not set' do
         let(:gitpod_url) { '' }
 
-        it 'includes Ona integration with default url' do
+        it 'includes Gitpod integration with default url' do
           expect(helper.integration_views).to include(
-            a_hash_including({ name: 'gitpod', message_url: 'https://app.ona.com/' })
+            a_hash_including({ name: 'gitpod', message_url: 'https://gitpod.io/' })
           )
         end
       end

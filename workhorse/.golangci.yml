@@ -131,7 +131,6 @@ linters:
             - github.com/jpillora/backoff
             - github.com/sony/gobreaker/v2
             - gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/clients/gopb
-            - github.com/modelcontextprotocol/go-sdk
             - github.com/go-redsync/redsync
             - github.com/go-redsync/redsync/v4/redis/goredis/v9
             # gRPC and Protocol Buffers
@@ -156,6 +155,7 @@ linters:
             # Extended Go libraries
             - golang.org/x/image/draw
             - golang.org/x/image/tiff
+            - golang.org/x/net/context
             - golang.org/x/oauth2/google
             # Additional test and utility libraries
             - github.com/dlclark/regexp2

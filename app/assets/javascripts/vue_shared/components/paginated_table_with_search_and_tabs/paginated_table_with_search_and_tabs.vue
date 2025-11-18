@@ -257,7 +257,7 @@ export default {
       };
 
       updateHistory({
-        url: setUrlParams(params, { url: window.location.href, clearParams: true }),
+        url: setUrlParams(params, window.location.href, true),
         title: document.title,
         replace: true,
       });
@@ -303,7 +303,7 @@ export default {
       />
     </div>
 
-    <h4 class="gl-my-5 gl-block @md/panel:gl-hidden">
+    <h4 class="my-3 gl-block md:gl-hidden">
       <slot name="title"></slot>
     </h4>
 

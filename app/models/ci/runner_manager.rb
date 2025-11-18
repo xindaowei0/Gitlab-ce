@@ -63,7 +63,6 @@ module Ci
     validates :ip_address, length: { maximum: 1024 }
     validates :config, json_schema: { filename: 'ci_runner_config' }
     validates :runtime_features, json_schema: { filename: 'ci_runner_runtime_features' }
-    validates :labels, json_schema: { filename: 'ci_runner_labels' }
 
     validate :no_organization_id, if: :instance_type?
 
@@ -164,7 +163,7 @@ module Ci
       #
       ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
         values = values&.slice(:version, :revision, :platform, :architecture, :ip_address, :config,
-          :executor, :runtime_features, :labels) || {}
+          :executor, :runtime_features) || {}
 
         values.merge!(contacted_at: Time.current, creation_state: :finished)
 
@@ -180,15 +179,6 @@ module Ci
         # We save data without validation, it will always change due to `contacted_at`
         update_columns(values) if persist_cached_data?
       end
-    end
-
-    # While using update_columns may be useful from performance perspective, we still want
-    # the `updated_at` column to be updated. As most updates to the Ci::RunnerManager entity
-    # happen through the `heartbeat` method, when receiving some new/updated details from the
-    # runner side and without this change, `updated_at` may equal to `created_at` even months
-    # later, while the record did get multiple changes in that time.
-    def update_columns(attrs = {})
-      super(attrs.reverse_merge(updated_at: Time.current))
     end
 
     def supports_after_script_on_cancel?

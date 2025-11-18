@@ -76,7 +76,7 @@ Authorization configuration can take one or two minutes to propagate.
 
 To authorize the GitLab project where you keep Kubernetes manifests to access the agent:
 
-1. On the left sidebar, select **Search or go to** and find the project that contains the [agent configuration file](install/_index.md#create-an-agent-configuration-file) (`config.yaml`). If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find the project that contains the [agent configuration file](install/_index.md#create-an-agent-configuration-file) (`config.yaml`).
 1. Edit the `config.yaml` file. Under the `ci_access` keyword, add the `projects` attribute.
 1. For the `id`, add the path to the project.
 
@@ -108,7 +108,7 @@ After making these changes:
 
 To authorize all of the GitLab projects in a group or subgroup to access the agent:
 
-1. On the left sidebar, select **Search or go to** and find the project that contains the [agent configuration file](install/_index.md#create-an-agent-configuration-file) (`config.yaml`). If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find the project that contains the [agent configuration file](install/_index.md#create-an-agent-configuration-file) (`config.yaml`).
 1. Edit the `config.yaml` file. Under the `ci_access` keyword, add the `groups` attribute.
 1. For the `id`, add the path:
 
@@ -156,7 +156,7 @@ To allow agents to be configured to authorize all projects in your GitLab instan
 
 {{< tab title="Using the UI" >}}
 
-1. In the **Admin** area, select **Settings** > **General**, and expand the **GitLab agent for Kubernetes** section.
+1. In the **Admin** area, select **Settings > General**, and expand the **GitLab agent for Kubernetes** section.
 1. Select **Enable instance level authorization**.
 1. Select **Save changes**.
 
@@ -172,7 +172,7 @@ To allow agents to be configured to authorize all projects in your GitLab instan
 
 To authorize the agent to access all of the GitLab projects:
 
-1. On the left sidebar, select **Search or go to** and find the project that contains the [agent configuration file](install/_index.md#create-an-agent-configuration-file) (`config.yaml`). If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find the project that contains the [agent configuration file](install/_index.md#create-an-agent-configuration-file) (`config.yaml`).
 1. Edit the `config.yaml` file. Under the `ci_access` keyword, add the `instance` attribute:
 
    ```yaml
@@ -198,20 +198,10 @@ Use the format `<path/to/agent/project>:<agent-name>`. For example:
 
 ```yaml
 deploy:
-  image: debian:13-slim
-  variables:
-    KUBECTL_VERSION: v1.34
-    DEBIAN_FRONTEND: noninteractive
+  image:
+    name: bitnami/kubectl:latest
+    entrypoint: ['']
   script:
-    # Follows https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/#install-using-native-package-management
-    - apt-get update
-    - apt-get install -y --no-install-recommends apt-transport-https ca-certificates curl gnupg
-    - curl --fail --silent --show-error --location "https://pkgs.k8s.io/core:/stable:/${KUBECTL_VERSION}/deb/Release.key" | gpg --dearmor --output /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-    - chmod 644 /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-    - echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/${KUBECTL_VERSION}/deb/ /" | tee /etc/apt/sources.list.d/kubernetes.list
-    - chmod 644 /etc/apt/sources.list.d/kubernetes.list
-    - apt-get update
-    - apt-get install -y --no-install-recommends kubectl
     - kubectl config get-contexts
     - kubectl config use-context path/to/agent/project:agent-name
     - kubectl get pods
@@ -489,7 +479,7 @@ For example, the following configuration grants access to unprotected branches i
 ci_access:
   project:
     - id: example/my-project # Project of the group below
-      protected_branches_only: false # This configuration supersedes the group configuration
+      protected_branches_only: false # This configuration supercedes the group configuration
       environments:
         - dev
   groups:

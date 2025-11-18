@@ -1,6 +1,6 @@
 ---
 stage: Verify
-group: Runner Core
+group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Services
 ---
@@ -218,7 +218,7 @@ end-to-end-tests:
       alias: firefox
     - name: registry.gitlab.com/organization/private-api:latest
       alias: backend-api
-    - name: postgres:16.10
+    - name: postgres:14.3
       alias: db postgres db
   variables:
     FF_NETWORK_PER_BUILD: 1
@@ -272,11 +272,11 @@ test:
 | Setting       | Required                             | GitLab version | Description |
 | ------------- | ------------------------------------ | -------------- | ----------- |
 | `name`        | yes, when used with any other option | 9.4            | Full name of the image to use. If the full image name includes a registry hostname, use the `alias` option to define a shorter service access name. For more information, see [Accessing the services](#accessing-the-services). |
-| `entrypoint`  | no                                   | 9.4            | Command or script to execute as the container's entrypoint. It's translated to the Docker `--entrypoint` option while creating the container. The syntax is similar to the [Dockerfile `ENTRYPOINT`](https://docs.docker.com/reference/dockerfile/#entrypoint) directive, where each shell token is a separate string in the array. |
-| `command`     | no                                   | 9.4            | Command or script that should be used as the container's command. It's translated to arguments passed to Docker after the image's name. The syntax is similar to the [Dockerfile `CMD`](https://docs.docker.com/reference/dockerfile/#cmd) directive, where each shell token is a separate string in the array. |
+| `entrypoint`  | no                                   | 9.4            | Command or script to execute as the container's entrypoint. It's translated to the Docker `--entrypoint` option while creating the container. The syntax is similar to [`Dockerfile`'s `ENTRYPOINT`](https://docs.docker.com/reference/dockerfile/#entrypoint) directive, where each shell token is a separate string in the array. |
+| `command`     | no                                   | 9.4            | Command or script that should be used as the container's command. It's translated to arguments passed to Docker after the image's name. The syntax is similar to [`Dockerfile`'s `CMD`](https://docs.docker.com/reference/dockerfile/#cmd) directive, where each shell token is a separate string in the array. |
 | `alias`       | no                                   | 9.4            | Additional aliases to access the service from the job's container. Multiple aliases can be separated by spaces or commas. For more information, see [Accessing the services](#accessing-the-services). Using alias as a container name for the Kubernetes executor was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/421131) in GitLab Runner 17.9. For more information, see [Configuring the service containers name with the Kubernetes executor](#using-aliases-as-service-container-names-for-the-kubernetes-executor). |
 | `variables`   | no                                   | 14.5           | Additional environment variables that are passed exclusively to the service. The syntax is the same as [Job Variables](../variables/_index.md). Service variables cannot reference themselves. |
-| `pull_policy` | no                                   | 15.1           | Specify how the runner pulls Docker images when it executes a job. Valid values are `always`, `if-not-present`, and `never`. Default is `always`. For more information, see [`services:pull_policy`](../yaml/_index.md#servicespull_policy). |
+| `pull_policy` | no                                   | 15.1          | Specify how the runner pulls Docker images when it executes a job. Valid values are `always`, `if-not-present`, and `never`. Default is `always`. For more information, see [services:pull_policy](../yaml/_index.md#servicespull_policy). |
 
 ## Starting multiple services from the same image
 
@@ -580,7 +580,7 @@ make runner-bin-host
 EOF
 ```
 
-This example uses the GitLab Runner repository which contains a Makefile, so running `make` executes the target
+Here we use as an example the GitLab Runner repository which contains a Makefile, so running `make` executes the target
 defined in the Makefile. Instead of `make runner-bin-host`, you could run the command which is specific to your project.
 
 Then create a service container:
@@ -592,7 +592,7 @@ docker run -d --name service-redis redis:latest
 The previous command creates a service container named `service-redis` using the latest Redis image. The service
 container runs in the background (`-d`).
 
-Finally, create a build container by executing the `build_script` file you created earlier:
+Finally, create a build container by executing the `build_script` file we created earlier:
 
 ```shell
 docker run --name build -i --link=service-redis:redis golang:latest /bin/bash < build_script

@@ -8,13 +8,13 @@ RSpec.describe Gitlab::GithubImport::Importer::DiffNoteImporter, :aggregate_fail
   let_it_be_with_reload(:project) do
     create(
       :project, :repository, :in_group, :github_import,
-      :import_user_mapping_enabled
+      :import_user_mapping_enabled, :user_mapping_to_personal_namespace_owner_enabled
     )
   end
 
   let_it_be(:user) { create(:user) }
 
-  let(:client) { instance_double(Gitlab::GithubImport::Client, web_endpoint: 'https://github.com') }
+  let(:client) { instance_double(Gitlab::GithubImport::Client) }
   let(:discussion_id) { 'b0fa404393eeebb4e82becb8104f238812bb1fe6' }
   let(:created_at) { Time.new(2017, 1, 1, 12, 00).utc }
   let(:updated_at) { Time.new(2017, 1, 1, 12, 15).utc }
@@ -109,18 +109,6 @@ RSpec.describe Gitlab::GithubImport::Importer::DiffNoteImporter, :aggregate_fail
           expect(note.system).to eq(false)
           expect(note.type).to eq('LegacyDiffNote')
           expect(note.updated_at).to eq(updated_at)
-        end
-
-        context 'when the note body includes @ mentions' do
-          let(:note_body) { "I said to @sam_allen\0 the code should follow @bob's\0 advice. @.ali-ce/group#9?\0" }
-          let(:expected_note_body) { "I said to `@sam_allen` the code should follow `@bob`'s advice. `@.ali-ce/group#9`?" }
-
-          it 'formats the text correctly' do
-            subject.execute
-
-            note = project.notes.diff_notes.take
-            expect(note.note).to eq(expected_note_body)
-          end
         end
 
         context 'when the note has suggestions' do
@@ -252,6 +240,33 @@ RSpec.describe Gitlab::GithubImport::Importer::DiffNoteImporter, :aggregate_fail
               note = project.notes.diff_notes.take
               expect(note.author_id).to eq(user_namespace.owner_id)
             end
+
+            context 'when user_mapping_to_personal_namespace_owner is disabled' do
+              let_it_be(:source_user) { generate_source_user(project, user.id) }
+
+              before_all do
+                project.build_or_assign_import_data(
+                  data: { user_mapping_to_personal_namespace_owner_enabled: false }
+                ).save!
+              end
+
+              it 'pushes placeholder references' do
+                subject.execute
+
+                expect(cached_references).to contain_exactly(
+                  ['DiffNote', instance_of(Integer), 'author_id', source_user.id]
+                )
+              end
+
+              it 'imports the diff note mapped to the placeholder user' do
+                expect { subject.execute }
+                  .to change(DiffNote, :count)
+                  .by(1)
+
+                note = project.notes.diff_notes.take
+                expect(note.author_id).to eq(source_user.mapped_user_id)
+              end
+            end
           end
         end
 
@@ -283,6 +298,33 @@ RSpec.describe Gitlab::GithubImport::Importer::DiffNoteImporter, :aggregate_fail
 
             note = project.notes.diff_notes.take
             expect(note.author_id).to eq(user_namespace.owner_id)
+          end
+
+          context 'when user_mapping_to_personal_namespace_owner is disabled' do
+            let_it_be(:source_user) { generate_source_user(project, user.id) }
+
+            before_all do
+              project.build_or_assign_import_data(
+                data: { user_mapping_to_personal_namespace_owner_enabled: false }
+              ).save!
+            end
+
+            it 'pushes placeholder references' do
+              subject.execute
+
+              expect(cached_references).to contain_exactly(
+                ['LegacyDiffNote', instance_of(Integer), 'author_id', source_user.id]
+              )
+            end
+
+            it 'imports the legacy diff note mapped to the placeholder user' do
+              expect { subject.execute }
+                .to change(LegacyDiffNote, :count)
+                .by(1)
+
+              note = project.notes.diff_notes.take
+              expect(note.author_id).to eq(source_user.mapped_user_id)
+            end
           end
         end
       end

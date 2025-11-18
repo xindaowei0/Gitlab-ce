@@ -12,7 +12,7 @@ title: Pages domains API
 
 {{< /details >}}
 
-Use this API to manage [GitLab Pages domains](../user/project/pages/custom_domains_ssl_tls_certification/_index.md).
+Endpoints for connecting custom domains and TLS certificates in [GitLab Pages](../user/project/pages/_index.md).
 
 The GitLab Pages feature must be enabled to use these endpoints. Find out more about [administering](../administration/pages/_index.md) and [using](../user/project/pages/_index.md) the feature.
 
@@ -27,12 +27,6 @@ Get a list of all Pages domains.
 ```plaintext
 GET /pages/domains
 ```
-
-Supported attributes:
-
-| Attribute | Type           | Required | Description                                       |
-| --------- | -------------- | -------- | ------------------------------------------------- |
-| `domain`  | string         | no       | The domain of the GitLab Pages site to filter on. |
 
 If successful, returns [`200`](rest/troubleshooting.md#status-codes) and the following
 response attributes:
@@ -88,7 +82,7 @@ Supported attributes:
 
 | Attribute | Type           | Required | Description                              |
 | --------- | -------------- | -------- | ---------------------------------------- |
-| `id`      | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`      | integer/string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 
 If successful, returns [`200`](rest/troubleshooting.md#status-codes) and the following
 response attributes:
@@ -110,9 +104,7 @@ response attributes:
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/pages/domains"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/pages/domains"
 ```
 
 Example response:
@@ -156,7 +148,7 @@ Supported attributes:
 
 | Attribute | Type           | Required | Description                              |
 | --------- | -------------- | -------- | ---------------------------------------- |
-| `id`      | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`      | integer/string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `domain`  | string         | yes      | The custom domain indicated by the user  |
 
 If successful, returns [`200`](rest/troubleshooting.md#status-codes) and the following
@@ -179,9 +171,7 @@ response attributes:
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example"
 ```
 
 Example response:
@@ -215,7 +205,7 @@ Supported attributes:
 
 | Attribute          | Type           | Required | Description                              |
 | -------------------| -------------- | -------- | ---------------------------------------- |
-| `id`               | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`               | integer/string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `domain`           | string         | yes      | The custom domain indicated by the user  |
 | `auto_ssl_enabled` | boolean        | no       | Enables [automatic generation](../user/project/pages/custom_domains_ssl_tls_certification/lets_encrypt_integration.md) of SSL certificates issued by Let's Encrypt for custom domains. |
 | `certificate`      | file/string    | no       | The certificate in PEM format with intermediates following in most specific to least specific order.|
@@ -243,23 +233,17 @@ Example requests:
 Create a new Pages domain with a certificate from a `.pem` file:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/pages/domains" \
-  --form "domain=ssl.domain.example" \
-  --form "certificate=@/path/to/cert.pem" \
-  --form "key=@/path/to/key.pem"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form "domain=ssl.domain.example" --form "certificate=@/path/to/cert.pem" \
+     --form "key=@/path/to/key.pem" "https://gitlab.example.com/api/v4/projects/5/pages/domains"
 ```
 
 Create a new Pages domain by using a variable containing the certificate:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/pages/domains" \
-  --form "domain=ssl.domain.example" \
-  --form "certificate=$CERT_PEM" \
-  --form "key=$KEY_PEM"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form "domain=ssl.domain.example" --form "certificate=$CERT_PEM" \
+     --form "key=$KEY_PEM" "https://gitlab.example.com/api/v4/projects/5/pages/domains"
 ```
 
 Create a new Pages domain with an [automatic certificate](../user/project/pages/custom_domains_ssl_tls_certification/lets_encrypt_integration.md#enabling-lets-encrypt-integration-for-your-custom-domain):
@@ -297,7 +281,7 @@ Supported attributes:
 
 | Attribute          | Type           | Required | Description                              |
 | ------------------ | -------------- | -------- | ---------------------------------------- |
-| `id`               | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`               | integer/string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `domain`           | string         | yes      | The custom domain indicated by the user  |
 | `auto_ssl_enabled` | boolean        | no       | Enables [automatic generation](../user/project/pages/custom_domains_ssl_tls_certification/lets_encrypt_integration.md) of SSL certificates issued by Let's Encrypt for custom domains. |
 | `certificate`      | file/string    | no       | The certificate in PEM format with intermediates following in most specific to least specific order.|
@@ -325,21 +309,15 @@ response attributes:
 Add a certificate for a Pages domain from a `.pem` file:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example" \
-  --form "certificate=@/path/to/cert.pem" \
-  --form "key=@/path/to/key.pem"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" --form "certificate=@/path/to/cert.pem" \
+     --form "key=@/path/to/key.pem" "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example"
 ```
 
 Add a certificate for a Pages domain by using a variable containing the certificate:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example" \
-  --form "certificate=$CERT_PEM" \
-  --form "key=$KEY_PEM"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" --form "certificate=$CERT_PEM" \
+     --form "key=$KEY_PEM" "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example"
 ```
 
 Example response:
@@ -361,10 +339,8 @@ Example response:
 ### Enabling Let's Encrypt integration for Pages custom domains
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example" \
-  --form "auto_ssl_enabled=true"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form "auto_ssl_enabled=true" "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example"
 ```
 
 Example response:
@@ -382,11 +358,8 @@ Example response:
 To remove the SSL certificate attached to the Pages domain, run:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example" \
-  --form "certificate=" \
-  --form "key="
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" --form "certificate=" \
+     --form "key=" "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example"
 ```
 
 Example response:
@@ -418,7 +391,7 @@ Supported attributes:
 
 | Attribute          | Type           | Required | Description                              |
 | ------------------ | -------------- | -------- | ---------------------------------------- |
-| `id` | integer or string | yes | The ID or URL-encoded path of the project |
+| `id` | integer/string | yes | The ID or URL-encoded path of the project |
 | `domain` | string | yes | The custom domain to verify |
 
 If successful, returns [`200`](rest/troubleshooting.md#status-codes) and the following
@@ -441,9 +414,8 @@ response attributes:
 Example request:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example/verify"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example/verify"
 ```
 
 Example response:
@@ -471,7 +443,7 @@ Supported attributes:
 
 | Attribute | Type           | Required | Description                              |
 | --------- | -------------- | -------- | ---------------------------------------- |
-| `id`      | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`      | integer/string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `domain`  | string         | yes      | The custom domain indicated by the user  |
 
 If successful, a `204 No Content` HTTP response with an empty body is expected.
@@ -479,7 +451,5 @@ If successful, a `204 No Content` HTTP response with an empty body is expected.
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/pages/domains/ssl.domain.example"
 ```

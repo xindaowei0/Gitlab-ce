@@ -12,10 +12,6 @@ class Projects::LabelsController < Projects::ApplicationController
     :set_priorities]
   before_action :authorize_admin_group_labels!, only: [:promote]
 
-  before_action only: [:index] do
-    push_frontend_feature_flag(:labels_archive, project)
-  end
-
   respond_to :js, :html
 
   feature_category :team_planning
@@ -24,12 +20,7 @@ class Projects::LabelsController < Projects::ApplicationController
   def index
     respond_to do |format|
       format.html do
-        @prioritized_labels = if Feature.enabled?(:labels_archive, :instance) && params[:archived] == 'true'
-                                Label.none
-                              else
-                                @available_labels.prioritized(@project)
-                              end
-
+        @prioritized_labels = @available_labels.prioritized(@project)
         @labels = @available_labels.unprioritized(@project).page(params[:page])
         # preload group, project, and subscription data
         Preloaders::LabelsPreloader.new(@prioritized_labels, current_user, @project).preload_all
@@ -133,13 +124,12 @@ class Projects::LabelsController < Projects::ApplicationController
       return render_404 unless promote_service.execute(@label)
 
       flash[:notice] = flash_notice_for(@label, @project.group)
-      page = params[:page]
       respond_to do |format|
         format.html do
-          redirect_to(project_labels_path(@project, page: page), status: :see_other)
+          redirect_to(project_labels_path(@project), status: :see_other)
         end
         format.json do
-          render json: { url: project_labels_path(@project, page: page) }
+          render json: { url: project_labels_path(@project) }
         end
       end
     rescue ActiveRecord::RecordInvalid => e
@@ -181,17 +171,13 @@ class Projects::LabelsController < Projects::ApplicationController
   end
 
   def find_labels
-    archived_param = if Feature.enabled?(:labels_archive, :instance)
-                       params[:archived].nil? ? false : params[:archived]
-                     end
-
     @available_labels ||= LabelsFinder.new(
       current_user,
       project_id: @project.id,
       include_ancestor_groups: true,
       search: params[:search],
       subscribed: params[:subscribed],
-      archived: archived_param,
+      archived: params[:archived],
       sort: sort
     ).execute
   end

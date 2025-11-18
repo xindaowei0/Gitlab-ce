@@ -26,8 +26,7 @@ RSpec.describe 'Projects > Members > Manage members', :js, feature_category: :gr
     sign_in(current_user)
   end
 
-  it 'show members from project and group', :aggregate_failures,
-    quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/560627' do
+  it 'show members from project and group', :aggregate_failures do
     visit_members_page
 
     expect(first_row).to have_content(group_owner.name)
@@ -36,8 +35,7 @@ RSpec.describe 'Projects > Members > Manage members', :js, feature_category: :gr
     expect(all_rows[3]).to have_content(project_developer.name)
   end
 
-  it 'show user once if member of both group and project', :aggregate_failures,
-    quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/560628' do
+  it 'show user once if member of both group and project', :aggregate_failures do
     group.add_reporter(project_maintainer)
 
     visit_members_page
@@ -121,7 +119,7 @@ RSpec.describe 'Projects > Members > Manage members', :js, feature_category: :gr
           page.within role_dropdown_selector do
             wait_for_requests
             toggle_listbox
-            expect_listbox_items(%w[Guest Reporter Developer Maintainer])
+            expect_listbox_items(%w[Guest Planner Reporter Developer Maintainer])
           end
         end
       end

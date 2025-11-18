@@ -36,13 +36,16 @@ import { NEXT, PREV } from '~/vue_shared/components/pagination/constants';
 import PackageFiles from '~/packages_and_registries/package_registry/components/details/package_files.vue';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement } from '~/lib/utils/common_utils';
 import getPackageFiles from '~/packages_and_registries/package_registry/graphql/queries/get_package_files.query.graphql';
 import destroyPackageFilesMutation from '~/packages_and_registries/package_registry/graphql/mutations/destroy_package_files.mutation.graphql';
 
 Vue.use(VueApollo);
 jest.mock('~/alert');
-jest.mock('~/lib/utils/scroll_utils');
+jest.mock('~/lib/utils/common_utils', () => ({
+  ...jest.requireActual('~/lib/utils/common_utils'),
+  scrollToElement: jest.fn(),
+}));
 
 describe('Package Files', () => {
   let wrapper;
@@ -65,7 +68,7 @@ describe('Package Files', () => {
   const findFirstToggleDetailsButton = () => findFirstRow().findByTestId('toggle-details-button');
   const findFirstRowShaComponent = (id) => wrapper.findByTestId(id);
   const findCheckAllCheckbox = () => wrapper.findByTestId('package-files-checkbox-all');
-  const findAllRowCheckboxes = () => wrapper.find('tbody').findAllComponents(GlFormCheckbox);
+  const findAllRowCheckboxes = () => wrapper.findAllByTestId('package-files-checkbox');
 
   const files = packageFilesMock();
   const [file] = files;
@@ -308,15 +311,14 @@ describe('Package Files', () => {
 
         const first = findAllRowCheckboxes().at(0);
 
-        await first.find('input').setChecked(true);
+        await first.setChecked(true);
 
         expect(findDeleteSelectedButton().props('disabled')).toBe(false);
       });
 
       describe('select all checkbox', () => {
         it('will toggle between selecting all and deselecting all files', async () => {
-          const getChecked = () =>
-            findAllRowCheckboxes().filter((x) => x.props('checked') === true);
+          const getChecked = () => findAllRowCheckboxes().filter((x) => x.element.checked === true);
 
           createComponent({ resolver: jest.fn().mockResolvedValue(packageFilesQuery()) });
           await waitForPromises();
@@ -368,7 +370,7 @@ describe('Package Files', () => {
 
         const first = findAllRowCheckboxes().at(0);
 
-        await first.find('input').setChecked(true);
+        await first.setChecked(true);
 
         await findDeleteSelectedButton().trigger('click');
 
@@ -414,7 +416,7 @@ describe('Package Files', () => {
             await waitForPromises();
             const first = findAllRowCheckboxes().at(0);
 
-            await first.find('input').setChecked(true);
+            await first.setChecked(true);
 
             await findDeleteSelectedButton().trigger('click');
 
@@ -474,7 +476,7 @@ describe('Package Files', () => {
             await waitForPromises();
             const first = findAllRowCheckboxes().at(0);
 
-            await first.find('input').setChecked(true);
+            await first.setChecked(true);
 
             await findDeleteSelectedButton().trigger('click');
 
@@ -600,7 +602,7 @@ describe('Package Files', () => {
     const doDeleteFile = async () => {
       const first = findAllRowCheckboxes().at(0);
 
-      await first.find('input').setChecked(true);
+      await first.setChecked(true);
 
       await findDeleteSelectedButton().trigger('click');
 
