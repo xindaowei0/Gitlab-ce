@@ -66,3 +66,45 @@ export const updateUntrackedRefsCache =
       }),
     );
   };
+
+export const trackRefsOptimisticResponse = (refs) => ({
+  __typename: 'Mutation',
+  securityTrackedRefsTrack: {
+    __typename: 'SecurityTrackedRefsTrackPayload',
+    trackedRefs: refs.map((ref) => ({
+      __typename: 'LocalTrackedRef',
+      id: `gid://gitlab/TrackedRef/${ref.refType.toLowerCase()}-${ref.name}`,
+      name: ref.name,
+      refType: ref.refType,
+      isDefault: false,
+      isProtected: ref.isProtected || false,
+      commit: ref.commit
+        ? {
+            __typename: 'LocalTrackedCommit',
+            ...ref.commit,
+          }
+        : null,
+      vulnerabilitiesCount: 0,
+    })),
+    errors: [],
+  },
+});
+
+export const updateTrackedRefsCache =
+  ({ query, variables }) =>
+  (cache, { data }) => {
+    const {
+      securityTrackedRefsTrack: { trackedRefs },
+    } = data;
+
+    cache.updateQuery({ query, variables }, (sourceData) =>
+      produce(sourceData, (draftData) => {
+        if (sourceData.project?.securityTrackedRefs) {
+          const connection = draftData.project.securityTrackedRefs;
+
+          connection.nodes = [...connection.nodes, ...trackedRefs];
+          connection.count += trackedRefs.length;
+        }
+      }),
+    );
+  };

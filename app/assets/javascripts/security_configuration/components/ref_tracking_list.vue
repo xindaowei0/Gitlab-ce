@@ -11,6 +11,7 @@ import { s__ } from '~/locale';
 import { untrackRefsOptimisticResponse, updateUntrackedRefsCache } from '../graphql/cache_utils';
 import securityTrackedRefs from '../graphql/security_tracked_refs.query.graphql';
 import untrackSecurityTrackedRefsMutation from '../graphql/untrack_security_tracked_refs.mutation.graphql';
+import trackSecurityTrackedRefsMutation from '../graphql/track_security_tracked_refs.mutation.graphql';
 import RefTrackingListItem from './ref_tracking_list_item.vue';
 import RefUntrackingConfirmation from './ref_untracking_confirmation.vue';
 import RefTrackingSelection from './ref_tracking_selection.vue';
@@ -70,6 +71,8 @@ export default {
       refToUntrack: null,
       hasFetchError: false,
       hasUntrackError: false,
+      hasTrackError: false,
+      isTrackingRefs: false,
       totalCount: null,
       pageCursor: {
         after: null,
@@ -81,7 +84,7 @@ export default {
   },
   computed: {
     isLoading() {
-      return this.$apollo.queries.trackedRefs.loading;
+      return this.$apollo.queries.trackedRefs.loading || this.isTrackingRefs;
     },
     hasPreviousPage() {
       return Boolean(this.pageInfo.hasPreviousPage);
@@ -92,8 +95,52 @@ export default {
     showPagination() {
       return this.hasPreviousPage || this.hasNextPage;
     },
+    hasReachedMaxTrackedRefsLimit() {
+      return this.isLoading || this.totalCount >= this.$options.MAX_TRACKED_REFS;
+    },
   },
   methods: {
+    async trackRefs(selectedRefs) {
+      this.showTrackingModal = false;
+      this.isTrackingRefs = true;
+
+      try {
+        const refs = selectedRefs.map((ref) => ({
+          name: ref.name,
+          refType: ref.refType,
+          isProtected: ref.isProtected,
+          commit: ref.commit,
+        }));
+
+        const { data } = await this.$apollo.mutate({
+          mutation: trackSecurityTrackedRefsMutation,
+          variables: {
+            input: {
+              projectPath: this.projectFullPath,
+              refs,
+            },
+          },
+          refetchQueries: [
+            {
+              query: securityTrackedRefs,
+              variables: { fullPath: this.projectFullPath },
+            },
+          ],
+          awaitRefetchQueries: true,
+        });
+
+        if (data.securityTrackedRefsTrack.errors?.length) {
+          throw new Error();
+        }
+      } catch {
+        this.hasTrackError = true;
+        this.errorMessage = s__(
+          'SecurityTrackedRefs|Could not track refs. Please refresh the page, or try again later.',
+        );
+      } finally {
+        this.isTrackingRefs = false;
+      }
+    },
     async untrackRef({ refId, archiveVulnerabilities }) {
       try {
         const { data } = await this.$apollo.mutate({
@@ -155,17 +202,24 @@ export default {
             >{{ totalCount === null ? '-' : totalCount }}/{{ $options.MAX_TRACKED_REFS }}</gl-badge
           >
         </div>
-        <gl-button variant="confirm" size="small" @click="showTrackingModal = true">{{
-          s__('SecurityTrackedRefs|Track new ref(s)')
-        }}</gl-button>
+        <gl-button
+          variant="confirm"
+          size="small"
+          :disabled="hasReachedMaxTrackedRefsLimit"
+          @click="showTrackingModal = true"
+          >{{ s__('SecurityTrackedRefs|Track new ref(s)') }}</gl-button
+        >
       </div>
     </template>
 
     <gl-alert
-      v-if="hasFetchError || hasUntrackError"
+      v-if="hasFetchError || hasUntrackError || hasTrackError"
       variant="danger"
-      :dismissible="hasUntrackError"
-      @dismiss="hasUntrackError = false"
+      :dismissible="hasUntrackError || hasTrackError"
+      @dismiss="
+        hasUntrackError = false;
+        hasTrackError = false;
+      "
     >
       {{ errorMessage }}
     </gl-alert>
@@ -191,11 +245,6 @@ export default {
         @untrack="openUntrackConfirmation"
       />
     </ul>
-    <ref-untracking-confirmation
-      :ref-to-untrack="refToUntrack"
-      @confirm="untrackRef"
-      @cancel="closeUntrackConfirmation"
-    />
 
     <template v-if="showPagination" #footer>
       <gl-keyset-pagination
@@ -210,10 +259,17 @@ export default {
       />
     </template>
 
+    <ref-untracking-confirmation
+      :ref-to-untrack="refToUntrack"
+      @confirm="untrackRef"
+      @cancel="closeUntrackConfirmation"
+    />
+
     <ref-tracking-selection
       v-if="showTrackingModal"
       :tracked-refs="trackedRefs"
       :max-tracked-refs="$options.MAX_TRACKED_REFS"
+      @select="trackRefs"
       @cancel="showTrackingModal = false"
     />
   </gl-card>

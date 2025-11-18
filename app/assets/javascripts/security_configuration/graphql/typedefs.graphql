@@ -2,6 +2,13 @@ extend type Project {
   securityTrackedRefs(after: String, before: String): LocalTrackedRefConnection
 }
 
+type LocalPageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
 type LocalTrackedRefConnection {
   nodes: [LocalTrackedRef!]!
   pageInfo: LocalPageInfo!
@@ -34,5 +41,30 @@ input SecurityTrackedRefsUntrackInput {
 
 type SecurityTrackedRefsUntrackPayload {
   untrackedRefIds: [ID!]!
+  errors: [String]!
+}
+
+input LocalTrackedCommitInput {
+  sha: String
+  shortId: String
+  title: String
+  authoredDate: String
+  webPath: String
+}
+
+input LocalTrackedRefInput {
+  name: String!
+  refType: String!
+  isProtected: Boolean
+  commit: LocalTrackedCommitInput
+}
+
+input SecurityTrackedRefsTrackInput {
+  projectPath: ID!
+  refs: [LocalTrackedRefInput!]!
+}
+
+type SecurityTrackedRefsTrackPayload {
+  trackedRefs: [LocalTrackedRef!]!
   errors: [String]!
 }
