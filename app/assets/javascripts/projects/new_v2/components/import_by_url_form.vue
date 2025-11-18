@@ -10,11 +10,12 @@ import {
 } from '@gitlab/ui';
 import axios from '~/lib/utils/axios_utils';
 import csrf from '~/lib/utils/csrf';
-import { visitUrl, isReasonableGitUrl } from '~/lib/utils/url_utility';
+import { visitUrl } from '~/lib/utils/url_utility';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { s__, sprintf } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import MultiStepFormTemplate from '~/vue_shared/components/multi_step_form_template.vue';
+import { isReasonableURL } from '../utils';
 import SharedProjectCreationFields from './shared_project_creation_fields.vue';
 
 export default {
@@ -72,7 +73,7 @@ export default {
   },
   methods: {
     async checkConnection() {
-      this.isRepositoryUrlValid = isReasonableGitUrl(this.repositoryUrl);
+      this.isRepositoryUrlValid = isReasonableURL(this.repositoryUrl);
       if (!this.isRepositoryUrlValid) return;
 
       this.isCheckingConnection = true;

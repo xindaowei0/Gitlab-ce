@@ -8,7 +8,7 @@ title: Hardening - General Concepts
 General hardening guidelines are outlined in the [main hardening documentation](hardening.md).
 
 The following documentation summarises some of the underlying philosophies for GitLab instance hardening.
-In many cases they can actually apply to all computer systems.
+While we reference GitLab, in many cases they can actually apply to all computer systems.
 
 ## Layered security
 

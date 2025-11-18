@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Connect and use GitLab Duo in JetBrains IDEs.
@@ -151,7 +151,7 @@ Gather this information from affected users, and provide it in your bug report:
 1. Describe how other GitLab Duo features are affected:
    - Is GitLab Quick Chat functional?
    - Is Code Suggestions working?
-   - Does GitLab Duo Chat in the Web IDE return responses?
+   - Does Web IDE Duo Chat return responses?
 1. Perform extension isolation testing. Try disabling (or uninstalling) all other extensions to determine
    if another extension is causing the issue. This helps determine if the problem is with our extension,
    or from an external source.

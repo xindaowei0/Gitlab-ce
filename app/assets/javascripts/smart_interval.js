@@ -143,9 +143,15 @@ export default class SmartInterval {
 
   triggerCallback() {
     this.isLoading = true;
-    return Promise.resolve(this.cfg.callback()).finally(() => {
-      this.isLoading = false;
-    });
+    this.cfg
+      .callback()
+      .then(() => {
+        this.isLoading = false;
+      })
+      .catch((err) => {
+        this.isLoading = false;
+        throw err;
+      });
   }
 
   onWindowVisibilityChange(e) {
