@@ -981,6 +981,10 @@ class Repository
     raw.delete_refs(...)
   end
 
+  def merge_to_ref(user, **kwargs)
+    raw.merge_to_ref(user, **kwargs.merge(sign: sign_commits?))
+  end
+
   def ff_merge(user, source, target_branch, target_sha: nil, merge_request: nil)
     their_commit_id = commit(source)&.id
     raise 'Invalid merge source' if their_commit_id.nil?
