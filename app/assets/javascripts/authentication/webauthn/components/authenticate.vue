@@ -62,9 +62,7 @@ export default {
   },
   computed: {
     showFooter() {
-      return (
-        Boolean(this.errorMessage) && Boolean(this.sendEmailOtpPath) && !this.showEmailVerification
-      );
+      return this.errorMessage && Boolean(this.sendEmailOtpPath) && !this.showEmailVerification;
     },
   },
   mounted() {
