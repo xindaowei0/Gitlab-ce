@@ -44,7 +44,7 @@ CVE data, and reachability analysis to provide contextual security guidance.
 Prerequisites:
 
 - You must be working in a GitLab project with security scanning enabled.
-- Foundational agents must be [turned on](_index.md#turn-foundational-agents-on-or-off).
+- Foundational agents must be [turned on](../foundational_agents#controlling-foundational-agents-availability).
 
 1. On the left sidebar, select **Search or go to** and find your project.
 
@@ -57,7 +57,8 @@ Prerequisites:
 
    {{< tab title="New navigation" >}}
 
-   On the GitLab Duo sidebar, select either **New GitLab Duo Chat** ({{< icon name="pencil-square" >}}) or **Current GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
+   On the GitLab Duo sidebar, select either **Current GitLab Duo Chat** ({{< icon name="comment" >}})
+   or **New GitLab Duo Chat** ({{< icon name="plus" >}}).
 
    A Chat conversation opens in the GitLab Duo sidebar on the right side of your screen.
 

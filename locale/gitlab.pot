@@ -4409,9 +4409,6 @@ msgstr ""
 msgid "Add new application"
 msgstr ""
 
-msgid "Add new chat"
-msgstr ""
-
 msgid "Add new comment template"
 msgstr ""
 
@@ -4446,24 +4443,6 @@ msgid "Add or remove previously merged commits"
 msgstr ""
 
 msgid "Add or subtract spent time"
-msgstr ""
-
-msgid "Add passkey|Add a name to help you identify the passkey later"
-msgstr ""
-
-msgid "Add passkey|Add passkey"
-msgstr ""
-
-msgid "Add passkey|Follow the instructions on your browser to add a passkey. %{link_start}Learn more about passkeys%{link_end}."
-msgstr ""
-
-msgid "Add passkey|Passkeys only works with HTTPS-enabled websites. Contact your administrator for more details."
-msgstr ""
-
-msgid "Add passkey|Verify your password to add the passkey"
-msgstr ""
-
-msgid "Add passkey|Your browser doesn't support passkeys."
 msgstr ""
 
 msgid "Add people"
@@ -20458,9 +20437,6 @@ msgstr ""
 msgid "Created a branch and a merge request to resolve this issue."
 msgstr ""
 
-msgid "Created and maintained by GitLab"
-msgstr ""
-
 msgid "Created at"
 msgstr ""
 
@@ -21879,9 +21855,6 @@ msgstr ""
 msgid "DastProfiles|Set to a comma-separated list of request header names and values. The following headers are not supported: `content-length`, `cookie2`, `keep-alive`, `hosts`, `trailer`, `transfer-encoding`, and all headers with a `proxy-` prefix."
 msgstr ""
 
-msgid "DastProfiles|Set to change the user-agent string sent by the browser. The default user-agent is Google Chrome on Linux."
-msgstr ""
-
 msgid "DastProfiles|Set to log protocol messages between DAST and the Chromium browser."
 msgstr ""
 
@@ -22194,9 +22167,6 @@ msgid "Data refresh"
 msgstr ""
 
 msgid "Data type"
-msgstr ""
-
-msgid "Data updated"
 msgstr ""
 
 msgid "DataExplorer|// TYPE YOUR QUERY HERE"
@@ -55282,6 +55252,9 @@ msgstr ""
 msgid "Reports|Test summary results are being parsed"
 msgstr ""
 
+msgid "Reports|Tool"
+msgstr ""
+
 msgid "Reports|View partial report"
 msgstr ""
 
@@ -62104,9 +62077,6 @@ msgstr ""
 msgid "SecurityReports|security scanning prerequisites"
 msgstr ""
 
-msgid "SecurityTrackedRefs|%{selectedRefsCount} refs selected of %{availableSpots} spots available"
-msgstr ""
-
 msgid "SecurityTrackedRefs|Archive associated vulnerabilities"
 msgstr ""
 
@@ -62136,9 +62106,6 @@ msgstr ""
 msgid "SecurityTrackedRefs|No refs available"
 msgstr ""
 
-msgid "SecurityTrackedRefs|Remove %{refName}"
-msgstr ""
-
 msgid "SecurityTrackedRefs|Remove ref tracking"
 msgstr ""
 
@@ -62164,9 +62131,6 @@ msgid "SecurityTrackedRefs|Track new ref(s)"
 msgstr ""
 
 msgid "SecurityTrackedRefs|Track ref(s)"
-msgstr ""
-
-msgid "SecurityTrackedRefs|You can remove tracked refs in the Configuration page."
 msgstr ""
 
 msgid "SecurityTrackedRefs|branch"
@@ -71158,9 +71122,6 @@ msgstr ""
 msgid "UsageBilling|Unlock more discounts for your GitLab usage. Pool GitLab Credits across your namespace for flexibility and predictable monthly costs. %{linkStart}GitLab Credit pricing%{linkEnd}."
 msgstr ""
 
-msgid "UsageBilling|Usage Billing is disabled"
-msgstr ""
-
 msgid "UsageBilling|Usage period:"
 msgstr ""
 
@@ -74061,6 +74022,9 @@ msgid "Vulnerability|Detection method"
 msgstr ""
 
 msgid "Vulnerability|Dismiss False Positive Flag"
+msgstr ""
+
+msgid "Vulnerability|Dismiss as False Positive"
 msgstr ""
 
 msgid "Vulnerability|Dismiss false positive flag for this vulnerability?"
@@ -80371,9 +80335,6 @@ msgid "must belong to the same compliance requirement."
 msgstr ""
 
 msgid "must belong to the same namespace."
-msgstr ""
-
-msgid "must belong to the same project as the vulnerability"
 msgstr ""
 
 msgid "must belong to the specified namespace"
