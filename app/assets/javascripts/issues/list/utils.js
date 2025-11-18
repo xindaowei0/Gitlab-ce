@@ -256,7 +256,7 @@ export const getSortOptions = ({
     });
   }
 
-  if (hasStatusFeature) {
+  if (hasStatusFeature && gon.features?.workItemStatusMvc2) {
     sortOptions.push({
       id: sortOptions.length + 1,
       title: __('Status'),

@@ -22,7 +22,7 @@ title: Protected packages API
 
 {{< /history >}}
 
-Use this API to manage [protection rules for packages](../user/packages/package_registry/package_protection_rules.md).
+This API manages the protection rules for packages.
 
 ## List package protection rules
 

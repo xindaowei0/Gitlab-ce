@@ -127,11 +127,11 @@ describe('Board card', () => {
     });
   });
 
-  describe('when issuable title is clicked in BoardCardInner to show drawer', () => {
+  describe('when issuable title is clicked in BoardCardInner and issuesListDrawer feature is enabled', () => {
     it('calls mockSetSelectedBoardItemsResolver', async () => {
-      mountComponent();
+      mountComponent({ provide: { glFeatures: { issuesListDrawer: true } } });
 
-      await findBoardCardButton().trigger('click');
+      await wrapper.findByTestId('board-card-title-link').trigger('click');
 
       await waitForPromises();
 
