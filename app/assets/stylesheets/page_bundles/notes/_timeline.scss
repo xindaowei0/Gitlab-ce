@@ -6,7 +6,7 @@
   list-style: none;
 
   &::before {
-    @include notes-media('sm') {
+    @include notes-media('max', map.get($grid-breakpoints, sm)) {
       background: none;
     }
   }
@@ -70,10 +70,7 @@
 .discussion .timeline-entry {
   margin: 0;
   border-right: 0;
-  @apply gl-rounded-t-lg;
-  @apply gl-rounded-r-lg;
-  @apply gl-rounded-l-none;
-  @apply gl-rounded-b-none;
+  @apply gl-rounded-t-lg gl-rounded-r-lg gl-rounded-l-none gl-rounded-b-none;
 }
 
 .issuable-discussion:not(.incident-timeline-events),
@@ -87,7 +84,7 @@
     @apply gl-bg-strong;
   }
 
-  .timeline-entry:not(.timeline-entry .timeline-entry):last-child::before {
+  .timeline-entry:not(.draft-note):last-child::before {
     @apply gl-bg-default;
 
     .modal-body, .work-item-drawer & {

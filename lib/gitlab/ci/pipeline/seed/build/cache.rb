@@ -62,14 +62,7 @@ module Gitlab
             end
 
             def hash_of_file_contents
-              expanded_paths = expand_file_patterns(files)
-              return unless expanded_paths.any?
-
-              blob_references = expanded_paths.map { |path| [@pipeline.sha, path] }
-              content_hashes = @pipeline.project.repository
-                .blobs_at(blob_references, blob_size_limit: 0)
-                .map(&:id)
-
+              content_hashes = files.map { |path| git_content_hash_for_path(path) }
               digest_from_hashes(content_hashes)
             end
 
@@ -91,15 +84,8 @@ module Gitlab
               @key[:files_commits].to_a.select(&:present?).uniq
             end
 
-            def expand_file_patterns(patterns)
-              @expanded_patterns ||= {}
-              @expanded_patterns[patterns] ||= patterns.flat_map do |pattern|
-                if pattern.include?('*')
-                  @pipeline.project.repository.search_files_by_wildcard_path(pattern, @pipeline.sha)
-                else
-                  pattern
-                end
-              end.compact.uniq
+            def git_content_hash_for_path(path)
+              @pipeline.project.repository.git_content_hash_for_path(@pipeline.sha, path)
             end
 
             def last_commit_id_for_path(path)

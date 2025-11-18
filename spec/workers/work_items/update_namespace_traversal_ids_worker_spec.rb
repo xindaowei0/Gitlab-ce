@@ -11,7 +11,7 @@ RSpec.describe WorkItems::UpdateNamespaceTraversalIdsWorker, feature_category: :
   let(:update_traversal_id_service) { WorkItems::UpdateNamespaceTraversalIdsService }
 
   it 'has a concurrency limit' do
-    expect(described_class.get_concurrency_limit).to eq(200)
+    expect(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.limit_for(worker: described_class)).to eq(200)
   end
 
   describe '#perform' do
@@ -45,6 +45,18 @@ RSpec.describe WorkItems::UpdateNamespaceTraversalIdsWorker, feature_category: :
         )
 
         worker.perform(namespace_id)
+      end
+    end
+
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(update_work_item_traversal_ids_on_transfer: false)
+      end
+
+      it 'does not call the service layer logic' do
+        perform
+
+        expect(update_traversal_id_service).not_to have_received(:execute)
       end
     end
 

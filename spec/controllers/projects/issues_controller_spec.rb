@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
-require 'labkit/rspec/matchers'
 
 RSpec.describe Projects::IssuesController, :request_store, feature_category: :team_planning do
   include ProjectForksHelper
@@ -14,7 +13,6 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
   let(:spam_action_response_fields) { { 'stub_spam_action_response_fields' => true } }
 
   before do
-    stub_feature_flags(work_item_view_for_issues: false)
     # We need the spam_params object to be present in the request context
     Gitlab::RequestContext.start_request_context(request: request)
   end
@@ -42,7 +40,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
         it 'redirects to work items index page' do
           get :index, params: { namespace_id: project.namespace, project_id: project }
 
-          expect(response).to redirect_to(project_work_items_path(project))
+          expect(response).to redirect_to(project_work_items_path(project, 'type[]' => 'issue'))
         end
 
         context 'when work_item_planning_view: false' do
@@ -94,7 +92,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       it 'redirects to work items index page' do
         get :index, params: { namespace_id: project.namespace, project_id: project }
 
-        expect(response).to redirect_to(project_work_items_path(project))
+        expect(response).to redirect_to(project_work_items_path(project, 'type[]' => 'issue'))
       end
 
       context 'when work_item_planning_view: false' do
@@ -201,32 +199,10 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
     end
 
     context 'when issue is not a task and work items feature flag is enabled' do
-      before do
-        stub_feature_flags(work_item_view_for_issues: true)
-      end
+      it 'does not redirect to work items route' do
+        get :show, params: { namespace_id: project.namespace, project_id: project, id: issue.iid }
 
-      context 'when work_item_planning_view is enabled' do
-        before do
-          stub_feature_flags(work_item_planning_view: true)
-        end
-
-        it 'redirects to work items route' do
-          get :show, params: { namespace_id: project.namespace, project_id: project, id: issue.iid }
-
-          expect(response).to redirect_to project_work_item_path(project, issue.iid)
-        end
-      end
-
-      context 'when work_item_planning_view is disabled' do
-        before do
-          stub_feature_flags(work_item_planning_view: false)
-        end
-
-        it 'does not redirect to work items route' do
-          get :show, params: { namespace_id: project.namespace, project_id: project, id: issue.iid }
-
-          expect(response).to render_template(:show)
-        end
+        expect(response).to render_template(:show)
       end
     end
 
@@ -1656,10 +1632,6 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       end
     end
 
-    it 'starts covered experience for create_merge_request' do
-      expect { create_merge_request }.to start_user_experience(:create_merge_request)
-    end
-
     def create_merge_request
       post(
         :create_merge_request,
@@ -1785,7 +1757,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
 
   describe 'GET service_desk' do
     let_it_be(:project) { create(:project_empty_repo, :public) }
-    let_it_be(:support_bot) { create(:support_bot) }
+    let_it_be(:support_bot) { Users::Internal.support_bot }
     let_it_be(:other_user) { create(:user) }
     let_it_be(:service_desk_issue_1) { create(:issue, project: project, author: support_bot) }
     let_it_be(:service_desk_issue_2) { create(:issue, project: project, author: support_bot, assignees: [other_user]) }

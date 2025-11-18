@@ -12,6 +12,7 @@ import {
 } from '@gitlab/ui';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
+import { createAlert } from '~/alert';
 import { clearDraft } from '~/lib/utils/autosave';
 import { isMetaEnterKeyPair, parseBoolean } from '~/lib/utils/common_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
@@ -217,23 +218,11 @@ export default {
       required: false,
       default: '',
     },
-    isEpicsList: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    fromGlobalMenu: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
       isTitleValid: true,
-      isConfidential:
-        Boolean(getParameterByName('vulnerability_id')) ||
-        parseBoolean(getParameterByName('issue[confidential]')),
+      isConfidential: parseBoolean(getParameterByName('issue[confidential]')),
       isRelatedToItem: true,
       localTitle: this.title || '',
       error: null,
@@ -339,7 +328,7 @@ export default {
           const defaultSelectedWorkItemType =
             this.findWorkItemType(WORK_ITEM_TYPE_NAME_ISSUE) || this.workItemTypes?.at(0);
           this.selectedWorkItemTypeId = defaultSelectedWorkItemType?.id;
-          this.$emit('changeType', defaultSelectedWorkItemType?.name);
+          this.$emit('changeType', defaultSelectedWorkItemType);
         }
       },
       error() {
@@ -619,13 +608,13 @@ export default {
       return findWidget(WIDGET_TYPE_CUSTOM_FIELDS, this.workItem)?.customFieldValues ?? null;
     },
     inputNamespacePath() {
-      if (this.shouldShowNamespaceSelector) {
+      if (this.workItemPlanningViewEnabled) {
         return this.selectedNamespacePath;
       }
       return this.selectedProjectFullPath;
     },
     showItemTypeSelect() {
-      if (this.shouldShowNamespaceSelector) {
+      if (this.workItemPlanningViewEnabled) {
         return true;
       }
       return this.showWorkItemTypeSelect || this.alwaysShowWorkItemTypeSelect;
@@ -636,19 +625,9 @@ export default {
         : '-gl-mx-3 -gl-mb-10 gl-px-3 gl-bg-default gl-py-4';
     },
     selectedProjectGroupPath() {
-      // Eventually, we should be able to select both groups and projects from a single interface in consolidated list.
-      if (this.selectedProjectFullPath && this.selectedProjectFullPath.indexOf('/') === -1) {
-        return this.selectedProjectFullPath;
-      }
       return this.selectedProjectFullPath
-        ? this.selectedProjectFullPath.substring(0, this.selectedProjectFullPath.lastIndexOf('/'))
+        ? this.selectedProjectFullPath.split('/')[0]
         : this.groupPath;
-    },
-    shouldShowNamespaceSelector() {
-      if (this.workItemPlanningViewEnabled) {
-        return this.fromGlobalMenu || (this.isGroup && !this.isEpicsList);
-      }
-      return false;
     },
   },
   watch: {
@@ -945,8 +924,14 @@ export default {
           },
         });
 
+        // We can get user-facing errors here. Show them in page alert
+        // because if we're in a modal the modal closes after submission.
         if (data.workItemCreate.errors.length) {
-          throw new Error(data.workItemCreate.errors);
+          createAlert({
+            message: data.workItemCreate.errors.join(' '),
+            error: data.workItemCreate.errors,
+            captureError: true,
+          });
         }
 
         this.$emit('workItemCreated', {
@@ -955,10 +940,9 @@ export default {
         });
 
         this.clearAutosaveDraft();
-      } catch (error) {
-        this.error = error.message || this.createErrorText;
+      } catch {
+        this.error = this.createErrorText;
         this.loading = false;
-        Sentry.captureException(error);
       }
     },
     async handleUpdateWidgetDraft(input) {
@@ -1027,13 +1011,12 @@ export default {
         <page-heading v-if="!hideFormTitle" :heading="titleText" />
 
         <div class="gl-flex gl-items-center gl-gap-4">
-          <template v-if="shouldShowNamespaceSelector">
+          <template v-if="workItemPlanningViewEnabled">
             <gl-form-group class="gl-mr-4 gl-max-w-26 gl-flex-grow" :label="__('Group/project')">
               <work-item-namespace-listbox
                 v-model="selectedNamespacePath"
                 :full-path="fullPath"
                 :is-group="isGroup"
-                :limit-to-current-namespace="!fromGlobalMenu"
               />
             </gl-form-group>
           </template>
@@ -1101,7 +1084,6 @@ export default {
                 class="create-work-item-description"
                 edit-mode
                 is-create-flow
-                :is-group="isGroup"
                 :autofocus="false"
                 :description="description"
                 :full-path="selectedProjectFullPath"
@@ -1318,7 +1300,7 @@ export default {
           </template>
         </div>
         <div
-          class="gl-border-t gl-sticky gl-bottom-0 gl-z-1 gl-flex gl-flex-col gl-justify-between gl-gap-2 @sm:gl-flex-row @sm:gl-items-center"
+          class="gl-border-t gl-sticky gl-bottom-0 gl-z-1 gl-flex gl-flex-col gl-justify-between gl-gap-2 @sm/panel:gl-flex-row @sm/panel:gl-items-center"
           :class="formButtonsClasses"
           data-testid="form-buttons"
         >
@@ -1347,11 +1329,11 @@ export default {
               {{ __('Cancel') }}
             </gl-button>
             <gl-button
-              type="submit"
               variant="confirm"
               :disabled="!isTitleValid"
               :loading="loading"
               data-testid="create-button"
+              @click="createWorkItem"
             >
               {{ createWorkItemText }}
             </gl-button>

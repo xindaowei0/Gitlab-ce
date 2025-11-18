@@ -1,8 +1,8 @@
 <script>
-import { mapState } from 'pinia';
 import { GlTooltipDirective, GlLoadingIcon, GlFormInput, GlIcon, GlTooltip } from '@gitlab/ui';
 import micromatch from 'micromatch';
 import { createAlert } from '~/alert';
+import { RecycleScroller } from 'vendor/vue-virtual-scroller';
 import FileRow from '~/vue_shared/components/file_row.vue';
 import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/file_tree_browser_toggle.vue';
 import { s__, __ } from '~/locale';
@@ -15,7 +15,6 @@ import { FOCUS_FILE_TREE_BROWSER_FILTER_BAR, keysFor } from '~/behaviors/shortcu
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { Mousetrap } from '~/lib/mousetrap';
 import Shortcut from '~/behaviors/shortcuts/shortcut.vue';
-import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
 import {
   normalizePath,
   dedupeByFlatPathAndId,
@@ -24,13 +23,10 @@ import {
   shouldStopPagination,
   hasMorePages,
   isExpandable,
-  handleTreeKeydown,
-  createItemVisibilityObserver,
-  observeElements,
 } from '../utils';
 
 export default {
-  name: 'FileTreeBrowser',
+  ROW_HEIGHT: 32,
   FOCUS_FILE_TREE_BROWSER_FILTER_BAR,
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -38,6 +34,7 @@ export default {
   components: {
     GlFormInput,
     GlIcon,
+    RecycleScroller,
     FileRow,
     GlLoadingIcon,
     FileTreeBrowserToggle,
@@ -66,15 +63,10 @@ export default {
       directoriesCache: {},
       expandedPathsMap: {},
       loadingPathsMap: {},
-      appearedItems: {},
-      itemObserver: null,
+      flatFilesList: [],
     };
   },
   computed: {
-    flatFilesList() {
-      if (this.isRootLoading) return [];
-      return this.buildList('/', 0);
-    },
     isRootLoading() {
       return this.isDirectoryLoading('/');
     },
@@ -99,33 +91,18 @@ export default {
       const pattern = terms.length > 1 ? `(${terms.join('|')})` : terms[0];
 
       return this.flatFilesList.filter((item) =>
-        micromatch.contains(item.path || '', pattern, { nocase: true }),
+        micromatch.contains(item.path, pattern, { nocase: true }),
       );
     },
     currentRouterPath() {
       return this.$route.params?.path && normalizePath(this.$route.params.path);
     },
-    siblingMap() {
-      const map = new Map();
-      this.filteredFlatFilesList.forEach((item) => {
-        const key = `${item.parentPath || ''}-${item.level}`;
-        if (!map.has(key)) map.set(key, []);
-        map.get(key).push(item.id);
-      });
-      return map;
-    },
-    ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserIsPeekOn']),
   },
   watch: {
-    filteredFlatFilesList() {
-      this.$nextTick(() => this.observeListItems());
-    },
-    fileTreeBrowserIsPeekOn() {
-      this.$nextTick(() => this.observeItemVisibility());
-    },
+    directoriesCache: { deep: true, handler: 'updateFlatFilesList' },
+    expandedPathsMap: { deep: true, handler: 'updateFlatFilesList' },
   },
   mounted() {
-    this.observeItemVisibility();
     this.expandPathAncestors(this.currentRouterPath || '/');
     this.mousetrap = new Mousetrap();
 
@@ -134,20 +111,13 @@ export default {
     }
   },
   beforeDestroy() {
-    this.itemObserver?.disconnect();
     this.mousetrap.unbind(keysFor(FOCUS_FILE_TREE_BROWSER_FILTER_BAR));
   },
   methods: {
-    observeItemVisibility() {
-      this.itemObserver?.disconnect();
-      const rootElement = this.fileTreeBrowserIsPeekOn
-        ? document.querySelector('.file-tree-browser-peek')
-        : document.querySelector('.js-static-panel-inner');
-      this.itemObserver = createItemVisibilityObserver((itemId, isVisible) => {
-        this.appearedItems = { ...this.appearedItems, [itemId]: isVisible };
-      }, rootElement);
-
-      this.observeListItems();
+    updateFlatFilesList() {
+      if (this.isRootLoading) return;
+      // Replace array contents in-place to maintain same reference for RecycleScroller
+      this.flatFilesList.splice(0, this.flatFilesList.length, ...this.buildList('/', 0));
     },
     isCurrentPath(path) {
       if (!this.$route.params.path) return path === '/';
@@ -179,7 +149,7 @@ export default {
           directoryList.push(generateShowMoreItem(tree.id, path, level));
 
         // Recursively add children for expanded directories
-        if (this.expandedPathsMap[treePath]) {
+        if (this.expandedPathsMap[treePath] && !this.isDirectoryLoading(treePath)) {
           directoryList.push(...this.buildList(treePath, level + 1));
         }
       });
@@ -322,7 +292,7 @@ export default {
       await expand();
     },
 
-    toggleDirectory(normalizedPath, { toggleClose = true } = {}) {
+    toggleDirectory(normalizedPath) {
       if (!this.expandedPathsMap[normalizedPath]) {
         // If directory is collapsed, expand it
         this.expandedPathsMap = {
@@ -330,8 +300,8 @@ export default {
           [normalizedPath]: true,
         };
         this.fetchDirectory(normalizedPath);
-      } else if (toggleClose) {
-        // If directory is already expanded and toggleClose=true, collapse it
+      } else {
+        // If directory is already expanded, collapse it
         const newExpandedPaths = { ...this.expandedPathsMap };
         delete newExpandedPaths[normalizedPath];
         this.expandedPathsMap = newExpandedPaths;
@@ -371,22 +341,6 @@ export default {
       // The input might not always be available (i.e. when the FTB is in collapsed state)
       return this.$refs.filterInput?.$el;
     },
-    siblingInfo(item) {
-      const siblings = this.siblingMap.get(`${item.parentPath || ''}-${item.level}`);
-      return [siblings.length, siblings.indexOf(item.id) + 1];
-    },
-    onTreeKeydown(event) {
-      handleTreeKeydown(event);
-    },
-    observeListItems() {
-      this.$nextTick(() => observeElements(this.$refs.fileTreeList, this.itemObserver));
-    },
-    async handleShowMore(parentPath, event) {
-      const prevItem = event.target.closest('li')?.previousElementSibling;
-      await this.fetchDirectory(parentPath);
-      await this.$nextTick();
-      prevItem?.nextElementSibling?.firstElementChild?.focus(); // Ensures the next available item is focussed after loading more items
-    },
   },
   filterPlaceholder: s__('Repository|Filter files (*.vue, *.rb...)'),
 };
@@ -417,6 +371,7 @@ export default {
         v-if="!shortcutsDisabled"
         custom-class="file-browser-filter-tooltip"
         :target="filterInputTooltipTarget"
+        trigger="hover focus"
       >
         {{ __('Focus on the filter bar') }}
         <shortcut
@@ -426,53 +381,35 @@ export default {
       </gl-tooltip>
     </div>
     <gl-loading-icon v-if="isRootLoading" class="gl-mt-5" />
-    <nav
-      v-else
-      class="repository-tree-list gl-mt-2 gl-flex gl-min-h-0 gl-flex-col"
-      :aria-label="__('File tree')"
-    >
-      <ul
+    <nav v-else class="gl-mt-2 gl-flex gl-min-h-0 gl-flex-col" :aria-label="__('File tree')">
+      <recycle-scroller
         v-if="filteredFlatFilesList.length"
-        ref="fileTreeList"
-        class="gl-h-full gl-min-h-0 gl-flex-grow gl-list-none gl-overflow-y-auto !gl-pl-2"
-        role="tree"
-        @keydown="onTreeKeydown"
+        ref="scroller"
+        :items="filteredFlatFilesList"
+        :item-size="$options.ROW_HEIGHT"
+        :buffer="100"
+        key-field="id"
+        class="gl-h-full gl-min-h-0 gl-flex-grow"
       >
-        <li
-          v-for="item in filteredFlatFilesList"
-          :key="`${item.path}-${item.type}`"
-          :data-item-id="item.id"
-          :aria-current="isCurrentPath(item.path)"
-          role="treeitem"
-          :aria-expanded="item.opened"
-          :aria-selected="isCurrentPath(item.path)"
-          :aria-level="item.level + 1"
-          :aria-setsize="siblingInfo(item)[0]"
-          :aria-posinset="siblingInfo(item)[1]"
-          :aria-label="item.name"
-          tabindex="-1"
-        >
+        <template #default="{ item }">
           <file-row
-            v-if="appearedItems[item.id]"
             :file="item"
             :file-url="item.routerPath"
             :level="item.level"
             :opened="item.opened"
             :loading="item.loading"
-            show-tree-toggle
             :style="{ '--level': item.level }"
             :class="{
               'tree-list-parent': item.level > 0,
               '!gl-bg-gray-50': isCurrentPath(item.path),
             }"
-            class="gl-relative !gl-mx-0 gl-w-fit gl-min-w-full"
+            class="!gl-mx-0"
             truncate-middle
-            @clickTree="(options) => toggleDirectory(item.path, options)"
-            @showMore="handleShowMore(item.parentPath, $event)"
+            @clickTree="toggleDirectory(item.path)"
+            @showMore="fetchDirectory(item.parentPath)"
           />
-          <div v-else data-placeholder-item class="gl-h-7" tabindex="0"></div>
-        </li>
-      </ul>
+        </template>
+      </recycle-scroller>
       <p v-else class="gl-my-6 gl-text-center">
         {{ __('No files found') }}
       </p>

@@ -69,14 +69,14 @@ export default {
           :title="__('Open evidence JSON in new tab')"
           :href="evidenceUrl(index)"
         >
-          <gl-icon name="review-list" class="gl-mr-3 !gl-align-middle" />
+          <gl-icon name="review-list" class="align-middle gl-mr-3" />
           <span>{{ evidenceTitle(index) }}</span>
           <gl-icon name="external-link" class="gl-ml-2 gl-shrink-0 gl-flex-grow-0" />
         </gl-link>
 
         <expand-button class="gl-ml-4 gl-flex gl-items-center gl-gap-2">
           <template #short>
-            <span class="js-short gl-font-monospace gl-text-subtle">{{ shortSha(index) }}</span>
+            <span class="js-short gl-text-subtle gl-font-monospace">{{ shortSha(index) }}</span>
           </template>
           <template #expanded>
             <span class="js-expanded gl-pl-2 gl-font-monospace">{{ sha(index) }}</span>
@@ -89,7 +89,7 @@ export default {
         <gl-icon
           v-gl-tooltip
           name="clock"
-          class="gl-mr-3 !gl-align-middle"
+          class="align-middle gl-mr-3"
           :title="collectedAt(index)"
         />
         <span>{{ timeSummary(index) }}</span>

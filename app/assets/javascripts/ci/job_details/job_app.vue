@@ -8,6 +8,7 @@ import JobLogTopBar from '~/ci/job_details/components/job_log_top_bar.vue';
 import RootCauseAnalysisButton from 'ee_else_ce/ci/job_details/components/root_cause_analysis_button.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
+import { isScrolledToBottom } from '~/lib/utils/scroll_utils';
 import { __, sprintf } from '~/locale';
 import delayedJobMixin from '~/ci/mixins/delayed_job_mixin';
 import Log from '~/ci/job_details/components/log/log.vue';
@@ -37,6 +38,7 @@ export default {
     UnmetPrerequisitesBlock,
     Sidebar,
     GlLoadingIcon,
+    SharedRunner: () => import('ee_component/ci/runner/components/shared_runner_limit_block.vue'),
     GlAlert,
   },
   directives: {
@@ -56,6 +58,11 @@ export default {
       default: null,
     },
     deploymentHelpUrl: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    subscriptionsMoreMinutesUrl: {
       type: String,
       required: false,
       default: null,
@@ -92,8 +99,10 @@ export default {
       'hasUnmetPrerequisitesFailure',
       'shouldRenderCalloutMessage',
       'hasEnvironment',
+      'shouldRenderSharedRunnerLimitWarning',
       'hasJobLog',
       'emptyStateIllustration',
+      'isScrollingDown',
       'emptyStateAction',
       'hasOfflineRunnersForProject',
       'fullScreenAPIAndContainerAvailable',
@@ -198,6 +207,7 @@ export default {
       'stopPollingJobLog',
       'stopPolling',
       'toggleScrollButtons',
+      'toggleScrollAnimation',
       'enterFullscreen',
       'exitFullscreen',
     ]),
@@ -215,6 +225,12 @@ export default {
       }
     },
     updateScroll() {
+      if (!isScrolledToBottom()) {
+        this.toggleScrollAnimation(false);
+      } else if (this.isScrollingDown) {
+        this.toggleScrollAnimation(true);
+      }
+
       this.throttleToggleScrollButtons();
     },
     setSearchResults(searchResults) {
@@ -256,6 +272,13 @@ export default {
           :help-path="deploymentHelpUrl"
         />
 
+        <shared-runner
+          v-if="shouldRenderSharedRunnerLimitWarning"
+          :quota-used="job.runners.quota.used"
+          :quota-limit="job.runners.quota.limit"
+          :subscriptions-more-minutes-url="subscriptionsMoreMinutesUrl"
+        />
+
         <environments-block
           v-if="hasEnvironment"
           :deployment-status="job.deployment_status"
@@ -277,7 +300,7 @@ export default {
           data-testid="archived-job"
         >
           <gl-icon name="lock" class="gl-align-bottom" />
-          {{ __('This job is archived.') }}
+          {{ __('This job is archived. Only the complete pipeline can be retried.') }}
         </div>
         <!-- job log -->
         <div v-if="hasJobLog && !showUpdateVariablesState" class="build-log-container gl-relative">
@@ -291,6 +314,7 @@ export default {
             :is-scroll-bottom-disabled="isScrollBottomDisabled"
             :is-scroll-top-disabled="isScrollTopDisabled"
             :is-job-log-size-visible="isJobLogSizeVisible"
+            :is-scrolling-down="isScrollingDown"
             :is-complete="isJobLogComplete"
             :job-log="jobLog"
             :full-screen-mode-available="fullScreenAPIAndContainerAvailable"
@@ -307,7 +331,7 @@ export default {
           <nav
             v-if="displayStickyFooter"
             :class="[
-              'rca-bar-component gl-sticky gl-z-200 gl-bg-default gl-py-3',
+              'rca-bar-component gl-sticky gl-py-2',
               { 'rca-bar-component-fullscreen': fullScreenEnabled },
             ]"
             data-testid="rca-bar-component"
@@ -346,6 +370,7 @@ export default {
           :class="{
             'right-sidebar-expanded': isSidebarOpen,
             'right-sidebar-collapsed': !isSidebarOpen,
+            '!gl-bottom-8': displayStickyFooter,
           }"
           :artifact-help-url="artifactHelpUrl"
           data-testid="job-sidebar"

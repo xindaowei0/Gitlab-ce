@@ -10,7 +10,6 @@ import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName, mergeUrlParams } from '~/lib/utils/url_utility';
-import { HTTP_STATUS_SERVICE_UNAVAILABLE } from '~/lib/utils/http_status';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
@@ -55,10 +54,6 @@ import {
   TOKEN_TITLE_SUBSCRIBED,
   TOKEN_TYPE_SEARCH_WITHIN,
   TOKEN_TITLE_SEARCH_WITHIN,
-  TOKEN_TITLE_MERGED_BEFORE,
-  TOKEN_TYPE_MERGED_BEFORE,
-  TOKEN_TITLE_MERGED_AFTER,
-  TOKEN_TYPE_MERGED_AFTER,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   convertToApiParams,
@@ -81,6 +76,7 @@ import {
 } from '~/issues/list/constants';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import MergeRequestReviewers from '~/issuable/components/merge_request_reviewers.vue';
+import IssuableByEmail from '~/issuable/components/issuable_by_email.vue';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import issuableEventHub from '~/issues/list/eventhub';
 import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
@@ -124,6 +120,7 @@ export default {
     ApprovalCount,
     EmptyState,
     IssuableMilestone,
+    IssuableByEmail,
     DiscussionsBadge,
     NewResourceDropdown: () =>
       import('~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue'),
@@ -147,6 +144,7 @@ export default {
     environmentNamesPath: { default: '' },
     mergeTrainsPath: { default: undefined },
     defaultBranch: { default: '' },
+    initialEmail: { default: '' },
     getMergeRequestsQuery: { default: undefined },
     getMergeRequestsCountsQuery: { default: undefined },
     getMergeRequestsApprovalsQuery: { default: undefined },
@@ -167,7 +165,6 @@ export default {
       state: STATUS_OPEN,
       pageSize: DEFAULT_PAGE_SIZE,
       showBulkEditSidebar: false,
-      searchTimeout: false,
     };
   },
   apollo: {
@@ -193,9 +190,6 @@ export default {
       error(error) {
         this.mergeRequestsError = this.$options.i18n.errorFetchingMergeRequests;
         Sentry.captureException(error);
-
-        this.mergeRequests = [];
-        this.searchTimeout = error.networkError?.statusCode === HTTP_STATUS_SERVICE_UNAVAILABLE;
       },
       skip() {
         return !this.hasAnyMergeRequests || isEmpty(this.pageParams) || !this.getMergeRequestsQuery;
@@ -445,20 +439,6 @@ export default {
           multiselect: false,
           unique: true,
           environmentsEndpoint: this.environmentNamesPath,
-        },
-        this.state === STATUS_MERGED && {
-          type: TOKEN_TYPE_MERGED_BEFORE,
-          title: TOKEN_TITLE_MERGED_BEFORE,
-          icon: 'clock',
-          token: DateToken,
-          operators: OPERATORS_IS,
-        },
-        this.state === STATUS_MERGED && {
-          type: TOKEN_TYPE_MERGED_AFTER,
-          title: TOKEN_TITLE_MERGED_AFTER,
-          icon: 'clock',
-          token: DateToken,
-          operators: OPERATORS_IS,
         },
         {
           type: TOKEN_TYPE_DEPLOYED_BEFORE,
@@ -834,8 +814,6 @@ export default {
       :has-previous-page="pageInfo.hasPreviousPage"
       issuable-item-class="merge-request"
       :show-bulk-edit-sidebar="showBulkEditSidebar"
-      :search-timeout="searchTimeout"
-      always-allow-custom-empty-state
       @click-tab="handleClickTab"
       @next-page="handleNextPage"
       @previous-page="handlePreviousPage"
@@ -973,11 +951,13 @@ export default {
       <template #empty-state>
         <empty-state :has-search="hasSearch" :is-open-tab="isOpenTab" />
       </template>
-
-      <template #search-timeout>
-        <empty-state :search-timeout="searchTimeout" />
-      </template>
     </issuable-list>
     <empty-state v-else :has-merge-requests="false" />
+    <issuable-by-email
+      v-if="initialEmail"
+      class="gl-pb-7 gl-pt-5 gl-text-center"
+      data-track-action="click_email_issue_project_issues_empty_merge_request_page"
+      data-track-label="email_issue_project_merge_request_empty_list"
+    />
   </div>
 </template>

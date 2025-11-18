@@ -13,25 +13,14 @@ module Ci
     Result = Struct.new(:build, :build_json, :build_presented, :valid?)
 
     class ResultFactory
-      # Returns a successful result with a build assigned to the runner.
-      # This stops the queue processing loop and returns the build to the runner.
       def self.success(build, build_json, build_presented)
         Result.new(build: build, build_json: build_json, build_presented: build_presented, valid?: true)
       end
 
-      # Returns a conflict result without a build.
-      # When returned from process_build:
-      # - Continues the queue processing loop to try the next build
-      # - Marks the queue as invalid (valid: false) if there was a conflict
-      # - If all builds are exhausted, returns HTTP 409 Conflict to the runner
       def self.conflict(valid:)
         Result.new(build: nil, build_json: nil, build_presented: nil, valid?: valid)
       end
 
-      # Returns an invalid result (conflict with valid: false).
-      # Use this when a build cannot be assigned due to a conflict (e.g., StaleObjectError,
-      # InvalidTransition) to signal that the runner should retry the request.
-      # The loop continues to try other builds, but if all builds fail, returns HTTP 409.
       def self.invalid
         conflict(valid: false)
       end
@@ -189,20 +178,19 @@ module Ci
         present_build_with_instrumentation!(build, queue_size: queue_size, queue_depth: queue_depth)
       end
     rescue ActiveRecord::StaleObjectError
-      # StaleObjectError indicates another runner is concurrently processing this build.
-      # By returning ResultFactory.invalid, we:
-      # 1. Continue the loop to try the next build in the queue
-      # 2. Mark the queue as invalid (valid: false)
-      # 3. Return HTTP 409 Conflict if all builds are exhausted, signaling the runner to retry
-      #
-      # This approach reduces conflicts by allowing runners to try other builds instead of
-      # immediately failing, which improves build assignment throughput.
+      # We are looping to find another build that is not conflicting
+      # It also indicates that this build can be picked and passed to runner.
+      # If we don't do it, basically a bunch of runners would be competing for a build
+      # and thus we will generate a lot of 409. This will increase
+      # the number of generated requests, also will reduce significantly
+      # how many builds can be picked by runner in a unit of time.
+      # In case we hit the concurrency-access lock,
+      # we still have to return 409 in the end,
+      # to make sure that this is properly handled by runner.
       @metrics.increment_queue_operation(:build_conflict_lock)
 
       ResultFactory.invalid
     rescue StateMachines::InvalidTransition
-      # InvalidTransition indicates the build's state changed unexpectedly (e.g., already running).
-      # Similar to StaleObjectError, we continue the loop to find another build.
       @metrics.increment_queue_operation(:build_conflict_transition)
 
       ResultFactory.invalid
@@ -299,9 +287,11 @@ module Ci
       else
         @metrics.increment_queue_operation(:runner_pre_assign_checks_success)
 
-        return assign_job_to_waiting_state(build, runner_manager) if runner_supports_job_acknowledgment?(build, params)
+        @logger.instrument(:assign_runner_run) do
+          build.run!
+        end
 
-        assign_job_to_running_state(build, runner_manager)
+        build.runner_manager = runner_manager if runner_manager
       end
 
       !failure_reason
@@ -374,61 +364,6 @@ module Ci
         builds_disabled: ->(build, _) { !build.project.builds_enabled? },
         user_blocked: ->(build, _) { build.user&.blocked? }
       }
-    end
-
-    def runner_supports_job_acknowledgment?(build, params)
-      return if Feature.disabled?(:allow_runner_job_acknowledgement, build.project.root_namespace)
-
-      !!params.dig(:info, :features, :two_phase_job_commit)
-    end
-
-    def assign_job_to_waiting_state(build, runner_manager)
-      # The runner supports two-phase commit. Let's remove the build from the `ci_pending_builds` table so that it
-      # won't be assigned to other runners, while we wait for the runner to accept or decline the job.
-      # In the meantime, the build/runner manager association will live in Redis.
-      success = false
-      @logger.instrument(:assign_runner_waiting) do
-        # Add pending job to Redis, bailing out if it is already assigned to a runner manager
-        break unless build.set_waiting_for_runner_ack(runner_manager.id)
-
-        # Save job and remove pending job from db queue
-        Ci::Build.transaction do
-          build.save!
-
-          Ci::UpdateBuildQueueService.new.remove!(build)
-        end
-
-        Ci::RetryStuckWaitingJobWorker.perform_in(
-          Gitlab::Ci::Build::RunnerAckQueue::RUNNER_ACK_QUEUE_EXPIRY_TIME, build.id
-        )
-
-        success = true
-      rescue ActiveRecord::ActiveRecordError
-        # If we didn't manage to save the pending job, let's roll back the Redis change
-        build.cancel_wait_for_runner_ack
-
-        raise
-      rescue Redis::BaseError
-        break
-      end
-
-      @metrics.increment_queue_operation(:runner_assigned_waiting) if success
-
-      success
-    end
-
-    def assign_job_to_running_state(build, runner_manager)
-      # The runner does not support two-phase commit. Let's move the job to `running` state immediately.
-      @logger.instrument(:assign_runner_run) do
-        build.run!
-      end
-
-      # The runner_manager join record is created immediately, since it is marked as `autosave: true` to avoid race
-      # conditions when one runner manager is assigned the job, and others are competing for the same job,
-      # which would cause duplicate key constraint failures.
-      # By only assigning the runner manager once the job starts running, we avoid the problem.
-      build.runner_manager = runner_manager if runner_manager
-      @metrics.increment_queue_operation(:runner_assigned_run)
     end
   end
 end

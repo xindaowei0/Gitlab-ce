@@ -6,6 +6,7 @@ import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import eventHub from '../event_hub';
 import userMergeRequestUpdatedSubscription from '../queries/user_merge_request_updated.subscription.graphql';
 import TabTitle from './tab_title.vue';
@@ -15,7 +16,6 @@ import MergeRequest from './merge_request.vue';
 import DraftsCount from './drafts_count.vue';
 
 export default {
-  name: 'MergeRequestDashboardRoot',
   apollo: {
     $subscribe: {
       // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
@@ -56,6 +56,7 @@ export default {
     MergeRequest,
     DraftsCount,
   },
+  mixins: [glFeatureFlagsMixin()],
   inject: ['mergeRequestsSearchDashboardPath'],
   props: {
     tabs: {
@@ -103,9 +104,6 @@ export default {
         .filter((l) => !l.hideCount)
         .map((list) => ({ query: list.query, variables: list.variables }));
     },
-    tabAttributes(tab) {
-      return { href: this.$router.resolve({ path: tab.key }).href };
-    },
   },
   mergeRequestIllustration,
   docsPath: helpPagePath('/user/project/merge_requests/homepage.html'),
@@ -141,7 +139,6 @@ export default {
         :key="tab.title"
         :active="tab.key === currentTab"
         :lazy="!visitedTabs.has(tab.key)"
-        :title-link-attributes="tabAttributes(tab)"
         data-testid="merge-request-dashboard-tab"
         @click="clickTab(tab)"
       >
@@ -179,13 +176,11 @@ export default {
             >
               <collapsible-section
                 :id="list.id"
-                :hide-count="list.hideCount"
                 :count="count"
                 :has-merge-requests="mergeRequests.length > 0"
                 :title="list.title"
                 :help-content="list.helpContent"
                 :loading="loading"
-                :error="error"
                 :new-merge-request-ids="newMergeRequestIds"
                 :merge-requests="mergeRequests"
                 :active-list="i === 0"
@@ -193,7 +188,6 @@ export default {
                   '!gl-mt-0': listIndex === 0,
                   '!gl-mt-3': listIndex > 0,
                 }"
-                data-testid="merge-request-dashboard-list"
                 @clear-new="resetNewMergeRequestIds"
               >
                 <div
@@ -257,7 +251,7 @@ export default {
                 </div>
                 <template #drafts>
                   <drafts-count
-                    v-if="draftsCount !== null && !loading"
+                    v-if="glFeatures.mrDashboardDraftsToggle && draftsCount !== null && !loading"
                     :count="draftsCount"
                     class="gl-border-t gl-px-5 gl-py-3"
                   />

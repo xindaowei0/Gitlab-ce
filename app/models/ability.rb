@@ -179,12 +179,8 @@ class Ability
     end
 
     def with_composite_identity_check(user, ability, subject = :global, **opts)
-      check_user = find_user_for_composite_identity_check(user)
-
-      return false if check_user.nil?
-
       allowed?(
-        check_user,
+        find_user_for_composite_identity_check(user),
         ability,
         subject,
         **opts.merge(composite_identity_check: false)

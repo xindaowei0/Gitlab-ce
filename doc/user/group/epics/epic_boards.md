@@ -2,7 +2,6 @@
 stage: Plan
 group: Product Planning
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Manage and visualize group epics in GitLab with Epic Boards. Create, organize, filter, and track progress using labels and weights.
 title: Epic boards
 ---
 
@@ -35,8 +34,8 @@ On the top of each list, you can see the number of epics in the list ({{< icon n
 
 To view an epic board:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Epic boards**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Epic boards**.
 
 ![GitLab epic board - Premium](img/epic_board_v15_10.png)
 
@@ -48,8 +47,8 @@ Prerequisites:
 
 To create a new epic board:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Epic boards**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Epic boards**.
 1. In the upper-left corner, select the dropdown list with the current board name.
 1. Select **Create new board**.
 1. Enter the new board's title.
@@ -101,8 +100,8 @@ Prerequisites:
 
 To create a new list:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Epic boards**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Epic boards**.
 1. In the upper-right corner, select **New list**.
 1. Hover or move keyboard focus between two lists.
 1. Select **New list**.
@@ -153,7 +152,10 @@ To create an epic from a list in epic board:
 
 ### Edit an epic
 
-When you select an epic card from the epic board, the [epic opens in a drawer](manage_epics.md#open-epics-in-a-drawer).
+<!-- When epics_list_drawer feature flag is removed, change the info below into a proper task topic -->
+
+If your administrator enabled the [epic drawer](manage_epics.md#open-epics-in-a-drawer),
+when you select an epic card from the epic board, the epic opens in a drawer.
 There, you can edit all the fields, including the description, comments, or related items.
 
 ### Filter epics
