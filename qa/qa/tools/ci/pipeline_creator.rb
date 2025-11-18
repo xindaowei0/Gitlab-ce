@@ -38,13 +38,10 @@ module QA
         #  * environment build is faster, so it's feasible to run less jobs that take slightly longer
         #  * pipeline does not run in merge requests, so less CI load with fewer slower jobs is acceptable
         # @return [Hash]
-        #  RUNTIME_COEFFICIENT can be overridden with env variables
         RUNTIME_COEFFICIENT = {
-          test_on_cng: ENV.fetch('E2E_RUNTIME_COEFFICIENT_CNG', 0.7).to_f, # cng supports parallel_tests,
-          # so less jobs are needed to retain target runtime
-          test_on_gdk: ENV.fetch('E2E_RUNTIME_COEFFICIENT_GDK', 0.8).to_f, # gdk supports parallel_tests
-          # but is in general slower than other environments
-          test_on_omnibus: ENV.fetch('E2E_RUNTIME_COEFFICIENT_OMNIBUS', 1.0).to_f
+          test_on_cng: 0.7, # cng supports parallel_tests, so less jobs are needed to retain target runtime
+          test_on_gdk: 0.8, # gdk supports parallel_tests but is in general slower than other environments
+          test_on_omnibus: 1.0
         }.freeze
 
         RULE_NEVER = "rules:\n  - when: never\n"
@@ -98,10 +95,26 @@ module QA
         #
         # @return [void]
         def create_noop(reason: nil)
+          noop_yml = noop_pipeline_yml(reason || "no-op run, nothing will be executed!")
+
           (FUNCTIONAL_E2E_PIPELINE_TYPES + NON_FUNCTIONAL_PIPELINE_TYPES).each do |type|
-            reason_text = reason || "no-op run, nothing will be executed!"
-            noop_yml = noop_pipeline_yml(reason_text, pipeline_type: type)
-            File.write(generated_yml_file_name(type), noop_yml)
+            # omnibus pipeline trigger defined an input and if it isn't present in no-op pipeline, it will fail
+            # see trigger job definition 'e2e:test-on-omnibus-ee' in '.gitlab/ci/qa.gitlab-ci.yml'
+            yml = if type == :test_on_omnibus
+                    <<~YML
+                      spec:
+                        inputs:
+                          pipeline-type:
+                            type: string
+                            default: external
+                      ---
+                      #{noop_yml}
+                    YML
+                  else
+                    noop_yml
+                  end
+
+            File.write(generated_yml_file_name(type), yml)
           end
           logger.info("Created noop pipeline definitions for all E2E test pipelines")
         end
@@ -287,8 +300,7 @@ module QA
             zero_runtime = jobs.all? { |job| job[:runtime] == 0 }
             if zero_runtime
               logger.info("  All jobs have zero runtime, creating 'no-op' pipeline")
-              yml = noop_pipeline_yml("no-op run, pipeline has no executable tests", pipeline_type: pipeline_type)
-              next definitions[pipeline_type] = yml
+              next definitions[pipeline_type] = noop_pipeline_yml("no-op run, pipeline has no executable tests")
             end
 
             pipeline = jobs.reduce(functional_pipeline_definitions[pipeline_type]) do |pipeline_yml, job|
@@ -368,28 +380,13 @@ module QA
         # No-op pipeline yml with skip reason message
         #
         # @param reason [String]
-        # @param pipeline_type [Symbol, nil]
         # @return [String]
-        def noop_pipeline_yml(reason, pipeline_type: nil)
-          base_yml = <<~YML
+        def noop_pipeline_yml(reason)
+          <<~YML
             variables:
               SKIP_MESSAGE: "#{reason}"
 
             #{noop_pipeline}
-          YML
-
-          # omnibus pipeline trigger defined an input and if it isn't present in no-op pipeline, it will fail
-          # see trigger job definition 'e2e:test-on-omnibus-ee' in '.gitlab/ci/qa.gitlab-ci.yml'
-          return base_yml unless pipeline_type == :test_on_omnibus
-
-          <<~YML
-            spec:
-              inputs:
-                pipeline-type:
-                  type: string
-                  default: external
-            ---
-            #{base_yml}
           YML
         end
       end

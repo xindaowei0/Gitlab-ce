@@ -992,23 +992,6 @@ Returns [`Group`](#group).
 | ---- | ---- | ----------- |
 | <a id="querygroupfullpath"></a>`fullPath` | [`ID!`](#id) | Full path of the group. For example, `gitlab-org/gitlab-foss`. |
 
-### `Query.groupSecretsManager`
-
-{{< details >}}
-**Introduced** in GitLab 18.6.
-**Status**: Experiment.
-{{< /details >}}
-
-Find a group secrets manager.
-
-Returns [`GroupSecretsManager`](#groupsecretsmanager).
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="querygroupsecretsmanagergrouppath"></a>`groupPath` | [`ID!`](#id) | Group of the secrets manager. |
-
 ### `Query.groups`
 
 Find groups.
@@ -1997,40 +1980,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="queryusersusertypes"></a>`userTypes` {{< icon name="warning-solid" >}} | [`[UserType!]`](#usertype) | **Introduced** in GitLab 18.3. **Status**: Experiment. Filter by user type. |
 | <a id="queryusersusernames"></a>`usernames` | [`[String!]`](#string) | List of usernames. |
 
-### `Query.virtualRegistriesPackagesMavenRegistry`
-
-{{< details >}}
-**Introduced** in GitLab 18.6.
-**Status**: Experiment.
-{{< /details >}}
-
-Find a Maven virtual registry. Returns null if the `maven_virtual_registry` feature flag is disabled.
-
-Returns [`MavenRegistryDetails`](#mavenregistrydetails).
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="queryvirtualregistriespackagesmavenregistryid"></a>`id` | [`VirtualRegistriesPackagesMavenRegistryID!`](#virtualregistriespackagesmavenregistryid) | Global ID of the Maven virtual registry. |
-
-### `Query.virtualRegistriesPackagesMavenUpstream`
-
-{{< details >}}
-**Introduced** in GitLab 18.6.
-**Status**: Experiment.
-{{< /details >}}
-
-Find a Maven upstream registry. Returns null if the `maven_virtual_registry` feature flag is disabled.
-
-Returns [`MavenUpstreamDetails`](#mavenupstreamdetails).
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="queryvirtualregistriespackagesmavenupstreamid"></a>`id` | [`VirtualRegistriesPackagesMavenUpstreamID!`](#virtualregistriespackagesmavenupstreamid) | Global ID of the Maven upstream registry. |
-
 ### `Query.vulnerabilities`
 
 Vulnerabilities reported on projects on the current user's instance security dashboard.
@@ -2887,31 +2836,6 @@ Input type: `AiCatalogItemConsumerUpdateInput`
 | <a id="mutationaicatalogitemconsumerupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationaicatalogitemconsumerupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationaicatalogitemconsumerupdateitemconsumer"></a>`itemConsumer` | [`AiCatalogItemConsumer`](#aicatalogitemconsumer) | Item consumer that was updated. |
-
-### `Mutation.aiCatalogItemReport`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Input type: `AiCatalogItemReportInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationaicatalogitemreportbody"></a>`body` | [`String`](#string) | Additional details about the report. Limited to 1000 characters. |
-| <a id="mutationaicatalogitemreportclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationaicatalogitemreportid"></a>`id` | [`AiCatalogItemID!`](#aicatalogitemid) | Global ID of the catalog item to report. |
-| <a id="mutationaicatalogitemreportreason"></a>`reason` | [`AiCatalogItemReportReason!`](#aicatalogitemreportreason) | Reason for reporting the catalog item. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationaicatalogitemreportclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationaicatalogitemreporterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 
 ### `Mutation.aiCatalogThirdPartyFlowCreate`
 
@@ -6728,7 +6652,6 @@ Input type: `DuoSettingsUpdateInput`
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="mutationduosettingsupdateaigatewaytimeoutseconds"></a>`aiGatewayTimeoutSeconds` | [`Int`](#int) | Timeout for AI gateway request. |
 | <a id="mutationduosettingsupdateaigatewayurl"></a>`aiGatewayUrl` | [`String`](#string) | URL for local AI gateway server. |
 | <a id="mutationduosettingsupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationduosettingsupdateduoagentplatformserviceurl"></a>`duoAgentPlatformServiceUrl` | [`String`](#string) | URL for the local Duo Agent Platform service. |
@@ -7647,25 +7570,6 @@ Input type: `GroupSavedReplyUpdateInput`
 | <a id="mutationgroupsavedreplyupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationgroupsavedreplyupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationgroupsavedreplyupdatesavedreply"></a>`savedReply` | [`GroupSavedReply`](#groupsavedreply) | Saved reply after mutation. |
-
-### `Mutation.groupSecretsManagerDeprovision`
-
-Input type: `GroupSecretsManagerDeprovisionInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationgroupsecretsmanagerdeprovisionclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationgroupsecretsmanagerdeprovisiongrouppath"></a>`groupPath` | [`ID!`](#id) | Group of the secrets manager. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationgroupsecretsmanagerdeprovisionclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationgroupsecretsmanagerdeprovisionerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationgroupsecretsmanagerdeprovisiongroupsecretsmanager"></a>`groupSecretsManager` | [`GroupSecretsManager`](#groupsecretsmanager) | Group secrets manager. |
 
 ### `Mutation.groupSecretsManagerInitialize`
 
@@ -8820,7 +8724,6 @@ Input type: `JobRetryInput`
 | ---- | ---- | ----------- |
 | <a id="mutationjobretryclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationjobretryid"></a>`id` | [`CiProcessableID!`](#ciprocessableid) | ID of the job to mutate. |
-| <a id="mutationjobretryinputs"></a>`inputs` | [`[CiInputsInput!]`](#ciinputsinput) | Inputs to use when retrying the job. |
 | <a id="mutationjobretryvariables"></a>`variables` | [`[CiVariableInput!]`](#civariableinput) | Variables to use when retrying a manual job. |
 
 #### Fields
@@ -14395,32 +14298,6 @@ Input type: `VulnerabilityDismissInput`
 | <a id="mutationvulnerabilitydismisserrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationvulnerabilitydismissvulnerability"></a>`vulnerability` | [`Vulnerability`](#vulnerability) | Vulnerability after state change. |
 
-### `Mutation.vulnerabilityDismissFalsePositiveFlag`
-
-{{< details >}}
-**Introduced** in GitLab 18.6.
-**Status**: Experiment.
-{{< /details >}}
-
-Dismiss a vulnerability false positive flag.
-
-Input type: `VulnerabilityDismissFalsePositiveFlagInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationvulnerabilitydismissfalsepositiveflagclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationvulnerabilitydismissfalsepositiveflagid"></a>`id` | [`VulnerabilityID!`](#vulnerabilityid) | ID of the vulnerability to dismiss false positive flag for. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationvulnerabilitydismissfalsepositiveflagclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationvulnerabilitydismissfalsepositiveflagerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationvulnerabilitydismissfalsepositiveflagvulnerability"></a>`vulnerability` | [`Vulnerability`](#vulnerability) | Vulnerability after dismissing false positive flag. |
-
 ### `Mutation.vulnerabilityExternalIssueLinkCreate`
 
 Input type: `VulnerabilityExternalIssueLinkCreateInput`
@@ -14482,11 +14359,6 @@ Input type: `VulnerabilityIssueLinkCreateInput`
 
 ### `Mutation.vulnerabilityLinkMergeRequest`
 
-{{< details >}}
-**Introduced** in GitLab 18.4.
-**Status**: Experiment.
-{{< /details >}}
-
 Link a merge request to a vulnerability.
 
 Input type: `VulnerabilityLinkMergeRequestInput`
@@ -14497,7 +14369,6 @@ Input type: `VulnerabilityLinkMergeRequestInput`
 | ---- | ---- | ----------- |
 | <a id="mutationvulnerabilitylinkmergerequestclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationvulnerabilitylinkmergerequestmergerequestid"></a>`mergeRequestId` | [`MergeRequestID!`](#mergerequestid) | ID of the merge request. |
-| <a id="mutationvulnerabilitylinkmergerequestreadinessscore"></a>`readinessScore` | [`Float`](#float) | Confidence rating representing the estimated accuracy of the fix in the AI generated merge request. Decimal value between 0 and 1, with 1 being the highest. |
 | <a id="mutationvulnerabilitylinkmergerequestvulnerabilityid"></a>`vulnerabilityId` | [`VulnerabilityID!`](#vulnerabilityid) | ID of the vulnerability. |
 
 #### Fields
@@ -23320,8 +23191,6 @@ Permission that belongs to a granular scope.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="accesstokenpermissionaction"></a>`action` | [`String!`](#string) | Action of the permission. |
-| <a id="accesstokenpermissionboundaries"></a>`boundaries` | [`[PermissionBoundary!]`](#permissionboundary) | List of resource types that the permission can be applied to. |
-| <a id="accesstokenpermissioncategory"></a>`category` | [`String!`](#string) | Permission category. |
 | <a id="accesstokenpermissiondescription"></a>`description` | [`String!`](#string) | Description of the permission. |
 | <a id="accesstokenpermissionname"></a>`name` | [`String!`](#string) | Name of the permission. |
 | <a id="accesstokenpermissionresource"></a>`resource` | [`String!`](#string) | Resource of the permission. |
@@ -24124,7 +23993,6 @@ An AI catalog item configuration.
 | <a id="aicatalogitemconsumeritem"></a>`item` | [`AiCatalogItem`](#aicatalogitem) | Configuration catalog item. |
 | <a id="aicatalogitemconsumerorganization"></a>`organization` | [`Organization`](#organization) | Organization in which the catalog item is configured. |
 | <a id="aicatalogitemconsumerparentitemconsumer"></a>`parentItemConsumer` | [`AiCatalogItemConsumer`](#aicatalogitemconsumer) | Parent item consumer associated with the configured catalog item. |
-| <a id="aicatalogitemconsumerpinneditemversion"></a>`pinnedItemVersion` | [`AiCatalogItemVersion`](#aicatalogitemversion) | Resolved item version according to the `pinnedVersionPrefix`.This field can only be resolved for 20 AiCatalogItemConsumers in any single request. |
 | <a id="aicatalogitemconsumerpinnedversionprefix"></a>`pinnedVersionPrefix` | [`String`](#string) | Major version, minor version, or patch item is pinned to. |
 | <a id="aicatalogitemconsumerproject"></a>`project` | [`Project`](#project) | Project in which the catalog item is configured. |
 | <a id="aicatalogitemconsumerserviceaccount"></a>`serviceAccount` | [`UserCore`](#usercore) | Service account associated with the item consumer. |
@@ -24341,7 +24209,6 @@ Returns [`codeSuggestionMetrics`](#codesuggestionmetrics).
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="aimetricscodesuggestionsidenames"></a>`ideNames` | [`[String!]`](#string) | Filter code suggestion metrics by one or more IDE names. |
 | <a id="aimetricscodesuggestionslanguages"></a>`languages` | [`[String!]`](#string) | Filter code suggestion metrics by one or more languages. |
 
 ### `AiMetricsBasic`
@@ -24379,7 +24246,6 @@ Model offered for Model Selection.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="aimodelselectionofferedmodelmodelprovider"></a>`modelProvider` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.6. **Status**: Experiment. Provider for the model, e.g "OpenAI". |
 | <a id="aimodelselectionofferedmodelname"></a>`name` | [`String!`](#string) | Humanized name for the offered model, e.g "Chat GPT 4o". |
 | <a id="aimodelselectionofferedmodelref"></a>`ref` | [`String!`](#string) | Identifier for the offered model. |
 
@@ -30022,7 +29888,6 @@ GitLab Duo settings.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="duosettingsaigatewaytimeoutseconds"></a>`aiGatewayTimeoutSeconds` | [`Int`](#int) | Timeout in seconds for requests to the AI gateway server. |
 | <a id="duosettingsaigatewayurl"></a>`aiGatewayUrl` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 17.9. **Status**: Experiment. URL for local AI gateway server. |
 | <a id="duosettingsduoagentplatformserviceurl"></a>`duoAgentPlatformServiceUrl` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.4. **Status**: Experiment. URL for local Duo Agent Platform service. |
 | <a id="duosettingsduocorefeaturesenabled"></a>`duoCoreFeaturesEnabled` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 18.0. **Status**: Experiment. Indicates whether GitLab Duo Core features are enabled. |
@@ -31390,7 +31255,6 @@ Describes the usage of consumables under the subscription.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="gitlabsubscriptionusageenabled"></a>`enabled` | [`Boolean!`](#boolean) | Indicates if the Customer Portal GitLab Credits API is enabled. |
 | <a id="gitlabsubscriptionusageenddate"></a>`endDate` | [`ISO8601Date`](#iso8601date) | End date of the period covered by the usage data. |
 | <a id="gitlabsubscriptionusageisoutdatedclient"></a>`isOutdatedClient` | [`Boolean`](#boolean) | Indicates if the GitLab instance has an outdated API contract with the Customer Portal. |
 | <a id="gitlabsubscriptionusagelasteventtransactionat"></a>`lastEventTransactionAt` | [`ISO8601DateTime`](#iso8601datetime) | Date and time when the last usage event resulted in a wallet transaction. |
@@ -31598,8 +31462,6 @@ GPG signature for a signed commit.
 | <a id="groupactualrepositorysizelimit"></a>`actualRepositorySizeLimit` | [`Float`](#float) | Size limit for repositories in the namespace in bytes. This limit only applies to namespaces under Project limit enforcement. |
 | <a id="groupactualsizelimit"></a>`actualSizeLimit` | [`Float`](#float) | The actual storage size limit (in bytes) based on the enforcement type of either repository or namespace. This limit is agnostic of enforcement type. |
 | <a id="groupadditionalpurchasedstoragesize"></a>`additionalPurchasedStorageSize` | [`Float`](#float) | Additional storage purchased for the root namespace in bytes. |
-| <a id="groupadmineditpath"></a>`adminEditPath` | [`String`](#string) | Admin path for editing group. Only available to admins. |
-| <a id="groupadminshowpath"></a>`adminShowPath` | [`String`](#string) | Admin path of the group. Only available to admins. |
 | <a id="groupaiusagedata"></a>`aiUsageData` {{< icon name="warning-solid" >}} | [`AiUsageData`](#aiusagedata) | **Introduced** in GitLab 17.5. **Status**: Experiment. AI-related data. |
 | <a id="groupallowstalerunnerpruning"></a>`allowStaleRunnerPruning` | [`Boolean!`](#boolean) | Indicates whether to regularly prune stale group runners. Defaults to false. |
 | <a id="groupamazons3configurations"></a>`amazonS3Configurations` | [`AmazonS3ConfigurationTypeConnection`](#amazons3configurationtypeconnection) | Amazon S3 configurations that receive audit events belonging to the group. (see [Connections](#connections)) |
@@ -31704,7 +31566,6 @@ GPG signature for a signed commit.
 | <a id="groupupdatedat"></a>`updatedAt` | [`Time`](#time) | Timestamp of when the group was last updated. |
 | <a id="groupuserpermissions"></a>`userPermissions` | [`GroupPermissions!`](#grouppermissions) | Permissions for the current user on the resource. |
 | <a id="groupvaluestreamanalytics"></a>`valueStreamAnalytics` | [`ValueStreamAnalytics`](#valuestreamanalytics) | Information about Value Stream Analytics within the group. |
-| <a id="groupvirtualregistriespackagesmavenregistries"></a>`virtualRegistriesPackagesMavenRegistries` {{< icon name="warning-solid" >}} | [`MavenRegistryConnection`](#mavenregistryconnection) | **Introduced** in GitLab 18.6. **Status**: Experiment. Maven virtual registries registered to the group. Returns null if the `maven_virtual_registry` feature flag is disabled. |
 | <a id="groupvirtualregistriessetting"></a>`virtualRegistriesSetting` {{< icon name="warning-solid" >}} | [`VirtualRegistriesSetting`](#virtualregistriessetting) | **Introduced** in GitLab 18.5. **Status**: Experiment. Virtual registries settings for the group. Returns null if the `maven_virtual_registry` feature flag is disabled. |
 | <a id="groupvisibility"></a>`visibility` | [`String`](#string) | Visibility of the namespace. |
 | <a id="groupvulnerabilitynamespacestatistic"></a>`vulnerabilityNamespaceStatistic` | [`VulnerabilityNamespaceStatisticType`](#vulnerabilitynamespacestatistictype) | Counts for each vulnerability severity in the group and its subgroups. |
@@ -39941,7 +39802,6 @@ Represents policy violation for `scan_finding` report_type.
 | ---- | ---- | ----------- |
 | <a id="policyscopecomplianceframeworks"></a>`complianceFrameworks` | [`ComplianceFrameworkConnection!`](#complianceframeworkconnection) | Compliance Frameworks linked to the policy. (see [Connections](#connections)) |
 | <a id="policyscopeexcludinggroups"></a>`excludingGroups` | [`GroupConnection!`](#groupconnection) | Groups to which the policy should not be applied. (see [Connections](#connections)) |
-| <a id="policyscopeexcludingpersonalprojects"></a>`excludingPersonalProjects` | [`Boolean!`](#boolean) | Boolean indicating whether personal projects are excluded from the policy. |
 | <a id="policyscopeexcludingprojects"></a>`excludingProjects` | [`ProjectConnection!`](#projectconnection) | Projects to which the policy should not be applied. (see [Connections](#connections)) |
 | <a id="policyscopeincludinggroups"></a>`includingGroups` | [`GroupConnection!`](#groupconnection) | Groups to which the policy should be applied. (see [Connections](#connections)) |
 | <a id="policyscopeincludingprojects"></a>`includingProjects` | [`ProjectConnection!`](#projectconnection) | Projects to which the policy should be applied. (see [Connections](#connections)) |
@@ -40022,8 +39882,6 @@ Project-level settings for product analytics provider.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="projectactualrepositorysizelimit"></a>`actualRepositorySizeLimit` | [`Float`](#float) | Size limit for the repository in bytes. |
-| <a id="projectadmineditpath"></a>`adminEditPath` | [`String`](#string) | Admin path for editing project. Only available to admins. |
-| <a id="projectadminshowpath"></a>`adminShowPath` | [`String`](#string) | Admin path of the project. Only available to admins. |
 | <a id="projectagentconfigurations"></a>`agentConfigurations` | [`AgentConfigurationConnection`](#agentconfigurationconnection) | Agent configurations defined by the project. (see [Connections](#connections)) |
 | <a id="projectaiagents"></a>`aiAgents` {{< icon name="warning-solid" >}} | [`AiAgentConnection`](#aiagentconnection) | **Introduced** in GitLab 16.9. **Status**: Experiment. Ai Agents for the project. |
 | <a id="projectaiusagedata"></a>`aiUsageData` {{< icon name="warning-solid" >}} | [`AiUsageData`](#aiusagedata) | **Introduced** in GitLab 17.5. **Status**: Experiment. AI-related data. |
@@ -43645,7 +43503,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="repositoryblobspaths"></a>`paths` | [`[String!]!`](#string) | Array of desired blob paths. When requesting multiple blobs the total size is limited to 20 MiB. |
+| <a id="repositoryblobspaths"></a>`paths` | [`[String!]!`](#string) | Array of desired blob paths. |
 | <a id="repositoryblobsref"></a>`ref` | [`String`](#string) | Commit ref to get the blobs from. Default value is HEAD. |
 | <a id="repositoryblobsreftype"></a>`refType` | [`RefType`](#reftype) | Type of ref. |
 
@@ -48413,7 +48271,6 @@ Requires ClickHouse. Premium and Ultimate with GitLab Duo Pro and Enterprise onl
 | <a id="codesuggestionmetricsacceptedcount"></a>`acceptedCount` | [`Int`](#int) | Total count of code suggestions accepted. |
 | <a id="codesuggestionmetricsacceptedlinesofcode"></a>`acceptedLinesOfCode` | [`Int`](#int) | Sum of lines of code from code suggestions accepted. |
 | <a id="codesuggestionmetricscontributorscount"></a>`contributorsCount` | [`Int`](#int) | Number of code contributors who used GitLab Duo Code Suggestions features. |
-| <a id="codesuggestionmetricsidenames"></a>`ideNames` | [`[String!]`](#string) | List of IDE names with at least one suggestion shown or accepted. |
 | <a id="codesuggestionmetricslanguages"></a>`languages` | [`[String!]`](#string) | List of languages with at least one suggestion shown or accepted. |
 | <a id="codesuggestionmetricsshowncount"></a>`shownCount` | [`Int`](#int) | Total count of code suggestions shown. |
 | <a id="codesuggestionmetricsshownlinesofcode"></a>`shownLinesOfCode` | [`Int`](#int) | Sum of lines of code from code suggestions shown. |
@@ -48554,18 +48411,6 @@ Possible flow configuration types for AI Catalog agents.
 | Value | Description |
 | ----- | ----------- |
 | <a id="aicatalogflowconfigtypechat"></a>`CHAT` | Chat flow configuration. |
-
-### `AiCatalogItemReportReason`
-
-Possible reasons for reporting an AI catalog item.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="aicatalogitemreportreasonexcessive_resource_usage"></a>`EXCESSIVE_RESOURCE_USAGE` | Wasting compute or causing performance issues. |
-| <a id="aicatalogitemreportreasonimmediate_security_threat"></a>`IMMEDIATE_SECURITY_THREAT` | Contains dangerous code, exploits, or harmful actions. |
-| <a id="aicatalogitemreportreasonother"></a>`OTHER` | Please describe below. |
-| <a id="aicatalogitemreportreasonpotential_security_threat"></a>`POTENTIAL_SECURITY_THREAT` | Hypothetical or low risk security flaws that could be exploited. |
-| <a id="aicatalogitemreportreasonspam_or_low_quality"></a>`SPAM_OR_LOW_QUALITY` | Frequently failing or nuisance activity. |
 
 ### `AiCatalogItemType`
 
@@ -51379,17 +51224,6 @@ Package type of a package protection rule resource.
 | <a id="packagesprotectionrulepackagetypenuget"></a>`NUGET` | Packages of the NuGet format. |
 | <a id="packagesprotectionrulepackagetypepypi"></a>`PYPI` | Packages of the PyPI format. |
 
-### `PermissionBoundary`
-
-Type of resource that the permission can be applied to.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="permissionboundarygroup"></a>`GROUP` | Group. |
-| <a id="permissionboundaryinstance"></a>`INSTANCE` | Instance. |
-| <a id="permissionboundaryproject"></a>`PROJECT` | Project. |
-| <a id="permissionboundaryuser"></a>`USER` | User. |
-
 ### `PipelineAnalyticsJobStatus`
 
 | Value | Description |
@@ -52939,8 +52773,8 @@ The environment of a workflow.
 | <a id="workflowenvironmentambient"></a>`AMBIENT` | Ambient environment. |
 | <a id="workflowenvironmentchat"></a>`CHAT` | Chat environment. |
 | <a id="workflowenvironmentchat_partial"></a>`CHAT_PARTIAL` | Chat Partial environment. |
-| <a id="workflowenvironmentide"></a>`IDE` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 18.6. This was renamed. Use: `CHAT`. |
-| <a id="workflowenvironmentweb"></a>`WEB` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 18.6. This was renamed. Use: `AMBIENT`. |
+| <a id="workflowenvironmentide"></a>`IDE` | Ide environment. |
+| <a id="workflowenvironmentweb"></a>`WEB` | Web environment. |
 
 ### `WorkspaceVariableInputType`
 

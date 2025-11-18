@@ -63,10 +63,6 @@ required upgrade stops occur at versions:
   Rails.cache.delete_matched("pipeline:*:create_persistent_ref_service")
   ```
 
-## Geo installations 18.5.2
-
-- The missing Geo [migration](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210512) that prevents Geo log cursor on the secondary site to start is fixed.
-
 ## 18.5.0
 
 - A [post deployment migration](../../development/database/post_deployment_migrations.md)
@@ -81,20 +77,16 @@ required upgrade stops occur at versions:
 
 - NGINX routing changes introduced in GitLab 18.5.0 can cause services to become inaccessible when using non-matching hostnames such as `localhost` or alternative domain names.
   This issue causes:
-
+ 
   - Health check endpoints such as `/-/health` to return `404` errors instead of proper responses.
   - GitLab web interface showing `404` error pages when accessed with hostnames other than the configured FQDN.
   - GitLab Pages potentially receiving traffic intended for other services.
   - Problems with any requests using alternative hostnames that previously worked.
 
-  This issue is resolved in the Linux package by [merge request 8805](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/8805), and the fix will be
+  This issue is resolved in the Linux package by [merge request 8805](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/8805), and the fix will be 
   available in GitLab 18.5.2 and 18.6.0.
 
   Git operations such clone, push, and pull are unaffected by this issue.
-
-## Geo installations 18.4.4
-
-- The missing Geo [migration](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210512) that prevents Geo log cursor on the secondary site to start is fixed.
 
 ## 18.4.2
 
@@ -148,7 +140,7 @@ GitLab Duo seats nightly when LDAP is enabled. This was fixed in GitLab 18.4.0 a
 ## 18.1.0
 
 - Elasticsearch indexing might fail with `strict_dynamic_mapping_exception` errors for Elasticsearch version 7. To resolve, see the "Possible fixes" section in [issue 566413](https://gitlab.com/gitlab-org/gitlab/-/issues/566413).
-- GitLab versions 18.1.0 and 18.1.1 show errors in PostgreSQL logs such as `ERROR:  relation "ci_job_artifacts" does not exist at ...`.
+- GitLab versions 18.1.0 and 18.1.1 show errors in PostgreSQL logs such as `ERROR:  relation "ci_job_artifacts" does not exist at ...`. 
   These errors in the logs can be safely ignored but could trigger monitoring alerts, including on Geo sites. To resolve this issue, update to GitLab 18.1.2 or later.
 
 ### Geo installations 18.1.0

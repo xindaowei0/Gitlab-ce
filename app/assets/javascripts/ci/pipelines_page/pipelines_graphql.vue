@@ -10,7 +10,6 @@ import { createAlert, VARIANT_INFO, VARIANT_WARNING } from '~/alert';
 import { fetchPolicies } from '~/lib/graphql';
 import { s__, __ } from '~/locale';
 import Tracking from '~/tracking';
-import { limitedCounterWithDelimiter } from '~/lib/utils/text_utility';
 import { getParameterByName, setUrlParams, updateHistory } from '~/lib/utils/url_utility';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { isLoggedIn } from '~/lib/utils/common_utils';
@@ -142,11 +141,6 @@ export default {
           pageInfo: data?.project?.pipelines?.pageInfo || {},
         };
       },
-      result() {
-        if (!this.hasInitiallyLoaded) {
-          this.hasInitiallyLoaded = true;
-        }
-      },
       error() {
         this.pipelinesError = true;
         createAlert({
@@ -216,7 +210,6 @@ export default {
         list: [],
         pageInfo: {},
       },
-      hasInitiallyLoaded: false,
       pipelinesCount: 0,
       pipelinesError: false,
       clearCacheLoading: false,
@@ -231,9 +224,6 @@ export default {
   computed: {
     isLoading() {
       return this.$apollo.queries.pipelines.loading;
-    },
-    isCountLoading() {
-      return this.$apollo.queries.pipelinesCount.loading;
     },
     hasPipelines() {
       return this.pipelines.list.length > 0;
@@ -274,9 +264,8 @@ export default {
         {
           name: __('All'),
           scope: scopes.all,
-          count: limitedCounterWithDelimiter(this.pipelinesCount),
+          count: this.pipelinesCount,
           isActive: this.scope === scopes.all,
-          isLoading: this.isCountLoading,
         },
         {
           name: __('Finished'),
@@ -311,9 +300,6 @@ export default {
     },
     showExternalConfigEmptyState() {
       return this.usesExternalConfig && this.showEmptyState;
-    },
-    showControls() {
-      return this.hasInitiallyLoaded && !this.showEmptyState;
     },
   },
   methods: {
@@ -505,42 +491,40 @@ export default {
   <div class="pipelines-container gl-mt-2">
     <pipeline-account-verification-alert class="gl-mt-5" />
 
-    <div v-if="showControls">
+    <div
+      v-if="shouldRenderButtons"
+      class="top-area scrolling-tabs-container inner-page-scroll-tabs gl-border-none"
+    >
+      <!-- Navigation -->
+      <navigation-tabs :tabs="tabs" scope="pipelines" @onChangeTab="onChangeTab" />
+
+      <navigation-controls
+        :new-pipeline-path="newPipelinePath"
+        :reset-cache-path="resetCachePath"
+        :is-reset-cache-button-loading="clearCacheLoading"
+        @resetRunnersCache="clearRunnerCache"
+      />
+    </div>
+
+    <div class="gl-flex">
       <div
-        v-if="shouldRenderButtons"
-        class="top-area scrolling-tabs-container inner-page-scroll-tabs gl-border-none"
+        class="row-content-block gl-flex gl-max-w-full gl-flex-grow gl-flex-wrap gl-gap-4 gl-border-b-0 @sm/panel:gl-flex-nowrap"
       >
-        <!-- Navigation -->
-        <navigation-tabs :tabs="tabs" scope="pipelines" @onChangeTab="onChangeTab" />
-
-        <navigation-controls
-          :new-pipeline-path="newPipelinePath"
-          :reset-cache-path="resetCachePath"
-          :is-reset-cache-button-loading="clearCacheLoading"
-          @resetRunnersCache="clearRunnerCache"
+        <!-- Filtered search -->
+        <pipelines-filtered-search
+          class="gl-flex gl-max-w-full gl-flex-grow"
+          :params="filterParams"
+          @filterPipelines="filterPipelines"
         />
-      </div>
 
-      <div class="gl-flex">
-        <div
-          class="row-content-block gl-flex gl-max-w-full gl-flex-grow gl-flex-wrap gl-gap-4 gl-border-b-0 @sm/panel:gl-flex-nowrap"
-        >
-          <!-- Filtered search -->
-          <pipelines-filtered-search
-            class="gl-flex gl-max-w-full gl-flex-grow"
-            :params="filterParams"
-            @filterPipelines="filterPipelines"
-          />
-
-          <gl-collapsible-listbox
-            v-model="visibilityPipelineIdType"
-            class="gl-grow @sm/panel:gl-grow-0"
-            toggle-class="gl-grow"
-            :toggle-text="selectedPipelineKeyOption.text"
-            :items="$options.pipelineKeyOptions"
-            @select="changeVisibilityPipelineIDType"
-          />
-        </div>
+        <gl-collapsible-listbox
+          v-model="visibilityPipelineIdType"
+          class="gl-grow @sm/panel:gl-grow-0"
+          toggle-class="gl-grow"
+          :toggle-text="selectedPipelineKeyOption.text"
+          :items="$options.pipelineKeyOptions"
+          @select="changeVisibilityPipelineIDType"
+        />
       </div>
     </div>
 

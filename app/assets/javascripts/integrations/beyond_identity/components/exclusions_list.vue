@@ -80,9 +80,6 @@ export default {
     isEmpty() {
       return !this.isLoading && !this.exclusions.length;
     },
-    canRemoveExclusion() {
-      return this.exclusionToRemove && this.isConfirmRemovalModalOpen;
-    },
   },
   methods: {
     async handleAddExclusions(exclusions) {
@@ -232,7 +229,7 @@ export default {
     />
 
     <confirm-removal-modal
-      v-if="canRemoveExclusion"
+      v-if="exclusionToRemove && isConfirmRemovalModalOpen"
       :visible="isConfirmRemovalModalOpen"
       :name="exclusionToRemove.name"
       :type="exclusionToRemove.type"

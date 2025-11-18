@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Runtime
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting Geo synchronization and verification errors
@@ -942,7 +942,7 @@ end
 
 ```ruby
 failed_container_repos = Geo::ContainerRepositoryRegistry.failed.limit(100)
-failed_container_repos.each do |repo|
+failed_repos.each do |repo|
   puts "Container Repo Id: #{repo.model_record_id}"
   puts "Primary checksum: #{repo.verification_checksum_mismatched}"
   puts "Secondary checksum: #{repo.verification_checksum}"

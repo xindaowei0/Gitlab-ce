@@ -18,7 +18,7 @@ title: Code Suggestions
 
 - LLM for code completion: [Fireworks Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) (default), [Vertex AI-hosted Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) For code generation: [Claude Sonnet 4](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 - LLM for Amazon Q: Amazon Q Developer
-- Available on [GitLab Duo with self-hosted models](../../../../administration/gitlab_duo_self_hosted/_index.md)
+- Available on [GitLab Duo with self-hosted models](../../../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /collapsible >}}
 
@@ -50,10 +50,7 @@ Use GitLab Duo Code Suggestions to write code more efficiently by using generati
 
 ## Prerequisites
 
-To use Code Suggestions:
-
-- If you have the GitLab Duo Core add-on, [turn on IDE features](../../../gitlab_duo/turn_on_off.md#turn-gitlab-duo-core-on-or-off).
-- [Set up Code Suggestions](set_up.md).
+To use Code Suggestions, if you have the GitLab Duo Core add-on, [IDE features turned on](../../../gitlab_duo/turn_on_off.md#turn-gitlab-duo-core-on-or-off).
 
 {{< alert type="note" >}}
 
@@ -63,6 +60,10 @@ GitLab Duo requires GitLab 17.2 or later. For GitLab Duo Core access, and for th
 {{< /alert >}}
 
 ## Use Code Suggestions
+
+Prerequisites:
+
+- You must have [set up Code Suggestions](set_up.md).
 
 To use Code Suggestions:
 

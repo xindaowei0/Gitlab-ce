@@ -288,15 +288,14 @@ RSpec.shared_examples 'background operation worker functionality' do |worker_fac
 
     let(:batch_size) { 10_000 }
     let(:worker) { create(worker_factory, batch_size: batch_size) }
-    let(:optimizer) { instance_double(Gitlab::Database::Batch::EfficiencyCalculator) }
 
-    before do
-      allow(worker).to receive(:optimizer).and_return(optimizer)
+    it 'does not update batch_size when efficiency is nil' do
+      expect { optimize }.not_to change { worker.reload.batch_size }
     end
 
     context 'when efficiency is low' do
       before do
-        allow(optimizer).to receive_messages(should_optimize?: true, optimized_batch_size: 12_000)
+        allow(worker).to receive(:smoothed_time_efficiency).and_return(0.7)
       end
 
       it 'updates batch_size' do
@@ -308,7 +307,7 @@ RSpec.shared_examples 'background operation worker functionality' do |worker_fac
 
     context 'when efficiency is high' do
       before do
-        allow(optimizer).to receive_messages(should_optimize?: true, optimized_batch_size: 6_333)
+        allow(worker).to receive(:smoothed_time_efficiency).and_return(1.5)
       end
 
       it 'updates batch_size' do
