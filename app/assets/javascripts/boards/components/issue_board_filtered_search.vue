@@ -77,7 +77,7 @@ export default {
         { icon: 'issue-type-incident', value: types.INCIDENT, title: incident },
       ];
 
-      if (this.glFeatures.workItemTasksOnBoards) {
+      if (this.glFeatures.workItemsBeta) {
         typeOptions.push({ icon: 'issue-type-task', value: types.TASK, title: task });
       }
 
@@ -168,7 +168,7 @@ export default {
           fullPath: this.fullPath,
         },
         {
-          icon: 'issue-type-issue',
+          icon: 'issues',
           title: TOKEN_TITLE_TYPE,
           type: TOKEN_TYPE_TYPE,
           token: GlFilteredSearchToken,

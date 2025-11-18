@@ -49,8 +49,7 @@ GET /groups/:id/epics/:epic_iid/issues
 | `epic_iid`          | integer or string   | yes        | The internal ID of the epic.  |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/epics/5/issues"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/1/epics/5/issues/"
 ```
 
 Example response:
@@ -129,11 +128,7 @@ Example response:
 ]
 ```
 
-{{< alert type="note" >}}
-
-The `assignee` column is deprecated. It is now a single-sized `assignees` array.
-
-{{< /alert >}}
+**Note**: `assignee` column is deprecated, now we show it as a single-sized array `assignees` to conform to the GitLab EE API.
 
 ## Assign an issue to the epic
 
@@ -150,9 +145,7 @@ POST /groups/:id/epics/:epic_iid/issues/:issue_id
 | `issue_id`          | integer or string   | yes        | The ID of the issue.          |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/epics/5/issues/55"
+curl --header POST "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/1/epics/5/issues/55"
 ```
 
 Example response:
@@ -241,11 +234,7 @@ Example response:
 }
 ```
 
-{{< alert type="note" >}}
-
-The `assignee` column is deprecated. It is now a single-sized `assignees` array.
-
-{{< /alert >}}
+**Note**: `assignee` column is deprecated, now we show it as a single-sized array `assignees` to conform to the GitLab EE API.
 
 ## Remove an issue from the epic
 
@@ -262,10 +251,7 @@ DELETE /groups/:id/epics/:epic_iid/issues/:epic_issue_id
 | `epic_issue_id`     | integer or string   | yes        | The ID of the issue - epic association.     |
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/epics/5/issues/11"
-
+curl --header DELETE "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/1/epics/5/issues/11"
 ```
 
 Example response:
@@ -354,11 +340,7 @@ Example response:
 }
 ```
 
-{{< alert type="note" >}}
-
-The `assignee` column is deprecated. It is now a single-sized `assignees` array.
-
-{{< /alert >}}
+**Note**: `assignee` column is deprecated, now we show it as a single-sized array `assignees` to conform to the GitLab EE API.
 
 ## Update epic - issue association
 
@@ -377,9 +359,7 @@ PUT /groups/:id/epics/:epic_iid/issues/:epic_issue_id
 | `move_after_id`     | integer or string   | no         | The ID of the issue - epic association that should be placed after the link in the question.     |
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/epics/5/issues/11?move_before_id=20"
+curl --header PUT "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/1/epics/5/issues/11?move_before_id=20"
 ```
 
 Example response:

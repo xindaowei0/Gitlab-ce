@@ -76,41 +76,6 @@ When working on settings, we need to make sure that:
 - Updating settings is taken into consideration.
 - If we want to move from project to project namespace, we follow a similar database process to the one described in Phase 1.
 
-## Organization routing
-
-Organization-scoped routes use the `/o/:organization_path/*path` pattern. These routes are created by redrawing all existing routes within an organization scope in `config/routes.rb`.
-
-### How it works
-
-In `config/routes.rb`, all routes are defined within a scope block:
-
-```ruby
-scope(
-  path: '/o/:organization_path',
-  constraints: { organization_path: Gitlab::PathRegex.organization_route_regex },
-  as: :organization
-) do
-  draw_all_routes
-end
-```
-
-This approach:
-
-1. Redraws all existing routes under the `/o/:organization_path` prefix
-1. Validates the organization path using a regex constraint
-1. Preserves organization context throughout the request lifecycle
-
-For example, `GET /o/my-org/projects` routes to `ProjectsController#index` (same as `/projects`) with the organization context available via `Current.organization`.
-
-This creates organization-scoped versions of all routes without requiring separate controller or route definitions.
-
-### Routes not yet organization-scoped
-
-Some routes are not currently available under the organization scope:
-
-- **Devise OmniAuth callbacks** - Devise does not support scoping OmniAuth callbacks under a dynamic segment, so these remain at the global level
-- **API routes** - API endpoints are not yet organization-scoped
-
 ## Organizations & cells
 
 For the [Cells](../cells) project, GitLab will rely on organizations. A cell will host one or more organizations. When a request is made, the [HTTP Router Service](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/http_routing_service/) will route it to the correct cell.
@@ -346,6 +311,30 @@ There are likely edge cases where this `desired_sharding_key` structure is not
 suitable for backfilling a `sharding_key`. In such cases the team owning the
 table will need to create the necessary merge requests to add the
 `sharding_key` manually.
+
+#### Exempting certain tables from having sharding keys
+
+Certain tables can be exempted from having sharding keys by adding
+
+```yaml
+exempt_from_sharding: true
+```
+
+to the table's database dictionary file. This can be used for:
+
+- tables that are marked to be dropped soon, like `operations_feature_flag_scopes`. [!147541](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147541).
+
+**Note on JiHu tables:** JiHu-specific tables are **not** a valid reason to use `exempt_from_sharding`. These tables are currently placed under the temporary `gitlab_main_jh` schema. Do **not** add `exempt_from_sharding: true` to JiHu tables.
+
+Do not use `exempt_from_sharding` for any other purposes.
+Tables which are exempt breaks our efforts at isolation and will introduce issues later in the Organizations and Cells projects.
+
+When tables are exempted from sharding key requirements, they also do not show up in our [progress dashboard](https://cells-progress-tracker-gitlab-org-tenant-scale-g-f4ad96bf01d25f.gitlab.io/sharding_keys).
+
+Exempted tables must not have foreign key, or loose foreign key references, as
+this may cause the target cell's database to have foreign key violations when data is
+moved.
+See [#471182](https://gitlab.com/gitlab-org/gitlab/-/issues/471182) for examples and possible solutions.
 
 ### Ensure sharding key presence on application level
 

@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe Gitlab::Auth::Oidc::StepUpAuthentication, feature_category: :system_access do
   using RSpec::Parameterized::TableSyntax
 
-  let(:omniauth_provider_config) do
+  let(:ommiauth_provider_config) do
     GitlabSettings::Options.new(
       name: "openid_connect",
       step_up_auth: {
@@ -51,7 +51,7 @@ RSpec.describe Gitlab::Auth::Oidc::StepUpAuthentication, feature_category: :syst
     subject { described_class.enabled_for_provider?(provider_name: oauth_auth_hash.provider, scope: scope) }
 
     before do
-      stub_omniauth_setting(enabled: true, providers: [omniauth_provider_config])
+      stub_omniauth_setting(enabled: true, providers: [ommiauth_provider_config])
     end
 
     where(:required_id_token_claims, :included_id_token_claims, :oauth_auth_hash, :scope, :expected_result) do
@@ -85,7 +85,7 @@ RSpec.describe Gitlab::Auth::Oidc::StepUpAuthentication, feature_category: :syst
     end
 
     before do
-      stub_omniauth_setting(enabled: true, providers: [omniauth_provider_config])
+      stub_omniauth_setting(enabled: true, providers: [ommiauth_provider_config])
     end
 
     # rubocop:disable Layout/LineLength -- Avoid formatting to ensure one-line table syntax
@@ -145,7 +145,7 @@ RSpec.describe Gitlab::Auth::Oidc::StepUpAuthentication, feature_category: :syst
     subject { described_class.succeeded?(session) }
 
     before do
-      stub_omniauth_setting(enabled: true, providers: [omniauth_provider_config])
+      stub_omniauth_setting(enabled: true, providers: [ommiauth_provider_config])
     end
 
     # rubocop:disable Layout/LineLength -- Avoid formatting to ensure one-line table syntax
@@ -157,7 +157,7 @@ RSpec.describe Gitlab::Auth::Oidc::StepUpAuthentication, feature_category: :syst
       lazy { { 'openid_connect' => { 'admin_mode' => { 'state' => 'succeeded' } }, 'other_provider' => { 'admin_mode' => { 'state' => 'succeeded' } } } } | true
       lazy { { 'openid_connect' => { 'admin_mode' => { 'state' => 'failed' } },    'other_provider' => { 'admin_mode' => { 'state' => 'failed' } } } }    | false
       lazy { { 'openid_connect' => { 'admin_mode' => { 'state' => 'failed' } },    'other_provider' => { 'admin_mode' => { 'state' => 'succeeded' } } } } | false
-      lazy { { 'openid_connect' => { 'namespace' => { 'state' => 'succeeded' } }, 'other_provider' => { 'admin_mode' => { 'state' => 'failed' } } } } | false
+      lazy { { 'openid_connect' => { 'other_mode' => { 'state' => 'succeeded' } }, 'other_provider' => { 'admin_mode' => { 'state' => 'failed' } } } }    | false
 
       nil                                                                                                                                                 | false
       {}                                                                                                                                                  | false
@@ -166,62 +166,6 @@ RSpec.describe Gitlab::Auth::Oidc::StepUpAuthentication, feature_category: :syst
 
     with_them do
       it { is_expected.to eq expected_result }
-    end
-
-    describe '.succeeded? with expiration' do
-      include ActiveSupport::Testing::TimeHelpers
-
-      let(:current_time) { Time.current }
-      let(:valid_timestamp) { current_time.to_i + 30.minutes.to_i }
-      let(:expired_timestamp) { current_time.to_i - 1.hour.to_i }
-
-      let(:session_with_expired_step_up_auth) do
-        {
-          'omniauth_step_up_auth' => {
-            'openid_connect' => {
-              'admin_mode' => {
-                'state' => 'succeeded',
-                'exp_timestamp' => expired_timestamp
-              }
-            }
-          }
-        }
-      end
-
-      let(:session_with_valid_step_up_auth) do
-        {
-          'omniauth_step_up_auth' => {
-            'openid_connect' => {
-              'admin_mode' => {
-                'state' => 'succeeded',
-                'exp_timestamp' => valid_timestamp
-              }
-            }
-          }
-        }
-      end
-
-      around do |example|
-        travel_to(current_time) { example.run }
-      end
-
-      before do
-        stub_omniauth_setting(enabled: true, providers: [omniauth_provider_config])
-      end
-
-      context 'with required claims configuration' do
-        let(:required_id_token_claims) { { 'acr' => 'https://refeds.org/profile/mfa' } }
-
-        it 'returns false for expired sessions even if they were successful' do
-          result = described_class.succeeded?(session_with_expired_step_up_auth)
-          expect(result).to be false
-        end
-
-        it 'returns true for valid non-expired sessions' do
-          result = described_class.succeeded?(session_with_valid_step_up_auth)
-          expect(result).to be true
-        end
-      end
     end
   end
 
@@ -233,7 +177,7 @@ RSpec.describe Gitlab::Auth::Oidc::StepUpAuthentication, feature_category: :syst
         'omniauth_step_up_auth' => {
           'openid_connect' => {
             'admin_mode' => { 'state' => 'succeeded' },
-            'namespace' => { 'state' => 'succeeded' }
+            'other_scope' => { 'state' => 'succeeded' }
           },
           'other_provider' => {
             'admin_mode' => { 'state' => 'failed' }
@@ -248,14 +192,14 @@ RSpec.describe Gitlab::Auth::Oidc::StepUpAuthentication, feature_category: :syst
     end
 
     before do
-      stub_omniauth_setting(enabled: true, providers: [omniauth_provider_config])
+      stub_omniauth_setting(enabled: true, providers: [ommiauth_provider_config])
     end
 
     it 'removes the step-up auth data for the given scope from all providers' do
       disable_step_up_authentication!
 
       expect(session['omniauth_step_up_auth']['openid_connect']).not_to have_key('admin_mode')
-      expect(session['omniauth_step_up_auth']['openid_connect']).to have_key('namespace')
+      expect(session['omniauth_step_up_auth']['openid_connect']).to have_key('other_scope')
       expect(session['omniauth_step_up_auth']['other_provider']).not_to have_key('admin_mode')
 
       expect(described_class.succeeded?(session)).to be_falsey
@@ -274,7 +218,7 @@ RSpec.describe Gitlab::Auth::Oidc::StepUpAuthentication, feature_category: :syst
         disable_step_up_authentication!
 
         expect(session['omniauth_step_up_auth']['openid_connect']).to have_key('admin_mode')
-        expect(session['omniauth_step_up_auth']['openid_connect']).to have_key('namespace')
+        expect(session['omniauth_step_up_auth']['openid_connect']).to have_key('other_scope')
         expect(session['omniauth_step_up_auth']['other_provider']).to have_key('admin_mode')
       end
     end

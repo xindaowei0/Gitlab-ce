@@ -72,14 +72,7 @@ module WikiActions
   end
 
   def new
-    selected_template_slug = request.query_parameters[:selected_template_slug]
-    redirect_to wiki_page_path(
-      wiki,
-      SecureRandom.uuid,
-      random_title: true,
-      view: 'create',
-      selected_template_slug: selected_template_slug
-    )
+    redirect_to wiki_page_path(wiki, SecureRandom.uuid, random_title: true, view: 'create')
   end
 
   # rubocop:disable Gitlab/ModuleWithInstanceVariables

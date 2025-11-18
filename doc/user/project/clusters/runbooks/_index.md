@@ -104,7 +104,7 @@ the components outlined previously and the pre-loaded demo runbook.
 
            async def add_auth_env(spawner):
               '''
-              Set user's id, login and access token on single user image to
+              We set user's id, login and access token on single user image to
               enable repository integration for JupyterHub.
               See: https://gitlab.com/gitlab-org/gitlab-foss/-/issues/47138#note_154294790
               '''
@@ -152,7 +152,7 @@ the components outlined previously and the pre-loaded demo runbook.
    GitLab instance with OAuth2. This button redirects you to a page at GitLab
    requesting authorization for JupyterHub to use your GitLab account.
 
-   ![Authorization dialog requesting permission for Jupyter to access your GitLab account.](img/authorize_jupyter_v11_6.png)
+   ![authorize Jupyter](img/authorize_jupyter_v11_6.png)
 
 1. Select **Authorize**, and GitLab redirects you to the JupyterHub application.
 1. Select **Start My Server** to start the server in a few seconds.
@@ -162,11 +162,11 @@ the components outlined previously and the pre-loaded demo runbook.
 
    1. Select the **DevOps-Runbook-Demo** folder located on the left panel.
 
-      ![JupyterHub Launcher showing the DevOps-Runbook-Demo folder in the file browser.](img/demo_runbook_v11_6.png)
+      ![demo runbook](img/demo_runbook_v11_6.png)
 
    1. Select the `Nurtch-DevOps-Demo.ipynb` runbook.
 
-      ![JupyterHub file browser with Nurtch-DevOps-Demo.ipynb runbook selected.](img/sample_runbook_v11_6.png)
+      ![sample runbook](img/sample_runbook_v11_6.png)
 
       Jupyter displays the runbook's contents in the right-hand side of the screen.
       The **Setup** section displays your `PRIVATE_TOKEN` and your `PROJECT_ID`.
@@ -186,7 +186,7 @@ the components outlined previously and the pre-loaded demo runbook.
       ```
 
 1. To configure the operation of a runbook, create and configure variables.
-   This example uses the **Run SQL queries in Notebook** section in the
+   For this example, we are using the **Run SQL queries in Notebook** section in the
    sample runbook to query a PostgreSQL database. The first four lines of the following
    code block define the variables that are required for this query to function:
 
@@ -197,7 +197,7 @@ the components outlined previously and the pre-loaded demo runbook.
    %env DB_NAME={project.variables.get('DB_NAME').value}
    ```
 
-   1. Go to **Settings** > **CI/CD** > **Variables** to create
+   1. Go to **Settings > CI/CD > Variables** to create
       the variables in your project.
 
       ![GitLab variables](img/gitlab_variables_v11_6.png)

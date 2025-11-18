@@ -13,12 +13,6 @@ title: Ask GitLab Duo Chat
 
 {{< /details >}}
 
-{{< history >}}
-
-- Updated default LLM to Claude Sonnet 4.5 for Chat (Classic) and Chat (Agentic) in GitLab 18.6.
-
-{{< /history >}}
-
 GitLab Duo Chat helps you:
 
 - Get explanations of code, errors, and GitLab features.
@@ -27,13 +21,7 @@ GitLab Duo Chat helps you:
 - Summarize issues, epics, and merge requests.
 - Resolve security vulnerabilities.
 
-The following examples provide more information on Chat capabilities.
-
-{{< alert type="note" >}}
-
-Unless stated otherwise, the default LLM for Chat is Anthropic [Claude Sonnet 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5) for both GitLab Duo Chat (Classic) and GitLab Duo Chat (Agentic).
-
-{{< /alert >}}
+The following examples provide more information on Duo Chat capabilities.
 
 For additional practical examples, see the [GitLab Duo use cases](../gitlab_duo/use_cases.md).
 
@@ -45,11 +33,12 @@ The example questions on this page, including the [slash commands](#gitlab-duo-c
 
 ## Ask about GitLab
 
-{{< collapsible title="Editor information" >}}
+{{< details >}}
 
 - Editors: GitLab UI, Web IDE, VS Code, and JetBrains IDEs
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
@@ -79,14 +68,10 @@ To keep Chat up to date with the documentation, its knowledge base is updated da
 {{< details >}}
 
 - Add-on: GitLab Duo Enterprise
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -119,14 +104,10 @@ For tips on how GitLab Duo Chat can improve your productivity with issues and ep
 {{< details >}}
 
 - Add-on: GitLab Duo Enterprise
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -155,14 +136,10 @@ If the epic contains a large amount of text (more than 40,000 words), GitLab Duo
 {{< details >}}
 
 - Add-on: GitLab Duo Enterprise
+- Editors: GitLab UI
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors: GitLab UI
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -191,14 +168,10 @@ While in the merge request, open Chat and type your question. For example:
 {{< details >}}
 
 - Add-on: GitLab Duo Enterprise
+- Editors: GitLab UI
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors: GitLab UI
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -218,14 +191,10 @@ You can ask about a specific GitLab commit. For example:
 {{< details >}}
 
 - Add-on: GitLab Duo Enterprise
+- Editors: GitLab UI
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors: GitLab UI
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -246,14 +215,10 @@ You can ask about a specific GitLab pipeline job. For example:
 {{< details >}}
 
 - Add-on: GitLab Duo Enterprise
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -278,16 +243,12 @@ If the work item contains a large amount of text (more than 40,000 words), GitLa
 {{< details >}}
 
 - Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
+- LLM for Amazon Q: Amazon Q Developer
+- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /details >}}
-
-{{< collapsible title="Editor and model information" >}}
-
-- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
-- LLM for Amazon Q: Amazon Q Developer
-- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -302,7 +263,7 @@ If the work item contains a large amount of text (more than 40,000 words), GitLa
 You can ask GitLab Duo Chat to explain selected code:
 
 1. Select some code in your IDE.
-1. In GitLab Duo Chat, type `/explain`.
+1. In Duo Chat, type `/explain`.
 
    ![Selecting code and asking GitLab Duo Chat to explain using the /explain slash command.](img/code_selection_duo_chat_v17_4.png)
 
@@ -333,14 +294,10 @@ In the GitLab UI, you can also explain code in:
 {{< details >}}
 
 - Add-on: GitLab Duo Core, Pro, or Enterprise
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -374,14 +331,11 @@ You can also ask Chat to generate code. For example:
 {{< details >}}
 
 - Add-on: GitLab Duo Core, Pro, or Enterprise
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
+- LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet V2](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet-v2)
+- LLM for GitLab.com: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -407,14 +361,11 @@ A follow-up to the question `How to start a C# project?` could be:
 {{< details >}}
 
 - Add-on: GitLab Duo Core, Pro, or Enterprise
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
+- LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet V2](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet-v2)
+- LLM for GitLab.com: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -436,14 +387,10 @@ Programming languages that require compiling the source code may throw cryptic e
 {{< details >}}
 
 - Add-on: GitLab Duo Core, Pro, or Enterprise
+- Editors: VS Code, JetBrains IDEs
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors: VS Code, JetBrains IDEs
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -455,7 +402,7 @@ Programming languages that require compiling the source code may throw cryptic e
 
 {{< /history >}}
 
-Add repository files to your GitLab Duo Chat conversations in VS Code or JetBrains IDEs
+Add repository files to your Duo Chat conversations in VS Code or JetBrains IDEs
 by typing `/include` and choosing the files.
 
 Prerequisites:
@@ -486,16 +433,12 @@ You cannot use [Quick Chat](_index.md#in-an-editor-window) to add files or ask q
 {{< details >}}
 
 - Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
+- Editors: Web IDE, VS Code, JetBrains IDEs
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
+- LLM for Amazon Q: Amazon Q Developer
+- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /details >}}
-
-{{< collapsible title="Editor and model information" >}}
-
-- Editors: Web IDE, VS Code, JetBrains IDEs
-- LLM for Amazon Q: Amazon Q Developer
-- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -510,7 +453,7 @@ You cannot use [Quick Chat](_index.md#in-an-editor-window) to add files or ask q
 You can ask GitLab Duo Chat to refactor selected code:
 
 1. Select some code in your IDE.
-1. In GitLab Duo Chat, type `/refactor`.
+1. In Duo Chat, type `/refactor`.
 
 You can include additional instructions to be considered. For example:
 
@@ -534,16 +477,12 @@ For more information, see:
 {{< details >}}
 
 - Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
+- Editors: Web IDE, VS Code, JetBrains IDEs
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
+- LLM for Amazon Q: Amazon Q Developer
+- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /details >}}
-
-{{< collapsible title="Editor and model information" >}}
-
-- Editors: Web IDE, VS Code, JetBrains IDEs
-- LLM for Amazon Q: Amazon Q Developer
-- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -557,7 +496,7 @@ For more information, see:
 You can ask GitLab Duo Chat to fix selected code:
 
 1. Select some code in your IDE.
-1. In GitLab Duo Chat, type `/fix`.
+1. In Duo Chat, type `/fix`.
 
 You can include additional instructions to be considered. For example:
 
@@ -574,16 +513,12 @@ You can include additional instructions to be considered. For example:
 {{< details >}}
 
 - Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
+- Editors: Web IDE, VS Code, JetBrains IDEs
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
+- LLM for Amazon Q: Amazon Q Developer
+- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /details >}}
-
-{{< collapsible title="Editor and model information" >}}
-
-- Editors: Web IDE, VS Code, JetBrains IDEs
-- LLM for Amazon Q: Amazon Q Developer
-- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -598,7 +533,7 @@ You can include additional instructions to be considered. For example:
 You can ask GitLab Duo Chat to create tests for the selected code:
 
 1. Select some code in your IDE.
-1. In GitLab Duo Chat, type `/tests`.
+1. In Duo Chat, type `/tests`.
 
 You can include additional instructions to be considered. For example:
 
@@ -618,14 +553,10 @@ For more information, see [Use GitLab Duo Chat in VS Code](_index.md#use-gitlab-
 {{< details >}}
 
 - Add-on: GitLab Duo Pro or Enterprise
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -659,17 +590,12 @@ Alternatively, you can use GitLab Duo Root Cause Analysis to [troubleshoot faile
 {{< details >}}
 
 - Add-on: GitLab Duo Enterprise, GitLab Duo with Amazon Q
+- Editors: GitLab UI
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
+- LLM for Amazon Q: Amazon Q Developer
+- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /details >}}
-
-{{< collapsible title="Editor and model information" >}}
-
-- Editors: GitLab UI
-- Default LLM: Anthropic [Claude Sonnet 4.0](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
-- LLM for Amazon Q: Amazon Q Developer
-- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -698,12 +624,13 @@ Provide feedback on this feature in [epic 13872](https://gitlab.com/groups/gitla
 Prerequisites:
 
 - You must have permission to view the CI/CD job.
+- You must have a paid GitLab Duo Enterprise seat.
 
 ### From a merge request
 
 To troubleshoot a failed CI/CD job from a merge request:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to your merge request.
 1. Select the **Pipelines** tab.
 1. From the Failed jobs widget, either:
@@ -714,7 +641,7 @@ To troubleshoot a failed CI/CD job from a merge request:
 
 To troubleshoot a failed CI/CD job from the job log:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build** > **Jobs**.
 1. Select the failed CI/CD job.
 1. Below the job log, either:
@@ -727,17 +654,12 @@ To troubleshoot a failed CI/CD job from the job log:
 
 - Tier: Ultimate
 - Add-on: GitLab Duo Enterprise, GitLab Duo with Amazon Q
+- Editors: GitLab UI
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
+- LLM for Amazon Q: Amazon Q Developer
+- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /details >}}
-
-{{< collapsible title="Editor and model information" >}}
-
-- Editors: GitLab UI
-- Default LLM: Anthropic [Claude Sonnet 3.7](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
-- LLM for Amazon Q: Amazon Q Developer
-- Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -768,23 +690,31 @@ For more information, see [Explaining a vulnerability](../application_security/v
 
 In GitLab 17.10 and later, you can have multiple simultaneous conversations with Chat.
 
-- In the upper-left corner of the Chat drawer, select **New Chat**.
+- In the top-left corner of the Chat drawer, select **New Chat**.
 - In the text box, type `/new` and press <kbd>Enter</kbd> or select **Send**.
 
-## Delete or start a new conversation
+## Delete or reset the conversation
 
-To delete a conversation, use the [chat history](_index.md#delete-a-conversation).
+For a single conversation with Chat:
 
-To clear the chat window and start a new conversation in the same conversation thread,
-type `/reset` and select **Send**.
+- To delete all conversations permanently and clear the chat window:
+
+  - In the text box, type `/clear` and select **Send**.
+
+- To start a new conversation, but keep the previous conversations visible in the chat window:
+
+  - In the text box, type `/reset` and select **Send**.
 
 In both cases, the conversation history will not be considered when you ask new questions.
-Starting a new conversation might help improve the answers when you switch contexts,
-because GitLab Duo Chat will not get confused by the unrelated conversations.
+Deleting or resetting might help improve the answers when you switch contexts, because Duo Chat will not get confused by the unrelated conversations.
+
+When having multiple conversations with Chat:
+
+- The `/new` slash command replaces the `/clear` and `/reset` slash commands, and opens a new Chat drawer.
 
 ## GitLab Duo Chat slash commands
 
-GitLab Duo Chat has a list of universal, GitLab UI, and IDE commands, each of which is preceded by a slash (`/`).
+Duo Chat has a list of universal, GitLab UI, and IDE commands, each of which is preceded by a slash (`/`).
 
 Use the commands to quickly accomplish specific tasks.
 
@@ -806,9 +736,9 @@ Use the commands to quickly accomplish specific tasks.
 
 | Command | Purpose                                                                                                                       |
 |---------|-------------------------------------------------------------------------------------------------------------------------------|
-| /new    | [Start a new conversation, but keep the previous conversations in the chat history](#delete-or-start-a-new-conversation)      |
-| /reset  | [Clear the chat window and reset the conversation](#delete-or-start-a-new-conversation)                                       |
-| /help   | Learn more about how GitLab Duo Chat works                                                                                           |
+| /clear  | [Delete all conversations permanently and clear the chat window](#delete-or-reset-the-conversation)                           |
+| /reset  | [Start a new conversation, but keep the previous conversations visible in the chat window](#delete-or-reset-the-conversation) |
+| /help   | Learn more about how Duo Chat works                                                                                           |
 
 {{< alert type="note" >}}
 
@@ -831,13 +761,14 @@ On GitLab.com, in GitLab 17.10 and later, when having [multiple conversations](_
 
 {{< /history >}}
 
-These commands are dynamic and are available only in the GitLab UI when using GitLab Duo Chat:
+These commands are dynamic and are available only in the GitLab UI when using Duo Chat:
 
 | Command                | Purpose                                                                                                            | Area |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------ | ---- |
 | /summarize_comments    | Generate a summary of all comments on the current issue                                                            | Issues |
 | /troubleshoot          | [Troubleshoot failed CI/CD jobs with Root Cause Analysis](#troubleshoot-failed-cicd-jobs-with-root-cause-analysis) | Jobs |
 | /vulnerability_explain | [Explain current vulnerability](../application_security/vulnerabilities/_index.md#vulnerability-explanation)      | Vulnerabilities |
+| /new                   | [Create a new Chat conversation](_index.md#have-multiple-conversations). GitLab 17.10 and later.         | All |
 
 ### IDE
 
@@ -855,7 +786,7 @@ These commands are dynamic and are available only in the GitLab UI when using Gi
 
 {{< /history >}}
 
-These commands work only when using GitLab Duo Chat in supported IDEs:
+These commands work only when using Duo Chat in supported IDEs:
 
 | Command   | Purpose                                           |
 |-----------|---------------------------------------------------|

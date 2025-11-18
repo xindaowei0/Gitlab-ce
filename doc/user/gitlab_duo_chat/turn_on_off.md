@@ -14,7 +14,7 @@ In GitLab 16.11 and later, GitLab Duo Chat is:
 - Generally available.
 - Available to any user with an assigned GitLab Duo seat.
 
-If you [turn GitLab Duo on or off](../gitlab_duo/turn_on_off.md), you turn on or turn off GitLab Duo Chat as well.
+If you [turn GitLab Duo on or off](../gitlab_duo/turn_on_off.md), you turn on or turn off Duo Chat as well.
 
 ## For GitLab Self-Managed
 
@@ -31,7 +31,7 @@ Prerequisites:
   must have a Premium or Ultimate subscription that is [synchronized with GitLab](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/). To make sure GitLab Duo Chat works immediately, administrators can
   [manually synchronize your subscription](#manually-synchronize-your-subscription).
   - If you are using GitLab Duo Self-Hosted, you must have an Ultimate subscription with the GitLab Duo Enterprise add-on.
-- You must have [enabled network connectivity](../../administration/gitlab_duo/setup.md).
+- You must have [enabled network connectivity](../gitlab_duo/setup.md).
 - [Silent Mode](../../administration/silent_mode/_index.md) must not be turned on.
 - All of the users in your instance must have the latest version of their IDE extension.
 
@@ -48,7 +48,7 @@ In GitLab 16.11 and later, GitLab Duo Chat is:
 
 In GitLab 16.8, 16.9, and 16.10, GitLab Duo Chat is available in beta. To enable GitLab Duo Chat for GitLab Self-Managed, an administrator must enable experiment and beta features:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **AI-native features** and select **Enable Experiment and Beta AI-native features**.
 1. Select **Save changes**.

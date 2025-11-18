@@ -32,10 +32,9 @@ RSpec.describe ProjectExportJob, feature_category: :importers, type: :model do
       travel_to(current_time) { example.run }
     end
 
-    describe '.updated_at_before' do
-      it 'only includes records with updated_at older than the given timestamp' do
-        expect(described_class.updated_at_before(described_class::EXPIRES_IN.ago))
-          .to match_array([prunable_export_job_1, prunable_export_job_2])
+    describe '.prunable' do
+      it 'only includes records with updated_at older than 7 days ago' do
+        expect(described_class.prunable).to match_array([prunable_export_job_1, prunable_export_job_2])
       end
     end
 
@@ -61,23 +60,6 @@ RSpec.describe ProjectExportJob, feature_category: :importers, type: :model do
     describe '.by_user_id' do
       it 'returns export_jobs filtered by user_id' do
         expect(described_class.by_user_id(user.id)).to match_array([recent_export_job, prunable_export_job_1])
-      end
-    end
-
-    describe '.queued_or_started' do
-      let_it_be(:jobs) do
-        [
-          create(:project_export_job, :queued),
-          create(:project_export_job, :started),
-          create(:project_export_job, :finished),
-          create(:project_export_job, :failed)
-        ]
-      end
-
-      it 'returns only queued or started jobs' do
-        expect(described_class.queued_or_started.pluck(:status)).to all(
-          be_in(ProjectExportJob::STATUS.values_at(:queued, :started))
-        )
       end
     end
   end

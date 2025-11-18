@@ -6,8 +6,8 @@ module Gitlab
   class SafeDeviceDetector < ::DeviceDetector
     USER_AGENT_MAX_SIZE = 1024
 
-    def initialize(agent)
-      super(agent)
+    def initialize(user_agent)
+      super(user_agent)
       @user_agent = user_agent && user_agent[0..USER_AGENT_MAX_SIZE]
     end
   end
