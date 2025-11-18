@@ -10,12 +10,10 @@ class JiraConnectInstallation < ApplicationRecord
     key: :db_key_base_32
 
   has_many :subscriptions, class_name: 'JiraConnectSubscription'
-  belongs_to :organization, class_name: 'Organizations::Organization'
 
   validates :client_key, presence: true, uniqueness: true
   validates :shared_secret, presence: true
   validates :base_url, presence: true, public_url: true
-  validates :display_url, public_url: true, allow_blank: true
   validates :instance_url, public_url: true, allow_blank: true
 
   scope :for_project, ->(project) {

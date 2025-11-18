@@ -183,7 +183,6 @@ The following settings pages are available for configuring GitLab Duo on GitLab.
 - `/groups/$GROUP_PATH/-/settings/gitlab_duo/configuration`
   - Configure GitLab Duo availability ("On by default", "Off by default", or "Always off")
   - Enable experimental and beta GitLab Duo features
-  - Configure foundational agents availability ("On by default", "Off by default").
 
 ##### Subgroup Settings
 
@@ -285,7 +284,7 @@ The following settings pages are available for configuring GitLab Duo on self-ma
   - Enable beta AI models for self-hosted deployments
   - Configure AI logging settings
   - Set AI Gateway URL for self-hosted deployments
-- `/admin/gitlab_duo/self_hosted`
+- `/admin/ai/duo_self_hosted`
   - Configure self-hosted AI model integrations
   - Select specific self-hosted models for different GitLab Duo features
 

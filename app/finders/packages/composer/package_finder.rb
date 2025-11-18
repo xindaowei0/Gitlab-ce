@@ -6,7 +6,7 @@ module Packages
       extend ::Gitlab::Utils::Override
 
       def execute
-        packages
+        packages.preload_composer
       end
 
       private

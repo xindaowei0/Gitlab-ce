@@ -21,11 +21,8 @@ title: Merge request dependencies
 {{< /history >}}
 
 A single feature can span several merge requests, spread out across multiple projects,
-and the order in which the work merges can be significant. When you set a merge request dependency,
-the dependent merge requests cannot merge until the **Merge request dependencies must be merged**
-merge check is satisfied.
-
-Merge request dependencies can help you:
+and the order in which the work merges can be significant. Use merge request dependencies
+when it's important to merge work in a specific order. Some examples:
 
 - Ensure changes to a required library merge before changes to a project that
   imports the library.
@@ -103,8 +100,8 @@ information about the dependency:
 
 To view dependency information on a merge request:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Code** > **Merge requests** and identify your merge request.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Code > Merge requests** and identify your merge request.
 1. Scroll to the merge request reports area. Dependent merge requests display information
    about the total number of dependencies set, such as
    **Depends on 1 merge request being merged**.
@@ -148,8 +145,8 @@ Prerequisites:
 
 To do this:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Code** > **Merge requests** and identify your merge request.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Code > Merge requests** and identify your merge request.
 1. Select **Edit**.
 1. In **Merge request dependencies**, paste either the reference or the full URL
    to the merge requests that should merge before this work merges. References
@@ -163,8 +160,8 @@ Prerequisites:
 
 - You must have a role for the project that allows you to edit merge requests.
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Code** > **Merge requests** and identify your merge request.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Code > Merge requests** and identify your merge request.
 1. Select **Edit**.
 1. Scroll to **Merge request dependencies** and select **Remove** next to the reference
    for each dependency you want to remove.

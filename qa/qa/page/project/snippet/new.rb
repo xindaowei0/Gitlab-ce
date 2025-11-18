@@ -14,7 +14,7 @@ module QA
           end
 
           def click_create_first_snippet
-            spinner_cleared?
+            finished_loading?
 
             click_element('create-first-snippet-link')
           end

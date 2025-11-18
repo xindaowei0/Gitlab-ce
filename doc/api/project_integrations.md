@@ -13,11 +13,9 @@ description: "Set up and manage integrations for a project with the REST API."
 
 {{< /details >}}
 
-Use this API to manage [integrations](../user/project/integrations/_index.md) for a project.
+Use this API to work with external services that integrate with GitLab.
 
-Prerequisites:
-
-- You must have at least the Maintainer role for the project.
+This API requires an access token with at least the Maintainer role.
 
 ## List all active integrations
 
@@ -1186,7 +1184,7 @@ GET /projects/:id/integrations/google-cloud-platform-artifact-registry
 
 {{< history >}}
 
-- Introduced in GitLab 16.10 as a [beta](../policy/development_stages_support.md) feature [with a flag](../administration/feature_flags/_index.md) named `google_cloud_support_feature_flag`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439200) in GitLab 16.10 as a [beta](../policy/development_stages_support.md) feature [with a flag](../administration/feature_flags/_index.md) named `google_cloud_support_feature_flag`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150472) in GitLab 17.1. Feature flag `google_cloud_support_feature_flag` removed.
 - `use_inherited_settings` parameter [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467089) in GitLab 17.2 [with a flag](../administration/feature_flags/_index.md) named `integration_api_inheritance`. Disabled by default.
 - `use_inherited_settings` parameter [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/467186) in GitLab 17.3. Feature flag `integration_api_inheritance` removed.

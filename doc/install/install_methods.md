@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Linux, Helm, Docker, Operator, source, or scripts.
 title: Installation methods
@@ -71,7 +71,7 @@ Installs GitLab and its components from scratch.
 
 Use if none of the previous methods are available for your platform. Can use for unsupported systems like \*BSD.
 
-For more information, see [self-compiled installation](self_compiled/_index.md).
+For more information, see [self-compiled installation](installation.md).
 
 ## GitLab Environment Toolkit (GET)
 
@@ -83,7 +83,7 @@ This installation methods has some [limitations](https://gitlab.com/gitlab-org/g
 
 ## Unsupported Linux distributions and Unix-like operating systems
 
-[Self-compiled installation](self_compiled/_index.md) of GitLab on the following operating systems is possible, but not supported:
+[Self-compiled installation](installation.md) of GitLab on the following operating systems is possible, but not supported:
 
 - Arch Linux
 - FreeBSD
@@ -93,5 +93,5 @@ This installation methods has some [limitations](https://gitlab.com/gitlab-org/g
 ## Microsoft Windows
 
 GitLab is developed for Linux-based operating systems.
-It does not run on Microsoft Windows, and there are no plans to support it in the near future. For the latest development status, see [issue 22337](https://gitlab.com/gitlab-org/gitlab/-/issues/22337).
+It does **not** run on Microsoft Windows, and we have no plans to support it in the near future. For the latest development status, view this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/22337).
 Consider using a virtual machine to run GitLab.

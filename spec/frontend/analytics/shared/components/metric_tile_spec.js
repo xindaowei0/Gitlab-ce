@@ -1,4 +1,4 @@
-import { GlSingleStat } from '@gitlab/ui/src/charts';
+import { GlSingleStat } from '@gitlab/ui/dist/charts';
 import { shallowMount } from '@vue/test-utils';
 import MetricTile from '~/analytics/shared/components/metric_tile.vue';
 import MetricPopover from '~/analytics/shared/components/metric_popover.vue';
@@ -15,10 +15,10 @@ describe('MetricTile', () => {
 
   const namespacePath = 'foo';
   const defaultMetric = {
-    identifier: 'issues',
+    identifier: 'deploys',
     value: '10',
-    label: 'New issues',
-    description: 'Number of new issues created',
+    label: 'Deploys',
+    description: 'Total number of deploys to production',
   };
 
   const createComponent = (props = {}) => {
@@ -47,16 +47,16 @@ describe('MetricTile', () => {
     describe('links', () => {
       describe.each`
         isProjectNamespace | expectedURL
-        ${false}           | ${'/groups/foo/-/issues_analytics'}
-        ${true}            | ${'/foo/-/analytics/issues_analytics'}
+        ${false}           | ${'/groups/foo/-/analytics/productivity_analytics'}
+        ${true}            | ${'/foo/-/analytics/merge_request_analytics'}
       `(
         'metric has links and isProjectNamespace=$isProjectNamespace',
         ({ isProjectNamespace, expectedURL }) => {
           beforeEach(() => {
             const metric = {
               ...defaultMetric,
-              groupLink: '-/issues_analytics',
-              projectLink: '-/analytics/issues_analytics',
+              groupLink: '-/analytics/productivity_analytics',
+              projectLink: '-/analytics/merge_request_analytics',
             };
 
             createComponent({ metric, isProjectNamespace });

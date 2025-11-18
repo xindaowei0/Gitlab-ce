@@ -80,25 +80,3 @@ export function getAdaptiveStatusColor(color = '') {
 
   return adaptiveColor;
 }
-
-/**
- * Creates a CSS style object with a radial gradient background
- * with circle shape from white to the specified color.
- *
- * @param {string} color - The end color for the gradient (any valid CSS color format)
- * @returns {Object} CSS style object with background property
- *
- * @example
- * // Create a gradient from white to blue
- * const style = gradientStyle('#0066cc');
- * // Returns: { background: 'radial-gradient(circle at center, white 20%, #0066cc 100%)' }
- *
- * @example
- * // Use with Vue or React components
- * <div :style="gradientStyle('#ff6b6b')">Content</div>
- */
-export const gradientStyle = (color) => {
-  return {
-    background: `radial-gradient(circle at center, white 20%, ${color} 100%)`,
-  };
-};

@@ -2,7 +2,7 @@
 stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrate to GitLab
+title: Import and migrate groups and projects
 description: Repository migration, third-party repositories, and user contribution mapping.
 ---
 
@@ -13,46 +13,54 @@ description: Repository migration, third-party repositories, and user contributi
 
 {{< /details >}}
 
+Bring your existing work into GitLab and preserve your contribution history.
+Consolidate projects from multiple platforms or transfer data between GitLab instances.
+
+GitLab offers different methods to:
+
+- Migrate GitLab groups and projects by using direct transfer.
+- Import projects from a variety of supported sources.
+
+## Migrate from GitLab to GitLab by using direct transfer
+
+The best way to copy GitLab groups and projects between GitLab instances, or in the same GitLab instance, is
+[by using direct transfer](../../group/import/_index.md).
+
+Another option is to move GitLab groups using [group transfer](../../group/manage.md#transfer-a-group).
+
+You can also copy GitLab projects by using a GitLab file export, which is a supported import source.
+
+## Supported import sources
+
 {{< history >}}
 
-- All importers defaulting to disabled for GitLab Self-Managed instances [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118970) in GitLab 16.0.
+- All importers default to disabled for GitLab Self-Managed instances. This change was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118970) in GitLab 16.0.
 
 {{< /history >}}
 
-Bring your existing work into GitLab. You can migrate to GitLab from:
+The import sources that are available to you by default depend on which GitLab you use:
 
-- Other GitLab instances or the same GitLab instance.
-- Third-party source code management platforms.
+- GitLab.com: all available import sources are [enabled by default](../../gitlab_com/_index.md#default-import-sources).
+- GitLab Self-Managed: no import sources are enabled by default and must be
+  [enabled](../../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources).
 
-| Migrate from                                                      | GitLab migration tool available? |
-|:------------------------------------------------------------------|:---------------------------------|
-| [Bitbucket Cloud](bitbucket.md)                                   | {{< icon name="check-circle-filled" >}} Yes |
-| [Bitbucket Server](bitbucket_server.md)                           | {{< icon name="check-circle-filled" >}} Yes |
-| [ClearCase](clearcase.md)                                         | {{< icon name="dash-circle" >}} No |
-| [CVS](cvs.md)                                                     | {{< icon name="dash-circle" >}} No |
-| [FogBugz](fogbugz.md)                                             | {{< icon name="check-circle-filled" >}} Yes |
-| [GitHub](github.md)                                               | {{< icon name="check-circle-filled" >}} Yes |
-| [GitLab (by using direct transfer)](../../group/import/_index.md) | {{< icon name="check-circle-filled" >}} Yes |
-| [GitLab (by using file export)](../settings/import_export.md)     | {{< icon name="check-circle-filled" >}} Yes |
-| [Gitea](gitea.md)                                                 | {{< icon name="check-circle-filled" >}} Yes |
-| Git repository through a [manifest file](manifest.md)             | {{< icon name="check-circle-filled" >}} Yes |
-| Git repository through a [repository URL](repo_by_url.md)         | {{< icon name="check-circle-filled" >}} Yes |
-| [Jira (issues only)](jira.md)                                     | {{< icon name="check-circle-filled" >}} Yes |
-| [Perforce Helix](perforce.md)                                     | {{< icon name="dash-circle" >}} No |
-| [Team Foundation Version Control (TFVC)](tfvc.md)                 | {{< icon name="dash-circle" >}} No |
+GitLab can import projects from these supported import sources.
+
+| Import source                                 | Description |
+|:----------------------------------------------|:------------|
+| [Bitbucket Cloud](bitbucket.md)               | Using [Bitbucket.org as an OmniAuth provider](../../../integration/bitbucket.md), import Bitbucket repositories. |
+| [Bitbucket Server](bitbucket_server.md)       | Import repositories from Bitbucket Server (also known as Stash). |
+| [FogBugz](fogbugz.md)                         | Import FogBugz projects. |
+| [Gitea](gitea.md)                             | Import Gitea projects. |
+| [GitHub](github.md)                           | Import from either GitHub.com or GitHub Enterprise. |
+| [GitLab export](../settings/import_export.md) | Migrate projects one by one by using a GitLab export file. |
+| [Manifest file](manifest.md)                  | Upload a manifest file. |
+| [Repository by URL](repo_by_url.md)           | Provide a Git repository URL to create a new project from. |
 
 After you start a migration, you should not make any changes to imported groups or projects
 on the source instance because these changes might not be copied to the destination instance.
 
-## Import repositories from Subversion
-
-GitLab cannot automatically migrate Subversion repositories to Git. Converting Subversion repositories to Git can be
-difficult, but several tools exist including:
-
-- [`git svn`](https://git-scm.com/book/en/v2/Git-and-Other-Systems-Migrating-to-Git), for very small and basic repositories.
-- [`reposurgeon`](http://www.catb.org/~esr/reposurgeon/repository-editing.html), for larger and more complex repositories.
-
-## Disable unused import sources
+### Disable unused import sources
 
 Only import projects from sources you trust. If you import a project from an untrusted source,
 an attacker could steal your sensitive data. For example, an imported project
@@ -60,11 +68,29 @@ with a malicious `.gitlab-ci.yml` file could allow an attacker to exfiltrate gro
 
 GitLab Self-Managed administrators can reduce their attack surface by disabling import sources they don't need:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Import and export settings**.
 1. Scroll to **Import sources**.
 1. Clear checkboxes for importers that are not required.
+
+## Other import sources
+
+You can also read information on importing from these other import sources:
+
+- [ClearCase](clearcase.md)
+- [Concurrent Versions System (CVS)](cvs.md)
+- [Jira (issues only)](jira.md)
+- [Perforce Helix](perforce.md)
+- [Team Foundation Version Control (TFVC)](tfvc.md)
+
+### Import repositories from Subversion
+
+GitLab can not automatically migrate Subversion repositories to Git. Converting Subversion repositories to Git can be
+difficult, but several tools exist including:
+
+- [`git svn`](https://git-scm.com/book/en/v2/Git-and-Other-Systems-Migrating-to-Git), for very small and basic repositories.
+- [`reposurgeon`](http://www.catb.org/~esr/reposurgeon/repository-editing.html), for larger and more complex repositories.
 
 ## User contribution and membership mapping
 
@@ -83,10 +109,6 @@ GitLab Self-Managed administrators can reduce their attack surface by disabling 
 - Enabled on GitLab.com in GitLab 17.7 for [Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/509897), [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/498390), and [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/499993).
 - Enabled on GitLab Self-Managed in GitLab 17.8 for [Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/509897), [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/498390), and [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/499993).
 - Reassigning contributions to a personal namespace owner when importing to a personal namespace [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/525342) in GitLab 18.3 [with a flag](../../../administration/feature_flags/_index.md) named `user_mapping_to_personal_namespace_owner`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/508945) in GitLab 18.4 for direct transfer. Feature flag `bulk_import_importer_user_mapping` removed.
-- Reassigning contributions to service accounts, project bots, and group bots [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/573124) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `user_mapping_service_account_and_bots`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/512211) in GitLab 18.6 for Gitea. Feature flag `gitea_user_mapping` removed.
-- Reassigning contributions to a personal namespace owner when importing to a personal namespace [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/211626) in GitLab 18.6. Feature flag `user_mapping_to_personal_namespace_owner` removed.
 
 {{< /history >}}
 
@@ -149,8 +171,10 @@ This feature is meant to prevent accidental reassignment to users outside your o
 When you use a supported method to import projects to a
 [personal namespace](../../namespace/_index.md#types-of-namespaces),
 user contribution mapping is not supported.
-When you import to a personal namespace, all contributions are assigned to the
-personal namespace owner and they cannot be reassigned.
+When you import to a personal namespace and the `user_mapping_to_personal_namespace_owner` feature flag
+is enabled, all contributions are assigned to the personal namespace owner and they cannot be reassigned.
+When the `user_mapping_to_personal_namespace_owner` feature flag is disabled, all contributions are
+assigned to a single non-functional user called `Import User` and they cannot be reassigned.
 
 {{< /alert >}}
 
@@ -187,7 +211,10 @@ A placeholder user is created for each user on the source instance, except in th
 - You have exceeded your [placeholder user limit](#placeholder-user-limits). Contributions from any new users after exceeding your limit are
   mapped to a single non-functional user called `Import User`.
 - You're importing to a [personal namespace](../../namespace/_index.md#types-of-namespaces)
+  and the `user_mapping_to_personal_namespace_owner` feature flag is enabled.
   Contributions are assigned to the personal namespace owner.
+  When the `user_mapping_to_personal_namespace_owner` is disabled,
+  contributions are assigned to a single non-functional user called `Import User`.
 
 #### Placeholder user attributes
 
@@ -222,9 +249,9 @@ Prerequisites:
 Placeholder users are created on the destination instance while a group or project is imported.
 To view placeholder users created during imports to a top-level group and its subgroups:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 
 #### Filter for placeholder users
@@ -248,13 +275,13 @@ Prerequisites:
 Placeholder users are created on the destination instance while a group or project is imported.
 To filter for placeholder users created during imports for an entire instance:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Users**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Users**.
 1. In the search box, filter users by **type**.
 
 #### Creating placeholder users
 
-Placeholder users are created per import source and per top-level group:
+Placeholder users are created per [import source](#supported-import-sources) and per top-level group:
 
 - If you import the same project twice to the same top-level group on the destination instance, the second import uses
   the same placeholder users as the first import.
@@ -320,8 +347,9 @@ A GitLab administrator can [set a placeholder limit](../../../administration/ins
 
 To view your current placeholder user usage and limits:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar. This group must be at the top level.
-1. Select **Settings** > **Usage quotas**.
+1. On the left sidebar, select **Search or go to** and
+   find your group. This group must be at the top level.
+1. Select **Settings > Usage quotas**.
 1. Select the **Import** tab.
 
 You cannot determine the number of placeholder users you need in advance.
@@ -360,8 +388,6 @@ On the destination instance, users with the Owner role for a top-level group can
 On GitLab Self-Managed and GitLab Dedicated, administrators can reassign
 contributions and memberships to active and inactive non-bot users immediately without their confirmation.
 For more information, see [skip confirmation when administrators reassign placeholder users](../../../administration/settings/import_and_export_settings.md#skip-confirmation-when-administrators-reassign-placeholder-users).
-To reassign contributions and memberships to administrators, see
-[allow contribution mapping to administrators](../../../administration/settings/import_and_export_settings.md#allow-contribution-mapping-to-administrators).
 
 ### Bypass confirmation when reassigning placeholder users
 
@@ -375,7 +401,6 @@ To reassign contributions and memberships to administrators, see
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/17871) in GitLab 18.3 [with a flag](../../../administration/feature_flags/list.md) named `group_owner_placeholder_confirmation_bypass`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/548946) in GitLab 18.4.
 
 {{< /history >}}
 
@@ -393,7 +418,7 @@ Prerequisites:
 To bypass confirmation for [enterprise users](../../enterprise_user/_index.md)
 when you reassign placeholders:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
 1. Select **Settings** > **General**.
 1. Expand **Permissions and group features**.
@@ -406,9 +431,9 @@ when you reassign placeholders:
 
 #### Reassigning contributions from multiple placeholder users
 
-You can reassign all contributions initially assigned to a single placeholder user to a
-single active regular user, service accounts, project bots, and group bots on the destination instance.
-You cannot split contributions assigned to a single placeholder user among multiple users.
+All the contributions initially assigned to a single placeholder user can only be reassigned to a single active regular
+user on the destination instance. The contributions assigned to a single placeholder user cannot be split among multiple
+active regular users.
 
 You can reassign contributions from multiple placeholder users to the same user
 on the destination instance if the placeholder users are from:
@@ -419,6 +444,9 @@ on the destination instance if the placeholder users are from:
 If an assigned user becomes inactive before accepting the reassignment request,
 the pending reassignment remains linked to the user until they accept it.
 
+Bot user contributions and memberships on the source instance cannot be reassigned to bot users on the destination instance.
+You might choose to keep source bot user contributions [assigned to a placeholder user](#keep-as-placeholder).
+
 Users that receive a reassignment request can:
 
 - [Accept the request](#accept-contribution-reassignment). All contributions and membership previously attributed to the placeholder user are re-attributed
@@ -426,24 +454,19 @@ Users that receive a reassignment request can:
 - [Reject the request](#reject-contribution-reassignment) or report it as spam. This option is available in the reassignment
   request email.
 
-When you reassign contributions to service accounts, project bots, and group bots,
-the reassignment request is automatically approved.
-
 In subsequent imports to the same top-level group, contributions and memberships that belong to the same source user
 are mapped automatically to the user who previously accepted reassignments for that source user.
 
 On GitLab Self-Managed and GitLab Dedicated, administrators can reassign
 contributions and memberships to active and inactive non-bot users immediately without their confirmation.
 For more information, see [skip confirmation when administrators reassign placeholder users](../../../administration/settings/import_and_export_settings.md#skip-confirmation-when-administrators-reassign-placeholder-users).
-To reassign contributions and memberships to administrators, see
-[allow contribution mapping to administrators](../../../administration/settings/import_and_export_settings.md#allow-contribution-mapping-to-administrators).
 
 #### Completing the reassignment
 
 The reassignment process must be fully completed before you:
 
 - [Move an imported group in the same GitLab instance](../../group/manage.md#transfer-a-group).
-- [Move an imported project to a different group](../working_with_projects.md#transfer-a-project).
+- [Move an imported project to a different group](../settings/migrate_projects.md).
 - Duplicate an imported issue.
 - Promote an imported issue to an epic.
 
@@ -484,9 +507,9 @@ Prerequisites:
 You can reassign contributions and memberships in the top-level group.
 To request reassignment of contributions and memberships:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 1. Go to **Awaiting reassignment** sub-tab, where placeholders are listed in a table.
 1. For each placeholder, review information in table columns **Placeholder user** and **Source**.
@@ -500,8 +523,6 @@ Before a user accepts the reassignment, you can [cancel the request](#cancel-rea
 On GitLab Self-Managed and GitLab Dedicated, administrators can reassign
 contributions and memberships to active and inactive non-bot users immediately without their confirmation.
 For more information, see [skip confirmation when administrators reassign placeholder users](../../../administration/settings/import_and_export_settings.md#skip-confirmation-when-administrators-reassign-placeholder-users).
-To reassign contributions and memberships to administrators, see
-[allow contribution mapping to administrators](../../../administration/settings/import_and_export_settings.md#allow-contribution-mapping-to-administrators).
 
 #### Request reassignment by using a CSV file
 
@@ -537,8 +558,8 @@ All other rows are skipped.
 
 To request reassignment of contributions and memberships by using a CSV file:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Members**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 1. Select **Reassign with CSV**.
 1. Download the prefilled CSV template.
@@ -556,8 +577,6 @@ You can [cancel the reassignment request](#cancel-reassignment-request) before t
 On GitLab Self-Managed and GitLab Dedicated, administrators can reassign
 contributions and memberships to active and inactive non-bot users immediately without their confirmation.
 For more information, see [skip confirmation when administrators reassign placeholder users](../../../administration/settings/import_and_export_settings.md#skip-confirmation-when-administrators-reassign-placeholder-users).
-To reassign contributions and memberships to administrators, see
-[allow contribution mapping to administrators](../../../administration/settings/import_and_export_settings.md#allow-contribution-mapping-to-administrators).
 
 After you reassign contributions, GitLab sends you an email with the number of:
 
@@ -572,12 +591,6 @@ see [Group placeholder reassignments API](../../../api/group_placeholder_reassig
 
 #### Keep as placeholder
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/535431) in GitLab 18.5, the operation can be undone.
-
-{{< /history >}}
-
 You might not want to reassign contributions and memberships to users on the destination instance. For example, you
 might have former employees that contributed on the source instance, but they do not exist as users on the destination
 instance.
@@ -588,6 +601,10 @@ membership information because they [cannot be members of projects or groups](#p
 Because names and usernames of placeholder users resemble names and usernames of source users, you keep a lot of
 historical context.
 
+Remember that if you keep remaining placeholder users as placeholders, you cannot reassign their contributions to
+actual users later. Ensure all required reassignments are completed before keeping the remaining placeholder users as
+placeholders.
+
 You can keep contributions assigned to placeholder users either one at a time or in bulk.
 When you reassign contributions in bulk, the entire namespace and users with the following
 [reassignment statuses](#view-and-filter-by-reassignment-status) are affected:
@@ -597,9 +614,9 @@ When you reassign contributions in bulk, the entire namespace and users with the
 
 To keep placeholder users one at a time:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 1. Go to **Awaiting reassignment** sub-tab, where placeholders are listed in a table.
 1. Find placeholder user you want to keep by reviewing **Placeholder user** and **Source** columns.
@@ -608,29 +625,20 @@ To keep placeholder users one at a time:
 
 To keep placeholder users in bulk:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 1. Above the list, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Keep all as placeholders**.
 1. On the confirmation dialog, select **Confirm**.
-
-To undo the operation:
-
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-   This group must be at the top level.
-1. Select **Manage** > **Members**.
-1. Select the **Placeholders** tab.
-1. Go to **Reassigned** sub-tab, where placeholders are listed in a table.
-1. Select **Undo** in the correct row.
 
 #### Cancel reassignment request
 
 Before a user accepts a reassignment request, you can cancel the request:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 1. Go to **Awaiting reassignment** sub-tab, where placeholders are listed in a table.
 1. Select **Cancel** in the correct row.
@@ -639,9 +647,9 @@ Before a user accepts a reassignment request, you can cancel the request:
 
 If a user is not acting on a reassignment request, you can prompt them again by sending another email:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 1. Go to **Awaiting reassignment** sub-tab, where placeholders are listed in a table.
 1. Select **Notify** in the correct row.
@@ -650,9 +658,9 @@ If a user is not acting on a reassignment request, you can prompt them again by 
 
 To view the reassignment status of all placeholder users:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Manage** > **Members**.
+1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
 1. Go to **Awaiting reassignment** sub-tab, where placeholders are listed in a table.
 1. See the status of each placeholder user in **Reassignment status** column.
@@ -737,7 +745,7 @@ You can view all project imports created by you. This list includes the followin
 To view project import history:
 
 1. Sign in to GitLab.
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Import project**.
 1. In the upper-right corner, select the **History** link.
 1. If there are any errors for a particular import, select **Details** to see them.
@@ -889,6 +897,6 @@ For GitLab.com (GitLab team members only):
 
 Check the information gathered in [Review logs](#review-logs) against the following common issues:
 
-- Interrupted jobs: If you see a high `interrupted_count` or `job_status` indicating failure, the import job may have been interrupted multiple times and placed in a dead queue.
-- S3 connectivity: For imports using S3, check for any S3-related error messages in the logs.
-- Large repository: If the repository is very large, the import might time out. Consider using [Direct transfer](../../group/import/_index.md) in this case.
+- **Interrupted jobs**: If you see a high `interrupted_count` or `job_status` indicating failure, the import job may have been interrupted multiple times and placed in a dead queue.
+- **S3 connectivity**: For imports using S3, check for any S3-related error messages in the logs.
+- **Large repository**: If the repository is very large, the import might time out. Consider using [Direct transfer](../../group/import/_index.md) in this case.

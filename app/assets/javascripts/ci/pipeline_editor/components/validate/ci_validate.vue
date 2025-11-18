@@ -2,6 +2,7 @@
 import {
   GlAlert,
   GlButton,
+  GlDisclosureDropdown,
   GlLoadingIcon,
   GlLink,
   GlTooltip,
@@ -19,7 +20,6 @@ import CiLintResults from '../lint/ci_lint_results.vue';
 import getBlobContent from '../../graphql/queries/blob_content.query.graphql';
 import getCurrentBranch from '../../graphql/queries/client/current_branch.query.graphql';
 import ciLintMutation from '../../graphql/mutations/ci_lint.mutation.graphql';
-import BranchSelector from '../shared/branch_selector.vue';
 
 export const i18n = {
   alertDesc: s__(
@@ -33,9 +33,11 @@ export const i18n = {
   lint: s__('PipelineEditor|Lint CI/CD sample'),
   ctaDisabledTooltip: s__('PipelineEditor|Waiting for CI content to load…'),
   errorAlertTitle: s__('PipelineEditor|Pipeline simulation completed with errors'),
+  help: __('Help'),
   loading: s__('PipelineEditor|Validating pipeline… It can take up to a minute.'),
-  pipelineSource: s__('PipelineEditor|Pipeline run source'),
-  pipelineSourceHeader: s__('PipelineEditor|Select branch'),
+  pipelineSource: s__('PipelineEditor|Pipeline Source'),
+  pipelineSourceDefault: s__('PipelineEditor|Git push event to the default branch'),
+  pipelineSourceTooltip: s__('PipelineEditor|Other pipeline sources are not available yet.'),
   title: s__('PipelineEditor|Validate pipeline under selected conditions'),
   contentNote: s__(
     'PipelineEditor|Current content in the Edit tab will be used for the simulation.',
@@ -57,6 +59,7 @@ export default {
     CiLintResults,
     GlAlert,
     GlButton,
+    GlDisclosureDropdown,
     GlLoadingIcon,
     GlLink,
     GlSprintf,
@@ -64,7 +67,6 @@ export default {
     GlEmptyState,
     ValidatePipelinePopover,
     HelpIcon,
-    BranchSelector,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -85,13 +87,14 @@ export default {
         return {
           projectPath: this.projectFullPath,
           path: this.ciConfigPath,
-          ref: this.selectedBranch || this.currentBranch,
+          ref: this.currentBranch,
         };
       },
       update(data) {
         return data?.project?.repository?.blobs?.nodes[0]?.rawBlob;
       },
     },
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     currentBranch: {
       query: getCurrentBranch,
       update(data) {
@@ -108,8 +111,6 @@ export default {
       isValid: false,
       jobs: [],
       warnings: [],
-      currentBranch: '',
-      selectedBranch: '',
     };
   },
   computed: {
@@ -163,7 +164,7 @@ export default {
           variables: {
             projectPath: this.projectFullPath,
             content: this.yaml,
-            ref: this.selectedBranch || this.currentBranch,
+            ref: this.currentBranch,
             dryRun: true,
           },
         });
@@ -188,9 +189,6 @@ export default {
         this.cancelSimulation();
       }
     },
-    selectBranch(newBranch) {
-      this.selectedBranch = newBranch;
-    },
   },
   i18n,
   BASE_CLASSES,
@@ -200,55 +198,33 @@ export default {
 
 <template>
   <div>
-    <gl-alert v-if="canResimulatePipeline" data-testid="content-status" variant="warning">{{
-      $options.i18n.contentChange
-    }}</gl-alert>
-
-    <div class="gl-mt-3 gl-flex gl-flex-wrap gl-items-center gl-gap-3">
-      <div id="pipeline-source-selector">
-        <span class="gl-mb-0 gl-font-bold">
-          {{ $options.i18n.pipelineSource }}
-        </span>
-        <button
-          id="validate-pipeline-help"
-          class="gl-ml-1 gl-inline-block gl-rounded-full gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 focus-visible:gl-focus-inset"
-        >
-          <help-icon />
-        </button>
-        <validate-pipeline-popover container-id="pipeline-source-selector" />
-      </div>
+    <div class="gl-mt-3 gl-flex gl-justify-between">
       <div>
-        <branch-selector
-          :dropdown-header="$options.i18n.pipelineSourceHeader"
-          :current-branch-name="currentBranch"
-          @select-branch="selectBranch"
+        <label id="pipeline-source-dropdown-label">{{ $options.i18n.pipelineSource }}</label>
+        <gl-disclosure-dropdown
+          v-gl-tooltip.hover
+          class="gl-ml-3"
+          :title="$options.i18n.pipelineSourceTooltip"
+          :toggle-text="$options.i18n.pipelineSourceDefault"
+          toggle-aria-labelled-by="pipeline-source-dropdown-label"
+          disabled
         />
+        <validate-pipeline-popover />
+        <help-icon id="validate-pipeline-help" class="gl-ml-1" :aria-label="$options.i18n.help" />
       </div>
-      <div ref="simulatePipelineButton">
+      <div v-if="canResimulatePipeline">
+        <span class="gl-text-subtle" data-testid="content-status">
+          {{ $options.i18n.contentChange }}
+        </span>
         <gl-button
           variant="confirm"
-          :disabled="isInitialCiContentLoading"
-          :loading="isSimulationLoading"
-          data-testid="simulate-pipeline-button"
+          class="gl-mb-2 gl-ml-2"
+          data-testid="resimulate-pipeline-button"
           @click="validateYaml"
         >
           {{ $options.i18n.cta }}
         </gl-button>
       </div>
-      <gl-button
-        v-if="ciLintPath"
-        class="@md/panel:gl-ml-auto"
-        :href="ciLintPath"
-        data-testid="lint-button"
-      >
-        {{ $options.i18n.lint }}
-      </gl-button>
-      <gl-tooltip
-        v-if="isInitialCiContentLoading"
-        :target="() => $refs.simulatePipelineButton"
-        :title="$options.i18n.ctaDisabledTooltip"
-        data-testid="cta-tooltip"
-      />
     </div>
     <gl-empty-state
       v-if="isInitState"
@@ -266,6 +242,18 @@ export default {
         </p>
       </template>
       <template #actions>
+        <div ref="simulatePipelineButton">
+          <gl-button
+            ref="simulatePipelineButton"
+            variant="confirm"
+            class="gl-mt-3"
+            :disabled="isInitialCiContentLoading"
+            data-testid="simulate-pipeline-button"
+            @click="validateYaml"
+          >
+            {{ $options.i18n.cta }}
+          </gl-button>
+        </div>
         <gl-button
           v-if="ciLintPath"
           class="gl-ml-3 gl-mt-3"
@@ -274,15 +262,25 @@ export default {
         >
           {{ $options.i18n.lint }}
         </gl-button>
+        <gl-tooltip
+          v-if="isInitialCiContentLoading"
+          :target="() => $refs.simulatePipelineButton"
+          :title="$options.i18n.ctaDisabledTooltip"
+          data-testid="cta-tooltip"
+        />
       </template>
     </gl-empty-state>
     <div v-else-if="isSimulationLoading" :class="$options.BASE_CLASSES">
       <gl-loading-icon size="lg" class="gl-m-3" />
       <h1 class="gl-mb-6 gl-text-size-h1">{{ $options.i18n.loading }}</h1>
-
-      <gl-button data-testid="cancel-simulation" @click="cancelSimulation">
-        {{ $options.i18n.cancelBtn }}
-      </gl-button>
+      <div>
+        <gl-button class="gl-mt-3" data-testid="cancel-simulation" @click="cancelSimulation">
+          {{ $options.i18n.cancelBtn }}
+        </gl-button>
+        <gl-button class="gl-mt-3" loading data-testid="simulate-pipeline-button">
+          {{ $options.i18n.cta }}
+        </gl-button>
+      </div>
     </div>
     <div v-else-if="hasSimulationResults" class="gl-mt-5">
       <gl-alert

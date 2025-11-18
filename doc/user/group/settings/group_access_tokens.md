@@ -19,7 +19,7 @@ With group access tokens, you can use a single token to:
 
 You can use a group access token to authenticate:
 
-- With the GitLab API.
+- With the [GitLab API](../../../api/rest/authentication.md#personalprojectgroup-access-tokens).
 - Authenticate with Git over HTTPS. Use:
 
   - Any non-blank value as a username.
@@ -37,11 +37,11 @@ configured for personal access tokens.
 ## Availability
 
 - On GitLab.com, you can use group access tokens if you have the Premium or Ultimate license tier,
-  but not with a trial license.
+  but not with a [trial license](https://about.gitlab.com/free-trial/).
 - On GitLab Dedicated and GitLab Self-Managed instances:
   - You can use group access tokens with any license tier. If you have the Free tier:
-    - Review your security and compliance policies around user self-enrollment.
-    - Consider restricting the creation of group access tokens to limit the risk of abuse.
+    - Review your security and compliance policies around [user self-enrollment](../../../administration/settings/sign_up_restrictions.md#disable-new-sign-ups).
+    - Consider [restricting the creation of group access tokens](#restrict-the-creation-of-group-access-tokens) to lower potential abuse.
   - Group access tokens are subject to the same [maximum lifetime limits](../../../administration/settings/account_and_limit_settings.md#limit-the-lifetime-of-access-tokens)
     as personal access tokens if the limit is set.
 
@@ -73,28 +73,28 @@ The ability to create group access tokens without an expiry date was [deprecated
 
 To create a group access token:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Access tokens**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Access tokens**.
 1. Select **Add new token**.
 1. In **Token name**, enter a name. The token name is visible to any user with permissions to view the group.
 1. Optional. In **Token description**, enter a description for the token.
 1. In **Expiration date**, enter an expiry date for the token:
    - The token expires on that date at midnight UTC. A token with the expiration date of 2024-01-01 expires at 00:00:00 UTC on 2024-01-01.
    - If you do not enter an expiry date, the expiry date is automatically set to 365 days later than the current date.
-   - By default, this date can be a maximum of 365 days later than the current date. In GitLab 17.6 or later, you can extend this limit to 400 days.
+   - By default, this date can be a maximum of 365 days later than the current date. In GitLab 17.6 or later, you can [extend this limit to 400 days](https://gitlab.com/gitlab-org/gitlab/-/issues/461901).
 
-   - An instance-wide maximum lifetime setting can limit the maximum allowable lifetime in GitLab Self-Managed instances.
+   - An instance-wide [maximum lifetime](../../../administration/settings/account_and_limit_settings.md#limit-the-lifetime-of-access-tokens) setting can limit the maximum allowable lifetime in GitLab Self-Managed instances.
 1. Select a role for the token.
-1. Select the desired scopes.
+1. Select the [desired scopes](#scopes-for-a-group-access-token).
 1. Select **Create group access token**.
 
 A group access token is displayed. Save the group access token somewhere safe. After you leave or refresh the page, you can't view it again.
 
 {{< alert type="warning" >}}
 
-Group access tokens are treated as internal users.
+Group access tokens are treated as [internal users](../../../administration/internal_users.md).
 If an internal user creates a group access token, that token is able to access
-all projects that have visibility level set to Internal.
+all projects that have visibility level set to [Internal](../../public_access.md).
 
 {{< /alert >}}
 
@@ -156,8 +156,8 @@ The inactive group access tokens table displays revoked and expired tokens until
 
 To revoke or rotate a group access token:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Access tokens**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Access tokens**.
 1. For the relevant token, select **Revoke** ({{< icon name="remove" >}}) or **Rotate** ({{< icon name="retry" >}}).
 1. On the confirmation dialog, select **Revoke** or **Rotate**.
 
@@ -195,9 +195,9 @@ To limit potential abuse, you can restrict users from creating tokens for a grou
 
 To restrict the creation of group access tokens:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
    This group must be at the top level.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
 1. Under **Permissions**, clear the **Users can create project access tokens and group access tokens in this group** checkbox.
 1. Select **Save changes**.
@@ -280,6 +280,4 @@ Group access tokens are only available in paid subscriptions, and not available 
 
 ## Related topics
 
-- [Personal access tokens](../../profile/personal_access_tokens.md)
-- [Project access tokens](../../project/settings/project_access_tokens.md)
 - [Group access tokens API](../../../api/group_access_tokens.md)

@@ -82,11 +82,7 @@ class Group < Namespace
   with_options source: :shared_with_group do
     has_many :shared_with_groups, through: :shared_with_group_links
     has_many :shared_with_groups_of_ancestors, through: :shared_with_group_links_of_ancestors
-    has_many :shared_with_groups_of_ancestors_and_self, through: :shared_with_group_links_of_ancestors_and_self do
-      def with_developer_maintainer_owner_access
-        merge(GroupGroupLink.with_developer_maintainer_owner_access)
-      end
-    end
+    has_many :shared_with_groups_of_ancestors_and_self, through: :shared_with_group_links_of_ancestors_and_self
   end
 
   has_many :project_group_links, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
@@ -127,9 +123,11 @@ class Group < Namespace
   has_many :bulk_import_exports, class_name: 'BulkImports::Export', inverse_of: :group
   has_many :bulk_import_entities, class_name: 'BulkImports::Entity', foreign_key: :namespace_id, inverse_of: :group
 
+  has_many :group_deploy_keys_groups, inverse_of: :group
+  has_many :group_deploy_keys, through: :group_deploy_keys_groups
   has_many :group_deploy_tokens
   has_many :deploy_tokens, through: :group_deploy_tokens
-  has_many :oauth_applications, class_name: 'Authn::OauthApplication', as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
+  has_many :oauth_applications, class_name: 'Doorkeeper::Application', as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
 
   has_one :dependency_proxy_setting, class_name: 'DependencyProxy::GroupSetting'
   has_one :dependency_proxy_image_ttl_policy, class_name: 'DependencyProxy::ImageTtlGroupPolicy'
@@ -184,9 +182,6 @@ class Group < Namespace
     :require_dpop_for_manage_api_endpoints=,
     :seat_control,
     :setup_for_company,
-    :step_up_auth_required_oauth_provider,
-    :step_up_auth_required_oauth_provider=,
-    :step_up_auth_required_oauth_provider_from_self_or_inherited,
     to: :namespace_settings
   )
 
@@ -401,26 +396,6 @@ class Group < Namespace
     order.apply_cursor_conditions(reorder(order))
   end
 
-  scope :order_storage_size_keyset, ->(direction) do
-    order = Gitlab::Pagination::Keyset::Order.build([
-      Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-        attribute_name: 'storage_size',
-        column_expression: Arel.sql('storage_size'),
-        order_expression: Arel.sql("storage_size #{direction == :desc ? 'DESC' : 'ASC'}"),
-        reversed_order_expression: Arel.sql("storage_size #{direction == :desc ? 'ASC' : 'DESC'}"),
-        nullable: direction == :desc ? :nulls_last : :nulls_first,
-        order_direction: direction,
-        add_to_projections: true
-      ),
-      Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-        attribute_name: 'id',
-        order_expression: direction == :desc ? Namespace.arel_table['id'].desc : Namespace.arel_table['id'].asc
-      )
-    ])
-
-    with_statistics.order(order)
-  end
-
   scope :order_path_asc, -> { reorder(self.arel_table['path'].asc) }
   scope :order_path_desc, -> { reorder(self.arel_table['path'].desc) }
   scope :in_organization, ->(organization) { where(organization: organization) }
@@ -429,10 +404,6 @@ class Group < Namespace
   class << self
     def sort_by_attribute(method)
       case method.to_s
-      when 'storage_size_keyset_asc'
-        order_storage_size_keyset(:asc)
-      when 'storage_size_keyset_desc'
-        order_storage_size_keyset(:desc)
       when 'storage_size_desc'
         # storage_size is a virtual column so we need to
         # pass a string to avoid AR adding the table name
@@ -673,11 +644,11 @@ class Group < Namespace
   end
 
   def visibility_level_allowed_by_projects?(level = self.visibility_level)
-    !projects.not_aimed_for_deletion.with_visibility_level_greater_than(level).exists?
+    !projects.not_aimed_for_deletion.where('visibility_level > ?', level).exists?
   end
 
   def visibility_level_allowed_by_sub_groups?(level = self.visibility_level)
-    !children.with_visibility_level_greater_than(level).exists?
+    !children.where('visibility_level > ?', level).exists?
   end
 
   def visibility_level_allowed?(level = self.visibility_level)
@@ -1146,8 +1117,25 @@ class Group < Namespace
     ].compact.min
   end
 
-  def work_item_tasks_on_boards_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_tasks_on_boards, type: :wip)
+  def work_items_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_items)
+  end
+
+  def work_items_beta_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_items_beta, type: :beta)
+  end
+
+  def work_items_alpha_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_items_alpha)
+  end
+
+  def work_items_project_issues_list_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_items_project_issues_list, type: :beta)
+  end
+
+  def work_item_status_feature_available?
+    feature_flag_enabled_for_self_or_ancestor?(:work_item_status_feature_flag, type: :beta) &&
+      licensed_feature_available?(:work_item_status)
   end
 
   def markdown_placeholders_feature_flag_enabled?
@@ -1158,21 +1146,10 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:glql_load_on_click, type: :ops)
   end
 
-  def allow_iframes_in_markdown_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:allow_iframes_in_markdown, type: :wip)
-  end
-
-  def work_items_consolidated_list_enabled?(user = nil)
-    # work_item_planning_view is the feature flag used to determine whether the consolidated list is enabled or not
-    return true if feature_flag_enabled_for_self_or_ancestor?(:work_item_planning_view, type: :wip)
-
-    user.present? && Feature.enabled?(:work_items_consolidated_list_user, user)
-  end
-
+  # overriden in EE
   def supports_group_work_items?
-    ::WorkItems::TypesFilter.new(container: self).allowed_types.present?
+    false
   end
-  strong_memoize_attr :supports_group_work_items?
 
   # overriden in EE
   def has_active_hooks?(hooks_scope = :push_hooks)
@@ -1182,6 +1159,10 @@ class Group < Namespace
   # overriden in EE
   def enterprise_user_settings_available?(user = nil)
     false
+  end
+
+  def create_group_level_work_items_feature_flag_enabled?
+    ::Feature.enabled?(:create_group_level_work_items, self, type: :wip) && supports_group_work_items?
   end
 
   def supports_lock_on_merge?
@@ -1292,15 +1273,6 @@ class Group < Namespace
     deletion_schedule.marked_for_deletion_on.future?
   end
 
-  def assigning_role_too_high?(current_user, access_level)
-    return false if current_user.can_admin_all_resources?
-    return false unless access_level
-
-    max_access_level = max_member_access(current_user)
-
-    !Gitlab::Access.level_encompasses?(current_access_level: max_access_level, level_to_assign: access_level)
-  end
-
   private
 
   def feature_flag_enabled_for_self_or_ancestor?(feature_flag, type: :development)
@@ -1385,9 +1357,9 @@ class Group < Namespace
   end
 
   # Overriding of Namespaces::AdjournedDeletable method
-  override :ancestors_scheduled_for_deletion
-  def ancestors_scheduled_for_deletion
-    ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
+  override :all_scheduled_for_deletion_in_hierarchy_chain
+  def all_scheduled_for_deletion_in_hierarchy_chain
+    self_and_ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
   end
 end
 

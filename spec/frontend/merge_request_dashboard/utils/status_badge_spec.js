@@ -54,18 +54,15 @@ describe('reviewsRequestedBadge', () => {
 
 describe('assignedToYouBadge', () => {
   it.each`
-    draft    | reviewers                      | data
-    ${true}  | ${[]}                          | ${{ icon: 'merge-request', text: 'Draft' }}
-    ${false} | ${[]}                          | ${{ icon: 'user', text: 'Reviewers needed' }}
-    ${false} | ${[{ username: 'root' }]}      | ${null}
-    ${false} | ${[{ username: 'GitLabDuo' }]} | ${{ icon: 'user', text: 'Reviewers needed' }}
-    ${false} | ${[{ username: 'gitlabduo' }]} | ${{ icon: 'user', text: 'Reviewers needed' }}
-  `('returns $data when draft $draft', ({ draft, data, reviewers }) => {
+    draft    | data
+    ${true}  | ${{ icon: 'merge-request', text: 'Draft' }}
+    ${false} | ${{ icon: 'user', text: 'Reviewers needed' }}
+  `('returns $data when draft $draft', ({ draft, data }) => {
     expect(
       assignedToYouBadge({
         mergeRequest: {
           draft,
-          reviewers: { nodes: reviewers },
+          reviewers: { nodes: [] },
         },
       }),
     ).toEqual(data);
@@ -75,8 +72,8 @@ describe('assignedToYouBadge', () => {
 describe('waitingForAssigneeBadge', () => {
   it.each`
     reviewState            | data
-    ${'REQUESTED_CHANGES'} | ${{ icon: 'status-alert', text: 'You requested changes', iconOpticallyAligned: true, variant: 'neutral' }}
-    ${'REVIEWED'}          | ${{ icon: 'comment-lines', text: 'You commented', variant: 'neutral' }}
+    ${'REQUESTED_CHANGES'} | ${{ icon: 'status-alert', text: 'You requested changes', iconOpticallyAligned: true, variant: 'muted' }}
+    ${'REVIEWED'}          | ${{ icon: 'comment-lines', text: 'You commented', variant: 'muted' }}
   `('returns $data when reviewState is $reviewState', ({ reviewState, data }) => {
     expect(
       waitingForAssigneeBadge({
@@ -94,8 +91,8 @@ describe('approvalBadge', () => {
   describe('when approvalsLeft is more than 0', () => {
     it.each`
       approvalsLeft | data
-      ${1}          | ${{ icon: 'hourglass', text: '1 approval required', variant: 'neutral' }}
-      ${2}          | ${{ icon: 'hourglass', text: '2 approvals required', variant: 'neutral' }}
+      ${1}          | ${{ icon: 'hourglass', text: '1 approval required', variant: 'muted' }}
+      ${2}          | ${{ icon: 'hourglass', text: '2 approvals required', variant: 'muted' }}
     `('returns $data when approvalsLeft $approvalsLeft', ({ approvalsLeft, data }) => {
       expect(
         approvalBadge({
@@ -135,8 +132,8 @@ describe('approvalBadge', () => {
   describe('when using approved by current user', () => {
     it.each`
       approved | data
-      ${true}  | ${{ icon: 'check-circle-filled', text: 'Approved', variant: 'neutral', iconOpticallyAligned: true }}
-      ${false} | ${{ icon: 'hourglass', text: 'Waiting for approval', variant: 'neutral' }}
+      ${true}  | ${{ icon: 'check-circle-filled', text: 'Approved', variant: 'muted', iconOpticallyAligned: true }}
+      ${false} | ${{ icon: 'hourglass', text: 'Waiting for approval', variant: 'muted' }}
     `('returns $data when approved is $approved', ({ approved, data }) => {
       expect(
         approvalBadge({

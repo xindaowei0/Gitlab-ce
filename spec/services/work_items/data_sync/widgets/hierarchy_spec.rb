@@ -3,8 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe WorkItems::DataSync::Widgets::Hierarchy, feature_category: :team_planning do
+  let_it_be(:support_bot) { Users::Internal.support_bot }
   let_it_be(:current_user) { create(:user) }
-  let_it_be(:support_bot) { create(:support_bot) }
 
   let(:params) { { operation: :move } }
 
@@ -78,7 +78,7 @@ RSpec.describe WorkItems::DataSync::Widgets::Hierarchy, feature_category: :team_
           expect(callback).not_to receive(:new_work_item_child_link)
           expect(::WorkItems::ParentLink).not_to receive(:upsert_all)
 
-          callback.after_save_commit
+          callback.after_create
 
           expect(target_work_item.reload.work_item_children).to be_empty
         end

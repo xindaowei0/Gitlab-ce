@@ -29,7 +29,6 @@ class ApplicationController < BaseActionController
   include StrongPaginationParams
   include Gitlab::HttpRouter::RuleContext
   include Gitlab::HttpRouter::RuleMetrics
-  include CookiesHelper
 
   around_action :set_current_ip_address
 
@@ -138,7 +137,7 @@ class ApplicationController < BaseActionController
     else
       store_location_for(:user, request.fullpath) unless request.xhr?
 
-      redirect_to new_user_session_path, notice: I18n.t('devise.failure.unauthenticated')
+      redirect_to new_user_session_path, alert: I18n.t('devise.failure.unauthenticated')
     end
   end
 
@@ -184,7 +183,6 @@ class ApplicationController < BaseActionController
       try(:authenticated_user)
     end
   end
-
   strong_memoize_attr :auth_user
 
   def log_exception(exception)

@@ -1,36 +1,66 @@
 import { nextTick } from 'vue';
-import { GlAvatar, GlAvatarLabeled, GlIcon, GlTooltip } from '@gitlab/ui';
+import { GlAvatarLabeled, GlIcon, GlTooltip } from '@gitlab/ui';
+import projects from 'test_fixtures/api/users/projects/get.json';
 import { stubComponent } from 'helpers/stub_component';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
+import ListItemDescription from '~/vue_shared/components/resource_lists/list_item_description.vue';
 import ProjectListItemActions from '~/vue_shared/components/projects_list/project_list_item_actions.vue';
 import ListItemInactiveBadge from '~/vue_shared/components/resource_lists/list_item_inactive_badge.vue';
-import CiCatalogBadge from '~/vue_shared/components/projects_list/ci_catalog_badge.vue';
 import ProjectsListItem from '~/vue_shared/components/projects_list/projects_list_item.vue';
-import { ACTION_DELETE, ACTION_EDIT } from '~/vue_shared/components/list_actions/constants';
+import ProjectListItemDelayedDeletionModalFooter from '~/vue_shared/components/projects_list/project_list_item_delayed_deletion_modal_footer.vue';
+import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
+import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
+import waitForPromises from 'helpers/wait_for_promises';
 import {
-  PROJECT_VISIBILITY_TYPE,
-  VISIBILITY_LEVEL_PRIVATE_STRING,
   VISIBILITY_TYPE_ICON,
+  VISIBILITY_LEVEL_PRIVATE_STRING,
+  PROJECT_VISIBILITY_TYPE,
 } from '~/visibility_level/constants';
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import { FEATURABLE_DISABLED, FEATURABLE_ENABLED } from '~/featurable/constants';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import TopicBadges from '~/vue_shared/components/topic_badges.vue';
+import DeleteModal from '~/projects/components/shared/delete_modal.vue';
 import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
+import {
+  renderDeleteSuccessToast,
+  deleteParams,
+} from '~/vue_shared/components/projects_list/utils';
+import { deleteProject } from '~/api/projects_api';
+import { createAlert } from '~/alert';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import ListItem from '~/vue_shared/components/resource_lists/list_item.vue';
-import { projects } from './mock_data';
 
+const MOCK_DELETE_PARAMS = {
+  testParam: true,
+};
+
+jest.mock('~/vue_shared/components/projects_list/utils', () => ({
+  ...jest.requireActual('~/vue_shared/components/projects_list/utils'),
+  renderDeleteSuccessToast: jest.fn(),
+  deleteParams: jest.fn(() => MOCK_DELETE_PARAMS),
+}));
 jest.mock('~/alert');
 jest.mock('~/api/projects_api');
 
 describe('ProjectsListItem', () => {
   let wrapper;
 
-  const [project] = projects;
+  const [{ permissions, ...mockProject }] = convertObjectPropsToCamelCase(projects, { deep: true });
+
+  const project = {
+    ...mockProject,
+    accessLevel: {
+      integerValue: permissions.projectAccess.accessLevel,
+    },
+    avatarUrl: 'avatar.jpg',
+    avatarLabel: mockProject.nameWithNamespace,
+    isForked: false,
+    relativeWebUrl: `/${mockProject.fullPath}`,
+  };
 
   const defaultPropsData = {
     project,
@@ -52,12 +82,18 @@ describe('ProjectsListItem', () => {
   const findListActions = () => wrapper.findComponent(ProjectListItemActions);
   const findAccessLevelBadge = () => wrapper.findByTestId('user-access-role');
   const findStorageSizeBadge = () => wrapper.findByTestId('storage-size');
-  const findCiCatalogBadge = () => wrapper.findComponent(CiCatalogBadge);
-  const findProjectDescription = () => wrapper.findByTestId('description-html');
+  const findCiCatalogBadge = () => wrapper.findByTestId('ci-catalog-badge');
+  const findProjectDescription = () => wrapper.findComponent(ListItemDescription);
   const findInactiveBadge = () => wrapper.findComponent(ListItemInactiveBadge);
   const findTimeAgoTooltip = () => wrapper.findComponent(TimeAgoTooltip);
   const findTopicBadges = () => wrapper.findComponent(TopicBadges);
-
+  const findDeleteModal = () => wrapper.findComponent(DeleteModal);
+  const findDelayedDeletionModalFooter = () =>
+    wrapper.findComponent(ProjectListItemDelayedDeletionModalFooter);
+  const deleteModalFirePrimaryEvent = async () => {
+    findDeleteModal().vm.$emit('primary');
+    await nextTick();
+  };
   const findTooltipByTarget = (target) =>
     wrapper
       .findAllComponents(GlTooltip)
@@ -74,36 +110,6 @@ describe('ProjectsListItem', () => {
     });
   });
 
-  describe('when includeMicrodata prop is true', () => {
-    beforeEach(() => {
-      createComponent({ propsData: { includeMicrodata: true } });
-    });
-
-    it('adds microdata attributes to list element', () => {
-      expect(wrapper.attributes()).toMatchObject({
-        itemtype: 'https://schema.org/SoftwareSourceCode',
-        itemprop: 'owns',
-        itemscope: expect.any(String),
-      });
-    });
-
-    it('adds microdata attributes to avatar', () => {
-      const avatarLabeled = findAvatarLabeled();
-
-      expect(avatarLabeled.props()).toMatchObject({
-        labelLinkAttrs: { itemprop: 'name' },
-      });
-
-      expect(avatarLabeled.findComponent(GlAvatar).attributes()).toMatchObject({
-        itemprop: 'image',
-      });
-    });
-
-    it('adds microdata to description', () => {
-      expect(findProjectDescription().attributes()).toMatchObject({ itemprop: 'description' });
-    });
-  });
-
   it('renders project avatar', () => {
     createComponent();
 
@@ -112,9 +118,12 @@ describe('ProjectsListItem', () => {
     expect(avatarLabeled.props()).toMatchObject({
       label: project.nameWithNamespace,
       labelLink: project.relativeWebUrl,
-      entityId: project.id,
-      entityName: project.nameWithNamespace,
-      src: project.avatarUrl,
+    });
+
+    expect(avatarLabeled.attributes()).toMatchObject({
+      'entity-id': project.id.toString(),
+      'entity-name': project.nameWithNamespace,
+      src: defaultPropsData.project.avatarUrl,
       shape: 'rect',
     });
   });
@@ -240,16 +249,6 @@ describe('ProjectsListItem', () => {
       a11yText: `${project.avatarLabel} has ${project.starCount} stars`,
       iconName: 'star-o',
       stat: project.starCount.toString(),
-    });
-  });
-
-  describe('when there is no stars count stat data', () => {
-    it('does not render stars count', () => {
-      createComponent({
-        propsData: { project: { ...project, starCount: undefined } },
-      });
-
-      expect(findStarsStat().exists()).toBe(false);
     });
   });
 
@@ -459,20 +458,15 @@ describe('ProjectsListItem', () => {
   });
 
   describe('project with topics', () => {
-    beforeEach(() => {
-      createComponent({
-        propsData: {
-          project: { ...project, topics: ['javascript'] },
-        },
-      });
-    });
-
     it('renders topic badges component', () => {
+      createComponent();
+
       expect(findTopicBadges().exists()).toBe(true);
     });
 
     describe('when topic badges component emits click event', () => {
       beforeEach(() => {
+        createComponent();
         findTopicBadges().vm.$emit('click');
       });
 
@@ -538,7 +532,72 @@ describe('ProjectsListItem', () => {
     });
 
     it('displays actions dropdown', () => {
-      expect(findListActions().props('project')).toBe(projectWithActions);
+      expect(findListActions().exists()).toBe(true);
+    });
+
+    describe('when delete action is fired', () => {
+      beforeEach(() => {
+        findListActions().vm.$emit('delete');
+      });
+
+      it('displays confirmation modal with correct props', () => {
+        expect(wrapper.findComponent(DeleteModal).props()).toMatchObject({
+          visible: true,
+          confirmPhrase: project.fullPath,
+          nameWithNamespace: project.nameWithNamespace,
+          isFork: true,
+          issuesCount: '0',
+          forksCount: '0',
+          starsCount: '0',
+          confirmLoading: false,
+        });
+      });
+
+      describe('when deletion is confirmed', () => {
+        describe('when API call is successful', () => {
+          it('calls deleteProject, properly sets loading state, and emits refetch event', async () => {
+            deleteProject.mockResolvedValueOnce();
+
+            await deleteModalFirePrimaryEvent();
+            expect(deleteParams).toHaveBeenCalledWith(projectWithActions);
+            expect(deleteProject).toHaveBeenCalledWith(projectWithActions.id, MOCK_DELETE_PARAMS);
+            expect(findDeleteModal().props('confirmLoading')).toBe(true);
+
+            await waitForPromises();
+
+            expect(findDeleteModal().props('confirmLoading')).toBe(false);
+            expect(wrapper.emitted('refetch')).toEqual([[]]);
+            expect(renderDeleteSuccessToast).toHaveBeenCalledWith(projectWithActions, 'Project');
+            expect(createAlert).not.toHaveBeenCalled();
+          });
+        });
+
+        describe('when API call is not successful', () => {
+          const error = new Error();
+
+          it('calls deleteProject, properly sets loading state, and shows error alert', async () => {
+            deleteProject.mockRejectedValue(error);
+            await deleteModalFirePrimaryEvent();
+
+            expect(deleteParams).toHaveBeenCalledWith(projectWithActions);
+            expect(deleteProject).toHaveBeenCalledWith(projectWithActions.id, MOCK_DELETE_PARAMS);
+            expect(findDeleteModal().props('confirmLoading')).toBe(true);
+
+            await waitForPromises();
+
+            expect(findDeleteModal().props('confirmLoading')).toBe(false);
+
+            expect(wrapper.emitted('refetch')).toBeUndefined();
+            expect(createAlert).toHaveBeenCalledWith({
+              message:
+                'An error occurred deleting the project. Please refresh the page to try again.',
+              error,
+              captureError: true,
+            });
+            expect(renderDeleteSuccessToast).not.toHaveBeenCalled();
+          });
+        });
+      });
     });
   });
 
@@ -553,46 +612,23 @@ describe('ProjectsListItem', () => {
       });
     });
 
-    describe('when project is not published in the CI Catalog', () => {
+    describe('when project is in the CI Catalog', () => {
       beforeEach(() => {
         createComponent({
           propsData: {
             project: {
               ...project,
               isCatalogResource: true,
-              isPublished: false,
+              exploreCatalogPath: `/catalog/${project.pathWithNamespace}`,
             },
           },
         });
       });
 
-      it('renders badge without a link', () => {
-        expect(findCiCatalogBadge().props()).toEqual({
-          isPublished: false,
-          exploreCatalogPath: null,
-        });
-      });
-    });
-  });
-
-  describe('when project is published in the CI Catalog', () => {
-    beforeEach(() => {
-      createComponent({
-        propsData: {
-          project: {
-            ...project,
-            isCatalogResource: true,
-            isPublished: true,
-            exploreCatalogPath: `/catalog/${project.pathWithNamespace}`,
-          },
-        },
-      });
-    });
-
-    it('renders badge with correct link', () => {
-      expect(findCiCatalogBadge().props()).toEqual({
-        isPublished: true,
-        exploreCatalogPath: `/catalog/${project.pathWithNamespace}`,
+      it('renders badge with correct link', () => {
+        expect(findCiCatalogBadge().exists()).toBe(true);
+        expect(findCiCatalogBadge().text()).toBe('CI/CD Catalog project');
+        expect(findCiCatalogBadge().props('href')).toBe(`/catalog/${project.pathWithNamespace}`);
       });
     });
   });
@@ -643,5 +679,23 @@ describe('ProjectsListItem', () => {
     createComponent({ propsData: { listItemClass: 'foo' } });
 
     expect(wrapper.element.firstChild.classList).toContain('foo');
+  });
+
+  describe('ProjectListItemDelayedDeletionModalFooter', () => {
+    const deleteProps = {
+      project: {
+        ...project,
+        availableActions: [ACTION_DELETE],
+        actionLoadingStates: { [ACTION_DELETE]: false },
+      },
+    };
+
+    it('renders modal footer', () => {
+      createComponent({ propsData: deleteProps });
+      findListActions().vm.$emit('delete');
+
+      expect(findDeleteModal().exists()).toBe(true);
+      expect(findDelayedDeletionModalFooter().exists()).toBe(false);
+    });
   });
 });

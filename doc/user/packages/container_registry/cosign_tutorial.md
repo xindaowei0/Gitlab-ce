@@ -3,7 +3,6 @@ stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 'Tutorial: Annotate container images with build provenance data'
-description: Use Cosign to annotate and sign container images with build provenance data in GitLab CI/CD pipelines.
 ---
 
 Annotations provide valuable metadata about the build process. This information is used for auditing and traceability. In a security incident, having detailed provenance data can significantly speed up the investigation and remediation process.
@@ -33,12 +32,12 @@ You must have:
 
 ## Set image and service image
 
-In the `.gitlab-ci.yml` file, use the `docker:cli` image and enable Docker-in-Docker service to allow Docker commands to run in the CI/CD job.
+In the `.gitlab-ci.yml` file, use the `docker:latest` image and enable Docker-in-Docker service to allow Docker commands to run in the CI/CD job.
 
 ```yaml
 build_and_sign:
   stage: build
-  image: docker:cli
+  image: docker:latest
   services:
     - docker:dind  # Enable Docker-in-Docker service to allow Docker commands inside the container
 ```
@@ -145,7 +144,7 @@ stages:
 
 build_and_sign:
   stage: build
-  image: docker:cli
+  image: docker:latest
   services:
     - docker:dind  # Enable Docker-in-Docker service to allow Docker commands inside the container
   variables:

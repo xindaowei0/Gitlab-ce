@@ -6,14 +6,11 @@ module API
   class Repositories < ::API::Base
     include PaginationParams
     include Helpers::Unidiff
-    include APIGuard
 
     content_type :txt, 'text/plain'
 
     helpers ::API::Helpers::HeadersHelpers
     helpers ::API::Helpers::BlobHelpers
-
-    allow_access_with_scope :ai_workflows, if: ->(request) { request.get? || request.head? }
 
     helpers do
       params :release_params do
@@ -21,8 +18,7 @@ module API
           type: String,
           regexp: Gitlab::Regex.unbounded_semver_regex,
           desc: 'The version of the release, using the semantic versioning format',
-          documentation: { example: '1.0.0' },
-          allow_blank: false
+          documentation: { example: '1.0.0' }
 
         optional :from,
           type: String,

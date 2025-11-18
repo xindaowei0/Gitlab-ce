@@ -51,10 +51,6 @@ export default {
       isCancelConfirmationModalVisible: false,
       shouldDiscardDraft: false,
       workItemType: convertTypeEnumToName(this.workItemTypeEnum),
-      // Update creationContext based on `initialCreationContext` params
-      // so that users can continue from same state when they switch to full page from create new work item modal
-      creationContext:
-        getParameterByName('initialCreationContext') || this.$options.CREATION_CONTEXT_NEW_ROUTE,
     };
   },
   apollo: {
@@ -170,7 +166,7 @@ export default {
 <template>
   <div>
     <create-work-item
-      :creation-context="creationContext"
+      :creation-context="$options.CREATION_CONTEXT_NEW_ROUTE"
       :full-path="rootPageFullPath"
       :preselected-work-item-type="workItemType"
       :is-group="isGroup"

@@ -276,7 +276,7 @@ export default {
     renderMarkdown(markdown) {
       const url = setUrlParams(
         { render_quick_actions: this.supportsQuickActions },
-        { url: joinPaths(window.location.origin, this.renderMarkdownPath) },
+        joinPaths(window.location.origin, this.renderMarkdownPath),
       );
       return axios
         .post(url, { text: markdown })
@@ -374,7 +374,7 @@ export default {
 };
 </script>
 <template>
-  <div class="js-editor md-area-wrapper gl-relative gl-rounded-lg !gl-px-0">
+  <div class="js-editor md-area-wrapper gl-rounded-lg !gl-px-0">
     <local-storage-sync
       v-if="!isDefaultEditorEnabled"
       :value="editingMode"

@@ -27,6 +27,7 @@
 - capacity_planning
 - cell
 - ci_scaling
+- ci_variables
 - cloud_native_installation
 - code_quality
 - code_review_workflow
@@ -55,9 +56,9 @@
 - devops_reports
 - disaster_recovery
 - dora_metrics
-- duo_agent_platform
 - duo_chat
 - duo_setting
+- duo_workflow
 - durability_metrics
 - dynamic_application_security_testing
 - editor_extensions
@@ -116,7 +117,7 @@
 - release_orchestration
 - requirements_management
 - review_apps
-- runner_core
+- runner
 - runway
 - scalability
 - seat_cost_management
@@ -138,7 +139,6 @@
 - switchboard
 - system_access
 - team_planning
-- tenant_scale_metrics
 - text_editors
 - user_management
 - user_profile

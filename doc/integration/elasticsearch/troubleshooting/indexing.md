@@ -168,35 +168,6 @@ This error occurs when a query has more clauses than defined in the `indices.que
 
 To resolve this issue, increase the value or upgrade Elasticsearch 8.1 or later. Increasing the value may lead to performance degradation.
 
-## Error: `disk usage exceeded flood-stage watermark, index has read-only-allow-delete block`
-
-This error occurs when your Elasticsearch cluster has
-at least one node that is critically low on disk space.
-A cluster that exceeds the default watermark threshold of 95%
-enforces a read-only block that prevents all further write operations.
-This block might cause new index operations to fail and result in outdated search results.
-
-You can check if the cluster is in read-only mode with the following Rake task:
-
-```shell
-sudo gitlab-rake gitlab:elastic:info
-```
-
-Look for output that indicates that `blocks.write` or `blocks.read_only_allow_delete` is `true`.
-
-To check disk usage on your Elasticsearch cluster, run the following command:
-
-```shell
-curl --request GET '<your_ES_cluster>:9200/_cat/allocation?v&pretty'
-```
-
-To resolve this issue, increase your disk volume on full nodes.
-You can estimate cluster size with the following Rake task:
-
-```shell
-sudo gitlab-rake gitlab:elastic:estimate_cluster_size
-```
-
 ## Last resort to recreate an index
 
 There may be cases where somehow data never got indexed and it's not in the
@@ -208,7 +179,7 @@ As a last resort, you can recreate the index from scratch. For small GitLab inst
 recreating the index can be a quick way to resolve some issues. For large GitLab
 installations, however, this method might take a very long time. Your index
 does not show correct search results until the indexing is complete. You might
-want to clear the **Search with advanced search** checkbox
+want to clear the **Search with Elasticsearch enabled** checkbox
 while the indexing is running.
 
 If you are sure you've read the previous caveats and want to proceed, then you
@@ -309,9 +280,9 @@ These settings limit indexing to 2000 documents per minute.
 
 To adjust worker settings:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Search**.
-1. Expand **Advanced search**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Search**.
+1. Expand **Advanced Search**.
 1. Select the **Requeue indexing workers** checkbox.
 1. In the **Number of shards for non-code indexing** text box, enter a value higher than `2`.
 1. Select **Save changes**.
