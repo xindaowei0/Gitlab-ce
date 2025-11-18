@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Application settings for authentication data retention",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "authn_data_retention_cleanup_enabled": {
+      "type": "boolean",
+      "description": "Enable authentication data retention cleanup workers to enforce retention policies."
+    }
+  }
+}

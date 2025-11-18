@@ -29,7 +29,28 @@ RSpec.describe Authn::DataRetention::OauthAccessTokenArchiveWorker, feature_cate
       create(:oauth_access_token, revoked_at: nil)
     end
 
+    before do
+      stub_application_setting(authn_data_retention_cleanup_enabled: true)
+      stub_feature_flags(archive_revoked_access_tokens: true)
+    end
+
     it_behaves_like 'an idempotent worker'
+
+    context 'when application setting is disabled' do
+      before do
+        stub_application_setting(authn_data_retention_cleanup_enabled: false)
+      end
+
+      it 'does not archive any tokens' do
+        expect { worker.perform }.not_to change { Authn::OauthAccessTokenArchivedRecord.count }
+        expect(OauthAccessToken.count).to eq(5)
+      end
+
+      it 'does not enqueue another job' do
+        expect(described_class).not_to receive(:perform_in)
+        worker.perform
+      end
+    end
 
     context 'when the feature flag :archive_revoked_access_tokens is disabled' do
       before do

@@ -37,6 +37,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         default_search_scope: described_class::SEARCH_SCOPE_SYSTEM_DEFAULT,
         asset_proxy_enabled: false,
         asciidoc_max_includes: 32,
+        authn_data_retention_cleanup_enabled: false,
         authorized_keys_enabled: true,
         autocomplete_users_limit: 300,
         autocomplete_users_unauthenticated_limit: 100,
@@ -2696,6 +2697,24 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     # invalid json
     it { is_expected.not_to allow_value({ reindexing_minimum_index_size: "3" }).for(:database_reindexing) }
     it { is_expected.not_to allow_value({ reindexing_minimum_relative_bloat_size: true }).for(:database_reindexing) }
+  end
+
+  describe '#authn_settings' do
+    let(:authn_settings) do
+      {
+        authn_data_retention_cleanup_enabled: false
+      }
+    end
+
+    # valid json
+    it { is_expected.to allow_value({}).for(:authn_settings) }
+    it { is_expected.to allow_value(authn_settings).for(:authn_settings) }
+    it { is_expected.to allow_value({ authn_data_retention_cleanup_enabled: true }).for(:authn_settings) }
+    it { is_expected.to allow_value({ authn_data_retention_cleanup_enabled: false }).for(:authn_settings) }
+
+    # invalid json
+    it { is_expected.not_to allow_value({ authn_data_retention_cleanup_enabled: "true" }).for(:authn_settings) }
+    it { is_expected.not_to allow_value({ authn_data_retention_cleanup_enabled: 1 }).for(:authn_settings) }
   end
 
   describe '#ci_delete_pipelines_in_seconds_limit_human_readable_long' do

@@ -1055,6 +1055,11 @@ class ApplicationSetting < ApplicationRecord
   validates :terraform_state_settings,
     json_schema: { filename: 'application_setting_terraform_state_settings', detail_errors: true }
 
+  jsonb_accessor :authn_settings,
+    authn_data_retention_cleanup_enabled: [:boolean, { default: false }]
+
+  validates :authn_settings, json_schema: { filename: "application_setting_authn_settings" }
+
   before_validation :ensure_uuid!
   before_validation :coerce_repository_storages_weighted, if: :repository_storages_weighted_changed?
   before_validation :normalize_default_branch_name
