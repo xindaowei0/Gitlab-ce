@@ -16,6 +16,7 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { useRealDate } from 'helpers/fake_date';
+import * as urlUtility from '~/lib/utils/url_utility';
 import WorkItemLoading from '~/work_items/components/work_item_loading.vue';
 import WorkItemDetail from '~/work_items/components/work_item_detail.vue';
 import WorkItemActions from '~/work_items/components/work_item_actions.vue';
@@ -1591,6 +1592,40 @@ describe('WorkItemDetail component', () => {
       await waitForPromises();
 
       expect(findStickyHeader().props('archived')).toBe(archived);
+    });
+  });
+
+  describe('Enables edit mode based on `edit` query parameter', () => {
+    beforeEach(() => {
+      jest.spyOn(urlUtility, 'updateHistory');
+    });
+
+    it('enables edit mode when edit=true query parameter is present', async () => {
+      setWindowLocation('?edit=true');
+
+      createComponent();
+      await waitForPromises();
+
+      expect(findWorkItemDescription().props('editMode')).toBe(true);
+      expect(urlUtility.updateHistory).toHaveBeenCalled();
+    });
+
+    it('does not enable edit mode when edit query parameter is false', async () => {
+      setWindowLocation('?edit=false');
+
+      createComponent();
+      await waitForPromises();
+
+      expect(findWorkItemDescription().props('editMode')).toBe(false);
+      expect(urlUtility.updateHistory).not.toHaveBeenCalled();
+    });
+
+    it('does not enable edit mode when edit query parameter is not present', async () => {
+      createComponent();
+      await waitForPromises();
+
+      expect(findWorkItemDescription().props('editMode')).toBe(false);
+      expect(urlUtility.updateHistory).not.toHaveBeenCalled();
     });
   });
 });

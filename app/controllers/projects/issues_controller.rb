@@ -154,7 +154,14 @@ class Projects::IssuesController < Projects::ApplicationController
   alias_method :designs, :show
 
   def edit
-    respond_with(@issue)
+    # Check if user can edit the issue
+    if can?(current_user, :update_issue, issue)
+      # Redirect to issues detail page with edit mode enabled
+      redirect_to project_issue_path(project, issue, edit: 'true')
+    else
+      # Redirect to issues detail page without edit mode
+      redirect_to project_issue_path(project, issue)
+    end
   end
 
   def create
@@ -476,7 +483,18 @@ class Projects::IssuesController < Projects::ApplicationController
   def redirect_if_work_item
     return unless use_work_items_path?(issue)
 
-    redirect_to project_work_item_path(project, issue.iid, params: request.query_parameters)
+    # If this is an edit action, check permissions before adding edit parameter
+    if action_name == 'edit'
+      if can?(current_user, :update_issue, issue)
+        # User has permission to edit, redirect to work_items with edit=true
+        redirect_to project_work_item_path(project, issue.iid, request.query_parameters.merge(edit: 'true'))
+      else
+        # User doesn't have permission to edit, redirect to work_items without edit=true
+        redirect_to project_work_item_path(project, issue.iid, request.query_parameters)
+      end
+    else
+      redirect_to project_work_item_path(project, issue.iid, params: request.query_parameters)
+    end
   end
 
   def redirect_index_to_work_items
