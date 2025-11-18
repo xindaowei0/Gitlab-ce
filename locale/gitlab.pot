@@ -1524,9 +1524,6 @@ msgstr ""
 msgid "%{strong_start}%{human_size}%{strong_end} Project Storage"
 msgstr ""
 
-msgid "%{strong_start}%{model_name}%{strong_end} (deprecated %{strong_start}%{deprecation_date}%{strong_end} - Removes in: %{strong_start}%{removal_version}%{strong_end})"
-msgstr ""
-
 msgid "%{strong_start}%{release_count}%{strong_end} Release"
 msgid_plural "%{strong_start}%{release_count}%{strong_end} Releases"
 msgstr[0] ""
@@ -2136,9 +2133,6 @@ msgstr ""
 msgid "404|Application cannot get access to a branch or commit in your repository. It might have been moved"
 msgstr ""
 
-msgid "404|Expired link"
-msgstr ""
-
 msgid "404|Make sure the address is correct and the page has not moved."
 msgstr ""
 
@@ -2146,12 +2140,6 @@ msgid "404|Not found"
 msgstr ""
 
 msgid "404|Please contact your GitLab administrator if you think this is a mistake."
-msgstr ""
-
-msgid "404|This link is no longer valid."
-msgstr ""
-
-msgid "404|Use a direct link to the item to unsubscribe."
 msgstr ""
 
 msgid "409|409: There was a conflict with your request"
@@ -2505,9 +2493,6 @@ msgstr ""
 msgid "AICatalog|Agent deleted."
 msgstr ""
 
-msgid "AICatalog|Agent disabled in this project."
-msgstr ""
-
 msgid "AICatalog|Agent does not exist"
 msgstr ""
 
@@ -2515,6 +2500,9 @@ msgid "AICatalog|Agent enabled in %{name}."
 msgstr ""
 
 msgid "AICatalog|Agent not found."
+msgstr ""
+
+msgid "AICatalog|Agent removed from this project."
 msgstr ""
 
 msgid "AICatalog|Agent updated."
@@ -2538,16 +2526,13 @@ msgstr ""
 msgid "AICatalog|Are you sure you want to delete flow %{name}?"
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to disable agent %{name}? The agent and any associated flows and triggers will no longer work in this project."
+msgid "AICatalog|Are you sure you want to remove agent %{name}?"
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to disable agent %{name}? The agent and any associated flows, triggers, and service accounts will no longer work in this project."
+msgid "AICatalog|Are you sure you want to remove flow %{name}?"
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to disable flow %{name}?"
-msgstr ""
-
-msgid "AICatalog|Are you sure you want to disable flow %{name}? The flow will also be disabled from any projects in this group."
+msgid "AICatalog|Are you sure you want to remove flow %{name}? The flow will also be removed from any projects in this group."
 msgstr ""
 
 msgid "AICatalog|Available tools"
@@ -2652,15 +2637,6 @@ msgstr ""
 msgid "AICatalog|Description is required."
 msgstr ""
 
-msgid "AICatalog|Disable agent"
-msgstr ""
-
-msgid "AICatalog|Disable agent in this project"
-msgstr ""
-
-msgid "AICatalog|Disable flow from this %{namespaceType}"
-msgstr ""
-
 msgid "AICatalog|Display name"
 msgstr ""
 
@@ -2703,22 +2679,19 @@ msgstr ""
 msgid "AICatalog|Explore AI Catalog flows"
 msgstr ""
 
-msgid "AICatalog|External"
-msgstr ""
-
 msgid "AICatalog|Failed to delete agent. %{error}"
 msgstr ""
 
 msgid "AICatalog|Failed to delete flow. %{error}"
 msgstr ""
 
-msgid "AICatalog|Failed to disable agent. %{error}"
-msgstr ""
-
-msgid "AICatalog|Failed to disable flow. %{error}"
-msgstr ""
-
 msgid "AICatalog|Failed to load group flows"
+msgstr ""
+
+msgid "AICatalog|Failed to remove agent. %{error}"
+msgstr ""
+
+msgid "AICatalog|Failed to remove flow. %{error}"
 msgstr ""
 
 msgid "AICatalog|Flow"
@@ -2736,9 +2709,6 @@ msgstr ""
 msgid "AICatalog|Flow deleted."
 msgstr ""
 
-msgid "AICatalog|Flow disabled in this %{namespaceType}."
-msgstr ""
-
 msgid "AICatalog|Flow does not exist"
 msgstr ""
 
@@ -2749,6 +2719,9 @@ msgid "AICatalog|Flow is required."
 msgstr ""
 
 msgid "AICatalog|Flow not found."
+msgstr ""
+
+msgid "AICatalog|Flow removed from this %{namespaceType}."
 msgstr ""
 
 msgid "AICatalog|Flow updated."
@@ -2773,9 +2746,6 @@ msgid "AICatalog|Is visible only to users with at least the Developer role for t
 msgstr ""
 
 msgid "AICatalog|Is visible to all users."
-msgstr ""
-
-msgid "AICatalog|Managed"
 msgstr ""
 
 msgid "AICatalog|Modify the agent settings and configuration."
@@ -2829,6 +2799,12 @@ msgstr ""
 msgid "AICatalog|Public %{itemTypePlural} are best for:"
 msgstr ""
 
+msgid "AICatalog|Remove agent from this project"
+msgstr ""
+
+msgid "AICatalog|Remove flow from this %{namespaceType}"
+msgstr ""
+
 msgid "AICatalog|Save changes"
 msgstr ""
 
@@ -2868,7 +2844,7 @@ msgstr ""
 msgid "AICatalog|The item consumer must belong to only one organization, group, or project"
 msgstr ""
 
-msgid "AICatalog|There was a problem fetching agents."
+msgid "AICatalog|Third-party flow"
 msgstr ""
 
 msgid "AICatalog|This %{itemType} is private and can only be enabled in the project it was created in or its top-level group. Duplicate the agent to use the same configuration in other projects."
@@ -4448,24 +4424,6 @@ msgstr ""
 msgid "Add or subtract spent time"
 msgstr ""
 
-msgid "Add passkey|Add a name to help you identify the passkey later"
-msgstr ""
-
-msgid "Add passkey|Add passkey"
-msgstr ""
-
-msgid "Add passkey|Follow the instructions on your browser to add a passkey. %{link_start}Learn more about passkeys%{link_end}."
-msgstr ""
-
-msgid "Add passkey|Passkeys only works with HTTPS-enabled websites. Contact your administrator for more details."
-msgstr ""
-
-msgid "Add passkey|Verify your password to add the passkey"
-msgstr ""
-
-msgid "Add passkey|Your browser doesn't support passkeys."
-msgstr ""
-
 msgid "Add people"
 msgstr ""
 
@@ -5229,16 +5187,10 @@ msgstr ""
 msgid "AdminSelfHostedModels|View AI-native features"
 msgstr ""
 
-msgid "AdminSelfHostedModels|View self-hosted models and configure AI-native features. A GitLab Duo Enterprise add-on is required to manage self-hosted models."
-msgstr ""
-
 msgid "AdminSelfHostedModels|You are about to delete the %{boldStart}%{modelName}%{boldEnd} self-hosted model. This action cannot be undone."
 msgstr ""
 
 msgid "AdminSelfHostedModels|You do not currently have any self-hosted models. %{linkStart}Add a self-hosted model%{linkEnd} to get started."
-msgstr ""
-
-msgid "AdminSelfHostedModels|You do not currently have any self-hosted models. A GitLab Duo Enterprise add-on is required to manage self-hosted models."
 msgstr ""
 
 msgid "AdminSelfHostedModels|You have not configured your local AI gateway URL. Configure the URL in the GitLab Duo configuration settings."
@@ -6637,15 +6589,6 @@ msgid "AiImpactAnalytics|Value can't be calculated due to division by zero."
 msgstr ""
 
 msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
-msgstr ""
-
-msgid "AiModelDeprecation|Change model"
-msgstr ""
-
-msgid "AiModelDeprecation|Model %{strong_start}%{model_name}%{strong_end} was deprecated on %{strong_start}%{deprecation_date}%{strong_end} and will stop working after GitLab removes it in %{strong_start}%{removal_version}%{strong_end}. Please change to an alternative model before %{strong_start}%{removal_version}%{strong_end} to avoid disruption."
-msgstr ""
-
-msgid "AiModelDeprecation|The following models have been deprecated and will stop working after GitLab removes them. Please change to an alternative model before the removal version to avoid disruption."
 msgstr ""
 
 msgid "AiPowered|AI logs"
@@ -21885,9 +21828,6 @@ msgstr ""
 msgid "DastProfiles|Set to a comma-separated list of request header names and values. The following headers are not supported: `content-length`, `cookie2`, `keep-alive`, `hosts`, `trailer`, `transfer-encoding`, and all headers with a `proxy-` prefix."
 msgstr ""
 
-msgid "DastProfiles|Set to change the user-agent string sent by the browser. The default user-agent is Google Chrome on Linux."
-msgstr ""
-
 msgid "DastProfiles|Set to log protocol messages between DAST and the Chromium browser."
 msgstr ""
 
@@ -24904,9 +24844,6 @@ msgstr ""
 msgid "Duo Agent Platform|Something went wrong saving Duo Agent Platform settings"
 msgstr ""
 
-msgid "DuoAgentPlatform|%{formattedName} created"
-msgstr ""
-
 msgid "DuoAgentPlatform|%{linkStart}What are flows%{linkEnd}?"
 msgstr ""
 
@@ -24953,6 +24890,9 @@ msgid "DuoAgentPlatform|Flow"
 msgstr ""
 
 msgid "DuoAgentPlatform|Flow started successfully."
+msgstr ""
+
+msgid "DuoAgentPlatform|Flow started successfully. To view progress, see %{linkStart}Session %{id}%{linkEnd}."
 msgstr ""
 
 msgid "DuoAgentPlatform|GitLab Duo Core Off"
@@ -25249,7 +25189,7 @@ msgstr ""
 msgid "DuoChat|AI features are now available"
 msgstr ""
 
-msgid "DuoChat|Agentic mode (Beta)"
+msgid "DuoChat|Agentic mode"
 msgstr ""
 
 msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
@@ -25259,6 +25199,9 @@ msgid "DuoChat|Ask a question about GitLab"
 msgstr ""
 
 msgid "DuoChat|Duo Agentic Chat is not available at the moment in this page. To work with Duo Agentic Chat in pages outside the scope of a project please select a %{strong_start}Default GitLab Duo namespace%{strong_end} in your %{preferences_link_start}User Profile Preferences%{preferences_link_end}."
+msgstr ""
+
+msgid "DuoChat|Duo Agentic Chat is not available in this page, please visit a project page to have access to chat."
 msgstr ""
 
 msgid "DuoChat|For example, %{linkStart}what is a fork%{linkEnd}?"
@@ -28290,9 +28233,6 @@ msgstr ""
 msgid "Failed to load milestones. Please try again."
 msgstr ""
 
-msgid "Failed to load more commits. Please try to reload the page"
-msgstr ""
-
 msgid "Failed to load projects"
 msgstr ""
 
@@ -29171,6 +29111,9 @@ msgid "For more information contact support: %{support_link}."
 msgstr ""
 
 msgid "For more information on how the number of active users is calculated, see the %{self_managed_subscriptions_doc_link} documentation."
+msgstr ""
+
+msgid "For more information, go to the "
 msgstr ""
 
 msgid "For more information, see the %{link_start}documentation%{link_end}."
@@ -33218,9 +33161,6 @@ msgstr ""
 msgid "Groups|Checking group URL availability…"
 msgstr ""
 
-msgid "Groups|Copy group ID: %{id}"
-msgstr ""
-
 msgid "Groups|Create and add README"
 msgstr ""
 
@@ -33234,9 +33174,6 @@ msgid "Groups|Enter a path for your group."
 msgstr ""
 
 msgid "Groups|Group ID"
-msgstr ""
-
-msgid "Groups|Group ID copied to clipboard."
 msgstr ""
 
 msgid "Groups|Group README"
@@ -33526,9 +33463,6 @@ msgid "HealthCheck|No health problems detected"
 msgstr ""
 
 msgid "HealthCheck|Unhealthy"
-msgstr ""
-
-msgid "Healthy"
 msgstr ""
 
 msgid "Hello %{name},"
@@ -34403,9 +34337,6 @@ msgstr ""
 msgid "If this was a mistake, you can retain the project before %{deletion_date}: %{retention_url}"
 msgstr ""
 
-msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{linkStart}More info%{linkEnd}"
-msgstr ""
-
 msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{more_info_link}"
 msgstr ""
 
@@ -34648,9 +34579,6 @@ msgid "ImportAProjectModal|You're importing members to the %{strongStart}%{name}
 msgstr ""
 
 msgid "ImportButtons|Connect repositories from"
-msgstr ""
-
-msgid "ImportButtons|Connect repositories from GitHub"
 msgstr ""
 
 msgid "ImportHistory|%{groupName} import history"
@@ -42581,11 +42509,6 @@ msgstr ""
 
 msgid "Model registry"
 msgstr ""
-
-msgid "Model scheduled for removal"
-msgid_plural "Models scheduled for removal"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Model version not found"
 msgstr ""
@@ -50638,12 +50561,6 @@ msgstr ""
 msgid "ProfilesAuthentication|Delete passkey"
 msgstr ""
 
-msgid "ProfilesAuthentication|Delete passkey and disable passkey sign-in?"
-msgstr ""
-
-msgid "ProfilesAuthentication|Disable passkey sign-in"
-msgstr ""
-
 msgid "ProfilesAuthentication|Increase your account's security by enabling passkeys and two-factor authentication."
 msgstr ""
 
@@ -51010,9 +50927,6 @@ msgstr ""
 msgid "Profiles|No designated account successor assigned."
 msgstr ""
 
-msgid "Profiles|No eligible namespaces available"
-msgstr ""
-
 msgid "Profiles|No file chosen."
 msgstr ""
 
@@ -51239,9 +51153,6 @@ msgid "Profiles|You can upload your avatar here or change it at %{gravatar_link}
 msgstr ""
 
 msgid "Profiles|You do not own any active scheduled pipelines."
-msgstr ""
-
-msgid "Profiles|You don't have access to any namespaces eligible for GitLab Duo."
 msgstr ""
 
 msgid "Profiles|You don't have access to delete this user."
@@ -51614,9 +51525,6 @@ msgid "ProjectFileTree|Show more"
 msgstr ""
 
 msgid "ProjectImportByURL|Check connection"
-msgstr ""
-
-msgid "ProjectImportByURL|Connection failed"
 msgstr ""
 
 msgid "ProjectImportByURL|Connection failed: %{error}"
@@ -53082,16 +52990,10 @@ msgstr ""
 msgid "Projects|An error occurred unarchiving the project. Please refresh the page to try again."
 msgstr ""
 
-msgid "Projects|Copy project ID: %{id}"
-msgstr ""
-
 msgid "Projects|Delete %{nameWithNamespace}"
 msgstr ""
 
 msgid "Projects|No projects found."
-msgstr ""
-
-msgid "Projects|Project ID copied to clipboard."
 msgstr ""
 
 msgid "Projects|Projects that are archived or pending deletion will appear here."
@@ -53888,6 +53790,9 @@ msgid "Pull requests from fork are not supported"
 msgstr ""
 
 msgid "PumbleIntegration|Send notifications about project events to Pumble."
+msgstr ""
+
+msgid "Purchase more minutes"
 msgstr ""
 
 msgid "Purchase more seats"
@@ -55290,6 +55195,9 @@ msgstr ""
 msgid "Reports|Test summary results are being parsed"
 msgstr ""
 
+msgid "Reports|Tool"
+msgstr ""
+
 msgid "Reports|View partial report"
 msgstr ""
 
@@ -56089,6 +55997,9 @@ msgid "Runners"
 msgstr ""
 
 msgid "Runners are processes that pick up and execute CI/CD jobs for GitLab."
+msgstr ""
+
+msgid "Runners page."
 msgstr ""
 
 msgid "Runners|%d selected runner deleted"
@@ -57293,6 +57204,9 @@ msgid "Runners|Yes, disable instance runners"
 msgstr ""
 
 msgid "Runners|Yes, start deleting stale runners"
+msgstr ""
+
+msgid "Runners|You have used %{quotaUsed} out of %{quotaLimit} of your instance runners compute minutes."
 msgstr ""
 
 msgid "Runners|You may lose access to the runner token if you leave this page."
@@ -58945,21 +58859,6 @@ msgid "SecretsManager|Secret %{secretName} has been deleted."
 msgstr ""
 
 msgid "SecretsManager|Secret %{secretName} was successfully updated."
-msgstr ""
-
-msgid "SecretsManager|Secret created or updated successfully."
-msgstr ""
-
-msgid "SecretsManager|Secret creation failed. Delete the secret and try again."
-msgstr ""
-
-msgid "SecretsManager|Secret is being created."
-msgstr ""
-
-msgid "SecretsManager|Secret is being updated."
-msgstr ""
-
-msgid "SecretsManager|Secret update failed. Retry the update or delete the secret."
 msgstr ""
 
 msgid "SecretsManager|Secrets"
@@ -62112,9 +62011,6 @@ msgstr ""
 msgid "SecurityReports|security scanning prerequisites"
 msgstr ""
 
-msgid "SecurityTrackedRefs|%{selectedRefsCount} refs selected of %{availableSpots} spots available"
-msgstr ""
-
 msgid "SecurityTrackedRefs|Archive associated vulnerabilities"
 msgstr ""
 
@@ -62144,9 +62040,6 @@ msgstr ""
 msgid "SecurityTrackedRefs|No refs available"
 msgstr ""
 
-msgid "SecurityTrackedRefs|Remove %{refName}"
-msgstr ""
-
 msgid "SecurityTrackedRefs|Remove ref tracking"
 msgstr ""
 
@@ -62172,9 +62065,6 @@ msgid "SecurityTrackedRefs|Track new ref(s)"
 msgstr ""
 
 msgid "SecurityTrackedRefs|Track ref(s)"
-msgstr ""
-
-msgid "SecurityTrackedRefs|You can remove tracked refs in the Configuration page."
 msgstr ""
 
 msgid "SecurityTrackedRefs|branch"
@@ -71097,6 +70987,9 @@ msgstr ""
 msgid "UsageBilling|An error occurred while fetching data"
 msgstr ""
 
+msgid "UsageBilling|Billing period:"
+msgstr ""
+
 msgid "UsageBilling|Credit amount"
 msgstr ""
 
@@ -71166,14 +71059,14 @@ msgstr ""
 msgid "UsageBilling|Unlock more discounts for your GitLab usage. Pool GitLab Credits across your namespace for flexibility and predictable monthly costs. %{linkStart}GitLab Credit pricing%{linkEnd}."
 msgstr ""
 
-msgid "UsageBilling|Usage period:"
+msgid "UsageBilling|Used in this billing period"
 msgstr ""
 
-msgid "UsageBilling|Used this month"
+msgid "UsageBilling|Used this billing period"
 msgstr ""
 
-msgid "UsageBilling|Used this month, resets in %{days} day"
-msgid_plural "UsageBilling|Used this month, resets in %{days} days"
+msgid "UsageBilling|Used this billing period, resets in %{days} day"
+msgid_plural "UsageBilling|Used this billing period, resets in %{days} days"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -72885,9 +72778,6 @@ msgstr ""
 msgid "Versions"
 msgstr ""
 
-msgid "View"
-msgstr ""
-
 msgid "View %{project} project"
 msgstr ""
 
@@ -74066,6 +73956,9 @@ msgid "Vulnerability|Detection method"
 msgstr ""
 
 msgid "Vulnerability|Dismiss False Positive Flag"
+msgstr ""
+
+msgid "Vulnerability|Dismiss as False Positive"
 msgstr ""
 
 msgid "Vulnerability|Dismiss false positive flag for this vulnerability?"

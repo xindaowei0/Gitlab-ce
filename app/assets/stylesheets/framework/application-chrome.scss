@@ -212,6 +212,11 @@
     }
   }
 
+  .panel-content-inner:has(.issue-boards-content, .group-epics-roadmap) {
+    @apply gl-px-0;
+    overflow: auto;
+  }
+
   // work item drawer correct background colors
   .work-item-drawer {
     .description-more::before {
@@ -382,22 +387,22 @@
     @apply gl-pl-3;
   }
 
-  .ai-panel-maximized .paneled-view {
+  .paneled-view:has(.ai-panel-maximized) {
     flex-grow: 1;
   }
 
   // Hiding all other panels when DAP is maximized
-  .ai-panel-maximized .panels-container {
+  .panels-container:has(~ .paneled-view .ai-panel-maximized) {
     display: none;
   }
 
   // Preserving other panels when DAP is maximized on bigger screens
   @media(min-width: #{$paneled-layout-ultra-wide-breakpoint}) {
-    .ai-panel-maximized .paneled-view {
+    .paneled-view:has(.ai-panel-maximized) {
       width: auto;
     }
 
-    .ai-panel-maximized .panels-container {
+    .panels-container:has(~ .paneled-view .ai-panel-maximized) {
       display: flex;
     }
   }
@@ -429,11 +434,10 @@
     // a margin is required for the panel element so that it works exactly like the native viewport,
     // which compensates for the scrollbar size when using fixed position
     margin-right: var(--scrollbar-width, 0);
-  }
 
-  &.issue-boards-page .panel-content,
-  &.issue-boards-page .work-item-drawer {
-    @apply gl-pb-0;
+    &:has(.boards-list) {
+      @apply gl-pb-0;
+    }
   }
 
   .panel-content-inner,
@@ -470,7 +474,7 @@
   }
 
   // Fix design management fullscreen display in panels
-  .design-detail-layout .panel-content {
+  .panel-content:has(.design-detail) {
     @apply gl-fixed gl-inset-0 gl-overflow-visible gl-rounded-none gl-max-w-none gl-z-1 gl-h-screen #{!important};
   }
 
@@ -553,12 +557,6 @@
     }
   }
 
-  &.issue-boards-page .panel-content-inner,
-  &.group-epics-roadmap-html .panel-content-inner {
-    @apply gl-px-0;
-    overflow: auto;
-  }
-
   // Override Tailwind
   .boards-app.boards-app {
     height: var(--panel-content-inner-height);
@@ -593,12 +591,8 @@
     @apply gl-gap-3;
   }
 
-  .boards-list .board.board {
+  .board.board {
     padding: 0;
-  }
-
-  .board-swimlanes .board:first-of-type {
-    padding-left: 0;
   }
 
   // Sidebar adjustments
@@ -662,6 +656,15 @@
 
   .content-wrapper.paneled-view {
     @apply gl-pt-0;
+  }
+
+  /* Hide all .paneled-view elements when the last .paneled-view contains .fullscreen */
+  .panels-container:has(~ .paneled-view .fullscreen) {
+    @apply gl-hidden;
+  }
+
+  .paneled-view:has(.fullscreen) {
+    @apply gl-grow;
   }
 
   .gl-drawer {
@@ -874,10 +877,10 @@
  * Animations
  */
 
-:where(.application-chrome) {
+.application-chrome {
   .nav-flyout-menu {
     @include gl-prefers-reduced-motion-transition;
-    transition: opacity .2s $gl-easing-out-cubic;
+    transition: opacity .2s .1s $gl-easing-out-cubic;
 
     @starting-style {
       opacity: 0;

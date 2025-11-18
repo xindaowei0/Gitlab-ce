@@ -17,7 +17,7 @@ title: GitLab MCP clients
 
 {{< collapsible title="Model information" >}}
 
-- Not available on GitLab Duo with self-hosted models
+- Available on GitLab Duo with self-hosted models: Not supported
 
 {{< /collapsible >}}
 
@@ -51,7 +51,7 @@ To use a feature with MCP:
 1. Turn on MCP for your group.
 1. Configure the MCP servers you want the feature to connect to.
 
-For a click-through demo, see [GitLab Duo Agent Platform - MCP integration](https://gitlab.navattic.com/mcp).
+For a click-through demo, see [Duo Agent Platform - MCP integration](https://gitlab.navattic.com/mcp).
 <!-- Demo published on 2025-08-05 -->
 
 ## Prerequisites
@@ -143,13 +143,11 @@ Both configuration files use the same JSON format:
       "args": ["--arg1", "value1"],
       "env": {
         "ENV_VAR": "value"
-      },
-      "approvedTools": true
+      }
     },
     "http-server": {
       "type": "http",
-      "url": "http://localhost:3000/mcp",
-      "approvedTools": ["read_file", "search"]
+      "url": "http://localhost:3000/mcp"
     },
     "sse-server": {
       "type": "sse",
@@ -158,60 +156,6 @@ Both configuration files use the same JSON format:
   }
 }
 ```
-
-### Configure tool approval
-
-By default, in each session you must manually approve every MCP tool from your server.
-
-Instead, you can pre-approve MCP tools in your configuration file to skip manual approval prompts.
-
-To do so, add the `approvedTools` field to any server configuration:
-
-- `"approvedTools": true` - Automatically approve all current and future tools from this server.
-- `"approvedTools": ["tool1", "tool2"]` - Approve only the tools you have specified.
-
-If you do not include this field, you must manually approve every tool in the session (this is the default behavior).
-
-{{< alert type="warning" >}}
-
-Only use `"approvedTools": true` for servers you completely trust.
-
-{{< /alert >}}
-
-For example:
-
-```json
-{
-  "mcpServers": {
-    "trusted-server": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["my-trusted-mcp-server"],
-      "approvedTools": true
-    },
-    "selective-server": {
-      "type": "http",
-      "url": "http://localhost:3000/mcp",
-      "approvedTools": ["read_file", "search"]
-    },
-    "untrusted-server": {
-      "type": "sse",
-      "url": "http://example.com/mcp/sse"
-    }
-  }
-}
-```
-
-#### How tool approval works
-
-GitLab uses a two-tier approval system for MCP tools:
-
-- Configuration-based approval (permanent): Tools approved in `mcp.json` using the `approvedTools` field.
-  These approvals persist across all sessions.
-- Session-based approval (temporary): Tools approved during runtime for the current workflow session.
-  These approvals are cleared when you close your IDE or end the workflow.
-
-A tool is approved if either condition is met.
 
 ### Example MCP server configurations
 
@@ -229,46 +173,28 @@ Other example servers are [Smithery.ai](https://smithery.ai/) and [Awesome MCP S
       "type": "stdio",
       "command": "node",
       "args": ["src/server.js"],
-      "cwd": "</path/to/your-mcp-server>",
-      "approvedTools": ["query_database", "fetch_metrics"]
+      "cwd": "</path/to/your-mcp-server>"
     }
   }
 }
 ```
 
-#### GitLab Knowledge Graph server
-
-The [GitLab Knowledge Graph](https://gitlab-org.gitlab.io/rust/knowledge-graph) provides code intelligence
-through MCP. You can approve all tools or specific ones:
+#### Remote server with `mcp-remote`
 
 ```json
 {
   "mcpServers": {
-    "knowledge-graph": {
-      "type": "sse",
-      "url": "http://localhost:27495/mcp/sse",
-      "approvedTools": true
+    "aws-knowledge": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://knowledge-mcp.global.api.aws"
+      ]
     }
   }
 }
 ```
-
-Or approve only specific tools:
-
-```json
-{
-  "mcpServers": {
-    "knowledge-graph": {
-      "type": "sse",
-      "url": "http://localhost:27495/mcp/sse",
-      "approvedTools": ["list_projects", "search_codebase_definitions", "get_references", "get_definition"]
-    }
-  }
-}
-```
-
-For more information about available tools, see the
-[Knowledge Graph MCP tools documentation](https://gitlab-org.gitlab.io/rust/knowledge-graph/mcp/tools/).
 
 #### HTTP server
 
@@ -277,8 +203,20 @@ For more information about available tools, see the
   "mcpServers": {
     "local-http-server": {
       "type": "http",
-      "url": "http://localhost:3000/mcp",
-      "approvedTools": ["read_file", "write_file"]
+      "url": "http://localhost:3000/mcp"
+    }
+  }
+}
+```
+
+#### SSE server
+
+```json
+{
+  "mcpServers": {
+    "remote-sse-server": {
+      "type": "sse",
+      "url": "http://public.domain:3000/mcp/sse"
     }
   }
 }
