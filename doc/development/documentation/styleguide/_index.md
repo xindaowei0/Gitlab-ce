@@ -1217,19 +1217,8 @@ elements:
 All UI elements [should be **bold**](#bold). The `>` in the navigation path should not be bold.
 
 Guidance for individual UI elements is in [the word list](word_list.md).
-
-In the [redesigned](../../../user/interface_redesign.md) GitLab UI, use the following names:
-
-![Wireframe of a typical GitLab application page composition.](img/layout_external_names_v18_6.svg)
-
-1. **Top bar**
-1. **Left sidebar**
-1. **... panel** based on the primary context. For example, if the context is a merge request, refer to it as the **merge request panel**.
-1. **Details panel** supports the primary context
-1. **GitLab Duo panel**
-1. **GitLab Duo sidebar**
-
-With the exception of **GitLab Duo**, use lowercase for all above terms.
+For guidance about the paneled UI while it is in development, see
+[Names for external communication](https://design.gitlab.com/product-foundations/layout/#names-for-external-communication) in Pajamas.
 
 ### How to write navigation task steps
 
@@ -1511,19 +1500,12 @@ run the following commands as needed:
 
 ##### Convert image files to PNG format
 
-If the compression script creates `.compressed` files instead of compressing in place,
-the files likely have PNG extensions but are other image formats (like JPEG).
+If the compression script creates files with `.compressed` extensions instead of compressing
+the original files in place, the files likely have PNG extensions but are actually other
+image formats.
 
-The `png_quantizator` gem crashes on non-PNG files, preventing the script from completing.
-
-Prerequisites:
-
-- Install GraphicsMagick:
-
-  ```shell
-  # macOS:
-  brew install graphicsmagick
-  ```
+This issue occurs when the `png_quantizator` gem crashes trying to process files that aren't
+actual PNG format, preventing the script from completing its workflow.
 
 To convert image files to PNG format:
 
@@ -1533,14 +1515,14 @@ To convert image files to PNG format:
    file doc/user/img/problematic_file.png
    ```
 
-   The `file` command examines the file contents (magic bytes/headers) rather than
+   The `file` command examines the actual file contents (magic bytes/headers) rather than
    the extension. A misnamed JPEG file shows:
 
    ```shell
    doc/user/img/problematic_file.png: JPEG image data, JFIF standard 1.01...
    ```
 
-1. Convert the file to PNG format using GraphicsMagick:
+1. Convert the file to actual PNG format:
 
    ```shell
    gm convert problematic_file.png corrected_file.png

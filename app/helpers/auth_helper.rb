@@ -263,7 +263,7 @@ module AuthHelper
       password_required: password_required.to_s }
   end
 
-  def delete_passkey_data(password_required, path, passkey_count)
+  def delete_passkey_data(password_required, path)
     message = if password_required
                 s_('ProfilesAuthentication|Are you sure you want to delete this passkey? ' \
                   'Enter your password to continue.')
@@ -271,16 +271,7 @@ module AuthHelper
                 s_('ProfilesAuthentication|Are you sure you want to delete this passkey?')
               end
 
-    if passkey_count > 1
-      modal_title = s_('ProfilesAuthentication|Delete passkey')
-      button_text = s_('ProfilesAuthentication|Delete passkey')
-    else
-      modal_title = s_('ProfilesAuthentication|Delete passkey and disable passkey sign-in?')
-      button_text = s_('ProfilesAuthentication|Disable passkey sign-in')
-    end
-
-    { modal_title: modal_title,
-      button_text: button_text,
+    { button_text: s_('ProfilesAuthentication|Delete passkey'),
       icon: 'remove',
       message: message,
       path: path,
@@ -342,10 +333,6 @@ module AuthHelper
       # v2.x will change to RubySaml::XML::SHA256
       XMLSecurity::Document::SHA256
     end
-  end
-
-  def current_password_required?
-    !current_user.password_automatically_set? && current_user.allow_password_authentication_for_web?
   end
 
   extend self

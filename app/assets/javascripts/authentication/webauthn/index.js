@@ -1,5 +1,5 @@
 import Vue from 'vue';
-import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
+import { parseBoolean } from '~/lib/utils/common_utils';
 import WebAuthnAuthenticate from './components/authenticate.vue';
 
 export const initWebauthnAuthenticate = () => {
@@ -30,9 +30,7 @@ export const initWebauthnAuthenticate = () => {
           rememberMe,
           sendEmailOtpPath,
           username,
-          emailVerificationData:
-            emailVerificationData &&
-            convertObjectPropsToCamelCase(JSON.parse(emailVerificationData)),
+          emailVerificationData: emailVerificationData && JSON.parse(emailVerificationData),
         },
       });
     },

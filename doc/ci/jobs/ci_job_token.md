@@ -369,14 +369,6 @@ the same access permissions as the user who started the job.
 
 If you use the tool semantic-release, with **Allow Git push requests to the repository** setting enabled, the tool gives precedence to CI_JOB_TOKEN embedded over a GitLab personal access token, if one is configured. There is an [open issue](https://github.com/semantic-release/gitlab/issues/891) that tracks resolution for this edge case.
 
-{{< alert type="warning" >}}
-
-Do not enable this setting on projects configured as [pull mirrors](../../user/project/repository/mirror/pull.md),
-especially if [pipelines are triggered for mirror updates](../../user/project/repository/mirror/pull.md#trigger-pipelines-for-mirror-updates).
-The upstream repository owner could attempt to use the `CI_JOB_TOKEN` to push commits to the mirrored project.
-
-{{< /alert >}}
-
 Prerequisites:
 
 - You must have at least the Maintainer role for the project.
@@ -393,44 +385,41 @@ the [projects API](../../api/projects.md#edit-a-project).
 
 ## Fine-grained permissions for job tokens
 
-You can use fine-grained permissions to explicitly allow access to a limited set of REST API endpoints.
-For more information, see [fine-grained permissions for CI/CD job tokens](fine_grained_permissions.md).
+You can use fine-grained permissions to explicitly allow access to a limited set of REST API endpoints. For more information, see [fine-grained permissions for CI/CD job tokens](fine_grained_permissions.md). Feedback is welcome on this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/519575).
 
-Feedback is welcome on this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/519575).
+## Use a job token
 
-## Git repository cloning
+### To `git clone` a private project's repository
 
 You can use the job token to authenticate and clone a repository from a private project
-in a CI/CD job. Use `gitlab-ci-token` as the user, and the value of the job token as the password.
-
-For example:
+in a CI/CD job. Use `gitlab-ci-token` as the user, and the value of the job token as the password. For example:
 
 ```shell
 git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.example.com/<namespace>/<project>
 ```
 
-You can use this job token to clone a repository even if the HTTPS protocol is
-[disabled by group, project, or instance settings](../../administration/settings/visibility_and_access_controls.md#configure-enabled-git-access-protocols).
+You can use this job token to clone a repository even if the HTTPS protocol is [disabled by group, project, or instance settings](../../administration/settings/visibility_and_access_controls.md#configure-enabled-git-access-protocols).
 
-## REST API authentication
+### To authenticate a REST API request
 
-You can use a job token to authenticate requests for specific
-REST API endpoints using these methods:
-
-- Header: `--header "JOB-TOKEN: $CI_JOB_TOKEN"` (recommended)
-- Form: `--form "token=$CI_JOB_TOKEN"`
-- Data: `--data "job_token=$CI_JOB_TOKEN"`
-- Query string in URL: `?job_token=$CI_JOB_TOKEN` (not recommended)
-
-For example, using the recommended header method:
+You can use a job token to authenticate requests for allowed REST API endpoints. For example:
 
 ```shell
-curl --verbose --request POST --header "JOB-TOKEN: $CI_JOB_TOKEN" --form ref=master "https://gitlab.com/api/v4/projects/1234/trigger/pipeline"
+curl --verbose --request POST --form "token=$CI_JOB_TOKEN" --form ref=master "https://gitlab.com/api/v4/projects/1234/trigger/pipeline"
 ```
 
-For token security guidance, see [security considerations](../../security/tokens/_index.md#security-considerations).
+Additionally, there are multiple valid methods for passing the job token in the request:
 
-You cannot use job tokens to authenticate GraphQL requests.
+- Form: `--form "token=$CI_JOB_TOKEN"`
+- Header: `--header "JOB-TOKEN: $CI_JOB_TOKEN"`
+- Data: `--data "job_token=$CI_JOB_TOKEN"`
+- Query string in the URL: `?job_token=$CI_JOB_TOKEN`
+
+{{< alert type="note" >}}
+
+You cannot use a job token to authenticate requests to GraphQL endpoints.
+
+{{< /alert >}}
 
 ## Job token authentication log
 

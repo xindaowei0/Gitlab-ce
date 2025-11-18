@@ -6,7 +6,7 @@ description: Gateway between GitLab and large language models.
 title: Install the GitLab AI gateway
 ---
 
-The [AI gateway](../administration/gitlab_duo/gateway.md)
+The [AI gateway](../user/gitlab_duo/gateway.md)
 is a combination of two services that give access to AI-native GitLab Duo features:
 
 - AI Gateway service
@@ -201,45 +201,6 @@ Start by creating the following files in your working directory.
    }
    ```
 
-1. `grpc-nginx.conf`:
-
-```nginx
-# Configuration for Duo Agent Platform with TLS
-events {
-    worker_connections 1024;
-}
-
-http {
-    log_format main '$remote_addr - $remote_user [$time_local] "$request" '
-                    '$status $body_bytes_sent "$http_referer" '
-                    '"$http_user_agent" "$http_x_forwarded_for"';
-
-    access_log /var/log/nginx/access.log main;
-    error_log /var/log/nginx/error.log debug;
-
-    upstream grpcservers {
-        server gitlab-ai-gateway:50052;
-    }
-
-    server {
-        listen 8443 ssl;
-        http2 on;
-
-        ssl_certificate /etc/nginx/ssl/fullchain.pem;
-        ssl_certificate_key /etc/nginx/ssl/privkey.pem;
-
-        ssl_protocols TLSv1.2 TLSv1.3;
-        ssl_ciphers HIGH:!aNULL:!MD5;
-        ssl_prefer_server_ciphers on;
-
-        location / {
-            grpc_pass grpc://grpcservers;
-            grpc_set_header Host $host;
-        }
-    }
-}
-```
-
 ### Set up SSL certificate by using Let's Encrypt
 
 Now set up an SSL certificate:
@@ -278,21 +239,6 @@ services:
       - proxy-network
     depends_on:
       - gitlab-ai-gateway
-
-grpc-proxy:
-    image: nginx:alpine
-    ports:
-      - "8443:8443"
-    volumes:
-      # SSL certificates for GitLab Duo Agent Platform endpoint (distinct from AI Gateway endpoint)
-      - /path/to/grpc-nginx.conf:/etc/nginx/nginx.conf:ro
-      - /path/to/fullchain.pem:/etc/nginx/ssl/fullchain.pem:ro
-      - /path/to/privkey.pem:/etc/nginx/ssl/privkey.pem:ro
-    networks:
-      - proxy-network
-    depends_on:
-      - gitlab-ai-gateway
-    restart: always
 
   gitlab-ai-gateway:
     image: registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:<ai-gateway-tag>
@@ -531,7 +477,7 @@ For information on alternative ways to install the AI gateway, see
 
 ## Health check and debugging
 
-To debug issues with your GitLab Duo Self-Hosted installation, run the following command:
+To debug issues with your self-hosted Duo installation, run the following command:
 
 ```shell
 sudo gitlab-rake gitlab:duo:verify_self_hosted_setup
@@ -540,7 +486,7 @@ sudo gitlab-rake gitlab:duo:verify_self_hosted_setup
 Ensure that:
 
 - The AI gateway URL is correctly configured (through `Ai::Setting.instance.ai_gateway_url`).
-- GitLab Duo access has been explicitly enabled for the root user through `/admin/code_suggestions`.
+- Duo access has been explicitly enabled for the root user through `/admin/code_suggestions`.
 
 If access issues persist, check that authentication is correctly configured, and that the health check passes.
 
@@ -552,7 +498,7 @@ These tests are performed for offline environments:
 
 | Test | Description |
 |-----------------|-------------|
-| Network | Tests whether: <br>- The AI gateway URL has been properly configured in the database through the `ai_settings` table.<br> - Your instance can connect to the configured URL.<br><br>If your instance cannot connect to the URL, ensure that your firewall or proxy server settings [allow connection](../administration/gitlab_duo/setup.md). Although the environment variable `AI_GATEWAY_URL` is still supported for legacy compatibility, configuring the URL through the database is recommended for better manageability. |
+| Network | Tests whether: <br>- The AI gateway URL has been properly configured in the database through the `ai_settings` table.<br> - Your instance can connect to the configured URL.<br><br>If your instance cannot connect to the URL, ensure that your firewall or proxy server settings [allow connection](../user/gitlab_duo/setup.md). Although the environment variable `AI_GATEWAY_URL` is still supported for legacy compatibility, configuring the URL through the database is recommended for better manageability. |
 | License | Tests whether your license has the ability to access Code Suggestions feature. |
 | System exchange | Tests whether Code Suggestions can be used in your instance. If the system exchange assessment fails, users might not be able to use GitLab Duo features. |
 
@@ -634,7 +580,7 @@ You can deploy a single AI gateway to support multiple GitLab instances, or depl
 
 The AI gateway is available in multiple regions globally to ensure optimal performance for users regardless of location, through:
 
-- Improved response times for GitLab Duo features.
+- Improved response times for Duo features.
 - Reduced latency for geographically distributed users.
 - Data sovereignty requirements compliance.
 

@@ -50,7 +50,7 @@ The following default roles are available:
 | -------------- | ----------- |
 | Minimal Access | View limited group information without access to projects. For more information, see [Users with Minimal Access](#users-with-minimal-access). |
 | Guest          | View and comment on issues and epics. Cannot push code or access repository. This role applies to [private and internal projects](public_access.md) only. |
-| Planner        | Create and manage issues, epics, milestones, and iterations. Focused on project planning and tracking with the ability to view and collaborate on code changes. |
+| Planner        | Create and manage issues, epics, milestones, and iterations. Focused on project planning and tracking without code access. |
 | Reporter       | View code, create issues, and generate reports. Cannot push code or manage protected branches. |
 | Developer      | Push code to non-protected branches, create merge requests, and run CI/CD pipelines. Cannot manage project settings. |
 | Maintainer     | Manage branches, merge requests, CI/CD settings, and project members. Cannot delete the project. |
@@ -173,7 +173,7 @@ Group permissions for [group features](group/_index.md):
 | Archive group                                                                               |       |         |          |           |            |   ✓   |
 | Delete group                                                                                |       |         |          |           |            |   ✓   |
 | Transfer group                                                                              |       |         |          |           |            |   ✓   |
-| Manage [subscriptions, storage, and compute minutes](../subscriptions/manage_users_and_seats.md#gitlabcom-billing-and-usage) |       |         |          |           |            |   ✓   |
+| Manage [subscriptions, storage, and compute minutes](../subscriptions/gitlab_com/_index.md) |       |         |          |           |            |   ✓   |
 | Manage [group access tokens](group/settings/group_access_tokens.md)                         |       |         |          |           |            |   ✓   |
 | Change group visibility level                                                               |       |         |          |           |            |   ✓   |
 | Edit group settings                                                                         |       |         |          |           |            |   ✓   |
@@ -431,8 +431,7 @@ Project Owners can perform any listed action, and can delete pipelines:
    and [`artifacts:public: false`](../ci/yaml/_index.md#artifactspublic) is not set on the job.
    <br>Guests: Only if **Project-based pipeline visibility** is enabled and
    `artifacts:public: false` is not set on the job.<br>Reporters: Only if `artifacts:public: false`
-   is not set on the job.<br>The `artifacts:public` setting only affects GitLab UI and API access.
-   CI/CD job tokens can still access artifacts with the runner API.
+   is not set on the job.
 4. Guests: Only if **Project-based pipeline visibility** is enabled.
 5. Reporters: Only if the user is [part of a group with access to the protected environment](../ci/environments/protected_environments.md#deployment-only-access-to-protected-environments).
    <br>Developers and maintainers: Only if the user is [allowed to deploy to the protected environment](../ci/environments/protected_environments.md#protecting-environments).
