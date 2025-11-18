@@ -1,11 +1,18 @@
-#import "./unique_users_fields.fragment.graphql"
-
 fragment AchievementFragment on Achievement {
   id
   name
   description
   avatarUrl
-  uniqueUsers(first: 100) {
-    ...UniqueUsersFragment
+  userAchievements {
+    nodes {
+      id
+      user {
+        id
+        username
+        name
+        avatarUrl
+        webUrl
+      }
+    }
   }
 }

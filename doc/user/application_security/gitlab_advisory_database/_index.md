@@ -14,8 +14,7 @@ A free and open-source version of the GitLab advisory database is also available
 
 ## Standardization
 
-GitLab advisories use standardized practices to communicate vulnerabilities and their
-impact.
+In our advisories, we adopt standardized practices to effectively communicate vulnerabilities and their impact.
 
 - [CVE](../terminology/_index.md#cve)
 - [CVSS](../terminology/_index.md#cvss)
@@ -61,8 +60,7 @@ GitLab advisory database terms prohibit the use of data contained in the GitLab 
 
 ### How the database can be used
 
-The following example uses the database as a source for an advisory ingestion process
-as part of continuous vulnerability scans.
+As an example, we highlight the use of the database as a source for an advisory ingestion process as part of continuous vulnerability scans.
 
 ```mermaid
 %%{init: { "fontFamily": "GitLab Sans" }}%%

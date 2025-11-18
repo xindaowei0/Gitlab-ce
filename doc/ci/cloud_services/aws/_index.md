@@ -19,7 +19,7 @@ and is scheduled to be removed in GitLab 17.0. Use [ID tokens](../../secrets/id_
 
 {{< /alert >}}
 
-This tutorial shows you how to use a GitLab CI/CD job with a JSON web token (JWT) to retrieve temporary credentials from AWS without storing secrets.
+In this tutorial, we'll show you how to use a GitLab CI/CD job with a JSON web token (JWT) to retrieve temporary credentials from AWS without needing to store secrets.
 To do this, you must configure OpenID Connect (OIDC) for ID federation between GitLab and AWS. For background and requirements for integrating GitLab using OIDC, see [Connect to cloud services](../_index.md).
 
 To complete this tutorial:
@@ -37,16 +37,9 @@ Include the following information:
 - **Provider URL**: The address of your GitLab instance, such as `https://gitlab.com` or `http://gitlab.example.com`.
   This address must be publicly accessible. If this is not publicly available, see how to
   [configure a non-public GitLab instance](#configure-a-non-public-gitlab-instance)
-- **Audience**: The logical name of the target service you intend to use the requested security token with.
-  - In AWS OIDC integrations, this typically matches the audience value configured in your IAM OIDC identity provider (often `sts.amazonaws.com` or your GitLab instance URL).
-  - This value is validated by AWS to ensure the token was intended for your specific identity provider.
-
-  {{< alert type="note" >}}
-
-  Using `https://gitlab.com` or your GitLab instance URL might work if the AWS identity provider reference matches it, but this is semantically misleading.
-  The audience should represent the service that validates and accepts the token.
-
-  {{< /alert >}}
+- **Audience**: The address of your GitLab instance, such as `https://gitlab.com` or `http://gitlab.example.com`.
+  - The address must include `https://`.
+  - Do not include a trailing slash.
 
 ## Configure a role and trust
 

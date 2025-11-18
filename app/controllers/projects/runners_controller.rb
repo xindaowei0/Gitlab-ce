@@ -18,7 +18,7 @@ class Projects::RunnersController < Projects::ApplicationController
     authorize_runner!(:delete_runner)
   end
 
-  feature_category :runner_core
+  feature_category :runner
   urgency :low
 
   def index

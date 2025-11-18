@@ -28,6 +28,7 @@ import {
   modelExperimentsHelpPath,
   modelRegistryHelpPath,
   pipelineExecutionPoliciesHelpPath,
+  extendedPratExpiryWebhooksExecuteHelpPath,
 } from '../constants';
 import { toggleHiddenClassBySelector } from '../external';
 import ProjectFeatureSetting from './project_feature_setting.vue';
@@ -94,10 +95,10 @@ export default {
     confirmButtonText: __('Save changes'),
     emailsLabel: s__('ProjectSettings|Email notifications'),
     extendedPratExpiryWebhooksExecuteLabel: s__(
-      'ProjectSettings|Add additional webhook triggers for project access token expiration.',
+      'ProjectSettings|Add additional webhook triggers for project access token expiry.',
     ),
     extendedPratExpiryWebhooksExecuteHelpText: s__(
-      'ProjectSettings|By default, webhooks for project access token expiration trigger 7 days before a token expires. Enable this setting to also trigger these webhooks 60 and 30 days before a token expires.',
+      'ProjectSettings|If enabled, project access tokens expiry webhooks execute 60, 30, and 7 days before the token expires. If disabled, these webhooks only execute 7 days before the token expires. %{linkStart}Learn more%{linkEnd}',
     ),
     showDiffPreviewLabel: s__('ProjectSettings|Include diff previews'),
     showDiffPreviewHelpText: s__(
@@ -117,6 +118,7 @@ export default {
   modelExperimentsHelpPath,
   modelRegistryHelpPath,
   pipelineExecutionPoliciesHelpPath,
+  extendedPratExpiryWebhooksExecuteHelpPath,
   components: {
     CiCatalogSettings,
     ProjectFeatureSetting,
@@ -369,15 +371,18 @@ export default {
     pagesFeatureAccessLevelOptions() {
       const options = [featureAccessLevelMembers];
 
-      if (this.visibilityLevel !== VISIBILITY_LEVEL_PRIVATE_INTEGER) {
-        options.push(featureAccessLevelEveryone);
-      }
+      if (this.pagesAccessControlForced) {
+        if (this.visibilityLevel === VISIBILITY_LEVEL_INTERNAL_INTEGER) {
+          options.push(featureAccessLevelEveryone);
+        }
+      } else {
+        if (this.visibilityLevel !== VISIBILITY_LEVEL_PRIVATE_INTEGER) {
+          options.push(featureAccessLevelEveryone);
+        }
 
-      if (
-        this.visibilityLevel !== VISIBILITY_LEVEL_PUBLIC_INTEGER &&
-        !this.pagesAccessControlForced
-      ) {
-        options.push(FEATURE_ACCESS_LEVEL_ANONYMOUS);
+        if (this.visibilityLevel !== VISIBILITY_LEVEL_PUBLIC_INTEGER) {
+          options.push(FEATURE_ACCESS_LEVEL_ANONYMOUS);
+        }
       }
       return options;
     },
@@ -586,13 +591,11 @@ export default {
               type="hidden"
               name="project[project_setting_attributes][enforce_auth_checks_on_uploads]"
             />
-
-            <gl-form-checkbox v-model="enforceAuthChecksOnUploads">
-              {{ s__('ProjectSettings|Require authentication to view media files') }}
-              <template #help>{{
-                s__('ProjectSettings|Prevents direct linking to potentially sensitive media files')
-              }}</template>
-            </gl-form-checkbox>
+            <input v-model="enforceAuthChecksOnUploads" type="checkbox" />
+            {{ s__('ProjectSettings|Require authentication to view media files') }}
+            <span class="-gl-mt-3 gl-ml-5 gl-block gl-text-subtle">{{
+              s__('ProjectSettings|Prevents direct linking to potentially sensitive media files')
+            }}</span>
           </label>
         </div>
       </project-setting-row>
@@ -620,7 +623,7 @@ export default {
         />
         <project-setting-row
           v-if="requestCveAvailable"
-          class="gl-mt-4 gl-pl-5 @md/panel:gl-pl-7"
+          class="gl-mt-4 gl-pl-5 md:gl-pl-7"
           :help-path="cveIdRequestHelpPath"
           :help-text="$options.i18n.cve_request_toggle_label"
         >
@@ -650,9 +653,7 @@ export default {
           name="project[project_feature_attributes][repository_access_level]"
         />
       </project-setting-row>
-      <div
-        class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 @md/panel:gl-pl-7"
-      >
+      <div class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 md:gl-pl-7">
         <project-setting-row
           ref="merge-request-settings"
           :label="$options.i18n.mergeRequestsLabel"
@@ -865,7 +866,7 @@ export default {
         />
         <div
           v-if="packageRegistryApiForEveryoneEnabledShown"
-          class="project-feature-setting-group gl-my-3 gl-pl-5 @md/panel:gl-pl-7"
+          class="project-feature-setting-group gl-my-3 gl-pl-5 md:gl-pl-7"
         >
           <project-setting-row
             :label="$options.i18n.packageRegistryForEveryoneLabel"
@@ -936,6 +937,7 @@ export default {
           id="pages_access_level"
           v-model="pagesAccessLevel"
           :label="$options.i18n.pagesLabel"
+          :access-control-forced="pagesAccessControlForced"
           :options="pagesFeatureAccessLevelOptions"
           name="project[project_feature_attributes][pages_access_level]"
         />
@@ -1085,7 +1087,7 @@ export default {
           <template #help>{{ $options.i18n.pucWarningHelpText }}</template>
         </gl-form-checkbox>
       </project-setting-row>
-      <project-setting-row>
+      <project-setting-row v-if="glFeatures.extendedExpiryWebhookExecutionSetting">
         <input
           :value="extendedPratExpiryWebhooksExecute"
           type="hidden"
@@ -1096,7 +1098,17 @@ export default {
           name="project[project_setting_attributes][extended_prat_expiry_webhooks_execute]"
         >
           {{ $options.i18n.extendedPratExpiryWebhooksExecuteLabel }}
-          <template #help>{{ $options.i18n.extendedPratExpiryWebhooksExecuteHelpText }}</template>
+          <template #help>
+            <gl-sprintf :message="$options.i18n.extendedPratExpiryWebhooksExecuteHelpText">
+              <template #link="{ content }">
+                <gl-link
+                  :href="$options.extendedPratExpiryWebhooksExecuteHelpPath"
+                  target="_blank"
+                  >{{ content }}</gl-link
+                >
+              </template>
+            </gl-sprintf>
+          </template>
         </gl-form-checkbox>
       </project-setting-row>
       <ci-catalog-settings v-if="canAddCatalogResource" :full-path="confirmationPhrase" />

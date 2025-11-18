@@ -115,7 +115,7 @@ export default {
     handlePointerover(e) {
       if (!this.hasFlyout) return;
 
-      this.isMouseOverSection = e.pointerType === 'mouse' || e.pointerType === 'pen';
+      this.isMouseOverSection = e.pointerType === 'mouse';
     },
     handlePointerleave(e) {
       if (!this.hasFlyout) return;
@@ -126,7 +126,7 @@ export default {
       // has a chance to emit its mouseover event.
       // checks pointer type to not mess with touch devices, which fire a pointerleave event before
       // every click!
-      if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+      if (e.pointerType === 'mouse') {
         setTimeout(() => {
           this.isMouseOverSection = false;
         }, 5);
@@ -141,11 +141,10 @@ export default {
     <button
       :id="`menu-section-button-${itemId}`"
       v-outside="handleClickOutside"
-      class="super-sidebar-nav-item gl-relative gl-mb-1 gl-flex gl-w-full gl-appearance-none gl-items-center gl-gap-3 gl-rounded-base gl-border-0 gl-bg-transparent gl-p-2 gl-text-left gl-font-semibold !gl-text-default !gl-no-underline focus:gl-focus"
+      class="super-sidebar-nav-item gl-relative gl-flex gl-w-full gl-appearance-none gl-items-center gl-gap-3 gl-rounded-base gl-border-0 gl-bg-transparent gl-p-2 gl-text-left gl-font-semibold !gl-text-default !gl-no-underline focus:gl-focus"
       :class="computedLinkClasses"
       data-testid="menu-section-button"
       :data-qa-section-name="item.title"
-      :aria-label="item.title"
       v-bind="buttonProps"
       @click="handleClick"
       @pointerover="handlePointerover"
@@ -161,7 +160,7 @@ export default {
         </slot>
       </span>
 
-      <span v-show="!isIconOnly" class="gl-truncate-end menu-section-button-label gl-grow">
+      <span v-show="!isIconOnly" class="gl-truncate-end gl-grow">
         {{ item.title }}
       </span>
 
@@ -184,10 +183,10 @@ export default {
     />
 
     <gl-collapse
+      v-if="!isIconOnly"
       :id="itemId"
       v-model="isExpanded"
-      :class="{ 'gl-invisible gl-absolute': isIconOnly }"
-      class="gl-m-0 gl-list-none gl-p-0 gl-transition-[height] gl-duration-medium gl-ease-ease"
+      class="gl-m-0 gl-list-none gl-p-0 gl-duration-medium gl-ease-ease"
       data-testid="menu-section"
       :data-qa-section-name="item.title"
     >

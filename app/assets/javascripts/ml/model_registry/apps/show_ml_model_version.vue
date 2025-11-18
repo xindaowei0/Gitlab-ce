@@ -256,7 +256,6 @@ export default {
       }
     },
     copyMlflowId() {
-      // eslint-disable-next-line no-restricted-properties
       navigator.clipboard.writeText(this.candidate.info.eid);
     },
   },
@@ -297,7 +296,7 @@ export default {
                 :href="author.webUrl"
                 :data-user-id="authorId"
               >
-                <span class="@sm/panel:gl-inline">{{ author.name }}</span>
+                <span class="sm:gl-inline">{{ author.name }}</span>
               </gl-link>
             </template>
           </gl-sprintf>
@@ -319,8 +318,8 @@ export default {
       </template>
     </title-area>
 
-    <div class="gl-grid gl-gap-3 @md/panel:gl-grid-cols-4">
-      <div class="@md/panel:gl-col-span-3 @md/panel:gl-pr-8">
+    <div class="gl-grid gl-gap-3 md:gl-grid-cols-4">
+      <div class="md:gl-col-span-3 md:gl-pr-8">
         <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
           <gl-tabs :value="tabIndex">
             <gl-tab
@@ -343,7 +342,7 @@ export default {
         </load-or-error-or-show>
       </div>
 
-      <div class="gl-flex gl-flex-col gl-gap-5 @md/panel:gl-col-span-1">
+      <div class="gl-flex gl-flex-col gl-gap-5 md:gl-col-span-1">
         <sidebar-item :title="$options.i18n.authorTitle" class="gl-border-t-0">
           <div class="gl-mt-2" data-testid="sidebar-author">
             <gl-link

@@ -337,24 +337,28 @@ RSpec.describe 'User page', feature_category: :user_profile do
   end
 
   context 'signup disabled' do
-    it 'shows the sign in link', :js do
+    it 'shows the sign in link' do
       stub_application_setting(signup_enabled: false)
 
       subject
 
-      expect(page).to have_link('Sign in')
-      expect(page).not_to have_link('Register')
+      within_testid('navbar') do
+        expect(page).to have_link('Sign in')
+        expect(page).not_to have_link('Register')
+      end
     end
   end
 
   context 'signup enabled' do
-    it 'shows the sign in and register link', :js do
+    it 'shows the sign in and register link' do
       stub_application_setting(signup_enabled: true)
 
       subject
 
-      expect(page).to have_link(_('Sign in'), exact: true)
-      expect(page).to have_link(_('Register'), exact: true)
+      within_testid('navbar') do
+        expect(page).to have_link(_('Sign in'), exact: true)
+        expect(page).to have_link(_('Register'), exact: true)
+      end
     end
   end
 

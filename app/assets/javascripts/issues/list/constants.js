@@ -45,8 +45,6 @@ import {
   TOKEN_TYPE_SUBSCRIBED,
   TOKEN_TYPE_STATUS,
   TOKEN_TYPE_PARENT,
-  TOKEN_TYPE_MERGED_BEFORE,
-  TOKEN_TYPE_MERGED_AFTER,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 
 export const ISSUE_REFERENCE = /^#\d+$/;
@@ -70,8 +68,6 @@ export const DUE_DATE_ASC = 'DUE_DATE_ASC';
 export const DUE_DATE_DESC = 'DUE_DATE_DESC';
 export const HEALTH_STATUS_ASC = 'HEALTH_STATUS_ASC';
 export const HEALTH_STATUS_DESC = 'HEALTH_STATUS_DESC';
-export const STATUS_ASC = 'STATUS_ASC';
-export const STATUS_DESC = 'STATUS_DESC';
 export const LABEL_PRIORITY_ASC = 'LABEL_PRIORITY_ASC';
 export const LABEL_PRIORITY_DESC = 'LABEL_PRIORITY_DESC';
 export const MILESTONE_DUE_ASC = 'MILESTONE_DUE_ASC';
@@ -146,8 +142,6 @@ export const urlSortParams = {
   [START_DATE_DESC]: 'start_date_desc',
   [HEALTH_STATUS_ASC]: 'health_status_asc',
   [HEALTH_STATUS_DESC]: 'health_status_desc',
-  [STATUS_ASC]: 'status_asc',
-  [STATUS_DESC]: 'status_desc',
   [WEIGHT_ASC]: 'weight',
   [WEIGHT_DESC]: 'weight_desc',
   [BLOCKING_ISSUES_ASC]: 'blocking_issues_asc',
@@ -598,26 +592,6 @@ export const filtersMap = {
     [URL_PARAM]: {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'deployed_after',
-      },
-    },
-  },
-  [TOKEN_TYPE_MERGED_BEFORE]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'mergedBefore',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'merged_before',
-      },
-    },
-  },
-  [TOKEN_TYPE_MERGED_AFTER]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'mergedAfter',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'merged_after',
       },
     },
   },

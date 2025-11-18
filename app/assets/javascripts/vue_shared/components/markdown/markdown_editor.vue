@@ -276,7 +276,7 @@ export default {
     renderMarkdown(markdown) {
       const url = setUrlParams(
         { render_quick_actions: this.supportsQuickActions },
-        { url: joinPaths(window.location.origin, this.renderMarkdownPath) },
+        joinPaths(window.location.origin, this.renderMarkdownPath),
       );
       return axios
         .post(url, { text: markdown })
