@@ -19,7 +19,7 @@ export default {
     ),
     btnText: __('Configure pipeline'),
   },
-  inject: ['emptyStateIllustrationPath', 'usesExternalConfig', 'newPipelinePath'],
+  inject: ['emptyStateIllustrationPath', 'usesExternalConfig'],
   methods: {
     createEmptyConfigFile() {
       this.$emit('createEmptyConfigFile');
@@ -30,7 +30,7 @@ export default {
 <template>
   <div>
     <pipeline-editor-file-nav v-on="$listeners" />
-    <external-config-empty-state v-if="usesExternalConfig" :new-pipeline-path="newPipelinePath" />
+    <external-config-empty-state v-if="usesExternalConfig" />
 
     <gl-empty-state v-else :title="$options.i18n.title" :svg-path="emptyStateIllustrationPath">
       <template #description>

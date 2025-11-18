@@ -42,7 +42,7 @@ GitLab Dedicated provides the following security features to protect your data a
 
 #### Authentication and authorization
 
-GitLab Dedicated supports [SAML](../../administration/dedicated/configure_instance/authentication/saml.md) and [OpenID Connect (OIDC)](../../administration/dedicated/configure_instance/authentication/openid_connect.md) providers for single sign-on (SSO).
+GitLab Dedicated supports [SAML](../../administration/dedicated/configure_instance/saml.md) and [OpenID Connect (OIDC)](../../administration/dedicated/configure_instance/openid_connect.md) providers for single sign-on (SSO).
 
 You can configure single sign-on (SSO) using the supported providers for authentication. Your instance acts as the service provider, and you provide the necessary configuration for GitLab to communicate with your Identity Providers (IdPs).
 
@@ -196,15 +196,25 @@ GitLab Dedicated comes with the self-managed [Ultimate feature set](https://abou
 
 GitLab Dedicated uses the [advanced search functionality](../../integration/advanced_search/elasticsearch.md).
 
-#### ClickHouse Cloud
+#### ClickHouse
 
-You can access [advanced analytical features](../../integration/clickhouse.md) through the
-ClickHouse Cloud integration, which is enabled by default for eligible customers. You are eligible if:
+You can access [advanced analytical features](../../integration/clickhouse.md) through the ClickHouse integration,
+which is enabled by default for eligible customers. You are eligible if:
 
-- Your GitLab Dedicated tenant is deployed to a commercial AWS region.
-  GitLab Dedicated for Government is not supported.
-- Your tenant's primary region supports ClickHouse Cloud. For supported regions, see
-  [primary regions](../../administration/dedicated/create_instance/data_residency_high_availability.md#primary-regions).
+- Your GitLab Dedicated tenant is deployed to a commercial AWS region. GitLab Dedicated for Government is not supported.
+- Your tenant's primary region is supported by ClickHouse Cloud. For a list of supported regions, see [supported regions for ClickHouse Cloud](https://clickhouse.com/docs/cloud/reference/supported-regions#aws-regions).
+
+ClickHouse serves as a secondary data store for your GitLab Dedicated instance, enabling advanced analytics capabilities.
+
+Your GitLab Dedicated instance includes a ClickHouse Cloud database deployed in your tenant's primary region.
+The database is not publicly accessible and connects through AWS PrivateLink.
+Your data is encrypted in transit and at rest using cloud provider-managed AES 256 keys and transparent data encryption.
+The ClickHouse endpoint address is automatically added to the allowlist when you have configured your GitLab Dedicated instance to [filter outbound requests](../../security/webhooks.md#allow-outbound-requests-to-certain-ip-addresses-and-domains).
+
+ClickHouse on GitLab Dedicated has the following limitations:
+
+- [Bring your own key (BYOK)](../../administration/dedicated/encryption.md#bring-your-own-key-byok) is not supported.
+- No SLAs apply. Recovery Time Objective (RTO) and Recovery Point Objective (RPO) are best efforts.
 
 #### GitLab Pages
 
