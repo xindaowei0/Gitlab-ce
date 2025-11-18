@@ -1,0 +1,46 @@
+- name: "The new GitLab interface: Designed for productivity"  # Match the release post entry
+  description: |  # Do not modify this line, instead modify the lines below.
+      Introducing a smarter, more intuitive GitLab interface that puts developer productivity first.
+
+      The new side-by-side panel design keeps code and context visible, reducing unnecessary clicks and helping teams work faster. Customize your workspace, maximize screen real estate, and enjoy a cleaner, more dynamic experience that adapts to your workflow.
+
+      GitLab is committed to continuous improvement, so please share your thoughts in the [feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/577554) and help shape the future of GitLab.
+  stage: plan  # String value of the stage that the feature was created in. e.g., Growth
+  self-managed: true  # Boolean value (true or false)
+  gitlab-com: true  # Boolean value (true or false)
+  available_in: [core, premium, ultimate]  # Array of strings. The Array brackets are required here. e.g., [Free, Premium, Ultimate]
+  documentation_link: 'https://docs.gitlab.com/user/interface_redesign/'  # This is the documentation URL, but can be a URL to a video if there is one
+  image_url: 'https://about.gitlab.com/images/18_6/new-panel-ui.png'  # This should be a full URL, generally taken from the release post content. If a video, use the youtube thumbnail URL with the structure of https://img.youtube.com/vi/UNIQUEID/hqdefault.jpg
+  published_at: 2025-11-20  # YYYY-MM-DD
+  release: 18.6  # XX.Y
+
+- name: "Model selection for GitLab Duo Agentic Chat in VS Code and JetBrains IDEs"  # Match the release post entry
+  description: |  # Do not modify this line, instead modify the lines below.
+      Easily choose your preferred AI model right in GitLab Duo Chat, now available in the VS Code and JetBrains IDEs. Use the dropdown list in the GitLab Duo Chat panel to select among Claude, GPT, and other supported models. Model availability is managed by your organization admins, ensuring you have access to the right models for your workflow.
+
+      Easily choose your preferred AI model right in GitLab Duo Chat, now available in the VS Code and JetBrains IDEs. Use the dropdown list in the GitLab Duo Chat panel to select among Claude, GPT, and other supported models. Model availability is managed by your organization admins, ensuring you have access to the right models for your workflow.
+  stage: ai-powered  # String value of the stage that the feature was created in. e.g., Growth
+  self-managed: true  # Boolean value (true or false)
+  gitlab-com: true  # Boolean value (true or false)
+  available_in: [premium, ultimate]  # Array of strings. The Array brackets are required here. e.g., [Free, Premium, Ultimate]
+  documentation_link: 'https://docs.gitlab.com/user/gitlab_duo/model_selection/#select-an-llm-for-a-feature'  # This is the documentation URL, but can be a URL to a video if there is one
+  image_url: 'https://about.gitlab.com/images/18_6/ide-model-selection.png'  # This should be a full URL, generally taken from the release post content. If a video, use the youtube thumbnail URL with the structure of https://img.youtube.com/vi/UNIQUEID/hqdefault.jpg
+  published_at: 2025-11-20  # YYYY-MM-DD
+  release: 18.6  # XX.Y
+
+- name: "Exact code search in limited availability"  # Match the release post entry
+  description: |  # Do not modify this line, instead modify the lines below.
+      With this release, exact code search is now in limited availability. You can use exact match and regular expression modes to search for code across an entire instance, in a group, or in a project. Exact code search is built on top of the open-source search engine Zoekt.
+
+      For GitLab.com, exact code search is enabled by default. For GitLab Self-Managed, an administrator must [install Zoekt](https://docs.gitlab.com/integration/zoekt/#install-zoekt) and [enable exact code search](https://docs.gitlab.com/integration/zoekt/#enable-exact-code-search).
+
+      This feature is in active development. We welcome your feedback in [issue 420920](https://gitlab.com/gitlab-org/gitlab/-/issues/420920)!
+  stage: ai-powered  # String value of the stage that the feature was created in. e.g., Growth
+  self-managed: true  # Boolean value (true or false)
+  gitlab-com: true  # Boolean value (true or false)
+  gitlab_dedicated: false
+  available_in: [premium, ultimate]  # Array of strings. The Array brackets are required here. e.g., [Free, Premium, Ultimate]
+  documentation_link: 'https://docs.gitlab.com/user/search/exact_code_search/'  # This is the documentation URL, but can be a URL to a video if there is one
+  image_url: 'https://about.gitlab.com/images/18_6/exact_code_search.jpg'  # This should be a full URL, generally taken from the release post content. If a video, use the youtube thumbnail URL with the structure of https://img.youtube.com/vi/UNIQUEID/hqdefault.jpg
+  published_at: 2025-11-20  # YYYY-MM-DD
+  release: 18.6  # XX.Y
