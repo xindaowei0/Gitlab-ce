@@ -406,7 +406,7 @@ jest vue3 mr:
     paths:
       - junit_jest.xml
       - jest-reports/
-  parallel: 6
+  parallel: 50
   script:
     - scripts/frontend/jest_ci.js --vue3
   allow_failure: false
