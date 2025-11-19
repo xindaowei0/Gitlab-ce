@@ -12,6 +12,7 @@ Migration/UpdateLargeTable:
   - :description_versions
   - :events
   - :issues
+  - :lfs_objects_projects
   - :merge_request_diff_commits
   - :merge_request_diff_files
   - :merge_request_diffs
@@ -52,6 +53,7 @@ Migration/UpdateLargeTable:
   - :personal_access_tokens
   - :project_authorizations_for_migration
   - :project_daily_statistics
+  - :project_uploads
   - :projects
   - :resource_state_events
   - :sbom_occurrences
