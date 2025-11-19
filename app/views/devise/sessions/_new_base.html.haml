@@ -6,26 +6,53 @@
     = render Pajamas::ButtonComponent.new(type: :submit, variant: :confirm, block: true, button_options: { data: { testid: 'admin-sign-in-button' }}) do
       = _('Enter admin mode')
 - else
-  = gitlab_ui_form_for(:user, url: session_path(:user), html: { class: 'gl-show-field-errors js-arkose-labs-form', aria: { live: 'assertive' }, data: { testid: 'sign-in-form' }}) do |f|
-    .form-group
-      = f.label :login, _('Username or primary email')
-      = f.text_field :login, value: @invite_email, class: 'form-control gl-form-input js-username-field', autocomplete: 'username', autofocus: 'autofocus', autocapitalize: 'off', autocorrect: 'off', required: true, title: _('Username or primary email is required.'), data: { testid: 'username-field' }
-    .form-group
-      = f.label :password, _('Password')
-      = f.password_field :password, class: 'form-control gl-form-input js-password', data: { id: 'user_password', required: true, title: _('Password is required.'), name: 'user[password]', testid: 'password-field' }
-      .form-text.gl-text-right
-        - if unconfirmed_email?
-          = link_to _('Resend confirmation email'), new_user_confirmation_path
-        - else
-          = link_to _('Forgot your password?'), new_password_path(:user)
+  -# rubocop:disable Gitlab/FeatureFlagWithoutActor -- Signed out so no actor available
+  - if Feature.enabled?(:sign_in_form_vue)
+    -# rubocop:enable Gitlab/FeatureFlagWithoutActor
+    #js-sign-in-form{ data: { app_data: sign_in_form_app_data } }
+      -# Below form helps prevents page jump and is replaced by Vue
+      = gitlab_ui_form_for(:user, url: session_path(:user), html: { aria: { live: 'assertive' }, data: { testid: 'sign-in-form' }}) do |f|
+        .form-group.gl-form-group
+          = f.label :login, _('Username or primary email'), class: '!gl-block col-form-label'
+          = f.text_field :login, value: @invite_email, class: 'form-control gl-form-input', autocomplete: 'username', autofocus: 'autofocus', autocapitalize: 'off', autocorrect: 'off', required: true, data: { js_name: 'login' }
+        .form-group.gl-form-group
+          = f.label :password, _('Password'), class: '!gl-block col-form-label'
+          = f.password_field :password, class: 'form-control gl-form-input', required: true, data: { js_name: 'password' }
+          %div
+            %small.form-text.text-muted
+              .gl-text-right
+                - if unconfirmed_email?
+                  = link_to _('Resend confirmation email'), new_user_confirmation_path, class: 'gl-link'
+                - else
+                  = link_to _('Forgot your password?'), new_password_path(:user), class: 'gl-link'
 
-    .form-group
-      - if captcha_enabled? || captcha_on_login_required?
-        = recaptcha_tags nonce: content_security_policy_nonce
+        - if remember_me_enabled?
+          .gl-mb-5
+            = f.gitlab_ui_checkbox_component :remember_me, _('Remember me'), checkbox_options: { autocomplete: 'off', data: { js_name: 'rememberMe' } }
 
-    - if remember_me_enabled?
-      .gl-mb-3
-        = f.gitlab_ui_checkbox_component :remember_me, _('Remember me'), checkbox_options: { autocomplete: 'off' }
+        = render Pajamas::ButtonComponent.new(type: :submit, variant: :confirm, block: true, button_options: { data: { testid: 'sign-in-button' } }) do
+          = _('Sign in')
+  - else
+    = gitlab_ui_form_for(:user, url: session_path(:user), html: { class: 'gl-show-field-errors js-arkose-labs-form', aria: { live: 'assertive' }, data: { testid: 'sign-in-form' }}) do |f|
+      .form-group
+        = f.label :login, _('Username or primary email')
+        = f.text_field :login, value: @invite_email, class: 'form-control gl-form-input js-username-field', autocomplete: 'username', autofocus: 'autofocus', autocapitalize: 'off', autocorrect: 'off', required: true, title: _('Username or primary email is required.'), data: { testid: 'username-field' }
+      .form-group
+        = f.label :password, _('Password')
+        = f.password_field :password, class: 'form-control gl-form-input js-password', data: { id: 'user_password', required: true, title: _('Password is required.'), name: 'user[password]', testid: 'password-field' }
+        .form-text.gl-text-right
+          - if unconfirmed_email?
+            = link_to _('Resend confirmation email'), new_user_confirmation_path
+          - else
+            = link_to _('Forgot your password?'), new_password_path(:user)
 
-    = render Pajamas::ButtonComponent.new(type: :submit, variant: :confirm, block: true, button_options: { class: 'js-sign-in-button', data: { testid: 'sign-in-button' } }) do
-      = _('Sign in')
+        .form-group
+          - if captcha_enabled? || captcha_on_login_required?
+            = recaptcha_tags nonce: content_security_policy_nonce
+
+        - if remember_me_enabled?
+          .gl-mb-3
+            = f.gitlab_ui_checkbox_component :remember_me, _('Remember me'), checkbox_options: { autocomplete: 'off' }
+
+      = render Pajamas::ButtonComponent.new(type: :submit, variant: :confirm, block: true, button_options: { class: 'js-sign-in-button', data: { testid: 'sign-in-button' } }) do
+        = _('Sign in')

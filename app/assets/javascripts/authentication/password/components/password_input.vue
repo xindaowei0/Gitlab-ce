@@ -56,6 +56,11 @@ export default {
       required: false,
       default: false,
     },
+    state: {
+      type: Boolean,
+      required: false,
+      default: null,
+    },
   },
   data() {
     return {
@@ -95,6 +100,9 @@ export default {
       :title="title"
       :type="type"
       :disabled="disabled"
+      :state="state"
+      @input="$emit('input', $event)"
+      @blur="$emit('blur', $event)"
     />
     <gl-button
       v-gl-tooltip="toggleVisibilityLabel"
