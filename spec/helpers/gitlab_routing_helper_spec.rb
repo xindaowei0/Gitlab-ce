@@ -45,10 +45,6 @@ RSpec.describe GitlabRoutingHelper do
       it { expect(group_member_path(group_member)).to eq group_group_member_path(group_member.source, group_member) }
     end
 
-    describe '#request_access_group_members_path' do
-      it { expect(request_access_group_members_path(group)).to eq request_access_group_group_members_path(group) }
-    end
-
     describe '#leave_group_members_path' do
       it { expect(leave_group_members_path(group)).to eq leave_group_group_members_path(group) }
     end

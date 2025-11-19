@@ -11,10 +11,6 @@ module Routing
         group_group_member_path(group_member.source, group_member)
       end
 
-      def request_access_group_members_path(group, *args)
-        request_access_group_group_members_path(group)
-      end
-
       def leave_group_members_path(group, *args)
         leave_group_group_members_path(group)
       end
