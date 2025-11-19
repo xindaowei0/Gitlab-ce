@@ -110,10 +110,7 @@ describe('MrWidgetOptions', () => {
           data: {
             project: {
               id: 1,
-              mergeRequest: {
-                id: 1,
-                userPermissions: { adminMergeRequest: false, canMerge: true },
-              },
+              mergeRequest: { id: 1, userPermissions: { adminMergeRequest: false } },
             },
           },
         }),

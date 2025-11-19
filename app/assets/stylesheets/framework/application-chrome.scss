@@ -198,11 +198,6 @@
     }
   }
 
-  // Siderail agents selector icon
-  .ai-nav-icon-agents .gl-new-dropdown-icon-only {
-    border-radius: 100% !important;
-  }
-
   // Position for search overlay when Performance bar is visible
   &.with-performance-bar #super-sidebar-search-modal {
     padding-top: $performance-bar-height;
@@ -215,6 +210,11 @@
     .gl-search-box-by-type-input-borderless {
       @apply gl-rounded-[0.75rem];
     }
+  }
+
+  .panel-content-inner:has(.issue-boards-content, .group-epics-roadmap) {
+    @apply gl-px-0;
+    overflow: auto;
   }
 
   // work item drawer correct background colors
@@ -387,22 +387,22 @@
     @apply gl-pl-3;
   }
 
-  .ai-panel-maximized .paneled-view {
+  .paneled-view:has(.ai-panel-maximized) {
     flex-grow: 1;
   }
 
   // Hiding all other panels when DAP is maximized
-  .ai-panel-maximized .panels-container {
+  .panels-container:has(~ .paneled-view .ai-panel-maximized) {
     display: none;
   }
 
   // Preserving other panels when DAP is maximized on bigger screens
   @media(min-width: #{$paneled-layout-ultra-wide-breakpoint}) {
-    .ai-panel-maximized .paneled-view {
+    .paneled-view:has(.ai-panel-maximized) {
       width: auto;
     }
 
-    .ai-panel-maximized .panels-container {
+    .panels-container:has(~ .paneled-view .ai-panel-maximized) {
       display: flex;
     }
   }
@@ -434,11 +434,10 @@
     // a margin is required for the panel element so that it works exactly like the native viewport,
     // which compensates for the scrollbar size when using fixed position
     margin-right: var(--scrollbar-width, 0);
-  }
 
-  &.issue-boards-page .panel-content,
-  &.issue-boards-page .work-item-drawer {
-    @apply gl-pb-0;
+    &:has(.boards-list) {
+      @apply gl-pb-0;
+    }
   }
 
   .panel-content-inner,
@@ -475,7 +474,7 @@
   }
 
   // Fix design management fullscreen display in panels
-  .design-detail-layout .panel-content {
+  .panel-content:has(.design-detail) {
     @apply gl-fixed gl-inset-0 gl-overflow-visible gl-rounded-none gl-max-w-none gl-z-1 gl-h-screen #{!important};
   }
 
@@ -556,12 +555,6 @@
         }
       }
     }
-  }
-
-  &.issue-boards-page .panel-content-inner,
-  &.group-epics-roadmap-html .panel-content-inner {
-    @apply gl-px-0;
-    overflow: auto;
   }
 
   // Override Tailwind
@@ -669,6 +662,15 @@
     @apply gl-pt-0;
   }
 
+  /* Hide all .paneled-view elements when the last .paneled-view contains .fullscreen */
+  .panels-container:has(~ .paneled-view .fullscreen) {
+    @apply gl-hidden;
+  }
+
+  .paneled-view:has(.fullscreen) {
+    @apply gl-grow;
+  }
+
   .gl-drawer {
     width: min(calc(100% - #{$gl-spacing-scale-6}), 400px);
   }
@@ -758,14 +760,6 @@
       border-color: var(--gl-color-alpha-dark-8);
     }
 
-    .super-sidebar-main-separator {
-      @apply gl-mx-3;
-    }
-
-    .super-sidebar-is-icon-only .super-sidebar-main-separator {
-      border-color: var(--gl-border-color-strong);
-    }
-
     .super-sidebar .super-sidebar-nav-item:not(.super-sidebar-nav-item-current) .badge {
       background-color: transparent;
     }
@@ -834,14 +828,6 @@
       border-color: var(--gl-color-alpha-light-16);
     }
 
-    .super-sidebar-main-separator {
-      @apply gl-mx-3;
-    }
-
-    .super-sidebar-is-icon-only .super-sidebar-main-separator {
-      border-color: var(--gl-border-color-strong);
-    }
-
     .super-sidebar .super-sidebar-nav-item:not(.super-sidebar-nav-item-current) .badge {
       color: var(--super-sidebar-accent-color-fg);
       background-color: transparent;
@@ -898,7 +884,7 @@
 :where(.application-chrome) {
   .nav-flyout-menu {
     @include gl-prefers-reduced-motion-transition;
-    transition: opacity .2s $gl-easing-out-cubic;
+    transition: opacity .2s .1s $gl-easing-out-cubic;
 
     @starting-style {
       opacity: 0;
