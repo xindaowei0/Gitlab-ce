@@ -2490,7 +2490,7 @@ msgstr ""
 msgid "AICatalog|AI Catalog"
 msgstr ""
 
-msgid "AICatalog|Add triggers"
+msgid "AICatalog|Add flow triggers"
 msgstr ""
 
 msgid "AICatalog|Agent configuration"
@@ -2512,6 +2512,9 @@ msgid "AICatalog|Agent enabled in %{name}."
 msgstr ""
 
 msgid "AICatalog|Agent not found."
+msgstr ""
+
+msgid "AICatalog|Agent removed from this project."
 msgstr ""
 
 msgid "AICatalog|Agent updated."
@@ -2538,13 +2541,13 @@ msgstr ""
 msgid "AICatalog|Are you sure you want to disable agent %{name}? The agent and any associated flows and triggers will no longer work in this project."
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to disable agent %{name}? The agent and any associated flows, triggers, and service accounts will no longer work in this project."
+msgid "AICatalog|Are you sure you want to remove agent %{name}?"
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to disable flow %{name}?"
+msgid "AICatalog|Are you sure you want to remove flow %{name}?"
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to disable flow %{name}? The flow will also be disabled from any projects in this group."
+msgid "AICatalog|Are you sure you want to remove flow %{name}? The flow will also be removed from any projects in this group."
 msgstr ""
 
 msgid "AICatalog|Available tools"
@@ -2652,12 +2655,6 @@ msgstr ""
 msgid "AICatalog|Disable agent"
 msgstr ""
 
-msgid "AICatalog|Disable agent in this project"
-msgstr ""
-
-msgid "AICatalog|Disable flow from this %{namespaceType}"
-msgstr ""
-
 msgid "AICatalog|Display name"
 msgstr ""
 
@@ -2712,10 +2709,13 @@ msgstr ""
 msgid "AICatalog|Failed to disable agent. %{error}"
 msgstr ""
 
-msgid "AICatalog|Failed to disable flow. %{error}"
+msgid "AICatalog|Failed to load group flows"
 msgstr ""
 
-msgid "AICatalog|Failed to load group flows"
+msgid "AICatalog|Failed to remove agent. %{error}"
+msgstr ""
+
+msgid "AICatalog|Failed to remove flow. %{error}"
 msgstr ""
 
 msgid "AICatalog|Flow"
@@ -2733,9 +2733,6 @@ msgstr ""
 msgid "AICatalog|Flow deleted."
 msgstr ""
 
-msgid "AICatalog|Flow disabled in this %{namespaceType}."
-msgstr ""
-
 msgid "AICatalog|Flow does not exist"
 msgstr ""
 
@@ -2746,6 +2743,9 @@ msgid "AICatalog|Flow is required."
 msgstr ""
 
 msgid "AICatalog|Flow not found."
+msgstr ""
+
+msgid "AICatalog|Flow removed from this %{namespaceType}."
 msgstr ""
 
 msgid "AICatalog|Flow updated."
@@ -2770,9 +2770,6 @@ msgid "AICatalog|Is visible only to users with at least the Developer role for t
 msgstr ""
 
 msgid "AICatalog|Is visible to all users."
-msgstr ""
-
-msgid "AICatalog|Managed"
 msgstr ""
 
 msgid "AICatalog|Modify the agent settings and configuration."
@@ -2826,6 +2823,12 @@ msgstr ""
 msgid "AICatalog|Public %{itemTypePlural} are best for:"
 msgstr ""
 
+msgid "AICatalog|Remove agent from this project"
+msgstr ""
+
+msgid "AICatalog|Remove flow from this %{namespaceType}"
+msgstr ""
+
 msgid "AICatalog|Save changes"
 msgstr ""
 
@@ -2839,9 +2842,6 @@ msgid "AICatalog|Select a project for your AI agent to be associated with."
 msgstr ""
 
 msgid "AICatalog|Select a project for your AI flow to be associated with."
-msgstr ""
-
-msgid "AICatalog|Select at least one trigger."
 msgstr ""
 
 msgid "AICatalog|Select the type of your flow."
@@ -2866,9 +2866,6 @@ msgid "AICatalog|System prompt is required."
 msgstr ""
 
 msgid "AICatalog|The item consumer must belong to only one organization, group, or project"
-msgstr ""
-
-msgid "AICatalog|There was a problem fetching agents."
 msgstr ""
 
 msgid "AICatalog|This %{itemType} is private and can only be enabled in the project it was created in or its top-level group. Duplicate the agent to use the same configuration in other projects."
@@ -4412,9 +4409,6 @@ msgstr ""
 msgid "Add new application"
 msgstr ""
 
-msgid "Add new chat"
-msgstr ""
-
 msgid "Add new comment template"
 msgstr ""
 
@@ -4449,24 +4443,6 @@ msgid "Add or remove previously merged commits"
 msgstr ""
 
 msgid "Add or subtract spent time"
-msgstr ""
-
-msgid "Add passkey|Add a name to help you identify the passkey later"
-msgstr ""
-
-msgid "Add passkey|Add passkey"
-msgstr ""
-
-msgid "Add passkey|Follow the instructions on your browser to add a passkey. %{link_start}Learn more about passkeys%{link_end}."
-msgstr ""
-
-msgid "Add passkey|Passkeys only works with HTTPS-enabled websites. Contact your administrator for more details."
-msgstr ""
-
-msgid "Add passkey|Verify your password to add the passkey"
-msgstr ""
-
-msgid "Add passkey|Your browser doesn't support passkeys."
 msgstr ""
 
 msgid "Add people"
@@ -13286,7 +13262,7 @@ msgstr ""
 msgid "CascadingSettings|cannot be nil when locking the attribute"
 msgstr ""
 
-msgid "Catalog item: %{name} (ID: %{id})"
+msgid "Catalog item:"
 msgstr ""
 
 msgid "Category"
@@ -20461,9 +20437,6 @@ msgstr ""
 msgid "Created a branch and a merge request to resolve this issue."
 msgstr ""
 
-msgid "Created and maintained by GitLab"
-msgstr ""
-
 msgid "Created at"
 msgstr ""
 
@@ -21882,9 +21855,6 @@ msgstr ""
 msgid "DastProfiles|Set to a comma-separated list of request header names and values. The following headers are not supported: `content-length`, `cookie2`, `keep-alive`, `hosts`, `trailer`, `transfer-encoding`, and all headers with a `proxy-` prefix."
 msgstr ""
 
-msgid "DastProfiles|Set to change the user-agent string sent by the browser. The default user-agent is Google Chrome on Linux."
-msgstr ""
-
 msgid "DastProfiles|Set to log protocol messages between DAST and the Chromium browser."
 msgstr ""
 
@@ -22197,9 +22167,6 @@ msgid "Data refresh"
 msgstr ""
 
 msgid "Data type"
-msgstr ""
-
-msgid "Data updated"
 msgstr ""
 
 msgid "DataExplorer|// TYPE YOUR QUERY HERE"
@@ -29606,9 +29573,6 @@ msgstr ""
 msgid "Geo|%{label} should be between 1-999"
 msgstr ""
 
-msgid "Geo|%{noBoldStart}Next checksum retry:%{noBoldEnd} Retry #%{retryCount} scheduled %{timeAgo}"
-msgstr ""
-
 msgid "Geo|%{noBoldStart}Next sync retry:%{noBoldEnd} Retry #%{retryCount} scheduled %{timeAgo}"
 msgstr ""
 
@@ -29678,13 +29642,7 @@ msgstr ""
 msgid "Geo|Checksum all %{type}"
 msgstr ""
 
-msgid "Geo|Checksum information"
-msgstr ""
-
 msgid "Geo|Checksum status"
-msgstr ""
-
-msgid "Geo|Checksum: %{checksum}"
 msgstr ""
 
 msgid "Geo|Checksum: %{status}"
@@ -29868,9 +29826,6 @@ msgid "Geo|LFS Objects"
 msgstr ""
 
 msgid "Geo|Last checksum"
-msgstr ""
-
-msgid "Geo|Last checksum: %{timeAgo}"
 msgstr ""
 
 msgid "Geo|Last event ID"
@@ -55297,6 +55252,9 @@ msgstr ""
 msgid "Reports|Test summary results are being parsed"
 msgstr ""
 
+msgid "Reports|Tool"
+msgstr ""
+
 msgid "Reports|View partial report"
 msgstr ""
 
@@ -62119,9 +62077,6 @@ msgstr ""
 msgid "SecurityReports|security scanning prerequisites"
 msgstr ""
 
-msgid "SecurityTrackedRefs|%{selectedRefsCount} refs selected of %{availableSpots} spots available"
-msgstr ""
-
 msgid "SecurityTrackedRefs|Archive associated vulnerabilities"
 msgstr ""
 
@@ -62151,9 +62106,6 @@ msgstr ""
 msgid "SecurityTrackedRefs|No refs available"
 msgstr ""
 
-msgid "SecurityTrackedRefs|Remove %{refName}"
-msgstr ""
-
 msgid "SecurityTrackedRefs|Remove ref tracking"
 msgstr ""
 
@@ -62179,9 +62131,6 @@ msgid "SecurityTrackedRefs|Track new ref(s)"
 msgstr ""
 
 msgid "SecurityTrackedRefs|Track ref(s)"
-msgstr ""
-
-msgid "SecurityTrackedRefs|You can remove tracked refs in the Configuration page."
 msgstr ""
 
 msgid "SecurityTrackedRefs|branch"
@@ -71173,9 +71122,6 @@ msgstr ""
 msgid "UsageBilling|Unlock more discounts for your GitLab usage. Pool GitLab Credits across your namespace for flexibility and predictable monthly costs. %{linkStart}GitLab Credit pricing%{linkEnd}."
 msgstr ""
 
-msgid "UsageBilling|Usage Billing is disabled"
-msgstr ""
-
 msgid "UsageBilling|Usage period:"
 msgstr ""
 
@@ -74078,6 +74024,12 @@ msgstr ""
 msgid "Vulnerability|Dismiss False Positive Flag"
 msgstr ""
 
+msgid "Vulnerability|Dismiss as False Positive"
+msgstr ""
+
+msgid "Vulnerability|Dismiss false positive flag for this vulnerability?"
+msgstr ""
+
 msgid "Vulnerability|Duo Generating Fix"
 msgstr ""
 
@@ -74175,9 +74127,6 @@ msgid "Vulnerability|Remove False Positive Flag"
 msgstr ""
 
 msgid "Vulnerability|Remove identifier row"
-msgstr ""
-
-msgid "Vulnerability|Removing this flag will not change the vulnerability's status. The vulnerability will remain in its current state but will no longer be marked as a false positive."
 msgstr ""
 
 msgid "Vulnerability|Reproduction Assets"
@@ -80386,9 +80335,6 @@ msgid "must belong to the same compliance requirement."
 msgstr ""
 
 msgid "must belong to the same namespace."
-msgstr ""
-
-msgid "must belong to the same project as the vulnerability"
 msgstr ""
 
 msgid "must belong to the specified namespace"
