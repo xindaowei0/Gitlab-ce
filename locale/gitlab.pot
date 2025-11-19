@@ -28449,6 +28449,9 @@ msgstr ""
 msgid "Failed to submit access request"
 msgstr ""
 
+msgid "Failed to submit your comment. Please try again."
+msgstr ""
+
 msgid "Failed to toggle the to-do status for the design."
 msgstr ""
 
