@@ -15,7 +15,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
       'notes_archived', # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/191155
       'label_links_archived', # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206448
-      'award_emoji_archived', # temp table: https://gitlab.com/gitlab-org/gitlab/-/issues/580326
       'authentication_event_archived_records', # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202447
       'user_permission_export_upload_uploads' # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
     ]
@@ -30,8 +29,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       *uploads_and_partitions,
       'security_scans.project_id', # NOT NULL constraint NOT VALID
       'keys.organization_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/577246
-      'oauth_applications.organization_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/579291
-      *['x509_issuers.project_id', 'x509_certificates.project_id'] # NOT NULL constraint NOT VALID
+      'oauth_applications.organization_id' # https://gitlab.com/gitlab-org/gitlab/-/issues/579291
     ]
   end
 
@@ -252,6 +250,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
     # Step 3: Check foreign keys using Rails schema introspection
     work_in_progress = {
       "authentication_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/561359",
+      "web_hooks" => "https://gitlab.com/gitlab-org/gitlab/-/issues/524812",
       "snippet_user_mentions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517825",
       "bulk_import_trackers" => "https://gitlab.com/gitlab-org/gitlab/-/issues/560846",
       "organization_users" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476210',
@@ -302,7 +301,9 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "ci_runner_taggings" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
       "ci_runner_taggings_instance_type" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
       "customer_relations_contacts" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549029",
+      "abuse_reports" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553435",
       "abuse_report_labels" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
+      "abuse_report_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553429",
       "abuse_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
       "spam_logs" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553470",
       "user_agent_details" => "https://gitlab.com/gitlab-org/gitlab/-/work_items/574387",
@@ -310,7 +311,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "labels" => "https://gitlab.com/gitlab-org/gitlab/-/issues/563889",
       "member_roles" => "https://gitlab.com/gitlab-org/gitlab/-/issues/567738",
       "notes_archived" => "https://gitlab.com/gitlab-org/gitlab/-/issues/569521",
-      "award_emoji_archived" => "https://gitlab.com/gitlab-org/gitlab/-/issues/580326",
       "system_note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/571215",
       "note_diff_files" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550694",
       "keys" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553463",

@@ -29,9 +29,7 @@ export default {
   inject: [
     'secretPushProtectionAvailable',
     'secretPushProtectionEnabled',
-    'canEnableSpp',
-    'secretPushProtectionLicensed',
-    'isGitlabCom',
+    'userIsProjectAdmin',
     'projectFullPath',
     'secretDetectionConfigurationPath',
   ],
@@ -75,7 +73,7 @@ export default {
       };
     },
     isToggleDisabled() {
-      return !this.secretPushProtectionAvailable || !this.canEnableSpp;
+      return !this.secretPushProtectionAvailable || !this.userIsProjectAdmin;
     },
     showLock() {
       return this.isToggleDisabled && this.available;
@@ -84,16 +82,10 @@ export default {
       if (!this.secretPushProtectionAvailable) {
         return this.$options.i18n.tooltipDescription;
       }
-      if (!this.canEnableSpp) {
+      if (!this.userIsProjectAdmin) {
         return this.$options.i18n.accessLevelTooltipDescription;
       }
       return '';
-    },
-    availabilityText() {
-      if (this.isGitlabCom) {
-        return this.$options.i18n.availableWithUltimateAndPublic;
-      }
-      return this.$options.i18n.availableWith;
     },
   },
   methods: {
@@ -135,9 +127,6 @@ export default {
     enabled: s__('SecurityConfiguration|Enabled'),
     notEnabled: s__('SecurityConfiguration|Not enabled'),
     availableWith: s__('SecurityConfiguration|Available with Ultimate'),
-    availableWithUltimateAndPublic: s__(
-      'SecurityConfiguration|Available with Ultimate. Enabled by default for all public projects.',
-    ),
     learnMore: __('Learn more'),
     tooltipTitle: s__('SecretDetection|Action unavailable'),
     tooltipDescription: s__(
@@ -185,7 +174,7 @@ export default {
           </template>
 
           <template v-else>
-            {{ availabilityText }}
+            {{ $options.i18n.availableWith }}
           </template>
         </div>
       </div>
@@ -214,7 +203,6 @@ export default {
           @change="toggleSecretPushProtection"
         />
         <gl-button
-          v-if="secretPushProtectionLicensed"
           v-gl-tooltip.left.viewport="$options.i18n.settingsButtonTooltip"
           icon="settings"
           category="secondary"

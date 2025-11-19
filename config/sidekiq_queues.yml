@@ -35,8 +35,6 @@
   - 1
 - - ai_active_context_code_process_pending_enabled_namespace_event
   - 1
-- - ai_active_context_code_repository_delete
-  - 1
 - - ai_active_context_code_repository_index
   - 1
 - - ai_active_context_code_saas_initial_indexing_event
@@ -478,8 +476,6 @@
 - - gitlab_subscriptions_add_on_purchases_ldap_add_on_seat_sync
   - 1
 - - gitlab_subscriptions_add_on_purchases_refresh_user_assignments
-  - 1
-- - gitlab_subscriptions_cart_abandonment
   - 1
 - - gitlab_subscriptions_gitlab_com_duo_core_todo_notification
   - 1
@@ -950,8 +946,6 @@
 - - search_zoekt_too_many_replicas_event
   - 1
 - - search_zoekt_update_index_used_storage_bytes_event
-  - 1
-- - secrets_management_deprovision_group_secrets_manager
   - 1
 - - secrets_management_deprovision_project_secrets_manager
   - 1

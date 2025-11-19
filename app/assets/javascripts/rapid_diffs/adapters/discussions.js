@@ -12,13 +12,7 @@ function mountVueApp(el, id, appData) {
     provide() {
       return {
         userPermissions: appData.userPermissions,
-        endpoints: {
-          previewMarkdown: appData.previewMarkdownEndpoint,
-          markdownDocs: appData.markdownDocsEndpoint,
-          register: appData.registerPath,
-          signIn: appData.signInPath,
-        },
-        noteableType: appData.noteableType,
+        endpoints: {},
       };
     },
     computed: {

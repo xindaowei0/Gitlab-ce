@@ -47,7 +47,6 @@ Models that have limited functionality for a feature will not receive GitLab sup
 
 | Model family | Model | Supported platforms | Code completion | Code generation | GitLab Duo Chat | GitLab Duo Agent Platform |
 |-------------|-------|---------------------|-----------------|-----------------|-----------------|-----------------|
-| General | [Gemini 2.5 Flash](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/2-5-flash) | [Vertex](https://cloud.google.com/vertex-ai) | {{< icon name="dash-circle" >}} Limited functionality | {{< icon name="dash-circle" >}} Limited functionality | {{< icon name="dash-circle" >}} Limited functionality |  {{< icon name="check-circle-dashed" >}} Partial functionality |
 | Mistral Codestral | [Codestral 22B v0.1](https://huggingface.co/mistralai/Codestral-22B-v0.1) | [vLLM](supported_llm_serving_platforms.md#for-self-hosted-model-deployments) | {{< icon name="check-circle-filled" >}} Full functionality | {{< icon name="check-circle-filled" >}} Full functionality | {{< icon name="check-circle-dashed" >}} Partial functionality |  Limited functionality |
 | Mistral | [Mistral Small 24B Instruct 2506](https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506) | [vLLM](supported_llm_serving_platforms.md#for-self-hosted-model-deployments) | {{< icon name="check-circle-filled" >}} Full functionality | {{< icon name="check-circle-filled" >}} Full functionality | {{< icon name="check-circle-filled" >}} Full functionality | Limited functionality |
 | Claude 3 |  [Claude 3.5 Sonnet](https://www.anthropic.com/news/claude-3-5-sonnet) | [AWS Bedrock](https://aws.amazon.com/bedrock/claude/) | {{< icon name="check-circle-filled" >}} Full functionality | {{< icon name="check-circle-filled" >}} Full functionality | {{< icon name="check-circle-filled" >}} Full functionality | {{< icon name="check-circle-dashed" >}} Partial functionality |
@@ -106,7 +105,7 @@ This feature is in beta and is therefore subject to change as we gather feedback
 
 **Footnotes**:
 
-1. This model was [deprecated](../../update/deprecations.md#early-mistral-models-deprecated-for-gitlab-duo-self-hosted) in GitLab 18.3. You should use Mistral Small 24B Instruct 2506 instead.
+1. Support for this model was removed in GitLab 18.5. You should use Mistral Small 24B Instruct 2506 instead.
 
 <!-- vale gitlab_base.Spelling = YES -->
 

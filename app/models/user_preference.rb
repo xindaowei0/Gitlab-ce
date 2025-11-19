@@ -35,6 +35,7 @@ class UserPreference < ApplicationRecord
   validates :render_whitespace_in_code, allow_nil: false, inclusion: { in: [true, false] }
   validates :pass_user_identities_to_ci_jwt, allow_nil: false, inclusion: { in: [true, false] }
   validates :pinned_nav_items, json_schema: { filename: 'pinned_nav_items' }
+  validates :project_studio_enabled, allow_nil: false, inclusion: { in: [true, false] }
   validates :new_ui_enabled, allow_nil: true, inclusion: { in: [true, false] }
   validates :early_access_studio_participant, allow_nil: false, inclusion: { in: [true, false] }
 
@@ -51,6 +52,7 @@ class UserPreference < ApplicationRecord
   attribute :project_shortcut_buttons, default: true
   attribute :keyboard_shortcuts_enabled, default: true
   attribute :dpop_enabled, default: false
+  attribute :project_studio_enabled, default: false
   attribute :text_editor_type, default: 2
 
   enum :visibility_pipeline_id_type, { id: 0, iid: 1 }, scopes: false
@@ -97,6 +99,10 @@ class UserPreference < ApplicationRecord
         s_('Time Display|24-hour: 14:34') => TIME_DISPLAY_FORMATS[:iso_format]
       }
     end
+  end
+
+  def early_access_event_tracking?
+    early_access_program_participant? && early_access_program_tracking?
   end
 
   def extensions_marketplace_opt_in_url

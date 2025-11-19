@@ -2,14 +2,14 @@
 stage: AI-powered
 group: Workflow Catalog
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Planner Agent
+title: GitLab Duo Planner
 ---
 
 {{< details >}}
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
-- Offering: GitLab.com, GitLab Self-Managed
+- Offering: GitLab.com
 - Status: Beta
 
 {{< /details >}}
@@ -20,14 +20,14 @@ title: Planner Agent
 
 {{< /history >}}
 
-Planner Agent is a specialized AI agent that assists with product management
+GitLab Duo Planner is a specialized AI agent that assists with product management
 and planning workflows in GitLab. It helps you organize, prioritize, and track work more effectively
 because it combines:
 
 - Product management expertise.
 - Awareness of GitLab planning objects, like issues and epics.
 
-Use Planner Agent when you need help with:
+Use GitLab Duo Planner when you need help with:
 
 - Prioritization: Applying frameworks like RICE, MoSCoW, or WSJF to rank work items.
 - Work breakdown: Decomposing initiatives into epics, features, and user stories.
@@ -39,13 +39,13 @@ Use Planner Agent when you need help with:
 
 Please leave feedback in [issue 576622](https://gitlab.com/gitlab-org/gitlab/-/issues/576622).
 
-## Access Planner Agent
+## Access GitLab Duo Planner
 
 Prerequisites:
 
 - You must be working in a project, not a group.
-- Foundational agents must be [turned on](_index.md#turn-foundational-agents-on-or-off).
-- During the beta, Planner Agent is in read-only mode.
+- The GitLab Duo Planner agent is [enabled for your project](../../../duo_agent_platform/agents/_index.md#enable-an-agent).
+- During the beta, GitLab Duo Planner is in read-only mode.
 
 1. On the left sidebar, select **Search or go to** and find your project.
 
@@ -59,7 +59,8 @@ Prerequisites:
 
    {{< tab title="New navigation" >}}
 
-   On the GitLab Duo sidebar, select either **New GitLab Duo Chat** ({{< icon name="pencil-square" >}}) or **Current GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
+   On the GitLab Duo sidebar, select either **Current GitLab Duo Chat** ({{< icon name="comment" >}})
+   or **New GitLab Duo Chat** ({{< icon name="plus" >}}).
 
    A Chat conversation opens in the GitLab Duo sidebar on the right side of your screen.
 
@@ -74,7 +75,7 @@ Prerequisites:
 
    {{< /tabs >}}
 
-1. From the **New chat** ({{< icon name="duo-chat-new" >}}) dropdown list, select **Planner Agent**.
+1. From the **New chat** ({{< icon name="duo-chat-new" >}}) dropdown list, select **Duo Planner**.
 1. Enter your planning-related question or request. To get the best results from your request:
 
    - Provide context about your request, like URLs, filter criteria, or scope.
