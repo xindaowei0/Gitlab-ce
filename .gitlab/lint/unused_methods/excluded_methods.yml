@@ -1,5 +1,5 @@
 # The methods listed here have been identified as "unused" by the linter
-#   scripts/lint/unused_methods.rb, however subsequent research shows
+#   scripts/lint/unused_helper_methods.rb, however subsequent research shows
 #   them to be false positives, and should be ignored when running that script.
 #
 sort_value_stars_desc:
@@ -20,6 +20,3 @@ toggle_award_emoji_project_project_snippet_url:
 attribute_names_for_serialization:
   file: app/models/note.rb
   reason: Acts as an override of an existing private ActiveRecord method
-user_group_saml_omniauth_metadata_path:
-  file: ee/app/helpers/ee/gitlab_routing_helper.rb
-  reason: Used to dynamically generate a method via `#url_helper`

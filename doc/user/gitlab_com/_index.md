@@ -187,8 +187,8 @@ Some settings for [GitLab Pages](../project/pages/_index.md) differ from the
 |--------------------------------------------------------|------------|
 | Domain name                                            | `gitlab.io` |
 | IP address                                             | `35.185.44.232` |
-| Support for custom domains                             | {{< yes >}} |
-| Support for TLS certificates                           | {{< yes >}} |
+| Support for custom domains                             | {{< icon name="check-circle" >}} Yes |
+| Support for TLS certificates                           | {{< icon name="check-circle" >}} Yes |
 | Maximum site size                                      | 1 GB       |
 | Number of custom domains for each GitLab Pages website | 150        |
 
@@ -269,20 +269,13 @@ GitLab.com load content from these hostnames:
 Documentation and GitLab company pages served over `docs.gitlab.com` and `about.gitlab.com`
 also load certain page content directly from common public CDN hostnames.
 
-### Container registry hostname list
-
-Add these additional hostnames to your allow-lists if you pull images from `registry.gitlab.com`:
-
-- `*.storage.googleapis.com`
-- `*.cdn.registry.gitlab-static.net`
-
 ## Imports
 
 GitLab.com uses settings to limit importing data into GitLab.
 
 ### Default import sources
 
-The [import sources](../project/import/_index.md) (migration tools) that are available to you by default depend on
+The [import sources](../project/import/_index.md#supported-import-sources) that are available to you by default depend on
 which GitLab you use:
 
 - GitLab.com: All available import sources are enabled by default.
@@ -504,7 +497,6 @@ The following table describes the rate limits for GitLab.com:
 | Runner jobs requests using a runner token (`/api/v4/jobs/request`) | 2,000 requests each minute     |
 | Runner job trace patch requests using a job token (`/api/v4/jobs/trace`) | 2,000 requests each minute     |
 | Runner jobs requests using a job token (`/api/v4/jobs/*`)          | 200 requests each minute       |
-| List all project members in a project                              | 60 requests each minute        |
 
 More details are available on the rate limits for
 [protected paths](#protected-paths-throttle) and
