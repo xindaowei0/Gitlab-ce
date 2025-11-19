@@ -72,10 +72,20 @@ module AccessTokensHelper
     }
   end
 
+  def max_token_lifetime_in_days
+    max_date = expires_at_field_data[:max_date]
+
+    (Date.iso8601(max_date) - Date.current).to_i if max_date
+  end
+
+  def require_personal_access_token_expiry?
+    Gitlab::CurrentSettings.require_personal_access_token_expiry?
+  end
+
   private
 
   def max_date_allowed
-    return unless Gitlab::CurrentSettings.require_personal_access_token_expiry?
+    return unless require_personal_access_token_expiry?
 
     ::PersonalAccessToken.max_expiration_lifetime_in_days.days.from_now.iso8601
   end

@@ -11801,8 +11801,6 @@ CREATE TABLE application_settings (
     lock_duo_remote_flows_enabled boolean DEFAULT false NOT NULL,
     terraform_state_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     namespace_deletion_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
-    duo_foundational_flows_enabled boolean DEFAULT false NOT NULL,
-    lock_duo_foundational_flows_enabled boolean DEFAULT false NOT NULL,
     CONSTRAINT app_settings_container_reg_cleanup_tags_max_list_size_positive CHECK ((container_registry_cleanup_tags_service_max_list_size >= 0)),
     CONSTRAINT app_settings_dep_proxy_ttl_policies_worker_capacity_positive CHECK ((dependency_proxy_ttl_group_policy_worker_capacity >= 0)),
     CONSTRAINT app_settings_ext_pipeline_validation_service_url_text_limit CHECK ((char_length(external_pipeline_validation_service_url) <= 255)),
@@ -14440,23 +14438,6 @@ CREATE SEQUENCE ci_resources_id_seq
     CACHE 1;
 
 ALTER SEQUENCE ci_resources_id_seq OWNED BY ci_resources.id;
-
-CREATE TABLE ci_runner_controllers (
-    id bigint NOT NULL,
-    description text,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    CONSTRAINT check_0d6af097e9 CHECK ((char_length(description) <= 1024))
-);
-
-CREATE SEQUENCE ci_runner_controllers_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE ci_runner_controllers_id_seq OWNED BY ci_runner_controllers.id;
 
 CREATE TABLE ci_runner_machines (
     id bigint NOT NULL,
@@ -20930,8 +20911,6 @@ CREATE TABLE namespace_settings (
     lock_duo_remote_flows_enabled boolean DEFAULT false NOT NULL,
     duo_agent_platform_request_count integer DEFAULT 0 NOT NULL,
     disable_ssh_keys boolean DEFAULT false NOT NULL,
-    duo_foundational_flows_enabled boolean,
-    lock_duo_foundational_flows_enabled boolean DEFAULT false NOT NULL,
     CONSTRAINT check_0ba93c78c7 CHECK ((char_length(default_branch_name) <= 255)),
     CONSTRAINT check_d9644d516f CHECK ((char_length(step_up_auth_required_oauth_provider) <= 255)),
     CONSTRAINT check_namespace_settings_security_policies_is_hash CHECK ((jsonb_typeof(security_policies) = 'object'::text)),
@@ -24663,7 +24642,6 @@ CREATE TABLE project_settings (
     duo_context_exclusion_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     merge_request_title_regex_description text,
     duo_remote_flows_enabled boolean,
-    duo_foundational_flows_enabled boolean,
     CONSTRAINT check_1a30456322 CHECK ((char_length(pages_unique_domain) <= 63)),
     CONSTRAINT check_237486989c CHECK ((char_length(merge_request_title_regex_description) <= 255)),
     CONSTRAINT check_3a03e7557a CHECK ((char_length(previous_default_branch) <= 4096)),
@@ -26402,24 +26380,6 @@ CREATE SEQUENCE security_project_tracked_contexts_id_seq
     CACHE 1;
 
 ALTER SEQUENCE security_project_tracked_contexts_id_seq OWNED BY security_project_tracked_contexts.id;
-
-CREATE TABLE security_scan_profile_triggers (
-    id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    security_scan_profile_id bigint NOT NULL,
-    namespace_id bigint NOT NULL,
-    trigger_type smallint NOT NULL
-);
-
-CREATE SEQUENCE security_scan_profile_triggers_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE security_scan_profile_triggers_id_seq OWNED BY security_scan_profile_triggers.id;
 
 CREATE TABLE security_scan_profiles (
     id bigint NOT NULL,
@@ -31264,8 +31224,6 @@ ALTER TABLE ONLY ci_resource_groups ALTER COLUMN id SET DEFAULT nextval('ci_reso
 
 ALTER TABLE ONLY ci_resources ALTER COLUMN id SET DEFAULT nextval('ci_resources_id_seq'::regclass);
 
-ALTER TABLE ONLY ci_runner_controllers ALTER COLUMN id SET DEFAULT nextval('ci_runner_controllers_id_seq'::regclass);
-
 ALTER TABLE ONLY ci_runner_namespaces ALTER COLUMN id SET DEFAULT nextval('ci_runner_namespaces_id_seq'::regclass);
 
 ALTER TABLE ONLY ci_runner_projects ALTER COLUMN id SET DEFAULT nextval('ci_runner_projects_id_seq'::regclass);
@@ -32169,8 +32127,6 @@ ALTER TABLE ONLY security_policy_requirements ALTER COLUMN id SET DEFAULT nextva
 ALTER TABLE ONLY security_policy_settings ALTER COLUMN id SET DEFAULT nextval('security_policy_settings_id_seq'::regclass);
 
 ALTER TABLE ONLY security_project_tracked_contexts ALTER COLUMN id SET DEFAULT nextval('security_project_tracked_contexts_id_seq'::regclass);
-
-ALTER TABLE ONLY security_scan_profile_triggers ALTER COLUMN id SET DEFAULT nextval('security_scan_profile_triggers_id_seq'::regclass);
 
 ALTER TABLE ONLY security_scan_profiles ALTER COLUMN id SET DEFAULT nextval('security_scan_profiles_id_seq'::regclass);
 
@@ -34010,9 +33966,6 @@ ALTER TABLE ONLY ci_resource_groups
 ALTER TABLE ONLY ci_resources
     ADD CONSTRAINT ci_resources_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY ci_runner_controllers
-    ADD CONSTRAINT ci_runner_controllers_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY ci_runner_machines
     ADD CONSTRAINT ci_runner_machines_pkey PRIMARY KEY (id, runner_type);
 
@@ -35758,9 +35711,6 @@ ALTER TABLE ONLY security_policy_settings
 
 ALTER TABLE ONLY security_project_tracked_contexts
     ADD CONSTRAINT security_project_tracked_contexts_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY security_scan_profile_triggers
-    ADD CONSTRAINT security_scan_profile_triggers_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY security_scan_profiles
     ADD CONSTRAINT security_scan_profiles_pkey PRIMARY KEY (id);
@@ -43086,10 +43036,6 @@ CREATE INDEX index_security_policy_settings_on_csp_namespace_id ON security_poli
 CREATE UNIQUE INDEX index_security_policy_settings_on_organization_id ON security_policy_settings USING btree (organization_id);
 
 CREATE UNIQUE INDEX index_security_project_tracked_contexts_on_project_context ON security_project_tracked_contexts USING btree (project_id, context_name, context_type);
-
-CREATE INDEX index_security_scan_profile_triggers_on_namespace_id ON security_scan_profile_triggers USING btree (namespace_id);
-
-CREATE UNIQUE INDEX index_security_scan_profile_triggers_on_profile_trigger_unique ON security_scan_profile_triggers USING btree (security_scan_profile_id, trigger_type);
 
 CREATE UNIQUE INDEX index_security_scan_profiles_namespace_scan_type_name ON security_scan_profiles USING btree (namespace_id, scan_type, lower(name));
 
@@ -52711,9 +52657,6 @@ ALTER TABLE ONLY observability_group_o11y_settings
 
 ALTER TABLE ONLY members_deletion_schedules
     ADD CONSTRAINT fk_rails_ce06d97eb2 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY security_scan_profile_triggers
-    ADD CONSTRAINT fk_rails_cec0162e20 FOREIGN KEY (security_scan_profile_id) REFERENCES security_scan_profiles(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY resource_milestone_events
     ADD CONSTRAINT fk_rails_cedf8cce4d FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL;

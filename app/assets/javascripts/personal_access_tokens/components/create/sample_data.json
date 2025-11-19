@@ -1,0 +1,85 @@
+[
+  {
+    "action": "create",
+    "name": "create_badge",
+    "resource": "badge",
+    "boundaries": [
+      "GROUP",
+      "PROJECT"
+    ],
+    "category": "groups_and_projects"
+  },
+  {
+    "action": "delete",
+    "name": "delete_badge",
+    "resource": "badge",
+    "boundaries": [
+      "GROUP",
+      "PROJECT"
+    ],
+    "category": "groups_and_projects"
+  },
+  {
+    "action": "update",
+    "name": "update_badge",
+    "resource": "badge",
+    "boundaries": [
+      "GROUP",
+      "PROJECT"
+    ],
+    "category": "groups_and_projects"
+  },
+  {
+    "action": "read",
+    "name": "read_deploy_keys",
+    "resource": "deploy_keys",
+    "boundaries": [
+      "GROUP",
+      "PROJECT",
+      "USER"
+    ],
+    "category": "administration"
+  },
+  {
+    "action": "create",
+    "name": "create_deploy_keys",
+    "resource": "deploy_keys",
+    "boundaries": [
+      "GROUP",
+      "PROJECT",
+      "USER"
+    ],
+    "category": "administration"
+  },
+  {
+    "action": "delete",
+    "name": "delete_deploy_keys",
+    "resource": "deploy_keys",
+    "boundaries": [
+      "GROUP",
+      "PROJECT",
+      "USER"
+    ],
+    "category": "administration"
+  },
+  {
+    "action": "create",
+    "name": "create_issue",
+    "resource": "issue",
+    "boundaries": [
+      "GROUP",
+      "PROJECT"
+    ],
+    "category": "administration"
+  },
+  {
+    "action": "update",
+    "name": "update_issue",
+    "resource": "issue",
+    "boundaries": [
+      "GROUP",
+      "PROJECT"
+    ],
+    "category": "administration"
+  }
+]

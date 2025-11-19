@@ -2490,7 +2490,7 @@ msgstr ""
 msgid "AICatalog|AI Catalog"
 msgstr ""
 
-msgid "AICatalog|Add triggers"
+msgid "AICatalog|Add flow triggers"
 msgstr ""
 
 msgid "AICatalog|Agent configuration"
@@ -2839,9 +2839,6 @@ msgid "AICatalog|Select a project for your AI agent to be associated with."
 msgstr ""
 
 msgid "AICatalog|Select a project for your AI flow to be associated with."
-msgstr ""
-
-msgid "AICatalog|Select at least one trigger."
 msgstr ""
 
 msgid "AICatalog|Select the type of your flow."
@@ -3660,7 +3657,22 @@ msgstr ""
 msgid "AccessTokens|Add a %{type}"
 msgstr ""
 
+msgid "AccessTokens|Add group or project"
+msgstr ""
+
 msgid "AccessTokens|Add new token"
+msgstr ""
+
+msgid "AccessTokens|Adding a group includes its subgroups and projects"
+msgstr ""
+
+msgid "AccessTokens|Administration"
+msgstr ""
+
+msgid "AccessTokens|All groups and projects that I'm a member of"
+msgstr ""
+
+msgid "AccessTokens|An administrator has set the maximum token lifetime to %{days} days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "AccessTokens|An error occurred while creating the token."
@@ -3699,6 +3711,9 @@ msgstr ""
 msgid "AccessTokens|At least one scope is required."
 msgstr ""
 
+msgid "AccessTokens|Badges"
+msgstr ""
+
 msgid "AccessTokens|Broad-access token"
 msgstr ""
 
@@ -3721,6 +3736,9 @@ msgid "AccessTokens|Create token"
 msgstr ""
 
 msgid "AccessTokens|Created"
+msgstr ""
+
+msgid "AccessTokens|Define scope"
 msgstr ""
 
 msgid "AccessTokens|Description"
@@ -3810,6 +3828,30 @@ msgstr ""
 msgid "AccessTokens|Generate token"
 msgstr ""
 
+msgid "AccessTokens|Grant permissions only to specific resources in your group or projects."
+msgstr ""
+
+msgid "AccessTokens|Grant permissions to resources in your GitLab user account."
+msgstr ""
+
+msgid "AccessTokens|Group and project"
+msgstr ""
+
+msgid "AccessTokens|Group and project access"
+msgstr ""
+
+msgid "AccessTokens|Group and project permissions"
+msgstr ""
+
+msgid "AccessTokens|Group and project resources"
+msgstr ""
+
+msgid "AccessTokens|Group or project already added."
+msgstr ""
+
+msgid "AccessTokens|Groups and projects"
+msgstr ""
+
 msgid "AccessTokens|How do I use DPoP?"
 msgstr ""
 
@@ -3828,6 +3870,9 @@ msgid "AccessTokens|Incoming email token"
 msgstr ""
 
 msgid "AccessTokens|Instance token prefix"
+msgstr ""
+
+msgid "AccessTokens|Invalid field"
 msgstr ""
 
 msgid "AccessTokens|It cannot be used to access any other data."
@@ -3863,6 +3908,12 @@ msgstr ""
 msgid "AccessTokens|Make sure you save it - you won't be able to access it again."
 msgstr ""
 
+msgid "AccessTokens|Manage badges for projects"
+msgstr ""
+
+msgid "AccessTokens|Manage deploy keys"
+msgstr ""
+
 msgid "AccessTokens|Name"
 msgstr ""
 
@@ -3875,7 +3926,22 @@ msgstr ""
 msgid "AccessTokens|No description provided."
 msgstr ""
 
+msgid "AccessTokens|No groups or projects added."
+msgstr ""
+
+msgid "AccessTokens|No resources selected."
+msgstr ""
+
 msgid "AccessTokens|Not eligible to rotate tokens with permissions not held by the user"
+msgstr ""
+
+msgid "AccessTokens|Only personal projects"
+msgstr ""
+
+msgid "AccessTokens|Only specific groups or projects that I'm a member of"
+msgstr ""
+
+msgid "AccessTokens|Path cannot be blank."
 msgstr ""
 
 msgid "AccessTokens|Personal access tokens"
@@ -3920,13 +3986,25 @@ msgstr ""
 msgid "AccessTokens|Scopes set the permission levels granted to the token. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
+msgid "AccessTokens|Scopes set the permissions granted to your token. Add only the minimum permissions needed for your token. %{linkStart}Learn more here%{linkEnd}."
+msgstr ""
+
+msgid "AccessTokens|Search for resources to add"
+msgstr ""
+
 msgid "AccessTokens|Search or filter access tokens…"
 msgstr ""
 
 msgid "AccessTokens|Select a role"
 msgstr ""
 
+msgid "AccessTokens|Select permission"
+msgstr ""
+
 msgid "AccessTokens|Select scopes"
+msgstr ""
+
+msgid "AccessTokens|Some really long description to test overflow for the resource description when it has an extremely long description. Some really long description to test overflow for the resource description when it has an extremely long description."
 msgstr ""
 
 msgid "AccessTokens|State"
@@ -3980,6 +4058,9 @@ msgstr ""
 msgid "AccessTokens|Tokens expiring in 2 weeks"
 msgstr ""
 
+msgid "AccessTokens|Unknown group or project."
+msgstr ""
+
 msgid "AccessTokens|Usage"
 msgstr ""
 
@@ -3987,6 +4068,15 @@ msgid "AccessTokens|Use DPoP to protect your REST or GraphQL API access when usi
 msgstr ""
 
 msgid "AccessTokens|Use Demonstrating Proof of Possession (DPoP)"
+msgstr ""
+
+msgid "AccessTokens|User"
+msgstr ""
+
+msgid "AccessTokens|User permissions"
+msgstr ""
+
+msgid "AccessTokens|User resources"
 msgstr ""
 
 msgid "AccessTokens|View token usage information"
@@ -4008,6 +4098,9 @@ msgid "AccessTokens|Your static object token authenticates you when repository s
 msgstr ""
 
 msgid "AccessTokens|Your token"
+msgstr ""
+
+msgid "AccessTokens|gitlab-org/gitlab"
 msgstr ""
 
 msgid "Accessibility"
@@ -4412,9 +4505,6 @@ msgstr ""
 msgid "Add new application"
 msgstr ""
 
-msgid "Add new chat"
-msgstr ""
-
 msgid "Add new comment template"
 msgstr ""
 
@@ -4449,24 +4539,6 @@ msgid "Add or remove previously merged commits"
 msgstr ""
 
 msgid "Add or subtract spent time"
-msgstr ""
-
-msgid "Add passkey|Add a name to help you identify the passkey later"
-msgstr ""
-
-msgid "Add passkey|Add passkey"
-msgstr ""
-
-msgid "Add passkey|Follow the instructions on your browser to add a passkey. %{link_start}Learn more about passkeys%{link_end}."
-msgstr ""
-
-msgid "Add passkey|Passkeys only works with HTTPS-enabled websites. Contact your administrator for more details."
-msgstr ""
-
-msgid "Add passkey|Verify your password to add the passkey"
-msgstr ""
-
-msgid "Add passkey|Your browser doesn't support passkeys."
 msgstr ""
 
 msgid "Add people"
@@ -13286,7 +13358,7 @@ msgstr ""
 msgid "CascadingSettings|cannot be nil when locking the attribute"
 msgstr ""
 
-msgid "Catalog item: %{name} (ID: %{id})"
+msgid "Catalog item:"
 msgstr ""
 
 msgid "Category"
@@ -20461,9 +20533,6 @@ msgstr ""
 msgid "Created a branch and a merge request to resolve this issue."
 msgstr ""
 
-msgid "Created and maintained by GitLab"
-msgstr ""
-
 msgid "Created at"
 msgstr ""
 
@@ -22197,9 +22266,6 @@ msgid "Data refresh"
 msgstr ""
 
 msgid "Data type"
-msgstr ""
-
-msgid "Data updated"
 msgstr ""
 
 msgid "DataExplorer|// TYPE YOUR QUERY HERE"
@@ -29606,9 +29672,6 @@ msgstr ""
 msgid "Geo|%{label} should be between 1-999"
 msgstr ""
 
-msgid "Geo|%{noBoldStart}Next checksum retry:%{noBoldEnd} Retry #%{retryCount} scheduled %{timeAgo}"
-msgstr ""
-
 msgid "Geo|%{noBoldStart}Next sync retry:%{noBoldEnd} Retry #%{retryCount} scheduled %{timeAgo}"
 msgstr ""
 
@@ -29678,13 +29741,7 @@ msgstr ""
 msgid "Geo|Checksum all %{type}"
 msgstr ""
 
-msgid "Geo|Checksum information"
-msgstr ""
-
 msgid "Geo|Checksum status"
-msgstr ""
-
-msgid "Geo|Checksum: %{checksum}"
 msgstr ""
 
 msgid "Geo|Checksum: %{status}"
@@ -29868,9 +29925,6 @@ msgid "Geo|LFS Objects"
 msgstr ""
 
 msgid "Geo|Last checksum"
-msgstr ""
-
-msgid "Geo|Last checksum: %{timeAgo}"
 msgstr ""
 
 msgid "Geo|Last event ID"
@@ -55297,6 +55351,9 @@ msgstr ""
 msgid "Reports|Test summary results are being parsed"
 msgstr ""
 
+msgid "Reports|Tool"
+msgstr ""
+
 msgid "Reports|View partial report"
 msgstr ""
 
@@ -62119,9 +62176,6 @@ msgstr ""
 msgid "SecurityReports|security scanning prerequisites"
 msgstr ""
 
-msgid "SecurityTrackedRefs|%{selectedRefsCount} refs selected of %{availableSpots} spots available"
-msgstr ""
-
 msgid "SecurityTrackedRefs|Archive associated vulnerabilities"
 msgstr ""
 
@@ -62151,9 +62205,6 @@ msgstr ""
 msgid "SecurityTrackedRefs|No refs available"
 msgstr ""
 
-msgid "SecurityTrackedRefs|Remove %{refName}"
-msgstr ""
-
 msgid "SecurityTrackedRefs|Remove ref tracking"
 msgstr ""
 
@@ -62179,9 +62230,6 @@ msgid "SecurityTrackedRefs|Track new ref(s)"
 msgstr ""
 
 msgid "SecurityTrackedRefs|Track ref(s)"
-msgstr ""
-
-msgid "SecurityTrackedRefs|You can remove tracked refs in the Configuration page."
 msgstr ""
 
 msgid "SecurityTrackedRefs|branch"
@@ -71173,9 +71221,6 @@ msgstr ""
 msgid "UsageBilling|Unlock more discounts for your GitLab usage. Pool GitLab Credits across your namespace for flexibility and predictable monthly costs. %{linkStart}GitLab Credit pricing%{linkEnd}."
 msgstr ""
 
-msgid "UsageBilling|Usage Billing is disabled"
-msgstr ""
-
 msgid "UsageBilling|Usage period:"
 msgstr ""
 
@@ -74078,6 +74123,12 @@ msgstr ""
 msgid "Vulnerability|Dismiss False Positive Flag"
 msgstr ""
 
+msgid "Vulnerability|Dismiss as False Positive"
+msgstr ""
+
+msgid "Vulnerability|Dismiss false positive flag for this vulnerability?"
+msgstr ""
+
 msgid "Vulnerability|Duo Generating Fix"
 msgstr ""
 
@@ -74175,9 +74226,6 @@ msgid "Vulnerability|Remove False Positive Flag"
 msgstr ""
 
 msgid "Vulnerability|Remove identifier row"
-msgstr ""
-
-msgid "Vulnerability|Removing this flag will not change the vulnerability's status. The vulnerability will remain in its current state but will no longer be marked as a false positive."
 msgstr ""
 
 msgid "Vulnerability|Reproduction Assets"
@@ -80386,9 +80434,6 @@ msgid "must belong to the same compliance requirement."
 msgstr ""
 
 msgid "must belong to the same namespace."
-msgstr ""
-
-msgid "must belong to the same project as the vulnerability"
 msgstr ""
 
 msgid "must belong to the specified namespace"

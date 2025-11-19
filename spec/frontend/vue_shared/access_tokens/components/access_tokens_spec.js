@@ -9,10 +9,13 @@ import { useAccessTokens } from '~/vue_shared/access_tokens/stores/access_tokens
 import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { DEFAULT_FILTER, DEFAULT_SORT } from '~/access_tokens/constants';
-import TokenAccessTable from '~/vue_shared/access_tokens/components/access_token_table.vue';
-import PersonalAccessTokensCrud from '~/vue_shared/access_tokens/components/personal_access_tokens/tokens_crud.vue';
 
 Vue.use(PiniaVuePlugin);
+
+const FakeTable = {
+  props: { busy: Boolean, tokens: Array },
+  template: '<div></div>',
+};
 
 describe('AccessTokens', () => {
   let wrapper;
@@ -40,7 +43,6 @@ describe('AccessTokens', () => {
     tokenDescription,
     tokenScopes,
     showAvatar = false,
-    useFineGrainedTokens = true,
   } = {}) => {
     wrapper = shallowMountExtended(AccessTokens, {
       pinia,
@@ -50,7 +52,12 @@ describe('AccessTokens', () => {
         accessTokenRotate,
         accessTokenShow,
       },
-      propsData: { id, tokenName, tokenDescription, tokenScopes, showAvatar, useFineGrainedTokens },
+      propsData: { id, tokenName, tokenDescription, tokenScopes, showAvatar },
+      scopedSlots: {
+        table(props) {
+          return this.$createElement(FakeTable, { props });
+        },
+      },
       mocks: {
         $router,
       },
@@ -67,8 +74,6 @@ describe('AccessTokens', () => {
   const findPagination = () => wrapper.findComponent(GlPagination);
   const findSorting = () => wrapper.findComponent(GlSorting);
   const findUserAvatar = () => wrapper.findComponent(UserAvatar);
-  const findTokenAccessTable = () => wrapper.findComponent(TokenAccessTable);
-  const findPersonalAccessTokensCrud = () => wrapper.findComponent(PersonalAccessTokensCrud);
 
   it('fetches tokens when it is rendered', () => {
     createComponent();
@@ -196,57 +201,21 @@ describe('AccessTokens', () => {
     expect(store.fetchTokens).toHaveBeenCalledTimes(2);
   });
 
-  describe('on page load', () => {
+  describe('table template', () => {
     beforeEach(() => {
       store.tokens = tokens;
       createComponent();
     });
 
-    it('shows personal access tokens crud', () => {
-      expect(findPersonalAccessTokensCrud().props()).toEqual({
-        tokens,
-        loading: false,
-      });
+    it('shows table template with slot content', () => {
+      expect(wrapper.findComponent(FakeTable).props()).toEqual({ tokens, busy: false });
     });
 
-    it('does not show access token table', () => {
-      expect(findTokenAccessTable().exists()).toBe(false);
-    });
-  });
-
-  describe('when fineGrainedPersonalAccessTokens feature flag is disabled', () => {
-    beforeEach(() => {
-      store.tokens = tokens;
-      createComponent({ useFineGrainedTokens: false });
-    });
-
-    it('shows access token table', () => {
-      expect(findTokenAccessTable().props()).toEqual({
-        tokens,
-        busy: false,
-      });
-    });
-
-    it('does not show personal access tokens crud', () => {
-      expect(findPersonalAccessTokensCrud().exists()).toBe(false);
-    });
-  });
-
-  describe('busy state', () => {
-    beforeEach(() => {
+    it('passes busy state to table template when it is true', async () => {
       store.busy = true;
-    });
+      await nextTick();
 
-    it('shows personal access tokens crud as loading', () => {
-      createComponent();
-
-      expect(findPersonalAccessTokensCrud().props('loading')).toBe(true);
-    });
-
-    it('shows access token table as busy', () => {
-      createComponent({ useFineGrainedTokens: false });
-
-      expect(findTokenAccessTable().props('busy')).toBe(true);
+      expect(wrapper.findComponent(FakeTable).props('busy')).toBe(true);
     });
   });
 });
