@@ -74,7 +74,7 @@ RSpec.describe Resolvers::Ci::Catalog::ResourcesResolver, feature_category: :pip
 
       context 'with scope argument' do
         it 'defaults to :all and returns all catalog resources' do
-          expect(result.items.count).to be(3)
+          expect(result.items.to_a.size).to be(3)
           expect(result.items.pluck(:name)).to contain_exactly('public', 'internal', 'z private test')
         end
 
@@ -86,7 +86,7 @@ RSpec.describe Resolvers::Ci::Catalog::ResourcesResolver, feature_category: :pip
             internal_public_project = create(:project, :internal, name: 'internal public', namespace: namespace)
             create(:ci_catalog_resource, :published, project: internal_public_project)
 
-            expect(result.items.count).to be(4)
+            expect(result.items.to_a.size).to be(4)
             expect(result.items.pluck(:name)).to contain_exactly('public', 'internal public', 'internal',
               'z private test')
           end
@@ -96,7 +96,7 @@ RSpec.describe Resolvers::Ci::Catalog::ResourcesResolver, feature_category: :pip
           let(:scope) { 'INVALID' }
 
           it 'defaults to :all and returns all catalog resources' do
-            expect(result.items.count).to be(3)
+            expect(result.items.to_a.size).to be(3)
             expect(result.items.pluck(:name)).to contain_exactly('public', 'internal', 'z private test')
           end
         end
@@ -204,8 +204,101 @@ RSpec.describe Resolvers::Ci::Catalog::ResourcesResolver, feature_category: :pip
       let_it_be(:user) { nil }
 
       it 'returns only public projects' do
-        expect(result.items.count).to be(1)
+        expect(result.items.to_a.size).to be(1)
         expect(result.items.pluck(:name)).to contain_exactly('public')
+      end
+    end
+
+    describe 'preloading' do
+      before_all do
+        namespace.add_reporter(user)
+      end
+
+      it 'avoids N+1 queries when accessing archived field' do
+        control_result = nil
+        control = ActiveRecord::QueryRecorder.new { control_result = result.items.map(&:archived) }
+
+        3.times do
+          project = create(:project, :private, namespace: namespace)
+          create(:ci_catalog_resource, :published, project: project)
+        end
+
+        new_result = nil
+        expect do
+          new_result = resolve(described_class, ctx: ctx, args: args).items.map(&:archived)
+        end.not_to exceed_query_limit(control)
+
+        expect(control_result).to all(be_in([true, false]))
+        expect(new_result).to all(be_in([true, false]))
+        expect(new_result.size).to eq(6) # 3 original + 3 new
+      end
+
+      it 'avoids N+1 queries when accessing archived field with nested namespaces' do
+        # Create nested namespaces with catalog resources
+        3.times do
+          nested_group = create(:group, parent: namespace)
+          nested_group.add_reporter(user)
+          project = create(:project, :private, namespace: nested_group)
+          create(:ci_catalog_resource, :published, project: project)
+        end
+
+        control_result = nil
+        control = ActiveRecord::QueryRecorder.new do
+          control_result = resolve(described_class, ctx: ctx, args: args).items.map(&:archived)
+        end
+
+        # Add more nested namespace resources
+        3.times do
+          nested_group = create(:group, parent: namespace)
+          nested_group.add_reporter(user)
+          project = create(:project, :private, namespace: nested_group)
+          create(:ci_catalog_resource, :published, project: project)
+        end
+
+        new_result = nil
+        expect do
+          new_result = resolve(described_class, ctx: ctx, args: args).items.map(&:archived)
+        end.not_to exceed_query_limit(control)
+
+        expect(control_result).to all(be_in([true, false]))
+        expect(new_result).to all(be_in([true, false]))
+        expect(new_result.size).to eq(9) # 3 original + 3 first batch + 3 second batch
+      end
+
+      it 'avoids N+1 queries when accessing versions and components' do
+        # Create initial catalog resources with versions and components
+        3.times do
+          project = create(:project, :private, namespace: namespace)
+          resource = create(:ci_catalog_resource, :published, project: project)
+          version = create(:ci_catalog_resource_version, catalog_resource: resource)
+          create(:ci_catalog_resource_component, version: version, catalog_resource: resource, project: project)
+        end
+
+        control_components = []
+        control = ActiveRecord::QueryRecorder.new do
+          resolve(described_class, ctx: ctx, args: args).items.each do |resource|
+            control_components << resource.versions.first&.components&.to_a
+          end
+        end
+
+        # Add more catalog resources with versions and components
+        3.times do
+          project = create(:project, :private, namespace: namespace)
+          resource = create(:ci_catalog_resource, :published, project: project)
+          version = create(:ci_catalog_resource_version, catalog_resource: resource)
+          create(:ci_catalog_resource_component, version: version, catalog_resource: resource, project: project)
+        end
+
+        new_components = []
+        expect do
+          resolve(described_class, ctx: ctx, args: args).items.each do |resource|
+            new_components << resource.versions.first&.components&.to_a
+          end
+        end.not_to exceed_query_limit(control)
+
+        expect(control_components.flatten.compact).to all(be_a(Ci::Catalog::Resources::Component))
+        expect(new_components.flatten.compact).to all(be_a(Ci::Catalog::Resources::Component))
+        expect(new_components.size).to eq(9) # 3 from setup + 3 first batch + 3 second batch
       end
     end
   end

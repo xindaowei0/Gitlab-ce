@@ -11,7 +11,12 @@ module Ci
       end
 
       def resources(sort: nil, search: nil, scope: :all, verification_level: nil, topics: nil)
-        relation = Ci::Catalog::Resource.published.includes(:project)
+        relation = Ci::Catalog::Resource.published.includes(
+          project: {
+            namespace: [:namespace_settings, :namespace_settings_with_ancestors_inherited_settings]
+          },
+          versions: :components
+        )
         relation = by_scope(relation, scope)
         relation = by_search(relation, search)
         relation = by_verification_level(relation, verification_level)

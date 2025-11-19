@@ -253,6 +253,95 @@ RSpec.describe Ci::Catalog::Listing, feature_category: :pipeline_composition do
         end
       end
     end
+
+    describe 'preloading' do
+      it 'avoids N+1 queries when accessing namespace settings' do
+        control_result = []
+        control = ActiveRecord::QueryRecorder.new do
+          resources.each { |r| control_result << r.project.namespace.archived? }
+        end
+
+        3.times do
+          project = create(:project, :public, namespace: namespace)
+          create(:ci_catalog_resource, :published, project: project)
+        end
+
+        new_result = []
+        expect do
+          list.resources.each { |r| new_result << r.project.namespace.archived? }
+        end.not_to exceed_query_limit(control)
+
+        expect(control_result).to all(be_in([true, false]))
+        expect(new_result).to all(be_in([true, false]))
+        expect(new_result.size).to be > control_result.size
+      end
+
+      it 'avoids N+1 queries when accessing archived with nested namespaces' do
+        # Create nested namespaces with catalog resources
+        3.times do
+          nested_group = create(:group, :public, parent: namespace)
+          project = create(:project, :public, namespace: nested_group)
+          create(:ci_catalog_resource, :published, project: project)
+        end
+
+        control_result = []
+        control = ActiveRecord::QueryRecorder.new do
+          list.resources.each { |r| control_result << r.archived }
+        end
+
+        # Add more nested namespace resources
+        3.times do
+          nested_group = create(:group, :public, parent: namespace)
+          project = create(:project, :public, namespace: nested_group)
+          create(:ci_catalog_resource, :published, project: project)
+        end
+
+        new_result = []
+        expect do
+          list.resources.each { |r| new_result << r.archived }
+        end.not_to exceed_query_limit(control)
+
+        expect(control_result).to all(be_in([true, false]))
+        expect(new_result).to all(be_in([true, false]))
+        expect(new_result.size).to be > control_result.size
+      end
+
+      it 'avoids N+1 queries when accessing versions and components' do
+        # Create baseline resources with versions and components
+        3.times do
+          project = create(:project, :public, namespace: namespace)
+          resource = create(:ci_catalog_resource, :published, project: project)
+          version = create(:ci_catalog_resource_version, catalog_resource: resource)
+          create(:ci_catalog_resource_component, version: version, catalog_resource: resource, project: project)
+        end
+
+        control_components = []
+        control = ActiveRecord::QueryRecorder.new do
+          list.resources.each do |resource|
+            control_components << resource.versions.first&.components&.to_a
+          end
+        end
+
+        # Add more resources with versions and components
+        3.times do
+          project = create(:project, :public, namespace: namespace)
+          resource = create(:ci_catalog_resource, :published, project: project)
+          version = create(:ci_catalog_resource_version, catalog_resource: resource)
+          create(:ci_catalog_resource_component, version: version, catalog_resource: resource, project: project)
+        end
+
+        new_components = []
+        expect do
+          list.resources.each do |resource|
+            new_components << resource.versions.first&.components&.to_a
+          end
+        end.not_to exceed_query_limit(control)
+
+        expect(control_components.flatten.compact).to all(be_a(Ci::Catalog::Resources::Component))
+        expect(new_components.flatten.compact).to all(be_a(Ci::Catalog::Resources::Component))
+        expect(new_components.size).to be > control_components.size
+      end
+    end
   end
 
   describe '#find_resource' do
