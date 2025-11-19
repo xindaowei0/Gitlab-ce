@@ -1,5 +1,7 @@
 # GitLab
 
+This change is just to see how many tests pass in Vue 3
+
 ## Canonical source
 
 The canonical source of GitLab where all development takes place is [hosted on GitLab.com](https://gitlab.com/gitlab-org/gitlab).
