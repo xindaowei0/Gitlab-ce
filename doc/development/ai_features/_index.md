@@ -17,7 +17,6 @@ Here is a list of all of the main steps to go through from a fresh, GDK-less com
 1. [Configure license](ai_development_license.md#set-up-gitlab-team-member-license-for-gdk)
 1. [Setup your Google Cloud Platform account and the CLI](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/gitlab_ai_gateway/#set-up-google-cloud-platform-in-ai-gateway)
 1. Get your Anthropic license key by [making an access request like this](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/37278)
-1. Get your OpenAI API key by [making an access request like this](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/40277)
 1. [If you want to use Duo Chat, Code Suggestions, and other non-Duo Agent Platform features, install and configure AI gateway](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/gitlab_ai_gateway/)
 1. [If you want to use Duo Agent Platform or Agentic Chat locally, setup Duo Workflow Service](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/duo_agent_platform/)
 1. [Run the Duo setup Rake task](#run-gitlabduosetup-script)
@@ -125,7 +124,7 @@ Be sure to run the Rake task from the GitLab Rails root directory (typically `/p
    ```
 
   After the script finishes without error, now go to `gitlab-duo/test` and validate that you can see Duo Chat. Send a question to Chat
-  and make sure there are no errors. If there are, the two most common problems in development are [A1003](../../user/gitlab_duo_chat/troubleshooting.md#error-a1003) and [A9999](../../user/gitlab_duo_chat/troubleshooting.md#error-a9999).
+  and make sure there are no errors. If there are, the two most common problems in development are [A1003](../../administration/gitlab_duo_self_hosted/troubleshooting.md#error-a1003) and [A9999](../../administration/gitlab_duo_self_hosted/troubleshooting.md#error-a9999).
 
   A9999 is a catchall error. The biggest offender is not having the ai gateway URL setup properly as described in [Install AI gateway](#install-ai-gateway). If not, make sure to check the tests are passing in the `gitlab-ai-gateway` repository with `make test` and that `gdk tail gitlab-ai-gateway` returns no error.
 

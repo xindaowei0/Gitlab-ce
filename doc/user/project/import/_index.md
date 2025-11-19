@@ -2,7 +2,7 @@
 stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrate to GitLab
+title: Import and migrate groups and projects
 description: Repository migration, third-party repositories, and user contribution mapping.
 ---
 
@@ -13,46 +13,54 @@ description: Repository migration, third-party repositories, and user contributi
 
 {{< /details >}}
 
+Bring your existing work into GitLab and preserve your contribution history.
+Consolidate projects from multiple platforms or transfer data between GitLab instances.
+
+GitLab offers different methods to:
+
+- Migrate GitLab groups and projects by using direct transfer.
+- Import projects from a variety of supported sources.
+
+## Migrate from GitLab to GitLab by using direct transfer
+
+The best way to copy GitLab groups and projects between GitLab instances, or in the same GitLab instance, is
+[by using direct transfer](../../group/import/_index.md).
+
+Another option is to move GitLab groups using [group transfer](../../group/manage.md#transfer-a-group).
+
+You can also copy GitLab projects by using a GitLab file export, which is a supported import source.
+
+## Supported import sources
+
 {{< history >}}
 
-- All importers defaulting to disabled for GitLab Self-Managed instances [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118970) in GitLab 16.0.
+- All importers default to disabled for GitLab Self-Managed instances. This change was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118970) in GitLab 16.0.
 
 {{< /history >}}
 
-Bring your existing work into GitLab. You can migrate to GitLab from:
+The import sources that are available to you by default depend on which GitLab you use:
 
-- Other GitLab instances or the same GitLab instance.
-- Third-party source code management platforms.
+- GitLab.com: all available import sources are [enabled by default](../../gitlab_com/_index.md#default-import-sources).
+- GitLab Self-Managed: no import sources are enabled by default and must be
+  [enabled](../../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources).
 
-| Migrate from                                                      | GitLab migration tool available? |
-|:------------------------------------------------------------------|:---------------------------------|
-| [Bitbucket Cloud](bitbucket.md)                                   | {{< icon name="check-circle-filled" >}} Yes |
-| [Bitbucket Server](bitbucket_server.md)                           | {{< icon name="check-circle-filled" >}} Yes |
-| [ClearCase](clearcase.md)                                         | {{< icon name="dash-circle" >}} No |
-| [CVS](cvs.md)                                                     | {{< icon name="dash-circle" >}} No |
-| [FogBugz](fogbugz.md)                                             | {{< icon name="check-circle-filled" >}} Yes |
-| [GitHub](github.md)                                               | {{< icon name="check-circle-filled" >}} Yes |
-| [GitLab (by using direct transfer)](../../group/import/_index.md) | {{< icon name="check-circle-filled" >}} Yes |
-| [GitLab (by using file export)](../settings/import_export.md)     | {{< icon name="check-circle-filled" >}} Yes |
-| [Gitea](gitea.md)                                                 | {{< icon name="check-circle-filled" >}} Yes |
-| Git repository through a [manifest file](manifest.md)             | {{< icon name="check-circle-filled" >}} Yes |
-| Git repository through a [repository URL](repo_by_url.md)         | {{< icon name="check-circle-filled" >}} Yes |
-| [Jira (issues only)](jira.md)                                     | {{< icon name="check-circle-filled" >}} Yes |
-| [Perforce Helix](perforce.md)                                     | {{< icon name="dash-circle" >}} No |
-| [Team Foundation Version Control (TFVC)](tfvc.md)                 | {{< icon name="dash-circle" >}} No |
+GitLab can import projects from these supported import sources.
+
+| Import source                                 | Description |
+|:----------------------------------------------|:------------|
+| [Bitbucket Cloud](bitbucket.md)               | Using [Bitbucket.org as an OmniAuth provider](../../../integration/bitbucket.md), import Bitbucket repositories. |
+| [Bitbucket Server](bitbucket_server.md)       | Import repositories from Bitbucket Server (also known as Stash). |
+| [FogBugz](fogbugz.md)                         | Import FogBugz projects. |
+| [Gitea](gitea.md)                             | Import Gitea projects. |
+| [GitHub](github.md)                           | Import from either GitHub.com or GitHub Enterprise. |
+| [GitLab export](../settings/import_export.md) | Migrate projects one by one by using a GitLab export file. |
+| [Manifest file](manifest.md)                  | Upload a manifest file. |
+| [Repository by URL](repo_by_url.md)           | Provide a Git repository URL to create a new project from. |
 
 After you start a migration, you should not make any changes to imported groups or projects
 on the source instance because these changes might not be copied to the destination instance.
 
-## Import repositories from Subversion
-
-GitLab cannot automatically migrate Subversion repositories to Git. Converting Subversion repositories to Git can be
-difficult, but several tools exist including:
-
-- [`git svn`](https://git-scm.com/book/en/v2/Git-and-Other-Systems-Migrating-to-Git), for very small and basic repositories.
-- [`reposurgeon`](http://www.catb.org/~esr/reposurgeon/repository-editing.html), for larger and more complex repositories.
-
-## Disable unused import sources
+### Disable unused import sources
 
 Only import projects from sources you trust. If you import a project from an untrusted source,
 an attacker could steal your sensitive data. For example, an imported project
@@ -65,6 +73,24 @@ GitLab Self-Managed administrators can reduce their attack surface by disabling 
 1. Expand **Import and export settings**.
 1. Scroll to **Import sources**.
 1. Clear checkboxes for importers that are not required.
+
+## Other import sources
+
+You can also read information on importing from these other import sources:
+
+- [ClearCase](clearcase.md)
+- [Concurrent Versions System (CVS)](cvs.md)
+- [Jira (issues only)](jira.md)
+- [Perforce Helix](perforce.md)
+- [Team Foundation Version Control (TFVC)](tfvc.md)
+
+### Import repositories from Subversion
+
+GitLab can not automatically migrate Subversion repositories to Git. Converting Subversion repositories to Git can be
+difficult, but several tools exist including:
+
+- [`git svn`](https://git-scm.com/book/en/v2/Git-and-Other-Systems-Migrating-to-Git), for very small and basic repositories.
+- [`reposurgeon`](http://www.catb.org/~esr/reposurgeon/repository-editing.html), for larger and more complex repositories.
 
 ## User contribution and membership mapping
 
@@ -86,7 +112,6 @@ GitLab Self-Managed administrators can reduce their attack surface by disabling 
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/508945) in GitLab 18.4 for direct transfer. Feature flag `bulk_import_importer_user_mapping` removed.
 - Reassigning contributions to service accounts, project bots, and group bots [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/573124) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `user_mapping_service_account_and_bots`. Enabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/512211) in GitLab 18.6 for Gitea. Feature flag `gitea_user_mapping` removed.
-- Reassigning contributions to a personal namespace owner when importing to a personal namespace [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/211626) in GitLab 18.6. Feature flag `user_mapping_to_personal_namespace_owner` removed.
 
 {{< /history >}}
 
@@ -149,8 +174,10 @@ This feature is meant to prevent accidental reassignment to users outside your o
 When you use a supported method to import projects to a
 [personal namespace](../../namespace/_index.md#types-of-namespaces),
 user contribution mapping is not supported.
-When you import to a personal namespace, all contributions are assigned to the
-personal namespace owner and they cannot be reassigned.
+When you import to a personal namespace and the `user_mapping_to_personal_namespace_owner` feature flag
+is enabled, all contributions are assigned to the personal namespace owner and they cannot be reassigned.
+When the `user_mapping_to_personal_namespace_owner` feature flag is disabled, all contributions are
+assigned to a single non-functional user called `Import User` and they cannot be reassigned.
 
 {{< /alert >}}
 
@@ -187,7 +214,10 @@ A placeholder user is created for each user on the source instance, except in th
 - You have exceeded your [placeholder user limit](#placeholder-user-limits). Contributions from any new users after exceeding your limit are
   mapped to a single non-functional user called `Import User`.
 - You're importing to a [personal namespace](../../namespace/_index.md#types-of-namespaces)
+  and the `user_mapping_to_personal_namespace_owner` feature flag is enabled.
   Contributions are assigned to the personal namespace owner.
+  When the `user_mapping_to_personal_namespace_owner` is disabled,
+  contributions are assigned to a single non-functional user called `Import User`.
 
 #### Placeholder user attributes
 
@@ -254,7 +284,7 @@ To filter for placeholder users created during imports for an entire instance:
 
 #### Creating placeholder users
 
-Placeholder users are created per import source and per top-level group:
+Placeholder users are created per [import source](#supported-import-sources) and per top-level group:
 
 - If you import the same project twice to the same top-level group on the destination instance, the second import uses
   the same placeholder users as the first import.

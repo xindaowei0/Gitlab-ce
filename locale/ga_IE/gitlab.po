@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: ga-IE\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-11-13 11:01\n"
+"PO-Revision-Date: 2025-10-28 11:02\n"
 
 msgid " %{start} to %{end}"
 msgstr " %{start} go %{end}"
@@ -420,6 +420,22 @@ msgstr[2] "%d comhaid"
 msgstr[3] "%d comhaid"
 msgstr[4] "%d comhaid"
 
+msgid "%d file addition"
+msgid_plural "%d file additions"
+msgstr[0] "%d comhad breise"
+msgstr[1] "%d comhaid breise"
+msgstr[2] "%d comhaid breise"
+msgstr[3] "%d comhaid breise"
+msgstr[4] "%d comhaid breise"
+
+msgid "%d file deletion"
+msgid_plural "%d file deletions"
+msgstr[0] "%d comhad a scriosadh"
+msgstr[1] "%d comhad a scriosadh"
+msgstr[2] "%d comhad a scriosadh"
+msgstr[3] "%d comhad a scriosadh"
+msgstr[4] "%d comhad a scriosadh"
+
 msgid "%d finding must be resolved"
 msgid_plural "%d findings must be resolved"
 msgstr[0] "%d teachtán caithfidh a réiteach"
@@ -435,6 +451,14 @@ msgstr[1] "%d torthaí"
 msgstr[2] "%d torthaí"
 msgstr[3] "%d torthaí"
 msgstr[4] "%d torthaí"
+
+msgid "%d fork"
+msgid_plural "%d forks"
+msgstr[0] "%d forc"
+msgstr[1] "%d forcanna"
+msgstr[2] "%d forcanna"
+msgstr[3] "%d forcanna"
+msgstr[4] "%d forcanna"
 
 msgid "%d group"
 msgid_plural "%d groups"
@@ -555,6 +579,14 @@ msgstr[1] "%d iarratais chumaisc nach bhfuil rochtain agat air."
 msgstr[2] "%d iarratais chumaisc nach bhfuil rochtain agat air."
 msgstr[3] "%d iarratais chumaisc nach bhfuil rochtain agat air."
 msgstr[4] "%d iarratais chumaisc nach bhfuil rochtain agat air."
+
+msgid "%d merge requests"
+msgid_plural "%d merge requests"
+msgstr[0] "%d iarratais chumaisc"
+msgstr[1] "%d iarratais chumaisc"
+msgstr[2] "%d iarratais chumaisc"
+msgstr[3] "%d iarratais chumaisc"
+msgstr[4] "%d iarratais chumaisc"
 
 msgid "%d milestone"
 msgid_plural "%d milestones"
@@ -723,6 +755,14 @@ msgstr[1] "%d céimeanna"
 msgstr[2] "%d céimeanna"
 msgstr[3] "%d céimeanna"
 msgstr[4] "%d céimeanna"
+
+msgid "%d star"
+msgid_plural "%d stars"
+msgstr[0] "%d réalta"
+msgstr[1] "%d réaltaí"
+msgstr[2] "%d réaltaí"
+msgstr[3] "%d réaltaí"
+msgstr[4] "%d réaltaí"
 
 msgid "%d subgroup"
 msgid_plural "%d subgroups"
@@ -1081,14 +1121,6 @@ msgstr[4] "%{count} comhaid"
 msgid "%{count} files touched"
 msgstr "%{count} comhaid i dteagmháil"
 
-msgid "%{count} fork"
-msgid_plural "%{count} forks"
-msgstr[0] "%{count} forc"
-msgstr[1] "%{count} forcanna"
-msgstr[2] "%{count} forcanna"
-msgstr[3] "%{count} forcanna"
-msgstr[4] "%{count} forcanna"
-
 msgid "%{count} group"
 msgid_plural "%{count} groups"
 msgstr[0] "%{count} grúpa"
@@ -1174,14 +1206,6 @@ msgstr "%{count} eisiúintí"
 
 msgid "%{count} selected"
 msgstr "%{count} roghnaithe"
-
-msgid "%{count} star"
-msgid_plural "%{count} stars"
-msgstr[0] "%{count} réalta"
-msgstr[1] "%{count} réaltaí"
-msgstr[2] "%{count} réaltaí"
-msgstr[3] "%{count} réaltaí"
-msgstr[4] "%{count} réaltaí"
 
 msgid "%{count} subgroup"
 msgid_plural "%{count} subgroups"
@@ -1282,6 +1306,9 @@ msgstr "%{edit_in_new_fork_notice} Déan iarracht comhad a uaslódáil arís."
 msgid "%{emailPrefix}@company.com"
 msgstr "%{emailPrefix}@company.com"
 
+msgid "%{errorMessage}, defaulting to 365 days."
+msgstr "%{errorMessage}, ag réamhshocrú go 365 lá."
+
 msgid "%{extra} more downstream pipelines"
 msgstr "%{extra} píblínte le sruth eile"
 
@@ -1294,8 +1321,8 @@ msgstr "%{feedbackStart}Fág aiseolas%{feedbackEnd} | %{docStart}Doiciméadú%{d
 msgid "%{filePath} deleted"
 msgstr "%{filePath} scriosta"
 
-msgid "%{filesChanged}, %{lineAdditions}, %{lineDeletions}"
-msgstr "%{filesChanged}, %{lineAdditions}, %{lineDeletions}"
+msgid "%{filesChanged}, %{fileAdditions}, %{fileDeletions}"
+msgstr "%{filesChanged}, %{fileAdditions}, %{fileDeletions}"
 
 msgid "%{firstLabel} +%{labelCount} more"
 msgstr "%{firstLabel} + %{labelCount} níos mó"
@@ -1525,9 +1552,6 @@ msgstr "%{listToShow}, agus %{awardsListLength} níos mó"
 
 msgid "%{list} list help popover"
 msgstr "%{list} liosta aníos cabhrach"
-
-msgid "%{loadedProjects} of %{totalProjectsCount} %{projects} loaded"
-msgstr "%{loadedProjects} de %{totalProjectsCount} %{projects} luchtaithe"
 
 msgid "%{locker} has a lock on \"%{path}\". %{additionalPhrase}"
 msgstr "%{locker}tá glas ar \"%{path}\". %{additionalPhrase}"
@@ -1885,14 +1909,6 @@ msgstr[4] "%{strongStart}%{count}%{strongEnd} tiomáintí"
 
 msgid "%{strongStart}%{firstSelected}%{strongEnd} +%{length} more"
 msgstr "%{strongStart}%{firstSelected}%{strongEnd} +%{length} níos mó"
-
-msgid "%{strongStart}%{selectedCount}%{strongEnd} item selected"
-msgid_plural "%{strongStart}%{selectedCount}%{strongEnd} items selected"
-msgstr[0] "%{strongStart}%{selectedCount}%{strongEnd} mír roghnaithe"
-msgstr[1] "%{strongStart}%{selectedCount}%{strongEnd} míreanna roghnaithe"
-msgstr[2] "%{strongStart}%{selectedCount}%{strongEnd} míreanna roghnaithe"
-msgstr[3] "%{strongStart}%{selectedCount}%{strongEnd} míreanna roghnaithe"
-msgstr[4] "%{strongStart}%{selectedCount}%{strongEnd} míreanna roghnaithe"
 
 msgid "%{strongStart}Merge reports (%{reportsCount}):%{strongEnd} %{summaryText}"
 msgstr "%{strongStart}Cumaisc tuairiscí (%{reportsCount}): %{strongEnd} %{summaryText}"
@@ -2796,9 +2812,6 @@ msgstr "Rialú bainistíochta, oibríochta nó teicniúil (is é sin, cosaint n�
 msgid "A maximum of %{limit} projects can be searched for at one time."
 msgstr "Is féidir tionscadail %{limit} ar a mhéad a chuardach ag aon am amháin."
 
-msgid "A maximum of one active RecoveryKey can exist at a time"
-msgstr "Ní féidir ach Eochair Aisghabhála gníomhach amháin a bheith ann ag an am céanna."
-
 msgid "A new Auto DevOps pipeline has been created, go to the Pipelines page for details"
 msgstr "Cruthaíodh píblíne nua Auto DevOps, téigh go dtí an leathanach Píblíní le haghaidh sonraí"
 
@@ -3000,6 +3013,12 @@ msgstr "Gníomhaire nuashonraithe"
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr "Cuirfear pras córas do ghníomhaire i bhfeidhm ar an ionchur comhrá."
 
+msgid "AICatalog| Agent"
+msgstr "Gníomhaire"
+
+msgid "AICatalog| Draft node"
+msgstr "Nód dréachta"
+
 msgid "AICatalog|A private %{itemType}:"
 msgstr "%{itemType} príobháideach:"
 
@@ -3014,9 +3033,6 @@ msgstr "Ní féidir sreabhadh poiblí a dhéanamh príobháideach ach amháin mu
 
 msgid "AICatalog|AI Catalog"
 msgstr "Catalóg AI"
-
-msgid "AICatalog|Add flow triggers"
-msgstr "Cuir spreagthóirí sreafa leis"
 
 msgid "AICatalog|Agent configuration"
 msgstr "Cumraíocht gníomhaire"
@@ -3045,6 +3061,12 @@ msgstr "Gníomhaire nuashonraithe."
 msgid "AICatalog|Agents"
 msgstr "Gníomhairí"
 
+msgid "AICatalog|Allows %{itemType} to be enabled in projects."
+msgstr "Ceadaíonn sé %{itemType} a chumasú i dtionscadail."
+
+msgid "AICatalog|Always use latest version"
+msgstr "Bain úsáid as an leagan is déanaí i gcónaí"
+
 msgid "AICatalog|Anyone can see your prompts and settings. Don't include sensitive data or reference internal systems."
 msgstr "Is féidir le duine ar bith do leideanna agus do shocruithe a fheiceáil. Ná cuir sonraí íogaire san áireamh agus ná déan tagairt do chórais inmheánacha."
 
@@ -3066,8 +3088,8 @@ msgstr "An bhfuil tú cinnte gur mian leat an gníomhaire %{name} a bhaint?"
 msgid "AICatalog|Are you sure you want to remove flow %{name}?"
 msgstr "An bhfuil tú cinnte gur mian leat sreabhadh %{name} a bhaint?"
 
-msgid "AICatalog|Are you sure you want to remove flow %{name}? The flow will also be removed from any projects in this group."
-msgstr "An bhfuil tú cinnte gur mian leat sreabhadh %{name} a bhaint? Bainfear an sreabhadh as aon tionscadal sa ghrúpa seo freisin."
+msgid "AICatalog|Ask a question or describe something you want the agent to do."
+msgstr "Cuir ceist nó déan cur síos ar rud éigin is mian leat go ndéanfadh an gníomhaire."
 
 msgid "AICatalog|Available tools"
 msgstr "Uirlisí atá ar fáil"
@@ -3090,17 +3112,11 @@ msgstr "Ní féidir é a chur ar fáil don phobal má tá sé cumasaithe i dtion
 msgid "AICatalog|Can't be shared, even within your organization."
 msgstr "Ní féidir é a roinnt, fiú laistigh de d'eagraíocht."
 
-msgid "AICatalog|Choose what events in this project trigger the flow. You can change this later."
-msgstr "Roghnaigh cé na himeachtaí sa tionscadal seo a spreagann an sreabhadh. Is féidir leat é seo a athrú níos déanaí."
-
 msgid "AICatalog|Choose who can view and interact with this agent."
 msgstr "Roghnaigh cé a fhéadfaidh an gníomhaire seo a fheiceáil agus idirghníomhú leis."
 
 msgid "AICatalog|Choose who can view and interact with this flow."
 msgstr "Roghnaigh cé a fhéadfaidh an sreabhadh seo a fheiceáil agus idirghníomhú leis."
-
-msgid "AICatalog|Clear editor"
-msgstr "Glan an eagarthóir"
 
 msgid "AICatalog|Community contributions."
 msgstr "Ranníocaíochtaí pobail."
@@ -3114,8 +3130,11 @@ msgstr "Tá cumraíocht ag teastáil."
 msgid "AICatalog|Connect an agent to automate complex tasks"
 msgstr "Ceangail gníomhaire chun tascanna casta a uathoibriú"
 
-msgid "AICatalog|Copy configuration"
-msgstr "Cóipeáil chumraíocht"
+msgid "AICatalog|Copy YAML configuration"
+msgstr "Cóipeáil cumraíocht YAML"
+
+msgid "AICatalog|Copy instructions"
+msgstr "Cóipeáil treoracha"
 
 msgid "AICatalog|Copy of"
 msgstr "Cóip de"
@@ -3147,6 +3166,9 @@ msgstr "Níorbh fhéidir an gníomhaire a nuashonrú. Déan iarracht eile."
 msgid "AICatalog|Could not update flow. Try again."
 msgstr "Níorbh fhéidir an sreabhadh a nuashonrú. Déan iarracht eile."
 
+msgid "AICatalog|Create a session that uses this agent."
+msgstr "Cruthaigh seisiún a úsáideann an gníomhaire seo."
+
 msgid "AICatalog|Create agent"
 msgstr "Cruthaigh gníomhaire"
 
@@ -3164,6 +3186,9 @@ msgstr "Scrios gníomhaire"
 
 msgid "AICatalog|Delete flow"
 msgstr "Scrios sreabhadh"
+
+msgid "AICatalog|Delete node"
+msgstr "Scrios nód"
 
 msgid "AICatalog|Description"
 msgstr "Cur síos"
@@ -3189,6 +3214,9 @@ msgstr "Déan an gníomhaire seo a dhúbailt leis na socruithe agus na cumraíoc
 msgid "AICatalog|Duplicate this flow with all its settings and configuration."
 msgstr "Déan an sreabhadh seo a dhúbailt leis na socruithe agus na cumraíochtaí go léir atá ann."
 
+msgid "AICatalog|Edit"
+msgstr "Cuir in Eagar"
+
 msgid "AICatalog|Edit agent"
 msgstr "Gníomhaire a chur in eagar"
 
@@ -3198,14 +3226,14 @@ msgstr "Cuir sreabhadh in eagar"
 msgid "AICatalog|Enable %{itemType} in a %{targetType}"
 msgstr "Cumasaigh %{itemType} i %{targetType}"
 
-msgid "AICatalog|Enable flow from group"
-msgstr "Cumasaigh sreabhadh ón ngrúpa"
-
-msgid "AICatalog|Enable in group"
-msgstr "Cumasaigh sa ghrúpa"
+msgid "AICatalog|Enable in"
+msgstr "Cumasaigh i"
 
 msgid "AICatalog|Enable in project"
 msgstr "Cumasaigh sa tionscadal"
+
+msgid "AICatalog|Enable in project or group"
+msgstr "Cumasaigh i dtionscadal nó i ngrúpa"
 
 msgid "AICatalog|Explore AI Catalog agents"
 msgstr "Iniúchadh a dhéanamh ar ghníomhairí Catalog AI"
@@ -3219,9 +3247,6 @@ msgstr "Theip ar an ngníomhaire a scriosadh. %{error}"
 msgid "AICatalog|Failed to delete flow. %{error}"
 msgstr "Theip ar an sreabhadh a scriosadh. %{error}"
 
-msgid "AICatalog|Failed to load group flows"
-msgstr "Theip ar shreabhadh grúpa a lódáil"
-
 msgid "AICatalog|Failed to remove agent. %{error}"
 msgstr "Theip ar an ngníomhaire a bhaint. %{error}"
 
@@ -3230,9 +3255,6 @@ msgstr "Theip ar an sreabhadh a bhaint. %{error}"
 
 msgid "AICatalog|Flow"
 msgstr "Sreabhadh"
-
-msgid "AICatalog|Flow ID: %{id}"
-msgstr "Aitheantas Sreabhadh: %{id}"
 
 msgid "AICatalog|Flow configuration"
 msgstr "Cumraíocht sreafa"
@@ -3249,14 +3271,17 @@ msgstr "Níl sreabhadh ann"
 msgid "AICatalog|Flow enabled in %{name}."
 msgstr "Sreabhadh cumasaithe i %{name}."
 
-msgid "AICatalog|Flow is required."
-msgstr "Tá sreabhadh ag teastáil."
+msgid "AICatalog|Flow node"
+msgstr "Nód sreafa"
+
+msgid "AICatalog|Flow nodes"
+msgstr "Nóid sreafa"
 
 msgid "AICatalog|Flow not found."
 msgstr "Sreabhadh gan aimsiú."
 
-msgid "AICatalog|Flow removed from this %{namespaceType}."
-msgstr "Baineadh an sreabhadh ón %{namespaceType} seo."
+msgid "AICatalog|Flow removed successfully from this project."
+msgstr "Baineadh an sreabhadh go rathúil ón tionscadal seo."
 
 msgid "AICatalog|Flow updated."
 msgstr "Sreabhadh nuashonraithe."
@@ -3276,8 +3301,14 @@ msgstr "Tá grúpa ag teastáil."
 msgid "AICatalog|Input cannot exceed %{value} characters. Please shorten your input."
 msgstr "Ní féidir níos mó ná %{value} carachtar a bheith san ionchur. Giorraigh d’ionchur le do thoil."
 
-msgid "AICatalog|Is visible only to users with at least the Developer role for this project, and to users with the Owner role for the top-level group."
-msgstr "Ní fheictear é ach d’úsáideoirí a bhfuil ról Forbróra acu ar a laghad don tionscadal seo, agus d’úsáideoirí a bhfuil ról Úinéara acu don ghrúpa barrleibhéil."
+msgid "AICatalog|Instructions"
+msgstr "Treoracha"
+
+msgid "AICatalog|Instructions required."
+msgstr "Treoracha ag teastáil."
+
+msgid "AICatalog|Is visible only to users with at least the Developer role in this project."
+msgstr "Ní féidir é a fheiceáil ach ag úsáideoirí a bhfuil ról Forbróra acu sa tionscadal seo ar a laghad."
 
 msgid "AICatalog|Is visible to all users."
 msgstr "Le feiceáil ag gach úsáideoir."
@@ -3297,29 +3328,44 @@ msgstr "Ainmnigh do ghníomhaire."
 msgid "AICatalog|Name your flow."
 msgstr "Ainmnigh do shreabhadh."
 
+msgid "AICatalog|New"
+msgstr "Nua"
+
 msgid "AICatalog|New agent"
 msgstr "Gníomhaire nua"
 
 msgid "AICatalog|New flow"
 msgstr "Sreabhadh nua"
 
-msgid "AICatalog|Only flows enabled in your top-level group are shown."
-msgstr "Ní thaispeántar ach na sreafaí atá cumasaithe i do ghrúpa barrleibhéil."
+msgid "AICatalog|Nodes run sequentially."
+msgstr "Ritheann nóid go seicheamhach."
+
+msgid "AICatalog|Only members of this project can view this agent. This agent can't be shared with other projects."
+msgstr "Ní féidir ach le baill den tionscadal seo an gníomhaire seo a fheiceáil. Ní féidir an gníomhaire seo a roinnt le tionscadail eile."
+
+msgid "AICatalog|Only members of this project can view this flow. This flow can't be shared with other projects."
+msgstr "Ní féidir ach le baill den tionscadal seo an sreabhadh seo a fheiceáil. Ní féidir an sreabhadh seo a roinnt le tionscadail eile."
+
+msgid "AICatalog|Only public agents can be used in public flows."
+msgstr "Ní féidir ach gníomhairí poiblí a úsáid i sreafaí poiblí."
 
 msgid "AICatalog|Open source projects."
 msgstr "Tionscadail foinse oscailte."
 
+msgid "AICatalog|Please consider my background in... When explaining concepts, use... My preferred format for responses is... Always include..."
+msgstr "Cuir mo chúlra i gcuimhne duit... Agus coincheapa á míniú agat, bain úsáid as... Is é an fhormáid is fearr liom le haghaidh freagraí ná... Cuir san áireamh i gcónaí..."
+
 msgid "AICatalog|Private %{itemTypePlural} are best for:"
 msgstr "Is fearr %{itemTypePlural} príobháideacha a úsáid le haghaidh:"
+
+msgid "AICatalog|Project"
+msgstr "Tionscadal"
 
 msgid "AICatalog|Project is required."
 msgstr "Tá tionscadal ag teastáil."
 
-msgid "AICatalog|Project members can use this agent. You must have at least the Maintainer role to add an agent to a project."
-msgstr "Is féidir le baill tionscadail an gníomhaire seo a úsáid. Ní mór duit ról an Chothabhálaí a bheith agat ar a laghad chun gníomhaire a chur le tionscadal."
-
-msgid "AICatalog|Project members can use this flow. You must have at least the Maintainer role to add a flow to a project."
-msgstr "Is féidir le baill tionscadail an sreabhadh seo a úsáid. Ní mór ról an Chothabhálaí a bheith agat ar a laghad chun sreabhadh a chur le tionscadal."
+msgid "AICatalog|Project members will be able to run this %{itemType}."
+msgstr "Beidh baill tionscadail in ann an %{itemType} seo a rith."
 
 msgid "AICatalog|Project-specific automation."
 msgstr "Uathoibriú tionscadal-shonrach."
@@ -3336,8 +3382,8 @@ msgstr "Is fearr %{itemTypePlural} poiblí a úsáid le haghaidh:"
 msgid "AICatalog|Remove agent from this project"
 msgstr "Bain gníomhaire den tionscadal seo"
 
-msgid "AICatalog|Remove flow from this %{namespaceType}"
-msgstr "Bain sreabhadh ón %{namespaceType} seo"
+msgid "AICatalog|Remove flow from this project"
+msgstr "Bain sreabhadh ón tionscadal seo"
 
 msgid "AICatalog|Save changes"
 msgstr "Sábháil athruithe"
@@ -3345,14 +3391,14 @@ msgstr "Sábháil athruithe"
 msgid "AICatalog|Search and select tools for this agent."
 msgstr "Cuardaigh agus roghnaigh uirlisí don ghníomhaire seo."
 
-msgid "AICatalog|Select a flow"
-msgstr "Roghnaigh sreabhadh"
-
 msgid "AICatalog|Select a project for your AI agent to be associated with."
 msgstr "Roghnaigh tionscadal a mbeidh do ghníomhaire AI bainteach leis."
 
 msgid "AICatalog|Select a project for your AI flow to be associated with."
 msgstr "Roghnaigh tionscadal le go mbeidh do shreabhadh AI bainteach leis."
+
+msgid "AICatalog|Select agent"
+msgstr "Roghnaigh gníomhaire"
 
 msgid "AICatalog|Select the type of your flow."
 msgstr "Roghnaigh cineál do shreafa."
@@ -3369,32 +3415,41 @@ msgstr "Acmhainní comhroinnte."
 msgid "AICatalog|Source project"
 msgstr "Tionscadal foinse"
 
+msgid "AICatalog|Steps"
+msgstr "Céimeanna"
+
 msgid "AICatalog|System prompt"
 msgstr "Pras Córas"
 
 msgid "AICatalog|System prompt is required."
 msgstr "Tá leid chórais ag teastáil."
 
+msgid "AICatalog|Test"
+msgstr "Tástáil"
+
+msgid "AICatalog|Test run agent"
+msgstr "Gníomhaire tástála"
+
+msgid "AICatalog|Test run executed successfully, see %{linkStart}Session %{workflowId}%{linkEnd}."
+msgstr "Rinneadh an tástáil go rathúil, féach %{linkStart}Seisiún %{workflowId}%{linkEnd}."
+
 msgid "AICatalog|The item consumer must belong to only one organization, group, or project"
 msgstr "Ní mór don tomhaltóir earra a bheith i seilbh eagraíochta, grúpa nó tionscadail amháin"
+
+msgid "AICatalog|The test run failed. %{error}"
+msgstr "Theip ar an rith tástála. %{error}"
 
 msgid "AICatalog|Third-party flow"
 msgstr "Sreabhadh tríú páirtí"
 
-msgid "AICatalog|This %{itemType} is private and can only be enabled in the project it was created in or its top-level group. Duplicate the agent to use the same configuration in other projects."
-msgstr "Tá an %{itemType} seo príobháideach agus ní féidir é a chumasú ach sa tionscadal inar cruthaíodh é nó ina ghrúpa barrleibhéil. Déan an gníomhaire a dhúbailt chun an chumraíocht chéanna a úsáid i dtionscadail eile."
+msgid "AICatalog|This %{itemType} is private and can only be enabled in the project it was created in. Duplicate the agent to use the same configuration in other projects."
+msgstr "Tá an %{itemType} seo príobháideach agus ní féidir é a chumasú ach sa tionscadal inar cruthaíodh é. Déan an gníomhaire a dhúbailt chun an chumraíocht chéanna a úsáid i dtionscadail eile."
 
 msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: injectGatewayToken, image, commands"
 msgstr "Cinneann an comhad cumraíochta YAML seo na leideanna, na huirlisí agus na cumais atá ag do shreabhadh. Airíonna riachtanacha: injectGatewayToken, íomhá, orduithe"
 
-msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: version, environment, components, routers, flow, prompts."
-msgstr "Cinneann an comhad cumraíochta YAML seo na leideanna, na huirlisí agus na cumais atá ag do shreabhadh. Airíonna riachtanacha: leagan, timpeallacht, comhpháirteanna, ródairí, sreabhadh, leideanna."
-
 msgid "AICatalog|This agent can be made private if it is not used."
 msgstr "Is féidir an gníomhaire seo a dhéanamh príobháideach mura n-úsáidtear é."
-
-msgid "AICatalog|This agent can be viewed only by members of this project, or by users with the Owner role for the top-level group. This agent can't be shared with other projects."
-msgstr "Ní féidir ach le baill den tionscadal seo, nó le húsáideoirí a bhfuil ról Úinéara acu don ghrúpa barrleibhéil, an gníomhaire seo a fheiceáil. Ní féidir an gníomhaire seo a roinnt le tionscadail eile."
 
 msgid "AICatalog|This agent specializes in... It can help you with... Best suited for..."
 msgstr "Speisialtóireacht an ghníomhaire seo i... Is féidir leis cabhrú leat le... Is fearr a oireann do..."
@@ -3402,23 +3457,14 @@ msgstr "Speisialtóireacht an ghníomhaire seo i... Is féidir leis cabhrú leat
 msgid "AICatalog|This flow can be made private if it is not used."
 msgstr "Is féidir an sreabhadh seo a dhéanamh príobháideach mura bhfuil sé in úsáid."
 
-msgid "AICatalog|This flow can be viewed only by members of this project, or by users with the Owner role for the top-level group. This flow can't be shared with other projects."
-msgstr "Ní féidir ach le baill den tionscadal seo, nó le húsáideoirí a bhfuil ról Úinéara acu don ghrúpa barrleibhéil, an sreabhadh seo a fheiceáil. Ní féidir an sreabhadh seo a roinnt le tionscadail eile."
-
 msgid "AICatalog|This flow specializes in... It can help you with... Best suited for..."
 msgstr "Speisialtóireacht sa sreabhadh seo i... Is féidir leis cabhrú leat le... Is fearr a oireann do..."
 
 msgid "AICatalog|Tools"
 msgstr "Uirlisí"
 
-msgid "AICatalog|Trigger this flow when the service account user is assigned as a reviewer to a merge request."
-msgstr "Cuir an sreabhadh seo i ngníomh nuair a shanntar úsáideoir an chuntais seirbhíse mar athbhreithneoir ar iarratas cumaisc."
-
-msgid "AICatalog|Trigger this flow when the service account user is assigned to issue or merge request."
-msgstr "Cuir an sreabhadh seo i ngníomh nuair a shanntar úsáideoir an chuntais seirbhíse chun iarratas a eisiúint nó a chumasc."
-
-msgid "AICatalog|Trigger this flow when the service account user is mentioned in an issue or merge request."
-msgstr "Cuir an sreabhadh seo i ngníomh nuair a luaitear úsáideoir an chuntais seirbhíse in iarratas ar shaincheist nó ar chumasc."
+msgid "AICatalog|Use agents in flows and with GitLab Duo Chat."
+msgstr "Bain úsáid as gníomhairí i sreafaí agus le GitLab Duo Chat."
 
 msgid "AICatalog|Use agents in your project."
 msgstr "Bain úsáid as gníomhairí i do thionscadal."
@@ -3429,8 +3475,11 @@ msgstr "Bain úsáid as gníomhairí chun tascanna a uathoibriú agus ceisteanna
 msgid "AICatalog|Use agents with GitLab Duo Chat to complete tasks and answer complex questions."
 msgstr "Bain úsáid as gníomhairí le GitLab Duo Chat chun tascanna a chur i gcrích agus ceisteanna casta a fhreagairt."
 
-msgid "AICatalog|Use flows in your %{namespaceType}."
-msgstr "Bain úsáid as sreabha i do %{namespaceType}."
+msgid "AICatalog|Use flows in your project."
+msgstr "Bain úsáid as sreafaí i do thionscadal."
+
+msgid "AICatalog|Version"
+msgstr "Leagan"
 
 msgid "AICatalog|Visibility"
 msgstr "Infheictheacht"
@@ -3444,23 +3493,11 @@ msgstr "Ag obair le sonraí íogaire."
 msgid "AICatalog|You are an expert in [domain]. Your communication style is [style]. When helping users, you should always... Your key strengths include... You approach problems by..."
 msgstr "Is saineolaí thú i [réimse]. Is é [stíl] do stíl chumarsáide. Agus tú ag cabhrú le húsáideoirí, ba chóir duit i gcónaí... I measc do phríomhláidreachtaí tá... Tugann tú aghaidh ar fhadhbanna trí..."
 
-msgid "AICatalog|You must have the Owner role to add a flow to a group. Only top-level groups are shown."
-msgstr "Ní mór ról Úinéara a bheith agat chun sreabhadh a chur le grúpa. Ní thaispeántar ach grúpaí barrleibhéil."
-
-msgid "AICatalog|You must have the Owner role to add an agent to a group. Only top-level groups are shown."
-msgstr "Ní mór ról Úinéara a bheith agat chun gníomhaire a chur le grúpa. Ní thaispeántar ach grúpaí barrleibhéil."
-
 msgid "AICatalog|agent"
 msgstr "gníomhaire"
 
 msgid "AICatalog|agents"
 msgstr "gníomhairí"
-
-msgid "AICatalog|can be set only for project consumers"
-msgstr "ní féidir é a shocrú ach do thomhaltóirí tionscadail"
-
-msgid "AICatalog|can be set only for top-level group consumers"
-msgstr "ní féidir é a shocrú ach amháin do thomhaltóirí grúpa barrleibhéil"
 
 msgid "AICatalog|cannot be changed as it has been released"
 msgstr "ní féidir é a athrú mar tá sé scaoilte amach"
@@ -3482,15 +3519,6 @@ msgstr "sreabha"
 
 msgid "AICatalog|is private to another project"
 msgstr "atá príobháideach do thionscadal eile"
-
-msgid "AICatalog|must be a service account"
-msgstr "ní mór cuntas seirbhíse a bheith ann"
-
-msgid "AICatalog|must be provisioned by the group"
-msgstr "ní mór don ghrúpa é a sholáthar"
-
-msgid "AICatalog|must belong to this project's top-level group"
-msgstr "ní mór dóibh a bheith i measc ghrúpa barrleibhéil an tionscadail seo"
 
 msgid "AICatalog|must have at least one node"
 msgstr "ní mór nód amháin ar a laghad a bheith ann"
@@ -3536,12 +3564,6 @@ msgstr "Cumasaigh Athbhreithniú Auto"
 
 msgid "AI|Explain or Resolve with AI"
 msgstr "Mínigh nó Réiteach le AI"
-
-msgid "AI|Explain this code."
-msgstr "Mínigh an cód seo."
-
-msgid "AI|Explain this vulnerability and provide insights about potential solutions."
-msgstr "Mínigh an leochaileacht seo agus tabhair léargais ar réitigh fhéideartha."
 
 msgid "AI|Explain with AI"
 msgstr "Mínigh le AI"
@@ -3618,9 +3640,6 @@ msgstr "Freagraí a ghineann AI"
 msgid "AI|Something went wrong. Please try again later"
 msgstr "Chuaigh rud éigin mícheart. Déan iarracht arís níos déanaí"
 
-msgid "AI|Summarize the comments on this issue."
-msgstr "Achoimrigh na tuairimí ar an gceist seo."
-
 msgid "AI|Thank you for your feedback."
 msgstr "Go raibh maith agat as do chuid aiseolas."
 
@@ -3635,9 +3654,6 @@ msgstr "Cuirfear an tuairisc atá ann cheana in ionad nuair a chuireann tú iste
 
 msgid "AI|To help improve the quality of the content, send your feedback to GitLab team members."
 msgstr "Chun cabhrú le cáilíocht an ábhair a fheabhsú, seol d'aiseolas chuig baill foirne GitLab."
-
-msgid "AI|Troubleshoot this broken pipeline."
-msgstr "Fabhtcheartú an phíblíne briste seo."
 
 msgid "AI|Use GitLab Duo to generate a merge request with a suggested solution."
 msgstr "Úsáid GitLab Duo chun iarratas a chumasc a ghiniúint le réiteach a mholtar."
@@ -3785,9 +3801,6 @@ msgstr "fillteán/sampla_fuzz.har"
 
 msgid "APIFuzzing|folder/openapi.json"
 msgstr "fillteán/openapi.json"
-
-msgid "ATTENTION: %{name} flagged"
-msgstr "AIRD: %{name} brataithe"
 
 msgid "AWS"
 msgstr "AWS"
@@ -4209,9 +4222,6 @@ msgstr "An bhfuil tú cinnte? Stopfaidh aon cheist seoltaí ríomhphoist atá in
 msgid "AccessTokens|At least one scope is required."
 msgstr "Teastaíonn raon feidhme amháin ar a laghad."
 
-msgid "AccessTokens|Broad-access token"
-msgstr "Comhartha rochtana leathan"
-
 msgid "AccessTokens|Copy feed token"
 msgstr "Cóipeáil comhartha beatha"
 
@@ -4239,9 +4249,6 @@ msgstr "Cur síos"
 msgid "AccessTokens|Description is too long (maximum is 255 characters)."
 msgstr "Tá an cur síos rófhada (255 carachtar ar a mhéad)."
 
-msgid "AccessTokens|Details for '%{name}'"
-msgstr "Sonraí le haghaidh '%{name}'"
-
 msgid "AccessTokens|Disable access tokens"
 msgstr "Díchumasaigh comharthaí rochtana"
 
@@ -4265,9 +4272,6 @@ msgstr "Comharthaí imithe in éag"
 
 msgid "AccessTokens|Expires"
 msgstr "In éag"
-
-msgid "AccessTokens|Expires: %{date}"
-msgstr "Éagaíonn: %{date}"
 
 msgid "AccessTokens|Expiring"
 msgstr "Ag dul in éag"
@@ -4299,9 +4303,6 @@ msgstr "Liosta scagaire"
 msgid "AccessTokens|Fine-grained personal access tokens give you granular control over the specific resources and actions available to the token."
 msgstr "Le comharthaí rochtana pearsanta mionsonraithe, tugann siad smacht mionsonraithe duit ar na hacmhainní agus na gníomhartha sonracha atá ar fáil don chomhartha."
 
-msgid "AccessTokens|Fine-grained token"
-msgstr "Comhartha mínmhín"
-
 msgid "AccessTokens|For example, the application using the token or the purpose of the token."
 msgstr "Mar shampla, an feidhmchlár ag baint úsáide as an comhartha nó cuspóir an chomhartha."
 
@@ -4317,14 +4318,8 @@ msgstr "Éilíonn sé dáta éaga ar chomharthaí pearsanta, grúpa, tionscadail
 msgid "AccessTokens|Generate fine-grained token"
 msgstr "Gin comhartha mínmhionsonraithe"
 
-msgid "AccessTokens|Generate token"
-msgstr "Gin comhartha"
-
 msgid "AccessTokens|How do I use DPoP?"
 msgstr "Conas a úsáidim DPoP?"
-
-msgid "AccessTokens|IP Usage"
-msgstr "Úsáid IP"
 
 msgid "AccessTokens|IP: %{ips}"
 msgid_plural "AccessTokens|IPs: %{ips}"
@@ -4355,23 +4350,11 @@ msgstr "Coinnigh an comhartha seo faoi rún. Is féidir le duine ar bith a bhfui
 msgid "AccessTokens|Keep this token secret. Anyone who has it can read activity and issue RSS feeds or your calendar feed as if they were you. If that happens, %{linkStart}reset this token%{linkEnd}."
 msgstr "Coinnigh an comhartha seo faoi rún. Is féidir le duine ar bith a bhfuil sé aige gníomhaíocht a léamh agus fothaí RSS nó do bheatha féilire a eisiúint amhail is dá mba thusa iad. Má tharlaíonn sé sin, athshocraíonn %{linkStart} an token %{linkEnd} seo."
 
-msgid "AccessTokens|Last used"
-msgstr "Úsáidte go deireanach"
-
 msgid "AccessTokens|Last used:"
 msgstr "An uair dheireanach a úsáideadh:"
 
-msgid "AccessTokens|Last used: %{date}"
-msgstr "Úsáidte go deireanach: %{date}"
-
-msgid "AccessTokens|Legacy token"
-msgstr "Comhartha oidhreachta"
-
 msgid "AccessTokens|Lifetime"
 msgstr "Saol"
-
-msgid "AccessTokens|Limit scope to specific groups and projects and fine-grained permissions to resources."
-msgstr "Raon feidhme a theorannú do ghrúpaí agus tionscadail shonracha agus ceadanna mionsonraithe a thabhairt d'acmhainní."
 
 msgid "AccessTokens|Make sure you save it - you won't be able to access it again."
 msgstr "Bí cinnte go sábhálann tú é - ní bheidh tú in ann rochtain a fháil air arís."
@@ -4384,9 +4367,6 @@ msgstr "Ná go dtí go cúlghairthe"
 
 msgid "AccessTokens|No access tokens"
 msgstr "Gan comharthaí rochtana"
-
-msgid "AccessTokens|No description provided."
-msgstr "Níor cuireadh cur síos ar fáil."
 
 msgid "AccessTokens|Not eligible to rotate tokens with permissions not held by the user"
 msgstr "Ní féidir comharthaí a rothlú le ceadanna nach bhfuil ag an úsáideoir"
@@ -4420,9 +4400,6 @@ msgstr "Rothlaigh"
 
 msgid "AccessTokens|Rotate the token '%{tokenName}'?"
 msgstr "Rothlaigh an comhartha '%{tokenName}'?"
-
-msgid "AccessTokens|Scoped to all groups and projects with broad permissions to resources."
-msgstr "Raon feidhme do gach grúpa agus tionscadal a bhfuil ceadanna leathana acu maidir le hacmhainní."
 
 msgid "AccessTokens|Scopes"
 msgstr "Scóip"
@@ -4463,15 +4440,6 @@ msgstr "An uair dheireanach a úsáideadh comhartha"
 msgid "AccessTokens|The token was revoked successfully."
 msgstr "D'éirigh leis an comhartha a chúlghairm."
 
-msgid "AccessTokens|This token expires soon. If still needed, generate a new token with the same settings."
-msgstr "Rachaidh an comhartha seo in éag go luath. Más gá fós é, gin comhartha nua leis na socruithe céanna."
-
-msgid "AccessTokens|This token has expired."
-msgstr "Tá an comhartha seo imithe in éag."
-
-msgid "AccessTokens|This token was revoked."
-msgstr "Cuireadh an comhartha seo ar ceal."
-
 msgid "AccessTokens|Token already revoked"
 msgstr "Tá an comhartha cúlghairthe cheana féin"
 
@@ -4486,9 +4454,6 @@ msgstr "Ainm comhartha"
 
 msgid "AccessTokens|Token name is required."
 msgstr "Tá ainm comhartha ag teastáil."
-
-msgid "AccessTokens|Token scope"
-msgstr "Raon feidhme comharthaí"
 
 msgid "AccessTokens|Tokens expiring in 2 weeks"
 msgstr "Comharthaí ag dul in éag i 2 sheachtain"
@@ -4654,9 +4619,6 @@ msgstr "Gníomhartha"
 
 msgid "Actions for"
 msgstr "Gníomhartha do"
-
-msgid "Actions to ship this merge request have been scheduled."
-msgstr "Tá sceideal déanta do na gníomhartha chun an t-iarratas cumaisc seo a sheoladh."
 
 msgid "Activate Service Desk"
 msgstr "Gníomhachtaigh Deasc"
@@ -4828,9 +4790,6 @@ msgstr "Cuir nasc eile leis"
 
 msgid "Add approval rule"
 msgstr "Cuir riail ceadaithe leis"
-
-msgid "Add attributes"
-msgstr "Cuir tréithe leis"
 
 msgid "Add branch target"
 msgstr "Cuir sprioc brainse leis"
@@ -6270,8 +6229,8 @@ msgstr "Nuair atá sé díchumasaithe, díchumasaítear comharthaí clárúchái
 msgid "AdminSettings|When to delete dormant projects"
 msgstr "Cathain is ceart tionscadail dhíomhaoin a scriosadh"
 
-msgid "AdminSettings|Wildcard domain used by the Web IDE to isolate and test VS Code extensions and third-party code."
-msgstr "Fearann ​​​​fiáin a úsáideann an IDE Gréasáin chun síntí VS Code agus cód tríú páirtí a leithlisiú agus a thástáil."
+msgid "AdminSettings|Wildcard domain used to isolate the execution of 3rd-party code in the Web IDE. Restarting the GitLab instance is required after changing this field is updated."
+msgstr "Fearann ​​​​fiáin a úsáidtear chun forghníomhú cód tríú páirtí a leithlisiú san IDE Gréasáin. Tá gá an cás GitLab a atosú tar éis an réimse seo a athrú agus a nuashonrú."
 
 msgid "AdminSettings|You can enable Registration Features because Service Ping is enabled."
 msgstr "Is féidir leat Gnéithe Clárúcháin a chumasú toisc go bhfuil Ping Seirbhíse cumasaithe."
@@ -7044,15 +7003,6 @@ msgstr "Eolas Gníomhaire"
 msgid "Agent not found for provided id."
 msgstr "Níor aimsíodh gníomhaire le haghaidh id curtha ar fáil."
 
-msgid "AggregationEngine|at least one metric is required"
-msgstr "tá ar a laghad méadracht amháin ag teastáil"
-
-msgid "AggregationEngine|maximum two dimensions are supported"
-msgstr "tacaítear le dhá thoise ar a mhéad"
-
-msgid "AggregationEngine|the specified identifier is not available: '%{identifier}'"
-msgstr "Níl an t-aitheantóir sonraithe ar fáil: '%{identifier}'"
-
 msgid "AiAgents|Agent Name"
 msgstr "Ainm Gníomhaire"
 
@@ -7064,9 +7014,6 @@ msgstr "Cruthaigh do Gníomhairí AI féin"
 
 msgid "AiAnalytics|the ClickHouse data store is not available"
 msgstr "níl an stór sonraí ClickHouse ar fáil"
-
-msgid "AiCommitMessage|An unexpected error has occurred. Please try again."
-msgstr "Tharla earráid gan choinne. Déan iarracht arís."
 
 msgid "AiFlowTriggers|✅ Agent has started. You can view the progress %{link_start}here%{link_end}."
 msgstr "✅ Tá an gníomhaire tosaithe. Is féidir leat an dul chun cinn a fheiceáil %{link_start}anseo%{link_end}."
@@ -7152,8 +7099,8 @@ msgstr "I gcónaí as"
 msgid "AiPowered|Amazon Q Setup"
 msgstr "Socrú Amazon Q"
 
-msgid "AiPowered|Are you sure you want to turn off composite identity for GitLab Duo Agent Platform?"
-msgstr "An bhfuil tú cinnte gur mian leat aitheantas ilchodach a mhúchadh do Ardán Gníomhaire GitLab Duo?"
+msgid "AiPowered|Are you sure you want to turn off GitLab Duo Agent Platform?"
+msgstr "An bhfuil tú cinnte gur mian leat Ardán Gníomhaire GitLab Duo a mhúchadh?"
 
 msgid "AiPowered|Assign models to AI-native features."
 msgstr "Sannadh samhlacha do ghnéithe dúchasacha AI."
@@ -7181,15 +7128,6 @@ msgstr "Gabh faisnéis mhionsonraithe faoi ghníomhaíochtaí agus iarratais a b
 
 msgid "AiPowered|Change configuration"
 msgstr "Athraigh cumraíocht"
-
-msgid "AiPowered|Composite identity for GitLab Duo Agent Platform has successfully been turned off."
-msgstr "Tá aitheantas ilchodach do Ardán Gníomhaire GitLab Duo múchta go rathúil."
-
-msgid "AiPowered|Composite identity for GitLab Duo Agent Platform is now on for the instance and the service account (%{accountId}) was created. To use Agent Platform in your groups, you must turn on AI features for specific groups."
-msgstr "Tá aitheantas ilchodach do Ardán Gníomhaire GitLab Duo ar siúl anois don chás agus cruthaíodh an cuntas seirbhíse (%{accountId}). Chun Ardán Gníomhaire a úsáid i do ghrúpaí, ní mór duit gnéithe AI ​​a chasadh air do ghrúpaí sonracha."
-
-msgid "AiPowered|Composite identity for GitLab Duo Agent Platform is now on for the instance. To use Agent Platform in your groups, you must turn on AI features for specific groups."
-msgstr "Tá aitheantas ilchodach do GitLab Duo Agent Platform ar siúl anois don chás. Chun Agent Platform a úsáid i do ghrúpaí, ní mór duit gnéithe AI ​​a chasadh air do ghrúpaí sonracha."
 
 msgid "AiPowered|Configuration"
 msgstr "Cumraíocht"
@@ -7263,14 +7201,14 @@ msgstr "Dul in éag comhrá bunaithe ar an am a nuashonraíodh an comhrá an uai
 msgid "AiPowered|Explore GitLab Duo Core"
 msgstr "Déan iniúchadh ar GitLab Duo Core"
 
-msgid "AiPowered|Failed to disable composite identity for GitLab Duo Agent Platform."
-msgstr "Theip ar aitheantas ilchodach a dhíchumasú do Ardán Gníomhaire GitLab Duo."
+msgid "AiPowered|Failed to disable GitLab Duo Agent Platform."
+msgstr "Theip ar Ardán Gníomhaire GitLab Duo a dhíchumasú."
+
+msgid "AiPowered|Failed to enable GitLab Duo Agent Platform."
+msgstr "Theip ar Ardán Gníomhaire GitLab Duo a chumasú."
 
 msgid "AiPowered|Failed to enable GitLab Duo Core."
 msgstr "Theip ar GitLab Duo Core a chumasú."
-
-msgid "AiPowered|Failed to enable composite identity for GitLab Duo Agent Platform."
-msgstr "Theip ar chumasú céannachta ilchodach do Ardán Gníomhaire GitLab Duo."
 
 msgid "AiPowered|Features are available. However, any group, subgroup, or project can turn them off."
 msgstr "Tá gnéithe ar fáil. Mar sin féin, is féidir le haon ghrúpa, foghrúpa nó tionscadal iad a mhúchadh."
@@ -7284,14 +7222,23 @@ msgstr "Níl gnéithe ar fáil. Mar sin féin, is féidir le haon ghrúpa, foghr
 msgid "AiPowered|Get started with GitLab Duo"
 msgstr "Tosaigh le GitLab Duo"
 
-msgid "AiPowered|GitLab Credits dashboard"
-msgstr "Painéal Creidmheasanna GitLab"
+msgid "AiPowered|GitLab Credit usage analytics"
+msgstr "Anailísíocht úsáide creidmheasa GitLab"
 
-msgid "AiPowered|GitLab Duo Agent Platform composite identity"
-msgstr "Céannacht ilchodach Ardán Gníomhaire GitLab Duo"
+msgid "AiPowered|GitLab Duo Agent Platform"
+msgstr "Ardán Gníomhaire GitLab Duo"
+
+msgid "AiPowered|GitLab Duo Agent Platform has successfully been turned off."
+msgstr "Tá Ardán Gníomhaire GitLab Duo múchta go rathúil."
 
 msgid "AiPowered|GitLab Duo Agent Platform is an AI-native coding agent."
 msgstr "Is gníomhaire códaithe dúchasach d'Intleacht Shaorga é Ardán Gníomhaire GitLab Duo."
+
+msgid "AiPowered|GitLab Duo Agent Platform is now on for the instance and the service account (%{accountId}) was created. To use Agent Platform in your groups, you must turn on AI features for specific groups."
+msgstr "Tá Ardán Gníomhaire GitLab Duo ar siúl anois don chás agus cruthaíodh an cuntas seirbhíse (%{accountId}). Chun Ardán Gníomhaire a úsáid i do ghrúpaí, ní mór duit gnéithe AI a chasadh air do ghrúpaí sonracha."
+
+msgid "AiPowered|GitLab Duo Agent Platform is now on for the instance. To use Agent Platform in your groups, you must turn on AI features for specific groups."
+msgstr "Tá Ardán Gníomhaire GitLab Duo ar siúl anois don chás. Chun Ardán Gníomhaire a úsáid i do ghrúpaí, ní mór duit gnéithe AI a chasadh air do ghrúpaí sonracha."
 
 msgid "AiPowered|GitLab Duo Chat conversation expiration"
 msgstr "Chuaigh comhrá GitLab Duo Chat in éag"
@@ -7389,20 +7336,17 @@ msgstr "Éilíonn an socrú seo go mbeidh infhaighteacht GitLab Duo ar siúl nó
 msgid "AiPowered|Track credit consumption across your users and monitor usage trends. View breakdowns by user to understand how your team utilizes GitLab Duo."
 msgstr "Rianaigh tomhaltas creidmheasa i measc d’úsáideoirí agus déan monatóireacht ar threochtaí úsáide. Féach ar mhiondealú de réir úsáideora chun tuiscint a fháil ar an gcaoi a n-úsáideann d’fhoireann GitLab Duo."
 
-msgid "AiPowered|Turn off composite identity"
-msgstr "Múch aitheantas ilchodach"
+msgid "AiPowered|Turn off GitLab Duo Agent Platform"
+msgstr "Múch Ardán Gníomhaire GitLab Duo"
 
-msgid "AiPowered|Turn off composite identity for GitLab Duo Agent Platform"
-msgstr "Múch aitheantas ilchodach do Ardán Gníomhaire GitLab Duo"
+msgid "AiPowered|Turn on GitLab Duo Agent Platform"
+msgstr "Cas ar Ardán Gníomhaire GitLab Duo"
 
-msgid "AiPowered|Turn on composite identity for GitLab Duo Agent Platform"
-msgstr "Cas ar aitheantas ilchodach do Ardán Gníomhaire GitLab Duo"
+msgid "AiPowered|Turn on Web and IDE features"
+msgstr "Cuir gnéithe Gréasáin agus IDE i ngníomh"
 
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr "Cuir gnéithe turgnamh agus beta GitLab Duo ar siúl"
-
-msgid "AiPowered|Turn on features for GitLab Duo Core"
-msgstr "Cuir gnéithe ar siúl le haghaidh GitLab Duo Core"
 
 msgid "AiPowered|Turn on prompt caching"
 msgstr "Cas ar thaisceadh pras"
@@ -7425,8 +7369,8 @@ msgstr "Féach ar chumraíocht"
 msgid "AiPowered|View usage dashboard"
 msgstr "Féach ar an painéal úsáide"
 
-msgid "AiPowered|What is the Duo Agent Platform composite identity?"
-msgstr "Cad é céannacht ilchodach Ardán Gníomhaire Duo?"
+msgid "AiPowered|What is the Duo Agent Platform service account?"
+msgstr "Cad é cuntas seirbhíse Ardán Duo Agent?"
 
 msgid "AiPowered|When GitLab Duo is not available, experiment and beta features cannot be turned on."
 msgstr "Nuair nach bhfuil GitLab Duo ar fáil, ní féidir gnéithe turgnamh agus béite a chasadh air."
@@ -7434,17 +7378,17 @@ msgstr "Nuair nach bhfuil GitLab Duo ar fáil, ní féidir gnéithe turgnamh agu
 msgid "AiPowered|When GitLab Duo is not available, prompt caching cannot be turned on."
 msgstr "Nuair nach bhfuil GitLab Duo ar fáil, ní féidir taisceadh pras a chasadh air."
 
-msgid "AiPowered|When turned on, users can access features included in the GitLab Duo Core add-on. %{linkStart}Which features are included%{linkEnd}?"
-msgstr "Nuair a bhíonn sé casta air, is féidir le húsáideoirí rochtain a fháil ar ghnéithe atá san áireamh sa bhreiseán GitLab Duo Core. %{linkStart}Cé na gnéithe atá san áireamh%{linkEnd}?"
+msgid "AiPowered|When turned on, all billable users can access GitLab Duo Chat and Code Suggestions in Web and supported IDEs."
+msgstr "Nuair a bhíonn sé casta air, is féidir le gach úsáideoir inbhilleála rochtain a fháil ar Chomhrá GitLab Duo agus ar Mholtaí Cóid i IDEanna Gréasáin agus i IDEanna tacaithe."
 
 msgid "AiPowered|When you save, GitLab Duo will be turned off for all groups, subgroups, and projects."
 msgstr "Nuair a shábhálann tú, múchfar GitLab Duo do gach grúpa, foghrúpa agus tionscadal."
 
-msgid "AiPowered|When you turn off composite identity for the Agent Platform, actions will be attributed to the user's account instead of the GitLab Duo service account. Are you sure you want to proceed?"
-msgstr "Nuair a mhúchann tú aitheantas ilchodach don Ardán Gníomhaire, cuirfear gníomhartha i leith chuntas an úsáideora seachas cuntas seirbhíse GitLab Duo. An bhfuil tú cinnte gur mian leat dul ar aghaidh?"
+msgid "AiPowered|When you turn off GitLab Duo Agent Platform, users can no longer use it to solve coding tasks. Are you sure?"
+msgstr "Nuair a mhúchann tú Ardán Gníomhaire GitLab Duo, ní féidir le húsáideoirí é a úsáid a thuilleadh chun tascanna códaithe a réiteach. An bhfuil tú cinnte?"
 
-msgid "AiPowered|When you turn on composite identity for GitLab Duo Agent Platform, a service account is created."
-msgstr "Nuair a chuireann tú aitheantas ilchodach ar siúl do Ardán Gníomhaire GitLab Duo, cruthaítear cuntas seirbhíse."
+msgid "AiPowered|When you turn on GitLab Duo Agent Platform, a service account is created."
+msgstr "Nuair a chasann tú ar Ardán Gníomhaire GitLab Duo, cruthaítear cuntas seirbhíse."
 
 msgid "AiPowered|You now have access to GitLab Duo Chat and Code Suggestions in supported IDEs. To start using these features, %{link1Start}install the GitLab extension in your IDE%{link1End}. If you already have this extension installed, %{link2Start}explore what you can do with GitLab Duo Core%{link2End}."
 msgstr "Tá rochtain agat anois ar Chomhrá GitLab Duo agus ar Mholtaí Cóid in IDEanna tacaithe. Chun tús a chur le húsáid na ngnéithe seo, %{link1Start}suiteáil an síneadh GitLab i do IDE%{link1End}. Má tá an síneadh seo suiteáilte agat cheana féin, %{link2Start}déan iniúchadh ar a bhfuil ar fáil duit le GitLab Duo Core%{link2End}."
@@ -8353,9 +8297,6 @@ msgstr "D'athraigh riarthóir an pasfhocal do chuntas GitLab ar %{link_to}."
 msgid "An administrator has set the maximum expiration date to %{maxDate}. %{helpLinkStart}Learn more%{helpLinkEnd}."
 msgstr "Tá an dáta éaga uasta socraithe ag riarthóir go %{maxDate}. %{helpLinkStart}Foghlaim tuilleadh%{helpLinkEnd}."
 
-msgid "An administrator has turned off GitLab Duo for this %{reason}."
-msgstr "Tá GitLab Duo múchta ag riarthóir ar an %{reason} seo."
-
 msgid "An alert has been resolved in %{project_path}."
 msgstr "Tá foláireamh réitithe i %{project_path}."
 
@@ -8437,6 +8378,9 @@ msgstr "Tharla earráid agus an grúpa seo á dhíchartlannú. Athnuaigh an leat
 msgid "An error occurred when trying to display this embedded view:"
 msgstr "Tharla earráid agus iarracht á déanamh an radharc leabaithe seo a thaispeáint:"
 
+msgid "An error occurred when updating the title"
+msgstr "Tharla earráid nuair a nuashonraíonn an teideal"
+
 msgid "An error occurred while adding approvers"
 msgstr "Tharla earráid agus ceadaithe á chur leis"
 
@@ -8490,6 +8434,9 @@ msgstr "Tharla earráid agus Deasc Seirbhíse á chumasú."
 
 msgid "An error occurred while fetching Markdown preview"
 msgstr "Tharla earráid agus tú ag tabhairt réamhamharc Markdown"
+
+msgid "An error occurred while fetching ancestors"
+msgstr "Tharla earráid agus tú ag tabhairt sinsear"
 
 msgid "An error occurred while fetching branches."
 msgstr "Tharla earráid agus brainsí á thógáil."
@@ -8960,6 +8907,9 @@ msgstr "Déan anailís ar do chód foinse do leochaileachtaí."
 msgid "Analyzing file…"
 msgstr "Comhad á anailísiú…"
 
+msgid "Ancestors"
+msgstr "Sinsear"
+
 msgid "Anonymous"
 msgstr "Gan ainm"
 
@@ -9350,9 +9300,6 @@ msgstr "Cuir lipéad i bhfeidhm"
 msgid "Apply a template"
 msgstr "Cuir teimpléad i bhfeidhm"
 
-msgid "Apply selected attributes to projects (keeps existing attributes)"
-msgstr "Cuir tréithe roghnaithe i bhfeidhm ar thionscadail (coinníonn tréithe atá ann cheana)"
-
 msgid "Apply suggestion"
 msgstr "Cuir moladh i bhfeidhm"
 
@@ -9432,6 +9379,9 @@ msgstr "Údar iarratais chumasc ag comhoibriú le ceadaitheoir iarratais chumasc
 msgid "ApprovalRule|Add approvers"
 msgstr "Cuir ceadúnaithe leis"
 
+msgid "ApprovalRule|Any"
+msgstr "Aon"
+
 msgid "ApprovalRule|Approval rules"
 msgstr "Rialacha ceadaithe"
 
@@ -9453,6 +9403,9 @@ msgstr "Dífhostaithe"
 msgid "ApprovalRule|Examples: QA, Security."
 msgstr "Samplaí: QA, Slándáil."
 
+msgid "ApprovalRule|Greater than"
+msgstr "Níos mó ná"
+
 msgid "ApprovalRule|Improve your organization's code review with required approvals."
 msgstr "Feabhas a chur ar athbhreithniú cód d'eagraíochta le ceaduithe riachtanacha."
 
@@ -9461,6 +9414,12 @@ msgstr "Cáilíocht a mhéadú agus caighdeáin a choinneáil."
 
 msgid "ApprovalRule|Learn more about merge request approval rules"
 msgstr "Tuilleadh eolais a fhoghlaim faoi rialacha ceadaithe iarratais"
+
+msgid "ApprovalRule|Less than"
+msgstr "Níos lú ná"
+
+msgid "ApprovalRule|More than"
+msgstr "Níos mó ná"
 
 msgid "ApprovalRule|Need triage"
 msgstr "Teastaíonn triáis"
@@ -9507,23 +9466,11 @@ msgstr "Brainse sprice"
 msgid "ApprovalRule|Try for free"
 msgstr "Bain triail as saor in aisce"
 
-msgid "ApprovalRule|any"
-msgstr "aon"
-
 msgid "ApprovalRule|day(s)"
 msgstr "Lá(anna)"
 
-msgid "ApprovalRule|greater than"
-msgstr "níos mó ná"
-
-msgid "ApprovalRule|less than"
-msgstr "níos lú ná"
-
 msgid "ApprovalRule|month(s)"
 msgstr "Mí(eanna)"
-
-msgid "ApprovalRule|more than"
-msgstr "níos mó ná"
 
 msgid "ApprovalRule|week(s)"
 msgstr "Seachtain(í)"
@@ -9725,9 +9672,6 @@ msgstr "An bhfuil tú cinnte gur mhaith leat eagarthóireacht an %{commentType} 
 
 msgid "Are you sure you want to cancel editing this comment?"
 msgstr "An bhfuil tú cinnte gur mhaith leat eagarthóireacht an nóta tráchta seo a chur ar ceal?"
-
-msgid "Are you sure you want to cancel?"
-msgstr "An bhfuil tú cinnte gur mian leat cealú?"
 
 msgid "Are you sure you want to close this blocked issue?"
 msgstr "An bhfuil tú cinnte gur mhaith leat an cheist blocáilte seo a dhúnadh?"
@@ -10167,9 +10111,6 @@ msgstr "Ní thacaítear le tréith container-overrides' fós"
 
 msgid "Attribute 'pod-overrides' is not yet supported"
 msgstr "Ní thacaítear le tréith 'pod-overrides' fós"
-
-msgid "Attributes"
-msgstr "Tréithe"
 
 msgid "Attributes you add will appear here."
 msgstr "Beidh tréithe a chuireann tú leis le feiceáil anseo."
@@ -10685,9 +10626,6 @@ msgstr "Meán in aghaidh an lae: %{average}"
 
 msgid "Avg"
 msgstr "Meán"
-
-msgid "Awaiting input"
-msgstr "Ag fanacht le hionchur"
 
 msgid "Awaiting user signup"
 msgstr "Ag fanacht le clárú úsáideora"
@@ -11450,9 +11388,6 @@ msgstr "Bainistíocht Cód Foinse & CI/CD"
 msgid "Billings|Team Project Management"
 msgstr "Bainistíocht Tionscadail Foirne"
 
-msgid "Billings|To view subscription details and manage billing, select a group."
-msgstr "Chun sonraí síntiúis a fheiceáil agus billeáil a bhainistiú, roghnaigh grúpa."
-
 msgid "Billings|Unlimited licensed users"
 msgstr "Úsáideoirí ceadúnaithe gan teorainn"
 
@@ -11973,6 +11908,9 @@ msgstr "Tharla earráid agus an tsaincheist á bhogadh. Bain triail as arís."
 msgid "Boards|An error occurred while moving the list. Please try again."
 msgstr "Tharla earráid agus an liosta á bhogadh. Bain triail as arís."
 
+msgid "Boards|An error occurred while selecting the card. Please try again."
+msgstr "Tharla earráid agus an cárta á roghnú. Bain triail as arís."
+
 msgid "Boards|An error occurred while updating the list. Please try again."
 msgstr "Tharla earráid agus an liosta á nuashonrú. Bain triail as arís."
 
@@ -12326,6 +12264,9 @@ msgstr "Níor aimsíodh aon rialacha brainse"
 
 msgid "BranchRules|No data to display"
 msgstr "Níl aon sonraí le taispeáint"
+
+msgid "BranchRules|No default set until defined by user"
+msgstr "Níl aon réamhshocrú socraithe go dtí go sainíonn an t-úsáideoir é"
 
 msgid "BranchRules|No matching results"
 msgstr "Níl aon torthaí meaitseála"
@@ -12807,9 +12748,6 @@ msgstr "Comhthráthúlacht iarratais mhórchóir"
 msgid "Bulk update"
 msgstr "Nuashonrú mórchóir"
 
-msgid "Bulk update behavior"
-msgstr "Iompar nuashonraithe mórchóir"
-
 msgid "BulkImports|The date must be in the future."
 msgstr "Caithfidh an dáta a bheith sa todhchaí."
 
@@ -13194,6 +13132,12 @@ msgstr "%{percent}%{percentSymbol}"
 msgid "CICDAnalytics|All time"
 msgstr "Gach am"
 
+msgid "CICDAnalytics|Change failure rate"
+msgstr "Athraigh ráta teip"
+
+msgid "CICDAnalytics|Deployment frequency"
+msgstr "Minicíocht imscartha"
+
 msgid "CICDAnalytics|Failure rate"
 msgstr "Ráta teipe"
 
@@ -13202,6 +13146,9 @@ msgstr "is é fad an reathóra sampla an t-am reatha iomlán na bpost go léir a
 
 msgid "CICDAnalytics|Instance runner pipeline minute duration by month"
 msgstr "Fad nóiméad píblíne reathaitheora mar shampla in aghaidh na míosa"
+
+msgid "CICDAnalytics|Lead time"
+msgstr "Am luaidhe"
 
 msgid "CICDAnalytics|Median duration"
 msgstr "Fad meánach"
@@ -13240,6 +13187,9 @@ msgstr "An céatadán de phíblínte a theip orthu."
 
 msgid "CICDAnalytics|The total number of pipelines that have run in the selected time period."
 msgstr "Líon iomlán na bpíblínte atá ag rith sa tréimhse ama roghnaithe."
+
+msgid "CICDAnalytics|Time to restore service"
+msgstr "Am chun seirbhís a athbhunú"
 
 msgid "CICDAnalytics|Total pipeline runs"
 msgstr "Líon iomlán na ritheanna píblíne"
@@ -13703,9 +13653,6 @@ msgstr "Cealaigh do chuntas"
 msgid "Cancel, keep project"
 msgstr "Cealaigh, coinnigh tionscadal"
 
-msgid "Canceled"
-msgstr "Cealaithe"
-
 msgid "Canceled deployment to"
 msgstr "Imscaradh curtha ar ceal go"
 
@@ -13871,9 +13818,6 @@ msgstr "Ní féidir é a athrú toisc go bhfuil sé faoi ghlas ag sinsear"
 msgid "CascadingSettings|cannot be nil when locking the attribute"
 msgstr "Ní féidir a bheith níl agus an tréith á ghlasáil"
 
-msgid "Catalog item:"
-msgstr "Mír catalóige:"
-
 msgid "Category"
 msgstr "Catagóir"
 
@@ -13912,6 +13856,9 @@ msgstr "Sannaí a athrú."
 
 msgid "Change branches"
 msgstr "Athraigh brainsí"
+
+msgid "Change confidentiality"
+msgstr "Athraigh rúndacht"
 
 msgid "Change display preferences"
 msgstr "Athraigh roghanna taispeána"
@@ -14050,6 +13997,9 @@ msgstr "Athruithe faoi chois. Cliceáil chun a thaispeáint."
 
 msgid "Changes the title to \"%{title_param}\"."
 msgstr "Athraíonn an teideal go \"%{title_param}\"."
+
+msgid "Changes to the title have not been saved"
+msgstr "Níor shábháiltear athruithe ar an teideal"
 
 msgid "Changes:"
 msgstr "Athruithe:"
@@ -14230,9 +14180,6 @@ msgstr "Roghnaigh emoji"
 
 msgid "Choose file…"
 msgstr "Roghnaigh comhad…"
-
-msgid "Choose how to apply the selected attributes to your projects."
-msgstr "Roghnaigh conas na tréithe roghnaithe a chur i bhfeidhm ar do thionscadail."
 
 msgid "Choose protected branch"
 msgstr "Roghnaigh brainse cosanta"
@@ -14617,8 +14564,8 @@ msgstr "Leathnaigh tagairt athraitheach"
 msgid "CiVariables|Expanded"
 msgstr "Leathnaithe"
 
-msgid "CiVariables|Export variable to pipelines running on protected branches and protected tags only."
-msgstr "Easpórtáil athróg chuig píblínte atá ag rith ar bhrainsí cosanta agus clibeanna cosanta amháin."
+msgid "CiVariables|Export variable to pipelines running on protected branches and tags only."
+msgstr "Athróg a easpórtáil chuig píblínte atá ag rith ar bhrainsí agus clibeanna cosanta amháin."
 
 msgid "CiVariables|File"
 msgstr "Comhad"
@@ -14628,9 +14575,6 @@ msgstr "Grúpa"
 
 msgid "CiVariables|Hidden"
 msgstr "I bhfolach"
-
-msgid "CiVariables|Hidden variable value"
-msgstr "Luach athróg i bhfolach"
 
 msgid "CiVariables|In all projects that do not use pipeline variables, change the %{strongStart}Minimum role to use pipeline variables%{strongEnd} setting to %{strongStart}No one allowed%{strongEnd}. Project owners can later choose a different setting if needed."
 msgstr "I ngach tionscadal nach n-úsáideann athróga píblíne, athraigh an socrú %{strongStart}Ról íosta chun athróga píblíne a úsáid%{strongEnd} go %{strongStart}Níl cead ag aon duine%{strongEnd}. Is féidir le húinéirí tionscadal socrú difriúil a roghnú níos déanaí más gá."
@@ -16508,9 +16452,6 @@ msgstr "Titim"
 
 msgid "Collapse %{accessibleLabel}"
 msgstr "Laghdaigh %{accessibleLabel}"
-
-msgid "Collapse %{name} directory"
-msgstr "Laghdaigh an eolaire %{name}"
 
 msgid "Collapse %{section} merge requests"
 msgstr "Laghdaigh %{section} iarratas cumasc"
@@ -18787,9 +18728,6 @@ msgstr "Braiteadh"
 msgid "ComplianceViolation|Dismissed"
 msgstr "Díbhe"
 
-msgid "ComplianceViolation|Failed to toggle emoji reaction."
-msgstr "Theip ar imoibriú emoji a athrú."
-
 msgid "ComplianceViolation|Fix suggestion generated for this failed control"
 msgstr "Moladh ceartúcháin a gineadh don rialú teipthe seo"
 
@@ -18820,17 +18758,11 @@ msgstr "Tharla fadhb agus an trácht á chruthú. Déan iarracht arís."
 msgid "ComplianceViolation|Something went wrong when deleting the comment. Please try again."
 msgstr "Tharla fadhb agus an trácht á scriosadh. Déan iarracht arís."
 
-msgid "ComplianceViolation|Something went wrong when updating the comment. Please try again."
-msgstr "Tharla fadhb agus an trácht á nuashonrú. Déan iarracht arís."
-
 msgid "ComplianceViolation|Something went wrong while trying to unlink the issue. Please try again later."
 msgstr "Tharla fadhb agus iarracht á déanamh an fhadhb a dhícheangal. Déan iarracht arís ar ball."
 
 msgid "ComplianceViolation|Violation created based on associated framework"
 msgstr "Sárú cruthaithe bunaithe ar chreatlach gaolmhar"
-
-msgid "ComplianceViolation|Write a comment or drag your files here…"
-msgstr "Scríobh trácht nó tarraing do chuid comhad anseo…"
 
 msgid "ComplianceViolation|invalid issue link or ID"
 msgstr "nasc eisiúna nó ID neamhbhailí"
@@ -21329,13 +21261,13 @@ msgid "CurrentUser|Preferences"
 msgstr "Roghanna"
 
 msgid "CurrentUser|Start an Ultimate trial"
-msgstr "Tosaigh triail Ultimate"
+msgstr "Cuir tús le triail Deiridh"
 
 msgid "CurrentUser|Switch to GitLab Next"
 msgstr "Athraigh go GitLab Next"
 
-msgid "CurrentUser|Upgrade subscription"
-msgstr "Uasghrádú síntiús"
+msgid "Currently tracked refs"
+msgstr "Tagairtí atá á rianú faoi láthair"
 
 msgid "Currently unable to fetch data for this pipeline."
 msgstr "Faoi láthair ní féidir sonraí a fháil don phíblíne seo."
@@ -23027,6 +22959,9 @@ msgstr "Raon dáta teoranta do %{number} laethanta"
 msgid "Date range must be shorter than %{max_range} days."
 msgstr "Caithfidh raon dáta a bheith níos giorra ná %{max_range} laethanta."
 
+msgid "Date range too large"
+msgstr "Raon dáta ró-mhór"
+
 msgid "Date updated"
 msgstr "Dáta nuashonraithe"
 
@@ -24654,9 +24589,6 @@ msgstr "Tá do dhearaí á chóipeáil agus tá siad ar a mbealach... Athnuachan
 msgid "DesignManagement|of %{designs_count}"
 msgstr "de %{designs_count}"
 
-msgid "Designated account %{type} already exists. You can edit or delete in the legacy contacts section below."
-msgstr "Tá an cuntas ainmnithe %{type} ann cheana féin. Is féidir leat é a chur in eagar nó a scriosadh sa rannán teagmhálacha oidhreachta thíos."
-
 msgid "Designs"
 msgstr "Dearaí"
 
@@ -25588,6 +25520,9 @@ msgstr "%{pStart}Faigh rochtain luath ar ghnéithe nua GitLab Duo sula mbeidh si
 msgid "DuoAgentPlatform|Access GitLab Duo features throughout this group by turning on GitLab Duo Core."
 msgstr "Faigh rochtain ar ghnéithe GitLab Duo ar fud an ghrúpa seo trí GitLab Duo Core a chasadh air."
 
+msgid "DuoAgentPlatform|Access GitLab Duo features throughout this instance by turning on GitLab Duo Core."
+msgstr "Faigh rochtain ar ghnéithe GitLab Duo ar fud an áise seo trí GitLab Duo Core a chasadh air."
+
 msgid "DuoAgentPlatform|Access the latest GitLab Duo features"
 msgstr "Rochtain ar na gnéithe is déanaí de GitLab Duo"
 
@@ -25639,6 +25574,9 @@ msgstr "Sreafaí GitLab Duo Iargúlta"
 msgid "DuoAgentPlatform|Request has been sent to the group Owner"
 msgstr "Tá an t-iarratas seolta chuig Úinéir an ghrúpa"
 
+msgid "DuoAgentPlatform|Request has been sent to the instance Admin"
+msgstr "Tá an t-iarratas seolta chuig Riarthóir an cháis"
+
 msgid "DuoAgentPlatform|Session ID"
 msgstr "Aitheantas Seisiúin"
 
@@ -25650,6 +25588,9 @@ msgstr "Tosaigh ag baint úsáide as GitLab Duo Core"
 
 msgid "DuoAgentPlatform|The number of users in your group who have requested access to GitLab Duo Core."
 msgstr "Líon na n-úsáideoirí i do ghrúpa a d'iarr rochtain ar GitLab Duo Core."
+
+msgid "DuoAgentPlatform|The number of users in your instance who have requested access to GitLab Duo Core."
+msgstr "Líon na n-úsáideoirí i do chás a d'iarr rochtain ar GitLab Duo Core."
 
 msgid "DuoAgentPlatform|Turn on Feature Preview"
 msgstr "Cas ar Réamhamharc Gnéithe"
@@ -25690,8 +25631,8 @@ msgstr "An bhfuil tú cinnte gur mian leat an spreagadh sreafa seo a scriosadh? 
 msgid "DuoAgentsPlatform|Automate"
 msgstr "Uathoibriú"
 
-msgid "DuoAgentsPlatform|Concise view"
-msgstr "Léargas gonta"
+msgid "DuoAgentsPlatform|Concise"
+msgstr "Gonta"
 
 msgid "DuoAgentsPlatform|Config Path"
 msgstr "Cosán Cumraíochta"
@@ -25738,6 +25679,9 @@ msgstr "Scrios truicear"
 msgid "DuoAgentsPlatform|Description"
 msgstr "Cur síos"
 
+msgid "DuoAgentsPlatform|Detail level"
+msgstr "Leibhéal mionsonraí"
+
 msgid "DuoAgentsPlatform|Do not assign the service account a role in your project with higher permissions than the users of that service account."
 msgstr "Ná sannadh ról don chuntas seirbhíse i do thionscadal a bhfuil ceadanna níos airde aige ná mar atá ag úsáideoirí an chuntais seirbhíse sin."
 
@@ -25774,11 +25718,11 @@ msgstr "Theip ar thruiceoirí sreafa a fháil"
 msgid "DuoAgentsPlatform|Failed to fetch workflows"
 msgstr "Theip ar shreabhadh oibre a fháil"
 
-msgid "DuoAgentsPlatform|Fix pipeline"
-msgstr "Deisigh an píblíne"
-
 msgid "DuoAgentsPlatform|Flow"
 msgstr "Sreabhadh"
+
+msgid "DuoAgentsPlatform|Flow Name"
+msgstr "Ainm an tSreafa"
 
 msgid "DuoAgentsPlatform|Flow trigger created successfully."
 msgstr "D'éirigh le truicear sreafa a chruthú."
@@ -25792,20 +25736,20 @@ msgstr "Níor aimsíodh truicear sreafa."
 msgid "DuoAgentsPlatform|Flow trigger updated successfully."
 msgstr "D'éirigh le truicear sreafa a nuashonrú."
 
+msgid "DuoAgentsPlatform|Flow triggers"
+msgstr "Truicear sreabhadh"
+
 msgid "DuoAgentsPlatform|From the flows configured for this project, select the flow that this trigger will execute."
 msgstr "Ó na sreafaí atá cumraithe don tionscadal seo, roghnaigh an sreabhadh a fhorghníomhóidh an spreagthóir seo."
 
-msgid "DuoAgentsPlatform|Full view"
-msgstr "Radharc iomlán"
+msgid "DuoAgentsPlatform|Full"
+msgstr "Lán"
 
 msgid "DuoAgentsPlatform|Get issue"
 msgstr "Faigh eisiúint"
 
 msgid "DuoAgentsPlatform|GitLab Duo can autonomously change code. Responses and changes can be inaccurate. Review carefully."
 msgstr "Is féidir le GitLab Duo cód a athrú go neamhspleách. Is féidir le freagraí agus athruithe a bheith míchruinn. Déan athbhreithniú cúramach."
-
-msgid "DuoAgentsPlatform|Issue to merge request"
-msgstr "Fadhb le hiarratas cumaisc"
 
 msgid "DuoAgentsPlatform|List comments"
 msgstr "Liostaigh tuairimí"
@@ -25818,6 +25762,9 @@ msgstr "Liostaigh comhaid"
 
 msgid "DuoAgentsPlatform|Manage automated flows within your project."
 msgstr "Bainistigh sreabhadh uathoibrithe laistigh de do thionscadal."
+
+msgid "DuoAgentsPlatform|New"
+msgstr "Nua"
 
 msgid "DuoAgentsPlatform|New agent sessions will appear here."
 msgstr "Beidh seisiúin nua gníomhairí le feiceáil anseo."
@@ -25842,6 +25789,9 @@ msgstr "Cosán chuig an gcomhad cumraíochta"
 
 msgid "DuoAgentsPlatform|Prompt"
 msgstr "Spreag"
+
+msgid "DuoAgentsPlatform|Raw text search is not currently supported. Please use the available search tokens."
+msgstr "Ní thacaítear le cuardach téacs amh faoi láthair. Bain úsáid as na comharthaí cuardaigh atá ar fáil."
 
 msgid "DuoAgentsPlatform|Read file"
 msgstr "Léigh an comhad"
@@ -25882,8 +25832,8 @@ msgstr "Úsáideoir cuntais seirbhíse"
 msgid "DuoAgentsPlatform|Sessions"
 msgstr "Seisiúin"
 
-msgid "DuoAgentsPlatform|Software development"
-msgstr "Forbairt bogearraí"
+msgid "DuoAgentsPlatform|Software Development"
+msgstr "Forbairt Bogearraí"
 
 msgid "DuoAgentsPlatform|Something went wrong while fetching Agent Flows"
 msgstr "Tharla fadhb agus Sreabhadh Gníomhaire á fháil"
@@ -25903,9 +25853,6 @@ msgstr "Níl aon ghníomhaíocht sa seisiún seo"
 msgid "DuoAgentsPlatform|To learn more about this session, view the %{boldStart}Details%{boldEnd} tab."
 msgstr "Chun tuilleadh eolais a fháil faoin seisiún seo, féach ar an táb %{boldStart}Sonraí%{boldEnd}."
 
-msgid "DuoAgentsPlatform|Triggers"
-msgstr ""
-
 msgid "DuoAgentsPlatform|Unknown"
 msgstr "Anaithnid"
 
@@ -25921,8 +25868,8 @@ msgstr "%{linkStart}Foghlaim conas%{linkEnd} Moltaí Cóid agus Comhrá a shocr�
 msgid "DuoChat|AI features are now available"
 msgstr "Tá gnéithe AI ​​ar fáil anois"
 
-msgid "DuoChat|Agentic mode"
-msgstr "Mód gníomhaire"
+msgid "DuoChat|Agentic mode (Beta)"
+msgstr "Mód Gníomhaire (Béite)"
 
 msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
 msgstr "Tá riarthóir tar éis GitLab Duo a mhúchadh don %{reason} seo"
@@ -25987,9 +25934,6 @@ msgstr ":wave: Níl aon rud dom a athbhreithniú."
 msgid "DuoCodeReview|Can't access the merge request. When SAML single sign-on is enabled on a group or its parent, Duo Code Reviews can't be requested from the API. Request a review from the GitLab UI instead."
 msgstr "Ní féidir rochtain a fháil ar an iarratas cumaisc. Nuair atá síniú aonair SAML cumasaithe ar ghrúpa nó ar a thuismitheoir, ní féidir Athbhreithnithe Cód Duo a iarraidh ón API. Iarr athbhreithniú ón Chomhéadain GitLab ina ionad sin."
 
-msgid "DuoCodeReview|Can't create the progress note. This can happen if the Duo Code Review bot does not have permission to create notes on the merge request."
-msgstr ""
-
 msgid "DuoCodeReview|Control whether GitLab Duo automatically reviews merge requests across all groups and projects. This setting cascades to subgroups and projects but can be overridden."
 msgstr "Rialú an ndéanann GitLab Duo athbhreithniú uathoibríoch ar iarratais chumasc trasna na ngrúpaí agus na dtionscadal go léir. Téann an socrú seo i bhfeidhm ar fhoghrúpaí agus ar thionscadail ach is féidir é a shárú."
 
@@ -26001,9 +25945,6 @@ msgstr "Cumasaigh athbhreithnithe uathoibríocha le GitLab Duo"
 
 msgid "DuoCodeReview|GitLab Duo Code Review"
 msgstr "Athbhreithniú Cód GitLab Duo"
-
-msgid "DuoCodeReview|GitLab Duo Code Review was not automatically added because your account requires GitLab Duo Enterprise. Contact your administrator to upgrade your account."
-msgstr "Níor cuireadh Athbhreithniú Cód GitLab Duo leis go huathoibríoch mar go bhfuil GitLab Duo Enterprise ag teastáil ó do chuntas. Téigh i dteagmháil le do riarthóir chun do chuntas a uasghrádú."
 
 msgid "DuoCodeReview|I encountered some problems while responding to your query. Please try again later."
 msgstr "Bhí roinnt fadhbanna agam agus mé ag freagairt do cheist. Bain triail eile as ar ball."
@@ -26020,8 +25961,8 @@ msgstr "Nuair a bheidh sé cumasaithe, déanfaidh GitLab Duo athbhreithniú uath
 msgid "DuoCodeReview|When enabled, GitLab Duo will automatically review new merge requests. Draft merge requests and merge requests without changes are skipped."
 msgstr "Nuair a bheidh sé cumasaithe, déanfaidh GitLab Duo athbhreithniú uathoibríoch ar iarratais chumasc nua. Déantar iarratais chumasc dréachta agus iarratais chumasc gan athruithe a scipeáil."
 
-msgid "DuoCodeReview|You don't have access to GitLab Duo Code Review. This feature requires GitLab Duo Enterprise. Contact your administrator to upgrade your account."
-msgstr "Níl rochtain agat ar Athbhreithniú Cód GitLab Duo. Éilíonn an ghné seo GitLab Duo Enterprise. Téigh i dteagmháil le do riarthóir chun do chuntas a uasghrádú."
+msgid "DuoCodeReview|Your account doesn't have GitLab Duo access. Please contact your system administrator for access."
+msgstr "Níl rochtain GitLab Duo ag do chuntas. Téigh i dteagmháil le riarthóir do chórais le haghaidh rochtana."
 
 msgid "DuoCodeReview|is reviewing your merge request and will let you know when it's finished"
 msgstr "ag athbhreithniú d’iarratais chumasc agus cuirfidh sé in iúl duit nuair a bheidh sé críochnaithe"
@@ -26706,14 +26647,14 @@ msgstr "Níor tosaíodh ar ath-innéacsú Elasticsearch: %{errors}"
 msgid "Email"
 msgstr "Ríomhphost"
 
-msgid "Email %{name} to this project"
-msgstr "Seol ríomhphost chuig %{name} chuig an tionscadal seo"
-
 msgid "Email %{number}"
 msgstr "R-phost %{number}"
 
 msgid "Email Notification"
 msgstr "Fógra ríomhphoist"
+
+msgid "Email a new %{name} to this project"
+msgstr "Seol %{name} nua chuig an tionscadal seo"
 
 msgid "Email address copied"
 msgstr "Seoladh ríomhphoist cóipeáilte"
@@ -26735,9 +26676,6 @@ msgstr "Ainm taispeána ríomhphoist"
 
 msgid "Email exclusion pattern"
 msgstr "Patrún eisiaimh ríomhphoist"
-
-msgid "Email is too long (maximum is 255 characters)"
-msgstr "Tá an ríomhphost rófhada (255 carachtar ar a mhéad)"
 
 msgid "Email must be provided."
 msgstr "Caithfear ríomhphost a sholáthar."
@@ -27234,9 +27172,6 @@ msgstr "Cuir isteach Eochair Rochtana Rúnda AWS nua"
 msgid "Enter one or more user ID separated by commas"
 msgstr "Cuir isteach ID úsáideora amháin nó níos mó scartha le camóga"
 
-msgid "Enter recovery code"
-msgstr "Cuir isteach cód aisghabhála"
-
 msgid "Enter text"
 msgstr "Cuir isteach téacs"
 
@@ -27719,6 +27654,9 @@ msgstr "Boird eipiciúla"
 
 msgid "Epic cannot be found."
 msgstr "Ní féidir eipiciúil a fháil."
+
+msgid "Epic details"
+msgstr "Sonraí eipicí"
 
 msgid "Epic events"
 msgstr "Imeachtaí eipiciúla"
@@ -28403,9 +28341,6 @@ msgstr "Leathnaigh"
 msgid "Expand %{accessibleLabel}"
 msgstr "Leathnaigh %{accessibleLabel}"
 
-msgid "Expand %{name} directory"
-msgstr "Leathnaigh an eolaire %{name}"
-
 msgid "Expand %{section} merge requests"
 msgstr "Leathnaigh iarratais cumaisc %{section}"
 
@@ -28833,9 +28768,6 @@ msgstr "Theip ar an creat a shannadh don tionscadal"
 msgid "Failed to assign you issues related to the merge request."
 msgstr "Theip ort saincheisteanna a bhaineann leis an iarratas cumaisc a shannadh duit."
 
-msgid "Failed to authenticate passkey. Log in with your username and passwordto add a passkey for your account. Learn more about setting up passkeys."
-msgstr "Theip ar fhíordheimhniú an eochairfhocail. Logáil isteach le d'ainm úsáideora agus do phasfhocal chun eochairfhocail a chur le do chuntas. Foghlaim tuilleadh faoi eochrachafhocail a shocrú."
-
 msgid "Failed to cancel auto stop because failed to update the environment."
 msgstr "Theip ar an stad uathoibríoch a chur ar ceal toisc nár éirigh leis an timpeallacht a nuashonrú."
 
@@ -29114,9 +29046,6 @@ msgstr "Theip ar roghanna a shábháil."
 
 msgid "Failed to save timelog"
 msgstr "Theip ar chlár ama a shábháil"
-
-msgid "Failed to send email OTP. Please try again. If the problem persists, refresh your page or sign in again."
-msgstr "Theip ar ríomhphost aonuaire a sheoladh. Déan iarracht eile. Má leanann an fhadhb, athnuachan do leathanach nó sínigh isteach arís."
 
 msgid "Failed to set due date because the date format is invalid."
 msgstr "Theip ar an dáta dlite a shocrú toisc go bhfuil an formáid dáta neamhbhailí."
@@ -29695,9 +29624,6 @@ msgstr "Aimsigh comhad"
 msgid "Find the activation code for a purchased or renewed subscription in the Customers Portal or purchase confirmation email."
 msgstr "Faigh an cód gníomhachtaithe le haghaidh síntiús ceannaithe nó athnuaite sa Tairseach Custaiméirí nó sa ríomhphost deimhnithe ceannaigh."
 
-msgid "Find what you need faster"
-msgstr "Aimsigh an rud atá uait níos tapúla"
-
 msgid "FindFile|Switch branch/tag"
 msgstr "Athraigh brainse/clib"
 
@@ -30058,24 +29984,6 @@ msgstr "Forc nuashonraithe"
 msgid "ForksDivergence|View merge request"
 msgstr "Féach ar iarratas cumaisc"
 
-msgid "FoundationalAgents|Control availability of %{linkStart}GitLab Duo Foundational agents%{linkEnd}"
-msgstr ""
-
-msgid "FoundationalAgents|Foundational agents"
-msgstr ""
-
-msgid "FoundationalAgents|Foundational agents are disabled by default."
-msgstr ""
-
-msgid "FoundationalAgents|New foundational agents are automatically enabled for projects in this group."
-msgstr ""
-
-msgid "FoundationalAgents|Off by default"
-msgstr ""
-
-msgid "FoundationalAgents|On by default"
-msgstr ""
-
 msgid "Framework id(s) %{missing_ids} are invalid."
 msgstr "Tá id(eanna)creat %{missing_ids} neamhbhailí."
 
@@ -30179,12 +30087,6 @@ msgstr "Iomlán"
 
 msgid "Full log"
 msgstr "Logáil iomlán"
-
-msgid "Full name is required"
-msgstr "Tá ainm iomlán ag teastáil"
-
-msgid "Full name is too long (maximum is 255 characters)"
-msgstr "Tá an t-ainm iomlán rófhada (255 carachtar ar a mhéad)"
 
 msgid "Fuzz testing"
 msgstr "Tástáil fuzz"
@@ -30398,21 +30300,6 @@ msgstr "Comhad Slán CI"
 msgid "Geo|CI Secure Files"
 msgstr "Comhaid Shlána CI"
 
-msgid "Geo|Checksum"
-msgstr "Suim seiceála"
-
-msgid "Geo|Checksum all"
-msgstr "Suim seiceála uile"
-
-msgid "Geo|Checksum all %{type}"
-msgstr "Suim seiceála gach %{type}"
-
-msgid "Geo|Checksum status"
-msgstr "Stádas suime seiceála"
-
-msgid "Geo|Checksum: %{status}"
-msgstr "Suim seiceála: %{status}"
-
 msgid "Geo|Checksum: %{verificationChecksum}"
 msgstr "Suim seiceála:: %{verificationChecksum}"
 
@@ -30589,9 +30476,6 @@ msgstr "Réad LFS"
 
 msgid "Geo|LFS Objects"
 msgstr "Réada LFS"
-
-msgid "Geo|Last checksum"
-msgstr "Suim sheiceála dheireanach"
 
 msgid "Geo|Last event ID"
 msgstr "ID imeachta deireanach"
@@ -30857,9 +30741,6 @@ msgstr "Sceidealaíodh gach %{replicableType} a raibh stádas macasamhlaithe tei
 msgid "Geo|Scheduled all %{replicableType} with a failed verification status for reverification."
 msgstr "Sceidealaíodh gach %{replicableType} a raibh stádas fíoraithe teipthe orthu le haghaidh athfhíoraithe."
 
-msgid "Geo|Scheduled all %{type} for checksum recalculation."
-msgstr "Sceidealaíodh gach %{type} le haghaidh athríomh suime seiceála."
-
 msgid "Geo|Secondary"
 msgstr "Tánaisteach"
 
@@ -30929,14 +30810,8 @@ msgstr "Stádas: %{badge}"
 msgid "Geo|Storage config"
 msgstr "Cumraíocht stórála"
 
-msgid "Geo|Storage: %{size}"
-msgstr "Stóráil: %{size}"
-
 msgid "Geo|Succeeded"
 msgstr "D'éirigh"
-
-msgid "Geo|Successfully recalculated checksum for %{name}."
-msgstr "Rinneadh athríomh ar an tsuim seiceála do %{name} go rathúil."
 
 msgid "Geo|Sync failed"
 msgstr "Theip ar an sioncrónú"
@@ -31010,9 +30885,6 @@ msgstr "Bhí earráid ann ag teacht ar Grúpaí na Láithreáin"
 msgid "Geo|There was an error fetching this replicable's details"
 msgstr "Tharla earráid agus sonraí an mhacasamhlú seo á fháil"
 
-msgid "Geo|There was an error recalculating checksum for %{name}."
-msgstr "Tharla earráid agus suim sheiceála á hathríomh le haghaidh %{name}."
-
 msgid "Geo|There was an error saving this Geo Site"
 msgstr "Bhí earráid ann a shábháil an Suíomh Geo seo"
 
@@ -31031,17 +30903,11 @@ msgstr "Tharla earráid agus %{replicableType} uile a sceidealú le stádas maca
 msgid "Geo|There was an error scheduling all %{replicableType} with a failed verification status for reverification."
 msgstr "Tharla earráid agus gach %{replicableType} a raibh stádas fíoraithe teipthe orthu á sceidealú le haghaidh athfhíoraithe."
 
-msgid "Geo|There was an error scheduling all %{type} for checksum recalculation."
-msgstr "Tharla earráid agus %{type} á sceidealú le haghaidh athríomh suime seiceála."
-
 msgid "Geo|There was an error updating the Geo Settings"
 msgstr "Bhí earráid ann ag nuashonrú na Socruithe Geo"
 
 msgid "Geo|This GitLab instance is subscribed to the %{insufficient_license} tier. Geo is only available for users who have at least a Premium subscription."
 msgstr "Tá an sampla GitLab seo suibscríofa leis an sraith %{insufficient_license}. Níl Geo ar fáil ach d'úsáideoirí a bhfuil síntiús Préimhe ar a laghad acu."
-
-msgid "Geo|This will recalculate checksums for all %{type}. It may take some time to complete. Are you sure you want to continue?"
-msgstr "Déanfaidh sé seo athríomh ar na suimeanna seiceála do gach %{type}. D’fhéadfadh sé go dtógfadh sé tamall le cur i gcrích. An bhfuil tú cinnte gur mhaith leat leanúint ar aghaidh?"
 
 msgid "Geo|This will schedule a future job to retry the secondary verification process for all %{type} that have a failed verification status. It may take some time to complete. Are you sure you want to continue?"
 msgstr "Sceidealóidh sé seo post amach anseo chun an próiseas fíoraithe tánaisteach a athdhéanamh do gach %{type} a bhfuil stádas fíoraithe teipthe acu. D’fhéadfadh sé go dtógfadh sé tamall le cur i gcrích. An bhfuil tú cinnte gur mhaith leat leanúint ar aghaidh?"
@@ -31141,6 +31007,9 @@ msgstr "príomhúil"
 
 msgid "Geo|secondary"
 msgstr "tánaisteach"
+
+msgid "Get Started"
+msgstr "Tosaigh"
 
 msgid "Get a support subscription"
 msgstr "Faigh síntiús tacaíochta"
@@ -31343,9 +31212,6 @@ msgstr "Stair Chomhrá GitLab Duo"
 msgid "GitLab Duo Chat with Amazon Q"
 msgstr "Comhrá GitLab Duo le Amazon Q"
 
-msgid "GitLab Duo Core"
-msgstr "GitLab Duo Core"
-
 msgid "GitLab Duo Core is on"
 msgstr "Tá GitLab Duo Core ar siúl"
 
@@ -31475,17 +31341,11 @@ msgstr "Lógó GitLab"
 msgid "GitLab metadata URL"
 msgstr "URL meiteashonraí GitLab"
 
-msgid "GitLab now has a sleek panel-based layout. Find what you need faster with centered search and all your work items conveniently positioned in the upper right."
-msgstr "Tá leagan amach galánta painéal bhunaithe ag GitLab anois. Aimsigh an rud atá uait níos tapúla le cuardach láraithe agus do chuid míreanna oibre go léir suite go háisiúil sa chúinne uachtarach ar dheis."
-
 msgid "GitLab project export"
 msgstr "Easpórtáil tionscadail Git"
 
 msgid "GitLab single sign-on URL"
 msgstr "URL sínithe isteach aonair GitLab"
-
-msgid "GitLab user %{username} flagged the AI Catalog item %{item_name} for review."
-msgstr ""
 
 msgid "GitLab username"
 msgstr "GitLab ainm úsáideora"
@@ -31864,6 +31724,9 @@ msgstr "Ainmneacha seiceála stádais statacha (roghnach)"
 
 msgid "GithubIntegration|This requires mirroring your GitHub repository to this project. %{docs_link}"
 msgstr "Éilíonn sé seo do stór GitHub a scáthú ar an tionscadal seo. %{docs_link}"
+
+msgid "Gitlab Duo Core"
+msgstr "Gitlab Duo Core"
 
 msgid "Gitpod|Enable Ona integration"
 msgstr "Cumasaigh comhtháthú Ona"
@@ -32327,6 +32190,9 @@ msgstr "Téigh ar ais"
 
 msgid "Go Micro is a framework for micro service development"
 msgstr "Is creat é Go Micro chun micriseirbhísí a fhorbairt"
+
+msgid "Go Next"
+msgstr "Téigh Ar Aghaidh"
 
 msgid "Go back"
 msgstr "Téigh ar ais"
@@ -33473,9 +33339,6 @@ msgstr "Suaitheantais"
 msgid "GroupSettings|Be careful. Changing a group's parent can have unintended side effects. %{learn_more_link_start}Learn more.%{learn_more_link_end}"
 msgstr "Bí cúramach. D'fhéadfadh fo-iarsmaí neamhbheartaithe a bheith ag athrú tuismitheora grúpa. %{learn_more_link_start} Foghlaim níos mó. %{learn_more_link_end}"
 
-msgid "GroupSettings|By default, webhooks for group access token expiration trigger 7 days before a token expires. Enable this setting to also trigger these webhooks 60 and 30 days before a token expires."
-msgstr "De réir réamhshocraithe, cuirtear crúcaí gréasáin i ngníomh 7 lá roimh dhul in éag comhartha rochtana grúpa. Cumasaigh an socrú seo chun na crúcaí gréasáin seo a spreagadh 60 agus 30 lá roimh dhul in éag comhartha freisin."
-
 msgid "GroupSettings|Cannot update the path because there are projects under this group that contain Docker images in their container registry. Please remove the images from your projects first and try again."
 msgstr "Ní féidir an chonair a nuashonrú toisc go bhfuil tionscadail faoin ngrúpa seo ina bhfuil íomhánna Docker ina gclárlann coimeádán. Bain na híomhánna de do thionscadail ar dtús agus bain triail eile as."
 
@@ -33520,6 +33383,9 @@ msgstr "Saincheapadh suaitheantais an ghrúpa seo."
 
 msgid "GroupSettings|Default to Auto DevOps pipeline for all projects within this group"
 msgstr "Réamhshocraithe go píblíne Auto DevOps do gach tionscadal laistigh den ghrúpa seo"
+
+msgid "GroupSettings|Delete group"
+msgstr "Scrios grúpa"
 
 msgid "GroupSettings|Delete immediately"
 msgstr "Scrios láithreach"
@@ -33604,6 +33470,9 @@ msgstr "Más cumasaithe é, ní féidir le húsáideoirí fiontar Eochracha SSH 
 
 msgid "GroupSettings|If enabled, enterprise users cannot use personal access tokens. %{learn_more_link}."
 msgstr "Más cumasaithe é, ní féidir le húsáideoirí fiontar comharthaí rochtana pearsanta a úsáid. %{learn_more_link}."
+
+msgid "GroupSettings|If enabled, group access tokens expiry webhooks execute 60, 30, and 7 days before the token expires. If disabled, these webhooks only execute 7 days before the token expires."
+msgstr "Má tá sé cumasaithe, cuireann grúpchomharthaí rochtana éaga cuacha gréasáin i gcrích 60, 30, agus 7 lá sula dtéann an comhartha in éag. Má tá sé díchumasaithe, ní fheidhmíonn na cuacha gréasáin seo ach 7 lá sula dtéann an comhartha in éag."
 
 msgid "GroupSettings|If enabled, hides email addresses on public profile pages for enterprise users."
 msgstr "Má tá sé cumasaithe, cuirtear seoltaí ríomhphoist i bhfolach ar leathanaigh phróifíle phoiblí d'úsáideoirí fiontar."
@@ -34212,9 +34081,6 @@ msgstr "Cosáin stórála stórais haisithe"
 msgid "Hashed storage can't be disabled anymore for new projects"
 msgstr "Ní féidir stóráil haisithe a dhíchumasú níos mó le haghaidh tionscadail nua"
 
-msgid "Having trouble signing in? %{recoveryCodeLinkStart}Enter recovery code%{recoveryCodeLinkEnd} or %{sendCodeLinkStart}send code to email address%{sendCodeLinkEnd}."
-msgstr "An bhfuil deacracht agat síniú isteach? %{recoveryCodeLinkStart}Cuir isteach an cód aisghabhála%{recoveryCodeLinkEnd} nó %{sendCodeLinkStart}seol an cód chuig an seoladh ríomhphoist%{sendCodeLinkEnd}."
-
 msgid "Header logo"
 msgstr "Lógó ceanntásc"
 
@@ -34280,9 +34146,6 @@ msgstr "Míshláintiúil"
 
 msgid "Hello %{name},"
 msgstr "Dia duit %{name},"
-
-msgid "Hello Admin,"
-msgstr ""
 
 msgid "Hello, %{name}!"
 msgstr "Dia duit, %{name}!"
@@ -34376,9 +34239,6 @@ msgstr "Folaigh Réamhamharc Beo"
 
 msgid "Hide all comments"
 msgstr "Folaigh gach trácht"
-
-msgid "Hide an item from the AI Catalog. The item is not deleted and can still be used:"
-msgstr ""
 
 msgid "Hide archived projects"
 msgstr "Folaigh tionscadail cartlainne"
@@ -34482,17 +34342,14 @@ msgstr "Cabhraigh linn an leathanach baile nua a fheabhsú trí do chuid smaoint
 msgid "HomePageFeedbackWidget|Share your feedback"
 msgstr "Roinn d’aiseolas"
 
-msgid "HomePageMergeRequestsWidget|Assigned to you"
-msgstr "Sannadh duit"
+msgid "HomePageMergeRequestsWidget|Merge requests assigned to you"
+msgstr "Iarratais chumasc sannta duit"
 
-msgid "HomePageMergeRequestsWidget|Merge requests"
-msgstr "Iarratais chumasc"
+msgid "HomePageMergeRequestsWidget|Merge requests waiting for your review"
+msgstr "Iarratais chumasc ag fanacht le d'athbhreithniú"
 
 msgid "HomePageMergeRequestsWidget|The number of merge requests is not available. Please refresh the page to try again, or visit the dashboard."
 msgstr "Níl líon na n-iarratas cumaisc ar fáil. Athnuachan an leathanach le triail eile a bhaint as, nó tabhair cuairt ar an deais."
-
-msgid "HomePageMergeRequestsWidget|Waiting for your review"
-msgstr "Ag fanacht le d'athbhreithniú"
 
 msgid "HomePageRecentlyViewedWidget|Your recently viewed items are not available. Please refresh the page to try again."
 msgstr "Níl na míreanna a chonaic tú le déanaí ar fáil. Athnuaigh an leathanach le triail eile a bhaint as."
@@ -34500,14 +34357,11 @@ msgstr "Níl na míreanna a chonaic tú le déanaí ar fáil. Athnuaigh an leath
 msgid "HomePageTodosWidget|Your to-do items are not available. Please refresh the page to try again."
 msgstr "Níl do chuid míreanna le déanamh ar fáil. Athnuaigh an leathanach le do thoil chun iarracht eile a dhéanamh."
 
-msgid "HomePageWorkItemsWidget|Assigned to you"
-msgstr "Sannadh duit"
+msgid "HomePageWorkItemsWidget|Issues assigned to you"
+msgstr "Saincheisteanna a shanntar duit"
 
-msgid "HomePageWorkItemsWidget|Authored by you"
-msgstr "Scríofa agatsa"
-
-msgid "HomePageWorkItemsWidget|Issues"
-msgstr "Saincheisteanna"
+msgid "HomePageWorkItemsWidget|Issues authored by you"
+msgstr "Eisiúintí scríofa agatsa"
 
 msgid "HomePageWorkItemsWidget|The number of issues is not available. Please refresh the page to try again, or visit the issue list."
 msgstr "Níl líon na saincheisteanna ar fáil. Athnuachan an leathanach le triail eile a bhaint as, nó tabhair cuairt ar an liosta saincheisteanna."
@@ -34671,8 +34525,11 @@ msgstr "Tá brón orm, ach tá síntiús Duo eile ag teastáil chun an cheist se
 msgid "I'm sorry, you don't have the GitLab Duo subscription required to use Duo Chat. Please contact your administrator."
 msgstr "Tá brón orm, níl an síntiús GitLab Duo agat a theastaíonn chun Duo Chat a úsáid. Téigh i dteagmháil le do riarthóir."
 
-msgid "I'm sorry, you have not selected a default GitLab Duo namespace. Please go to GitLab and in user Preferences - Behavior, select a default namespace for GitLab Duo."
-msgstr "Tá brón orm, níor roghnaigh tú ainmspás réamhshocraithe GitLab Duo. Téigh go GitLab agus i Roghanna Úsáideora - Iompar, roghnaigh ainmspás réamhshocraithe do GitLab Duo."
+msgid "I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab namespace for Duo in Preferences &gt Behaviour in GitLab."
+msgstr "Tá brón orm, níor roghnaigh tú ainmspás réamhshocraithe GitLab Duo. Roghnaigh ainmspás réamhshocraithe GitLab do Duo i Roghanna &gt Iompar i GitLab."
+
+msgid "I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab namespace for Duo in User Preferences - Behaviour in GitLab."
+msgstr "Tá brón orm, níor roghnaigh tú ainmspás réamhshocraithe GitLab Duo. Roghnaigh ainmspás réamhshocraithe GitLab do Duo i Roghanna Úsáideora - Iompar i GitLab."
 
 msgid "I'm sorry, you've entered too many prompts. Please run /clear or /reset before asking the next question."
 msgstr "Tá brón orm, tá an iomarca leideanna curtha isteach agat. Rith /glan nó /athshocraigh le do thoil sula gcuireann tú an chéad cheist eile."
@@ -34834,9 +34691,6 @@ msgstr "Seoladh cód nua."
 
 msgid "IdentityVerification|Before you can create additional groups, we need to verify your account."
 msgstr "Sula féidir leat grúpaí breise a chruthú, ní mór dúinn do chuntas a fhíorú."
-
-msgid "IdentityVerification|Before you can create service accounts, we need to verify your account."
-msgstr ""
 
 msgid "IdentityVerification|Before you can run pipelines, we need to verify your account."
 msgstr "Sula féidir leat píblínte a reáchtáil, ní mór dúinn do chuntas a fhíorú."
@@ -35117,9 +34971,6 @@ msgstr "Má tá sé cumasaithe, déanfar gach brainse a scáthánú."
 msgid "If enabled, only protected branches will be mirrored."
 msgstr "Má tá sé cumasaithe, ní dhéanfar ach brainsí cosanta a scáthú."
 
-msgid "If everything looks okay, you can ignore this message."
-msgstr ""
-
 msgid "If selected, successful pipelines do not trigger a notification event."
 msgstr "Má roghnaítear iad, ní spreagann píblínte rathúla imeacht fógra."
 
@@ -35185,6 +35036,9 @@ msgstr "Mura ndéanann tú athnuachan le %{strong}%{downgrades_on}%{strong_close
 
 msgid "If you don't renew by %{strong}%{downgrades_on}%{strong_close} your instance will become read-only, and you won't be able to create issues or merge requests. You will also lose access to your paid features and support entitlement. %{learn_more_link}"
 msgstr "Mura ndéanann tú athnuachan faoi %{strong}%{downgrades_on}%{strong_close} beidh do chás inléite amháin, agus ní bheidh tú in ann fadhbanna a chruthú ná iarratais a chumasc. Caillfidh tú rochtain ar do ghnéithe íoctha agus teidlíocht tacaíochta freisin. %{learn_more_link}"
+
+msgid "If you enabled Duo, you can open the GitLab Duo panel on the right side as an on-demand assistant. There, you can ask agents contextual questions and instructions from anywhere in the GitLab experience."
+msgstr "Má chuir tú Duo ar siúl, is féidir leat painéal GitLab Duo a oscailt ar an taobh deas mar chúntóir ar éileamh. Ansin, is féidir leat ceisteanna comhthéacsúla agus treoracha a chur ar ghníomhairí ó áit ar bith i dtaithí GitLab."
 
 msgid "If you get a lot of false alarms from repository checks, you can clear all repository check information from the database."
 msgstr "Má fhaigheann tú a lán aláraim bhréagacha ó sheiceálacha stórais, is féidir leat gach faisnéis seiceála stórais a ghlanadh ón mbunachar sonraí."
@@ -35552,9 +35406,6 @@ msgstr "Iompórtáil"
 msgid "Import|In progress"
 msgstr "Ar siúl"
 
-msgid "Import|Invalid credentials"
-msgstr "Dintiúir neamhbhailí"
-
 msgid "Import|Maximum decompressed file size for archives from imports (MiB)"
 msgstr "Uasmhéid comhaid díchbhrúite do chartlanna ó allmhairí (MiB)"
 
@@ -35599,6 +35450,9 @@ msgstr "Athshannadh taifead úsáideora an tsealbhóra ionad"
 
 msgid "Import|Reassign contributions"
 msgstr "Ranníocaíochtaí a athshannadh"
+
+msgid "Import|Rescheduling placeholder user records reassignment: database health"
+msgstr "Athsceidealú taifead úsáideora ionadsealbhóirí: sláinte bunachar sonraí"
 
 msgid "Import|Show errors"
 msgstr "Taispeáin earráidí"
@@ -35776,6 +35630,9 @@ msgstr "Teorainneacha Bainistíochta Teagmhais"
 
 msgid "Incident creation cancelled."
 msgstr "Cruthú eachtraí ar ceal."
+
+msgid "Incident details"
+msgstr "Sonraí eachtraí"
 
 msgid "Incident template (optional)."
 msgstr "Teimpléad eachtra (roghnach)."
@@ -36746,6 +36603,9 @@ msgstr "Dáta neamhbhailí"
 msgid "Invalid date format. Please use UTC format as YYYY-MM-DD"
 msgstr "Formáid dáta neamhbhailí. Úsáid formáid UTC mar BBBB-MM-LL"
 
+msgid "Invalid dates set"
+msgstr "Dátaí neamhbhailí leagtha"
+
 msgid "Invalid feature"
 msgstr "Gné neamhbhailí"
 
@@ -37210,6 +37070,9 @@ msgstr "Saincheist a cruthaíodh ó leochaileacht %{vulnerability_link}"
 msgid "Issue creation requests"
 msgstr "Eisigh iarratais chruthaithe"
 
+msgid "Issue details"
+msgstr "Sonraí eisiúint"
+
 msgid "Issue events"
 msgstr "Imeachtaí eisiúint"
 
@@ -37425,11 +37288,26 @@ msgstr "Iomlán:"
 msgid "Issues|An error occurred while importing issues."
 msgstr "Tharla earráid agus saincheisteanna á n-iompórtáil."
 
+msgid "Issues|Move selected"
+msgstr "Bogadh roghnaithe"
+
 msgid "Issues|No closed issues"
 msgstr "Gan aon saincheisteanna dúnta"
 
 msgid "Issues|No open issues"
 msgstr "Gan aon saincheisteanna oscailte"
+
+msgid "Issues|Tasks and test cases can not be moved."
+msgstr "Ní féidir tascanna agus cásanna tástála a bhogadh."
+
+msgid "Issues|Tasks can not be moved."
+msgstr "Ní féidir tascanna a bhogadh."
+
+msgid "Issues|Test cases can not be moved."
+msgstr "Ní féidir cásanna tástála a bhogadh."
+
+msgid "Issues|There was an error while moving the issues."
+msgstr "Bhí earráid ann agus tú ag bogadh na saincheisteanna."
 
 msgid "Issues|Track bugs, plan features, and organize your work with issues"
 msgstr "Rianaigh fabhtanna, pleanáil gnéithe, agus eagraigh d’obair le fadhbanna"
@@ -38860,9 +38738,6 @@ msgstr "Meitheamh"
 msgid "Just me"
 msgstr "Díreach mise"
 
-msgid "Just now"
-msgstr "Díreach anois"
-
 msgid "KEY"
 msgstr "EOCHAIR"
 
@@ -39584,6 +39459,9 @@ msgstr "Foghlaim GitLab"
 msgid "Learn More"
 msgstr "Tuilleadh eolais"
 
+msgid "Learn More."
+msgstr "Níos mó a fhoghlaim."
+
 msgid "Learn about how your subscription works %{url}"
 msgstr "Foghlaim faoin gcaoi a n-oibríonn do shíntiús %{url}"
 
@@ -39889,6 +39767,9 @@ msgstr "Ceadúnas oidhreachta"
 
 msgid "Less Details"
 msgstr "Níos Lú Sonraí"
+
+msgid "Less restrictive visibility"
+msgstr "Infheictheacht níos lú srianta"
 
 msgid "Let's Encrypt does not accept emails on example.com"
 msgstr "Ní ghlacann Let's Encrypt le ríomhphoist ar example.com"
@@ -41566,9 +41447,6 @@ msgstr "Sábháil ról"
 msgid "MemberRole|Secrets management"
 msgstr "Bainistíocht rúin"
 
-msgid "MemberRole|Security asset inventories"
-msgstr "Fardail sócmhainní slándála"
-
 msgid "MemberRole|Security policy dependency"
 msgstr "Spleáchas ar bheartas slándála"
 
@@ -41941,9 +41819,6 @@ msgstr "Cúlghair an cuireadh"
 msgid "Memory usage"
 msgstr "Úsáid cuimhne"
 
-msgid "Mention"
-msgstr "Luaigh"
-
 msgid "Mentions"
 msgstr "Luaitear"
 
@@ -42026,6 +41901,9 @@ msgstr "Rinne %{mr_author} athbhreithniú ar iarratas cumaisc %{mr_link}"
 
 msgid "Merge request actions"
 msgstr "Cumaisc gníomhartha iarratas"
+
+msgid "Merge request analytics"
+msgstr "Cumaisc anailísí iarratais"
 
 msgid "Merge request approvals"
 msgstr "Ceaduithe iarratais a chumasc"
@@ -42188,6 +42066,33 @@ msgstr "Coimhlint"
 
 msgid "MergeConflict|conflicts"
 msgstr "Coimhlintí"
+
+msgid "MergeRequestAnalytics|Assignees"
+msgstr "Sannaí"
+
+msgid "MergeRequestAnalytics|Date Merged"
+msgstr "Dáta Cumaisc"
+
+msgid "MergeRequestAnalytics|Line changes"
+msgstr "Athruithe líne"
+
+msgid "MergeRequestAnalytics|Merge Request"
+msgstr "Iarratas Cumaisc"
+
+msgid "MergeRequestAnalytics|Merge request analytics is moving"
+msgstr "Tá anailísíocht iarratais chumasc ag bogadh"
+
+msgid "MergeRequestAnalytics|Milestone"
+msgstr "Cloch mhíle"
+
+msgid "MergeRequestAnalytics|Pipelines"
+msgstr "Píblínte"
+
+msgid "MergeRequestAnalytics|This page will move to %{dashboardsListLinkStart}Analytics dashboards%{dashboardsListLinkEnd} &gt; %{mrDashboardLinkStart}Merge request analytics%{mrDashboardLinkEnd} in GitLab 18.6."
+msgstr "Bogfar an leathanach seo go %{dashboardsListLinkStart}Painéil anailíse%{dashboardsListLinkEnd} &gt; %{mrDashboardLinkStart}Anailísíocht iarratais chumasc%{mrDashboardLinkEnd} i GitLab 18.6."
+
+msgid "MergeRequestAnalytics|Time to merge"
+msgstr "Am le cumasc"
 
 msgid "MergeRequestApprovals|Define approval rules and settings to ensure %{link_start}separation of duties%{link_end} for new merge requests."
 msgstr "Sainmhínigh rialacha agus socruithe ceadaithe chun %{link_start}deighilt dleachtanna %{link_end} a chinntiú le haghaidh iarratais nua cumaisc."
@@ -44134,6 +44039,9 @@ msgstr "Plean"
 msgid "Navigation|Preferences"
 msgstr "Roghanna"
 
+msgid "Navigation|Preview"
+msgstr "Réamhamharc"
+
 msgid "Navigation|Preview new UI"
 msgstr "Réamhamharc ar Chomhéadain Nua"
 
@@ -45014,9 +44922,6 @@ msgstr "Ní cheadaítear an riachtanas a nuashonrú"
 
 msgid "Not permitted to update requirement control"
 msgstr "Ní cheadaítear rialú riachtanas a nuashonrú"
-
-msgid "Not permitted."
-msgstr "Ní cheadaítear."
 
 msgid "Not ready yet. Try again later."
 msgstr "Níl sé réidh fós. Bain triail as níos déanaí."
@@ -46196,9 +46101,6 @@ msgstr "Forbhreathnú ar ghnéithe agus cumais"
 msgid "Observability|Feature requests"
 msgstr "Iarratais ar ghnéithe"
 
-msgid "Observability|Filter by group ID"
-msgstr "Scag de réir aitheantais grúpa"
-
 msgid "Observability|Filter data by month:"
 msgstr "Scagaigh sonraí de réir míosa:"
 
@@ -46292,8 +46194,8 @@ msgstr "7 lá anuas"
 msgid "Observability|Length must be a positive integer"
 msgstr "Ní mór don fhad a bheith ina shlánuimhir dhearfach"
 
-msgid "Observability|Loading..."
-msgstr "Ag lódáil..."
+msgid "Observability|Loading metrics..."
+msgstr "Ag lódáil méadrachtaí..."
 
 msgid "Observability|Logs explorer"
 msgstr "Taiscéalaí logaí"
@@ -46537,12 +46439,6 @@ msgstr "Ceadúnas as líne"
 
 msgid "Offline nodes automatically deleted after"
 msgstr "Scriostar nóid as líne go huathoibríoch ina dhiaidh sin"
-
-msgid "OfflineTransfer|Export failed. Entity types and full paths must be provided."
-msgstr "Theip ar an easpórtáil. Ní mór cineálacha eintiteas agus cosáin iomlána a sholáthar."
-
-msgid "OfflineTransfer|Export failed. You do not have permission to export the following resources or they do not exist: %{paths}"
-msgstr "Theip ar an easpórtáil. Níl cead agat na hacmhainní seo a leanas a easpórtáil nó níl siad ann: %{paths}"
 
 msgid "Oh no!"
 msgstr "Ó ná!"
@@ -47127,6 +47023,9 @@ msgstr "Earráidí oscailte"
 msgid "Open evidence JSON in new tab"
 msgstr "Oscail fianaise JSON i gcluaisín nua"
 
+msgid "Open feedback issue"
+msgstr "Ceist aiseolais oscailte"
+
 msgid "Open in Ona"
 msgstr "Oscailte in Ona"
 
@@ -47158,9 +47057,6 @@ msgstr "Oscail fuinneog nua"
 
 msgid "Open raw"
 msgstr "Oscail amh"
-
-msgid "Open the GitLab Duo AI assistant panel from anywhere in GitLab. Ask questions, request code help, or get guidance without interrupting your workflow."
-msgstr "Oscail painéal cúntóra AI GitLab Duo ó áit ar bith i GitLab. Cuir ceisteanna, iarr cabhair le cód, nó faigh treoir gan cur isteach ar do shreabhadh oibre."
 
 msgid "Open threads must be resolved."
 msgstr "Caithfear snáitheanna oscailte a réiteach."
@@ -47272,9 +47168,6 @@ msgstr "Eagraíocht"
 
 msgid "Organization ID cannot be nil"
 msgstr "Ní féidir aitheantas eagraíochta a bheith nialas"
-
-msgid "Organization parameter must be specified"
-msgstr ""
 
 msgid "Organizations"
 msgstr "Eagraíochtaí"
@@ -47552,6 +47445,9 @@ msgstr "Lipéid eile"
 
 msgid "Other merge requests block this MR"
 msgstr "Cuireann iarratais cumaisc eile bac ar an MR seo"
+
+msgid "Other subtle usability-driven improvements include moving the global search box to the top center for improved accessibility. Global navigation elements, including your assigned issues, merge requests, to-do items, and the user icon, move to the top right."
+msgstr "I measc feabhsuithe beaga eile atá dírithe ar inúsáidteacht tá an bosca cuardaigh domhanda a bhogadh go dtí an barr-lár chun inrochtaineacht a fheabhsú. Bogann eilimintí nascleanúna domhanda, lena n-áirítear na saincheisteanna atá sannta duit, iarratais chumasc, míreanna le déanamh, agus deilbhín an úsáideora, go dtí an barr ar dheis."
 
 msgid "Other updates"
 msgstr "Nuashonruithe eile"
@@ -48634,11 +48530,17 @@ msgstr "Ar Aghaidh"
 msgid "Pagination|Pagination"
 msgstr "Roinnt ina leathanaigh"
 
+msgid "Pagination|Prev"
+msgstr "Roimhe Seo"
+
 msgid "Pagination|Previous"
 msgstr "Roimhe Seo"
 
 msgid "Pagination|« First"
 msgstr "« Ar dtús"
+
+msgid "Panels present information side by side, allowing you to work more contextually. When you select an issue from the Issues page, it opens in the details panel."
+msgstr "Cuireann painéil faisnéis i láthair taobh le taobh, rud a ligeann duit oibriú níos comhthéacsúla. Nuair a roghnaíonn tú saincheist ón leathanach Saincheisteanna, osclaítear í sa phainéal sonraí."
 
 msgid "Parameter"
 msgstr "Paraiméadar"
@@ -48664,20 +48566,11 @@ msgstr "D'éirigh"
 msgid "Passed on"
 msgstr "D’éirigh ar"
 
-msgid "Passkey added successfully! Next time you sign in, select the sign-in with passkey option."
-msgstr "Cuireadh an eochair phas leis go rathúil! An chéad uair eile a shíneoidh tú isteach, roghnaigh an rogha sínigh isteach le heochair phas."
-
 msgid "Passkey deleted"
 msgstr "Scriosadh an eochair"
 
-msgid "Passkey has been deleted!"
-msgstr "Scriosadh an eochair faire!"
-
 msgid "Passkey registered"
 msgstr "Pasfhocal cláraithe"
-
-msgid "Passkey successfully authenticated."
-msgstr "Pasfhocal fíordheimhnithe go rathúil."
 
 msgid "Password"
 msgstr "Pasfhocal"
@@ -49080,9 +48973,6 @@ msgstr "URL píblíne (mar shampla, `https://buildkite.com/example/pipeline`)."
 
 msgid "Pipeline creation rate limits"
 msgstr "Teorainneacha ráta cruthú píblíne"
-
-msgid "Pipeline creation requests per project, commit, and user"
-msgstr "Iarratais ar chruthú píblíne in aghaidh an tionscadail, an tiomantais, agus an úsáideora"
 
 msgid "Pipeline durations for the last 30 commits"
 msgstr "Tréimhsí píblíne don 30 tiomantas anuas"
@@ -50067,8 +49957,8 @@ msgstr "Bain triail eile as i gceann cúpla bomaite nó déan teagmháil le d’
 msgid "Pipelines|Try test template"
 msgstr "Triail as teimpléad tástála"
 
-msgid "Pipelines|Unable to run pipeline"
-msgstr "Ní féidir an píblíne a rith"
+msgid "Pipelines|Unable to create pipeline"
+msgstr "Ní féidir píblíne a chruthú"
 
 msgid "Pipelines|Unable to validate CI/CD configuration. See the %{linkStart}GitLab CI/CD troubleshooting guide%{linkEnd} for more details."
 msgstr "Ní féidir cumraíocht CI/CD a bhailíochtú. Féach an treoir fabhtcheartaithe %{linkStart} GitLab CI/CD %{linkEnd} le haghaidh tuilleadh sonraí."
@@ -50202,11 +50092,8 @@ msgstr "Fad"
 msgid "Pipeline|Failed"
 msgstr "Theip"
 
-msgid "Pipeline|Failed to retrieve CI/CD variables."
-msgstr "Theip ar athróga CI/CD a aisghabháil."
-
-msgid "Pipeline|Fix pipeline with Duo"
-msgstr "Deisigh an píblíne le Duo"
+msgid "Pipeline|File"
+msgstr "Comhad"
 
 msgid "Pipeline|Manual"
 msgstr "Lámhleabhar"
@@ -50369,6 +50256,9 @@ msgstr "Údar truicear"
 
 msgid "Pipeline|Variable"
 msgstr "Athraitheach"
+
+msgid "Pipeline|Variable type"
+msgstr "Cineál athraitheach"
 
 msgid "Pipeline|Variables"
 msgstr "Athróga"
@@ -50642,6 +50532,9 @@ msgstr "Roghnaigh le do thoil…"
 
 msgid "Please set the admin account password."
 msgstr "Socraigh pasfhocal an chuntais riaracháin le do thoil."
+
+msgid "Please share your feedback — our engineers are listening. This toggle is temporary, and the panel UI will soon become the default view."
+msgstr "Roinn do chuid aiseolais le do thoil — tá ár n-innealtóirí ag éisteacht. Tá an lasc seo sealadach, agus is é an comhéadan úsáideora painéil an radharc réamhshocraithe go luath."
 
 msgid "Please solve the captcha"
 msgstr "Réiteach an captcha le do thoil"
@@ -51083,6 +50976,9 @@ msgstr "Plean préimhe"
 msgid "Preparing the report for the scan."
 msgstr "An tuarascáil a ullmhú don scanadh."
 
+msgid "Prev"
+msgstr "Roimhe Seo"
+
 msgid "Prevent auto-stopping"
 msgstr "Cosc a chur ar uathstad"
 
@@ -51127,9 +51023,6 @@ msgstr "Sáraíodh teorainn mhéid an réamhamhairc, thit na hathruithe."
 
 msgid "Preview suppressed by a .gitattributes entry or the file's encoding is unsupported."
 msgstr "Réamhamharc curtha faoi chois ag iontráil .gitattributes nó ní thacaítear le hionchódú an chomhaid."
-
-msgid "Previous"
-msgstr "Roimhe Seo"
 
 msgid "Previous card"
 msgstr "Cárta roimhe seo"
@@ -51587,12 +51480,6 @@ msgstr "%{provider} Gníomhach"
 msgid "Profiles|@username"
 msgstr "@username"
 
-msgid "Profiles|Account %{type} %{action} successfully. They can %{link_start}contact GitLab%{link_end} to gain access to your account in the event of your %{event}."
-msgstr "Cuntas %{type} %{action} go rathúil. Is féidir leo %{link_start}teagmháil a dhéanamh le GitLab%{link_end} chun rochtain a fháil ar do chuntas i gcás do %{event}."
-
-msgid "Profiles|Account %{type} deleted successfully."
-msgstr "Scriosadh an cuntas %{type} go rathúil."
-
 msgid "Profiles|Account could not be deleted. GitLab was unable to verify your identity."
 msgstr "Ní fhéadfaí cuntas a scriosadh. Ní raibh GitLab in ann d'aitheantas a fhíorú."
 
@@ -51608,12 +51495,6 @@ msgstr "Cuntas atá beartaithe le fáil."
 msgid "Profiles|Achievements"
 msgstr "Éachtaí"
 
-msgid "Profiles|Add account manager"
-msgstr "Cuir bainisteoir cuntais leis"
-
-msgid "Profiles|Add account successor"
-msgstr "Cuir comharba cuntais leis"
-
 msgid "Profiles|Add email address"
 msgstr "Cuir seoladh ríomhphoist leis"
 
@@ -51628,12 +51509,6 @@ msgstr "Cuir stór scátháin nua leis"
 
 msgid "Profiles|An error occurred while updating your username, please try again."
 msgstr "Tharla earráid agus d'ainm úsáideora á nuashonrú, bain triail eile as."
-
-msgid "Profiles|Assign an individual who has legal authority to assume ownership of your GitLab account upon your death. %{link_start}Learn more%{link_end}."
-msgstr "Ceap duine a bhfuil údarás dlíthiúil aige úinéireacht a ghlacadh ar do chuntas GitLab nuair a fhaigheann tú bás. %{link_start}Foghlaim tuilleadh%{link_end}."
-
-msgid "Profiles|Assign an individual who has legal authority to manage your GitLab account in the event of your incapacity. %{link_start}Learn more%{link_end}."
-msgstr "Ceap duine a bhfuil údarás dlíthiúil aige/aici chun do chuntas GitLab a bhainistiú i gcás d’éagumais. %{link_start}Foghlaim tuilleadh%{link_end}."
 
 msgid "Profiles|Avatar cropper"
 msgstr "Bainteoir barr don avatar"
@@ -51695,29 +51570,8 @@ msgstr "Ríomhphost fógra réamhshocraithe"
 msgid "Profiles|Delete account"
 msgstr "Scrios cuntas"
 
-msgid "Profiles|Delete account manager"
-msgstr "Scrios bainisteoir cuntais"
-
-msgid "Profiles|Delete account manager?"
-msgstr "Bainisteoir cuntais a scriosadh?"
-
-msgid "Profiles|Delete account successor"
-msgstr "Scrios comharba an chuntais"
-
-msgid "Profiles|Delete account successor?"
-msgstr "Scrios comharba an chuntais?"
-
 msgid "Profiles|Deleting an account has the following effects:"
 msgstr "Tá na héifeachtaí seo a leanas ag scriosadh cuntas:"
-
-msgid "Profiles|Designated account beneficiary already deleted."
-msgstr "Tá tairbhí ainmnithe an chuntais scriosta cheana féin."
-
-msgid "Profiles|Designated account manager"
-msgstr "Bainisteoir cuntais ainmnithe"
-
-msgid "Profiles|Designated account successor"
-msgstr "Comharba cuntais ainmnithe"
 
 msgid "Profiles|Disconnect %{provider}"
 msgstr "Dícheangail %{provider}"
@@ -51749,17 +51603,8 @@ msgstr "Ná taispeáint faisnéis phearsanta a bhaineann le gníomhaíocht ar do
 msgid "Profiles|Edit Profile"
 msgstr "Cuir Próifíl in Eagar"
 
-msgid "Profiles|Email"
-msgstr "Ríomhphost"
-
 msgid "Profiles|Email address"
 msgstr "Seoladh ríomhphoist"
-
-msgid "Profiles|Email address (optional)"
-msgstr "Seoladh ríomhphoist (roghnach)"
-
-msgid "Profiles|Email address is too long (maximum is 255 characters)."
-msgstr "Tá an seoladh ríomhphoist rófhada (255 carachtar ar a mhéad)."
 
 msgid "Profiles|Email addresses"
 msgstr "Seoltaí ríomhphoist"
@@ -51791,9 +51636,6 @@ msgstr "Imithe in éag"
 msgid "Profiles|Expires"
 msgstr "In éag"
 
-msgid "Profiles|Failed to delete designated account beneficiary."
-msgstr "Theip ar thairbhí ainmnithe an chuntais a scriosadh."
-
 msgid "Profiles|Failed to generate new Support PIN."
 msgstr "Theip ar PIN Tacaíochta nua a ghiniúint."
 
@@ -51808,12 +51650,6 @@ msgstr "I gcás roinnt gníomhartha a iarrann tú, féadfaidh an fhoireann Taca�
 
 msgid "Profiles|Full name"
 msgstr "Ainm iomlán"
-
-msgid "Profiles|Full name is required."
-msgstr "Tá ainm iomlán ag teastáil."
-
-msgid "Profiles|Full name is too long (maximum is 255 characters)."
-msgstr "Tá an t-ainm iomlán rófhada (255 carachtar ar a mhéad)."
 
 msgid "Profiles|Generate New PIN"
 msgstr "Gin PIN Nua"
@@ -51857,9 +51693,6 @@ msgstr "Tá príomhtheidil le feiceáil go poiblí."
 msgid "Profiles|Last used"
 msgstr "An uair dheireanach a úsáideadh"
 
-msgid "Profiles|Legacy contacts"
-msgstr "Teagmhálaithe oidhreachta"
-
 msgid "Profiles|Linked emails"
 msgstr "Ríomhphoist nasctha"
 
@@ -51880,12 +51713,6 @@ msgstr "PIN Tacaíochta Nua ginte go rathúil."
 
 msgid "Profiles|No \"&lt;\" or \"&gt;\" characters, please."
 msgstr "Níl \"&lt;\" nó \"&gt;\" carachtair, le do thoil."
-
-msgid "Profiles|No designated account manager assigned."
-msgstr "Níl aon bhainisteoir cuntais ainmnithe sannta."
-
-msgid "Profiles|No designated account successor assigned."
-msgstr "Níl aon chomharba cuntais ainmnithe sannta."
 
 msgid "Profiles|No file chosen."
 msgstr "Níor roghnaíodh aon chomhad."
@@ -51926,9 +51753,6 @@ msgstr "Forainmneacha"
 msgid "Profiles|Pronunciation"
 msgstr "Fuaimniú"
 
-msgid "Profiles|Provide a valid email address."
-msgstr "Cuir seoladh ríomhphoist bailí ar fáil."
-
 msgid "Profiles|Public avatar"
 msgstr "Avatar poiblí"
 
@@ -51937,18 +51761,6 @@ msgstr "R-phost poiblí"
 
 msgid "Profiles|Publicly visible private SSH keys can compromise your system."
 msgstr "Is féidir le heochracha SSH príobháideacha atá le feiceáil go poiblí dochar a dhéanamh do do chóras."
-
-msgid "Profiles|Relationship"
-msgstr "Gaol"
-
-msgid "Profiles|Relationship is required."
-msgstr "Tá caidreamh ag teastáil."
-
-msgid "Profiles|Relationship is too long (maximum is 255 characters)."
-msgstr "Tá an gaol rófhada (255 carachtar ar a mhéad)."
-
-msgid "Profiles|Relationship with you"
-msgstr "Caidreamh leat"
 
 msgid "Profiles|Remove avatar"
 msgstr "Bain avatar"
@@ -52016,9 +51828,6 @@ msgstr "Is é 200 KiB an méid uasta comhaid a cheadaítear."
 msgid "Profiles|This email is used for web-based operations, such as edits and merges. %{commit_email_link_start}What is a private commit email?%{commit_email_link_end}"
 msgstr "Úsáidtear an ríomhphost seo le haghaidh oibríochtaí bunaithe ar an ngréasán, mar shampla eagarthóirí agus cumaisc. %{commit_email_link_start} Cad is ríomhphost tiomanta príobháideach ann? %{commit_email_link_end}"
 
-msgid "Profiles|This email is used for web-based operations, such as edits and merges. %{linkStart}What is a private commit email?%{linkEnd}"
-msgstr "Úsáidtear an ríomhphost seo le haghaidh oibríochtaí gréasánbhunaithe, amhail eagarthóireachtaí agus cumasc. %{linkStart}Cad is ríomhphost tiomantais phríobháidigh ann?%{linkEnd}"
-
 msgid "Profiles|This email will be displayed on your public profile."
 msgstr "Taispeánfar an ríomhphost seo ar do phróifíl phoiblí."
 
@@ -52027,9 +51836,6 @@ msgstr "Beidh an emoji agus an teachtaireacht seo le feiceáil ar do phróifíl 
 
 msgid "Profiles|This information will appear on your profile."
 msgstr "Beidh an fhaisnéis seo le feiceáil ar do phróifíl."
-
-msgid "Profiles|This will permanently delete the designated account successor."
-msgstr "Scriosfaidh sé seo comharba ainmnithe an chuntais go buan."
 
 msgid "Profiles|Time settings"
 msgstr "Socruithe ama"
@@ -52049,12 +51855,6 @@ msgstr "Clóscríobh do %{confirmationValue} chun a dhearbhú:"
 msgid "Profiles|Unverified secondary email addresses are automatically deleted after three days"
 msgstr "Scriostar seoltaí ríomhphoist tánaisteacha neamhfhíoraithe go huathoibríoch tar éis trí lá"
 
-msgid "Profiles|Update account manager"
-msgstr "Nuashonraigh bainisteoir cuntais"
-
-msgid "Profiles|Update account successor"
-msgstr "Nuashonraigh comharba an chuntais"
-
 msgid "Profiles|Update profile settings"
 msgstr "Nuashonraigh socruithe próifíle"
 
@@ -52073,9 +51873,6 @@ msgstr "Úsáid ríomhphost príobháideach - %{email}"
 msgid "Profiles|User ID"
 msgstr "ID Úsáideora"
 
-msgid "Profiles|User's avatar"
-msgstr "Avatár an úsáideora"
-
 msgid "Profiles|Username change failed - %{message}"
 msgstr "Theip ar athrú ainm úsáideora - %{message}"
 
@@ -52090,9 +51887,6 @@ msgstr "Féach ar do phíblínte sceidealaithe gníomhacha, cuir in eagar iad n�
 
 msgid "Profiles|Warning! Insecure key. %{message}"
 msgstr "Rabhadh! Eochair neamhshlán. %{message}"
-
-msgid "Profiles|We also use email for avatar detection if no avatar is uploaded."
-msgstr "Úsáidimid ríomhphost freisin chun avatar a bhrath mura bhfuil aon avatar uaslódáilte."
 
 msgid "Profiles|Website URL"
 msgstr "URL Láithreán Gréasáin"
@@ -52136,12 +51930,6 @@ msgstr "Do ainm próifíl LinkedIn ó linkedin.com/in/profilename"
 msgid "Profiles|Your account is currently the sole owner in the following:"
 msgstr "Is é do chuntas an t-aon úinéir faoi láthair sna nithe seo a leanas:"
 
-msgid "Profiles|Your account uses dedicated credentials for the \"%{groupName}\" group and can only be updated through SSO."
-msgstr "Úsáideann do chuntas dintiúir tiomnaithe don ghrúpa \"%{groupName}\" agus ní féidir iad a nuashonrú ach trí SSO."
-
-msgid "Profiles|Your email address was automatically set based on your %{providerLabel} account"
-msgstr "Socraíodh do sheoladh ríomhphoist go huathoibríoch bunaithe ar do chuntas %{providerLabel}"
-
 msgid "Profiles|Your email address was automatically set based on your %{provider_label} account"
 msgstr "Socraíodh do sheoladh ríomhphoist go huathoibríoch bunaithe ar do chuntas %{provider_label}"
 
@@ -52160,14 +51948,8 @@ msgstr "Socraíodh d'ainm go huathoibríoch bunaithe ar do chuntas %{provider_la
 msgid "Profiles|Your organization was automatically set based on your %{provider_label} account"
 msgstr "Socraíodh d'eagraíocht go huathoibríoch bunaithe ar do chuntas %{provider_label}"
 
-msgid "Profiles|death"
-msgstr "bás"
-
 msgid "Profiles|https://website.com"
 msgstr "https://website.com"
-
-msgid "Profiles|incapacitation"
-msgstr "éagumas"
 
 msgid "Profiles|must contain only a bluesky did:plc identifier."
 msgstr "ní mór go bhfuil ann ach aitheantóir bluesky did:plc."
@@ -52415,6 +52197,9 @@ msgstr "Athróga tionscadail"
 msgid "Project visibility"
 msgstr "Infheictheacht tionscadail"
 
+msgid "Project visibility level is less restrictive than the group settings."
+msgstr "Níl leibhéal infheictheachta an tionscadail chomh sriantach céanna leis na socruithe grúpa."
+
 msgid "Project visibility level will be changed to match namespace rules when transferring to a group."
 msgstr "Athrófar leibhéal infheictheachta an tionscadail chun rialacha ainmspáis a mheaitseáil agus tú ag aistriú go grúpa."
 
@@ -52438,24 +52223,6 @@ msgstr "Tionscadal:Brainsí: %{source_project_path}: %{source_branch} → %{targ
 
 msgid "ProjectActivityRSS|Subscribe"
 msgstr "Liostáil"
-
-msgid "ProjectCard|AI across the software development lifecycle. To keep this Premium feature, upgrade before your trial ends."
-msgstr "Intleacht Shaorga ar fud shaolré forbartha bogearraí. Chun an ghné Préimhe seo a choinneáil, uasghrádaigh sula dtiocfaidh deireadh le do thriail."
-
-msgid "ProjectCard|Accelerate your workflow with GitLab Duo Core"
-msgstr "Luasghéaraigh do shreabhadh oibre le GitLab Duo Core"
-
-msgid "ProjectCard|Automatically pull from upstream repositories. To keep this Premium feature, upgrade before your trial ends."
-msgstr "Tarraing go huathoibríoch ó stórtha suas an srutha. Chun an ghné Préimhe seo a choinneáil, uasghrádaigh sula dtiocfaidh deireadh le do thriail."
-
-msgid "ProjectCard|Control your merge request review process with approval rules"
-msgstr "Rialú do phróiseas athbhreithnithe iarratais chumasc le rialacha formheasa"
-
-msgid "ProjectCard|Keep your repositories synchronized with pull mirroring"
-msgstr "Coinnigh do stórtha sioncrónaithe le scáthánú tarraingthe"
-
-msgid "ProjectCard|Set approval requirements and specific reviewers. To keep this Premium feature, upgrade before your trial ends."
-msgstr "Socraigh ceanglais cheadaithe agus athbhreithneoirí sonracha. Chun an ghné Préimhe seo a choinneáil, uasghrádaigh sula dtiocfaidh deireadh le do thriail."
 
 msgid "ProjectCreationLevel|Administrators"
 msgstr "Riarthóirí"
@@ -52898,8 +52665,8 @@ msgstr "%{link_start} Cad iad na hathróga is féidir liom a úsáid? %{link_end
 msgid "ProjectSettings|A default branch cannot be chosen for an empty project."
 msgstr "Ní féidir brainse réamhshocraithe a roghnú do thionscadal folamh."
 
-msgid "ProjectSettings|Add additional webhook triggers for project access token expiration."
-msgstr "Cuir spreagthóirí breise webhook leis le haghaidh dul in éag comhartha rochtana tionscadail."
+msgid "ProjectSettings|Add additional webhook triggers for project access token expiry."
+msgstr "Cuir truicear cabhraí gréasáin breise leis nuair a rachaidh comhartha rochtana tionscadail in éag."
 
 msgid "ProjectSettings|Add badges to display information about this project."
 msgstr "Cuir suaitheantais leis chun faisnéis faoin tionscadal seo a thaispeáint."
@@ -52954,9 +52721,6 @@ msgstr "Leanann brainsí a cruthaíodh ó shaincheisteanna an patrún seo."
 
 msgid "ProjectSettings|Build, test, and deploy your changes. Does not apply to project integrations."
 msgstr "Do chuid athruithe a thógáil, a thástáil agus a imscaradh. Ní bhaineann sé le comhtháthú tionscadail."
-
-msgid "ProjectSettings|By default, webhooks for project access token expiration trigger 7 days before a token expires. Enable this setting to also trigger these webhooks 60 and 30 days before a token expires."
-msgstr "De réir réamhshocraithe, spreagtar crúcaí gréasáin le haghaidh dul in éag comharthaí rochtana tionscadail 7 lá roimh dhul in éag comhartha. Cumasaigh an socrú seo chun na crúcaí gréasáin seo a spreagadh freisin 60 agus 30 lá roimh dhul in éag comhartha."
 
 msgid "ProjectSettings|Change the location of dashboards?"
 msgstr "Athraigh suíomh na deais?"
@@ -53119,6 +52883,9 @@ msgstr "Cén chaoi a bhfuil difríocht acu?"
 
 msgid "ProjectSettings|If GitLab manages your cluster, then GitLab retains your analytics data for 1 year. %{link_start}Learn more about data retention policy%{link_end}."
 msgstr "Má bhainistíonn GitLab do bhraisle, ansin coinníonn GitLab do shonraí anailíse ar feadh 1 bhliain. %{link_start} Tuilleadh eolais a fhoghlaim faoi bheartas coinneála sonraí %{link_end}."
+
+msgid "ProjectSettings|If enabled, project access tokens expiry webhooks execute 60, 30, and 7 days before the token expires. If disabled, these webhooks only execute 7 days before the token expires. %{linkStart}Learn more%{linkEnd}"
+msgstr "Má tá sé cumasaithe, feidhmíonn cuacha gréasáin éaga comharthaí rochtana tionscadail 60, 30, agus 7 lá sula dtéann an comhartha in éag. Má tá sé díchumasaithe, ní fheidhmíonn na cuacha gréasáin seo ach 7 lá sula dtéann an comhartha in éag. %{linkStart}Foghlaim tuilleadh%{linkEnd}"
 
 msgid "ProjectSettings|If merge trains are enabled, merging is only possible if the branch can be rebased without conflicts."
 msgstr "Má chumasaítear traenacha cumaisc, ní féidir cumasc a chumasú ach mura féidir an bhrainse a athbhunú gan choimhlintí."
@@ -53955,9 +53722,6 @@ msgstr "Níor chuir tú réiltín le haon tionscadal go fóill."
 
 msgid "Project|already in use"
 msgstr "in úsáid cheana féin"
-
-msgid "PrometheusService|Monitor application health with Prometheus metrics and dashboards"
-msgstr "Monatóireacht a dhéanamh ar shláinte an fheidhmchláir le méadrachtaí agus painéil rialaithe Prometheus"
 
 msgid "Promote"
 msgstr "Cur chun cinn"
@@ -55009,9 +54773,6 @@ msgstr "Theip ar leathnú na línte, déan iarracht arís."
 msgid "RapidDiffs|Failed to load changes, please try again."
 msgstr "Theip ar na hathruithe a lódáil, déan iarracht arís."
 
-msgid "RapidDiffs|Failed to load discussions. Try to reload the page."
-msgstr "Theip ar na pléití a lódáil. Déan iarracht an leathanach a athlódáil."
-
 msgid "RapidDiffs|File browser"
 msgstr "Brabhsálaí comhad"
 
@@ -55089,9 +54850,6 @@ msgstr "Teorainn ráta iarratais amh-blob in aghaidh an nóiméid"
 msgid "Raw blob requests"
 msgstr "Iarratais ar bhlob amh"
 
-msgid "Re-add to merge train"
-msgstr "Athchuir le traein chumasc"
-
 msgid "Re-authentication period expired or never requested. Please try again"
 msgstr "Chuaigh an tréimhse athfhíordheimhnithe in éag nó níor iarradh riamh é. Bain triail eile as le do thoil"
 
@@ -55149,9 +54907,6 @@ msgstr "Réidh le cumasc ag baill ar féidir leo scríobh chuig an spriocbhrains
 msgid "Ready to merge!"
 msgstr "Réidh le cumasc!"
 
-msgid "Reason:"
-msgstr ""
-
 msgid "Reauthenticating with SAML provider."
 msgstr "Ag athfhíordheimhniú le soláthraí SAML."
 
@@ -55202,9 +54957,6 @@ msgstr "Úsáid le déanaí"
 
 msgid "Recently viewed"
 msgstr "Breathnaíodh air le déanaí"
-
-msgid "Recommended. Permanently delete an item:"
-msgstr ""
 
 msgid "Reconfigure"
 msgstr "Athchumrú"
@@ -55396,12 +55148,6 @@ msgstr "Níorbh fhéidir iompórtáil an ghaoil ​​a chruthú: %{errors}"
 
 msgid "Relation import tracker cannot be created for project with ongoing import"
 msgstr "Ní féidir rianaire iompórtála caidrimh a chruthú don tionscadal a bhfuil iompórtáil leanúnach aige"
-
-msgid "Relationship input is too long (maximum is 255 characters)"
-msgstr "Tá an t-ionchur caidrimh rófhada (255 carachtar ar a mhéad)"
-
-msgid "Relationship is required"
-msgstr "Tá caidreamh ag teastáil"
 
 msgid "Release"
 msgid_plural "Releases"
@@ -55606,9 +55352,6 @@ msgstr "Bain rochtain"
 msgid "Remove alert"
 msgstr "Bain foláireamh"
 
-msgid "Remove all existing attributes and apply only the selected ones"
-msgstr "Bain na tréithe uile atá ann cheana agus cuir na cinn roghnaithe amháin i bhfeidhm"
-
 msgid "Remove all or specific assignees"
 msgstr "Bain na sannaithe go léir nó go sonrach"
 
@@ -55632,9 +55375,6 @@ msgstr "Bain nasc sócmhainní"
 
 msgid "Remove assignee"
 msgstr "Bain sannaithe"
-
-msgid "Remove attributes"
-msgstr "Bain tréithe"
 
 msgid "Remove avatar"
 msgstr "Bain abhatár"
@@ -55761,9 +55501,6 @@ msgstr "Bain scagaire cuardaigh"
 
 msgid "Remove secondary email"
 msgstr "Bain r-phost tánaisteach"
-
-msgid "Remove selected attributes from projects"
-msgstr "Bain tréithe roghnaithe as tionscadail"
 
 msgid "Remove spent time"
 msgstr "Bain an t-am caite"
@@ -55938,14 +55675,14 @@ msgstr "Ag oscailt arís…"
 msgid "Reopens this %{quick_action_target}."
 msgstr "Athosclaíonn an %{quick_action_target} seo."
 
+msgid "Reorder"
+msgstr "Athordú"
+
 msgid "Replace"
 msgstr "Ionadaigh"
 
 msgid "Replace %{name}"
 msgstr "Ionadaigh %{name}"
-
-msgid "Replace all attributes"
-msgstr "Cuir na tréithe uile ina n-áit"
 
 msgid "Replace all labels"
 msgstr "Athsholáthar gach lipéad"
@@ -56047,9 +55784,6 @@ msgstr "Cén fáth a bhfuil tú ag tuairisciú an úsáideoir seo?"
 
 msgid "Reported %{timeAgo} by %{reportedBy}"
 msgstr "Tuairiscithe %{timeAgo} ag %{reportedBy}"
-
-msgid "Reported by: %{username} at %{time}"
-msgstr ""
 
 msgid "Reporter"
 msgstr "Tuairisceoir"
@@ -56528,11 +56262,11 @@ msgstr "Is féidir ceanglais a bheith bunaithe ar úsáideoirí, geallsealbhóir
 msgid "Requirement|Legacy requirement ID: %{legacyId}"
 msgstr "Aitheantas riachtanas oidhreachta: %{legacyId}"
 
-msgid "Requirement|Legacy requirement IDs are being deprecated. Update your links to reference this item's new ID %{id}."
-msgstr "Tá na sean-aitheantais riachtanas á gcur as feidhm. Nuashonraigh do naisc chun tagairt a dhéanamh don aitheantas nua %{id} don mhír seo."
+msgid "Requirement|Legacy requirement IDs are being deprecated. Update your links to reference this item's new ID %{id}. %{linkStart}Learn more%{linkEnd}."
+msgstr "Tá aitheantas riachtanas oidhreachta á ndímheas. Nuashonraigh do naisc chun tagairt a dhéanamh d'aitheantas nua na míre seo %{id}. %{linkStart}Foghlaim tuilleadh%{linkEnd}."
 
-msgid "Requirement|Requirements have become work items and the legacy requirement IDs are being deprecated. Update your links to reference this item's new ID %{id}."
-msgstr "Tá na ceanglais ina míreanna oibre anois agus tá na sean-IDanna riachtanas á gcur as feidhm. Nuashonraigh do naisc chun tagairt a dhéanamh don ID nua %{id} don mhír seo."
+msgid "Requirement|Requirements have become work items and the legacy requirement IDs are being deprecated. Update your links to reference this item's new ID %{id}. %{linkStart}Learn more%{linkEnd}."
+msgstr "Tá na riachtanais ina earraí oibre agus tá IDanna riachtanais oidhreachta á mhúscailt. Nuashonraigh do naisc chun tagairt a dhéanamh ar ID nua an earra seo %{id}. %{linkStart} Foghlaim níos mó %{linkEnd}."
 
 msgid "Requires %d approval"
 msgid_plural "Requires %d approvals"
@@ -56705,8 +56439,8 @@ msgstr "Athchóirigh grúpa"
 msgid "Restore project"
 msgstr "Athchóirigh tionscadal"
 
-msgid "Restore this version"
-msgstr ""
+msgid "Restoring projects"
+msgstr "Tionscadail a athchóiriú"
 
 msgid "Restrict access by IP address"
 msgstr "Cuir srian ar rochtain trí sheoladh IP"
@@ -57787,8 +57521,8 @@ msgstr "Cláraigh do reathaí nua"
 msgid "Runners|Registration token"
 msgstr "Comhartha clárúcháin"
 
-msgid "Runners|Registration token copied to clipboard."
-msgstr "Cóipeáladh an comhartha clárúcháin chuig an ghearrthaisce."
+msgid "Runners|Registration token copied!"
+msgstr "Comhartha cláraithe cóipeáilte!"
 
 msgid "Runners|Remove Node Pool"
 msgstr "Bain Linn Nód"
@@ -58711,9 +58445,6 @@ msgstr "ceadúnais %{count}"
 msgid "ScanResultPolicy|%{listType} according to the %{buttonType}"
 msgstr "%{listType} de réir an %{buttonType}"
 
-msgid "ScanResultPolicy|%{operator} %{value} chance of exploration"
-msgstr "Seans %{operator} %{value} go ndéanfar iniúchadh"
-
 msgid "ScanResultPolicy|Access Token"
 msgstr "Comhartha Rochtana"
 
@@ -58804,12 +58535,6 @@ msgstr "Roghnaigh cé na húsáideoirí ar féidir leo an polasaí seo a sheachb
 msgid "ScanResultPolicy|Clear all"
 msgstr "Glan gach"
 
-msgid "ScanResultPolicy|Critical Risk (100%%)"
-msgstr "Riosca Criticiúil (100%%)"
-
-msgid "ScanResultPolicy|Custom Value"
-msgstr "Luach Saincheaptha"
-
 msgid "ScanResultPolicy|Customized CI Variables"
 msgstr "Athróga CI Saincheaptha"
 
@@ -58831,9 +58556,6 @@ msgstr "Ná taispeáin dom é seo arís"
 msgid "ScanResultPolicy|Duplicates will be removed"
 msgstr "Bainfear dúblaigh as"
 
-msgid "ScanResultPolicy|EPSS has a"
-msgstr "Tá ag EPSS"
-
 msgid "ScanResultPolicy|Edge case settings"
 msgstr "Socruithe cás imeall"
 
@@ -58845,9 +58567,6 @@ msgstr "Cuir an liosta séanta in eagar"
 
 msgid "ScanResultPolicy|Enable automated systems and bots to bypass policies for approved workflows."
 msgstr "Cumasaigh córais uathoibrithe agus róbónna chun beartais a sheachbhóthar le haghaidh sreafaí oibre ceadaithe."
-
-msgid "ScanResultPolicy|Epss score"
-msgstr "Scór Epss"
 
 msgid "ScanResultPolicy|Error while fetching"
 msgstr "Earráid agus í á hathshlánú"
@@ -58900,9 +58619,6 @@ msgstr "Deonaigh ceadanna seachbhóthair d'úsáideoirí bunaithe ar a ról eagr
 msgid "ScanResultPolicy|Groups"
 msgstr "Grúpaí"
 
-msgid "ScanResultPolicy|High Risk (80%%)"
-msgstr "Ardriosca (80%%)"
-
 msgid "ScanResultPolicy|If Team frequently needs to push infrastructure configuration changes that trigger policy violations but are pre-approved through your change management process, add specific users to bypass infrastructure policies."
 msgstr "Más minic a bhíonn ar an bhFoireann athruithe cumraíochta bonneagair a bhrú chun cinn a spreagann sáruithe beartais ach a bhfuil réamhcheadú faighte acu trí do phróiseas bainistíochta athruithe, cuir úsáideoirí sonracha leis chun beartais bhonneagair a sheachbhóthar."
 
@@ -58942,9 +58658,6 @@ msgstr "Nach bhfuil"
 msgid "ScanResultPolicy|KEV status"
 msgstr "Stádas KEV"
 
-msgid "ScanResultPolicy|Known exploited"
-msgstr "Saothraithe ar a dtugtar"
-
 msgid "ScanResultPolicy|License is:"
 msgstr "Is é an ceadúnas:"
 
@@ -58953,9 +58666,6 @@ msgstr "Stádas ceadúnais"
 
 msgid "ScanResultPolicy|License type"
 msgstr "Cineál ceadúnais"
-
-msgid "ScanResultPolicy|Low Risk (10%%)"
-msgstr "Riosca Íseal (10%%)"
 
 msgid "ScanResultPolicy|Make approval rules optional using execution policies"
 msgstr "Déan rialacha formheasa roghnach ag baint úsáide as polasaithe forghníomhaithe"
@@ -58975,9 +58685,6 @@ msgstr "Uasmhéid de dhá chritéar stádais ceadaithe"
 msgid "ScanResultPolicy|Merge request approval settings"
 msgstr "Cumaisc socruithe ceadaithe iarratais"
 
-msgid "ScanResultPolicy|Moderate Risk (50%%)"
-msgstr "Riosca Measartha (50%%)"
-
 msgid "ScanResultPolicy|New age"
 msgstr "Aois nua"
 
@@ -58996,14 +58703,8 @@ msgstr "Níl aon socruithe ar fáil don bheartas seo"
 msgid "ScanResultPolicy|No tokens available"
 msgstr "Níl aon chomharthaí ar fáil"
 
-msgid "ScanResultPolicy|On %{scanType} when %{commitType} that targets %{branches} %{branchExceptions}"
-msgstr "Ar %{scanType} nuair a bhíonn %{commitType} dírithe ar %{branches} %{branchExceptions}"
-
 msgid "ScanResultPolicy|Only 1 age criteria is allowed"
 msgstr "Ní cheadaítear ach 1 chritéar aoise"
-
-msgid "ScanResultPolicy|Only show/block vulnerabilities that %{boldStart}are%{boldEnd} being exploited."
-msgstr "Ná taispeáin/ná blocáil ach leochaileachtaí %{boldStart}atá %{boldEnd} á saothrú."
 
 msgid "ScanResultPolicy|Override project approval settings"
 msgstr "Socruithe ceadaithe tionscadail a fhorbairt"
@@ -59095,12 +58796,6 @@ msgstr "Roghnaigh ceadúnais"
 msgid "ScanResultPolicy|Select list type"
 msgstr "Roghnaigh cineál liosta"
 
-msgid "ScanResultPolicy|Select operator"
-msgstr "Roghnaigh oibreoir"
-
-msgid "ScanResultPolicy|Select probability"
-msgstr "Roghnaigh dóchúlacht"
-
 msgid "ScanResultPolicy|Select role exceptions"
 msgstr "Roghnaigh eisceachtaí róil"
 
@@ -59161,14 +58856,23 @@ msgstr "Úsáid fuinneog ama le haghaidh comparáide idir an phíblíne sprice"
 msgid "ScanResultPolicy|Users"
 msgstr "Úsáideoirí"
 
-msgid "ScanResultPolicy|When %{scanType} runs in an open merge request that targets %{branches} %{branchExceptions} and finds licenses match all of the following criteria:"
-msgstr "Nuair a ritheann %{scanType} in iarratas cumasc oscailte atá dírithe ar %{branches} %{branchExceptions} agus a aimsíonn ceadúnais a chomhlíonann na critéir seo a leanas go léir:"
+msgid "ScanResultPolicy|Vulnerabilities that %{boldStart}are not%{boldEnd} being exploited."
+msgstr "Leochaileachtaí %{boldStart}nach bhfuil%{boldEnd} á saothrú."
 
-msgid "ScanResultPolicy|When %{scanners} finds scanner-specific conditions in an open merge request that targets %{branches} %{branchExceptions} and matches %{boldDescription} the following criteria"
-msgstr "Nuair a aimsíonn %{scanners} coinníollacha sonracha don scanóir in iarratas cumasc oscailte a dhíríonn ar %{branches} %{branchExceptions} agus a mheaitseálann %{boldDescription} na critéir seo a leanas"
+msgid "ScanResultPolicy|Vulnerabilities that %{boldStart}are%{boldEnd} being exploited."
+msgstr "Leochaileachtaí %{boldStart}atá %{boldEnd} á saothrú."
 
-msgid "ScanResultPolicy|When a %{scanType} with %{scanners} runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} %{boldDescription} all the following criteria:"
-msgstr "Nuair a ritheann %{scanType} le %{scanners} i gcoinne %{branches} %{branchExceptions} agus a aimsíonn sé %{vulnerabilitiesNumber} %{boldDescription} na critéir seo a leanas go léir:"
+msgid "ScanResultPolicy|When %{scanType} %{scanners} runs against the %{branches} %{branchExceptions} and find(s) %{vulnerabilitiesNumber} %{boldDescription} of the following criteria:"
+msgstr "Nuair a ritheann %{scanType} %{scanners} i gcoinne na %{branches} %{branchExceptions} agus faigh(eann) %{vulnerabilitiesNumber} %{boldDescription} de na critéir seo a leanas:"
+
+msgid "ScanResultPolicy|When %{scanType} in an open merge request targeting %{branches} %{branchExceptions} and the licenses match all of the following criteria:"
+msgstr "Nuair a bhíonn %{scanType} in iarratas cumaisc oscailte ag díriú ar %{branches} %{branchExceptions} agus na ceadúnais na critéir seo a leanas go léir:"
+
+msgid "ScanResultPolicy|When %{scanType} that targets %{branches} %{branchExceptions} with %{commitType}"
+msgstr "Nuair a dhíríonn %{scanType} ar %{branches} %{branchExceptions} le %{commitType}"
+
+msgid "ScanResultPolicy|When %{scanners} find scanner specified conditions in an open merge request targeting the %{branches} %{branchExceptions} and match %{boldDescription} of the following criteria"
+msgstr "Nuair a aimsíonn %{scanners} coinníollacha sonraithe scanóra in iarratas ar chumasc oscailte atá dírithe ar %{branches} %{branchExceptions} agus meaitseáil %{boldDescription} de na critéir seo a leanas"
 
 msgid "ScanResultPolicy|When a security policy fails for an unspecified reason."
 msgstr "Nuair a theipeann ar bheartas slándála ar chúis neamhshonraithe."
@@ -59224,17 +58928,11 @@ msgstr "aon tiomantas gan síniú"
 msgid "ScanResultPolicy|denylist (%{licenseCount} %{licenses})"
 msgstr "liosta séanta (%{licenseCount} %{licenses})"
 
-msgid "ScanResultPolicy|greater than or equal to"
-msgstr "níos mó ná nó cothrom le"
-
 msgid "ScanResultPolicy|input source branch"
 msgstr "brainse foinse ionchuir"
 
 msgid "ScanResultPolicy|input target branch"
 msgstr "brainse sprice ionchuir"
-
-msgid "ScanResultPolicy|less than or equal to"
-msgstr "níos lú ná nó cothrom le"
 
 msgid "ScanResultPolicy|license status"
 msgstr "stádas ceadúnais"
@@ -59260,11 +58958,11 @@ msgstr "comhartha"
 msgid "ScanResultPolicy|vulnerabilities allowed"
 msgstr "leochaileachtaí ceadaithe"
 
+msgid "ScanResultPolicy|vulnerabilities that match all"
+msgstr "leochaileachtaí a oireann do chách"
+
 msgid "ScanResultPolicy|vulnerability states"
 msgstr "stáit leochaileachta"
-
-msgid "ScanResultPolicy|vulnerability type that matches"
-msgstr "cineál leochaileachta a chomhlíonann"
 
 msgid "Scanner"
 msgstr "Scanóir"
@@ -59341,9 +59039,6 @@ msgstr "Scrollaigh ar dheis"
 msgid "Scroll to bottom"
 msgstr "Scrollaigh go bun"
 
-msgid "Scroll to the bottom to load more items"
-msgstr "Scrollaigh go dtí an bun chun níos mó míreanna a luchtú"
-
 msgid "Scroll to top"
 msgstr "Scroll go dtí an barr"
 
@@ -59376,9 +59071,6 @@ msgstr "Cuardaigh brainsí"
 
 msgid "Search branches and tags"
 msgstr "Cuardaigh brainsí agus clibeanna"
-
-msgid "Search branches and tags (min. 3 characters)"
-msgstr "Cuardaigh brainsí agus clibeanna (3 charachtar ar a laghad)"
 
 msgid "Search branches, tags, and commits"
 msgstr "Cuardaigh brainsí, clibeanna agus tiomáintí"
@@ -60085,9 +59777,6 @@ msgstr "Gach athrú sábháilte"
 msgid "SecurityAttributes|An error has occurred while applying security attributes."
 msgstr "Tharla earráid agus tréithe slándála á gcur i bhfeidhm."
 
-msgid "SecurityAttributes|An error has occurred while bulk editing security attributes."
-msgstr "Tharla earráid agus tréithe slándála á n-eagarthóireacht go mórchóir."
-
 msgid "SecurityAttributes|An error has occurred while deleting the security attribute."
 msgstr "Tharla earráid agus an tréith slándála á scriosadh."
 
@@ -60193,17 +59882,6 @@ msgstr "Cuir tréithe slándála tionscadail in eagar"
 msgid "SecurityAttributes|Edit security attribute"
 msgstr "Cuir tréith slándála in eagar"
 
-msgid "SecurityAttributes|Edit security attributes"
-msgstr "Cuir tréithe slándála in eagar"
-
-msgid "SecurityAttributes|Edit security attributes for %d item"
-msgid_plural "SecurityAttributes|Edit security attributes for %d items"
-msgstr[0] "Cuir tréithe slándála in eagar le haghaidh %d mír"
-msgstr[1] "Cuir tréithe slándála in eagar le haghaidh %d míreanna"
-msgstr[2] "Cuir tréithe slándála in eagar le haghaidh %d míreanna"
-msgstr[3] "Cuir tréithe slándála in eagar le haghaidh %d míreanna"
-msgstr[4] "Cuir tréithe slándála in eagar le haghaidh %d míreanna"
-
 msgid "SecurityAttributes|Limited edits allowed"
 msgstr "Ceadaítear eagarthóireacht theoranta"
 
@@ -60234,8 +59912,8 @@ msgstr "Tréithe slándála"
 msgid "SecurityAttributes|Security attributes for %{projectName}"
 msgstr "Tréithe slándála do %{projectName}"
 
-msgid "SecurityAttributes|Security attributes help classify and organize your projects. Attributes are managed at the group level."
-msgstr "Cabhraíonn tréithe slándála le do thionscadail a aicmiú agus a eagrú. Déantar tréithe a bhainistiú ag leibhéal an ghrúpa."
+msgid "SecurityAttributes|Security attributes help classify and organize your projects. Attributes are managed at the group level. You can add or remove attributes to this project as needed."
+msgstr "Cabhraíonn tréithe slándála le do thionscadail a aicmiú agus a eagrú. Déantar tréithe a bhainistiú ag leibhéal an ghrúpa. Is féidir leat tréithe a chur leis an tionscadal seo nó a bhaint de réir mar is gá."
 
 msgid "SecurityAttributes|Select security attributes"
 msgstr "Roghnaigh tréithe slándála"
@@ -60254,9 +59932,6 @@ msgstr "Cuireadh %{addedCount} leis go rathúil agus baineadh %{removedCount} tr
 
 msgid "SecurityAttributes|Successfully added %{addedCount} security attributes"
 msgstr "Cuireadh %{addedCount} tréith slándála leis go rathúil"
-
-msgid "SecurityAttributes|Successfully applied security attributes"
-msgstr "Cuireadh tréithe slándála i bhfeidhm go rathúil"
 
 msgid "SecurityAttributes|Successfully removed \"%{name}\" security attribute from this project"
 msgstr "Baineadh an tréith slándála \"%{name}\" as an tionscadal seo go rathúil"
@@ -60287,9 +59962,6 @@ msgstr "Féach ar shocruithe catagóire agus tréithe gaolmhara."
 
 msgid "SecurityAttributes|View the attributes available in this category"
 msgstr "Féach ar na tréithe atá ar fáil sa chatagóir seo"
-
-msgid "SecurityAttributes|You can add or remove attributes to this project as needed."
-msgstr "Is féidir leat tréithe a chur leis an tionscadal seo nó a bhaint de réir mar is gá."
 
 msgid "SecurityAttributes|You cannot change the selection type after the category is created. To use a different selection type, create a new category."
 msgstr "Ní féidir leat an cineál roghnúcháin a athrú tar éis an chatagóir a chruthú. Chun cineál roghnúcháin difriúil a úsáid, cruthaigh catagóir nua."
@@ -60337,9 +60009,6 @@ msgstr "Cóipeáil cód agus oscail comhad .gitlab-ci.yml"
 
 msgid "SecurityConfiguration|Copy code only"
 msgstr "Cóipeáil cód amháin"
-
-msgid "SecurityConfiguration|Could not fetch tracked refs. Please refresh the page, or try again later."
-msgstr "Níorbh fhéidir tagairtí rianaithe a aisghabháil. Athnuachan an leathanach, nó déan iarracht arís ar ball."
 
 msgid "SecurityConfiguration|Could not retrieve configuration data. Please refresh the page, or try again later."
 msgstr "Ní fhéadfaí sonraí cumraíochta a aisghabháil. Athnuachan an leathanach, nó déan iarracht arís níos déanaí."
@@ -60902,8 +60571,8 @@ msgstr ".yaml réamhamharc"
 msgid "SecurityOrchestration|A compliance framework is a label to identify that your project has certain compliance requirements. %{linkStart}Learn more%{linkEnd}."
 msgstr "Is lipéad é creat comhlíonta chun a aithint go bhfuil riachtanais áirithe comhlíonta ag do thionscadal. %{linkStart} Foghlaim níos mó %{linkEnd}."
 
-msgid "SecurityOrchestration|A formal exception record will be created and linked to this merge request"
-msgstr "Cruthófar taifead eisceachta foirmiúil agus nascfar é leis an iarratas cumaisc seo"
+msgid "SecurityOrchestration|A formal exception record will be created and linked to this merge requests"
+msgstr "Cruthófar taifead eisceachta foirmiúil agus nascfar é leis na hiarratais chumasc seo."
 
 msgid "SecurityOrchestration|A new project will be created to be used to store security policies. If a project already exists with security policies, link it via the policy list page."
 msgstr "Cruthófar tionscadal nua le húsáid chun beartais slándála a stóráil. Má tá tionscadal ann cheana féin le beartais slándála, nasc é tríd an leathanach liosta beartais."
@@ -61016,6 +60685,9 @@ msgstr "Tharla earráid agus na beartais torthaí scanadh á bhfaigheann tú."
 msgid "SecurityOrchestration|And scans to be performed:"
 msgstr "Agus scananna atá le déanamh:"
 
+msgid "SecurityOrchestration|Any merge request"
+msgstr "Aon iarratas cumaisc"
+
 msgid "SecurityOrchestration|Applies policy evaluations to all projects in this instance."
 msgstr "Cuireann sé meastóireachtaí beartais i bhfeidhm ar gach tionscadal sa chás seo."
 
@@ -61096,6 +60768,9 @@ msgstr "Roghnaigh gníomh"
 
 msgid "SecurityOrchestration|Choose approver type"
 msgstr "Roghnaigh cineál formheasa"
+
+msgid "SecurityOrchestration|Choose exception branches"
+msgstr "Roghnaigh brainsí eisceachtúla"
 
 msgid "SecurityOrchestration|Choose from the options below based on how you would like to proceed."
 msgstr "Roghnaigh as na roghanna thíos bunaithe ar an gcaoi ar mhaith leat dul ar aghaidh."
@@ -61283,6 +60958,9 @@ msgstr "Seachbhóthar Eisceachta (réamhcheadaithe)"
 msgid "SecurityOrchestration|Exception branches"
 msgstr "Brainsí eisceachtúla"
 
+msgid "SecurityOrchestration|Exceptions"
+msgstr "Eisceachtaí"
+
 msgid "SecurityOrchestration|Excluded projects"
 msgstr "Tionscadail eisiata"
 
@@ -61408,6 +61086,9 @@ msgstr "Eochair"
 
 msgid "SecurityOrchestration|Latest scan run against %{agent}"
 msgstr "Ritheadh an scanadh is déanaí i gcoinne %{agent}"
+
+msgid "SecurityOrchestration|License Scan"
+msgstr "Scanadh Ceadúnais"
 
 msgid "SecurityOrchestration|Linked groups"
 msgstr "Grúpaí nasctha"
@@ -61765,6 +61446,9 @@ msgstr "Scóip"
 msgid "SecurityOrchestration|Security Approvals"
 msgstr "Faomhadh Slándála"
 
+msgid "SecurityOrchestration|Security Scan"
+msgstr "Scanadh Slándála"
+
 msgid "SecurityOrchestration|Security job template"
 msgstr "Teimpléad poist slándála"
 
@@ -61827,6 +61511,9 @@ msgstr "Roghnaigh polasaithe le seachaint"
 
 msgid "SecurityOrchestration|Select policy"
 msgstr "Roghnaigh beartas"
+
+msgid "SecurityOrchestration|Select scan type"
+msgstr "Roghnaigh cineál scanadh"
 
 msgid "SecurityOrchestration|Select security policy project"
 msgstr "Roghnaigh tionscadal beartais slándála"
@@ -62269,9 +61956,6 @@ msgstr "aon bhrainse a dhíríonn ar an mbrainse réamhshocraithe"
 msgid "SecurityOrchestration|any default branch"
 msgstr "Aon bhrainse réamhshocraithe"
 
-msgid "SecurityOrchestration|any merge request"
-msgstr "aon iarratas cumasc"
-
 msgid "SecurityOrchestration|any protected branch"
 msgstr "aon bhrainse chosanta"
 
@@ -62299,9 +61983,6 @@ msgstr "brainsí"
 msgid "SecurityOrchestration|by the agent named %{agents} %{cadence}%{timeWindowInfo}%{branchExceptionsString}"
 msgstr "ag an ngníomhaire darb ainm %{agents} %{cadence}%{timeWindowInfo}%{branchExceptionsString}"
 
-msgid "SecurityOrchestration|choose exception branches"
-msgstr "roghnaigh brainsí eisceachta"
-
 msgid "SecurityOrchestration|compliance frameworks"
 msgstr "creataí comhlíonta"
 
@@ -62317,14 +61998,8 @@ msgstr "seachas:"
 msgid "SecurityOrchestration|except groups"
 msgstr "except groups"
 
-msgid "SecurityOrchestration|except personal projects"
-msgstr "seachas tionscadail phearsanta"
-
 msgid "SecurityOrchestration|except projects"
 msgstr "seachas tionscadail"
-
-msgid "SecurityOrchestration|exceptions"
-msgstr "eisceachtaí"
 
 msgid "SecurityOrchestration|exceptions: %{exceptions}"
 msgstr "eisceachtaí: %{exceptions}"
@@ -62353,14 +62028,8 @@ msgstr "polasaí samplach"
 msgid "SecurityOrchestration|latest"
 msgstr "is déanaí"
 
-msgid "SecurityOrchestration|license scan"
-msgstr "scanadh ceadúnais"
-
 msgid "SecurityOrchestration|more than %{allowed}"
 msgstr "níos mó ná %{allowed}"
-
-msgid "SecurityOrchestration|no exceptions"
-msgstr "gan aon eisceachtaí"
 
 msgid "SecurityOrchestration|on %{dayText} %{days} of each month"
 msgstr "ar %{dayText} %{days} de gach mí"
@@ -62382,12 +62051,6 @@ msgstr "aimsíonn scanóir"
 
 msgid "SecurityOrchestration|scanners find"
 msgstr "aimsíonn scanóirí"
-
-msgid "SecurityOrchestration|security scan"
-msgstr "scanadh slándála"
-
-msgid "SecurityOrchestration|select scan type"
-msgstr "roghnaigh cineál scanadh"
 
 msgid "SecurityOrchestration|specific projects"
 msgstr "tionscadail ar leith"
@@ -62718,9 +62381,6 @@ msgstr "Scag torthaí..."
 msgid "SecurityReports|GitLab Duo (AI)"
 msgstr "GitLab Duo (AI)"
 
-msgid "SecurityReports|Go to Policies"
-msgstr "Téigh go dtí na Polasaithe"
-
 msgid "SecurityReports|Group your vulnerabilities by one of the provided categories. Leave feedback or suggestions in %{feedbackIssueStart}this issue%{feedbackIssueEnd}."
 msgstr "Déan do chuid leochaileachtaí a ghrúpáil de réir ceann amháin de na catagóirí a cuireadh ar fáil. Fág aiseolas nó moltaí in %{feedbackIssueStart}an eagrán seo%{feedbackIssueEnd}."
 
@@ -62790,14 +62450,6 @@ msgstr "Bainistigh agus rianaigh leochaileachtaí a aithníodh i do thionscadail
 msgid "SecurityReports|Maximum selected projects limit reached"
 msgstr "Baineadh amach uasteorainn na dtionscadal roghnaithe"
 
-msgid "SecurityReports|Median: %{days} day"
-msgid_plural "SecurityReports|Median: %{days} days"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-
 msgid "SecurityReports|Medium"
 msgstr "Meánach"
 
@@ -62861,9 +62513,6 @@ msgstr "Úps, is cosúil nach bhfuil rud éigin ceart."
 msgid "SecurityReports|Operational vulnerabilities"
 msgstr "Leochaileachtaí oibríochta"
 
-msgid "SecurityReports|Panels that categorize vulnerabilities as open include those with Needs triage or Confirmed status. To interact with a link in a chart popover, click to pin the popover first. To unstick it, click outside the popover. %{learnMoreStart}Learn more%{learnMoreEnd}"
-msgstr "I measc na bpainéal a chatagóiríonn leochaileachtaí mar oscailte tá iad siúd a bhfuil stádas 'Riachtanais triage' nó 'Deimhnithe' acu. Chun idirghníomhú le nasc i bhfógra aníos cairte, cliceáil chun an fógra aníos a phionáil ar dtús. Chun é a dhícheangal, cliceáil lasmuigh den fhógra aníos. %{learnMoreStart}Foghlaim níos mó%{learnMoreEnd}"
-
 msgid "SecurityReports|Parsing errors and warnings in pipeline"
 msgstr "Earráidí agus rabhaidh a pháirseáil i bpíblíne"
 
@@ -62896,9 +62545,6 @@ msgstr "Inrochtaineacht"
 
 msgid "SecurityReports|Reachable:"
 msgstr "Insroichte:"
-
-msgid "SecurityReports|Recommendation: Auto-resolve when no longer detected"
-msgstr "Moladh: Réitigh go huathoibríoch nuair nach bhfuil sé braite a thuilleadh"
 
 msgid "SecurityReports|Remove project from dashboard"
 msgstr "Bain tionscadal ón deais"
@@ -63031,6 +62677,9 @@ msgstr "Bhí earráid ann ag cur an dífhostú ar ais."
 msgid "SecurityReports|There was an error while generating the report."
 msgstr "Bhí earráid ann agus an tuarascáil á ghiniúint."
 
+msgid "SecurityReports|This dashboard provides an overview of your security vulnerabilities."
+msgstr "Tugann an painéal seo forbhreathnú ar do leochaileachtaí slándála."
+
 msgid "SecurityReports|This project has reached the maximum number of vulnerabilities it can contain and some of the vulnerabilities couldn't be ingested."
 msgstr "Tá an tionscadal seo tar éis an líon uasta leochaileachtaí a d'fhéadfadh a bheith ann agus ní fhéadfaí cuid de na leochaileachtaí a ionghabháil."
 
@@ -63046,20 +62695,14 @@ msgstr "Tá an rogha seo ag teastáil."
 msgid "SecurityReports|Time period"
 msgstr "Tréimhse ama"
 
-msgid "SecurityReports|To ensure that open vulnerabilities only include vulnerabilities that are still detected, we recommend enabling the policy to auto-resolve vulnerabilities when no longer detected."
-msgstr "Chun a chinntiú nach n-áireofar sna leochaileachtaí oscailte ach leochaileachtaí atá fós á mbrath, molaimid don pholasaí a chumasú chun leochaileachtaí a réiteach go huathoibríoch nuair nach mbraitear iad a thuilleadh."
-
 msgid "SecurityReports|To widen your search, change or remove filters above"
 msgstr "Chun do chuardach a leathnú, scagairí thuas a athrú nó a bhaint"
 
 msgid "SecurityReports|Tool"
 msgstr "Uirlis"
 
-msgid "SecurityReports|Total number of %{boldStart}open%{boldEnd} %{severity} vulnerabilities and their median amount of time open. Select the number to see the open vulnerabilities in the vulnerability report."
-msgstr ""
-
-msgid "SecurityReports|Total number of %{boldStart}open%{boldEnd} %{severity} vulnerabilities. Select the number to see the open vulnerabilities in the vulnerability report."
-msgstr ""
+msgid "SecurityReports|Total count of %{boldStart}open%{boldEnd} %{severity} vulnerabilities. Click View to see these vulnerabilities in the vulnerability report."
+msgstr "Líon iomlán na leochaileachtaí %{boldStart}oscailte%{boldEnd} %{severity}. Cliceáil Féach chun na leochaileachtaí seo a fheiceáil sa tuarascáil leochaileachta."
 
 msgid "SecurityReports|Unable to add %{invalidProjectsMessage}: %{errorMessage}"
 msgstr "Ní féidir %{invalidProjectsMessage} a chur leis: %{errorMessage}"
@@ -63103,61 +62746,8 @@ msgstr "Acmhainní scanta"
 msgid "SecurityReports|security scanning prerequisites"
 msgstr "Riachtanais scanadh slándála"
 
-msgid "SecurityTrackedRefs|Archive associated vulnerabilities"
-msgstr "Leochaileachtaí a bhaineann le cartlannú"
-
-msgid "SecurityTrackedRefs|Are you sure you want to remove tracking from this %{refType}?"
-msgstr "An bhfuil tú cinnte gur mian leat rianú a bhaint den %{refType} seo?"
-
-msgid "SecurityTrackedRefs|Could not fetch available refs. Please try again later."
-msgstr "Níorbh fhéidir na tagairtí atá ar fáil a fháil. Déan iarracht arís ar ball."
-
-msgid "SecurityTrackedRefs|Could not remove tracked ref. Please refresh the page, or try again later."
-msgstr "Níorbh fhéidir an tagairt rianaithe a bhaint. Athnuaigh an leathanach, nó déan iarracht arís ar ball."
-
-msgid "SecurityTrackedRefs|Could not search refs. Please try again later."
-msgstr "Níorbh fhéidir tagairtí a chuardach. Déan iarracht arís ar ball."
-
-msgid "SecurityTrackedRefs|Currently tracked refs"
-msgstr "Tagairtí atá á rianú faoi láthair"
-
-msgid "SecurityTrackedRefs|If you do not archive associated vulnerabilities, the data for %{count} vulnerability will be permanently deleted."
-msgid_plural "SecurityTrackedRefs|If you do not archive associated vulnerabilities, the data for %{count} vulnerabilities will be permanently deleted."
-msgstr[0] "Mura ndéanann tú na leochaileachtaí gaolmhara a chartlannú, scriosfar na sonraí le haghaidh %{count} leochaileachta go buan."
-msgstr[1] "Mura ndéanann tú na leochaileachtaí gaolmhara a chartlannú, scriosfar na sonraí le haghaidh %{count} leochaileachtaí go buan."
-msgstr[2] "Mura ndéanann tú na leochaileachtaí gaolmhara a chartlannú, scriosfar na sonraí le haghaidh %{count} leochaileachtaí go buan."
-msgstr[3] "Mura ndéanann tú na leochaileachtaí gaolmhara a chartlannú, scriosfar na sonraí le haghaidh %{count} leochaileachtaí go buan."
-msgstr[4] "Mura ndéanann tú na leochaileachtaí gaolmhara a chartlannú, scriosfar na sonraí le haghaidh %{count} leochaileachtaí go buan."
-
-msgid "SecurityTrackedRefs|Most recently updated"
-msgstr "Nuashonraithe le déanaí"
-
-msgid "SecurityTrackedRefs|No refs available"
-msgstr "Níl aon tagairtí ar fáil"
-
 msgid "SecurityTrackedRefs|Remove ref tracking"
 msgstr "Bain rianú tagartha"
-
-msgid "SecurityTrackedRefs|Remove tracking"
-msgstr "Bain rianú"
-
-msgid "SecurityTrackedRefs|Remove tracking for %{refType}"
-msgstr "Bain rianú le haghaidh %{refType}"
-
-msgid "SecurityTrackedRefs|Search results for \"%{searchTerm}\""
-msgstr "Torthaí cuardaigh do \"%{searchTerm}\""
-
-msgid "SecurityTrackedRefs|The default ref cannot be removed from being tracked"
-msgstr "Ní féidir an tagairt réamhshocraithe a bhaint den rianú"
-
-msgid "SecurityTrackedRefs|There are no refs available to track."
-msgstr "Níl aon réiteoirí ar fáil le rianú."
-
-msgid "SecurityTrackedRefs|Track new ref(s)"
-msgstr "Rianaigh tagairt(í) nua"
-
-msgid "SecurityTrackedRefs|Track ref(s)"
-msgstr "Tagairt(í) rianta"
 
 msgid "SecurityTrackedRefs|branch"
 msgstr "brainse"
@@ -63304,9 +62894,6 @@ msgstr "Roghnaigh gníomh"
 
 msgid "Select all"
 msgstr "Roghnaigh go léir"
-
-msgid "Select all items"
-msgstr "Roghnaigh gach míreanna"
 
 msgid "Select all vulnerabilities on current page"
 msgstr "Roghnaigh gach leochaileacht ar an leathanach reatha"
@@ -64307,9 +63894,6 @@ msgstr "Comhroinn"
 msgid "Share the %{strong_open}GitLab single sign-on URL%{strong_close} with members so they can sign in to your group through your identity provider"
 msgstr "Comhroinn an URL %{strong_open} GitLab iontrála aonair %{strong_close} le baill ionas gur féidir leo síniú isteach i do ghrúpa trí do sholáthraí aitheantais"
 
-msgid "Share your feedback!"
-msgstr "Roinn do chuid aiseolais!"
-
 msgid "Shared groups"
 msgstr "Grúpaí roinnte"
 
@@ -64339,12 +63923,6 @@ msgstr "Teorainn a chur le líon na n-oibríochtaí Git is féidir le húsáideo
 
 msgid "ShellOperations|Maximum number of Git operations per minute"
 msgstr "Líon uasta na n-oibríochtaí Git in aghaidh an nóiméid"
-
-msgid "Ship merge request (run pipeline and set auto-merge)"
-msgstr "Iarratas cumasc loingseoireachta (rith an phíblíne agus socraigh an cumasc uathoibríoch)"
-
-msgid "Ship merge request by creating a pipeline and set auto-merge."
-msgstr "Seol iarratas cumaisc trí phíblíne a chruthú agus cumasc uathoibríoch a shocrú."
 
 msgid "Short name"
 msgstr "Ainm gearr"
@@ -65655,9 +65233,6 @@ msgstr "Sonraigh raonta IP a cheadaítear i gcónaí do thrácht isteach, le hú
 msgid "Specify a regular expression for emails. New users with matching emails are not made external users."
 msgstr "Sonraigh gnáthléiriú le haghaidh ríomhphoist. Ní dhéantar úsáideoirí seachtracha d'úsáideoirí nua a bhfuil ríomhphoist chomhoiriúnacha acu."
 
-msgid "Specify default number of replicas per namespace. Currently in development. See: https://gitlab.com/groups/gitlab-org/-/epics/19097"
-msgstr "Sonraigh líon réamhshocraithe macasamhla in aghaidh an ainmspáis. Á fhorbairt faoi láthair. Féach: https://gitlab.com/groups/gitlab-org/-/epics/19097"
-
 msgid "Specify the input values to use in this pipeline. Any inputs left unselected will use their default values."
 msgstr "Sonraigh na luachanna ionchuir le húsáid sa phíblíne seo. Úsáidfidh aon ionchur nach bhfuil roghnaithe a luachanna réamhshocraithe."
 
@@ -65688,17 +65263,11 @@ msgstr "Tá ticbhosca infheicthe agus roghnaithe de réir réamhshocraithe."
 msgid "SquashSettings|Checkbox is visible and unselected by default."
 msgstr "Tá an ticbhosca infheicthe agus díroghnaithe de réir réamhshocraithe."
 
-msgid "SquashSettings|Default"
-msgstr "Réamhshocrú"
-
 msgid "SquashSettings|Do not allow"
 msgstr "Ná lig"
 
 msgid "SquashSettings|Encourage"
 msgstr "Spreag"
-
-msgid "SquashSettings|No explicit squash settings. Inherits project squash settings when available."
-msgstr "Gan aon socruithe scuaise sainráite. Oidhreacht socruithe scuaise tionscadail nuair a bhíonn siad ar fáil."
 
 msgid "SquashSettings|Require"
 msgstr "A cheangal"
@@ -66089,12 +65658,6 @@ msgstr "Doiciméadú cumraíochta"
 msgid "StatusPage|your status page frontend."
 msgstr "Tosaigh do leathanach stádais."
 
-msgid "Stay in context"
-msgstr "Fan i gcomhthéacs"
-
-msgid "Stay in your workflow with contextual panels. Select an issue to view its details right alongside your list, so you can quickly review, edit, and move on to the next task."
-msgstr "Fan i do shreabhadh oibre le painéil comhthéacsúil. Roghnaigh saincheist chun a sonraí a fheiceáil díreach taobh le do liosta, ionas gur féidir leat athbhreithniú a dhéanamh, eagarthóireacht a dhéanamh air agus bogadh ar aghaidh go tapa go dtí an chéad tasc eile."
-
 msgid "Step"
 msgstr "Céim"
 
@@ -66353,11 +65916,11 @@ msgstr "Cruthófar do ghrúpa ag:"
 msgid "SubscriptionGroupsNew|Your group will only be displayed in the list above if:"
 msgstr "Ní thaispeánfar do ghrúpa ar an liosta thuas ach amháin má tá:"
 
-msgid "SubscriptionManagement|Changes to subscriptions from GitLab partners require assistance"
-msgstr "Éilíonn athruithe ar shíntiúis ó chomhpháirtithe GitLab cúnamh"
+msgid "SubscriptionMangement|To make changes to a read-only subscription or purchase additional products, contact your GitLab Partner."
+msgstr "Chun athruithe a dhéanamh ar shíntiús léite amháin nó táirgí breise a cheannach, déan teagmháil le do Chomhpháirtí GitLab."
 
-msgid "SubscriptionManagement|This subscription is managed through a GitLab Partner. To make changes to the subscription, contact the partner."
-msgstr "Déantar an síntiús seo a bhainistiú trí Chomhpháirtí GitLab. Chun athruithe a dhéanamh ar an síntiús, déan teagmháil leis an gcomhpháirtí."
+msgid "SubscriptionMangement|Your subscription is in read-only mode"
+msgstr "Tá do shíntiús i mód léite amháin"
 
 msgid "SubscriptionTableRow|*Access temporarily extended until %{temporaryExtensionEndDate}"
 msgstr "*Rochtain síneadh go sealadach go dtí %{temporaryExtensionEndDate}"
@@ -68071,6 +67634,9 @@ msgstr "Stórálfar na déantáin is déanaí a chruthaigh poist sa phíblíne r
 msgid "The latest pipeline for this merge request has failed."
 msgstr "Theip ar an bpíblíne is déanaí don iarratas cumaisc seo."
 
+msgid "The left navigation menu now collapses and expands to provide flexible sidebar management."
+msgstr "Déantar an roghchlár nascleanúna ar chlé a dhúnadh agus a leathnú anois chun bainistíocht sholúbtha ar an mbarra taoibh a sholáthar."
+
 msgid "The license key is invalid."
 msgstr "Tá an eochair ceadúnais neamhbhailí."
 
@@ -68166,6 +67732,9 @@ msgstr "Líon na ndoiciméad atá ag fanacht le hinnéacsú iomlán. Áirítear 
 
 msgid "The number of documents waiting for updates to existing indexed content. These represent changes to previously indexed files, commits, or metadata."
 msgstr "Líon na ndoiciméad atá ag fanacht le nuashonruithe ar ábhar innéacsaithe atá ann cheana féin. Léiríonn siad seo athruithe ar chomhaid, ar thiomnuithe nó ar mheiteashonraí a innéacsaíodh roimhe seo."
+
+msgid "The number of merge requests merged by month."
+msgstr "Líon na n-iarrataí cumaisc a chumasc de réir míosa."
 
 msgid "The number of projects that have no repository data indexed. A value of 0 means all projects have had repository data indexed at least once, though some may need updates. This metric tracks only projects completely missing repository data from the index, not those needing incremental updates."
 msgstr "Líon na dtionscadal nach bhfuil aon sonraí stórais innéacsaithe acu. Ciallaíonn luach 0 gur innéacsaíodh sonraí stórais gach tionscadail uair amháin ar a laghad, cé go mb’fhéidir go mbeadh gá le nuashonruithe ar chuid acu. Ní rianaíonn an mhéadrach seo ach tionscadail nach bhfuil aon sonraí stórais iontu san innéacs go hiomlán, ní iad siúd a bhfuil gá le nuashonruithe incriminteacha orthu."
@@ -68505,6 +68074,9 @@ msgstr "Tá stór leis an ainm sin ar an diosca cheana féin"
 msgid "There is already a to-do item for this design."
 msgstr "Tá mír le déanamh cheana féin don dearadh seo."
 
+msgid "There is no chart data available."
+msgstr "Níl aon sonraí cairte ar fáil."
+
 msgid "There is no data available."
 msgstr "Níl aon sonraí ar fáil."
 
@@ -68513,6 +68085,9 @@ msgstr "Níl aon sonraí ar fáil. Athraigh do rogha le do thoil."
 
 msgid "There is no job log to troubleshoot."
 msgstr "Níl aon loga poist ann chun fabhtcheartú a dhéanamh."
+
+msgid "There is no table data available."
+msgstr "Níl aon sonraí tábla ar fáil."
 
 msgid "There is too much data to calculate. Please change your selection."
 msgstr "Tá an iomarca sonraí le ríomh. Athraigh do rogha le do thoil."
@@ -68691,9 +68266,6 @@ msgstr "Bhí earráid ann ag giniúint teachtaireacht tiomanta."
 msgid "There was an error importing the Jira project."
 msgstr "Bhí earráid ann ag iompórtáil an tionscadal Jira."
 
-msgid "There was an error loading more labels"
-msgstr "Tharla earráid agus níos mó lipéid á luchtú"
-
 msgid "There was an error loading related feature flags"
 msgstr "Tharla earráid agus bratacha gnéithe bainteacha á lódáil"
 
@@ -68738,6 +68310,12 @@ msgstr "Bhí earráid ann agus tú ag liostáil leis an lipéad seo."
 
 msgid "There was an error when unsubscribing from this label."
 msgstr "Bhí earráid ann agus tú ag díliostáil ón lipéad seo."
+
+msgid "There was an error while fetching the chart data. Please refresh the page to try again."
+msgstr "Bhí earráid ann agus tú ag tabhairt sonraí na cairte. Athnuaigh an leathanach le do thoil chun iarracht a dhéanamh arís."
+
+msgid "There was an error while fetching the table data. Please refresh the page to try again."
+msgstr "Bhí earráid ann agus na sonraí tábla á bhfaigheann tú. Athnuaigh an leathanach le do thoil chun iarracht a dhéanamh arís."
 
 msgid "There was an error while fetching value stream analytics data."
 msgstr "Bhí earráid ann agus sonraí anailíse sruth luacha á bhfaigheann tú."
@@ -68787,9 +68365,6 @@ msgstr "Rudaí le bheith feasach orthu roimh aistriú:"
 msgid "Third Party Advisory Link"
 msgstr "Nasc Comhairle Tríú Páirtí"
 
-msgid "This %{issuable} belongs to an archived project and is read-only."
-msgstr "Is le tionscadal cartlannaithe an %{issuable} seo agus níl ann ach léamh amháin."
-
 msgid "This %{issuable} is hidden because its author has been banned."
 msgstr "Tá an %{issuable} seo i bhfolach toisc go bhfuil cosc curtha ar a údar."
 
@@ -68819,6 +68394,9 @@ msgstr "Ní féidir an gníomh seo a chur ar ais, agus scriosfaidh sé an eochai
 
 msgid "This action cannot be undone, and will permanently delete the %{key} SSH key. All commits signed using this SSH key will be marked as unverified."
 msgstr "Ní féidir an gníomh seo a chealú, agus scriosfaidh sé an eochair SSH %{key} go buan. Marcálfar gach gealltanas sínithe ag baint úsáide as an eochair SSH seo mar neamhfhíoraithe."
+
+msgid "This action will permanently delete this group, including its subgroups and projects."
+msgstr "Scriosfaidh an gníomh seo an grúpa seo go buan, lena n-áirítear a fhoghrúpaí agus a thionscadail."
 
 msgid "This action will place this group, including its subgroups and projects, in a pending deletion state for %{deletion_adjourned_period} days, and delete it permanently on %{date}."
 msgstr "Cuirfidh an gníomh seo an grúpa seo, lena fhoghrúpaí agus a thionscadail san áireamh, i riocht scriosta ar feitheamh ar feadh %{deletion_adjourned_period} lá, agus scriosfar go buan é ar %{date}."
@@ -69030,6 +68608,9 @@ msgstr "Is féidir an grúpa seo a athchóiriú go dtí %{date}. %{linkStart} Fo
 msgid "This group can't be deleted because it is linked to a subscription. To delete this group, %{linkStart}link the subscription%{linkEnd} with a different group."
 msgstr "Ní féidir an grúpa seo a scriosadh toisc go bhfuil sé nasctha le síntiús. Chun an grúpa seo a scriosadh, nascann %{linkStart} an síntiús %{linkEnd} le grúpa difriúil."
 
+msgid "This group can't be removed because it is linked to a subscription. To remove this group, %{linkStart}link the subscription%{linkEnd} with a different group."
+msgstr "Ní féidir an grúpa seo a bhaint toisc go bhfuil sé nasctha le síntiús. Chun an grúpa seo a bhaint, nascann %{linkStart} an síntiús %{linkEnd} le grúpa difriúil."
+
 msgid "This group can't be transferred because it is linked to a subscription. To transfer this group, %{linkStart}link the subscription%{linkEnd} with a different group."
 msgstr "Ní féidir an grúpa seo a aistriú toisc go bhfuil sé nasctha le síntiús. Chun an grúpa seo a aistriú, %{linkStart}nasc an síntiús%{linkEnd} le grúpa eile."
 
@@ -69038,6 +68619,9 @@ msgstr "Ní féidir cuireadh a thabhairt don ghrúpa seo chuig tionscadal laisti
 
 msgid "This group does not have any group runners yet."
 msgstr "Níl aon reathaithe grúpa ag an ngrúpa seo go fóill."
+
+msgid "This group has been scheduled for deletion on %{date}. To cancel the scheduled deletion, you can restore this group, including all its resources."
+msgstr "Tá an grúpa seo sceidealaithe le scriosadh ar %{date}. Chun an scriosadh sceidealaithe a chealú, is féidir leat an grúpa seo a athbhunú, lena n-áirítear a chuid acmhainní go léir."
 
 msgid "This group has no active access tokens."
 msgstr "Níl aon comharthaí rochtana gníomhacha ag an ngrúpa seo."
@@ -69065,9 +68649,6 @@ msgstr "Éilíonn an grúpa seo fíordheimhniú breise. Sínigh isteach le do sh
 
 msgid "This group will be deleted on %{date} because its parent group is scheduled for deletion."
 msgstr "Scriosfar an grúpa seo ar %{date} mar go bhfuil sé sceidealaithe go scriosfar a ghrúpa tuismitheora."
-
-msgid "This group will be restored from scheduled deletion."
-msgstr "Athchóireofar an grúpa seo ón scriosadh sceidealaithe."
 
 msgid "This incident is already escalated with '%{escalation_policy_name}'."
 msgstr "Tá an teagmhas seo méadaithe cheana féin le '%{escalation_policy_name}'."
@@ -69104,9 +68685,6 @@ msgstr "Seo seoladh ríomhphoist príobháideach %{helpIcon} a gineadh duitse am
 
 msgid "This is a security log of authentication events involving your account."
 msgstr "Is log slándála é seo d'imeachtaí fíordheimhnithe a bhaineann le do chuntas."
-
-msgid "This is an automated message. Please don't reply to this message."
-msgstr ""
 
 msgid "This is an experimental feature developed by GitLab Incubation Engineering."
 msgstr "Gné thurgnamhach é seo arna fhorbairt ag GitLab Incubation Engineering."
@@ -69261,9 +68839,6 @@ msgstr "Teastaíonn gníomh láimhe ón bpost seo"
 msgid "This job will automatically run after its timer finishes. Often they are used for incremental roll-out deploys to production environments. When unscheduled it converts into a manual action."
 msgstr "Rithfidh an post seo go huathoibríoch nuair a bheidh an t-amadóir críochnaithe. Is minic a úsáidtear iad le haghaidh imscaradh céimneach incriminteach chuig timpeallachtaí táirgthe. Nuair a bhíonn sé neamhsceidealaithe, is gníomh láimhe é."
 
-msgid "This label is archived and not available for use. Unarchive to use it again."
-msgstr "Tá an lipéad seo cartlannaithe agus níl sé ar fáil lena úsáid. Díchartlannaigh le húsáid arís é."
-
 msgid "This license has already expired."
 msgstr "Tá an ceadúnas seo in éag cheana féin."
 
@@ -69353,6 +68928,9 @@ msgstr[4] "Teastaíonn %{approvals} ón bpolasaí seo toisc %{rules}"
 msgid "This process deletes the project repository and all related resources."
 msgstr "Scriosann an próiseas seo stór an tionscadail agus gach acmhainn ghaolmhara."
 
+msgid "This project can be restored until %{date}."
+msgstr "Is féidir an tionscadal seo a athchóiriú go dtí %{date}."
+
 msgid "This project can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
 msgstr "Is féidir an tionscadal seo a athchóiriú go dtí %{date}. %{linkStart} Foghlaim níos mó %{linkEnd}."
 
@@ -69376,6 +68954,9 @@ msgstr "Níl aon riarthóirí tionscadail ag an tionscadal seo go fóill."
 
 msgid "This project does not include diff previews in email notifications."
 msgstr "Ní chuimsíonn an tionscadal seo réamhamhairc difriúla i bhfógraí ríomhphoist."
+
+msgid "This project has been scheduled for deletion on %{date}. To cancel the scheduled deletion, you can restore this project, including all its resources."
+msgstr "Tá an tionscadal seo sceidealaithe le scriosadh ar %{date}. Chun an scriosadh sceidealaithe a chealú, is féidir leat an tionscadal seo a athchóiriú, lena n-áirítear a chuid acmhainní go léir."
 
 msgid "This project has no active access tokens."
 msgstr "Níl aon comharthaí rochtana gníomhacha ag an tionscadal seo."
@@ -69427,9 +69008,6 @@ msgstr "Bhí an tionscadal seo sceidealaithe le scriosadh, ach níor éirigh lei
 
 msgid "This project will be deleted on %{date} because its parent group is scheduled for deletion."
 msgstr "Scriosfar an tionscadal seo ar %{date} mar go bhfuil sé sceidealaithe go scriosfar a ghrúpa tuismitheora."
-
-msgid "This project will be restored from scheduled deletion."
-msgstr "Déanfar an tionscadal seo a athchóiriú ón scriosadh sceidealaithe."
 
 msgid "This release was created with a date in the past. Evidence collection at the moment of the release is unavailable."
 msgstr "Cruthaíodh an eisiúint seo le dáta san am atá thart. Níl bailiú fianaise ar fáil i láthair na scaoilte."
@@ -69518,9 +69096,6 @@ msgstr "Níl an luach seo bailí."
 msgid "This vulnerability was automatically resolved because its vulnerability type was disabled in this project or removed from GitLab's default ruleset. For details about SAST rule changes, see https://docs.gitlab.com/ee/user/application_security/sast/rules#important-rule-changes."
 msgstr "Réitigh an leochaileacht seo go huathoibríoch toisc go ndearnadh a chineál leochaileachta faoi dhíchumasú sa tionscadal seo nó gur baineadh as Le haghaidh sonraí faoi athruithe riail SAST, féach https://docs.gitlab.com/ee/user/application_security/sast/rules#important-rule-changes."
 
-msgid "This will permanently delete the designated account manager."
-msgstr "Scriosfaidh sé seo an bainisteoir cuntais ainmnithe go buan."
-
 msgid "This will rebase all commits from the source branch onto the target branch."
 msgstr "Athbhunóidh sé seo gach gealltanas ón mbunbhrainse go dtí an spriocbhrainse."
 
@@ -69542,6 +69117,9 @@ msgstr "Tairseach i mbearta chun argóintí poist Sidekiq a chomhbhrú."
 msgid "Threshold in bytes at which to reject Sidekiq jobs. Set this to 0 to if you don't want to limit Sidekiq jobs."
 msgstr "Tairseach i mbearta ag a ndiúltófar do phoist Sidekiq. Socraigh é seo go 0 go dtí más rud é nach bhfuil tú ag iarraidh teorainn a chur le poist Sidekiq."
 
+msgid "Throughput"
+msgstr "Tríchur"
+
 msgid "Thu"
 msgstr "Déar"
 
@@ -69554,9 +69132,6 @@ msgstr "Táirgiúlacht foirne a fheabhsú"
 msgid "TierBadgePopover|Explore paid plans"
 msgstr "Déan iniúchadh ar phleananna íoctha"
 
-msgid "TierBadgePopover|Get advanced features like GitLab Duo, merge approvals, epics, and code review analytics."
-msgstr "Faigh gnéithe ardleibhéil cosúil le GitLab Duo, ceaduithe cumasc, eipicí, agus anailísíocht athbhreithnithe cóid."
-
 msgid "TierBadgePopover|Start a free trial"
 msgstr "Cuir tús le triail saor in aisce"
 
@@ -69565,12 +69140,6 @@ msgstr "Úsáideann an grúpa seo agus a thionscadail ghaolmhara go léir an %{t
 
 msgid "TierBadgePopover|This project uses the %{tier} GitLab tier. %{copyEnd}"
 msgstr "Úsáideann an tionscadal seo an %{tier}sraith GitLab. %{copyEnd}"
-
-msgid "TierBadgePopover|Unlock advanced features"
-msgstr "Díghlasáil gnéithe ardleibhéil"
-
-msgid "TierBadgePopover|Upgrade to unlock"
-msgstr "Uasghrádaigh chun díghlasáil"
 
 msgid "TierBadgePopover|Want to enhance team productivity and access advanced features like Merge Approvals, Push rules, Epics, Code Review Analytics, and Container Scanning? Try all GitLab has to offer for free for %{duration} days. No credit card required."
 msgstr "Ar mhaith leat táirgiúlacht foirne a fheabhsú agus rochtain a fháil ar ghnéithe ardleibhéil ar nós Ceaduithe Cumaisc, Rialacha Brú, Eipicí, Anailísíocht Athbhreithnithe Cóid, agus Scanadh Coimeádán? Bain triail as gach rud atá le tairiscint ag GitLab saor in aisce ar feadh %{duration} lá. Níl cárta creidmheasa ag teastáil."
@@ -71067,6 +70636,9 @@ msgstr "Rianaigh imeachtaí tábhachtacha i do ghrúpa."
 msgid "Track important events in your project."
 msgstr "Rianaigh imeachtaí tábhachtacha i do tionscadal."
 
+msgid "Track new ref"
+msgstr "Rianaigh an tagairt nua"
+
 msgid "Track time with quick actions"
 msgstr "Rianaigh am le gníomhartha gasta"
 
@@ -71136,9 +70708,6 @@ msgstr "Tá an grúpa san eagraíocht sprice cheana féin."
 msgid "TransferOrganization|Group organization transfer failed: %{error_message}"
 msgstr "Theip ar aistriú eagraíochta grúpa: %{error_message}"
 
-msgid "TransferOrganization|Group transfer to organization initiated"
-msgstr "Aistriú grúpa chuig eagraíocht tosaithe"
-
 msgid "TransferOrganization|Only root groups can be transferred to a different organization."
 msgstr "Ní féidir ach grúpaí fréimhe a aistriú chuig eagraíocht dhifriúil."
 
@@ -71199,9 +70768,6 @@ msgstr "GitLab Duo Pro"
 msgid "TrialWidget|GitLab Duo Pro Trial"
 msgstr "Triail GitLab Duo Pro"
 
-msgid "TrialWidget|GitLab Ultimate trial"
-msgstr "Triail GitLab Ultimate"
-
 msgid "TrialWidget|Learn more"
 msgstr "Tuilleadh eolais"
 
@@ -71225,9 +70791,6 @@ msgstr "Tá deireadh le do thriail ar GitLab Duo Enterprise"
 
 msgid "TrialWidget|Your trial of GitLab Duo Pro has ended"
 msgstr "Tá deireadh le do thriail ar GitLab Duo Pro"
-
-msgid "TrialWidget|Your trial of GitLab Ultimate has ended"
-msgstr "Tá deireadh le do thriail de GitLab Ultimate"
 
 msgid "TrialWidget|Your trial of Ultimate with GitLab Duo Enterprise has ended"
 msgstr "Tá deireadh le do thriail Ultimate le GitLab Duo Enterprise"
@@ -71673,9 +71236,6 @@ msgstr "Níor cheadaíodh an t-iarratas faoi chumasc reatha."
 msgid "Unarchive"
 msgstr "Díchartlannaigh"
 
-msgid "Unarchive label"
-msgstr "Lipéad díchartlannaithe"
-
 msgid "Unassign"
 msgstr "Díshannadh"
 
@@ -71999,9 +71559,6 @@ msgstr "Creat nuashonraithe"
 msgid "Update it"
 msgstr "Nuashonraigh é"
 
-msgid "Update method"
-msgstr "Modh nuashonraithe"
-
 msgid "Update now"
 msgstr "Nuashonraigh anois"
 
@@ -72116,9 +71673,6 @@ msgstr "Ag nuashonrú…"
 msgid "Upgrade"
 msgstr "Uasghrádú"
 
-msgid "Upgrade to Premium"
-msgstr "Uasghrádaigh go Préimh"
-
 msgid "Upload"
 msgstr "Uaslódáil"
 
@@ -72194,14 +71748,8 @@ msgstr "Úsáid an mhí seo"
 msgid "Usage trends"
 msgstr "Treochtaí úsáide"
 
-msgid "UsageBillingUserDetails|included credits used this month"
-msgstr "creidmheasanna san áireamh a úsáideadh an mhí seo"
-
-msgid "UsageBillingUserDetails|total credits used"
-msgstr "creidmheasanna iomlána a úsáideadh"
-
-msgid "UsageBilling|%{percentage}%{percentSymbol} of credits used"
-msgstr "%{percentage}%{percentSymbol} de na creidmheasanna a úsáideadh"
+msgid "UsageBilling|%{percentage}%{percentSymbol} utilized"
+msgstr "%{percentage}%{percentSymbol} úsáidte"
 
 msgid "UsageBilling|%{poolCreditsRemaining} credit remaining"
 msgid_plural "UsageBilling|%{poolCreditsRemaining} credits remaining"
@@ -72211,26 +71759,46 @@ msgstr[2] "%{poolCreditsRemaining} creidmheasanna fágtha"
 msgstr[3] "%{poolCreditsRemaining} creidmheasanna fágtha"
 msgstr[4] "%{poolCreditsRemaining} creidmheasanna fágtha"
 
+msgid "UsageBilling|%{timeframe} - %{days} day remaining"
+msgid_plural "UsageBilling|%{timeframe} - %{days} days remaining"
+msgstr[0] "%{timeframe} - %{days} lá fágtha"
+msgstr[1] "%{timeframe} - %{days} laethanta fágtha"
+msgstr[2] "%{timeframe} - %{days} laethanta fágtha"
+msgstr[3] "%{timeframe} - %{days} laethanta fágtha"
+msgstr[4] "%{timeframe} - %{days} laethanta fágtha"
+
 msgid "UsageBilling|Action"
 msgstr "Gníomh"
+
+msgid "UsageBilling|Allocation used"
+msgstr "Leithdháileadh a úsáideadh"
 
 msgid "UsageBilling|An error occurred while fetching data"
 msgstr "Tharla earráid agus sonraí á n-aisghabháil"
 
-msgid "UsageBilling|Billing period:"
-msgstr "Tréimhse billeála:"
-
 msgid "UsageBilling|Credit amount"
 msgstr "Méid creidmheasa"
 
-msgid "UsageBilling|Credits used after all included user credits and monthly commitment pool have been exhausted. Learn about %{linkStart}GitLab Credit pricing%{linkEnd}."
-msgstr "Creidmheasanna a úsáideadh tar éis na creidmheasanna úsáideora uile agus an linn gealltanais mhíosúil a bheith ídithe. Foghlaim faoi phraghsáil %{linkStart}Creidmheasa GitLab%{linkEnd}."
+msgid "UsageBilling|Credits"
+msgstr "Creidmheasanna"
+
+msgid "UsageBilling|Credits used after any included user credits and monthly commitment pool have been exhausted. Learn about %{linkStart}GitLab Credit pricing%{linkEnd}."
+msgstr "Creidmheasanna a úsáidtear tar éis aon chreidmheasanna úsáideora agus linn gealltanais mhíosúil atá san áireamh a bheith ídithe. Foghlaim faoi phraghsáil %{linkStart}Creidmheasa GitLab%{linkEnd}."
+
+msgid "UsageBilling|Credits used from pool this month"
+msgstr "Creidmheasanna a úsáideadh ón linn an mhí seo"
+
+msgid "UsageBilling|Credits used this month"
+msgstr "Creidmheasanna a úsáideadh an mhí seo"
+
+msgid "UsageBilling|Daily average use"
+msgstr "Meánúsáid laethúil"
+
+msgid "UsageBilling|Daily usage"
+msgstr "Úsáid laethúil"
 
 msgid "UsageBilling|Date/Time"
 msgstr "Dáta/Am"
-
-msgid "UsageBilling|GitLab Credits - Monthly Waiver"
-msgstr "Creidmheasanna GitLab - Tarscaoileadh Míosúil"
 
 msgid "UsageBilling|GitLab Credits - Monthly committed pool"
 msgstr "Creidmheasanna GitLab - Linn tiomanta míosúil"
@@ -72238,11 +71806,8 @@ msgstr "Creidmheasanna GitLab - Linn tiomanta míosúil"
 msgid "UsageBilling|GitLab Credits - On Demand"
 msgstr "Creidmheasanna GitLab - Ar Éileamh"
 
-msgid "UsageBilling|GitLab Credits dashboard"
-msgstr ""
-
-msgid "UsageBilling|Included credits"
-msgstr "Creidmheasanna san áireamh"
+msgid "UsageBilling|GitLab Credits - One-Time Waiver"
+msgstr "Creidmheasanna GitLab - Tarscaoileadh Aonuaire"
 
 msgid "UsageBilling|Increase monthly commitment"
 msgstr "Méadaigh an gealltanas míosúil"
@@ -72250,8 +71815,11 @@ msgstr "Méadaigh an gealltanas míosúil"
 msgid "UsageBilling|Increase monthly credit commitment"
 msgstr "Méadaigh an gealltanas creidmheasa míosúil"
 
-msgid "UsageBilling|Last event transaction at:"
-msgstr "Idirbheart imeachta deireanach ag:"
+msgid "UsageBilling|Increase your commitment to unlock deeper discounts. Pool GitLab Credits across your namespace for flexibility and predictable monthly costs. %{linkStart}GitLab Credit pricing%{linkEnd}."
+msgstr "Méadaigh do thiomantas chun lascainí níos doimhne a dhíghlasáil. Comhthiomsaigh Creidmheasanna GitLab ar fud do spásainm le haghaidh solúbthachta agus costais mhíosúla intuartha. %{linkStart}Praghsáil Creidmheasa GitLab%{linkEnd}."
+
+msgid "UsageBilling|Last updated:"
+msgstr "Nuashonraithe go deireanach:"
 
 msgid "UsageBilling|Learn more about %{helpLinkStart}GitLab Credit pricing%{helpLinkEnd}."
 msgstr "Foghlaim tuilleadh faoi phraghsáil %{helpLinkStart}Creidmheasa GitLab%{helpLinkEnd}."
@@ -72259,17 +71827,20 @@ msgstr "Foghlaim tuilleadh faoi phraghsáil %{helpLinkStart}Creidmheasa GitLab%{
 msgid "UsageBilling|Location"
 msgstr "Suíomh"
 
-msgid "UsageBilling|Monthly Waiver credits remaining"
-msgstr "Creidmheasanna Tarscaoilte Míosúla atá fágtha"
-
-msgid "UsageBilling|Monthly Waiver credits used this period"
-msgstr "Creidmheasanna Míosúla Tarscaoilte a úsáideadh sa tréimhse seo"
-
 msgid "UsageBilling|Monthly commitments offer significant discounts off list price. Share GitLab Credits across your namespace for flexibility and predictable monthly costs. Learn more about %{linkStart}GitLab Credit pricing%{linkEnd}."
 msgstr "Tugann gealltanais mhíosúla lascainí suntasacha ar phraghas an liosta. Roinn Creidmheasanna GitLab ar fud do spásainm le haghaidh solúbthachta agus costais mhíosúla intuartha. Foghlaim tuilleadh faoi %{linkStart}phraghsáil Creidmheasa GitLab%{linkEnd}."
 
 msgid "UsageBilling|No user data available"
 msgstr "Níl aon sonraí úsáideora ar fáil"
+
+msgid "UsageBilling|One-Time Waiver credits remaining"
+msgstr "Creidmheasanna Tarscaoilte Aonuaire atá fágtha"
+
+msgid "UsageBilling|Peak daily use"
+msgstr "Úsáid laethúil bhuaicphointe"
+
+msgid "UsageBilling|Pool used"
+msgstr "Linn a úsáideadh"
 
 msgid "UsageBilling|Purchase monthly commitment"
 msgstr "Tiomantas míosúil ceannaigh"
@@ -72280,28 +71851,17 @@ msgstr "Sábháil ar Chreidmheasanna GitLab le gealltanas míosúil"
 msgid "UsageBilling|These are credits consumed beyond your users included credits, charged at standard on-demand rates."
 msgstr "Is creidmheasanna iad seo a ídítear thar na creidmheasanna atá san áireamh ag d’úsáideoirí, a ghearrtar ar rátaí caighdeánacha ar éileamh."
 
-msgid "UsageBilling|This dashboard may not display all current subscription data. For complete visibility, please upgrade to the latest version of GitLab or visit the %{linkStart}Customer Portal%{linkEnd}."
-msgstr "B’fhéidir nach dtaispeánfaidh an painéal seo na sonraí síntiúis reatha go léir. Chun infheictheacht iomlán a fháil, uasghrádaigh go dtí an leagan is déanaí de GitLab nó tabhair cuairt ar %{linkStart}Tairseach na gCustaiméirí%{linkEnd}."
-
 msgid "UsageBilling|Total credits used"
 msgstr "Iomlán na gcreidmheasanna a úsáideadh"
 
-msgid "UsageBilling|Unlock more discounts for your GitLab usage. Pool GitLab Credits across your namespace for flexibility and predictable monthly costs. %{linkStart}GitLab Credit pricing%{linkEnd}."
-msgstr "Díghlasáil tuilleadh lascainí le haghaidh d’úsáid GitLab. Comhthiomsaigh Creidmheasanna GitLab ar fud do ainmspáis le haghaidh solúbthachta agus costais mhíosúla intuartha. %{linkStart}Praghsáil Creidmheasa GitLab%{linkEnd}."
+msgid "UsageBilling|Usage Billing"
+msgstr "Billeáil Úsáide"
 
-msgid "UsageBilling|Used in this billing period"
-msgstr "Úsáidte sa tréimhse billeála seo"
+msgid "UsageBilling|Usage trend"
+msgstr "Treocht úsáide"
 
 msgid "UsageBilling|Used this billing period"
 msgstr "Úsáideadh an tréimhse billeála seo"
-
-msgid "UsageBilling|Used this billing period, resets in %{days} day"
-msgid_plural "UsageBilling|Used this billing period, resets in %{days} days"
-msgstr[0] "Úsáideadh an tréimhse billeála seo, athshocrófar i %{days} lá"
-msgstr[1] "Úsáideadh an tréimhse billeála seo, athshocraítear i %{days} lá"
-msgstr[2] "Úsáideadh an tréimhse billeála seo, athshocraítear i %{days} lá"
-msgstr[3] "Úsáideadh an tréimhse billeála seo, athshocraítear i %{days} lá"
-msgstr[4] "Úsáideadh an tréimhse billeála seo, athshocraítear i %{days} lá"
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
 msgstr "(de %{totalStorageSize})"
@@ -74035,6 +73595,9 @@ msgstr "Tá tú ar leagan %{currentVersion} faoi láthair! Molaimid go láidir d
 msgid "Versions"
 msgstr "Leaganacha"
 
+msgid "View"
+msgstr "Amharc"
+
 msgid "View %{project} project"
 msgstr "Féach ar %{project} tionscadal"
 
@@ -74374,9 +73937,6 @@ msgstr "Ceangail clárlann fhíorúil Maven le sruth suas an sruth"
 msgid "VirtualRegistry|Connection successful."
 msgstr "Ceangal rathúil."
 
-msgid "VirtualRegistry|Copy virtual registry ID: %{id}"
-msgstr "Cóipeáil ID clárlainne fíorúil: %{id}"
-
 msgid "VirtualRegistry|Create Maven registry"
 msgstr "Cruthaigh clárlann Maven"
 
@@ -74425,8 +73985,8 @@ msgstr "Cuir in eagar suas an sruth"
 msgid "VirtualRegistry|Edit upstream %{name}"
 msgstr "Cuir in eagar %{name} suas an sruth"
 
-msgid "VirtualRegistry|Enable virtual registry"
-msgstr "Cumasaigh clárlann fhíorúil"
+msgid "VirtualRegistry|Enable Virtual Registry"
+msgstr "Cumasaigh an Clárlann Fhíorúil"
 
 msgid "VirtualRegistry|Enter a personal access token for GitLab-hosted upstreams."
 msgstr "Cuir isteach comhartha rochtana pearsanta le haghaidh uas-uas-sruthanna atá á óstáil ag GitLab."
@@ -74583,9 +74143,6 @@ msgstr "Bain an sruth suas %{name}"
 msgid "VirtualRegistry|Removed upstream from virtual registry."
 msgstr "Bainte suas an sruth ón gclárlann fhíorúil."
 
-msgid "VirtualRegistry|Save storage space by automatically deleting caches from the virtual registry and keeping the ones you want."
-msgstr "Sábháil spás stórála trí thaisceann a scriosadh go huathoibríoch ón gclárlann fhíorúil agus na cinn is mian leat a choinneáil."
-
 msgid "VirtualRegistry|Select an upstream"
 msgstr "Roghnaigh sruth suas"
 
@@ -74649,14 +74206,11 @@ msgstr "Ainm úsáideora (roghnach)"
 msgid "VirtualRegistry|View registries"
 msgstr "Féach ar na clárlanna"
 
+msgid "VirtualRegistry|Virtual Registry"
+msgstr "Clárlann Fhíorúil"
+
 msgid "VirtualRegistry|Virtual registry"
 msgstr "Clárlann fhíorúil"
-
-msgid "VirtualRegistry|Virtual registry ID copied to clipboard."
-msgstr "Cóipeáladh ID clárlainne fhíorúil chuig an ghearrthaisce."
-
-msgid "VirtualRegistry|Virtual registry cache cleanup policy"
-msgstr "Polasaí glantacháin taisce clárlainne fíorúil"
 
 msgid "VirtualRegistry|When you enable this feature, you accept the %{linkStart}GitLab Testing Agreement.%{linkEnd}"
 msgstr "Nuair a chuireann tú an ghné seo ar siúl, glacann tú leis an %{linkStart}Comhaontú Tástála GitLab.%{linkEnd}"
@@ -75161,11 +74715,17 @@ msgstr "Tá réiteach ar fáil don leochaileacht seo"
 msgid "Vulnerability|AI Confidence Score"
 msgstr "Scór Muiníne AI"
 
+msgid "Vulnerability|AI Generating Fix"
+msgstr "Socrú Giniúint AI"
+
 msgid "Vulnerability|AI detected false positive"
 msgstr "Bhraith AI dearfach bréagach"
 
 msgid "Vulnerability|AI has created a merge request to resolve this vulnerability"
 msgstr "Chruthaigh AI iarratas cumaisc chun an leochaileacht seo a réiteach"
+
+msgid "Vulnerability|AI is currently working to resolve this vulnerability"
+msgstr "Tá an AI ag obair faoi láthair chun an leochaileacht seo a réiteach"
 
 msgid "Vulnerability|Active secret"
 msgstr "Rún gníomhach"
@@ -75239,26 +74799,11 @@ msgstr "Sonraí"
 msgid "Vulnerability|Detected"
 msgstr "Braite"
 
-msgid "Vulnerability|Detected by a security policy"
-msgstr "Braite ag polasaí slándála"
-
 msgid "Vulnerability|Detection method"
 msgstr "Modh braite"
 
 msgid "Vulnerability|Dismissed as false positive detected by Duo AI"
 msgstr "Diúltaíodh dó mar dhearfach bréagach a braitheadh ​​ag Duo AI"
-
-msgid "Vulnerability|Duo Generating Fix"
-msgstr ""
-
-msgid "Vulnerability|Duo Verifying"
-msgstr ""
-
-msgid "Vulnerability|Duo is currently working to resolve this vulnerability"
-msgstr ""
-
-msgid "Vulnerability|Duo is determining if this is a false positive"
-msgstr ""
 
 msgid "Vulnerability|Enter the associated CVE or CWE entries for this vulnerability."
 msgstr "Cuir isteach na hiontrálacha CVE nó CWE gaolmhara don leochaileacht seo."
@@ -75409,9 +74954,6 @@ msgstr "Chinn an scanóir go raibh an leochaileacht seo ina dhearfach bréagach.
 
 msgid "Vulnerability|The unmodified response is the original response that had no mutations done to the request"
 msgstr "Is é an freagra neamh-mhodhnaithe an freagra bunaidh nár rinneadh aon mhúcháin ar an iarratas"
-
-msgid "Vulnerability|This vulnerability was bypassed by a user in a merge request. The user accepted the risk in a security policy configured to use warn mode."
-msgstr "Sheachain úsáideoir an leochaileacht seo in iarratas cumaisc. Ghlac an t-úsáideoir leis an riosca i mbeartas slándála atá cumraithe chun mód rabhaidh a úsáid."
 
 msgid "Vulnerability|Tool:"
 msgstr "Uirlis:"
@@ -76359,9 +75901,6 @@ msgstr "{Give this page a title}"
 msgid "Wiki|Add custom sidebar"
 msgstr "Cuir barra taobh saincheaptha"
 
-msgid "Wiki|Commit message"
-msgstr ""
-
 msgid "Wiki|Could not access the Wiki Repository at this time."
 msgstr "Ní fhéadfaí rochtain a fháil ar an Stóráis Vicí ag an am seo."
 
@@ -76376,9 +75915,6 @@ msgstr "Cuir leathanach in eagar"
 
 msgid "Wiki|Edit template"
 msgstr "Teimpléad in eagar"
-
-msgid "Wiki|Enter commit message"
-msgstr ""
 
 msgid "Wiki|Home"
 msgstr "Baile"
@@ -76403,15 +75939,6 @@ msgstr "Stair an leathanaigh"
 
 msgid "Wiki|Pages"
 msgstr "Leathanaigh"
-
-msgid "Wiki|Restore this version"
-msgstr ""
-
-msgid "Wiki|Restore version modal"
-msgstr ""
-
-msgid "Wiki|Restored from %{from}"
-msgstr ""
 
 msgid "Wiki|Search pages"
 msgstr "Cuardaigh leathanaigh"
@@ -76466,12 +75993,6 @@ msgstr "Teimpléid Vicí"
 
 msgid "Wiki|WikiPage::Meta should belong to either project or namespace."
 msgstr "Leathanach Vicí::Ba cheart go mbainfeadh Meta le spás tionscadail nó le hainm."
-
-msgid "Wiki|old version"
-msgstr ""
-
-msgid "Wiki|v%{version}"
-msgstr ""
 
 msgid "Will be created"
 msgstr "Cruthófar"
@@ -76675,8 +76196,8 @@ msgstr[2] "Cuireann %{workItemType} bac ar %{itemCount} míranna"
 msgstr[3] "Cuireann %{workItemType} bac ar %{itemCount} míranna"
 msgstr[4] "Cuireann %{workItemType} bac ar %{itemCount} míranna"
 
-msgid "WorkItem|%{workItemType} created."
-msgstr "%{workItemType} cruthaithe."
+msgid "WorkItem|%{workItemType} created"
+msgstr "%{workItemType} cruthaithe"
 
 msgid "WorkItem|%{workItemType} deleted"
 msgstr "%{workItemType} scriosta"
@@ -76756,9 +76277,6 @@ msgstr "Gach gníomhaíocht"
 msgid "WorkItem|All current statuses must be mapped to a new value."
 msgstr "Ní mór gach stádas reatha a mhapáil chuig luach nua."
 
-msgid "WorkItem|An error occurred updating the RSS link. Please refresh the page to try again."
-msgstr "Tharla earráid agus an nasc RSS á nuashonrú. Athnuachan an leathanach le do thoil chun iarracht eile a dhéanamh."
-
 msgid "WorkItem|An error occurred while exporting issues."
 msgstr "Tharla earráid agus saincheisteanna á n-easpórtáil."
 
@@ -76773,6 +76291,9 @@ msgstr "Tharla earráid agus míreanna oibre á n-iompórtáil."
 
 msgid "WorkItem|An error occurred while making status default."
 msgstr "Tharla earráid agus an stádas réamhshocraithe á shocrú."
+
+msgid "WorkItem|An error occurred while removing the status."
+msgstr "Tharla earráid agus an stádas á bhaint."
 
 msgid "WorkItem|An error occurred while reordering statuses."
 msgstr "Tharla earráid agus stádais á n-athordú."
@@ -76830,6 +76351,9 @@ msgstr "An bhfuil tú cinnte gur mhaith leat an %{workItemType} blocáilte seo a
 
 msgid "WorkItem|Are you sure you want to delete the %{workItemType}? This action cannot be reversed."
 msgstr "An bhfuil tú cinnte gur mhaith leat an %{workItemType} a scriosadh? Ní féidir an gníomh seo a aisiompú."
+
+msgid "WorkItem|Are you sure you want to remove the %{statusName} status?"
+msgstr "An bhfuil tú cinnte gur mian leat an stádas %{statusName} a bhaint?"
 
 msgid "WorkItem|Are you sure you want to remove this lifecycle? This action cannot be undone."
 msgstr "An bhfuil tú cinnte gur mian leat an timthriall saoil seo a bhaint? Ní féidir an gníomh seo a chealú."
@@ -77050,11 +76574,11 @@ msgstr "Stádas a chur in eagar"
 msgid "WorkItem|Edit work item"
 msgstr "Cuir mír oibre in eagar"
 
+msgid "WorkItem|Email a new work item to this project"
+msgstr "Seol mír oibre nua chuig an tionscadal seo le ríomhphost"
+
 msgid "WorkItem|Email participants"
 msgstr "Seol ríomhphost chuig rannpháirtithe"
-
-msgid "WorkItem|Email work item to this project"
-msgstr "Seol mír oibre chuig an tionscadal seo le ríomhphost"
 
 msgid "WorkItem|Emoji reactions"
 msgstr "Imoibrithe Emoji"
@@ -77320,6 +76844,9 @@ msgstr "Réimse saincheaptha nua"
 
 msgid "WorkItem|New item"
 msgstr "Mír nua"
+
+msgid "WorkItem|New related %{workItemType}"
+msgstr "%{workItemType} gaolmhar nua"
 
 msgid "WorkItem|New related item"
 msgstr "Mír nua gaolmhar"
@@ -77711,9 +77238,6 @@ msgstr "Tosaigh ó chumraíocht réamhshocraithe"
 msgid "WorkItem|Starting statuses"
 msgstr "Stádas tosaigh"
 
-msgid "WorkItem|Status"
-msgstr "Stádas"
-
 msgid "WorkItem|Status name is too long. Use maximum 32 characters."
 msgstr "Tá ainm an stádais rófhada. Úsáid 32 carachtar ar a mhéad."
 
@@ -77779,6 +77303,9 @@ msgstr "Dúnfar an %{workItemType} seo nuair a chumasaítear aon cheann de na ni
 
 msgid "WorkItem|This %{workItemType} will be closed when the following is merged."
 msgstr "Dúnfar an %{workItemType} seo nuair a chumasaítear an méid seo a leanas."
+
+msgid "WorkItem|This action cannot be undone."
+msgstr "Ní féidir an gníomh seo a chealú."
 
 msgid "WorkItem|This group has no active custom fields. Create a custom field to track data that matters to your team."
 msgstr "Níl aon réimsí saincheaptha gníomhacha ag an ngrúpa seo. Cruthaigh réimse saincheaptha chun sonraí atá tábhachtach do d'fhoireann a rianú."
@@ -77878,6 +77405,9 @@ msgstr "Úsáid le haghaidh míreanna atá críochnaithe. Má chuirtear stádas 
 
 msgid "WorkItem|Use for planned work that is not actively being worked on."
 msgstr "Úsáid le haghaidh oibre pleanáilte nach bhfuiltear ag obair uirthi go gníomhach."
+
+msgid "WorkItem|Used on types: %{workItemTypes}. Changes affect all items in all subgroups and projects."
+msgstr "Úsáidte ar chineálacha: %{workItemTypes}. Bíonn tionchar ag athruithe ar gach mír i ngach foghrúpa agus tionscadal."
 
 msgid "WorkItem|View current version"
 msgstr "Féach ar an leagan reatha"
@@ -78580,9 +78110,6 @@ msgstr "Is féidir leat cinn nua a chruthú i do shocruithe %{pat_link_start}com
 msgid "You can create new ones at your personal access tokens settings %{pat_link}"
 msgstr "Is féidir leat cinn nua a chruthú ag do shocruithe comharthaí rochtana pearsanta %{pat_link}"
 
-msgid "You can edit up to %{maximumCount} items at once"
-msgstr "Is féidir leat suas le %{maximumCount} mír a chur in eagar ag an am céanna"
-
 msgid "You can enable group access token creation in %{link_start}group settings%{link_end}."
 msgstr "Is féidir leat cruthú comhartha rochtana grúpa a chumasú i %{link_start}socruithe grúpa %{link_end}."
 
@@ -78645,9 +78172,6 @@ msgstr "Is féidir leat comharthaí atá ann cheana a úsáid agus a bhainistiú
 
 msgid "You can unsubscribe from further updates to this ticket. To receive updates in the future, you will have to be added again as a participant."
 msgstr "Is féidir leat díliostáil ó thuilleadh nuashonruithe ar an ticéad seo. Chun nuashonruithe a fháil amach anseo, beidh ort a chur leis arís mar rannpháirtí."
-
-msgid "You can use our GraphQL API to remove an item:"
-msgstr ""
 
 msgid "You can view it in your %{pat_link_start}personal access tokens%{pat_link_end} settings."
 msgstr "Is féidir leat é a fheiceáil i do shocruithe %{pat_link_start}comharthaí rochtana pearsanta%{pat_link_end}."
@@ -78825,6 +78349,9 @@ msgstr "Níl cead agat an tsaincheist seo a bhainistiú."
 
 msgid "You don't have permission to update the setting %{attribute}."
 msgstr "Níl cead agat an socrú %{attribute} a nuashonrú."
+
+msgid "You don't have permission to view this epic"
+msgstr "Níl cead agat féachaint ar an eipic seo"
 
 msgid "You don't have permissions to import this project"
 msgstr "Níl ceadanna agat chun an tionscadal seo a iompórtáil"
@@ -79307,9 +78834,6 @@ msgstr "Do leagan GitLab"
 
 msgid "Your Groups"
 msgstr "Do Grúpaí"
-
-msgid "Your Passkey did not send a valid JSON response."
-msgstr "Níor sheol do Phasfhocal freagra JSON bailí."
 
 msgid "Your Personal Access Token was revoked"
 msgstr "Cuireadh do Chomhartha Rochtana Pearsanta ar ceal"
@@ -80049,9 +79573,6 @@ msgstr "ní féidir é a úsáid toisc go mbaineann sé le heochair phríobháid
 msgid "cannot be used for user namespace"
 msgstr "ní féidir é a úsáid le haghaidh spás ainmneacha úsáideora"
 
-msgid "cannot be used with wildcard branch rules. Use an exact branch name."
-msgstr "Ní féidir é a úsáid le rialacha brainse fiáine. Bain úsáid as ainm brainse cruinn."
-
 msgid "cannot belong to both an organization and a project"
 msgstr "ní féidir leo a bheith i seilbh eagraíochta agus tionscadail araon"
 
@@ -80760,14 +80281,6 @@ msgstr "don tionscadal seo"
 msgid "fork"
 msgstr "forc"
 
-msgid "framework"
-msgid_plural "frameworks"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-
 msgid "from"
 msgstr "ó"
 
@@ -80786,12 +80299,7 @@ msgid "greater than or equal to"
 msgstr "níos mó ná nó cothrom le"
 
 msgid "group"
-msgid_plural "groups"
-msgstr[0] "grúpa"
-msgstr[1] "grúpaí"
-msgstr[2] "grúpaí"
-msgstr[3] "grúpaí"
-msgstr[4] "grúpaí"
+msgstr "grúpa"
 
 msgid "group access token"
 msgstr "comhartha rochtana grúpa"
@@ -81659,9 +81167,6 @@ msgstr "ní mór dóibh a bheith i gceist le tionscadal nó le heagraíocht"
 
 msgid "must belong to either an organization or a project"
 msgstr "ní mór dóibh a bheith i seilbh eagraíochta nó tionscadail"
-
-msgid "must belong to project"
-msgstr "ní mór a bheith i gceist leis an tionscadal"
 
 msgid "must belong to same project of its requirement object."
 msgstr "caithfidh sé a bheith leis an tionscadal céanna dá réad riachtanais."

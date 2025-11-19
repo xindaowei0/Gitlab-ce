@@ -40,9 +40,11 @@ module API
         end
 
         def presented
-          # Prevents gitaly N+1 by triggering the Commit.lazy batch loader for
-          # each job before any of them is serialized.
-          object&.commit
+          if object && ::Feature.enabled?(:fix_jobs_api_gitaly_n_plus_1, object.project)
+            # Prevents gitaly N+1 by triggering the Commit.lazy batch loader for
+            # each job before any of them is serialized.
+            object.commit
+          end
 
           super
         end

@@ -11,14 +11,15 @@ title: Troubleshooting the GitLab MCP server
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
+- Status: Experiment
 
 {{< /details >}}
 
 {{< history >}}
 
-- Introduced as an [experiment](../../../policy/development_stages_support.md#experiment) in GitLab 18.3 [with flags](../../../administration/feature_flags/_index.md) named `mcp_server` and `oauth_dynamic_client_registration`. Disabled by default.
-- Changed from experiment to [beta](../../../policy/development_stages_support.md#beta) in GitLab 18.6. Feature flags [`mcp_server`](https://gitlab.com/gitlab-org/gitlab/-/issues/556448) and [`oauth_dynamic_client_registration`](https://gitlab.com/gitlab-org/gitlab/-/issues/555942) removed.
+- Introduced in GitLab 18.3 [with flags](../../../administration/feature_flags/_index.md) named `mcp_server` and `oauth_dynamic_client_registration`. Disabled by default.
+- [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/556448) feature flag `mcp_server` in GitLab 18.6.
+- [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/555942) feature flag `oauth_dynamic_client_registration` in GitLab 18.6.
 
 {{< /history >}}
 

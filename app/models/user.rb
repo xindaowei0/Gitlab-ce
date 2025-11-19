@@ -38,7 +38,7 @@ class User < ApplicationRecord
   include Users::DependentAssociations
   include Users::EmailOtpEnrollment
 
-  ignore_column :skype, remove_after: '2025-09-18', remove_with: '18.4'
+  ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
 
   DEFAULT_NOTIFICATION_LEVEL = :participating
 
@@ -173,7 +173,6 @@ class User < ApplicationRecord
   has_many :expiring_soon_and_unnotified_personal_access_tokens, -> { expiring_and_not_notified_without_impersonation }, class_name: 'PersonalAccessToken'
 
   has_many :identities, dependent: :destroy, autosave: true # rubocop:disable Cop/ActiveRecordDependent
-  has_many :webauthn_registrations
   has_many :passkeys, -> { passkey }, class_name: 'WebauthnRegistration'
   has_many :second_factor_webauthn_registrations, -> { second_factor_authenticator }, class_name: 'WebauthnRegistration'
   has_many :chat_names, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
@@ -502,7 +501,8 @@ class User < ApplicationRecord
     :enabled_following, :enabled_following=,
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
-    :new_ui_enabled, :new_ui_enabled=,
+    :project_studio_enabled, :project_studio_enabled=,
+    :new_ui_enabled,
     :text_editor, :text_editor=,
     :default_text_editor_enabled, :default_text_editor_enabled=,
     :merge_request_dashboard_list_type, :merge_request_dashboard_list_type=,
@@ -1188,10 +1188,6 @@ class User < ApplicationRecord
   # Instance methods
   #
 
-  def get_all_webauthn_credential_ids
-    webauthn_registrations.pluck(:credential_xid)
-  end
-
   def full_path
     username
   end
@@ -1323,7 +1319,7 @@ class User < ApplicationRecord
 
   def disable_two_factor!
     transaction do
-      self.disable_second_factor_webauthn!
+      self.disable_webauthn!
       self.disable_two_factor_otp!
       self.reset_backup_codes!
       self.set_email_otp_required_after_based_on_restrictions(save: true)
@@ -1341,11 +1337,11 @@ class User < ApplicationRecord
     )
   end
 
-  def disable_second_factor_webauthn!
+  def disable_webauthn!
     self.second_factor_webauthn_registrations.destroy_all # rubocop:disable Cop/DestroyAll
   end
 
-  def destroy_second_factor_webauthn_device(device_id)
+  def destroy_webauthn_device(device_id)
     self.second_factor_webauthn_registrations.find(device_id).destroy
   end
 
@@ -1366,10 +1362,6 @@ class User < ApplicationRecord
 
   def two_factor_webauthn_enabled?
     second_factor_webauthn_registrations.any?
-  end
-
-  def passkeys_enabled?
-    passkeys.any?
   end
 
   def needs_new_otp_secret?

@@ -12,6 +12,7 @@ import {
 } from '@gitlab/ui';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
+import { createAlert } from '~/alert';
 import { clearDraft } from '~/lib/utils/autosave';
 import { isMetaEnterKeyPair, parseBoolean } from '~/lib/utils/common_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
@@ -945,8 +946,14 @@ export default {
           },
         });
 
+        // We can get user-facing errors here. Show them in page alert
+        // because if we're in a modal the modal closes after submission.
         if (data.workItemCreate.errors.length) {
-          throw new Error(data.workItemCreate.errors);
+          createAlert({
+            message: data.workItemCreate.errors.join(' '),
+            error: data.workItemCreate.errors,
+            captureError: true,
+          });
         }
 
         this.$emit('workItemCreated', {
@@ -955,10 +962,9 @@ export default {
         });
 
         this.clearAutosaveDraft();
-      } catch (error) {
-        this.error = error.message || this.createErrorText;
+      } catch {
+        this.error = this.createErrorText;
         this.loading = false;
-        Sentry.captureException(error);
       }
     },
     async handleUpdateWidgetDraft(input) {
@@ -1347,11 +1353,11 @@ export default {
               {{ __('Cancel') }}
             </gl-button>
             <gl-button
-              type="submit"
               variant="confirm"
               :disabled="!isTitleValid"
               :loading="loading"
               data-testid="create-button"
+              @click="createWorkItem"
             >
               {{ createWorkItemText }}
             </gl-button>

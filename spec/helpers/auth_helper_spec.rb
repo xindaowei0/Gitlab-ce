@@ -611,61 +611,28 @@ RSpec.describe AuthHelper, feature_category: :system_access do
   describe '#delete_passkey_data' do
     let(:path) { 'test/path' }
 
-    context 'when there is 1 passkey remaining' do
-      context 'when password is required' do
-        it 'returns data to delete a passkey' do
-          expect(helper.delete_passkey_data(true, path, 1)).to match(a_hash_including({
-            button_text: s_('ProfilesAuthentication|Disable passkey sign-in'),
-            icon: 'remove',
-            message: s_('ProfilesAuthentication|Are you sure you want to delete this passkey? ' \
-              'Enter your password to continue.'),
-            modal_title: s_('ProfilesAuthentication|Delete passkey and disable passkey sign-in?'),
-            path: path,
-            password_required: 'true'
-          }))
-        end
-      end
-
-      context 'when password is not required' do
-        it 'returns data to delete a passkey' do
-          expect(helper.delete_passkey_data(false, path, 1)).to match(a_hash_including({
-            button_text: s_('ProfilesAuthentication|Disable passkey sign-in'),
-            icon: 'remove',
-            message: s_('ProfilesAuthentication|Are you sure you want to delete this passkey?'),
-            modal_title: s_('ProfilesAuthentication|Delete passkey and disable passkey sign-in?'),
-            path: path,
-            password_required: 'false'
-          }))
-        end
+    context 'when password is required' do
+      it 'returns data to delete a passkey' do
+        expect(helper.delete_passkey_data(true, path)).to match(a_hash_including({
+          button_text: s_('ProfilesAuthentication|Delete passkey'),
+          icon: 'remove',
+          message: s_('ProfilesAuthentication|Are you sure you want to delete this passkey? ' \
+            'Enter your password to continue.'),
+          path: path,
+          password_required: 'true'
+        }))
       end
     end
 
-    context 'when there are many passkeys remaining' do
-      context 'when password is required' do
-        it 'returns data to delete a passkey' do
-          expect(helper.delete_passkey_data(true, path, 2)).to match(a_hash_including({
-            button_text: s_('ProfilesAuthentication|Delete passkey'),
-            icon: 'remove',
-            message: s_('ProfilesAuthentication|Are you sure you want to delete this passkey? ' \
-              'Enter your password to continue.'),
-            modal_title: s_('ProfilesAuthentication|Delete passkey'),
-            path: path,
-            password_required: 'true'
-          }))
-        end
-      end
-
-      context 'when password is not required' do
-        it 'returns data to delete a passkey' do
-          expect(helper.delete_passkey_data(false, path, 2)).to match(a_hash_including({
-            button_text: s_('ProfilesAuthentication|Delete passkey'),
-            icon: 'remove',
-            message: s_('ProfilesAuthentication|Are you sure you want to delete this passkey?'),
-            modal_title: s_('ProfilesAuthentication|Delete passkey'),
-            path: path,
-            password_required: 'false'
-          }))
-        end
+    context 'when password is not required' do
+      it 'returns data to delete a passkey' do
+        expect(helper.delete_passkey_data(false, path)).to match(a_hash_including({
+          button_text: s_('ProfilesAuthentication|Delete passkey'),
+          icon: 'remove',
+          message: s_('ProfilesAuthentication|Are you sure you want to delete this passkey?'),
+          path: path,
+          password_required: 'false'
+        }))
       end
     end
   end
@@ -907,34 +874,6 @@ RSpec.describe AuthHelper, feature_category: :system_access do
           is_expected
             .to eq({ step_up_auth_scope: :admin_mode, 'claims' => '{"acr_values":"gold"}', 'prompt' => 'login' })
         end
-      end
-    end
-  end
-
-  describe '#current_password_required?' do
-    let(:user) { create(:user) }
-
-    subject(:current_password_required) { helper.current_password_required? }
-
-    before do
-      allow(helper).to receive(:current_user).and_return(user)
-    end
-
-    where(:password_automatically_set, :allow_password_authentication_for_web, :expectation) do
-      [
-        [true, false, false],
-        [true, true, false],
-        [false, false, false],
-        [false, true, true]
-      ]
-    end
-
-    with_them do
-      it "returns the correct expectation" do
-        user.update_attribute(:password_automatically_set, password_automatically_set)
-        stub_application_setting(password_authentication_enabled_for_web: allow_password_authentication_for_web)
-
-        expect(current_password_required).to eq(expectation)
       end
     end
   end

@@ -1,10 +1,7 @@
 <script>
-import { GlDisclosureDropdown, GlBadge, GlSprintf } from '@gitlab/ui';
-import { mapActions } from 'pinia';
+import { GlDisclosureDropdown, GlBadge } from '@gitlab/ui';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import { __, s__, sprintf } from '~/locale';
-import ConfirmActionModal from '~/vue_shared/components/confirm_action_modal.vue';
-import { useAccessTokens } from '../../stores/access_tokens';
+import { __, s__ } from '~/locale';
 import TokensTable from './tokens_table.vue';
 import DetailsDrawer from './details_drawer.vue';
 
@@ -16,8 +13,6 @@ export default {
     GlBadge,
     TokensTable,
     DetailsDrawer,
-    ConfirmActionModal,
-    GlSprintf,
   },
   inject: ['accessTokenNew'],
   props: {
@@ -33,7 +28,6 @@ export default {
   data() {
     return {
       selectedToken: null,
-      confirmModalProps: null,
     };
   },
   computed: {
@@ -55,46 +49,6 @@ export default {
           ),
         },
       ];
-    },
-    modalTitle() {
-      return sprintf(this.confirmModalProps.title, {
-        tokenName: this.confirmModalProps.token.name,
-      });
-    },
-  },
-  methods: {
-    ...mapActions(useAccessTokens, ['rotateToken', 'revokeToken']),
-    showRotateDialog(token) {
-      this.confirmModalProps = {
-        token,
-        title: s__("AccessTokens|Rotate the token '%{tokenName}'?"),
-        actionText: s__('AccessTokens|Rotate'),
-        message: s__(
-          'AccessTokens|Are you sure you want to rotate the token %{tokenName}? This action cannot be undone. Any tools that rely on this access token will stop working.',
-        ),
-        actionFn: async () => {
-          await this.rotateToken(token.id, token.expiresAt);
-          // Close the token details drawer if it was open. The token doesn't update automatically after the rotation, so
-          // the user needs to re-open the drawer to see the updated details.
-          this.selectedToken = null;
-        },
-      };
-    },
-    showRevokeDialog(token) {
-      this.confirmModalProps = {
-        token,
-        title: s__("AccessTokens|Revoke the token '%{tokenName}'?"),
-        actionText: s__('AccessTokens|Revoke'),
-        message: s__(
-          'AccessTokens|Are you sure you want to revoke the token %{tokenName}? This action cannot be undone. Any tools that rely on this access token will stop working.',
-        ),
-        actionFn: async () => {
-          await this.revokeToken(token.id);
-          // Close the token details drawer if it was open. The token doesn't update automatically after the revoke, so the
-          // user needs to re-open the drawer to see the updated details.
-          this.selectedToken = null;
-        },
-      };
     },
   },
 };
@@ -123,33 +77,7 @@ export default {
       </gl-disclosure-dropdown>
     </template>
 
-    <tokens-table
-      :tokens="tokens"
-      :loading="loading"
-      @select="selectedToken = $event"
-      @rotate="showRotateDialog"
-      @revoke="showRevokeDialog"
-    />
-    <details-drawer
-      :token="selectedToken"
-      @rotate="showRotateDialog"
-      @revoke="showRevokeDialog"
-      @close="selectedToken = null"
-    />
-
-    <confirm-action-modal
-      v-if="confirmModalProps"
-      modal-id="token-action-confirm-modal"
-      :title="modalTitle"
-      :action-fn="confirmModalProps.actionFn"
-      :action-text="confirmModalProps.actionText"
-      @close="confirmModalProps = null"
-    >
-      <gl-sprintf :message="confirmModalProps.message">
-        <template #tokenName>
-          <code>{{ confirmModalProps.token.name }}</code>
-        </template>
-      </gl-sprintf>
-    </confirm-action-modal>
+    <tokens-table :tokens="tokens" :loading="loading" @select="selectedToken = $event" />
+    <details-drawer :token="selectedToken" @close="selectedToken = null" />
   </crud-component>
 </template>

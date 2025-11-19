@@ -62,7 +62,7 @@ module API
                                .preload_pipelines
                                .order_by(params[:order_by], params[:sort])
 
-        present paginate(package_files), with: ::API::Entities::PackageFile, user: current_user
+        present paginate(package_files), with: ::API::Entities::PackageFile
       end
 
       desc 'Delete a package file' do

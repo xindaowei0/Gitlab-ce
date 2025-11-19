@@ -806,8 +806,6 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def build_merge_request_diff_files(diffs)
-    dedup_new_path_enabled = Feature.enabled?(:deduplicate_new_path_value, project)
-
     sort_diffs(diffs).map.with_index do |diff, index|
       diff_hash = diff.to_hash.merge(
         binary: false,
@@ -816,7 +814,7 @@ class MergeRequestDiff < ApplicationRecord
         project_id: self.project_id
       )
 
-      if dedup_new_path_enabled
+      if Feature.enabled?(:deduplicate_new_path_value, Project.find(self.project_id))
         diff_hash[:new_path] = diff.new_path == diff.old_path ? nil : diff.new_path
       end
 
@@ -903,15 +901,10 @@ class MergeRequestDiff < ApplicationRecord
     diff_commits = merge_request_diff_commits
     diff_commits = diff_commits.page(page).per(limit) if page.present?
     diff_commits = diff_commits.limit(limit) if limit.present?
+    preload_metadata_for_commits(diff_commits) if diff_commits_dedup_enabled?
 
     if load_from_gitaly
-      shas = if diff_commits_dedup_enabled?
-               diff_commits.commit_shas_from_metadata(project_id: project.id, limit: nil)
-             else
-               diff_commits.map(&:sha)
-             end
-
-      commits = Gitlab::Git::Commit.batch_by_oid(repository, shas)
+      commits = Gitlab::Git::Commit.batch_by_oid(repository, diff_commits.map(&:sha))
       commits = Commit.decorate(commits, project)
     else
       commits = diff_commits.with_users(include_metadata: diff_commits_dedup_enabled?)
@@ -1064,7 +1057,22 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def commit_shas_from_metadata(limit)
-    MergeRequestDiffCommit.for_merge_request_diff(id).commit_shas_from_metadata(project_id: project.id, limit: limit)
+    # Until `merge_request_commits_metadata` records are backfilled, SHAs data may be in found in either table
+    metadata_join_sql = <<~SQL.squish
+      LEFT JOIN merge_request_commits_metadata
+      ON merge_request_commits_metadata.id = merge_request_diff_commits.merge_request_commits_metadata_id
+      AND merge_request_commits_metadata.project_id = ?
+    SQL
+
+    # raw SQL in pluck() bypass ActiveRecord's type casting, so encode() is needed to convert bytea to hex
+    shas_sql = Arel.sql("encode(COALESCE(merge_request_commits_metadata.sha, merge_request_diff_commits.sha), 'hex')")
+
+    MergeRequestDiffCommit
+      .for_merge_request_diff(id)
+      .joins(self.class.sanitize_sql_array([metadata_join_sql, self.project_id]))
+      .order(:relative_order)
+      .limit(limit)
+      .pluck(shas_sql)
   end
 
   def diff_commits_dedup_enabled?

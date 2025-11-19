@@ -50,7 +50,7 @@ else
   gem 'ffi', '~> 1.17.2', force_ruby_platform: true, feature_category: :shared
 end
 
-gem 'openssl', '~> 3.3.2', feature_category: :shared
+gem 'openssl', '~> 3.0', feature_category: :shared
 
 gem 'gitlab-safe_request_store', path: 'gems/gitlab-safe_request_store', feature_category: :shared
 
@@ -274,7 +274,7 @@ gem 'asciidoctor-kroki', '~> 0.10.0', require: false, feature_category: :markdow
 gem 'rouge', '~> 4.6.1', feature_category: :shared
 gem 'truncato', '~> 0.7.13', feature_category: :team_planning
 gem 'nokogiri', '~> 1.18', feature_category: :shared
-gem 'gitlab-glfm-markdown', '~> 0.0.38', feature_category: :markdown
+gem 'gitlab-glfm-markdown', '~> 0.0.37', feature_category: :markdown
 gem 'tanuki_emoji', '~> 0.13', feature_category: :markdown
 gem 'unicode-emoji', '~> 4.0', feature_category: :markdown
 
@@ -334,7 +334,8 @@ gem 'js_regex', '~> 3.8', feature_category: :shared
 gem 'device_detector', feature_category: :shared
 
 # Redis
-gem 'redis', '~> 5.4.1', feature_category: :redis
+# Do NOT upgrade until Rails is upgraded with a version that contains https://github.com/rails/rails/pull/55359.
+gem 'redis', '= 5.4.0', feature_category: :redis
 gem 'redis-client', '~> 0.25', feature_category: :redis
 gem 'redis-cluster-client', '~> 0.13', feature_category: :redis
 gem 'redis-clustering', '~> 5.4.0', feature_category: :redis
@@ -407,7 +408,7 @@ gem 'gitlab-schema-validation', path: 'gems/gitlab-schema-validation', feature_c
 gem 'gitlab-http', path: 'gems/gitlab-http', feature_category: :shared
 
 gem 'premailer-rails', '~> 1.12.0', feature_category: :notifications
-gem 'gitlab-labkit', '~> 1.0.0', feature_category: :shared
+gem 'gitlab-labkit', '~> 0.42.2', feature_category: :shared
 gem 'thrift', '~> 0.22.0', feature_category: :shared
 
 # I18n
@@ -486,6 +487,9 @@ group :development do
 
   gem 'letter_opener_web', '~> 3.0.0', feature_category: :shared
   gem 'lookbook', '~> 2.3', feature_category: :shared
+
+  # Better errors handler
+  gem 'better_errors', '~> 2.10.1', feature_category: :shared
 
   gem 'sprite-factory', '~> 1.7', feature_category: :shared
 
@@ -648,7 +652,7 @@ gem 'gitlab-kas-grpc', '~> 18.5.0-rc4', feature_category: :deployment_management
 
 gem 'grpc', '~> 1.76.0', feature_category: :shared
 
-gem 'google-protobuf', '>= 3.25', '< 5.0', feature_category: :shared
+gem 'google-protobuf', '~> 3.25', '>= 3.25.3', feature_category: :shared
 
 gem 'toml-rb', '~> 2.2.0', feature_category: :shared
 

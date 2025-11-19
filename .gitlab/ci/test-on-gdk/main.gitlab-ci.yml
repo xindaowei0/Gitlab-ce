@@ -92,6 +92,18 @@ gdk-instance:
     - .with-parallel
   variables:
     QA_SCENARIO: Test::Instance::All
+  rules:
+    - when: manual  # Make this job manual as is covered against CNG
+      allow_failure: true
+
+# Run E2E tests with Project Studio UI
+gdk-instance-project-studio:
+  extends: gdk-instance
+  variables:
+    QA_FEATURE_FLAGS: "paneled_view=enabled"
+    QA_PROJECT_STUDIO: true
+  rules:
+    - when: on_success  # Override extended job's manual rule
 
 gdk-instance-ff-inverse:
   extends: gdk-instance
@@ -117,18 +129,6 @@ gdk-instance-with-load-balancer:
   rules:
     - !reference [".rules:test:never-schedule-pipeline", rules]
     - !reference [".rules:test:gdk-load-balancer-changes", rules]
-
-# Run E2E tests for Secrets Manager (requires OpenBao)
-gdk-instance-secrets-manager:
-  extends:
-    - .gdk-qa-base
-  variables:
-    QA_SCENARIO: Test::Integration::SecretsManager
-    QA_RSPEC_TAGS: --tag secrets_manager
-    WITH_SECRETS_MANAGER: "true"
-    QA_FEATURE_FLAGS: "secrets_manager=enabled"
-  rules:
-    - when: on_success
 
 # ==========================================
 # Post test stage

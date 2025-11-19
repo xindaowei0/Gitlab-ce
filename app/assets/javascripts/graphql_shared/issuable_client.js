@@ -80,18 +80,6 @@ export const config = {
           },
         },
       },
-      WorkItemPermissions: {
-        merge: true,
-      },
-      NamespacePermissions: {
-        merge: true,
-      },
-      ProjectPermissions: {
-        merge: true,
-      },
-      ProjectNamespaceMarkdownPaths: {
-        merge: true,
-      },
       WorkItemWidgetDescription: {
         fields: {
           descriptionHtml: {

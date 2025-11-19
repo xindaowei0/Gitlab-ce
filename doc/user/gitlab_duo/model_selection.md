@@ -30,7 +30,6 @@ If you select a specific LLM for a feature, the feature uses that LLM until you 
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/526307) to beta in GitLab 18.4.
 - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/526307) in GitLab 18.4.
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/568112) model selection for GitLab Duo Agent Platform in GitLab 18.4 with a [flag](../../administration/feature_flags/_index.md) called `duo_agent_platform_model_selection`. Disabled by default.
-- [Enabled](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/212051) in GitLab 18.6.
 
 {{< /history >}}
 
@@ -61,12 +60,12 @@ To select a different LLM for a feature:
 
 {{< alert type="note" >}}
 
-- Model selection for GitLab Duo Chat (Agentic) is independent from GitLab Duo Chat (Classic). You must configure each feature separately — changes to one won't affect the other.
+- Model selection for GitLab Duo Agentic Chat is independent from GitLab Duo Chat (Classic). You must configure each feature separately — changes to one won't affect the other.
 
-- In the IDE, model selection for GitLab Duo Chat (Agentic) is applied only when the "Connection type" is set to websockets. The default connection type is gRPC.
+- In the IDE, model selection for Agentic Chat is applied only when the "Connection type" is set to websockets. The default connection type is gRPC.
 
-- The OpenAI models used in GitLab Duo Chat (Agentic) have experimental support, specifically for GPT-5, GPT-5 mini, and GPT-5-Codex.
-  Please leave your feedback about using OpenAI models in GitLab Duo Chat (Agentic) in this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/572864).
+- The OpenAI models used in Agentic Duo Chat have experimental support, specifically for GPT-5, GPT-5 mini, and GPT-5-Codex.
+  Please leave your feedback about using OpenAI models in Agentic Duo Chat in this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/572864).
 
 {{< /alert >}}
 
@@ -129,6 +128,12 @@ When using a GitLab Duo feature with a selected LLM, you might get an error that
 - GitLab Duo Code Suggestions, you might get `Error 422: No default Duo group found. Select a default Duo group in your user preferences and try again.`
 - GitLab Duo Chat, you might get `Error G3002: I'm sorry, you have not selected a default GitLab Duo namespace. Please go to GitLab and in user Preferences - Behavior, select a default namespace for GitLab Duo.`
 
-This issue occurs when you belong to multiple GitLab Duo namespaces, but have not chosen one as your default namespace.
+This issue occurs when:
 
-To resolve this, [assign a default GitLab Duo namespace](#assign-a-default-gitlab-duo-namespace).
+- The `ai_user_default_duo_namespace` feature flag is enabled.
+- You belong to multiple GitLab Duo namespaces, but have not chosen one as your default namespace.
+
+To resolve this, you can do either of the following:
+
+- [Assign a default GitLab Duo namespace](#assign-a-default-gitlab-duo-namespace).
+- To opt out of this requirement whilst the model selection feature is in beta, ask [GitLab Support](https://about.gitlab.com/support/) to disable the `ai_user_default_duo_namespace` feature flag.

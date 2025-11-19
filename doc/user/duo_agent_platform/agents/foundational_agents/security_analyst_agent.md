@@ -7,7 +7,7 @@ title: Security Analyst Agent
 
 {{< details >}}
 
-- Tier: Ultimate
+- Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com
 - Status: Beta
@@ -39,12 +39,11 @@ The GitLab Security Analyst Agent understands GitLab-specific security implement
 vulnerability states, severity levels, and security scanner outputs. It can interpret EPSS scores,
 CVE data, and reachability analysis to provide contextual security guidance.
 
-## Access the GitLab Security Analyst Agent
+### Access the GitLab Security Analyst Agent
 
 Prerequisites:
 
 - You must be working in a GitLab project with security scanning enabled.
-- Foundational agents must be [turned on](_index.md#turn-foundational-agents-on-or-off).
 
 1. On the left sidebar, select **Search or go to** and find your project.
 
@@ -57,7 +56,8 @@ Prerequisites:
 
    {{< tab title="New navigation" >}}
 
-   On the GitLab Duo sidebar, select either **New GitLab Duo Chat** ({{< icon name="pencil-square" >}}) or **Current GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
+   On the GitLab Duo sidebar, select either **Current GitLab Duo Chat** ({{< icon name="comment" >}})
+   or **New GitLab Duo Chat** ({{< icon name="plus" >}}).
 
    A Chat conversation opens in the GitLab Duo sidebar on the right side of your screen.
 
@@ -81,7 +81,7 @@ Prerequisites:
    - Ask for clarification if the Security Analyst Agent's recommendations don't align with your security policies.
    - Use specific vulnerability IDs or URLs when discussing particular findings.
 
-## Example prompts
+### Example prompts
 
 - Vulnerability analysis:
   - "Show me all critical vulnerabilities in my project."

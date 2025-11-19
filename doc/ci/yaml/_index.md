@@ -1210,71 +1210,6 @@ title: The pipeline configuration would follow...
 
 ---
 
-##### `spec:include`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206931) in GitLab 18.6 [with a flag](../../administration/feature_flags/_index.md) named `ci_file_inputs`. Disabled by default.
-
-{{< /history >}}
-
-Use `spec:include` to include external input definitions from other files.
-You can share and reuse input definitions across multiple pipeline configurations.
-
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
-in a header section.
-
-**Supported values**: An array of include locations. Supports `local`, `remote`, and `project` includes only.
-
-**Example of `spec:include`**:
-
-```yaml
-spec:
-  include:
-    - local: /shared-inputs.yml
-  inputs:
-    environment:
-      default: production
----
-
-deploy:
-  script: echo "Deploying to $[[ inputs.environment ]]"
-```
-
-With multiple includes from different sources:
-
-```yaml
-spec:
-  include:
-    - local: /base-inputs.yml
-    - remote: 'https://example.com/ci/common-inputs.yml'
-    - project: 'my-group/shared-configs'
-      ref: main
-      file: '/ci/team-inputs.yml'
-  inputs:
-    environment:
-      default: production
----
-
-deploy:
-  script: echo "Deploying to $[[ inputs.environment ]]"
-```
-
-**Additional details**:
-
-- External input files must contain only the `inputs` key. Other keys cause validation errors.
-- External inputs are merged first, then inline inputs are applied.
-- Inline inputs take precedence over external inputs with the same name.
-- When you include multiple input files, they are merged in the order specified.
-- Supports [`local`](#includelocal), [`remote`](#includeremote), and [`project`](#includeproject) include types.
-  Does not support `template`, `component`, or `artifact` includes.
-
-**Related topics**:
-
-- [Use inputs from external files](../inputs/_index.md#use-inputs-from-external-files).
-
----
-
 ##### `spec:component`
 
 {{< history >}}
@@ -1821,26 +1756,21 @@ has more options.
 
 {{< /alert >}}
 
-Use `artifacts:public` to control whether job artifacts in public pipelines are available for download
-with the GitLab UI and API by anonymous users, or Guest and Reporter roles.
+Use `artifacts:public` to determine whether the job artifacts should be
+publicly available.
 
-{{< alert type="warning" >}}
+When `artifacts:public` is `true` (default), the artifacts in
+public pipelines are available for download by anonymous, guest, and reporter users.
 
-This option only affects GitLab UI and API access. CI/CD jobs using job tokens
-could still access artifacts with the runner API, regardless of this setting. To restrict
-job token access, configure your project's [CI/CD visibility settings](../../user/project/settings/_index.md#configure-project-features-and-permissions)
-to **Only project members**.
-
-{{< /alert >}}
+To deny read access to artifacts in public
+pipelines for anonymous, guest, and reporter users, set `artifacts:public` to `false`:
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
 
 **Supported values**:
 
-- `true` (default): Artifacts in a job in public pipelines are available for download by anyone,
-  including anonymous users, or Guest and Reporter roles.
-- `false`: Artifacts in the job are only available for download by users with at least the Developer role.
+- `true` (default if not defined) or `false`.
 
 **Example of `artifacts:public`**:
 
@@ -1865,15 +1795,6 @@ Use `artifacts:access` to determine who can access the job artifacts from the Gi
 or API. This option does not prevent you from forwarding artifacts to downstream pipelines.
 
 You cannot use [`artifacts:public`](#artifactspublic) and `artifacts:access` in the same job.
-
-{{< alert type="warning" >}}
-
-This option only affects GitLab UI and API access. CI/CD jobs using job tokens
-could still access artifacts with the runner API, regardless of this setting. To restrict
-job token access, configure your project's [CI/CD visibility settings](../../user/project/settings/_index.md#configure-project-features-and-permissions)
-to **Only project members**.
-
-{{< /alert >}}
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
