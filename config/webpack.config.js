@@ -1,5 +1,6 @@
 // eslint-disable-next-line import/order
 const crypto = require('./helpers/patched_crypto');
+const { execSync } = require('child_process');
 
 const { VUE_VERSION: EXPLICIT_VUE_VERSION } = process.env;
 if (![undefined, '2', '3'].includes(EXPLICIT_VUE_VERSION)) {
@@ -229,6 +230,25 @@ const vueLoaderOptions = {
     EXPLICIT_VUE_VERSION,
   ].join('|'),
 };
+
+// Determine Sidekiq assets path
+function getSidekiqAssetsPath() {
+  try {
+    // Get path to sidekiq.rb from the gem
+    const sidekiqPath = execSync('bundle exec gem which sidekiq', {
+      encoding: 'utf8',
+      cwd: ROOT_PATH,
+    }).trim();
+
+    // sidekiqPath will be something like: /path/to/gems/sidekiq-x.x.x/lib/sidekiq.rb
+    // We need to go up to the gem root and then into web/assets
+    const gemRoot = path.dirname(path.dirname(sidekiqPath)); // Go up from lib/sidekiq.rb
+    return path.join(gemRoot, 'web', 'assets');
+  } catch (error) {
+    console.warn('Could not locate Sidekiq gem, skipping asset copy:', error.message);
+    return null;
+  }
+}
 
 const shouldExcludeFromCompiling = (modulePath) => {
   // file with .vue.js extension
@@ -809,6 +829,16 @@ module.exports = {
     new CopyWebpackPlugin({
       patterns: copyFilesPatterns,
     }),
+
+    IS_PRODUCTION &&
+      new CopyWebpackPlugin({
+        patterns: [
+          {
+            from: getSidekiqAssetsPath(),
+            to: path.join(ROOT_PATH, 'public/assets/sidekiq'),
+          },
+        ],
+      }),
 
     // compression can require a lot of compute time and is disabled in CI
     IS_PRODUCTION && !NO_COMPRESSION && new CompressionPlugin(),
