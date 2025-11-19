@@ -7,7 +7,9 @@ RSpec.describe LicenseHelper, feature_category: :team_planning do
 
   before do
     allow(helper).to receive(:subscription_portal_new_trial_url).with(
-      return_to: CGI.escape(Gitlab.config.gitlab.url)
+      return_to: CGI.escape(Gitlab.config.gitlab.url),
+      source: 'in-product',
+      hosted: 'self-managed'
     ).and_return('subscription_portal_trial_url')
   end
 
