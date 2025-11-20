@@ -716,6 +716,7 @@ bundle-size-review:
     - .frontend:rules:bundle-size-review
   stage: test-frontend
   needs:
+    - !reference [.repo-from-artifacts, needs]
     - job: compile-fe-islands
       optional: true
     - job: compile-production-assets
