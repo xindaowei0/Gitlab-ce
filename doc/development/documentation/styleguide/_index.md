@@ -189,9 +189,6 @@ GitLab documentation uses the following shortcodes:
 - [Maintained versions](#maintained-versions)
 - [Collapsible panels](#collapsible-panels)
 - [Guide](#guide)
-- [Feature tables](#feature-tables)
-  - Yes
-  - No
 
 ## Language
 
@@ -779,11 +776,11 @@ To create a guide, follow this example:
 ```markdown
 {{</* guide */>}}
 
-1. Guide item with text.
+1. Guide item with text
 
    An item with text only.
 
-1. Guide item with alert.
+1. Guide item with alert
 
    This is an item with an alert.
 
@@ -800,11 +797,11 @@ This code renders on the GitLab documentation site as:
 
 {{< guide >}}
 
-1. Guide item with text.
+1. Guide item with text
 
    An item with text only.
 
-1. Guide item with alert.
+1. Guide item with alert
 
    An item with an alert.
 
@@ -915,8 +912,8 @@ page), use these phrases:
 
 | Option | Markdown                                          | Displayed result |
 |--------|---------------------------------------------------|------------------|
-| No     | `{{</* no */>}}`          |  Hidden `span` for accessibility: `<span class="gl-sr-only">no</span>` |
-| Yes    | `{{</* yes */>}}` | {{< yes >}} |
+| No     | `{{</* icon name="dash-circle" */>}} No`          | {{< icon name="dash-circle" >}} No |
+| Yes    | `{{</* icon name="check-circle-filled" */>}} Yes` | {{< icon name="check-circle-filled" >}} Yes |
 
 Do not use these SVG icons in API documentation.
 Instead, follow the [API topic template](../restful_api_styleguide.md#api-topic-template).
@@ -1220,19 +1217,8 @@ elements:
 All UI elements [should be **bold**](#bold). The `>` in the navigation path should not be bold.
 
 Guidance for individual UI elements is in [the word list](word_list.md).
-
-In the [redesigned](../../../user/interface_redesign.md) GitLab UI, use the following names:
-
-![Wireframe of a typical GitLab application page composition.](img/layout_external_names_v18_6.svg)
-
-1. **Top bar**
-1. **Left sidebar**
-1. **... panel** based on the primary context. For example, if the context is a merge request, refer to it as the **merge request panel**.
-1. **Details panel** supports the primary context
-1. **GitLab Duo panel**
-1. **GitLab Duo sidebar**
-
-With the exception of **GitLab Duo**, use lowercase for all above terms.
+For guidance about the paneled UI while it is in development, see
+[Names for external communication](https://design.gitlab.com/product-foundations/layout/#names-for-external-communication) in Pajamas.
 
 ### How to write navigation task steps
 
@@ -1524,7 +1510,7 @@ Prerequisites:
 - Install GraphicsMagick:
 
   ```shell
-  # macOS:
+  # macOS: 
   brew install graphicsmagick
   ```
 

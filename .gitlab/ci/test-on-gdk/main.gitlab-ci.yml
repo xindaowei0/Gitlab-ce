@@ -97,6 +97,7 @@ gdk-instance-ff-inverse:
   extends: gdk-instance
   variables:
     QA_FEATURE_FLAGS: $FEATURE_FLAGS
+    QA_PROJECT_STUDIO: false
   rules:
     - !reference [.rules:test:feature-flags-set, rules]
 
@@ -117,18 +118,6 @@ gdk-instance-with-load-balancer:
   rules:
     - !reference [".rules:test:never-schedule-pipeline", rules]
     - !reference [".rules:test:gdk-load-balancer-changes", rules]
-
-# Run E2E tests for Secrets Manager (requires OpenBao)
-gdk-instance-secrets-manager:
-  extends:
-    - .gdk-qa-base
-  variables:
-    QA_SCENARIO: Test::Integration::SecretsManager
-    QA_RSPEC_TAGS: --tag secrets_manager
-    WITH_SECRETS_MANAGER: "true"
-    QA_FEATURE_FLAGS: "secrets_manager=enabled"
-  rules:
-    - when: on_success
 
 # ==========================================
 # Post test stage

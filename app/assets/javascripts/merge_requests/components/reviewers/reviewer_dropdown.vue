@@ -151,9 +151,6 @@ export default {
         username: gon?.current_username,
         name: gon?.current_user_fullname,
         avatarUrl: gon?.current_user_avatar_url,
-        mergeRequestInteraction: {
-          canMerge: Boolean(this.userPermissions?.canMerge),
-        },
       };
     },
     isSearchEmpty() {
@@ -278,13 +275,15 @@ export default {
 
       if (!currentUsername || isSelected || !this.isSearchEmpty) return users;
 
-      const currentUserInList = users.find((user) => user.username === currentUsername);
+      const currentUserIndex = users.findIndex((user) => user.username === currentUsername);
 
-      if (currentUserInList) {
-        return [currentUserInList, ...users.filter((user) => user.username !== currentUsername)];
-      }
+      if (currentUserIndex <= 0) return users;
 
-      return [this.mapUser(this.currentUser), ...users];
+      return [
+        users[currentUserIndex],
+        ...users.slice(0, currentUserIndex),
+        ...users.slice(currentUserIndex + 1),
+      ];
     },
   },
   i18n: {
