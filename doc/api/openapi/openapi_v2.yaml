@@ -8266,6 +8266,7 @@ paths:
         description: Returns merge requests deployed before the given date/time. Expected
           in ISO 8601 format.
         type: string
+        format: date-time
         required: false
         example: '2019-03-15T08:00:00Z'
       - in: query
@@ -8273,12 +8274,14 @@ paths:
         description: Returns merge requests deployed after the given date/time. Expected
           in ISO 8601 format
         type: string
+        format: date-time
         required: false
         example: '2019-03-15T08:00:00Z'
       - in: query
         name: environment
         description: Returns merge requests deployed to the given environment
         type: string
+        format: date-time
         required: false
         example: '2019-03-15T08:00:00Z'
       - in: query
@@ -8611,6 +8614,7 @@ paths:
         example: k813f89485474661234z7109cve5709eFFFFFFFF
       - in: query
         name: same_file_name
+        description: The symbol file name
         type: string
         required: true
       responses:
@@ -18382,6 +18386,7 @@ paths:
         description: Returns merge requests deployed before the given date/time. Expected
           in ISO 8601 format.
         type: string
+        format: date-time
         required: false
         example: '2019-03-15T08:00:00Z'
       - in: query
@@ -18389,12 +18394,14 @@ paths:
         description: Returns merge requests deployed after the given date/time. Expected
           in ISO 8601 format
         type: string
+        format: date-time
         required: false
         example: '2019-03-15T08:00:00Z'
       - in: query
         name: environment
         description: Returns merge requests deployed to the given environment
         type: string
+        format: date-time
         required: false
         example: '2019-03-15T08:00:00Z'
       - in: query
@@ -27192,6 +27199,7 @@ paths:
         description: Returns merge requests deployed before the given date/time. Expected
           in ISO 8601 format.
         type: string
+        format: date-time
         required: false
         example: '2019-03-15T08:00:00Z'
       - in: query
@@ -27199,12 +27207,14 @@ paths:
         description: Returns merge requests deployed after the given date/time. Expected
           in ISO 8601 format
         type: string
+        format: date-time
         required: false
         example: '2019-03-15T08:00:00Z'
       - in: query
         name: environment
         description: Returns merge requests deployed to the given environment
         type: string
+        format: date-time
         required: false
         example: '2019-03-15T08:00:00Z'
       - in: query
@@ -28759,6 +28769,7 @@ paths:
         example: k813f89485474661234z7109cve5709eFFFFFFFF
       - in: query
         name: same_file_name
+        description: The symbol file name
         type: string
         required: true
       responses:
@@ -44741,6 +44752,7 @@ paths:
         description: Returns merge requests deployed before the given date/time. Expected
           in ISO 8601 format.
         type: string
+        format: date-time
         required: false
         example: '2019-03-15T08:00:00Z'
       - in: query
@@ -44748,12 +44760,14 @@ paths:
         description: Returns merge requests deployed after the given date/time. Expected
           in ISO 8601 format
         type: string
+        format: date-time
         required: false
         example: '2019-03-15T08:00:00Z'
       - in: query
         name: environment
         description: Returns merge requests deployed to the given environment
         type: string
+        format: date-time
         required: false
         example: '2019-03-15T08:00:00Z'
       - in: query
