@@ -33,7 +33,7 @@ module ActiveContext
             fmid.request(
               :aws_sigv4,
               credentials_provider: aws_credentials,
-              service: 'es',
+              service: aws_service_name,
               region: options[:aws_region]
             )
           end
@@ -46,6 +46,10 @@ module ActiveContext
 
           aws_credential_provider = ::Aws::CredentialProviderChain.new.resolve
           aws_credential_provider if aws_credential_provider&.set?
+        end
+
+        def aws_service_name
+          options[:aws_serverless] ? AWS_SERVICE_NAME_SERVERLESS : AWS_SERVICE_NAME_REGULAR
         end
 
         private

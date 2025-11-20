@@ -120,4 +120,30 @@ RSpec.describe ActiveContext::Databases::Opensearch::Client do
       end
     end
   end
+
+  describe '#aws_service_name' do
+    context 'when aws_serverless is false' do
+      let(:options) { { url: 'http://localhost:9200', aws_serverless: false } }
+
+      it 'returns es for regular OpenSearch' do
+        expect(client.aws_service_name).to eq(described_class::AWS_SERVICE_NAME_REGULAR)
+      end
+    end
+
+    context 'when aws_serverless is true' do
+      let(:options) { { url: 'http://localhost:9200', aws_serverless: true } }
+
+      it 'returns aoss for serverless OpenSearch' do
+        expect(client.aws_service_name).to eq(described_class::AWS_SERVICE_NAME_SERVERLESS)
+      end
+    end
+
+    context 'when aws_serverless is nil' do
+      let(:options) { { url: 'http://localhost:9200' } }
+
+      it 'returns es when aws_serverless is not set' do
+        expect(client.aws_service_name).to eq(described_class::AWS_SERVICE_NAME_REGULAR)
+      end
+    end
+  end
 end

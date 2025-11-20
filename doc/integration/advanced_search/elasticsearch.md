@@ -572,6 +572,7 @@ The following Elasticsearch settings are available:
 | **AWS Region**                                              | The AWS region in which your OpenSearch Service is located. |
 | **AWS Access Key**                                          | The AWS access key. |
 | **AWS Secret Access Key**                                   | The AWS secret access key. |
+| **Use AWS OpenSearch Serverless**                           | Enable this if you are using AWS OpenSearch Serverless instead of regular OpenSearch. This uses `aoss` as the service name for AWS SigV4 request signing. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/575737) in GitLab 18.7. |
 | **Maximum file size indexed**                               | See [the explanation in instance limits.](../../administration/instance_limits.md#maximum-file-size-indexed). |
 | **Maximum field length**                                    | See [the explanation in instance limits.](../../administration/instance_limits.md#maximum-field-length). |
 | **Number of shards for non-code indexing**                  | Number of indexing worker shards. This improves non-code indexing throughput by enqueuing more parallel Sidekiq jobs. Increasing the number of shards is not recommended for smaller instances or instances with few Sidekiq processes. Default is `2`. |
