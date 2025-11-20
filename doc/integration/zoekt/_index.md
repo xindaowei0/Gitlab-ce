@@ -482,6 +482,33 @@ To set the maximum number of files in a project to be indexed:
 1. In the **Maximum number of files per project to be indexed** text box, enter a number greater than zero.
 1. Select **Save changes**.
 
+## Set the maximum file size to get its content indexed
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/581176) in GitLab 18.7.
+
+{{< /history >}}
+
+Prerequisites:
+
+- You must have administrator access to the instance.
+
+You can set the maximum file size to get its full content indexed.
+
+The default value is `1MB` (1 megabyte).
+
+Only the file name will be indexed for all the files whose size is more than the specified size.
+That means these files can only be searched by its file name.
+To set the maximum file size in a project to be indexed:
+
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. Select **Settings** > **Search**.
+1. Expand **Exact code search configuration**.
+1. In the **Maximum file size to get its content indexed** text box, enter a value
+   (for example, `100KB` (100 kilobytes), `2MB` (2 megabytes), or `1GB` (1 gigabyte). You can also write the unit in lowercase(`kb`, `mb` or `gb`)).
+1. Select **Save changes**.
+
 ## Define the retry interval for failed namespaces
 
 {{< history >}}
