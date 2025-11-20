@@ -16,7 +16,7 @@ RSpec.describe 'user_settings/personal_access_tokens/index.html.haml', feature_c
   it 'shows the personal access tokens' do
     render
 
-    expect(rendered).to have_selector('div#js-shared-access-token-app[data-access-token-name="new token"]')
+    expect(rendered).to have_selector('div#js-personal-access-token-app[data-access-token-name="new token"]')
   end
 
   context 'when feature flag is disabled' do

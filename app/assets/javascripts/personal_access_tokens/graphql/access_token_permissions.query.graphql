@@ -1,0 +1,10 @@
+query accessTokenPermissions {
+  accessTokenPermissions {
+    name
+    description
+    boundaries
+    action
+    category
+    resource
+  }
+}

@@ -1,4 +1,9 @@
+- add_to_breadcrumbs s_('AccessTokens|Personal access tokens'), user_settings_personal_access_tokens_path
 - page_title s_('AccessTokens|Generate fine-grained token')
 - @hide_search_settings = true
 
-#js-generate-fine-grained-token-app
+#js-generate-fine-grained-token-app{ data: {
+  max_token_lifetime: max_token_lifetime_in_days,
+  token_expiration_required: require_personal_access_token_expiry?.to_s,
+  personal_access_tokens_path: user_settings_personal_access_tokens_path
+} }
