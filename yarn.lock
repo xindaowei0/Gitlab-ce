@@ -1389,10 +1389,10 @@
     core-js "^3.29.1"
     mitt "^3.0.1"
 
-"@gitlab/duo-ui@^14.1.0":
-  version "14.1.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-14.1.0.tgz#1b1306bf682a9372e4fa03893eedccb423207936"
-  integrity sha512-TB66p5kAMm6GcACXj0Vis+RAvFlLj23Oa9w0jwnJN3kAjTAPgJjzDu11PmnCe3phPGEpgLCq/4nsCfUNYfaPuQ==
+"@gitlab/duo-ui@^13.10.8":
+  version "13.10.8"
+  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-13.10.8.tgz#3fe4b129fc343ec8d4f15cdf62ae563e6646c8f5"
+  integrity sha512-144Z662bjg0iF3fXLM1Z1N89yvisvKzZyooknhFeLG3sNi5cfPO/v+Fmv6MB1ehX2SwuBTy3e//fgW+ZX4OcfA==
   dependencies:
     "@floating-ui/dom" "1.7.4"
     diff "^8.0.2"
@@ -2448,10 +2448,10 @@
   resolved "https://registry.yarnpkg.com/@radix-ui/rect/-/rect-1.1.0.tgz#f817d1d3265ac5415dadc67edab30ae196696438"
   integrity sha512-A9+lCBZoaMJlVKcRBz2YByCG+Cp2t6nAnMnNba+XiWxnj6r4JUFqfsgwocMBZU9LPtdxC6wB56ySYpc7LQIoJg==
 
-"@rails/actioncable@7.2.300":
-  version "7.2.300"
-  resolved "https://registry.yarnpkg.com/@rails/actioncable/-/actioncable-7.2.300.tgz#5bf24ffded6dd659d8b42cc67fb68fb51767b989"
-  integrity sha512-bmrp+HgCPd2BlhDfJ81hJ6Nvd6yh0B2hIW8ThOmUdOr3L+sFjU1glpBmn+MoQF2K0HLvnWCGqF3TxT/S0jj3QA==
+"@rails/actioncable@7.1.600":
+  version "7.1.600"
+  resolved "https://registry.yarnpkg.com/@rails/actioncable/-/actioncable-7.1.600.tgz#f6f10bc7321a469ba6666502d3bb6e110074576b"
+  integrity sha512-BZMLShJhaqMZcl5hHXN2w5cOvXVbV+Vj7kcQBM8GGXITofBMyeVS4F0ZWZYJm2ZezfC5WAZuZitLLtP9piRfNA==
 
 "@rails/ujs@7.1.600":
   version "7.1.600"

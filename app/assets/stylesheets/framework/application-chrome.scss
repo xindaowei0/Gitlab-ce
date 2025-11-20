@@ -198,11 +198,6 @@
     }
   }
 
-  // Siderail agents selector icon
-  .ai-nav-icon-agents .gl-new-dropdown-icon-only {
-    border-radius: 100% !important;
-  }
-
   // Position for search overlay when Performance bar is visible
   &.with-performance-bar #super-sidebar-search-modal {
     padding-top: $performance-bar-height;
@@ -758,14 +753,6 @@
       border-color: var(--gl-color-alpha-dark-8);
     }
 
-    .super-sidebar-main-separator {
-      @apply gl-mx-3;
-    }
-
-    .super-sidebar-is-icon-only .super-sidebar-main-separator {
-      border-color: var(--gl-border-color-strong);
-    }
-
     .super-sidebar .super-sidebar-nav-item:not(.super-sidebar-nav-item-current) .badge {
       background-color: transparent;
     }
@@ -832,14 +819,6 @@
 
     .super-sidebar hr {
       border-color: var(--gl-color-alpha-light-16);
-    }
-
-    .super-sidebar-main-separator {
-      @apply gl-mx-3;
-    }
-
-    .super-sidebar-is-icon-only .super-sidebar-main-separator {
-      border-color: var(--gl-border-color-strong);
     }
 
     .super-sidebar .super-sidebar-nav-item:not(.super-sidebar-nav-item-current) .badge {
