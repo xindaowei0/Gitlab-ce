@@ -37,14 +37,9 @@ end
 
 FactoryBot.define do
   factory :common_organization, class: 'Organizations::Organization' do
-    skip_create
-
-    initialize_with do
-      Organizations::Organization.find_or_create_by!(path: 'common-org') do |org|
-        org.name = 'Common Organization'
-        # This should be PRIVATE: https://gitlab.com/gitlab-org/gitlab/-/issues/556368
-        org.visibility_level = Organizations::Organization::PUBLIC
-      end
-    end
+    sequence(:path) { |n| "common-org-#{n}" }
+    name { 'Common Organization' }
+    # This should be PRIVATE: https://gitlab.com/gitlab-org/gitlab/-/issues/556368
+    visibility_level { Organizations::Organization::PUBLIC }
   end
 end
