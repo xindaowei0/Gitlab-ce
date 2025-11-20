@@ -41,6 +41,14 @@ module RuboCop
           )
         PATTERN
 
+        # @!method hidden_param?(node)
+        def_node_matcher :hidden_param?, <<~PATTERN
+          (send _
+            ...
+            (hash <(pair (sym :documentation) (hash <(pair (sym :hidden) (true))>)) ...>)
+          )
+        PATTERN
+
         def on_class(node)
           grape_api_definition(node) do
             add_offense(node.children[1]) do |corrector|

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# rubocop:disable API/DescriptionSuccessResponse -- Needed to test edge cases
+# rubocop:disable API/DescriptionSuccessResponse, API/ParameterDescription -- Needed to test edge cases
 
 require 'grape'
 
@@ -31,4 +31,4 @@ module API
     end
   end
 end
-# rubocop:enable API/DescriptionSuccessResponse
+# rubocop:enable API/DescriptionSuccessResponse, API/ParameterDescription

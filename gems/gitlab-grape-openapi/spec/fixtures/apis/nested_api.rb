@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# rubocop:disable API/Base -- Test fixture
+# rubocop:disable API/Base, API/ParameterDescription -- Test fixture
 module TestApis
   class NestedApi < Grape::API
     desc 'No nesting'
@@ -57,4 +57,4 @@ module TestApis
     end
   end
 end
-# rubocop:enable API/Base
+# rubocop:enable API/Base, API/ParameterDescription

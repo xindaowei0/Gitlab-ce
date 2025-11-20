@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative '../../code_reuse_helpers'
+require_relative 'base'
 
 module RuboCop
   module Cop
@@ -43,7 +44,7 @@ module RuboCop
       #        end
       #      end
       #
-      class ParameterDescription < RuboCop::Cop::Base
+      class ParameterDescription < Base
         include CodeReuseHelpers
 
         MSG = 'API params must include a desc.'
@@ -58,7 +59,7 @@ module RuboCop
         PATTERN
 
         def on_send(node)
-          return if has_desc?(node)
+          return if has_desc?(node) || hidden_param?(node)
 
           add_offense(node)
         end

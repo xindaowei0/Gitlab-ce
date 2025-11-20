@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# rubocop:disable API/Base -- Test fixture
+# rubocop:disable API/Base, API/ParameterDescription -- Test fixture
 module TestApis
   class UsersApi < Grape::API
     desc 'Get all users' do
@@ -100,4 +100,4 @@ module TestApis
     end
   end
 end
-# rubocop:enable API/Base
+# rubocop:enable API/Base, API/ParameterDescription
