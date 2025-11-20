@@ -24,7 +24,12 @@ extend ignore_feature_category
 gem 'bundler-checksum', '~> 0.1.0', path: 'gems/bundler-checksum', require: false, feature_category: :shared
 
 # See https://docs.gitlab.com/ee/development/gemfile.html#upgrade-rails for guidelines when upgrading Rails
-gem 'rails', '~> 7.2.3', feature_category: :shared
+
+if next?
+  gem 'rails', '~> 7.2.3', feature_category: :shared
+else
+  gem 'rails', '~> 7.1.6', feature_category: :shared
+end
 
 # Pin Zeitwerk until https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/9408 is fixed
 gem 'zeitwerk', '= 2.6.18', feature_category: :shared
@@ -482,6 +487,9 @@ group :development do
   gem 'letter_opener_web', '~> 3.0.0', feature_category: :shared
   gem 'lookbook', '~> 2.3', feature_category: :shared
 
+  # Better errors handler
+  gem 'better_errors', '~> 2.10.1', feature_category: :shared
+
   gem 'sprite-factory', '~> 1.7', feature_category: :shared
 
   gem 'listen', '~> 3.7', feature_category: :shared
@@ -600,7 +608,7 @@ group :test do
   # Moved in `test` because https://gitlab.com/gitlab-org/gitlab/-/issues/217527
   gem 'derailed_benchmarks', require: false, feature_category: :shared
 
-  gem 'gitlab_quality-test_tooling', '~> 3.0.0', require: false, feature_category: :tooling
+  gem 'gitlab_quality-test_tooling', '~> 2.26.0', require: false, feature_category: :tooling
 end
 
 gem 'octokit', '~> 9.0', feature_category: :importers

@@ -125,6 +125,7 @@ import WorkItemListHeading from '../components/work_item_list_heading.vue';
 import WorkItemUserPreferences from '../components/shared/work_item_user_preferences.vue';
 import WorkItemListActions from '../components/work_item_list_actions.vue';
 import {
+  BASE_ALLOWED_CREATE_TYPES,
   CREATION_CONTEXT_LIST_ROUTE,
   DETAIL_VIEW_QUERY_PARAM_NAME,
   NAME_TO_ENUM_MAP,
@@ -132,6 +133,8 @@ import {
   STATE_OPEN,
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_ISSUE,
+  WORK_ITEM_TYPE_NAME_KEY_RESULT,
+  WORK_ITEM_TYPE_NAME_OBJECTIVE,
   METADATA_KEYS,
 } from '../constants';
 import workItemsReorderMutation from '../graphql/work_items_reorder.mutation.graphql';
@@ -483,6 +486,21 @@ export default {
         return this.canBulkUpdate && this.hasGroupBulkEditFeature;
       }
       return this.canBulkUpdate;
+    },
+    // TODO: delete once https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185081 is merged
+    allowedWorkItemTypes() {
+      if (this.isGroup) {
+        return [];
+      }
+
+      if (this.glFeatures.okrsMvc && this.hasOkrsFeature) {
+        return BASE_ALLOWED_CREATE_TYPES.concat(
+          WORK_ITEM_TYPE_NAME_KEY_RESULT,
+          WORK_ITEM_TYPE_NAME_OBJECTIVE,
+        );
+      }
+
+      return BASE_ALLOWED_CREATE_TYPES;
     },
     apiFilterParams() {
       return convertToApiParams(this.filterTokens, {
@@ -1490,6 +1508,7 @@ export default {
             </gl-button>
             <create-work-item-modal
               v-if="showProjectNewWorkItem"
+              :allowed-work-item-types="allowedWorkItemTypes"
               :always-show-work-item-type-select="!isEpicsList"
               :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
               :full-path="rootPageFullPath"
@@ -1538,6 +1557,7 @@ export default {
               </gl-button>
               <create-work-item-modal
                 v-if="showProjectNewWorkItem"
+                :allowed-work-item-types="allowedWorkItemTypes"
                 :always-show-work-item-type-select="!isEpicsList"
                 :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
                 :full-path="rootPageFullPath"
@@ -1602,6 +1622,7 @@ export default {
               <template #new-issue-button>
                 <create-work-item-modal
                   v-if="showProjectNewWorkItem"
+                  :allowed-work-item-types="allowedWorkItemTypes"
                   :always-show-work-item-type-select="!isEpicsList"
                   :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
                   :full-path="rootPageFullPath"
@@ -1627,6 +1648,7 @@ export default {
               <template #new-issue-button>
                 <create-work-item-modal
                   v-if="showProjectNewWorkItem"
+                  :allowed-work-item-types="allowedWorkItemTypes"
                   :always-show-work-item-type-select="!isEpicsList"
                   :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
                   :full-path="rootPageFullPath"
