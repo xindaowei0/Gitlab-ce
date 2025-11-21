@@ -6,7 +6,6 @@ class Group < Namespace
   include Gitlab::ConfigHelper
   include AfterCommitQueue
   include AccessRequestable
-  include Authz::HasRoles
   include Avatarable
   include SelectForProjectAuthorization
   include LoadedInGroupList
@@ -248,10 +247,17 @@ class Group < Namespace
 
   scope :with_users, -> { includes(:users) }
 
-  scope :active, -> { self_and_ancestors_active }
+  scope :active, -> { non_archived.not_aimed_for_deletion }
   scope :self_and_ancestors_active, -> { self_and_ancestors_non_archived.self_and_ancestors_not_aimed_for_deletion }
 
-  scope :inactive, -> { self_or_ancestors_inactive }
+  scope :inactive, -> do
+    joins(:namespace_settings)
+      .left_joins(:deletion_schedule)
+      .where(<<~SQL)
+        #{reflections['namespace_settings'].table_name}.archived = TRUE
+        OR #{reflections['deletion_schedule'].table_name}.#{reflections['deletion_schedule'].foreign_key} IS NOT NULL
+      SQL
+  end
   scope :self_or_ancestors_inactive, -> { self_or_ancestors_archived.or(self_or_ancestors_aimed_for_deletion) }
 
   scope :with_non_archived_projects, -> { includes(:non_archived_projects) }
@@ -1284,6 +1290,15 @@ class Group < Namespace
     return false unless deletion_schedule
 
     deletion_schedule.marked_for_deletion_on.future?
+  end
+
+  def assigning_role_too_high?(current_user, access_level)
+    return false if current_user.can_admin_all_resources?
+    return false unless access_level
+
+    max_access_level = max_member_access(current_user)
+
+    !Gitlab::Access.level_encompasses?(current_access_level: max_access_level, level_to_assign: access_level)
   end
 
   private

@@ -588,12 +588,12 @@ jest-snapshot-vue3:
       - jest-snapshot-test-match.json
       - jest-snapshot-test-report.json
 
-test-linters:
+jest-linters:
   extends:
     - .frontend-test-base
-    - .frontend:rules:test-linters
+    - .frontend:rules:jest-linters
   script:
-    - yarn vitest:eslint
+    - yarn jest:eslint --ci
 
 coverage-frontend:
   extends:
@@ -625,7 +625,6 @@ coverage-frontend:
     paths:
       - coverage-frontend/
       - jest-reports/
-      - jest-test-mapping/
     reports:
       coverage_report:
         coverage_format: cobertura

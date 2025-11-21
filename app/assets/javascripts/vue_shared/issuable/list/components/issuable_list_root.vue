@@ -20,7 +20,7 @@ const VueDraggable = () => import('vuedraggable');
 export default {
   vueDraggableAttributes: {
     animation: 200,
-    forceFallback: false,
+    forceFallback: true,
     ghostClass: 'gl-invisible',
     tag: 'ul',
     delay: DRAG_DELAY,
