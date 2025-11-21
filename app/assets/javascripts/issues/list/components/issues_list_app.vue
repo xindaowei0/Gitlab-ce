@@ -52,6 +52,7 @@ import {
   removeParams,
   updateHistory,
 } from '~/lib/utils/url_utility';
+import { setPageFullWidth, setPageDefaultWidth } from '~/lib/utils/common_utils';
 import { __ } from '~/locale';
 import {
   OPERATORS_IS,
@@ -637,10 +638,12 @@ export default {
   },
   mounted() {
     eventHub.$on('issuables:toggleBulkEdit', this.toggleBulkEditSidebar);
+    setPageFullWidth();
   },
   beforeDestroy() {
     eventHub.$off('issuables:toggleBulkEdit', this.toggleBulkEditSidebar);
     window.removeEventListener('popstate', this.checkDrawerParams);
+    setPageDefaultWidth();
   },
   methods: {
     showDropdown() {
