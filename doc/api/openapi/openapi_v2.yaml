@@ -71,8 +71,6 @@ tags:
   description: Operations about protected_tags
 - name: remote_mirrors
   description: Operations about remote_mirrors
-- name: attestations
-  description: Operations about attestations
 - name: tags
   description: Operations about tags
 - name: batched_background_migrations
@@ -93,8 +91,6 @@ tags:
   description: Operations about jobs
 - name: jobs
   description: Operations about jobs
-- name: runner_controllers
-  description: Operations about runner_controllers
 - name: events
   description: Operations about events
 - name: keys
@@ -13195,44 +13191,6 @@ paths:
       - projects
       operationId: postApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdVariables
   "/api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}/variables/{key}":
-    get:
-      description: Get a single pipeline schedule variable
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-        example: 18
-      - in: path
-        name: pipeline_schedule_id
-        description: The pipeline schedule id
-        type: integer
-        format: int32
-        required: true
-        example: 13
-      - in: path
-        name: key
-        description: The key of the variable
-        type: string
-        required: true
-        example: NEW_VARIABLE
-      responses:
-        '200':
-          description: Get a single pipeline schedule variable
-          schema:
-            "$ref": "#/definitions/API_Entities_Ci_Variable"
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not found
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdVariablesKey
     put:
       description: Edit a pipeline schedule variable
       produces:
@@ -31425,25 +31383,10 @@ paths:
         required: false
       - in: formData
         name: namespace
-        description: "(deprecated) The ID or path of the namespace to import the project
-          to. Defaults to the current user's namespace."
+        description: The ID or name of the namespace that the project will be imported
+          into. Defaults to the current user's namespace.
         type: string
         required: false
-      - in: formData
-        name: namespace_id
-        description: The ID of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: integer
-        format: int32
-        required: false
-        example: 1
-      - in: formData
-        name: namespace_path
-        description: The path of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: string
-        required: false
-        example: new_path/gitlab
       - in: formData
         name: overwrite
         description: If there is a project in the same namespace and with the same
@@ -32003,11 +31946,6 @@ paths:
       - in: formData
         name: override_params[duo_remote_flows_enabled]
         description: Enable GitLab Duo remote flows for this project
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[duo_sast_fp_detection_enabled]
-        description: Enable GitLab Duo SAST false positive detection for this project
         type: boolean
         required: false
       - in: formData
@@ -32142,25 +32080,10 @@ paths:
         required: false
       - in: formData
         name: namespace
-        description: "(deprecated) The ID or path of the namespace to import the project
-          to. Defaults to the current user's namespace."
+        description: The ID or name of the namespace that the project will be imported
+          into. Defaults to the current user's namespace.
         type: string
         required: false
-      - in: formData
-        name: namespace_id
-        description: The ID of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: integer
-        format: int32
-        required: false
-        example: 1
-      - in: formData
-        name: namespace_path
-        description: The path of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: string
-        required: false
-        example: new_path/gitlab
       - in: formData
         name: overwrite
         description: If there is a project in the same namespace and with the same
@@ -32720,11 +32643,6 @@ paths:
       - in: formData
         name: override_params[duo_remote_flows_enabled]
         description: Enable GitLab Duo remote flows for this project
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[duo_sast_fp_detection_enabled]
-        description: Enable GitLab Duo SAST false positive detection for this project
         type: boolean
         required: false
       - in: formData
@@ -32938,25 +32856,10 @@ paths:
         required: false
       - in: formData
         name: namespace
-        description: "(deprecated) The ID or path of the namespace to import the project
-          to. Defaults to the current user's namespace."
+        description: The ID or name of the namespace that the project will be imported
+          into. Defaults to the current user's namespace.
         type: string
         required: false
-      - in: formData
-        name: namespace_id
-        description: The ID of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: integer
-        format: int32
-        required: false
-        example: 1
-      - in: formData
-        name: namespace_path
-        description: The path of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: string
-        required: false
-        example: new_path/gitlab
       - in: formData
         name: overwrite
         description: If there is a project in the same namespace and with the same
@@ -33516,11 +33419,6 @@ paths:
       - in: formData
         name: override_params[duo_remote_flows_enabled]
         description: Enable GitLab Duo remote flows for this project
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[duo_sast_fp_detection_enabled]
-        description: Enable GitLab Duo SAST false positive detection for this project
         type: boolean
         required: false
       - in: formData
@@ -38433,7 +38331,7 @@ paths:
     get:
       summary: Fetch the list of all attestations for a specific project and artifact
         hash
-      description: This feature was introduced in GitLab 18.7
+      description: This feature was introduced in GitLab 18.5
       produces:
       - application/json
       parameters:
@@ -38451,38 +38349,15 @@ paths:
         '200':
           description: Fetch the list of all attestations for a specific project and
             artifact hash
-          schema:
-            "$ref": "#/definitions/API_Entities_SupplyChain_Attestation"
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
         '404':
-          description: Artifact SHA-256 not found
+          description: Artifact not found
       tags:
-      - attestations
+      - projects
       operationId: getApiV4ProjectsIdAttestationsSubjectDigest
-  "/api/v4/projects/{id}/attestations/{attestation_iid}/download":
-    get:
-      summary: Fetch a specific bundle by iid
-      description: This feature was introduced in GitLab 18.7
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: attestation_iid
-        description: The iid of the attestation
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Fetch a specific bundle by iid
-        '404':
-          description: Artifact SHA-256 not found
-      tags:
-      - attestations
-      operationId: getApiV4ProjectsIdAttestationsAttestationIidDownload
   "/api/v4/projects/{id}/repository/tags":
     get:
       description: Get a project repository tags
@@ -41254,115 +41129,6 @@ paths:
       tags:
       - jobs
       operationId: getApiV4JobsIdArtifacts
-  "/api/v4/runner_controllers":
-    get:
-      summary: List runner controllers
-      description: Get all runner controllers.
-      produces:
-      - application/json
-      parameters:
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      responses:
-        '200':
-          description: List runner controllers
-          schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_Ci_RunnerController"
-        '403':
-          description: Forbidden
-      tags:
-      - runner_controllers
-      operationId: getApiV4RunnerControllers
-    post:
-      summary: Register a runner controller
-      description: Register a new runner controller.
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - name: postApiV4RunnerControllers
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4RunnerControllers"
-      responses:
-        '201':
-          description: Register a runner controller
-          schema:
-            "$ref": "#/definitions/API_Entities_Ci_RunnerController"
-        '403':
-          description: Forbidden
-        '400':
-          description: Bad Request
-      tags:
-      - runner_controllers
-      operationId: postApiV4RunnerControllers
-  "/api/v4/runner_controllers/{id}":
-    get:
-      summary: Get single runner controller
-      description: Get a runner controller by using the ID of the controller.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: ID of the runner controller
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Get single runner controller
-          schema:
-            "$ref": "#/definitions/API_Entities_Ci_RunnerController"
-        '403':
-          description: Forbidden
-        '404':
-          description: Not found
-      tags:
-      - runner_controllers
-      operationId: getApiV4RunnerControllersId
-    delete:
-      summary: Delete a runner controller
-      description: Delete a runner controller by using the ID of the controller.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: ID of the runner controller
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '403':
-          description: Forbidden
-        '204':
-          description: Delete a runner controller
-          schema:
-            "$ref": "#/definitions/API_Entities_Ci_RunnerController"
-        '404':
-          description: Not found
-      tags:
-      - runner_controllers
-      operationId: deleteApiV4RunnerControllersId
   "/api/v4/group/{id}/-/packages/composer/packages":
     get:
       summary: Composer packages endpoint at group level
@@ -48115,12 +47881,6 @@ definitions:
       duo_remote_flows_availability:
         type: boolean
         description: Enable GitLab Duo remote flows for this group
-      duo_foundational_flows_availability:
-        type: boolean
-        description: Enable GitLab foundational Duo flows for this group
-      duo_sast_fp_detection_availability:
-        type: boolean
-        description: Enable GitLab Duo SAST false position detection for this group
       amazon_q_auto_review_enabled:
         type: boolean
         description: Enable Amazon Q auto review for merge request
@@ -48324,12 +48084,6 @@ definitions:
       duo_remote_flows_availability:
         type: boolean
         description: Enable GitLab Duo remote flows for this group
-      duo_foundational_flows_availability:
-        type: boolean
-        description: Enable GitLab foundational Duo flows for this group
-      duo_sast_fp_detection_availability:
-        type: boolean
-        description: Enable GitLab Duo SAST false position detection for this group
       amazon_q_auto_review_enabled:
         type: boolean
         description: Enable Amazon Q auto review for merge request
@@ -48427,15 +48181,6 @@ definitions:
       web_based_commit_signing_enabled:
         type: boolean
         description: Enable web based commit signing for this group
-      only_allow_merge_if_pipeline_succeeds:
-        type: boolean
-        description: Only allow to merge if builds succeed
-      allow_merge_on_skipped_pipeline:
-        type: boolean
-        description: Allow to merge if pipeline is skipped
-      only_allow_merge_if_all_discussions_are_resolved:
-        type: boolean
-        description: Only allow to merge if all threads are resolved
     description: Update a group. Available only for users who can administrate groups.
   API_Entities_GroupDetail:
     type: object
@@ -48586,12 +48331,6 @@ definitions:
       ip_restriction_ranges:
         type: string
       allowed_email_domains_list:
-        type: string
-      only_allow_merge_if_pipeline_succeeds:
-        type: string
-      allow_merge_on_skipped_pipeline:
-        type: string
-      only_allow_merge_if_all_discussions_are_resolved:
         type: string
       unique_project_download_limit:
         type: string
@@ -49010,10 +48749,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: string
       duo_remote_flows_enabled:
-        type: string
-      duo_foundational_flows_enabled:
-        type: string
-      duo_sast_fp_detection_enabled:
         type: string
       web_based_commit_signing_enabled:
         type: string
@@ -64487,9 +64222,6 @@ definitions:
       duo_remote_flows_enabled:
         type: boolean
         description: Enable GitLab Duo remote flows for this project
-      duo_sast_fp_detection_enabled:
-        type: boolean
-        description: Enable GitLab Duo SAST false positive detection for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for
@@ -64933,9 +64665,6 @@ definitions:
       duo_remote_flows_enabled:
         type: boolean
         description: Enable GitLab Duo remote flows for this project
-      duo_sast_fp_detection_enabled:
-        type: boolean
-        description: Enable GitLab Duo SAST false positive detection for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for
@@ -65380,10 +65109,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: string
       duo_remote_flows_enabled:
-        type: string
-      duo_foundational_flows_enabled:
-        type: string
-      duo_sast_fp_detection_enabled:
         type: string
       web_based_commit_signing_enabled:
         type: string
@@ -65864,9 +65589,6 @@ definitions:
       duo_remote_flows_enabled:
         type: boolean
         description: Enable GitLab Duo remote flows for this project
-      duo_sast_fp_detection_enabled:
-        type: boolean
-        description: Enable GitLab Duo SAST false positive detection for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for
@@ -67093,50 +66815,6 @@ definitions:
     - commit_sha
     - branch
     description: Update existing submodule reference in repository
-  API_Entities_SupplyChain_Attestation:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 1
-      iid:
-        type: integer
-        format: int32
-        example: 14
-      created_at:
-        type: string
-        format: date-time
-        example: '2025-09-17T02:26:10.898Z'
-      updated_at:
-        type: string
-        format: date-time
-        example: '2025-09-17T02:26:10.898Z'
-      expire_at:
-        type: string
-        format: date-time
-        example: '2025-09-17T02:26:10.898Z'
-      project_id:
-        type: integer
-        format: int32
-      build_id:
-        type: integer
-        format: int32
-      status:
-        type: string
-        example: success
-      predicate_kind:
-        type: string
-        example: provenance
-      predicate_type:
-        type: string
-        example: https://slsa.dev/provenance/v1
-      subject_digest:
-        type: string
-        example: 5db1fee4b5703808c48078a76768b155b421b210c0761cd6a5d223f4d99f1eaa
-      download_url:
-        type: string
-    description: API_Entities_SupplyChain_Attestation model
   API_Entities_Tag:
     type: object
     properties:
@@ -68425,31 +68103,6 @@ definitions:
     required:
     - file
     description: Upload a job artifact
-  API_Entities_Ci_RunnerController:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 1
-      description:
-        type: string
-        example: Controller for managing runner
-      created_at:
-        type: string
-        format: date-time
-      updated_at:
-        type: string
-        format: date-time
-    description: API_Entities_Ci_RunnerController model
-  postApiV4RunnerControllers:
-    type: object
-    properties:
-      description:
-        type: string
-        description: Description of the runner controller
-        example: Controller for managing runner
-    description: Register a runner controller
   putApiV4PackagesConanV1FilesPackageNamePackageVersionPackageUsernamePackageChannelRecipeRevisionExportFileName:
     type: object
     properties:

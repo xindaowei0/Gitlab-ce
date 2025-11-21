@@ -144,19 +144,17 @@ type RemoteObject struct {
 
 // McpServerConfig holds configuration for MCP servers configured in GitLab Rails
 type McpServerConfig struct {
-	URL              string
-	Headers          map[string]string
-	Tools            *[]string
-	PreApprovedTools *[]string
+	URL     string
+	Headers map[string]string
+	Tools   *[]string
 }
 
 // DuoWorkflow holds configuration for the Duo Workflow service.
 type DuoWorkflow struct {
-	Headers            map[string]string
-	ServiceURI         string
-	Secure             bool
-	McpServers         map[string]McpServerConfig
-	LockConcurrentFlow bool
+	Headers    map[string]string
+	ServiceURI string
+	Secure     bool
+	McpServers map[string]McpServerConfig
 }
 
 // Response represents a structure containing various GitLab-related environment variables.

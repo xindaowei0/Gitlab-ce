@@ -9,7 +9,7 @@ title: Planner Agent
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
-- Offering: GitLab.com, GitLab Self-Managed
+- Offering: GitLab.com
 - Status: Beta
 
 {{< /details >}}
@@ -44,7 +44,7 @@ Please leave feedback in [issue 576622](https://gitlab.com/gitlab-org/gitlab/-/i
 Prerequisites:
 
 - You must be working in a project, not a group.
-- Foundational agents must be [turned on](_index.md#turn-foundational-agents-on-or-off).
+- Foundational agents must be [turned on](../foundational_agents#controlling-foundational-agents-availability).
 - During the beta, Planner Agent is in read-only mode.
 
 1. On the left sidebar, select **Search or go to** and find your project.
@@ -59,7 +59,8 @@ Prerequisites:
 
    {{< tab title="New navigation" >}}
 
-   On the GitLab Duo sidebar, select either **New GitLab Duo Chat** ({{< icon name="pencil-square" >}}) or **Current GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
+   On the GitLab Duo sidebar, select either **Current GitLab Duo Chat** ({{< icon name="comment" >}})
+   or **New GitLab Duo Chat** ({{< icon name="plus" >}}).
 
    A Chat conversation opens in the GitLab Duo sidebar on the right side of your screen.
 
