@@ -28,7 +28,7 @@ RSpec.describe Gitlab::Pagination::OffsetPagination do
     end
 
     context 'when resource can be paginated' do
-      before do
+      before_all do
         create_list(:project, 3)
       end
 
@@ -147,6 +147,18 @@ RSpec.describe Gitlab::Pagination::OffsetPagination do
 
             it 'returns appropriate amount of resources' do
               expect(subject.paginate(resource).count).to eq 1
+            end
+          end
+
+          context 'when page and per_page params have an invalid type' do
+            [[1], nil, 'wrong', {}, 1.5].each do |wrong_value|
+              context "when value is #{wrong_value.inspect}" do
+                let(:query) { base_query.merge(page: wrong_value, per_page: wrong_value) }
+
+                it 'returns appropriate amount of resources based on resource per(N)' do
+                  expect(subject.paginate(resource).count).to eq 1
+                end
+              end
             end
           end
 
