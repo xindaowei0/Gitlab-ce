@@ -242,7 +242,7 @@ Project notification events:
 
 {{< history >}}
 
-- Notification for group access expired [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/12704) in GitLab 16.3.
+- Notification for group access expired [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/12704) in GitLab 16.3. 
 - Notification for group access tokens expiring soon [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367705) in GitLab 16.4.
 - Notification for group scheduled for deletion [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/522883) in GitLab 17.11.
 
@@ -511,9 +511,6 @@ The `List-Unsubscribe` header has two entries:
   Sending a `GET` request to this link shows a confirmation dialog instead of unsubscribing.
 - An email address for software to send an unsubscribe email.
   The content of the email is ignored.
-
-Unsubscribing by email is subject to the same two year
-[retention policy](../../administration/reply_by_email.md#retention-policy-for-notifications) as replying by email.
 
 ## Email headers you can use to filter email
 

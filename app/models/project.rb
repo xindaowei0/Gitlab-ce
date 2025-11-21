@@ -6,7 +6,6 @@ class Project < ApplicationRecord
   include Gitlab::ConfigHelper
   include Gitlab::VisibilityLevel
   include AccessRequestable
-  include Authz::HasRoles
   include Avatarable
   include CacheMarkdownField
   include Sortable
@@ -539,6 +538,7 @@ class Project < ApplicationRecord
 
   with_options to: :project_namespace, allow_nil: true do
     delegate :deletion_schedule
+    delegate :archived_ancestor
   end
   delegate :merge_requests_access_level, :forking_access_level, :issues_access_level, :wiki_access_level, :snippets_access_level, :builds_access_level, :repository_access_level, :package_registry_access_level, :pages_access_level, :metrics_dashboard_access_level, :analytics_access_level, :operations_access_level, :security_and_compliance_access_level, :container_registry_access_level, :environments_access_level, :feature_flags_access_level, :monitor_access_level, :releases_access_level, :infrastructure_access_level, :model_experiments_access_level, :model_registry_access_level, to: :project_feature, allow_nil: true
   delegate :name, to: :owner, allow_nil: true, prefix: true
@@ -826,26 +826,14 @@ class Project < ApplicationRecord
   scope :visible_to_user, ->(user) { where(id: user.authorized_projects.select(:id).reorder(nil)) }
   scope :visible_to_user_and_access_level, ->(user, access_level) { where(id: user.authorized_projects.where('project_authorizations.access_level >= ?', access_level).select(:id).reorder(nil)) }
 
-  scope :archived, -> do
-    if Feature.enabled?(:ancestor_aware_archive_scopes, Feature.current_request, type: :gitlab_com_derisk)
-      self_or_ancestors_archived
-    else
-      where(archived: true)
-    end
-  end
+  scope :archived, -> { where(archived: true) }
   scope :self_or_ancestors_archived, -> do
     left_joins(:group)
       .where(archived: true)
       .or(where(Group.self_or_ancestors_archived_setting_subquery.exists))
   end
 
-  scope :non_archived, -> do
-    if Feature.enabled?(:ancestor_aware_archive_scopes, Feature.current_request, type: :gitlab_com_derisk)
-      self_and_ancestors_non_archived
-    else
-      where(archived: false)
-    end
-  end
+  scope :non_archived, -> { where(archived: false) }
   scope :self_and_ancestors_non_archived, -> do
     left_joins(:group)
       .where(archived: false)
@@ -1308,7 +1296,7 @@ class Project < ApplicationRecord
       Project
         .where('NOT EXISTS (?)', integrations)
         .where(pending_delete: false)
-        .non_archived
+        .where(archived: false)
     end
 
     def project_features_defaults
@@ -1559,7 +1547,6 @@ class Project < ApplicationRecord
     @team ||= ProjectTeam.new(self)
   end
 
-  # @return [Repository]
   def repository
     @repository ||= Gitlab::GlRepository::PROJECT.repository_for(self)
   end
@@ -2315,14 +2302,7 @@ class Project < ApplicationRecord
     false
   end
 
-  # When the project has an existing project_repository record, we want to update it.
-  # Otherwise, if a corresponding Git repository exists, we create a new record.
-  # This method might be called when a project_repository record already exists,
-  # during project transfer to another namespace, in Projects::TransferService
-  # or when repository storage is being updated in Projects::UpdateRepositoryStorageService
   def track_project_repository
-    return unless project_repository.presence || repository.raw_repository.exists?
-
     (project_repository || build_project_repository).tap do |proj_repo|
       attributes = { shard_name: repository_storage, disk_path: disk_path }
 
@@ -3716,6 +3696,15 @@ class Project < ApplicationRecord
   # Ensures project has a pool repository without exposing private creation logic
   def ensure_pool_repository
     pool_repository || create_new_pool_repository
+  end
+
+  def assigning_role_too_high?(current_user, access_level)
+    return false unless access_level
+    return false if current_user.can_admin_all_resources?
+
+    max_access_level = max_member_access_for_user(current_user)
+
+    !Gitlab::Access.level_encompasses?(current_access_level: max_access_level, level_to_assign: access_level)
   end
 
   private

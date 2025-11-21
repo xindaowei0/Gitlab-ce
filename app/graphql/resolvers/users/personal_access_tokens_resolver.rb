@@ -22,14 +22,12 @@ module Resolvers
       argument :state,
         Types::Authz::AccessTokens::StateEnum,
         required: false,
-        description: 'Filter personal access tokens by state. Default is `active`.',
-        default_value: 'active'
+        description: 'Filter personal access tokens by state. Default is `active`.'
 
       argument :revoked,
         GraphQL::Types::Boolean,
         required: false,
-        description: 'Filter personal access tokens by their revoked status. Default is `false`.',
-        default_value: false
+        description: 'Filter personal access tokens by their revoked status. Default is `false`.'
 
       argument :expires_after, Types::DateType,
         required: false,

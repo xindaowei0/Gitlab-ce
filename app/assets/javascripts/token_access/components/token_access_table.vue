@@ -101,6 +101,7 @@ export default {
       </p>
     </template>
     <template #cell(fullPath)="{ item }">
+      <!-- copy -->
       <div class="gl-inline-flex gl-items-center">
         <gl-icon
           :name="itemType(item)"
