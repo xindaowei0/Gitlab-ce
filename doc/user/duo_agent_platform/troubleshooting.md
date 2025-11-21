@@ -63,7 +63,7 @@ VS Code and JetBrains IDEs:
   1. On the left sidebar, select **Tools** > **GitLab Duo**.
   1. In the **GitLab Duo Agent Platform** > **Connection Type** section, select `WebSocket`.
 
-If you are seeing `HTTP/1.1` responses from GitLab Duo rather than `/-/cable` WebSocket endpoints in your logs, your WebSocket connections may be blocked.
+If you are seeing `HTTP/1.1` responses from Duo rather than `/-/cable` WebSocket endpoints in your logs, your WebSocket connections may be blocked.
 Ensure you allow [WebSocket connections](../../administration/gitlab_duo/setup.md) through your proxy.
 
 ## View debugging logs in VS Code
@@ -148,7 +148,7 @@ To configure the default namespace:
 
 1. [Determine the namespace your project is in](../namespace/_index.md#determine-which-type-of-namespace-youre-in).
 1. In VS Code, select **File** > **Preferences** > **Settings**.
-1. Search for **GitLab** > **Duo Agent Platform: Default Namespace** and enter your namespace.
+1. Search for **GitLab > Duo Agent Platform: Default Namespace** and enter your namespace.
 
 ### Project not in a group namespace
 

@@ -7955,332 +7955,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_31 (
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
-CREATE TABLE p_ci_pipeline_iids (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-)
-PARTITION BY HASH (project_id);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_00 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_01 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_02 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_03 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_04 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_05 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_06 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_07 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_08 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_09 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_10 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_11 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_12 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_13 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_14 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_15 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_16 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_17 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_18 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_19 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_20 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_21 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_22 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_23 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_24 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_25 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_26 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_27 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_28 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_29 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_30 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_31 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_32 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_33 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_34 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_35 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_36 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_37 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_38 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_39 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_40 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_41 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_42 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_43 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_44 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_45 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_46 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_47 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_48 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_49 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_50 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_51 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_52 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_53 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_54 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_55 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_56 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_57 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_58 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_59 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_60 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_61 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_62 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
-CREATE TABLE gitlab_partitions_static.p_ci_pipeline_iids_63 (
-    project_id bigint NOT NULL,
-    iid integer NOT NULL
-);
-
 CREATE TABLE virtual_registries_container_cache_entries (
     group_id bigint NOT NULL,
     upstream_id bigint NOT NULL,
@@ -10978,9 +10652,6 @@ CREATE TABLE ai_settings (
     duo_agent_platform_request_count integer DEFAULT 0 NOT NULL,
     foundational_agents_default_enabled boolean DEFAULT true,
     ai_gateway_timeout_seconds integer DEFAULT 60,
-    minimum_access_level_execute smallint,
-    minimum_access_level_manage smallint,
-    minimum_access_level_enable_on_projects smallint,
     CONSTRAINT check_3cf9826589 CHECK ((char_length(ai_gateway_url) <= 2048)),
     CONSTRAINT check_900d7a89b3 CHECK ((char_length(duo_agent_platform_service_url) <= 2048)),
     CONSTRAINT check_a02bd8868c CHECK ((char_length(amazon_q_role_arn) <= 2048)),
@@ -12130,10 +11801,6 @@ CREATE TABLE application_settings (
     lock_duo_remote_flows_enabled boolean DEFAULT false NOT NULL,
     terraform_state_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     namespace_deletion_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
-    duo_foundational_flows_enabled boolean DEFAULT false NOT NULL,
-    lock_duo_foundational_flows_enabled boolean DEFAULT false NOT NULL,
-    duo_sast_fp_detection_enabled boolean DEFAULT true NOT NULL,
-    lock_duo_sast_fp_detection_enabled boolean DEFAULT false NOT NULL,
     CONSTRAINT app_settings_container_reg_cleanup_tags_max_list_size_positive CHECK ((container_registry_cleanup_tags_service_max_list_size >= 0)),
     CONSTRAINT app_settings_dep_proxy_ttl_policies_worker_capacity_positive CHECK ((dependency_proxy_ttl_group_policy_worker_capacity >= 0)),
     CONSTRAINT app_settings_ext_pipeline_validation_service_url_text_limit CHECK ((char_length(external_pipeline_validation_service_url) <= 255)),
@@ -13165,21 +12832,6 @@ CREATE TABLE award_emoji (
     namespace_id bigint,
     organization_id bigint
 );
-
-CREATE TABLE award_emoji_archived (
-    id bigint NOT NULL,
-    name character varying,
-    user_id bigint,
-    awardable_type character varying,
-    created_at timestamp without time zone,
-    updated_at timestamp without time zone,
-    awardable_id bigint,
-    namespace_id bigint,
-    organization_id bigint,
-    archived_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP
-);
-
-COMMENT ON TABLE award_emoji_archived IS 'Temporary table for storing orphaned award_emoji during sharding key backfill. To be dropped after migration completion.';
 
 CREATE SEQUENCE award_emoji_id_seq
     START WITH 1
@@ -14786,23 +14438,6 @@ CREATE SEQUENCE ci_resources_id_seq
     CACHE 1;
 
 ALTER SEQUENCE ci_resources_id_seq OWNED BY ci_resources.id;
-
-CREATE TABLE ci_runner_controllers (
-    id bigint NOT NULL,
-    description text,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    CONSTRAINT check_0d6af097e9 CHECK ((char_length(description) <= 1024))
-);
-
-CREATE SEQUENCE ci_runner_controllers_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE ci_runner_controllers_id_seq OWNED BY ci_runner_controllers.id;
 
 CREATE TABLE ci_runner_machines (
     id bigint NOT NULL,
@@ -21022,10 +20657,7 @@ CREATE TABLE namespace_aggregation_schedules (
 CREATE TABLE namespace_ai_settings (
     namespace_id bigint NOT NULL,
     duo_workflow_mcp_enabled boolean DEFAULT false NOT NULL,
-    foundational_agents_default_enabled boolean DEFAULT true,
-    minimum_access_level_execute smallint,
-    minimum_access_level_manage smallint,
-    minimum_access_level_enable_on_projects smallint
+    foundational_agents_default_enabled boolean DEFAULT true
 );
 
 CREATE TABLE namespace_bans (
@@ -21279,10 +20911,6 @@ CREATE TABLE namespace_settings (
     lock_duo_remote_flows_enabled boolean DEFAULT false NOT NULL,
     duo_agent_platform_request_count integer DEFAULT 0 NOT NULL,
     disable_ssh_keys boolean DEFAULT false NOT NULL,
-    duo_foundational_flows_enabled boolean,
-    lock_duo_foundational_flows_enabled boolean DEFAULT false NOT NULL,
-    duo_sast_fp_detection_enabled boolean,
-    lock_duo_sast_fp_detection_enabled boolean DEFAULT false NOT NULL,
     CONSTRAINT check_0ba93c78c7 CHECK ((char_length(default_branch_name) <= 255)),
     CONSTRAINT check_d9644d516f CHECK ((char_length(step_up_auth_required_oauth_provider) <= 255)),
     CONSTRAINT check_namespace_settings_security_policies_is_hash CHECK ((jsonb_typeof(security_policies) = 'object'::text)),
@@ -21474,6 +21102,49 @@ CREATE SEQUENCE notes_id_seq
     CACHE 1;
 
 ALTER SEQUENCE notes_id_seq OWNED BY notes.id;
+
+CREATE TABLE notes_archived (
+    note text,
+    noteable_type character varying,
+    author_id bigint,
+    created_at timestamp without time zone,
+    updated_at timestamp without time zone,
+    project_id bigint,
+    line_code character varying,
+    commit_id character varying,
+    noteable_id bigint,
+    system boolean DEFAULT false NOT NULL,
+    st_diff text,
+    updated_by_id bigint,
+    type character varying,
+    "position" text,
+    original_position text,
+    resolved_at timestamp without time zone,
+    resolved_by_id bigint,
+    discussion_id character varying,
+    note_html text,
+    cached_markdown_version integer,
+    change_position text,
+    resolved_by_push boolean,
+    review_id bigint,
+    confidential boolean,
+    last_edited_at timestamp with time zone,
+    internal boolean DEFAULT false NOT NULL,
+    id bigint DEFAULT nextval('notes_id_seq'::regclass) NOT NULL,
+    namespace_id bigint,
+    imported_from smallint DEFAULT 0 NOT NULL,
+    organization_id bigint,
+    archived_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT check_1244cbd7d0 CHECK ((noteable_type IS NOT NULL)),
+    CONSTRAINT check_3cd1f25f0d CHECK ((char_length(note_html) <= 1000000)),
+    CONSTRAINT check_438623dd0e CHECK ((char_length(change_position) <= 50000)),
+    CONSTRAINT check_88582b41f4 CHECK ((char_length(st_diff) <= 1000000)),
+    CONSTRAINT check_c73ba3a9d6 CHECK ((char_length(note) <= 1000000)),
+    CONSTRAINT check_ef82c93395 CHECK ((char_length(original_position) <= 50000)),
+    CONSTRAINT check_f13cf06433 CHECK ((char_length("position") <= 50000))
+);
+
+COMMENT ON TABLE notes_archived IS 'Temporary table for storing orphaned notes during namespace_id backfill. To be dropped after migration completion.';
 
 CREATE TABLE notification_settings (
     id bigint NOT NULL,
@@ -24971,8 +24642,6 @@ CREATE TABLE project_settings (
     duo_context_exclusion_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     merge_request_title_regex_description text,
     duo_remote_flows_enabled boolean,
-    duo_foundational_flows_enabled boolean,
-    duo_sast_fp_detection_enabled boolean DEFAULT true NOT NULL,
     CONSTRAINT check_1a30456322 CHECK ((char_length(pages_unique_domain) <= 63)),
     CONSTRAINT check_237486989c CHECK ((char_length(merge_request_title_regex_description) <= 255)),
     CONSTRAINT check_3a03e7557a CHECK ((char_length(previous_default_branch) <= 4096)),
@@ -26711,24 +26380,6 @@ CREATE SEQUENCE security_project_tracked_contexts_id_seq
     CACHE 1;
 
 ALTER SEQUENCE security_project_tracked_contexts_id_seq OWNED BY security_project_tracked_contexts.id;
-
-CREATE TABLE security_scan_profile_triggers (
-    id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    security_scan_profile_id bigint NOT NULL,
-    namespace_id bigint NOT NULL,
-    trigger_type smallint NOT NULL
-);
-
-CREATE SEQUENCE security_scan_profile_triggers_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE security_scan_profile_triggers_id_seq OWNED BY security_scan_profile_triggers.id;
 
 CREATE TABLE security_scan_profiles (
     id bigint NOT NULL,
@@ -30959,134 +30610,6 @@ ALTER TABLE ONLY namespace_descendants ATTACH PARTITION gitlab_partitions_static
 
 ALTER TABLE ONLY namespace_descendants ATTACH PARTITION gitlab_partitions_static.namespace_descendants_31 FOR VALUES WITH (modulus 32, remainder 31);
 
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_00 FOR VALUES WITH (modulus 64, remainder 0);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_01 FOR VALUES WITH (modulus 64, remainder 1);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_02 FOR VALUES WITH (modulus 64, remainder 2);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_03 FOR VALUES WITH (modulus 64, remainder 3);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_04 FOR VALUES WITH (modulus 64, remainder 4);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_05 FOR VALUES WITH (modulus 64, remainder 5);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_06 FOR VALUES WITH (modulus 64, remainder 6);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_07 FOR VALUES WITH (modulus 64, remainder 7);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_08 FOR VALUES WITH (modulus 64, remainder 8);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_09 FOR VALUES WITH (modulus 64, remainder 9);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_10 FOR VALUES WITH (modulus 64, remainder 10);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_11 FOR VALUES WITH (modulus 64, remainder 11);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_12 FOR VALUES WITH (modulus 64, remainder 12);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_13 FOR VALUES WITH (modulus 64, remainder 13);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_14 FOR VALUES WITH (modulus 64, remainder 14);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_15 FOR VALUES WITH (modulus 64, remainder 15);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_16 FOR VALUES WITH (modulus 64, remainder 16);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_17 FOR VALUES WITH (modulus 64, remainder 17);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_18 FOR VALUES WITH (modulus 64, remainder 18);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_19 FOR VALUES WITH (modulus 64, remainder 19);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_20 FOR VALUES WITH (modulus 64, remainder 20);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_21 FOR VALUES WITH (modulus 64, remainder 21);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_22 FOR VALUES WITH (modulus 64, remainder 22);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_23 FOR VALUES WITH (modulus 64, remainder 23);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_24 FOR VALUES WITH (modulus 64, remainder 24);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_25 FOR VALUES WITH (modulus 64, remainder 25);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_26 FOR VALUES WITH (modulus 64, remainder 26);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_27 FOR VALUES WITH (modulus 64, remainder 27);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_28 FOR VALUES WITH (modulus 64, remainder 28);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_29 FOR VALUES WITH (modulus 64, remainder 29);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_30 FOR VALUES WITH (modulus 64, remainder 30);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_31 FOR VALUES WITH (modulus 64, remainder 31);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_32 FOR VALUES WITH (modulus 64, remainder 32);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_33 FOR VALUES WITH (modulus 64, remainder 33);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_34 FOR VALUES WITH (modulus 64, remainder 34);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_35 FOR VALUES WITH (modulus 64, remainder 35);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_36 FOR VALUES WITH (modulus 64, remainder 36);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_37 FOR VALUES WITH (modulus 64, remainder 37);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_38 FOR VALUES WITH (modulus 64, remainder 38);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_39 FOR VALUES WITH (modulus 64, remainder 39);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_40 FOR VALUES WITH (modulus 64, remainder 40);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_41 FOR VALUES WITH (modulus 64, remainder 41);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_42 FOR VALUES WITH (modulus 64, remainder 42);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_43 FOR VALUES WITH (modulus 64, remainder 43);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_44 FOR VALUES WITH (modulus 64, remainder 44);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_45 FOR VALUES WITH (modulus 64, remainder 45);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_46 FOR VALUES WITH (modulus 64, remainder 46);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_47 FOR VALUES WITH (modulus 64, remainder 47);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_48 FOR VALUES WITH (modulus 64, remainder 48);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_49 FOR VALUES WITH (modulus 64, remainder 49);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_50 FOR VALUES WITH (modulus 64, remainder 50);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_51 FOR VALUES WITH (modulus 64, remainder 51);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_52 FOR VALUES WITH (modulus 64, remainder 52);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_53 FOR VALUES WITH (modulus 64, remainder 53);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_54 FOR VALUES WITH (modulus 64, remainder 54);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_55 FOR VALUES WITH (modulus 64, remainder 55);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_56 FOR VALUES WITH (modulus 64, remainder 56);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_57 FOR VALUES WITH (modulus 64, remainder 57);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_58 FOR VALUES WITH (modulus 64, remainder 58);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_59 FOR VALUES WITH (modulus 64, remainder 59);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_60 FOR VALUES WITH (modulus 64, remainder 60);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_61 FOR VALUES WITH (modulus 64, remainder 61);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_62 FOR VALUES WITH (modulus 64, remainder 62);
-
-ALTER TABLE ONLY p_ci_pipeline_iids ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_63 FOR VALUES WITH (modulus 64, remainder 63);
-
 ALTER TABLE ONLY virtual_registries_container_cache_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_00 FOR VALUES WITH (modulus 16, remainder 0);
 
 ALTER TABLE ONLY virtual_registries_container_cache_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_01 FOR VALUES WITH (modulus 16, remainder 1);
@@ -31700,8 +31223,6 @@ ALTER TABLE ONLY ci_refs ALTER COLUMN id SET DEFAULT nextval('ci_refs_id_seq'::r
 ALTER TABLE ONLY ci_resource_groups ALTER COLUMN id SET DEFAULT nextval('ci_resource_groups_id_seq'::regclass);
 
 ALTER TABLE ONLY ci_resources ALTER COLUMN id SET DEFAULT nextval('ci_resources_id_seq'::regclass);
-
-ALTER TABLE ONLY ci_runner_controllers ALTER COLUMN id SET DEFAULT nextval('ci_runner_controllers_id_seq'::regclass);
 
 ALTER TABLE ONLY ci_runner_namespaces ALTER COLUMN id SET DEFAULT nextval('ci_runner_namespaces_id_seq'::regclass);
 
@@ -32607,8 +32128,6 @@ ALTER TABLE ONLY security_policy_settings ALTER COLUMN id SET DEFAULT nextval('s
 
 ALTER TABLE ONLY security_project_tracked_contexts ALTER COLUMN id SET DEFAULT nextval('security_project_tracked_contexts_id_seq'::regclass);
 
-ALTER TABLE ONLY security_scan_profile_triggers ALTER COLUMN id SET DEFAULT nextval('security_scan_profile_triggers_id_seq'::regclass);
-
 ALTER TABLE ONLY security_scan_profiles ALTER COLUMN id SET DEFAULT nextval('security_scan_profiles_id_seq'::regclass);
 
 ALTER TABLE ONLY security_scan_profiles_projects ALTER COLUMN id SET DEFAULT nextval('security_scan_profiles_projects_id_seq'::regclass);
@@ -33409,201 +32928,6 @@ ALTER TABLE ONLY gitlab_partitions_static.namespace_descendants_30
 ALTER TABLE ONLY gitlab_partitions_static.namespace_descendants_31
     ADD CONSTRAINT namespace_descendants_31_pkey PRIMARY KEY (namespace_id);
 
-ALTER TABLE ONLY p_ci_pipeline_iids
-    ADD CONSTRAINT p_ci_pipeline_iids_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_00
-    ADD CONSTRAINT p_ci_pipeline_iids_00_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_01
-    ADD CONSTRAINT p_ci_pipeline_iids_01_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_02
-    ADD CONSTRAINT p_ci_pipeline_iids_02_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_03
-    ADD CONSTRAINT p_ci_pipeline_iids_03_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_04
-    ADD CONSTRAINT p_ci_pipeline_iids_04_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_05
-    ADD CONSTRAINT p_ci_pipeline_iids_05_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_06
-    ADD CONSTRAINT p_ci_pipeline_iids_06_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_07
-    ADD CONSTRAINT p_ci_pipeline_iids_07_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_08
-    ADD CONSTRAINT p_ci_pipeline_iids_08_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_09
-    ADD CONSTRAINT p_ci_pipeline_iids_09_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_10
-    ADD CONSTRAINT p_ci_pipeline_iids_10_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_11
-    ADD CONSTRAINT p_ci_pipeline_iids_11_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_12
-    ADD CONSTRAINT p_ci_pipeline_iids_12_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_13
-    ADD CONSTRAINT p_ci_pipeline_iids_13_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_14
-    ADD CONSTRAINT p_ci_pipeline_iids_14_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_15
-    ADD CONSTRAINT p_ci_pipeline_iids_15_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_16
-    ADD CONSTRAINT p_ci_pipeline_iids_16_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_17
-    ADD CONSTRAINT p_ci_pipeline_iids_17_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_18
-    ADD CONSTRAINT p_ci_pipeline_iids_18_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_19
-    ADD CONSTRAINT p_ci_pipeline_iids_19_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_20
-    ADD CONSTRAINT p_ci_pipeline_iids_20_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_21
-    ADD CONSTRAINT p_ci_pipeline_iids_21_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_22
-    ADD CONSTRAINT p_ci_pipeline_iids_22_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_23
-    ADD CONSTRAINT p_ci_pipeline_iids_23_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_24
-    ADD CONSTRAINT p_ci_pipeline_iids_24_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_25
-    ADD CONSTRAINT p_ci_pipeline_iids_25_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_26
-    ADD CONSTRAINT p_ci_pipeline_iids_26_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_27
-    ADD CONSTRAINT p_ci_pipeline_iids_27_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_28
-    ADD CONSTRAINT p_ci_pipeline_iids_28_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_29
-    ADD CONSTRAINT p_ci_pipeline_iids_29_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_30
-    ADD CONSTRAINT p_ci_pipeline_iids_30_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_31
-    ADD CONSTRAINT p_ci_pipeline_iids_31_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_32
-    ADD CONSTRAINT p_ci_pipeline_iids_32_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_33
-    ADD CONSTRAINT p_ci_pipeline_iids_33_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_34
-    ADD CONSTRAINT p_ci_pipeline_iids_34_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_35
-    ADD CONSTRAINT p_ci_pipeline_iids_35_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_36
-    ADD CONSTRAINT p_ci_pipeline_iids_36_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_37
-    ADD CONSTRAINT p_ci_pipeline_iids_37_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_38
-    ADD CONSTRAINT p_ci_pipeline_iids_38_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_39
-    ADD CONSTRAINT p_ci_pipeline_iids_39_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_40
-    ADD CONSTRAINT p_ci_pipeline_iids_40_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_41
-    ADD CONSTRAINT p_ci_pipeline_iids_41_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_42
-    ADD CONSTRAINT p_ci_pipeline_iids_42_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_43
-    ADD CONSTRAINT p_ci_pipeline_iids_43_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_44
-    ADD CONSTRAINT p_ci_pipeline_iids_44_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_45
-    ADD CONSTRAINT p_ci_pipeline_iids_45_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_46
-    ADD CONSTRAINT p_ci_pipeline_iids_46_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_47
-    ADD CONSTRAINT p_ci_pipeline_iids_47_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_48
-    ADD CONSTRAINT p_ci_pipeline_iids_48_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_49
-    ADD CONSTRAINT p_ci_pipeline_iids_49_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_50
-    ADD CONSTRAINT p_ci_pipeline_iids_50_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_51
-    ADD CONSTRAINT p_ci_pipeline_iids_51_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_52
-    ADD CONSTRAINT p_ci_pipeline_iids_52_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_53
-    ADD CONSTRAINT p_ci_pipeline_iids_53_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_54
-    ADD CONSTRAINT p_ci_pipeline_iids_54_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_55
-    ADD CONSTRAINT p_ci_pipeline_iids_55_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_56
-    ADD CONSTRAINT p_ci_pipeline_iids_56_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_57
-    ADD CONSTRAINT p_ci_pipeline_iids_57_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_58
-    ADD CONSTRAINT p_ci_pipeline_iids_58_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_59
-    ADD CONSTRAINT p_ci_pipeline_iids_59_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_60
-    ADD CONSTRAINT p_ci_pipeline_iids_60_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_61
-    ADD CONSTRAINT p_ci_pipeline_iids_61_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_62
-    ADD CONSTRAINT p_ci_pipeline_iids_62_pkey PRIMARY KEY (project_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.p_ci_pipeline_iids_63
-    ADD CONSTRAINT p_ci_pipeline_iids_63_pkey PRIMARY KEY (project_id, iid);
-
 ALTER TABLE ONLY virtual_registries_container_cache_entries
     ADD CONSTRAINT virtual_registries_container_cache_entries_pkey PRIMARY KEY (upstream_id, relative_path, status);
 
@@ -34285,9 +33609,6 @@ ALTER TABLE ONLY authentication_events
 ALTER TABLE ONLY automation_rules
     ADD CONSTRAINT automation_rules_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY award_emoji_archived
-    ADD CONSTRAINT award_emoji_archived_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY award_emoji
     ADD CONSTRAINT award_emoji_pkey PRIMARY KEY (id);
 
@@ -34492,9 +33813,6 @@ ALTER TABLE note_metadata
 ALTER TABLE ONLY group_type_ci_runners
     ADD CONSTRAINT check_81b90172a6 UNIQUE (id);
 
-ALTER TABLE award_emoji
-    ADD CONSTRAINT check_8ef14b7067 CHECK ((num_nonnulls(namespace_id, organization_id) = 1)) NOT VALID;
-
 ALTER TABLE merge_request_context_commit_diff_files
     ADD CONSTRAINT check_90390c308c CHECK ((project_id IS NOT NULL)) NOT VALID;
 
@@ -34647,9 +33965,6 @@ ALTER TABLE ONLY ci_resource_groups
 
 ALTER TABLE ONLY ci_resources
     ADD CONSTRAINT ci_resources_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY ci_runner_controllers
-    ADD CONSTRAINT ci_runner_controllers_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY ci_runner_machines
     ADD CONSTRAINT ci_runner_machines_pkey PRIMARY KEY (id, runner_type);
@@ -35608,6 +34923,9 @@ ALTER TABLE ONLY note_diff_files
 ALTER TABLE ONLY note_metadata
     ADD CONSTRAINT note_metadata_pkey PRIMARY KEY (note_id);
 
+ALTER TABLE ONLY notes_archived
+    ADD CONSTRAINT notes_archived_pkey PRIMARY KEY (id);
+
 ALTER TABLE ONLY notes
     ADD CONSTRAINT notes_pkey PRIMARY KEY (id);
 
@@ -36394,9 +35712,6 @@ ALTER TABLE ONLY security_policy_settings
 ALTER TABLE ONLY security_project_tracked_contexts
     ADD CONSTRAINT security_project_tracked_contexts_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY security_scan_profile_triggers
-    ADD CONSTRAINT security_scan_profile_triggers_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY security_scan_profiles
     ADD CONSTRAINT security_scan_profiles_pkey PRIMARY KEY (id);
 
@@ -37040,10 +36355,6 @@ CREATE INDEX index_1076a9a98a ON gitlab_partitions_static.issue_search_data_10 U
 
 CREATE INDEX index_107e123e17 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_25 USING btree (stage_event_hash_id, group_id, end_event_timestamp, issue_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
-CREATE INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ON ONLY virtual_registries_container_cache_entries USING btree (group_id, upstream_etag);
-
-CREATE INDEX index_1106f883b6 ON gitlab_partitions_static.virtual_registries_container_cache_entries_12 USING btree (group_id, upstream_etag);
-
 CREATE INDEX index_1230a7a402 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_25 USING btree (stage_event_hash_id, group_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
 CREATE INDEX index_142c4e7ea4 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_08 USING btree (stage_event_hash_id, group_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
@@ -37222,8 +36533,6 @@ CREATE INDEX index_3e6be332b7 ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_4137a6fac3 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_17 USING btree (stage_event_hash_id, group_id, end_event_timestamp, merge_request_id);
 
-CREATE INDEX index_41472ff7dc ON gitlab_partitions_static.virtual_registries_container_cache_entries_04 USING btree (group_id, upstream_etag);
-
 CREATE INDEX index_41a1c3a4c6 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_29 USING btree (stage_event_hash_id, group_id, end_event_timestamp, issue_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
 CREATE INDEX index_435802dd01 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_01 USING btree (stage_event_hash_id, group_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
@@ -37249,8 +36558,6 @@ CREATE UNIQUE INDEX index_48e60d4565 ON gitlab_partitions_static.virtual_registr
 CREATE INDEX index_491b4b749e ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_20 USING btree (stage_event_hash_id, group_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
 CREATE INDEX index_4a243772d7 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_15 USING btree (stage_event_hash_id, project_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
-
-CREATE INDEX index_4a3f58d2b5 ON gitlab_partitions_static.virtual_registries_container_cache_entries_10 USING btree (group_id, upstream_etag);
 
 CREATE INDEX index_4b1793a4c4 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_07 USING btree (stage_event_hash_id, group_id, end_event_timestamp, issue_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
@@ -37342,19 +36649,13 @@ CREATE INDEX index_5fe1d00845 ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_605f4ef732 ON gitlab_partitions_static.virtual_registries_container_cache_entries_11 USING btree (upstream_id, created_at) WHERE (status = 0);
 
-CREATE INDEX index_607e2bd4ad ON gitlab_partitions_static.virtual_registries_container_cache_entries_07 USING btree (group_id, upstream_etag);
-
 CREATE INDEX index_60e3480f23 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_22 USING btree (stage_event_hash_id, group_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
 CREATE INDEX index_6137e27484 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_10 USING btree (stage_event_hash_id, project_id, end_event_timestamp, issue_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
-CREATE INDEX index_614e1f91ae ON gitlab_partitions_static.virtual_registries_container_cache_entries_11 USING btree (group_id, upstream_etag);
-
 CREATE INDEX index_620fe77c99 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_22 USING btree (stage_event_hash_id, project_id, end_event_timestamp, merge_request_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
 CREATE INDEX index_625ed9e965 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_27 USING btree (stage_event_hash_id, group_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
-
-CREATE INDEX index_635b2ee9bf ON gitlab_partitions_static.virtual_registries_container_cache_entries_14 USING btree (group_id, upstream_etag);
 
 CREATE INDEX index_64e3a1dfa1 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_04 USING btree (stage_event_hash_id, group_id, end_event_timestamp, issue_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
@@ -37418,8 +36719,6 @@ CREATE INDEX index_71c2b26944 ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_72027c157f ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_27 USING btree (stage_event_hash_id, project_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
-CREATE INDEX index_737197bd05 ON gitlab_partitions_static.virtual_registries_container_cache_entries_01 USING btree (group_id, upstream_etag);
-
 CREATE INDEX index_739845f617 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_31 USING btree (stage_event_hash_id, project_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
 CREATE UNIQUE INDEX index_73c6743a62 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_00 USING btree (relative_path, object_storage_key, group_id);
@@ -37454,8 +36753,6 @@ CREATE INDEX index_7ead2300ca ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_7ecb5b68b4 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_07 USING btree (stage_event_hash_id, project_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
-CREATE INDEX index_7f2722013e ON gitlab_partitions_static.virtual_registries_container_cache_entries_13 USING btree (group_id, upstream_etag);
-
 CREATE INDEX index_7f543eed8d ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_13 USING btree (stage_event_hash_id, group_id, end_event_timestamp, merge_request_id);
 
 CREATE UNIQUE INDEX index_7f5fb2e7be ON gitlab_partitions_static.virtual_registries_container_cache_entries_12 USING btree (relative_path, object_storage_key, group_id);
@@ -37478,8 +36775,6 @@ CREATE INDEX index_81b31eafac ON gitlab_partitions_static.issue_search_data_63 U
 
 CREATE INDEX index_81b9cf594f ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_15 USING btree (stage_event_hash_id, group_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
-CREATE INDEX index_820ee4d83a ON gitlab_partitions_static.virtual_registries_container_cache_entries_03 USING btree (group_id, upstream_etag);
-
 CREATE UNIQUE INDEX index_8236aea2c0 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_13 USING btree (relative_path, object_storage_key, group_id);
 
 CREATE INDEX index_82c675952c ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_14 USING btree (stage_event_hash_id, group_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
@@ -37500,8 +36795,6 @@ CREATE UNIQUE INDEX index_845848dc7f ON gitlab_partitions_static.virtual_registr
 
 CREATE INDEX index_8464227c80 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_26 USING btree (stage_event_hash_id, project_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
-CREATE INDEX index_8673a5775d ON gitlab_partitions_static.virtual_registries_container_cache_entries_09 USING btree (group_id, upstream_etag);
-
 CREATE INDEX index_8685d7c69c ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_25 USING btree (stage_event_hash_id, project_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
 CREATE INDEX index_8688b40056 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_29 USING btree (stage_event_hash_id, project_id, end_event_timestamp, issue_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
@@ -37519,8 +36812,6 @@ CREATE INDEX index_89c49cf697 ON gitlab_partitions_static.analytics_cycle_analyt
 CREATE INDEX index_89c79afe5c ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_28 USING btree (stage_event_hash_id, group_id, end_event_timestamp, issue_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
 CREATE INDEX index_8a0fc3de4f ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_29 USING btree (stage_event_hash_id, project_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
-
-CREATE INDEX index_8a35052565 ON gitlab_partitions_static.virtual_registries_container_cache_entries_06 USING btree (group_id, upstream_etag);
 
 CREATE INDEX index_8a8eb06b9a ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_29 USING btree (stage_event_hash_id, group_id, end_event_timestamp, merge_request_id);
 
@@ -37652,8 +36943,6 @@ CREATE INDEX index_b607012614 ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_b6cc38a848 ON gitlab_partitions_static.issue_search_data_08 USING btree (namespace_id);
 
-CREATE INDEX index_b72ed34d9d ON gitlab_partitions_static.virtual_registries_container_cache_entries_02 USING btree (group_id, upstream_etag);
-
 CREATE INDEX index_b748a3e0a6 ON gitlab_partitions_static.issue_search_data_15 USING btree (namespace_id);
 
 CREATE INDEX index_b7f21460bb ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_23 USING btree (stage_event_hash_id, group_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
@@ -37692,8 +36981,6 @@ CREATE INDEX index_bf1809b19e ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_c02f569fba ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_02 USING btree (stage_event_hash_id, group_id, end_event_timestamp, issue_id);
 
-CREATE INDEX index_c041c4bec7 ON gitlab_partitions_static.virtual_registries_container_cache_entries_15 USING btree (group_id, upstream_etag);
-
 CREATE INDEX index_c08e669dfa ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_11 USING btree (stage_event_hash_id, project_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
 CREATE INDEX index_c09bb66559 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_09 USING btree (stage_event_hash_id, project_id, end_event_timestamp, merge_request_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
@@ -37710,8 +36997,6 @@ CREATE INDEX index_c2cd6c0784 ON gitlab_partitions_static.virtual_registries_con
 
 CREATE INDEX index_c3a2cf8b3b ON gitlab_partitions_static.issue_search_data_32 USING btree (namespace_id);
 
-CREATE INDEX index_c402fa3c8f ON gitlab_partitions_static.virtual_registries_container_cache_entries_00 USING btree (group_id, upstream_etag);
-
 CREATE INDEX index_c42b2e7eae ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_05 USING btree (stage_event_hash_id, group_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
 CREATE INDEX index_c435d904ce ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_08 USING btree (stage_event_hash_id, project_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
@@ -37724,15 +37009,11 @@ CREATE INDEX index_c546bb0736 ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_c59cde6209 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_14 USING btree (stage_event_hash_id, project_id, end_event_timestamp, issue_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
-CREATE INDEX index_c64159b734 ON gitlab_partitions_static.virtual_registries_container_cache_entries_05 USING btree (group_id, upstream_etag);
-
 CREATE INDEX index_c66758baa7 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_00 USING btree (stage_event_hash_id, project_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
 CREATE INDEX index_c676c698e9 ON gitlab_partitions_static.virtual_registries_container_cache_entries_08 USING btree (upstream_id, created_at) WHERE (status = 0);
 
 CREATE INDEX index_c6ea8a0e26 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_04 USING btree (stage_event_hash_id, group_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
-
-CREATE INDEX index_c73ae997aa ON gitlab_partitions_static.virtual_registries_container_cache_entries_08 USING btree (group_id, upstream_etag);
 
 CREATE INDEX index_c7ac8595d3 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_00 USING btree (stage_event_hash_id, group_id, end_event_timestamp, issue_id);
 
@@ -38284,37 +37565,71 @@ CREATE INDEX virtual_registries_container_cac_upstream_id_relative_path_idx9 ON 
 
 CREATE INDEX virtual_registries_container_cach_upstream_id_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_00 USING btree (upstream_id, relative_path) WHERE (status = 2);
 
+CREATE INDEX index_virtual_registries_container_cache_entries_on_group_id ON ONLY virtual_registries_container_cache_entries USING btree (group_id);
+
+CREATE INDEX virtual_registries_container_cache_entries_00_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_00 USING btree (group_id);
+
 CREATE INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ON ONLY virtual_registries_container_cache_entries USING gin (relative_path gin_trgm_ops);
 
 CREATE INDEX virtual_registries_container_cache_entries_00_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_00 USING gin (relative_path gin_trgm_ops);
 
+CREATE INDEX virtual_registries_container_cache_entries_01_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_01 USING btree (group_id);
+
 CREATE INDEX virtual_registries_container_cache_entries_01_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_01 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_container_cache_entries_02_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_02 USING btree (group_id);
 
 CREATE INDEX virtual_registries_container_cache_entries_02_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_02 USING gin (relative_path gin_trgm_ops);
 
+CREATE INDEX virtual_registries_container_cache_entries_03_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_03 USING btree (group_id);
+
 CREATE INDEX virtual_registries_container_cache_entries_03_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_03 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_container_cache_entries_04_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_04 USING btree (group_id);
 
 CREATE INDEX virtual_registries_container_cache_entries_04_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_04 USING gin (relative_path gin_trgm_ops);
 
+CREATE INDEX virtual_registries_container_cache_entries_05_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_05 USING btree (group_id);
+
 CREATE INDEX virtual_registries_container_cache_entries_05_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_05 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_container_cache_entries_06_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_06 USING btree (group_id);
 
 CREATE INDEX virtual_registries_container_cache_entries_06_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_06 USING gin (relative_path gin_trgm_ops);
 
+CREATE INDEX virtual_registries_container_cache_entries_07_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_07 USING btree (group_id);
+
 CREATE INDEX virtual_registries_container_cache_entries_07_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_07 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_container_cache_entries_08_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_08 USING btree (group_id);
 
 CREATE INDEX virtual_registries_container_cache_entries_08_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_08 USING gin (relative_path gin_trgm_ops);
 
+CREATE INDEX virtual_registries_container_cache_entries_09_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_09 USING btree (group_id);
+
 CREATE INDEX virtual_registries_container_cache_entries_09_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_09 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_container_cache_entries_10_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_10 USING btree (group_id);
 
 CREATE INDEX virtual_registries_container_cache_entries_10_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_10 USING gin (relative_path gin_trgm_ops);
 
+CREATE INDEX virtual_registries_container_cache_entries_11_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_11 USING btree (group_id);
+
 CREATE INDEX virtual_registries_container_cache_entries_11_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_11 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_container_cache_entries_12_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_12 USING btree (group_id);
 
 CREATE INDEX virtual_registries_container_cache_entries_12_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_12 USING gin (relative_path gin_trgm_ops);
 
+CREATE INDEX virtual_registries_container_cache_entries_13_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_13 USING btree (group_id);
+
 CREATE INDEX virtual_registries_container_cache_entries_13_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_13 USING gin (relative_path gin_trgm_ops);
 
+CREATE INDEX virtual_registries_container_cache_entries_14_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_14 USING btree (group_id);
+
 CREATE INDEX virtual_registries_container_cache_entries_14_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_14 USING gin (relative_path gin_trgm_ops);
+
+CREATE INDEX virtual_registries_container_cache_entries_15_group_id_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_15 USING btree (group_id);
 
 CREATE INDEX virtual_registries_container_cache_entries_15_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_15 USING gin (relative_path gin_trgm_ops);
 
@@ -39716,9 +39031,9 @@ CREATE INDEX idx_zoekt_last_indexed_at_gt_used_storage_bytes_updated_at ON zoekt
 
 CREATE INDEX idx_zoekt_repositories_on_zoekt_index_id_and_size_bytes ON zoekt_repositories USING btree (zoekt_index_id, size_bytes);
 
-CREATE INDEX idx_zoekt_repositories_project_state_schema ON zoekt_repositories USING btree (project_identifier, state, schema_version);
+CREATE INDEX idx_zoekt_repositories_on_zoekt_index_id_and_state_with_schema ON zoekt_repositories USING btree (zoekt_index_id, state) INCLUDE (schema_version);
 
-CREATE INDEX idx_zoekt_repositories_zoekt_index_id_state_schema_version ON zoekt_repositories USING btree (zoekt_index_id, state, schema_version);
+CREATE INDEX idx_zoekt_repositories_project_state_schema ON zoekt_repositories USING btree (project_identifier, state, schema_version);
 
 CREATE INDEX import_export_upload_uploads_checksum_idx ON import_export_upload_uploads USING btree (checksum);
 
@@ -42440,6 +41755,12 @@ CREATE INDEX index_note_metadata_on_namespace_id ON note_metadata USING btree (n
 
 CREATE INDEX index_note_metadata_on_note_id ON note_metadata USING btree (note_id);
 
+CREATE INDEX index_notes_archived_on_namespace_id ON notes_archived USING btree (namespace_id);
+
+CREATE INDEX index_notes_archived_on_project_id ON notes_archived USING btree (project_id);
+
+CREATE INDEX index_notes_archived_on_review_id ON notes_archived USING btree (review_id);
+
 CREATE INDEX index_notes_for_cherry_picked_merge_requests ON notes USING btree (project_id, commit_id) WHERE ((noteable_type)::text = 'MergeRequest'::text);
 
 CREATE INDEX index_notes_on_author_id_and_created_at_and_id ON notes USING btree (author_id, created_at, id);
@@ -43715,10 +43036,6 @@ CREATE INDEX index_security_policy_settings_on_csp_namespace_id ON security_poli
 CREATE UNIQUE INDEX index_security_policy_settings_on_organization_id ON security_policy_settings USING btree (organization_id);
 
 CREATE UNIQUE INDEX index_security_project_tracked_contexts_on_project_context ON security_project_tracked_contexts USING btree (project_id, context_name, context_type);
-
-CREATE INDEX index_security_scan_profile_triggers_on_namespace_id ON security_scan_profile_triggers USING btree (namespace_id);
-
-CREATE UNIQUE INDEX index_security_scan_profile_triggers_on_profile_trigger_unique ON security_scan_profile_triggers USING btree (security_scan_profile_id, trigger_type);
 
 CREATE UNIQUE INDEX index_security_scan_profiles_namespace_scan_type_name ON security_scan_profiles USING btree (namespace_id, scan_type, lower(name));
 
@@ -45614,8 +44931,6 @@ ALTER INDEX index_issue_search_data_on_namespace_id ATTACH PARTITION gitlab_part
 
 ALTER INDEX index_issue_stage_events_group_duration ATTACH PARTITION gitlab_partitions_static.index_107e123e17;
 
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_1106f883b6;
-
 ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_1230a7a402;
 
 ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_142c4e7ea4;
@@ -45788,8 +45103,6 @@ ALTER INDEX index_issue_stage_events_project_in_progress_duration ATTACH PARTITI
 
 ALTER INDEX index_mr_stage_events_for_consistency_check ATTACH PARTITION gitlab_partitions_static.index_4137a6fac3;
 
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_41472ff7dc;
-
 ALTER INDEX index_issue_stage_events_group_duration ATTACH PARTITION gitlab_partitions_static.index_41a1c3a4c6;
 
 ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_435802dd01;
@@ -45815,8 +45128,6 @@ ALTER INDEX i_v_pkgs_mvn_cache_entries_on_uniq_object_storage_key_group_id ATTAC
 ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_491b4b749e;
 
 ALTER INDEX index_merge_request_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_4a243772d7;
-
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_4a3f58d2b5;
 
 ALTER INDEX index_issue_stage_events_group_duration ATTACH PARTITION gitlab_partitions_static.index_4b1793a4c4;
 
@@ -45908,19 +45219,13 @@ ALTER INDEX index_issue_stage_events_project_duration ATTACH PARTITION gitlab_pa
 
 ALTER INDEX idx_vregs_container_cache_entries_on_pending_upt_id_created_at ATTACH PARTITION gitlab_partitions_static.index_605f4ef732;
 
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_607e2bd4ad;
-
 ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_60e3480f23;
 
 ALTER INDEX index_issue_stage_events_project_duration ATTACH PARTITION gitlab_partitions_static.index_6137e27484;
 
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_614e1f91ae;
-
 ALTER INDEX index_merge_request_stage_events_project_duration ATTACH PARTITION gitlab_partitions_static.index_620fe77c99;
 
 ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_625ed9e965;
-
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_635b2ee9bf;
 
 ALTER INDEX index_issue_stage_events_group_duration ATTACH PARTITION gitlab_partitions_static.index_64e3a1dfa1;
 
@@ -45984,8 +45289,6 @@ ALTER INDEX index_issue_stage_events_group_duration ATTACH PARTITION gitlab_part
 
 ALTER INDEX index_merge_request_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_72027c157f;
 
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_737197bd05;
-
 ALTER INDEX index_merge_request_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_739845f617;
 
 ALTER INDEX i_v_pkgs_mvn_cache_entries_on_uniq_object_storage_key_group_id ATTACH PARTITION gitlab_partitions_static.index_73c6743a62;
@@ -46020,8 +45323,6 @@ ALTER INDEX index_issue_stage_events_group_duration ATTACH PARTITION gitlab_part
 
 ALTER INDEX index_merge_request_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_7ecb5b68b4;
 
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_7f2722013e;
-
 ALTER INDEX index_mr_stage_events_for_consistency_check ATTACH PARTITION gitlab_partitions_static.index_7f543eed8d;
 
 ALTER INDEX i_v_container_cache_entries_on_uniq_object_storage_key_group_id ATTACH PARTITION gitlab_partitions_static.index_7f5fb2e7be;
@@ -46044,8 +45345,6 @@ ALTER INDEX index_issue_search_data_on_namespace_id ATTACH PARTITION gitlab_part
 
 ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_81b9cf594f;
 
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_820ee4d83a;
-
 ALTER INDEX i_v_pkgs_mvn_cache_entries_on_uniq_object_storage_key_group_id ATTACH PARTITION gitlab_partitions_static.index_8236aea2c0;
 
 ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_82c675952c;
@@ -46066,8 +45365,6 @@ ALTER INDEX i_v_container_cache_entries_on_uniq_object_storage_key_group_id ATTA
 
 ALTER INDEX index_issue_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_8464227c80;
 
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_8673a5775d;
-
 ALTER INDEX index_merge_request_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_8685d7c69c;
 
 ALTER INDEX index_issue_stage_events_project_duration ATTACH PARTITION gitlab_partitions_static.index_8688b40056;
@@ -46085,8 +45382,6 @@ ALTER INDEX index_issue_stage_events_for_consistency_check ATTACH PARTITION gitl
 ALTER INDEX index_issue_stage_events_group_duration ATTACH PARTITION gitlab_partitions_static.index_89c79afe5c;
 
 ALTER INDEX index_issue_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_8a0fc3de4f;
-
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_8a35052565;
 
 ALTER INDEX index_mr_stage_events_for_consistency_check ATTACH PARTITION gitlab_partitions_static.index_8a8eb06b9a;
 
@@ -46218,8 +45513,6 @@ ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION
 
 ALTER INDEX index_issue_search_data_on_namespace_id ATTACH PARTITION gitlab_partitions_static.index_b6cc38a848;
 
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_b72ed34d9d;
-
 ALTER INDEX index_issue_search_data_on_namespace_id ATTACH PARTITION gitlab_partitions_static.index_b748a3e0a6;
 
 ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_b7f21460bb;
@@ -46258,8 +45551,6 @@ ALTER INDEX index_mr_stage_events_for_consistency_check ATTACH PARTITION gitlab_
 
 ALTER INDEX index_issue_stage_events_for_consistency_check ATTACH PARTITION gitlab_partitions_static.index_c02f569fba;
 
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_c041c4bec7;
-
 ALTER INDEX index_merge_request_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_c08e669dfa;
 
 ALTER INDEX index_merge_request_stage_events_project_duration ATTACH PARTITION gitlab_partitions_static.index_c09bb66559;
@@ -46276,8 +45567,6 @@ ALTER INDEX idx_vregs_container_cache_entries_on_pending_upt_id_created_at ATTAC
 
 ALTER INDEX index_issue_search_data_on_namespace_id ATTACH PARTITION gitlab_partitions_static.index_c3a2cf8b3b;
 
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_c402fa3c8f;
-
 ALTER INDEX index_merge_request_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_c42b2e7eae;
 
 ALTER INDEX index_merge_request_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_c435d904ce;
@@ -46290,15 +45579,11 @@ ALTER INDEX index_issue_stage_events_project_duration ATTACH PARTITION gitlab_pa
 
 ALTER INDEX index_issue_stage_events_project_duration ATTACH PARTITION gitlab_partitions_static.index_c59cde6209;
 
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_c64159b734;
-
 ALTER INDEX index_merge_request_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_c66758baa7;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_pending_upt_id_created_at ATTACH PARTITION gitlab_partitions_static.index_c676c698e9;
 
 ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_c6ea8a0e26;
-
-ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_c73ae997aa;
 
 ALTER INDEX index_issue_stage_events_for_consistency_check ATTACH PARTITION gitlab_partitions_static.index_c7ac8595d3;
 
@@ -47002,134 +46287,6 @@ ALTER INDEX index_on_namespace_descendants_outdated ATTACH PARTITION gitlab_part
 
 ALTER INDEX namespace_descendants_pkey ATTACH PARTITION gitlab_partitions_static.namespace_descendants_31_pkey;
 
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_00_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_01_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_02_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_03_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_04_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_05_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_06_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_07_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_08_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_09_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_10_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_11_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_12_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_13_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_14_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_15_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_16_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_17_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_18_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_19_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_20_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_21_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_22_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_23_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_24_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_25_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_26_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_27_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_28_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_29_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_30_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_31_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_32_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_33_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_34_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_35_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_36_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_37_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_38_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_39_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_40_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_41_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_42_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_43_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_44_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_45_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_46_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_47_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_48_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_49_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_50_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_51_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_52_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_53_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_54_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_55_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_56_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_57_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_58_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_59_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_60_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_61_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_62_pkey;
-
-ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_63_pkey;
-
 ALTER INDEX idx_vregs_container_cache_entries_on_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_ca_upstream_id_relative_path_idx10;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_ca_upstream_id_relative_path_idx11;
@@ -47162,65 +46319,97 @@ ALTER INDEX idx_vregs_container_cache_entries_on_upt_id_relpath ATTACH PARTITION
 
 ALTER INDEX idx_vregs_container_cache_entries_on_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cach_upstream_id_relative_path_idx;
 
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_00_group_id_idx;
+
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_00_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_00_relative_path_idx;
+
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_01_group_id_idx;
 
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_01_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_01_relative_path_idx;
 
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_02_group_id_idx;
+
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_02_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_02_relative_path_idx;
+
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_03_group_id_idx;
 
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_03_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_03_relative_path_idx;
 
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_04_group_id_idx;
+
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_04_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_04_relative_path_idx;
+
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_05_group_id_idx;
 
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_05_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_05_relative_path_idx;
 
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_06_group_id_idx;
+
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_06_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_06_relative_path_idx;
+
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_07_group_id_idx;
 
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_07_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_07_relative_path_idx;
 
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_08_group_id_idx;
+
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_08_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_08_relative_path_idx;
+
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_09_group_id_idx;
 
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_09_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_09_relative_path_idx;
 
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_10_group_id_idx;
+
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_10_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_10_relative_path_idx;
+
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_11_group_id_idx;
 
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_11_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_11_relative_path_idx;
 
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_12_group_id_idx;
+
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_12_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_12_relative_path_idx;
+
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_13_group_id_idx;
 
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_13_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_13_relative_path_idx;
 
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_14_group_id_idx;
+
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_14_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_14_relative_path_idx;
+
+ALTER INDEX index_virtual_registries_container_cache_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_15_group_id_idx;
 
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_15_pkey;
 
@@ -50478,6 +49667,9 @@ ALTER TABLE ONLY scan_result_policies
 ALTER TABLE ONLY requirements
     ADD CONSTRAINT fk_85044baef0 FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY notes_archived
+    ADD CONSTRAINT fk_85a7a7742f FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY catalog_resource_components
     ADD CONSTRAINT fk_85bb1d1e79 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -50931,6 +50123,9 @@ ALTER TABLE ONLY protected_tag_create_access_levels
 ALTER TABLE ONLY status_check_responses
     ADD CONSTRAINT fk_b53bf31a72 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY notes_archived
+    ADD CONSTRAINT fk_b59ff7568a FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE SET NULL;
+
 ALTER TABLE ONLY packages_dependency_links
     ADD CONSTRAINT fk_b5c56b6ede FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -51140,6 +50335,9 @@ ALTER TABLE ONLY duo_workflows_workflows
 
 ALTER TABLE ONLY user_member_roles
     ADD CONSTRAINT fk_cb5a805cd4 FOREIGN KEY (member_role_id) REFERENCES member_roles(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY notes_archived
+    ADD CONSTRAINT fk_cb6db52106 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY boards_epic_board_labels
     ADD CONSTRAINT fk_cb8ded70e2 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
@@ -53459,9 +52657,6 @@ ALTER TABLE ONLY observability_group_o11y_settings
 
 ALTER TABLE ONLY members_deletion_schedules
     ADD CONSTRAINT fk_rails_ce06d97eb2 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY security_scan_profile_triggers
-    ADD CONSTRAINT fk_rails_cec0162e20 FOREIGN KEY (security_scan_profile_id) REFERENCES security_scan_profiles(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY resource_milestone_events
     ADD CONSTRAINT fk_rails_cedf8cce4d FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL;

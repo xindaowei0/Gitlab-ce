@@ -1692,46 +1692,50 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       end
     end
 
-    shared_examples 'ancestor aware active scope' do
+    describe '.active' do
+      let_it_be(:active_group) { create(:group) }
+      let_it_be(:archived_group) { create(:group, :archived) }
+      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule) }
+
+      subject { described_class.active }
+
+      it { is_expected.to include(active_group) }
+      it { is_expected.not_to include(marked_for_deletion_group) }
+      it { is_expected.not_to include(archived_group) }
+    end
+
+    describe '.self_and_ancestors_active' do
       let_it_be(:active_group) { create(:group) }
       let_it_be(:inactive_group) { create(:group, :archived) }
       let_it_be(:inactive_subgroup) { create(:group, parent: inactive_group) }
+
+      subject { described_class.self_and_ancestors_active }
 
       it { is_expected.to include(active_group) }
       it { is_expected.not_to include(inactive_group, inactive_subgroup) }
     end
 
-    describe '.active' do
-      subject { described_class.active }
+    describe '.inactive' do
+      let_it_be(:active_group) { create(:group) }
+      let_it_be(:archived_group) { create(:group, :archived) }
+      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule) }
 
-      it_behaves_like 'ancestor aware active scope'
+      subject { described_class.inactive }
+
+      it { is_expected.to include(archived_group) }
+      it { is_expected.to include(marked_for_deletion_group) }
+      it { is_expected.not_to include(active_group) }
     end
 
-    describe '.self_and_ancestors_active' do
-      subject { described_class.self_and_ancestors_active }
-
-      it_behaves_like 'ancestor aware active scope'
-    end
-
-    shared_examples 'ancestor aware inactive scope' do
+    describe '.self_or_ancestors_inactive' do
       let_it_be(:active_group) { create(:group) }
       let_it_be(:inactive_group) { create(:group, :archived) }
       let_it_be(:inactive_subgroup) { create(:group, parent: inactive_group) }
 
-      it { is_expected.to include(inactive_group, inactive_subgroup) }
-      it { is_expected.not_to include(active_group) }
-    end
-
-    describe '.inactive' do
-      subject { described_class.inactive }
-
-      it_behaves_like 'ancestor aware inactive scope'
-    end
-
-    describe '.self_or_ancestors_inactive' do
       subject { described_class.self_or_ancestors_inactive }
 
-      it_behaves_like 'ancestor aware inactive scope'
+      it { is_expected.to include(inactive_group, inactive_subgroup) }
+      it { is_expected.not_to include(active_group) }
     end
 
     describe '.with_integrations' do
@@ -2298,7 +2302,51 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  it_behaves_like 'a resource that has roles', :group
+  describe '#assigning_role_too_high?' do
+    let_it_be(:user) { create(:user) }
+    let_it_be(:group) { create(:group) }
+    let_it_be(:member, reload: true) { create(:group_member, :reporter, group: group, user: user) }
+
+    subject(:assigning_role_too_high) { group.assigning_role_too_high?(user, access_level) }
+
+    context 'when the access_level is nil' do
+      let(:access_level) { nil }
+
+      it 'returns false' do
+        expect(assigning_role_too_high).to be_falsey
+      end
+    end
+
+    context 'when the role being assigned is lower then the role of currect user' do
+      let(:access_level) { Gitlab::Access::GUEST }
+
+      it { is_expected.to be(false) }
+    end
+
+    context 'when the role being assigned is equal to the role of currect user' do
+      let(:access_level) { Gitlab::Access::REPORTER }
+
+      it { is_expected.to be(false) }
+    end
+
+    context 'when the role being assigned is higher than the role of currect user' do
+      let(:access_level) { Gitlab::Access::MAINTAINER }
+
+      it 'returns true' do
+        expect(assigning_role_too_high).to be_truthy
+      end
+
+      context 'when the current user is admin', :enable_admin_mode do
+        before do
+          user.update!(admin: true)
+        end
+
+        it 'returns false' do
+          expect(assigning_role_too_high).to be_falsey
+        end
+      end
+    end
+  end
 
   def setup_group_members(group)
     members = {
