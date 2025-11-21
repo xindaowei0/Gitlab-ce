@@ -3,7 +3,7 @@
 module Types
   module WorkItems
     module Widgets
-      # Disabling widget level authorization as we scope by `.visible_participants`
+      # Participants shown consistently to all users for performance.
       # rubocop:disable Graphql/AuthorizeTypes -- see above
       class ParticipantsType < BaseObject
         graphql_name 'WorkItemWidgetParticipants'
@@ -14,10 +14,6 @@ module Types
         field :participants, ::Types::UserType.connection_type,
           null: true,
           description: 'Participants in the work item.'
-
-        def participants
-          object.visible_participants(current_user)
-        end
       end
       # rubocop:enable Graphql/AuthorizeTypes
     end

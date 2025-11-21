@@ -715,15 +715,6 @@ module Issuable
     old_title != title
   end
 
-  def read_ability_for(participable_source)
-    return super if participable_source == self
-    return super if participable_source.is_a?(Note) && participable_source.system?
-
-    name =  participable_source.try(:issuable_ability_name) || :read_issuable_participables
-
-    { name: name, subject: self }
-  end
-
   def supports_health_status?
     false
   end

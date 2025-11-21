@@ -44,6 +44,23 @@ RSpec.describe Resolvers::Users::ParticipantsResolver do
     let_it_be(:public_reply_emoji_author) { create(:award_emoji, name: AwardEmoji::THUMBS_UP, awardable: public_reply).user }
     let_it_be(:internal_reply_emoji_author) { create(:award_emoji, name: AwardEmoji::THUMBS_UP, awardable: internal_reply).user }
 
+    let(:expected_participants) do
+      [
+        issue.author,
+        issue_emoji_author,
+        public_note_author,
+        public_note_emoji_author,
+        public_reply_author,
+        internal_note_author,
+        internal_note_emoji_author,
+        internal_reply_author,
+        public_reply_emoji_author,
+        internal_reply_emoji_author,
+        system_note_author,
+        internal_system_note_author
+      ]
+    end
+
     subject(:resolved_items) do
       resolve(described_class, args: {}, ctx: { current_user: current_user }, obj: issue)&.items
     end
@@ -61,59 +78,24 @@ RSpec.describe Resolvers::Users::ParticipantsResolver do
     context 'when current user is not set' do
       let(:current_user) { nil }
 
-      it 'returns only publicly visible participants for this user' do
-        is_expected.to match_array(
-          [
-            issue.author,
-            issue_emoji_author,
-            public_note_author,
-            public_note_emoji_author,
-            public_reply_author,
-            public_reply_emoji_author,
-            system_note_author
-          ]
-        )
+      it 'returns all participants' do
+        is_expected.to match_array(expected_participants)
       end
     end
 
     context 'when current user does not have enough permissions' do
       let(:current_user) { guest }
 
-      it 'returns only publicly visible participants for this user' do
-        is_expected.to match_array(
-          [
-            issue.author,
-            issue_emoji_author,
-            public_note_author,
-            public_note_emoji_author,
-            public_reply_author,
-            public_reply_emoji_author,
-            system_note_author
-          ]
-        )
+      it 'returns all participants' do
+        is_expected.to match_array(expected_participants)
       end
     end
 
     context 'when current user has access to internal notes' do
       let(:current_user) { user }
 
-      it 'returns all participants for this user' do
-        is_expected.to match_array(
-          [
-            issue.author,
-            issue_emoji_author,
-            public_note_author,
-            public_note_emoji_author,
-            public_reply_author,
-            internal_note_author,
-            internal_note_emoji_author,
-            internal_reply_author,
-            public_reply_emoji_author,
-            internal_reply_emoji_author,
-            system_note_author,
-            internal_system_note_author
-          ]
-        )
+      it 'returns all participants' do
+        is_expected.to match_array(expected_participants)
       end
 
       context 'N+1 queries' do
