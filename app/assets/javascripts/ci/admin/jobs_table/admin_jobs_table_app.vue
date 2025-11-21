@@ -28,7 +28,6 @@ import GetAllJobsCount from './graphql/queries/get_all_jobs_count.query.graphql'
 import getCancelableJobs from './graphql/queries/get_cancelable_jobs_count.query.graphql';
 
 export default {
-  name: 'AdminJobsTableApp',
   i18n: {
     jobsCountErrorMsg: JOBS_COUNT_ERROR_MESSAGE,
     jobsFetchErrorMsg: JOBS_FETCH_ERROR_MSG,
@@ -171,7 +170,7 @@ export default {
       this.$apollo.queries.jobsCount.refetch(filterParams);
 
       updateHistory({
-        url: setUrlParams(filterParams, { url: window.location.href, clearParams: true }),
+        url: setUrlParams(filterParams, window.location.href, true),
       });
     },
     fetchJobsByStatus(scope) {

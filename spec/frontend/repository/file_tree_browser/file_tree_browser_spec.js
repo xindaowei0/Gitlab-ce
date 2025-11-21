@@ -41,9 +41,6 @@ describe('FileTreeBrowser', () => {
         },
       },
       pinia,
-      stubs: {
-        GlButton: false,
-      },
     });
   };
 

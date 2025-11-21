@@ -545,7 +545,7 @@ When rendered, the example looks similar to:
 ---
 
 CommonMark ignores blank lines between ordered and unordered list items, and considers them part of a single list. The items are rendered as a
-[loose](https://spec.commonmark.org/0.30/#loose) list. Each list item is enclosed in a paragraph tag and therefore has paragraph spacing and margins.
+_[loose](https://spec.commonmark.org/0.30/#loose)_ list. Each list item is enclosed in a paragraph tag and therefore has paragraph spacing and margins.
 This makes the list look like there is extra spacing between each item.
 
 For example:
@@ -1200,12 +1200,6 @@ in the rendered output.
 
 ### Images
 
-{{< history >}}
-
-- Opening images in an overlay [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/377398) in GitLab 18.6.
-
-{{< /history >}}
-
 Embed images using inline or reference [links](#links) prepended with a `!`. For example:
 
 <!--
@@ -1230,8 +1224,6 @@ In image links:
   To see title text, hover over the image.
 
 To learn about creating accessible alt text, see [Accessible images and videos](#accessible-images-and-videos).
-
-When an image is selected, it opens in an overlay.
 
 ### Videos
 
@@ -1281,8 +1273,6 @@ dimensions are always appended. The dimensions are automatically adjusted to
 accommodate for retina (and other higher-resolution) displays. For instance,
 a 144ppi image is resized to 50% of its dimensions, whereas a 96ppi image is
 resized to 75% of its dimensions.
-
-When selected, images open in an overlay scaled to either 100% or the largest size that fits in the window.
 
 ### Audio
 
@@ -2096,52 +2086,12 @@ A backslash doesn't always escape the character that follows it. The backslash a
 
 - When the backslash appears before a non-reserved character, such as `A`, `3`, or a space.
 - When the backslash appears inside of these Markdown elements:
-  - Auto-links
-  - Inline HTML, such as `<kbd>`
   - Code blocks
   - Code spans
+  - Auto-links
+  - Inline HTML, such as `<kbd>`
 
 In these instances you might need to use the equivalent HTML entity, such as `&#93;` for `]`.
-
-### Use additional backticks
-
-The previous advice does not apply to code blocks or code spans, where literal contents are always displayed.
-Instead, use additional backticks to nest the code.
-
-If you need to include three backticks in a code block, use a greater number of backticks
-to create the code block:
-
-`````markdown
-To create a code block in Markdown, use three or more matching backticks:
-
-````markdown
-```
-code
-```
-````
-`````
-
-When rendered, the example looks similar to:
-
-> To create a code block in Markdown, use three or more matching backticks:
->
-> ````markdown
-> ```
-> code
-> ```
-> ````
-
-To include one or more backticks in a code span, use a greater number of matching backticks
-to create the code span. If the content begins and ends with a space, those spaces are also
-trimmed:
-
-```markdown
-To create a code span in Markdown, use matching backticks: `` `hello, world` ``
-```
-
-When rendered, the example looks similar to:
-
-> To create a code span in Markdown, use matching backticks: `` `hello, world` ``
 
 ### Use backslash with backticks
 
@@ -2193,7 +2143,6 @@ When rendered, footnotes look similar to:
 > This reference tag is a mix of letters and numbers.[^footnote-42]
 >
 > [^1]: This text is inside a footnote.
->
 > [^footnote-42]: This text is another footnote.
 
 {{< alert type="note" >}}
@@ -2403,7 +2352,6 @@ This text is also visible.
 When rendered, only the visible text appears:
 
 > This text is visible.
->
 > This text is also visible.
 
 #### Comments in code blocks
