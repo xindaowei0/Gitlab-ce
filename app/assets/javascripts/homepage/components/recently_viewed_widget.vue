@@ -53,9 +53,9 @@ export default {
     },
     getIconForItemType(itemType) {
       const iconMap = {
-        Issue: 'work-item-issue',
+        Issue: 'issues',
         MergeRequest: 'merge-request',
-        Epic: 'work-item-epic',
+        Epic: 'epic',
       };
       return iconMap[itemType] || 'question';
     },

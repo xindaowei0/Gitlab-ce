@@ -47,7 +47,7 @@ PATH
       concurrent-ruby (~> 1.1)
       faraday (~> 2)
       google-cloud-storage_transfer (~> 1.2.0)
-      google-protobuf (>= 3.25, < 5.0)
+      google-protobuf (~> 3.25, >= 3.25.3)
       googleauth (~> 1.14)
       grpc (~> 1.75)
       json (~> 2.7)
@@ -162,7 +162,7 @@ PATH
   remote: vendor/gems/gitlab-topology-service-client
   specs:
     gitlab-topology-service-client (0.1)
-      google-protobuf (>= 3.25, < 5.0)
+      google-protobuf (~> 3)
       grpc
 
 PATH
@@ -384,6 +384,10 @@ GEM
       memory_profiler (~> 1)
     benchmark-perf (0.6.0)
     benchmark-trend (0.4.0)
+    better_errors (2.10.1)
+      erubi (>= 1.0.0)
+      rack (>= 0.9.0)
+      rouge (>= 1.0.0)
     bigdecimal (3.2.3)
     bindata (2.4.11)
     binding_of_caller (1.0.0)
@@ -765,11 +769,11 @@ GEM
       rb_sys (~> 0.9.109)
     gitlab-kas-grpc (18.5.0.pre.rc4)
       grpc (~> 1.0)
-    gitlab-labkit (1.0.1)
+    gitlab-labkit (0.42.2)
       actionpack (>= 5.0.0, < 8.1.0)
       activesupport (>= 5.0.0, < 8.1.0)
-      google-protobuf (>= 3.25, < 5.0)
-      grpc (>= 1.75)
+      google-protobuf (~> 3)
+      grpc (>= 1.62)
       jaeger-client (~> 1.1.0)
       json-schema (~> 5.1)
       opentracing (~> 0.4)
@@ -790,7 +794,7 @@ GEM
       activesupport (>= 5.2.0)
       rake (~> 13.0)
       snowplow-tracker (~> 0.8.0)
-    gitlab-secret_detection (0.38.1)
+    gitlab-secret_detection (0.38.0)
       grpc (>= 1.63.0, < 2)
       grpc_reflection (~> 0.1)
       parallel (~> 1)
@@ -818,7 +822,7 @@ GEM
       omniauth (>= 1.3, < 3)
       pyu-ruby-sasl (>= 0.0.3.3, < 0.1)
       rubyntlm (~> 0.5)
-    gitlab_quality-test_tooling (3.0.0)
+    gitlab_quality-test_tooling (2.26.0)
       activesupport (>= 7.0, < 7.3)
       amatch (~> 0.4.1)
       fog-google (~> 1.24, >= 1.24.1)
@@ -1231,9 +1235,7 @@ GEM
     net-imap (0.5.9)
       date
       net-protocol
-    net-ldap (0.20.0)
-      base64
-      ostruct
+    net-ldap (0.17.1)
     net-ntp (2.1.3)
     net-pop (0.1.2)
       net-protocol
@@ -1281,7 +1283,7 @@ GEM
       plist (~> 3.1)
       train-core
       wmi-lite (~> 1.0)
-    oj (3.16.12)
+    oj (3.16.11)
       bigdecimal (>= 3.0)
       ostruct (>= 0.2)
     oj-introspect (0.8.0)
@@ -1625,7 +1627,7 @@ GEM
     rchardet (1.8.0)
     rdoc (6.13.0)
       psych (>= 4.0.0)
-    re2 (2.21.0)
+    re2 (2.20.0)
       mini_portile2 (~> 2.8.9)
     recaptcha (5.12.3)
       json
@@ -2108,6 +2110,7 @@ DEPENDENCIES
   bcrypt (~> 3.1, >= 3.1.14)
   benchmark-ips (~> 2.14.0)
   benchmark-memory (~> 0.1)
+  better_errors (~> 2.10.1)
   bootsnap (~> 1.18.6)
   browser (~> 5.3.1)
   bullet (~> 8.0.0)
@@ -2189,7 +2192,7 @@ DEPENDENCIES
   gitlab-housekeeper!
   gitlab-http!
   gitlab-kas-grpc (~> 18.5.0.pre.rc4)
-  gitlab-labkit (~> 1.0.0)
+  gitlab-labkit (~> 0.42.2)
   gitlab-license (~> 2.6)
   gitlab-mail_room (~> 0.0.24)
   gitlab-markup (~> 2.0.0)
@@ -2207,7 +2210,7 @@ DEPENDENCIES
   gitlab-utils!
   gitlab_chronic_duration (~> 0.12)
   gitlab_omniauth-ldap (~> 2.3.0)
-  gitlab_quality-test_tooling (~> 3.0.0)
+  gitlab_quality-test_tooling (~> 2.26.0)
   gon (~> 6.5.0)
   google-apis-androidpublisher_v3 (~> 0.86.0)
   google-apis-cloudbilling_v1 (~> 0.22.0)
@@ -2224,7 +2227,7 @@ DEPENDENCIES
   google-cloud-bigquery (~> 1.0)
   google-cloud-compute-v1 (~> 2.6.0)
   google-cloud-storage (~> 1.57.0)
-  google-protobuf (>= 3.25, < 5.0)
+  google-protobuf (~> 3.25, >= 3.25.3)
   googleauth (~> 1.14)
   gpgme (~> 2.0.24)
   grape (~> 2.0.0)
@@ -2283,8 +2286,9 @@ DEPENDENCIES
   mini_magick (~> 4.12)
   minitest (~> 5.11.0)
   multi_json (~> 1.17.0)
+  mutex_m (~> 0.3)
   net-http (= 0.6.0)
-  net-ldap (~> 0.20.0)
+  net-ldap (~> 0.17.1)
   net-ntp
   net-protocol (~> 0.2.2)
   nkf (~> 0.2.0)
