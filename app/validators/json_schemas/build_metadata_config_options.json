@@ -48,9 +48,6 @@
     "execution_policy_variables_override": {
       "$ref": "#/definitions/executionPolicyVariablesOverrideDefinition"
     },
-    "policy": {
-      "$ref": "#/definitions/policyDefinition"
-    },
     "hooks": {
       "$ref": "#/definitions/hooksDefinition"
     },
@@ -193,9 +190,6 @@
           "$ref": "#/definitions/reportPath"
         },
         "sast": {
-          "$ref": "#/definitions/reportPath"
-        },
-        "scip": {
           "$ref": "#/definitions/reportPath"
         },
         "secret_detection": {
@@ -351,21 +345,6 @@
         }
       ]
     },
-    "policyDefinition": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "name": {
-          "type": "string"
-        },
-        "pre_succeeds": {
-          "type": "boolean"
-        },
-        "variables_override": {
-          "$ref": "#/definitions/executionPolicyVariablesOverrideDefinition"
-        }
-      }
-    },
     "executionPolicyVariablesOverrideDefinition": {
       "type": "object",
       "additionalProperties": false,
@@ -390,7 +369,6 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "alias": true,
             "entrypoint": true,
             "executor_opts": {
               "type": "object",

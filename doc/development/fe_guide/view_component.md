@@ -39,18 +39,19 @@ The `Pajamas::AlertComponent` follows the [Pajamas Alert](https://design.gitlab.
 
 **Examples**:
 
-By default this creates a dismissible info alert:
+By default this creates a dismissible info alert with icon:
 
 ```ruby
 = render Pajamas::AlertComponent.new(title: "Almost done!")
 ```
 
-You can set the variant, persistence, and more:
+You can set variant, hide the icons and more:
 
 ```ruby
 = render Pajamas::AlertComponent.new(title: "All done!",
   variant: :success,
-  dismissible: :false)
+  dismissible: :false,
+  show_icon: false)
 ```
 
 For the full list of options, see its

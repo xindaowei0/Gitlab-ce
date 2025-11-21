@@ -26,54 +26,42 @@ RSpec.describe Members::ExpiringEmailNotificationWorker, type: :worker, feature_
     create(:project_member, :guest, user: project_bot, expires_at: 7.days.from_now)
   end
 
-  before do
-    allow(Members::AboutToExpireMailer).to receive(:with).and_call_original
-  end
-
   describe '#perform' do
     context "with not notified member" do
       it "notify member" do
-        expect do
-          expect(Members::AboutToExpireMailer).to receive(:with).with(member: member)
+        expect_next_instance_of(NotificationService) do |notification_service|
+          expect(notification_service).to receive(:member_about_to_expire).with(member)
+        end
 
-          worker.perform(member.id)
+        worker.perform(member.id)
 
-          expect(member.reload.expiry_notified_at).to be_present
-        end.to have_enqueued_mail(Members::AboutToExpireMailer, :email).exactly(:once)
+        expect(member.reload.expiry_notified_at).to be_present
       end
 
       it 'does not notify blocked member' do
-        expect do
-          expect(Members::AboutToExpireMailer).not_to receive(:with)
+        expect(NotificationService).not_to receive(:new)
 
-          worker.perform(blocked_member.id)
-        end.not_to have_enqueued_mail(Members::AboutToExpireMailer, :email)
+        worker.perform(blocked_member.id)
       end
 
       it 'does not notify invited member' do
-        expect do
-          expect(Members::AboutToExpireMailer).not_to receive(:with)
+        expect(NotificationService).not_to receive(:new)
 
-          worker.perform(invited_member.id)
-        end.not_to have_enqueued_mail(Members::AboutToExpireMailer, :email)
+        worker.perform(invited_member.id)
       end
 
       it 'does not notify non-human members' do
-        expect do
-          expect(Members::AboutToExpireMailer).not_to receive(:with)
+        expect(NotificationService).not_to receive(:new)
 
-          worker.perform(bot_member.id)
-        end.not_to have_enqueued_mail(Members::AboutToExpireMailer, :email)
+        worker.perform(bot_member.id)
       end
     end
 
     context "with notified member" do
       it "not notify member" do
-        expect do
-          expect(Members::AboutToExpireMailer).not_to receive(:with)
+        expect(NotificationService).not_to receive(:new)
 
-          worker.perform(notified_member.id)
-        end.not_to have_enqueued_mail(Members::AboutToExpireMailer, :email)
+        worker.perform(notified_member.id)
       end
     end
   end

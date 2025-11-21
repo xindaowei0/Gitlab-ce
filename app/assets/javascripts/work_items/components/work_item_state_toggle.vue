@@ -11,6 +11,7 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import Tracking from '~/tracking';
 import { __, s__, sprintf } from '~/locale';
 import {
+  sprintfWorkItem,
   I18N_WORK_ITEM_ERROR_UPDATING,
   STATE_OPEN,
   STATE_EVENT_CLOSE,
@@ -179,7 +180,7 @@ export default {
           ? s__('WorkItem|Comment & close %{workItemType}')
           : s__('WorkItem|Comment & reopen %{workItemType}');
       }
-      return sprintf(baseText, { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType] });
+      return sprintfWorkItem(baseText, this.workItemType);
     },
     toggleWorkItemStateIcon() {
       return this.isWorkItemOpen ? 'issue-close' : 'issue-open-m';
@@ -196,7 +197,7 @@ export default {
       const baseText = this.isWorkItemOpen
         ? s__('WorkItem|Closing %{workItemType}')
         : s__('WorkItem|Reopening %{workItemType}');
-      return sprintf(baseText, { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType] });
+      return sprintfWorkItem(baseText, this.workItemType);
     },
     isBlocked() {
       return this.blockerItems.length > 0;
@@ -216,27 +217,29 @@ export default {
       return this.updateWorkItem;
     },
     blockedByModalTitle() {
-      return sprintf(s__('WorkItem|Are you sure you want to close this blocked %{workItemType}?'), {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType],
-      });
+      return sprintfWorkItem(
+        s__('WorkItem|Are you sure you want to close this blocked %{workItemType}?'),
+        this.workItemType,
+      );
     },
     blockedByModalBody() {
-      return sprintf(
+      return sprintfWorkItem(
         s__('WorkItem|This %{workItemType} is currently blocked by the following items:'),
-        { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType] },
+        this.workItemType,
       );
     },
     openChildrenModalTitle() {
-      return sprintf(s__('WorkItem|Are you sure you want to close this %{workItemType}?'), {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType],
-      });
+      return sprintfWorkItem(
+        s__('WorkItem|Are you sure you want to close this %{workItemType}?'),
+        this.workItemType,
+      );
     },
     openChildrenModalBody() {
-      return sprintf(
+      return sprintfWorkItem(
         s__(
           'WorkItem|This %{workItemType} has open child items. If you close this %{workItemType}, they will remain open.',
         ),
-        { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType] },
+        this.workItemType,
       );
     },
     modalActionCancel() {
@@ -246,9 +249,7 @@ export default {
     },
     modalActionPrimary() {
       return {
-        text: sprintf(s__('WorkItem|Yes, close %{workItemType}'), {
-          workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType],
-        }),
+        text: sprintfWorkItem(s__('WorkItem|Yes, close %{workItemType}'), this.workItemType),
       };
     },
   },

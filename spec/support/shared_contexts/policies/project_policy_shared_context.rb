@@ -27,7 +27,7 @@ RSpec.shared_context 'ProjectPolicy context' do
   let(:base_guest_permissions) do
     %i[
       award_emoji create_issue create_note
-      read_issue_board read_issue read_issue_iid read_issue_link
+      create_project read_issue_board read_issue read_issue_iid read_issue_link
       read_label read_issue_board_list read_milestone read_note read_project
       read_project_for_iids read_project_member read_project_metadata read_release read_snippet
       read_wiki upload_file
@@ -39,7 +39,7 @@ RSpec.shared_context 'ProjectPolicy context' do
       %i[
         admin_issue admin_work_item admin_issue_board admin_issue_board_list admin_label
         admin_milestone admin_wiki read_confidential_issues update_issue
-        reopen_issue read_internal_note destroy_issue
+        reopen_issue read_internal_note
         download_wiki_code create_wiki export_work_items
       ]
   end

@@ -1,6 +1,5 @@
 <script>
 import { mapState } from 'pinia';
-import { InternalEvents } from '~/tracking';
 import PanelResizer from '~/vue_shared/components/panel_resizer.vue';
 import FileBrowserHeight from '~/diffs/components/file_browser_height.vue';
 import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
@@ -17,7 +16,6 @@ export default {
     FileBrowserHeight,
     PanelResizer,
   },
-  mixins: [InternalEvents.mixin()],
   props: {
     projectPath: {
       type: String,

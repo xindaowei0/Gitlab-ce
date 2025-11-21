@@ -18,7 +18,7 @@ module Gitlab
           end
 
           def status_tooltip
-            s_("ScheduledJob|delayed manual action (%{remainingTime})")
+            "delayed manual action (%{remainingTime})"
           end
 
           def self.matches?(build, user)

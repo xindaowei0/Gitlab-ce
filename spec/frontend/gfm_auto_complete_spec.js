@@ -1249,7 +1249,8 @@ describe('GfmAutoComplete', () => {
 
   describe('[issue: and [work_item:', () => {
     const dataSources = {
-      issues: `${TEST_HOST}/autocomplete_sources/issues`,
+      issuesAlternative: `${TEST_HOST}/autocomplete_sources/issues`,
+      workItems: `${TEST_HOST}/autocomplete_sources/issues`,
     };
 
     let autocomplete;
