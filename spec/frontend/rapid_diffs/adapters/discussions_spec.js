@@ -42,18 +42,12 @@ describe('discussions adapters', () => {
   const endpoints = {
     previewMarkdown: 'previewMarkdownEndpoint',
     markdownDocs: 'markdownDocsEndpoint',
-    register: 'registerPath',
-    signIn: 'signInPath',
-    reportAbuse: 'reportAbusePath',
   };
   const appData = {
     userPermissions,
     previewMarkdownEndpoint: 'previewMarkdownEndpoint',
     markdownDocsEndpoint: 'markdownDocsEndpoint',
-    registerPath: 'registerPath',
-    signInPath: 'signInPath',
     noteableType: 'Commit',
-    reportAbusePath: 'reportAbusePath',
   };
 
   const getDiffFile = () => document.querySelector('diff-file');

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Banzai::Filter::MarkdownEngines::Base, feature_category: :markdown do
   it 'raise error if render not implemented' do
