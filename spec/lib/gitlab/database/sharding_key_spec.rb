@@ -13,6 +13,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'web_hook_logs_daily', # temporary copy of web_hook_logs
       'uploads_9ba88c4165', # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
       'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
+      'label_links_archived', # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206448
       'award_emoji_archived', # temp table: https://gitlab.com/gitlab-org/gitlab/-/issues/580326
       'authentication_event_archived_records', # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202447
       'user_permission_export_upload_uploads' # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
@@ -316,8 +317,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "slack_integrations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/524680",
       "diff_note_positions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550693",
       'award_emoji' => 'https://gitlab.com/gitlab-org/gitlab/-/issues/514604',
-      "oauth_applications" => "https://gitlab.com/gitlab-org/gitlab/-/issues/579291",
-      "scim_oauth_access_tokens" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553107"
+      "oauth_applications" => "https://gitlab.com/gitlab-org/gitlab/-/issues/579291"
     }
 
     columns_to_check = organization_id_columns.reject { |column| work_in_progress[column[0]] }
