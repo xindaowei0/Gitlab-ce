@@ -30,6 +30,7 @@ module RapidDiffs
       old_path = diff_file_params[:old_path]
       new_path = diff_file_params[:new_path]
       ignore_whitespace_changes = Gitlab::Utils.to_boolean(diff_file_params[:ignore_whitespace_changes])
+      full = Gitlab::Utils.to_boolean(diff_file_params[:full])
 
       options = {
         expanded: true,
@@ -42,6 +43,13 @@ module RapidDiffs
       if diff_file.whitespace_only? && ignore_whitespace_changes
         options[:ignore_whitespace_change] = false
         diff_file = find_diff_file(options, old_path, new_path)
+      end
+
+      if full
+        blob = diff_file.new_blob || diff_file.old_blob
+        return head :payload_too_large if blob && blob_too_large?(blob)
+
+        expand_diff_file_to_full!(diff_file)
       end
 
       render diff_file_component(diff_file: diff_file, parallel_view: diff_view == :parallel), layout: false
@@ -74,8 +82,54 @@ module RapidDiffs
       nil
     end
 
+    def expand_diff_file_to_full!(diff_file)
+      blob = diff_file.new_blob || diff_file.old_blob
+      return unless blob
+      return if blob.binary_in_repo?
+
+      presenter = Blobs::UnfoldPresenter.new(blob, { full: true })
+      blob_lines = presenter.diff_lines(with_positions_and_indent: true).to_a
+
+      expanded_lines = convert_expand_lines(diff_file.diff_lines, blob_lines)
+
+      diff_file.highlighted_diff_lines = Gitlab::Diff::Highlight.new(
+        expanded_lines,
+        repository: diff_file.repository
+      ).highlight
+    end
+
+    # Replicate the existing frontend full file convertExpandedLines method
+    # https://gitlab.com/gitlab-org/gitlab/-/blob/65c38f43458b2224ed25d89628b150584cd8de9c/app/assets/javascripts/diffs/store/utils.js#L514
+    def convert_expand_lines(diff_lines, blob_lines)
+      return [] if diff_lines.empty?
+
+      result = []
+
+      diff_lines.each_with_index do |line, i|
+        if line.type == 'match'
+          # Fix: Check if i > 0 to avoid getting the last element when i=0
+          before_line = i > 0 ? diff_lines[i - 1] : nil
+          after_line = diff_lines[i + 1]
+
+          before_index = before_line&.new_pos || 0
+          after_index = (after_line&.new_pos || (blob_lines.length + 1)) - 1
+
+          result.concat(blob_lines[before_index...after_index])
+        else
+          result << line
+        end
+      end
+
+      # No trailing lines - match frontend behavior exactly
+      result
+    end
+
+    def blob_too_large?(blob)
+      blob.raw_size > Gitlab::CurrentSettings.diff_max_patch_bytes
+    end
+
     def diff_file_params
-      params.permit(:old_path, :new_path, :ignore_whitespace_changes, :view)
+      params.permit(:old_path, :new_path, :ignore_whitespace_changes, :view, :full)
     end
   end
 end
