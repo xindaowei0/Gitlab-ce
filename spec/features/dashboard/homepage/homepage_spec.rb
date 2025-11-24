@@ -11,29 +11,26 @@ RSpec.describe 'Dashboard - Home', :js, feature_category: :notifications do
   end
 
   describe 'visiting the /dashboard/home route' do
-    it 'shows the personal homepage' do
+    it 'shows the "Home" menu item as active' do
       visit home_dashboard_path
-
-      expect(page).to have_testid('homepage-greeting-header')
+      expect(page).to have_css("a[data-track-label='homepage_menu'][aria-current='page']")
     end
   end
 
   describe 'visiting the root route' do
     context 'when using the default homepage (with flipped mapping)' do
-      it 'shows the personal homepage' do
+      it 'shows the "Home" menu item as active' do
         visit root_path
-
-        expect(page).to have_testid('homepage-greeting-header')
+        expect(page).to have_css("a[data-track-label='homepage_menu'][aria-current='page']")
       end
     end
 
     context 'when explicitly setting dashboard to homepage (with flipped mapping)' do
       let_it_be(:user) { create(:user, dashboard: :homepage) }
 
-      it 'shows the personal homepage' do
+      it 'shows the "Home" menu item as active (homepage stays homepage)' do
         visit root_path
-
-        expect(page).to have_testid('homepage-greeting-header')
+        expect(page).to have_css("a[data-track-label='homepage_menu'][aria-current='page']")
       end
     end
   end

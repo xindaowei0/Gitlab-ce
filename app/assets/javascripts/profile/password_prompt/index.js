@@ -49,11 +49,7 @@ export default () => {
       },
       render(createElement) {
         return createElement(PasswordPromptModal, {
-          on: {
-            submit: (password) => {
-              handleConfirmPassword(password);
-            },
-          },
+          props: { handleConfirmPassword },
         });
       },
     });

@@ -174,9 +174,6 @@ module MergeRequestsHelper
     false
   end
 
-  # Overriden in EE
-  def summarize_new_merge_request_disabled_reason(_merge_request); end
-
   def diffs_tab_pane_data(project, merge_request, params)
     {
       "is-locked": merge_request.discussion_locked?,
@@ -275,6 +272,7 @@ module MergeRequestsHelper
       releases_endpoint: project_releases_path(project, format: :json),
       can_bulk_update: can?(current_user, :admin_merge_request, project).to_s,
       environment_names_path: unfoldered_environment_names_project_path(project, :json),
+      default_branch: project.default_branch,
       initial_email: can?(current_user, :create_merge_request_in, project) &&
         project.new_issuable_address(current_user, 'merge_request')
     })
@@ -300,7 +298,7 @@ module MergeRequestsHelper
   def sticky_header_data(project, merge_request)
     data = {
       iid: merge_request.iid,
-      canResolveDiscussion: merge_request.resolvable_discussions.first&.can_resolve?(current_user).to_s,
+      canResolveDiscussion: merge_request.resolvable_discussions.first&.can_resolve_discussion?(current_user).to_s,
       defaultBranchName: project.default_branch,
       projectPath: project.full_path,
       sourceProjectPath: merge_request.source_project_path,
@@ -347,6 +345,8 @@ module MergeRequestsHelper
   end
 
   def merge_request_dashboard_show_drafts?
+    return true if Feature.disabled?(:mr_dashboard_drafts_toggle, current_user)
+
     current_user.merge_request_dashboard_show_drafts
   end
 

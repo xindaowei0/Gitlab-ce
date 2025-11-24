@@ -5,8 +5,8 @@ require 'spec_helper'
 RSpec.describe 'user_settings/passwords/edit.html.haml', feature_category: :system_access do
   include SafeFormatHelper
 
-  let_it_be(:user_with_passkeys) { create(:user, :with_passkey) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- trait works after :create
-  let_it_be(:user_without_passkeys) { build_stubbed(:user, :two_factor) }
+  let_it_be(:user_with_passkeys) { create(:user, :two_factor_via_webauthn) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- User is needed
+  let_it_be(:user_without_passkeys) { build_stubbed(:user) }
 
   context 'when the user has a passkey' do
     before do
@@ -27,11 +27,13 @@ RSpec.describe 'user_settings/passwords/edit.html.haml', feature_category: :syst
       assign(:user, user_without_passkeys)
     end
 
-    it 'displays an alert to add passkeys with a learn more link' do
+    it 'displays an alert to add passkeys' do
       render
 
-      expect(rendered).to include('Add a passkey to sign in securely with your trusted device. ' \
-        '<a target="_blank" rel="noreferrer" href="/help/auth/passkeys.md">Learn more about passkeys</a>.')
+      learn_more_link = link_to('', help_page_path('auth/passkeys.md'), target: '_blank', rel: 'noopener')
+      expect(rendered).to include(safe_format(s_('ProfilesAuthentication|Add a passkey to sign in securely with your ' \
+        'trusted device. %{link_start}Learn more about passkeys%{link_end}.'),
+        tag_pair(learn_more_link, :link_start, :link_end)))
     end
 
     it 'displays an `Add passkey` button' do

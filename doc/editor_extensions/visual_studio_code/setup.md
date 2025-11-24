@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Use the GitLab Workflow extension for VS Code to handle common GitLab tasks directly in VS Code.
@@ -69,7 +69,7 @@ The extension shows information in the VS Code status bar if both:
 To configure settings, go to **Settings** > **Extensions** > **GitLab Workflow**.
 Settings can be configured at the user or workspace level.
 
-By default, GitLab Duo Code Suggestions and GitLab Duo Chat are enabled, so if you have
+By default, Code Suggestions and GitLab Duo Chat are enabled, so if you have
 the GitLab Duo add-on and a seat assigned, you should have access.
 
 ### Authentication
@@ -80,7 +80,7 @@ Authenticate using a personal access token or logging in through an OAuth applic
 
 If you are on GitLab Self-Managed or GitLab Dedicated, create a personal access token.
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Personal access tokens**.
 1. Select **Add new token**.

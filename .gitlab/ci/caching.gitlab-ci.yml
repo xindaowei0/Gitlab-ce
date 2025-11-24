@@ -121,7 +121,7 @@ cache:assets-hash:
 #=================================
 # FE Island
 #=================================
-cache:fe-islands-hash:
+cache:fe-island-hash:
   extends:
     - .cache-pull-push-base
     - .with-alpine-ruby-image
@@ -134,10 +134,13 @@ cache:fe-islands-hash:
       dotenv: build.env
   allow_failure: false
 
-cache:fe-islands-node-modules:
+cache:fe-island-node-modules:
   extends:
     - .cache-pull-push-base
     - .with-ci-node-image
-    - .fe-islands-yarn-pull-push-cache
+    - .fe-island-yarn-pull-push-cache
+  before_script:
+    - source scripts/utils.sh
   script:
-    - scripts/install_frontend_islands
+    - cd ee/frontend_islands/apps/duo_next
+    - yarn_install_script

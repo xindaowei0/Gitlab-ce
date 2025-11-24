@@ -1,6 +1,6 @@
 - @main_wrapper_class =  "container-queries-enabled gl-@container/panel js-container-queries-enabled" if project_studio_enabled?
 
-.layout-page.js-page-layout{ class: page_with_sidebar_class }
+.layout-page{ class: page_with_sidebar_class }
   -# this is required to exactly match the main container width to the viewport inner width, which includes scrollbar
   - if project_studio_enabled?
     = javascript_tag do
@@ -63,7 +63,8 @@
           class: 'gl-@container/panel !gl-absolute gl-shadow-lg @xl/content-panels:gl-w-1/2 @xl/content-panels:gl-shadow-none @xl/content-panels:!gl-relative'
         }
 
-    = dispensable_render_if_exists 'layouts/duo_chat_panel'
+    .paneled-view.ai-panels
+      = dispensable_render_if_exists 'layouts/duo_chat_panel'
 
   - else
     - @content_wrapper_class = "#{@content_wrapper_class || ""} gl-@container" if project_studio_enabled?
