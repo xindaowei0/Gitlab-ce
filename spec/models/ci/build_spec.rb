@@ -150,38 +150,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
     end
 
-    describe 'timed_out_builds', :freeze_time do
-      let!(:running_build) { create(:ci_running_build, build: build) }
-      let!(:timed_out_running_build) do
-        create(:ci_running_build,
-          build: timed_out_build,
-          created_at: timed_out_build.timeout.seconds.ago)
-      end
-
-      let(:build) { create(:ci_build, :running, timeout: 600) }
-      let(:timed_out_build) { create(:ci_build, :running, timeout: 300) }
-
-      it 'only fetches the timed out builds' do
-        expect(described_class.timed_out_builds.pluck(:id)).to contain_exactly(timed_out_build.id)
-      end
-    end
-
-    describe 'not_timed_out_builds', :freeze_time do
-      let!(:running_build) { create(:ci_running_build, build: build) }
-      let!(:timed_out_running_build) do
-        create(:ci_running_build,
-          build: timed_out_build,
-          created_at: timed_out_build.timeout.seconds.ago)
-      end
-
-      let(:build) { create(:ci_build, :running, timeout: 600) }
-      let(:timed_out_build) { create(:ci_build, :running, timeout: 300) }
-
-      it 'only fetches the timed out builds' do
-        expect(described_class.not_timed_out_builds.pluck(:id)).to contain_exactly(build.id)
-      end
-    end
-
     describe 'for_project_ids' do
       subject { described_class.for_project_ids([new_project.id]) }
 
@@ -210,7 +178,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       it { expect(query).to be_empty }
 
       context 'when job definition has secure report options' do
-        let!(:build) { create(:ci_build, pipeline: pipeline, options: { artifacts: { reports: { sast: "gl-sast-report.json" } } }) }
+        let!(:build) { create(:ci_build, pipeline: pipeline, options: { artifacts: { reports: ['sast'] } }) }
 
         it { expect(query).to contain_exactly(build) }
       end
@@ -2854,7 +2822,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
               allow(builder).to receive(:pipeline_variables_builder) { pipeline_variables_builder }
             end
 
-            stub_ci_job_definition(build, yaml_variables: [build_yaml_var.except(:masked)])
+            stub_ci_job_definition(build, yaml_variables: [build_yaml_var])
             allow(build).to receive(:persisted_variables) { [] }
             allow(build).to receive(:job_jwt_variables) { [job_jwt_var] }
             allow(build).to receive(:dependency_variables) { [job_dependency_var] }
@@ -4354,46 +4322,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
   end
 
-  describe "state transition: running => failed", :freeze_time do
-    let_it_be(:pipeline) { create(:ci_pipeline, :running) }
-    let(:timeout) { 1000 }
-    let(:build) { create(:ci_build, :running, pipeline: pipeline, timeout: timeout) }
-
-    context 'when failure reason is job_execution_timeout' do
-      it 'overwrites finished_at' do
-        build.drop!(:job_execution_timeout)
-        expect(build.reload.finished_at).to eq(build.started_at + timeout.seconds)
-      end
-    end
-
-    context 'when the failure reason is not job_execution_timeout' do
-      it 'does not overwrite finished_at' do
-        build.drop!(:script_failure)
-        expect(build.reload.finished_at).not_to eq(build.started_at + timeout.seconds)
-      end
-    end
-
-    context 'when FF enforce_job_configured_timeouts is disabled' do
-      before do
-        stub_feature_flags(enforce_job_configured_timeouts: false)
-      end
-
-      context 'when failure reason is job_execution_timeout' do
-        it 'does not overwrite finished_at' do
-          build.drop!(:job_execution_timeout)
-          expect(build.reload.finished_at).not_to eq(build.started_at + timeout.seconds)
-        end
-      end
-
-      context 'when the failure reason is not job_execution_timeout' do
-        it 'does not overwrite finished_at' do
-          build.drop!(:script_failure)
-          expect(build.reload.finished_at).not_to eq(build.started_at + timeout.seconds)
-        end
-      end
-    end
-  end
-
   describe '#has_valid_build_dependencies?' do
     shared_examples 'validation is active' do
       context 'when depended job has not been completed yet' do
@@ -4596,6 +4524,10 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   describe '#pages_generator?', feature_category: :pages do
     where(:name, :pages_config, :enabled, :result) do
+      'foo' | nil | false | false
+      'pages' | nil | false | false
+      'pages:preview' | nil | true | false
+      'pages' | nil | true | true
       'foo' | true | true | true
       'foo' | { expire_in: '1 day' } | true | true
       'foo' | false | true | false

@@ -189,18 +189,6 @@ GitLab documentation uses the following shortcodes:
 - [Maintained versions](#maintained-versions)
 - [Collapsible panels](#collapsible-panels)
 - [Guide](#guide)
-- [Feature tables](#feature-tables)
-  - Yes
-  - No
-
-If a page has shortcodes and HTML tags on adjacent lines, there must be a newline between them.
-For example, in the [deprecations page](../../../update/deprecations.md):
-
-```markdown
-</div>
-
-{{</* alert type="note" */>}}
-```
 
 ## Language
 
@@ -788,11 +776,11 @@ To create a guide, follow this example:
 ```markdown
 {{</* guide */>}}
 
-1. Guide item with text.
+1. Guide item with text
 
    An item with text only.
 
-1. Guide item with alert.
+1. Guide item with alert
 
    This is an item with an alert.
 
@@ -809,11 +797,11 @@ This code renders on the GitLab documentation site as:
 
 {{< guide >}}
 
-1. Guide item with text.
+1. Guide item with text
 
    An item with text only.
 
-1. Guide item with alert.
+1. Guide item with alert
 
    An item with an alert.
 
@@ -924,8 +912,8 @@ page), use these phrases:
 
 | Option | Markdown                                          | Displayed result |
 |--------|---------------------------------------------------|------------------|
-| No     | `{{</* no */>}}`          |  Hidden `span` for accessibility: `<span class="gl-sr-only">no</span>` |
-| Yes    | `{{</* yes */>}}` | {{< yes >}} |
+| No     | `{{</* icon name="dash-circle" */>}} No`          | {{< icon name="dash-circle" >}} No |
+| Yes    | `{{</* icon name="check-circle-filled" */>}} Yes` | {{< icon name="check-circle-filled" >}} Yes |
 
 Do not use these SVG icons in API documentation.
 Instead, follow the [API topic template](../restful_api_styleguide.md#api-topic-template).

@@ -1747,7 +1747,7 @@
   rules:
     - <<: *if-default-branch-schedule-nightly
 
-.frontend:rules:test-linters:
+.frontend:rules:jest-linters:
   rules:
     - <<: *if-merge-request-labels-run-all-jest
     - <<: *if-default-refs
