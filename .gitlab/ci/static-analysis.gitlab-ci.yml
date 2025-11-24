@@ -226,6 +226,18 @@ rails-next-dependency-check:
         echo "bundle exec rake bundler:gemfile:sync"
       fi
 
+validate-fast-spec-helper-usage:
+  stage: lint
+  needs:
+    - job: setup-test-env
+  extends:
+    - .rails-job-base
+    - .rails:rules:validate-fast-spec-helper-usage
+  variables:
+    SETUP_DB: "false"
+  script:
+    - bundle exec scripts/lint/validate_fast_spec_helper_usage.rb
+
 feature-flags-usage:
   extends:
     - .static-analysis-base

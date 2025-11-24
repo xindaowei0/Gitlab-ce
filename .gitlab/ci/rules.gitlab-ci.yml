@@ -2735,6 +2735,15 @@
     - <<: *if-merge-request
       changes: *ruby-dependency-patterns
 
+.rails:rules:validate-fast-spec-helper-usage:
+  rules:
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - <<: *if-merge-request
+      changes:
+        - "spec/**/*_spec.rb"
+        - "ee/spec/**/*_spec.rb"
+
 #########################
 # Static analysis rules #
 #########################
