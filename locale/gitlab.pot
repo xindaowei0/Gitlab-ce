@@ -2832,6 +2832,9 @@ msgstr ""
 msgid "AICatalog|Managed"
 msgstr ""
 
+msgid "AICatalog|Managed by a private project you don't have access to."
+msgstr ""
+
 msgid "AICatalog|Name is required."
 msgstr ""
 
@@ -2866,6 +2869,9 @@ msgid "AICatalog|Potential security threat"
 msgstr ""
 
 msgid "AICatalog|Private %{itemTypePlural} are best for:"
+msgstr ""
+
+msgid "AICatalog|Private project"
 msgstr ""
 
 msgid "AICatalog|Project is required."
@@ -33401,6 +33407,9 @@ msgstr ""
 msgid "Groups|An error occurred updating this group. Please try again."
 msgstr ""
 
+msgid "Groups|Are you sure you want to withdraw your access request for the %{fullName} group?"
+msgstr ""
+
 msgid "Groups|Avatar will be removed. Are you sure?"
 msgstr ""
 
@@ -53346,6 +53355,9 @@ msgstr ""
 msgid "Projects|An error occurred unarchiving the project. Please refresh the page to try again."
 msgstr ""
 
+msgid "Projects|Are you sure you want to withdraw your access request for the %{nameWithNamespace} project?"
+msgstr ""
+
 msgid "Projects|Copy project ID: %{id}"
 msgstr ""
 
@@ -55793,6 +55805,9 @@ msgid "Request a new one"
 msgstr ""
 
 msgid "Request a review"
+msgstr ""
+
+msgid "Request access"
 msgstr ""
 
 msgid "Request changes"
@@ -60184,6 +60199,9 @@ msgstr ""
 msgid "SecurityOrchestration|API request"
 msgstr ""
 
+msgid "SecurityOrchestration|Acceptable Risk"
+msgstr ""
+
 msgid "SecurityOrchestration|Access tokens (%{count})"
 msgstr ""
 
@@ -60469,6 +60487,9 @@ msgstr ""
 msgid "SecurityOrchestration|Direct"
 msgstr ""
 
+msgid "SecurityOrchestration|Dismissed"
+msgstr ""
+
 msgid "SecurityOrchestration|Don't show the alert anymore"
 msgstr ""
 
@@ -60581,6 +60602,9 @@ msgid "SecurityOrchestration|Failed to load projects"
 msgstr ""
 
 msgid "SecurityOrchestration|Fallback behavior in case of policy failure"
+msgstr ""
+
+msgid "SecurityOrchestration|False positive"
 msgstr ""
 
 msgid "SecurityOrchestration|Fetching"
@@ -60727,6 +60751,9 @@ msgstr ""
 msgid "SecurityOrchestration|Merge request pipeline"
 msgstr ""
 
+msgid "SecurityOrchestration|Mitigating Control"
+msgstr ""
+
 msgid "SecurityOrchestration|Never"
 msgstr ""
 
@@ -60785,6 +60812,9 @@ msgid "SecurityOrchestration|Non-existing DAST profiles have been detected in th
 msgstr ""
 
 msgid "SecurityOrchestration|Non-existing tags have been detected in the policy yaml. As a result, rule mode has been disabled. To enable rule mode, remove those non-existing tags from the policy yaml."
+msgstr ""
+
+msgid "SecurityOrchestration|Not Applicable"
 msgstr ""
 
 msgid "SecurityOrchestration|Not enabled"
@@ -61077,6 +61107,9 @@ msgstr ""
 msgid "SecurityOrchestration|Select days"
 msgstr ""
 
+msgid "SecurityOrchestration|Select dismiss reason"
+msgstr ""
+
 msgid "SecurityOrchestration|Select frameworks"
 msgstr ""
 
@@ -61212,6 +61245,9 @@ msgstr ""
 msgid "SecurityOrchestration|The schedule is snoozed until %{until}."
 msgstr ""
 
+msgid "SecurityOrchestration|Then automatically %{boldStart}dismiss%{boldEnd} these vulnerabilities with the %{reason} reason."
+msgstr ""
+
 msgid "SecurityOrchestration|Then automatically set the status of these vulnerabilities to %{type}."
 msgstr ""
 
@@ -61342,6 +61378,9 @@ msgid "SecurityOrchestration|Use the format %{schemaStart}path-to-package@packag
 msgstr ""
 
 msgid "SecurityOrchestration|Use this compliance and security policy group to create security policies. Do not create new projects in this group."
+msgstr ""
+
+msgid "SecurityOrchestration|Used in tests"
 msgstr ""
 
 msgid "SecurityOrchestration|Users and Groups (%{count})"
@@ -75642,6 +75681,9 @@ msgid "With requirements, you can set criteria to check your products against"
 msgstr ""
 
 msgid "Withdraw Access Request"
+msgstr ""
+
+msgid "Withdraw access request"
 msgstr ""
 
 msgid "Work Item type with id %{id} was not found"
