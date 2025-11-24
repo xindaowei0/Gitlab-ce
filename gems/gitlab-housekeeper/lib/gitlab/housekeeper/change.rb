@@ -16,7 +16,9 @@ module Gitlab
         :mr_web_url,
         :push_options,
         :non_housekeeper_changes,
-        :context
+        :context,
+        :open_empty_mr
+
       attr_reader :assignees,
         :reviewers
 
@@ -35,6 +37,14 @@ module Gitlab
 
       def reviewers=(reviewers)
         @reviewers = Array(reviewers)
+      end
+
+      def open_empty_mr=(open_empty_mr)
+        @open_empty_mr = open_empty_mr
+      end
+
+      def open_empty_mr?
+        @open_empty_mr
       end
 
       def abort!
@@ -78,7 +88,7 @@ module Gitlab
       end
 
       def valid?
-        @identifiers && @title && @description && @changed_files.present?
+        @identifiers && @title && @description && (@open_empty_mr || @changed_files.present?)
       end
 
       def truncated_title

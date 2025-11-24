@@ -184,6 +184,40 @@ RSpec.describe ::Gitlab::Housekeeper::Change do
       change.changed_files = []
       expect(change).not_to be_valid
     end
+
+    context 'when open_empty_mr is true' do
+      it 'is valid without changed_files' do
+        change = create_change
+        change.open_empty_mr = true
+        change.changed_files = []
+        expect(change).to be_valid
+      end
+
+      it 'is valid with changed_files' do
+        change = create_change
+        change.open_empty_mr = true
+        expect(change).to be_valid
+      end
+    end
+  end
+
+  describe '#open_empty_mr?' do
+    it 'returns false by default' do
+      change = described_class.new
+      expect(change.open_empty_mr?).to eq(false)
+    end
+
+    it 'returns true when set to true' do
+      change = described_class.new
+      change.open_empty_mr = true
+      expect(change.open_empty_mr?).to eq(true)
+    end
+
+    it 'returns false when set to false' do
+      change = described_class.new
+      change.open_empty_mr = false
+      expect(change.open_empty_mr?).to eq(false)
+    end
   end
 
   describe '#truncated_title' do

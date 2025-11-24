@@ -64,9 +64,11 @@ module Gitlab
 
               setup_merge_request(change, branch_name) unless @dry_run
 
-              git.in_branch(branch_name) do
-                Gitlab::Housekeeper::Substitutor.perform(change)
-                git.create_commit(change)
+              unless change.open_empty_mr?
+                git.in_branch(branch_name) do
+                  Gitlab::Housekeeper::Substitutor.perform(change)
+                  git.create_commit(change)
+                end
               end
 
               print_change_details(change, branch_name)
@@ -85,6 +87,11 @@ module Gitlab
       def allowed_change?(change, branch_name)
         unless @filter_identifiers.matches_filters?(change.identifiers)
           @logger.puts "Skipping change: #{change.identifiers} due to not matching filter."
+          return false
+        end
+
+        if !@dry_run && existing_merge_request?(branch_name)
+          @logger.puts "Skipping change: #{change.identifiers} as we have opened an MR for this branch #{branch_name}"
           return false
         end
 
@@ -199,6 +206,10 @@ module Gitlab
           target_branch: @target_branch,
           target_project_id: housekeeper_target_project_id
         )
+      end
+
+      def existing_merge_request?(branch_name)
+        get_existing_merge_request(branch_name).present?
       end
 
       def has_closed_merge_request?(branch_name)
