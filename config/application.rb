@@ -86,6 +86,7 @@ module Gitlab
     require_dependency Rails.root.join('lib/gitlab/middleware/rack_attack_headers')
     require_dependency Rails.root.join('lib/gitlab/middleware/secure_headers')
     require_dependency Rails.root.join('lib/gitlab/middleware/cors_static_assets')
+    require_dependency Rails.root.join('lib/gitlab/middleware/jira_connect_private_network_access')
     require_dependency Rails.root.join('lib/gitlab/runtime')
     require_dependency Rails.root.join('lib/gitlab/patch/database_config')
     require_dependency Rails.root.join('lib/gitlab/patch/redis_cache_store')
@@ -456,6 +457,11 @@ module Gitlab
 
     # Insert this early in the middleware stack to bypass ActionDispatch::HostAuthorization
     config.middleware.unshift ::Gitlab::Middleware::CorsStaticAssets
+
+    # Add Private Network Access header for Jira Connect endpoints (must be BEFORE Rack::Cors)
+    # This is necessary because Rack::Cors short-circuits OPTIONS requests and returns early,
+    # so middleware inserted after it won't run for preflight requests
+    config.middleware.insert_before Warden::Manager, ::Gitlab::Middleware::JiraConnectPrivateNetworkAccess
 
     # Allow access to GitLab API from other domains
     config.middleware.insert_before Warden::Manager, Rack::Cors do

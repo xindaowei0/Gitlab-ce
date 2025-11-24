@@ -72,6 +72,7 @@ RSpec.describe JiraConnect::SubscriptionsController, feature_category: :integrat
         expect(response.headers['Access-Control-Allow-Origin']).to eq 'https://gitlab.com'
         expect(response.headers['Access-Control-Allow-Methods']).to eq 'GET, OPTIONS'
         expect(response.headers['Access-Control-Allow-Credentials']).to be_nil
+        expect(response.headers['Access-Control-Allow-Private-Network']).to eq 'true'
       end
     end
   end
@@ -89,6 +90,7 @@ RSpec.describe JiraConnect::SubscriptionsController, feature_category: :integrat
       expect(response.headers['Access-Control-Allow-Origin']).to eq 'https://gitlab.com'
       expect(response.headers['Access-Control-Allow-Methods']).to eq 'GET, OPTIONS'
       expect(response.headers['Access-Control-Allow-Credentials']).to be_nil
+      expect(response.headers['Access-Control-Allow-Private-Network']).to eq 'true'
     end
   end
 
@@ -105,6 +107,7 @@ RSpec.describe JiraConnect::SubscriptionsController, feature_category: :integrat
       expect(response.headers['Access-Control-Allow-Origin']).to eq 'https://gitlab.com'
       expect(response.headers['Access-Control-Allow-Methods']).to eq 'DELETE, OPTIONS'
       expect(response.headers['Access-Control-Allow-Credentials']).to be_nil
+      expect(response.headers['Access-Control-Allow-Private-Network']).to eq 'true'
     end
   end
 
@@ -134,6 +137,7 @@ RSpec.describe JiraConnect::SubscriptionsController, feature_category: :integrat
       expect(response.headers['Access-Control-Allow-Origin']).to eq 'https://gitlab.com'
       expect(response.headers['Access-Control-Allow-Methods']).to eq 'DELETE, OPTIONS'
       expect(response.headers['Access-Control-Allow-Credentials']).to be_nil
+      expect(response.headers['Access-Control-Allow-Private-Network']).to eq 'true'
       expect(response).to have_gitlab_http_status(:ok)
     end
 
@@ -146,6 +150,7 @@ RSpec.describe JiraConnect::SubscriptionsController, feature_category: :integrat
         expect(response.headers['Access-Control-Allow-Origin']).to eq 'https://gitlab.com'
         expect(response.headers['Access-Control-Allow-Methods']).to eq 'DELETE, OPTIONS'
         expect(response.headers['Access-Control-Allow-Credentials']).to be_nil
+        expect(response.headers['Access-Control-Allow-Private-Network']).to eq 'true'
         expect(response.body).to eq "{\"error\":\"some error\"}"
         expect(response).to have_gitlab_http_status(:unprocessable_entity)
       end

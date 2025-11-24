@@ -24,6 +24,7 @@ RSpec.describe JiraConnect::OauthApplicationIdsController, feature_category: :in
       expect(response.headers['Access-Control-Allow-Origin']).to eq 'https://gitlab.com'
       expect(response.headers['Access-Control-Allow-Methods']).to eq 'GET, OPTIONS'
       expect(response.headers['Access-Control-Allow-Credentials']).to be_nil
+      expect(response.headers['Access-Control-Allow-Private-Network']).to eq 'true'
     end
 
     context 'application ID is empty' do
@@ -61,6 +62,7 @@ RSpec.describe JiraConnect::OauthApplicationIdsController, feature_category: :in
       expect(response.headers['Access-Control-Allow-Origin']).to eq 'https://gitlab.com'
       expect(response.headers['Access-Control-Allow-Methods']).to eq 'GET, OPTIONS'
       expect(response.headers['Access-Control-Allow-Credentials']).to be_nil
+      expect(response.headers['Access-Control-Allow-Private-Network']).to eq 'true'
     end
   end
 end
