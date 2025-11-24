@@ -198,11 +198,6 @@
     }
   }
 
-  // Siderail agents selector icon
-  .ai-nav-icon-agents .gl-new-dropdown-icon-only {
-    border-radius: 100% !important;
-  }
-
   // Position for search overlay when Performance bar is visible
   &.with-performance-bar #super-sidebar-search-modal {
     padding-top: $performance-bar-height;
@@ -250,6 +245,12 @@
     @apply gl-flex gl-gap-0 lg:gl-gap-3 gl-items-stretch gl-justify-start lg:gl-justify-center gl-flex-col lg:gl-flex-row lg:gl-pl-0 gl-pt-3 lg:gl-pb-3 gl-pr-3;
     min-height: 0;
     flex: 1;
+
+    // Temporarily solution to hide empty AI Chat divs
+    // empty:gl-hidden and :empty doesn't work because these empty divs have comment blocks
+    > div:not(:has(*)) {
+      @apply gl-hidden;
+    }
   }
 
   // Unset fixed positions
@@ -752,14 +753,6 @@
       border-color: var(--gl-color-alpha-dark-8);
     }
 
-    .super-sidebar-main-separator {
-      @apply gl-mx-3;
-    }
-
-    .super-sidebar-is-icon-only .super-sidebar-main-separator {
-      border-color: var(--gl-border-color-strong);
-    }
-
     .super-sidebar .super-sidebar-nav-item:not(.super-sidebar-nav-item-current) .badge {
       background-color: transparent;
     }
@@ -826,14 +819,6 @@
 
     .super-sidebar hr {
       border-color: var(--gl-color-alpha-light-16);
-    }
-
-    .super-sidebar-main-separator {
-      @apply gl-mx-3;
-    }
-
-    .super-sidebar-is-icon-only .super-sidebar-main-separator {
-      border-color: var(--gl-border-color-strong);
     }
 
     .super-sidebar .super-sidebar-nav-item:not(.super-sidebar-nav-item-current) .badge {

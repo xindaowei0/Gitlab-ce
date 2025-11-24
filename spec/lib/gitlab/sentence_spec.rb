@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::Sentence, feature_category: :shared do
   delegate :to_exclusive_sentence, to: :described_class

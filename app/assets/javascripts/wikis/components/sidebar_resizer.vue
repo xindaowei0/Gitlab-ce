@@ -19,37 +19,32 @@ export default {
   mounted() {
     window.addEventListener('resize', this.updateWidths);
     this.updateWidths();
-    this.getSidebar().classList.remove('gl-hidden');
+    this.$options.sidebar.classList.remove('gl-hidden');
   },
   beforeDestroy() {
     window.removeEventListener('resize', this.updateWidths);
   },
   methods: {
-    getSidebar() {
-      return document.querySelector('.sidebar-container');
-    },
-    updateSidebarWidth(width) {
-      const el = this.getSidebar();
-      el.style.width = width;
-    },
-    updateSidebarTransition(transition) {
-      const el = this.getSidebar();
-      el.style.transition = transition;
-    },
     removeTransitions() {
+      const { sidebar } = this.$options;
+
       this.prevTransitions = {
-        sidebar: this.getSidebar().style.transition,
+        sidebar: sidebar.style.transition,
       };
 
-      this.updateSidebarTransition('0s');
+      sidebar.style.transition = '0s';
     },
     restoreTransitions() {
-      this.updateSidebarTransition(this.prevTransitions.sidebar);
+      const { sidebar } = this.$options;
+
+      sidebar.style.transition = this.prevTransitions.sidebar;
     },
     updateWidths(width) {
       if (typeof width === 'number') this.sidebarWidth = width;
 
-      this.updateSidebarWidth(`${this.sidebarWidth}px`);
+      const { sidebar } = this.$options;
+
+      sidebar.style.width = `${this.sidebarWidth}px`;
 
       this.resizeEnabled = true;
     },
@@ -58,6 +53,7 @@ export default {
       this.updateWidths();
     },
   },
+  sidebar: document.querySelector('.sidebar-container'),
 };
 </script>
 <template>

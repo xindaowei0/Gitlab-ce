@@ -193,15 +193,6 @@ GitLab documentation uses the following shortcodes:
   - Yes
   - No
 
-If a page has shortcodes and HTML tags on adjacent lines, there must be a newline between them.
-For example, in the [deprecations page](../../../update/deprecations.md):
-
-```markdown
-</div>
-
-{{</* alert type="note" */>}}
-```
-
 ## Language
 
 GitLab documentation should be clear and easy to understand.
@@ -788,11 +779,11 @@ To create a guide, follow this example:
 ```markdown
 {{</* guide */>}}
 
-1. Guide item with text.
+1. Guide item with text
 
    An item with text only.
 
-1. Guide item with alert.
+1. Guide item with alert
 
    This is an item with an alert.
 
@@ -809,11 +800,11 @@ This code renders on the GitLab documentation site as:
 
 {{< guide >}}
 
-1. Guide item with text.
+1. Guide item with text
 
    An item with text only.
 
-1. Guide item with alert.
+1. Guide item with alert
 
    An item with an alert.
 
