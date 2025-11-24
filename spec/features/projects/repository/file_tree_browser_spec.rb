@@ -85,25 +85,31 @@ RSpec.describe 'Repository file tree browser', :js, feature_category: :source_co
     end
   end
 
-  describe 'global search integration' do
-    it 'opens global search modal when search button is clicked' do
+  describe 'filtering' do
+    it 'filters files by name' do
       within('.file-tree-browser') do
-        click_button 'Search files (*.vue, *.rb...)'
+        fill_in 'Filter input', with: 'README'
+
+        expect(page).to have_file('README.md')
+        expect(page).not_to have_file('files')
       end
+    end
 
-      expect(page.find('#super-sidebar-search-modal')).to be_visible
+    it 'shows no results message when nothing matches' do
+      within('.file-tree-browser') do
+        fill_in 'Filter input', with: 'nonexistent'
 
-      within('#super-sidebar-search-modal') do
-        expect(find('#search').value).to eq('~')
+        expect(page).to have_content('No files found')
       end
     end
   end
 
   describe 'keyboard shortcuts' do
-    it 'opens global search with f key' do
+    it 'focuses filter with f key' do
+      # This key is registered as a shortcut for focusing the filter bar
       send_keys('f')
 
-      expect(page.find('#super-sidebar-search-modal')).to be_visible
+      expect(page).to have_css('input[aria-label="Filter input"]:focus')
     end
 
     it 'toggles visibility with Shift+f' do

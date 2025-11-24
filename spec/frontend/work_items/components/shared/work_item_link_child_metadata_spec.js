@@ -67,7 +67,7 @@ describe('WorkItemLinkChildMetadata', () => {
               workItemType: {
                 id: 'gid://gitlab/WorkItems::Type/8',
                 name: 'Epic',
-                iconName: 'work-item-epic',
+                iconName: 'issue-type-epic',
                 __typename: 'WorkItemType',
               },
               __typename: 'WorkItemTypeCountsByState',
