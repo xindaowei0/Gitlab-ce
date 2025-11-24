@@ -63,7 +63,6 @@ export default {
   methods: {
     copyToClipboard(text, message) {
       if (this.isModal) {
-        // eslint-disable-next-line no-restricted-properties
         navigator.clipboard.writeText(text);
       }
       toast(message);
@@ -98,7 +97,7 @@ export default {
       <gl-link
         v-tooltip-on-truncate
         :href="branchComparePath"
-        class="gl-max-w-17/20 gl-truncate gl-font-semibold gl-text-default hover:gl-text-default hover:gl-underline"
+        class="gl-max-w-17/20 gl-truncate gl-font-semibold gl-text-primary hover:gl-text-primary hover:gl-underline"
       >
         {{ branchName }}
       </gl-link>

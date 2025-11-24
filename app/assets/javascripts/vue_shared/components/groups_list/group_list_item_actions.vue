@@ -1,16 +1,13 @@
 <script>
 import { GlLoadingIcon } from '@gitlab/ui';
 import uniqueId from 'lodash/uniqueId';
-import { s__, __, sprintf } from '~/locale';
-import { copyToClipboard } from '~/lib/utils/copy_to_clipboard';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import { __ } from '~/locale';
 import { createAlert } from '~/alert';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import GroupListItemLeaveModal from '~/vue_shared/components/groups_list/group_list_item_leave_modal.vue';
 import GroupListItemDeleteModal from '~/vue_shared/components/groups_list/group_list_item_delete_modal.vue';
 import GroupListItemPreventDeleteModal from '~/vue_shared/components/groups_list/group_list_item_prevent_delete_modal.vue';
 import {
-  ACTION_COPY_ID,
   ACTION_ARCHIVE,
   ACTION_DELETE,
   ACTION_DELETE_IMMEDIATELY,
@@ -18,8 +15,6 @@ import {
   ACTION_LEAVE,
   ACTION_RESTORE,
   ACTION_UNARCHIVE,
-  ACTION_REQUEST_ACCESS,
-  ACTION_WITHDRAW_ACCESS_REQUEST,
 } from '~/vue_shared/components/list_actions/constants';
 import { archiveGroup, restoreGroup, unarchiveGroup } from '~/api/groups_api';
 import { InternalEvents } from '~/tracking';
@@ -64,11 +59,7 @@ export default {
       return this.group.availableActions ?? [];
     },
     actions() {
-      const baseActions = {
-        [ACTION_COPY_ID]: {
-          text: sprintf(s__('Groups|Copy group ID: %{id}'), { id: this.group.id }),
-          action: this.onCopyId,
-        },
+      return {
         [ACTION_EDIT]: {
           href: this.group.editPath,
         },
@@ -106,40 +97,9 @@ export default {
           action: this.onActionDelete,
         },
         [ACTION_LEAVE]: {
-          text: __('Leave group'),
           action: this.onActionLeave,
         },
       };
-
-      if (this.group.requestAccessPath) {
-        baseActions[ACTION_REQUEST_ACCESS] = {
-          href: this.group.requestAccessPath,
-          extraAttrs: {
-            'data-method': 'post',
-            'data-testid': 'request-access-link',
-            rel: 'nofollow',
-          },
-        };
-      }
-
-      if (this.group.withdrawAccessRequestPath) {
-        baseActions[ACTION_WITHDRAW_ACCESS_REQUEST] = {
-          href: this.group.withdrawAccessRequestPath,
-          extraAttrs: {
-            'data-method': 'delete',
-            'data-testid': 'withdraw-access-link',
-            'data-confirm': sprintf(
-              s__(
-                'Groups|Are you sure you want to withdraw your access request for the %{fullName} group?',
-              ),
-              { fullName: this.group.fullName },
-            ),
-            rel: 'nofollow',
-          },
-        };
-      }
-
-      return baseActions;
     },
     hasActionDelete() {
       return (
@@ -189,16 +149,6 @@ export default {
         createAlert({ message: errorMessage, error, captureError: true });
       } finally {
         this.actionsLoading = false;
-      }
-    },
-    async onCopyId() {
-      this.trackEvent('click_copy_id_in_group_quick_actions');
-
-      try {
-        await copyToClipboard(this.group.id);
-        this.$toast.show(s__('Groups|Group ID copied to clipboard.'));
-      } catch (error) {
-        Sentry.captureException(error);
       }
     },
     onActionDelete() {

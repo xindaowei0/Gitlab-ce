@@ -31,7 +31,10 @@ module Ci
     belongs_to :project
 
     validates :project, presence: true
-    validate :validate_config_json_schema
+
+    # rubocop:disable Database/JsonbSizeLimit -- no updates
+    validates :config, json_schema: { filename: 'ci_job_definitions_config' }
+    # rubocop:enable Database/JsonbSizeLimit
 
     attribute :config, ::Gitlab::Database::Type::SymbolizedJsonb.new
 
@@ -39,17 +42,18 @@ module Ci
     scope :for_checksum, ->(checksum) { where(checksum: checksum) }
     scope :with_interruptible_true, -> { where(interruptible: true) }
 
-    ignore_column :updated_at, remove_after: '2025-12-22', remove_with: '18.8'
-
     def self.fabricate(config:, project_id:, partition_id:)
       sanitized_config, checksum = sanitize_and_checksum(config)
+
+      current_time = Time.current
 
       attrs = {
         project_id: project_id,
         partition_id: partition_id,
         config: sanitized_config,
         checksum: checksum,
-        created_at: Time.current
+        created_at: current_time,
+        updated_at: current_time
       }
 
       NORMALIZED_DATA_COLUMNS.each do |col|
@@ -71,30 +75,6 @@ module Ci
 
     def readonly?
       persisted?
-    end
-
-    def validate_config_json_schema
-      return if config.blank?
-      return if Feature.disabled?(:ci_job_definition_config_schema_validation, project)
-
-      validator = JsonSchemaValidator.new({
-        filename: 'ci_job_definition_config',
-        attributes: [:config],
-        detail_errors: true
-      })
-
-      validator.validate(self)
-      return if errors[:config].empty?
-
-      Gitlab::AppJsonLogger.warn(
-        class: self.class.name,
-        message: 'Invalid config schema detected',
-        job_definition_checksum: checksum,
-        project_id: project_id,
-        schema_errors: errors[:config]
-      )
-
-      errors.delete(:config) if Rails.env.production?
     end
   end
 end

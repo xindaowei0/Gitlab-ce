@@ -72,35 +72,6 @@ module EmailsHelper
     pluralize(valid_length, unit)
   end
 
-  def confirmation_link_for(resource, token)
-    if Feature.disabled?(:devise_email_organization_routes, :instance)
-      return confirmation_url(resource, confirmation_token: token)
-    end
-
-    case resource
-    when Email
-      organization_email_confirmation_url(resource.organization, confirmation_token: token)
-    when User
-      organization_user_confirmation_url(resource.organization, confirmation_token: token)
-    else
-      raise ArgumentError, "Resource not confirmable: #{resource}"
-    end
-  end
-
-  def edit_password_link_for(resource, token)
-    if Feature.disabled?(:devise_email_organization_routes, :instance)
-      return edit_password_url(resource, reset_password_token: token)
-    end
-
-    edit_organization_user_password_url(resource.organization, reset_password_token: token)
-  end
-
-  def unlock_link_for(resource, token)
-    return unlock_url(resource, unlock_token: token) if Feature.disabled?(:devise_email_organization_routes, :instance)
-
-    organization_user_unlock_url(resource.organization, unlock_token: token)
-  end
-
   def header_logo
     if current_appearance&.header_logo? && !current_appearance.header_logo.filename.ends_with?('.svg')
       image_tag(
@@ -255,18 +226,6 @@ module EmailsHelper
 
   def two_factor_authentication_disabled_text
     _('Two-factor authentication has been disabled for your GitLab account.')
-  end
-
-  def manage_passkeys(format: nil)
-    case format
-    when :html
-      url = generate_link('', profile_two_factor_auth_url)
-      safe_format(_('%{link_start}Visit your account settings%{link_end} to manage your passkeys and other ' \
-        'authentication methods.'), tag_pair(url, :link_start, :link_end))
-    else
-      format(_('To manage your passkeys and other authentication methods, visit %{two_factor_link}'),
-        two_factor_link: profile_two_factor_auth_url)
-    end
   end
 
   def re_enable_two_factor_authentication_text(format: nil)

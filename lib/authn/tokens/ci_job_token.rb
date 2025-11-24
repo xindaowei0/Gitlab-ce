@@ -4,8 +4,7 @@ module Authn
   module Tokens
     class CiJobToken
       def self.prefix?(plaintext)
-        prefixes = [::Ci::JobToken::Jwt.token_prefix, ::Ci::Build::TOKEN_PREFIX].uniq
-        plaintext.start_with?(*prefixes)
+        plaintext.start_with?(::Ci::Build::TOKEN_PREFIX)
       end
 
       attr_reader :revocable, :source

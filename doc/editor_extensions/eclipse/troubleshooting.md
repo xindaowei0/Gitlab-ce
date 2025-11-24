@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Connect and use GitLab Duo in Eclipse.
@@ -114,8 +114,8 @@ setting only if you are absolutely certain the proxy causes the problem.
 
 Prerequisites:
 
-- You verified the certificate chain in your system browser or your machine's administrator
-  confirmed that this error is safe to ignore.
+- You have verified the certificate chain is valid, using your system browser,
+  or you have confirmed with your machine's administrator that this error is safe to ignore.
 
 To do this:
 

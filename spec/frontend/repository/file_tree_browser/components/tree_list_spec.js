@@ -1,12 +1,10 @@
 import Vue, { nextTick } from 'vue';
-import { GlTooltip } from '@gitlab/ui';
+import { GlFormInput, GlIcon, GlTooltip } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import { cloneDeep } from 'lodash';
 import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
 import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import { useMockIntersectionObserver } from 'helpers/mock_dom_observer';
 import TreeList from '~/repository/file_tree_browser/components/tree_list.vue';
 import FileRow from '~/vue_shared/components/file_row.vue';
 import { FOCUS_FILE_TREE_BROWSER_FILTER_BAR, keysFor } from '~/behaviors/shortcuts/keybindings';
@@ -15,7 +13,6 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import paginatedTreeQuery from 'shared_queries/repository/paginated_tree.query.graphql';
 import { Mousetrap } from '~/lib/mousetrap';
-import { waitForElement } from '~/lib/utils/dom_utils';
 import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/file_tree_browser_toggle.vue';
 import { mockResponse } from '../mock_data';
 
@@ -23,25 +20,14 @@ Vue.use(VueApollo);
 Vue.use(PiniaVuePlugin);
 
 jest.mock('~/repository/utils/ref_type', () => ({ getRefType: jest.fn(() => 'MOCK_REF_TYPE') }));
-jest.mock('~/lib/utils/url_utility', () => ({
-  joinPaths: jest.fn((...args) => args.join('/').replace(/\/+/g, '/')),
-}));
+jest.mock('~/lib/utils/url_utility', () => ({ joinPaths: jest.fn((...args) => args.join('/')) }));
 jest.mock('~/behaviors/shortcuts/shortcuts_toggle');
-jest.mock('~/lib/utils/dom_utils');
 
 describe('Tree List', () => {
   let wrapper;
   let apolloProvider;
   let pinia;
   let getQueryHandlerSuccess;
-
-  const { trigger: triggerIntersection } = useMockIntersectionObserver();
-  const triggerIntersectionForAll = () => {
-    const listItems = wrapper.element.querySelectorAll('[data-item-id]');
-    listItems.forEach((item) => {
-      triggerIntersection(item, { entry: { isIntersecting: true } });
-    });
-  };
 
   const createComponent = async (apiResponse = mockResponse) => {
     getQueryHandlerSuccess = jest.fn().mockResolvedValue(apiResponse);
@@ -52,28 +38,21 @@ describe('Tree List', () => {
       apolloProvider,
       pinia,
       propsData: { projectPath: 'group/project', currentRef: 'main', refType: 'branch' },
-      mocks: {
-        $router: { push: jest.fn() },
-        $route: { params: {}, $apollo: { query: jest.fn() } },
-      },
+      mocks: { $route: { params: {}, $apollo: { query: jest.fn() } } },
     });
 
     await waitForPromises();
-    triggerIntersectionForAll();
   };
 
-  beforeEach(() => {
-    pinia = createTestingPinia();
-    return createComponent();
-  });
+  beforeEach(() => createComponent());
 
   const findFileTreeToggle = () => wrapper.findComponent(FileTreeBrowserToggle);
-  const findTree = () => wrapper.find('[role="tree"]');
+
   const findHeader = () => wrapper.find('h3');
-  const findTreeItems = () => wrapper.findAll('[role="treeitem"]');
   const findFileRows = () => wrapper.findAllComponents(FileRow);
-  const findFileRowPlaceholders = () => wrapper.findAll('[data-placeholder-item]');
-  const findSearchButton = () => wrapper.findByTestId('search-trigger');
+  const findFilterInput = () => wrapper.findComponent(GlFormInput);
+  const findFilterIcon = () => wrapper.findComponent(GlIcon);
+  const findNoFilesMessage = () => wrapper.findByText('No files found');
   const findTooltip = () => wrapper.findComponent(GlTooltip);
 
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
@@ -106,10 +85,10 @@ describe('Tree List', () => {
         level: 0,
         name: 'dir_2',
         path: '/dir_1/dir_2',
-        routerPath: '/-/tree/main/dir_1/dir_2',
+        routerPath: '/-/tree/main//dir_1/dir_2',
         type: 'tree',
       },
-      fileUrl: '/-/tree/main/dir_1/dir_2',
+      fileUrl: '/-/tree/main//dir_1/dir_2',
       level: 0,
     });
 
@@ -122,63 +101,29 @@ describe('Tree List', () => {
         mode: '100644',
         name: 'file.txt',
         path: '/dir_1/file.txt',
-        routerPath: '/-/blob/main/dir_1/file.txt',
+        routerPath: '/-/blob/main//dir_1/file.txt',
       },
-      fileUrl: '/-/blob/main/dir_1/file.txt',
+      fileUrl: '/-/blob/main//dir_1/file.txt',
       level: 0,
     });
   });
 
-  it('fetches directory contents when tree row is clicked', async () => {
-    const subdirResponse = cloneDeep(mockResponse);
-    subdirResponse.data.project.repository.paginatedTree.nodes[0].trees.nodes = [];
-    subdirResponse.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [];
-    getQueryHandlerSuccess.mockResolvedValueOnce(subdirResponse);
-
-    findFileRows().at(0).vm.$emit('clickTree');
-    await waitForPromises();
-
-    expect(getQueryHandlerSuccess).toHaveBeenLastCalledWith(
-      expect.objectContaining({ path: 'dir_1/dir_2' }),
-    );
+  it('calls toggleDirectory with correct path when clickTree is emitted from FileRow', () => {
+    const toggleDirectory = jest.spyOn(wrapper.vm, 'toggleDirectory').mockImplementation(() => {});
+    const path = '/dir_1/dir_2';
+    findFileRows().at(0).vm.$emit('clickTree', path);
+    expect(toggleDirectory).toHaveBeenCalledWith(path);
   });
-
-  it.each`
-    toggleClose  | expectedOpened | description
-    ${true}      | ${false}       | ${'collapses'}
-    ${false}     | ${true}        | ${'stays expanded'}
-    ${undefined} | ${false}       | ${'collapses (default behavior)'}
-  `(
-    '$description when clicked with toggleClose: $toggleClose',
-    async ({ toggleClose, expectedOpened }) => {
-      await createComponent();
-      const subdirResponse = cloneDeep(mockResponse);
-      subdirResponse.data.project.repository.paginatedTree.nodes[0].trees.nodes = [];
-      subdirResponse.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [];
-      getQueryHandlerSuccess.mockResolvedValueOnce(subdirResponse);
-
-      findFileRows().at(0).vm.$emit('clickTree');
-      await waitForPromises();
-
-      expect(findFileRows().at(0).props('file').opened).toBe(true);
-
-      const options = toggleClose === undefined ? undefined : { toggleClose };
-      findFileRows().at(0).vm.$emit('clickTree', options);
-      await nextTick();
-
-      expect(findFileRows().at(0).props('file').opened).toBe(expectedOpened);
-    },
-  );
 
   it('sets aria-setsize and aria-posinset relative to siblings at same level', async () => {
     await createComponent();
-    const treeItems = findTreeItems();
+    const fileRows = findFileRows();
 
-    expect(treeItems.at(0).attributes('aria-setsize')).toBe('2');
-    expect(treeItems.at(0).attributes('aria-posinset')).toBe('1');
+    expect(fileRows.at(0).attributes('aria-setsize')).toBe('2');
+    expect(fileRows.at(0).attributes('aria-posinset')).toBe('1');
 
-    expect(treeItems.at(1).attributes('aria-setsize')).toBe('2');
-    expect(treeItems.at(1).attributes('aria-posinset')).toBe('2');
+    expect(fileRows.at(1).attributes('aria-setsize')).toBe('2');
+    expect(fileRows.at(1).attributes('aria-posinset')).toBe('2');
   });
 
   describe('pagination', () => {
@@ -192,28 +137,8 @@ describe('Tree List', () => {
       expect(findFileRows().at(2).props('file')).toMatchObject({ isShowMore: true });
     });
 
-    it('fetches the next page', async () => {
-      const secondPageResponse = cloneDeep(mockResponse);
-      secondPageResponse.data.project.repository.paginatedTree.nodes[0].trees.nodes = [];
-      secondPageResponse.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [];
-      getQueryHandlerSuccess.mockResolvedValueOnce(secondPageResponse);
-
-      const mockFocus = jest.fn();
-      const mockEvent = {
-        target: {
-          closest: jest.fn(() => ({
-            previousElementSibling: {
-              nextElementSibling: {
-                focus: mockFocus,
-              },
-            },
-          })),
-        },
-      };
-
-      findFileRows().at(2).vm.$emit('showMore', mockEvent);
-
-      await waitForPromises();
+    it('fetches the next page', () => {
+      findFileRows().at(2).vm.$emit('showMore');
 
       expect(getQueryHandlerSuccess).toHaveBeenCalledWith({
         projectPath: 'group/project',
@@ -223,109 +148,95 @@ describe('Tree List', () => {
         nextPageCursor: 'cursor123',
         pageSize: 100,
       });
+    });
 
-      expect(mockFocus).toHaveBeenCalled();
+    it('can filter with Show more button in the list', async () => {
+      const filterQuery = '/dir_1/dir_2';
+      expect(findFileRows()).toHaveLength(3); // Contains all items before filtering
+
+      findFilterInput().vm.$emit('input', filterQuery);
+      await nextTick();
+
+      expect(findFileRows()).toHaveLength(1); // Contains only one item after filtering
+      expect(findFileRows().at(0).props('file')).toMatchObject({ path: filterQuery });
     });
   });
 
-  describe('search button', () => {
-    it('renders search button with correct props', () => {
-      const button = findSearchButton();
-
-      expect(button.props('icon')).toBe('search');
-      expect(button.attributes('aria-label')).toBe('Search files (*.vue, *.rb...)');
-      expect(button.text()).toBe('Search files (*.vue, *.rb...)');
+  describe('filtering', () => {
+    it('renders filter input with icon', () => {
+      expect(findFilterInput().exists()).toBe(true);
+      expect(findFilterIcon().exists()).toBe(true);
+      expect(findFilterIcon().props('name')).toBe('filter');
+      expect(findFilterIcon().props('variant')).toBe('subtle');
+      expect(findFilterInput().attributes('type')).toBe('search');
     });
 
-    it('dispatches global search event when search button is clicked', async () => {
-      const dispatchEventSpy = jest.spyOn(document, 'dispatchEvent');
-      const mockSearchInput = document.createElement('input');
-      mockSearchInput.id = 'search';
-      waitForElement.mockResolvedValue(mockSearchInput);
+    const filterTestCases = [
+      { filter: 'file.txt', expectedNames: ['file.txt'] },
+      { filter: '*.txt', expectedNames: ['file.txt'] },
+      { filter: 'dir_2', expectedNames: ['dir_2'] },
+      { filter: '*.nonexistent', expectedNames: [] },
+    ];
 
-      findSearchButton().vm.$emit('click');
-      await nextTick();
+    it.each(filterTestCases)('filters correctly with "$filter"', ({ filter, expectedNames }) => {
+      findFilterInput().vm.$emit('input', filter);
+      const fileNames = findFileRows().wrappers.map((row) => row.props('file').name);
 
-      expect(dispatchEventSpy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          type: 'globalSearch:open',
-        }),
-      );
-    });
-
-    it('sets search input value to "~" after opening global search', async () => {
-      const mockSearchInput = document.createElement('input');
-      mockSearchInput.id = 'search';
-      waitForElement.mockResolvedValue(mockSearchInput);
-
-      findSearchButton().vm.$emit('click');
-      await waitForPromises();
-
-      expect(mockSearchInput.value).toBe('~');
-    });
-
-    it('dispatches input event on search input after setting value', async () => {
-      const mockSearchInput = document.createElement('input');
-      mockSearchInput.id = 'search';
-      const dispatchEventSpy = jest.spyOn(mockSearchInput, 'dispatchEvent');
-      waitForElement.mockResolvedValue(mockSearchInput);
-
-      findSearchButton().vm.$emit('click');
-      await waitForPromises();
-
-      expect(dispatchEventSpy).toHaveBeenCalledWith(expect.any(Event));
-      expect(dispatchEventSpy.mock.calls[0][0].type).toBe('input');
-    });
-
-    it('triggers a tracking event when search button is clicked', async () => {
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-      findSearchButton().vm.$emit('click');
-      await nextTick();
-
-      expect(trackEventSpy).toHaveBeenCalledWith(
-        'focus_file_tree_browser_filter_bar_on_repository_page',
-        { label: 'click' },
-        undefined,
-      );
+      expect(fileNames).toEqual(expect.arrayContaining(expectedNames));
     });
   });
 
-  describe('handles search button focus correctly when shortcuts are enabled', () => {
+  describe('empty state', () => {
+    it('shows no files message when filtered list is empty', async () => {
+      findFilterInput().vm.$emit('input', '*.nonexistent');
+      await waitForPromises();
+      expect(findNoFilesMessage().exists()).toBe(true);
+    });
+  });
+
+  it('triggers a tracking event when filter bar is click', async () => {
+    const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
+
+    createComponent();
+    findFilterInput().vm.$emit('click', '*.nonexistent');
+
+    await nextTick();
+
+    expect(trackEventSpy).toHaveBeenCalledWith(
+      'focus_file_tree_browser_filter_bar_on_repository_page',
+      { label: 'click' },
+      undefined,
+    );
+  });
+
+  describe('handles filter bar focus correctly when shortcuts are enabled', () => {
     beforeEach(() => {
       shouldDisableShortcuts.mockReturnValue(false);
       createComponent();
     });
 
-    it('opens global search when shortcut is triggered', async () => {
-      const dispatchEventSpy = jest.spyOn(document, 'dispatchEvent');
-      const mockSearchInput = document.createElement('input');
-      mockSearchInput.id = 'search';
-      waitForElement.mockResolvedValue(mockSearchInput);
+    it('focuses filter input when triggerFocusFilterBar is called', async () => {
+      const mockFocus = jest.fn();
+      findFilterInput().vm.focus = mockFocus;
 
       const mousetrapInstance = wrapper.vm.mousetrap;
       mousetrapInstance.trigger('f');
 
-      await waitForPromises();
+      await nextTick();
 
-      expect(dispatchEventSpy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          type: 'globalSearch:open',
-        }),
-      );
-      expect(mockSearchInput.value).toBe('~');
+      expect(mockFocus).toHaveBeenCalled();
     });
 
     it('triggers a tracking event when shortcut is used', async () => {
       const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-      const mockSearchInput = document.createElement('input');
-      mockSearchInput.id = 'search';
-      waitForElement.mockResolvedValue(mockSearchInput);
+
+      const mockFocus = jest.fn();
+      findFilterInput().vm.focus = mockFocus;
 
       const mousetrapInstance = wrapper.vm.mousetrap;
       mousetrapInstance.trigger('f');
 
-      await waitForPromises();
+      await nextTick();
 
       expect(trackEventSpy).toHaveBeenCalledWith(
         'focus_file_tree_browser_filter_bar_on_repository_page',
@@ -352,30 +263,24 @@ describe('Tree List', () => {
       wrapper.destroy();
       expect(unbindSpy).toHaveBeenCalledWith(keysFor(FOCUS_FILE_TREE_BROWSER_FILTER_BAR));
     });
-
-    it('sets correct aria-keyshortcuts attribute on search button', () => {
-      const button = findSearchButton();
-      expect(button.attributes('aria-keyshortcuts')).toBe(
-        keysFor(FOCUS_FILE_TREE_BROWSER_FILTER_BAR)[0],
-      );
-    });
   });
 
-  describe('handles search button focus correctly when shortcuts are disabled', () => {
+  describe('handles filter bar focus correctly when shortcuts are disabled', () => {
     beforeEach(() => {
       shouldDisableShortcuts.mockReturnValue(true);
       createComponent();
     });
 
-    it('does not open global search when shortcuts are disabled', async () => {
-      const dispatchEventSpy = jest.spyOn(document, 'dispatchEvent');
+    it('does not focus when shortcuts are disabled', async () => {
+      const mockFocus = jest.fn();
+      findFilterInput().vm.focus = mockFocus;
 
       const mousetrapInstance = wrapper.vm.mousetrap;
       mousetrapInstance.trigger('f');
 
       await nextTick();
 
-      expect(dispatchEventSpy).not.toHaveBeenCalled();
+      expect(mockFocus).not.toHaveBeenCalled();
     });
 
     it('does not display tooltip', () => {
@@ -391,17 +296,14 @@ describe('Tree List', () => {
         wrapper.vm.triggerFocusFilterBar,
       );
     });
-
-    it('does not set aria-keyshortcuts attribute on search button', () => {
-      const button = findSearchButton();
-      expect(button.attributes('aria-keyshortcuts')).toBeUndefined();
-    });
   });
 
   describe('deep path navigation with pagination', () => {
     it('paginates to find directories not on first page', async () => {
       const page1 = cloneDeep(mockResponse);
-      page1.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [];
+      page1.data.project.repository.paginatedTree.nodes[0].trees.nodes = [
+        { id: 'gid://dir_1', name: 'dir_1', path: 'dir_1', webPath: 'dir_1' },
+      ];
       page1.data.project.repository.paginatedTree.pageInfo = {
         __typename: 'PageInfo',
         hasNextPage: true,
@@ -451,9 +353,9 @@ describe('Tree List', () => {
           startCursor: null,
           endCursor: `cursor_${i}`,
         };
-
-        page.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [];
-        page.data.project.repository.paginatedTree.nodes[0].trees.nodes = [];
+        page.data.project.repository.paginatedTree.nodes[0].trees.nodes = [
+          { id: `gid://dir_${i}`, name: `dir_${i}`, path: `dir_${i}`, webPath: `dir_${i}` },
+        ];
         getQueryHandlerSuccess.mockResolvedValueOnce(page);
       }
 
@@ -478,150 +380,6 @@ describe('Tree List', () => {
 
       await waitForPromises();
       expect(getQueryHandlerSuccess).toHaveBeenCalledTimes(2); // root + dir_0
-    });
-  });
-
-  describe('keyboard navigation', () => {
-    it.each([
-      ['ArrowDown', 1],
-      ['ArrowUp', 0],
-    ])('moves focus with %s key', async (key, expectedIndex) => {
-      await createComponent();
-      await nextTick();
-
-      const items = findTreeItems();
-      findTree().trigger('keydown', { key });
-      await nextTick();
-
-      expect(items.at(expectedIndex).attributes('tabindex')).toBe('0');
-    });
-
-    it.each(['Enter', ' '])('expands directory with %s key', async (key) => {
-      await createComponent();
-
-      const subdirResponse = cloneDeep(mockResponse);
-      subdirResponse.data.project.repository.paginatedTree.nodes[0].trees.nodes = [];
-      subdirResponse.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [];
-      getQueryHandlerSuccess.mockResolvedValueOnce(subdirResponse);
-
-      findTree().trigger('keydown', { key }); // Trigger keyboard
-      await waitForPromises();
-
-      expect(getQueryHandlerSuccess).toHaveBeenLastCalledWith(
-        expect.objectContaining({ path: 'dir_1/dir_2' }),
-      );
-    });
-
-    it.each(['Enter', ' '])('triggers show more with %s key', async (key) => {
-      const paginatedResponse = cloneDeep(mockResponse);
-      paginatedResponse.data.project.repository.paginatedTree.pageInfo.hasNextPage = true;
-      await createComponent(paginatedResponse);
-
-      const secondPageResponse = cloneDeep(mockResponse);
-      secondPageResponse.data.project.repository.paginatedTree.nodes[0].trees.nodes = [];
-      secondPageResponse.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [];
-      getQueryHandlerSuccess.mockResolvedValueOnce(secondPageResponse);
-
-      findTree().trigger('keydown', { key: 'ArrowDown' });
-      findTree().trigger('keydown', { key: 'ArrowDown' });
-      await nextTick();
-
-      findTree().trigger('keydown', { key, preventDefault: jest.fn() });
-      await waitForPromises();
-
-      expect(getQueryHandlerSuccess).toHaveBeenLastCalledWith(
-        expect.objectContaining({ nextPageCursor: 'cursor123' }),
-      );
-    });
-
-    it.each(['Enter', ' '])('navigates to file with %s key', async (key) => {
-      await createComponent();
-      await nextTick();
-
-      findTree().trigger('keydown', { key: 'ArrowDown' });
-      await nextTick();
-
-      findTree().trigger('keydown', { key });
-      await nextTick();
-
-      expect(wrapper.vm.$router.push).toHaveBeenCalledWith('/-/blob/main/dir_1/file.txt');
-    });
-
-    it('does not move focus beyond list boundaries', async () => {
-      await createComponent();
-      await nextTick();
-
-      const items = findTreeItems();
-
-      findTree().trigger('keydown', { key: 'ArrowUp' });
-      await nextTick();
-      expect(items.at(0).attributes('tabindex')).toBe('0');
-
-      findTree().trigger('keydown', { key: 'ArrowDown' });
-      await nextTick();
-      findTree().trigger('keydown', { key: 'ArrowDown' });
-      await nextTick();
-
-      expect(items.at(1).attributes('tabindex')).toBe('0');
-    });
-  });
-
-  describe('Tree toggle', () => {
-    it('passes show-tree-toggle="true" prop to all FileRow components', () => {
-      findFileRows().wrappers.forEach((fileRow) =>
-        expect(fileRow.props('showTreeToggle')).toBe(true),
-      );
-    });
-
-    it('fetches directory contents when chevron is clicked', async () => {
-      const subdirResponse = cloneDeep(mockResponse);
-      subdirResponse.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [
-        {
-          id: 'gid://file1',
-          name: 'subfile.txt',
-          path: 'dir_1/dir_2/subfile.txt',
-          sha: 'xyz789',
-          webPath: 'dir_1/dir_2/subfile.txt',
-        },
-      ];
-      getQueryHandlerSuccess.mockResolvedValueOnce(subdirResponse);
-
-      const treeFileRow = findFileRows().at(0); // First row is the tree based on mockResponse
-      treeFileRow.vm.$emit('clickTree', treeFileRow.props('file').path);
-
-      await waitForPromises();
-
-      expect(getQueryHandlerSuccess).toHaveBeenLastCalledWith(
-        expect.objectContaining({ path: 'dir_1/dir_2' }),
-      );
-    });
-  });
-
-  describe('intersection observer', () => {
-    it('renders placeholders before intersection and FileRows after', async () => {
-      getQueryHandlerSuccess = jest.fn().mockResolvedValue(mockResponse);
-      apolloProvider = createMockApollo([[paginatedTreeQuery, getQueryHandlerSuccess]]);
-
-      wrapper = shallowMountExtended(TreeList, {
-        apolloProvider,
-        pinia,
-        propsData: { projectPath: 'group/project', currentRef: 'main', refType: 'branch' },
-        mocks: { $route: { params: {} } },
-      });
-
-      await waitForPromises();
-      await nextTick();
-
-      // Before intersection: placeholders only
-      expect(findFileRowPlaceholders()).toHaveLength(2);
-      expect(findFileRows()).toHaveLength(0);
-
-      // After intersection: FileRows rendered
-      triggerIntersectionForAll();
-      await nextTick();
-
-      expect(findFileRows()).toHaveLength(2);
-      expect(findFileRowPlaceholders()).toHaveLength(0);
     });
   });
 });

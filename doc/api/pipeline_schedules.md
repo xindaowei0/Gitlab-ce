@@ -136,13 +136,6 @@ Supported attributes:
 | ---------------------- | ----------------- | -------- | ----------- |
 | `id`                   | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `pipeline_schedule_id` | integer           | Yes      | ID of the pipeline schedule. |
-| `scope`                | string            | No       | Scope of pipelines. One of: `running`, `pending`, `finished`, `branches`, `tags`. |
-| `sort`                 | string            | No       | Sort pipelines in `asc` or `desc` order. Default is `asc`. |
-| `status`               | string            | No       | Status of pipelines. One of: `created`, `waiting_for_resource`, `preparing`, `pending`, `running`, `success`, `failed`, `canceled`, `skipped`, `manual`, `scheduled`. |
-| `updated_after`        | datetime          | No       | Return pipelines updated after the specified date. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
-| `updated_before`       | datetime          | No       | Return pipelines updated before the specified date. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
-| `created_after`        | datetime          | No       | Return pipelines created after the specified date. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
-| `created_before`       | datetime          | No       | Return pipelines created before the specified date. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
 
 Example request:
 
@@ -481,53 +474,6 @@ curl --request POST \
   --form "key=NEW_VARIABLE" \
   --form "value=new value"
 ```
-
-```json
-{
-    "key": "NEW_VARIABLE",
-    "variable_type": "env_var",
-    "value": "new value"
-}
-```
-
-### Get a pipeline schedule variable
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386005) in GitLab 18.7.
-
-{{< /history >}}
-
-Get a single variable of a pipeline schedule.
-
-```plaintext
-GET /projects/:id/pipeline_schedules/:pipeline_schedule_id/variables/:key
-```
-
-| Attribute              | Type              | Required | Description |
-| ---------------------- | ----------------- | -------- | ----------- |
-| `id`                   | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `key`                  | string            | Yes      | Key of a variable. |
-| `pipeline_schedule_id` | integer           | Yes      | ID of the pipeline schedule. |
-
-If successful, returns [`200 OK`](rest/troubleshooting.md#status-codes) and the following
-response attributes:
-
-| Attribute       | Type   | Description |
-| --------------- | ------ | ----------- |
-| `key`           | string | Key of the variable. |
-| `value`         | string | Value of the variable. |
-| `variable_type` | string | Type of the variable. Either `env_var` or `file`. |
-
-Example request:
-
-```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables/NEW_VARIABLE"
-```
-
-Example response:
 
 ```json
 {

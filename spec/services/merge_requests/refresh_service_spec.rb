@@ -90,16 +90,6 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
         allow(NotificationService).to receive(:new) { notification_service }
       end
 
-      context 'reload_diff logging' do
-        it 'calls reload_diff with log_duration: true for source branch push' do
-          allow_next_instance_of(MergeRequests::ReloadDiffsService) do |instance|
-            expect(instance).to receive(:execute).with(log_duration: true).and_call_original
-          end
-
-          refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
-        end
-      end
-
       context 'query count' do
         it 'does not execute a lot of queries' do
           # Hardcoded the query limit since the queries can also be reduced even
@@ -275,12 +265,12 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
         stub_ci_pipeline_yaml_file(config)
       end
 
-      subject { service.new(project: project, current_user: @user, params: { push_options: {}, gitaly_context: { nested: "value" } }).execute(@oldrev, @newrev, ref) }
+      subject { service.new(project: project, current_user: @user).execute(@oldrev, @newrev, ref) }
 
       context 'when split_refresh_worker_pipeline ff is true' do
         let(:pipeline_ff) { true }
 
-        it 'calls the pipeline worker async, forwarding properly formatted push_options and gitaly_context' do
+        it 'calls the pipeline worker async' do
           expect(MergeRequests::Refresh::PipelineWorker).to receive(:perform_async)
             .with(
               @project.id,
@@ -288,10 +278,7 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
               @oldrev,
               @newrev,
               'refs/heads/master',
-              {
-                "push_options" => {},
-                "gitaly_context" => { "nested" => "value" }
-              }
+              {}
             )
 
           subject
