@@ -253,11 +253,11 @@ One or more AI agents can be part of a [**flow**](#flows), where they are orches
 
 ## AI Catalog
 
-Use title case for **AI Catalog**. Do not use **AI catalog** (lowercase), and do not hyphenate.
+Use title case for the **AI Catalog**. Do not use **catalog**.
 
-## AI Gateway
+## AI gateway
 
-Use title case for **AI Gateway**. Do not use **AI gateway** (lowercase), and do not hyphenate.
+Use lowercase for **AI gateway** and do not hyphenate.
 
 ## AI-powered, AI-native
 
@@ -536,7 +536,7 @@ When talking about GitLab features, use **CI/CD**. Do not use **CI** or **CD** a
 
 ## CI/CD
 
-**CI/CD** is always uppercase. You are not required to spell it out on first use.
+**CI/CD** is always uppercase. You are not required spell it out on first use.
 
 You can omit **CI/CD** when the context is clear, especially after the first use. For example:
 
@@ -1268,7 +1268,7 @@ and should leave it off when you can.
 Use **GitLab Duo plugin for JetBrains IDEs** to refer to the extension. You can also use **Plugins for JetBrains IDEs**
 or **Plugins for JetBrains**.
 
-Do not use **GitLab plugin**. Ensure you include **GitLab Duo** in the name.
+Do not use **GitLab plugin**. Ensure you include **Duo** in the name.
 
 ## GitLab Duo Pro
 

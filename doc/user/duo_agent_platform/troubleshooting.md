@@ -63,7 +63,7 @@ VS Code and JetBrains IDEs:
   1. On the left sidebar, select **Tools** > **GitLab Duo**.
   1. In the **GitLab Duo Agent Platform** > **Connection Type** section, select `WebSocket`.
 
-If you are seeing `HTTP/1.1` responses from GitLab Duo rather than `/-/cable` WebSocket endpoints in your logs, your WebSocket connections may be blocked.
+If you are seeing `HTTP/1.1` responses from Duo rather than `/-/cable` WebSocket endpoints in your logs, your WebSocket connections may be blocked.
 Ensure you allow [WebSocket connections](../../administration/gitlab_duo/setup.md) through your proxy.
 
 ## View debugging logs in VS Code
@@ -148,7 +148,7 @@ To configure the default namespace:
 
 1. [Determine the namespace your project is in](../namespace/_index.md#determine-which-type-of-namespace-youre-in).
 1. In VS Code, select **File** > **Preferences** > **Settings**.
-1. Search for **GitLab** > **Duo Agent Platform: Default Namespace** and enter your namespace.
+1. Search for **GitLab > Duo Agent Platform: Default Namespace** and enter your namespace.
 
 ### Project not in a group namespace
 
@@ -166,12 +166,6 @@ If you are trying to run a flow but it's not visible in the GitLab UI:
 1. Ensure you have at least Developer role in the project.
 1. Ensure GitLab Duo is [turned on and flows are allowed to execute](../gitlab_duo/turn_on_off.md).
 1. Ensure the required feature flags, [`duo_workflow` and `duo_workflow_in_ci`](../../administration/feature_flags/_index.md), are enabled.
-
-## Flow is created but nothing seems to happen
-
-After a flow is created, you can view the flow's session by going to **Automate** > **Sessions**. 
-The **Details** tab shows a link to the CI/CD job logs. 
-These logs can contain troubleshooting information.
 
 ## Sessions stuck in created state
 
