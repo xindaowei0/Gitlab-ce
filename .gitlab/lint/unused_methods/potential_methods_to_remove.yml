@@ -5,6 +5,8 @@
 # If it turns out that a method you are attempting to remove is in fact in use,
 #   remove it from this file and add it to `excluded_methods.yml`.
 #
+user_group_saml_omniauth_metadata_path:
+  file: ee/app/helpers/ee/gitlab_routing_helper.rb
 saas_user_caps_i18n_string:
   file: ee/app/helpers/ee/groups/settings_helper.rb
 discover_page_hand_raise_lead_data:
@@ -187,6 +189,8 @@ project_dropdown_label:
   file: app/helpers/issuables_helper.rb
 group_dropdown_label:
   file: app/helpers/issuables_helper.rb
+request_access_group_members_path:
+  file: app/helpers/routing/groups/members_helper.rb
 approve_access_request_group_member_path:
   file: app/helpers/routing/groups/members_helper.rb
 resend_invite_group_member_path:
@@ -415,6 +419,8 @@ deploy_token_revoke_url_for:
   file: app/models/project.rb
 enabled_group_deploy_keys:
   file: app/models/project.rb
+updated_today?:
+  file: app/models/project_feature_usage.rb
 update_wiki_size:
   file: app/models/project_statistics.rb
 update_snippets_size:
@@ -433,6 +439,8 @@ mark_for_retry!:
   file: app/models/remote_mirror.rb
 owner_class_attribute_default:
   file: app/models/service_desk/custom_email_verification.rb
+valid_secret_token?:
+  file: app/models/snippet.rb
 unmergeable?:
   file: app/models/todo.rb
 merge_train_removed?:

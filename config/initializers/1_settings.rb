@@ -516,9 +516,6 @@ Settings.cron_jobs['poll_interval'] ||= ENV["GITLAB_CRON_JOBS_POLL_INTERVAL"] ? 
 Settings.cron_jobs['stuck_ci_jobs_worker'] ||= {}
 Settings.cron_jobs['stuck_ci_jobs_worker']['cron'] ||= '0 * * * *'
 Settings.cron_jobs['stuck_ci_jobs_worker']['job_class'] = 'StuckCiJobsWorker'
-Settings.cron_jobs['drop_timed_out_worker'] ||= {}
-Settings.cron_jobs['drop_timed_out_worker']['cron'] ||= '*/10 * * * *'
-Settings.cron_jobs['drop_timed_out_worker']['job_class'] = 'Ci::TimedOutBuilds::DropTimedOutWorker'
 Settings.cron_jobs['pipeline_schedule_worker'] ||= {}
 Settings.cron_jobs['pipeline_schedule_worker']['cron'] ||= '3-59/10 * * * *'
 Settings.cron_jobs['pipeline_schedule_worker']['job_class'] = 'PipelineScheduleWorker'
@@ -1214,6 +1211,14 @@ Gitlab.ee do
   Settings['workspaces'] ||= {}
   Settings.workspaces['enabled'] ||= false
   Settings.workspaces['host'] ||= nil
+end
+
+#
+# Suggested Reviewers
+#
+Gitlab.ee do
+  Settings['suggested_reviewers'] ||= {}
+  Settings.suggested_reviewers['secret_file'] ||= Rails.root.join('.gitlab_suggested_reviewers_secret')
 end
 
 #

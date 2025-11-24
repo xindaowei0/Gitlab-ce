@@ -81,16 +81,14 @@ export const config = {
         },
       },
       WorkItemPermissions: {
-        merge: true,
+        merge(existing = {}, incoming = {}) {
+          return { ...existing, ...incoming };
+        },
       },
       NamespacePermissions: {
-        merge: true,
-      },
-      ProjectPermissions: {
-        merge: true,
-      },
-      ProjectNamespaceMarkdownPaths: {
-        merge: true,
+        merge(existing = {}, incoming = {}) {
+          return { ...existing, ...incoming };
+        },
       },
       WorkItemWidgetDescription: {
         fields: {

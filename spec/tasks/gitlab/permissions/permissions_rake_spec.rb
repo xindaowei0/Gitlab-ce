@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe 'gitlab:permissions rake tasks', feature_category: :permissions do
   before do

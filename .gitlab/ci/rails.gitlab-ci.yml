@@ -660,6 +660,32 @@ rspec:coverage:
         coverage_format: cobertura
         path: coverage/coverage-*.xml
 
+test-coverage:export:
+  extends:
+    - .coverage-base
+    - .rails:rules:coverage-export
+  stage: post-test
+  needs:
+    - job: rspec:coverage
+      artifacts: true
+    - job: update-tests-metadata
+      artifacts: true
+  variables:
+    CLICKHOUSE_URL: $GLCI_CLICKHOUSE_METRICS_URL
+    CLICKHOUSE_DATABASE: $GLCI_CLICKHOUSE_TEST_COVERAGE_DB
+    CLICKHOUSE_USERNAME: $GLCI_CLICKHOUSE_METRICS_USERNAME
+    CLICKHOUSE_PASSWORD: $GLCI_CLICKHOUSE_METRICS_PASSWORD
+  script:
+    - |
+      if [ -n "${GLCI_CLICKHOUSE_METRICS_URL}" ] && [ -n "${GLCI_CLICKHOUSE_TEST_COVERAGE_DB}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_USERNAME}" ] && [ -n "${GLCI_CLICKHOUSE_METRICS_PASSWORD}" ]; then
+        bundle exec test-coverage \
+          --rspec-reports 'rspec/rspec-*.json' \
+          --coverage-report 'coverage/lcov/gitlab.lcov' \
+          --test-map 'crystalball/packed-mapping.json.gz' || echo -e "\e[31mCoverage export failed\e[0m"
+      else
+        echo "Skipping coverage export: ClickHouse credentials not configured"
+      fi
+
 rspec:undercoverage:
   extends:
     - .coverage-base
@@ -1083,6 +1109,41 @@ rspec-ee system pg16 es8:
 ##########################################
 # EE/FOSS: default branch nightly scheduled jobs #
 
+# PG14
+rspec migration pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-migration-parallel
+
+rspec background_migration pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-background-migration-parallel
+
+rspec unit pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-unit-parallel
+
+rspec integration pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-integration-parallel
+
+rspec system pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rspec-system-parallel
+  rules:
+    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
+    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage", rules]
+
 # PG15
 rspec migration pg15:
   extends:
@@ -1160,6 +1221,41 @@ rspec system pg17:
 
 #####################################
 # EE: default branch nightly scheduled jobs #
+
+# PG14
+rspec-ee migration pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-migration-parallel
+
+rspec-ee background_migration pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-background-migration-parallel
+
+rspec-ee unit pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-unit-parallel
+
+rspec-ee integration pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-integration-parallel
+
+rspec-ee system pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rspec-ee-system-parallel
+  rules:
+    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
+    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
 
 # PG15
 rspec-ee migration pg15:

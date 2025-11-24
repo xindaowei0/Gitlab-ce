@@ -6,27 +6,13 @@ FactoryBot.define do
     namespace
     permissions { [:create_issue] }
 
-    trait :personal_projects do
-      access { :personal_projects }
-    end
-
-    trait :all_memberships do
+    trait :standalone do
       namespace { nil }
-      access { :all_memberships }
     end
 
-    trait :selected_memberships do
-      access { :selected_memberships }
-    end
-
-    trait :user do
+    trait :all_membership_namespaces do
       namespace { nil }
-      access { :user }
-    end
-
-    trait :instance do
-      namespace { nil }
-      access { :instance }
+      all_membership_namespaces { true }
     end
   end
 end
