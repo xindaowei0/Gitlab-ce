@@ -2508,15 +2508,6 @@ msgstr ""
 msgid "AICatalog|Additional information"
 msgstr ""
 
-msgid "AICatalog|Agent"
-msgstr ""
-
-msgid "AICatalog|Agent \"%{name}\" could not be enabled."
-msgstr ""
-
-msgid "AICatalog|Agent ID: %{id}"
-msgstr ""
-
 msgid "AICatalog|Agent configuration"
 msgstr ""
 
@@ -2538,9 +2529,6 @@ msgstr ""
 msgid "AICatalog|Agent enabled in %{name}."
 msgstr ""
 
-msgid "AICatalog|Agent is required."
-msgstr ""
-
 msgid "AICatalog|Agent not found."
 msgstr ""
 
@@ -2559,7 +2547,7 @@ msgstr ""
 msgid "AICatalog|Anyone can view and use the flow."
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to delete %{itemType} %{name}?"
+msgid "AICatalog|Are you sure you want to delete agent %{name}?"
 msgstr ""
 
 msgid "AICatalog|Are you sure you want to delete flow %{name}?"
@@ -2575,9 +2563,6 @@ msgid "AICatalog|Are you sure you want to disable agent %{name}? The agent will 
 msgstr ""
 
 msgid "AICatalog|Are you sure you want to disable flow %{name}?"
-msgstr ""
-
-msgid "AICatalog|Are you sure you want to disable flow %{name}? The flow and associated triggers and service account will no longer work in this project."
 msgstr ""
 
 msgid "AICatalog|Are you sure you want to disable flow %{name}? The flow will also be disabled from any projects in this group."
@@ -2682,7 +2667,10 @@ msgstr ""
 msgid "AICatalog|Define the agent's personality, expertise, and behavior. This changes how the agent solves problems and responds to requests."
 msgstr ""
 
-msgid "AICatalog|Delete %{itemType}"
+msgid "AICatalog|Delete agent"
+msgstr ""
+
+msgid "AICatalog|Delete flow"
 msgstr ""
 
 msgid "AICatalog|Describe any relevant information for your admin"
@@ -2694,7 +2682,7 @@ msgstr ""
 msgid "AICatalog|Description is required."
 msgstr ""
 
-msgid "AICatalog|Disable %{itemType}"
+msgid "AICatalog|Disable agent"
 msgstr ""
 
 msgid "AICatalog|Disable agent from this %{namespaceType}"
@@ -2725,9 +2713,6 @@ msgid "AICatalog|Edit flow"
 msgstr ""
 
 msgid "AICatalog|Enable %{itemType} in a %{targetType}"
-msgstr ""
-
-msgid "AICatalog|Enable agent from group"
 msgstr ""
 
 msgid "AICatalog|Enable flow from group"
@@ -2763,12 +2748,6 @@ msgstr ""
 msgid "AICatalog|Failed to disable flow"
 msgstr ""
 
-msgid "AICatalog|Failed to disable flow. %{error}"
-msgstr ""
-
-msgid "AICatalog|Failed to load group agents"
-msgstr ""
-
 msgid "AICatalog|Failed to load group flows"
 msgstr ""
 
@@ -2781,7 +2760,7 @@ msgstr ""
 msgid "AICatalog|Flow"
 msgstr ""
 
-msgid "AICatalog|Flow \"%{name}\" could not be enabled."
+msgid "AICatalog|Flow \"%{flowName}\" could not be enabled."
 msgstr ""
 
 msgid "AICatalog|Flow ID: %{id}"
@@ -2797,9 +2776,6 @@ msgid "AICatalog|Flow deleted."
 msgstr ""
 
 msgid "AICatalog|Flow disabled in this %{namespaceType}."
-msgstr ""
-
-msgid "AICatalog|Flow disabled in this project."
 msgstr ""
 
 msgid "AICatalog|Flow does not exist"
@@ -2856,9 +2832,6 @@ msgstr ""
 msgid "AICatalog|Managed"
 msgstr ""
 
-msgid "AICatalog|Managed by a private project you don't have access to."
-msgstr ""
-
 msgid "AICatalog|Name is required."
 msgstr ""
 
@@ -2872,9 +2845,6 @@ msgid "AICatalog|New agent"
 msgstr ""
 
 msgid "AICatalog|New flow"
-msgstr ""
-
-msgid "AICatalog|Only agents enabled in your top-level group are shown."
 msgstr ""
 
 msgid "AICatalog|Only flows enabled in your top-level group are shown."
@@ -2896,9 +2866,6 @@ msgid "AICatalog|Potential security threat"
 msgstr ""
 
 msgid "AICatalog|Private %{itemTypePlural} are best for:"
-msgstr ""
-
-msgid "AICatalog|Private project"
 msgstr ""
 
 msgid "AICatalog|Project is required."
@@ -2950,9 +2917,6 @@ msgid "AICatalog|Select a project for your AI agent to be associated with."
 msgstr ""
 
 msgid "AICatalog|Select a project for your AI flow to be associated with."
-msgstr ""
-
-msgid "AICatalog|Select an agent"
 msgstr ""
 
 msgid "AICatalog|Select at least one trigger."
@@ -29137,6 +29101,9 @@ msgstr ""
 msgid "Filter by test cases that are currently open."
 msgstr ""
 
+msgid "Filter input"
+msgstr ""
+
 msgid "Filter list for %{title}"
 msgstr ""
 
@@ -29281,7 +29248,7 @@ msgstr ""
 msgid "Focus filter bar"
 msgstr ""
 
-msgid "Focus on the search bar"
+msgid "Focus on the filter bar"
 msgstr ""
 
 msgid "FogBugz Email"
@@ -33432,9 +33399,6 @@ msgid "GroupsTree|Your assigned issues and merge requests remain, but you cannot
 msgstr ""
 
 msgid "Groups|An error occurred updating this group. Please try again."
-msgstr ""
-
-msgid "Groups|Are you sure you want to withdraw your access request for the %{fullName} group?"
 msgstr ""
 
 msgid "Groups|Avatar will be removed. Are you sure?"
@@ -53382,9 +53346,6 @@ msgstr ""
 msgid "Projects|An error occurred unarchiving the project. Please refresh the page to try again."
 msgstr ""
 
-msgid "Projects|Are you sure you want to withdraw your access request for the %{nameWithNamespace} project?"
-msgstr ""
-
 msgid "Projects|Copy project ID: %{id}"
 msgstr ""
 
@@ -55795,6 +55756,9 @@ msgstr ""
 msgid "RepositoryGraph|Select display option"
 msgstr ""
 
+msgid "Repository|Filter files (*.vue, *.rb...)"
+msgstr ""
+
 msgid "Repository|New branch"
 msgstr ""
 
@@ -55805,9 +55769,6 @@ msgid "Repository|New file"
 msgstr ""
 
 msgid "Repository|New tag"
-msgstr ""
-
-msgid "Repository|Search files (*.vue, *.rb...)"
 msgstr ""
 
 msgid "Repository|This directory"
@@ -55832,9 +55793,6 @@ msgid "Request a new one"
 msgstr ""
 
 msgid "Request a review"
-msgstr ""
-
-msgid "Request access"
 msgstr ""
 
 msgid "Request changes"
@@ -59115,9 +59073,6 @@ msgstr ""
 msgid "Secrets manager"
 msgstr ""
 
-msgid "SecretsManagerPermissions|An error occurred while disabling the secrets manager."
-msgstr ""
-
 msgid "SecretsManagerPermissions|An error occurred while enabling the secrets manager."
 msgstr ""
 
@@ -59161,9 +59116,6 @@ msgid "SecretsManagerPermissions|Remove secrets manager permissions?"
 msgstr ""
 
 msgid "SecretsManagerPermissions|Secrets manager"
-msgstr ""
-
-msgid "SecretsManagerPermissions|Secrets manager has been deprovisioned for this project."
 msgstr ""
 
 msgid "SecretsManagerPermissions|Secrets manager has been provisioned for this project."
@@ -75684,9 +75636,6 @@ msgid "With requirements, you can set criteria to check your products against"
 msgstr ""
 
 msgid "Withdraw Access Request"
-msgstr ""
-
-msgid "Withdraw access request"
 msgstr ""
 
 msgid "Work Item type with id %{id} was not found"
