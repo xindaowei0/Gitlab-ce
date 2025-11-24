@@ -1460,10 +1460,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.150.0.tgz#52370e0bdd3b6652ed8bb96a9c9c81315b4718c8"
   integrity sha512-gjkFo1CjhXZO4uml6Q3LBzx9IrAXCOHLK4iHgBjth3RarywX5qYBAxPxgRewtiQiEzXS14W1+1Zu8wzrcu1xAQ==
 
-"@gitlab/ui@124.4.3":
-  version "124.4.3"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-124.4.3.tgz#15c9e459e2ad547fd4473589dc507acc66b817f1"
-  integrity sha512-FuQagkpyTpnD7EzgltSYiyUKycjxHhvrRCQviWKl816EQeXYclOUdcJPqXo98VathpbtkYu32AaqPJoU8fEsOg==
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/jobs/12200124192/artifacts/raw/packages/gitlab-ui/gitlab-ui.rcrespo3-conditional-stacked-column-chart-tooltip-order.tgz":
+  version "126.1.1"
+  resolved "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/jobs/12200124192/artifacts/raw/packages/gitlab-ui/gitlab-ui.rcrespo3-conditional-stacked-column-chart-tooltip-order.tgz#e3d5ba9e9de7f03701bc1a0c4908ca90bd135d34"
   dependencies:
     "@floating-ui/dom" "1.7.4"
     echarts "^5.6.0"
