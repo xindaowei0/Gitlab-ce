@@ -61,6 +61,24 @@ module Authn
           # The token received is not a JWT
           nil
         end
+
+        # This is used to complete actions that need to be taken when a token is expired
+        # but should not be used to find a valid token
+        def rsa_decode_ignore_expiration(token:, signing_public_key:, subject_type:, token_prefix:)
+          return unless token.start_with?(token_prefix)
+
+          token = token.delete_prefix(token_prefix)
+
+          payload, _header = ::JSONWebToken::RSAToken.decode(
+            token,
+            signing_public_key,
+            verify_expiration: false
+          )
+
+          new(payload: payload, subject_type: subject_type)
+        rescue JWT::DecodeError
+          nil
+        end
       end
 
       def initialize(payload:, subject_type:)

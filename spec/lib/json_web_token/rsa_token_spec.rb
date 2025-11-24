@@ -91,7 +91,12 @@ RSpec.describe JSONWebToken::RSAToken, feature_category: :shared do
           # rsa_key is used for encoding, and rsa_key_2 for decoding
           allow(JWT)
             .to receive(:decode)
-            .with(rsa_encoded, rsa_key, true, { algorithm: described_class::ALGORITHM })
+            .with(
+              rsa_encoded,
+              rsa_key,
+              true,
+              { algorithm: described_class::ALGORITHM, verify_expiration: true }
+            )
             .and_wrap_original do |original_method, *args|
             args[1] = rsa_key_2
             original_method.call(*args)
@@ -112,6 +117,29 @@ RSpec.describe JSONWebToken::RSAToken, feature_category: :shared do
           # with an additional 60 second leeway.
           travel_to(Time.current + 120) do
             expect { decoded_token }.to raise_error(JWT::ExpiredSignature, 'Signature has expired')
+          end
+        end
+      end
+
+      context 'when verify_expiration is false' do
+        let(:decoded_token) do
+          described_class.decode(
+            rsa_encoded,
+            rsa_key,
+            verify_expiration: false
+          )
+        end
+
+        context 'token is expired' do
+          # Needs the ! so freeze_time() is effective
+          let!(:rsa_encoded) { rsa_token.encoded }
+
+          it "does not raise error" do
+            # Needs to be 120 seconds, because the default expiry is 60 seconds
+            # with an additional 60 second leeway.
+            travel_to(Time.current + 120) do
+              expect { decoded_token }.not_to raise_error
+            end
           end
         end
       end

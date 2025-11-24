@@ -157,4 +157,130 @@ RSpec.describe Ci::AuthJobFinder, feature_category: :continuous_integration do
       end
     end
   end
+
+  describe '#find_job_by_token' do
+    subject(:find_job) { finder.send(:find_job_by_token) }
+
+    context 'with JWT token' do
+      let_it_be(:rsa_key) { OpenSSL::PKey::RSA.generate(2048) }
+
+      before do
+        allow(Gitlab::CurrentSettings)
+          .to receive(:ci_job_token_signing_key)
+          .and_return(rsa_key.to_pem)
+      end
+
+      context 'when token is valid and not expired' do
+        let(:token) { ::Ci::JobToken::Jwt.encode(job) }
+
+        it 'returns the job' do
+          expect(find_job).to eq(job)
+        end
+      end
+
+      context 'when token is expired' do
+        let!(:token) { ::Ci::JobToken::Jwt.encode(job) }
+
+        it 'drops the job and returns nil', :aggregate_failures do
+          travel_to(Time.current + 3.hours) do
+            expect(::Gitlab::AppLogger).to receive(:warn).with a_hash_including({
+              job_id: job.id,
+              job_user_id: job.user_id,
+              job_project_id: job.project_id,
+              message: "Job killed due to expired JWT token"
+            })
+
+            expect { find_job }.to change { job.reload.status }.from('running').to('failed')
+            expect(job.failure_reason).to eq('token_expired')
+            expect(find_job).to be_nil
+          end
+        end
+
+        context 'when job is already finished' do
+          before do
+            job.success!
+          end
+
+          it 'does not drop the job again' do
+            travel_to(Time.current + 3.hours) do
+              expect { find_job }.not_to change { job.reload.status }
+              expect(find_job).to be_nil
+            end
+          end
+        end
+      end
+
+      context 'when token cannot be decoded at all' do
+        let(:token) { 'glcbt-invalid-token' }
+
+        it 'falls back to database token lookup' do
+          expect(finder).to receive(:find_from_database_token).and_call_original
+          expect(find_job).to be_nil
+        end
+      end
+    end
+
+    context 'with database token' do
+      before do
+        stub_feature_flags(ci_job_token_jwt: false)
+      end
+
+      it 'finds the job from database' do
+        expect(find_job).to eq(job)
+      end
+    end
+  end
+
+  describe '#kill_expired_job!' do
+    context 'when job exists' do
+      subject(:kill_job) { finder.send(:kill_expired_job!, job) }
+
+      it 'drops the job with token_expired reason', :aggregate_failures do
+        expect { kill_job }.to change { job.reload.status }.from('running').to('failed')
+        expect(job.failure_reason).to eq('token_expired')
+      end
+
+      it 'logs the job termination' do
+        expect(::Gitlab::AppLogger).to receive(:warn).with a_hash_including({
+          class: described_class,
+          job_id: job.id,
+          job_user_id: job.user_id,
+          job_project_id: job.project_id,
+          message: "Job killed due to expired JWT token"
+        })
+
+        kill_job
+      end
+    end
+
+    context 'when job is nil' do
+      subject(:kill_job) { described_class.new(token: 'some-token').send(:kill_expired_job!, nil) }
+
+      it 'does not raise an error' do
+        expect { kill_job }.not_to raise_error
+      end
+
+      it 'does not log anything' do
+        expect(::Gitlab::AppLogger).not_to receive(:warn)
+        kill_job
+      end
+    end
+
+    context 'when job is already finished' do
+      subject(:kill_job) { finder.send(:kill_expired_job!, job) }
+
+      before do
+        job.success!
+      end
+
+      it 'does not change the job status' do
+        expect { kill_job }.not_to change { job.reload.status }
+      end
+
+      it 'does not log anything' do
+        expect(::Gitlab::AppLogger).not_to receive(:warn)
+        kill_job
+      end
+    end
+  end
 end

@@ -31,14 +31,22 @@ module Ci
     attr_reader :token
 
     def find_job_by_token
-      jwt = ::Ci::JobToken::Jwt.decode(token)
-      if jwt&.job
-        link_composite_identity!(jwt)
-        jwt.job
+      jwt_maybe_expired = ::Ci::JobToken::Jwt.decode_ignore_expiration(token)
+
+      if jwt_maybe_expired&.job
+        jwt = ::Ci::JobToken::Jwt.decode(token)
+        job = jwt.job
+
+        if job
+          link_composite_identity!(jwt)
+        else
+          kill_expired_job!(jwt_maybe_expired.job)
+        end
       else
-        # TODO: Remove fallback finder when feature flag `ci_job_token_jwt` is removed
-        find_from_database_token
+        job = find_from_database_token
       end
+
+      job
     end
 
     def link_composite_identity!(jwt)
@@ -88,6 +96,21 @@ module Ci
         job_user_id: job.user_id,
         job_project_id: job.project_id,
         message: "successful job token auth"
+      }.merge(Gitlab::ApplicationContext.current))
+    end
+
+    def kill_expired_job!(job)
+      return unless job
+      return unless job.can_drop?(:token_expired)
+
+      job.drop!(:token_expired)
+
+      Gitlab::AppLogger.warn({
+        class: self.class,
+        job_id: job.id,
+        job_user_id: job.user_id,
+        job_project_id: job.project_id,
+        message: "Job killed due to expired JWT token"
       }.merge(Gitlab::ApplicationContext.current))
     end
   end

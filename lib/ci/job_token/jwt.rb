@@ -50,6 +50,26 @@ module Ci
           new(jwt) if jwt
         end
 
+        # Should not be used to find a valid token
+        def decode_ignore_expiration(token)
+          return unless key
+
+          actual_token_prefix = if token.starts_with?(::Ci::Build::TOKEN_PREFIX)
+                                  ::Ci::Build::TOKEN_PREFIX
+                                else
+                                  token_prefix
+                                end
+
+          jwt = ::Authn::Tokens::Jwt.rsa_decode_ignore_expiration(
+            token: token,
+            signing_public_key: key.public_key,
+            subject_type: subject_type,
+            token_prefix: actual_token_prefix
+          )
+
+          new(jwt) if jwt
+        end
+
         def build_payload(job)
           base_payload = { scoped_user_id: job.scoped_user&.id }.compact_blank
           base_payload.merge(routable_payload(job))

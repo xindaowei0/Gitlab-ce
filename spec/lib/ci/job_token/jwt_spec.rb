@@ -353,4 +353,92 @@ RSpec.describe Ci::JobToken::Jwt, feature_category: :secrets_management do
       expect(decoded_token.job).to eq(job)
     end
   end
+
+  describe '.decode_ignore_expiration' do
+    let(:encoded_token) { described_class.encode(job) }
+
+    subject(:decoded_token) { described_class.decode_ignore_expiration(encoded_token) }
+
+    before do
+      stub_config(cell: { enabled: true, id: cell_id })
+    end
+
+    context 'with a valid token' do
+      it 'successfully decodes the token with subject' do
+        expect(decoded_token).to be_present
+        expect(decoded_token.job).to eq(job)
+      end
+    end
+
+    context 'with an expired token' do
+      let!(:encoded_token) { described_class.encode(job) }
+
+      it 'successfully decodes the expired token' do
+        # Travel beyond the token expiration time (timeout + leeway)
+        travel_to(Time.current + 3.hours) do
+          expect(decoded_token).to be_present
+          expect(decoded_token.job).to eq(job)
+        end
+      end
+    end
+
+    context 'with custom instance prefix' do
+      let_it_be(:instance_prefix) { 'instanceprefix' }
+
+      context 'with token starting with instance prefix' do
+        before do
+          stub_application_setting(instance_token_prefix: instance_prefix)
+        end
+
+        it 'successfully decodes the token' do
+          expect(encoded_token).to start_with(instance_prefix)
+          expect(decoded_token).to be_present
+          expect(decoded_token.job).to eq(job)
+        end
+      end
+
+      context 'with token starting with default prefix glcbt-' do
+        it 'successfully decodes the token' do
+          expect(encoded_token).to start_with(Ci::Build::TOKEN_PREFIX)
+
+          stub_application_setting(instance_token_prefix: instance_prefix)
+
+          expect(decoded_token).to be_present
+          expect(decoded_token.job).to eq(job)
+        end
+      end
+    end
+
+    context 'when signing key is not available' do
+      before do
+        allow(Gitlab::CurrentSettings)
+          .to receive(:ci_job_token_signing_key)
+          .and_return(nil)
+      end
+
+      it 'raises an error' do
+        expect { decoded_token }.to raise_error(RuntimeError, 'CI job token signing key is not set')
+      end
+    end
+
+    context 'when signing key results in errors' do
+      before do
+        allow(described_class).to receive(:key).and_return(nil)
+      end
+
+      it { is_expected.to be_nil }
+    end
+
+    context 'when token is unknown' do
+      let(:encoded_token) { 'unknown-token' }
+
+      it { is_expected.to be_nil }
+    end
+
+    context 'when token is malformed' do
+      let(:encoded_token) { "#{Ci::Build::TOKEN_PREFIX}malformed-jwt" }
+
+      it { is_expected.to be_nil }
+    end
+  end
 end
