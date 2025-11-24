@@ -4031,20 +4031,6 @@ RETURN NEW;
 END
 $$;
 
-CREATE FUNCTION trigger_c48e4298f362() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-DECLARE
-  row_data JSONB;
-BEGIN
-  row_data := to_jsonb(NEW);
-  IF row_data ? 'company' THEN
-    NEW."company" := NEW."organization";
-  END IF;
-  RETURN NEW;
-END;
-$$;
-
 CREATE FUNCTION trigger_c52d215d50a1() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -18083,7 +18069,6 @@ CREATE TABLE granular_scopes (
     updated_at timestamp with time zone NOT NULL,
     permissions jsonb DEFAULT '[]'::jsonb NOT NULL,
     all_membership_namespaces boolean DEFAULT false NOT NULL,
-    access smallint DEFAULT 0 NOT NULL,
     CONSTRAINT check_permissions_is_array CHECK ((jsonb_typeof(permissions) = 'array'::text))
 );
 
@@ -19743,6 +19728,19 @@ CREATE TABLE label_links (
     namespace_id bigint,
     CONSTRAINT check_3853a1e8ed CHECK ((namespace_id IS NOT NULL))
 );
+
+CREATE TABLE label_links_archived (
+    id bigint NOT NULL,
+    label_id bigint,
+    target_id bigint,
+    target_type character varying,
+    created_at timestamp without time zone,
+    updated_at timestamp without time zone,
+    namespace_id bigint,
+    archived_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+COMMENT ON TABLE label_links_archived IS 'Temporary table for storing orphaned label_links during namespace_id backfill. To be dropped after migration completion.';
 
 CREATE SEQUENCE label_links_id_seq
     START WITH 1
@@ -28197,7 +28195,6 @@ CREATE TABLE user_details (
     email_otp_last_sent_to text,
     email_otp_last_sent_at timestamp with time zone,
     email_otp_required_after timestamp with time zone,
-    company text DEFAULT ''::text NOT NULL,
     CONSTRAINT check_18a53381cd CHECK ((char_length(bluesky) <= 256)),
     CONSTRAINT check_245664af82 CHECK ((char_length(webauthn_xid) <= 100)),
     CONSTRAINT check_444573ee52 CHECK ((char_length(skype) <= 500)),
@@ -29348,7 +29345,10 @@ CREATE TABLE vulnerability_namespace_statistics (
     low integer DEFAULT 0 NOT NULL,
     unknown integer DEFAULT 0 NOT NULL,
     info integer DEFAULT 0 NOT NULL,
-    traversal_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
+    traversal_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    age_average double precision DEFAULT 0.0 NOT NULL,
+    age_standard_deviation double precision DEFAULT 0.0 NOT NULL,
+    risk_score double precision DEFAULT 0.0 NOT NULL
 );
 
 CREATE SEQUENCE vulnerability_namespace_statistics_id_seq
@@ -29604,6 +29604,9 @@ CREATE TABLE vulnerability_statistics (
     latest_pipeline_id bigint,
     archived boolean DEFAULT false NOT NULL,
     traversal_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    age_mean double precision DEFAULT 0.0 NOT NULL,
+    age_sum_of_squares double precision DEFAULT 0.0 NOT NULL,
+    risk_score double precision DEFAULT 0.0 NOT NULL,
     security_project_tracked_context_id bigint
 );
 
@@ -34473,9 +34476,6 @@ ALTER TABLE labels
 ALTER TABLE vulnerability_scanners
     ADD CONSTRAINT check_37608c9db5 CHECK ((char_length(vendor) <= 255)) NOT VALID;
 
-ALTER TABLE user_details
-    ADD CONSTRAINT check_3b9aec5742 CHECK ((char_length(company) <= 500)) NOT VALID;
-
 ALTER TABLE diff_note_positions
     ADD CONSTRAINT check_4c86140f48 CHECK ((namespace_id IS NOT NULL)) NOT VALID;
 
@@ -35348,6 +35348,9 @@ ALTER TABLE ONLY job_environments
 
 ALTER TABLE ONLY keys
     ADD CONSTRAINT keys_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY label_links_archived
+    ADD CONSTRAINT label_links_archived_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY label_links
     ADD CONSTRAINT label_links_pkey PRIMARY KEY (id);
@@ -48903,8 +48906,6 @@ CREATE TRIGGER trigger_b8eecea7f351 BEFORE INSERT OR UPDATE ON dependency_proxy_
 CREATE TRIGGER trigger_bulk_import_trackers_sharding_key BEFORE INSERT OR UPDATE ON bulk_import_trackers FOR EACH ROW EXECUTE FUNCTION bulk_import_trackers_sharding_key();
 
 CREATE TRIGGER trigger_c17a166692a2 BEFORE INSERT OR UPDATE ON audit_events_streaming_headers FOR EACH ROW EXECUTE FUNCTION trigger_c17a166692a2();
-
-CREATE TRIGGER trigger_c48e4298f362 BEFORE INSERT OR UPDATE ON user_details FOR EACH ROW EXECUTE FUNCTION trigger_c48e4298f362();
 
 CREATE TRIGGER trigger_c52d215d50a1 BEFORE INSERT OR UPDATE ON incident_management_pending_issue_escalations FOR EACH ROW EXECUTE FUNCTION trigger_c52d215d50a1();
 

@@ -397,8 +397,7 @@
         "prompt_id",
         "name",
         "model",
-        "prompt_template",
-        "unit_primitives"
+        "prompt_template"
       ],
       "additionalProperties": false,
       "properties": {

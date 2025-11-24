@@ -23,13 +23,13 @@ const defaultProps = {
 const issue = {
   value: TYPE_ISSUE,
   text: 'Issue',
-  icon: 'work-item-issue',
+  icon: 'issue-type-issue',
   href: issuePath,
 };
 const incident = {
   value: TYPE_INCIDENT,
   text: 'Incident',
-  icon: 'work-item-incident',
+  icon: 'issue-type-incident',
   href: incidentPath,
   tracking,
 };

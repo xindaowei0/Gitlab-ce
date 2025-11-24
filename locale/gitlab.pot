@@ -2508,15 +2508,6 @@ msgstr ""
 msgid "AICatalog|Additional information"
 msgstr ""
 
-msgid "AICatalog|Agent"
-msgstr ""
-
-msgid "AICatalog|Agent \"%{name}\" could not be enabled."
-msgstr ""
-
-msgid "AICatalog|Agent ID: %{id}"
-msgstr ""
-
 msgid "AICatalog|Agent configuration"
 msgstr ""
 
@@ -2538,9 +2529,6 @@ msgstr ""
 msgid "AICatalog|Agent enabled in %{name}."
 msgstr ""
 
-msgid "AICatalog|Agent is required."
-msgstr ""
-
 msgid "AICatalog|Agent not found."
 msgstr ""
 
@@ -2559,7 +2547,7 @@ msgstr ""
 msgid "AICatalog|Anyone can view and use the flow."
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to delete %{itemType} %{name}?"
+msgid "AICatalog|Are you sure you want to delete agent %{name}?"
 msgstr ""
 
 msgid "AICatalog|Are you sure you want to delete flow %{name}?"
@@ -2575,9 +2563,6 @@ msgid "AICatalog|Are you sure you want to disable agent %{name}? The agent will 
 msgstr ""
 
 msgid "AICatalog|Are you sure you want to disable flow %{name}?"
-msgstr ""
-
-msgid "AICatalog|Are you sure you want to disable flow %{name}? The flow and associated triggers and service account will no longer work in this project."
 msgstr ""
 
 msgid "AICatalog|Are you sure you want to disable flow %{name}? The flow will also be disabled from any projects in this group."
@@ -2667,9 +2652,6 @@ msgstr ""
 msgid "AICatalog|Could not update flow. Try again."
 msgstr ""
 
-msgid "AICatalog|Create a copy of this agent with the same configuration."
-msgstr ""
-
 msgid "AICatalog|Create agent"
 msgstr ""
 
@@ -2679,10 +2661,13 @@ msgstr ""
 msgid "AICatalog|Creating proprietary business logic."
 msgstr ""
 
-msgid "AICatalog|Define the agent's personality, expertise, and behavior. This changes how the agent solves problems and responds to requests."
+msgid "AICatalog|Define the agent's personality, expertise, and behavioral guidelines. This shapes how the agent responds and approaches tasks."
 msgstr ""
 
-msgid "AICatalog|Delete %{itemType}"
+msgid "AICatalog|Delete agent"
+msgstr ""
+
+msgid "AICatalog|Delete flow"
 msgstr ""
 
 msgid "AICatalog|Describe any relevant information for your admin"
@@ -2694,7 +2679,7 @@ msgstr ""
 msgid "AICatalog|Description is required."
 msgstr ""
 
-msgid "AICatalog|Disable %{itemType}"
+msgid "AICatalog|Disable agent"
 msgstr ""
 
 msgid "AICatalog|Disable agent from this %{namespaceType}"
@@ -2715,6 +2700,9 @@ msgstr ""
 msgid "AICatalog|Duplicate flow"
 msgstr ""
 
+msgid "AICatalog|Duplicate this agent with all its settings and configuration."
+msgstr ""
+
 msgid "AICatalog|Duplicate this flow with all its settings and configuration."
 msgstr ""
 
@@ -2725,9 +2713,6 @@ msgid "AICatalog|Edit flow"
 msgstr ""
 
 msgid "AICatalog|Enable %{itemType} in a %{targetType}"
-msgstr ""
-
-msgid "AICatalog|Enable agent from group"
 msgstr ""
 
 msgid "AICatalog|Enable flow from group"
@@ -2742,7 +2727,10 @@ msgstr ""
 msgid "AICatalog|Excessive resource usage"
 msgstr ""
 
-msgid "AICatalog|Explore the AI Catalog"
+msgid "AICatalog|Explore AI Catalog agents"
+msgstr ""
+
+msgid "AICatalog|Explore AI Catalog flows"
 msgstr ""
 
 msgid "AICatalog|External"
@@ -2763,12 +2751,6 @@ msgstr ""
 msgid "AICatalog|Failed to disable flow"
 msgstr ""
 
-msgid "AICatalog|Failed to disable flow. %{error}"
-msgstr ""
-
-msgid "AICatalog|Failed to load group agents"
-msgstr ""
-
 msgid "AICatalog|Failed to load group flows"
 msgstr ""
 
@@ -2779,9 +2761,6 @@ msgid "AICatalog|Failed to report flow. %{error}"
 msgstr ""
 
 msgid "AICatalog|Flow"
-msgstr ""
-
-msgid "AICatalog|Flow \"%{name}\" could not be enabled."
 msgstr ""
 
 msgid "AICatalog|Flow ID: %{id}"
@@ -2797,9 +2776,6 @@ msgid "AICatalog|Flow deleted."
 msgstr ""
 
 msgid "AICatalog|Flow disabled in this %{namespaceType}."
-msgstr ""
-
-msgid "AICatalog|Flow disabled in this project."
 msgstr ""
 
 msgid "AICatalog|Flow does not exist"
@@ -2838,7 +2814,7 @@ msgstr ""
 msgid "AICatalog|Immediate security threat"
 msgstr ""
 
-msgid "AICatalog|Input cannot exceed %{value} characters."
+msgid "AICatalog|Input cannot exceed %{value} characters. Please shorten your input."
 msgstr ""
 
 msgid "AICatalog|Is visible only to users with at least the Developer role for this project, and to users with the Owner role for the top-level group."
@@ -2847,16 +2823,13 @@ msgstr ""
 msgid "AICatalog|Is visible to all users."
 msgstr ""
 
-msgid "AICatalog|Manage agent settings."
-msgstr ""
-
-msgid "AICatalog|Manage flow settings."
-msgstr ""
-
 msgid "AICatalog|Managed"
 msgstr ""
 
-msgid "AICatalog|Managed by a private project you don't have access to."
+msgid "AICatalog|Modify the agent settings and configuration."
+msgstr ""
+
+msgid "AICatalog|Modify the flow settings and configuration."
 msgstr ""
 
 msgid "AICatalog|Name is required."
@@ -2872,9 +2845,6 @@ msgid "AICatalog|New agent"
 msgstr ""
 
 msgid "AICatalog|New flow"
-msgstr ""
-
-msgid "AICatalog|Only agents enabled in your top-level group are shown."
 msgstr ""
 
 msgid "AICatalog|Only flows enabled in your top-level group are shown."
@@ -2896,9 +2866,6 @@ msgid "AICatalog|Potential security threat"
 msgstr ""
 
 msgid "AICatalog|Private %{itemTypePlural} are best for:"
-msgstr ""
-
-msgid "AICatalog|Private project"
 msgstr ""
 
 msgid "AICatalog|Project is required."
@@ -2934,13 +2901,10 @@ msgstr ""
 msgid "AICatalog|Report to admin"
 msgstr ""
 
-msgid "AICatalog|Research Assistant, Creative Writer, Code Helper"
-msgstr ""
-
 msgid "AICatalog|Save changes"
 msgstr ""
 
-msgid "AICatalog|Search tools."
+msgid "AICatalog|Search and select tools for this agent."
 msgstr ""
 
 msgid "AICatalog|Select a flow"
@@ -2952,16 +2916,13 @@ msgstr ""
 msgid "AICatalog|Select a project for your AI flow to be associated with."
 msgstr ""
 
-msgid "AICatalog|Select an agent"
-msgstr ""
-
 msgid "AICatalog|Select at least one trigger."
 msgstr ""
 
 msgid "AICatalog|Select the type of your flow."
 msgstr ""
 
-msgid "AICatalog|Select which tools this agent can use."
+msgid "AICatalog|Select tools that this agent will have access to."
 msgstr ""
 
 msgid "AICatalog|Selected %{itemType}"
@@ -3082,6 +3043,9 @@ msgid "AICatalog|cannot be changed from public to private as it has catalog cons
 msgstr ""
 
 msgid "AICatalog|cannot be changed from public to private as it is used by other flows"
+msgstr ""
+
+msgid "AICatalog|e.g., Research Assistant, Creative Writer, Code Helper"
 msgstr ""
 
 msgid "AICatalog|flow"
@@ -25906,21 +25870,6 @@ msgstr ""
 msgid "DuoProTrial|You have successfully started a Duo Pro trial that will expire on %{exp_date}. To give members access to new GitLab Duo Pro features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Pro seats."
 msgstr ""
 
-msgid "DuoSAST|SAST False Positive Detection"
-msgstr ""
-
-msgid "DuoSAST|Turn on False Positive Detection for Vulnerabilities on default branch"
-msgstr ""
-
-msgid "DuoSAST|Turn on False Positive Detection for Vulnerabilities on default branch for the instance."
-msgstr ""
-
-msgid "DuoSAST|Turn on False Positive Detection for Vulnerabilities on default branch in this group and its subgroups and projects."
-msgstr ""
-
-msgid "DuoSAST|Use Duo SAST False Positive Detection"
-msgstr ""
-
 msgid "DuoTrialDiscover|Ask questions, explore concepts, test ideas, and receive instant feedback directly in your workflow."
 msgstr ""
 
@@ -29137,6 +29086,9 @@ msgstr ""
 msgid "Filter by test cases that are currently open."
 msgstr ""
 
+msgid "Filter input"
+msgstr ""
+
 msgid "Filter list for %{title}"
 msgstr ""
 
@@ -29281,7 +29233,7 @@ msgstr ""
 msgid "Focus filter bar"
 msgstr ""
 
-msgid "Focus on the search bar"
+msgid "Focus on the filter bar"
 msgstr ""
 
 msgid "FogBugz Email"
@@ -29327,6 +29279,12 @@ msgid "Font Color"
 msgstr ""
 
 msgid "Footer message"
+msgstr ""
+
+msgid "For %{link_to_pipeline_ref}"
+msgstr ""
+
+msgid "For %{ref}"
 msgstr ""
 
 msgid "For a faster browsing experience, only %{strongStart}%{visible} of %{total}%{strongEnd} files are shown. Download one of the files below to see all changes."
@@ -33426,9 +33384,6 @@ msgid "GroupsTree|Your assigned issues and merge requests remain, but you cannot
 msgstr ""
 
 msgid "Groups|An error occurred updating this group. Please try again."
-msgstr ""
-
-msgid "Groups|Are you sure you want to withdraw your access request for the %{fullName} group?"
 msgstr ""
 
 msgid "Groups|Avatar will be removed. Are you sure?"
@@ -40232,9 +40187,6 @@ msgid "MarkdownEditor|Outdent line (%{modifier_key}[)"
 msgstr ""
 
 msgid "MarkdownEditor|Preview (%{shiftKey}%{modifierKey}P)"
-msgstr ""
-
-msgid "MarkdownEditor|Replace"
 msgstr ""
 
 msgid "MarkdownEditor|Suggest code changes which can be immediately applied in one click. Try it out!"
@@ -48051,21 +48003,6 @@ msgstr ""
 msgid "Passkey successfully authenticated."
 msgstr ""
 
-msgid "PasskeyAuthentication|Back to sign-in"
-msgstr ""
-
-msgid "PasskeyAuthentication|Passkeys only works with HTTPS-enabled websites. Contact your administrator for more details."
-msgstr ""
-
-msgid "PasskeyAuthentication|Sign in with Passkeys"
-msgstr ""
-
-msgid "PasskeyAuthentication|We heard back from your device. Authenticating..."
-msgstr ""
-
-msgid "PasskeyAuthentication|Your browser doesn't support passkeys."
-msgstr ""
-
 msgid "Password"
 msgstr ""
 
@@ -49520,6 +49457,9 @@ msgstr ""
 msgid "Pipelines|error"
 msgstr ""
 
+msgid "Pipelines|finished"
+msgstr ""
+
 msgid "Pipelines|invalid"
 msgstr ""
 
@@ -49571,25 +49511,7 @@ msgstr ""
 msgid "Pipeline|Created"
 msgstr ""
 
-msgid "Pipeline|Created %{createdTimeAgo}"
-msgstr ""
-
-msgid "Pipeline|Created %{createdTimeAgo} by %{user}"
-msgstr ""
-
-msgid "Pipeline|Created %{createdTimeAgo} by %{user}, finished %{finishedTimeAgo}"
-msgstr ""
-
-msgid "Pipeline|Created %{createdTimeAgo}, finished %{finishedTimeAgo}"
-msgstr ""
-
 msgid "Pipeline|Created by"
-msgstr ""
-
-msgid "Pipeline|Created by %{user}"
-msgstr ""
-
-msgid "Pipeline|Created by %{user}, finished %{finishedTimeAgo}"
 msgstr ""
 
 msgid "Pipeline|Creating pipeline."
@@ -49607,16 +49529,7 @@ msgstr ""
 msgid "Pipeline|Failed to retrieve CI/CD variables."
 msgstr ""
 
-msgid "Pipeline|Finished %{finishedTimeAgo}"
-msgstr ""
-
 msgid "Pipeline|Fix pipeline with Duo"
-msgstr ""
-
-msgid "Pipeline|For commit %{link}"
-msgstr ""
-
-msgid "Pipeline|In %{pipeline_ref}"
 msgstr ""
 
 msgid "Pipeline|Manual"
@@ -53403,9 +53316,6 @@ msgstr ""
 msgid "Projects|An error occurred unarchiving the project. Please refresh the page to try again."
 msgstr ""
 
-msgid "Projects|Are you sure you want to withdraw your access request for the %{nameWithNamespace} project?"
-msgstr ""
-
 msgid "Projects|Copy project ID: %{id}"
 msgstr ""
 
@@ -55816,6 +55726,9 @@ msgstr ""
 msgid "RepositoryGraph|Select display option"
 msgstr ""
 
+msgid "Repository|Filter files (*.vue, *.rb...)"
+msgstr ""
+
 msgid "Repository|New branch"
 msgstr ""
 
@@ -55826,9 +55739,6 @@ msgid "Repository|New file"
 msgstr ""
 
 msgid "Repository|New tag"
-msgstr ""
-
-msgid "Repository|Search files (*.vue, *.rb...)"
 msgstr ""
 
 msgid "Repository|This directory"
@@ -55853,9 +55763,6 @@ msgid "Request a new one"
 msgstr ""
 
 msgid "Request a review"
-msgstr ""
-
-msgid "Request access"
 msgstr ""
 
 msgid "Request changes"
@@ -59136,9 +59043,6 @@ msgstr ""
 msgid "Secrets manager"
 msgstr ""
 
-msgid "SecretsManagerPermissions|An error occurred while disabling the secrets manager."
-msgstr ""
-
 msgid "SecretsManagerPermissions|An error occurred while enabling the secrets manager."
 msgstr ""
 
@@ -59182,9 +59086,6 @@ msgid "SecretsManagerPermissions|Remove secrets manager permissions?"
 msgstr ""
 
 msgid "SecretsManagerPermissions|Secrets manager"
-msgstr ""
-
-msgid "SecretsManagerPermissions|Secrets manager has been deprovisioned for this project."
 msgstr ""
 
 msgid "SecretsManagerPermissions|Secrets manager has been provisioned for this project."
@@ -61510,9 +61411,6 @@ msgid "SecurityOrchestration|You can select this option only once."
 msgstr ""
 
 msgid "SecurityOrchestration|You can't change the default branch because its protection is enforced by one or more %{security_policies_link_start}security policies%{security_policies_link_end}. %{learn_more_link_start}Learn more%{learn_more_link_end}."
-msgstr ""
-
-msgid "SecurityOrchestration|You can't unprotect this branch because its protection is enforced by one or more %{securityPoliciesPathStart}security policies%{securityPoliciesPathEnd}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "SecurityOrchestration|You can't unprotect this branch because its protection is enforced by one or more %{security_policies_link_start}security policies%{security_policies_link_end}. %{learn_more_link_start}Learn more%{learn_more_link_end}."
@@ -75707,9 +75605,6 @@ msgstr ""
 msgid "Withdraw Access Request"
 msgstr ""
 
-msgid "Withdraw access request"
-msgstr ""
-
 msgid "Work Item type with id %{id} was not found"
 msgstr ""
 
@@ -79666,6 +79561,9 @@ msgid "created %{timeAgo} by %{email} via %{author}"
 msgstr ""
 
 msgid "created by"
+msgstr ""
+
+msgid "created pipeline for commit %{linkStart}%{shortId}%{linkEnd}"
 msgstr ""
 
 msgid "custom_roles licensed feature must be available"

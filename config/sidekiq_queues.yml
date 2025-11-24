@@ -353,6 +353,8 @@
   - 1
 - - counters_cleanup_refresh
   - 1
+- - counters_flush_stale_counter_increments
+  - 1
 - - create_commit_signature
   - 2
 - - create_github_webhook
@@ -991,8 +993,6 @@
   - 1
 - - security_attributes_cleanup_schedule
   - 1
-- - security_attributes_process_project_transfer_events
-  - 1
 - - security_collect_policies_limit_audit_events
   - 1
 - - security_configuration_set_group_secret_push_protection
@@ -1106,8 +1106,6 @@
 - - security_sync_project_policy
   - 1
 - - security_sync_scan_policies
-  - 1
-- - security_unassign_policy_configurations_for_expired_namespace
   - 1
 - - security_unassign_redundant_policy_configurations
   - 1

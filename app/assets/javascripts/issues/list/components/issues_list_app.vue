@@ -438,7 +438,7 @@ export default {
         {
           type: TOKEN_TYPE_TYPE,
           title: TOKEN_TITLE_TYPE,
-          icon: 'work-item-issue',
+          icon: 'issue-type-issue',
           token: GlFilteredSearchToken,
           options: this.typeTokenOptions,
         },

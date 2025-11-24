@@ -187,6 +187,8 @@ project_dropdown_label:
   file: app/helpers/issuables_helper.rb
 group_dropdown_label:
   file: app/helpers/issuables_helper.rb
+request_access_group_members_path:
+  file: app/helpers/routing/groups/members_helper.rb
 approve_access_request_group_member_path:
   file: app/helpers/routing/groups/members_helper.rb
 resend_invite_group_member_path:
@@ -433,6 +435,8 @@ mark_for_retry!:
   file: app/models/remote_mirror.rb
 owner_class_attribute_default:
   file: app/models/service_desk/custom_email_verification.rb
+valid_secret_token?:
+  file: app/models/snippet.rb
 unmergeable?:
   file: app/models/todo.rb
 merge_train_removed?:
