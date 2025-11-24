@@ -20,7 +20,7 @@ const VueDraggable = () => import('vuedraggable');
 export default {
   vueDraggableAttributes: {
     animation: 200,
-    forceFallback: false,
+    forceFallback: true,
     ghostClass: 'gl-invisible',
     tag: 'ul',
     delay: DRAG_DELAY,
@@ -230,16 +230,6 @@ export default {
       required: false,
       default: () => [],
     },
-    alwaysAllowCustomEmptyState: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    searchTimeout: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -278,11 +268,7 @@ export default {
       handler(params) {
         if (Object.keys(params).length) {
           updateHistory({
-            url: setUrlParams(params, {
-              url: window.location.href,
-              clearParams: true,
-              decodeParams: true,
-            }),
+            url: setUrlParams(params, window.location.href, true, false, true),
             title: document.title,
             replace: true,
           });
@@ -373,7 +359,7 @@ export default {
       </template>
     </filtered-search-bar>
     <gl-alert
-      v-if="error && !searchTimeout"
+      v-if="error"
       variant="danger"
       :class="{ 'gl-mt-5': !hasItems && !issuablesLoading }"
       :dismissible="hasItems"
@@ -390,7 +376,6 @@ export default {
       </template>
     </issuable-bulk-edit-sidebar>
     <slot name="list-body"></slot>
-    <slot name="before-list-items"></slot>
     <resource-lists-loading-state-list
       v-if="issuablesLoading"
       :left-lines-count="3"
@@ -467,8 +452,7 @@ export default {
           </template>
         </issuable-item>
       </component>
-      <empty-result v-else-if="!alwaysAllowCustomEmptyState && initialFilterValue.length > 0" />
-      <slot v-else-if="searchTimeout" name="search-timeout"></slot>
+      <empty-result v-else-if="initialFilterValue.length > 0" />
       <slot v-else-if="!error" name="empty-state"></slot>
     </template>
 

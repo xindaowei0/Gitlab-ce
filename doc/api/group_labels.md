@@ -18,9 +18,9 @@ title: Group labels API
 
 {{< /history >}}
 
-Use this API to manage [group labels](../user/project/labels.md#types-of-labels).
-
-For project labels, use the [project labels API](labels.md).
+This API supports managing [group labels](../user/project/labels.md#types-of-labels).
+It allows users to list, create, update, and delete group labels. Furthermore, users can subscribe to and
+unsubscribe from group labels.
 
 ## List group labels
 

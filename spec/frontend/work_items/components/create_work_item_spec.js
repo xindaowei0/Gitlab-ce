@@ -7,6 +7,7 @@ import { setHTMLFixture } from 'helpers/fixtures';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
+import { createAlert } from '~/alert';
 import { clearDraft, updateDraft } from '~/lib/utils/autosave';
 import CreateWorkItem from '~/work_items/components/create_work_item.vue';
 import WorkItemTitle from '~/work_items/components/work_item_title.vue';
@@ -47,6 +48,7 @@ import {
   namespaceWorkItemTypesQueryResponse,
 } from 'ee_else_ce_jest/work_items/mock_data';
 
+jest.mock('~/alert');
 jest.mock('~/work_items/graphql/cache_utils', () => ({
   setNewWorkItemCache: jest.fn(),
 }));
@@ -75,6 +77,7 @@ describe('Create work item component', () => {
 
   const createWorkItemSuccessHandler = jest.fn().mockResolvedValue(createWorkItemMutationResponse);
   const mutationErrorHandler = jest.fn().mockResolvedValue(createWorkItemMutationErrorResponse);
+  const errorHandler = jest.fn().mockRejectedValue('Houston, we have a problem');
   const workItemQuerySuccessHandler = jest.fn().mockResolvedValue(createWorkItemQueryResponse());
   const namespaceWorkItemTypes =
     namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes;
@@ -84,8 +87,6 @@ describe('Create work item component', () => {
     reference: 'full-path#22',
     webUrl: '/full-path/-/issues/22',
   };
-
-  let namespaceWorkItemTypesHandler;
 
   const findFormTitle = () => wrapper.find('h1');
   const findAlert = () => wrapper.findComponent(GlAlert);
@@ -118,13 +119,12 @@ describe('Create work item component', () => {
     namespaceQueryResponse = namespaceWorkItemTypesQueryResponse,
     preselectedWorkItemType = WORK_ITEM_TYPE_NAME_EPIC,
     isGroupWorkItem = false,
-    fullPath = 'full-path',
   } = {}) => {
     const namespaceResponseCopy = cloneDeep(namespaceQueryResponse);
     namespaceResponseCopy.data.workspace.id = 'gid://gitlab/Group/33';
     const namespaceResponse = isGroupWorkItem ? namespaceResponseCopy : namespaceQueryResponse;
 
-    namespaceWorkItemTypesHandler = jest.fn().mockResolvedValue(namespaceResponse);
+    const namespaceWorkItemTypesHandler = jest.fn().mockResolvedValue(namespaceResponse);
 
     mockApollo = createMockApollo(
       [
@@ -139,8 +139,8 @@ describe('Create work item component', () => {
       apolloProvider: mockApollo,
       propsData: {
         creationContext: CREATION_CONTEXT_LIST_ROUTE,
-        fullPath,
-        projectNamespaceFullPath: fullPath,
+        fullPath: 'full-path',
+        projectNamespaceFullPath: 'full-path',
         preselectedWorkItemType,
         ...props,
       },
@@ -247,25 +247,6 @@ describe('Create work item component', () => {
 
       expect(wrapper.emitted('discardDraft')).toEqual([[]]);
     });
-
-    it.each`
-      scenario                               | fullPath                               | expectedGroupPath
-      ${'group-path'}                        | ${'group-path'}                        | ${'group-path'}
-      ${'group-path/sub-group-path'}         | ${'group-path/sub-group-path'}         | ${'group-path'}
-      ${'group-path/project'}                | ${'group-path/project'}                | ${'group-path'}
-      ${'group-path/sub-group-path/project'} | ${'group-path/sub-group-path/project'} | ${'group-path/sub-group-path'}
-    `(
-      'passes correct group path "$expectedGroupPath" for fullpath $scenario',
-      async ({ fullPath, expectedGroupPath }) => {
-        createComponent({
-          fullPath,
-        });
-
-        await waitForPromises();
-
-        expect(findParentWidget().props().groupPath).toBe(expectedGroupPath);
-      },
-    );
   });
 
   describe('Cache clearing', () => {
@@ -365,50 +346,11 @@ describe('Create work item component', () => {
 
   describe('Group/project selector', () => {
     it('renders with the current namespace selected by default', async () => {
-      createComponent({
-        props: { isGroup: true },
-        provide: { workItemPlanningViewEnabled: true },
-      });
+      createComponent({ provide: { workItemPlanningViewEnabled: true } });
       await waitForPromises();
 
       expect(findGroupProjectSelector().exists()).toBe(true);
       expect(findGroupProjectSelector().props('fullPath')).toBe('full-path');
-    });
-
-    it.each`
-      scenario                   | isGroup  | fromGlobalMenu | isEpicsList | workItemPlanningViewEnabled | expected
-      ${'group list page'}       | ${true}  | ${false}       | ${false}    | ${true}                     | ${true}
-      ${'project global menu'}   | ${false} | ${true}        | ${false}    | ${true}                     | ${true}
-      ${'legacy epics list'}     | ${true}  | ${false}       | ${true}     | ${false}                    | ${false}
-      ${'disabled feature flag'} | ${true}  | ${false}       | ${false}    | ${false}                    | ${false}
-    `(
-      '$scenario shows selector: $expected',
-      async ({ isGroup, fromGlobalMenu, isEpicsList, workItemPlanningViewEnabled, expected }) => {
-        createComponent({
-          props: { isGroup, fromGlobalMenu, isEpicsList },
-          provide: { workItemPlanningViewEnabled },
-        });
-
-        await waitForPromises();
-        expect(findGroupProjectSelector().exists()).toBe(expected);
-      },
-    );
-
-    it('updates available work item types when new namespace is selected', async () => {
-      createComponent({
-        props: { isGroup: true },
-        provide: { workItemPlanningViewEnabled: true },
-      });
-      await waitForPromises();
-
-      findGroupProjectSelector().vm.$emit('selectNamespace', 'other-namespace/path');
-
-      await waitForPromises();
-
-      expect(namespaceWorkItemTypesHandler).toHaveBeenCalledWith({
-        onlyAvailable: true,
-        fullPath: 'other-namespace/path',
-      });
     });
   });
 
@@ -466,6 +408,20 @@ describe('Create work item component', () => {
       );
     });
 
+    it('restricts the type selector to types provided by allowedWorkItemTypes', async () => {
+      const allowedWorkItemTypes = [
+        WORK_ITEM_TYPE_NAME_INCIDENT,
+        WORK_ITEM_TYPE_NAME_ISSUE,
+        WORK_ITEM_TYPE_NAME_TASK,
+      ];
+      createComponent({ props: { preselectedWorkItemType: null, allowedWorkItemTypes } });
+      await waitForPromises();
+      // +1 for the "Select type" option
+      const expectedOptions = allowedWorkItemTypes.length + 1;
+
+      expect(findSelect().attributes('options').split(',')).toHaveLength(expectedOptions);
+    });
+
     it('selects a work item type on click', async () => {
       createComponent({ props: { preselectedWorkItemType: null } });
       await waitForPromises();
@@ -491,7 +447,7 @@ describe('Create work item component', () => {
         widgetDefinitions: expect.any(Array),
         workItemType: mockId,
         workItemTypeId: 'gid://gitlab/WorkItems::Type/1',
-        workItemTypeIconName: 'work-item-issue',
+        workItemTypeIconName: 'issue-type-issue',
         relatedItemId: mockRelatedItem.id,
       });
 
@@ -513,7 +469,7 @@ describe('Create work item component', () => {
         workItemType: {
           id: 'gid://gitlab/WorkItems::Type/1',
           name: mockId,
-          iconName: 'work-item-issue',
+          iconName: 'issue-type-issue',
         },
       });
     });
@@ -691,8 +647,8 @@ describe('Create work item component', () => {
       expect(wrapper.emitted('workItemCreated')).toBeUndefined();
     });
 
-    it('shows an alert on mutation top-level error', async () => {
-      createComponent({ mutationHandler: jest.fn().mockRejectedValue() });
+    it('shows an alert on mutation error', async () => {
+      createComponent({ mutationHandler: errorHandler });
       await waitForPromises();
 
       await updateWorkItemTitle();
@@ -701,14 +657,18 @@ describe('Create work item component', () => {
       expect(findAlert().text()).toBe('Something went wrong when creating epic. Please try again.');
     });
 
-    it('shows an alert on mutation error', async () => {
+    it('shows a page alert on user-facing mutation error', async () => {
       createComponent({ mutationHandler: mutationErrorHandler });
       await waitForPromises();
 
       await updateWorkItemTitle();
       await submitCreateForm();
 
-      expect(findAlert().text()).toBe('an error');
+      expect(createAlert).toHaveBeenCalledWith({
+        captureError: true,
+        error: ['an error'],
+        message: 'an error',
+      });
     });
   });
 
@@ -838,22 +798,6 @@ describe('Create work item component', () => {
 
     it('is not checked when parameter issue[confidential]!=true', async () => {
       setWindowLocation('?issue[confidential]=tru');
-      createComponent();
-      await waitForPromises();
-
-      expect(findConfidentialCheckbox().attributes('checked')).toBeUndefined();
-    });
-
-    it('is checked when parameter vulnerability_id exists', async () => {
-      setWindowLocation('?vulnerability_id=123');
-      createComponent();
-      await waitForPromises();
-
-      expect(findConfidentialCheckbox().attributes('checked')).toBe('true');
-    });
-
-    it('is not checked when parameter vulnerability_id does not exist', async () => {
-      setWindowLocation('?vulnerability_id_is_not_here=123');
       createComponent();
       await waitForPromises();
 

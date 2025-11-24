@@ -1,6 +1,6 @@
+import { shallowMount } from '@vue/test-utils';
 import { GlIcon, GlButton } from '@gitlab/ui';
 import { nextTick } from 'vue';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { file } from 'jest/ide/helpers';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 
@@ -15,7 +15,7 @@ describe('File row component', () => {
   let wrapper;
 
   function createComponent(propsData, $router = undefined) {
-    wrapper = shallowMountExtended(FileRow, {
+    wrapper = shallowMount(FileRow, {
       propsData,
       mocks: {
         $router,
@@ -24,8 +24,6 @@ describe('File row component', () => {
   }
 
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
-
-  const findFileButton = () => wrapper.findByTestId('file-row');
 
   it('renders name', () => {
     const fileName = 't4';
@@ -64,7 +62,7 @@ describe('File row component', () => {
       level: 1,
     });
 
-    expect(findFileButton().attributes('title')).toBe('path/to/file/with a very long folder name/');
+    expect(wrapper.element.title.trim()).toEqual('path/to/file/with a very long folder name/');
   });
 
   it('does not render a title attribute if no tree present', () => {
@@ -86,21 +84,21 @@ describe('File row component', () => {
       level: 0,
     });
 
-    findFileButton().trigger('click');
+    wrapper.element.click();
 
     expect(wrapper.emitted('toggleTreeOpen')[0][0]).toEqual(fileName);
   });
 
-  it('emits clickTree on tree click with correct options', () => {
+  it('emits clickTree on tree click with file path', () => {
     const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
 
     const fileName = 'folder';
     const filePath = 'path/to/folder';
     createComponent({ file: { ...file(fileName), type: 'tree', path: filePath }, level: 0 });
 
-    findFileButton().trigger('click');
+    wrapper.element.click();
 
-    expect(wrapper.emitted('clickTree')[0][0]).toEqual({ toggleClose: false });
+    expect(wrapper.emitted('clickTree')[0][0]).toEqual(filePath);
     expect(trackEventSpy).toHaveBeenCalledWith(
       'click_file_tree_browser_on_repository_page',
       {},
@@ -121,7 +119,7 @@ describe('File row component', () => {
       level: 1,
     });
 
-    findFileButton().trigger('click');
+    wrapper.element.click();
 
     expect(wrapper.emitted('clickFile')[0][0]).toEqual(fileProp);
     expect(trackEventSpy).toHaveBeenCalledWith(
@@ -194,10 +192,10 @@ describe('File row component', () => {
         ...file(),
       },
       level: 0,
-      fileClasses: '!gl-font-bold',
+      fileClasses: 'font-weight-bold',
     });
 
-    expect(wrapper.find('.file-row-name').classes()).toContain('!gl-font-bold');
+    expect(wrapper.find('.file-row-name').classes()).toContain('font-weight-bold');
   });
 
   it('renders submodule icon', () => {
@@ -250,75 +248,6 @@ describe('File row component', () => {
       createComponent({ file: { isShowMore: true, loading: true }, level: 0 });
 
       expect(findShowMoreButton().props('loading')).toBe(true);
-    });
-  });
-
-  describe('rovingTabindex prop', () => {
-    it('sets tabindex to 0 by default', () => {
-      createComponent({
-        file: file('test.txt'),
-        level: 0,
-        rovingTabindex: false,
-      });
-
-      expect(findFileButton().attributes('tabindex')).toBe('0');
-    });
-
-    it('sets tabindex to -1 when rovingTabindex is true', () => {
-      createComponent({
-        file: file('test.txt'),
-        level: 0,
-        rovingTabindex: true,
-      });
-
-      expect(findFileButton().attributes('tabindex')).toBe('-1');
-    });
-  });
-
-  describe('Tree toggle chevron button', () => {
-    const findChevronButton = () => wrapper.findByTestId('tree-toggle-button');
-    const folderPath = 'path/to/folder';
-    const mockFile = { ...file(folderPath), type: 'tree', opened: false };
-
-    beforeEach(() => {
-      createComponent({
-        file: mockFile,
-        level: 0,
-        showTreeToggle: true,
-      });
-    });
-
-    it('renders chevron button with correct icon and text text', () => {
-      expect(findChevronButton().props()).toMatchObject({
-        category: 'tertiary',
-        size: 'small',
-        icon: 'chevron-right',
-      });
-
-      expect(findChevronButton().attributes('aria-label')).toBe('Expand path/to/folder directory');
-
-      // Ensure correct icon and aria-label when folder is expanded
-      createComponent({ file: { ...mockFile, opened: true }, level: 0, showTreeToggle: true });
-      expect(findChevronButton().props('icon')).toBe('chevron-down');
-      expect(findChevronButton().attributes('aria-label')).toBe(
-        'Collapse path/to/folder directory',
-      );
-    });
-
-    it('renders chevron button for trees and emits clickTree when clicked', () => {
-      findChevronButton().vm.$emit('click', { stopPropagation: jest.fn() });
-
-      expect(wrapper.emitted('clickTree')).toHaveLength(1);
-    });
-
-    it('does not render when showTreeToggle is false', () => {
-      createComponent({
-        file: mockFile,
-        level: 0,
-        showTreeToggle: false,
-      });
-
-      expect(findChevronButton().exists()).toBe(false);
     });
   });
 });

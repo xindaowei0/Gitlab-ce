@@ -7,7 +7,7 @@ module Gitlab
     DEFAULT_PAGE = 1
     DEFAULT_PER_PAGE = 20
 
-    attr_reader :current_user, :query, :order_by, :sort, :filters
+    attr_reader :current_user, :query, :order_by, :sort, :filters, :source
 
     # Limit search results by passed projects
     # It allows us to search only for projects user has access to
@@ -26,7 +26,8 @@ module Gitlab
       order_by: nil,
       sort: nil,
       default_project_filter: false,
-      filters: {}
+      filters: {},
+      source: nil
     )
       @current_user = current_user
       @query = query
@@ -35,14 +36,22 @@ module Gitlab
       @order_by = order_by
       @sort = sort
       @filters = filters
+      @source = source
     end
 
-    def objects(scope, page: nil, per_page: DEFAULT_PER_PAGE, preload_method: nil)
+    def objects(scope, page: nil, per_page: DEFAULT_PER_PAGE, without_count: true, preload_method: nil)
       should_preload = preload_method.present?
       collection = collection_for(scope)
+
+      if collection.nil?
+        should_preload = false
+        collection = Kaminari.paginate_array([])
+      end
+
       collection = collection.public_send(preload_method) if should_preload # rubocop:disable GitlabSecurity/PublicSend
       collection = collection.page(page).per(per_page)
-      collection.without_count
+
+      without_count ? collection.without_count : collection
     end
 
     def formatted_count(scope)
@@ -185,7 +194,7 @@ module Gitlab
 
     def projects
       scope = limit_projects
-      scope = scope.self_and_ancestors_non_archived unless filters[:include_archived]
+      scope = scope.non_archived unless filters[:include_archived]
 
       scope.search(query, include_namespace: true, use_minimum_char_limit: false)
     end
@@ -196,7 +205,7 @@ module Gitlab
 
       unless default_project_filter
         project_ids = project_ids_relation
-        project_ids = project_ids.self_and_ancestors_non_archived unless filters[:include_archived]
+        project_ids = project_ids.non_archived unless filters[:include_archived]
 
         issues = issues.in_projects(project_ids)
                        .allow_cross_joins_across_databases(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/420046')
@@ -205,10 +214,15 @@ module Gitlab
       apply_sort(issues, scope: 'issues')
     end
 
+    # rubocop: disable CodeReuse/ActiveRecord
     def milestones
       milestones = Milestone.search(query)
-      filter_milestones_by_project(milestones).order_updated_desc
+
+      milestones = filter_milestones_by_project(milestones)
+
+      milestones.reorder('updated_at DESC')
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     def merge_requests
       merge_requests = MergeRequestsFinder.new(current_user, issuable_params).execute
@@ -216,7 +230,7 @@ module Gitlab
       unless default_project_filter
         project_ids = project_ids_relation
 
-        project_ids = project_ids.self_and_ancestors_non_archived unless filters[:include_archived]
+        project_ids = project_ids.non_archived unless filters[:include_archived]
 
         merge_requests = merge_requests.of_projects(project_ids)
       end
@@ -234,7 +248,7 @@ module Gitlab
     def filter_milestones_by_project(milestones)
       candidate_project_ids = project_ids_relation
 
-      candidate_project_ids = candidate_project_ids.self_and_ancestors_non_archived unless filters[:include_archived]
+      candidate_project_ids = candidate_project_ids.non_archived unless filters[:include_archived]
 
       project_ids = milestones.of_projects(candidate_project_ids).select(:project_id).distinct.pluck(:project_id) # rubocop: disable CodeReuse/ActiveRecord
 

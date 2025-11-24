@@ -1,6 +1,6 @@
 <script>
 import { s__ } from '~/locale';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement } from '~/lib/utils/common_utils';
 import { createAlert } from '~/alert';
 
 import LogViewer from './components/log_viewer.vue';
@@ -61,11 +61,9 @@ export default {
     },
     scrollToLine() {
       const { hash } = window.location;
-
       if (hash) {
         try {
-          const topBarHeight = this.$refs.logViewerTopBar.$el.offsetHeight || 0;
-          scrollToElement(document.querySelector(hash), { offset: topBarHeight * -1 });
+          scrollToElement(document.querySelector(hash));
         } catch {
           // selector provider by user is invalid, pass through
         }
@@ -76,7 +74,7 @@ export default {
 </script>
 <template>
   <div class="build-page">
-    <log-viewer-top-bar ref="logViewerTopBar" :has-timestamps="hasTimestamps" />
+    <log-viewer-top-bar :has-timestamps="hasTimestamps" />
     <log-viewer :log="log" :loading="loading" />
   </div>
 </template>

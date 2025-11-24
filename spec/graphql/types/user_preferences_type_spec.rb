@@ -17,7 +17,7 @@ RSpec.describe Types::UserPreferencesType, feature_category: :user_profile do
       timezone
       merge_request_dashboard_list_type
       work_items_display_settings
-      new_ui_enabled
+      project_studio_enabled
       merge_request_dashboard_show_drafts
     ]
 

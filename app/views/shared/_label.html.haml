@@ -21,7 +21,7 @@
             size: :small,
             icon: 'star-o',
             button_options: { class: 'add-priority has-tooltip', title: _('Prioritize'), aria_label: _('Prioritize label'), data: { placement: 'bottom' } })
-      - if current_user && !label.archived
+      - if current_user
         %li.gl-inline-block.label-subscription.js-label-subscription.gl-ml-3.gl-mt-1
           - if label.can_subscribe_to_label_in_different_levels?
             = render Pajamas::ButtonComponent.new(size: :small, button_options: { class: "js-unsubscribe-button gl-w-full #{'hidden' if status.unsubscribed?}", data: { url: toggle_subscription_path, toggle: 'tooltip', container: 'body' }, title: tooltip_title }) do
@@ -44,6 +44,14 @@
       - if can?(current_user, :admin_label, label)
         %li.gl-inline-block
           - can_promote = label.project_label? && label.project.group && can?(current_user, :admin_label, label.project.group)
-          - label_data = { label_id: label.id, label_name: label.name, label_color: label.color, label_text_color: label.text_color, subject_name: label.subject_name, edit_path: label.edit_path, destroy_path: label.destroy_path, promote_path: can_promote ? promote_project_label_path(label.project, label) : '', group_name: can_promote ? label.project.group.name : '' }
-          - label_data[:archived] = label.archived.to_s if Feature.enabled?(:labels_archive, label.project)
-          .js-vue-label-actions{ data: label_data }
+          .js-vue-label-actions{ data: {
+            label_id: label.id,
+            label_name: label.name,
+            label_color: label.color,
+            label_text_color: label.text_color,
+            subject_name: label.subject_name,
+            edit_path: label.edit_path,
+            destroy_path: label.destroy_path,
+            promote_path: can_promote ? promote_project_label_path(label.project, label) : '',
+            group_name: can_promote ? label.project.group.name : ''
+          } }

@@ -55,7 +55,7 @@ export default {
       variant: 'secondary',
       thClass: `gl-w-1/8`,
       thAttr: TH_TEST_ID,
-      tdClass: `${tdClass} !gl-rounded-t-base !gl-capitalize sortable-cell`,
+      tdClass: `${tdClass} rounded-top text-capitalize sortable-cell`,
       sortable: true,
     },
     {
@@ -96,7 +96,7 @@ export default {
       label: s__('AlertManagement|Status'),
       variant: 'secondary',
       thClass: `gl-w-3/20`,
-      tdClass: `${tdClass} !gl-rounded-b-base sortable-cell`,
+      tdClass: `${tdClass} rounded-bottom sortable-cell`,
       sortable: true,
     },
   ],
@@ -337,11 +337,11 @@ export default {
         >
           <template #cell(severity)="{ item }">
             <div
-              class="gl-inline-flex gl-items-center !gl-justify-between"
+              class="justify-content-between gl-inline-flex gl-items-center"
               data-testid="severityField"
             >
               <gl-icon
-                class="!gl-mr-3"
+                class="mr-2"
                 :size="12"
                 :name="`severity-${item.severity.toLowerCase()}`"
                 :class="`icon-${item.severity.toLowerCase()}`"
@@ -360,7 +360,7 @@ export default {
 
           <template #cell(alertLabel)="{ item }">
             <div
-              class="gl-max-w-full gl-truncate"
+              class="text-truncate gl-max-w-full"
               :title="`${item.iid} - ${item.title}`"
               data-testid="idField"
             >
@@ -427,7 +427,7 @@ export default {
           </template>
 
           <template #table-busy>
-            <gl-loading-icon size="lg" color="dark" class="!gl-mt-5" />
+            <gl-loading-icon size="lg" color="dark" class="mt-3" />
           </template>
         </gl-table>
       </template>

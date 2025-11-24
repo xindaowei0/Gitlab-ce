@@ -1,18 +1,10 @@
 <script>
-import {
-  GlButton,
-  GlEmptyState,
-  GlLoadingIcon,
-  GlModal,
-  GlLink,
-  GlSprintf,
-  GlKeysetPagination,
-} from '@gitlab/ui';
+import { GlButton, GlEmptyState, GlLoadingIcon, GlModal, GlLink, GlSprintf } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import Api from '~/api';
 import { getQueryHeaders } from '~/ci/pipeline_details/graph/utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import PipelinesTable from '~/ci/common/pipelines_table.vue';
+import PipelinesTableComponent from '~/ci/common/pipelines_table.vue';
 import { s__, __ } from '~/locale';
 import getMergeRequestPipelines from '~/ci/merge_requests/graphql/queries/get_merge_request_pipelines.query.graphql';
 import cancelPipelineMutation from '~/ci/pipeline_details/graphql/mutations/cancel_pipeline.mutation.graphql';
@@ -20,20 +12,17 @@ import retryPipelineMutation from '~/ci/pipeline_details/graphql/mutations/retry
 import { TYPENAME_CI_PIPELINE } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { HTTP_STATUS_UNAUTHORIZED } from '~/lib/utils/http_status';
-import { PIPELINES_PER_PAGE } from '~/ci/pipelines_page/constants';
 import { formatPipelinesGraphQLDataToREST } from '../utils';
 
 export default {
-  name: 'PipelinesTableWrapper',
   components: {
     GlButton,
     GlEmptyState,
-    GlKeysetPagination,
     GlLink,
     GlLoadingIcon,
     GlModal,
     GlSprintf,
-    PipelinesTable,
+    PipelinesTableComponent,
   },
   inject: ['graphqlPath', 'mergeRequestId', 'targetProjectFullPath'],
   props: {
@@ -64,15 +53,11 @@ export default {
   data() {
     return {
       hasError: false,
+      isInitialLoading: true,
       isRunningMergeRequestPipeline: false,
+      page: 1,
       pageInfo: {},
       pipelines: [],
-      pagination: {
-        first: PIPELINES_PER_PAGE,
-        last: null,
-        after: '',
-        before: '',
-      },
     };
   },
   apollo: {
@@ -86,10 +71,6 @@ export default {
         return {
           fullPath: this.targetProjectFullPath,
           mergeRequestIid: String(this.mergeRequestId),
-          first: this.pagination.first,
-          last: this.pagination.last,
-          after: this.pagination.after,
-          before: this.pagination.before,
         };
       },
       update(data) {
@@ -99,6 +80,7 @@ export default {
       },
       result({ data }) {
         const pipelineCount = data?.project?.mergeRequest?.pipelines?.count;
+        this.isInitialLoading = false;
         this.pageInfo = data?.project?.mergeRequest?.pipelines?.pageInfo || {};
 
         if (pipelineCount) {
@@ -115,7 +97,7 @@ export default {
       return this.pipelines.length > 0;
     },
     isLoading() {
-      return this.$apollo.queries.pipelines.loading;
+      return this.isInitialLoading && this.$apollo.queries.pipelines.loading;
     },
     latestPipeline() {
       return this.pipelines[0];
@@ -165,13 +147,6 @@ export default {
           this.latestPipeline?.flags?.merge_request_pipeline,
       );
     },
-    showPagination() {
-      return (
-        !this.isLoading &&
-        !this.hasError &&
-        (this.pageInfo?.hasNextPage || this.pageInfo?.hasPreviousPage)
-      );
-    },
   },
   methods: {
     cancelPipeline(pipeline) {
@@ -194,12 +169,6 @@ export default {
       }
     },
     refreshPipelineTable() {
-      this.pagination = {
-        first: PIPELINES_PER_PAGE,
-        last: null,
-        after: '',
-        before: '',
-      };
       this.$apollo.queries.pipelines.refetch();
     },
     /**
@@ -258,23 +227,6 @@ export default {
       if (this.$el?.parentElement) {
         this.$el.parentElement.dispatchEvent(updatePipelinesEvent);
       }
-    },
-    nextPage() {
-      this.pagination = {
-        after: this.pageInfo?.endCursor || '',
-        before: '',
-        first: PIPELINES_PER_PAGE,
-        last: null,
-      };
-    },
-
-    prevPage() {
-      this.pagination = {
-        after: '',
-        before: this.pageInfo?.startCursor || '',
-        first: null,
-        last: PIPELINES_PER_PAGE,
-      };
     },
   },
   modal: {
@@ -378,24 +330,21 @@ export default {
     </template>
 
     <div v-else-if="shouldRenderTable">
-      <div
+      <gl-button
         v-if="canRenderPipelineButton"
-        class="gl-flex gl-w-full gl-justify-end gl-px-4 gl-pt-3 @lg/panel:gl-hidden"
+        block
+        class="gl-mb-3 gl-mt-3 @lg/panel:gl-hidden"
+        variant="confirm"
+        data-testid="run_pipeline_button_mobile"
+        :loading="isRunningMergeRequestPipeline"
+        @click="tryRunPipeline"
       >
-        <gl-button
-          class="gl-mb-3 gl-mt-3 gl-w-full @md/panel:gl-w-auto"
-          data-testid="run_pipeline_button_mobile"
-          :loading="isRunningMergeRequestPipeline"
-          @click="tryRunPipeline"
-        >
-          {{ $options.i18n.runPipelineText }}
-        </gl-button>
-      </div>
+        {{ $options.i18n.runPipelineText }}
+      </gl-button>
 
-      <pipelines-table
+      <pipelines-table-component
         :pipelines="pipelines"
         :source-project-full-path="sourceProjectFullPath"
-        class="@lg/panel:-gl-mt-px"
         @cancel-pipeline="cancelPipeline"
         @retry-pipeline="retryPipeline"
         @refresh-pipelines-table="refreshPipelineTable"
@@ -411,15 +360,7 @@ export default {
             </gl-button>
           </div>
         </template>
-      </pipelines-table>
-      <div class="gl-mt-5 gl-flex gl-justify-center">
-        <gl-keyset-pagination
-          v-if="showPagination"
-          v-bind="pageInfo"
-          @prev="prevPage"
-          @next="nextPage"
-        />
-      </div>
+      </pipelines-table-component>
     </div>
 
     <gl-modal

@@ -36,25 +36,13 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
       exposure: 3
     }.freeze
 
-    BUSINESS_IMPACT_ATTRIBUTES_TYPES = {
-      mission_critical: 0,
-      business_critical: 1,
-      business_operational: 2,
-      business_administrative: 3,
-      non_essential: 4
-    }.freeze
-
-    SCAN_PROFILES_TYPES = {
-      sast: 0,
-      secret_detection: 1,
-      container_scanning: 3,
-      dependency_scanning: 4
-    }.freeze
-
-    SCAN_PROFILE_TRIGGER_TYPES = {
-      default_branch_pipeline: 0,
-      merge_request_pipeline: 1
-    }.freeze
+    BUSINESS_IMPACT_ATTRIBUTES_TYPES = [
+      :mission_critical,
+      :business_critical,
+      :business_operational,
+      :business_administrative,
+      :non_essential
+    ].freeze
 
     DEFAULT_CONFIGURATION_SOURCE = :sbom
 
@@ -94,14 +82,6 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
 
     def self.configuration_source_types
       CONFIGURATION_SOURCE_TYPES
-    end
-
-    def self.scan_profile_types
-      SCAN_PROFILES_TYPES
-    end
-
-    def self.scan_profile_trigger_types
-      SCAN_PROFILE_TRIGGER_TYPES
     end
   end
 end

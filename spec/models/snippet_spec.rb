@@ -41,44 +41,6 @@ RSpec.describe Snippet, feature_category: :source_code_management do
         it { is_expected.to match_array([snippet]) }
       end
     end
-
-    describe '.for_user_organization' do
-      let_it_be(:organization) { create(:organization) }
-      let_it_be(:other_organization) { create(:organization) }
-      let_it_be(:project) { create(:project, organization: organization) }
-      let_it_be(:other_project) { create(:project, organization: other_organization) }
-
-      # Personal snippets for the organization
-      let_it_be(:personal_snippet_in_org) { create(:personal_snippet, organization: organization) }
-      let_it_be(:personal_snippet_other_org) { create(:personal_snippet, organization: other_organization) }
-
-      # Project snippets (should always be included regardless of organization)
-      let_it_be(:project_snippet) { create(:project_snippet, project: project) }
-      let_it_be(:project_snippet_other_org) { create(:project_snippet, project: other_project) }
-
-      subject { described_class.for_user_organization(organization.id) }
-
-      it 'returns personal snippets for the specified organization' do
-        expect(subject).to include(personal_snippet_in_org)
-      end
-
-      it 'does not return personal snippets from other organizations' do
-        expect(subject).not_to include(personal_snippet_other_org)
-      end
-
-      it 'returns all project snippets regardless of organization' do
-        expect(subject).to include(project_snippet, project_snippet_other_org)
-      end
-
-      it 'returns the correct snippets' do
-        # This combines the expectations above for clarity
-        expect(subject).to contain_exactly(
-          personal_snippet_in_org,
-          project_snippet,
-          project_snippet_other_org
-        )
-      end
-    end
   end
 
   describe 'validation' do
@@ -182,69 +144,6 @@ RSpec.describe Snippet, feature_category: :source_code_management do
             expect(snippet).not_to be_valid
             expect(snippet.errors.messages_for(:description)).to include("is too long (2 MiB). The maximum size is 1 MiB.")
           end
-        end
-      end
-    end
-
-    describe 'project or organization validation' do
-      # Test using both subclasses to ensure the parent validation works
-
-      let_it_be(:project) { create(:project) }
-      let_it_be(:organization) { create(:organization) }
-
-      context 'with ProjectSnippet' do
-        it 'is valid with only project_id' do
-          snippet = build(:project_snippet, project: project)
-          snippet.organization_id = nil
-
-          expect(snippet).to be_valid
-        end
-
-        it 'is invalid with both project and organization' do
-          snippet = build(
-            :project_snippet,
-            project: project,
-            organization: organization
-          )
-
-          expect(snippet).not_to be_valid
-          expect(snippet.errors[:base]).to include('must belong to either a project or an organization')
-        end
-
-        it 'is invalid with neither project nor organization' do
-          snippet = build(:project_snippet)
-          snippet.organization = nil
-          snippet.project = nil
-
-          expect(snippet).not_to be_valid
-          expect(snippet.errors[:base]).to include('must belong to either a project or an organization')
-        end
-      end
-
-      context 'with PersonalSnippet' do
-        it 'is valid with only organization' do
-          snippet = build(:personal_snippet)
-
-          snippet.project = nil
-
-          expect(snippet).to be_valid
-        end
-
-        it 'is invalid with both project and organization' do
-          snippet = build(:personal_snippet)
-          snippet.project = project
-
-          expect(snippet).not_to be_valid
-          expect(snippet.errors[:base]).to include('must belong to either a project or an organization')
-        end
-
-        it 'is invalid with neither project nor organization' do
-          snippet = build(:personal_snippet)
-          snippet.organization = nil
-          snippet.project = nil
-
-          expect(snippet).not_to be_valid
-          expect(snippet.errors[:base]).to include('must belong to either a project or an organization')
         end
       end
     end

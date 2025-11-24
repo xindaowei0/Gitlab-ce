@@ -9,12 +9,8 @@ module API
           @manager = manager
         end
 
-        def invoke(current_user)
-          tools_hash = manager.list_tools
-
-          tools = tools_hash.filter_map do |name, tool|
-            next nil unless tool_available?(tool, current_user)
-
+        def invoke
+          tools = manager.tools.map do |name, tool|
             {
               name: name,
               description: tool.description,
@@ -26,14 +22,6 @@ module API
         end
 
         private
-
-        def tool_available?(tool, current_user)
-          # tool does not have an availability check if it does not inherit `Mcp::Tools::BaseService`
-          return true unless tool.is_a?(::Mcp::Tools::BaseService)
-
-          tool.set_cred(current_user: current_user) if tool.is_a? ::Mcp::Tools::CustomService
-          tool.available?
-        end
 
         attr_reader :manager
       end

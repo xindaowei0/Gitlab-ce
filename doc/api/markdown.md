@@ -12,7 +12,9 @@ title: Markdown API
 
 {{< /details >}}
 
-Use this API to render [Markdown](../user/markdown.md) content as HTML.
+Convert Markdown content to HTML.
+
+Available only in APIv4.
 
 ## Required authentication
 

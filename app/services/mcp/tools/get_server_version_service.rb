@@ -1,39 +1,34 @@
 # frozen_string_literal: true
 
+# rubocop:disable Mcp/UseApiService -- Tool does not depend on REST API
 module Mcp
   module Tools
-    class GetServerVersionService < CustomService
+    class GetServerVersionService < BaseService
       extend ::Gitlab::Utils::Override
 
-      # Register version 0.1.0
-      register_version '0.1.0', {
-        description: 'Get the current version of MCP server.',
-        input_schema: {
+      override :description
+      def description
+        'Get the current version of MCP server.'
+      end
+
+      override :input_schema
+      def input_schema
+        {
           type: 'object',
           properties: {},
           required: []
         }
-      }
-
-      override :authorize!
-      def authorize!(_params)
-        true
       end
 
       protected
 
-      # Version 0.1.0 implementation
-      def perform_0_1_0(_arguments = {})
+      override :perform
+      def perform(_access_token, _arguments = {}, _query = {})
         data = { version: Gitlab::VERSION, revision: Gitlab.revision }
         formatted_content = [{ type: 'text', text: data[:version] }]
         ::Mcp::Tools::Response.success(formatted_content, data)
       end
-
-      # Fallback to 0.1.0 behavior for any unimplemented versions
-      override :perform_default
-      def perform_default(arguments = {})
-        perform_0_1_0(arguments)
-      end
     end
   end
 end
+# rubocop:enable Mcp/UseApiService

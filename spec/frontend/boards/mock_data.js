@@ -913,14 +913,14 @@ export const mockTokens = (fetchLabels, isSignedIn) => [
     isProject: false,
   },
   {
-    icon: 'work-item-issue',
+    icon: 'issues',
     title: TOKEN_TITLE_TYPE,
     type: TOKEN_TYPE_TYPE,
     token: GlFilteredSearchToken,
     unique: true,
     options: [
-      { icon: 'work-item-issue', value: 'ISSUE', title: 'Issue' },
-      { icon: 'work-item-incident', value: 'INCIDENT', title: 'Incident' },
+      { icon: 'issue-type-issue', value: 'ISSUE', title: 'Issue' },
+      { icon: 'issue-type-incident', value: 'INCIDENT', title: 'Incident' },
     ],
   },
   {
@@ -1030,6 +1030,28 @@ export const epicBoardListQueryResponse = (totalWeight = 5) => ({
     },
   },
 });
+
+export const updateIssueTitleResponse = {
+  data: {
+    updateIssuableTitle: {
+      issue: {
+        id: 'gid://gitlab/Issue/436',
+        title: 'Issue 1 edit',
+      },
+    },
+  },
+};
+
+export const updateEpicTitleResponse = {
+  data: {
+    updateIssuableTitle: {
+      epic: {
+        id: 'gid://gitlab/Epic/426',
+        title: 'Epic 1 edit',
+      },
+    },
+  },
+};
 
 export const createBoardListResponse = {
   data: {

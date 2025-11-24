@@ -6,7 +6,6 @@ import LinkCell from '~/ci/runner/components/cells/link_cell.vue';
 import { SUCCESS_STATUS } from '../../../constants';
 
 export default {
-  name: 'JobCell',
   iconSize: 12,
   i18n: {
     stuckText: s__('Jobs|Job is stuck. Check runners.'),
@@ -98,9 +97,7 @@ export default {
       <span v-else data-testid="job-id-limited-access">{{ jobId }}: {{ job.name }}</span>
     </div>
 
-    <div
-      class="gl-mt-1 gl-flex gl-items-center gl-justify-end gl-text-subtle @lg/panel:gl-justify-start"
-    >
+    <div class="gl-mt-1 gl-flex gl-items-center gl-justify-end gl-text-subtle lg:gl-justify-start">
       <div v-if="jobRef" class="gl-max-w-26 gl-truncate gl-rounded-base gl-bg-strong gl-px-2">
         <gl-icon
           v-if="createdByTag"
@@ -118,7 +115,7 @@ export default {
         />
         <link-cell
           :href="jobRefPath"
-          class="gl-font-monospace gl-text-sm gl-text-subtle hover:gl-text-subtle"
+          class="gl-text-sm gl-text-subtle gl-font-monospace hover:gl-text-subtle"
           data-testid="job-ref"
         >
           {{ jobRef }}
@@ -129,7 +126,7 @@ export default {
         <gl-icon class="gl-mx-2" name="commit" :size="$options.iconSize" variant="subtle" />
         <link-cell
           :href="jobCommitPath"
-          class="gl-font-monospace gl-text-sm gl-text-subtle hover:gl-text-subtle"
+          class="gl-text-sm gl-text-subtle gl-font-monospace hover:gl-text-subtle"
           data-testid="job-sha"
         >
           {{ jobCommit }}

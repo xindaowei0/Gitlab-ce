@@ -7,24 +7,22 @@ import { mockTracking, triggerEvent } from 'helpers/tracking_helper';
 import DiffFileHeader from '~/diffs/components/diff_file_header.vue';
 import { DIFF_FILE_AUTOMATIC_COLLAPSE, DIFF_FILE_MANUAL_COLLAPSE } from '~/diffs/constants';
 import { diffViewerModes } from '~/ide/constants';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement } from '~/lib/utils/common_utils';
 import { truncateSha } from '~/lib/utils/text_utility';
 import { sprintf } from '~/locale';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { globalAccessorPlugin } from '~/pinia/plugins';
 import { useNotes } from '~/notes/store/legacy_notes';
-import diffsEventHub from '~/diffs/event_hub';
 import diffDiscussionsMockData from '../mock_data/diff_discussions';
 
 jest.mock('~/lib/utils/common_utils', () => ({
   convertObjectPropsToCamelCase: jest.requireActual('~/lib/utils/common_utils')
     .convertObjectPropsToCamelCase,
   isInMRPage: jest.requireActual('~/lib/utils/common_utils').isInMRPage,
+  scrollToElement: jest.fn(),
   isLoggedIn: () => true,
 }));
-jest.mock('~/lib/utils/scroll_utils');
-jest.mock('~/diffs/event_hub');
 
 const createDiffFile = () => ({
   ...diffDiscussionsMockData.diff_file,
@@ -119,15 +117,6 @@ describe('DiffFileHeader component', () => {
 
     await nextTick();
     expect(wrapper.emitted().toggleFile).toBeDefined();
-  });
-
-  it('when header is clicked it emits setFileActive', async () => {
-    createComponent();
-    findHeader().trigger('click');
-
-    await nextTick();
-
-    expect(diffsEventHub.$emit).toHaveBeenCalledWith('setFileActive', 'xyz');
   });
 
   it('when header is clicked it triggers the action that removes the value that forces a file to be uncollapsed', () => {
@@ -340,14 +329,10 @@ describe('DiffFileHeader component', () => {
         });
       });
 
-      it('should show edit button when can edit', () => {
+      it('should show edit button', () => {
         createComponent({
           props: {
             addMergeRequestButtons: true,
-            diffFile: {
-              ...getFirstDiffFile(),
-              can_modify_blob: true,
-            },
           },
         });
         expect(findEditButton().exists()).toBe(true);
@@ -686,48 +671,5 @@ describe('DiffFileHeader component', () => {
     });
 
     expect(wrapper.find('[data-testid="comment-files-button"]').exists()).toEqual(true);
-  });
-
-  describe('edit in single-file editor button', () => {
-    const existingEditPath = 'link/to/edit/path';
-    const createProps = ({
-      canModifyBlob = true,
-      editPath = existingEditPath,
-      canFork = false,
-    } = {}) => ({
-      props: {
-        diffFile: {
-          ...createDiffFile(),
-          edit_path: editPath,
-          can_modify_blob: canModifyBlob,
-        },
-        canCurrentUserFork: canFork,
-        addMergeRequestButtons: true,
-      },
-    });
-
-    it('hides when edit path is not present', () => {
-      createComponent(createProps({ canModifyBlob: true, editPath: null }));
-      expect(findEditButton().exists()).toBe(false);
-    });
-
-    it('hides when can not modify blob and can not fork', () => {
-      createComponent(createProps({ canModifyBlob: false, canFork: false }));
-      expect(findEditButton().exists()).toBe(false);
-    });
-
-    it('has href when user can modify the blob', () => {
-      createComponent(createProps({ canModifyBlob: true }));
-      expect(findEditButton().props('item').href).toBe(existingEditPath);
-    });
-
-    it('emits showForkMessage when button action is triggered', () => {
-      createComponent(createProps({ canModifyBlob: false, canFork: true }));
-
-      findEditButton().props('item').action();
-
-      expect(findEditButton().props('item').href).toBeUndefined();
-      expect(wrapper.emitted('showForkMessage')).toStrictEqual([[]]);
-    });
   });
 });
