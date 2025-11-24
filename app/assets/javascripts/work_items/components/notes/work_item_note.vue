@@ -59,11 +59,6 @@ export default {
       required: false,
       default: false,
     },
-    isOnlyCommentOfAThread: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     hasReplies: {
       type: Boolean,
       required: false,
@@ -337,7 +332,6 @@ export default {
     },
     notifyCopyDone() {
       if (this.isModal) {
-        // eslint-disable-next-line no-restricted-properties
         navigator.clipboard.writeText(this.noteUrl);
       }
       toast(__('Link copied to clipboard.'));
@@ -397,7 +391,7 @@ export default {
         />
       </gl-avatar-link>
     </div>
-    <div class="timeline-content" :class="{ 'gl-rounded-b-lg': isOnlyCommentOfAThread }">
+    <div class="timeline-content">
       <div data-testid="note-wrapper">
         <div :class="noteHeaderClass">
           <note-header

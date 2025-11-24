@@ -3,7 +3,6 @@ import {
   GlButton,
   GlModal,
   GlModalDirective,
-  GlDisclosureDropdownItem,
   GlTooltipDirective,
   GlSprintf,
   GlLink,
@@ -12,7 +11,7 @@ import {
 import { TYPE_ISSUE } from '~/issues/constants';
 import axios from '~/lib/utils/axios_utils';
 import { sprintf, __ } from '~/locale';
-import SimpleCopyButton from '~/vue_shared/components/simple_copy_button.vue';
+import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 
 export default {
@@ -27,8 +26,7 @@ export default {
     GlLink,
     GlFormInputGroup,
     HelpIcon,
-    SimpleCopyButton,
-    GlDisclosureDropdownItem,
+    ModalCopyButton,
   },
   directives: {
     GlModal: GlModalDirective,
@@ -61,11 +59,6 @@ export default {
     };
   },
   computed: {
-    dropdownItem() {
-      return {
-        text: sprintf(__('Email %{name} to this project'), { name: this.issuableName }),
-      };
-    },
     mailToLink() {
       const subject = sprintf(__('Enter the %{name} title'), {
         name: this.issuableName,
@@ -97,8 +90,11 @@ export default {
 
 <template>
   <div>
-    <gl-disclosure-dropdown-item v-gl-modal="$options.modalId" :item="dropdownItem" />
-
+    <gl-button v-gl-modal="$options.modalId" variant="link"
+      ><gl-sprintf :message="__('Email a new %{name} to this project')"
+        ><template #name>{{ issuableName }}</template></gl-sprintf
+      ></gl-button
+    >
     <gl-modal ref="modal" :modal-id="$options.modalId">
       <template #modal-title>
         <gl-sprintf :message="__('Create new %{name} by email')">
@@ -118,7 +114,7 @@ export default {
       </p>
       <gl-form-input-group :value="email" readonly select-on-click class="gl-mb-4">
         <template #append>
-          <simple-copy-button :text="email" />
+          <modal-copy-button :text="email" :title="__('Copy')" :modal-id="$options.modalId" />
           <gl-button
             v-gl-tooltip.hover
             :href="mailToLink"

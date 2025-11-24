@@ -2,41 +2,61 @@
 
 module Authz
   class Permission
-    include Authz::Concerns::YamlPermission
-
     class << self
-      def all_for_tokens
-        permissions_for_tokens_in_groups = PermissionGroup.available_for_tokens.flat_map(&:permissions)
-        permissions_for_tokens_not_in_groups = available_for_tokens.reject do |p|
-          permissions_for_tokens_in_groups.include?(p.name.to_sym)
-        end
+      def all
+        @permissions ||= load_permissions
+      end
 
-        PermissionGroup.available_for_tokens + permissions_for_tokens_not_in_groups
+      def get(name)
+        all[name.to_sym]
+      end
+
+      def defined?(name)
+        all.key?(name.to_sym)
       end
 
       private
 
-      def config_path
+      def load_permissions
+        permissions = {}
+
+        Dir.glob(permission_path).each do |file|
+          permission = load_from_file(file)
+          permissions[permission.name.to_sym] = permission
+        end
+
+        permissions
+      end
+
+      def load_from_file(path)
+        definition_data = File.read(path)
+        definition = YAML.safe_load(definition_data)
+        definition.deep_symbolize_keys!
+        new(definition, path)
+      end
+
+      def permission_path
         Rails.root.join("config/authz/permissions/**/*.yml")
       end
     end
 
-    def action
-      return definition[:action] if definition[:action]
-      return name.delete_suffix("_#{resource}") if definition[:resource]
+    attr_reader :definition, :source_file
 
-      name.split('_')[0]
+    def initialize(definition, source_file)
+      @definition = definition
+      @source_file = source_file
     end
 
-    def resource
-      return definition[:resource] if definition[:resource]
-      return name.delete_prefix("#{action}_") if definition[:action]
-
-      name.split('_', 2)[1]
+    def name
+      definition[:name]
     end
 
-    def boundaries
-      definition[:boundaries] || []
+    def description
+      definition[:description]
+    end
+
+    def scopes
+      definition[:scopes] || []
     end
 
     def feature_category

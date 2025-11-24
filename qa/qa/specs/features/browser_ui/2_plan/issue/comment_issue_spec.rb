@@ -13,7 +13,10 @@ module QA
         first_version_of_comment = 'First version of the comment'
         second_version_of_comment = 'Second version of the comment'
 
-        Page::Project::WorkItem::Show.perform do |show|
+        work_item_enabled = Page::Project::Issue::Show.perform(&:work_item_enabled?)
+        page_type = work_item_enabled ? Page::Project::WorkItem::Show : Page::Project::Issue::Show
+
+        page_type.perform do |show|
           show.comment(first_version_of_comment)
 
           expect(show).to have_comment(first_version_of_comment)

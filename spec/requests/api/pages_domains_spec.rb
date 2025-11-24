@@ -66,29 +66,6 @@ RSpec.describe API::PagesDomains, feature_category: :pages do
           expect(json_response.last['certificate_expiration']['expired']).to be true
           expect(json_response.first).not_to have_key('certificate_expiration')
         end
-
-        context 'when the domain parameter is present' do
-          it 'returns filtered pages domains', :aggregate_failures do
-            get api('/pages/domains', admin, admin_mode: true), params: { domain: pages_domain.domain }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(response).to match_response_schema('public_api/v4/pages_domain_basics')
-            expect(json_response).to be_an Array
-            expect(json_response.size).to eq(1)
-            expect(json_response.first).to have_key('domain')
-            expect(json_response.first).to have_key('project_id')
-            expect(json_response.first).to have_key('auto_ssl_enabled')
-            expect(json_response.first).not_to have_key('certificate_expiration')
-          end
-
-          context 'when the domain does not exist' do
-            it 'returns 404' do
-              get api('/pages/domains', admin, admin_mode: true), params: { domain: "non-existent-domain.com" }
-
-              expect(response).to have_gitlab_http_status(:not_found)
-            end
-          end
-        end
       end
 
       context 'when authenticated as a non-member' do
@@ -131,10 +108,6 @@ RSpec.describe API::PagesDomains, feature_category: :pages do
       end
 
       it_behaves_like 'get pages domains'
-      it_behaves_like 'authorizing granular token permissions', :read_pages_domain do
-        let(:boundary_object) { project }
-        let(:request) { get api(route, personal_access_token: pat) }
-      end
     end
 
     context 'when user is a developer' do
@@ -245,10 +218,6 @@ RSpec.describe API::PagesDomains, feature_category: :pages do
       end
 
       it_behaves_like 'get pages domain'
-      it_behaves_like 'authorizing granular token permissions', :read_pages_domain do
-        let(:boundary_object) { project }
-        let(:request) { get api(route_domain, personal_access_token: pat) }
-      end
     end
 
     context 'when user is a developer' do
@@ -367,10 +336,6 @@ RSpec.describe API::PagesDomains, feature_category: :pages do
       end
 
       it_behaves_like 'post pages domains'
-      it_behaves_like 'authorizing granular token permissions', :create_pages_domain do
-        let(:boundary_object) { project }
-        let(:request) { post api(route, personal_access_token: pat), params: params }
-      end
     end
 
     context 'when user is a developer' do
@@ -548,10 +513,6 @@ RSpec.describe API::PagesDomains, feature_category: :pages do
       end
 
       it_behaves_like 'put pages domain'
-      it_behaves_like 'authorizing granular token permissions', :update_pages_domain do
-        let(:boundary_object) { project }
-        let(:request) { put api(route_domain, personal_access_token: pat), params: params_secure }
-      end
     end
 
     context 'when user is a developer' do
@@ -634,11 +595,6 @@ RSpec.describe API::PagesDomains, feature_category: :pages do
           end
         end
 
-        it_behaves_like 'authorizing granular token permissions', :verify_pages_domain do
-          let(:boundary_object) { project }
-          let(:request) { put api(verify_domain_path, personal_access_token: pat) }
-        end
-
         it 'returns the verified domain' do
           put api(verify_domain_path, user)
 
@@ -702,10 +658,6 @@ RSpec.describe API::PagesDomains, feature_category: :pages do
       end
 
       it_behaves_like 'delete pages domain'
-      it_behaves_like 'authorizing granular token permissions', :delete_pages_domain do
-        let(:boundary_object) { project }
-        let(:request) { delete api(route_domain, personal_access_token: pat) }
-      end
     end
 
     context 'when user is a developer' do

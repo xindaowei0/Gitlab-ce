@@ -12,7 +12,6 @@ import InputsTableSkeletonLoader from './pipeline_inputs_table/inputs_table_skel
 import PipelineInputsTable from './pipeline_inputs_table/pipeline_inputs_table.vue';
 import getPipelineInputsQuery from './graphql/queries/pipeline_creation_inputs.query.graphql';
 import PipelineInputsPreviewDrawer from './pipeline_inputs_preview_drawer.vue';
-import { findMatchingRule, processQueryInputs } from './utils';
 
 const ARRAY_TYPE = 'ARRAY';
 
@@ -56,16 +55,14 @@ export default {
   emits: ['update-inputs', 'update-inputs-metadata'],
   data() {
     return {
-      sourceInputs: [],
       inputs: [],
       selectedInputNames: [],
       searchTerm: '',
       showPreviewDrawer: false,
-      hasDynamicRules: false,
     };
   },
   apollo: {
-    sourceInputs: {
+    inputs: {
       query: getPipelineInputsQuery,
       variables() {
         return {
@@ -78,27 +75,34 @@ export default {
       },
       update({ project }) {
         const queryInputs = project?.ciPipelineCreationInputs || [];
-        const { processedInputs, hasDynamicRules } = processQueryInputs(
-          queryInputs,
-          this.savedInputs,
-          this.preselectAllInputs,
+
+        // if there are any saved inputs, overwrite the values
+        const savedInputsMap = Object.fromEntries(
+          this.savedInputs.map(({ name, value }) => [name, value]),
         );
 
-        this.hasDynamicRules = hasDynamicRules;
+        const processedInputs = queryInputs.map((input) => {
+          const savedValue = savedInputsMap[input.name];
+          const hasSavedValue = savedValue !== undefined;
 
-        return processedInputs;
-      },
-      result() {
-        this.inputs = structuredClone(this.sourceInputs);
+          return {
+            ...input,
+            savedValue,
+            value: hasSavedValue ? savedValue : input.default,
+            isSelected: hasSavedValue || this.preselectAllInputs,
+          };
+        });
 
-        this.selectedInputNames = this.inputs
-          .filter((input) => input.isSelected && !input.hasRules)
+        this.selectedInputNames = processedInputs
+          .filter((input) => input.isSelected)
           .map((input) => input.name);
 
         this.$emit('update-inputs-metadata', {
-          totalAvailable: this.inputs.length,
+          totalAvailable: processedInputs.length,
           totalModified: this.modifiedInputs.length,
         });
+
+        return processedInputs;
       },
       error(error) {
         this.createErrorAlert(error);
@@ -114,16 +118,16 @@ export default {
       return Boolean(this.selectedInputNames.length);
     },
     inputsToEmit() {
-      return this.emitModifiedOnly ? this.modifiedInputs : this.processedInputs;
+      return this.emitModifiedOnly ? this.modifiedInputs : this.inputs;
     },
     isLoading() {
-      return this.$apollo.queries.sourceInputs.loading;
+      return this.$apollo.queries.inputs.loading;
     },
     modifiedInputs() {
-      return this.processedInputs.filter((input) => !isEqual(input.value, input.default));
+      return this.inputs.filter((input) => !isEqual(input.value, input.default));
     },
     newlyModifiedInputs() {
-      return this.processedInputs.filter((input) => {
+      return this.inputs.filter((input) => {
         if (input.savedValue === undefined) return false;
 
         return !isEqual(input.value, input.savedValue) && !isEqual(input.value, input.default);
@@ -146,9 +150,7 @@ export default {
       });
     },
     inputsList() {
-      return this.inputs
-        .filter((input) => !input.hasRules)
-        .map((input) => ({ text: input.name, value: input.name }));
+      return this.inputs.map((input) => ({ text: input.name, value: input.name }));
     },
     selectedInputsList() {
       return this.selectedInputNames.map((name) => ({ text: name, value: name }));
@@ -186,34 +188,6 @@ export default {
       }
 
       return items;
-    },
-    processedInputs() {
-      if (!this.hasDynamicRules) return this.inputs;
-
-      return this.inputs.map((input) => {
-        if (!input.hasRules) return input;
-
-        const matchingRule = findMatchingRule(input.rules, this.inputs);
-
-        if (matchingRule) {
-          const options = matchingRule.options || [];
-          const isValueValid = Array.isArray(options) && options.includes(input.value);
-
-          return {
-            ...input,
-            options,
-            value: isValueValid ? input.value : matchingRule.default || '',
-            isSelected: true,
-          };
-        }
-
-        return {
-          ...input,
-          options: [],
-          value: '',
-          isSelected: false,
-        };
-      });
     },
   },
   created() {
@@ -344,7 +318,7 @@ export default {
 
       <pipeline-inputs-preview-drawer
         :open="showPreviewDrawer"
-        :inputs="processedInputs"
+        :inputs="inputs"
         @close="showPreviewDrawer = false"
       />
     </template>
@@ -352,7 +326,7 @@ export default {
     <inputs-table-skeleton-loader v-if="isLoading" />
     <pipeline-inputs-table
       v-else-if="hasSelectedInputs"
-      :inputs="processedInputs"
+      :inputs="inputs"
       @update="handleInputsUpdated"
     />
     <template v-if="!hasSelectedInputs && !isLoading" #empty>

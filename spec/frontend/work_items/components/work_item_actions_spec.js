@@ -18,9 +18,8 @@ import WorkItemChangeTypeModal from 'ee_else_ce/work_items/components/work_item_
 import MoveWorkItemModal from '~/work_items/components/move_work_item_modal.vue';
 import {
   CREATION_CONTEXT_RELATED_ITEM,
-  NAME_TO_TEXT_LOWERCASE_MAP,
   STATE_OPEN,
-  WORK_ITEM_TYPE_NAME_EPIC,
+  WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_ISSUE,
   WORK_ITEM_TYPE_NAME_KEY_RESULT,
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
@@ -145,7 +144,7 @@ describe('WorkItemActions component', () => {
     convertWorkItemMutationHandler = convertWorkItemMutationSuccessHandler,
     notificationsMutationHandler,
     lockDiscussionMutationHandler = lockDiscussionMutationResolver,
-    workItemType = WORK_ITEM_TYPE_NAME_TASK,
+    workItemType = 'Task',
     workItemReference = mockWorkItemReference,
     workItemCreateNoteEmail = mockWorkItemCreateNoteEmail,
     hideSubscribe = undefined,
@@ -238,7 +237,7 @@ describe('WorkItemActions component', () => {
   });
 
   it('renders dropdown actions', async () => {
-    createComponent({ workItemType: WORK_ITEM_TYPE_NAME_ISSUE });
+    createComponent({ workItemType: 'Issue' });
 
     await waitForPromises();
 
@@ -312,14 +311,14 @@ describe('WorkItemActions component', () => {
     ]);
   });
 
-  it('renders "New related item" as action item for all work items', () => {
-    createComponent({ workItemType: WORK_ITEM_TYPE_NAME_EPIC });
+  it('renders "New related epic" instead of the default "New related item" when type is Epic', () => {
+    createComponent({ workItemType: 'Epic' });
 
     expect(findDropdownItemsActual()).toEqual(
       expect.arrayContaining([
         {
           testId: 'new-related-work-item',
-          text: 'New related item',
+          text: 'New related epic',
         },
       ]),
     );
@@ -518,9 +517,9 @@ describe('WorkItemActions component', () => {
 
   describe('promote action', () => {
     it.each`
-      workItemType                     | show
-      ${WORK_ITEM_TYPE_NAME_TASK}      | ${false}
-      ${WORK_ITEM_TYPE_NAME_OBJECTIVE} | ${false}
+      workItemType   | show
+      ${'Task'}      | ${false}
+      ${'Objective'} | ${false}
     `('does not show promote button for $workItemType', ({ workItemType, show }) => {
       createComponent({ workItemType });
 
@@ -528,7 +527,7 @@ describe('WorkItemActions component', () => {
     });
 
     it('promote key result to objective', async () => {
-      createComponent({ workItemType: WORK_ITEM_TYPE_NAME_KEY_RESULT });
+      createComponent({ workItemType: 'Key Result' });
       await waitForPromises();
 
       expect(findPromoteButton().exists()).toBe(true);
@@ -543,7 +542,7 @@ describe('WorkItemActions component', () => {
 
     it('emits error when promote mutation fails', async () => {
       createComponent({
-        workItemType: WORK_ITEM_TYPE_NAME_KEY_RESULT,
+        workItemType: 'Key Result',
         convertWorkItemMutationHandler: convertWorkItemMutationErrorHandler,
       });
       await waitForPromises();
@@ -573,13 +572,13 @@ describe('WorkItemActions component', () => {
   });
 
   describe('copy email address action', () => {
-    it.each([WORK_ITEM_TYPE_NAME_KEY_RESULT, WORK_ITEM_TYPE_NAME_OBJECTIVE])(
+    it.each(['key result', 'objective'])(
       'renders correct button name when work item is %s',
       (workItemType) => {
         createComponent({ workItemType });
 
         expect(findCopyCreateNoteEmailButton().text()).toEqual(
-          `Copy ${NAME_TO_TEXT_LOWERCASE_MAP[workItemType]} email address`,
+          `Copy ${workItemType} email address`,
         );
       },
     );
@@ -633,6 +632,42 @@ describe('WorkItemActions component', () => {
     });
   });
 
+  describe('allowed work item types for modal', () => {
+    describe('when group', () => {
+      it('passes empty array', () => {
+        createComponent({ isGroup: true });
+
+        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([]);
+      });
+    });
+
+    describe('when okrs feature is not available', () => {
+      it('passes default of incident, issue, and task', () => {
+        createComponent({ hasOkrsFeature: false, okrsMvc: false });
+
+        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([
+          WORK_ITEM_TYPE_NAME_INCIDENT,
+          WORK_ITEM_TYPE_NAME_ISSUE,
+          WORK_ITEM_TYPE_NAME_TASK,
+        ]);
+      });
+    });
+
+    describe('when okrs feature is available', () => {
+      it('passes default of incident, issue, and task', () => {
+        createComponent({ hasOkrsFeature: true, okrsMvc: true });
+
+        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([
+          WORK_ITEM_TYPE_NAME_INCIDENT,
+          WORK_ITEM_TYPE_NAME_ISSUE,
+          WORK_ITEM_TYPE_NAME_TASK,
+          WORK_ITEM_TYPE_NAME_KEY_RESULT,
+          WORK_ITEM_TYPE_NAME_OBJECTIVE,
+        ]);
+      });
+    });
+  });
+
   describe('submit as spam item', () => {
     it('renders the "Submit as spam" action', () => {
       createComponent();
@@ -660,14 +695,14 @@ describe('WorkItemActions component', () => {
         relatedItem: {
           id: 'gid://gitlab/WorkItem/1',
           reference: 'gitlab-org/gitlab-test#1',
-          type: WORK_ITEM_TYPE_NAME_TASK,
+          type: 'Task',
           webUrl: 'gitlab-org/gitlab-test/-/work_items/1',
         },
       });
     });
 
     it('opens the create work item modal', async () => {
-      createComponent({ workItemType: WORK_ITEM_TYPE_NAME_TASK });
+      createComponent({ workItemType: 'Task' });
 
       findNewRelatedItemButton().vm.$emit('action');
       await nextTick();
@@ -677,9 +712,9 @@ describe('WorkItemActions component', () => {
 
     it.each`
       isProjectSelectorVisible | workItemType
-      ${false}                 | ${WORK_ITEM_TYPE_NAME_EPIC}
-      ${true}                  | ${WORK_ITEM_TYPE_NAME_ISSUE}
-      ${true}                  | ${WORK_ITEM_TYPE_NAME_TASK}
+      ${false}                 | ${'Epic'}
+      ${true}                  | ${'Issue'}
+      ${true}                  | ${'Task'}
     `(
       'when workItemType is $workItemType, sets `CreateWorkItemModal` `showProjectSelector` prop to $isProjectSelectorVisible',
       ({ isProjectSelectorVisible, workItemType }) => {
@@ -702,7 +737,7 @@ describe('WorkItemActions component', () => {
 
   describe('change type action', () => {
     it('opens the change type modal', () => {
-      createComponent({ workItemType: WORK_ITEM_TYPE_NAME_TASK });
+      createComponent({ workItemType: 'Task' });
 
       findChangeTypeButton().vm.$emit('action');
 
@@ -710,7 +745,7 @@ describe('WorkItemActions component', () => {
     });
 
     it('hides the action in case of Epic type', () => {
-      createComponent({ workItemType: WORK_ITEM_TYPE_NAME_EPIC });
+      createComponent({ workItemType: 'Epic' });
 
       expect(findChangeTypeButton().exists()).toBe(false);
     });
@@ -831,7 +866,7 @@ describe('WorkItemActions component', () => {
   });
   describe('view options', () => {
     it('toggles truncation enabled', () => {
-      createComponent({ workItemType: WORK_ITEM_TYPE_NAME_TASK });
+      createComponent({ workItemType: 'Task' });
 
       expect(findTruncationToggle().exists()).toBe(true);
 
@@ -841,7 +876,7 @@ describe('WorkItemActions component', () => {
     });
 
     it('toggles sidebar visibility', () => {
-      createComponent({ workItemType: WORK_ITEM_TYPE_NAME_TASK });
+      createComponent({ workItemType: 'Task' });
 
       expect(findSidebarToggle().exists()).toBe(true);
 

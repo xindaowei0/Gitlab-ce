@@ -61,14 +61,14 @@
 
 .db-services:
   services:
-    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:postgres-${PG_VERSION}
+    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:postgres-${PG_VERSION}-pgvector-0.4.1
       command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off", "-c", "max_locks_per_transaction=256"]
       alias: postgres
     - !reference [.redis-services, services]
 
 .db-services-with-auto-explain:
   services:
-    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:postgres-${PG_VERSION}
+    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:postgres-${PG_VERSION}-pgvector-0.4.1
       command:
         - postgres
         - -c
@@ -93,6 +93,16 @@
         - auto_explain.log_timing=off
       alias: postgres
     - !reference [.redis-services, services]
+
+.use-pg14:
+  extends:
+    - .pg-base-variables
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+  variables:
+    PG_VERSION: "14"
+    REDIS_VERSION: "6.0"
+    REDIS_CLUSTER_VERSION: "6.0"
 
 .use-pg15:
   extends:
@@ -129,6 +139,13 @@
     - name: elasticsearch:7.17.6
       command: ["elasticsearch", "-E", "discovery.type=single-node", "-E", "xpack.security.enabled=false", "-E", "cluster.routing.allocation.disk.threshold_enabled=false"]
 
+.use-pg14-es7-ee:
+  extends:
+    - .use-pg14
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.es7-services, services]
+
 .use-pg15-es7-ee:
   extends:
     - .use-pg15
@@ -159,6 +176,14 @@
     ES_SETTING_DISCOVERY_TYPE: "single-node"
     ES_SETTING_XPACK_SECURITY_ENABLED: "false"
     ES_SETTING_CLUSTER_ROUTING_ALLOCATION_DISK_THRESHOLD__ENABLED: "false"
+
+.use-pg14-es8-ee:
+  extends:
+    - .use-pg14
+    - .es8-variables
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.es8-services, services]
 
 .use-pg15-es8-ee:
   extends:
@@ -221,6 +246,13 @@
       alias: elasticsearch
       command: ["bin/opensearch", "-E", "discovery.type=single-node", "-E", "plugins.security.disabled=true", "-E", "cluster.routing.allocation.disk.threshold_enabled=false"]
 
+.use-pg14-opensearch1-ee:
+  extends:
+    - .use-pg14
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.os1-services, services]
+
 .use-pg15-opensearch1-ee:
   extends:
     - .use-pg15
@@ -247,6 +279,13 @@
     - name: opensearchproject/opensearch:2.15.0
       alias: elasticsearch
       command: ["bin/opensearch", "-E", "discovery.type=single-node", "-E", "plugins.security.disabled=true", "-E", "cluster.routing.allocation.disk.threshold_enabled=false"]
+
+.use-pg14-opensearch2-ee:
+  extends:
+    - .use-pg14
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.os2-services, services]
 
 .use-pg15-opensearch2-ee:
   extends:
@@ -346,6 +385,11 @@
     - !reference [.default-utils-before_script, before_script]
     - !reference [.buildx-setup, before_script]
 
+.use-kube-context:
+  before_script:
+    - export KUBE_CONTEXT="${CI_PROJECT_NAMESPACE}/gitlab:review-apps"
+    - kubectl config use-context ${KUBE_CONTEXT}
+
 .fast-no-clone-job:
   variables:
     GIT_STRATEGY: none  # We will download the required files for the job from the API
@@ -409,14 +453,14 @@
     - node_modules/
   policy: pull
 
-.fe-islands-node-modules-cache: &fe-islands-node-modules-cache
+.fe-island-node-modules-cache: &fe-island-node-modules-cache
   key:
     files:
-      - ee/frontend_islands/yarn.lock
-      - ee/frontend_islands/**/package.json
-    prefix: fe-islands-node-modules-${BUILD_OS}-${OS_VERSION}-${NODE_ENV}-node-${NODE_VERSION}
+      - ee/frontend_islands/apps/duo_next/yarn.lock
+      - ee/frontend_islands/apps/duo_next/package.json
+    prefix: fe-island-node-modules-${BUILD_OS}-${OS_VERSION}-${NODE_ENV}-node-${NODE_VERSION}
   paths:
-    - ee/frontend_islands/node_modules/
+    - ee/frontend_islands/apps/duo_next/node_modules/
   policy: pull
 
 .assets-cache: &assets-cache
@@ -427,10 +471,10 @@
     - ${GLCI_GITLAB_ASSETS_HASH_FILE}
   policy: pull-push
 
-.fe-islands-dist-cache: &fe-islands-dist-cache
-  key: fe-islands-dist-${BUILD_OS}-${OS_VERSION}-node-${NODE_VERSION}-${GLCI_FE_ISLAND_HASH}
+.fe-island-dist-cache: &fe-island-dist-cache
+  key: fe-island-dist-${BUILD_OS}-${OS_VERSION}-node-${NODE_VERSION}-${GLCI_FE_ISLAND_HASH}
   paths:
-    - ee/frontend_islands/apps/**/dist/main.js
+    - ee/frontend_islands/apps/duo_next/dist/duo_next.js
   policy: pull-push
 
 # unlike rubocop, webpack cache does not have built in cleanup so it's not safe to use in pull-push configuration
@@ -512,7 +556,6 @@
     - !reference [.ruby-gems-cache]
     - *node-modules-cache
     - *rubocop-cache
-    - *fe-islands-node-modules-cache
 
 .rubocop-job-cache:
   cache:
@@ -561,18 +604,18 @@
     - <<: *assets-cache
       policy: pull
 
-.fe-islands-compile-cache:
+.fe-island-compile-cache:
   cache:
-    - *fe-islands-node-modules-cache
-    - *fe-islands-dist-cache
+    - *fe-island-node-modules-cache
+    - *fe-island-dist-cache
 
-.fe-islands-yarn-cache:
+.fe-island-yarn-cache:
   cache:
-    - <<: *fe-islands-node-modules-cache
+    - <<: *fe-island-node-modules-cache
 
-.fe-islands-yarn-pull-push-cache:
+.fe-island-yarn-pull-push-cache:
   cache:
-    - <<: *fe-islands-node-modules-cache
+    - <<: *fe-island-node-modules-cache
       policy: pull-push
 
 .storybook-yarn-cache:
