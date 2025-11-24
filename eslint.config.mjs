@@ -1,17 +1,12 @@
 /* eslint-disable import/no-default-export */
 import path from 'node:path';
 import { existsSync } from 'node:fs';
+import localRules from 'eslint-plugin-local-rules';
 import js from '@eslint/js';
 import { FlatCompat } from '@eslint/eslintrc';
 // eslint-disable-next-line import/no-unresolved
 import graphqlPlugin from '@graphql-eslint/eslint-plugin';
 import * as todoLists from './.eslint_todo/index.mjs';
-import { eslintLocalRules } from './tooling/eslint-config/eslint-local-rules/index.mjs';
-
-let { REVEAL_ESLINT_TODO } = process.env;
-if (!REVEAL_ESLINT_TODO || REVEAL_ESLINT_TODO === 'false' || REVEAL_ESLINT_TODO === '0') {
-  REVEAL_ESLINT_TODO = false;
-}
 
 const { dirname } = import.meta;
 const compat = new FlatCompat({
@@ -76,7 +71,7 @@ const jestConfig = {
 };
 
 /** An object to make it easier to reuse restricted imports */
-const restrictedImportsPaths = {
+const restrictedImports = {
   axios: {
     name: 'axios',
     message: 'Import axios from ~/lib/utils/axios_utils instead.',
@@ -96,14 +91,6 @@ const restrictedImportsPaths = {
   },
 };
 
-const restrictedImportsPatterns = {
-  gitlabUiDist: {
-    group: ['@gitlab/ui/dist/*'],
-    message:
-      'Avoid importing from `@gitlab/ui/dist`. Our build uses aliases to force importing gitlab-ui from source, using `/dist` may have no effect.',
-  },
-};
-
 export default [
   {
     ignores: [
@@ -119,7 +106,6 @@ export default [
       'fixtures/**/*.graphql',
       'storybook/public',
       'spec/fixtures/**/*.graphql',
-      'ee/frontend_islands/',
     ],
   },
   ...compat.extends(...extendConfigs),
@@ -139,7 +125,7 @@ export default [
     files: ['**/*.{js,vue}'],
 
     plugins: {
-      'local-rules': eslintLocalRules,
+      'local-rules': localRules,
     },
 
     languageOptions: {
@@ -177,7 +163,7 @@ export default [
       'import/no-unresolved': [
         'error',
         {
-          ignore: ['^(ee|jh)_component/', '^jh_else_ee/', '^fe_islands/'],
+          ignore: ['^(ee|jh)_component/', '^jh_else_ee/'],
         },
       ],
 
@@ -300,11 +286,6 @@ export default [
           message: 'Use directive at ~/vue_shared/directives/safe_html.js instead.',
         },
         {
-          selector: "ImportSpecifier[imported.name='GlBreakpointInstance']",
-          message:
-            'GlBreakpointInstance only checks viewport breakpoints. You may want the breakpoints of a panel. Use PanelBreakpointInstance at ~/panel_breakpoint_instance instead (or add eslint-ignore here).',
-        },
-        {
           selector: 'Literal[value=/docs.gitlab.+\\u002Fee/]',
           message:
             'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
@@ -353,24 +334,6 @@ export default [
             'Use `visitUrl` in `jh_else_ce/lib/utils/url_utility` to avoid cross-site leaks.',
         },
         {
-          object: 'window',
-          property: 'scrollTo',
-          message:
-            'Use `scrollTo` in `~/lib/utils/scroll_utils.js` to ensure scrolling inside your scrolling containers or panels.',
-        },
-        {
-          object: 'window',
-          property: 'scroll',
-          message:
-            'Use `scrollTo` in `~/lib/utils/scroll_utils.js` to ensure scrolling inside your scrolling containers or panels.',
-        },
-        {
-          object: 'navigator',
-          property: 'clipboard',
-          message:
-            'Use `copyToClipboard` in `~/lib/utils/copy_to_clipboard.js` to support copying in secure and non-secure environments.',
-        },
-        {
           object: 'vm',
           property: '$delete',
           message:
@@ -400,10 +363,10 @@ export default [
         'error',
         {
           paths: [
-            restrictedImportsPaths.axios,
-            restrictedImportsPaths.mousetrap,
-            restrictedImportsPaths.sentry,
-            restrictedImportsPaths.vuex,
+            restrictedImports.axios,
+            restrictedImports.mousetrap,
+            restrictedImports.sentry,
+            restrictedImports.vuex,
           ],
 
           patterns: [
@@ -412,7 +375,11 @@ export default [
               message:
                 'We do not allow usage of React in our codebase except for the graphql_explorer',
             },
-            restrictedImportsPatterns.gitlabUiDist,
+            {
+              group: ['@gitlab/ui/src/*'],
+              message:
+                'Avoid importing from @gitlab/ui/src. The build system uses aliases to import specific build variants of gitlab-ui modules, and consumer files should not override these aliases.',
+            },
           ],
         },
       ],
@@ -442,7 +409,7 @@ export default [
       'vue/no-undef-components': [
         'error',
         {
-          ignorePatterns: ['^router-link$', '^router-view$', '^gl-emoji$', 'fe-island-duo-next'],
+          ignorePatterns: ['^router-link$', '^router-view$', '^gl-emoji$'],
         },
       ],
 
@@ -459,7 +426,6 @@ export default [
           groups: ['props', 'data', 'computed', 'methods'],
         },
       ],
-      'vue/require-name-property': 'error',
     },
   },
   {
@@ -574,10 +540,10 @@ export default [
         'error',
         {
           paths: [
-            restrictedImportsPaths.axios,
-            restrictedImportsPaths.mousetrap,
-            restrictedImportsPaths.sentry,
-            restrictedImportsPaths.vuex,
+            restrictedImports.axios,
+            restrictedImports.mousetrap,
+            restrictedImports.sentry,
+            restrictedImports.vuex,
             {
               name: '~/locale',
               importNames: ['__', 's__'],
@@ -585,8 +551,6 @@ export default [
                 'Do not externalize strings in specs: https://docs.gitlab.com/ee/development/i18n/externalization.html#test-files-jest',
             },
           ],
-
-          patterns: [restrictedImportsPatterns.gitlabUiDist],
         },
       ],
     },
@@ -598,7 +562,6 @@ export default [
       '**/*.config.js',
       '**/*.config.*.js',
       '**/jest_resolver.js',
-      'tooling/eslint-config/**/*',
       'eslint.config.mjs',
     ],
 
@@ -636,7 +599,7 @@ export default [
         parser: graphqlPlugin.parser,
         graphQLConfig: {
           documents: '{,ee/,jh/}app/**/*.graphql',
-          schema: path.resolve(dirname, 'tmp/tests/graphql/gitlab_schema_apollo.graphql'),
+          schema: './tmp/tests/graphql/gitlab_schema_apollo.graphql',
         },
       },
     },
@@ -786,7 +749,11 @@ export default [
     },
 
     settings: {
-      'import/ignore': ['k6', 'k6/', 'https://jslib.k6.io'],
+      'import/ignore': [
+        'k6',
+        'k6/',
+        'https://jslib.k6.io',
+      ],
     },
 
     rules: {
@@ -805,5 +772,5 @@ export default [
     },
   },
   ...jhConfigs,
-  ...Object.values(REVEAL_ESLINT_TODO ? {} : todoLists),
+  ...Object.values(todoLists),
 ];

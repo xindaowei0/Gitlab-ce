@@ -14,7 +14,7 @@ RSpec.describe 'Issuables Close/Reopen/Report toggle', feature_category: :code_r
 
     before do
       project.add_maintainer(user)
-      sign_in user
+      login_as user
     end
 
     context 'when user has permission to update', :js do

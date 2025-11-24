@@ -2,7 +2,19 @@
 
 class ProjectPolicy < BasePolicy
   include ArchivedAbilities
-  include ::Ci::JobAbilities
+
+  UPDATE_JOB_PERMISSIONS = [
+    :update_build, # TODO: remove usages of this permission
+    :play_job
+    # :retry_job,
+    # :unschedule_job,
+    # :manage_job_artifacts
+  ].freeze
+
+  CLEANUP_JOB_PERMISSIONS = [
+    :cancel_build,
+    :erase_build
+  ].freeze
 
   # https://docs.gitlab.com/18.2/ci/pipelines/settings/#change-which-users-can-view-your-pipelines
   desc "Project-based pipeline visibility enabled"
@@ -69,7 +81,7 @@ class ProjectPolicy < BasePolicy
   condition(:external_user) { user.external? }
 
   desc "Project is archived"
-  condition(:archived, scope: :subject, score: 0) { project.self_or_ancestors_archived? }
+  condition(:archived, scope: :subject, score: 0) { project_archived_or_ancestors_archived? }
 
   desc "Project user pipeline variables minimum override role"
   condition(:project_pipeline_override_role_owner) { project.ci_pipeline_variables_minimum_override_role == 'owner' }
@@ -153,9 +165,6 @@ class ProjectPolicy < BasePolicy
   condition(:project_allowed_for_job_token) do
     public_project? || internal_access? || project_allowed_for_job_token_by_scope?
   end
-
-  desc "If the user is via CI job token and project visibility allows access"
-  condition(:job_token_repository) { job_token_access_allowed_to?(:repository) }
 
   desc "If the user is via CI job token and project container registry visibility allows access"
   condition(:job_token_container_registry) { job_token_access_allowed_to?(:container_registry) }
@@ -268,7 +277,11 @@ class ProjectPolicy < BasePolicy
   end
 
   condition(:push_repository_for_job_token_allowed) do
-    @user&.from_ci_job_token? && project.ci_push_repository_for_job_token_allowed? && @user.ci_job_token_scope.self_referential?(project)
+    if ::Feature.enabled?(:allow_push_repository_for_job_token, @subject)
+      @user&.from_ci_job_token? && project.ci_push_repository_for_job_token_allowed? && @user.ci_job_token_scope.self_referential?(project)
+    else
+      false
+    end
   end
 
   condition(:packages_disabled, scope: :subject) { !@subject.packages_enabled }
@@ -316,6 +329,8 @@ class ProjectPolicy < BasePolicy
   condition :terraform_state_disabled do
     !Gitlab.config.terraform_state.enabled
   end
+
+  condition(:namespace_catalog_available) { namespace_catalog_available? }
 
   desc "User has either planner or reporter access"
   condition(:planner_or_reporter_access) do
@@ -396,6 +411,7 @@ class ProjectPolicy < BasePolicy
     enable :read_snippet
     enable :read_project_member
     enable :read_note
+    enable :create_project
     enable :create_issue
     enable :create_note
     enable :upload_file
@@ -420,7 +436,6 @@ class ProjectPolicy < BasePolicy
     enable :admin_issue_board
     enable :admin_issue_board_list
     enable :update_issue
-    enable :destroy_issue
     enable :reopen_issue
     enable :admin_issue
     enable :admin_work_item
@@ -644,6 +659,7 @@ class ProjectPolicy < BasePolicy
     enable :update_deployment
     enable :read_cluster # Deprecated as certificate-based cluster integration (`Clusters::Cluster`).
     enable :read_cluster_agent
+    enable :use_k8s_proxies
     enable :create_release
     enable :update_release
     enable :destroy_release
@@ -662,7 +678,7 @@ class ProjectPolicy < BasePolicy
     enable :read_secure_files
     enable :update_sentry_issue
 
-    enable(*all_job_update_abilities)
+    UPDATE_JOB_PERMISSIONS.each { |perm| enable(perm) }
   end
 
   rule { can?(:developer_access) & user_confirmed? }.policy do
@@ -702,7 +718,7 @@ class ProjectPolicy < BasePolicy
     enable :admin_cluster
     enable :create_environment_terminal
     enable :destroy_release
-    enable :delete_job_artifact
+    enable :destroy_artifacts
     enable :admin_operations
     enable :admin_sentry
     enable :read_deploy_token
@@ -712,8 +728,14 @@ class ProjectPolicy < BasePolicy
     enable :create_freeze_period
     enable :read_freeze_period
     enable :update_freeze_period
-    enable :delete_freeze_period
+    enable :destroy_freeze_period
     enable :admin_feature_flags_client
+    enable :register_project_runners
+    enable :create_runners
+    enable :admin_runners
+    enable :read_runners
+    enable :read_runners_registration_token
+    enable :update_runners_registration_token
     enable :admin_project_google_cloud
     enable :admin_project_aws
     enable :admin_secure_files
@@ -732,15 +754,6 @@ class ProjectPolicy < BasePolicy
     enable :create_branch_rule
     enable :admin_protected_branch
     enable :admin_protected_environments
-
-    # doc/ci/runners/runners_scope.md#project-runners
-    # doc/user/permissions.md#cicd
-    enable :create_runners
-    enable :admin_runners
-    enable :read_runners
-    enable :read_runners_registration_token
-    enable :register_project_runners
-    enable :update_runners_registration_token
   end
 
   rule { can?(:manage_protected_tags) }.policy do
@@ -868,13 +881,13 @@ class ProjectPolicy < BasePolicy
   end
 
   rule { builds_disabled | repository_disabled }.policy do
-    prevent(*all_job_write_abilities)
+    UPDATE_JOB_PERMISSIONS.each { |perm| prevent(perm) }
+    CLEANUP_JOB_PERMISSIONS.each { |perm| prevent(perm) }
 
     prevent :read_build
     prevent :create_build
     prevent :admin_build
     prevent :destroy_build
-    prevent :admin_cicd_variables
 
     prevent :read_pipeline_schedule
     prevent :create_pipeline_schedule
@@ -986,10 +999,6 @@ class ProjectPolicy < BasePolicy
 
   rule { public_or_internal & job_token_package_registry }.policy do
     enable :read_package
-    enable :read_project
-  end
-
-  rule { public_or_internal & job_token_repository }.policy do
     enable :read_project
   end
 
@@ -1238,6 +1247,10 @@ class ProjectPolicy < BasePolicy
     enable :read_project_metadata
   end
 
+  rule { can?(:developer_access) & namespace_catalog_available }.policy do
+    enable :read_namespace_catalog
+  end
+
   rule { public_project & model_registry_enabled }.policy do
     enable :read_model_registry
   end
@@ -1278,9 +1291,11 @@ class ProjectPolicy < BasePolicy
     enable :invite_project_members
   end
 
-  rule { can?(:read_project) }.enable :read_attestation
-
   private
+
+  def project_archived_or_ancestors_archived?
+    project.archived? || (Feature.enabled?(:archive_group, project.root_ancestor) && project.self_or_ancestors_archived?)
+  end
 
   def team_member?
     return false if @user.nil?
@@ -1387,6 +1402,10 @@ class ProjectPolicy < BasePolicy
 
   def project
     @subject
+  end
+
+  def namespace_catalog_available?
+    false
   end
 end
 

@@ -2,7 +2,6 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-description: Learn about the GitLab DevSecOps workflow for hybrid React Native mobile apps, including CI/CD setup, Snyk security scanning, Sauce Labs functional testing, and ServiceNow integration.
 title: DevSecOps Workflow - Mobile Apps
 ---
 
@@ -43,7 +42,7 @@ Follow the steps below on how to use this React Native Mobile App sample project
 
   {{< /alert >}}
 
-- Use the Change Control Workflow with ServiceNow solution pack to configure the DevOps Change Velocity integration with GitLab to automate change request creation in ServiceNow for deployments require change controls. See the documentation for the [change control workflow with ServiceNow solution component](../../solutions/components/integrated_servicenow.md), and work with your account team to get an access code to download the Change Control Workflow with ServiceNow solution package.
+- Use the Change Control Workflow with ServiceNow solution pack to configure the DevOps Change Velocity integration with GitLab to automate change request creation in ServiceNow for deployments require change controls. [Here](../../solutions/components/integrated_servicenow.md) is the documentation link to the change control workflow with ServiceNow solution component, and work with your account team to get an access code to download the Change Control Workflow with ServiceNow solution package.
 - Copy the CI YAML files into your project:
   - `.gitlab-ci.yml`
   - `build-android.yml` in the pipelines directory. You will need to update the file path in `.gitlab-ci.yml` if the `build-android.yml` file is put in a different location other than /pipeline because the main `.gitlab-ci.yml` file references the `build-android.yml` file for the build job.
@@ -128,7 +127,7 @@ Update the component path in the `.gitlab-ci.yml` file so that the pipeline can 
       token: $SNYK_TOKEN
 ```
 
-### Sauce Labs Integration
+### Sauce Labs Intergration
 
 This mobile app demo project CI/CD is integrated with Sauce Labs for automated functional testing. In order to run the automated test in Sauce Labs, the application needs to be uploaded into Sauce Labs app storage. You will need to set the required variables for the project in GitLab to access Sauce Labs and upload the artifacts.
 
@@ -169,7 +168,7 @@ In order for the pipeline to communicate with ServiceNow, the webhook integratio
 
 | Variable | Description | Example Value |
 |----------|-------------|---------------|
-| `SNOW_URL` | URL of your ServiceNow instance| `https://<SNOW_INSTANCE>.com/` |
+| `SNOW_URL` | URL of your SeriveNow instance| `https://<SNOW_INSTANCE>.com/` |
 | `SNOW_TOOLID` | ServiceNow instance ID  | `3b5w345629212105c5ddaccwonworw2` |
 | `SNOW_TOKEN` | API token to access ServiceNow| `Oxxxxxxxxxx` |
 
@@ -178,7 +177,7 @@ In order for the pipeline to communicate with ServiceNow, the webhook integratio
 The mobile app project pipeline includes several external configurations and components:
 
 - Local build configurations for iOS and Android
-- SAST (static application security testing) component
+- SAST (Static Application Security Testing) component
 - Auto-semversioning component
 - Dependency scanning
 - Snyk SAST scan component

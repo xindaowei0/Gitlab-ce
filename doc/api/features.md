@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Feature flags API
 ---
@@ -130,7 +130,7 @@ POST /features/:name
 | Attribute       | Type           | Required | Description                                                                                                                                                                                      |
 |-----------------|----------------|----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `name`          | string         | yes      | Name of the feature to create or update                                                                                                                                                          |
-| `value`         | integer or string | yes      | `true` or `false` to enable/disable, or an integer for percentage of time                                                                                                                        |
+| `value`         | integer/string | yes      | `true` or `false` to enable/disable, or an integer for percentage of time                                                                                                                        |
 | `key`           | string         | no       | `percentage_of_actors` or `percentage_of_time` (default)                                                                                                                                         |
 | `feature_group` | string         | no       | A Feature group name                                                                                                                                                                             |
 | `user`          | string         | no       | A GitLab username or comma-separated multiple usernames                                                                                                                                          |

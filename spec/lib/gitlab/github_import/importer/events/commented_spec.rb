@@ -10,13 +10,13 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::Commented, feature_catego
   let_it_be(:project) do
     create(
       :project, :in_group, :github_import,
-      :import_user_mapping_enabled
+      :import_user_mapping_enabled, :user_mapping_to_personal_namespace_owner_enabled
     )
   end
 
   let_it_be(:source_user) { generate_source_user(project, 1000) }
 
-  let(:client) { instance_double('Gitlab::GithubImport::Client', web_endpoint: 'https://github.com') }
+  let(:client) { instance_double('Gitlab::GithubImport::Client') }
   let(:issuable) { create(:issue, project: project) }
 
   let(:issue_event) do

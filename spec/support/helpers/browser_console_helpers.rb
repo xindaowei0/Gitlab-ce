@@ -23,10 +23,7 @@ module BrowserConsoleHelpers
       "Origin trial controlled feature not enabled: 'interest-cohort'",
 
       # ERR_CONNECTION error could happen due to automated test session disabling browser network request
-      'net::ERR_CONNECTION',
-
-      # GitLab UI translation fallback warnings
-      '@gitlab/ui.*translations have not been given.*fall back to their default US English strings'
+      'net::ERR_CONNECTION'
     ]
   )
 
@@ -35,7 +32,6 @@ module BrowserConsoleHelpers
   # This is used for expect_page_to_have_no_console_errors
   BROWSER_CONSOLE_ERROR_FILTER = Regexp.union(
     [
-      /buttonTextClasses/, # TODO: Remove this filter with gitlab-ui version 121.0.1
       /gravatar\.com.*Failed to load resource/,
       /snowplowanalytics.*Failed to load resource/
     ]

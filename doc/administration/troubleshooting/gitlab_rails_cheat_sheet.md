@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Rails Console Cheat Sheet
 ---
@@ -45,7 +45,7 @@ should and, if needed, update the script for the latest version of GitLab.
 
 ## Mirrors
 
-### Find mirrors with `bad decrypt` errors
+### Find mirrors with "bad decrypt" errors
 
 This content has been converted to a Rake task, see [verify database values can be decrypted using the current secrets](../raketasks/check.md#verify-database-values-can-be-decrypted-using-the-current-secrets).
 

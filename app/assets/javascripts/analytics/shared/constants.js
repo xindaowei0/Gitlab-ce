@@ -23,18 +23,16 @@ export const dateFormats = {
 const TODAY = getCurrentUtcDate();
 const SAME_DAY_OFFSET = 1;
 
+const startOfToday = getStartOfDay(new Date(), { utc: true });
+
 export const LAST_30_DAYS = nDaysBefore(TODAY, 30 - SAME_DAY_OFFSET, { utc: true });
 
 const lastXDays = __('Last %{days} days');
 const lastWeek = nWeeksBefore(TODAY, 1, { utc: true });
 const last90Days = nDaysBefore(TODAY, 90 - SAME_DAY_OFFSET, { utc: true });
 const last180Days = nDaysBefore(TODAY, 180 - SAME_DAY_OFFSET, { utc: true });
-
-const startOfToday = getStartOfDay(new Date(), { utc: true });
+const mrThroughputStartDate = nDaysBefore(startOfToday, DATE_RANGE_LIMIT, { utc: true });
 const formatDateParam = (d) => dateFormat(d, dateFormats.isoDate, true);
-const mrStartDate = formatDateParam(nDaysBefore(startOfToday, DATE_RANGE_LIMIT, { utc: true }));
-const mrEndDate = formatDateParam(startOfToday);
-const mrProjectLink = `-/analytics/dashboards/merge_request_analytics?date_range_option=custom&start_date=${mrStartDate}&end_date=${mrEndDate}`;
 
 export const DATE_RANGE_CUSTOM_VALUE = 'custom';
 export const DATE_RANGE_LAST_30_DAYS_VALUE = 'last_30_days';
@@ -82,7 +80,6 @@ export const MAX_METRIC_PRECISION = 4;
 
 export const UNITS = {
   COUNT: 'COUNT',
-  BIGINT_COUNT: 'BIGINT_COUNT',
   DAYS: 'DAYS',
   PER_DAY: 'PER_DAY',
   PERCENT: 'PERCENT',
@@ -200,7 +197,6 @@ export const AI_METRICS = {
   DUO_CHAT_USAGE_RATE: 'duo_chat_usage_rate',
   DUO_USAGE_RATE: 'duo_usage_rate',
   DUO_RCA_USAGE_RATE: 'duo_rca_usage_rate',
-  DUO_USED_COUNT: 'duo_used_count',
 };
 
 export const VALUE_STREAM_METRIC_DISPLAY_UNITS = {
@@ -220,8 +216,8 @@ export const VALUE_STREAM_METRIC_TILE_METADATA = {
     description: s__(
       'ValueStreamAnalytics|Average number of deployments to production per day. This metric measures how often value is delivered to end users.',
     ),
-    groupLink: '-/analytics/dashboards/dora_metrics',
-    projectLink: '-/analytics/dashboards/dora_metrics',
+    groupLink: '-/analytics/ci_cd?tab=deployment-frequency',
+    projectLink: '-/pipelines/charts?chart=deployment-frequency',
     docsLink: helpPagePath('user/analytics/dora_metrics', { anchor: 'deployment-frequency' }),
   },
   [DORA_METRICS.LEAD_TIME_FOR_CHANGES]: {
@@ -230,8 +226,8 @@ export const VALUE_STREAM_METRIC_TILE_METADATA = {
     description: s__(
       'ValueStreamAnalytics|The time to successfully deliver a commit into production. This metric reflects the efficiency of CI/CD pipelines.',
     ),
-    groupLink: '-/analytics/dashboards/dora_metrics',
-    projectLink: '-/analytics/dashboards/dora_metrics',
+    groupLink: '-/analytics/ci_cd?tab=lead-time',
+    projectLink: '-/pipelines/charts?chart=lead-time',
     docsLink: helpPagePath('user/analytics/dora_metrics', { anchor: 'lead-time-for-changes' }),
   },
   [DORA_METRICS.TIME_TO_RESTORE_SERVICE]: {
@@ -240,8 +236,8 @@ export const VALUE_STREAM_METRIC_TILE_METADATA = {
     description: s__(
       'ValueStreamAnalytics|The time it takes an organization to recover from a failure in production.',
     ),
-    groupLink: '-/analytics/dashboards/dora_metrics',
-    projectLink: '-/analytics/dashboards/dora_metrics',
+    groupLink: '-/analytics/ci_cd?tab=time-to-restore-service',
+    projectLink: '-/pipelines/charts?chart=time-to-restore-service',
     docsLink: helpPagePath('user/analytics/dora_metrics', { anchor: 'time-to-restore-service' }),
   },
   [DORA_METRICS.CHANGE_FAILURE_RATE]: {
@@ -249,8 +245,8 @@ export const VALUE_STREAM_METRIC_TILE_METADATA = {
     description: s__(
       'ValueStreamAnalytics|Percentage of deployments that cause an incident in production.',
     ),
-    groupLink: '-/analytics/dashboards/dora_metrics',
-    projectLink: '-/analytics/dashboards/dora_metrics',
+    groupLink: '-/analytics/ci_cd?tab=change-failure-rate',
+    projectLink: '-/pipelines/charts?chart=change-failure-rate',
     docsLink: helpPagePath('user/analytics/dora_metrics', { anchor: 'change-failure-rate' }),
     unit: UNITS.PERCENT,
   },
@@ -294,7 +290,7 @@ export const VALUE_STREAM_METRIC_TILE_METADATA = {
     unit: UNITS.COUNT,
     description: s__('ValueStreamAnalytics|Total number of deploys to production.'),
     groupLink: '-/analytics/productivity_analytics',
-    projectLink: mrProjectLink,
+    projectLink: '-/analytics/merge_request_analytics',
     docsLink: helpPagePath('user/analytics/merge_request_analytics'),
   },
 };
@@ -361,7 +357,9 @@ export const VALUE_STREAM_METRIC_METADATA = {
   [MERGE_REQUEST_METRICS.THROUGHPUT]: {
     description: s__('ValueStreamAnalytics|Number of merge requests merged by month.'),
     groupLink: '-/analytics/productivity_analytics',
-    projectLink: mrProjectLink,
+    projectLink: `-/analytics/merge_request_analytics?start_date=${formatDateParam(
+      mrThroughputStartDate,
+    )}&end_date=${formatDateParam(startOfToday)}`,
     docsLink: helpPagePath('user/analytics/merge_request_analytics', {
       anchor: 'view-the-number-of-merge-requests-in-a-date-range',
     }),
@@ -371,22 +369,20 @@ export const VALUE_STREAM_METRIC_METADATA = {
       'ValueStreamAnalytics|Median time between merge request created and merge request merged.',
     ),
     groupLink: '-/analytics/productivity_analytics',
-    projectLink: mrProjectLink,
+    projectLink: '-/analytics/merge_request_analytics',
     docsLink: helpPagePath('user/analytics/merge_request_analytics'),
   },
   [AI_METRICS.CODE_SUGGESTIONS_USAGE_RATE]: {
     description: s__(
-      'AiImpactAnalytics|Code contributors with assigned Duo seats who used Code Suggestions.',
+      'AiImpactAnalytics|Monthly user engagement with GitLab Duo Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors.',
     ),
     groupLink: '',
     projectLink: '',
-    docsLink: helpPagePath('user/project/repository/code_suggestions/_index', {
-      anchor: 'use-code-suggestions',
-    }),
+    docsLink: helpPagePath('user/project/repository/code_suggestions/_index'),
   },
   [AI_METRICS.CODE_SUGGESTIONS_ACCEPTANCE_RATE]: {
     description: s__(
-      'AiImpactAnalytics|Code Suggestions accepted out of total Code Suggestions generated.',
+      'AiImpactAnalytics|Monthly GitLab Duo Code Suggestions accepted / total Code Suggestions generated.',
     ),
     groupLink: '',
     projectLink: '',
@@ -395,26 +391,22 @@ export const VALUE_STREAM_METRIC_METADATA = {
     }),
   },
   [AI_METRICS.DUO_CHAT_USAGE_RATE]: {
-    description: s__('AiImpactAnalytics|Users with assigned Duo seats who used Duo Chat.'),
+    description: s__(
+      'AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors.',
+    ),
     groupLink: '',
     projectLink: '',
     docsLink: helpPagePath('user/gitlab_duo_chat/_index'),
   },
   [AI_METRICS.DUO_RCA_USAGE_RATE]: {
     description: s__(
-      'AiImpactAnalytics|Users with assigned Duo seats who used Root Cause Analysis.',
+      'AiImpactAnalytics|Monthly user engagement with Duo Root Cause Analysis. Percentage ratio calculated as total monthly unique Duo Root Cause Analysis users / monthly unique Duo Chat users.',
     ),
     groupLink: '',
     projectLink: '',
     docsLink: helpPagePath('user/gitlab_duo/use_cases', {
       anchor: 'root-cause-analysis-use-cases',
     }),
-  },
-  [AI_METRICS.DUO_USED_COUNT]: {
-    description: s__('AiImpactAnalytics|Number of contributors who used any GitLab Duo feature.'),
-    groupLink: '',
-    projectLink: '',
-    docsLink: helpPagePath('user/gitlab_duo/feature_summary'),
   },
   ...PIPELINE_ANALYTICS_METRIC_METADATA,
 };
@@ -445,7 +437,7 @@ export const USAGE_OVERVIEW_METADATA = {
     options: { title: __('Users'), titleIcon: 'user' },
   },
   [USAGE_OVERVIEW_IDENTIFIER_ISSUES]: {
-    options: { title: __('Issues'), titleIcon: 'work-item-issue' },
+    options: { title: __('Issues'), titleIcon: 'issues' },
   },
   [USAGE_OVERVIEW_IDENTIFIER_MERGE_REQUESTS]: {
     options: { title: __('Merge requests'), titleIcon: 'merge-request' },
@@ -469,9 +461,3 @@ export const USAGE_OVERVIEW_GROUP_ONLY_IDENTIFIERS = [
   USAGE_OVERVIEW_IDENTIFIER_USERS,
   USAGE_OVERVIEW_IDENTIFIER_PROJECTS,
 ];
-
-export const CHART_TOOLTIP_TITLE_FORMATTERS = {
-  DATE: 'DATE',
-  TITLE_CASE: 'TITLE_CASE',
-  VALUE_ONLY: 'VALUE_ONLY',
-};

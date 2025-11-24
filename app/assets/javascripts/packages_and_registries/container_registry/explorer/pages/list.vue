@@ -182,7 +182,6 @@ export default {
         ...this.pageParams,
       };
     },
-    // eslint-disable-next-line vue/no-unused-properties -- tracking() is required by Tracking mixin.
     tracking() {
       return {
         label: 'registry_repository_delete',
@@ -250,16 +249,10 @@ export default {
     },
     handleDeleteImageError(errors = []) {
       this.setDeleteAlert('danger', DELETE_IMAGE_ERROR_MESSAGE);
-      const errorMessages =
-        (errors || [])
-          .map((error) => {
-            return error?.message || String(error);
-          })
-          .filter(Boolean) || [];
-
-      this.setDeleteErrorMessages(errorMessages);
+      this.setDeleteErrorMessages(errors?.map(({ message }) => message));
     },
   },
+  containerRegistryHelpUrl: helpPagePath('user/packages/container_registry/_index'),
   dockerConnectionErrorHelpUrl: helpPagePath(
     'user/packages/container_registry/troubleshoot_container_registry',
     {
@@ -286,7 +279,7 @@ export default {
       </gl-sprintf>
 
       <div v-if="deleteImageErrorMessages.length">
-        <ul class="gl-mb-0">
+        <ul>
           <li v-for="(deleteImageErrorMessage, index) in deleteImageErrorMessages" :key="index">
             {{ deleteImageErrorMessage }}
           </li>
@@ -318,6 +311,7 @@ export default {
         :metadata-loading="isLoading"
         :images-count="containerRepositoriesCount"
         :expiration-policy="config.expirationPolicy"
+        :help-page-path="$options.containerRegistryHelpUrl"
         :hide-expiration-policy-data="config.isGroupPage"
         :cleanup-policies-settings-path="config.cleanupPoliciesSettingsPath"
         :show-cleanup-policy-link="config.showCleanupPolicyLink"

@@ -12,7 +12,7 @@ import SafeHtml from '~/vue_shared/directives/safe_html';
 import { TYPENAME_CI_BUILD } from '~/graphql_shared/constants';
 import { isGid, getIdFromGraphQLId, convertToGraphQLId } from '~/graphql_shared/utils';
 import { glEmojiTag } from '~/emoji';
-import { s__ } from '~/locale';
+import { __, s__, sprintf } from '~/locale';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import TimeagoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
@@ -21,7 +21,6 @@ import getJobQuery from '../graphql/queries/get_job.query.graphql';
 import jobCiStatusUpdatedSubscription from '../graphql/subscriptions/job_ci_status_updated.subscription.graphql';
 
 export default {
-  name: 'JobHeader',
   components: {
     CiIcon,
     GlAvatarLabeled,
@@ -124,6 +123,13 @@ export default {
     time() {
       return this.job.startedAt || this.job.createdAt;
     },
+    userAvatarAltText() {
+      return sprintf(__(`%{username}'s avatar`), { username: this.user.name });
+    },
+    userPath() {
+      // GraphQL returns `webPath` and Rest `path`
+      return this.user?.webPath || this.user?.path;
+    },
     avatarUrl() {
       // GraphQL returns `avatarUrl` and Rest `avatar_url`
       return this.user?.avatarUrl || this.user?.avatar_url;
@@ -160,7 +166,7 @@ export default {
 </script>
 
 <template>
-  <gl-loading-icon v-if="loading" class="gl-my-7" size="lg" />
+  <gl-loading-icon v-if="loading" class="my-5" size="lg" />
   <div v-else>
     <page-heading v-if="job" data-testid="job-header-content">
       <template #heading>
@@ -171,7 +177,7 @@ export default {
         <gl-button
           :aria-label="__('Toggle sidebar')"
           category="secondary"
-          class="gl-ml-2 @lg/panel:gl-hidden"
+          class="gl-ml-2 lg:gl-hidden"
           icon="chevron-double-lg-left"
           @click="onClickSidebarButton"
         />
@@ -193,16 +199,15 @@ export default {
             :data-name="user.name"
             :href="webUrl"
             target="_blank"
-            class="js-user-link @sm/panel:gl-mx-2 @sm/panel:gl-align-middle"
+            class="js-user-link gl-mx-2 gl-items-center gl-align-middle"
           >
-            <strong class="@sm/panel:gl-hidden">@{{ user.username }}</strong>
             <gl-avatar-labeled
               :size="24"
               :src="avatarUrl"
               :label="user.name"
-              class="@max-sm/panel:gl-hidden"
+              class="gl-hidden sm:gl-inline-flex"
             />
-
+            <strong class="author gl-inline sm:gl-hidden">@{{ user.username }}</strong>
             <gl-tooltip v-if="message" :target="() => $refs[$options.EMOJI_REF]">
               {{ message }}
             </gl-tooltip>

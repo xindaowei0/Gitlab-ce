@@ -95,19 +95,32 @@ RSpec.shared_examples 'pauses, resumes and deletes a runner' do
     end
   end
 
-  it 'deletes runner' do
-    within_runner_row(runner.id) do
-      click_on 'Delete runner'
+  describe 'deletes runner' do
+    before do
+      within_runner_row(runner.id) do
+        click_on 'Delete runner'
+      end
     end
 
-    within_modal do
-      expect(page).to have_text "Delete runner ##{runner.id} (#{runner.short_sha})?"
+    it 'confirms runner deletion' do
+      within_modal do
+        expect(page).to have_text "Delete runner ##{runner.id} (#{runner.short_sha})?"
+        expect(page).to have_text "Are you sure you want to continue?"
 
-      click_on 'Permanently delete runner'
+        click_on 'Permanently delete runner'
+      end
+
+      expect(page.find('.gl-toast')).to have_text(/Runner .+ deleted/)
+      expect(page).not_to have_content runner.description
     end
 
-    expect(page.find('.gl-toast')).to have_text(/Runner .+ deleted/)
-    expect(page).not_to have_content runner.description
+    it 'cancels runner deletion' do
+      within_modal do
+        click_on 'Cancel'
+      end
+
+      expect(page).to have_content runner.description
+    end
   end
 end
 
@@ -163,7 +176,7 @@ RSpec.shared_examples 'submits edit runner form' do
 
   context 'when a runner is updated', :js do
     before do
-      fill_in s_('Runners|Runner description'), with: 'new-runner-description'
+      fill_in s_('Runners|Runner description'), with: 'new-runner-description', fill_options: { clear: :backspace }
 
       click_on _('Save changes')
     end
@@ -191,6 +204,17 @@ RSpec.shared_examples 'creates runner and shows register page' do
 
       click_on 'How do I install GitLab Runner?'
       expect(page.find('[data-testid="runner-platforms-drawer"]')).to have_content('gitlab-runner install')
+    end
+
+    it 'warns from leaving page without finishing registration' do
+      click_on s_('Runners|View runners')
+
+      alert = page.driver.browser.switch_to.alert
+
+      expect(alert).not_to be_nil
+      alert.dismiss
+
+      expect(current_url).to match(register_path_pattern)
     end
   end
 end

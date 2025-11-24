@@ -89,13 +89,15 @@ class Ability
                  policy.allowed?(ability)
                end
 
-      if opts[:composite_identity_check] == false ||
-          !user.respond_to?(:composite_identity_enforced?) ||
-          !user&.composite_identity_enforced?
-        return result
-      end
+      identity = ::Gitlab::Auth::Identity.fabricate(user)
 
-      result && with_composite_identity_check(user, ability, subject, **opts)
+      if identity.present? && identity.composite?
+        return false unless identity.valid?
+
+        result && allowed?(identity.scoped_user, ability, subject, **opts)
+      else
+        result
+      end
 
     ensure
       # TODO: replace with runner invalidation:
@@ -176,28 +178,6 @@ class Ability
       end
 
       elements
-    end
-
-    def with_composite_identity_check(user, ability, subject = :global, **opts)
-      check_user = find_user_for_composite_identity_check(user)
-
-      return false if check_user.nil?
-
-      allowed?(
-        check_user,
-        ability,
-        subject,
-        **opts.merge(composite_identity_check: false)
-      )
-    end
-
-    def find_user_for_composite_identity_check(user)
-      return Gitlab::Auth::Identity.find_primary_user_by_scoped_user_id(user.id) unless user.service_account?
-
-      identity = ::Gitlab::Auth::Identity.fabricate(user)
-      return unless identity&.valid?
-
-      identity.scoped_user
     end
   end
 end

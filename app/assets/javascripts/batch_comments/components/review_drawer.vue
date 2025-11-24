@@ -17,7 +17,7 @@ import { useBatchComments } from '~/batch_comments/store';
 import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
 import { getContentWrapperHeight } from '~/lib/utils/dom_utils';
 import { DRAWER_Z_INDEX } from '~/lib/utils/constants';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement } from '~/lib/utils/common_utils';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { fetchPolicies } from '~/lib/graphql';
 import toast from '~/vue_shared/plugins/global_toast';
@@ -160,7 +160,7 @@ export default {
 
       if (draft.position && !this.isOnLatestDiff(draft)) {
         const url = new URL(setUrlParams({ commit_id: draft.position.head_sha }));
-        url.hash = `draft_${draft.id}`;
+        url.hash = `note_${draft.id}`;
         visitUrl(url.toString());
       } else {
         await this.scrollToDraft(draft);
@@ -269,7 +269,6 @@ export default {
     placeholder: __('Write a comment or drag your files here…'),
     'aria-label': __('Comment'),
     'data-testid': 'comment-textarea',
-    class: 'gl-leading-[1.5]',
   },
   restrictedToolbarItems: ['full-screen'],
   REVIEW_STATES,
@@ -281,7 +280,7 @@ export default {
     :header-height="getDrawerHeaderHeight"
     :z-index="$options.DRAWER_Z_INDEX"
     :open="drawerOpened"
-    class="merge-request-review-drawer !gl-w-[100cqw] !gl-max-w-2xl"
+    class="merge-request-review-drawer !gl-w-screen !gl-max-w-2xl"
     data-testid="review-drawer-toggle"
     @close="setDrawerOpened(false)"
   >

@@ -105,8 +105,8 @@ Note the following when promoting a secondary:
 - If you are using [location-aware DNS](../secondary_proxy/_index.md#configure-location-aware-dns), the runners should automatically connect to the new primary after the old primary is removed from the DNS entry.
 - If you don't expect the runners connected to the previous primary to come back, you should remove them:
   - Through the UI:
-    1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-    1. Select **CI/CD** > **Runners** and remove them.
+    1. On the left sidebar, at the bottom, select **Admin**.
+    1. Select **CI/CD > Runners** and remove them.
   - Using the [Runners API](../../../api/runners.md).
 
 #### Promoting a **secondary** site running on a single node
@@ -219,12 +219,12 @@ with the **secondary** site:
 
      # The path to your pg_ctl binary. You may need to adjust this path to match
      # your PostgreSQL installation
-     PG_CTL_BINARY=/usr/lib/postgresql/16/bin/pg_ctl
+     PG_CTL_BINARY=/usr/lib/postgresql/10/bin/pg_ctl
 
      # The path to your PostgreSQL data directory. You may need to adjust this
      # path to match your PostgreSQL installation. You can also run
      # `SHOW data_directory;` from PostgreSQL to find your data directory
-     PG_DATA_DIRECTORY=/etc/postgresql/16/main
+     PG_DATA_DIRECTORY=/etc/postgresql/10/main
 
      # Promote the PostgreSQL database and allow read/write operations
      sudo -u $PG_SUPERUSER $PG_CTL_BINARY -D $PG_DATA_DIRECTORY promote

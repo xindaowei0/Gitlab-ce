@@ -16,7 +16,7 @@ a given prompt.
 ### 1. Add your action to the Cloud Connector feature list
 
 The Cloud Connector configuration stores the permissions needed to access your service, as well as additional metadata.
-If there's no entry for your feature, [add the feature as a Cloud Connector unit primitive](cloud_connector.md#tutorial-connect-a-new-feature-using-cloud-connector):
+If there's no entry for your feature, [add the feature as a Cloud Connector unit primitive](../cloud_connector/_index.md#register-new-feature-for-gitlab-self-managed-dedicated-and-gitlabcom-customers):
 
 For more information, see [Cloud Connector: Configuration](../cloud_connector/configuration.md).
 
@@ -185,7 +185,8 @@ prompt_template:
 
 Once a stable prompt version is added to the AI Gateway it should not be altered. You can create a mutable version of a
 prompt by adding a pre-release suffix to the file name (for example, `1.0.1-dev.yml`). This will also prevent it from being
-automatically served to clients. Then you can use a feature flag to control the rollout this new version. For GitLab Duo Self-Hosted, forced versions are ignored, and only versions defined in `PromptVersions` are used. This avoids
+automatically served to clients. Then you can use a feature flag to control the rollout this new version. For GitLab
+Duo Self-hosted, forced versions are ignored, and only versions defined in `PromptVersions` are used. This avoids
 mistakenly enabling versions for models that don't have that specified version.
 
 If your AI action is implemented as a subclass of `AiGateway::Completions::Base`, you can achieve this by overriding the prompt
@@ -269,11 +270,11 @@ What needs to be included in the code:
 
 {{< alert type="note" >}}
 
-For more information, see [the GitLab AI gateway documentation](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/gitlab_ai_gateway/#optional-enable-authentication-and-authorization-in-ai-gateway) about authentication and authorization in AI gateway.
+For more information, see [the GitLab AI gateway documentation](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/gitlab_ai_gateway.md#optional-enable-authentication-and-authorization-in-ai-gateway) about authentication and authorization in AI gateway.
 
 {{< /alert >}}
 
-If your GitLab Duo feature involves an autonomous agent, you should use
+If your Duo feature involves an autonomous agent, you should use
 [composite identity](composite_identity.md) authorization.
 
 ### Pairing requests with responses

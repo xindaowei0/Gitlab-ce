@@ -1,12 +1,10 @@
 <script>
-import { mapState } from 'pinia';
 import { GlTooltipDirective, GlLoadingIcon, GlFormInput, GlIcon, GlTooltip } from '@gitlab/ui';
 import micromatch from 'micromatch';
 import { createAlert } from '~/alert';
+import { RecycleScroller } from 'vendor/vue-virtual-scroller';
 import FileRow from '~/vue_shared/components/file_row.vue';
-import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/file_tree_browser_toggle.vue';
 import { s__, __ } from '~/locale';
-import { InternalEvents } from '~/tracking';
 import { joinPaths } from '~/lib/utils/url_utility';
 import paginatedTreeQuery from 'shared_queries/repository/paginated_tree.query.graphql';
 import { TREE_PAGE_SIZE } from '~/repository/constants';
@@ -15,21 +13,10 @@ import { FOCUS_FILE_TREE_BROWSER_FILTER_BAR, keysFor } from '~/behaviors/shortcu
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { Mousetrap } from '~/lib/mousetrap';
 import Shortcut from '~/behaviors/shortcuts/shortcut.vue';
-import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
-import {
-  normalizePath,
-  dedupeByFlatPathAndId,
-  generateShowMoreItem,
-  directoryContainsChild,
-  shouldStopPagination,
-  hasMorePages,
-  isExpandable,
-  createItemVisibilityObserver,
-  observeElements,
-} from '../utils';
+import { normalizePath, dedupeByFlatPathAndId } from '../utils';
 
 export default {
-  name: 'FileTreeBrowser',
+  ROW_HEIGHT: 32,
   FOCUS_FILE_TREE_BROWSER_FILTER_BAR,
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -37,13 +24,12 @@ export default {
   components: {
     GlFormInput,
     GlIcon,
+    RecycleScroller,
     FileRow,
     GlLoadingIcon,
-    FileTreeBrowserToggle,
     GlTooltip,
     Shortcut,
   },
-  mixins: [InternalEvents.mixin()],
   props: {
     currentRef: {
       type: String,
@@ -62,19 +48,13 @@ export default {
   data() {
     return {
       filter: '',
+      currentPath: '/',
       directoriesCache: {},
       expandedPathsMap: {},
       loadingPathsMap: {},
-      appearedItems: {},
-      itemObserver: null,
-      activeItemId: null,
     };
   },
   computed: {
-    flatFilesList() {
-      if (this.isRootLoading) return [];
-      return this.buildList('/', 0);
-    },
     isRootLoading() {
       return this.isDirectoryLoading('/');
     },
@@ -99,37 +79,16 @@ export default {
       const pattern = terms.length > 1 ? `(${terms.join('|')})` : terms[0];
 
       return this.flatFilesList.filter((item) =>
-        micromatch.contains(item.path || '', pattern, { nocase: true }),
+        micromatch.contains(item.path, pattern, { nocase: true }),
       );
     },
-    currentRouterPath() {
-      return this.$route.params?.path && normalizePath(this.$route.params.path);
-    },
-    siblingMap() {
-      const map = new Map();
-      this.filteredFlatFilesList.forEach((item) => {
-        const key = `${item.parentPath || ''}-${item.level}`;
-        if (!map.has(key)) map.set(key, []);
-        map.get(key).push(item.id);
-      });
-      return map;
-    },
-    ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserIsPeekOn']),
-  },
-  watch: {
-    filteredFlatFilesList(newList) {
-      this.$nextTick(() => this.observeListItems());
-      if (newList.length && !newList.find((item) => item.id === this.activeItemId)) {
-        this.activeItemId = newList[0].id; // Reset active item to first in list if current active item was filtered out
-      }
-    },
-    fileTreeBrowserIsPeekOn() {
-      this.$nextTick(() => this.observeItemVisibility());
+    flatFilesList() {
+      if (this.isRootLoading) return [];
+      return this.buildList('/', 0);
     },
   },
   mounted() {
-    this.observeItemVisibility();
-    this.expandPathAncestors(this.currentRouterPath || '/');
+    this.navigateTo(this.$route.params.path || '/');
     this.mousetrap = new Mousetrap();
 
     if (!this.shortcutsDisabled) {
@@ -137,32 +96,21 @@ export default {
     }
   },
   beforeDestroy() {
-    this.itemObserver?.disconnect();
     this.mousetrap.unbind(keysFor(FOCUS_FILE_TREE_BROWSER_FILTER_BAR));
   },
   methods: {
-    observeItemVisibility() {
-      this.itemObserver?.disconnect();
-      const rootElement = this.fileTreeBrowserIsPeekOn
-        ? document.querySelector('.file-tree-browser-peek')
-        : document.querySelector('.js-static-panel-inner');
-      this.itemObserver = createItemVisibilityObserver((itemId, isVisible) => {
-        this.appearedItems = { ...this.appearedItems, [itemId]: isVisible };
-      }, rootElement);
-
-      this.observeListItems();
-    },
     isCurrentPath(path) {
       if (!this.$route.params.path) return path === '/';
-      return path === this.currentRouterPath;
+      const routePath = normalizePath(this.$route.params.path);
+      return path === routePath;
     },
     buildList(path, level) {
       const contents = this.getDirectoryContents(path);
-      return this.processDirectories({ trees: contents.trees, path, level })
-        .concat(this.processFiles({ blobs: contents.blobs, path, level }))
-        .concat(this.processSubmodules({ submodules: contents.submodules, path, level }));
+      return this.processDirectories(contents.trees, path, level)
+        .concat(this.processFiles(contents.blobs, level))
+        .concat(this.processSubmodules(contents.submodules, level));
     },
-    processDirectories({ trees = [], path, level }) {
+    processDirectories(trees = [], path, level) {
       const directoryList = [];
 
       trees.forEach((tree, index) => {
@@ -176,20 +124,18 @@ export default {
           level,
           opened: Boolean(this.expandedPathsMap[treePath]),
           loading: this.isDirectoryLoading(treePath),
+          isCurrentPath: this.isCurrentPath(treePath),
         });
 
-        if (this.shouldRenderShowMore(treePath, path))
-          directoryList.push(generateShowMoreItem(tree.id, path, level));
-
         // Recursively add children for expanded directories
-        if (this.expandedPathsMap[treePath]) {
+        if (this.expandedPathsMap[treePath] && !this.isDirectoryLoading(treePath)) {
           directoryList.push(...this.buildList(treePath, level + 1));
         }
       });
 
       return directoryList;
     },
-    processFiles({ blobs = [], path, level }) {
+    processFiles(blobs = [], level) {
       const filesList = [];
 
       blobs.forEach((blob, index) => {
@@ -202,15 +148,13 @@ export default {
           name: blob.name,
           mode: blob.mode,
           level,
+          isCurrentPath: this.isCurrentPath(blobPath),
         });
-
-        if (this.shouldRenderShowMore(blobPath, path))
-          filesList.push(generateShowMoreItem(blob.id, path, level));
       });
 
       return filesList;
     },
-    processSubmodules({ submodules = [], path, level }) {
+    processSubmodules(submodules = [], level) {
       const submodulesList = [];
 
       submodules.forEach((submodule, index) => {
@@ -222,10 +166,8 @@ export default {
           name: submodule.name,
           submodule: true,
           level,
+          isCurrentPath: this.isCurrentPath(submodulePath),
         });
-
-        if (this.shouldRenderShowMore(submodulePath, path))
-          submodulesList.push(generateShowMoreItem(submodule.id, path, level));
       });
 
       return submodulesList;
@@ -233,9 +175,8 @@ export default {
     async fetchDirectory(dirPath) {
       const path = normalizePath(dirPath);
       const apiPath = path === '/' ? path : path.substring(1);
-      const nextPageCursor = this.directoriesCache[path]?.pageInfo?.endCursor || '';
 
-      if ((this.directoriesCache[path] && !nextPageCursor) || this.loadingPathsMap[path]) return;
+      if (this.directoriesCache[path] || this.loadingPathsMap[path]) return;
 
       this.loadingPathsMap = { ...this.loadingPathsMap, [path]: true };
 
@@ -248,7 +189,7 @@ export default {
             ref: currentRef,
             refType: getRefType(refType),
             path: apiPath,
-            nextPageCursor,
+            nextPageCursor: '',
             pageSize: TREE_PAGE_SIZE,
           },
         });
@@ -260,16 +201,10 @@ export default {
           blobs: dedupeByFlatPathAndId(treeData.blobs.nodes),
           submodules: dedupeByFlatPathAndId(treeData.submodules.nodes),
         };
-        const cached = this.directoriesCache[path] || { trees: [], blobs: [], submodules: [] };
 
         this.directoriesCache = {
           ...this.directoriesCache,
-          [path]: {
-            trees: [...cached.trees, ...directoryContents.trees],
-            blobs: [...cached.blobs, ...directoryContents.blobs],
-            submodules: [...cached.submodules, ...directoryContents.submodules],
-            pageInfo: project?.repository?.paginatedTree?.pageInfo,
-          },
+          [path]: directoryContents,
         };
       } catch (error) {
         createAlert({
@@ -285,60 +220,45 @@ export default {
     },
 
     // Expand all parent directories leading to a path
-    async expandPathAncestors(path) {
-      await this.fetchDirectory('/');
-      const segments = (path || '').split('/').filter(Boolean);
-      if (!isExpandable(segments)) return;
+    expandPathAncestors(path) {
+      const normalizedPath = normalizePath(path);
+      this.fetchDirectory('/');
 
-      const expand = async (index = 0, currentPath = '', page = 0) => {
-        if (index >= segments.length) return;
+      const segments = normalizedPath.split('/').filter(Boolean);
+      let currentPath = '';
 
-        const parent = currentPath || '/';
-        const segment = segments[index];
-        const parentContents = this.getDirectoryContents(parent);
-
-        // Check if segment exists in parent directory
-        if (!directoryContainsChild(parentContents, segment)) {
-          if (shouldStopPagination(page, this.loadingPathsMap[parent])) return;
-
-          await this.fetchDirectory(parent);
-
-          // Check if found after fetch
-          const updatedContents = this.getDirectoryContents(parent);
-          if (!directoryContainsChild(updatedContents, segment)) {
-            // If more pages exist, try next page
-            if (hasMorePages(updatedContents)) {
-              await expand(index, currentPath, page + 1);
-              return;
-            }
-            return; // Not found
-          }
-        }
-
-        // Expand and move to next segment
-        const next = `${currentPath}/${segment}`;
-        this.expandedPathsMap = { ...this.expandedPathsMap, [next]: true };
-        if (!this.directoriesCache[next]) await this.fetchDirectory(next);
-        await expand(index + 1, next);
-      };
-
-      await expand();
+      // For each segment of the path, expand the parent directory
+      segments.forEach((segment) => {
+        currentPath += `/${segment}`;
+        this.expandedPathsMap = {
+          ...this.expandedPathsMap,
+          [currentPath]: true,
+        };
+        this.fetchDirectory(currentPath);
+      });
     },
 
-    toggleDirectory(normalizedPath, { toggleClose = true } = {}) {
+    toggleDirectory(normalizedPath) {
       if (!this.expandedPathsMap[normalizedPath]) {
         // If directory is collapsed, expand it
+        this.expandPathAncestors(normalizedPath);
         this.expandedPathsMap = {
           ...this.expandedPathsMap,
           [normalizedPath]: true,
         };
-        this.fetchDirectory(normalizedPath);
-      } else if (toggleClose) {
-        // If directory is already expanded and toggleClose=true, collapse it
+      } else {
+        // If directory is already expanded, collapse it
         const newExpandedPaths = { ...this.expandedPathsMap };
         delete newExpandedPaths[normalizedPath];
         this.expandedPathsMap = newExpandedPaths;
       }
+    },
+
+    // Navigate to a specific directory or file
+    navigateTo(path) {
+      const normalizedPath = normalizePath(path);
+      this.currentPath = normalizedPath;
+      this.toggleDirectory(normalizedPath);
     },
 
     isDirectoryLoading(path) {
@@ -346,75 +266,13 @@ export default {
     },
 
     getDirectoryContents(path) {
-      return this.directoriesCache[path] || { trees: [], blobs: [], submodules: [] };
-    },
-    shouldRenderShowMore(itemPath, parentPath) {
-      const cached = this.directoriesCache[parentPath];
-      if (!cached) return false;
-
-      const { trees, blobs, submodules, pageInfo } = cached;
-      const lastItemPath = normalizePath([...trees, ...blobs, ...submodules].at(-1)?.path);
-      return itemPath === lastItemPath && pageInfo?.hasNextPage;
+      return this.directoriesCache[normalizePath(path)] || { trees: [], blobs: [], submodules: [] };
     },
     triggerFocusFilterBar() {
       const filterBar = this.$refs.filterInput;
       if (filterBar && filterBar.$el) {
-        this.trackEvent('focus_file_tree_browser_filter_bar_on_repository_page', {
-          label: 'shortcut',
-        });
         filterBar.focus();
       }
-    },
-    onFilterBarClick() {
-      this.trackEvent('focus_file_tree_browser_filter_bar_on_repository_page', {
-        label: 'click',
-      });
-    },
-    filterInputTooltipTarget() {
-      // The input might not always be available (i.e. when the FTB is in collapsed state)
-      return this.$refs.filterInput?.$el;
-    },
-    siblingInfo(item) {
-      const siblings = this.siblingMap.get(`${item.parentPath || ''}-${item.level}`);
-      return [siblings.length, siblings.indexOf(item.id) + 1];
-    },
-    onTreeKeydown(event) {
-      const items = this.filteredFlatFilesList;
-      const current = items.findIndex((i) => i.id === this.activeItemId);
-      const item = items[current];
-
-      // Enter/Space
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        if (item?.isShowMore) this.handleShowMore(item.parentPath, event);
-        if (item?.type === 'tree') this.toggleDirectory(item.path, { toggleClose: false });
-        if (item?.routerPath && !this.isCurrentPath(item?.path)) this.$router.push(item.routerPath);
-        return;
-      }
-
-      // Arrow keys (Up/Down)
-      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-
-      event.preventDefault();
-      const move = event.key === 'ArrowDown' ? 1 : -1;
-      const next = current + move;
-
-      if (next < 0 || next >= items.length) return;
-
-      this.activeItemId = items[next].id;
-      this.$nextTick(() => this.$refs.activeItem?.[0]?.focus());
-    },
-    observeListItems() {
-      this.$nextTick(() => observeElements(this.$refs.fileTreeList, this.itemObserver));
-    },
-    async handleShowMore(parentPath, event) {
-      const prevItem = event.target.closest('li')?.previousElementSibling;
-      await this.fetchDirectory(parentPath);
-      await this.$nextTick();
-      const nextItem = prevItem?.nextElementSibling;
-      if (!nextItem) return;
-      this.activeItemId = nextItem.dataset?.itemId;
-      nextItem.focus(); // Ensures the next available item is focussed after loading more items
     },
   },
   filterPlaceholder: s__('Repository|Filter files (*.vue, *.rb...)'),
@@ -423,29 +281,26 @@ export default {
 
 <template>
   <section aria-labelledby="tree-list-heading" class="gl-flex gl-h-full gl-flex-col">
-    <div class="gl-mb-3 gl-flex gl-items-center gl-gap-3">
-      <file-tree-browser-toggle />
-      <h3 id="tree-list-heading" class="gl-heading-3 gl-mb-0">
-        {{ __('Files') }}
-      </h3>
-    </div>
-
+    <h3 id="tree-list-heading" class="gl-sr-only" :aria-label="__('File tree browser')">
+      {{ __('Files') }}
+    </h3>
     <div class="gl-relative gl-flex">
       <gl-icon name="filter" class="gl-absolute gl-left-3 gl-top-3" variant="subtle" />
       <gl-form-input
         ref="filterInput"
         v-model="filter"
+        data-testid="ftb-filter-input"
         :aria-label="__('Filter input')"
         :aria-keyshortcuts="filterSearchShortcutKey"
         type="search"
         class="!gl-pl-7"
         :placeholder="$options.filterPlaceholder"
-        @click="onFilterBarClick"
       />
       <gl-tooltip
         v-if="!shortcutsDisabled"
         custom-class="file-browser-filter-tooltip"
-        :target="filterInputTooltipTarget"
+        :target="() => $refs.filterInput.$el"
+        trigger="hover focus"
       >
         {{ __('Focus on the filter bar') }}
         <shortcut
@@ -455,57 +310,34 @@ export default {
       </gl-tooltip>
     </div>
     <gl-loading-icon v-if="isRootLoading" class="gl-mt-5" />
-    <nav
-      v-else
-      class="repository-tree-list gl-mt-2 gl-flex gl-min-h-0 gl-flex-col"
-      :aria-label="__('File tree')"
-    >
-      <ul
+    <nav v-else class="gl-mt-2 gl-flex gl-min-h-0 gl-flex-col" :aria-label="__('File tree')">
+      <recycle-scroller
         v-if="filteredFlatFilesList.length"
-        ref="fileTreeList"
-        class="gl-h-full gl-min-h-0 gl-flex-grow gl-list-none gl-overflow-y-auto !gl-pl-2"
-        role="tree"
-        @keydown="onTreeKeydown"
+        ref="scroller"
+        :items="filteredFlatFilesList"
+        :item-size="$options.ROW_HEIGHT"
+        :buffer="100"
+        key-field="id"
+        class="gl-h-full gl-min-h-0 gl-flex-grow"
       >
-        <li
-          v-for="item in filteredFlatFilesList"
-          :key="`${item.path}-${item.type}`"
-          :ref="item.id === activeItemId ? 'activeItem' : undefined"
-          :data-item-id="item.id"
-          :aria-current="isCurrentPath(item.path)"
-          role="treeitem"
-          :aria-expanded="item.opened"
-          :aria-selected="isCurrentPath(item.path)"
-          :aria-level="item.level + 1"
-          :aria-setsize="siblingInfo(item)[0]"
-          :aria-posinset="siblingInfo(item)[1]"
-          :aria-label="item.name"
-          :tabindex="item.id === activeItemId ? 0 : -1"
-          class="gl-rounded-base focus-visible:gl-focus-inset"
-          :class="{ '!gl-bg-gray-50': isCurrentPath(item.path) }"
-          @click="activeItemId = item.id"
-        >
+        <template #default="{ item }">
           <file-row
-            v-if="appearedItems[item.id]"
             :file="item"
             :file-url="item.routerPath"
             :level="item.level"
             :opened="item.opened"
             :loading="item.loading"
-            show-tree-toggle
-            roving-tabindex
             :style="{ '--level': item.level }"
             :class="{
               'tree-list-parent': item.level > 0,
+              '!gl-bg-gray-50': item.isCurrentPath,
             }"
-            class="gl-relative !gl-mx-0 gl-w-fit gl-min-w-full"
+            class="!gl-mx-0"
             truncate-middle
-            @clickTree="(options) => toggleDirectory(item.path, options)"
-            @showMore="handleShowMore(item.parentPath, $event)"
+            @clickTree="navigateTo(item.path)"
           />
-          <div v-else data-placeholder-item class="gl-h-7" tabindex="-1"></div>
-        </li>
-      </ul>
+        </template>
+      </recycle-scroller>
       <p v-else class="gl-my-6 gl-text-center">
         {{ __('No files found') }}
       </p>

@@ -48,7 +48,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_many(:namespace_requesters) }
     it { is_expected.to have_many(:notes).dependent(:destroy) }
     it { is_expected.to have_many(:snippets).class_name('ProjectSnippet') }
-    it { is_expected.to have_many(:snippet_repositories) }
     it { is_expected.to have_many(:deploy_keys_projects) }
     it { is_expected.to have_many(:deploy_keys) }
     it { is_expected.to have_many(:hooks) }
@@ -114,6 +113,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_one(:auto_devops).class_name('ProjectAutoDevops') }
     it { is_expected.to have_one(:error_tracking_setting).class_name('ErrorTracking::ProjectErrorTrackingSetting') }
     it { is_expected.to have_one(:project_setting) }
+    it { is_expected.to have_one(:alerting_setting).class_name('Alerting::ProjectAlertingSetting') }
     it { is_expected.to have_one(:mock_ci_integration) }
     it { is_expected.to have_one(:mock_monitoring_integration) }
     it { is_expected.to have_one(:service_desk_custom_email_verification).class_name('ServiceDesk::CustomEmailVerification') }
@@ -243,16 +243,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       expect(project.lfs_objects_projects.size).to eq(2)
       expect(project.lfs_objects.size).to eq(1)
       expect(project.lfs_objects.to_a).to eql([lfs_object])
-    end
-
-    describe '#triggers' do
-      let_it_be(:project) { create(:project) }
-      let_it_be(:expired_trigger) { create(:ci_trigger, expires_at: 5.years.ago, project: project) }
-      let_it_be(:valid_trigger) { create(:ci_trigger, expires_at: 1.month.from_now, project: project) }
-
-      it 'returns non-expired triggers by default' do
-        expect(project.triggers).to contain_exactly(valid_trigger)
-      end
     end
 
     describe 'maintainers association' do
@@ -839,25 +829,14 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
 
     describe '.archived' do
-      let_it_be(:archived_group) { create(:group, :archived) }
-      let_it_be(:active_project) { create(:project, group: archived_group, archived: false) }
+      let_it_be(:active_project) { create(:project, archived: false) }
       let_it_be(:archived_project) { create(:project, archived: true) }
 
-      subject { described_class.archived }
+      it 'returns archived projects' do
+        result = described_class.archived
 
-      it_behaves_like 'includes projects in archived hierarchy'
-
-      context 'with ancestor_aware_archive_scopes feature flag disabled' do
-        before do
-          stub_feature_flags(ancestor_aware_archive_scopes: false)
-        end
-
-        it 'returns archived projects' do
-          result = described_class.archived
-
-          expect(result).to include(archived_project)
-          expect(result).not_to include(active_project)
-        end
+        expect(result).to include(archived_project)
+        expect(result).not_to include(active_project)
       end
     end
 
@@ -871,21 +850,11 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let_it_be(:active_project) { create(:project, archived: false) }
       let_it_be(:archived_project) { create(:project, archived: true) }
 
-      subject { described_class.non_archived }
+      it 'returns non-archived projects' do
+        result = described_class.non_archived
 
-      it_behaves_like 'excludes projects in archived hierarchy'
-
-      context 'with ancestor_aware_archive_scopes feature flag disabled' do
-        before do
-          stub_feature_flags(ancestor_aware_archive_scopes: false)
-        end
-
-        it 'returns non-archived projects' do
-          result = described_class.non_archived
-
-          expect(result).to include(active_project)
-          expect(result).not_to include(archived_project)
-        end
+        expect(result).to include(active_project)
+        expect(result).not_to include(archived_project)
       end
     end
 
@@ -907,49 +876,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       it_behaves_like 'includes projects in archived hierarchy'
       it_behaves_like 'includes projects in hierarchy marked for deletion'
-    end
-
-    describe '.last_repository_check_failed' do
-      let_it_be(:project_repository_check_failed) { create(:project, :public, :last_repository_check_failed) }
-      let_it_be(:project_repository_check_success) { create(:project, :public, last_repository_check_failed: false) }
-      let_it_be(:project_repository_check_nil) { create(:project, :public, last_repository_check_failed: nil) }
-
-      subject { described_class.last_repository_check_failed }
-
-      it { is_expected.to contain_exactly(project_repository_check_failed) }
-    end
-
-    describe '.last_repository_check_not_failed' do
-      let_it_be(:project_repository_check_failed) { create(:project, :public, :last_repository_check_failed) }
-      let_it_be(:project_repository_check_success) { create(:project, :public, last_repository_check_failed: false) }
-      let_it_be(:project_repository_check_nil) { create(:project, :public, last_repository_check_failed: nil) }
-
-      subject { described_class.last_repository_check_not_failed }
-
-      it { is_expected.to contain_exactly(project_repository_check_success, project_repository_check_nil) }
-    end
-
-    describe '.with_visibility_level_greater_than' do
-      let_it_be(:private_project) { create(:project, visibility_level: Gitlab::VisibilityLevel::PRIVATE) }
-      let_it_be(:internal_project) { create(:project, visibility_level: Gitlab::VisibilityLevel::INTERNAL) }
-      let_it_be(:public_project) { create(:project, visibility_level: Gitlab::VisibilityLevel::PUBLIC) }
-
-      it 'returns projects with visibility level greater than private' do
-        result = described_class.with_visibility_level_greater_than(Gitlab::VisibilityLevel::PRIVATE)
-        expect(result).to include(internal_project, public_project)
-        expect(result).not_to include(private_project)
-      end
-
-      it 'returns projects with visibility level greater than internal' do
-        result = described_class.with_visibility_level_greater_than(Gitlab::VisibilityLevel::INTERNAL)
-        expect(result).to include(public_project)
-        expect(result).not_to include(private_project, internal_project)
-      end
-
-      it 'returns no projects when level is public' do
-        result = described_class.with_visibility_level_greater_than(Gitlab::VisibilityLevel::PUBLIC)
-        expect(result).not_to include(private_project, internal_project, public_project)
-      end
     end
   end
 
@@ -1165,21 +1091,21 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         project = build(:project, import_url: 'http://localhost:9000/t.git')
 
         expect(project).to be_invalid
-        expect(project.errors.full_messages).to contain_exactly('Import URL is blocked: Requests to localhost are not allowed')
+        expect(project.errors[:import_url].first).to include('Requests to localhost are not allowed')
       end
 
       it 'does not allow import_url pointing to the local network' do
         project = build(:project, import_url: 'https://192.168.1.1')
 
         expect(project).to be_invalid
-        expect(project.errors.full_messages).to contain_exactly('Import URL is blocked: Requests to the local network are not allowed')
+        expect(project.errors[:import_url].first).to include('Requests to the local network are not allowed')
       end
 
       it "does not allow import_url with invalid ports for new projects" do
         project = build(:project, import_url: 'http://github.com:25/t.git')
 
         expect(project).to be_invalid
-        expect(project.errors.full_messages).to contain_exactly('Import URL is blocked: Only allowed ports are 80, 443, and any over 1024')
+        expect(project.errors[:import_url].first).to include('Only allowed ports are 80, 443')
       end
 
       it "does not allow import_url with invalid ports for persisted projects" do
@@ -1187,14 +1113,14 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         project.import_url = 'http://github.com:25/t.git'
 
         expect(project).to be_invalid
-        expect(project.errors.full_messages).to contain_exactly('Import URL is blocked: Only allowed ports are 22, 80, 443, and any over 1024')
+        expect(project.errors[:import_url].first).to include('Only allowed ports are 22, 80, 443')
       end
 
       it "does not allow import_url with invalid user" do
         project = build(:project, import_url: 'http://$user:password@github.com/t.git')
 
         expect(project).to be_invalid
-        expect(project.errors.full_messages).to contain_exactly('Import URL is blocked: Username needs to start with an alphanumeric character')
+        expect(project.errors[:import_url].first).to include('Username needs to start with an alphanumeric character')
       end
 
       include_context 'invalid urls'
@@ -1354,30 +1280,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   end
 
   it_behaves_like 'a BulkUsersByEmailLoad model'
-
-  describe '#create_labels' do
-    let_it_be_with_reload(:project) { create(:project) }
-    let_it_be(:project_organization) { project.organization }
-    let_it_be(:organization1) { create(:organization) }
-
-    before_all do
-      create(:admin_label, organization: project_organization, title: 'project_org_1')
-      create(:admin_label, organization: project_organization, title: 'project_org_2')
-      create(:admin_label, organization: organization1, title: 'org1_1')
-      create(:admin_label, organization: organization1, title: 'org1_2')
-    end
-
-    it 'creates all label templates scoped to the project\'s organization' do
-      expect do
-        project.create_labels
-      end.to change { Label.count }.by(2)
-
-      expect(project.reload.labels.pluck(:title)).to contain_exactly(
-        'project_org_1',
-        'project_org_2'
-      )
-    end
-  end
 
   describe '#notification_group' do
     it 'is expected to be an alias' do
@@ -1549,26 +1451,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     context 'when project and any its ancestor are not archived' do
       it 'returns false' do
         expect(user_namespace_project.ancestors_archived?).to eq(false)
-      end
-    end
-  end
-
-  describe '#root_group' do
-    context 'when root_namespace is not personal' do
-      let_it_be(:group) { build(:group) }
-      let_it_be(:project) { build(:project, group: group) }
-
-      it 'returns the root_namespace' do
-        expect(project.root_group).to eq(group)
-      end
-    end
-
-    context 'when root_namespace is personal' do
-      let_it_be(:user) { build(:user) }
-      let_it_be(:project) { build(:project, namespace: user.namespace) }
-
-      it 'returns nil' do
-        expect(project.root_group).to be_nil
       end
     end
   end
@@ -1766,6 +1648,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to delegate_method(:pypi_package_requests_forwarding).to(:namespace) }
     it { is_expected.to delegate_method(:npm_package_requests_forwarding).to(:namespace) }
     it { is_expected.to delegate_method(:deletion_schedule).to(:project_namespace).allow_nil }
+    it { is_expected.to delegate_method(:archived_ancestor).to(:project_namespace).allow_nil }
 
     describe 'read project settings' do
       %i[
@@ -1814,8 +1697,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           'job_token_scope_enabled' => 'ci_outbound_',
           'id_token_sub_claim_components' => 'ci_',
           'delete_pipelines_in_seconds' => 'ci_',
-          'display_pipeline_variables' => 'ci_',
-          'resource_group_default_process_mode' => ''
+          'display_pipeline_variables' => 'ci_'
         }
       end
 
@@ -1828,6 +1710,62 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           merge_trains_skip_train_allowed
           restrict_pipeline_cancellation_role
         ]
+      end
+    end
+
+    describe '#archived_ancestor' do
+      let_it_be_with_reload(:root_namespace) { create(:group) }
+      let_it_be_with_reload(:parent_namespace) { create(:group, parent: root_namespace) }
+      let_it_be_with_reload(:child_namespace) { create(:group, parent: parent_namespace) }
+      let_it_be_with_reload(:project) { create(:project, namespace: child_namespace) }
+
+      context 'when no ancestors are archived' do
+        it 'returns nil' do
+          expect(project.archived_ancestor).to be_nil
+        end
+      end
+
+      context 'when one ancestor is archived' do
+        before do
+          parent_namespace.update!(archived: true)
+        end
+
+        it 'returns the archived ancestor' do
+          expect(project.archived_ancestor).to eq(parent_namespace)
+        end
+      end
+
+      context 'when multiple ancestors are archived' do
+        before do
+          root_namespace.update!(archived: true)
+          parent_namespace.update!(archived: true)
+        end
+
+        it 'returns the first archived ancestor closest to the project' do
+          expect(project.archived_ancestor).to eq(parent_namespace)
+        end
+      end
+
+      context 'when the project itself is archived' do
+        before do
+          project.update!(archived: true)
+        end
+
+        it 'does not return itself, only ancestors' do
+          expect(project.archived_ancestor).to be_nil
+        end
+      end
+
+      context 'with mixed archived and non-archived ancestors' do
+        before do
+          root_namespace.update!(archived: true)
+          # parent_namespace remains non-archived
+          child_namespace.update!(archived: true)
+        end
+
+        it 'returns the first archived ancestor closest to the project' do
+          expect(project.archived_ancestor).to eq(child_namespace)
+        end
       end
     end
 
@@ -1925,25 +1863,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     describe '#group_runners_enabled?' do
       it_behaves_like 'a ci_cd_settings predicate method' do
         let(:delegated_method) { :group_runners_enabled? }
-      end
-    end
-
-    describe '#resource_group_default_process_mode' do
-      let_it_be(:project) { create(:project) }
-
-      it 'delegates to ci_cd_settings' do
-        expect(project.resource_group_default_process_mode).to eq('unordered')
-      end
-
-      it 'can be set through delegation' do
-        project.resource_group_default_process_mode = 'oldest_first'
-        expect(project.resource_group_default_process_mode).to eq('oldest_first')
-        expect(project.ci_cd_settings.resource_group_default_process_mode).to eq('oldest_first')
-      end
-
-      it 'returns nil when ci_cd_settings is nil' do
-        allow(project).to receive(:ci_cd_settings).and_return(nil)
-        expect(project.resource_group_default_process_mode).to be_nil
       end
     end
   end
@@ -3576,6 +3495,20 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be false }
       it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
       it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
+
+      context 'when the feature flag is disabled' do
+        before do
+          stub_feature_flags(user_namespace_allowed_visibility: false)
+        end
+
+        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be true }
+        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
+        it { expect(private_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
+
+        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PUBLIC)).to be true }
+        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::INTERNAL)).to be true }
+        it { expect(internal_project.visibility_level_allowed?(Gitlab::VisibilityLevel::PRIVATE)).to be true }
+      end
     end
   end
 
@@ -3858,10 +3791,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe '#track_project_repository' do
     shared_examples 'tracks storage location' do
       context 'when a project repository entry does not exist' do
-        before do
-          project.project_repository&.delete
-        end
-
         it 'creates a new entry' do
           expect { project.track_project_repository }.to change(project, :project_repository)
         end
@@ -3879,9 +3808,14 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         context 'when repository is missing' do
           let(:project) { create(:project) }
 
-          it 'does not create a project_repository record' do
-            expect { project.track_project_repository }.not_to change(project, :project_repository)
-            expect(project.project_repository).to be_nil
+          it 'sets a default sha1 object format' do
+            project.track_project_repository
+
+            expect(project.project_repository).to have_attributes(
+              disk_path: project.disk_path,
+              shard_name: project.repository_storage,
+              object_format: 'sha1'
+            )
           end
         end
 
@@ -3901,10 +3835,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
 
       context 'when a tracking entry exists' do
-        before do
-          project.track_project_repository
-        end
-
+        let!(:project_repository) { create(:project_repository, project: project) }
         let!(:shard) { create(:shard, name: 'foo') }
 
         it 'does not create a new entry in the database' do
@@ -4024,7 +3955,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       project.import_state.finish
 
-      expect(project.reload.unsafe_import_url).to eq('http://test.com')
+      expect(project.reload.import_url).to eq('http://test.com')
     end
 
     it 'saves the url credentials percent decoded' do
@@ -4032,7 +3963,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       project = build(:project, import_url: url)
 
       # When the credentials are not decoded this expectation fails
-      expect(project.unsafe_import_url).to eq(url)
+      expect(project.import_url).to eq(url)
       expect(project.import_data.credentials).to eq(user: 'user', password: 'pass!?@')
     end
 
@@ -4040,7 +3971,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       url = 'http://github.com/t.git'
       project = build(:project, import_url: url)
 
-      expect(project.unsafe_import_url).to eq(url)
+      expect(project.import_url).to eq(url)
       expect(project.import_data.credentials).to eq(user: nil, password: nil)
     end
   end
@@ -4362,51 +4293,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it 'always returns nil despite a pipeline exists' do
         expect(subject).to be_nil
       end
-    end
-  end
-
-  describe '#latest_unscheduled_pipelines' do
-    let_it_be(:project) { create(:project, :repository) }
-
-    let_it_be(:push_pipeline) do
-      create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch, source: :push)
-    end
-
-    let_it_be(:scheduled_pipeline) do
-      create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch, source: :schedule)
-    end
-
-    context 'when retrieving the latest_unscheduled_pipelines' do
-      subject { project.latest_unscheduled_pipelines(ref: project.default_branch, sha: project.commit.id) }
-
-      it 'should not contain scheduled pipelines' do
-        expect(subject.length).to eq(1)
-        expect(subject).to include(push_pipeline)
-      end
-    end
-  end
-
-  describe '#latest_unscheduled_pipeline' do
-    let_it_be(:project) { create(:project, :repository) }
-
-    let_it_be(:push_pipeline) do
-      create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch, source: :push)
-    end
-
-    let_it_be(:scheduled_pipeline) do
-      create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch, source: :schedule)
-    end
-
-    context 'when retrieving the latest_pipeline the pipeline should not be a scheduled one' do
-      subject { project.latest_unscheduled_pipeline(project.default_branch) }
-
-      it { is_expected.to eq(push_pipeline) }
-    end
-
-    context 'with provided sha' do
-      subject { project.latest_unscheduled_pipeline(project.default_branch, project.commit.id) }
-
-      it { is_expected.to eq(push_pipeline) }
     end
   end
 
@@ -8965,11 +8851,23 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#resource_parent' do
+  describe '#parent_loaded?' do
     let_it_be(:project) { create(:project) }
 
-    it 'returns self' do
-      expect(project.resource_parent).to eq(project)
+    before do
+      project.namespace = create(:namespace)
+
+      project.reload
+    end
+
+    it 'is false when the parent is not loaded' do
+      expect(project.parent_loaded?).to be_falsey
+    end
+
+    it 'is true when the parent is loaded' do
+      project.parent
+
+      expect(project.parent_loaded?).to be_truthy
     end
   end
 
@@ -8988,6 +8886,49 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it { is_expected.to contain_exactly(project_bot) }
     it { is_expected.not_to include(user) }
+  end
+
+  describe '#enabled_group_deploy_keys' do
+    let_it_be(:project) { create(:project) }
+
+    subject { project.enabled_group_deploy_keys }
+
+    context 'when a project does not have a group' do
+      it { is_expected.to be_empty }
+    end
+
+    context 'when a project has a parent group' do
+      let!(:group) { create(:group, projects: [project]) }
+
+      context 'and this group has a group deploy key enabled' do
+        let!(:group_deploy_key) { create(:group_deploy_key, groups: [group]) }
+
+        it { is_expected.to contain_exactly(group_deploy_key) }
+
+        context 'and this group has parent group which also has a group deploy key enabled' do
+          let(:super_group) { create(:group) }
+
+          it 'returns both group deploy keys' do
+            super_group = create(:group)
+            super_group_deploy_key = create(:group_deploy_key, groups: [super_group])
+            group.update!(parent: super_group)
+
+            expect(subject).to contain_exactly(group_deploy_key, super_group_deploy_key)
+          end
+        end
+      end
+
+      context 'and another group has a group deploy key enabled' do
+        let_it_be(:group_deploy_key) { create(:group_deploy_key) }
+
+        it 'does not return this group deploy key' do
+          another_group = create(:group)
+          create(:group_deploy_key, groups: [another_group])
+
+          expect(subject).to be_empty
+        end
+      end
+    end
   end
 
   describe '#default_branch_or_main' do
@@ -9601,6 +9542,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#work_items_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group and self feature flag' do
+      let(:feature_flag_method) { :work_items_feature_flag_enabled? }
+      let(:feature_flag) { :work_items }
+      let(:subject_project) { group_project }
+    end
+  end
+
   describe '#glql_load_on_click_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
@@ -9608,6 +9559,44 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let(:feature_flag_method) { :glql_load_on_click_feature_flag_enabled? }
       let(:feature_flag) { :glql_load_on_click }
       let(:subject_project) { group_project }
+    end
+  end
+
+  describe '#work_items_beta_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group feature flag' do
+      let(:feature_flag_method) { :work_items_beta_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_beta }
+      let(:subject_project) { group_project }
+    end
+  end
+
+  describe '#work_items_alpha_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group feature flag' do
+      let(:feature_flag_method) { :work_items_alpha_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_alpha }
+      let(:subject_project) { group_project }
+    end
+  end
+
+  describe '#work_items_project_issues_list_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group feature flag' do
+      let(:feature_flag_method) { :work_items_project_issues_list_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_project_issues_list }
+      let(:subject_project) { group_project }
+    end
+  end
+
+  describe '#work_item_status_feature_available?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it "return false" do
+      expect(group_project.work_item_status_feature_available?).to be false
     end
   end
 
@@ -9875,12 +9864,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#self_archived?' do
-    it 'is an alias of #archived' do
-      expect(subject.method(:self_archived?).original_name).to eq(:archived)
-    end
-  end
-
   describe '#resolve_outdated_diff_discussions' do
     it { expect(subject.resolve_outdated_diff_discussions).to be_falsey }
 
@@ -9958,25 +9941,22 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe '#repository_object_format' do
     subject { project.repository_object_format }
 
-    context 'when project without a repository' do
-      let_it_be(:project) { create(:project) }
+    let_it_be(:project) { create(:project) }
 
+    context 'when project without a repository' do
       it { is_expected.to be_nil }
     end
 
-    context 'when project with a repository' do
-      context 'when project with sha1 repository' do
-        # :custom_repo uses sha1 object format by default
-        let_it_be(:project) { create(:project, :custom_repo) }
+    context 'when project with sha1 repository' do
+      let_it_be(:project_repository) { create(:project_repository, project: project, object_format: 'sha1') }
 
-        it { is_expected.to eq 'sha1' }
-      end
+      it { is_expected.to eq 'sha1' }
+    end
 
-      context 'when project with sha256 repository' do
-        let_it_be(:project) { create(:project, :custom_repo, object_format: 'sha256') }
+    context 'when project with sha256 repository' do
+      let_it_be(:project_repository) { create(:project_repository, project: project, object_format: 'sha256') }
 
-        it { is_expected.to eq 'sha256' }
-      end
+      it { is_expected.to eq 'sha256' }
     end
   end
 
@@ -10376,92 +10356,50 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       expect { project.ensure_pool_repository }.to change { PoolRepository.count }.by(1)
       expect(project.ensure_pool_repository).to be_a(PoolRepository)
     end
-
-    it 'sets the organization to its own organization' do
-      expect(project.ensure_pool_repository.organization)
-        .to eq(project.organization)
-    end
   end
 
-  it_behaves_like 'a resource that has roles', :project
-
-  describe '#owner_entity' do
-    let(:project) { build_stubbed(:project) }
-
-    it 'returns itself' do
-      expect(project.owner_entity).to be(project)
-    end
-  end
-
-  describe '#owner_entity_name' do
-    let(:project) { build_stubbed(:project) }
-
-    it 'returns :project' do
-      expect(project.owner_entity_name).to be(:project)
-    end
-  end
-
-  describe 'export duplication guard' do
-    let_it_be(:user)    { create(:user) }
+  describe '#assigning_role_too_high?' do
+    let_it_be(:user) { create(:user) }
     let_it_be(:project) { create(:project) }
-    let(:current_user) { user }
+    let_it_be(:member, reload: true) { create(:project_member, :reporter, project: project, user: user) }
 
-    subject(:run_export) { project.add_export_job(current_user: current_user) }
+    subject(:assigning_role_too_high) { project.assigning_role_too_high?(user, access_level) }
 
-    def expect_worker_to_be_enqueued(user = current_user)
-      expect(Projects::ImportExport::CreateRelationExportsWorker)
-        .to receive(:perform_async)
-        .with(user.id, project.id, nil, { exported_by_admin: false })
-    end
+    context 'when the access_level is nil' do
+      let(:access_level) { nil }
 
-    shared_examples 'blocks duplicate export' do |status|
-      it "raises an error when status is #{status}" do
-        create(:project_export_job, status, project: project, user: user)
-
-        expect { run_export }
-          .to raise_error(Project::ExportAlreadyInProgress, /An export is already running or queued for this project/)
+      it 'returns false' do
+        expect(assigning_role_too_high).to be_falsey
       end
     end
 
-    shared_examples 'allows new export' do |status|
-      it "enqueues worker when last job is #{status}" do
-        create(:project_export_job, status, project: project, user: user)
+    context 'when the role being assigned is lower than the role of current user' do
+      let(:access_level) { Gitlab::Access::GUEST }
 
-        expect_worker_to_be_enqueued
-        run_export
-      end
+      it { is_expected.to be(false) }
     end
 
-    context 'when no existing export jobs' do
-      it 'enqueues the worker' do
-        expect_worker_to_be_enqueued
-        run_export
-      end
+    context 'when the role being assigned is equal to the role of current user' do
+      let(:access_level) { Gitlab::Access::REPORTER }
+
+      it { is_expected.to be(false) }
     end
 
-    [:queued, :started].each { |status| include_examples 'blocks duplicate export', status }
-    [:finished, :failed].each { |status| include_examples 'allows new export', status }
+    context 'when the role being assigned is higher than the role of current user' do
+      let(:access_level) { Gitlab::Access::MAINTAINER }
 
-    context 'when another user exports the same project' do
-      let(:other_user) { create(:user) }
-      let(:current_user) { other_user }
-
-      it 'enqueues worker for the other user' do
-        create(:project_export_job, :started, project: project, user: user)
-
-        expect_worker_to_be_enqueued(other_user)
-        run_export
+      it 'returns true' do
+        expect(assigning_role_too_high).to be_truthy
       end
-    end
 
-    context 'when user has an export in another project' do
-      let(:other_project) { create(:project) }
+      context 'when the current user is admin', :enable_admin_mode do
+        before do
+          user.update!(admin: true)
+        end
 
-      it 'enqueues worker for the current project' do
-        create(:project_export_job, :started, project: other_project, user: user)
-
-        expect_worker_to_be_enqueued
-        run_export
+        it 'returns false' do
+          expect(assigning_role_too_high).to be_falsey
+        end
       end
     end
   end

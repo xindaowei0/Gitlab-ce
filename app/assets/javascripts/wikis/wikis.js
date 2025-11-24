@@ -1,7 +1,7 @@
+import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import Tracking from '~/tracking';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ShortcutsWiki from '~/behaviors/shortcuts/shortcuts_wiki';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
 
 const TRACKING_EVENT_NAME = 'view_wiki_page';
 const TRACKING_CONTEXT_SCHEMA = 'iglu:com.gitlab/wiki_page_context/jsonschema/1-0-1';
@@ -11,21 +11,19 @@ export default class Wikis {
     this.sidebarEl = document.querySelector('.js-wiki-sidebar');
     this.sidebarExpanded = false;
 
-    document
-      .querySelector('.js-sidebar-wiki-toggle-close')
-      ?.addEventListener('click', this.collapseSidebar.bind(this));
-    document
-      .querySelector('.js-sidebar-wiki-toggle-open')
-      ?.addEventListener('click', this.expandSidebar.bind(this));
+    const sidebarToggles = document.querySelectorAll('.js-sidebar-wiki-toggle');
+    for (let i = 0; i < sidebarToggles.length; i += 1) {
+      sidebarToggles[i].addEventListener('click', (e) => this.handleToggleSidebar(e));
+    }
 
     // Store pages visbility in localStorage
     const pagesToggle = document.querySelector('.js-wiki-expand-pages-list');
     if (pagesToggle) {
       if (localStorage.getItem('wiki-sidebar-expanded') === 'expanded') {
-        pagesToggle.closest('.wiki-list').classList.remove('collapsed');
+        pagesToggle.classList.remove('collapsed');
       }
       pagesToggle.addEventListener('click', (e) => {
-        pagesToggle.closest('.wiki-list').classList.toggle('collapsed');
+        pagesToggle.classList.toggle('collapsed');
 
         if (!pagesToggle.classList.contains('collapsed')) {
           localStorage.setItem('wiki-sidebar-expanded', 'expanded');
@@ -57,52 +55,29 @@ export default class Wikis {
     Wikis.initShortcuts();
   }
 
-  loadSidebarState() {
-    try {
-      this.sidebarExpanded =
-        JSON.parse(localStorage.getItem('wiki-sidebar-open')) ?? Wikis.sidebarExpandedByDefault();
-    } catch {
-      this.sidebarExpanded = Wikis.sidebarExpandedByDefault();
-    }
+  handleToggleSidebar(e) {
+    e.preventDefault();
+    this.sidebarExpanded = !this.sidebarExpanded;
+    this.renderSidebar();
   }
 
-  static sidebarExpandedByDefault() {
-    return PanelBreakpointInstance.getBreakpointSize() === 'xl';
+  static sidebarCanCollapse() {
+    const bootstrapBreakpoint = bp.getBreakpointSize();
+    return bootstrapBreakpoint === 'xs' || bootstrapBreakpoint === 'sm';
   }
 
   renderSidebar() {
     if (!this.sidebarEl) return;
     const { classList } = this.sidebarEl;
-    this.loadSidebarState();
-    if (this.sidebarExpanded) {
-      if (classList.contains('sidebar-collapsed')) {
-        this.expandSidebar(false);
+    if (this.sidebarExpanded || !Wikis.sidebarCanCollapse()) {
+      if (!classList.contains('right-sidebar-expanded')) {
+        classList.remove('right-sidebar-collapsed');
+        classList.add('right-sidebar-expanded');
       }
-    } else if (!classList.contains('sidebar-collapsed')) {
-      this.collapseSidebar(false);
+    } else if (classList.contains('right-sidebar-expanded')) {
+      classList.add('right-sidebar-collapsed');
+      classList.remove('right-sidebar-expanded');
     }
-    // Prevent transition animations from triggering right on page load
-    setTimeout(() => {
-      classList.add('transition-enabled');
-    }, 100);
-  }
-
-  collapseSidebar(persistSetting = true) {
-    if (!this.sidebarEl) return;
-
-    const { classList } = this.sidebarEl;
-    classList.add('sidebar-collapsed');
-    classList.remove('sidebar-expanded');
-    if (persistSetting) localStorage.setItem('wiki-sidebar-open', false);
-  }
-
-  expandSidebar(persistSetting = true) {
-    if (!this.sidebarEl) return;
-
-    const { classList } = this.sidebarEl;
-    classList.remove('sidebar-collapsed');
-    classList.add('sidebar-expanded');
-    if (persistSetting) localStorage.setItem('wiki-sidebar-open', true);
   }
 
   static trackPageView() {

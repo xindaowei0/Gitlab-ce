@@ -145,13 +145,13 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :code_review
               w: '0',
               page: '0',
               per_page: '5',
-              ck: merge_request.diffs_batch_cache_key))
+              ck: merge_request.merge_head_diff.patch_id_sha))
         end
 
         it 'sets diffs_batch_cache_key' do
           go
 
-          expect(assigns['diffs_batch_cache_key']).to eq(merge_request.diffs_batch_cache_key)
+          expect(assigns['diffs_batch_cache_key']).to eq(merge_request.merge_head_diff.patch_id_sha)
         end
 
         context 'when diffs_batch_cache_with_max_age feature flag is disabled' do
@@ -234,7 +234,6 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :code_review
           go(format: :html)
 
           expect(response).to be_successful
-          expect(response).not_to render_template('projects/merge_requests/invalid')
         end
       end
 
@@ -286,36 +285,6 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :code_review
               file_hash: file_hash,
               diff_head: true
             ))
-        end
-      end
-
-      context 'with `commits_count`' do
-        subject { assigns['commits_count'] }
-
-        context 'when merge request is preparing' do
-          before do
-            merge_request.mark_as_preparing!
-            go(format: :html)
-          end
-
-          it { is_expected.to eq(0) }
-        end
-
-        context 'when `merge_request.commits_count` is nil' do
-          before do
-            allow_any_instance_of(MergeRequest).to receive(:commits_count).and_return(nil)
-            go(format: :html)
-          end
-
-          it { is_expected.to eq(0) }
-        end
-
-        context 'when `merge_request.commits_count` has a value' do
-          before do
-            go(format: :html)
-          end
-
-          it { is_expected.to eq(29) }
         end
       end
     end
@@ -869,7 +838,7 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :code_review
         }, format: :json
       end
 
-      context 'with CI/CD enabled for a public project' do
+      context 'with "enabled" builds on a public project' do
         let_it_be(:project) { create(:project, :repository, :public) }
 
         context 'for a project owner' do

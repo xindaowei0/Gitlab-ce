@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_projects do
+RSpec.describe 'Dashboard Groups page', :js, :with_organization_url_helpers, feature_category: :groups_and_projects do
   include ListboxHelpers
 
   let_it_be(:user) { create(:user) }
@@ -21,7 +21,7 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
 
   def click_options_menu(group)
     within_testid("groups-list-item-#{group.id}") do
-      find_by_testid('groups-list-item-actions').click
+      find_by_testid('groups-projects-more-actions-dropdown').click
     end
   end
 
@@ -31,15 +31,6 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
   end
 
   it_behaves_like 'a "Your work" page with sidebar and breadcrumbs', :dashboard_groups_path, :groups
-
-  it 'pushes `archive_group` feature flag' do
-    stub_feature_flags(archive_group: true)
-
-    sign_in(user)
-    visit dashboard_groups_path
-
-    expect(page).to have_pushed_frontend_feature_flags(archiveGroup: true)
-  end
 
   context 'when `Member` tab is selected' do
     before do
@@ -224,10 +215,8 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
       end
 
       it 'cannot remove parent group' do
-        click_options_menu(group)
-
         within_testid("groups-list-item-#{group.id}") do
-          expect(page).not_to have_button('Delete')
+          expect(has_testid?('groups-projects-more-actions-dropdown')).to be false
         end
       end
     end

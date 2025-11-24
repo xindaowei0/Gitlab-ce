@@ -5,7 +5,6 @@ class Oauth::ApplicationsController < Doorkeeper::ApplicationsController
   include PageLayoutHelper
   include OauthApplications
   include InitializesCurrentUserMode
-  include CurrentOrganization
 
   # Defined by the `Doorkeeper::ApplicationsController` and is redundant as we call `authenticate_user!` below. Not
   # defining or skipping this will result in a `403` response to all requests.
@@ -15,7 +14,6 @@ class Oauth::ApplicationsController < Doorkeeper::ApplicationsController
   prepend_before_action :authenticate_user!
   before_action :add_gon_variables
   before_action :load_scopes, only: [:index, :create, :edit, :update]
-  before_action :set_current_organization
 
   around_action :set_locale
 
@@ -28,7 +26,7 @@ class Oauth::ApplicationsController < Doorkeeper::ApplicationsController
   def show; end
 
   def create
-    @application = Applications::CreateService.new(current_user, request, application_params).execute
+    @application = Applications::CreateService.new(current_user, application_params).execute(request)
 
     if @application.persisted?
       flash[:notice] = I18n.t(:notice, scope: [:doorkeeper, :flash, :applications, :create])
@@ -69,7 +67,7 @@ class Oauth::ApplicationsController < Doorkeeper::ApplicationsController
                                      .preload_application
 
     # Don't overwrite a value possibly set by `create`
-    @application ||= Authn::OauthApplication.new
+    @application ||= Doorkeeper::Application.new
   end
 
   # Override Doorkeeper to scope to the current user
@@ -84,17 +82,10 @@ class Oauth::ApplicationsController < Doorkeeper::ApplicationsController
   def application_params
     super.tap do |params|
       params[:owner] = current_user
-      params[:organization] = Current.organization
     end
   end
 
   def set_locale(&block)
     Gitlab::I18n.with_user_locale(current_user, &block)
-  end
-
-  def organization_params
-    params.permit(
-      :controller, :namespace_id, :group_id, :id, :organization_path
-    )
   end
 end

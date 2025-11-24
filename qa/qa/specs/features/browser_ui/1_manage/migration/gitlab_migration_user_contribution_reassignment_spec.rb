@@ -2,7 +2,11 @@
 
 module QA
   describe 'Manage', feature_category: :importers do
-    describe 'Gitlab migration' do
+    describe 'Gitlab migration',
+      feature_flag: {
+        name: [:bulk_import_importer_user_mapping],
+        scope: :global
+      } do
       include_context "with gitlab project migration"
 
       context 'with user contribution reassignment', :orchestrated, :import_with_smtp do
@@ -33,6 +37,8 @@ module QA
         end
 
         before do
+          Runtime::Feature.enable(:bulk_import_importer_user_mapping)
+
           Flow::Login.sign_in(as: user)
         end
 
@@ -42,7 +48,10 @@ module QA
 
           page.visit imported_issue[:web_url]
 
-          Page::Project::WorkItem::Show.perform do |issue|
+          work_item_enabled = Page::Project::Issue::Show.perform(&:work_item_enabled?)
+          page_type = work_item_enabled ? Page::Project::WorkItem::Show : Page::Project::Issue::Show
+
+          page_type.perform do |issue|
             expect(issue).to have_author(placeholder_user.name)
             expect(issue).to have_comment_author(placeholder_user.name)
           end
@@ -96,7 +105,10 @@ module QA
 
           page.visit imported_issue[:web_url]
 
-          Page::Project::WorkItem::Show.perform do |issue|
+          work_item_enabled = Page::Project::Issue::Show.perform(&:work_item_enabled?)
+          page_type = work_item_enabled ? Page::Project::WorkItem::Show : Page::Project::Issue::Show
+
+          page_type.perform do |issue|
             expect(issue).to have_author(user.name)
             expect(issue).to have_comment_author(user.name)
           end

@@ -13,8 +13,9 @@ title: Merge request approval settings API
 
 {{< /details >}}
 
-Use this API to manage group and project [merge request approval settings](../user/project/merge_requests/approvals/settings.md).
-All endpoints require authentication.
+Configuration for
+[approval settings on all merge requests](../user/project/merge_requests/approvals/settings.md)
+in a group or project. All endpoints require authentication.
 
 ## Group MR approval settings
 
@@ -34,7 +35,7 @@ Parameters:
 
 | Attribute        | Type           | Required | Description |
 |:-----------------|:---------------|:---------|:------------|
-| `id`             | integer or string | Yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id`             | integer or string | Yes      | ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 
 Example request:
 
@@ -97,7 +98,7 @@ Parameters:
 
 | Attribute                                            | Type              | Required | Description |
 |------------------------------------------------------|-------------------|----------|-------------|
-| `id`                                                 | integer or string | Yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id`                                                 | integer or string | Yes      | ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 | `allow_author_approval`                              | boolean           | No       | Allow or prevent authors from self approving merge requests; `true` means authors can self approve. |
 | `allow_committer_approval`                           | boolean           | No       | Allow or prevent committers from self approving merge requests. |
 | `allow_overrides_to_approver_list_per_merge_request` | boolean           | No       | Allow or prevent overriding approvers per merge request. |
@@ -235,7 +236,7 @@ Parameters:
 
 | Attribute                                            | Type              | Required | Description |
 |------------------------------------------------------|-------------------|----------|-------------|
-| `id`                                                 | integer or string | Yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id`                                                 | integer or string | Yes      | ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 | `allow_author_approval`                              | boolean           | No       | Allow or prevent authors from self approving merge requests; `true` means authors can self approve. |
 | `allow_committer_approval`                           | boolean           | No       | Allow or prevent committers from self approving merge requests. |
 | `allow_overrides_to_approver_list_per_merge_request` | boolean           | No       | Allow or prevent overriding approvers per merge request. |

@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure Kubernetes deployments (deprecated)
 ---
@@ -45,9 +45,7 @@ deploy:
     name: production
     url: https://example.com
     kubernetes:
-      agent: path/to/agent/project:agent-name
-      dashboard:
-        namespace: production
+      namespace: production
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 ```

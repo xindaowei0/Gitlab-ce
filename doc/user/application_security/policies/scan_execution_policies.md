@@ -36,13 +36,8 @@ If any of the following cases are true, use [pipeline execution policies](pipeli
 - You want to enforce custom CI/CD jobs or scripts.
 - You want to enable third-party security scans through an enforced CI/CD job.
 
-## Create a scan execution policy
-
-To create a scan execution policy, you can use any of the following resources:
-
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> For a video walkthrough, see [How to set up Security Scan Policies in GitLab](https://youtu.be/ZBcqGmEwORA?si=aeT4EXtmHjosgjBY).
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> Learn more about [enforcing scan execution policies on projects with no GitLab CI/CD configuration](https://www.youtube.com/watch?v=sUfwQQ4-qHs).
-- For instructions on how to create scan execution policies, see [tutorial: set up a scan execution policy](../../../tutorials/scan_execution_policy/_index.md)
 
 ## Restrictions
 
@@ -80,7 +75,7 @@ Prerequisites:
 - By default, only group, subgroup, or project Owners have the [permissions](../../permissions.md#application-security)
   required to create or assign a security policy project. Alternatively, you can create a custom role with the permission to [manage security policy links](../../custom_roles/abilities.md#security-policy-management).
 
-When you create your first scan execution policies, templates help you to get started with some of the most common use cases:
+When you create your first scan execution policies, we provide you with templates to get started quickly with some of the most common use cases:
 
 - Merge Request Security Template
 
@@ -276,7 +271,7 @@ that exceed the limit have no effect.
 | `cadence`  | `string` | true | Cron expression with limited options. For example, `0 0 * * *` creates a schedule to run every day at midnight (12:00 AM). | A whitespace-separated string containing five fields that represents the scheduled time. |
 | `timezone` | `string` | false | Time zone identifier (for example, `America/New_York`) | Time zone to apply to the cadence. Value must be an IANA Time Zone Database identifier. |
 | `time_window` | `object` | false |  | Distribution and duration settings for scheduled security scans. |
-| `agents` <sup>1</sup>   | `object` | true if either `branch_type` or `branches` fields do not exists  |  | The name of the [GitLab agents for Kubernetes](../../clusters/agent/_index.md) where [Operational container scanning](../../clusters/agent/vulnerabilities.md) runs. The object key is the name of the Kubernetes agent configured for your project in GitLab. |
+| `agents` <sup>1</sup>   | `object` | true if either `branch_type` or `branches` fields do not exists  |  | The name of the [GitLab agents for Kubernetes](../../clusters/agent/_index.md) where [Operational Container Scanning](../../clusters/agent/vulnerabilities.md) runs. The object key is the name of the Kubernetes agent configured for your project in GitLab. |
 
 1. You must specify only one of `branches`, `branch_type`, or `agents`.
 
@@ -314,7 +309,7 @@ When using the `schedule` rule type with the `branches` field:
 - If a policy is enforced on a large number of projects or branches, the policy is processed in
   batches, and may take some time to create all pipelines.
 
-![A diagram showing how scheduled security scans are processed and executed with potential delays.](img/scheduled_scan_execution_policies_diagram_v18_04.png)
+![A diagram showing how scheduled security scans are processed and executed with potential delays.](img/scheduled_scan_execution_policies_diagram_v15_10.png)
 
 ### `agent` schema
 
@@ -327,7 +322,7 @@ Use this schema to define `agents` objects in the [`schedule` rule type](#schedu
 #### `agent` example
 
 ```yaml
-- name: Enforce container scanning in cluster connected through my-gitlab-agent for default and kube-system namespaces
+- name: Enforce Container Scanning in cluster connected through my-gitlab-agent for default and kube-system namespaces
   enabled: true
   rules:
   - type: schedule
@@ -360,7 +355,7 @@ Define how scheduled scans are distributed over time with the `time_window` obje
 #### `time_window` example
 
 ```yaml
-- name: Enforce container scanning with a time window of 1 hour
+- name: Enforce Container Scanning with a time window of 1 hour
   enabled: true
   rules:
   - type: schedule
@@ -374,7 +369,12 @@ Define how scheduled scans are distributed over time with the `time_window` obje
 
 ### Optimize scheduled pipelines for projects at scale
 
-When a policy enforces scheduled pipelines across multiple projects and branches, the pipelines run simultaneously. The first execution of a scheduled pipeline in each project creates a security bot user responsible for executing the schedules for that project.
+Consider performance when enabling scheduled scans across many projects.
+
+If the `scan_execution_pipeline_concurrency_control` feature flag is not enabled:
+
+- Scheduled pipelines run simultaneously across all projects and branches enforced by the policy.
+- The first scheduled pipeline execution in each project creates a security bot user responsible for executing the schedules for each project.
 
 To optimize performance for projects at scale:
 
@@ -384,7 +384,10 @@ To optimize performance for projects at scale:
 
 ### Concurrency control
 
-GitLab applies concurrency control when you set the `time_window` property.
+GitLab applies concurrency control when:
+
+- The `scan_execution_pipeline_concurrency_control` feature flag is enabled
+- You set the `time_window` property
 
 The concurrency control distributes the scheduled pipelines according to the [`time_window` settings](#time_window-schema) defined in the policy.
 
@@ -423,7 +426,7 @@ If you have merge request pipelines enabled for your project, you must set the `
 
 Some scanners behave differently in a `scan` action than they do in a regular CI/CD pipeline scan:
 
-- Static application security testing (SAST): Runs only if the repository contains
+- Static Application Security Testing (SAST): Runs only if the repository contains
   [files supported by SAST](../sast/_index.md#supported-languages-and-frameworks).
 - Secret detection:
   - Only rules in the default ruleset are supported by default.
@@ -552,8 +555,8 @@ scan_execution_policy:
   - scan: secret_detection
     scan_settings:
       ignore_default_before_after_script: true
-- name: Enforce Secret Detection and container scanning in every default branch pipeline
-  description: This policy enforces pipeline configuration to have a job with Secret Detection and container scanning scans for the default branch
+- name: Enforce Secret Detection and Container Scanning in every default branch pipeline
+  description: This policy enforces pipeline configuration to have a job with Secret Detection and Container Scanning scans for the default branch
   enabled: true
   rules:
   - type: pipeline
@@ -583,8 +586,8 @@ You can use this example in the YAML mode of the [scan execution policy editor](
 It corresponds to a single object from the previous example.
 
 ```yaml
-name: Enforce Secret Detection and container scanning in every default branch pipeline
-description: This policy enforces pipeline configuration to have a job with Secret Detection and container scanning scans for the default branch
+name: Enforce Secret Detection and Container Scanning in every default branch pipeline
+description: This policy enforces pipeline configuration to have a job with Secret Detection and Container Scanning scans for the default branch
 enabled: true
 rules:
   - type: pipeline

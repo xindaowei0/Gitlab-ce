@@ -31,8 +31,6 @@ class AuditEventService
     @created_at = created_at
 
     validate_scope!(@entity)
-
-    log_initialization
   end
 
   # Builds the @details attribute for authentication
@@ -103,10 +101,7 @@ class AuditEventService
       user_name: @author.name,
       ip_address: ip_address,
       result: AuthenticationEvent.results[:success],
-      provider: @details[:with],
-      organization: author_if_user.organization # We have zero reference to this code from the application as this
-      # service is deperacted.
-      # But we still have some specs to cleanup. So we are keeping this line to avoid test failures.
+      provider: @details[:with]
     }
   end
 
@@ -162,18 +157,6 @@ class AuditEventService
     Gitlab::ErrorTracking.track_and_raise_for_dev_exception(e, audit_event_type: event.class.to_s)
 
     nil
-  end
-
-  def log_initialization
-    Gitlab::AppLogger.info(
-      message: "AuditEventService initialized",
-      author_class: @author.class.name,
-      author_id: @author.try(:id),
-      entity_class: @entity.class.name,
-      entity_id: @entity.id,
-      save_type: @save_type,
-      details: @details
-    )
   end
 end
 

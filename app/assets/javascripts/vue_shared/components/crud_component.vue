@@ -63,18 +63,6 @@ export default {
       required: false,
       default: false,
     },
-    /**
-     * Use `v-show` instead of `v-if` to show/hide collapsed content.
-     * This will prevent the content from being removed from the page entirely, which
-     * can cause loss of internal state for collapsed components.
-     * The plan is to make this the new default behaviour:
-     * https://gitlab.com/gitlab-org/gitlab/-/issues/581227
-     */
-    keepAliveCollapsedContent: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     containerTag: {
       type: String,
       required: false,
@@ -115,11 +103,6 @@ export default {
       required: false,
       default: false,
     },
-    showZeroCount: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -132,7 +115,9 @@ export default {
   },
   computed: {
     isContentVisible() {
-      return !(this.isCollapsible && this.isCollapsed);
+      const hasContent =
+        this.$scopedSlots.default || this.$scopedSlots.empty || this.$scopedSlots.pagination;
+      return !(hasContent && this.isCollapsible && this.isCollapsed);
     },
     toggleLabel() {
       return this.isCollapsed ? __('Expand') : __('Collapse');
@@ -145,15 +130,7 @@ export default {
         return null;
       }
 
-      if (this.count) {
-        return this.count;
-      }
-
-      if (this.icon || this.showZeroCount) {
-        return '0';
-      }
-
-      return null;
+      return this.icon && !this.count ? '0' : this.count;
     },
     isFormUsedAndVisible() {
       return this.$scopedSlots.form && this.isFormVisible && !this.isCollapsed;
@@ -188,24 +165,8 @@ export default {
 
       if (this.isCollapsed) {
         this.$emit('collapsed');
-        /**
-         * note that these separate `click-*` emits are necessary for tracking
-         * this because the expanded and collapsed emits are programmatically
-         * called on mount as part of persisted collapse state management. If
-         * we just used the existing emits we would get tons of false positives
-         * on page loads.
-         */
-        this.$emit('click-collapsed');
       } else {
         this.$emit('expanded');
-        /**
-         * note that these separate `click-*` emits are necessary for tracking
-         * this because the expanded and collapsed emits are programmatically
-         * called on mount as part of persisted collapse state management. If
-         * we just used the existing emits we would get tons of false positives
-         * on page loads.
-         */
-        this.$emit('click-expanded');
       }
 
       if (this.persistCollapsedState) {
@@ -237,7 +198,7 @@ export default {
     :class="{ 'gl-mt-5': isCollapsible }"
   >
     <header
-      class="crud-header gl-border-b gl-relative gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-lg gl-border-section gl-bg-section gl-p-4 gl-pl-5 @md/panel:gl-flex-nowrap"
+      class="crud-header gl-border-b gl-relative gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-lg gl-border-section gl-bg-section gl-p-4 gl-pl-5 md:gl-flex-nowrap"
       :class="[
         headerClass,
         {
@@ -323,36 +284,35 @@ export default {
       <slot name="form" :hide-form="hideForm"></slot>
     </div>
 
-    <div v-if="isContentVisible || keepAliveCollapsedContent" v-show="isContentVisible">
+    <div
+      v-if="isContentVisible"
+      class="crud-body gl-mx-5 gl-my-4"
+      :class="[bodyClass, { 'gl-rounded-b-lg': !$scopedSlots.footer }]"
+      data-testid="crud-body"
+    >
+      <gl-skeleton-loader v-if="isLoading" :width="400" :lines="3" data-testid="crud-loading" />
+
+      <span v-else-if="$scopedSlots.empty" class="gl-text-subtle" data-testid="crud-empty">
+        <slot name="empty"></slot>
+      </span>
+      <slot v-else :show-form="showForm"></slot>
+
       <div
-        class="crud-body gl-mx-5 gl-my-4"
-        :class="[bodyClass, { 'gl-rounded-b-lg': !$scopedSlots.footer }]"
-        data-testid="crud-body"
+        v-if="$scopedSlots.pagination"
+        class="crud-pagination gl-border-t gl-flex gl-justify-center gl-border-t-section gl-p-5"
+        data-testid="crud-pagination"
       >
-        <gl-skeleton-loader v-if="isLoading" :width="400" :lines="3" data-testid="crud-loading" />
-
-        <span v-else-if="$scopedSlots.empty" class="gl-text-subtle" data-testid="crud-empty">
-          <slot name="empty"></slot>
-        </span>
-        <slot v-else :show-form="showForm"></slot>
-
-        <div
-          v-if="$scopedSlots.pagination"
-          class="crud-pagination gl-border-t gl-flex gl-justify-center gl-border-t-section gl-p-5"
-          data-testid="crud-pagination"
-        >
-          <slot name="pagination"></slot>
-        </div>
+        <slot name="pagination"></slot>
       </div>
-
-      <footer
-        v-if="$scopedSlots.footer"
-        class="gl-border-t gl-rounded-b-lg gl-border-section gl-bg-section gl-px-5 gl-py-4"
-        :class="footerClass"
-        data-testid="crud-footer"
-      >
-        <slot name="footer"></slot>
-      </footer>
     </div>
+
+    <footer
+      v-if="isContentVisible && $scopedSlots.footer"
+      class="gl-border-t gl-rounded-b-lg gl-border-section gl-bg-section gl-px-5 gl-py-4"
+      :class="footerClass"
+      data-testid="crud-footer"
+    >
+      <slot name="footer"></slot>
+    </footer>
   </component>
 </template>

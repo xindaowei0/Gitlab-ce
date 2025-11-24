@@ -337,7 +337,8 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
         rss_url: '/rss-url',
         releases_endpoint: project_releases_path(project, format: :json),
         can_bulk_update: 'true',
-        environment_names_path: unfoldered_environment_names_project_path(project, format: :json)
+        environment_names_path: unfoldered_environment_names_project_path(project, format: :json),
+        default_branch: project.default_branch
       }
 
       expect(subject).to include(expected_data)
@@ -382,14 +383,17 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
 
     using RSpec::Parameterized::TableSyntax
 
-    where(:query_string, :search_page, :user_dismissed, :should_show) do
-      { assignee_user: 'test' } | true  | false | true
-      { assignee_user: 'test' } | false | true  | false
-      nil                       | false | false | false
+    where(:query_string, :feature_flag_enabled, :search_page, :user_dismissed, :should_show) do
+      { assignee_user: 'test' } | true  | true  | false | true
+      { assignee_user: 'test' } | false | true  | false | false
+      { assignee_user: 'test' } | false | false | false | false
+      { assignee_user: 'test' } | false | false | true  | false
+      nil                       | false | false | false | false
     end
 
     with_them do
       before do
+        stub_feature_flags(merge_request_dashboard: feature_flag_enabled)
         allow(helper).to receive(:current_user).and_return(current_user)
         allow(helper).to receive(:user_dismissed?)
           .with(Users::CalloutsHelper::NEW_MR_DASHBOARD_BANNER).and_return(user_dismissed)
@@ -471,25 +475,22 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
     end
   end
 
-  describe '#merge_request_dashboard_show_drafts?' do
-    using RSpec::Parameterized::TableSyntax
+  describe '#merge_request_dashboard_role_based_data' do
+    subject(:data) { merge_request_dashboard_role_based_data }
 
-    subject { helper.merge_request_dashboard_show_drafts? }
-
-    where(
-      :show_drafts, :expected
-    ) do
-      false  | false
-      true   | true
+    before do
+      allow(helper).to receive(:current_user).and_return(current_user)
     end
 
-    with_them do
-      before do
-        allow(helper).to receive(:current_user).and_return(current_user)
-        allow(current_user).to receive(:merge_request_dashboard_show_drafts).and_return(show_drafts)
-      end
-
-      it { is_expected.to eq(expected) }
+    it do
+      expect(data.dig(:tabs, 0, :lists, 0, 2, :variables)).to include(
+        or: {
+          reviewerWildcard: "NONE",
+          onlyReviewerUsername: "GitLabDuo",
+          reviewStates: %w[REVIEWED REQUESTED_CHANGES]
+        },
+        perPage: 10
+      )
     end
   end
 end

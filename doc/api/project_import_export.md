@@ -13,11 +13,13 @@ description: "Import and export projects with the REST API."
 
 {{< /details >}}
 
-Use this API to [migrate a project](../user/project/settings/import_export.md).
-If you first migrate the parent group structure with the [group import and export API](group_import_export.md),
-you can preserve group-level relationships, such as connections between project issues and group epics.
+Use the project import and export API to import and export projects using file transfers.
 
-After using this API, you might want to use the [project-level CI/CD variables API](project_level_variables.md) to preserve the CI/CD variables for the project.
+Before using the project import and export API, you might want to use the
+[group import and export API](group_import_export.md).
+
+After using the project import and export API, you might want to use the
+[Project-level CI/CD variables API](project_level_variables.md).
 
 You must still migrate your [Container Registry](../user/packages/container_registry/_index.md)
 over a series of Docker pulls and pushes. Re-run any CI/CD pipelines to retrieve any build artifacts.
@@ -58,13 +60,13 @@ Because of a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/430277)
 POST /projects/:id/export
 ```
 
-| Attribute             | Type              | Required | Description |
-|-----------------------|-------------------|----------|-------------|
-| `id`                  | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `upload[url]`         | string            | Yes      | The URL to upload the project. |
-| `description`         | string            | No       | Overrides the project description. |
-| `upload`              | hash              | No       | Hash that contains the information to upload the exported project to a web server. |
-| `upload[http_method]` | string            | No       | The HTTP method to upload the exported project. Only `PUT` and `POST` methods allowed. Default is `PUT`. |
+| Attribute | Type           | Required | Description                              |
+| --------- | -------------- | -------- | ---------------------------------------- |
+| `id`                  | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `upload[url]`         | string | yes      | The URL to upload the project. |
+| `description`         | string | no | Overrides the project description. |
+| `upload`              | hash | no | Hash that contains the information to upload the exported project to a web server. |
+| `upload[http_method]` | string | no      | The HTTP method to upload the exported project. Only `PUT` and `POST` methods allowed. Default is `PUT`. |
 
 ```shell
 curl --request POST \
@@ -88,9 +90,9 @@ Get the status of export.
 GET /projects/:id/export
 ```
 
-| Attribute | Type              | Required | Description |
-|-----------|-------------------|----------|-------------|
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| Attribute | Type           | Required | Description                              |
+| --------- | -------------- | -------- | ---------------------------------------- |
+| `id`      | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 
 ```shell
 curl --request GET \
@@ -140,7 +142,7 @@ GET /projects/:id/export/download
 
 | Attribute | Type              | Required | Description                              |
 | --------- | ----------------- | -------- | ---------------------------------------- |
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 
 ```shell
 curl --request GET \
@@ -159,8 +161,7 @@ ls *export.tar.gz
 
 {{< history >}}
 
-- Requirement for Maintainer role instead of Developer role introduced in GitLab 16.0.
-- `namespace_id` and `namespace_path` attributes [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/511053) in GitLab 18.7.
+- Requirement for Maintainer role instead of Developer role introduced in GitLab 16.0 and backported to GitLab 15.11.1 and GitLab 15.10.5.
 
 {{< /history >}}
 
@@ -168,16 +169,14 @@ ls *export.tar.gz
 POST /projects/import
 ```
 
-| Attribute         | Type              | Required | Description |
-|-------------------|-------------------|----------|-------------|
-| `file`            | string            | Yes      | The file to be uploaded. |
-| `path`            | string            | Yes      | Name and path for new project. |
-| `name`            | string            | No       | The name of the project to be imported. Defaults to the path of the project if not provided. |
-| `namespace`       | integer or string | No       | (Deprecated) The ID or path of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. Use `namespace_id` or `namespace_path` instead. |
-| `namespace_id`    | integer           | No       | The ID of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. |
-| `namespace_path`  | string            | No       | The path of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. |
-| `override_params` | hash              | No       | Supports all fields defined in the [Project API](projects.md). |
-| `overwrite`       | boolean           | No       | If there is a project with the same path the import overwrites it. Defaults to `false`. |
+| Attribute   | Type           | Required | Description                              |
+| ----------- | -------------- | -------- | ---------------------------------------- |
+| `file`      | string | yes | The file to be uploaded. |
+| `path`      | string | yes | Name and path for new project. |
+| `name`      | string | no | The name of the project to be imported. Defaults to the path of the project if not provided. |
+| `namespace` | integer or string | no | The ID or path of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group to import to. |
+| `override_params` | Hash | no | Supports all fields defined in the [Project API](projects.md). |
+| `overwrite` | boolean | no | If there is a project with the same path the import overwrites it. Defaults to `false`. |
 
 The override parameters passed take precedence over all values defined inside the export file.
 
@@ -204,7 +203,7 @@ url =  'https://gitlab.example.com/api/v4/projects/import'
 files = { "file": open("project_export.tar.gz", "rb") }
 data = {
     "path": "example-project",
-    "namespace_path": "example-group"
+    "namespace": "example-group"
 }
 headers = {
     'Private-Token': "<your_access_token>"
@@ -243,12 +242,6 @@ As an administrator, you can modify the maximum import file size. To do so, use 
 
 {{< /details >}}
 
-{{< history >}}
-
-- `namespace_id` and `namespace_path` attributes [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/511053) in GitLab 18.7.
-
-{{< /history >}}
-
 {{< alert type="flag" >}}
 
 On GitLab Self-Managed, by default this feature is available. To hide the feature, an administrator can [disable the feature flag](../administration/feature_flags/_index.md) named `import_project_from_remote_file`.
@@ -262,14 +255,12 @@ POST /projects/remote-import
 
 | Attribute         | Type              | Required | Description                              |
 | ----------------- | ----------------- | -------- | ---------------------------------------- |
-| `path`            | string            | Yes      | Name and path for the new project. |
-| `url`             | string            | Yes      | URL for the file to import. |
-| `name`            | string            | No       | The name of the project to import. If not provided, defaults to the path of the project. |
-| `namespace`       | integer or string | No       | (Deprecated) The ID or path of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. Use `namespace_id` or `namespace_path` instead. |
-| `namespace_id`    | integer           | No       | The ID of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. |
-| `namespace_path`  | string            | No       | The path of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. |
-| `overwrite`       | boolean           | No       | Whether to overwrite a project with the same path when importing. Defaults to `false`. |
-| `override_params` | hash              | No       | Supports all fields defined in the [Project API](projects.md). |
+| `path`            | string            | yes      | Name and path for the new project. |
+| `url`             | string            | yes      | URL for the file to import. |
+| `name`            | string            | no       | The name of the project to import. If not provided, defaults to the path of the project. |
+| `namespace`       | integer or string | no       | The ID or path of the namespace to import the project to. Defaults to the current user's namespace. |
+| `overwrite`       | boolean           | no       | Whether to overwrite a project with the same path when importing. Defaults to `false`. |
+| `override_params` | Hash              | no       | Supports all fields defined in the [Project API](projects.md). |
 
 The passed override parameters take precedence over all values defined in the export file.
 
@@ -325,9 +316,9 @@ POST /projects/import-relation
 
 | Attribute  | Type   | Required | Description                                                                                                    |
 |------------|--------|----------|----------------------------------------------------------------------------------------------------------------|
-| `file`     | string | Yes      | The file to be uploaded.                                                                                       |
-| `path`     | string | Yes      | Name and path for new project.                                                                                 |
-| `relation` | string | Yes      | The name of the relation to import. Must be one of `issues`, `milestones`, `ci_pipelines` or `merge_requests`. |
+| `file`     | string | yes      | The file to be uploaded.                                                                                       |
+| `path`     | string | yes      | Name and path for new project.                                                                                 |
+| `relation` | string | yes      | The name of the relation to import. Must be one of `issues`, `milestones`, `ci_pipelines` or `merge_requests`. |
 
 To upload a file from your file system, use the `--form` option, which causes
 cURL to post data using the header `Content-Type: multipart/form-data`.
@@ -370,7 +361,7 @@ GET /projects/:id/relation-imports
 
 | Attribute | Type               | Required | Description                                                                          |
 | --------- |--------------------| -------- |--------------------------------------------------------------------------------------|
-| `id`      | integer or string  | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer or string  | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 
 ```shell
 curl --request GET \
@@ -403,7 +394,6 @@ Status can be one of:
 {{< history >}}
 
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/350571) in GitLab 15.11. Feature flag `import_project_from_remote_file_s3` removed.
-- `namespace_id` and `namespace_path` attributes [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/511053) in GitLab 18.7.
 
 {{< /history >}}
 
@@ -411,18 +401,16 @@ Status can be one of:
 POST /projects/remote-import-s3
 ```
 
-| Attribute           | Type              | Required | Description |
-| ------------------- | ----------------- | -------- | ----------- |
-| `access_key_id`     | string            | Yes      | [AWS S3 access key ID](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html). |
-| `bucket_name`       | string            | Yes      | [AWS S3 bucket name](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html) where the file is stored. |
-| `file_key`          | string            | Yes      | [AWS S3 file key](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingObjects.html) to identify the file. |
-| `path`              | string            | Yes      | The full path of the new project. |
-| `region`            | string            | Yes      | [AWS S3 region name](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html#Regions) where the file is stored. |
-| `secret_access_key` | string            | Yes      | [AWS S3 secret access key](https://docs.aws.amazon.com/IAM/latest/UserGuide/security-creds.html#access-keys-and-secret-access-keys). |
-| `name`              | string            | No       | The name of the project to import. If not provided, defaults to the path of the project. |
-| `namespace`         | integer or string | No       | (Deprecated) The ID or path of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. Use `namespace_id` or `namespace_path` instead. |
-| `namespace_id`      | integer           | No       | The ID of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. |
-| `namespace_path`    | string            | No       | The path of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. |
+| Attribute           | Type           | Required | Description                              |
+| ------------------- | -------------- | -------- | ---------------------------------------- |
+| `access_key_id`     | string         | yes      | [AWS S3 access key ID](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html). |
+| `bucket_name`       | string         | yes      | [AWS S3 bucket name](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html) where the file is stored. |
+| `file_key`          | string         | yes      | [AWS S3 file key](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingObjects.html) to identify the file. |
+| `path`              | string         | yes      | The full path of the new project. |
+| `region`            | string         | yes      | [AWS S3 region name](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html#Regions) where the file is stored. |
+| `secret_access_key` | string         | yes      | [AWS S3 secret access key](https://docs.aws.amazon.com/IAM/latest/UserGuide/security-creds.html#access-keys-and-secret-access-keys). |
+| `name`              | string         | no       | The name of the project to import. If not provided, defaults to the path of the project. |
+| `namespace`         | integer or string | no       | The ID or path of the namespace to import the project to. Defaults to the current user's namespace. |
 
 The passed override parameters take precedence over all values defined in the export file.
 
@@ -454,7 +442,7 @@ url =  'https://gitlab.example.com/api/v4/projects/import'
 files = {'file': ('file.tar.gz', BytesIO(s3_file.content))}
 data = {
     "path": "example-project",
-    "namespace_path": "example-group"
+    "namespace": "example-group"
 }
 headers = {
     'Private-Token': "<your_access_token>"
@@ -489,7 +477,7 @@ GET /projects/:id/import
 
 | Attribute | Type           | Required | Description                              |
 | --------- | -------------- | -------- | ---------------------------------------- |
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 
 ```shell
 curl --request GET \

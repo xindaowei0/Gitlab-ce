@@ -130,7 +130,7 @@ RSpec.describe Projects::Security::ConfigurationPresenter, feature_category: :so
         end
 
         let!(:artifacts) do
-          { artifacts: { reports: { annotations: ['gl-other-report.json'], sast: ['gl-sast-report.json'] } } }
+          { artifacts: { reports: { other_job: ['gl-other-report.json'], sast: ['gl-sast-report.json'] } } }
         end
 
         let!(:complicated_job) { build_stubbed(:ci_build, name: 'semgrep-sast', options: artifacts) }
@@ -318,7 +318,7 @@ RSpec.describe Projects::Security::ConfigurationPresenter, feature_category: :so
     end
 
     def licensed_scan_types
-      Enums::Security.analyzer_types.keys + ::Security::LicenseComplianceJobsFinder.allowed_job_types - [:cluster_image_scanning]
+      ::Security::SecurityJobsFinder.allowed_job_types + ::Security::LicenseComplianceJobsFinder.allowed_job_types - [:cluster_image_scanning]
     end
   end
 end

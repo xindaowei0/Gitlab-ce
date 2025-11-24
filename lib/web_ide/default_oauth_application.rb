@@ -42,7 +42,7 @@ module WebIde
           # now just skip.
           next if oauth_application
 
-          application = Authn::OauthApplication.new(default_settings)
+          application = Doorkeeper::Application.new(default_settings)
           application.save!
           application_settings.update!(web_ide_oauth_application: application)
           should_expire_cache = true
@@ -64,8 +64,7 @@ module WebIde
           "redirect_uri" => oauth_callback_url,
           "scopes" => ['api'],
           "trusted" => true,
-          "confidential" => false,
-          "organization" => Organizations::Organization.first # rubocop:disable Gitlab/PreventOrganizationFirst -- We need to assign this to first available organization for now
+          "confidential" => false
         }.freeze
       end
     end

@@ -1,7 +1,7 @@
 <script>
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
-import glLicensedFeaturesMixin from '~/vue_shared/mixins/gl_licensed_features_mixin';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { getGroupEnvironments } from '~/ci/common/private/ci_environments_dropdown';
 import { ADD_MUTATION_ACTION, DELETE_MUTATION_ACTION, UPDATE_MUTATION_ACTION } from '../constants';
 import getGroupVariables from '../graphql/queries/group_variables.query.graphql';
@@ -11,15 +11,14 @@ import updateGroupVariable from '../graphql/mutations/group_update_variable.muta
 import CiVariableShared from './ci_variable_shared.vue';
 
 export default {
-  name: 'CiGroupVariables',
   components: {
     CiVariableShared,
   },
-  mixins: [glLicensedFeaturesMixin()],
+  mixins: [glFeatureFlagsMixin()],
   inject: ['groupPath', 'groupId'],
   computed: {
     areScopedVariablesAvailable() {
-      return this.glLicensedFeatures.groupScopedCiVariables;
+      return this.glFeatures.groupScopedCiVariables;
     },
     graphqlId() {
       return convertToGraphQLId(TYPENAME_GROUP, this.groupId);

@@ -63,7 +63,6 @@ export default {
   methods: {
     copyToClipboard(text, message) {
       if (this.isModal) {
-        // eslint-disable-next-line no-restricted-properties
         navigator.clipboard.writeText(text);
       }
       toast(message);
@@ -87,7 +86,7 @@ export default {
 
 <template>
   <div class="gl-flex gl-w-full gl-justify-between gl-gap-3">
-    <div class="gl-flex gl-w-19/20 gl-flex-wrap gl-items-center gl-gap-3 @xl/panel:!gl-flex-nowrap">
+    <div class="flex-xl-nowrap gl-flex gl-w-19/20 gl-flex-wrap gl-items-center gl-gap-3">
       <gl-icon
         v-gl-tooltip
         :title="iconTooltip"
@@ -98,7 +97,7 @@ export default {
       <gl-link
         v-tooltip-on-truncate
         :href="branchComparePath"
-        class="gl-max-w-17/20 gl-truncate gl-font-semibold gl-text-default hover:gl-text-default hover:gl-underline"
+        class="gl-max-w-17/20 gl-truncate gl-font-semibold gl-text-primary hover:gl-text-primary hover:gl-underline"
       >
         {{ branchName }}
       </gl-link>

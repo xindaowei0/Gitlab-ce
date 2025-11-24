@@ -3,7 +3,6 @@ stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Reduce container registry storage
-description: Tips for monitoring and reducing storage usage for GitLab container registries.
 ---
 
 {{< details >}}
@@ -47,11 +46,11 @@ Prerequisites:
 
 To view storage usage for a project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Do one of the following:
-   - To view total storage usage, select **Settings** > **Usage quotas**.
+   - To view total storage usage, select **Settings > Usage quotas**.
     Under **Namespace entities**, select **Container Registry** to view individual repositories.
-   - To view storage usage by repository directly, select **Deploy** > **Container Registry**.
+   - To view storage usage by repository directly, select **Deploy > Container Registry**.
 
 You can also use:
 
@@ -67,8 +66,8 @@ Prerequisites:
 
 To view storage usage for a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Usage quotas**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Usage quotas**.
 1. Select the **Storage** tab.
 
 You can also use the [Groups API](../../../api/groups.md#list-all-groups) to get total container registry storage for all projects in a group.
@@ -128,7 +127,7 @@ To enable maintainers of these namespaces to see their usage, there is a delayed
 See [epic 9413](https://gitlab.com/groups/gitlab-org/-/epics/9413) for more details.
 
 If the usage for a namespace cannot be calculated with precision, GitLab falls back to the delayed method.
-In the delayed method, the displayed usage size is the sum of all unique image layers
+In the delayed method, the displayed usage size is the sum of **all** unique image layers
 in the namespace. Untagged image layers are not ignored. As a result,
 the displayed usage size might not change significantly after deleting tags. Instead,
 the size value only changes when:
@@ -206,7 +205,7 @@ workaround to delete tags when interacting with third-party container registries
 issue [15737](https://gitlab.com/gitlab-org/gitlab/-/issues/15737)
 for more information. Due to possible implementation variations, this workaround is not guaranteed
 to work with all third-party registries in the same predictable way. If you use the GitLab Container
-Registry, this workaround is not required because GitLab implemented a special tag delete operation. In
+Registry, this workaround is not required because we implemented a special tag delete operation. In
 this case, you can expect cleanup policies to be consistent and predictable.
 {{< /alert >}}
 
@@ -236,14 +235,14 @@ And a container repository with these tags:
 In this example, the tags that would be deleted in the next cleanup run are `dev-v42`, `v43`, and `v42`.
 You can interpret the rules as applying with this precedence:
 
-1. The keep rules have highest precedence. Tags must be kept when they match any rule.
+1. The keep rules have highest precedence. Tags must be kept when they match **any** rule.
    - The `latest` tag must be kept, because `latest` tags are always kept.
    - The `production-v44`, `production-v43`, and `production-v42` tags must be kept,
      because they match the **Keep tags matching** rule.
    - The `v44` tag must be kept because it's the most recent, matching the **Keep the most recent** rule.
-1. The remove rules have lower precedence, and tags are only deleted if all rules match.
+1. The remove rules have lower precedence, and tags are only deleted if **all** rules match.
    For the tags not matching any keep rules (`dev-44`, `dev-v43`, `dev-v42`, `v43`, and `v42`):
-   - `dev-44` and `dev-43` do not match the **Remove tags older than**, and are kept.
+   - `dev-44` and `dev-43` do **not** match the **Remove tags older than**, and are kept.
    - `dev-v42`, `v43`, and `v42` match both **Remove tags older than** and **Remove tags matching**
      rules, so these three tags can be deleted.
 
@@ -253,8 +252,8 @@ You can create a cleanup policy in [the API](#use-the-cleanup-policy-api) or the
 
 To create a cleanup policy in the UI:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Packages and registries**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Packages and registries**.
 1. Expand **Container registry**.
 1. Under **Container registry cleanup policies**, select **Set cleanup rules**.
 1. Complete the fields:
@@ -359,8 +358,8 @@ ApplicationSetting.last.update(container_registry_expiration_policies_worker_cap
 
 They are also available in the [**Admin** area](../../../administration/admin_area.md):
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **CI/CD**
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**
 1. Expand **Container Registry**.
 
 ### Use the cleanup policy API

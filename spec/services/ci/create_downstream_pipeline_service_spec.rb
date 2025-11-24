@@ -26,16 +26,13 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     }
   end
 
-  let(:yaml_variables) { nil }
-
   let(:bridge) do
     create(
       :ci_bridge,
       status: :pending,
       user: user,
       options: trigger,
-      pipeline: upstream_pipeline,
-      yaml_variables: yaml_variables
+      pipeline: upstream_pipeline
     )
   end
 
@@ -107,11 +104,11 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
   end
 
   context 'when user can create pipeline in a downstream project' do
-    let(:stub_ci_yaml) { true }
+    let(:stub_config) { true }
 
     before do
       downstream_project.add_developer(user)
-      stub_ci_pipeline_yaml_file(YAML.dump(rspec: { script: 'rspec' })) if stub_ci_yaml
+      stub_ci_pipeline_yaml_file(YAML.dump(rspec: { script: 'rspec' })) if stub_config
     end
 
     it 'creates only one new pipeline' do
@@ -166,7 +163,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     end
 
     context 'when the bridge contains `inputs` within its options' do
-      let(:stub_ci_yaml) { false }
+      let(:stub_config) { false }
 
       let_it_be(:spec_inputs_config) do
         <<~YAML
@@ -346,7 +343,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
             echo: { script: 'echo' })
         end
 
-        let(:stub_ci_yaml) { false }
+        let(:stub_config) { false }
 
         let(:trigger) do
           {
@@ -534,9 +531,9 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
         end
 
         context 'when downstream project does not allow user-defined variables for child pipelines' do
-          let(:yaml_variables) { [{ key: 'BRIDGE', value: '$PIPELINE_VARIABLE-var', public: true }] }
-
           before do
+            bridge.yaml_variables = [{ key: 'BRIDGE', value: '$PIPELINE_VARIABLE-var', public: true }]
+
             upstream_pipeline.project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
           end
 
@@ -688,7 +685,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     end
 
     context 'when downstream pipeline creation errors out' do
-      let(:stub_ci_yaml) { false }
+      let(:stub_config) { false }
 
       before do
         stub_ci_pipeline_yaml_file(YAML.dump(invalid: { yaml: 'error' }))
@@ -715,7 +712,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     end
 
     context 'when bridge job status update raises state machine errors' do
-      let(:stub_ci_yaml) { false }
+      let(:stub_config) { false }
 
       before do
         stub_ci_pipeline_yaml_file(YAML.dump(invalid: { yaml: 'error' }))
@@ -730,9 +727,8 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     end
 
     context 'when bridge job has YAML variables defined' do
-      let(:yaml_variables) { [{ key: 'BRIDGE', value: 'var', public: true }] }
-
       before do
+        bridge.yaml_variables = [{ key: 'BRIDGE', value: 'var', public: true }]
         downstream_project.update!(ci_pipeline_variables_minimum_override_role: :developer)
       end
 
@@ -754,9 +750,8 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
       end
 
       context 'when using YAML variables interpolation' do
-        let(:yaml_variables) { [{ key: 'BRIDGE', value: '$PIPELINE_VARIABLE-var', public: true }] }
-
         before do
+          bridge.yaml_variables = [{ key: 'BRIDGE', value: '$PIPELINE_VARIABLE-var', public: true }]
           downstream_project.update!(ci_pipeline_variables_minimum_override_role: :developer)
         end
 
@@ -789,7 +784,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
 
             expect(bridge.reload).to be_failed
             expect(bridge.failure_reason).to eq('downstream_pipeline_creation_failed')
-            expect(bridge.downstream_errors).to eq(['Insufficient permissions to set pipeline variables'])
+            expect(bridge.options[:downstream_errors]).to eq(['Insufficient permissions to set pipeline variables'])
           end
         end
       end
@@ -863,11 +858,11 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
       it 'does not create a pipeline and drops the bridge' do
         expect { subject }.not_to change(downstream_project.ci_pipelines, :count)
         expect(subject).to be_error
-        expect(subject.message).to match_array(['Reference not found'])
+        expect(subject.message).to match_array(["Reference not found"])
 
         expect(bridge.reload).to be_failed
         expect(bridge.failure_reason).to eq('downstream_pipeline_creation_failed')
-        expect(bridge.downstream_errors).to eq(['Reference not found'])
+        expect(bridge.options[:downstream_errors]).to eq(['Reference not found'])
       end
     end
 
@@ -892,7 +887,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
 
         expect(bridge.reload).to be_failed
         expect(bridge.failure_reason).to eq('downstream_pipeline_creation_failed')
-        expect(bridge.downstream_errors).to match_array(
+        expect(bridge.options[:downstream_errors]).to match_array(
           [sanitize_message(Ci::Pipeline.rules_failure_message)])
       end
     end
@@ -919,7 +914,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
 
         expect(bridge.reload).to be_failed
         expect(bridge.failure_reason).to eq('downstream_pipeline_creation_failed')
-        expect(bridge.downstream_errors).to eq(
+        expect(bridge.options[:downstream_errors]).to eq(
           ['test job: chosen stage testx does not exist; available stages are .pre, build, test, deploy, .post']
         )
       end
@@ -943,7 +938,9 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
       end
 
       context 'when passing the required variable' do
-        let(:yaml_variables) { [{ key: 'my_var', value: 'var', public: true }] }
+        before do
+          bridge.yaml_variables = [{ key: 'my_var', value: 'var', public: true }]
+        end
 
         it 'creates the pipeline' do
           expect { subject }.to change(downstream_project.ci_pipelines, :count).by(1)
@@ -1025,7 +1022,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     end
 
     context 'when trigger:include:artifact is used' do
-      let(:stub_ci_yaml) { false }
+      let(:stub_config) { false }
 
       let!(:build_job) { create(:ci_build, pipeline: upstream_pipeline, name: 'build') }
 

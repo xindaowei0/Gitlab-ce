@@ -31,7 +31,6 @@ describe('CreateMenu component', () => {
         fullPath: 'full-path',
         isGroup: false,
         workItemPlanningViewEnabled: true,
-        projectStudioEnabled: false,
         ...provide,
       },
       propsData: {
@@ -198,6 +197,30 @@ describe('CreateMenu component', () => {
           });
 
           expect(findCreateWorkItemModalTrigger().findComponent(GlLink).exists()).toBe(false);
+        });
+      });
+
+      describe('allowed work item types', () => {
+        it('returns empty array when group', async () => {
+          createWrapper({ provide: { isGroup: true } });
+
+          findCreateWorkItemModalTrigger().vm.$emit('action');
+          await nextTick();
+
+          expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([]);
+        });
+
+        it('returns Incident, Issue, and Task when project', async () => {
+          createWrapper({ provide: { isGroup: false, workItemPlanningViewEnabled: true } });
+
+          findCreateWorkItemModalTrigger().vm.$emit('action');
+          await nextTick();
+
+          expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([
+            'Incident',
+            'Issue',
+            'Task',
+          ]);
         });
       });
 

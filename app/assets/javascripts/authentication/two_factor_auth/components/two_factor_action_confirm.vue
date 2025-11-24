@@ -22,11 +22,6 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   props: {
-    modalTitle: {
-      type: String,
-      required: false,
-      default: null,
-    },
     buttonText: {
       type: String,
       required: true,
@@ -105,7 +100,7 @@ export default {
   <div class="gl-contents">
     <gl-modal
       v-model="modalVisible"
-      :title="modalTitle || buttonText"
+      :title="buttonText"
       size="sm"
       :modal-id="modalId"
       :action-primary="actionPrimary"
@@ -134,7 +129,7 @@ export default {
       v-gl-tooltip
       :title="buttonText"
       :aria-label="buttonText"
-      category="secondary"
+      :variant="variant"
       :icon="icon"
       data-testid="2fa-action-button"
       @click="showModal"
@@ -142,7 +137,6 @@ export default {
     <gl-button
       v-else
       :variant="variant"
-      category="secondary"
       :size="size"
       data-testid="2fa-action-button"
       block

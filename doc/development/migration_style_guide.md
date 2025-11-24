@@ -678,18 +678,6 @@ def down
 end
 ```
 
-#### Minimizing lock contention with 2-step foreign key validation
-
-For high-traffic tables or when adding foreign keys that might cause lock contention during deployment, consider separating the foreign key creation and validation into different migrations. **This is especially important for partitioned tables**, where foreign keys must be added to each partition individually before being added to the parent table.
-
-1. **First migration**: Add the foreign key with `validate: false` to avoid blocking writes during deployment
-1. **Second migration**: Validate the foreign key asynchronously using `prepare_async_foreign_key_validation`
-1. **Third migration**: Add the parent foreign key (for partitioned tables) after validation is complete
-
-While `add_concurrent_foreign_key` already performs 2-step validation (add without validation, then validate) internally, separating these steps across different migrations provides deployment flexibility by allowing validation to happen outside the deployment window, reducing deployment time and risk.
-
-This approach minimizes deployment blocking due to lock contention, as seen in production incidents like [this one](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/20468) where foreign key validation took longer than expected during critical deployment windows.
-
 ### Usage with non-transactional migrations
 
 Only when we disable transactional migrations using `disable_ddl_transaction!`, we can use
@@ -873,11 +861,6 @@ combining it with other operations that don't require `disable_ddl_transaction!`
 ## Adding indexes
 
 Before adding an index, consider if one is necessary. The [Adding Database indexes](database/adding_database_indexes.md) guide contains more details to help you decide if an index is necessary and provides best practices for adding indexes.
-
-## Unique indexes
-
-For more information about unique index requirements in a Cells architecture,
-see [Unique constraints in Cells](cells/_index.md#unique-constraints).
 
 ## Testing for existence of indexes
 
@@ -1064,9 +1047,7 @@ Table **has foreign keys**:
 - Remove the application code related to the table, such as models,
   controllers, and services.
 - In a post-deployment migration, remove the foreign keys using the
-  `with_lock_retries` helper method. If you are removing multiple foreign
-  keys, you must drop each key in a separate migration to avoid lock contention.
-- In another subsequent post-deployment
+  `with_lock_retries` helper method. In another subsequent post-deployment
   migration, use `drop_table`.
 
 This can all be in a single migration if you're sure the code is not used.

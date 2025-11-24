@@ -40,8 +40,8 @@ For an overview, see [Coverage-guided Fuzzing - Advanced Security Testing](https
 
 To confirm the status of coverage-guided fuzz testing:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Security configuration**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Secure > Security configuration**.
 1. In the **Coverage Fuzzing** section the status is:
    - **Not configured**
    - **Enabled**
@@ -129,8 +129,8 @@ artifacts files you can download from the CI/CD pipeline. Also, a project member
 
 To view details of the corpus registry:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Security configuration**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Secure > Security configuration**.
 1. In the **Coverage Fuzzing** section, select **Manage corpus**.
 
 #### Create a corpus in the corpus registry
@@ -157,8 +157,8 @@ provided by the `COVFUZZ_CORPUS_NAME` variable. The corpus is updated on every p
 
 To upload an existing corpus file:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Security configuration**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Secure > Security configuration**.
 1. In the **Coverage Fuzzing** section, select **Manage corpus**.
 1. Select **New corpus**.
 1. Complete the fields.
@@ -221,6 +221,8 @@ Example coverage-guided fuzzing report:
 After a vulnerability is found, you can [address it](../vulnerabilities/_index.md).
 The merge request widget lists the vulnerability and contains a button for downloading the fuzzing
 artifacts. By selecting one of the detected vulnerabilities, you can see its details.
+
+![Coverage Fuzzing Security Report](img/coverage_fuzzing_report_v13_6.png)
 
 You can also view the vulnerability from the [Security Dashboard](../security_dashboard/_index.md),
 which shows an overview of all the security vulnerabilities in your groups, projects, and pipelines.

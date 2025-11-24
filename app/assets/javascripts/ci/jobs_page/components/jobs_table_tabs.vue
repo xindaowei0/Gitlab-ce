@@ -3,10 +3,9 @@ import { GlBadge, GlTab, GlTabs, GlLoadingIcon } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import CancelJobs from '~/ci/admin/jobs_table/components/cancel_jobs.vue';
 import { limitedCounterWithDelimiter } from '~/lib/utils/text_utility';
-import { BRIDGE_KIND } from '../constants';
+import { BUILD_KIND } from '../constants';
 
 export default {
-  name: 'JobsTableTabs',
   components: {
     GlBadge,
     GlTab,
@@ -51,7 +50,7 @@ export default {
           count: limitedCounterWithDelimiter(this.allJobsCount),
           scope: null,
           testId: 'jobs-all-tab',
-          showBadge: this.filters?.kind !== BRIDGE_KIND,
+          showBadge: this.filters?.kind === BUILD_KIND,
         },
         {
           text: s__('Jobs|Finished'),
@@ -69,7 +68,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex @lg/panel:gl-items-center">
+  <div class="align-items-lg-center gl-flex">
     <gl-tabs content-class="gl-py-0" class="gl-w-full">
       <gl-tab
         v-for="tab in tabs"

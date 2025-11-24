@@ -8,7 +8,6 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { sprintf, s__ } from '~/locale';
 
 export default {
-  name: 'StatusCell',
   iconSize: 12,
   i18n: {
     statusDescription: (id) => sprintf(s__('Jobs|Status for job %{id}'), { id }),
@@ -41,6 +40,9 @@ export default {
     },
     durationFormatted() {
       return formatTime(this.duration * 1000);
+    },
+    hasDurationAndFinishedTime() {
+      return this.finishedTime && this.duration;
     },
   },
 };

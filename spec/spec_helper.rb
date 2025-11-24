@@ -39,10 +39,16 @@ require 'axe-rspec'
 
 require 'gitlab/rspec_flaky'
 
-rspec_profiling_is_configured = ENV['RSPEC_PROFILING_POSTGRES_URL'].present? || ENV['RSPEC_PROFILING']
-branch_can_be_profiled = ENV['CI_COMMIT_REF_NAME'] == 'master' || ENV['CI_COMMIT_REF_NAME']&.include?('rspec-profile')
+rspec_profiling_is_configured =
+  ENV['RSPEC_PROFILING_POSTGRES_URL'].present? ||
+  ENV['RSPEC_PROFILING']
+branch_can_be_profiled =
+  (ENV['CI_COMMIT_REF_NAME'] == 'master' ||
+    ENV['CI_COMMIT_REF_NAME']&.include?('rspec-profile'))
 
-require 'rspec_profiling/rspec' if rspec_profiling_is_configured && (!ENV.key?('CI') || branch_can_be_profiled)
+if rspec_profiling_is_configured && (!ENV.key?('CI') || branch_can_be_profiled)
+  require 'rspec_profiling/rspec'
+end
 
 Rainbow.enabled = false
 
@@ -152,13 +158,6 @@ RSpec.configure do |config|
     metadata[:ci_config_validation] = true
   end
 
-  # Auto-include organization URL helpers for spec types that need organization-scoped paths
-  [:feature, :request, :controller].each do |spec_type|
-    config.define_derived_metadata(type: spec_type) do |metadata|
-      metadata[:with_organization_url_helpers] = true
-    end
-  end
-
   config.include LicenseHelpers
   config.include ActiveJob::TestHelper
   config.include ActiveSupport::Testing::TimeHelpers
@@ -221,7 +220,6 @@ RSpec.configure do |config|
   config.include ClickHouseHelpers, :click_house
   config.include WorkItems::DataSync::AssociationsHelpers
   config.include StateMachinesRspec::Matchers
-  config.include Ci::JobHelpers
 
   config.include_context 'when rendered has no HTML escapes', type: :view
   config.include_context 'with STI disabled', type: :model
@@ -230,7 +228,6 @@ RSpec.configure do |config|
 
   include StubCurrentOrganization
   include StubFeatureFlags
-  include StubProjectStudio
   include StubSnowplow
   include StubMember
   include VersionCheckHelpers
@@ -284,26 +281,6 @@ RSpec.configure do |config|
     ::Ci::ApplicationRecord.reset_open_transactions_baseline
   end
 
-  # Cell is disabled on CI but enabled by default with GDK. This is also
-  # fully dependent on the local `config/gitlab.yml` which is not
-  # version controlled and can be changed by developers manually or
-  # via GDK configuration.
-  #
-  # Tests are mostly written with Cell disabled in mind, so here we're
-  # making sure it's disabled consistently for all tests. For tests that
-  # requiring Cell being enabled, we can do so in each individual tests.
-  config.before(:all) do
-    # We're not using `stub_config_cell` here because in before(:all),
-    # we cannot use stubs. We have to use `before(:all)` because
-    # `let_it_be` family uses `before(:all)` underneath, which runs
-    # before `before`, therefore to ensure `let_it_be` see our values,
-    # we have to do it in `before(:all)`.
-    # This is a partial implementation to freeze `gitlab.yml` for tests:
-    # https://gitlab.com/gitlab-com/gl-infra/tenant-scale/cells-infrastructure/team/-/issues/543#note_2866696304
-    # Tests should not rely on developers' own `gitlab.yml`
-    Gitlab.config.cell.enabled = false
-  end
-
   config.before do |example|
     if example.metadata.fetch(:stub_feature_flags, true)
       # The following can be removed when we remove the staged rollout strategy
@@ -350,6 +327,9 @@ RSpec.configure do |config|
       # Disable suspending ClickHouse data ingestion workers
       stub_feature_flags(suspend_click_house_data_ingestion: false)
 
+      # Experimental merge request dashboard
+      stub_feature_flags(merge_request_dashboard: false)
+
       # This feature flag allows enabling self-hosted features on Staging Ref: https://gitlab.com/gitlab-org/gitlab/-/issues/497784
       stub_feature_flags(allow_self_hosted_features_for_com: false)
 
@@ -364,6 +344,10 @@ RSpec.configure do |config|
       # Please see https://gitlab.com/groups/gitlab-org/-/epics/17482 for tracking the progress.
       stub_feature_flags(project_commits_refactor: false)
 
+      # New issue page can cause tests to fail if they link to issue or issue list page
+      # Default false while we make it compatible
+      stub_feature_flags(work_item_view_for_issues: false)
+
       # New approval rules cause tests to fail
       # Default false while we make them compatible
       stub_feature_flags(v2_approval_rules: false)
@@ -371,38 +355,14 @@ RSpec.configure do |config|
       # New personal homepage is still a WIP and not functional.
       stub_feature_flags(personal_homepage: false)
 
+      # New global topbar is still a WIP and not functional.
+      stub_feature_flags(global_topbar: false)
+
       # New paneled view is still a WIP and not functional.
       stub_feature_flags(paneled_view: false)
 
       # Handle dynamic partitions creation
       stub_feature_flags(disallow_database_ddl_feature_flags: false)
-
-      # Opting out of Organizations is the exception.
-      stub_feature_flags(opt_out_organizations: false)
-
-      # Enabled only when debugging
-      stub_feature_flags(track_struct_event_logger: false)
-
-      # FF is temporary until we add a proper UI setting to enable/disable pipeline running for composite identities.
-      stub_feature_flags(forbid_composite_identities_to_run_pipelines: false)
-
-      # Using the new indexes causes many specs to fail on the group issues list when joining on project in the finder
-      # Default to false, since switching the finders over is still a WIP
-      stub_feature_flags(use_namespace_id_for_issue_and_work_item_finders: false)
-
-      # AutoFlow is disabled by default to prevent timing-dependent test failures.
-      # Enable explicitly in tests that need it.
-      stub_feature_flags(autoflow_enabled: false)
-
-      # Short lived feature flag to enable user-based rollout to internal users before main feature flag
-      # `work_item_planning_view` is rolled out. `work_item_planning_view` is disabled for specific specs, so stubbing
-      # out `work_items_consolidated_list_user` is an easy work around.
-      stub_feature_flags(work_items_consolidated_list_user: false)
-
-      stub_feature_flags(merge_widget_stop_polling: false)
-
-      # This feature has global impact and most tests aren't ready for it yet
-      stub_feature_flags(cells_unique_claims: false)
     else
       unstub_all_feature_flags
     end
@@ -507,7 +467,6 @@ RSpec.configure do |config|
       ).call(chain)
 
       chain.insert_after ::Gitlab::SidekiqMiddleware::RequestStoreMiddleware, IsolatedRequestStore
-      chain.insert_after ::Gitlab::SidekiqMiddleware::RequestStoreMiddleware, IsolatedCurrent
 
       example.run
     end
@@ -615,21 +574,6 @@ RSpec.configure do |config|
     # Set default editor preference for new users in tests to not set (value derived from local storage)
     allow_any_instance_of(UserPreference).to receive(:text_editor_type).and_return(0) # not_set
   end
-
-  # Labkit::UserExperienceSli hooks
-  config.around do |example|
-    Labkit::UserExperienceSli.configure do |config|
-      # Ignore logs by default in tests
-      config.logger = Labkit::Logging::JsonLogger.new("/dev/null")
-    end
-
-    example.run
-
-    Labkit::UserExperienceSli::Current.reset
-    Labkit::UserExperienceSli.reset_configuration
-  end
-
-  config.backtrace_exclusion_patterns << %r{lib/gitlab/database}
 end
 
 # Disabled because it's causing N+1 queries.
@@ -698,12 +642,12 @@ module UsersInternalAllowExclusiveLease
     end
   end
 
-  # TODO: Until https://gitlab.com/groups/gitlab-org/-/epics/18745 is resolved we're creating internal users in the
+  # TODO: Until https://gitlab.com/gitlab-org/gitlab/-/issues/442780 is resolved we're creating internal users in the
   # first organization as a temporary workaround. Many specs lack an organization in the database, causing foreign key
   # constraint violations when creating internal users. We're not seeding organizations before all specs for
   # performance.
   def create_unique_internal(scope, username, email_pattern, &creation_block)
-    FactoryBot.create(:common_organization)
+    Organizations::Organization.first || FactoryBot.create(:organization)
 
     super
   end

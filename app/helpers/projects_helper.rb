@@ -582,6 +582,12 @@ module ProjectsHelper
     project.persisted? && !project.self_deletion_scheduled? && can?(current_user, :archive_project, project)
   end
 
+  def show_archived_project_banner?(project)
+    return false unless project
+
+    project.persisted? && project.self_or_ancestors_archived?
+  end
+
   def show_inactive_project_deletion_banner?(project)
     return false unless project
     return false unless delete_inactive_projects?
@@ -710,8 +716,7 @@ module ProjectsHelper
   def dashboard_projects_app_data
     {
       initial_sort: project_list_sort_by,
-      programming_languages: programming_languages,
-      base_path: root_path
+      programming_languages: programming_languages
     }.to_json
   end
 
@@ -758,7 +763,9 @@ module ProjectsHelper
   end
 
   def show_archived_badge?(project)
-    project.self_or_ancestors_archived?
+    return true if project.archived?
+
+    Feature.enabled?(:archive_group, project.root_ancestor) && project.ancestors_archived?
   end
 
   private
@@ -1026,23 +1033,8 @@ module ProjectsHelper
 
   def gitlab_duo_settings_data(project)
     {
-      duo_availability_cascading_settings: project_cascading_namespace_settings_tooltip_data(
+      cascadingSettingsData: project_cascading_namespace_settings_tooltip_data(
         :duo_features_enabled,
-        project,
-        method(:edit_group_path)
-      ),
-      duo_remote_flows_cascading_settings: project_cascading_namespace_settings_tooltip_data(
-        :duo_remote_flows_enabled,
-        project,
-        method(:edit_group_path)
-      ),
-      duo_foundational_flows_cascading_settings: project_cascading_namespace_settings_tooltip_data(
-        :duo_foundational_flows_enabled,
-        project,
-        method(:edit_group_path)
-      ),
-      duo_sast_fp_detection_cascading_settings: project_cascading_namespace_settings_tooltip_data(
-        :duo_sast_fp_detection_enabled,
         project,
         method(:edit_group_path)
       )

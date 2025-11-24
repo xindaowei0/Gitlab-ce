@@ -13,45 +13,17 @@
         - c.with_body do
           = troubleshooting_link
 
-- if Feature.enabled?(:passkeys, current_user)
-  = render ::Layouts::SettingsSectionComponent.new(s_("ProfilesAuthentication|Passkeys sign-in")) do |c|
-    - c.with_description do
-      = s_("ProfilesAuthentication|Passkeys allow you to sign in securely with your device instead of a password. Learn more about passkeys.")
-    - c.with_body do
-      %p
-        %span.gl-font-bold
-          = _('Status:')
-        #{@passkeys.present? ? _('Enabled') : _('Disabled')}
-      = render 'passkeys'
+= render ::Layouts::PageHeadingComponent.new(title, options: { class: 'gl-mb-3' })
 
-= render ::Layouts::SettingsSectionComponent.new(title) do |c|
-  - c.with_description do
-    .gl-flex.gl-flex-wrap.gl-gap-3.gl-justify-between.gl-mt-2
-      %div
-        = _("Increase your account's security by enabling two-factor authentication (2FA).")
-      - if current_user.two_factor_enabled?
-        .gl-w-full{ class: "@sm/panel:gl-w-auto" }
-          .js-two-factor-action-confirm{ data: disable_two_factor_authentication_data(current_password_required?) }
-    - if Feature.enabled?(:passkeys, current_user) && !current_user.two_factor_enabled? && @passkeys.present?
-      = render Pajamas::AlertComponent.new(dismissible: false, alert_options: { class: 'gl-mt-5' }) do |c|
-        - c.with_body do
-          = s_('ProfilesAuthentication|To use passkeys as your default two-factor authentication, please register at least one backup 2FA method first below.')
+= render ::Layouts::SettingsSectionComponent.new(_('Register a one-time password authenticator')) do |c|
   - c.with_body do
-    %p
-      %span.gl-font-bold
-        = _('Status:')
-      #{current_user.two_factor_enabled? ? _('Enabled') : _('Disabled')}
-    = render 'default_2fa_method'
     = render 'otp_registration', {troubleshooting_link: troubleshooting_link}
-    = render 'webauthn_registration'
-    = render 'passkeys_2fa'
-    - if current_user.two_factor_enabled?
-      = render 'recovery_codes'
 
-- if Feature.enabled?(:email_based_mfa, current_user)
-  #email-otp-settings
-    = render ::Layouts::SettingsSectionComponent.new(s_("Profiles|Email one-time password (email OTP)")) do |c|
-      - c.with_description do
-        = s_("Profiles|Automatically sends a verification code to your primary email address during sign-in.")
-      - c.with_body do
-        #js-email-otp-action-confirm{ data: email_otp_enrollment_restriction_confirm_data(current_user) }
+= render ::Layouts::SettingsSectionComponent.new(_('Register a WebAuthn device')) do |s|
+  - s.with_body do
+    = render 'webauthn_registration'
+
+
+= render ::Layouts::SettingsSectionComponent.new(_('Disable two-factor authentication')) do |s|
+  - s.with_body do
+    = render 'recovery_codes'

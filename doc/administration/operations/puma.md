@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure the bundled Puma instance of the GitLab package
 ---
@@ -16,7 +16,7 @@ Puma is a fast, multi-threaded, and highly concurrent HTTP 1.1 server for
 Ruby applications. It runs the core Rails application that provides the user-facing
 features of GitLab.
 
-## Tuning memory use
+## Reducing memory use
 
 To reduce memory use, Puma forks worker processes. Each time a worker is created,
 it shares memory with the primary process. The worker uses additional memory only
@@ -52,12 +52,6 @@ with 4-8 workers might experience performance issues if workers are being restar
 too often (once or more per minute).
 
 A higher value of `1200` or more could be beneficial if the server has free memory.
-
-## Plan the database connections
-
-Before increasing Puma workers or threads, consider the database connection impact on your PostgreSQL `max_connections` setting.
-
-For detailed connection planning and calculations, see the [Tune PostgreSQL](../postgresql/tune.md) page.
 
 ### Monitor worker restarts
 
@@ -154,7 +148,7 @@ for details.
 When running Puma in single mode, some features are not supported:
 
 - [Phased restart](https://gitlab.com/gitlab-org/gitlab/-/issues/300665)
-- [Memory killers](#tuning-memory-use)
+- [Memory killers](#reducing-memory-use)
 
 For more information, see [epic 5303](https://gitlab.com/groups/gitlab-org/-/epics/5303).
 
@@ -196,7 +190,7 @@ steps below:
 {{< alert type="note" >}}
 
 In addition to the Unix socket, Puma also listens over HTTP on port 8080 for
-providing metrics to be scraped by Prometheus. It is not possible to
+providing metrics to be scraped by Prometheus. It is not currently possible to
 make Prometheus scrape them over HTTPS, and support for it is being discussed
 [in this issue](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/6811).
 Hence, it is not technically possible to turn off this HTTP listener without
@@ -290,7 +284,7 @@ consumption. Most Rails application requests usually include a proportion of I/O
 During I/O wait time, MRI Ruby releases the GVL to other threads.
 Multi-threaded Puma can therefore still serve more requests than a single process.
 
-When switching to Puma, any Unicorn server configuration does not carry over
+When switching to Puma, any Unicorn server configuration will not carry over
 automatically, due to differences between the two application servers.
 
 To switch from Unicorn to Puma:
@@ -374,7 +368,7 @@ downtime. Otherwise, skip to the next section.
    thread apply all bt
    ```
 
-1. After you're done debugging with `gdb`, be sure to detach from the process and exit:
+1. Once you're done debugging with `gdb`, be sure to detach from the process and exit:
 
    ```plaintext
    detach

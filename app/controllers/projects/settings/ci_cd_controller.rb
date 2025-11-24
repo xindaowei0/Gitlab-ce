@@ -5,6 +5,8 @@ module Projects
     class CiCdController < Projects::ApplicationController
       include RunnerSetupScripts
 
+      NUMBER_OF_RUNNERS_PER_PAGE = 20
+
       layout 'project_settings'
       before_action :authorize_admin_pipeline!, except: [:reset_cache, :show, :update]
       before_action :authorize_show_cicd_settings!, only: :show
@@ -15,6 +17,7 @@ module Projects
 
       before_action do
         push_frontend_feature_flag(:ci_variables_pages, current_user)
+        push_frontend_feature_flag(:allow_push_repository_for_job_token, @project)
         push_frontend_ability(ability: :admin_project, resource: @project, user: current_user)
         push_frontend_ability(ability: :admin_protected_environments, resource: @project, user: current_user)
       end
@@ -33,8 +36,6 @@ module Projects
         )
 
         @triggers_json = Gitlab::Json.dump(triggers)
-
-        audit_project_cicd_settings_access
 
         render
       end
@@ -99,25 +100,6 @@ module Projects
       end
 
       private
-
-      def audit_project_cicd_settings_access
-        audit_context = {
-          name: 'project_ci_cd_settings_accessed',
-          author: current_user,
-          scope: project,
-          target: project,
-          message: 'User accessed CI/CD settings for project',
-          additional_details: {
-            project_path: project.full_path,
-            project_id: project.id,
-            ip_address: request.remote_ip,
-            timestamp: Time.current.iso8601,
-            action: 'project_ci_cd_settings_page_viewed'
-          }
-        }
-
-        ::Gitlab::Audit::Auditor.audit(audit_context)
-      end
 
       def authorize_reset_cache!
         return if can_any?(current_user, [
@@ -191,10 +173,32 @@ module Projects
       end
 
       def define_variables
+        define_runners_variables
         define_ci_variables
         define_triggers_variables
         define_badges_variables
         define_auto_devops_variables
+      end
+
+      def define_runners_variables
+        return if Feature.enabled?(:vue_project_runners_settings, @project)
+
+        @project_runners = @project.runners.ordered.page(params[:project_page]).per(NUMBER_OF_RUNNERS_PER_PAGE).with_tags
+
+        @assignable_runners = current_user
+          .ci_available_runners
+          .assignable_for(project)
+          .ordered
+          .page(params[:specific_page]).per(NUMBER_OF_RUNNERS_PER_PAGE)
+          .with_tags
+
+        active_shared_runners = ::Ci::Runner.instance_type.active
+        @shared_runners_count = active_shared_runners.count
+        @shared_runners = active_shared_runners.page(params[:shared_runners_page]).per(NUMBER_OF_RUNNERS_PER_PAGE).with_tags
+
+        parent_group_runners = ::Ci::Runner.belonging_to_parent_groups_of_project(@project.id)
+        @group_runners_count = parent_group_runners.count
+        @group_runners = parent_group_runners.page(params[:group_runners_page]).per(NUMBER_OF_RUNNERS_PER_PAGE).with_tags
       end
 
       def define_ci_variables

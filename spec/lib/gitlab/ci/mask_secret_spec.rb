@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 # TODO: Change back to fast_spec_helper when removing FF
-require 'fast_spec_helper'
+require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::MaskSecret, feature_category: :pipeline_composition do
+RSpec.describe Gitlab::Ci::MaskSecret, feature_category: :ci_variables do
   subject { described_class }
 
   describe '#mask' do

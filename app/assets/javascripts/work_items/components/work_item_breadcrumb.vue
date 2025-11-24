@@ -49,15 +49,17 @@ export default {
 
       return __('Issues');
     },
-    workItemsViewEnabled() {
-      return this.glFeatures.workItemViewForIssues || this.isWorkItemOnly || this.isGroup;
+    issueAsWorkItem() {
+      return (
+        !this.isGroup && this.glFeatures.workItemViewForIssues && this.glFeatures.workItemsAlpha
+      );
     },
     crumbs() {
       const indexCrumb = {
         text: this.listName,
       };
 
-      if (this.workItemsViewEnabled) {
+      if (this.isWorkItemOnly || this.isGroup || this.issueAsWorkItem) {
         indexCrumb.to = { name: ROUTES.index, query: this.$route.query };
       } else {
         indexCrumb.href = this.listPath;
@@ -86,5 +88,5 @@ export default {
 </script>
 
 <template>
-  <gl-breadcrumb :key="crumbs.length" :items="crumbs" :auto-resize="true" />
+  <gl-breadcrumb :key="crumbs.length" :items="crumbs" :auto-resize="false" />
 </template>

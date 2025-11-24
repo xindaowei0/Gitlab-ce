@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting a Linux package instance upgrade
 description: Solutions for problems when upgrading a Linux package instance.
@@ -25,17 +25,6 @@ For more information on:
 - Using `gitlab-ctl` for maintenance, see [Maintenance commands](https://docs.gitlab.com/omnibus/maintenance/).
 - Using `gitlab-rake` for configuration checking, see
   [Check GitLab configuration](../../administration/raketasks/maintenance.md#check-gitlab-configuration).
-
-## No new version found after upgrading operating system
-
-Operating system upgrades are sometimes required before upgrading GitLab. When upgrading an operating system, you
-might also need to update the GitLab package source URL in the package manager configuration of your operating system.
-
-If your package manager finds no available upgrades but upgrades should be available, add the GitLab package repository
-again. For more information, see information about
-[installing GitLab by using the Linux package](../../install/package/_index.md).
-
-Future GitLab upgrades are fetched according to your upgraded operating system.
 
 ## 500 errors with `PG::UndefinedColumn: ERROR:..` message in logs
 
@@ -62,16 +51,11 @@ An error occurred during the signature verification
 Update the GPG key of the GitLab packages server with this command:
 
 ```shell
-[ -x /usr/bin/apt-key ] &&
-    [ -s /etc/apt/trusted.gpg ] &&
-    apt-key --keyring /etc/apt/trusted.gpg del packages@gitlab.com
-curl --fail --silent --show-error \
-     --output /etc/apt/trusted.gpg.d/gitlab.asc \
-     --url "https://packages.gitlab.com/gpg.key"
+curl --silent "https://packages.gitlab.com/gpg.key" | apt-key add -
 apt-get update
 ```
 
-## Error: `Command timed out after 3600s`
+## `Mixlib::ShellOut::CommandTimeout: rails_migration[gitlab-rails] [..] Command timed out after 3600s`
 
 If database schema and data changes (database migrations) must take more than one hour to run,
 upgrades fail with a `timed out` error:

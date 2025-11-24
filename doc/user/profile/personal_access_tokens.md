@@ -15,7 +15,7 @@ title: Personal access tokens
 
 Personal access tokens can be an alternative to [OAuth2](../../api/oauth2.md) and used to:
 
-- Authenticate with the GitLab API.
+- Authenticate with the [GitLab API](../../api/rest/authentication.md#personalprojectgroup-access-tokens).
 - Authenticate with Git using HTTP Basic Authentication.
 
 In both cases, you authenticate with a personal access token in place of your password. Username is not evaluated as part of the authentication process.
@@ -38,9 +38,9 @@ use the username.
 
 {{< /alert >}}
 
-For examples of how you can use a personal access token to authenticate with the API, see the API documentation.
+For examples of how you can use a personal access token to authenticate with the API, see the [API documentation](../../api/rest/authentication.md#personalprojectgroup-access-tokens).
 
-Alternately, GitLab administrators can use the API to create impersonation tokens.
+Alternately, GitLab administrators can use the API to create [impersonation tokens](../../api/rest/authentication.md#impersonation-tokens).
 Use impersonation tokens to automate authentication as a specific user.
 
 ## Create a personal access token
@@ -49,7 +49,7 @@ Use impersonation tokens to automate authentication as a specific user.
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348660) in GitLab 15.3, default expiration of 30 days is populated in the UI.
 - Ability to create non-expiring personal access tokens [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/392855) in GitLab 16.0.
-- Maximum allowable lifetime limit [extended to 400 days](https://gitlab.com/gitlab-org/gitlab/-/issues/461901) in GitLab 17.6 [with a flag](../../administration/feature_flags/list.md) named `buffered_token_expiration_limit`. Disabled by default.
+- Maximum allowable lifetime limit [extended to 400 days](https://gitlab.com/gitlab-org/gitlab/-/issues/461901) in GitLab 17.6 [with a flag](../feature_flags.md) named `buffered_token_expiration_limit`. Disabled by default.
 - Personal access token description [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443819) in GitLab 17.7.
 
 {{< /history >}}
@@ -69,16 +69,16 @@ The ability to create personal access tokens without an expiry date was [depreca
 
 You can create as many personal access tokens as you like.
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. On the left sidebar, select **Personal access tokens**.
+1. On the left sidebar, select **Access tokens**.
 1. Select **Add new token**.
 1. In **Token name**, enter a name for the token.
 1. Optional. In **Token description**, enter a description for the token.
 1. In **Expiration date**, enter an expiration date for the token.
    - The token expires on that date at midnight UTC. A token with the expiration date of 2024-01-01 expires at 00:00:00 UTC on 2024-01-01.
    - If you do not enter an expiry date, the expiry date is automatically set to 365 days later than the current date.
-   - By default, this date can be a maximum of 365 days later than the current date. In GitLab 17.6 or later, you can extend this limit to 400 days.
+   - By default, this date can be a maximum of 365 days later than the current date. In GitLab 17.6 or later, you can [extend this limit to 400 days](https://gitlab.com/gitlab-org/gitlab/-/issues/461901).
 
 1. Select the [desired scopes](#personal-access-token-scopes).
 1. Select **Create personal access token**.
@@ -102,7 +102,7 @@ for guidance on managing personal access tokens (for example, setting a short ex
 
 {{< /alert >}}
 
-## Rotate a personal access token
+## Revoke or rotate a personal access token
 
 {{< history >}}
 
@@ -111,39 +111,14 @@ for guidance on managing personal access tokens (for example, setting a short ex
 
 {{< /history >}}
 
-Rotating a token creates a new token with fresh credentials while invalidating the previous version.
-Rotated tokens maintain the same permissions and scope as the original. The old token becomes inactive
-immediately, and both versions remain in the system for audit purposes.
+At any time, you can use the UI to revoke or, in GitLab 17.7 and later, rotate a personal access token.
 
-To rotate a personal access token:
-
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. On the left sidebar, select **Personal access tokens**.
+1. On the left sidebar, select **Access tokens**.
 1. Next to an active token, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
-1. Select  **Rotate** ({{< icon name="retry" >}}).
-1. On the confirmation dialog, select **Rotate**.
-
-## Revoke a personal access token
-
-{{< history >}}
-
-- [Updated UI](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194582) in GitLab 18.1.
-
-{{< /history >}}
-
-Revoking a token immediately invalidates it, preventing any further use for authentication or
-authorization. Revoked tokens remain in the system to maintain an audit trail of token history.
-You cannot permanently delete tokens, but you can filter token lists to show only active tokens.
-
-To revoke a personal access token:
-
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
-1. Select **Edit profile**.
-1. On the left sidebar, select **Personal access tokens**.
-1. Next to an active token, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
-1. Select **Revoke** ({{< icon name="remove" >}}).
-1. On the confirmation dialog, select **Revoke**.
+1. Select **Revoke** ({{< icon name="remove" >}}) or **Rotate** ({{< icon name="retry" >}}).
+1. On the confirmation dialog, select **Revoke** or **Rotate**.
 
    {{< alert type="warning" >}}
 
@@ -193,8 +168,8 @@ After you have used the API to disable personal access tokens, those tokens cann
 
 In GitLab 17.3 and later, you can use the Admin UI to disable personal access tokens:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. Select the **Disable personal access tokens** checkbox.
 1. Select **Save changes**.
@@ -227,8 +202,8 @@ Disabling personal access tokens for enterprise users does not disable personal 
 
 To disable the enterprise users' personal access tokens:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
 1. Under **Personal access tokens**, select **Disable personal access tokens**.
 1. Select **Save changes**.
@@ -253,9 +228,9 @@ Token usage information updates periodically. The time the token was last used u
 
 To view the last time a token was used, and the IP addresses from where the token was used:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. On the left sidebar, select **Personal access tokens**.
+1. On the left sidebar, select **Access tokens**.
 1. In the **Active personal access tokens** area, view the **Last Used** date and **Last Used IPs** for
    the relevant token. **Last Used IPs** shows the last five distinct IP addresses.
 
@@ -289,7 +264,7 @@ A personal access token can perform actions based on the assigned scopes.
 | `admin_mode`       | Grants permission to perform API actions when [Admin Mode](../../administration/settings/sign_in_restrictions.md#admin-mode) is enabled. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107875) in GitLab 15.8. Available only to administrators on GitLab Self-Managed instances. |
 | `create_runner`    | Grants permission to create runners.                                                                                                                                                                                                                                                                               |
 | `manage_runner`    | Grants permission to manage runners.                                                                    |
-| `ai_features`      | This scope:<br>- Grants permission to perform API actions for features like GitLab Duo, Code Suggestions API and GitLab Duo Chat API.<br>- Does not work for GitLab Self-Managed versions 16.5, 16.6, and 16.7.<br>For GitLab Duo plugin for JetBrains, this scope:<br>- Supports users with AI features enabled in the GitLab Duo plugin for JetBrains.<br>- Addresses a security vulnerability in JetBrains IDE plugins that could expose personal access tokens.<br>- Is designed to minimize potential risks for GitLab Duo plugin users by limiting the impact of compromised tokens.<br>For all other extensions, see the individual scope requirements in their documentation.                                                                                                                                |
+| `ai_features`      | This scope:<br>- Grants permission to perform API actions for features like GitLab Duo, Code Suggestions API and Duo Chat API.<br>- Does not work for GitLab Self-Managed versions 16.5, 16.6, and 16.7.<br>For GitLab Duo plugin for JetBrains, this scope:<br>- Supports users with AI features enabled in the GitLab Duo plugin for JetBrains.<br>- Addresses a security vulnerability in JetBrains IDE plugins that could expose personal access tokens.<br>- Is designed to minimize potential risks for GitLab Duo plugin users by limiting the impact of compromised tokens.<br>For all other extensions, see the individual scope requirements in their documentation.                                                                                                                                |
 | `k8s_proxy`        | Grants permission to perform Kubernetes API calls using the agent for Kubernetes.                                                                                                                                                                                                                                  |
 | `self_rotate`      | Grants permission to rotate this token using the [personal access token API](../../api/personal_access_tokens.md#rotate-a-personal-access-token). Does not allow rotation of other tokens. |
 | `read_service_ping`| Grant access to download Service Ping payload through the API when authenticated as an admin use. |
@@ -304,7 +279,7 @@ If you enabled [external authorization](../../administration/settings/external_a
 
 {{< history >}}
 
-- Maximum token lifetime of 400 days [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/241523) in GitLab 17.6 [with a flag](../../administration/feature_flags/list.md) named `buffered_token_expiration_limit`. Disabled by default.
+- Maximum token lifetime of 400 days [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/241523) in GitLab 17.6 [with a flag](../feature_flags.md) named `buffered_token_expiration_limit`. Disabled by default.
 
 {{< /history >}}
 
@@ -320,8 +295,8 @@ Personal access tokens expire on the date you define, at midnight, 00:00 AM UTC.
 - GitLab runs a check at 1:00 AM UTC every day to identify personal access tokens that expire soon. The owners of these tokens are [notified by email](#personal-access-token-expiry-emails).
 - GitLab runs a check at 02:00 AM UTC every day to identify personal access tokens that expire on the current date. The owners of these tokens are notified by email.
 - In GitLab Ultimate, administrators can
-  [limit the allowable lifetime of access tokens](../../administration/settings/account_and_limit_settings.md#limit-the-lifetime-of-access-tokens). If not set, the maximum allowable lifetime of a personal access token is 365 days. In GitLab 17.6 or later, you can extend this limit to 400 days.
-- In GitLab Free and Premium, the maximum allowable lifetime of a personal access token is 365 days. In GitLab 17.6 or later, you can extend this limit to 400 days.
+  [limit the allowable lifetime of access tokens](../../administration/settings/account_and_limit_settings.md#limit-the-lifetime-of-access-tokens). If not set, the maximum allowable lifetime of a personal access token is 365 days. In GitLab 17.6 or later, you can [extend this limit to 400 days](https://gitlab.com/gitlab-org/gitlab/-/issues/461901).
+- In GitLab Free and Premium, the maximum allowable lifetime of a personal access token is 365 days. In GitLab 17.6 or later, you can [extend this limit to 400 days](https://gitlab.com/gitlab-org/gitlab/-/issues/461901).
 - If you do not set an expiry date when creating a personal access token, the expiry date is set to the
   [maximum allowed lifetime for the token](../../administration/settings/account_and_limit_settings.md#limit-the-lifetime-of-access-tokens).
   If the maximum allowed lifetime is not set, the default expiry date is 365 days from the date of creation.
@@ -392,8 +367,8 @@ Prerequisites:
 
 - You must have the Owner role for the top-level group.
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General** > **Permissions and group features**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General > Permissions and group features**.
 1. Clear the **Service account token expiration** checkbox.
 
 You can now create personal access tokens for a service account user with no expiry date.
@@ -404,8 +379,8 @@ Prerequisites:
 
 - You must be an administrator for your GitLab Self-Managed instance.
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Account and limit**.
 1. Clear the **Service account token expiration** checkbox.
 
@@ -457,9 +432,9 @@ Prerequisites:
 
 To require DPoP on all calls to the REST and GraphQL APIs:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. On the left sidebar, select **Personal access tokens**.
+1. On the left sidebar, select **Access Tokens**.
 1. Go to the **Use Demonstrating Proof of Possession (DPoP)** section, and select **Enable DPoP**.
 1. Select **Save changes**.
 1. To generate a DPoP header with the [GitLab CLI](../../editor_extensions/gitlab_cli/_index.md),
@@ -475,7 +450,7 @@ The DPoP header you generated in the CLI can be used:
 - With the REST API:
 
   ```shell
-  curl --header "PRIVATE-TOKEN: <your_access_token>" \
+  curl --header "Private-Token: <your_access_token>" \
     --header "DPoP: <dpop-from-glab>" \
     "https://gitlab.example.com/api/v4/projects"
   ```
@@ -485,7 +460,7 @@ The DPoP header you generated in the CLI can be used:
   ```shell
    curl --request POST \
    --header "Content-Type: application/json" \
-   --header "PRIVATE-TOKEN: <your_access_token>" \
+   --header "Private-Token: <your_access_token>" \
    --header "DPoP: <dpop-from-glab>" \
    --data '{
    "query": "query { currentUser { id } }"
@@ -648,10 +623,4 @@ Running the following commands changes data directly. This could be damaging if 
 
 ## Alternatives to personal access tokens
 
-For Git over HTTPS, an alternative to personal access tokens is to use an OAuth credential helper.
-
-## Related topics
-
-- [Group access tokens](../group/settings/group_access_tokens.md)
-- [Project access tokens](../project/settings/project_access_tokens.md)
-- [Personal access tokens API](../../api/personal_access_tokens.md)
+For Git over HTTPS, an alternative to personal access tokens is to use an [OAuth credential helper](account/two_factor_authentication.md#oauth-credential-helpers).

@@ -35,7 +35,6 @@ import { BRIDGE_KIND, RETRY_ACTION_TITLE, SINGLE_JOB, SKIP_RETRY_MODAL_KEY } fro
  */
 
 export default {
-  name: 'JobItem',
   confirmationModalDocLink: helpPagePath('/ci/pipelines/downstream_pipelines'),
   i18n: {
     bridgeBadgeText: __('trigger job'),
@@ -88,6 +87,11 @@ export default {
       type: Boolean,
       required: false,
       default: false,
+    },
+    jobHovered: {
+      type: String,
+      required: false,
+      default: '',
     },
     pipelineExpanded: {
       type: Object,
@@ -322,7 +326,7 @@ export default {
 <template>
   <div
     :id="computedJobId"
-    class="ci-job-component gl-pipeline-job-width gl-flex gl-min-w-30 gl-overflow-hidden"
+    class="ci-job-component gl-pipeline-job-width gl-flex gl-overflow-hidden"
     data-testid="ci-job-item"
   >
     <component
@@ -331,7 +335,7 @@ export default {
       :title="tooltipText"
       :href="detailsPath"
       :class="jobClasses"
-      class="gl-w-full !gl-no-underline"
+      class="gl-w-full gl-pr-7 !gl-no-underline"
       data-testid="ci-job-item-content"
       @click="jobItemClick"
       @mouseout="hideTooltips"
@@ -340,7 +344,7 @@ export default {
         <ci-icon :status="job.status" :use-link="false" :show-tooltip="false" />
         <div class="gl-pipeline-job-width gl-flex gl-flex-col gl-pl-3 gl-pr-3">
           <div
-            class="gl-line-clamp-2 gl-pr-6 gl-text-left gl-leading-normal gl-text-default"
+            class="gl-truncate gl-pr-6 gl-text-left gl-leading-normal gl-text-default"
             :title="job.name"
           >
             {{ job.name }}

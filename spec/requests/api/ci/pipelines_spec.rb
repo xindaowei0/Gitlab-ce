@@ -19,8 +19,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
       sha: project.commit.id,
       ref: project.default_branch,
       user: user,
-      name: 'Build pipeline',
-      created_at: 1.day.ago
+      name: 'Build pipeline'
     )
   end
 
@@ -697,8 +696,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
           end
         end
 
-        it 'avoids N+1 queries', :use_sql_query_cache, :request_store,
-          quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/562015' do
+        it 'avoids N+1 queries', :use_sql_query_cache, :request_store do
           control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
             get api("/projects/#{project.id}/pipelines/#{pipeline.id}/bridges", api_user), params: query
           end
@@ -960,43 +958,6 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
         expect(json_response).not_to be_an Array
       end
     end
-
-    context 'with composite identity' do
-      let(:service_account) do
-        create(:user, :service_account, composite_identity_enforced: true, organization: organization)
-      end
-
-      let(:organization) { create(:organization) }
-      let(:oauth_app)    { create(:doorkeeper_application) }
-      let(:scopes)       { ::Gitlab::Auth::AI_WORKFLOW_SCOPES + ['api'] + ["user:#{user.id}"] }
-
-      let(:token) do
-        create(
-          :oauth_access_token,
-          organization: organization,
-          application: oauth_app,
-          resource_owner: service_account,
-          expires_in: 1.hour,
-          scopes: scopes
-        )
-      end
-
-      before do
-        stub_ci_pipeline_to_return_yaml_file
-        project.add_developer(service_account)
-        project.update!(allow_composite_identities_to_run_pipelines: true)
-      end
-
-      it 'attributes the pipeline owner to the service account' do
-        post api("/projects/#{project.id}/pipeline", user, oauth_access_token: token),
-          params: { ref: project.default_branch }
-
-        expect(response).to have_gitlab_http_status(:created)
-
-        pipeline = Ci::Pipeline.find(json_response['id'])
-        expect(pipeline.user_id).to eq(service_account.id)
-      end
-    end
   end
 
   describe 'GET /projects/:id/pipelines/:pipeline_id' do
@@ -1024,37 +985,12 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
         expect(response).to match_response_schema('public_api/v4/pipeline/detail')
       end
 
-      it 'has all the required keys in the response' do
-        get api("/projects/#{project.id}/pipelines/#{pipeline.id}", user)
-
-        expect(json_response.keys).to contain_exactly(*%w[
-          id iid project_id sha ref status web_url created_at updated_at source name before_sha tag yaml_errors user
-          started_at finished_at committed_at duration queued_duration coverage detailed_status archived
-        ])
-      end
-
       it 'returns project pipeline', :aggregate_failures do
         get api("/projects/#{project.id}/pipelines/#{pipeline.id}", user)
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response['sha']).to match(/\A\h{40}\z/)
         expect(json_response['name']).to eq('Build pipeline')
-        expect(json_response['archived']).to be false
-      end
-
-      context 'with archived pipeline' do
-        before do
-          stub_application_setting(archive_builds_in_seconds: 3600)
-        end
-
-        it 'returns project archived pipeline', :aggregate_failures do
-          get api("/projects/#{project.id}/pipelines/#{pipeline.id}", user)
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['sha']).to match(/\A\h{40}\z/)
-          expect(json_response['name']).to eq('Build pipeline')
-          expect(json_response['archived']).to be true
-        end
       end
 
       context 'with oauth token that has ai_workflows scope' do
