@@ -771,4 +771,20 @@ RSpec.describe Packages::PackageFile, feature_category: :package_registry do
       expect(pipeline.project.namespace.association(:route)).to be_loaded
     end
   end
+
+  describe '.preload_project_namespace' do
+    let_it_be(:project) { create(:project) }
+    let_it_be(:package) { create(:generic_package, project: project) }
+    let_it_be(:package_file) { create(:package_file, package: package) }
+
+    subject(:execute) { described_class.preload_project_namespace.id_in(package_file.id) }
+
+    it 'preloads package with project and namespace' do
+      record = execute.first
+
+      expect(record.association(:package)).to be_loaded
+      expect(record.package.association(:project)).to be_loaded
+      expect(record.package.project.association(:namespace)).to be_loaded
+    end
+  end
 end
