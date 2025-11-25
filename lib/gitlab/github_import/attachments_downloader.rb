@@ -14,6 +14,8 @@ module Gitlab
       TMP_DIR = File.join(Dir.tmpdir, 'github_attachments').freeze
       SUPPORTED_VIDEO_MEDIA_TYPES = %w[mov mp4 webm].freeze
 
+      RATE_LIMIT_HTTP_STATUSES = [429, 403].freeze
+
       attr_reader :file_url, :filename, :file_size_limit, :options, :web_endpoint
 
       def initialize(
@@ -70,6 +72,8 @@ module Gitlab
         options[:follow_redirects] = false
         response = ::Import::Clients::HTTP.get(file_url, options)
 
+        raise_rate_limit_error(response) if rate_limited?(response)
+
         if response.redirection?
           response.headers[:location]
         else
@@ -87,16 +91,26 @@ module Gitlab
         Gitlab::HTTP.perform_request(Net::HTTP::Get, url, stream_body: true) do |chunk|
           next if [301, 302, 303, 307, 308].include?(chunk.code)
 
+          raise_rate_limit_error(chunk) if RATE_LIMIT_HTTP_STATUSES.include?(chunk.code)
+
           raise DownloadError, "Error downloading file from #{url}. Error code: #{chunk.code}" if chunk.code != 200
 
           file.write(chunk)
           validate_size!(file.size)
-        rescue Gitlab::GithubImport::AttachmentsDownloader::DownloadError
+        rescue AttachmentsDownloader::DownloadError, Gitlab::GithubImport::RateLimitError
           delete
           raise
         end
 
         file
+      end
+
+      def rate_limited?(response)
+        RATE_LIMIT_HTTP_STATUSES.include?(response.code)
+      end
+
+      def raise_rate_limit_error(response)
+        raise RateLimitError, "Rate limit exceeded. Response code: #{response.code}"
       end
 
       def filepath

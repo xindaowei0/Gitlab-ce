@@ -106,11 +106,26 @@ RSpec.describe Gitlab::GithubImport::AttachmentsDownloader, feature_category: :i
       end
     end
 
+    context 'when rate limited during download' do
+      where(:status_code) { [429, 403] }
+
+      with_them do
+        let(:chunk_double) { instance_double(HTTParty::ResponseFragment, code: status_code) }
+
+        it 'raises RateLimitError' do
+          allow(Gitlab::HTTP).to receive(:perform_request)
+            .with(Net::HTTP::Get, file_url, stream_body: true).and_yield(chunk_double)
+
+          expect { downloader.perform }.to raise_error(Gitlab::GithubImport::RateLimitError)
+        end
+      end
+    end
+
     context 'when attachment is behind a github asset endpoint' do
       let(:file_url) { "https://github.com/test/project/assets/142635249/4b9f9c90-f060-4845-97cf-b24c558bcb11" }
       let(:redirect_url) { "https://github-production-user-asset-6210df.s3.amazonaws.com/142635249/740edb05293e.jpg" }
       let(:sample_response) do
-        instance_double(HTTParty::Response, redirection?: true, headers: { location: redirect_url })
+        instance_double(HTTParty::Response, code: 200, redirection?: true, headers: { location: redirect_url })
       end
 
       it 'gets redirection url' do
@@ -127,6 +142,9 @@ RSpec.describe Gitlab::GithubImport::AttachmentsDownloader, feature_category: :i
 
       context 'when filename includes login redirect' do
         let(:redirect_url) { 'https://example.com/some-text/login?return_to=gpre366' }
+        let(:sample_response) do
+          instance_double(HTTParty::Response, code: 200, redirection?: true, headers: { location: redirect_url })
+        end
 
         it 'returns the original file_url' do
           expect(::Import::Clients::HTTP).to receive(:get).with(file_url, { follow_redirects: false })
@@ -141,7 +159,7 @@ RSpec.describe Gitlab::GithubImport::AttachmentsDownloader, feature_category: :i
         let(:file_url) { "https://github.com/user-attachments/assets/73433gh3" }
         let(:redirect_url) { "https://github-production-user-asset-6210df.s3.amazonaws.com/73433gh3.mov" }
         let(:sample_response) do
-          instance_double(HTTParty::Response, redirection?: true, headers: { location: redirect_url })
+          instance_double(HTTParty::Response, code: 200, redirection?: true, headers: { location: redirect_url })
         end
 
         it 'updates the filename and the filepath' do
@@ -174,6 +192,22 @@ RSpec.describe Gitlab::GithubImport::AttachmentsDownloader, feature_category: :i
           file = downloader.perform
 
           expect(File.exist?(file.path)).to eq(true)
+        end
+      end
+
+      context 'when rate limited during redirect check' do
+        where(:status_code) { [429, 403] }
+
+        with_them do
+          let(:sample_response) { instance_double(HTTParty::Response, code: status_code) }
+
+          it 'raises RateLimitError' do
+            expect(::Import::Clients::HTTP).to receive(:get)
+              .with(file_url, { follow_redirects: false })
+              .and_return(sample_response)
+
+            expect { downloader.perform }.to raise_error(Gitlab::GithubImport::RateLimitError)
+          end
         end
       end
     end
