@@ -25,12 +25,10 @@ module Groups
 
     urgency :low, [:rss, :calendar]
 
-    def index
-      not_found unless group&.work_items_consolidated_list_enabled?(current_user)
-    end
+    def index; end
 
     def show
-      not_found unless group.supports_group_work_items?
+      not_found unless group.supports_work_items?
 
       @work_item = ::WorkItems::WorkItemsFinder.new(current_user, group_id: group.id)
         .execute.with_work_item_type.find_by_iid(show_params[:iid])

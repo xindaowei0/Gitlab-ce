@@ -3302,4 +3302,21 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
     end
   end
+
+  describe '#allowed_work_item_type?' do
+    it 'returns boolean when work item type exists' do
+      ::WorkItems::Type.base_types.each_key do |name|
+        expect(namespace.allowed_work_item_type?(name))
+          .to be(true).or(be(false))
+      end
+    end
+
+    it 'raises an exception when work item type not exist' do
+      expect { namespace.allowed_work_item_type?(:unknown) }
+        .to raise_error(
+          ArgumentError,
+          '"unknown" is not a valid WorkItems::Type.base_types'
+        )
+    end
+  end
 end
