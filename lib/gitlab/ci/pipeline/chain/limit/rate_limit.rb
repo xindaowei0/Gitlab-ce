@@ -9,6 +9,11 @@ module Gitlab
             include Chain::Helpers
             include ::Gitlab::Utils::StrongMemoize
 
+            def initialize(pipeline, command)
+              super
+              @throttled_keys = []
+            end
+
             def perform!
               # We exclude child-pipelines from the rate limit because they represent
               # sub-pipelines, as well as execution policy pipelines
@@ -28,14 +33,29 @@ module Gitlab
 
             private
 
+            attr_accessor :throttled_keys
+
             def creating_policy_pipeline?
               command.pipeline_policy_context&.pipeline_execution_context&.creating_policy_pipeline?
             end
 
             def rate_limit_throttled?
-              ::Gitlab::ApplicationRateLimiter.throttled?(
-                :pipelines_create, scope: [project, current_user, command.sha]
-              )
+              validate_pipeline_creation_per_project_user_sha_limit
+              validate_pipeline_creation_per_user_limit
+
+              throttled_keys.any?
+            end
+
+            def validate_pipeline_creation_per_project_user_sha_limit
+              throttled = ::Gitlab::ApplicationRateLimiter.throttled?(:pipelines_create,
+                scope: [project, current_user, command.sha])
+              throttled_keys << :pipelines_create if throttled
+            end
+
+            def validate_pipeline_creation_per_user_limit
+              throttled = ::Gitlab::ApplicationRateLimiter.throttled?(:pipelines_created_per_user,
+                scope: current_user)
+              throttled_keys << :pipelines_created_per_user if throttled
             end
 
             def create_log_entry
@@ -45,7 +65,7 @@ module Gitlab
                 project_id: project.id,
                 commit_sha: command.sha,
                 subscription_plan: project.actual_plan_name,
-                message: 'Activated pipeline creation rate limit',
+                message: "Pipeline rate limit exceeded for #{throttled_keys.to_sentence}",
                 throttled: enforce_throttle?,
                 throttle_override: throttle_override?
               )
