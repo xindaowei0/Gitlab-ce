@@ -398,6 +398,7 @@ To manage who must approve any changes to custom rules, use [Code Owners](../pro
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19251) in GitLab 18.4 as a [beta](../../policy/development_stages_support.md#beta) feature with a [flag](../../administration/feature_flags/_index.md) called `ai_user_model_switching`. Disabled by default.
 - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/560319) in GitLab 18.4.
 - [Available on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/19344) in GitLab 18.6.
+- Feature flag `ai_user_model_switching` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214042) in GitLab 18.7.
 
 {{< /history >}}
 
@@ -472,6 +473,25 @@ After you create a conversation with an agent:
 - If you use the chat history to go back to the same conversation, it uses the same agent.
 - If you go back to a conversation and the associated agent is no longer available,
   you cannot continue that conversation.
+
+## Prompt caching
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/577544) in GitLab 18.7.
+
+{{< /history >}}
+
+Prompt caching is enabled by default to improve GitLab Duo Chat (Agentic) latency.
+When prompt caching is enabled, chat prompt data is temporarily stored in memory by the model
+vendor (Anthropic or VertexAI). Prompt caching significantly improves latency by avoiding the
+re-processing of cached prompt and input data.
+
+### Turn off prompt caching
+
+You can [turn off prompt caching](../project/repository/code_suggestions/_index.md#turn-off-prompt-caching)
+for top-level groups in the GitLab Duo settings.
+This also turns off prompt caching for Code Suggestions.
 
 ## GitLab Duo Chat capabilities
 
