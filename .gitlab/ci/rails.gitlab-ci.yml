@@ -1125,35 +1125,35 @@ rspec migration pg17:
   extends:
     - .rspec-base-pg17
     - .rspec-base-migration
-    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rails:rules:ee-and-foss-migration
     - .rspec-migration-parallel
 
 rspec background_migration pg17:
   extends:
     - .rspec-base-pg17
     - .rspec-base-migration
-    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rails:rules:ee-and-foss-background-migration
     - .rspec-background-migration-parallel
 
 rspec unit pg17:
   extends:
     - .rspec-base-pg17
-    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rails:rules:ee-and-foss-unit
     - .rspec-unit-parallel
 
 rspec integration pg17:
   extends:
     - .rspec-base-pg17
-    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rails:rules:ee-and-foss-integration
     - .rspec-integration-parallel
 
 rspec system pg17:
   extends:
     - .rspec-base-pg17
     - .rspec-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage", rules]
+    - .rails:rules:ee-and-foss-system
+  variables:
+    DEBUG_GITLAB_TRANSACTION_STACK: "true"
 
 # EE/FOSS: default branch nightly scheduled jobs #
 ##########################################
@@ -1248,35 +1248,32 @@ rspec-ee migration pg17:
   extends:
     - .rspec-ee-base-pg17
     - .rspec-base-migration
-    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rails:rules:ee-only-system
     - .rspec-ee-migration-parallel
 
 rspec-ee background_migration pg17:
   extends:
     - .rspec-ee-base-pg17
     - .rspec-base-migration
-    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rails:rules:ee-only-system
     - .rspec-ee-background-migration-parallel
 
 rspec-ee unit pg17:
   extends:
     - .rspec-ee-base-pg17
-    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rails:rules:ee-only-system
     - .rspec-ee-unit-parallel
 
 rspec-ee integration pg17:
   extends:
     - .rspec-ee-base-pg17
-    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rails:rules:ee-only-system
     - .rspec-ee-integration-parallel
 
 rspec-ee system pg17:
   extends:
     - .rspec-ee-base-pg17
     - .rspec-ee-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
 
 # EE: default branch nightly scheduled jobs #
 #####################################
