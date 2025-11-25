@@ -81,9 +81,12 @@ export const filterByAncestors = (links, nodeDict) =>
 
 export const parseData = (nodes, { needsKey = NEEDS_PROPERTY } = {}) => {
   const nodeDict = createNodeDict(nodes, { needsKey });
+  // Always use NEEDS_PROPERTY for ancestor traversal to avoid circular dependencies
+  const needsOnlyNodeDict =
+    needsKey === NEEDS_PROPERTY ? nodeDict : createNodeDict(nodes, { needsKey: NEEDS_PROPERTY });
   const allLinks = makeLinksFromNodes(nodes, nodeDict, { needsKey });
   const filteredLinks = allLinks.filter(deduplicate);
-  const links = filterByAncestors(filteredLinks, nodeDict);
+  const links = filterByAncestors(filteredLinks, needsOnlyNodeDict);
 
   return { nodes, links };
 };
