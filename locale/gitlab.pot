@@ -3885,6 +3885,9 @@ msgstr ""
 msgid "AccessTokens|Expiring"
 msgstr ""
 
+msgid "AccessTokens|Expiring soon"
+msgstr ""
+
 msgid "AccessTokens|Failed to fetch statistics."
 msgstr ""
 
@@ -4110,6 +4113,9 @@ msgid "AccessTokens|Use DPoP to protect your REST or GraphQL API access when usi
 msgstr ""
 
 msgid "AccessTokens|Use Demonstrating Proof of Possession (DPoP)"
+msgstr ""
+
+msgid "AccessTokens|View details"
 msgstr ""
 
 msgid "AccessTokens|View token usage information"
@@ -18796,9 +18802,6 @@ msgstr ""
 msgid "Connect repositories from GitHub"
 msgstr ""
 
-msgid "Connect to Advanced Search cluster"
-msgstr ""
-
 msgid "Connect with your team and collaborate on a project."
 msgstr ""
 
@@ -25171,6 +25174,9 @@ msgstr ""
 msgid "DuoAgentPlatform|Error occurred when starting the flow."
 msgstr ""
 
+msgid "DuoAgentPlatform|Executor ID"
+msgstr ""
+
 msgid "DuoAgentPlatform|Flow"
 msgstr ""
 
@@ -25184,9 +25190,6 @@ msgid "DuoAgentPlatform|GitLab Duo Core Off"
 msgstr ""
 
 msgid "DuoAgentPlatform|GitLab Duo Core On"
-msgstr ""
-
-msgid "DuoAgentPlatform|Job ID"
 msgstr ""
 
 msgid "DuoAgentPlatform|Remote GitLab Duo Flows"
@@ -62974,9 +62977,6 @@ msgstr ""
 msgid "Self hosted AI Gateway URL is set to %{url}. It can be changed in the Gitlab Duo configuration."
 msgstr ""
 
-msgid "Semantic search"
-msgstr ""
-
 msgid "Send"
 msgstr ""
 
@@ -65969,9 +65969,6 @@ msgid "Successfully blocked"
 msgstr ""
 
 msgid "Successfully confirmed"
-msgstr ""
-
-msgid "Successfully created connection for semantic search."
 msgstr ""
 
 msgid "Successfully deactivated"
@@ -72066,9 +72063,6 @@ msgid "Use %{webhooks_link_start}webhooks%{webhooks_link_end} to send notificati
 msgstr ""
 
 msgid "Use .gitlab-ci.yml"
-msgstr ""
-
-msgid "Use Advanced Search cluster for semantic search."
 msgstr ""
 
 msgid "Use Amazon Q to streamline development workflow and project upgrades"
