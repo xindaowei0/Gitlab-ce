@@ -1,0 +1,12 @@
+---
+allow_list:
+  - correlation_id
+  - gl_user_id
+  - gl_user_name
+ignore:
+  - time
+  - severity
+  - message
+todo:
+  - runtime
+  - duration_s
