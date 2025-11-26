@@ -164,23 +164,27 @@ export default {
     :target="target"
     boundary="viewport"
     :placement="placement"
+    :css-classes="['gl-min-w-34']"
     show
   >
-    <div class="gl-flex gl-flex-wrap gl-items-center gl-gap-2">
+    <div class="gl-flex gl-items-center gl-gap-2">
       <gl-badge v-if="!loading && showDetails" :variant="status.variant">{{
         status.text
       }}</gl-badge>
       <span class="gl-flex gl-text-subtle" data-testid="milestone-label">
         <gl-icon name="milestone" class="gl-mr-1" variant="subtle" /> {{ __('Milestone') }}
       </span>
-      <span v-if="showTimeframe" class="gl-text-subtle" data-testid="milestone-timeframe"
+      <span
+        v-if="showTimeframe"
+        class="gl-whitespace-nowrap gl-text-subtle"
+        data-testid="milestone-timeframe"
         >&middot; {{ milestoneTimeframe }}</span
       >
     </div>
     <gl-skeleton-loader v-if="loading" :height="15">
       <rect width="250" height="15" rx="4" />
     </gl-skeleton-loader>
-    <h5 class="gl-my-3">{{ title }}</h5>
+    <h5 class="gl-my-3 gl-max-w-30">{{ title }}</h5>
     <div
       v-if="!loading && showProgress"
       class="gl-mt-2 gl-flex gl-items-center gl-gap-2"
