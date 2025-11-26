@@ -68,6 +68,7 @@ describe('HomepageApp', () => {
     wrapper = shallowMountExtended(HomepageApp, {
       provide: {
         duoCodeReviewBotUsername: MOCK_DUO_CODE_REVIEW_BOT_USERNAME,
+        workItemPlanningViewEnabled: false,
       },
       propsData: {
         reviewRequestedPath: MOCK_MERGE_REQUESTS_REVIEW_REQUESTED_PATH,
@@ -95,6 +96,7 @@ describe('HomepageApp', () => {
       workItemsDataWithItems,
     ),
     assignedWorkItemsCount = 5,
+    workItemPlanningViewEnabled = false,
   } = {}) {
     userCounts.assigned_issues = assignedWorkItemsCount;
 
@@ -106,6 +108,7 @@ describe('HomepageApp', () => {
       apolloProvider: mockApollo,
       provide: {
         duoCodeReviewBotUsername: MOCK_DUO_CODE_REVIEW_BOT_USERNAME,
+        workItemPlanningViewEnabled,
       },
       propsData: {
         reviewRequestedPath: MOCK_MERGE_REQUESTS_REVIEW_REQUESTED_PATH,
@@ -223,6 +226,32 @@ describe('HomepageApp', () => {
           userItems: null,
         }),
       );
+    });
+
+    describe('when workItemPlanningViewEnabled is true', () => {
+      beforeEach(() => {
+        createApolloWrapper({ workItemPlanningViewEnabled: true });
+      });
+
+      it('passes "Work items" as cardText to assigned work items widget', async () => {
+        await waitForPromises();
+
+        expect(findAssignedWorkItemsWidget().props()).toEqual(
+          expect.objectContaining({
+            cardText: 'Work items',
+          }),
+        );
+      });
+
+      it('passes "Work items" as cardText to authored work items widget', async () => {
+        await waitForPromises();
+
+        expect(findAuthoredWorkItemsWidget().props()).toEqual(
+          expect.objectContaining({
+            cardText: 'Work items',
+          }),
+        );
+      });
     });
 
     describe('query errors', () => {

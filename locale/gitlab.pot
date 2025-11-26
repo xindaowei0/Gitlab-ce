@@ -9729,6 +9729,9 @@ msgstr ""
 msgid "Assigned weight does not match total of its child items."
 msgstr ""
 
+msgid "Assigned work items"
+msgstr ""
+
 msgid "Assignee"
 msgid_plural "%d Assignees"
 msgstr[0] ""
@@ -34093,6 +34096,9 @@ msgid "HomePageWorkItemsWidget|Issues"
 msgstr ""
 
 msgid "HomePageWorkItemsWidget|The number of issues is not available. Please refresh the page to try again, or visit the issue list."
+msgstr ""
+
+msgid "HomePageWorkItemsWidget|Work items"
 msgstr ""
 
 msgid "Homepage"

@@ -242,7 +242,8 @@ RSpec.describe RootController, feature_category: :shared do
               merge_requests_review_requested_title: "Review requested",
               merge_requests_your_merge_requests_title: "Your merge requests",
               last_push_event: nil,
-              show_feedback_widget: "true"
+              show_feedback_widget: "true",
+              work_item_planning_view_enabled: "false"
             })
           end
         end
