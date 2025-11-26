@@ -128,8 +128,7 @@ If you use the same service account across multiple projects, that gives the ext
 To set up the service account, take the following actions. If you do not have sufficient
 permissions, ask your instance administrator or top-level group Owner for help.
 
-1. For the top-level group, [create a service account](../../../user/profile/service_accounts.md#create-a-service-account).
-   Service accounts created for the instance are not supported.
+1. [Create a service account](../../../user/profile/service_accounts.md#create-a-service-account).
 1. [Create a personal access token for the service account](../../../user/profile/service_accounts.md#create-a-personal-access-token-for-a-service-account) with the following [scopes](../../../user/profile/personal_access_tokens.md#personal-access-token-scopes):
    - `write_repository`
    - `api`
@@ -272,15 +271,23 @@ Prerequisites:
 
 - You must have at least the Developer role for the project.
 - If you created an external agent from the AI Catalog, the agent must be enabled in your project.
-- To allow the agent to push to workload branches (`workloads/*`), you might have to create [branch rules](../../project/repository/branches/branch_rules.md).
 
 1. In your project, open an issue, merge request, or epic.
-1. Mention, assign, or request a review from the flow service account user.
+1. Add a comment on the task you want the external agent to complete, mentioning the service account user.
    For example:
 
    ```markdown
    @service-account-username can you help analyze this code change?
    ```
 
+1. Under your comment, the external agent replies **Processing the request and starting the agent...**.
+1. While the external agent is working, the comment **Agent has started. You can view the progress here**
+   is displayed. You can select **here** to see the pipeline in progress.
 1. After the external agent has completed the task, you see a confirmation, and either a
    ready-to-merge change or an inline comment.
+
+{{< alert type="note" >}}
+
+To allow the agent to push to `workloads/*`, you might have to create [branch rules](../../project/repository/branches/branch_rules.md).
+
+{{< /alert >}}

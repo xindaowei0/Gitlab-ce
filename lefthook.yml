@@ -11,7 +11,7 @@ pre-push:
       tags: frontend style
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
       glob: '*.{js,vue}'
-      run: REVEAL_ESLINT_TODO=0 yarn run lint:eslint --no-warn-ignored {files}
+      run: yarn run lint:eslint --no-warn-ignored {files}
     circular-dependencies:
       tags: frontend
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
@@ -206,11 +206,6 @@ pre-commit:
       files: git diff --name-only --diff-filter=d --staged
       glob: '{app,lib,ee,spec,doc,scripts}/*.md'
       run: scripts/lint/check_mermaid.mjs {files}
-    loose-foreign-keys-ordering:
-      tags: database
-      files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD) --cached
-      glob: 'config/gitlab_loose_foreign_keys.yml'
-      run: scripts/validate_loose_foreign_keys_ordering
     vale: # Requires Vale: https://docs.gitlab.com/development/documentation/testing/vale/
       tags: documentation style
       files: git diff --name-only --diff-filter=d --staged
@@ -237,7 +232,7 @@ auto-fix:
       tags: frontend style
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD) --cached
       glob: '*.{js,vue}'
-      run: 'REVEAL_ESLINT_TODO=0 yarn run lint:eslint:fix {files} && yarn run prettier --write --list-different {files}'
+      run: 'yarn run lint:eslint:fix {files} && yarn run prettier --write --list-different {files}'
     jsonlint:
       tags: style
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD) --cached

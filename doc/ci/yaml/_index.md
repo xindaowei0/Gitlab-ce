@@ -2911,11 +2911,12 @@ deploy:
 
 This configuration:
 
-- Sets up the `deploy` job to deploy to the `production` environment.
-- Associates the [agent](../../user/clusters/agent/_index.md) named `agent-name` with the environment.
+- Sets up the `deploy` job to deploy to the `production`
+environment
+- Associates the [agent](../../user/clusters/agent/_index.md) named `agent-name` with the environment
 - Configures the [dashboard for Kubernetes](../environments/kubernetes_dashboard.md) for an environment with
-  the namespace `my-namespace` and the `flux_resource_path` set to
-  `helm.toolkit.fluxcd.io/v2/namespaces/flux-system/helmreleases/helm-release-resource`.
+the namespace `my-namespace` and the `flux_resource_path` set to
+`helm.toolkit.fluxcd.io/v2/namespaces/flux-system/helmreleases/helm-release-resource`.
 
 **Additional details**:
 
@@ -6371,7 +6372,7 @@ trigger-multi-project-pipeline:
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519963) in GitLab 17.11.
 
-{{< /history >}}
+{{</history >}}
 
 Use `trigger:inputs` to set the [inputs](../inputs/_index.md) for a multi-project pipeline
 when the downstream pipeline configuration uses [`spec:inputs`](#specinputs).
@@ -6443,7 +6444,7 @@ Use:
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519963) in GitLab 17.11.
 
-{{< /history >}}
+{{</history >}}
 
 Use `trigger:include:inputs` to set the [inputs](../inputs/_index.md) for a child pipeline
 when the downstream pipeline configuration uses [`spec:inputs`](#specinputs).

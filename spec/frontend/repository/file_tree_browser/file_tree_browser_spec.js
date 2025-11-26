@@ -1,4 +1,4 @@
-import Vue from 'vue';
+import Vue, { nextTick } from 'vue';
 import { createTestingPinia } from '@pinia/testing';
 import { PiniaVuePlugin } from 'pinia';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -23,7 +23,7 @@ describe('FileTreeBrowser', () => {
   const findFileBrowserHeight = () => wrapper.findComponent(FileBrowserHeight);
   const findPanelResizer = () => wrapper.findComponent(PanelResizer);
   const findOverlay = () => wrapper.findByTestId('overlay');
-  const findFeedbackButton = () => wrapper.findByText('Provide feedback');
+  const findCloseButton = () => wrapper.findByTestId('close-file-tree-browser');
 
   afterEach(() => {
     localStorage.clear();
@@ -42,6 +42,9 @@ describe('FileTreeBrowser', () => {
         },
       },
       pinia,
+      stubs: {
+        GlButton: false,
+      },
     });
   };
 
@@ -134,15 +137,27 @@ describe('FileTreeBrowser', () => {
       });
     });
 
-    it('renders a provide feedback button', () => {
-      const feedbackButton = findFeedbackButton();
+    describe('Close button behavior', () => {
+      it('clicking close button toggles visibility state', async () => {
+        const closeButton = findCloseButton();
+        expect(closeButton.exists()).toBe(true);
 
-      expect(feedbackButton.attributes('target')).toBe('_blank');
-      expect(feedbackButton.attributes('icon')).toBe('comment-dots');
-      expect(feedbackButton.attributes('rel')).toBe('noopener noreferrer');
-      expect(feedbackButton.attributes('href')).toBe(
-        'https://gitlab.com/gitlab-org/gitlab/-/issues/581271',
-      );
+        await closeButton.vm.$emit('click');
+        await nextTick();
+
+        expect(fileTreeBrowserStore.handleFileTreeBrowserToggleClick).toHaveBeenCalledTimes(1);
+      });
+
+      it('close button works in peek mode', async () => {
+        fileTreeBrowserStore.setFileTreeBrowserIsPeekOn(true);
+        await nextTick();
+
+        const closeButton = findCloseButton();
+        await closeButton.vm.$emit('click');
+        await nextTick();
+
+        expect(fileTreeBrowserStore.handleFileTreeBrowserToggleClick).toHaveBeenCalled();
+      });
     });
   });
 });
