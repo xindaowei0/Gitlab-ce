@@ -31425,25 +31425,10 @@ paths:
         required: false
       - in: formData
         name: namespace
-        description: "(deprecated) The ID or path of the namespace to import the project
-          to. Defaults to the current user's namespace."
+        description: The ID or name of the namespace that the project will be imported
+          into. Defaults to the current user's namespace.
         type: string
         required: false
-      - in: formData
-        name: namespace_id
-        description: The ID of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: integer
-        format: int32
-        required: false
-        example: 1
-      - in: formData
-        name: namespace_path
-        description: The path of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: string
-        required: false
-        example: new_path/gitlab
       - in: formData
         name: overwrite
         description: If there is a project in the same namespace and with the same
@@ -32142,25 +32127,10 @@ paths:
         required: false
       - in: formData
         name: namespace
-        description: "(deprecated) The ID or path of the namespace to import the project
-          to. Defaults to the current user's namespace."
+        description: The ID or name of the namespace that the project will be imported
+          into. Defaults to the current user's namespace.
         type: string
         required: false
-      - in: formData
-        name: namespace_id
-        description: The ID of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: integer
-        format: int32
-        required: false
-        example: 1
-      - in: formData
-        name: namespace_path
-        description: The path of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: string
-        required: false
-        example: new_path/gitlab
       - in: formData
         name: overwrite
         description: If there is a project in the same namespace and with the same
@@ -32938,25 +32908,10 @@ paths:
         required: false
       - in: formData
         name: namespace
-        description: "(deprecated) The ID or path of the namespace to import the project
-          to. Defaults to the current user's namespace."
+        description: The ID or name of the namespace that the project will be imported
+          into. Defaults to the current user's namespace.
         type: string
         required: false
-      - in: formData
-        name: namespace_id
-        description: The ID of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: integer
-        format: int32
-        required: false
-        example: 1
-      - in: formData
-        name: namespace_path
-        description: The path of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: string
-        required: false
-        example: new_path/gitlab
       - in: formData
         name: overwrite
         description: If there is a project in the same namespace and with the same
@@ -48140,21 +48095,6 @@ definitions:
           foundational_agents_default_enabled:
             type: boolean
             description: Whether new foundational agents are enabled by default
-          minimum_access_level_execute:
-            type: integer
-            format: int32
-            description: The minimum access level required to execute Duo Agent Platform.
-              This field is behind a feature flag.
-          minimum_access_level_manage:
-            type: integer
-            format: int32
-            description: The minimum access level required to manage Duo Agent Platform.
-              This field is behind a feature flag.
-          minimum_access_level_enable_on_projects:
-            type: integer
-            format: int32
-            description: The minimum access level required to enable Duo Agent Platform.
-              This field is behind a feature flag.
     required:
     - name
     - path
@@ -48364,21 +48304,6 @@ definitions:
           foundational_agents_default_enabled:
             type: boolean
             description: Whether new foundational agents are enabled by default
-          minimum_access_level_execute:
-            type: integer
-            format: int32
-            description: The minimum access level required to execute Duo Agent Platform.
-              This field is behind a feature flag.
-          minimum_access_level_manage:
-            type: integer
-            format: int32
-            description: The minimum access level required to manage Duo Agent Platform.
-              This field is behind a feature flag.
-          minimum_access_level_enable_on_projects:
-            type: integer
-            format: int32
-            description: The minimum access level required to enable Duo Agent Platform.
-              This field is behind a feature flag.
       prevent_sharing_groups_outside_hierarchy:
         type: boolean
         description: Prevent sharing groups within this namespace with any groups
@@ -52766,8 +52691,6 @@ definitions:
       admin_web_hook:
         type: boolean
       read_compliance_dashboard:
-        type: boolean
-      read_security_scan_profiles:
         type: boolean
       read_admin_cicd:
         type: boolean

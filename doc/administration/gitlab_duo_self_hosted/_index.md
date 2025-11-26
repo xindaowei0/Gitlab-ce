@@ -36,7 +36,7 @@ With GitLab Duo Self-Hosted, you can:
 - Isolate the GitLab instance, AI gateway, and models in your own environment.
 - Eliminate reliance on the shared GitLab AI gateway.
 - Manage the lifecycle of requests to LLM backends for GitLab Duo features,
-  and avoid external dependencies so that requests stay in your enterprise network.
+and avoid external dependencies so that requests stay in your enterprise network.
 
 For a click-through demo, see [GitLab Duo Self-Hosted product tour](https://gitlab.navattic.com/gitlab-duo-self-hosted).
 <!-- Demo published on 2025-02-13 -->
@@ -161,7 +161,6 @@ For more information, see:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/17192) in GitLab 18.3 as a [beta](../../policy/development_stages_support.md#beta) with a [feature flag](../feature_flags/_index.md) named `ai_self_hosted_vendored_features`. Disabled by default.
-- [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214030) in GitLab 18.7
 
 {{< /history >}}
 

@@ -6,104 +6,82 @@ module Gitlab
       class QueryPlan
         include ActiveModel::Validations
 
-        class Dimension
-          attr_reader :definition, :configuration
+        attr_reader :filters, :dimensions, :metrics, :order
 
-          def initialize(definition, configuration)
-            @definition = definition
-            @configuration = configuration
-          end
+        class << self
+          def build(request, engine)
+            plan = new
 
-          def instance_key
-            definition.instance_key(configuration).to_s
-          end
-        end
+            filter_definitions = engine.filters.index_by(&:identifier)
+            request.filters.each do |configuration|
+              filter_definition = filter_definitions[configuration[:identifier]]
 
-        class Metric
-          attr_reader :definition, :configuration
+              if filter_definition.nil?
+                add_error_for(plan, :filters, configuration[:identifier])
+                break
+              end
 
-          def initialize(definition, configuration)
-            @definition = definition
-            @configuration = configuration
-          end
-
-          def instance_key
-            definition.instance_key(configuration).to_s
-          end
-        end
-
-        class Order
-          attr_reader :plan_part, :configuration
-
-          def initialize(plan_part, configuration)
-            @plan_part = plan_part
-            @configuration = configuration
-          end
-
-          delegate :instance_key, to: :plan_part
-
-          def direction
-            configuration[:direction]
-          end
-        end
-
-        attr_reader :dimensions, :metrics, :order
-
-        def self.build(request, engine)
-          dimension_definitions = engine.dimensions.index_by(&:identifier)
-          metric_definitions = engine.metrics.index_by(&:identifier)
-
-          plan = new
-          request.dimensions.each do |dimension|
-            dimension_column_configuration = dimension_definitions[dimension[:identifier]]
-            if dimension_column_configuration.nil?
-              add_error_for(plan, :dimensions, dimension[:identifier])
-              break
+              plan.add_filter(filter_definition, configuration)
             end
 
-            plan.add_dimension(dimension_column_configuration, dimension)
-          end
+            dimension_definitions = engine.dimensions.index_by(&:identifier)
+            request.dimensions.each do |configuration|
+              dimension_definition = dimension_definitions[configuration[:identifier]]
+              if dimension_definition.nil?
+                add_error_for(plan, :dimensions, configuration[:identifier])
+                break
+              end
 
-          request.metrics.each do |metric|
-            metric_column_configuration = metric_definitions[metric[:identifier]]
-            if metric_column_configuration.nil?
-              add_error_for(plan, :metrics, metric[:identifier])
-              break
+              plan.add_dimension(dimension_definition, configuration)
             end
 
-            plan.add_metric(metric_column_configuration, metric)
-          end
+            metric_definitions = engine.metrics.index_by(&:identifier)
+            request.metrics.each do |configuration|
+              metric_definition = metric_definitions[configuration[:identifier]]
+              if metric_definition.nil?
+                add_error_for(plan, :metrics, configuration[:identifier])
+                break
+              end
 
-          request.order.each do |configuration|
-            plan_part = plan.parts.detect do |plan_part|
-              configuration.except(:direction) == plan_part.configuration
+              plan.add_metric(metric_definition, configuration)
             end
 
-            unless plan_part
-              add_error_for(plan, :order, configuration[:identifier])
-              break
+            request.order.each do |configuration|
+              plan_part = plan.orderable_parts.detect do |plan_part|
+                configuration.except(:direction) == plan_part.configuration
+              end
+
+              unless plan_part
+                add_error_for(plan, :order, configuration[:identifier])
+                break
+              end
+
+              plan.add_order(plan_part, configuration)
             end
 
-            plan.add_order(plan_part, configuration)
+            plan
           end
 
-          plan
-        end
-
-        def self.add_error_for(plan, object, identifier)
-          plan.errors.add(object,
-            format(s_("AggregationEngine|the specified identifier is not available: '%{identifier}'"),
-              identifier: identifier))
+          def add_error_for(plan, object, identifier)
+            plan.errors.add(object,
+              format(s_("AggregationEngine|the specified identifier is not available: '%{identifier}'"),
+                identifier: identifier))
+          end
         end
 
         def initialize
+          @filters = []
           @dimensions = []
           @metrics = []
           @order = []
         end
 
-        def parts
+        def orderable_parts
           dimensions + metrics
+        end
+
+        def parts
+          filters + dimensions + metrics + order
         end
 
         def add_dimension(definition, configuration)
@@ -116,6 +94,10 @@ module Gitlab
 
         def add_order(plan_part, configuration)
           @order << Order.new(plan_part, configuration)
+        end
+
+        def add_filter(definition, configuration)
+          @filters << Filter.new(definition, configuration)
         end
       end
     end

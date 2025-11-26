@@ -5,7 +5,7 @@ module Gitlab
     module Aggregation
       module ActiveRecord
         class Mean < Column
-          def initialize(name, type = :float, expression: nil, formatter: nil, description: nil)
+          def initialize(name, type = :float, *args, **kwargs)
             super
           end
 

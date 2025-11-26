@@ -9,11 +9,9 @@ module Gitlab
 
           DEFAULT_GRANULARITY = :month
 
-          def initialize(
-            name, type, granularities: [DEFAULT_GRANULARITY], expression: nil, formatter: nil, scope_proc: nil,
-            description: nil)
+          def initialize(*args, granularities: [DEFAULT_GRANULARITY], **kwargs)
+            super
             @granularities = granularities.to_set.freeze
-            super(name, type, expression:, formatter:, scope_proc:, description:)
           end
 
           def identifier
@@ -28,14 +26,20 @@ module Gitlab
             )
           end
 
+          def validate_part(part)
+            return if granularities.include?(part.configuration[:granularity])
+
+            part.errors.add(:granularity,
+              format(s_("AggregationEngine|Unknown granularity \"%{granularity}\""),
+                granularity: part.configuration[:granularity]))
+          end
+
           def instance_key(context)
             "#{context[:identifier]}_#{context[:granularity]}"
           end
 
           def to_arel(context)
             granularity = context.dig(name, :granularity)
-            # TODO: Use ActiveModel validation here
-            raise "Unknown granularity: #{granularity}" unless granularities.include?(granularity)
 
             quoted_string = context[:scope].model.connection.quote(granularity)
 

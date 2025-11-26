@@ -29,8 +29,8 @@ Scan result policies feature was renamed to merge request approval policies in G
 You can use merge request approval policies for multiple purposes, including:
 
 - Detect results from security and license scanners to enforce approval rules. For example, one type of merge request
-  policy is a security approval policy that allows approval to be required based on the
-  findings of one or more security scan jobs. Merge request approval policies are evaluated after a CI scanning job is fully executed and both vulnerability and license type policies are evaluated based on the job artifact reports that are published in the completed pipeline.
+policy is a security approval policy that allows approval to be required based on the
+findings of one or more security scan jobs. Merge request approval policies are evaluated after a CI scanning job is fully executed and both vulnerability and license type policies are evaluated based on the job artifact reports that are published in the completed pipeline.
 - Enforce approval rules on all merge requests that meet certain conditions. For example, enforce that MRs are reviewed by multiple users with Developer and Maintainer roles for all MRs that target default branches.
 - Enforce settings for security and compliance on a project. For example, prevent users who have authored or committed changes to an MR from approving the MR. Or prevent users from pushing or force pushing to the default branch to ensure all changes go through an MR.
 
@@ -729,7 +729,7 @@ The `bypass_settings` field allows you to specify exceptions to the policy for c
 
 {{< /history >}}
 
-With branch-based exceptions, you can configure merge request approval policies to automatically waive approval requirements for specific source and target branch combinations. This enables you to preserve security governance and maintain strict approval rules for certain types of merges, such as feature-to-main, while allowing more flexibility for others, such as release-to-main. Bypass events are logged as audit events in a security policy project.
+With branch-based exceptions, you can configure merge request approval policies to automatically waive approval requirements for specific source and target branch combinations. This enables you to preserve security governance and maintain strict approval rules for certain types of merges, such as feature-to-main, while allowing more flexibility for others, such as release-to-main.
 
 | Field   | Type   | Required | Possible values | Description |
 |---------|--------|----------|-----------------|-------------|
@@ -745,7 +745,7 @@ With branch-based exceptions, you can configure merge request approval policies 
 
 {{< /history >}}
 
-With access token and service account exceptions, you can designate specific service accounts and access tokens that can bypass branch protections enforced by merge request approval policies when necessary. This approach enables automations that you trust to operate without manual approval while maintaining restrictions for human users. For example, trusted automations might include CI/CD pipelines, repository mirroring, and automated updates. Bypass events are logged as audit events in a security policy project.
+With access token and service account exceptions, you can designate specific service accounts and access tokens that can bypass branch protections enforced by merge request approval policies when necessary. This approach enables automations that you trust to operate without manual approval while maintaining restrictions for human users. For example, trusted automations might include CI/CD pipelines, repository mirroring, and automated updates. Bypass events are fully audited to allow you to support your compliance and emergency access needs.
 
 | Field | Type    | Required | Description                                    |
 |-------|---------|----------|------------------------------------------------|
@@ -760,7 +760,7 @@ With access token and service account exceptions, you can designate specific ser
 
 {{< /history >}}
 
-You can prepare for urgent situations by designating specific users, groups, roles, or custom roles that can bypass merge request approval policies. This capability provides flexibility for emergency responses and maintaining governance controls. To allow a user, group, role, or custom role the ability to bypass security policies, you grant them an exception. Bypass events are logged as audit events in a security policy project.
+You can prepare for urgent situations by designating specific users, groups, roles, or custom roles that can bypass merge request approval policies. This capability provides flexibility for emergency responses, while providing comprehensive audit trails and maintaining governance controls. To allow a user, group, role, or custom role the ability to bypass security policies, you grant them an exception.
 
 Users who have these exceptions can bypass at two levels:
 

@@ -27,12 +27,11 @@ describe('NoteableDiscussion', () => {
   let axiosMock;
   let defaultProps;
 
-  const createDiscussion = (discussionProps, noteProps) => ({
+  const createDiscussion = () => ({
     id: 'discussion-1',
     reply_id: 'reply-1',
     internal: false,
-    notes: [{ id: 'note-1', internal: false, ...noteProps }],
-    ...discussionProps,
+    notes: [{ id: 'note-1', internal: false }],
   });
 
   const defaultProvide = {
@@ -95,41 +94,53 @@ describe('NoteableDiscussion', () => {
     createComponent();
     await wrapper.findComponent(DiscussionReplyPlaceholder).vm.$emit('focus');
     await nextTick();
-    expect(wrapper.emitted('startReplying')).toStrictEqual([[]]);
-  });
-
-  it('shows note form when reply mode is on', () => {
-    createComponent({ props: { discussion: createDiscussion({ isReplying: true }) } });
     expect(wrapper.findComponent(NoteForm).exists()).toBe(true);
     expect(wrapper.findComponent(DiscussionReplyPlaceholder).exists()).toBe(false);
+    expect(wrapper.emitted('showReplyForm')).toStrictEqual([[]]);
   });
 
-  it('stops replying', async () => {
-    createComponent({ props: { discussion: createDiscussion({ isReplying: true }) } });
+  it('shows note form when startReplying is emitted', async () => {
+    createComponent();
+    await wrapper.findComponent(DiscussionNotes).vm.$emit('startReplying');
+    await nextTick();
+    expect(wrapper.findComponent(NoteForm).exists()).toBe(true);
+    expect(wrapper.findComponent(DiscussionReplyPlaceholder).exists()).toBe(false);
+    expect(wrapper.emitted('showReplyForm')).toStrictEqual([[]]);
+  });
+
+  it('hides note form when cancelled without confirmation', async () => {
+    createComponent();
+    await wrapper.findComponent(DiscussionReplyPlaceholder).vm.$emit('focus');
+    await nextTick();
     await wrapper.findComponent(NoteForm).vm.$emit('cancel', false, false);
     await nextTick();
     expect(confirmAction).not.toHaveBeenCalled();
-    expect(wrapper.emitted('stopReplying')).toStrictEqual([[]]);
+    expect(wrapper.findComponent(NoteForm).exists()).toBe(false);
+    expect(wrapper.findComponent(DiscussionReplyPlaceholder).exists()).toBe(true);
   });
 
   it('shows confirmation when form is dirty', async () => {
     confirmAction.mockResolvedValue(true);
-    createComponent({ props: { discussion: createDiscussion({ isReplying: true }) } });
+    createComponent();
+    await wrapper.findComponent(DiscussionReplyPlaceholder).vm.$emit('focus');
+    await nextTick();
     await wrapper.findComponent(NoteForm).vm.$emit('cancel', true, true);
     expect(confirmAction).toHaveBeenCalled();
     await waitForPromises();
     await nextTick();
-    expect(wrapper.emitted('stopReplying')).toStrictEqual([[]]);
+    expect(wrapper.findComponent(NoteForm).exists()).toBe(false);
+    expect(wrapper.findComponent(DiscussionReplyPlaceholder).exists()).toBe(true);
   });
 
   it('does not hide form when confirmation is declined', async () => {
     confirmAction.mockResolvedValue(false);
-    createComponent({ props: { discussion: createDiscussion({ isReplying: true }) } });
+    createComponent();
+    await wrapper.findComponent(DiscussionReplyPlaceholder).vm.$emit('focus');
+    await nextTick();
     await wrapper.findComponent(NoteForm).vm.$emit('cancel', true, true);
     await nextTick();
     expect(wrapper.findComponent(NoteForm).exists()).toBe(true);
     expect(wrapper.findComponent(DiscussionReplyPlaceholder).exists()).toBe(false);
-    expect(wrapper.emitted('stopReplying')).toBe(undefined);
   });
 
   it('propagates noteUpdated event', () => {
@@ -160,22 +171,6 @@ describe('NoteableDiscussion', () => {
     expect(wrapper.emitted('cancelEditing')).toStrictEqual([[note]]);
   });
 
-  it('propagates toggleAward event', () => {
-    const note = {};
-    const award = 'smile';
-    createComponent();
-    wrapper.findComponent(DiscussionNotes).vm.$emit('toggleAward', { note, award });
-    expect(wrapper.emitted('toggleAward')).toStrictEqual([[{ note, award }]]);
-  });
-
-  it('propagates noteEdited event', () => {
-    const note = {};
-    const value = 'edit';
-    createComponent();
-    wrapper.findComponent(DiscussionNotes).vm.$emit('noteEdited', { note, value });
-    expect(wrapper.emitted('noteEdited')).toStrictEqual([[{ note, value }]]);
-  });
-
   describe('when saving reply', () => {
     beforeEach(() => {
       detectAndConfirmSensitiveTokens.mockResolvedValue(true);
@@ -184,7 +179,9 @@ describe('NoteableDiscussion', () => {
     it('adds reply', async () => {
       const note = {};
       axiosMock.onPost(defaultProvide.endpoints.createNote).reply(HTTP_STATUS_OK, { note });
-      createComponent({ props: { discussion: createDiscussion({ isReplying: true }) } });
+      createComponent();
+      await wrapper.findComponent(DiscussionReplyPlaceholder).vm.$emit('focus');
+      await nextTick();
       await wrapper.findComponent(NoteForm).props('saveNote')('test note');
       expect(wrapper.emitted('replyAdded')).toStrictEqual([[note]]);
     });
@@ -192,15 +189,19 @@ describe('NoteableDiscussion', () => {
     it('hides note form after successful save', async () => {
       const note = {};
       axiosMock.onPost(defaultProvide.endpoints.createNote).reply(HTTP_STATUS_OK, { note });
-      createComponent({ props: { discussion: createDiscussion({ isReplying: true }) } });
+      createComponent();
+      await wrapper.findComponent(DiscussionReplyPlaceholder).vm.$emit('focus');
+      await nextTick();
       await wrapper.findComponent(NoteForm).props('saveNote')('test note');
       await nextTick();
-      expect(wrapper.emitted('stopReplying')).toStrictEqual([[]]);
+      expect(wrapper.findComponent(NoteForm).exists()).toBe(false);
     });
 
     it('does not save when sensitive token detection is declined', async () => {
       detectAndConfirmSensitiveTokens.mockResolvedValue(false);
-      createComponent({ props: { discussion: createDiscussion({ isReplying: true }) } });
+      createComponent();
+      await wrapper.findComponent(DiscussionReplyPlaceholder).vm.$emit('focus');
+      await nextTick();
       await wrapper.findComponent(NoteForm).props('saveNote')('test note');
       expect(wrapper.emitted('replyAdded')).toBe(undefined);
     });
@@ -209,7 +210,8 @@ describe('NoteableDiscussion', () => {
       axiosMock
         .onPost(defaultProvide.endpoints.createNote)
         .reply(HTTP_STATUS_INTERNAL_SERVER_ERROR);
-      createComponent({ props: { discussion: createDiscussion({ isReplying: true }) } });
+      createComponent();
+      await wrapper.findComponent(DiscussionReplyPlaceholder).vm.$emit('focus');
       try {
         await wrapper.findComponent(NoteForm).props('saveNote')('test note');
       } catch (error) {
@@ -220,10 +222,12 @@ describe('NoteableDiscussion', () => {
     });
   });
 
-  it('passes data to form', () => {
+  it('passes data to form', async () => {
     const requestLastNoteEditing = jest.fn();
-    const discussion = createDiscussion({ isReplying: true });
+    const discussion = createDiscussion();
     createComponent({ props: { discussion, requestLastNoteEditing } });
+    await wrapper.findComponent(DiscussionReplyPlaceholder).vm.$emit('focus');
+    await nextTick();
     const props = wrapper.findComponent(NoteForm).props();
     props.requestLastNoteEditing();
     expect(props.saveButtonTitle).toBe('Reply');
@@ -232,10 +236,10 @@ describe('NoteableDiscussion', () => {
     expect(requestLastNoteEditing).toHaveBeenCalledWith(discussion);
   });
 
-  it('passes correct saveButtonTitle for internal discussion', () => {
-    createComponent({
-      props: { discussion: { ...createDiscussion({ isReplying: true }), internal: true } },
-    });
+  it('passes correct saveButtonTitle for internal discussion', async () => {
+    createComponent({ props: { discussion: { ...createDiscussion(), internal: true } } });
+    await wrapper.findComponent(DiscussionReplyPlaceholder).vm.$emit('focus');
+    await nextTick();
     const props = wrapper.findComponent(NoteForm).props();
     expect(props.saveButtonTitle).toBe('Reply internally');
     expect(props.internal).toBe(true);

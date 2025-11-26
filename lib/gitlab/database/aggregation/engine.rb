@@ -6,8 +6,6 @@ module Gitlab
       class Engine
         include ActiveModel::Validations
 
-        attr_reader :context
-
         TYPE_CASTERS = {
           integer: ->(v) { { integer_value: ::ActiveRecord::Type.lookup(:integer).cast(v) } },
           float: ->(v) { { float_value: ::ActiveRecord::Type.lookup(:float).cast(v) } },
@@ -15,42 +13,55 @@ module Gitlab
           string: ->(v) { { string_value: v.to_s } }
         }.freeze
 
-        def self.name
-          to_s
+        class << self
+          def name
+            to_s
+          end
+
+          def metrics_mapping
+            raise NoMethodError
+          end
+
+          def dimensions_mapping
+            raise NoMethodError
+          end
+
+          def filters_mapping
+            raise NoMethodError
+          end
+
+          def build(&block)
+            Class.new(self).tap { |klass| klass.class_eval(&block) }
+          end
+
+          def dimensions(&block)
+            return @dimensions || [] unless block
+
+            @dimensions = DefinitionsCollector.new(dimensions_mapping).collect(&block)
+          end
+
+          def metrics(&block)
+            return @metrics || [] unless block
+
+            @metrics = DefinitionsCollector.new(metrics_mapping).collect(&block)
+          end
+
+          def filters(&block)
+            return @filters || [] unless block
+
+            @filters = DefinitionsCollector.new(filters_mapping).collect(&block)
+          end
+
+          def to_hash
+            {
+              metrics: metrics.map(&:to_hash),
+              dimensions: dimensions.map(&:to_hash),
+              filters: filters.map(&:to_hash)
+            }
+          end
         end
 
-        def self.mapping
-          raise NotImplementedError
-        end
-
-        def self.build(&block)
-          klass = Class.new(self)
-          klass.class_eval(&block)
-          klass
-        end
-
-        def self.dimensions(&block)
-          return @dimensions unless block
-
-          @dimensions = Dimensions.new(mapping)
-          @dimensions.instance_exec(&block)
-          @dimensions
-        end
-
-        def self.metrics(&block)
-          return @metrics unless block
-
-          @metrics = Metrics.new(mapping)
-          @metrics.instance_exec(&block)
-          @metrics
-        end
-
-        def self.to_hash
-          {
-            metrics: metrics.map(&:to_hash),
-            dimensions: dimensions.map(&:to_hash)
-          }
-        end
+        attr_reader :context
 
         def initialize(context:)
           @context = context
@@ -68,16 +79,22 @@ module Gitlab
           end
         end
 
-        def execute_query(plan)
-          raise NotImplementedError
+        def execute_query(_plan)
+          raise NoMethodError
         end
 
         private
 
         # Override this method if you want to add engine-specific validations.
         def run_validations(plan)
+          ensure_instance_keys(:filters, plan.filters)
           ensure_instance_keys(:dimensions, plan.dimensions)
           ensure_instance_keys(:metrics, plan.metrics)
+
+          ensure_valid_parts(:filters, plan.filters)
+          ensure_valid_parts(:dimensions, plan.dimensions)
+          ensure_valid_parts(:metrics, plan.metrics)
+          ensure_valid_parts(:order, plan.order)
 
           return unless plan.metrics.empty?
 
@@ -101,6 +118,12 @@ module Gitlab
             error_key,
             format(s_("AggregationEngine|duplicated identifier found: %{identifier}"), placeholder)
           )
+        end
+
+        def ensure_valid_parts(error_key, collection)
+          collection.reject(&:valid?).each do |invalid_part|
+            errors.add(error_key, invalid_part.errors.full_messages.join(''))
+          end
         end
       end
     end

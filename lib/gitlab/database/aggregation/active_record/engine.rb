@@ -8,14 +8,25 @@ module Gitlab
         class Engine < Gitlab::Database::Aggregation::Engine
           extend ::Gitlab::Utils::Override
 
-          override :mapping
-          def self.mapping
+          override :metrics_mapping
+          def self.metrics_mapping
             {
-              column: Column,
-              timestamp_column: TimestampColumn,
               count: Count,
               mean: Mean
             }
+          end
+
+          override :dimensions_mapping
+          def self.dimensions_mapping
+            {
+              column: Column,
+              timestamp_column: TimestampColumn
+            }
+          end
+
+          override :filters_mapping
+          def self.filters_mapping
+            {}
           end
 
           override :execute_query
@@ -97,13 +108,13 @@ module Gitlab
               dimensions = dimension_aliases.map do |dimension_alias|
                 cfg = plan.dimensions[dimension_index[dimension_alias]].definition
                 val = row[dimension_alias]
-                to_value_hash(cfg.type, cfg.format(val))
+                to_value_hash(cfg.type, cfg.format_value(val))
               end
 
               metrics = metric_aliases.map do |metric_alias|
                 cfg = plan.metrics[metric_index[metric_alias]].definition
                 val = row[metric_alias]
-                to_value_hash(cfg.type, cfg.format(val))
+                to_value_hash(cfg.type, cfg.format_value(val))
               end
 
               { dimensions: dimensions, metrics: metrics }

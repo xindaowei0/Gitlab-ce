@@ -61,7 +61,7 @@ export default {
         ? {
             value: TYPE_ISSUE,
             text: __('Issue'),
-            icon: 'work-item-issue',
+            icon: 'issue-type-issue',
             href: this.issuePath,
           }
         : null;
@@ -69,7 +69,7 @@ export default {
         ? {
             value: TYPE_INCIDENT,
             text: __('Incident'),
-            icon: 'work-item-incident',
+            icon: 'issue-type-incident',
             href: this.incidentPath,
             tracking: {
               action: 'select_issue_type_incident',

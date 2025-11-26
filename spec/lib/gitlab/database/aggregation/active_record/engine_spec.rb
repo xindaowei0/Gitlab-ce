@@ -40,21 +40,15 @@ RSpec.describe Gitlab::Database::Aggregation::ActiveRecord::Engine, feature_cate
         column :project_id, :integer, description: 'ID of the associated project'
         timestamp_column :created_at, :timestamp, granularities: [:month, :day],
           description: 'Bucketed creation timestamp (month)'
-        timestamp_column :merged_at,
-          :timestamp,
+        timestamp_column :merged_at, :timestamp, -> { MergeRequest::Metrics.arel_table[:merged_at] },
           granularities: [:month, :week],
-          expression: -> { MergeRequest::Metrics.arel_table[:merged_at] },
           scope_proc: ->(scope, _ctx) { scope.joins(:metrics).where.not(merge_request_metrics: { merged_at: nil }) },
           description: 'Bucketed merge timestamp (month or week).'
-        timestamp_column :closed_at,
-          :timestamp,
+        timestamp_column :closed_at, :timestamp, -> { MergeRequest::Metrics.arel_table[:latest_closed_at] },
           granularities: [:month, :week],
-          expression: -> { MergeRequest::Metrics.arel_table[:latest_closed_at] },
           scope_proc: ->(scope, _ctx) { scope.joins(:metrics) },
           description: 'Bucketed merge timestamp (month or week).'
-        column :state,
-          :string,
-          expression: -> { MergeRequest.arel_table[:state_id] },
+        column :state, :string, -> { MergeRequest.arel_table[:state_id] },
           formatter: ->(v) { MergeRequest.available_states.invert[v] },
           description: 'String representation of the existing merge request states.'
       end
@@ -264,7 +258,8 @@ RSpec.describe Gitlab::Database::Aggregation::ActiveRecord::Engine, feature_cate
         ),
         metrics: array_including(
           hash_including({ identifier: :count })
-        )
+        ),
+        filters: []
       })
     end
   end

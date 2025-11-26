@@ -201,8 +201,6 @@ export const AI_METRICS = {
   DUO_USAGE_RATE: 'duo_usage_rate',
   DUO_RCA_USAGE_RATE: 'duo_rca_usage_rate',
   DUO_USED_COUNT: 'duo_used_count',
-  DUO_REVIEW_REQUESTS_COUNT: 'duo_review_requests_count',
-  DUO_REVIEW_COMMENT_COUNT: 'duo_review_comment_count',
 };
 
 export const VALUE_STREAM_METRIC_DISPLAY_UNITS = {
@@ -418,18 +416,6 @@ export const VALUE_STREAM_METRIC_METADATA = {
     projectLink: '',
     docsLink: helpPagePath('user/gitlab_duo/feature_summary'),
   },
-  [AI_METRICS.DUO_REVIEW_REQUESTS_COUNT]: {
-    description: s__('AiImpactAnalytics|Number of Duo Code Review requests.'),
-    groupLink: '',
-    projectLink: '',
-    docsLink: helpPagePath('user/gitlab_duo/feature_summary'),
-  },
-  [AI_METRICS.DUO_REVIEW_COMMENT_COUNT]: {
-    description: s__('AiImpactAnalytics|Number of Duo Code Review comments.'),
-    groupLink: '',
-    projectLink: '',
-    docsLink: helpPagePath('user/gitlab_duo/feature_summary'),
-  },
   ...PIPELINE_ANALYTICS_METRIC_METADATA,
 };
 
@@ -459,7 +445,7 @@ export const USAGE_OVERVIEW_METADATA = {
     options: { title: __('Users'), titleIcon: 'user' },
   },
   [USAGE_OVERVIEW_IDENTIFIER_ISSUES]: {
-    options: { title: __('Issues'), titleIcon: 'work-item-issue' },
+    options: { title: __('Issues'), titleIcon: 'issue-type-issue' },
   },
   [USAGE_OVERVIEW_IDENTIFIER_MERGE_REQUESTS]: {
     options: { title: __('Merge requests'), titleIcon: 'merge-request' },

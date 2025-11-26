@@ -43,11 +43,11 @@ start using it with GitLab Duo Chat.
 
 ## Agent visibility
 
-When you create a custom agent, you select a project to manage it and choose whether the agent is public or private.
+When you create a custom agent, you associate it with a source project and choose whether it is public or private.
 
 - A public agent can be viewed by anyone and can be enabled in any project that meets the prerequisites.
-- A private agent can be viewed only by members of the managing project who have at least the Developer role.
-  Private agents cannot be enabled in projects other than the managing project.
+- A private agent can be viewed only by members of the source project who have at least the Developer role.
+  Private agents cannot be enabled in projects other than the source project.
   You cannot make a private agent public if the agent is currently enabled.
 
 ## View the agents for your project
@@ -106,8 +106,8 @@ To create an agent:
    1. In **Display name**, enter a name for the agent.
    1. In **Description**, enter a description for the agent.
 1. Under **Visibility & access**:
-   1. From the **Managed by** dropdown list, select a project for the agent.
    1. For **Visibility**, select **Private** or **Public**.
+   1. From the **Source project** dropdown list, select a project for the agent.
 1. Under **Prompts**, in **System prompt**, enter a prompt to define
    the agent's personality, expertise, and behavior.
 1. Optional. Under **Available tools**, from the **Tools** dropdown list,
@@ -141,24 +141,24 @@ The agent appears on the project's **Automate** > **Agents** page.
 In the project, you can start a new chat with the agent.
 For more information, see [select an agent](../../gitlab_duo_chat/agentic_chat.md#select-an-agent).
 
-### Disable an agent for a project
+### Remove an agent from a project
 
 Prerequisites:
 
 - You must have at least the Maintainer role for the project.
 
-To disable an agent:
+To remove an agent:
 
 1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Automate** > **Agents**.
-1. Find the agent you want to disable and select **Actions** ({{< icon name="ellipsis_v" >}}) > **Disable**.
-1. On the confirmation dialog, select **Disable**.
+1. Find the agent you want to remove and select **Actions** ({{< icon name="ellipsis_v" >}}) > **Remove**.
+1. On the confirmation dialog, select **Remove**.
 
 The agent no longer appears in the project, and is not available in Chat.
 
 ## Duplicate an agent
 
-Create a copy of an existing agent.
+Create a copy of an existing agent in a different source project.
 Do this if you want to use an agent someone else created, or make changes to an agent without overwriting the original.
 
 Prerequisites:
@@ -179,9 +179,7 @@ Edit an agent to change its configuration, or delete it to remove it from the AI
 
 Prerequisites:
 
-- You must be a member of the managing project and have at least the Maintainer role.
-
-To manage an agent:
+- You must be a member of the source project and have at least the Maintainer role.
 
 1. On the left sidebar, select **Search or go to** > **Explore**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **AI Catalog** and select the agent you want to manage.
@@ -191,17 +189,3 @@ To manage an agent:
    - To delete an agent:
      1. In the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Delete**.
      1. On the confirmation dialog, select **Delete**.
-
-## Report an agent
-
-You can report an agent if it contains potentially offensive material or poses a risk to your organization.
-
-To report an agent:
-
-1. On the left sidebar, select **Search or go to** > **Explore**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **AI Catalog**, then select the **Agents** tab.
-1. Select the agent you want to report.
-1. In the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Report to admin**.
-1. Complete the abuse report, then select **Submit**.
-
-An administrator is notified and can choose to hide or delete the agent.

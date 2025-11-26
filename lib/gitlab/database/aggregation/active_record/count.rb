@@ -5,7 +5,7 @@ module Gitlab
     module Aggregation
       module ActiveRecord
         class Count < Column
-          def initialize(name = nil, type = :integer, formatter: nil, description: nil)
+          def initialize(name = 'total', type = :integer, *args, **kwargs)
             super
           end
 
