@@ -147,8 +147,6 @@ module ApplicationSettingImplementation
         max_github_response_json_value_count: 250_000,
         max_http_decompressed_size: 100,
         max_http_response_size_limit: 100,
-        max_http_response_json_depth: 32,
-        max_http_response_json_structural_chars: 1_000_000,
         max_import_size: 0,
         max_import_remote_file_size: 10240,
         max_login_attempts: nil,
@@ -506,24 +504,6 @@ module ApplicationSettingImplementation
 
   def search_rate_limit_allowlist_raw=(values)
     self.search_rate_limit_allowlist = strings_to_array(values).map(&:downcase)
-  end
-
-  def coerce_iframe_rendering_allowlist
-    self.iframe_rendering_allowlist = iframe_rendering_allowlist.map do |entry|
-      # We mandate https://, and always add a trailing slash; we expect the configured
-      # list has neither present, so we remove them if present.
-      entry
-        .sub(%r{\Ahttps?://}i, '')
-        .sub(%r{/+\z}, '')
-    end.sort
-  end
-
-  def iframe_rendering_allowlist_raw
-    array_to_string(iframe_rendering_allowlist)
-  end
-
-  def iframe_rendering_allowlist_raw=(values)
-    self.iframe_rendering_allowlist = strings_to_array(values)
   end
 
   def asset_proxy_whitelist=(values)

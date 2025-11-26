@@ -11,8 +11,8 @@ import { __, sprintf } from '~/locale';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
 import { updateNoteErrorMessage } from '~/notes/utils';
 import { isCurrentUser } from '~/lib/utils/common_utils';
-import NoteActions from './note_actions.vue';
-import NoteBody from './note_body.vue';
+import NoteActions from '~/notes/components/note_actions.vue';
+import NoteBody from '~/notes/components/note_body.vue';
 import NoteHeader from './note_header.vue';
 
 export default {
@@ -170,17 +170,6 @@ export default {
       }
       this.$emit('cancelEditing');
     }),
-    async toggleAward(name) {
-      try {
-        await axios.post(this.note.toggle_award_path, { name });
-        this.$emit('toggleAward', name);
-      } catch (error) {
-        createAlert({
-          message: __('Failed to set a reaction. Please try again.'),
-          error,
-        });
-      }
-    },
   },
 };
 </script>
@@ -218,7 +207,9 @@ export default {
           :is-imported="note.imported"
         />
         <note-actions
+          :author="author"
           :author-id="authorId"
+          :note-id="note.id"
           :note-url="note.noteable_note_url"
           :access-level="note.human_access"
           :is-contributor="note.is_contributor"
@@ -233,7 +224,7 @@ export default {
           @delete="onDelete"
           @startEditing="$emit('startEditing')"
           @startReplying="$emit('startReplying')"
-          @award="toggleAward"
+          @award="$emit('award', $event)"
         />
       </div>
       <div class="timeline-discussion-body">
@@ -245,8 +236,7 @@ export default {
           :restore-from-autosave="restoreFromAutosave"
           :save-note="saveNote"
           @cancelEditing="onCancelEditing"
-          @input="$emit('noteEdited', $event)"
-          @award="toggleAward"
+          @award="$emit('award', $event)"
         />
       </div>
     </div>
