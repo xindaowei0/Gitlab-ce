@@ -21564,8 +21564,10 @@ CREATE TABLE namespace_settings (
     lock_duo_foundational_flows_enabled boolean DEFAULT false NOT NULL,
     duo_sast_fp_detection_enabled boolean,
     lock_duo_sast_fp_detection_enabled boolean DEFAULT false NOT NULL,
+    enabled_foundational_flows jsonb DEFAULT '{}'::jsonb,
     CONSTRAINT check_0ba93c78c7 CHECK ((char_length(default_branch_name) <= 255)),
     CONSTRAINT check_d9644d516f CHECK ((char_length(step_up_auth_required_oauth_provider) <= 255)),
+    CONSTRAINT check_namespace_settings_enabled_foundational_flows_is_hash CHECK ((jsonb_typeof(enabled_foundational_flows) = 'object'::text)),
     CONSTRAINT check_namespace_settings_security_policies_is_hash CHECK ((jsonb_typeof(security_policies) = 'object'::text)),
     CONSTRAINT namespace_settings_unique_project_download_limit_alertlist_size CHECK ((cardinality(unique_project_download_limit_alertlist) <= 100)),
     CONSTRAINT namespace_settings_unique_project_download_limit_allowlist_size CHECK ((cardinality(unique_project_download_limit_allowlist) <= 100))
@@ -25254,6 +25256,7 @@ CREATE TABLE project_settings (
     duo_remote_flows_enabled boolean,
     duo_foundational_flows_enabled boolean,
     duo_sast_fp_detection_enabled boolean DEFAULT true NOT NULL,
+    enabled_foundational_flows jsonb DEFAULT '{}'::jsonb,
     CONSTRAINT check_1a30456322 CHECK ((char_length(pages_unique_domain) <= 63)),
     CONSTRAINT check_237486989c CHECK ((char_length(merge_request_title_regex_description) <= 255)),
     CONSTRAINT check_3a03e7557a CHECK ((char_length(previous_default_branch) <= 4096)),
@@ -25266,7 +25269,8 @@ CREATE TABLE project_settings (
     CONSTRAINT check_bde223416c CHECK ((show_default_award_emojis IS NOT NULL)),
     CONSTRAINT check_eaf7cfb6a7 CHECK ((char_length(merge_commit_template) <= 500)),
     CONSTRAINT check_ee0d751d5c CHECK ((char_length(merge_request_title_regex) <= 255)),
-    CONSTRAINT check_f9df7bcee2 CHECK ((char_length(cube_api_base_url) <= 512))
+    CONSTRAINT check_f9df7bcee2 CHECK ((char_length(cube_api_base_url) <= 512)),
+    CONSTRAINT check_project_settings_enabled_foundational_flows_is_hash CHECK ((jsonb_typeof(enabled_foundational_flows) = 'object'::text))
 );
 
 CREATE VIEW project_snippets_routes_view AS
