@@ -113,7 +113,6 @@ export default {
           text: this.dropdownStartThreadButtonTitle,
           description: this.startDiscussionDescription,
           value: constants.DISCUSSION,
-          testid: 'discussion-menu-item',
         },
       ];
     },
@@ -134,7 +133,6 @@ export default {
     class="js-comment-button js-comment-submit-button comment-type-dropdown gl-mb-3 gl-w-full @sm/panel:gl-mb-0 @sm/panel:gl-w-auto"
     :data-track-label="trackingLabel"
     data-track-action="click_button"
-    data-testid="comment-button"
   >
     <gl-button type="submit" variant="confirm" :disabled="disabled" @click="handleClick">
       {{ commentButtonTitle }}
