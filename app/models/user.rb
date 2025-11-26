@@ -1459,18 +1459,23 @@ class User < ApplicationRecord
       direct_groups_cte = Gitlab::SQL::CTE.new(:direct_groups, groups)
       direct_groups_cte_alias = direct_groups_cte.table.alias(Group.table_name)
 
+      groups = Group.from(direct_groups_cte_alias).self_and_descendants.order(:traversal_ids)
       groups_from_authorized_projects = Group.id_in(authorized_projects.select(:namespace_id)).self_and_ancestors
       groups_from_shares = Group.joins(:shared_with_group_links)
                              .where(group_group_links: { shared_with_group_id: Group.from(direct_groups_cte_alias) })
                              .self_and_descendants
+                             .order(:traversal_ids)
 
       Group
         .with(direct_groups_cte.to_arel)
-        .from_union([
-          Group.from(direct_groups_cte_alias).self_and_descendants,
-          groups_from_authorized_projects,
-          groups_from_shares
-        ])
+        # Using raw string ensures that the `ORDER BY` clause does not get dropped.
+        .from(<<~SQL.squish)
+          ((#{groups.to_sql})
+           UNION
+           (#{groups_from_authorized_projects.to_sql})
+           UNION
+           (#{groups_from_shares.to_sql})) namespaces
+        SQL
     end
   end
 
