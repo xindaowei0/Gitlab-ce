@@ -7,7 +7,7 @@ import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/fil
 import { s__, __ } from '~/locale';
 import { waitForElement } from '~/lib/utils/dom_utils';
 import { InternalEvents } from '~/tracking';
-import { joinPaths, buildURLwithRefType } from '~/lib/utils/url_utility';
+import { joinPaths } from '~/lib/utils/url_utility';
 import paginatedTreeQuery from 'shared_queries/repository/paginated_tree.query.graphql';
 import { TREE_PAGE_SIZE } from '~/repository/constants';
 import { getRefType } from '~/repository/utils/ref_type';
@@ -17,7 +17,6 @@ import { Mousetrap } from '~/lib/mousetrap';
 import Shortcut from '~/behaviors/shortcuts/shortcut.vue';
 import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
 import { EVENT_OPEN_GLOBAL_SEARCH } from '~/vue_shared/global_search/constants';
-import getRefMixin from '~/repository/mixins/get_ref';
 import {
   normalizePath,
   dedupeByFlatPathAndId,
@@ -44,7 +43,7 @@ export default {
     GlTooltip,
     Shortcut,
   },
-  mixins: [InternalEvents.mixin(), getRefMixin],
+  mixins: [InternalEvents.mixin()],
   props: {
     currentRef: {
       type: String,
@@ -155,14 +154,7 @@ export default {
         directoryList.push({
           id: `${treePath}-${tree.id}-${index}`,
           path: treePath,
-          routerPath: buildURLwithRefType({
-            path: joinPaths(
-              '/-/tree',
-              this.escapedRef,
-              treePath.split('/').map(encodeURIComponent).join('/'),
-            ),
-            refType: this.refType,
-          }),
+          routerPath: joinPaths('/-/tree', this.currentRef, treePath),
           type: 'tree',
           name: tree.name,
           level,
@@ -190,14 +182,7 @@ export default {
           id: `${blobPath}-${blob.id}-${index}`,
           fileHash: blob.sha,
           path: blobPath,
-          routerPath: buildURLwithRefType({
-            path: joinPaths(
-              '/-/blob',
-              this.escapedRef,
-              blobPath.split('/').map(encodeURIComponent).join('/'),
-            ),
-            refType: this.refType,
-          }),
+          routerPath: joinPaths('/-/blob', this.currentRef, blobPath),
           name: blob.name,
           mode: blob.mode,
           level,

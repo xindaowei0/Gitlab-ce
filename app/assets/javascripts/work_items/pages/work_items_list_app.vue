@@ -25,6 +25,7 @@ import {
   getFilterTokens,
   getInitialPageParams,
   getSortOptions,
+  getTypeTokenOptions,
   groupMultiSelectFilterTokens,
 } from 'ee_else_ce/issues/list/utils';
 import axios from '~/lib/utils/axios_utils';
@@ -156,8 +157,6 @@ const CrmContactToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/crm_contact_token.vue');
 const WorkItemParentToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/work_item_parent_token.vue');
-const WorkItemTypeToken = () =>
-  import('~/vue_shared/components/filtered_search_bar/tokens/work_item_type_token.vue');
 
 const statusMap = {
   [STATUS_OPEN]: STATE_OPEN,
@@ -658,9 +657,9 @@ export default {
           title: TOKEN_TITLE_TYPE,
           icon: 'work-item-issue',
           unique: true,
-          token: WorkItemTypeToken,
-          operators: OPERATORS_IS_NOT_OR,
-          multiSelect: true,
+          token: GlFilteredSearchToken,
+          operators: OPERATORS_IS_NOT,
+          options: this.typeTokenOptions,
         });
       }
 
@@ -844,6 +843,14 @@ export default {
         [STATUS_ALL]: all,
       };
     },
+    typeTokenOptions() {
+      return getTypeTokenOptions({
+        hasEpicsFeature: this.hasEpicsFeature,
+        hasOkrsFeature: this.hasOkrsFeature,
+        hasQualityManagementFeature: this.hasQualityManagementFeature,
+        isGroupIssuesList: this.isGroupIssuesList,
+      });
+    },
     urlFilterParams() {
       return convertToUrlParams(this.filterTokens, {
         hasCustomFieldsFeature: this.hasCustomFieldsFeature,
@@ -877,7 +884,7 @@ export default {
       return this.glFeatures.workItemsClientSideBoards;
     },
     isPlanningViewsEnabled() {
-      return this.glFeatures.workItemPlanningView || !this.withTabs;
+      return this.glFeatures.workItemPlanningView;
     },
     preselectedWorkItemType() {
       return this.isEpicsList ? WORK_ITEM_TYPE_NAME_EPIC : WORK_ITEM_TYPE_NAME_ISSUE;
@@ -920,9 +927,6 @@ export default {
     },
     shouldLoad() {
       return !this.isInitialLoadComplete || (!this.isSortKeyInitialized && !this.error);
-    },
-    isBulkEditDisabled() {
-      return this.showBulkEditSidebar || this.workItems.length === 0;
     },
   },
   watch: {
@@ -1226,7 +1230,6 @@ export default {
       const tokens = getFilterTokens(window.location.search, {
         includeStateToken: !this.withTabs,
         hasCustomFieldsFeature: this.hasCustomFieldsFeature,
-        convertTypeTokens: true,
       });
       this.filterTokens = groupMultiSelectFilterTokens(tokens, this.searchTokens);
 
@@ -1498,7 +1501,7 @@ export default {
             </gl-button>
             <gl-button
               v-if="allowBulkEditing"
-              :disabled="isBulkEditDisabled"
+              :disabled="showBulkEditSidebar"
               data-testid="bulk-edit-start-button"
               @click="showBulkEditSidebar = true"
             >
@@ -1546,7 +1549,7 @@ export default {
               </gl-button>
               <gl-button
                 v-if="allowBulkEditing"
-                :disabled="isBulkEditDisabled"
+                :disabled="showBulkEditSidebar"
                 data-testid="bulk-edit-start-button"
                 @click="showBulkEditSidebar = true"
               >
