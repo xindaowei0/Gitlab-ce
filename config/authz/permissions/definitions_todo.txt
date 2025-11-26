@@ -258,6 +258,7 @@ create_terraform_state
 create_test_case
 create_timelog
 create_todo
+create_trigger
 create_user_personal_access_token
 create_virtual_registry
 create_vulnerability
@@ -591,6 +592,7 @@ read_member_access_request
 read_merge_request
 read_merge_request_closing_issue
 read_merge_request_iid
+read_merge_train
 read_merge_train_car
 read_milestone
 read_model_experiments
@@ -841,6 +843,7 @@ update_subscription_limit
 update_terraform_state
 update_timelog
 update_todo
+update_trigger
 update_user
 update_user_achievement
 update_user_status

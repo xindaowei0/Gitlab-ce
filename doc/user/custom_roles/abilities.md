@@ -102,7 +102,7 @@ Any dependencies are noted in the `Description` column for each permission.
 
 | Permission | Description | API Attribute | Scope | Introduced |
 |:-----------|:------------|:--------------|:------|:-----------|
-| Read security scan profiles | Read security scan profiles. | [`read_security_scan_profiles`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213203) | Group,<br> Project | GitLab [18.7](https://gitlab.com/groups/gitlab-org/-/epics/19802) |
+| Read security scan profiles | Read security scan profiles. | [`read_security_scan_profiles`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213203) | Group,<br> Project | GitLab [18.6](https://gitlab.com/groups/gitlab-org/-/epics/19802) |
 
 ## Security policy management
 

@@ -82,7 +82,7 @@ class Snippet < ApplicationRecord
   scope :with_repository_storage_moves, -> { joins(:repository_storage_moves) }
   scope :inc_projects_namespace_route, -> { includes(project: [:route, :namespace]) }
 
-  scope :in_organization, ->(organization_id) do
+  scope :for_user_organization, ->(organization_id) do
     where.not(project_id: nil).or(where(project_id: nil, organization_id: organization_id))
   end
 
@@ -295,6 +295,12 @@ class Snippet < ApplicationRecord
 
   def to_ability_name
     'snippet'
+  end
+
+  def valid_secret_token?(token)
+    return false unless token && secret_token
+
+    ActiveSupport::SecurityUtils.secure_compare(token.to_s, secret_token.to_s)
   end
 
   def as_json(options = {})

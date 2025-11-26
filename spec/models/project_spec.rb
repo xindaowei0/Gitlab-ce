@@ -839,25 +839,14 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
 
     describe '.archived' do
-      let_it_be(:archived_group) { create(:group, :archived) }
-      let_it_be(:active_project) { create(:project, group: archived_group, archived: false) }
+      let_it_be(:active_project) { create(:project, archived: false) }
       let_it_be(:archived_project) { create(:project, archived: true) }
 
-      subject { described_class.archived }
+      it 'returns archived projects' do
+        result = described_class.archived
 
-      it_behaves_like 'includes projects in archived hierarchy'
-
-      context 'with ancestor_aware_archive_scopes feature flag disabled' do
-        before do
-          stub_feature_flags(ancestor_aware_archive_scopes: false)
-        end
-
-        it 'returns archived projects' do
-          result = described_class.archived
-
-          expect(result).to include(archived_project)
-          expect(result).not_to include(active_project)
-        end
+        expect(result).to include(archived_project)
+        expect(result).not_to include(active_project)
       end
     end
 
@@ -871,21 +860,11 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let_it_be(:active_project) { create(:project, archived: false) }
       let_it_be(:archived_project) { create(:project, archived: true) }
 
-      subject { described_class.non_archived }
+      it 'returns non-archived projects' do
+        result = described_class.non_archived
 
-      it_behaves_like 'excludes projects in archived hierarchy'
-
-      context 'with ancestor_aware_archive_scopes feature flag disabled' do
-        before do
-          stub_feature_flags(ancestor_aware_archive_scopes: false)
-        end
-
-        it 'returns non-archived projects' do
-          result = described_class.non_archived
-
-          expect(result).to include(active_project)
-          expect(result).not_to include(archived_project)
-        end
+        expect(result).to include(active_project)
+        expect(result).not_to include(archived_project)
       end
     end
 
@@ -1766,6 +1745,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to delegate_method(:pypi_package_requests_forwarding).to(:namespace) }
     it { is_expected.to delegate_method(:npm_package_requests_forwarding).to(:namespace) }
     it { is_expected.to delegate_method(:deletion_schedule).to(:project_namespace).allow_nil }
+    it { is_expected.to delegate_method(:archived_ancestor).to(:project_namespace).allow_nil }
 
     describe 'read project settings' do
       %i[
@@ -1828,6 +1808,62 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           merge_trains_skip_train_allowed
           restrict_pipeline_cancellation_role
         ]
+      end
+    end
+
+    describe '#archived_ancestor' do
+      let_it_be_with_reload(:root_namespace) { create(:group) }
+      let_it_be_with_reload(:parent_namespace) { create(:group, parent: root_namespace) }
+      let_it_be_with_reload(:child_namespace) { create(:group, parent: parent_namespace) }
+      let_it_be_with_reload(:project) { create(:project, namespace: child_namespace) }
+
+      context 'when no ancestors are archived' do
+        it 'returns nil' do
+          expect(project.archived_ancestor).to be_nil
+        end
+      end
+
+      context 'when one ancestor is archived' do
+        before do
+          parent_namespace.update!(archived: true)
+        end
+
+        it 'returns the archived ancestor' do
+          expect(project.archived_ancestor).to eq(parent_namespace)
+        end
+      end
+
+      context 'when multiple ancestors are archived' do
+        before do
+          root_namespace.update!(archived: true)
+          parent_namespace.update!(archived: true)
+        end
+
+        it 'returns the first archived ancestor closest to the project' do
+          expect(project.archived_ancestor).to eq(parent_namespace)
+        end
+      end
+
+      context 'when the project itself is archived' do
+        before do
+          project.update!(archived: true)
+        end
+
+        it 'does not return itself, only ancestors' do
+          expect(project.archived_ancestor).to be_nil
+        end
+      end
+
+      context 'with mixed archived and non-archived ancestors' do
+        before do
+          root_namespace.update!(archived: true)
+          # parent_namespace remains non-archived
+          child_namespace.update!(archived: true)
+        end
+
+        it 'returns the first archived ancestor closest to the project' do
+          expect(project.archived_ancestor).to eq(child_namespace)
+        end
       end
     end
 
@@ -9987,95 +10023,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#work_items_saved_views_enabled?' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:project) { create(:project, group: group) }
-    let_it_be(:user) { create(:user) }
-
-    context "when the project's group has work_items_saved_views enabled" do
-      before do
-        allow(group).to receive(:work_items_saved_views_enabled?).and_return(true)
-      end
-
-      it 'returns true' do
-        expect(project.work_items_saved_views_enabled?).to eq(true)
-        expect(project.work_items_saved_views_enabled?(user)).to eq(true)
-      end
-    end
-
-    context "when the project's group has work_items_saved_views disabled" do
-      before do
-        allow(group).to receive(:work_items_saved_views_enabled?).and_return(false)
-      end
-
-      context 'when work_items_saved_views is enabled' do
-        before do
-          stub_feature_flags(work_items_saved_views: true)
-        end
-
-        it 'returns true regardless of user' do
-          expect(project.work_items_saved_views_enabled?).to eq(true)
-          expect(project.work_items_saved_views_enabled?(user)).to eq(true)
-        end
-      end
-
-      context 'when work_items_saved_views is disabled' do
-        before do
-          stub_feature_flags(work_items_saved_views: false)
-        end
-
-        context 'when work_items_saved_views_user is enabled for user' do
-          before do
-            stub_feature_flags(work_items_saved_views_user: user)
-          end
-
-          it 'returns true when user is provided' do
-            expect(project.work_items_saved_views_enabled?(user)).to eq(true)
-          end
-
-          it 'returns false when no user is provided' do
-            expect(project.work_items_saved_views_enabled?).to eq(false)
-          end
-        end
-
-        context 'when work_items_saved_views_user is disabled' do
-          before do
-            stub_feature_flags(work_items_saved_views_user: false)
-          end
-
-          it 'returns false' do
-            expect(project.work_items_saved_views_enabled?(user)).to eq(false)
-            expect(project.work_items_saved_views_enabled?).to eq(false)
-          end
-        end
-      end
-    end
-
-    context 'when the project belongs to a user namespace' do
-      let_it_be(:project_without_group) { create(:project, namespace: user.namespace) }
-
-      context 'when work_items_saved_views is enabled' do
-        before do
-          stub_feature_flags(work_items_saved_views: true)
-        end
-
-        it 'returns true' do
-          expect(project_without_group.work_items_saved_views_enabled?).to eq(true)
-        end
-      end
-
-      context 'when all saved view feature flags are disabled' do
-        before do
-          stub_feature_flags(work_items_saved_views: false, work_items_saved_views_user: false)
-        end
-
-        it 'returns false' do
-          expect(project_without_group.work_items_saved_views_enabled?).to eq(false)
-        end
-      end
-    end
-  end
-
   describe 'catalog resource process sync events worker' do
     let_it_be_with_reload(:project) { create(:project, name: 'Test project', description: 'Test description') }
 
@@ -10472,7 +10419,51 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  it_behaves_like 'a resource that has roles', :project
+  describe '#assigning_role_too_high?' do
+    let_it_be(:user) { create(:user) }
+    let_it_be(:project) { create(:project) }
+    let_it_be(:member, reload: true) { create(:project_member, :reporter, project: project, user: user) }
+
+    subject(:assigning_role_too_high) { project.assigning_role_too_high?(user, access_level) }
+
+    context 'when the access_level is nil' do
+      let(:access_level) { nil }
+
+      it 'returns false' do
+        expect(assigning_role_too_high).to be_falsey
+      end
+    end
+
+    context 'when the role being assigned is lower than the role of current user' do
+      let(:access_level) { Gitlab::Access::GUEST }
+
+      it { is_expected.to be(false) }
+    end
+
+    context 'when the role being assigned is equal to the role of current user' do
+      let(:access_level) { Gitlab::Access::REPORTER }
+
+      it { is_expected.to be(false) }
+    end
+
+    context 'when the role being assigned is higher than the role of current user' do
+      let(:access_level) { Gitlab::Access::MAINTAINER }
+
+      it 'returns true' do
+        expect(assigning_role_too_high).to be_truthy
+      end
+
+      context 'when the current user is admin', :enable_admin_mode do
+        before do
+          user.update!(admin: true)
+        end
+
+        it 'returns false' do
+          expect(assigning_role_too_high).to be_falsey
+        end
+      end
+    end
+  end
 
   describe '#owner_entity' do
     let(:project) { build_stubbed(:project) }

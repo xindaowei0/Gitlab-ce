@@ -251,7 +251,7 @@ Prerequisites:
 1. Select **Settings** > **General**.
 1. In the **Project name** text box, enter your project name. See the [limitations on project names](../reserved_names.md).
 1. Optional. In the **Project description** text box, enter your project description. The description is limited to 2,000 characters.
-   Components published in the CI/CD catalog require a project description.
+Components published in the CI/CD catalog require a project description.
 1. Select **Save changes**.
 
 ### Rename a repository
@@ -606,9 +606,9 @@ depending on the state of your project:
 
 | Project state    | Actions available |
 |----------|-------------------------|
-| Active   | **Copy project ID**, **Edit**, **Archive**, **Transfer**, **Leave project**, **Delete** |
-| Archived | **Copy project ID**, **Unarchive**, **Leave project**, **Delete** |
-| Pending deletion | **Copy project ID**, **Restore**, **Leave project**, **Delete immediately** |
+| Active   | **Edit**, **Archive**, **Transfer**, **Leave project**, **Delete** |
+| Archived | **Unarchive**, **Leave project**, **Delete** |
+| Pending deletion | **Restore**, **Leave project**, **Delete immediately** |
 
 ## Add a compliance framework to a project
 
