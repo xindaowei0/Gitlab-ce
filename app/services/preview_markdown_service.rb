@@ -30,7 +30,7 @@ class PreviewMarkdownService < BaseContainerService
     return text, [] unless quick_action_types.include?(target_type)
 
     quick_actions_service = QuickActions::InterpretService.new(container: container, current_user: current_user)
-    quick_actions_service.explain(text, find_commands_target, keep_actions: params[:render_quick_actions])
+    quick_actions_service.explain(text, find_commands_target, keep_actions: params[:render_quick_actions] == 'true')
   end
 
   def find_user_references(text)
@@ -52,11 +52,11 @@ class PreviewMarkdownService < BaseContainerService
 
     Gitlab::Diff::SuggestionsParser.parse(text, position: position,
       project: project,
-      supports_suggestion: params[:preview_suggestions])
+      supports_suggestion: params[:preview_suggestions] == 'true')
   end
 
   def preview_sugestions?
-    params[:preview_suggestions] &&
+    params[:preview_suggestions] == 'true' &&
       target_type == 'MergeRequest' &&
       Ability.allowed?(current_user, :download_code, project)
   end

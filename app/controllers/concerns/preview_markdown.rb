@@ -31,7 +31,9 @@ module PreviewMarkdown
   def projects_filter_params
     {
       issuable_reference_expansion_enabled: true,
-      suggestions_filter_enabled: params[:preview_suggestions].present?
+      suggestions_filter_enabled: params[:preview_suggestions] == 'true',
+      # This comes from both a URL parameter (string) and JSON body.
+      no_header_anchors: params[:no_header_anchors].to_s == 'true'
     }
   end
 
