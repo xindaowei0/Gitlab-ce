@@ -29,7 +29,7 @@ RSpec.shared_context 'with Organization URL helpers' do
         context = {
           user: try(:warden)&.user,
           params: last_request_params,
-          headers: last_request_headers || {}
+          rack_env: last_request_headers || {}
         }
 
         current_organization = Gitlab::Current::Organization.new(**context).organization
