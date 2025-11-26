@@ -385,7 +385,7 @@ The output lists direct members and members inherited from the ancestor groups.
 For members with `Minimal Access` in the selected group, their `Max Role` and `Source` are derived from their membership in subgroups.
 [Issue 390358](https://gitlab.com/gitlab-org/gitlab/-/issues/390358) tracks the discussion about the group members CSV export list not matching the UI members list.
 
-## Restricted access
+## Turn on restricted access
 
 {{< details >}}
 
@@ -414,8 +414,6 @@ If [user cap](#user-cap-for-groups) is enabled for a group that has pending memb
 
 {{< /alert >}}
 
-### Turn on restricted access
-
 Prerequisites:
 
 - You must have the Owner role for the group.
@@ -439,9 +437,9 @@ When you turn on restricted access, the following known issues might occur and r
     from before you changed to restricted access. In this case, those members remain in a pending state. If
     pending members are approved while using restricted access, you might exceed the number of seats in your subscription.
 - If you renew your subscription through the GitLab Sales Team for fewer users than your current
-  subscription, you will incur an overage fee. To avoid this fee, remove additional users before your
-  renewal starts. For example, if you have 20 users and renew your subscription for 15 users,
-  you will be charged overages for the five additional users.
+subscription, you will incur an overage fee. To avoid this fee, remove additional users before your
+renewal starts. For example, if you have 20 users and renew your subscription for 15 users,
+you will be charged overages for the five additional users.
 
 Additionally, restricted access might block the standard non-overage flows:
 
@@ -477,13 +475,13 @@ When you specify a user cap, any members added through group sharing lose access
 
 {{< /alert >}}
 
-### Set a user cap for a group
+### Specify a user cap for a group
 
 Prerequisites:
 
 - You must be assigned the Owner role for the group.
 
-To set a user cap:
+To specify a user cap:
 
 1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    You can set a cap on the top-level group only.
@@ -539,9 +537,7 @@ The user cap cannot be enabled if a group, subgroup, or project is shared extern
 or project is shared externally, it is shared outside of the namespace hierarchy, regardless of its level
 in the hierarchy.
 
-To ensure that the user cap applies when groups, subgroups, or projects are shared externally,
-[restrict group sharing only in the top-level namespace](../../user/project/members/sharing_projects_groups.md#prevent-inviting-groups-outside-the-group-hierarchy).
-A top-level namespace restriction allows invitations in the same namespace and prevents new user (seat) additions from external shares.
+To ensure that the user cap applies when groups, subgroups, or projects are shared externally, restrict group sharing only in the top-level namespace. A top-level namespace restriction allows invitations in the same namespace and prevents new user (seat) additions from external shares.
 
 GitLab.com Ultimate has a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/441504) where you cannot add guest users to a group when billable users exceed the user cap. For example, suppose you have a user cap of 5, with 3 developers, and 2 guests. After you add 2 more developers, you cannot add any more users, even if they are guest users that don't consume a billable seat.
 

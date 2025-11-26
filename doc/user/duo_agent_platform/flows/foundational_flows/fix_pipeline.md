@@ -51,7 +51,6 @@ To use this flow, you must:
 - Have an existing failed pipeline.
 - Have at least the Developer role in the project.
 - Meet [the other prerequisites](../../../duo_agent_platform/_index.md#prerequisites).
-- [Ensure the GitLab Duo service account can create commits and branches](../../troubleshooting.md#session-is-stuck-in-created-state).
 
 ## Fix the pipeline in a merge request
 
@@ -64,7 +63,6 @@ To fix the CI/CD pipeline in a merge request:
    - Select the **Pipelines** tab and in the rightmost column, select **Fix pipeline with Duo** ({{< icon name="tanuki-ai" >}}).
 
 1. To monitor progress, select **Automate** > **Sessions**.
-
 When the session is complete, a comment shows a link to a merge request that contains the fix,
 or a comment describes possible next steps.
 
