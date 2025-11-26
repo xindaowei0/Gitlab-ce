@@ -1,0 +1,52 @@
+spec:
+  inputs:
+    stage:
+      type: string
+      default: .pre
+      description: "Stage for the container scanning generation job"
+    trigger_stage:
+      type: string
+      default: test
+      description: "Stage for the trigger job"
+    scanner_image:
+      type: string
+      default: "registry.gitlab.com/gitlab-org/security-products/analyzers/multiple-container-scanner:v0"
+      description: "Docker image for the multi-container scanner"
+    allow_failure:
+      type: boolean
+      default: true
+      description: "Whether the job can fail without failing the pipeline"
+
+---
+
+generate-container-scanning:
+  image: $[[ inputs.scanner_image ]]
+  stage: $[[ inputs.stage ]]
+  variables:
+    GIT_STRATEGY: fetch
+  allow_failure: $[[ inputs.allow_failure ]]
+  artifacts:
+    paths: ["gitlab-multi-image-output.yml"]
+  dependencies: []
+  script:
+    - generate_multi_image
+  rules:
+    - if: $CONTAINER_SCANNING_DISABLED == 'true' || $CONTAINER_SCANNING_DISABLED == '1'
+      when: never
+    - if: $AST_ENABLE_MR_PIPELINES == "true" &&
+          $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $AST_ENABLE_MR_PIPELINES == "true" &&
+          $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+trigger-container-scanning:
+  stage: $[[ inputs.trigger_stage ]]
+  trigger:
+    include:
+      - artifact: gitlab-multi-image-output.yml
+        job: generate-container-scanning
+    strategy: mirror
+    forward:
+      pipeline_variables: true
+      yaml_variables: true
