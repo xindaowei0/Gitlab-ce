@@ -1,6 +1,21 @@
 # frozen_string_literal: true
 
 class MergeRequest < ApplicationRecord
+  MERGE_DATA_ATTRIBUTES = %i[
+    merge_status
+    merge_params
+    merge_error
+    merge_user_id
+    merge_jid
+    merge_commit_sha
+    merged_commit_sha
+    merge_ref_sha
+    squash_commit_sha
+    in_progress_merge_commit_sha
+    auto_merge_enabled
+    squash
+  ].freeze
+
   extend Gitlab::Cache::RequestCache
 
   include AtomicInternalId
@@ -25,6 +40,7 @@ class MergeRequest < ApplicationRecord
   include IdInOrdered
   include Todoable
   include Spammable
+  prepend MergeRequests::MergeDataReader
 
   ignore_columns %i[
     latest_merge_request_diff_id_convert_to_bigint
@@ -2713,21 +2729,7 @@ class MergeRequest < ApplicationRecord
     all_commits.exists?(sha: sha)
   end
 
-  %w[
-    merge_status
-    merge_params
-    merge_error
-    merge_user_id
-    merge_user
-    merge_jid
-    merge_commit_sha
-    merged_commit_sha
-    merge_ref_sha
-    squash_commit_sha
-    in_progress_merge_commit_sha
-    auto_merge_enabled
-    squash
-  ].each do |column_name|
+  MERGE_DATA_ATTRIBUTES.each do |column_name|
     define_method(:"#{column_name}=") do |value|
       # rubocop:disable GitlabSecurity/PublicSend -- temporary manual delegation
       with_merge_data_sync(
@@ -2736,6 +2738,13 @@ class MergeRequest < ApplicationRecord
       )
       # rubocop:enable GitlabSecurity/PublicSend
     end
+  end
+
+  def merge_user=(value)
+    with_merge_data_sync(
+      -> { super(value) },
+      -> { merge_data.merge_user = value }
+    )
   end
 
   def append_merge_params(params)
@@ -2794,21 +2803,7 @@ class MergeRequest < ApplicationRecord
   private
 
   def merge_data_attributes
-    {
-      project: project,
-      merge_status: read_attribute(:merge_status),
-      merge_params: read_attribute(:merge_params),
-      merge_error: read_attribute(:merge_error),
-      merge_user_id: read_attribute(:merge_user_id),
-      merge_jid: read_attribute(:merge_jid),
-      merge_commit_sha: read_attribute(:merge_commit_sha),
-      merged_commit_sha: read_attribute(:merged_commit_sha),
-      merge_ref_sha: read_attribute(:merge_ref_sha),
-      squash_commit_sha: read_attribute(:squash_commit_sha),
-      in_progress_merge_commit_sha: read_attribute(:in_progress_merge_commit_sha),
-      auto_merge_enabled: read_attribute(:auto_merge_enabled),
-      squash: read_attribute(:squash)
-    }
+    MERGE_DATA_ATTRIBUTES.index_with { |attr| read_attribute(attr) }.merge(project: project)
   end
 
   def with_merge_data_sync(merge_request_block, merge_data_block)

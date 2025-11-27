@@ -4534,6 +4534,16 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
+- :name: merge_requests_sync_merge_data
+  :worker_name: MergeRequests::SyncMergeDataWorker
+  :feature_category: :code_review_workflow
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace:
 - :name: merge_requests_update_head_pipeline
   :worker_name: MergeRequests::UpdateHeadPipelineWorker
   :feature_category: :code_review_workflow

@@ -8468,4 +8468,96 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
     end
   end
+
+  shared_examples 'merge data reader attribute' do |attribute, test_value|
+    context 'when merge_data exists' do
+      context 'when the attribute value is in sync' do
+        it 'returns the correct value without logging' do
+          expect(Gitlab::AppLogger).not_to receive(:warn)
+          expect(merge_request.public_send(attribute)).to eq(test_value)
+        end
+      end
+
+      context 'when the attribute value is out of sync' do
+        before do
+          allow(merge_data).to receive(attribute).and_return('mismatched_value')
+        end
+
+        it 'returns value from merge_request, logs warning and queues worker' do
+          expect(Gitlab::AppLogger).to receive(:warn)
+          expect(MergeRequests::SyncMergeDataWorker).to receive(:perform_async).with(merge_request.id)
+
+          expect(merge_request.public_send(attribute)).to eq(test_value)
+        end
+      end
+    end
+
+    context 'when merge_data does not exist' do
+      before do
+        allow(merge_request).to receive(:merge_data).and_return(nil)
+      end
+
+      it 'returns value from merge_request, logs warning and queues worker' do
+        expect(Gitlab::AppLogger).to receive(:warn)
+        expect(MergeRequests::SyncMergeDataWorker).to receive(:perform_async).with(merge_request.id)
+
+        expect(merge_request.public_send(attribute)).to eq(test_value)
+      end
+    end
+
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(merge_requests_merge_data_simple_reads: false)
+      end
+
+      it 'does not attempt to read from merge_data' do
+        expect(Gitlab::AppLogger).not_to receive(:warn)
+        expect(merge_request.public_send(attribute)).to eq(test_value)
+      end
+    end
+  end
+
+  context 'merge_data attribute reads with fallback' do
+    let_it_be(:user) { create(:user, id: 9999) }
+    let(:merge_request) do
+      create(:merge_request,
+        source_project: project,
+        target_project: project,
+        merge_status: 'can_be_merged',
+        merge_params: { 'commit_message' => 'Custom commit message' },
+        merge_error: 'Some error',
+        merge_user_id: 9999,
+        merge_jid: 'job123',
+        merge_commit_sha: 'abc111',
+        merged_commit_sha: 'abc112',
+        merge_ref_sha: 'abc113',
+        squash_commit_sha: 'abc114',
+        in_progress_merge_commit_sha: 'abc115',
+        auto_merge_enabled: true,
+        squash: true,
+        state: "merged"
+      )
+    end
+
+    let(:merge_data) { merge_request.merge_data }
+
+    {
+      merge_status: 'can_be_merged',
+      merge_params: { 'commit_message' => 'Custom commit message' },
+      merge_error: 'Some error',
+      merge_user_id: 9999,
+      merge_jid: 'job123',
+      merge_commit_sha: 'abc111',
+      merged_commit_sha: 'abc112',
+      merge_ref_sha: 'abc113',
+      squash_commit_sha: 'abc114',
+      in_progress_merge_commit_sha: 'abc115',
+      auto_merge_enabled: true,
+      squash: true
+    }.each do |attribute, test_value|
+      describe "##{attribute}" do
+        it_behaves_like 'merge data reader attribute', attribute, test_value
+      end
+    end
+  end
 end
