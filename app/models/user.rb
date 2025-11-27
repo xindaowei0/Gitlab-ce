@@ -38,7 +38,7 @@ class User < ApplicationRecord
   include Users::DependentAssociations
   include Users::EmailOtpEnrollment
 
-  ignore_column :skype, remove_after: '2025-09-18', remove_with: '18.4'
+  ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
 
   DEFAULT_NOTIFICATION_LEVEL = :participating
 
@@ -502,7 +502,8 @@ class User < ApplicationRecord
     :enabled_following, :enabled_following=,
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
-    :new_ui_enabled, :new_ui_enabled=,
+    :project_studio_enabled, :project_studio_enabled=,
+    :new_ui_enabled,
     :text_editor, :text_editor=,
     :default_text_editor_enabled, :default_text_editor_enabled=,
     :merge_request_dashboard_list_type, :merge_request_dashboard_list_type=,
@@ -2743,7 +2744,7 @@ class User < ApplicationRecord
   end
 
   def uploads_sharding_key
-    { organization_id: organization_id }
+    {}
   end
 
   def add_admin_note(new_note)

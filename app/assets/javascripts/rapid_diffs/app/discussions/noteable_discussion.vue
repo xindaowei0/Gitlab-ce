@@ -10,7 +10,7 @@ import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
 import DiscussionReplyPlaceholder from '~/notes/components/discussion_reply_placeholder.vue';
 import { createNoteErrorMessages } from '~/notes/utils';
-import NoteSignedOutWidget from './note_signed_out_widget.vue';
+import NoteSignedOutWidget from '~/notes/components/note_signed_out_widget.vue';
 import NoteForm from './note_form.vue';
 import DiscussionNotes from './discussion_notes.vue';
 
@@ -44,6 +44,7 @@ export default {
   data() {
     return {
       isLoggedIn: isLoggedIn(),
+      isReplying: false,
     };
   },
   computed: {
@@ -61,14 +62,15 @@ export default {
     },
     discussionHolderClass() {
       return {
-        'is-replying': this.discussion.isReplying,
+        'is-replying': this.isReplying,
         'internal-note': this.isDiscussionInternal,
       };
     },
   },
   methods: {
     showReplyForm(text) {
-      this.$emit('startReplying');
+      this.$emit('showReplyForm');
+      this.isReplying = true;
       if (typeof text !== 'undefined') {
         this.$nextTick(() => {
           this.$refs.noteForm.append(text);
@@ -92,7 +94,7 @@ export default {
         }
       }
 
-      this.$emit('stopReplying');
+      this.isReplying = false;
     }),
     async saveReply(noteText) {
       if (!noteText) {
@@ -137,7 +139,7 @@ export default {
         }
         throw error;
       } finally {
-        this.$emit('stopReplying');
+        this.isReplying = false;
       }
     },
   },
@@ -161,10 +163,6 @@ export default {
               @startReplying="showReplyForm"
               @noteUpdated="$emit('noteUpdated', $event)"
               @noteDeleted="$emit('noteDeleted', $event)"
-              @noteEdited="$emit('noteEdited', $event)"
-              @startEditing="$emit('startEditing', $event)"
-              @cancelEditing="$emit('cancelEditing', $event)"
-              @toggleAward="$emit('toggleAward', $event)"
             >
               <template #avatar-badge>
                 <slot name="avatar-badge"></slot>
@@ -179,7 +177,7 @@ export default {
                   <div class="flash-container !gl-mt-0 gl-mb-2"></div>
                   <note-signed-out-widget v-if="!isLoggedIn" />
                   <note-form
-                    v-else-if="discussion.isReplying"
+                    v-else-if="isReplying"
                     ref="noteForm"
                     :internal="discussion.internal"
                     :save-button-title="saveButtonTitle"

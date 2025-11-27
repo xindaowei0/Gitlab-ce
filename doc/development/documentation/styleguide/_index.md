@@ -189,18 +189,6 @@ GitLab documentation uses the following shortcodes:
 - [Maintained versions](#maintained-versions)
 - [Collapsible panels](#collapsible-panels)
 - [Guide](#guide)
-- [Feature tables](#feature-tables)
-  - Yes
-  - No
-
-If a page has shortcodes and HTML tags on adjacent lines, there must be a newline between them.
-For example, in the [deprecations page](../../../update/deprecations.md):
-
-```markdown
-</div>
-
-{{</* alert type="note" */>}}
-```
 
 ## Language
 
@@ -788,11 +776,11 @@ To create a guide, follow this example:
 ```markdown
 {{</* guide */>}}
 
-1. Guide item with text.
+1. Guide item with text
 
    An item with text only.
 
-1. Guide item with alert.
+1. Guide item with alert
 
    This is an item with an alert.
 
@@ -809,11 +797,11 @@ This code renders on the GitLab documentation site as:
 
 {{< guide >}}
 
-1. Guide item with text.
+1. Guide item with text
 
    An item with text only.
 
-1. Guide item with alert.
+1. Guide item with alert
 
    An item with an alert.
 
@@ -873,55 +861,6 @@ To make tables easier to maintain:
   - Put spaces between the `|` characters and cell contents.
     For example `| Cell 1 | Cell 2 |`, not `|Cell1|Cell2|`.
 
-### Options for large tables
-
-You can use [Hugo class attributes](https://gohugo.io/content-management/markdown-attributes/) to make a table condensed or expandable.
-To use a Hugo attribute with a table, you must [disable Markdown rules](../testing/markdownlint.md#disable-markdownlint-tests) `055` and `056`.
-To avoid introducing linting errors in a table, test the table locally with all rules enabled.
-
-Hugo class attributes only render on the GitLab documentation site (`https://docs.gitlab.com`).
-
-#### Condensed tables
-
-A condensed table is scrollable vertically and horizontally, as necessary, and has a restricted height.
-By default, wide tables that do not fit on the page are condensed. Long tables are not condensed. You can optionally add
-the `condensed` class attribute to reduce the space the table takes up on a page.
-
-```markdown
-| Parameter | Default      | Requirements |
-|-----------|--------------|--------------|
-| `param1`  | `true`       | A and B.     |
-| `param2`  | `gitlab.com` | None         |
-{.condensed}
-```
-
-or
-
-```markdown
-| Parameter | Default      | Requirements |
-|-----------|--------------|--------------|
-| `param1`  | `true`       | A and B.     |
-| `param2`  | `gitlab.com` | None         |
-{class="condensed"}
-```
-
-#### Expandable tables
-
-Expandable tables have an **Expand table** button that, when selected, opens the table in a dialog. 
-To create an expandable table, use the `expandable` class attribute.
-
-To make a table both condensed and expandable, use both attributes. For example:
-
-```markdown
-{.condensed .expandable}
-```
-
-Or:
-
-```markdown
-{class="condensed expandable"}
-```
-
 ### Editor extensions for table formatting
 
 To ensure consistent table formatting across all Markdown files, consider formatting your tables
@@ -973,8 +912,8 @@ page), use these phrases:
 
 | Option | Markdown                                          | Displayed result |
 |--------|---------------------------------------------------|------------------|
-| No     | `{{</* no */>}}`          |  Hidden `span` for accessibility: `<span class="gl-sr-only">no</span>` |
-| Yes    | `{{</* yes */>}}` | {{< yes >}} |
+| No     | `{{</* icon name="dash-circle" */>}} No`          | {{< icon name="dash-circle" >}} No |
+| Yes    | `{{</* icon name="check-circle-filled" */>}} Yes` | {{< icon name="check-circle-filled" >}} Yes |
 
 Do not use these SVG icons in API documentation.
 Instead, follow the [API topic template](../restful_api_styleguide.md#api-topic-template).
@@ -1775,7 +1714,7 @@ To create a diagram for GitLab documentation with Mermaid:
 1. Copy the content of the **Code** pane and paste it in the Markdown file, wrapped in a `mermaid` code block. For more
    details, see [GitLab Flavored Markdown for Mermaid](../../../user/markdown.md#mermaid).
 1. To add GitLab font styling to your diagram, between the Mermaid code block declaration
-   and the type of diagram, add the following line:
+and the type of diagram, add the following line:
 
    ```plaintext
    %%{init: { "fontFamily": "GitLab Sans" }}%%

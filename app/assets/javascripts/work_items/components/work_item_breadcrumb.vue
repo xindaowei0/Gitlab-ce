@@ -32,14 +32,14 @@ export default {
     },
   },
   computed: {
-    isWorkItemPlanningViewEnabled() {
+    isWorkItemOnly() {
       return this.glFeatures.workItemPlanningView;
     },
     isEpicsList() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
     },
     listName() {
-      if (this.isWorkItemPlanningViewEnabled) {
+      if (this.isWorkItemOnly) {
         return s__('WorkItem|Work items');
       }
 
@@ -49,26 +49,15 @@ export default {
 
       return __('Issues');
     },
-    shouldUseRouterNavigation() {
-      // NOTE: task are redirected to /issues -> /work_items from BE
-      // When clicking breadcrumb, we navigate to the list view using the same path prefix.
-      // This redirect users to /work_items in case of "tasks"
-      // even if the feature flag is off as we don't show 404 for work_items path when feature flag is off anymore
-      const isOnWorkItemsPath = this.$route.path?.includes('work_items');
-      if (isOnWorkItemsPath && !this.isWorkItemPlanningViewEnabled) {
-        return false;
-      }
-
-      return (
-        this.glFeatures.workItemViewForIssues || this.isWorkItemPlanningViewEnabled || this.isGroup
-      );
+    workItemsViewEnabled() {
+      return this.glFeatures.workItemViewForIssues || this.isWorkItemOnly || this.isGroup;
     },
     crumbs() {
       const indexCrumb = {
         text: this.listName,
       };
 
-      if (this.shouldUseRouterNavigation) {
+      if (this.workItemsViewEnabled) {
         indexCrumb.to = { name: ROUTES.index, query: this.$route.query };
       } else {
         indexCrumb.href = this.listPath;
@@ -97,5 +86,5 @@ export default {
 </script>
 
 <template>
-  <gl-breadcrumb :key="crumbs.length" :items="crumbs" :auto-resize="true" />
+  <gl-breadcrumb :key="crumbs.length" :items="crumbs" :auto-resize="false" />
 </template>

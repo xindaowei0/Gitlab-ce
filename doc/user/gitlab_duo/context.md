@@ -155,7 +155,7 @@ To change open files being used as context:
 1. Search for GitLab Workflow in the list, and select the gear icon.
 1. Select **Settings**.
 1. In your **User** settings, search for `open tabs`.
-1. Under **GitLab** > **Duo Code Suggestions: Open Tabs Context**,
+1. Under **GitLab › Duo Code Suggestions: Open Tabs Context**,
    select or clear **Use the contents of open tabs as context**.
 
 {{< /tab >}}
@@ -207,7 +207,7 @@ Use the imported files in your IDE to provide context about your code project. I
 
 You can control which project content is excluded as context for GitLab Duo. Use this to protect sensitive information such as password files and configuration files.
 
-For GitLab Duo Chat, excluded context is enforced within [GitLab Duo Chat (Agentic)](../gitlab_duo_chat/agentic_chat.md). Excluded context is not enforced within [GitLab Duo Chat (Classic)](../gitlab_duo_chat/_index.md).
+For Duo Chat, excluded context is enforced within [GitLab Duo Chat (Agentic)](../gitlab_duo_chat/agentic_chat.md). Excluded context is not enforced within [GitLab Duo Chat (Classic)](../gitlab_duo_chat/_index.md).
 
 ### Manage GitLab Duo context exclusions
 

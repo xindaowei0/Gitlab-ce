@@ -250,7 +250,7 @@ To use SSH with GitLab, copy your public key to your GitLab account:
    `Home Workstation`.
 1. Optional. Select the **Usage type** of the key. It can be used either for `Authentication` or `Signing` or both. `Authentication & Signing` is the default value.
 1. Optional. Update **Expiration date** to modify the default expiration date. For more information, see
-   [SSH key expiration](#ssh-key-expiration).
+[SSH key expiration](#ssh-key-expiration).
 1. Select **Add key**.
 
 ## Verify that you can connect
@@ -601,7 +601,7 @@ Disabling SSH Keys for enterprise users does not disable deployment keys for [se
 To disable the enterprise users' SSH Keys:
 
 1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
 1. Under **Enterprise users**, select **Disable SSH Keys**.
 1. Select **Save changes**.
