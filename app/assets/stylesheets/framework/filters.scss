@@ -203,7 +203,7 @@
   min-width: 0;
   border: 1px solid var(--gl-control-border-color-default);
   @apply gl-bg-default;
-  border-radius: $gl-border-radius-base;
+  border-radius: $gl-border-radius-lg;
 
   &.focus,
   &.focus:hover {
