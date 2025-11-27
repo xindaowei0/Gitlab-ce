@@ -248,7 +248,6 @@ describeSkipVue3(skipReason, () => {
         isIssueRepositioningDisabled,
         hasProjects,
         newIssuePath: '',
-        workItemPlanningViewEnabled: false,
         ...provide,
       },
       propsData: {
@@ -1538,16 +1537,6 @@ describeSkipVue3(skipReason, () => {
 
         it('does not render the new resource dropdown when group has projects', () => {
           expect(findNewResourceDropdown().exists()).toBe(false);
-        });
-
-        it('disables the bulk edit button', async () => {
-          mountComponent({
-            ...getEmptyQueryHandler(),
-          });
-
-          await waitForPromises();
-
-          expect(findBulkEditStartButton().props('disabled')).toBe(true);
         });
       });
     });

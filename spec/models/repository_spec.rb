@@ -2526,52 +2526,22 @@ RSpec.describe Repository, feature_category: :source_code_management do
       )
     end
 
-    let(:params) do
-      {
+    it 'writes merge of source SHA and first parent ref to MR merge_ref_path' do
+      merge_commit_id = repository.merge_to_ref(
+        user,
         source_sha: merge_request.diff_head_sha,
         branch: merge_request.target_branch,
         target_ref: merge_request.merge_ref_path,
         message: 'Custom message',
         first_parent_ref: merge_request.target_branch_ref
-      }
-    end
-
-    subject(:merge_to_ref) do
-      repository.merge_to_ref(
-        user,
-        **params
       )
-    end
 
-    it 'writes merge of source SHA and first parent ref to MR merge_ref_path' do
-      merge_commit = repository.commit(merge_to_ref)
+      merge_commit = repository.commit(merge_commit_id)
 
       expect(merge_commit.message).to eq('Custom message')
       expect(merge_commit.author_name).to eq(user.name)
       expect(merge_commit.author_email).to eq(user.commit_email_or_default)
       expect(repository.blob_at(merge_commit.id, 'files/ruby/feature.rb')).to be_present
-    end
-
-    describe 'delegating to Repositories::WebBasedCommitSigningSetting for sign' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:expected_sign) { [true, false] }
-
-      with_them do
-        before do
-          allow_next_instance_of(Repositories::WebBasedCommitSigningSetting) do |instance|
-            allow(instance).to receive(:sign_commits?).and_return(expected_sign)
-          end
-        end
-
-        it 'calls UserMergeToRef with the expected value for sign' do
-          expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-            expect(client).to receive(:user_merge_to_ref).with(user, **params, expected_old_oid: '', sign: expected_sign)
-          end
-
-          subject
-        end
-      end
     end
   end
 
@@ -2822,7 +2792,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
   describe '#cherry_pick' do
     let(:project) { create(:project, :repository) }
-    let(:commit) { repository.commit('7d3b0f7cff5f37573aea97cebfd5692ea1689924') }
     let(:target_sha) { repository.commit(branch_name).id }
     let(:message) { 'cherry-pick message' }
     let(:branch_name) { 'master' }
@@ -2843,6 +2812,8 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
 
     context 'when the commit is pickable' do
+      let(:commit) { repository.commit('7d3b0f7cff5f37573aea97cebfd5692ea1689924') }
+
       context 'when commit was already cherry-picked' do
         before do
           repository.cherry_pick(user, commit, 'master', message)
@@ -2883,28 +2854,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       it 'sets target_sha' do
         expect(repository.raw_repository).to receive(:cherry_pick).with(a_hash_including(target_sha: target_sha))
         cherry_pick
-      end
-    end
-
-    describe 'delegating to Repositories::WebBasedCommitSigningSetting for sign' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:expected_sign) { [true, false] }
-
-      with_them do
-        before do
-          allow_next_instance_of(Repositories::WebBasedCommitSigningSetting) do |instance|
-            allow(instance).to receive(:sign_commits?).and_return(expected_sign)
-          end
-        end
-
-        it 'calls UserCherryPick with the expected value for sign' do
-          expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-            expect(client).to receive(:user_cherry_pick).with(a_hash_including(sign: expected_sign))
-          end
-
-          subject
-        end
       end
     end
   end
@@ -4782,7 +4731,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
   end
 
   describe '#commit_files' do
-    let_it_be_with_refind(:project) { create(:project, :repository) }
+    let_it_be(:project) { create(:project, :repository) }
     let(:target_sha) { repository.commit('master').sha }
     let(:expected_params) do
       [
@@ -4796,7 +4745,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
        nil, # start_repository
        true, # force
        nil, # start_sha
-       expected_sign, # sign
+       true, # sign
        target_sha # target_sha
       ]
     end
@@ -4859,28 +4808,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
           end
 
           commit_files
-        end
-      end
-    end
-
-    describe 'delegating to Repositories::WebBasedCommitSigningSetting for sign' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:expected_sign) { [true, false] }
-
-      with_them do
-        before do
-          allow_next_instance_of(Repositories::WebBasedCommitSigningSetting) do |instance|
-            allow(instance).to receive(:sign_commits?).and_return(expected_sign)
-          end
-        end
-
-        it 'calls UserCommitFiles with the expected value for sign' do
-          expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-            expect(client).to receive(:user_commit_files).with(*expected_params)
-          end
-
-          subject
         end
       end
     end

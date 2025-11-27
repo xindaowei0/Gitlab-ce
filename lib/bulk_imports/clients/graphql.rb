@@ -32,7 +32,7 @@ module BulkImports
           )
         end
 
-        response.parsed_response
+        ::Gitlab::Json.parse(response.body)
       rescue *Gitlab::HTTP::HTTP_ERRORS, JSON::ParserError => e
         raise ::BulkImports::NetworkError, e
       end

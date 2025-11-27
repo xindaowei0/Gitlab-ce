@@ -44,7 +44,22 @@ module SentNotificationsShared # rubocop:disable Gitlab/BoundedContexts -- Tempo
       if matches[:reply_key]
         ::PartitionedSentNotification.find_by(partition: matches[:partition], reply_key: matches[:reply_key])
       else
-        ::PartitionedSentNotification.find_by(reply_key: matches[:legacy_key])
+        partitioned_record = ::PartitionedSentNotification.find_by(reply_key: matches[:legacy_key])
+        if partitioned_record.present? || Feature.enabled?(:sent_notifications_without_fallback, :instance)
+          return partitioned_record
+        end
+
+        legacy_record = ::SentNotification.find_by(reply_key: matches[:legacy_key])
+
+        if legacy_record.present?
+          Gitlab::AppLogger.info(
+            class: name,
+            message: 'SentNotification found but not backfilled',
+            sent_notification_id: legacy_record.id
+          )
+        end
+
+        legacy_record
       end
     end
 
@@ -67,10 +82,27 @@ module SentNotificationsShared # rubocop:disable Gitlab/BoundedContexts -- Tempo
         commit_id: commit_id
       )
 
-      # Non-sticky write is used as `.record` is only used in ActionMailer
-      # where there are no queries to SentNotification.
-      ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
-        ::PartitionedSentNotification.create(attrs)
+      if Feature.enabled?(:insert_into_p_sent_notifications, :instance)
+        # Non-sticky write is used as `.record` is only used in ActionMailer
+        # where there are no queries to SentNotification.
+        new_record = ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
+          ::PartitionedSentNotification.create(attrs)
+        end
+
+        return new_record
+      end
+
+      legacy_record = ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
+        create(attrs)
+      end
+
+      return legacy_record unless legacy_record.persisted?
+
+      # This is temporary until we only use the new partitioned table. As a first step will continue to write
+      # only to the original table and let the trigger write to the parttioned table. When reads look good, we
+      # can start writing directly to the new table
+      ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).use_primary(write_fallback: false) do
+        ::PartitionedSentNotification.find_by(id: legacy_record.id)
       end
     end
 

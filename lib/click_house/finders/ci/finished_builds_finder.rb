@@ -61,16 +61,14 @@ module ClickHouse # rubocop:disable Gitlab/BoundedContexts -- Existing module
           where(project_id: project_id)
         end
 
-        # Validation is skipped for aggregate expressions - they're either validated via select_aggregations
-        # or are defined methods that will raise NoMethodError if invalid
-        def select(*fields, group_by_fields: true)
-          fields = Array(fields).flatten.compact
-          return self if fields.empty?
+        def select(*fields, aggregate: false)
+          fields = Array(fields).flatten
+          return self unless fields.any?
 
-          validate_columns!(fields, :select) if group_by_fields
+          validate_columns!(fields, :select, aggregate)
 
           query = super(*fields)
-          group_by_fields ? query.group_by(*fields) : query
+          aggregate ? query : query.group_by(*fields)
         end
 
         def select_aggregations(*aggregations)
@@ -87,7 +85,7 @@ module ClickHouse # rubocop:disable Gitlab/BoundedContexts -- Existing module
             round(
               ms_to_s(query_builder.avg(:duration))
             ).as('mean_duration_in_seconds'),
-            group_by_fields: false
+            aggregate: true
           )
         end
 
@@ -96,7 +94,7 @@ module ClickHouse # rubocop:disable Gitlab/BoundedContexts -- Existing module
             round(
               ms_to_s(query_builder.quantile(0.95, :duration))
             ).as('p95_duration_in_seconds'),
-            group_by_fields: false
+            aggregate: true
           )
         end
 
@@ -120,7 +118,7 @@ module ClickHouse # rubocop:disable Gitlab/BoundedContexts -- Existing module
         def total_count
           select(
             query_builder.count.as('total_count'),
-            group_by_fields: false
+            aggregate: true
           )
         end
 
@@ -157,7 +155,9 @@ module ClickHouse # rubocop:disable Gitlab/BoundedContexts -- Existing module
 
         private
 
-        def validate_columns!(fields, operation)
+        def validate_columns!(fields, operation, aggregate = false)
+          return if aggregate && operation == :select
+
           invalid_columns = Array(fields) - ALLOWED_COLUMNS_BY_OPERATION[operation]
           return if invalid_columns.empty?
 
@@ -170,7 +170,7 @@ module ClickHouse # rubocop:disable Gitlab/BoundedContexts -- Existing module
         def rate_of_status(status = 'success')
           select(
             build_rate_aggregate(status),
-            group_by_fields: false
+            aggregate: true
           )
         end
 
@@ -184,7 +184,7 @@ module ClickHouse # rubocop:disable Gitlab/BoundedContexts -- Existing module
         def count_of_status(status)
           select(
             build_count_aggregate(status).as("count_#{status}"),
-            group_by_fields: false
+            aggregate: true
           )
         end
 
@@ -199,7 +199,7 @@ module ClickHouse # rubocop:disable Gitlab/BoundedContexts -- Existing module
             round(
               ms_to_s(query_builder.quantile(percentile.to_f / 100.0, :duration))
             ).as("p#{percentile}_duration"),
-            group_by_fields: false
+            aggregate: true
           )
         end
 
