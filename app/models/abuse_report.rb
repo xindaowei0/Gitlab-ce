@@ -182,7 +182,14 @@ class AbuseReport < ApplicationRecord
   end
 
   def route_hash
-    match = Rails.application.routes.recognize_path(reported_from_url)
+    url = begin
+      URI.parse(reported_from_url)
+      reported_from_url
+    rescue URI::InvalidURIError
+      reported_from_url.to_s.split('#').first
+    end
+
+    match = Rails.application.routes.recognize_path(url)
     return {} if match[:unmatched_route].present?
 
     match
