@@ -185,23 +185,7 @@ by a reviewer before passing it to a maintainer as described in the
 | Changes related to authentication                                                                                                                                                | [Manage:Authentication](https://about.gitlab.com/company/team/). Check the [code review section on the group page](https://handbook.gitlab.com/handbook/engineering/development/sec/software-supply-chain-security/authentication/#code-review) for more details. Patterns for files known to require review from the team are listed in the in the `Authentication` section of the [`CODEOWNERS`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/CODEOWNERS) file, and the team will be listed in the approvers section of all merge requests that modify these files. |
 | Changes related to custom roles or policies                                                                                                                                      | [Manage:Authorization Engineer](https://gitlab.com/gitlab-org/software-supply-chain-security/authorization/approvers/).                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
-1. Specs other than JavaScript specs are considered `~backend` code. Haml markup is considered `~frontend` code.
-   However, Ruby code in Haml templates is considered `~backend` code. When in doubt, request both a frontend and
-   backend review.
-
-   For Haml template changes specifically:
-    - **Request backend review** when changes include Ruby logic, method calls,
-      variable assignments, conditionals, loops, data preparation, security checks,
-      or any server-side processing in the template.
-    - **Request frontend review** when changes affect DOM structure, CSS classes,
-      HTML attributes, accessibility features, user interactions, and responsive design,
-      or visual presentation.
-    - **Request both reviews** for complex changes that involve both Ruby logic and significant UI modifications, or when
-      backend and frontend are intertwined (such as when backend serves data that is consumed by Vue or JavaScript), to
-      ensure both the backend functionality and frontend user experience are properly evaluated.
-      - **Example:** A Haml template that calls Ruby methods to prepare data attributes for
-        a Vue.js component (for example, `project_id: @project&.to_global_id`) would benefit from a backend review for Ruby logic
-        correctness and frontend review for the component integration.
+1. Specs other than JavaScript specs are considered `~backend` code. Haml markup is considered `~frontend` code. However, Ruby code in Haml templates is considered `~backend` code. When in doubt, request both a frontend and backend review.
 1. We encourage you to seek guidance from a database maintainer if your merge
    request is potentially introducing expensive queries. It is most efficient to comment
    on the line of code in question with the SQL queries so they can give their advice.
@@ -297,7 +281,7 @@ For further quality guidelines, see [testing](https://handbook.gitlab.com/handbo
 
 1. You have considered using a feature flag for this change because the change may be high risk.
 1. If you are using a feature flag, you plan to test the change in staging before you test it in production, and you have considered rolling it out to a subset of production customers before rolling it out to all customers.
-   - [When to use a feature flag](https://handbook.gitlab.com/handbook/product-development/how-we-work/product-development-flow/feature-flag-lifecycle/#when-to-use-feature-flags)
+   - [When to use a feature flag](https://handbook.gitlab.com/handbook/product-development-flow/feature-flag-lifecycle/#when-to-use-feature-flags)
 1. You have informed the Infrastructure department of a default setting or new setting change per [definition of done](contributing/merge_request_workflow.md#definition-of-done), or decided that this is unnecessary.
 
 ##### Compliance
@@ -754,73 +738,6 @@ When reviewing merge requests added by wider community contributors:
 - Only set the milestone when the merge request is likely to be included in
   the current milestone. This is to avoid confusion around when it'll be
   merged and avoid moving milestone too often when it's not yet ready.
-
-#### Testing community contributions locally
-
-When reviewing merge requests from forked repositories, you have several methods to test the changes locally:
-
-- Use the GitLab CLI:
-
-  ```shell
-  glab mr checkout <MR_ID>
-  ```
-
-  For more information, see the [GitLab CLI commands](https://docs.gitlab.com/cli/mr/checkout/).
-
-- Use cURL to apply the diff.
-  Use one of the following methods:
-
-  - Fetch and apply the diff directly:
-
-     ```shell
-     curl --silent <MR_URL>.diff | git apply
-     ```
-
-     Replace `<MR_URL>` with the full URL to the merge request.
-     For example: `https://gitlab.com/gitlab-org/gitlab/-/merge_requests/1234.diff`.
-
-  - Create a Git alias to avoid typing the full URL each time:
-
-     ```shell
-     git config --global alias.mr '!f() { curl --silent "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/$1.diff" | git apply; }; f'
-     ```
-
-    After the alias is created, use it with just the merge request ID. For example:
-
-     ```shell
-     git mr 1234
-     ```
-
-- Use GDK switch:
-
-  ```shell
-  gdk switch <MR_ID>
-  ```
-
-  {{< alert type="note" >}}
-
-  This command also runs `gdk update`, which updates your development environment.
-  The process can take several minutes to complete.
-
-  {{< /alert >}}
-
-  For more information, see the
-  [GDK `switch.rb` file](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/lib/gdk/command/switch.rb).
-
-#### Add the canonical project/fork as a remote
-
-  If you frequently need to checkout upstream branches, you can add the canonical project/fork as a remote:
-
-  ```shell
-  git remote add upstream https://gitlab.com/<canonical group>/<canonical project>.git
-  ```
-
-  Then:
-
-   ```shell
-   git fetch upstream
-   git checkout upstream/<remote-branch-name>
-   ```
 
 #### Taking over a community merge request
 

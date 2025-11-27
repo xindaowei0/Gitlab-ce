@@ -16,7 +16,7 @@ import { mapActions, mapState } from 'pinia';
 import { keysFor, MR_TOGGLE_REVIEW } from '~/behaviors/shortcuts/keybindings';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement } from '~/lib/utils/common_utils';
 import { truncateSha } from '~/lib/utils/text_utility';
 import { sanitize } from '~/lib/dompurify';
 import { __, s__, sprintf } from '~/locale';
@@ -212,10 +212,12 @@ export default {
       };
     },
     editInSingleFileEditorDropdownItem() {
+      const href =
+        this.canCurrentUserFork && this.diffFile.can_modify_blob && this.diffFile.edit_path;
       return {
         text: __('Edit in single-file editor'),
         action: this.showForkMessage,
-        href: this.diffFile.can_modify_blob ? this.diffFile.edit_path : undefined,
+        href,
         extraAttrs: {
           class: 'js-edit-blob',
         },
@@ -475,7 +477,7 @@ export default {
           <gl-disclosure-dropdown-item ref="viewButton" :item="viewFileDropdownItem" />
           <template v-if="showEditButton">
             <gl-disclosure-dropdown-item
-              v-if="diffFile.edit_path && (diffFile.can_modify_blob || canCurrentUserFork)"
+              v-if="diffFile.edit_path"
               ref="editButton"
               :item="editInSingleFileEditorDropdownItem"
             />

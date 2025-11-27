@@ -108,7 +108,7 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
 
       before do
         allow(controller_instance).to receive(:params).and_return(ActionController::Parameters.new)
-        allow(controller_instance).to receive(:render).with(anything, layout: false), &:call
+        allow(controller_instance).to receive(:render), &:call
         allow(RapidDiffs::EmptyStateComponent).to receive_message_chain(:new, :call).and_return(empty_state_html)
       end
 
@@ -140,26 +140,6 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
       it 'does not raise an IOError when closing the stream' do
         expect { controller_instance.send(:diffs) }.not_to raise_error
         expect(stream).not_to have_received(:close)
-      end
-    end
-
-    context 'when stream is lost' do
-      where(:error) do
-        [
-          [[ActionController::Live::ClientDisconnected]],
-          [[IOError, 'closed stream']]
-        ]
-      end
-
-      with_them do
-        before do
-          allow(stream).to receive(:write).and_raise(*error)
-        end
-
-        it 'silently handles the disconnection' do
-          expect { controller_instance.send(:diffs) }.not_to raise_error
-          expect(Gitlab::AppLogger).not_to receive(:error)
-        end
       end
     end
   end

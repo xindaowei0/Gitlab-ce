@@ -31,29 +31,31 @@ Check that the required GitLab version is available for your host operating syst
 
 ## Supported platforms
 
-GitLab provides Linux packages for the operating systems listed below. We build and
-distribute packages for these platforms. The table shows which GitLab versions
-are available for each operating system.
+GitLab officially supports long term support (LTS) versions of operating
+systems. Some operating systems, such as Ubuntu, have a clear distinction
+between LTS and non-LTS versions. However, there are other operating systems,
+openSUSE for example, that don't follow the LTS concept.
 
-We provide Linux packages for operating systems based on vendor support lifecycles.
-Where long term support (LTS) versions exist, we target those, though not all operating systems
-follow an LTS model.
-
-Package builds typically continue until an operating system reaches vendor end-of-life (EOL).
-We follow standard or maintenance support timelines, not extended or premium support periods.
-
-We may discontinue package builds before vendor EOL due to:
+We will usually provide support for a version of an operating system until it
+is no longer supported by its vendor, where support is defined as standard or
+maintenance support and not as expanded, extended, or premium support. However,
+we might end support earlier than the operating system's vendor in these
+circumstances:
 
 - Business considerations: Including but not limited to low customer adoption,
   disproportionate maintenance costs, or strategic product direction changes.
 - Technical constraints: When third-party dependencies, security requirements,
-  or underlying technology changes make continued package builds impractical or
+  or underlying technology changes make continued support impractical or
   impossible.
 - Vendor actions: When operating system vendors make changes that fundamentally
   impact our software's functionality or when required components become
   unavailable.
 
-We aim to provide at least 6 months' notice before discontinuing support for any operating system version. When technical limitations or vendor constraints require shorter notice, we will communicate changes as soon as possible.
+We will usually issue a deprecation notice at least 6 months before support for
+any operating system version is discontinued, on a best-effort basis. In cases
+where technical constraints, vendor actions, or other external factors require
+that we provide shorter notice periods, we will communicate any support changes
+as soon as reasonably possible.
 
 {{< alert type="note" >}}
 
@@ -66,7 +68,6 @@ and refer to the same architecture.
 |------------------------------------------------------------------------------------|--------------------------------|-----------------------|----------------------|-------------------------------|---------------------------------------------------------------------------------------------------------------|
 | [AlmaLinux 8](almalinux.md)                         | GitLab CE / GitLab EE 14.5.0   | `x86_64`, `aarch64` <sup>1</sup> | Mar 2029             | GitLab CE / GitLab EE 21.10.0 | [AlmaLinux details](https://almalinux.org/)                                                                   |
 | [AlmaLinux 9](almalinux.md)                         | GitLab CE / GitLab EE 16.0.0   | `x86_64`, `aarch64` <sup>1</sup> | May 2032             | GitLab CE / GitLab EE 25.0.0  | [AlmaLinux details](https://almalinux.org/)                                                                   |
-| [AlmaLinux 10](almalinux.md)                         | GitLab CE / GitLab EE 18.6.0   | `x86_64`, `aarch64` <sup>1</sup> | May 2035             | GitLab CE / GitLab EE 28.0.0  | [AlmaLinux details](https://almalinux.org/)                                                                  |
 | [Amazon Linux 2](amazonlinux_2.md)                  | GitLab CE / GitLab EE 14.9.0   | `amd64`, `arm64` <sup>1</sup>    | June 2026            | GitLab CE / GitLab EE 19.1.0  | [Amazon Linux details](https://aws.amazon.com/amazon-linux-2/faqs/)                                           |
 | [Amazon Linux 2023](amazonlinux_2023.md)            | GitLab CE / GitLab EE 16.3.0   | `amd64`, `arm64` <sup>1</sup>    | June 2029            | GitLab CE / GitLab EE 22.1.0  | [Amazon Linux details](https://docs.aws.amazon.com/linux/al2023/ug/release-cadence.html)                      |
 | [Debian 11](debian.md)                              | GitLab CE / GitLab EE 14.6.0   | `amd64`, `arm64` <sup>1</sup>    | Aug 2026             | GitLab CE / GitLab EE 19.3.0  | [Debian Linux details](https://wiki.debian.org/LTS)                                                           |
@@ -77,10 +78,8 @@ and refer to the same architecture.
 | [SUSE Linux Enterprise Server 15](suse.md) | GitLab EE 14.8.0               | `x86_64`              | Dec 2024             | TBD  | [SUSE Linux Enterprise Server details](https://www.suse.com/lifecycle/)                                       |
 | [Oracle Linux 8](almalinux.md)                      | GitLab CE / GitLab EE 12.8.1   | `x86_64`              | July 2029            | GitLab CE / GitLab EE 22.2.0  | [Oracle Linux details](https://www.oracle.com/a/ocom/docs/elsp-lifetime-069338.pdf)                           |
 | [Oracle Linux 9](almalinux.md)                      | GitLab CE / GitLab EE 16.2.0   | `x86_64`              | June 2032            | GitLab CE / GitLab EE 25.1.0  | [Oracle Linux details](https://www.oracle.com/a/ocom/docs/elsp-lifetime-069338.pdf)                           |
-| [Oracle Linux 10](almalinux.md)                      | GitLab CE / GitLab EE 18.6.0   | `x86_64`              | June 2035            | GitLab CE / GitLab EE 28.1.0  | [Oracle Linux details](https://www.oracle.com/a/ocom/docs/elsp-lifetime-069338.pdf)                           |
 | [Red Hat Enterprise Linux 8](almalinux.md)          | GitLab CE / GitLab EE 12.8.1   | `x86_64`, `arm64` <sup>1</sup>   | May 2029             | GitLab CE / GitLab EE 22.0.0  | [Red Hat Enterprise Linux details](https://access.redhat.com/support/policy/updates/errata/#Life_Cycle_Dates) |
 | [Red Hat Enterprise Linux 9](almalinux.md)          | GitLab CE / GitLab EE 16.0.0   | `x86_64`, `arm64` <sup>1</sup>   | May 2032             | GitLab CE / GitLab EE 25.0.0  | [Red Hat Enterprise Linux details](https://access.redhat.com/support/policy/updates/errata/#Life_Cycle_Dates) |
-| [Red Hat Enterprise Linux 10](almalinux.md)          | GitLab CE / GitLab EE 18.6.0   | `x86_64`, `arm64` <sup>1</sup>   | May 2035             | GitLab CE / GitLab EE 28.0.0  | [Red Hat Enterprise Linux details](https://access.redhat.com/support/policy/updates/errata/#Life_Cycle_Dates) |
 | [Ubuntu 20.04](ubuntu.md)                           | GitLab CE / GitLab EE 13.2.0   | `amd64`, `arm64` <sup>1</sup>    | April 2025           | GitLab CE / GitLab EE 18.8.0  | [Ubuntu details](https://wiki.ubuntu.com/Releases)                                                            |
 | [Ubuntu 22.04](ubuntu.md)                           | GitLab CE / GitLab EE 15.5.0   | `amd64`, `arm64` <sup>1</sup>    | April 2027           | GitLab CE / GitLab EE 19.11.0 | [Ubuntu details](https://wiki.ubuntu.com/Releases). FIPS packages were added in GitLab 18.4. Before upgrading from Ubuntu 20.04, view the [upgrade notes](#ubuntu-2204-fips). |
 | [Ubuntu 24.04](ubuntu.md)                           | GitLab CE / GitLab EE 17.1.0   | `amd64`, `arm64` <sup>1</sup>    | April 2029           | GitLab CE / GitLab EE 21.11.0 | [Ubuntu details](https://wiki.ubuntu.com/Releases)                                                            |
@@ -104,7 +103,17 @@ community and are not supported by GitLab:
 
 ## End-of-life versions
 
-You can find the list of deprecated operating systems and the final GitLab release for them in the table below:
+GitLab provides Linux packages for operating systems only until their
+end-of-life (EOL) date. After the EOL date, GitLab stops releasing
+official packages.
+
+However, sometimes we don't deprecate an operating system even after it's EOL
+because we can't provide packages for a newer version.
+The most common reason for this is PackageCloud, our package repository provider,
+not supporting newer versions and so we can't upload packages to it.
+
+The list of deprecated operating systems and the final GitLab
+release for them can be found below:
 
 | OS version       | End of life                                                                         | Last supported GitLab version |
 |:-----------------|:------------------------------------------------------------------------------------|:------------------------------|
@@ -232,14 +241,6 @@ database, configuration) or remove all of them:
 
 ### Ubuntu 22.04 FIPS
 
-{{< alert type="warning" >}}
-
-Known compatibility issues currently exist between GitLab FIPS mode and Ubuntu 22.04. Administrators should refrain from upgrading their host operating system to Ubuntu 22.04 until further notice.
-
-This advisory will be updated once the issues have been identified and resolved.
-
-{{< /alert >}}
-
 In GitLab 18.4 and later, FIPS builds are available for Ubuntu 22.04.
 
 Before you upgrade:
@@ -250,7 +251,7 @@ Before you upgrade:
    Any users who haven't completed this hash migration will be unable to sign in to
    Ubuntu 22 FIPS installations and will need to perform a password reset.
 
-   To find for users who have not migrated, use [this Rake task](../../administration/raketasks/password.md#check-password-hashes)
+   To find for users who have not migrated, use [this Rake task](../../administration/raketasks/password.md#check-password-salt-length)
    before upgrading to Ubuntu 22.04.
 
 1. Check the GitLab secrets JSON: Rails now requires stronger active dispatch salts to

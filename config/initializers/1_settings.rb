@@ -503,9 +503,6 @@ end
 Settings.cron_jobs['adjourned_group_deletion_worker'] ||= {}
 Settings.cron_jobs['adjourned_group_deletion_worker']['cron'] ||= '0 2 * * *'
 Settings.cron_jobs['adjourned_group_deletion_worker']['job_class'] = 'AdjournedGroupDeletionWorker'
-Settings.cron_jobs['authn_data_retention_authentication_event_archive_worker'] ||= {}
-Settings.cron_jobs['authn_data_retention_authentication_event_archive_worker']['cron'] ||= '10 6 * * *'
-Settings.cron_jobs['authn_data_retention_authentication_event_archive_worker']['job_class'] = 'Authn::DataRetention::AuthenticationEventArchiveWorker'
 Settings.cron_jobs['delete_expired_trigger_token_worker'] ||= {}
 Settings.cron_jobs['delete_expired_trigger_token_worker']['cron'] ||= '0 0 * * *'
 Settings.cron_jobs['delete_expired_trigger_token_worker']['job_class'] = 'Ci::DeleteExpiredTriggerTokenWorker'
@@ -516,9 +513,6 @@ Settings.cron_jobs['poll_interval'] ||= ENV["GITLAB_CRON_JOBS_POLL_INTERVAL"] ? 
 Settings.cron_jobs['stuck_ci_jobs_worker'] ||= {}
 Settings.cron_jobs['stuck_ci_jobs_worker']['cron'] ||= '0 * * * *'
 Settings.cron_jobs['stuck_ci_jobs_worker']['job_class'] = 'StuckCiJobsWorker'
-Settings.cron_jobs['drop_timed_out_worker'] ||= {}
-Settings.cron_jobs['drop_timed_out_worker']['cron'] ||= '*/10 * * * *'
-Settings.cron_jobs['drop_timed_out_worker']['job_class'] = 'Ci::TimedOutBuilds::DropTimedOutWorker'
 Settings.cron_jobs['pipeline_schedule_worker'] ||= {}
 Settings.cron_jobs['pipeline_schedule_worker']['cron'] ||= '3-59/10 * * * *'
 Settings.cron_jobs['pipeline_schedule_worker']['job_class'] = 'PipelineScheduleWorker'
@@ -717,9 +711,6 @@ Settings.cron_jobs['inactive_projects_deletion_cron_worker']['job_class'] = 'Pro
 Settings.cron_jobs['loose_foreign_keys_cleanup_worker'] ||= {}
 Settings.cron_jobs['loose_foreign_keys_cleanup_worker']['cron'] ||= '*/1 * * * *'
 Settings.cron_jobs['loose_foreign_keys_cleanup_worker']['job_class'] = 'LooseForeignKeys::CleanupWorker'
-Settings.cron_jobs['loose_foreign_keys_ci_pipelines_builds_cleanup_worker'] ||= {}
-Settings.cron_jobs['loose_foreign_keys_ci_pipelines_builds_cleanup_worker']['cron'] ||= '*/1 * * * *'
-Settings.cron_jobs['loose_foreign_keys_ci_pipelines_builds_cleanup_worker']['job_class'] = 'LooseForeignKeys::CiPipelinesBuildsCleanupCronWorker'
 Settings.cron_jobs['loose_foreign_keys_merge_request_diff_commit_cleanup_worker'] ||= {}
 Settings.cron_jobs['loose_foreign_keys_merge_request_diff_commit_cleanup_worker']['cron'] ||= '*/1 * * * *'
 Settings.cron_jobs['loose_foreign_keys_merge_request_diff_commit_cleanup_worker']['job_class'] = 'LooseForeignKeys::MergeRequestDiffCommitCleanupWorker'
@@ -953,9 +944,6 @@ Gitlab.ee do
   Settings.cron_jobs['security_pipeline_execution_policies_schedule_worker'] ||= {}
   Settings.cron_jobs['security_pipeline_execution_policies_schedule_worker']['cron'] ||= '* * * * *'
   Settings.cron_jobs['security_pipeline_execution_policies_schedule_worker']['job_class'] = 'Security::PipelineExecutionPolicies::ScheduleWorker'
-  Settings.cron_jobs['security_unassign_policy_configurations_for_expired_licenses_worker'] ||= {}
-  Settings.cron_jobs['security_unassign_policy_configurations_for_expired_licenses_worker']['cron'] ||= '0 1 * * *'
-  Settings.cron_jobs['security_unassign_policy_configurations_for_expired_licenses_worker']['job_class'] = 'Security::UnassignPolicyConfigurationsForExpiredLicensesCronWorker'
   Settings.cron_jobs['users_security_policy_bot_cleanup_cron_worker'] ||= {}
   Settings.cron_jobs['users_security_policy_bot_cleanup_cron_worker']['cron'] ||= '0 * * * *'
   Settings.cron_jobs['users_security_policy_bot_cleanup_cron_worker']['job_class'] = 'Users::SecurityPolicyBotCleanupCronWorker'
@@ -1089,9 +1077,6 @@ Gitlab.ee do
   Settings.cron_jobs['secret_rotation_reminder_batch_worker'] ||= {}
   Settings.cron_jobs['secret_rotation_reminder_batch_worker']['cron'] ||= '* * * * *'
   Settings.cron_jobs['secret_rotation_reminder_batch_worker']['job_class'] = 'SecretsManagement::SecretRotationReminderBatchWorker'
-  Settings.cron_jobs['virtual_registries_cleanup_enqueue_policy_worker'] ||= {}
-  Settings.cron_jobs['virtual_registries_cleanup_enqueue_policy_worker']['cron'] ||= '40 * * * *'
-  Settings.cron_jobs['virtual_registries_cleanup_enqueue_policy_worker']['job_class'] = 'VirtualRegistries::Cleanup::EnqueuePolicyWorker'
 
   Gitlab.com do
     Settings.cron_jobs['disable_legacy_open_source_license_for_inactive_projects'] ||= {}
@@ -1205,18 +1190,20 @@ Settings.gitlab_kas['client_timeout_seconds'] ||= 5
 # Settings.gitlab_kas['external_k8s_proxy_url'] ||= 'grpc://localhost:8154' # NOTE: Do not set a default until all distributions have been updated with a correct value
 
 #
-# Gitlab Secrets Manager Openbao Integration
-#
-Settings['openbao'] ||= {}
-Settings.openbao['authentication_token_secret_file_path'] ||= Rails.root.join('.gitlab_openbao_authentication_token_secret')
-
-#
 # Workspaces
 #
 Gitlab.ee do
   Settings['workspaces'] ||= {}
   Settings.workspaces['enabled'] ||= false
   Settings.workspaces['host'] ||= nil
+end
+
+#
+# Suggested Reviewers
+#
+Gitlab.ee do
+  Settings['suggested_reviewers'] ||= {}
+  Settings.suggested_reviewers['secret_file'] ||= Rails.root.join('.gitlab_suggested_reviewers_secret')
 end
 
 #

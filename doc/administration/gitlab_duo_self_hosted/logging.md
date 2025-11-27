@@ -34,10 +34,12 @@ logging for GitLab Duo Self-Hosted.
 Prerequisites:
 
 - You must be an administrator.
+- You must have a Premium or Ultimate subscription.
+- You must have a GitLab Duo Enterprise add-on.
 
 To enable logging:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **GitLab Duo**.
 1. In the GitLab Duo section, select **Change configuration**.
 1. Under **Enable AI logs**, select **Capture detailed information about AI-related activities and requests**.
@@ -102,7 +104,7 @@ Logging in the `application.json`, `production_json.log`, and `production.log` f
 
 ### Logging Control
 
-You control a subset of these logs by turning [AI Logs](#enable-logging) on and off through the GitLab Duo settings page. Turning AI logs off disables logging for specific operations.
+You control a subset of these logs by turning [AI Logs](#enable-logging) on and off through the Duo settings page. Turning AI logs off disables logging for specific operations.
 
 ### The `llm.log` file
 

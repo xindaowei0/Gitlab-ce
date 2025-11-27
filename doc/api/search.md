@@ -12,8 +12,7 @@ title: Search API
 
 {{< /details >}}
 
-Use this API to [search across GitLab](../user/search/_index.md).
-Every call to this API requires authentication.
+Every API call to search must be authenticated.
 
 Some scopes are available for [basic search](../user/search/_index.md#available-scopes).
 When [advanced search](../user/search/advanced_search.md#available-scopes) or
@@ -328,16 +327,6 @@ Use this scope to search wikis.
 
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
 
-The following filters are available for this scope:
-
-- `filename`
-- `path`
-- `extension`
-
-To use a filter, include it in your query (for example, `a query filename:some_name*`).
-
-You can use wildcards (`*`) for glob matching.
-
 ```shell
 curl --request GET \
   --header "PRIVATE-TOKEN: <your_access_token>" \
@@ -429,9 +418,9 @@ The following filters are available for this scope:
 - `path`
 - `extension`
 
-To use a filter, include it in your query (for example, `a query filename:some_name*`).
+To use a filter, include it in your query. For example: `a query filename:some_name*`.
 
-You can use wildcards (`*`) for glob matching.
+You may use wildcards (`*`) to use glob matching.
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/search?scope=blobs&search=installation"
@@ -623,7 +612,7 @@ Example response:
 
 {{< alert type="note" >}}
 
-The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+`assignee` column is deprecated, now we show it as a single-sized array `assignees` to conform to the GitLab EE API.
 
 {{< /alert >}}
 
@@ -764,16 +753,6 @@ Use this scope to search wikis.
 
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
 
-The following filters are available for this scope:
-
-- `filename`
-- `path`
-- `extension`
-
-To use a filter, include it in your query (for example, `a query filename:some_name*`).
-
-You can use wildcards (`*`) for glob matching.
-
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/6/search?scope=wiki_blobs&search=bye"
 ```
@@ -861,9 +840,9 @@ The following filters are available for this scope:
 - `path`
 - `extension`
 
-To use a filter, include it in your query (for example, `a query filename:some_name*`).
+To use a filter, include it in your query. For example: `a query filename:some_name*`.
 
-You can use wildcards (`*`) for glob matching.
+You may use wildcards (`*`) to use glob matching.
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/6/search?scope=blobs&search=installation"
@@ -1023,7 +1002,7 @@ Example response:
 
 {{< alert type="note" >}}
 
-The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+`assignee` column is deprecated, now we show it as a single-sized array `assignees` to conform to the GitLab EE API.
 
 {{< /alert >}}
 
@@ -1162,9 +1141,8 @@ The following filters are available for this scope:
 - `path`
 - `extension`
 
-To use a filter, include it in your query (for example, `a query filename:some_name*`).
-
-You can use wildcards (`*`) for glob matching.
+To use a filter, include it in your query. For example: `a query filename:some_name*`.
+You may use wildcards (`*`) to use glob matching.
 
 Wiki blobs searches are performed on both filenames and contents. Search
 results:
@@ -1244,9 +1222,8 @@ The following filters are available for this scope:
 - `path`
 - `extension`
 
-To use a filter, include it in your query (for example, `a query filename:some_name*`).
-
-You can use wildcards (`*`) for glob matching.
+To use a filter, include it in your query. For example: `a query filename:some_name*`.
+You may use wildcards (`*`) to use glob matching.
 
 Blobs searches are performed on both filenames and contents. Search results:
 

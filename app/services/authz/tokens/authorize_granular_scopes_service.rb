@@ -54,7 +54,7 @@ module Authz
       end
 
       def feature_enabled?
-        Feature.enabled?(:granular_personal_access_tokens, token.user)
+        Feature.enabled?(:authorize_granular_pats, boundary&.namespace)
       end
 
       def authorized?

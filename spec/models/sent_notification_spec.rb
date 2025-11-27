@@ -106,7 +106,7 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
 
   shared_examples 'a successful sent notification' do
     it 'creates a new SentNotification' do
-      expect { subject }.to change { PartitionedSentNotification.count }.by(1)
+      expect { subject }.to change { described_class.count }.by(1)
     end
   end
 
@@ -120,46 +120,10 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
     end
   end
 
-  describe 'sliding_list partitioning' do
-    let(:partitioned_class) { PartitionedSentNotification }
-    let(:partition_manager) { Gitlab::Database::Partitioning::PartitionManager.new(partitioned_class) }
-
-    describe 'next_partition_if callback' do
-      let(:active_partition) { partitioned_class.partitioning_strategy.active_partition }
-
-      subject(:value) { partitioned_class.partitioning_strategy.next_partition_if.call(active_partition) }
-
-      context 'when the partition is empty' do
-        it { is_expected.to be(false) }
-      end
-
-      context 'when the partition has records' do
-        before do
-          create_sent_notification(project: project)
-          create_sent_notification(project: project)
-        end
-
-        it { is_expected.to be(false) }
-      end
-
-      context 'when the first record of the partition is older than PARTITION_DURATION' do
-        before do
-          create_sent_notification(
-            project: project,
-            created_at: (partitioned_class::PARTITION_DURATION + 1.day).ago
-          )
-          create_sent_notification
-        end
-
-        it { is_expected.to be(true) }
-      end
-    end
-  end
-
   describe '.for' do
-    let_it_be_with_reload(:sent_notification) { create(:sent_notification, project: project) }
+    let_it_be(:sent_notification) { create(:sent_notification, project: project) }
 
-    subject(:found_sent_notification) { described_class.for(reply_key) }
+    subject { described_class.for(reply_key) }
 
     context 'when reply_key is not a string' do
       let(:reply_key) { nil }
@@ -172,20 +136,6 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
       let(:reply_key) { sent_notification.reply_key }
 
       it { is_expected.to eq(sent_notification) }
-
-      it 'finds in the partitioned p_sent_notifications table' do
-        expect(PartitionedSentNotification).to receive(:find_by)
-
-        found_sent_notification
-      end
-
-      context 'when sent_notification is only found in the legacy table' do
-        before do
-          PartitionedSentNotification.where(id: sent_notification.id).delete_all
-        end
-
-        it { is_expected.to be_nil }
-      end
     end
 
     context 'when reply key uses partitioned table format' do
@@ -201,18 +151,10 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
   describe '.record' do
     let_it_be(:issue) { create(:issue) }
 
-    subject(:sent_notification) { described_class.record(issue, user.id) }
+    subject { described_class.record(issue, user.id) }
 
     it_behaves_like 'a successful sent notification'
     it_behaves_like 'a non-sticky write'
-
-    it 'creates a record only on the partitioned table' do
-      expect do
-        sent_notification
-      end.to not_change { SentNotification.count }.and(
-        change { PartitionedSentNotification.count }.by(1)
-      )
-    end
 
     context 'with issue email participant' do
       let!(:issue_email_participant) { create(:issue_email_participant, issue: issue) }
