@@ -22,11 +22,12 @@ module Mutations
       authorize :admin_label
 
       def resolve(id:, **args)
-        if args.key?(:archived) && Feature.disabled?(:labels_archive, :instance)
+        label = authorized_find!(id)
+
+        group_actor = label.group || label.project&.group
+        if args.key?(:archived) && Feature.disabled?(:labels_archive, group_actor)
           raise_resource_not_available_error!("'labels_archive' feature flag is disabled")
         end
-
-        label = authorized_find!(id)
 
         updated_label = ::Labels::UpdateService.new(args).execute(label)
 

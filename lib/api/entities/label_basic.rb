@@ -9,7 +9,9 @@ module API
         label.color.to_s
       end
 
-      expose :archived, if: ->(_) { ::Feature.enabled?(:labels_archive, :instance) }
+      expose :archived, if: ->(label) {
+        ::Feature.enabled?(:labels_archive, label.group || label.project&.group)
+      }
     end
   end
 end
