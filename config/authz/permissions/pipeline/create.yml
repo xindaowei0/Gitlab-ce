@@ -1,0 +1,7 @@
+---
+name: create_pipeline
+description: Grants the ability to create pipelines
+feature_category: continuous_integration
+available_for_tokens: true
+boundaries:
+  - project
