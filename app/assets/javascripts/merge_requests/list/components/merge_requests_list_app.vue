@@ -19,7 +19,6 @@ import { DEFAULT_PAGE_SIZE, mergeRequestListTabs } from '~/vue_shared/issuable/l
 import {
   OPERATORS_IS,
   OPERATORS_IS_NOT,
-  OPERATORS_IS_NOT_OR,
   TOKEN_TITLE_APPROVED_BY,
   TOKEN_TYPE_APPROVED_BY,
   TOKEN_TITLE_APPROVER,
@@ -303,7 +302,6 @@ export default {
         {
           type: TOKEN_TYPE_ASSIGNEE,
           title: TOKEN_TITLE_ASSIGNEE,
-          operators: OPERATORS_IS_NOT_OR,
           icon: 'user',
           token: UserToken,
           dataType: 'user',
@@ -311,7 +309,8 @@ export default {
           isProject: this.isProject,
           recentSuggestionsStorageKey: `${this.fullPath}-merge-requests-recent-tokens-assignee`,
           preloadedUsers,
-          multiSelect: true,
+          multiSelect: false,
+          unique: true,
         },
         {
           type: TOKEN_TYPE_REVIEWER,
@@ -512,9 +511,6 @@ export default {
         },
       ].filter(Boolean);
     },
-    showPageSizeSelector() {
-      return this.mergeRequests.length > 0;
-    },
     showPaginationControls() {
       return (
         this.mergeRequests.length > 0 &&
@@ -710,13 +706,6 @@ export default {
 
       this.$router.push({ query: this.urlParams });
     },
-    handlePageSizeChange(pageSize) {
-      this.pageSize = pageSize;
-      this.pageParams = getInitialPageParams(pageSize);
-      scrollUp();
-
-      this.$router.push({ query: this.urlParams });
-    },
     handlePreviousPage() {
       this.pageParams = {
         beforeCursor: this.pageInfo.startCursor,
@@ -840,7 +829,6 @@ export default {
       :tab-counts="tabCounts"
       :issuables-loading="isLoading"
       :show-pagination-controls="showPaginationControls"
-      :show-page-size-selector="showPageSizeSelector"
       :default-page-size="pageSize"
       sync-filter-and-sort
       use-keyset-pagination
@@ -852,7 +840,6 @@ export default {
       always-allow-custom-empty-state
       @click-tab="handleClickTab"
       @next-page="handleNextPage"
-      @page-size-change="handlePageSizeChange"
       @previous-page="handlePreviousPage"
       @sort="handleSort"
       @filter="handleFilter"

@@ -23,7 +23,6 @@
 !/.gitlab/merge_request_templates/*.md
 !/doc/*.md
 !/doc/**/*.md
-!/doc/**/*.gif
 !/doc/**/*.jpg
 !/doc/**/*.png
 !/doc/**/*.svg
@@ -195,7 +194,7 @@ Dangerfile
 
 # Secure & Threat Management ownership delineation
 # https://handbook.gitlab.com/handbook/engineering/development/sec/delineate-sec/#technical-boundaries
-^[Security Insights backend] @gitlab-org/security-risk-management/security-insights/backend
+^[Threat Insights backend] @gitlab-org/security-risk-management/security-insights/backend
 /development/sec/cyclonedx_property_taxonomy.md
 /app/finders/security/
 /app/models/vulnerability.rb
@@ -211,7 +210,7 @@ Dangerfile
 /ee/spec/policies/vulnerabilities/
 /ee/spec/policies/vulnerability*.rb
 
-^[Security Insights frontend] @gitlab-org/security-risk-management/security-insights/frontend
+^[Threat Insights frontend] @gitlab-org/security-risk-management/security-insights/frontend
 /app/assets/javascripts/vue_merge_request_widget/widgets/security_reports/
 /ee/app/assets/javascripts/vue_merge_request_widget/widgets/security_reports/
 /ee/app/assets/javascripts/security_dashboard/
@@ -221,9 +220,6 @@ Dangerfile
 /ee/spec/frontend/vue_merge_request_widget/widgets/security_reports/
 /ee/app/assets/javascripts/dependencies/
 /ee/spec/frontend/dependencies/
-
-[Security Insights frontend] @gitlab-org/security-risk-management/security-insights/frontend
-/ee/app/assets/javascripts/security_dashboard/graphql/
 
 ^[Composition Analysis backend] @gitlab-org/secure/composition-analysis-be
 /app/events/package_metadata/
@@ -712,6 +708,7 @@ lib/gitlab/checks/
 /doc/administration/settings/push_event_activities_limit.md @brendan777
 /doc/administration/settings/rate_limit_on_groups_api.md @z_painter
 /doc/administration/settings/rate_limit_on_issues_creation.md @msedlakjakubowski
+/doc/administration/settings/rate_limit_on_members_api.md @z_painter
 /doc/administration/settings/rate_limit_on_notes_creation.md @msedlakjakubowski
 /doc/administration/settings/rate_limit_on_organizations_api.md @z_painter
 /doc/administration/settings/rate_limit_on_pipelines_creation.md @lyspin
@@ -1170,7 +1167,6 @@ lib/gitlab/checks/
 /doc/user/group/subgroups/ @z_painter
 /doc/user/group/troubleshooting.md @z_painter
 /doc/user/group/value_stream_analytics/ @lciutacu
-/doc/user/import/ @eread
 /doc/user/infrastructure/ @rsarangadharan
 /doc/user/infrastructure/clusters/manage/management_project_applications/ @rsarangadharan
 /doc/user/markdown.md @brendan777
@@ -1668,9 +1664,6 @@ lib/gitlab/checks/
 /app/uploaders/job_artifact_uploader.rb
 /app/validators/json_schemas/build_metadata_id_tokens.json
 /app/validators/json_schemas/build_metadata_config_options.json
-/app/validators/json_schemas/build_metadata_secrets.json
-/app/validators/json_schemas/ci_job_definition_config.json
-/app/validators/json_schemas/run_steps.json
 /app/workers/build_queue_worker.rb
 /app/workers/create_pipeline_worker.rb
 /app/workers/expire_build_artifacts_worker.rb

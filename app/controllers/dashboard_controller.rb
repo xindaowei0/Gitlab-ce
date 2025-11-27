@@ -6,13 +6,19 @@ class DashboardController < Dashboard::ApplicationController
   include HomepageData
   include ::Gitlab::InternalEventsTracking
 
-  prepend_before_action(only: [:issues]) { authenticate_sessionless_user!(:rss) }
+  prepend_before_action(only: [:issues, :work_items]) { authenticate_sessionless_user!(:rss) }
   prepend_before_action(only: [:issues_calendar]) { authenticate_sessionless_user!(:ics) }
 
   before_action :event_filter, only: :activity
-  before_action :projects, only: [:issues, :merge_requests, :search_merge_requests]
-  before_action :set_show_full_reference, only: [:issues, :merge_requests, :search_merge_requests]
-  before_action :check_filters_presence!, only: [:issues, :merge_requests, :search_merge_requests]
+  before_action :projects, only: [:issues, :merge_requests, :search_merge_requests, :work_items]
+  before_action :set_show_full_reference, only: [:issues, :merge_requests, :search_merge_requests, :work_items]
+  before_action :check_filters_presence!, only: [:issues, :merge_requests, :search_merge_requests, :work_items]
+
+  before_action only: [:issues] do
+    if current_user.work_items_consolidated_list_enabled?
+      redirect_to work_items_dashboard_path(request.query_parameters), status: :moved_permanently
+    end
+  end
 
   before_action only: [:merge_requests] do
     if request.query_string.present?
@@ -28,11 +34,11 @@ class DashboardController < Dashboard::ApplicationController
 
   feature_category :notifications, [:home]
   feature_category :user_profile, [:activity]
-  feature_category :team_planning, [:issues, :issues_calendar]
+  feature_category :team_planning, [:issues, :issues_calendar, :work_items]
   feature_category :code_review_workflow, [:merge_requests, :search_merge_requests]
 
   urgency :low, [:merge_requests, :activity, :search_merge_requests]
-  urgency :low, [:issues, :issues_calendar]
+  urgency :low, [:issues, :issues_calendar, :work_items]
 
   def home
     if Feature.enabled?(:personal_homepage, current_user)

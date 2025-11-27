@@ -6,9 +6,9 @@ module IssuableCollectionsAction
   include IssuesCalendar
 
   included do
-    before_action :check_search_rate_limit!, only: [:issues, :merge_requests, :search_merge_requests], if: -> {
-      params[:search].present?
-    }
+    before_action :check_search_rate_limit!,
+      only: [:issues, :merge_requests, :search_merge_requests, :work_items],
+      if: -> { params[:search].present? }
   end
 
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
@@ -26,6 +26,11 @@ module IssuableCollectionsAction
       end
     end
   end
+
+  def work_items
+    issues
+    render :issues
+  end
   # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
   def merge_requests
@@ -40,7 +45,7 @@ module IssuableCollectionsAction
 
   def sorting_field
     case action_name
-    when 'issues'
+    when 'issues', 'work_items'
       Issue::SORTING_PREFERENCE_FIELD
     when 'merge_requests', 'search_merge_requests'
       MergeRequest::SORTING_PREFERENCE_FIELD
@@ -49,7 +54,7 @@ module IssuableCollectionsAction
 
   def finder_type
     case action_name
-    when 'issues', 'issues_calendar'
+    when 'issues', 'issues_calendar', 'work_items'
       IssuesFinder
     when 'merge_requests', 'search_merge_requests'
       MergeRequestsFinder

@@ -56,6 +56,37 @@ RSpec.describe DashboardController, feature_category: :code_review_workflow do
       end
     end
 
+    describe 'GET issues' do
+      context 'when work_items_consolidated_list_user feature flag is enabled' do
+        before do
+          stub_feature_flags(work_items_consolidated_list_user: true)
+        end
+
+        it 'redirects to work_items with query parameters preserved' do
+          get :issues, params: { assignee_username: user.username, state: 'opened', sort: 'created_desc' }
+
+          expect(response).to redirect_to(work_items_dashboard_path(
+            params: { assignee_username: user.username, state: 'opened', sort: 'created_desc' }
+          ))
+          expect(response).to have_gitlab_http_status(:moved_permanently)
+        end
+      end
+
+      context 'when work_items_consolidated_list_user feature flag is disabled' do
+        before do
+          stub_feature_flags(work_items_consolidated_list_user: false)
+        end
+
+        it 'does not redirect and renders issues page' do
+          get :issues, params: { assignee_username: user.username }
+
+          expect(response).not_to redirect_to(work_items_dashboard_path(params: { assignee_username: user.username }))
+          expect(response).to render_template(:issues)
+          expect(response).to have_gitlab_http_status(:ok)
+        end
+      end
+    end
+
     describe 'GET merge requests search' do
       it_behaves_like 'issuables requiring filter', :search_merge_requests
 

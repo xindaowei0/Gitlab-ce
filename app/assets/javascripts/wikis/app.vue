@@ -17,7 +17,7 @@ export default {
     WikiNotesApp,
   },
   inject: {
-    isEditingPath: { default: false },
+    isEditingPath: { default: null },
     isPageHistorical: { default: null },
     wikiUrl: { default: null },
     historyUrl: { default: null },
@@ -33,11 +33,6 @@ export default {
     return {
       isEditing: false,
     };
-  },
-  computed: {
-    showWikiNotes() {
-      return !(this.isEditingPath || this.isEditing) || this.pagePersisted;
-    },
   },
   watch: {
     isEditing() {
@@ -94,6 +89,6 @@ export default {
     <wiki-header v-if="!isEditing" @is-editing="setEditingMode" />
     <wiki-edit-form v-if="isEditingPath || isEditing" @is-editing="setEditingMode" />
     <wiki-content v-else :is-editing="isEditing" />
-    <wiki-notes-app v-if="showWikiNotes" />
+    <wiki-notes-app v-if="pagePersisted" />
   </div>
 </template>

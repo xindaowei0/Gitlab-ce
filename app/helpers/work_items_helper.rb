@@ -51,7 +51,6 @@ module WorkItemsHelper
     resource_parent.is_a?(Group) ? resource_parent : resource_parent.group
   end
 
-  # rubocop:disable Metrics/AbcSize -- Need to add additonal FF
   def base_data(resource_parent, current_user, group)
     {
       autocomplete_award_emojis_path: autocomplete_award_emojis_path,
@@ -84,11 +83,9 @@ module WorkItemsHelper
       rss_path: rss_path_for(resource_parent),
       calendar_path: calendar_path_for(resource_parent),
       has_projects: has_group_projects?(resource_parent).to_s,
-      work_item_planning_view_enabled: resource_parent.work_items_consolidated_list_enabled?(current_user).to_s,
-      work_items_saved_views_enabled: resource_parent.work_items_saved_views_enabled?(current_user).to_s
+      work_item_planning_view_enabled: resource_parent.work_items_consolidated_list_enabled?(current_user).to_s
     }
   end
-  # rubocop:enable Metrics/AbcSize
 
   def base_data_legacy_only(resource_parent, current_user, group)
     {
@@ -112,8 +109,7 @@ module WorkItemsHelper
       max_attachment_size: number_to_human_size(Gitlab::CurrentSettings.max_attachment_size.megabytes),
       can_read_crm_organization: can?(current_user, :read_crm_organization, resource_parent.crm_group).to_s,
       has_projects: has_group_projects?(resource_parent).to_s,
-      work_item_planning_view_enabled: resource_parent.work_items_consolidated_list_enabled?(current_user).to_s,
-      work_items_saved_views_enabled: resource_parent.work_items_saved_views_enabled?(current_user).to_s
+      work_item_planning_view_enabled: resource_parent.work_items_consolidated_list_enabled?(current_user).to_s
     }
   end
 

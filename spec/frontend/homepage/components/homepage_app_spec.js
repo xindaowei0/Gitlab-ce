@@ -68,6 +68,7 @@ describe('HomepageApp', () => {
     wrapper = shallowMountExtended(HomepageApp, {
       provide: {
         duoCodeReviewBotUsername: MOCK_DUO_CODE_REVIEW_BOT_USERNAME,
+        workItemPlanningViewEnabled: false,
       },
       propsData: {
         reviewRequestedPath: MOCK_MERGE_REQUESTS_REVIEW_REQUESTED_PATH,
@@ -95,6 +96,7 @@ describe('HomepageApp', () => {
       workItemsDataWithItems,
     ),
     assignedWorkItemsCount = 5,
+    workItemPlanningViewEnabled = false,
   } = {}) {
     userCounts.assigned_issues = assignedWorkItemsCount;
 
@@ -106,6 +108,7 @@ describe('HomepageApp', () => {
       apolloProvider: mockApollo,
       provide: {
         duoCodeReviewBotUsername: MOCK_DUO_CODE_REVIEW_BOT_USERNAME,
+        workItemPlanningViewEnabled,
       },
       propsData: {
         reviewRequestedPath: MOCK_MERGE_REQUESTS_REVIEW_REQUESTED_PATH,
@@ -114,7 +117,6 @@ describe('HomepageApp', () => {
         authoredWorkItemsPath: MOCK_AUTHORED_WORK_ITEMS_PATH,
         activityPath: MOCK_ACTIVITY_PATH,
         lastPushEvent,
-        showFeedbackWidget: true,
       },
       stubs: {
         GlSprintf,
@@ -224,6 +226,32 @@ describe('HomepageApp', () => {
           userItems: null,
         }),
       );
+    });
+
+    describe('when workItemPlanningViewEnabled is true', () => {
+      beforeEach(() => {
+        createApolloWrapper({ workItemPlanningViewEnabled: true });
+      });
+
+      it('passes "Work items" as cardText to assigned work items widget', async () => {
+        await waitForPromises();
+
+        expect(findAssignedWorkItemsWidget().props()).toEqual(
+          expect.objectContaining({
+            cardText: 'Work items',
+          }),
+        );
+      });
+
+      it('passes "Work items" as cardText to authored work items widget', async () => {
+        await waitForPromises();
+
+        expect(findAuthoredWorkItemsWidget().props()).toEqual(
+          expect.objectContaining({
+            cardText: 'Work items',
+          }),
+        );
+      });
     });
 
     describe('query errors', () => {
@@ -399,18 +427,9 @@ describe('HomepageApp', () => {
     });
   });
 
-  describe('when there is no create_mr_path', () => {
-    it('does not render the PickUpWidget component', () => {
-      createWrapper({
-        lastPushEvent: { ...lastPushEvent, create_mr_path: null },
-      });
-      expect(findPickUpWidget().exists()).toBe(false);
-    });
-  });
-
   describe('when lastPushEvent.show_widget is false but there is valid push event data', () => {
     it('shows the widget', () => {
-      createWrapper({ lastPushEvent: { ...lastPushEvent, show_widget: false } });
+      createWrapper({ lastPushEvent: { show_widget: false, branch_name: 'feature_branch' } });
 
       expect(findPickUpWidget().exists()).toBe(true);
     });

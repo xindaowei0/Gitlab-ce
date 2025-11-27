@@ -41,7 +41,7 @@ export default {
     BaseWidget,
   },
   mixins: [InternalEvents.mixin()],
-  inject: ['duoCodeReviewBotUsername'],
+  inject: ['duoCodeReviewBotUsername', 'workItemPlanningViewEnabled'],
   props: {
     reviewRequestedPath: {
       type: String,
@@ -113,7 +113,7 @@ export default {
   },
   computed: {
     shouldShowPickUpWidget() {
-      if (!this.lastPushEvent?.create_mr_path) return false;
+      if (!this.lastPushEvent) return false;
 
       // Show widget if we have a push event and either backend says show OR we have valid data
       return Boolean(this.lastPushEvent.show_widget || this.lastPushEvent.branch_name);
@@ -135,6 +135,14 @@ export default {
     },
     authoredWorkItemsData() {
       return this.workItemsMetadata?.authored;
+    },
+    workItemsCardTitle() {
+      return this.workItemPlanningViewEnabled
+        ? s__('HomePageWorkItemsWidget|Work items')
+        : s__('HomePageWorkItemsWidget|Issues');
+    },
+    workItemsCardIcon() {
+      return this.workItemPlanningViewEnabled ? 'work-items' : 'work-item-issue';
     },
   },
   created() {
@@ -228,22 +236,22 @@ export default {
             data-testid="assigned-work-items-widget"
             :has-error="workItemsHaveError"
             :error-text="$options.i18n.workItemsErrorText"
-            :card-text="s__('HomePageWorkItemsWidget|Issues')"
+            :card-text="workItemsCardTitle"
             :link-text="s__('HomePageWorkItemsWidget|Assigned to you')"
             :path="assignedWorkItemsPath"
             :user-items="assignedWorkItemsData"
-            :icon-name="'work-item-issue'"
+            :icon-name="workItemsCardIcon"
             @click-link="handleAssignedWorkItemsClick"
           />
           <user-items-count-widget
             data-testid="authored-work-items-widget"
             :has-error="workItemsHaveError"
             :error-text="$options.i18n.workItemsErrorText"
-            :card-text="s__('HomePageWorkItemsWidget|Issues')"
+            :card-text="workItemsCardTitle"
             :link-text="s__('HomePageWorkItemsWidget|Authored by you')"
             :path="authoredWorkItemsPath"
             :user-items="authoredWorkItemsData"
-            :icon-name="'work-item-issue'"
+            :icon-name="workItemsCardIcon"
             @click-link="handleAuthoredWorkItemsClick"
           />
         </base-widget>
