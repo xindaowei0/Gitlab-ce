@@ -23,6 +23,20 @@ module ActiveRecord
     #   attribute :name, :string
     # end
     #
+    # Or items can also be a method, as
+    #
+    # class StaticModel
+    #   include ActiveRecord::FixedItemsModel::Model
+    #
+    #   def self.items
+    #     [
+    #       { id: 1, name: 'To do' }
+    #     ]
+    #   end
+    #
+    #   attribute :name, :string
+    # end
+    #
     # Usage:
     #
     # StaticModel.find(1)
@@ -63,23 +77,40 @@ module ActiveRecord
 
         private
 
+        def raw_items
+          has_items_constant = const_defined?(:ITEMS, true)
+          has_items_method = respond_to?(:items, true)
+
+          if has_items_constant && has_items_method
+            raise "Both ITEMS constant and .items method are defined. Please use only one approach."
+          elsif has_items_constant
+            self::ITEMS
+          elsif has_items_method
+            items
+          else
+            []
+          end
+        end
+
         def load_items!
           validate_items_definition!
 
-          self::ITEMS.each do |item_definition|
+          raw_items.each do |item_definition|
             item = new(item_definition)
-            raise "Static definition in ITEMS is invalid! #{item.errors.full_messages.join(', ')}" unless item.valid?
+            unless item.valid?
+              raise "Static definition in ITEMS or .items is invalid! #{item.errors.full_messages.join(', ')}"
+            end
 
             storage[item.id] = item
           end
         end
 
         def validate_items_definition!
-          unique_ids = self::ITEMS.map { |item| item[:id] }.uniq
+          unique_ids = raw_items.map { |item| item[:id] }.uniq
 
-          return if unique_ids.size == self::ITEMS.size
+          return if unique_ids.size == raw_items.size
 
-          raise "Static definition ITEMS has #{self::ITEMS.size - unique_ids.size} duplicated IDs!"
+          raise "Static definition ITEMS or .items has #{raw_items.size - unique_ids.size} duplicated IDs!"
         end
 
         def validate_attributes_exist!(attribute_names_to_check)
