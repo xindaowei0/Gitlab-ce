@@ -34,6 +34,14 @@ RSpec.describe AuthenticatesWithTwoFactor, :aggregate_failures, feature_category
   end
 
   describe '#handle_passwordless_flow' do
+    shared_examples 'tracks a passkey authentication event' do
+      it 'calls the interval event' do
+        expect(controller).to receive(:track_passkey_internal_event).at_most(:twice) # Attempt & success/failure
+
+        perform_request
+      end
+    end
+
     shared_examples 'prompts the user to authenticate with a passkey' do
       it 'calls .prompt_for_passwordless_authentication_via_passkey' do
         expect(controller).to receive(:prompt_for_passwordless_authentication_via_passkey)
@@ -89,6 +97,8 @@ RSpec.describe AuthenticatesWithTwoFactor, :aggregate_failures, feature_category
             end
           end
         end
+
+        it_behaves_like 'tracks a passkey authentication event'
       end
 
       context 'when a passkey is not found' do
@@ -101,6 +111,8 @@ RSpec.describe AuthenticatesWithTwoFactor, :aggregate_failures, feature_category
             )
           end
         end
+
+        it_behaves_like 'tracks a passkey authentication event'
 
         it 'renders a flash alert from the backend service' do
           perform_request
