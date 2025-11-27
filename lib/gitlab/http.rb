@@ -78,7 +78,9 @@ module Gitlab
           options[:extra_allowed_uris] = ObjectStoreSettings.enabled_endpoint_uris
         end
 
-        options[:parser] = Gitlab::HttpResponseParser
+        if !options[:parser] && Feature.enabled?(:log_large_json_objects, :instance)
+          options[:parser] = Gitlab::HttpResponseParser
+        end
 
         # Configure HTTP_V2 Client
         {
