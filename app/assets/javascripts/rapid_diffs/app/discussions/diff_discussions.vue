@@ -19,13 +19,9 @@ export default {
       'addNote',
       'updateNote',
       'deleteNote',
-      'editNote',
-      'setEditingMode',
+      'expandDiscussionReplies',
       'toggleDiscussionReplies',
       'requestLastNoteEditing',
-      'startReplying',
-      'stopReplying',
-      'toggleAward',
     ]),
   },
 };
@@ -42,16 +38,11 @@ export default {
         <noteable-discussion
           :discussion="discussion"
           :request-last-note-editing="requestLastNoteEditing"
+          @showReplyForm="expandDiscussionReplies(discussion)"
           @toggleDiscussionReplies="toggleDiscussionReplies(discussion)"
           @replyAdded="addNote"
           @noteUpdated="updateNote"
           @noteDeleted="deleteNote"
-          @noteEdited="editNote"
-          @startEditing="setEditingMode($event, true)"
-          @cancelEditing="setEditingMode($event, false)"
-          @startReplying="startReplying(discussion)"
-          @stopReplying="stopReplying(discussion)"
-          @toggleAward="toggleAward"
         />
       </ul>
     </div>

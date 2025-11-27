@@ -151,6 +151,7 @@ Transform your wiki pages into live dashboards using [GitLab Query Language](../
 Embedded views automatically update when data changes, providing real-time visibility into your planning data
 without leaving the wiki.
 
+<!-- Other types: flag, warning, disclaimer -->
 {{< alert type="note" >}}
 
 Embedded views have performance considerations. Large queries may time out or be rate-limited.
@@ -271,9 +272,9 @@ Create a connected documentation flow throughout your sprint:
 
 #### During sprint
 
-- Daily stand-ups: Create daily wiki pages with links to blocked issues.
-- Technical decisions: Document design decisions with links to implementation issues.
-- Impediments: Track blockers in wiki with issue references.
+- Daily standups: Create daily wiki pages with links to blocked issues
+- Technical decisions: Document design decisions with links to implementation issues
+- Impediments: Track blockers in wiki with issue references
 
 #### Post-sprint
 

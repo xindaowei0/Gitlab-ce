@@ -367,7 +367,7 @@ push to your project.
 When you use a job token to push to the project, no CI pipelines are triggered. The job token has
 the same access permissions as the user who started the job.
 
-If you use the tool semantic-release, with **Allow Git push requests to the repository** setting enabled, the tool gives precedence to `CI_JOB_TOKEN` embedded over a GitLab personal access token, if one is configured. There is an [open issue](https://github.com/semantic-release/gitlab/issues/891) that tracks resolution for this edge case.
+If you use the tool semantic-release, with **Allow Git push requests to the repository** setting enabled, the tool gives precedence to CI_JOB_TOKEN embedded over a GitLab personal access token, if one is configured. There is an [open issue](https://github.com/semantic-release/gitlab/issues/891) that tracks resolution for this edge case.
 
 {{< alert type="warning" >}}
 
@@ -394,8 +394,9 @@ the [projects API](../../api/projects.md#edit-a-project).
 ## Fine-grained permissions for job tokens
 
 You can use fine-grained permissions to explicitly allow access to a limited set of REST API endpoints.
-
 For more information, see [fine-grained permissions for CI/CD job tokens](fine_grained_permissions.md).
+
+Feedback is welcome on this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/519575).
 
 ## Git repository cloning
 

@@ -160,7 +160,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to delegate_method(:merge_request_dashboard_show_drafts=).to(:user_preference).with_arguments(:args) }
 
     it { is_expected.to delegate_method(:new_ui_enabled).to(:user_preference) }
-    it { is_expected.to delegate_method(:new_ui_enabled=).to(:user_preference).with_arguments(:args) }
 
     it { is_expected.to delegate_method(:text_editor).to(:user_preference) }
     it { is_expected.to delegate_method(:text_editor=).to(:user_preference).with_arguments(:args) }
@@ -9943,7 +9942,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
     subject(:uploads_sharding_key) { user.uploads_sharding_key }
 
-    it { is_expected.to eq({ organization_id: user.organization_id }) }
+    it { is_expected.to eq({}) }
   end
 
   describe 'support pin methods', :freeze_time do

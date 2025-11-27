@@ -41,7 +41,7 @@ depending on the specific model and feature combination.
 - Full functionality: The model can likely handle the feature without any loss of quality.
 - Partial functionality: The model supports the feature, but there might be compromises or limitations.
 - Limited functionality: The model is unsuitable for the feature, likely resulting in significant quality loss or performance issues.
-  Models that have limited functionality for a feature will not receive GitLab support for that specific feature.
+Models that have limited functionality for a feature will not receive GitLab support for that specific feature.
 
 <!-- vale gitlab_base.Spelling = NO -->
 
@@ -121,7 +121,6 @@ This feature is in beta and is therefore subject to change as we gather feedback
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/17192) in GitLab 18.3, with a [feature flag](../feature_flags/_index.md) named `ai_self_hosted_vendored_features`. Disabled by default.
-- [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214030) in GitLab 18.7
 
 {{< /history >}}
 

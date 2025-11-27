@@ -19,7 +19,6 @@ import { DEFAULT_PAGE_SIZE, mergeRequestListTabs } from '~/vue_shared/issuable/l
 import {
   OPERATORS_IS,
   OPERATORS_IS_NOT,
-  OPERATORS_IS_NOT_OR,
   TOKEN_TITLE_APPROVED_BY,
   TOKEN_TYPE_APPROVED_BY,
   TOKEN_TITLE_APPROVER,
@@ -147,6 +146,7 @@ export default {
     canBulkUpdate: { default: false },
     environmentNamesPath: { default: '' },
     mergeTrainsPath: { default: undefined },
+    defaultBranch: { default: '' },
     getMergeRequestsQuery: { default: undefined },
     getMergeRequestsCountsQuery: { default: undefined },
     getMergeRequestsApprovalsQuery: { default: undefined },
@@ -303,7 +303,6 @@ export default {
         {
           type: TOKEN_TYPE_ASSIGNEE,
           title: TOKEN_TITLE_ASSIGNEE,
-          operators: OPERATORS_IS_NOT_OR,
           icon: 'user',
           token: UserToken,
           dataType: 'user',
@@ -311,7 +310,8 @@ export default {
           isProject: this.isProject,
           recentSuggestionsStorageKey: `${this.fullPath}-merge-requests-recent-tokens-assignee`,
           preloadedUsers,
-          multiSelect: true,
+          multiSelect: false,
+          unique: true,
         },
         {
           type: TOKEN_TYPE_REVIEWER,
@@ -803,9 +803,6 @@ export default {
     handleDismissAlert() {
       this.mergeRequestsError = null;
     },
-    showTargetBranchRef(mergeRequest) {
-      return mergeRequest.targetBranch !== mergeRequest.project?.repository?.rootRef;
-    },
   },
   STATUS_OPEN,
 };
@@ -909,7 +906,7 @@ export default {
 
       <template #target-branch="{ issuable = {} }">
         <span
-          v-if="showTargetBranchRef(issuable)"
+          v-if="defaultBranch && issuable.targetBranch !== defaultBranch"
           class="project-ref-path gl-inline-block gl-max-w-26 gl-truncate gl-align-bottom"
           data-testid="target-branch"
         >
