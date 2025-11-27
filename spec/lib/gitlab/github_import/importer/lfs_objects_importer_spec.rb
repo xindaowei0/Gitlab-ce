@@ -73,6 +73,24 @@ RSpec.describe Gitlab::GithubImport::Importer::LfsObjectsImporter, feature_categ
         importer.execute
       end
 
+      it 'raises RateLimitError when rate limit is exceeded' do
+        exception = Projects::LfsPointers::LfsObjectDownloadListService::LfsObjectDownloadListError.new(
+          'Unable to download due to TooManyRequests error'
+        )
+        importer = described_class.new(project, client, parallel: false)
+
+        expect_next_instance_of(Projects::LfsPointers::LfsObjectDownloadListService) do |service|
+          expect(service)
+            .to receive(:each_list_item)
+            .and_raise(exception)
+        end
+
+        expect { importer.execute }.to raise_error(Gitlab::GithubImport::RateLimitError) do |error|
+          expect(error.message).to eq('Rate Limit exceeded')
+          expect(error.reset_in).to eq(120)
+        end
+      end
+
       it 'raises and logs the unknown exceptions' do
         exception = Exception.new('Really bad news')
         importer = described_class.new(project, client, parallel: false)

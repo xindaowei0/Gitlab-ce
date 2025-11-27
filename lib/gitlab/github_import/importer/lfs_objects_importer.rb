@@ -6,6 +6,8 @@ module Gitlab
       class LfsObjectsImporter
         include ParallelScheduling
 
+        RETRY_DELAY = 120
+
         def importer_class
           LfsObjectImporter
         end
@@ -34,6 +36,10 @@ module Gitlab
 
             yield object
           end
+        rescue Projects::LfsPointers::LfsObjectDownloadListService::LfsObjectDownloadListError => e
+          raise e unless e.message.include?('TooManyRequests')
+
+          raise Gitlab::GithubImport::RateLimitError.new('Rate Limit exceeded', reset_in: RETRY_DELAY)
         rescue StandardError => e
           Gitlab::Import::ImportFailureService.track(
             project_id: project.id,
