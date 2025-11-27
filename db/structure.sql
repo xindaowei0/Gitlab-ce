@@ -5769,6 +5769,8 @@ CREATE TABLE p_ci_job_inputs (
     job_id bigint NOT NULL,
     partition_id bigint NOT NULL,
     project_id bigint NOT NULL,
+    input_type smallint DEFAULT 0 NOT NULL,
+    sensitive boolean DEFAULT false NOT NULL,
     name text NOT NULL,
     value jsonb,
     CONSTRAINT check_007134e1cd CHECK ((char_length(name) <= 255))
@@ -19322,6 +19324,15 @@ CREATE SEQUENCE instance_audit_events_streaming_headers_id_seq
 
 ALTER SEQUENCE instance_audit_events_streaming_headers_id_seq OWNED BY instance_audit_events_streaming_headers.id;
 
+CREATE TABLE instance_foundational_agents_statuses (
+    ai_settings_id bigint,
+    reference text NOT NULL,
+    enabled boolean NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    CONSTRAINT check_af8f9cafe1 CHECK ((char_length(reference) <= 255))
+);
+
 CREATE TABLE instance_model_selection_feature_settings (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -21378,6 +21389,15 @@ CREATE TABLE namespace_details (
     deleted_at timestamp with time zone,
     state_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT check_namespace_details_state_metadata_is_hash CHECK ((jsonb_typeof(state_metadata) = 'object'::text))
+);
+
+CREATE TABLE namespace_foundational_agents_statuses (
+    namespace_ai_setting_id bigint NOT NULL,
+    reference text NOT NULL,
+    enabled boolean NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    CONSTRAINT check_37ec6f39bd CHECK ((char_length(reference) <= 255))
 );
 
 CREATE TABLE namespace_import_users (
@@ -29014,12 +29034,10 @@ CREATE TABLE virtual_registries_container_upstreams (
     url text NOT NULL,
     name text NOT NULL,
     description text,
-    auth_url text,
     CONSTRAINT check_4b5467ff6f CHECK ((char_length(description) <= 1024)),
     CONSTRAINT check_5eb36d5a0e CHECK ((cache_validity_hours >= 0)),
     CONSTRAINT check_6aea67ba05 CHECK ((char_length(name) <= 255)),
     CONSTRAINT check_df12da285f CHECK (((num_nonnulls(username, password) = 2) OR (num_nulls(username, password) = 2))),
-    CONSTRAINT check_ed691f06a1 CHECK ((char_length(auth_url) <= 512)),
     CONSTRAINT check_f565894f21 CHECK ((char_length(url) <= 255))
 );
 
@@ -29710,7 +29728,7 @@ CREATE TABLE vulnerability_occurrences (
     initial_pipeline_id bigint,
     latest_pipeline_id bigint,
     security_project_tracked_context_id bigint,
-    detected_at timestamp with time zone DEFAULT now(),
+    detected_at timestamp with time zone,
     new_uuid uuid,
     CONSTRAINT check_4a3a60f2ba CHECK ((char_length(solution) <= 7000)),
     CONSTRAINT check_ade261da6b CHECK ((char_length(description) <= 15000)),
@@ -39635,6 +39653,8 @@ CREATE UNIQUE INDEX idx_namespace_settings_on_default_compliance_framework_id ON
 
 CREATE INDEX idx_namespace_settings_on_last_dormant_members_review_at ON namespace_settings USING btree (last_dormant_member_review_at) WHERE (remove_dormant_members = true);
 
+CREATE INDEX idx_ns_agents_status_on_ns_ai_setting ON namespace_foundational_agents_statuses USING btree (namespace_ai_setting_id);
+
 CREATE UNIQUE INDEX idx_o11y_log_issue_conn_on_issue_id_logs_search_metadata ON observability_logs_issues_connections USING btree (issue_id, service_name, severity_number, log_timestamp, log_fingerprint, trace_identifier);
 
 CREATE UNIQUE INDEX idx_o11y_metric_issue_conn_on_issue_id_metric_type_name ON observability_metrics_issues_connections USING btree (issue_id, metric_type, metric_name);
@@ -41889,11 +41909,11 @@ CREATE INDEX index_import_source_user_placeholder_references_on_namespace_id ON 
 
 CREATE INDEX index_import_source_users_on_namespace_id_and_status ON import_source_users USING btree (namespace_id, status);
 
-CREATE UNIQUE INDEX index_import_source_users_on_namespace_id_reassignment_token ON import_source_users USING btree (namespace_id, reassignment_token);
-
 CREATE INDEX index_import_source_users_on_placeholder_user_id ON import_source_users USING btree (placeholder_user_id);
 
 CREATE INDEX index_import_source_users_on_reassigned_by_user_id ON import_source_users USING btree (reassigned_by_user_id);
+
+CREATE UNIQUE INDEX index_import_source_users_on_reassignment_token ON import_source_users USING btree (reassignment_token);
 
 CREATE INDEX index_imported_projects_on_import_type_creator_id_created_at ON projects USING btree (import_type, creator_id, created_at) WHERE (import_type IS NOT NULL);
 
@@ -41940,6 +41960,8 @@ CREATE INDEX index_insights_on_project_id ON insights USING btree (project_id);
 CREATE INDEX index_inst_type_ci_runner_machines_on_contacted_at_desc_id_desc ON instance_type_ci_runner_machines USING btree (contacted_at DESC, id DESC);
 
 CREATE UNIQUE INDEX index_inst_type_ci_runner_machines_on_runner_id_type_system_xid ON instance_type_ci_runner_machines USING btree (runner_id, runner_type, system_xid);
+
+CREATE INDEX index_instance_foundational_agents_statuses_on_ai_settings_id ON instance_foundational_agents_statuses USING btree (ai_settings_id);
 
 CREATE UNIQUE INDEX index_instance_model_selection_feature_settings_on_feature ON instance_model_selection_feature_settings USING btree (feature);
 
@@ -52183,6 +52205,9 @@ ALTER TABLE ONLY gpg_signatures
 ALTER TABLE ONLY virtual_registries_container_registry_upstreams
     ADD CONSTRAINT fk_rails_11d127aa33 FOREIGN KEY (registry_id) REFERENCES virtual_registries_container_registries(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY instance_foundational_agents_statuses
+    ADD CONSTRAINT fk_rails_11f888b2a2 FOREIGN KEY (ai_settings_id) REFERENCES ai_settings(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY group_secrets_managers
     ADD CONSTRAINT fk_rails_12159a4355 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
@@ -53373,6 +53398,9 @@ ALTER TABLE ONLY error_tracking_client_keys
 
 ALTER TABLE ONLY pages_deployments
     ADD CONSTRAINT fk_rails_993b88f59a FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY namespace_foundational_agents_statuses
+    ADD CONSTRAINT fk_rails_9969807129 FOREIGN KEY (namespace_ai_setting_id) REFERENCES namespace_ai_settings(namespace_id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY dast_pre_scan_verification_steps
     ADD CONSTRAINT fk_rails_9990fc2adf FOREIGN KEY (dast_pre_scan_verification_id) REFERENCES dast_pre_scan_verifications(id) ON DELETE CASCADE;

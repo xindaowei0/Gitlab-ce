@@ -10,13 +10,12 @@ module Ci
 
     ACCEPT_TIMEOUT = 5.minutes.freeze
 
-    attr_reader :build, :params, :metrics, :logger
+    attr_reader :build, :params, :metrics
 
-    def initialize(build, params, metrics = ::Gitlab::Ci::Trace::Metrics.new, logger = Gitlab::AppLogger)
+    def initialize(build, params, metrics = ::Gitlab::Ci::Trace::Metrics.new)
       @build = build
       @params = params
       @metrics = metrics
-      @logger = logger
     end
 
     def execute
@@ -132,11 +131,6 @@ module Ci
         if build.heartbeat_runner_ack_wait(build.runner_manager_id_waiting_for_ack)
           Result.new(status: 200)
         else
-          logger.error(
-            message: 'Runner manager not found when performing heartbeat during wait for runner acknowledgement',
-            job_id: build.id, runner_id: build.runner_id
-          )
-
           Result.new(status: 400) # Bad request: Job is not in pending state or not assigned to a runner
         end
       when 'running'
@@ -144,12 +138,7 @@ module Ci
         # atomically removing the key from the Redis cache
         runner_manager = ::Ci::RunnerManager.find_by_id(build.cancel_wait_for_runner_ack)
         if runner_manager.nil?
-          logger.error(
-            message: "Runner manager not found when transitioning job to #{build_state}",
-            job_id: build.id, runner_id: build.runner_id
-          )
-
-          return Result.new(status: 409) # Conflict: Job is not in pending state or not assigned to a runner
+          return Result.new(status: 400) # Bad request: Job is not in pending state or not assigned to a runner
         end
 
         # Transition job to running state and assign the runner manager
@@ -161,16 +150,7 @@ module Ci
         # Cancel the wait for runner ack before dropping the job
         # NOTE: Even though the wait is canceled indirectly by UpdateBuildQueueService#pop, we cancel it
         # as soon as we know that the build has failed, to allow a concurrent call to immediately return HTTP 400
-        runner_manager_id = build.cancel_wait_for_runner_ack
-
-        if runner_manager_id.nil?
-          logger.error(
-            message: "Runner manager not found when transitioning job to #{build_state}",
-            job_id: build.id, runner_id: build.runner_id
-          )
-
-          return Result.new(status: 409) # Conflict
-        end
+        build.cancel_wait_for_runner_ack
 
         update_build_state!
       else

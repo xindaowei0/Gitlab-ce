@@ -312,8 +312,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           ::WebIde::ExtensionMarketplace::DEFAULT_EXTENSION_HOST_DOMAIN,
         whats_new_variant: 'all_tiers', # changed from 0 to "all_tiers" due to enum conversion
         wiki_asciidoc_allow_uri_includes: false,
-        wiki_page_max_content_bytes: 5.megabytes,
-        pipeline_limit_per_user: 0
+        wiki_page_max_content_bytes: 5.megabytes
       )
     end
   end
@@ -575,7 +574,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           users_api_limit_gpg_keys
           users_api_limit_gpg_key
           git_push_pipeline_limit
-          pipeline_limit_per_user
         ]
       end
 
@@ -811,28 +809,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         expect(setting).not_to be_valid
         expect(setting.errors[:default_search_scope]).to be_present
         expect(setting.errors[:default_search_scope].first).to include('invalid scope selected')
-      end
-
-      context 'when search_scope_registry feature flag is disabled' do
-        before do
-          stub_feature_flags(search_scope_registry: false)
-        end
-
-        it 'allows legacy scopes' do
-          %w[blobs code commits epics issues merge_requests milestones notes projects snippet_titles
-            users wiki_blobs].each do |scope|
-            setting.default_search_scope = scope
-
-            expect(setting).to be_valid, "expected #{scope} to be valid with feature flag disabled"
-          end
-        end
-
-        it 'rejects invalid scopes' do
-          setting.default_search_scope = 'invalid_scope'
-
-          expect(setting).not_to be_valid
-          expect(setting.errors[:default_search_scope]).to be_present
-        end
       end
     end
 
@@ -2748,36 +2724,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         setting.update!(default_search_scope: 'users')
 
         expect(setting.custom_default_search_scope_set?).to be(true)
-      end
-    end
-
-    context 'when search_scope_registry feature flag is disabled' do
-      before do
-        stub_feature_flags(search_scope_registry: false)
-      end
-
-      it 'returns false for empty string' do
-        setting.update!(default_search_scope: '')
-
-        expect(setting.custom_default_search_scope_set?).to be(false)
-      end
-
-      it 'returns false for system default' do
-        setting.update!(default_search_scope: described_class::SEARCH_SCOPE_SYSTEM_DEFAULT)
-
-        expect(setting.custom_default_search_scope_set?).to be(false)
-      end
-
-      it 'returns true for valid legacy scope' do
-        setting.update!(default_search_scope: 'users')
-
-        expect(setting.custom_default_search_scope_set?).to be(true)
-      end
-
-      it 'returns false for invalid scope' do
-        setting.default_search_scope = 'invalid_scope'
-
-        expect(setting.custom_default_search_scope_set?).to be(false)
       end
     end
   end

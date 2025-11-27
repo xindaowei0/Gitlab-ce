@@ -1280,7 +1280,6 @@ deploy:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438275) in GitLab 18.6 as a [beta](../../policy/development_stages_support.md#beta) [with a flag](../../administration/feature_flags/_index.md) named `ci_component_context_interpolation`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/571986) in GitLab 18.7. Feature flag `ci_component_context_interpolation` removed.
 
 {{< /history >}}
 
@@ -2116,7 +2115,8 @@ rspec:
 
 **Related topics**:
 
-- See the [CI/CD caching examples](../caching/examples.md) for more `cache:paths` examples.
+- See the [common `cache` use cases](../caching/_index.md#common-use-cases-for-caches) for more
+  `cache:paths` examples.
 
 ---
 
@@ -2169,7 +2169,8 @@ cache-job:
 - You can specify a [fallback cache key](../caching/_index.md#use-a-fallback-cache-key)
   to use if the specified `cache:key` is not found.
 - You can [use multiple cache keys](../caching/_index.md#use-multiple-caches) in a single job.
-- See the [CI/CD caching examples](../caching/examples.md) for more `cache:key` examples.
+- See the [common `cache` use cases](../caching/_index.md#common-use-cases-for-caches) for more
+  `cache:key` examples.
 
 ---
 
@@ -2469,7 +2470,7 @@ faster-test-job:
 
 **Related topics**:
 
-- You can [use a variable to control a job's cache policy](../caching/examples.md#use-a-variable-to-control-a-jobs-cache-policy).
+- You can [use a variable to control a job's cache policy](../caching/_index.md#use-a-variable-to-control-a-jobs-cache-policy).
 
 ---
 
