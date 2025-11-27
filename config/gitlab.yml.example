@@ -81,6 +81,14 @@ production: &base
 
     allowed_hosts: []
 
+    # ActionCable allowed request origins
+    # Customize if you have GitLab Geo enabled
+    # Add the internal and external URLs of primary and secondary sites:
+    action_cable_allowed_origins:
+      #- https://primary-internal.url
+      #- https://secondary-internal.url
+      #- https://unified.url
+
     # Trusted Proxies
     # Customize if you have GitLab behind a reverse proxy which is running on a different machine.
     # Add the IP address for your reverse proxy to the list, otherwise users will appear signed in from that address.
