@@ -48140,6 +48140,21 @@ definitions:
           foundational_agents_default_enabled:
             type: boolean
             description: Whether new foundational agents are enabled by default
+          foundational_agents_statuses:
+            type: array
+            description: Whether each foundational agent has been enabled or disabled.
+            items:
+              type: object
+              properties:
+                reference:
+                  type: string
+                  description: Reference of the foundational agent.
+                enabled:
+                  type: boolean
+                  description: Whether foundational agent has been enabled or disabled.
+              required:
+              - reference
+              - enabled
           minimum_access_level_execute:
             type: integer
             format: int32
@@ -48364,6 +48379,21 @@ definitions:
           foundational_agents_default_enabled:
             type: boolean
             description: Whether new foundational agents are enabled by default
+          foundational_agents_statuses:
+            type: array
+            description: Whether each foundational agent has been enabled or disabled.
+            items:
+              type: object
+              properties:
+                reference:
+                  type: string
+                  description: Reference of the foundational agent.
+                enabled:
+                  type: boolean
+                  description: Whether foundational agent has been enabled or disabled.
+              required:
+              - reference
+              - enabled
           minimum_access_level_execute:
             type: integer
             format: int32
@@ -52766,8 +52796,6 @@ definitions:
       admin_web_hook:
         type: boolean
       read_compliance_dashboard:
-        type: boolean
-      read_security_scan_profiles:
         type: boolean
       read_admin_cicd:
         type: boolean

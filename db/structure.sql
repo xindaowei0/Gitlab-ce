@@ -5769,6 +5769,8 @@ CREATE TABLE p_ci_job_inputs (
     job_id bigint NOT NULL,
     partition_id bigint NOT NULL,
     project_id bigint NOT NULL,
+    input_type smallint DEFAULT 0 NOT NULL,
+    sensitive boolean DEFAULT false NOT NULL,
     name text NOT NULL,
     value jsonb,
     CONSTRAINT check_007134e1cd CHECK ((char_length(name) <= 255))
@@ -11289,9 +11291,11 @@ CREATE TABLE ai_settings (
     minimum_access_level_execute smallint,
     minimum_access_level_manage smallint,
     minimum_access_level_enable_on_projects smallint,
+    foundational_agents_statuses jsonb DEFAULT '[]'::jsonb NOT NULL,
     CONSTRAINT check_3cf9826589 CHECK ((char_length(ai_gateway_url) <= 2048)),
     CONSTRAINT check_900d7a89b3 CHECK ((char_length(duo_agent_platform_service_url) <= 2048)),
     CONSTRAINT check_a02bd8868c CHECK ((char_length(amazon_q_role_arn) <= 2048)),
+    CONSTRAINT check_ai_settings_fas_statuses_is_array CHECK ((jsonb_typeof(foundational_agents_statuses) = 'array'::text)),
     CONSTRAINT check_singleton CHECK ((singleton IS TRUE))
 );
 
@@ -21306,7 +21310,9 @@ CREATE TABLE namespace_ai_settings (
     foundational_agents_default_enabled boolean DEFAULT true,
     minimum_access_level_execute smallint,
     minimum_access_level_manage smallint,
-    minimum_access_level_enable_on_projects smallint
+    minimum_access_level_enable_on_projects smallint,
+    foundational_agents_statuses jsonb DEFAULT '[]'::jsonb NOT NULL,
+    CONSTRAINT check_ai_namespace_settings_fas_statuses_is_array CHECK ((jsonb_typeof(foundational_agents_statuses) = 'array'::text))
 );
 
 CREATE TABLE namespace_bans (
@@ -29014,12 +29020,10 @@ CREATE TABLE virtual_registries_container_upstreams (
     url text NOT NULL,
     name text NOT NULL,
     description text,
-    auth_url text,
     CONSTRAINT check_4b5467ff6f CHECK ((char_length(description) <= 1024)),
     CONSTRAINT check_5eb36d5a0e CHECK ((cache_validity_hours >= 0)),
     CONSTRAINT check_6aea67ba05 CHECK ((char_length(name) <= 255)),
     CONSTRAINT check_df12da285f CHECK (((num_nonnulls(username, password) = 2) OR (num_nulls(username, password) = 2))),
-    CONSTRAINT check_ed691f06a1 CHECK ((char_length(auth_url) <= 512)),
     CONSTRAINT check_f565894f21 CHECK ((char_length(url) <= 255))
 );
 
