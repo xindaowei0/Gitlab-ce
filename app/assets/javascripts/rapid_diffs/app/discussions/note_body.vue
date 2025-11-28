@@ -66,11 +66,11 @@ export default {
 </script>
 
 <template>
-  <div :class="{ 'js-task-list-container': canEdit }">
+  <div :class="{ 'js-task-list-container': canEdit }" class="note-body">
     <div
       v-gfm="note.note_html"
       :class="{ '[content-visibility:hidden]': isEditing }"
-      class="md"
+      class="note-text md"
     ></div>
     <note-form
       v-if="isEditing"
@@ -87,7 +87,7 @@ export default {
       v-if="canEdit"
       v-model="noteBody"
       :data-update-url="note.path"
-      class="js-task-list-field gl-hidden"
+      class="hidden js-task-list-field"
       dir="auto"
     ></textarea>
     <note-edited-text
@@ -95,9 +95,9 @@ export default {
       :edited-at="note.last_edited_at"
       :edited-by="note.last_edited_by"
       :action-text="__('Edited')"
-      class="gl-mt-2"
+      class="note_edited_ago"
     />
-    <div v-if="note.award_emoji && note.award_emoji.length" class="gl-mt-3">
+    <div v-if="note.award_emoji && note.award_emoji.length" class="note-awards">
       <awards-list
         :awards="note.award_emoji"
         :can-award-emoji="note.current_user.can_award_emoji"

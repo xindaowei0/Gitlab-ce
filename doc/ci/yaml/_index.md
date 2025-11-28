@@ -2116,7 +2116,8 @@ rspec:
 
 **Related topics**:
 
-- See the [CI/CD caching examples](../caching/examples.md) for more `cache:paths` examples.
+- See the [common `cache` use cases](../caching/_index.md#common-use-cases-for-caches) for more
+  `cache:paths` examples.
 
 ---
 
@@ -2169,7 +2170,8 @@ cache-job:
 - You can specify a [fallback cache key](../caching/_index.md#use-a-fallback-cache-key)
   to use if the specified `cache:key` is not found.
 - You can [use multiple cache keys](../caching/_index.md#use-multiple-caches) in a single job.
-- See the [CI/CD caching examples](../caching/examples.md) for more `cache:key` examples.
+- See the [common `cache` use cases](../caching/_index.md#common-use-cases-for-caches) for more
+  `cache:key` examples.
 
 ---
 
@@ -2469,7 +2471,7 @@ faster-test-job:
 
 **Related topics**:
 
-- You can [use a variable to control a job's cache policy](../caching/examples.md#use-a-variable-to-control-a-jobs-cache-policy).
+- You can [use a variable to control a job's cache policy](../caching/_index.md#use-a-variable-to-control-a-jobs-cache-policy).
 
 ---
 
@@ -4443,7 +4445,6 @@ for `PROVIDER` and `STACK`:
   the jobs from each other, but [large values can cause names to exceed limits](https://gitlab.com/gitlab-org/gitlab/-/issues/362262):
   - [Job names](../jobs/_index.md#job-names) must be 255 characters or fewer.
   - When using [`needs`](#needs), job names must be 128 characters or fewer.
-- You cannot use the matrix values as variables for [`rules:if`](#rulesif).
 - You cannot create multiple matrix configurations with the same values but different names.
   Job names are generated from the matrix values, not the names, so matrix entries
   with identical values generate identical job names that overwrite each other.
