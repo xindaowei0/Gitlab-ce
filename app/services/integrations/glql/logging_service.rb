@@ -59,6 +59,8 @@ module Integrations
         if glql_query
           data[:glql_query] = glql_query
           data[:generated_graphql] = generated_graphql
+          data[:fields] = fields
+          data[:context] = context
         end
 
         data
