@@ -109,12 +109,10 @@ module AuthenticatesWithTwoFactor
   end
 
   def authenticate_with_two_factor_via_webauthn(user)
-    result = Webauthn::AuthenticateService.new(user, user_params[:device_response], session[:challenge]).execute
-
-    if result.success?
+    if Webauthn::AuthenticateService.new(user, user_params[:device_response], session[:challenge]).execute
       handle_two_factor_success(user)
     else
-      handle_two_factor_failure(user, 'WebAuthn', result.message)
+      handle_two_factor_failure(user, 'WebAuthn', _('Authentication via WebAuthn device failed.'))
     end
   end
 

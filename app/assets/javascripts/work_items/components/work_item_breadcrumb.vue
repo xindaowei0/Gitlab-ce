@@ -21,6 +21,9 @@ export default {
     listPath: {
       default: null,
     },
+    isGroup: {
+      default: false,
+    },
   },
   props: {
     staticBreadcrumbs: {
@@ -55,7 +58,10 @@ export default {
       if (isOnWorkItemsPath && !this.isWorkItemPlanningViewEnabled) {
         return false;
       }
-      return true;
+
+      return (
+        this.glFeatures.workItemViewForIssues || this.isWorkItemPlanningViewEnabled || this.isGroup
+      );
     },
     crumbs() {
       const indexCrumb = {
