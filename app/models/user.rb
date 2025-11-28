@@ -3,6 +3,7 @@
 require 'carrierwave/orm/activerecord'
 
 class User < ApplicationRecord
+  # Random comment
   extend Gitlab::ConfigHelper
 
   include Gitlab::ConfigHelper
