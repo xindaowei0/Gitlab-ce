@@ -14,35 +14,95 @@ module Gitlab
         2
       end
 
-      def perform
-        each_sub_batch do |sub_batch|
-          # Assumes that all the builds that already have a job definition instance record
-          # don't need to have their metadata records be migrated
-          available_jobs = job_model
-            .where('(p_ci_builds.id, p_ci_builds.partition_id) IN (?)', sub_batch.select(:id, :partition_id))
+      class JobsFilter
+        attr_reader :migration, :jobs_batch
+
+        def initialize(migration, jobs_batch)
+          @migration = migration
+          @jobs_batch = jobs_batch
+          @jobs_cache = {}
+        end
+
+        def job_ids_filter
+          @job_ids_filter ||= load_jobs_created_after(migration_cutoff).pluck(:id, :partition_id)
+        end
+
+        def jobs_for_definitions
+          @jobs_for_definitions ||= load_jobs_created_after(processing_data_cutoff)
+        end
+
+        def jobs_for_environments
+          return jobs_batch unless migration_cutoff.present?
+
+          jobs_batch.where(created_at: migration_cutoff.seconds.ago...)
+        end
+
+        private
+
+        def load_jobs_created_after(timestamp)
+          @jobs_cache.fetch(timestamp) do |key|
+            @jobs_cache[key] = jobs_without_definitions_created_after(timestamp).to_a
+          end
+        end
+
+        def jobs_without_definitions_created_after(timestamp)
+          if timestamp
+            jobs_without_definitions.where(created_at: timestamp.seconds.ago...)
+          else
+            jobs_without_definitions
+          end
+        end
+
+        def jobs_without_definitions
+          migration.job_model
+            .where('(p_ci_builds.id, p_ci_builds.partition_id) IN (?)', jobs_batch.select(:id, :partition_id))
             .where.not('EXISTS (?)', scoped_definition_instances.select(1))
-            .to_a
+        end
 
-          available_metadata = metadata_model
-            .where([:build_id, :partition_id] => available_jobs.pluck(:id, :partition_id).presence || [[]]).to_a
-          metadata_filters = available_metadata.pluck(:build_id, :partition_id)
+        def scoped_definition_instances
+          migration.definition_instance_model
+            .where('p_ci_job_definition_instances.partition_id = p_ci_builds.partition_id')
+            .where('p_ci_job_definition_instances.job_id = p_ci_builds.id')
+        end
 
-          update_jobs(metadata_filters)
-          update_job_artifacts(metadata_filters)
-          setup_definitions(available_jobs, available_metadata)
-          copy_environments(sub_batch)
+        def processing_data_cutoff
+          return @processing_data_cutoff if instance_variable_defined?(:@processing_data_cutoff)
+
+          @processing_data_cutoff = fetch_env_timestamp('DATABASE_CI_JOBS_PROCESSING_DATA_CUTOFF') || migration_cutoff
+        end
+
+        def migration_cutoff
+          return @migration_cutoff if instance_variable_defined?(:@migration_cutoff)
+
+          @migration_cutoff = fetch_env_timestamp('DATABASE_CI_JOBS_MIGRATION_CUTOFF')
+        end
+
+        def fetch_env_timestamp(key)
+          value = ENV[key]
+          return unless value
+
+          ChronicDuration.parse(value)
         end
       end
 
-      def setup_definitions(available_jobs, available_metadata)
-        tag_names_by_job_id = load_tags_for(available_jobs)
-        run_steps_by_job_id = load_run_steps_for(available_jobs)
-        metadata_by_job_id = available_metadata.index_by(&:build_id)
+      def perform
+        each_sub_batch do |sub_batch|
+          context = JobsFilter.new(self, sub_batch)
+
+          update_jobs(context.job_ids_filter)
+          update_job_artifacts(context.job_ids_filter)
+          setup_definitions(context.jobs_for_definitions)
+          copy_environments(context.jobs_for_environments)
+        end
+      end
+
+      def setup_definitions(available_jobs)
+        metadata_cache, tag_names_cache, run_steps_cache = preload_associations_for_job_records(available_jobs)
 
         definition_instances_attrs = available_jobs.map do |job|
-          metadata = metadata_by_job_id[job.id]
-          tag_list = tag_names_by_job_id.fetch(job.id) { [] }
-          run_steps = run_steps_by_job_id.fetch(job.id) { [] }
+          metadata = metadata_cache[job.id]
+          tag_list = tag_names_cache.fetch(job.id) { [] }
+          run_steps = run_steps_cache.fetch(job.id) { [] }
 
           definition = find_or_create_job_definition_from(job, metadata, tag_list, run_steps)
           job_definition_instance_attrs(job, definition)
@@ -114,12 +174,6 @@ module Gitlab
           job_definition_id: job_definition.id,
           project_id: job.project_id
         }
-      end
-
-      def scoped_definition_instances
-        definition_instance_model
-          .where('p_ci_job_definition_instances.partition_id = p_ci_builds.partition_id')
-          .where('p_ci_job_definition_instances.job_id = p_ci_builds.id')
       end
 
       def definition_model
@@ -195,10 +249,24 @@ module Gitlab
         definition_model.find_by!(attrs.slice(*unique_attr_names))
       end
 
-      def load_tags_for(job_records)
+      def preload_associations_for_job_records(job_records)
         filters = job_records.pluck(:id, :partition_id)
-        return {} if filters.empty?
+        return [{}, {}, {}] if filters.empty?
 
+        [
+          load_metadata_for(filters),
+          load_tags_for(filters),
+          load_run_steps_for(filters)
+        ]
+      end
+
+      def load_metadata_for(filters)
+        metadata_model
+          .where([:build_id, :partition_id] => filters)
+          .index_by(&:build_id)
+      end
+
+      def load_tags_for(filters)
         job_taggings_model
           .where([:build_id, :partition_id] => filters)
           .joins('INNER JOIN tags ON tags.id = p_ci_build_tags.tag_id')
@@ -207,10 +275,7 @@ module Gitlab
           .to_h
       end
 
-      def load_run_steps_for(job_records)
-        filters = job_records.pluck(:id, :partition_id)
-        return {} if filters.empty?
-
+      def load_run_steps_for(filters)
         join_sql = <<~SQL.squish
           INNER JOIN p_ci_builds_execution_configs
             ON p_ci_builds.execution_config_id = p_ci_builds_execution_configs.id

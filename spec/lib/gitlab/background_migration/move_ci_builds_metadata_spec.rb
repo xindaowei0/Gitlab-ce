@@ -46,7 +46,9 @@ RSpec.describe Gitlab::BackgroundMigration::MoveCiBuildsMetadata, feature_catego
   let(:pipeline) { pipelines_table.create!(partition_id: 101, project_id: project.id) }
 
   let!(:job_a) do
-    builds_table.create!(partition_id: pipeline.partition_id, project_id: project.id, commit_id: pipeline.id)
+    builds_table.create!(partition_id: pipeline.partition_id, project_id: project.id,
+      commit_id: pipeline.id, created_at: 2.years.ago
+    )
   end
 
   let!(:job_b) do
@@ -319,6 +321,33 @@ RSpec.describe Gitlab::BackgroundMigration::MoveCiBuildsMetadata, feature_catego
       end
     end
 
+    context 'when migration cutoff env variable is used' do
+      before do
+        stub_env('DATABASE_CI_JOBS_MIGRATION_CUTOFF', '1y')
+      end
+
+      it 'ignores data created more than 1 year ago' do
+        expect { migration.perform }
+          .to change { definition_instances_table.where(job_id: [job_a.id, job_b.id]).count }.by(1)
+
+        expect(definition_instances_table.where(job_id: job_a.id)).to be_empty
+      end
+    end
+
+    context 'when data processing cutoff env variable is used' do
+      before do
+        stub_env('DATABASE_CI_JOBS_PROCESSING_DATA_CUTOFF', '1y')
+        stub_env('DATABASE_CI_JOBS_MIGRATION_CUTOFF', '5y')
+      end
+
+      it 'ignores data created more than 1 year ago' do
+        expect { migration.perform }
+          .to change { definition_instances_table.where(job_id: [job_a.id, job_b.id]).count }.by(1)
+
+        expect(definition_instances_table.where(job_id: job_a.id)).to be_empty
+      end
+    end
+
     context 'if p_ci_builds need to be updated' do
       let!(:job_c) do
         builds_table.create!(
@@ -375,6 +404,35 @@ RSpec.describe Gitlab::BackgroundMigration::MoveCiBuildsMetadata, feature_catego
         expect(job_c.exit_code).to eq(137)
         expect(job_c.debug_trace_enabled).to be(false)
         expect(job_c.scoped_user_id).to eq(10)
+      end
+
+      context 'when migration cutoff env variable is used' do
+        before do
+          stub_env('DATABASE_CI_JOBS_MIGRATION_CUTOFF', '1y')
+        end
+
+        it 'ignores data created more than 1 year ago' do
+          expect { migration.perform }.not_to raise_error
+          [job_a, job_b, job_c].each(&:reload)
+
+          expect(job_a.timeout).to be_nil
+          expect(job_a.timeout_source).to be_nil
+          expect(job_a.exit_code).to be_nil
+          expect(job_a.debug_trace_enabled).to be_nil
+          expect(job_a.scoped_user_id).to be_nil
+
+          expect(job_b.timeout).to eq(1800)
+          expect(job_b.timeout_source).to eq(1)
+          expect(job_b.exit_code).to eq(1)
+          expect(job_b.debug_trace_enabled).to be(false)
+          expect(job_b.scoped_user_id).to eq(50)
+
+          expect(job_c.timeout).to eq(2800)
+          expect(job_c.timeout_source).to eq(2)
+          expect(job_c.exit_code).to eq(137)
+          expect(job_c.debug_trace_enabled).to be(false)
+          expect(job_c.scoped_user_id).to eq(10)
+        end
       end
     end
 
@@ -477,6 +535,39 @@ RSpec.describe Gitlab::BackgroundMigration::MoveCiBuildsMetadata, feature_catego
         expect(artifact_meta_c.exposed_as).to eq('artif_string')
         expect(artifact_meta_c.exposed_paths).to eq(['artif/path/1', 'artif/path/2'])
       end
+
+      context 'when migration cutoff env variable is used' do
+        let!(:job_b) do
+          builds_table.create!(
+            partition_id: pipeline.partition_id, project_id: project.id,
+            commit_id: pipeline.id, created_at: 2.years.ago
+          )
+        end
+
+        before do
+          stub_env('DATABASE_CI_JOBS_MIGRATION_CUTOFF', '1y')
+        end
+
+        it 'ignores data created more than 1 year ago' do
+          expect { migration.perform }.not_to raise_error
+          [artifact_a, artifact_b, artifact_c, artifact_meta_a, artifact_meta_b, artifact_meta_c].each(&:reload)
+
+          expect(artifact_a.exposed_as).to be_nil
+          expect(artifact_a.exposed_paths).to be_nil
+          expect(artifact_meta_a.exposed_as).to be_nil
+          expect(artifact_meta_a.exposed_paths).to be_nil
+
+          expect(artifact_b.exposed_as).to be_nil
+          expect(artifact_b.exposed_paths).to be_nil
+          expect(artifact_meta_b.exposed_as).to be_nil
+          expect(artifact_meta_b.exposed_paths).to be_nil
+
+          expect(artifact_c.exposed_as).to be_nil
+          expect(artifact_c.exposed_paths).to be_nil
+          expect(artifact_meta_c.exposed_as).to eq('artif_string')
+          expect(artifact_meta_c.exposed_paths).to eq(['artif/path/1', 'artif/path/2'])
+        end
+      end
     end
 
     context 'if environments need to be moved' do
@@ -513,7 +604,10 @@ RSpec.describe Gitlab::BackgroundMigration::MoveCiBuildsMetadata, feature_catego
       let!(:pipeline_b) { pipelines_table.create!(partition_id: 101, project_id: project_b.id) }
 
       let!(:job_a) do
-        builds_table.create!(partition_id: pipeline_a.partition_id, commit_id: pipeline_a.id, project_id: project_a.id)
+        builds_table.create!(
+          partition_id: pipeline_a.partition_id, commit_id: pipeline_a.id,
+          project_id: project_a.id, created_at: 2.years.ago
+        )
       end
 
       let!(:job_b) do
@@ -698,6 +792,18 @@ RSpec.describe Gitlab::BackgroundMigration::MoveCiBuildsMetadata, feature_catego
             expanded_environment_name: staging_a.name,
             options: {}
           )
+        end
+
+        context 'when migration cutoff env variable is used' do
+          before do
+            stub_env('DATABASE_CI_JOBS_MIGRATION_CUTOFF', '1y')
+          end
+
+          it 'ignores data created more than 1 year ago' do
+            expect { migration.perform }.to change { job_environments_table.count }.from(1).to(5)
+
+            expect(job_environments_table.where(ci_job_id: job_a.id)).to be_empty
+          end
         end
       end
     end
