@@ -3,7 +3,7 @@
 class RequeueBackfillProjectsRedirectRoutesNamespaceId < Gitlab::Database::Migration[2.2]
   milestone '17.11'
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main_cell
 
   MIGRATION = "BackfillProjectsRedirectRoutesNamespaceId"
   DELAY_INTERVAL = 2.minutes
@@ -12,10 +12,21 @@ class RequeueBackfillProjectsRedirectRoutesNamespaceId < Gitlab::Database::Migra
   SUB_BATCH_SIZE = 250
 
   def up
-    # NOOP because we need to requeue this BBM as some records remain (https://postgres.ai/console/gitlab/gitlab-production-main/sessions/41950/commands/128689)
+    # Clear previous background migration execution from QueueBackfillProjectsRedirectRoutesNamespaceId
+    delete_batched_background_migration(MIGRATION, :redirect_routes, :id, [])
+
+    queue_batched_background_migration(
+      MIGRATION,
+      :redirect_routes,
+      :id,
+      job_interval: DELAY_INTERVAL,
+      batch_size: BATCH_SIZE,
+      max_batch_size: MAX_BATCH_SIZE,
+      sub_batch_size: SUB_BATCH_SIZE
+    )
   end
 
   def down
-    # NOOP because we need to requeue this BBM as some records remain (https://postgres.ai/console/gitlab/gitlab-production-main/sessions/41950/commands/128689)
+    delete_batched_background_migration(MIGRATION, :redirect_routes, :id, [])
   end
 end

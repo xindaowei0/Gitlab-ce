@@ -17,9 +17,129 @@ import {
   TOKEN_TYPE_TYPE,
   TOKEN_TYPE_WEIGHT,
   TOKEN_TYPE_HEALTH,
-  TOKEN_TYPE_PARENT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import { EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN } from '~/emoji/constants';
+
+export const getIssuesQueryResponse = {
+  data: {
+    project: {
+      id: '1',
+      __typename: 'Project',
+      issues: {
+        __persist: true,
+        pageInfo: {
+          __typename: 'PageInfo',
+          hasNextPage: true,
+          hasPreviousPage: false,
+          startCursor: 'startcursor',
+          endCursor: 'endcursor',
+        },
+        nodes: [
+          {
+            __persist: true,
+            __typename: 'Issue',
+            id: 'gid://gitlab/Issue/123456',
+            iid: '789',
+            confidential: false,
+            createdAt: '2021-05-22T04:08:01Z',
+            downvotes: 2,
+            dueDate: '2021-05-29',
+            hidden: false,
+            humanTimeEstimate: null,
+            mergeRequestsCount: false,
+            moved: false,
+            state: 'opened',
+            title: 'Issue title',
+            updatedAt: '2021-05-22T04:08:01Z',
+            closedAt: null,
+            upvotes: 3,
+            userDiscussionsCount: 4,
+            webPath: 'project/-/issues/789',
+            webUrl: 'project/-/issues/789',
+            type: 'issue',
+            assignees: {
+              nodes: [
+                {
+                  __persist: true,
+                  __typename: 'UserCore',
+                  id: 'gid://gitlab/User/234',
+                  avatarUrl: 'avatar/url',
+                  name: 'Marge Simpson',
+                  username: 'msimpson',
+                  webUrl: 'url/msimpson',
+                  webPath: '/msimpson',
+                },
+              ],
+            },
+            author: {
+              __persist: true,
+              __typename: 'UserCore',
+              id: 'gid://gitlab/User/456',
+              avatarUrl: 'avatar/url',
+              name: 'Homer Simpson',
+              username: 'hsimpson',
+              webUrl: 'url/hsimpson',
+              webPath: '/hsimpson',
+            },
+            labels: {
+              nodes: [
+                {
+                  __persist: true,
+                  id: 'gid://gitlab/ProjectLabel/456',
+                  color: '#333',
+                  title: 'Label title',
+                  description: 'Label description',
+                },
+              ],
+            },
+            milestone: null,
+            taskCompletionStatus: {
+              completedCount: 1,
+              count: 2,
+            },
+          },
+        ],
+      },
+    },
+  },
+};
+
+export const getIssuesQueryEmptyResponse = {
+  data: {
+    project: {
+      id: '1',
+      __typename: 'Project',
+      issues: {
+        __persist: true,
+        pageInfo: {
+          __typename: 'PageInfo',
+          hasNextPage: true,
+          hasPreviousPage: false,
+          startCursor: 'startcursor',
+          endCursor: 'endcursor',
+        },
+        nodes: [],
+      },
+    },
+  },
+};
+
+export const getIssuesCountsQueryResponse = {
+  data: {
+    project: {
+      id: '1',
+      openedIssues: {
+        count: 1,
+      },
+      closedIssues: {
+        count: 1,
+      },
+      allIssues: {
+        count: 1,
+      },
+    },
+  },
+};
 
 export const setSortPreferenceMutationResponse = {
   data: {
@@ -99,8 +219,6 @@ export const locationSearch = [
   'crm_organization_id=456',
   'health_status=atRisk',
   'not[health_status]=onTrack',
-  'parent_id=123',
-  'not[parent_id]=123',
 ].join('&');
 
 export const locationSearchWithWildcardValues = [
@@ -114,7 +232,6 @@ export const locationSearchWithWildcardValues = [
   'epic_id=None',
   'weight=None',
   'health_status=None',
-  'parent_id=Any',
 ].join('&');
 
 const makeFilteredTokens = ({ grouped }) => [
@@ -190,8 +307,6 @@ const makeFilteredTokens = ({ grouped }) => [
   { type: TOKEN_TYPE_ORGANIZATION, value: { data: '456', operator: OPERATOR_IS } },
   { type: TOKEN_TYPE_HEALTH, value: { data: 'atRisk', operator: OPERATOR_IS } },
   { type: TOKEN_TYPE_HEALTH, value: { data: 'onTrack', operator: OPERATOR_NOT } },
-  { type: TOKEN_TYPE_PARENT, value: { data: '123', operator: OPERATOR_IS } },
-  { type: TOKEN_TYPE_PARENT, value: { data: '123', operator: OPERATOR_NOT } },
 ];
 
 export const filteredTokens = makeFilteredTokens({ grouped: false });
@@ -208,7 +323,6 @@ export const filteredTokensWithWildcardValues = [
   { type: TOKEN_TYPE_EPIC, value: { data: 'None', operator: OPERATOR_IS } },
   { type: TOKEN_TYPE_WEIGHT, value: { data: 'None', operator: OPERATOR_IS } },
   { type: TOKEN_TYPE_HEALTH, value: { data: 'None', operator: OPERATOR_IS } },
-  { type: TOKEN_TYPE_PARENT, value: { data: 'Any', operator: OPERATOR_IS } },
 ];
 
 export const apiParams = {
@@ -227,10 +341,6 @@ export const apiParams = {
   crmContactId: '123',
   crmOrganizationId: '456',
   healthStatusFilter: 'atRisk',
-  hierarchyFilters: {
-    parentIds: ['gid://gitlab/WorkItem/123'],
-    includeDescendantWorkItems: true,
-  },
   not: {
     authorUsername: 'marge',
     assigneeUsernames: ['patty', 'selma'],
@@ -243,7 +353,6 @@ export const apiParams = {
     epicId: '34',
     weight: '3',
     healthStatusFilter: 'onTrack',
-    parentIds: ['gid://gitlab/WorkItem/123'],
   },
   or: {
     authorUsernames: ['burns', 'smithers'],
@@ -263,10 +372,6 @@ export const apiParamsWithWildcardValues = {
   epicWildcardId: 'NONE',
   weightWildcardId: 'NONE',
   healthStatusFilter: 'NONE',
-  hierarchyFilters: {
-    includeDescendantWorkItems: true,
-    parentWildcardId: 'ANY',
-  },
 };
 
 export const urlParams = {
@@ -299,8 +404,6 @@ export const urlParams = {
   crm_organization_id: '456',
   health_status: 'atRisk',
   'not[health_status]': 'onTrack',
-  parent_id: '123',
-  'not[parent_id]': '123',
 };
 
 export const urlParamsWithWildcardValues = {
@@ -314,5 +417,4 @@ export const urlParamsWithWildcardValues = {
   epic_id: 'None',
   weight: 'None',
   health_status: 'None',
-  parent_id: 'Any',
 };

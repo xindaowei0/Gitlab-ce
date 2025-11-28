@@ -4,7 +4,7 @@
 # Support for delayed deletion is provided.
 #
 # The #self_deletion_in_progress? method needs to be defined.
-# The #ancestors_scheduled_for_deletion method can be overriden.
+# The #all_scheduled_for_deletion_in_hierarchy_chain method can be overriden.
 module Namespaces
   module AdjournedDeletable
     extend ActiveSupport::Concern
@@ -14,12 +14,12 @@ module Namespaces
       raise NotImplementedError
     end
 
-    # Returns an array of the record's ancestors that are scheduled for deletion.
+    # Returns an array of records that are scheduled for deletion in the hierarchy chain of the current record.
     # This method can be overriden.
-    def ancestors_scheduled_for_deletion
+    def all_scheduled_for_deletion_in_hierarchy_chain
       []
     end
-    private :ancestors_scheduled_for_deletion
+    private :all_scheduled_for_deletion_in_hierarchy_chain
 
     # Returns the date when the scheduled deletion was created.
     def self_deletion_scheduled_deletion_created_on
@@ -31,15 +31,11 @@ module Namespaces
       self_deletion_scheduled_deletion_created_on.present?
     end
 
-    def ancestor_scheduled_for_deletion?
-      ancestors_scheduled_for_deletion.any?
-    end
-
     # Returns the first record that's scheduled for deletion in self's ancestors chain (including itself).
     def first_scheduled_for_deletion_in_hierarchy_chain
       return self if self_deletion_scheduled?
 
-      ancestors_scheduled_for_deletion.first
+      all_scheduled_for_deletion_in_hierarchy_chain.first
     end
 
     # Returns true if the record or any of its ancestors is scheduled for deletion.

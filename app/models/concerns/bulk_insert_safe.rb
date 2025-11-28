@@ -182,7 +182,8 @@ module BulkInsertSafe
 
           ActiveRecord::InsertAll
               .new(
-                insert_all_proxy_class.all, connection, attributes,
+                insert_all_proxy_class,
+                attributes,
                 on_duplicate: on_duplicate,
                 returning: returning,
                 unique_by: unique_by

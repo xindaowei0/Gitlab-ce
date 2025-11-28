@@ -1,12 +1,8 @@
 <script>
-import { GlBanner, GlLink } from '@gitlab/ui';
-import { s__ } from '~/locale';
 import Participants from '~/sidebar/components/participants/participants.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
 import { ListType } from '~/boards/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { PROMO_URL } from 'jh_else_ce/lib/utils/url_utility';
 
 import WorkItemDates from 'ee_else_ce/work_items/components/work_item_dates.vue';
 
@@ -44,9 +40,6 @@ import WorkItemCrmContacts from './work_item_crm_contacts.vue';
 export default {
   ListType,
   components: {
-    GlBanner,
-    GlLink,
-    UserCalloutDismisser,
     Participants,
     WorkItemLabels,
     WorkItemMilestone,
@@ -66,14 +59,7 @@ export default {
     WorkItemStatus: () => import('ee_component/work_items/components/work_item_status.vue'),
   },
   mixins: [glFeatureFlagMixin()],
-  inject: {
-    hasSubepicsFeature: {
-      default: false,
-    },
-    newTrialPath: {
-      default: '',
-    },
-  },
+  inject: ['hasSubepicsFeature'],
   props: {
     fullPath: {
       type: String,
@@ -95,7 +81,7 @@ export default {
   },
   data() {
     return {
-      workItemParticipants: {},
+      workItemParticipants: [],
       allowedParentTypes: [],
     };
   },
@@ -112,14 +98,12 @@ export default {
         return !this.workItem.iid;
       },
       update({ workspace }) {
-        if (!workspace?.workItem) return {};
+        if (!workspace?.workItem) return [];
 
-        const workItemParticipantData = this.isWidgetPresent(
-          WIDGET_TYPE_PARTICIPANTS,
-          workspace.workItem,
+        return (
+          this.isWidgetPresent(WIDGET_TYPE_PARTICIPANTS, workspace.workItem)?.participants?.nodes ||
+          []
         );
-
-        return workItemParticipantData?.participants || {};
       },
       error(e) {
         Sentry.captureException(e);
@@ -150,18 +134,6 @@ export default {
     },
     canUpdateMetadata() {
       return this.workItem?.userPermissions?.setWorkItemMetadata;
-    },
-    canAdminWorkItemLink() {
-      return this.workItem?.userPermissions?.adminWorkItemLink;
-    },
-    canUpdateParent() {
-      return this.canUpdateMetadata || this.canAdminWorkItemLink;
-    },
-    workItemParticipantNodes() {
-      return this.workItemParticipants.nodes || [];
-    },
-    workItemParticipantCount() {
-      return this.workItemParticipants.count || 0;
     },
     workItemAssignees() {
       return this.isWidgetPresent(WIDGET_TYPE_ASSIGNEES);
@@ -224,21 +196,13 @@ export default {
     customFields() {
       return this.isWidgetPresent(WIDGET_TYPE_CUSTOM_FIELDS)?.customFieldValues;
     },
+    showWorkItemStatus() {
+      return this.glFeatures.workItemStatusFeatureFlag && this.workItemStatus;
+    },
   },
   methods: {
     isWidgetPresent(type, workItem = this.workItem) {
       return workItem?.widgets?.find((widget) => widget.type === type);
-    },
-  },
-  promoUrl: PROMO_URL,
-  i18n: {
-    upgradeBanner: {
-      title: s__('Promotions|Upgrade for advanced agile planning'),
-      description: s__(
-        'Promotions|Unlock epics, advanced boards, status, weight, iterations, and more to seamlessly tie your strategy to your DevSecOps workflows with GitLab.',
-      ),
-      primaryAction: s__('Promotions|Try it for free'),
-      secondaryAction: s__('Promotions|Learn more'),
     },
   },
 };
@@ -247,7 +211,7 @@ export default {
 <template>
   <div class="work-item-attributes-wrapper work-item-sidebar-container">
     <work-item-status
-      v-if="workItemStatus"
+      v-if="showWorkItemStatus"
       class="work-item-attributes-item"
       :can-update="canUpdateMetadata"
       :work-item-id="workItem.id"
@@ -265,7 +229,7 @@ export default {
       :is-group="isGroup"
       :work-item-id="workItem.id"
       :assignees="workItemAssignees.assignees.nodes"
-      :participants="workItemParticipantNodes"
+      :participants="workItemParticipants"
       :allows-multiple-assignees="workItemAssignees.allowsMultipleAssignees"
       :work-item-type="workItemType"
       :can-invite-members="workItemAssignees.canInviteMembers"
@@ -289,7 +253,7 @@ export default {
     <work-item-parent
       v-if="showParent"
       class="work-item-attributes-item"
-      :can-update="canUpdateParent"
+      :can-update="canUpdateMetadata"
       :full-path="fullPath"
       :work-item-id="workItem.id"
       :work-item-type="workItemType"
@@ -303,6 +267,7 @@ export default {
       v-if="workItemWeight"
       class="work-item-attributes-item"
       :can-update="canUpdateMetadata"
+      :full-path="fullPath"
       :widget="workItemWeight"
       :work-item-id="workItem.id"
       :work-item-iid="workItem.iid"
@@ -342,6 +307,7 @@ export default {
       v-if="workItemStartAndDueDate"
       class="work-item-attributes-item"
       :can-update="canUpdateMetadata"
+      :full-path="fullPath"
       :start-date="workItemStartAndDueDate.startDate"
       :due-date="workItemStartAndDueDate.dueDate"
       :is-fixed="workItemStartAndDueDate.isFixed"
@@ -373,6 +339,7 @@ export default {
       v-if="workItemColor"
       class="work-item-attributes-item"
       :work-item="workItem"
+      :full-path="fullPath"
       :can-update="canUpdateMetadata"
       @error="$emit('error', $event)"
     />
@@ -381,6 +348,7 @@ export default {
       :work-item-id="workItem.id"
       :work-item-type="workItemType"
       :custom-fields="customFields"
+      :full-path="fullPath"
       :can-update="canUpdateMetadata"
       @error="$emit('error', $event)"
     />
@@ -404,37 +372,9 @@ export default {
       :work-item-type="workItemType"
     />
     <participants
-      v-if="workItemParticipantNodes.length"
+      v-if="workItemParticipants.length"
       class="work-item-attributes-item"
-      data-testid="work-item-participants"
-      :participants="workItemParticipantNodes"
-      :participant-count="workItemParticipantCount"
+      :participants="workItemParticipants"
     />
-    <user-callout-dismisser
-      v-if="workItem.showPlanUpgradePromotion && newTrialPath"
-      feature-name="ultimate_trial"
-    >
-      <template #default="{ dismiss, shouldShowCallout }">
-        <gl-banner
-          v-if="shouldShowCallout"
-          class="work-item-attributes-item gl-mt-6"
-          :title="$options.i18n.upgradeBanner.title"
-          :button-text="$options.i18n.upgradeBanner.primaryAction"
-          :button-link="newTrialPath"
-          @close="dismiss"
-        >
-          <p>{{ $options.i18n.upgradeBanner.description }}</p>
-          <template #actions>
-            <gl-link
-              class="gl-ml-4"
-              :href="`${$options.promoUrl}/features/?stage=plan`"
-              target="_blank"
-            >
-              {{ $options.i18n.upgradeBanner.secondaryAction }}
-            </gl-link>
-          </template>
-        </gl-banner>
-      </template>
-    </user-callout-dismisser>
   </div>
 </template>

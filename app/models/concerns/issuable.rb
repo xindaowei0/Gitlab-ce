@@ -64,6 +64,16 @@ module Issuable
         # We check first if we're loaded to not load unnecessarily.
         loaded? && to_a.all? { |note| note.association(:award_emoji).loaded? }
       end
+
+      def projects_loaded?
+        # We check first if we're loaded to not load unnecessarily.
+        loaded? && to_a.all? { |note| note.association(:project).loaded? }
+      end
+
+      def system_note_metadata_loaded?
+        # We check first if we're loaded to not load unnecessarily.
+        loaded? && to_a.all? { |note| note.association(:system_note_metadata).loaded? }
+      end
     end
 
     has_many :note_authors, -> { distinct }, through: :notes, source: :author
@@ -147,7 +157,7 @@ module Issuable
     attr_mentionable :description
 
     participant :author
-    participant :notes_for_participants
+    participant :notes_with_associations
     participant :assignees
 
     strip_attributes! :title
@@ -268,7 +278,7 @@ module Issuable
 
   class_methods do
     def participant_includes
-      [:author, :award_emoji, { notes: [:author, :award_emoji] }]
+      [:author, :award_emoji, { notes: [:author, :award_emoji, :system_note_metadata] }]
     end
 
     # Searches for records with a matching title.
@@ -576,24 +586,11 @@ module Issuable
   end
   # rubocop:enable Metrics/PerceivedComplexity
 
-  def reviewers_hook_attrs(re_requested_reviewer_id: nil)
-    return [] unless allows_reviewers?
-
-    merge_request_reviewers.includes(:reviewer).map do |mr_reviewer|
-      attrs = mr_reviewer.reviewer.hook_attrs.merge(state: mr_reviewer.state)
-      attrs[:re_requested] = !!(re_requested_reviewer_id && mr_reviewer.reviewer.id == re_requested_reviewer_id)
-      attrs
-    end
-  end
-
   def hook_reviewer_changes(old_associations)
     changes = {}
+    old_reviewers = old_associations.fetch(:reviewers, reviewers)
 
-    re_requested_reviewer_id = old_associations.fetch(:re_requested_reviewer_id, nil)
-    old_reviewer_attrs = old_associations.fetch(:reviewers_hook_attrs, [])
-    current_reviewer_attrs = reviewers_hook_attrs(re_requested_reviewer_id: re_requested_reviewer_id)
-
-    changes[:reviewers] = [old_reviewer_attrs, current_reviewer_attrs] if old_reviewer_attrs != current_reviewer_attrs
+    changes[:reviewers] = [old_reviewers.map(&:hook_attrs), reviewers.map(&:hook_attrs)] if old_reviewers != reviewers
 
     changes
   end
@@ -648,11 +645,7 @@ module Issuable
   end
 
   def assignee_username_list
-    assignees.map(&:username).join(',')
-  end
-
-  def notes_for_participants
-    notes_with_associations.limit(Noteable::MAX_NOTES_LIMIT * 2)
+    assignees.map(&:username).to_sentence
   end
 
   def notes_with_associations
@@ -665,6 +658,8 @@ module Issuable
     includes = []
     includes << :author unless notes.authors_loaded?
     includes << :award_emoji unless notes.award_emojis_loaded?
+    includes << :project unless notes.projects_loaded?
+    includes << :system_note_metadata unless notes.system_note_metadata_loaded?
 
     if persisted? && includes.any?
       notes.includes(includes)
@@ -701,6 +696,15 @@ module Issuable
   #
   def draftless_title_changed(old_title)
     old_title != title
+  end
+
+  def read_ability_for(participable_source)
+    return super if participable_source == self
+    return super if participable_source.is_a?(Note) && participable_source.system?
+
+    name =  participable_source.try(:issuable_ability_name) || :read_issuable_participables
+
+    { name: name, subject: self }
   end
 
   def supports_health_status?

@@ -40,13 +40,22 @@ RSpec.describe ProjectImportData do
     end
   end
 
+  describe '#clear_credentials' do
+    it 'clears out the Hash' do
+      row = described_class.new
+
+      row.merge_credentials('number' => 10)
+      row.clear_credentials
+
+      expect(row.credentials).to eq({})
+    end
+  end
+
   describe '#user_mapping_enabled?' do
     it 'returns user_contribution_mapping_enabled when present in data' do
-      import_data_enabled = described_class.new(data: { 'user_contribution_mapping_enabled' => true })
-      import_data_disabled = described_class.new(data: { 'user_contribution_mapping_enabled' => false })
+      import_data = described_class.new(data: { 'user_contribution_mapping_enabled' => true })
 
-      expect(import_data_enabled.user_mapping_enabled?).to be(true)
-      expect(import_data_disabled.user_mapping_enabled?).to be(false)
+      expect(import_data.user_mapping_enabled?).to be(true)
     end
 
     it 'returns false when user_contribution_mapping_enabled is not present in data' do

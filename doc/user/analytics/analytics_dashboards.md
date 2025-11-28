@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Analytics dashboards
@@ -47,13 +47,20 @@ You cannot edit the built-in dashboards, but you can create custom dashboards wi
 The following built-in dashboards are available:
 
 - [**Value Streams Dashboard**](value_streams_dashboard.md) displays metrics related to DevOps performance, security exposure, and workstream optimization.
-- [**GitLab Duo and SDLC trends**](duo_and_sdlc_trends.md) displays the impact of AI tools on software development lifecycle (SDLC) metrics for a project or group.
-- [**DORA Metrics Dashboard**](dora_metrics_charts.md) displays the evolution of each DORA metric over time.
-- [**Merge request analytics**](merge_request_analytics.md) displays metrics for merge request throughput and mean time to merge.
+- [**AI Impact Dashboard**](ai_impact_analytics.md) displays the impact of AI tools on software development lifecycle (SDLC) metrics for a project or group.
 
-## Custom dashboards
+<!--- start_remove The following content will be removed on remove_date: '2025-07-31' -->
 
-You can [create custom dashboards](#create-a-dashboard-by-configuration) to visualize the metrics that are most relevant to your case.
+## Custom dashboards (deprecated)
+
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/497577) in GitLab 17.7
+and is planned for removal in 18.2.
+
+{{< /alert >}}
+
+You can [create custom dashboards](#create-a-dashboard-by-configuration-deprecated) to visualize the metrics that are most relevant to your case.
 
 - Each project can have an unlimited number of dashboards.
   The only limitation might be the [repository size limit](../project/repository/repository_size.md#size-and-storage-limits).
@@ -63,6 +70,8 @@ You can [create custom dashboards](#create-a-dashboard-by-configuration) to visu
 Project maintainers can enforce approval rules on dashboard changes with features such as [code owners](../project/codeowners/_index.md) and [approval rules](../project/merge_requests/approvals/rules.md).
 Your dashboard files are versioned in source control with the rest of a project's code.
 
+<!--- end_remove -->
+
 ## View project dashboards
 
 Prerequisites:
@@ -71,8 +80,8 @@ Prerequisites:
 
 To view a list of dashboards (both built-in and custom) for a project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Analyze** > **Analytics dashboards**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Analyze > Analytics dashboards**.
 1. From the list of available dashboards, select the dashboard you want to view.
 
 ## View group dashboards
@@ -91,8 +100,8 @@ Prerequisites:
 
 To view a list of dashboards (both built-in and custom) for a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Analyze** > **Analytics dashboards**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Analyze > Analytics dashboards**.
 1. From the list of available dashboards, select the dashboard you want to view.
 
 ## Change the location of dashboards
@@ -113,10 +122,10 @@ Prerequisites:
 
 To change the location of a group's custom dashboards:
 
-1. On the left sidebar, select **Search or go to** and find the project you want to store your dashboard files in. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find the project you want to store your dashboard files in.
    The project must belong to the group for which you create the dashboards.
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Analytics**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Analytics**.
 1. In the **Analytics Dashboards** section, select your dashboard files project.
 1. Select **Save changes**.
 
@@ -135,15 +144,24 @@ You can share dashboards only between projects that are located in the same grou
 
 To change the location of project dashboards:
 
-1. Either:
-   - On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-   - Select **Create new** ({{< icon name="plus" >}}) and **New project/repository** to create the project to store your dashboard files. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
-1. On the left sidebar, select **Search or go to** and find the analytics project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Analytics**.
+1. On the left sidebar, select **Search or go to** and find your project,
+   or select **Create new** ({{< icon name="plus" >}}) and **New project/repository**
+   to create the project to store your dashboard files.
+1. On the left sidebar, select **Search or go to** and find the analytics project.
+1. Select **Settings > Analytics**.
 1. In the **Analytics Dashboards** section, select your dashboard files project.
 1. Select **Save changes**.
 
-## Create a dashboard by configuration
+<!--- start_remove The following content will be removed on remove_date: '2025-07-31' -->
+
+## Create a dashboard by configuration (deprecated)
+
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/497577) in GitLab 17.7
+and is planned for removal in 18.2.
+
+{{< /alert >}}
 
 You can create dashboards manually by configuration.
 
@@ -201,7 +219,6 @@ You can define different charts and add visualization options to some of them, s
 - Column chart, with the options listed in the [ECharts documentation](https://echarts.apache.org/en/option.html).
 - Data table.
 - Single stat, with the only option to set `decimalPlaces` (number, default value is 0).
-
 This process can also be followed for user-created dashboards. Each visualization must be written with the following
 required fields:
 
@@ -239,6 +256,55 @@ create a `line_chart.yaml` file with the following required fields:
 - type
 - data
 - options
+
+<!--- end_remove -->
+
+## Dashboard designer
+
+{{< history >}}
+
+- Introduced in GitLab 16.1 [with a flag](../../administration/feature_flags/_index.md) named `combined_analytics_dashboards_editor`. Disabled by default.
+- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/411407) in GitLab 16.6. Feature flag `combined_analytics_dashboards_editor` removed.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/525203) to experiment in GitLab 17.11 [with a flag](../../administration/feature_flags/_index.md) named `customizable_dashboards`. Disabled by default.
+
+{{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
+
+You can use the dashboard designer to create and edit custom dashboards in the UI.
+
+### Create a custom dashboard
+
+To create a custom dashboard:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Analyze > Analytics dashboards**.
+1. Select **New dashboard**.
+1. In the **New dashboard** input, enter the name of the dashboard.
+1. From the **Add visualizations** list on the right, select the visualizations to add to the dashboard.
+1. Optional. Drag or resize the selected panel how you prefer.
+1. Select **Save**.
+
+### Edit a custom dashboard
+
+You can edit your custom dashboard's title and add or resize and move panels in the dashboard designer.
+
+To edit an existing custom dashboard:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Analyze > Analytics dashboards**.
+1. From the list of available dashboards, select a custom dashboard (one without the `By GitLab` label) you want to edit.
+1. Select **Edit**.
+1. Optional. Change the title of the dashboard.
+1. Optional. From the **Add visualizations** list on the right, select other visualizations to add to the dashboard.
+1. Optional. In the dashboard, select a panel and drag or resize it how you prefer.
+1. Select **Save**.
 
 ## Troubleshooting
 

@@ -67,7 +67,6 @@ describe('DiffRow', () => {
       line: {},
       index: 0,
       isHighlighted: false,
-      userCanReply: true,
       fileLineCoverage: (file, line) => {
         const hits = coverageFileData[file]?.[line];
         if (hits) {
@@ -136,51 +135,40 @@ describe('DiffRow', () => {
         line = testLines[3];
       });
 
-      describe('when user can reply', () => {
-        it('renders', () => {
-          wrapper = createWrapper({ props: { line, userCanReply: true, inline: false } });
-
-          expect(findRightCommentButton().attributes('draggable')).toBe('true');
-          expect(findLeftCommentButton().attributes('draggable')).toBe(
-            side === 'left' ? 'true' : 'false',
-          );
-          expect(getCommentButton(side).exists()).toBe(true);
-        });
-
-        it('responds to click and keyboard events', async () => {
-          wrapper = createWrapper({
-            props: { line, userCanReply: true, inline: false },
-          });
-
-          const commentButton = getCommentButton(side);
-
-          await commentButton.trigger('click');
-          await commentButton.trigger('keydown.enter');
-          await commentButton.trigger('keydown.space');
-
-          expect(showCommentForm).toHaveBeenCalledTimes(3);
-        });
-
-        it('ignores click and keyboard events when comments are disabled', async () => {
-          line[side].commentsDisabled = true;
-          wrapper = createWrapper({ props: { line, userCanReply: true, inline: false } });
-
-          const commentButton = getCommentButton(side);
-
-          await commentButton.trigger('click');
-          await commentButton.trigger('keydown.enter');
-          await commentButton.trigger('keydown.space');
-
-          expect(showCommentForm).not.toHaveBeenCalled();
-        });
+      it('renders', () => {
+        wrapper = createWrapper({ props: { line, inline: false } });
+        expect(findRightCommentButton().attributes('draggable')).toBe('true');
+        expect(findLeftCommentButton().attributes('draggable')).toBe(
+          side === 'left' ? 'true' : 'false',
+        );
+        expect(getCommentButton(side).exists()).toBe(true);
       });
 
-      describe('when user cannot reply', () => {
-        it('does not render', () => {
-          wrapper = createWrapper({ props: { line, userCanReply: false } });
-
-          expect(getCommentButton(side).exists()).toBe(false);
+      it('responds to click and keyboard events', async () => {
+        wrapper = createWrapper({
+          props: { line, inline: false },
         });
+        const commentButton = getCommentButton(side);
+
+        await commentButton.trigger('click');
+        await commentButton.trigger('keydown.enter');
+        await commentButton.trigger('keydown.space');
+
+        expect(showCommentForm).toHaveBeenCalledTimes(3);
+      });
+
+      it('ignores click and keyboard events when comments are disabled', async () => {
+        line[side].commentsDisabled = true;
+        wrapper = createWrapper({
+          props: { line, inline: false },
+        });
+        const commentButton = getCommentButton(side);
+
+        await commentButton.trigger('click');
+        await commentButton.trigger('keydown.enter');
+        await commentButton.trigger('keydown.space');
+
+        expect(showCommentForm).not.toHaveBeenCalled();
       });
     });
 
@@ -194,19 +182,13 @@ describe('DiffRow', () => {
   it('renders left line numbers', () => {
     wrapper = createWrapper({ props: { line: testLines[0] } });
     const lineNumber = testLines[0].left.old_line;
-    const line = wrapper.find(`[data-linenumber="${lineNumber}"]`);
-
-    expect(line.exists()).toBe(true);
-    expect(line.attributes('aria-label')).toBe(String(lineNumber));
+    expect(wrapper.find(`[data-linenumber="${lineNumber}"]`).exists()).toBe(true);
   });
 
   it('renders right line numbers', () => {
     wrapper = createWrapper({ props: { line: testLines[0] } });
     const lineNumber = testLines[0].right.new_line;
-    const line = wrapper.find(`[data-linenumber="${lineNumber}"]`);
-
-    expect(line.exists()).toBe(true);
-    expect(line.attributes('aria-label')).toBe(String(lineNumber));
+    expect(wrapper.find(`[data-linenumber="${lineNumber}"]`).exists()).toBe(true);
   });
 
   describe('drag operations', () => {

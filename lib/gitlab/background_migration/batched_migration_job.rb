@@ -74,16 +74,6 @@ module Gitlab
             args
           end
         end
-
-        def health_context_tables
-          []
-        end
-
-        def tables_to_check_for_vacuum(*args)
-          define_singleton_method(:health_context_tables) do
-            args.map(&:to_s)
-          end
-        end
       end
 
       def initialize(
@@ -112,7 +102,7 @@ module Gitlab
       end
 
       def batch_metrics
-        @batch_metrics ||= Gitlab::Database::Batch::Metrics.new
+        @batch_metrics ||= Gitlab::Database::BackgroundMigration::BatchMetrics.new
       end
 
       private
@@ -162,7 +152,7 @@ module Gitlab
 
       def base_relation
         if cursor?
-          model_class = define_batchable_model(batch_table, primary_key: fetch_primary_key, connection: connection)
+          model_class = define_batchable_model(batch_table, connection: connection)
 
           cursor_expression = Arel::Nodes::Grouping.new(
             cursor_columns.map { |column| model_class.arel_table[column] }
@@ -207,10 +197,6 @@ module Gitlab
         end
 
         sub_batch_relation
-      end
-
-      def fetch_primary_key
-        connection.primary_keys(batch_table)
       end
 
       def operation_name

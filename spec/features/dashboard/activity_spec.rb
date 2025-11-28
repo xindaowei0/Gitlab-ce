@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe 'Dashboard > Activity', :js, feature_category: :user_profile do
   let(:user) { create(:user) }
-  let(:current_organization) { user.organization }
   let(:page_path) { activity_dashboard_path }
 
   before do

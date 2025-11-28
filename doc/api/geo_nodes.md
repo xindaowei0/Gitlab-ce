@@ -20,11 +20,8 @@ This change is a breaking change.
 
 {{< /alert >}}
 
-Use this API to manage [Geo nodes](../administration/geo/_index.md).
-
-Prerequisites:
-
-- You must be an administrator.
+To interact with Geo node endpoints, you must authenticate yourself as an
+administrator.
 
 ## Create a new Geo node
 
@@ -35,11 +32,10 @@ POST /geo_nodes
 ```
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://primary.example.com/api/v4/geo_nodes" \
-  -d "name=himynameissomething" \
-  -d "url=https://another-node.example.com/"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/geo_nodes" \
+     --request POST \
+     -d "name=himynameissomething" \
+     -d "url=https://another-node.example.com/"
 ```
 
 | Attribute                   | Type    | Required | Description                                                      |
@@ -97,9 +93,7 @@ GET /geo_nodes
 ```
 
 ```shell
-curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://primary.example.com/api/v4/geo_nodes"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/geo_nodes"
 ```
 
 Example response:
@@ -166,9 +160,7 @@ GET /geo_nodes/:id
 ```
 
 ```shell
-curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://primary.example.com/api/v4/geo_nodes/1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/geo_nodes/1"
 ```
 
 Example response:
@@ -310,9 +302,7 @@ GET /geo_nodes/status
 ```
 
 ```shell
-curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://primary.example.com/api/v4/geo_nodes/status"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/geo_nodes/status"
 ```
 
 Example response:
@@ -626,18 +616,6 @@ Example response:
     "package_files_verification_failed_count": 0,
     "package_files_synced_in_percentage": "100.00%",
     "package_files_verified_in_percentage": "100.00%",
-    "packages_nuget_symbols_count": 5,
-    "packages_nuget_symbols_checksum_total_count": 5,
-    "packages_nuget_symbols_checksummed_count": 5,
-    "packages_nuget_symbols_checksum_failed_count": 0,
-    "packages_nuget_symbols_synced_count": 5,
-    "packages_nuget_symbols_failed_count": 0,
-    "packages_nuget_symbols_registry_count": 5,
-    "packages_nuget_symbols_verification_total_count": 5,
-    "packages_nuget_symbols_verified_count": 5,
-    "packages_nuget_symbols_verification_failed_count": 0,
-    "packages_nuget_symbols_synced_in_percentage": "100.00%",
-    "packages_nuget_symbols_verified_in_percentage": "100.00%",
     "terraform_state_versions_count": 5,
     "terraform_state_versions_checksum_total_count": 5,
     "terraform_state_versions_checksummed_count": 5,
@@ -769,9 +747,7 @@ GET /geo_nodes/:id/status
 ```
 
 ```shell
-curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://primary.example.com/api/v4/geo_nodes/2/status"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/geo_nodes/2/status"
 ```
 
 Example response:

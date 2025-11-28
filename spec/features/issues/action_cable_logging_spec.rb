@@ -29,15 +29,11 @@ RSpec.describe 'ActionCable logging', :js, feature_category: :shared do
     # Because there is no visual indicator for Capybara to wait on before closing the browser,
     # we need to test an actual feature to ensure that the subscription was already established.
 
-    within_testid('work-item-assignees') do
-      expect(page).to have_text 'None'
-    end
+    expect(page.find('.assignee')).to have_content 'None'
 
-    fill_in 'Add a reply', with: "/assign #{user.username}"
+    fill_in 'note[note]', with: "/assign #{user.username}"
     click_button 'Comment'
 
-    within_testid('work-item-assignees') do
-      expect(page).to have_link user.name
-    end
+    expect(page.find('.assignee')).to have_content user.name
   end
 end

@@ -44,7 +44,7 @@ When you create a confidential issue in a project, the project becomes listed in
 
 To create a confidential issue:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}).
 1. From the dropdown list, select **New issue**.
 1. Complete the [fields](create_issues.md#fields-in-the-new-issue-form).
@@ -55,8 +55,8 @@ To create a confidential issue:
 
 To change the confidentiality of an existing issue:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**.
 1. Select the title of your issue to view it.
 1. In the upper-right corner, select **Issue actions** ({{< icon name="ellipsis_v" >}}) and then **Turn on confidentiality** (or **Turn off confidentiality** to make the issue non-confidential).
 
@@ -101,8 +101,8 @@ There is also an indicator on the sidebar denoting confidentiality.
 Every change from regular to confidential and vice versa, is indicated by a
 system note in the issue's comments, for example:
 
-- {{< icon name="eye-slash" >}} Jo Garcia made the issue confidential 5 minutes ago
-- {{< icon name="eye" >}} Jo Garcia made the issue visible to everyone just now
+> - {{< icon name="eye-slash" >}} Jo Garcia made the issue confidential 5 minutes ago
+> - {{< icon name="eye" >}} Jo Garcia made the issue visible to everyone just now
 
 ## Merge requests for confidential issues
 

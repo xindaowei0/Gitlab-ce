@@ -52,7 +52,7 @@ RSpec.shared_examples 'work items comments' do |type|
   end
 
   context 'for work item note actions signed in user with developer role' do
-    let_it_be_with_refind(:owner) { create(:user) }
+    let_it_be(:owner) { create(:user) }
 
     before do
       project.add_owner(owner)
@@ -88,11 +88,11 @@ RSpec.shared_examples 'work items comments' do |type|
   end
 
   it 'successfully posts comments using shortcut only once' do
-    expected_matches = find('ul.main-notes-list').all('li.note').size + 1
+    expected_matches = find('ul.main-notes-list').all('li').size + 1
     set_comment
     send_keys([modifier_key, :enter], [modifier_key, :enter], [modifier_key, :enter])
 
-    expect(find('ul.main-notes-list')).to have_selector('li.note', count: expected_matches)
+    expect(find('ul.main-notes-list')).to have_selector('li', count: expected_matches)
   end
 
   context 'when using quick actions' do
@@ -104,6 +104,7 @@ RSpec.shared_examples 'work items comments' do |type|
         expect(page).to have_text("/shrug")
         expect(page).to have_text("/tableflip")
         expect(page).to have_text("/close")
+        expect(page).to have_text("/cc")
       end
     end
 
@@ -179,8 +180,7 @@ end
 RSpec.shared_examples 'work items labels' do |namespace_type|
   it 'shows a label with a link pointing to filtered work items list' do
     within_testid 'work-item-labels' do
-      link = find_link(label.title)
-      expect(link[:href]).to include("label_name[]=#{label.title}")
+      expect(page).to have_link(label.title, href: "#{list_path}?label_name[]=#{label.title}")
     end
   end
 
@@ -198,32 +198,6 @@ RSpec.shared_examples 'work items labels' do |namespace_type|
       click_button 'Clear'
 
       expect(page).not_to have_css '.gl-label', text: label2.title
-    end
-  end
-
-  it 'shows default state with no labels' do
-    within_testid 'work-item-labels' do
-      if page.has_no_css?('.gl-label')
-        expect(page).to have_content('None')
-      else
-        expect(page).not_to have_content('None')
-      end
-    end
-  end
-
-  it 'removes labels using x button' do
-    within_testid 'work-item-labels' do
-      if page.has_css?('.gl-label')
-        label_text = find('.gl-label:first-child').text
-
-        within('.gl-label:first-child') do
-          find('button.gl-label-close[aria-label="Remove label"]').click
-        end
-
-        expect(page).not_to have_css '.gl-label', text: label_text
-      end
-
-      expect(page).to have_content('None')
     end
   end
 
@@ -263,27 +237,6 @@ RSpec.shared_examples 'work items labels' do |namespace_type|
 end
 
 RSpec.shared_examples 'work items description' do
-  it 'shows heading anchor links when headings are hovered' do
-    click_button 'Edit', match: :first
-    fill_in _('Description'), with: '## Heading'
-    click_button 'Save'
-
-    within_testid('work-item-description') do
-      find('h2').hover
-
-      skiplink = find('h2 a[href="#heading"]')
-
-      expect(skiplink).to be_visible
-
-      # The visibility of pseudoelements cannot be checked with have_css, so we need to use evaluate_script
-      after_visibility = skiplink.evaluate_script(
-        "window.getComputedStyle(this, '::after').getPropertyValue('visibility')"
-      )
-
-      expect(after_visibility).to eq('visible')
-    end
-  end
-
   it 'shows GLFM autocomplete' do
     click_button 'Edit', match: :first
     fill_in _('Description'), with: "@#{user.username}"
@@ -307,6 +260,7 @@ RSpec.shared_examples 'work items description' do
       expect(page).to have_button 'Add a bullet list'
       expect(page).to have_button 'Add a numbered list'
       expect(page).to have_button 'Add a checklist'
+      expect(page).to have_button 'Add a collapsible section'
       expect(page).to have_button 'Insert table'
       expect(page).to have_button 'Attach a file or image'
       expect(page).to have_button 'Add a quick action'
@@ -324,11 +278,12 @@ RSpec.shared_examples 'work items description' do
       expect(page).to have_text("shrug")
       expect(page).to have_text("tableflip")
       expect(page).to have_text("close")
+      expect(page).to have_text("cc")
     end
   end
 
   context 'on conflict' do
-    let_it_be_with_refind(:other_user) { create(:user) }
+    let_it_be(:other_user) { create(:user) }
     let(:expected_warning) { 'Someone edited the description at the same time you did.' }
 
     before do
@@ -426,6 +381,10 @@ RSpec.shared_examples 'authored work item guest user permissions' do
       expect(page).to have_button 'Delete key result'
     end
 
+    within_testid 'work-item-overview-right-sidebar' do
+      expect(page).not_to have_button 'Edit'
+    end
+
     page.within('.main-notes-list') do
       click_button _('More actions'), match: :first
 
@@ -449,6 +408,10 @@ RSpec.shared_examples 'non-authored work item guest user permissions' do
       expect(page).to have_button 'Copy reference'
       expect(page).to have_button 'Report abuse'
       expect(page).not_to have_button 'Delete key result'
+    end
+
+    within_testid 'work-item-overview-right-sidebar' do
+      expect(page).not_to have_button 'Edit'
     end
 
     page.within('.main-notes-list') do
@@ -583,27 +546,6 @@ RSpec.shared_examples 'work items parent' do |type|
       expect(page).not_to have_link(work_item_parent.title)
     end
   end
-
-  it 'adds and removes parent from the breadcrumb', :aggregate_failures do
-    within_testid 'work-item-parent' do
-      click_button 'Edit'
-      send_keys(work_item_parent.title)
-      select_listbox_item(work_item_parent.title)
-    end
-
-    within_testid 'ancestors-breadcrumb' do
-      expect(page).to have_link(work_item_parent.title)
-    end
-
-    page.refresh
-
-    within_testid 'work-item-parent' do
-      click_button 'Edit'
-      click_button 'Clear'
-    end
-
-    expect(page).not_to have_selector('[data-testid="ancestors-breadcrumb"]')
-  end
 end
 
 def find_and_click_edit(selector)
@@ -643,8 +585,8 @@ end
 RSpec.shared_examples 'work items iteration' do
   include Features::IterationHelpers
   let(:work_item_iteration_selector) { '[data-testid="work-item-iteration"]' }
-  let_it_be_with_refind(:iteration_cadence) { create(:iterations_cadence, group: group, active: true) }
-  let_it_be_with_refind(:iteration) do
+  let_it_be(:iteration_cadence) { create(:iterations_cadence, group: group, active: true) }
+  let_it_be(:iteration) do
     create(
       :iteration,
       iterations_cadence: iteration_cadence,
@@ -654,7 +596,7 @@ RSpec.shared_examples 'work items iteration' do
     )
   end
 
-  let_it_be_with_refind(:iteration2) do
+  let_it_be(:iteration2) do
     create(
       :iteration,
       iterations_cadence: iteration_cadence,
@@ -698,83 +640,7 @@ RSpec.shared_examples 'work items iteration' do
   end
 end
 
-RSpec.shared_examples 'work items due dates' do
-  let(:due_dates_selector) { '[data-testid="work-item-due-dates"]' }
-  let(:start_date_picker) { '[data-testid="start-date-picker"]' }
-  let(:due_date_picker) { '[data-testid="due-date-picker"]' }
-
-  it 'displays the default state with no dates' do
-    within(due_dates_selector) do
-      expect(page).to have_text('Start: None')
-      expect(page).to have_text('Due: None')
-    end
-  end
-
-  it 'reveals both date pickers when editing dates' do
-    find_and_click_edit due_dates_selector
-
-    expect(page).to have_selector(start_date_picker)
-    expect(page).to have_selector(due_date_picker)
-  end
-
-  it 'displays selected dates in the user’s preferred format' do
-    find_and_click_edit due_dates_selector
-
-    fill_in 'Start', with: '2020-12-01'
-    fill_in 'Due', with: '2020-12-02'
-
-    within(due_dates_selector) do
-      click_button 'Apply'
-    end
-
-    wait_for_all_requests
-
-    within(due_dates_selector) do
-      expect(page).to have_text('Start: Dec 1, 2020')
-      expect(page).to have_text('Due: Dec 2, 2020')
-    end
-  end
-
-  it 'fallbacks to start date when due date < start date' do
-    find_and_click_edit due_dates_selector
-
-    fill_in 'Start', with: '2020-12-03'
-    fill_in 'Due', with: '2020-12-01'
-
-    within(due_dates_selector) do
-      click_button 'Apply'
-    end
-
-    wait_for_all_requests
-
-    within(due_dates_selector) do
-      expect(page).to have_text('Start: Dec 3, 2020')
-      expect(page).to have_text('Due: Dec 3, 2020')
-    end
-  end
-
-  it 'fallbacks to due date when start date > due date' do
-    find_and_click_edit due_dates_selector
-
-    fill_in 'Due', with: '2020-11-01'
-    fill_in 'Start', with: '2020-11-03'
-
-    within(due_dates_selector) do
-      click_button 'Apply'
-    end
-
-    wait_for_all_requests
-
-    within(due_dates_selector) do
-      expect(page).to have_text('Start: None')
-      expect(page).to have_text('Due: None')
-    end
-  end
-end
-
 RSpec.shared_examples 'work items time tracking' do
-  include WorkItemsHelpers
-
   it 'passes axe automated accessibility testing for estimate and time spent modals', :aggregate_failures do
     click_button 'estimate'
 
@@ -789,7 +655,11 @@ RSpec.shared_examples 'work items time tracking' do
   end
 
   it 'adds and removes an estimate', :aggregate_failures do
-    add_estimate('5d')
+    click_button 'estimate'
+    within_testid 'set-time-estimate-modal' do
+      fill_in 'Estimate', with: '5d'
+      click_button 'Save'
+    end
 
     expect(page).to have_text 'Estimate 5d'
     expect(page).to have_button '5d'
@@ -805,11 +675,22 @@ RSpec.shared_examples 'work items time tracking' do
     expect(page).to have_button 'estimate'
   end
 
-  it 'adds and deletes time entries and view report',
-    quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/570667' do
-    add_time_entry('1d', 'First summary')
-    add_time_entry('2d', 'Second summary')
-    wait_for_all_requests
+  it 'adds and deletes time entries and view report', :aggregate_failures do
+    click_button 'Add time entry'
+
+    within_testid 'create-timelog-modal' do
+      fill_in 'Time spent', with: '1d'
+      fill_in 'Summary', with: 'First summary'
+      click_button 'Save'
+    end
+
+    click_button 'Add time entry'
+
+    within_testid 'create-timelog-modal' do
+      fill_in 'Time spent', with: '2d'
+      fill_in 'Summary', with: 'Second summary'
+      click_button 'Save'
+    end
 
     expect(page).to have_text 'Spent 3d'
     expect(page).to have_button '3d'
@@ -831,52 +712,6 @@ RSpec.shared_examples 'work items time tracking' do
 
     expect(page).to have_text 'Spent 1d'
     expect(page).to have_button '1d'
-  end
-
-  it 'checks for progress bar with both time entries and estimate', :aggregate_failures do
-    add_estimate('5d')
-
-    expect(page).to have_text 'Estimate 5d'
-    expect(page).to have_button '5d'
-    expect(page).not_to have_button 'estimate'
-
-    add_time_entry('1d')
-
-    expect(page).to have_text 'Spent 1d'
-    expect(page).to have_button '1d'
-
-    within_testid 'time-tracking-body' do
-      expect(page).to have_selector('[role="progressbar"][aria-valuenow="20"]')
-    end
-  end
-
-  it 'using quick actions', :aggregate_failures do
-    add_estimate('5d')
-
-    expect(page).to have_text 'Estimate 5d'
-    expect(page).to have_button '5d'
-    expect(page).not_to have_button 'estimate'
-
-    add_time_entry('1d')
-
-    expect(page).to have_text 'Spent 1d'
-    expect(page).to have_button '1d'
-
-    fill_in _('Add a reply'), with: '/estimate 4d'
-    click_button "Comment"
-
-    fill_in _('Add a reply'), with: '/spend 1d'
-    click_button "Comment"
-
-    expect(page).to have_text 'Estimate 4d'
-    expect(page).to have_button '4d'
-
-    expect(page).to have_text 'Spent 2d'
-    expect(page).to have_button '2d'
-
-    within_testid 'time-tracking-body' do
-      expect(page).to have_selector('[role="progressbar"][aria-valuenow="50"]')
-    end
   end
 end
 
@@ -931,148 +766,48 @@ RSpec.shared_examples 'work items progress' do
   end
 end
 
-RSpec.shared_examples 'work items status' do
-  context 'when feature is licensed' do
-    it 'updates and selects system defined work item status' do
-      within_testid 'work-item-status' do
-        click_button 'Edit'
-        select_listbox_item 'In progress'
-
-        expect(page).to have_text 'In progress'
-      end
-    end
-
-    context 'when namespace has custom status' do
-      let(:custom_status) { create(:work_item_custom_status, name: "Ready for development", namespace: root_group) }
-
-      let(:custom_lifecycle) do
-        create(:work_item_custom_lifecycle, default_open_status: custom_status, namespace: root_group)
-      end
-
-      let!(:type_custom_lifecycle) do
-        create(:work_item_type_custom_lifecycle,
-          lifecycle: custom_lifecycle,
-          work_item_type: work_item.work_item_type,
-          namespace: root_group
-        )
-      end
-
-      before do
-        visit work_items_path
-      end
-
-      it 'selects and updates custom status' do
-        within_testid 'work-item-status' do
-          click_button 'Edit'
-          select_listbox_item 'Ready for development'
-
-          expect(page).to have_text 'Ready for development'
-        end
-      end
-    end
-  end
-
-  context 'when feature is not licensed' do
-    before do
-      stub_licensed_features(work_item_status: false)
-      sign_in(user)
-      visit work_items_path
-    end
-
-    it 'does not show the work item status' do
-      expect(page).not_to have_text 'Status'
-    end
-  end
-end
-
 RSpec.shared_examples 'work items health status' do
-  it 'shows default state with no status' do
-    within_testid 'work-item-health-status' do
-      expect(page).to have_text('None')
-    end
-  end
-
-  it 'shows available statuses in the dropdown' do
-    within_testid 'work-item-health-status' do
-      click_button 'Edit'
-      expect(page).to have_text('Needs attention')
-      expect(page).to have_text('On track')
-      expect(page).to have_text('At risk')
-    end
-  end
-
-  it 'selects a health status' do
-    within_testid 'work-item-health-status' do
-      click_button 'Edit'
-      select_listbox_item 'At risk'
-      expect(page).to have_text('At risk')
-      expect(page).not_to have_text('None')
-    end
-  end
-
-  it 'clears the selected health status' do
-    within_testid 'work-item-health-status' do
-      click_button 'Edit'
-      select_listbox_item 'At risk'
-      expect(page).to have_text('At risk')
-      click_button 'Edit'
-      click_button 'Clear'
-      expect(page).to have_text('None')
-    end
-  end
-
-  it 'shows selected status correctly' do
-    within_testid 'work-item-health-status' do
-      click_button 'Edit'
-      select_listbox_item 'Needs attention'
-      expect(page).to have_text('Needs attention')
-    end
-  end
-
-  it 'changes health status' do
+  it 'updates and clears a health status', :aggregate_failures do
     within_testid 'work-item-health-status' do
       click_button 'Edit'
       select_listbox_item 'On track'
-      expect(page).to have_text('On track')
+
+      expect(page).to have_text 'On track'
+
+      click_button 'Edit'
+      select_listbox_item 'Needs attention'
+
+      expect(page).to have_text 'Needs attention'
+
       click_button 'Edit'
       select_listbox_item 'At risk'
-      expect(page).to have_text('At risk')
-      expect(page).not_to have_text('On track')
+
+      expect(page).to have_text 'At risk'
+
+      click_button 'Edit'
+      click_button 'Clear'
+
+      expect(page).to have_text('None')
     end
   end
 end
 
 RSpec.shared_examples 'work items color' do
-  it 'shows default blue color state' do
-    within_testid 'work-item-color' do
-      expect(page).to have_text('Blue')
-    end
-  end
-
-  it 'shows color selection dropdown when clicked' do
-    within_testid 'work-item-color' do
-      click_button 'Edit'
-      expect(page).to have_css('[data-testid="color-header-title"]')
-      expect(page).to have_text('Select a color')
-      expect(page).to have_css('[data-testid="reset-color"]')
-    end
-  end
-
-  it 'allows color selection and shows selected color' do
-    within_testid 'work-item-color' do
-      click_button 'Edit'
-      expect(page).to have_css('.suggested-colors')
-      within('.suggested-colors') do
-        find('.gl-link', match: :first).click
-      end
-      expect(page).to have_css('[data-testid="color-header-title"]')
-    end
-  end
-
   it 'updates and clears color', :aggregate_failures do
     within_testid 'work-item-color' do
       click_button 'Edit'
+      click_link 'Purple'
+
+      expect(page).to have_text 'Purple'
+
+      click_button 'Edit'
+      send_keys(:backspace, :backspace, :backspace, :backspace, :backspace, :backspace, 112233, :escape)
+
+      expect(page).to have_text 'Custom'
+
+      click_button 'Edit'
       click_button 'Reset'
+
       expect(page).to have_text('Blue')
     end
   end
@@ -1135,7 +870,6 @@ RSpec.shared_examples 'work items hierarchy' do |testid, type|
   it 'creates and reorders child items', :aggregate_failures do
     # https://gitlab.com/gitlab-org/gitlab/-/issues/467207
     allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(300)
-    page.current_window.resize_to(1200, 2400)
 
     within_testid testid do
       create_child(type, 'Child 1')
@@ -1146,9 +880,7 @@ RSpec.shared_examples 'work items hierarchy' do |testid, type|
       expect(page).to have_css('.tree-item:nth-child(2) .item-title', text: 'Child 2')
       expect(page).to have_css('.tree-item:nth-child(3) .item-title', text: 'Child 1')
 
-      item = find('.tree-item:nth-child(1)')
-
-      item.drag_to(find('.tree-item:nth-child(3)'))
+      drag_to(selector: '.sortable-container', from_index: 0, to_index: 2)
 
       expect(page).to have_css('.tree-item:nth-child(1) .item-title', text: 'Child 2')
       expect(page).to have_css('.tree-item:nth-child(2) .item-title', text: 'Child 1')

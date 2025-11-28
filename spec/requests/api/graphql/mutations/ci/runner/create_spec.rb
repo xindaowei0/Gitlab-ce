@@ -2,14 +2,14 @@
 
 require 'spec_helper'
 
-RSpec.describe 'RunnerCreate', feature_category: :runner_core do
+RSpec.describe 'RunnerCreate', feature_category: :runner do
   include GraphqlHelpers
 
   let_it_be(:user) { create(:user) }
   let_it_be(:group_owner) { create(:user) }
   let_it_be(:admin) { create(:admin) }
 
-  let_it_be(:group) { create(:group, owners: group_owner, developers: user) }
+  let_it_be(:group) { create(:group, owners: group_owner) }
   let_it_be(:other_group) { create(:group) }
 
   let(:mutation_params) do

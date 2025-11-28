@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Software Supply Chain Security', :orchestrated, :instance_saml, feature_category: :system_access do
+  RSpec.describe 'Software Supply Chain Security', :orchestrated, :instance_saml, product_group: :authentication do
     describe 'Instance wide SAML SSO' do
       it(
         'user logs in to gitlab with SAML SSO',
@@ -16,7 +16,7 @@ module QA
         end
 
         Page::Dashboard::Welcome.perform do |welcome|
-          expect(welcome).to have_welcome_title("Today's highlights")
+          expect(welcome).to have_content('Welcome to GitLab')
         end
       end
     end

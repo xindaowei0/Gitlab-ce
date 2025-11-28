@@ -80,7 +80,7 @@ module Clusters
     end
 
     def model_name
-      ::Gitlab::Utils.param_key(self.class)
+      self.class.name.underscore.tr('/', '_')
     end
 
     private

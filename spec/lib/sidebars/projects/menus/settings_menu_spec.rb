@@ -3,7 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Sidebars::Projects::Menus::SettingsMenu, feature_category: :navigation do
-  let(:project) { build_stubbed(:project) }
+  let(:project_namespace) { build_stubbed(:project_namespace) }
+  let(:project) { build_stubbed(:project, project_namespace: project_namespace) }
 
   let(:user) { project.first_owner }
   let(:context) { Sidebars::Projects::Context.new(current_user: user, container: project) }
@@ -70,15 +71,15 @@ RSpec.describe Sidebars::Projects::Menus::SettingsMenu, feature_category: :navig
     describe 'CI/CD' do
       let(:item_id) { :ci_cd }
 
-      describe 'when project or its ancestor is archived' do
+      describe 'when project is archived' do
         before do
-          allow(project).to receive(:self_or_ancestors_archived?).and_return(true)
+          allow(project).to receive(:archived?).and_return(true)
         end
 
         it { is_expected.to be_nil }
       end
 
-      describe 'when project and ancestors are not archived' do
+      describe 'when project is not archived' do
         it { is_expected.not_to be_nil }
 
         describe 'when the user does not have access' do
@@ -92,15 +93,15 @@ RSpec.describe Sidebars::Projects::Menus::SettingsMenu, feature_category: :navig
     describe 'Monitor' do
       let(:item_id) { :monitor }
 
-      describe 'when project or its ancestor is archived' do
+      describe 'when project is archived' do
         before do
-          allow(project).to receive(:self_or_ancestors_archived?).and_return(true)
+          allow(project).to receive(:archived?).and_return(true)
         end
 
         it { is_expected.to be_nil }
       end
 
-      describe 'when project and ancestors are not archived' do
+      describe 'when project is not archived' do
         it { is_expected.not_to be_nil }
 
         specify { expect(subject.title).to eq 'Monitor' }
@@ -160,7 +161,7 @@ RSpec.describe Sidebars::Projects::Menus::SettingsMenu, feature_category: :navig
       end
     end
 
-    describe 'Usage quotas' do
+    describe 'Usage Quotas' do
       let(:item_id) { :usage_quotas }
 
       it { is_expected.not_to be_nil }

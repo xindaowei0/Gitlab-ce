@@ -12,17 +12,6 @@ module Gitlab
       UPDATE_REFERENCES_SQL = "UPDATE %{ref_table} SET %{ref_column} = %{good_id} WHERE %{ref_column} IN (%{bad_ids})"
       DELETE_DUPLICATES_SQL = "DELETE FROM %{table_name} WHERE id IN (%{bad_ids})"
 
-      # Bulk update SQL with truncation handling
-      BULK_UPDATE_DUPLICATES_SQL = <<~SQL
-        UPDATE %{table_name}
-        SET %{column} = CASE
-          WHEN LENGTH(%{column}) + LENGTH('-dup-' || id::text) > %{max_length}
-          THEN LEFT(%{column}, %{max_length} - LENGTH('-dup-' || id::text)) || '-dup-' || id::text
-          ELSE %{column} || '-dup-' || id::text
-        END
-        WHERE id IN (%{bad_ids})
-      SQL
-
       FIND_DUPLICATE_SETS_SQL = <<~SQL
         SELECT ARRAY_AGG(id ORDER BY id ASC) as ids
         FROM %{table_name}
@@ -30,21 +19,21 @@ module Gitlab
         GROUP BY %{column_list}
         HAVING COUNT(*) > 1
       SQL
-      RECORDS_WITH_DUPLICATE_REFS_SQL = <<~SQL
-        SELECT DISTINCT %{deduplication_column}
+      ENTITIES_WITH_DUPLICATE_REFS_SQL = <<~SQL
+        SELECT DISTINCT %{entity_column}
         FROM %{ref_table}
         WHERE %{ref_column} = %{good_id}
         AND EXISTS (
           SELECT 1
           FROM %{ref_table} sub
-          WHERE sub.%{deduplication_column} = %{ref_table}.%{deduplication_column}
+          WHERE sub.%{entity_column} = %{ref_table}.%{entity_column}
           AND sub.%{ref_column} = %{bad_id}
         )
       SQL
       DELETE_DUPLICATE_REFS_SQL = <<~SQL
         DELETE FROM %{ref_table}
         WHERE %{ref_column} = %{bad_id}
-        AND %{deduplication_column} IN (%{duplicate_ids})
+        AND %{entity_column} IN (%{entity_ids})
       SQL
       FIND_ARRAY_REFS_SQL = <<~SQL
         SELECT id, %{array_column}
@@ -63,21 +52,24 @@ module Gitlab
       SQL
 
       # Configuration for known problematic indexes which can be injected via SchemaChecker or CollationChecker
-      # Implementation based on scripts to fix index on https://gitlab.com/gitlab-org/gitlab/-/issues/372150#note_1083479615
-      # and https://gitlab.com/gitlab-org/gitlab/-/issues/523146#note_2418277173.
       INDEXES_TO_REPAIR = {
-        # 'deduplication_column' identifies which column should be used to detect potential duplicates
-        # when updating references.
-        # When a record with the same deduplication_column value exists for both the "good" and "bad" IDs,
-        # the record referencing the "bad" ID will be deleted rather than updated to prevent duplicates.
-        #
-        # Examples:
-        # - For ci_runner_taggings: 'deduplication_column' => 'runner_id'
-        #   Prevents a runner from having the same tag twice after deduplication
-        #
-        # - For sbom_component_versions: 'deduplication_column' => 'version'
-        #   Prevents duplicate version strings for the same component after deduplication
+        # Implementation based on scripts to fix index on https://gitlab.com/gitlab-org/gitlab/-/issues/372150#note_1083479615
+        # and https://gitlab.com/gitlab-org/gitlab/-/issues/523146#note_2418277173.
         'merge_request_diff_commit_users' => {
+          'index_merge_request_diff_commit_users_on_name_and_email' => {
+            'columns' => %w[name email],
+            'unique' => true,
+            'references' => [
+              {
+                'table' => 'merge_request_diff_commits',
+                'column' => 'committer_id'
+              },
+              {
+                'table' => 'merge_request_diff_commits',
+                'column' => 'commit_author_id'
+              }
+            ]
+          },
           'index_merge_request_diff_commit_users_on_org_id_name_email' => {
             'columns' => %w[organization_id name email],
             'unique' => true,
@@ -91,183 +83,6 @@ module Gitlab
                 'column' => 'commit_author_id'
               }
             ]
-          }
-        },
-        'topics' => {
-          'index_topics_on_organization_id_and_name' => {
-            'columns' => %w[organization_id name],
-            'unique' => true,
-            'references' => [
-              {
-                'table' => 'project_topics',
-                'column' => 'topic_id'
-              }
-            ]
-          }
-        },
-        'ci_refs' => {
-          'index_ci_refs_on_project_id_and_ref_path' => {
-            'columns' => %w[project_id ref_path],
-            'unique' => true,
-            'references' => [
-              {
-                'table' => 'p_ci_pipelines',
-                'column' => 'ci_ref_id'
-              }
-            ]
-          }
-        },
-        'ci_resource_groups' => {
-          'index_ci_resource_groups_on_project_id_and_key' => {
-            'columns' => %w[project_id key],
-            'unique' => true,
-            'references' => [
-              {
-                'table' => 'p_ci_builds', # GitLab 16.7 and later
-                'column' => 'resource_group_id'
-              },
-              {
-                'table' => 'ci_builds', # GitLab 16.6 and earlier
-                'column' => 'resource_group_id'
-              },
-              {
-                'table' => 'ci_resources',
-                'column' => 'resource_group_id'
-              }
-            ]
-          }
-        },
-        'environments' => {
-          'index_environments_on_project_id_and_name' => {
-            'columns' => %w[project_id name],
-            'unique' => true,
-            'references' => [
-              {
-                'table' => 'deployment_merge_requests',
-                'column' => 'environment_id',
-                'deduplication_column' => 'merge_request_id'
-              },
-              {
-                'table' => 'alert_management_alerts',
-                'column' => 'environment_id'
-              },
-              {
-                'table' => 'self_managed_prometheus_alert_events',
-                'column' => 'environment_id'
-              },
-              {
-                'table' => 'prometheus_alerts',
-                'column' => 'environment_id'
-              },
-              {
-                'table' => 'clusters_kubernetes_namespaces',
-                'column' => 'environment_id'
-              },
-              {
-                'table' => 'metrics_dashboard_annotations',
-                'column' => 'environment_id'
-              },
-              {
-                'table' => 'deployments',
-                'column' => 'environment_id'
-              },
-              {
-                'table' => 'dora_daily_metrics',
-                'column' => 'environment_id'
-              }
-            ]
-          }
-        },
-        'sbom_components' => {
-          'idx_sbom_components_on_name_purl_type_component_type_and_org_id' => {
-            'columns' => %w[name purl_type component_type organization_id],
-            'unique' => true,
-            'references' => [
-              {
-                'table' => 'sbom_occurrences',
-                'column' => 'component_id'
-              },
-              {
-                'table' => 'sbom_component_versions',
-                'column' => 'component_id',
-                'deduplication_column' => 'version'
-              }
-            ]
-          }
-        },
-        'tags' => {
-          'index_tags_on_name' => {
-            'columns' => %w[name],
-            'unique' => true,
-            'references' => [
-              {
-                'table' => 'p_ci_build_tags',
-                'column' => 'tag_id',
-                'deduplication_column' => 'build_id'
-              },
-              {
-                'table' => 'ci_runner_taggings',
-                'column' => 'tag_id',
-                'deduplication_column' => 'runner_id'
-              },
-              {
-                'table' => 'ci_pending_builds',
-                'column' => 'tag_ids',
-                'type' => 'array'
-              },
-              {
-                'table' => 'dast_profile_tags',
-                'column' => 'tag_id'
-              }
-            ]
-          }
-        },
-        'pm_packages' => {
-          'i_pm_packages_purl_type_and_name' => {
-            'columns' => %w[purl_type name],
-            'unique' => true,
-            'references' => [
-              {
-                'table' => 'pm_package_versions',
-                'column' => 'pm_package_id'
-              }
-            ]
-          }
-        },
-        'pm_affected_packages' => {
-          'i_affected_packages_unique_for_upsert' => {
-            'columns' => %w[pm_advisory_id purl_type package_name distro_version],
-            'unique' => true
-          }
-        },
-        'container_repositories' => {
-          'index_container_repositories_on_project_id_and_name' => {
-            'columns' => %w[project_id name],
-            'unique' => true,
-            'references' => [
-              {
-                'table' => 'container_repository_states',
-                'column' => 'container_repository_id'
-              }
-            ]
-          }
-        },
-        'audit_events_group_external_streaming_destinations' => {
-          'unique_idx_group_destinations_on_name_category_group' => {
-            'columns' => %w[group_id category name],
-            'unique' => true,
-            'action' => 'update',
-            'column_to_update' => 'name',
-            'max_length' => 72
-          }
-        },
-        'audit_events_instance_external_streaming_destinations' => {
-          'unique_idx_instance_destinations_on_name_category' => {
-            'columns' => %w[category name],
-            'unique' => true,
-            'action' => 'update',
-            'column_to_update' => 'name',
-            'max_length' => 72
           }
         }
       }.freeze
@@ -303,14 +118,7 @@ module Gitlab
 
             if index_config['unique']
               logger.info("Index is unique. Checking for duplicate data...")
-              deduplicate_data(
-                table_name,
-                index_config['columns'],
-                index_config['references'],
-                action: index_config['action'],
-                column_to_update: index_config['column_to_update'],
-                max_length: index_config['max_length']
-              )
+              deduplicate_data(table_name, index_config['columns'], index_config['references'])
             end
 
             if index_exists?(table_name, index_name)
@@ -358,7 +166,7 @@ module Gitlab
         end.present?
       end
 
-      def deduplicate_data(table_name, columns, references, action: nil, column_to_update: nil, max_length: nil)
+      def deduplicate_data(table_name, columns, references)
         duplicate_sets = find_duplicate_sets(table_name, columns)
 
         unless duplicate_sets&.any?
@@ -368,14 +176,6 @@ module Gitlab
 
         logger.warn("Found #{duplicate_sets.count} duplicates in '#{table_name}' for columns: #{columns.join(',')}")
 
-        if action == 'update'
-          raise ArgumentError, "column_to_update must be specified when action is 'update'" unless column_to_update
-
-          deduplicate_data_with_updates(table_name, duplicate_sets, column_to_update, max_length)
-          return
-        end
-
-        # Default action: delete duplicates
         bad_id_to_good_id_mapping = generate_id_mapping(duplicate_sets)
         process_references(references, bad_id_to_good_id_mapping)
         delete_duplicates(table_name, bad_id_to_good_id_mapping)
@@ -404,17 +204,12 @@ module Gitlab
           ref_table = ref['table']
           ref_column = ref['column']
           column_type = ref['type']
-          deduplication_column = ref['deduplication_column']
-
-          unless table_exists?(ref_table)
-            logger.info("Reference table '#{ref_table}' does not exist in database #{database_name}. Skipping.")
-            next
-          end
+          entity_column = ref['entity_column']
 
           if column_type == 'array'
             handle_array_references(ref_table, ref_column, id_mapping)
-          elsif deduplication_column.present?
-            handle_duplicate_references(ref_table, ref_column, deduplication_column, id_mapping)
+          elsif entity_column.present?
+            handle_duplicate_references(ref_table, ref_column, entity_column, id_mapping)
           else
             update_references(ref_table, ref_column, id_mapping)
           end
@@ -465,35 +260,35 @@ module Gitlab
         end
       end
 
-      def handle_duplicate_references(ref_table, ref_column, deduplication_column, id_mapping)
+      def handle_duplicate_references(ref_table, ref_column, entity_column, id_mapping)
         logger.info("Processing references in '#{ref_table}' with duplicate detection...")
 
         id_mapping.each do |bad_id, good_id|
-          # Find all records that have both good and bad references
+          # Find all entities that have both good and bad references
           sql = format(
-            RECORDS_WITH_DUPLICATE_REFS_SQL,
-            deduplication_column: connection.quote_column_name(deduplication_column),
+            ENTITIES_WITH_DUPLICATE_REFS_SQL,
+            entity_column: connection.quote_column_name(entity_column),
             ref_table: connection.quote_table_name(ref_table),
             ref_column: connection.quote_column_name(ref_column),
             good_id: connection.quote(good_id),
             bad_id: connection.quote(bad_id)
           )
 
-          records_with_both = execute_local(sql, read_only: true) do
+          entities_with_both = execute_local(sql, read_only: true) do
             connection.select_values(sql)
           end
 
-          next unless records_with_both&.any?
+          next unless entities_with_both&.any?
 
-          records_with_both.each_slice(BATCH_SIZE) do |records_with_both_batch|
-            # Delete the references with bad_id for these records
+          entities_with_both.each_slice(BATCH_SIZE) do |entity_ids_batch|
+            # Delete the references with bad_id for these entities
             sql = format(
               DELETE_DUPLICATE_REFS_SQL,
               ref_table: connection.quote_table_name(ref_table),
               ref_column: connection.quote_column_name(ref_column),
               bad_id: connection.quote(bad_id),
-              deduplication_column: connection.quote_column_name(deduplication_column),
-              duplicate_ids: records_with_both_batch.map { |e| connection.quote(e) }.join(',')
+              entity_column: connection.quote_column_name(entity_column),
+              entity_ids: entity_ids_batch.map { |e| connection.quote(e) }.join(',')
             )
 
             execute_local(sql) do
@@ -560,42 +355,6 @@ module Gitlab
           execute_local(sql) do
             affected_rows = connection.delete(sql)
             logger.info("Deleted #{affected_rows} duplicate records from #{table_name}")
-          end
-        end
-      end
-
-      def deduplicate_data_with_updates(table_name, duplicate_sets, column_to_update, max_length)
-        logger.info("
-          Deduplicating by updating '#{column_to_update}' column in '#{table_name}' to preserve all configurations...
-        ")
-
-        duplicate_sets.each do |set|
-          ids = parse_pg_array(set['ids'])
-          good_id = ids.first
-          bad_ids = ids[1..]
-
-          original_value = connection.select_value(
-            "SELECT #{connection.quote_column_name(column_to_update)}
-            FROM #{connection.quote_table_name(table_name)}
-            WHERE id = #{good_id}"
-          )
-
-          logger.info("Keeping ID #{good_id} with #{column_to_update}='#{original_value}'")
-
-          # Bulk update all bad_ids in a single query
-          bad_ids.each_slice(BATCH_SIZE) do |bad_ids_batch|
-            sql = format(
-              BULK_UPDATE_DUPLICATES_SQL,
-              table_name: connection.quote_table_name(table_name),
-              column: connection.quote_column_name(column_to_update),
-              max_length: max_length || 255,
-              bad_ids: bad_ids_batch.join(',')
-            )
-
-            execute_local(sql) do
-              affected_rows = connection.update(sql)
-              logger.info("Bulk updated #{affected_rows} duplicate records in '#{table_name}'")
-            end
           end
         end
       end

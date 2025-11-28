@@ -30,10 +30,6 @@ module Ci
     # rubocop:enable Cop/ActiveRecordSerialize
 
     state_machine :status do
-      before_transition [:created, :manual, :waiting_for_resource] => :pending do |bridge|
-        bridge.started_at = Time.current
-      end
-
       after_transition [:created, :manual, :waiting_for_resource] => :pending do |bridge|
         bridge.run_after_commit do
           Ci::TriggerDownstreamPipelineService.new(bridge).execute # rubocop: disable CodeReuse/ServiceClass
@@ -89,11 +85,15 @@ module Ci
       end
     end
 
+    def retryable?
+      return false if failed? && (pipeline_loop_detected? || reached_max_descendant_pipelines_depth?)
+
+      super
+    end
+
     def self.with_preloads
       preload(
         :metadata,
-        :job_definition,
-        :error_job_messages,
         user: [:followers, :followees],
         downstream_pipeline: [project: [:route, { namespace: :route }]],
         project: [:namespace]
@@ -101,15 +101,10 @@ module Ci
     end
 
     def self.clone_accessors
-      %i[pipeline project ref tag name allow_failure stage_idx
-        when environment description needs_attributes
-        scheduling_type ci_stage partition_id resource_group].freeze
-    end
-
-    def retryable?
-      return false if failed? && (pipeline_loop_detected? || reached_max_descendant_pipelines_depth?)
-
-      super
+      %i[pipeline project ref tag options name
+        allow_failure stage_idx
+        yaml_variables when environment description needs_attributes
+        scheduling_type ci_stage partition_id].freeze
     end
 
     def has_downstream_pipeline?
@@ -314,7 +309,7 @@ module Ci
     end
 
     def inherit_status_from_downstream(pipeline)
-      if mirrored?
+      if pipeline.source_bridge.mirrored?
         inherit_mirrored_status_from_downstream!(pipeline)
       else
         inherit_dependent_status_from_downstream!(pipeline)

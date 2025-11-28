@@ -7,7 +7,7 @@ module BulkImports
 
       attr_reader :url
 
-      def initialize(url: Gitlab.com_url, token: nil)
+      def initialize(url: Gitlab::Saas.com_url, token: nil)
         @url = Gitlab::Utils.append_path(url, '/api/graphql')
         @token = token
       end
@@ -32,7 +32,7 @@ module BulkImports
           )
         end
 
-        response.parsed_response
+        ::Gitlab::Json.parse(response.body)
       rescue *Gitlab::HTTP::HTTP_ERRORS, JSON::ParserError => e
         raise ::BulkImports::NetworkError, e
       end

@@ -34,19 +34,11 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   before_action :authenticate_user!, only: [:assign_related_issues]
   before_action :check_user_can_push_to_source_branch!, only: [:rebase]
 
-  before_action only: [:index, :show] do
-    push_frontend_feature_flag(:show_merge_request_status_draft, current_user)
-  end
-
   before_action only: [:show, :diffs, :rapid_diffs, :reports] do
+    push_frontend_feature_flag(:show_merge_request_status_draft, current_user)
     push_frontend_feature_flag(:mr_pipelines_graphql, project)
-    push_frontend_feature_flag(:ci_pipeline_creation_requests_realtime, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
     push_frontend_feature_flag(:mr_review_batch_submit, current_user)
-  end
-
-  before_action do
-    push_frontend_feature_flag(:merge_widget_stop_polling, current_user)
   end
 
   around_action :allow_gitaly_ref_name_caching, only: [:index, :show, :diffs, :rapid_diffs, :discussions]
@@ -176,8 +168,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
           disable_manual_and_scheduled_actions: true,
           preload: true,
           preload_statuses: false,
-          preload_downstream_statuses: false,
-          disable_stage_actions: true
+          preload_downstream_statuses: false
         ),
       count: {
         all: @pipelines_count
@@ -424,6 +415,9 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
     respond_to do |format|
       format.html do
+        # use next to appease Rubocop
+        next render('invalid') if target_branch_missing?
+
         render_html_page
       end
 
@@ -470,13 +464,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     @note = @project.notes.new(noteable: @merge_request)
 
     @noteable = @merge_request
-
-    @commits_count = if @merge_request.preparing?
-                       0
-                     else
-                       @merge_request.commits_count.to_i + @merge_request.context_commits_count.to_i
-                     end
-
+    @commits_count = @merge_request.commits_count + @merge_request.context_commits_count
     @diffs_count = get_diffs_count
     @issuable_sidebar = serializer.represent(@merge_request, serializer: 'sidebar')
     @current_user_data = Gitlab::Json
@@ -493,7 +481,9 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     @endpoint_diff_batch_url = endpoint_diff_batch_url(@project, @merge_request)
     @linked_file_url = linked_file_url(@project, @merge_request) if params[:file]
 
-    @diffs_batch_cache_key = @merge_request.diffs_batch_cache_key
+    if merge_request.diffs_batch_cache_with_max_age?
+      @diffs_batch_cache_key = @merge_request.merge_head_diff&.patch_id_sha
+    end
 
     set_pipeline_variables
 
@@ -656,7 +646,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     params = request
       .query_parameters
       .merge(view: 'inline', diff_head: true, w: show_whitespace, page: '0', per_page: per_page)
-    params[:ck] = merge_request.diffs_batch_cache_key if merge_request.diffs_batch_cache_key
+    params[:ck] = merge_request.merge_head_diff&.patch_id_sha if merge_request.diffs_batch_cache_with_max_age?
 
     diffs_batch_project_json_merge_request_path(project, merge_request, 'json', params)
   end
@@ -715,13 +705,14 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   end
 
   def rapid_diffs_page_enabled?
-    ::Feature.enabled?(:rapid_diffs_on_mr_show, current_user, type: :wip) &&
+    ::Feature.enabled?(:rapid_diffs, current_user, type: :beta) &&
+      ::Feature.enabled?(:rapid_diffs_on_mr_show, current_user, type: :wip) &&
       params[:rapid_diffs] == 'true'
   end
 
   def skipped_checks
     if auto_merge_requested?
-      @merge_request.skipped_auto_merge_checks(
+      @merge_request.skipped_mergeable_checks(
         auto_merge_strategy: auto_merge_strategy
       )
     else

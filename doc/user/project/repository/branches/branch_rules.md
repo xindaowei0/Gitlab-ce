@@ -50,16 +50,16 @@ Prerequisites:
 
 To view the branch rules overview list:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Branch rules** to view all branches with protections.
 
 ### View branch rule details
 
 To view branch rules and protections for a single branch:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Branch rules** to view all branches with protections.
 1. Identify the branch you want and select **View details**.
 
@@ -88,14 +88,14 @@ Prerequisites:
 
 To create a branch rule:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Branch rules**.
 1. Select **Add branch rule**.
 1. Choose one of the following options:
    - To enter a specific branch name or pattern:
      1. Select **Branch name or pattern**.
-     1. From the **Create branch rule** dropdown list, select a branch name or create a [wildcard](protected.md#use-wildcard-rules) with `*`.
+     1. From the **Create branch rule** dropdown list, select a branch name or create a wildcard by typing `*`.
    - To protect all branches in the project:
      1. Select **All branches**.
      1. On the rule's details page, under **Merge request approvals**, enter the required number of approvals for the rule.
@@ -113,12 +113,12 @@ Not available for `all branches`.
 
 To add protections to a new branch:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Branch rules**.
 1. Select **Add branch rule**.
 1. Select one of **All protected branches** or **Branch name or pattern**.
-1. Select **Create branch rule**.
+1. Select **Create protected branch**.
 
 ### Add an approval rule
 
@@ -186,8 +186,6 @@ To edit a squash option:
 1. Select **Edit**.
 1. Select one of the following options:
 
-   - **Default**: Removes the branch-level squash setting and inherits from the project's default settings.
-     This option is not available for the **All branches** rule, which defines the project's default settings.
    - **Do not allow**: Squashing is never allowed and the checkbox is hidden.
    - **Allow**: Checkbox is visible and unselected by default.
    - **Encourage**: Checkbox is visible and selected by default.
@@ -225,7 +223,7 @@ To add a status check service:
 1. Enter the **Service name**.
 1. In the **API to check** field, enter the URL.
 
-   You should use an HTTPS URL to protect your merge request data in transit.
+   You should use a HTTPS URL to protect your merge request data in transit.
 
 ![Branch rules status checks](img/branch_rule_status_check_v17_4.png)
 
@@ -255,8 +253,8 @@ Prerequisites:
 
 To edit a branch rule target:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Branch rules** to view all branches with protections.
 1. Identify the branch you want and select **View details**.
 1. In the **Rule target** section, select **Edit**.
@@ -265,13 +263,35 @@ To edit a branch rule target:
 
 ### Edit a branch rule protection
 
-For information about branch protection controls, see [Protected branches](protected.md).
-
 {{< alert type="note" >}}
 
 Not available for `all branches`.
 
 {{< /alert >}}
+
+To edit branch rule protections:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
+1. Expand **Branch rules** to view all branches with protections.
+1. Identify the branch you want and select **View details**.
+1. From the **Protect branch** section, choose one of the following options:
+   - From **Allowed to merge**, select **Edit**.
+     1. Select the roles that can merge into this branch.
+     1. Select **Save changes**.
+   - From **Allowed to push and merge**, select **Edit**.
+     1. Select the roles that can merge into this branch.
+     1. If desired, search to add **Deploy keys**.
+     1. Select **Save changes**.
+
+{{< alert type="note" >}}
+
+In GitLab Premium and Ultimate, you can also add groups or individual users
+to **Allowed to merge** and **Allowed to push and merge**.
+
+{{< /alert >}}
+
+For additional information about branch protection controls, see [Protected branches](protected.md).
 
 ## Delete a branch rule
 
@@ -303,17 +323,9 @@ Prerequisites:
 
 To delete a branch rule:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Branch rules**.
 1. Next to a rule you want to delete, select **View details**.
 1. In the upper-right corner, select **Delete rule**.
 1. On the confirmation dialog, select **Delete branch rule**.
-
-## Related topics
-
-- [Default branch](default.md)
-- [Protected branches](protected.md)
-- [Protect your repository](../protect.md)
-- [Branching strategies](strategies/_index.md)
-- [Merge request approvals](../../merge_requests/approvals/_index.md)

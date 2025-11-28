@@ -98,7 +98,6 @@ module Ci
         logger: @logger,
         partition_id: params[:partition_id],
         inputs: inputs,
-        gitaly_context: params[:gitaly_context],
         **extra_options(**options))
 
       @pipeline.readonly! if @command.readonly?
@@ -109,7 +108,7 @@ module Ci
 
       if pipeline.persisted?
         Gitlab::EventStore.publish(
-          Ci::PipelineCreatedEvent.new(data: { pipeline_id: pipeline.id, partition_id: pipeline.partition_id })
+          Ci::PipelineCreatedEvent.new(data: { pipeline_id: pipeline.id })
         )
 
         after_successful_creation_hook

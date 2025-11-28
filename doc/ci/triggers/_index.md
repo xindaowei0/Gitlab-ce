@@ -38,8 +38,8 @@ Prerequisites:
 
 To create a trigger token:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
 1. Expand **Pipeline trigger tokens**.
 1. Select **Add new token**
 1. Enter a description and select **Create pipeline trigger token**.
@@ -171,7 +171,7 @@ Using inputs to control pipeline behavior offers improved security and flexibili
 
 ### Pass pipeline inputs in the API call
 
-You can pass pipeline inputs in the trigger API call. [Inputs](../inputs/_index.md)
+You can pass pipeline inputs in the trigger API call. [Inputs](../yaml/inputs.md)
 provide a structured way to parameterize your pipelines with built-in validation and documentation.
 
 The parameter format is `inputs[name]=value`, for example:
@@ -201,8 +201,8 @@ spec:
 
 To revoke a pipeline trigger token:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
 1. Expand **Pipeline triggers**.
 1. To the left of the trigger token you want to revoke, select **Revoke** ({{< icon name="remove" >}}).
 
@@ -230,7 +230,7 @@ You can see which pipeline trigger token caused a job to run by visiting the sin
 A part of the trigger token displays on the right sidebar, under **Job details**.
 
 In pipelines triggered with a trigger token, jobs are labeled as `triggered` in
-**Build** > **Jobs**.
+**Build > Jobs**.
 
 ## Troubleshooting
 
@@ -245,9 +245,6 @@ A response of `{"message":"404 Not Found"}` when triggering a pipeline might be 
 by using a [personal access token](../../user/profile/personal_access_tokens.md)
 instead of a pipeline trigger token. [Create a new trigger token](#create-a-pipeline-trigger-token)
 and use it instead of the personal access token.
-
-A response of `{"message":"404 Not Found"}` when triggering a pipeline might also be caused
-by using a `GET` request. Pipelines can only be triggered using a `POST` request.
 
 ### `The requested URL returned error: 400` when triggering a pipeline
 

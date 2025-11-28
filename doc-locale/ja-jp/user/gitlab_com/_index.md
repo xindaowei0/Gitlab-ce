@@ -2,8 +2,7 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab.comの設定
-description: インスタンスの設定。
+title: GitLab.com の設定
 ---
 
 {{< details >}}
@@ -13,29 +12,29 @@ description: インスタンスの設定。
 
 {{< /details >}}
 
-これらの設定はGitLab.comで使用され、[GitLab SaaS](https://about.gitlab.com/pricing/)のユーザーが利用できます。
+このページでは、[GitLab SaaS](https://about.gitlab.com/pricing/)をご利用のお客様が利用できる、GitLab.comで使用されている設定について説明します。
 
-これらの設定の一部は、[GitLab.comのインスタンス設定ページ](https://gitlab.com/help/instance_configuration)で確認できます。
+これらの設定の一部については、GitLab.com の[インスタンス設定ページ](https://gitlab.com/help/instance_configuration)を参照してください。
 
-## アカウントと制限の設定 {#account-and-limit-settings}
+## アカウントと制限の設定
 
-GitLab.comでは、これらのアカウント制限を使用します。設定がリストにない場合、デフォルト値は[GitLab Self-Managedインスタンスと同じ](../../administration/settings/account_and_limit_settings.md)です:
+GitLab.comでは、次のアカウント制限が有効になっています。設定がリストにない場合、デフォルト値は[Self-Managedインスタンスと同じ](../../administration/settings/account_and_limit_settings.md)です。
 
 | 設定                                                                                                                                                                                                            | GitLab.comのデフォルト |
-|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|
+|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------------------|
 | [LFSを含むリポジトリサイズ](../../administration/settings/account_and_limit_settings.md#repository-size-limit)                                                                                                 | 10 GB              |
 | [最大インポートサイズ](../project/settings/import_export.md#import-a-project-and-its-data)                                                                                                                          | 5 GiB              |
-| [最大エクスポートサイズ](../project/settings/import_export.md#export-a-project-and-its-data)                                                                                                                          | 40 GiB             |
+| [最大エクスポートサイズ](../project/settings/import_export.md#export-a-project-and-its-data)                                                                                                                          | 40 GiB              |
 | [外部オブジェクトストレージからのインポートの最大リモートファイルサイズ](../../administration/settings/import_and_export_settings.md#maximum-remote-file-size-for-imports)                                             | 10 GiB             |
 | [ダイレクト転送によるソースGitLabインスタンスからのインポート時の最大ダウンロードファイルサイズ](../../administration/settings/import_and_export_settings.md#maximum-download-file-size-for-imports-by-direct-transfer) | 5 GiB              |
 | 添付ファイルの最大サイズ                                                                                                                                                                                            | 100 MiB            |
 | [インポートされたアーカイブの最大解凍ファイルサイズ](../../administration/settings/import_and_export_settings.md#maximum-decompressed-file-size-for-imported-archives)                                           | 25 GiB             |
 | [最大プッシュサイズ](../../administration/settings/account_and_limit_settings.md#max-push-size)                                                                                                                     | 5 GiB              |
 
-リポジトリのサイズ制限に近い場合、または制限を超えている場合は、次のいずれかを実行できます:
+リポジトリのサイズ制限に近い場合、または制限を超えている場合は、次のいずれかを実行できます。
 
-- [Gitでリポジトリのサイズを縮小する](../project/repository/repository_size.md#methods-to-reduce-repository-size)。
-- [ストレージを追加購入する](https://about.gitlab.com/pricing/licensing-faq/#can-i-buy-more-storage)。
+- [Gitでリポジトリのサイズを縮小](../project/repository/repository_size.md#methods-to-reduce-repository-size)する。
+- [ストレージを追加購入](https://about.gitlab.com/pricing/licensing-faq/#can-i-buy-more-storage)する。
 
 {{< alert type="note" >}}
 
@@ -43,43 +42,43 @@ GitLab.comでは、これらのアカウント制限を使用します。設定�
 
 {{< /alert >}}
 
-## バックアップ {#backups}
+## バックアップ
 
-GitLab.comでプロジェクト全体をバックアップするには、次のいずれかの方法でエクスポートできます:
+[バックアップ戦略を参照してください](https://handbook.gitlab.com/handbook/engineering/infrastructure/production/#backups)。
+
+GitLab.comでプロジェクト全体をバックアップするには、次のいずれかの方法でエクスポートできます。
 
 - [UI経由](../project/settings/import_export.md)。
 - [API経由](../../api/project_import_export.md#schedule-an-export)。APIを使用して、エクスポートをAmazon S3などのストレージプラットフォームにプログラムでアップロードすることもできます。
 
-エクスポートでは、プロジェクトの[エクスポートに何が含まれ、何が含まれないか](../project/settings/import_export.md#project-items-that-are-exported)に注意してください。
+エクスポートでは、プロジェクトのエクスポートに[何が含まれ、何が含まれない](../project/settings/import_export.md#project-items-that-are-exported)かに注意してください。
 
-プロジェクトまたはWikiのGitリポジトリをバックアップするには、別のコンピューターにクローンを作成します。[2020年8月22日以降にWikiにアップロード](../project/wiki/_index.md#create-a-new-wiki-page)されたすべてのファイルは、リポジトリのクローン作成時に組み込まれます。
+GitLabはGit上にビルドされているため、別のコンピューターにプロジェクトのリポジトリのクローンを作成することで、リポジトリのみをバックアップできます。同様に、プロジェクトのWikiのクローンを作成してバックアップできます。[2020年8月22日以降にアップロードされた](../project/wiki/_index.md#create-a-new-wiki-page)ファイルはすべて、クローン作成時に含まれます。
 
-## CI/CD {#cicd}
+## CI/CD
 
-GitLab.comでは、これらの[GitLab CI/CD](../../ci/_index.md)設定を使用します。ここに記載されていない設定または機能の制限はすべて、関連ドキュメントに記載されているデフォルトを使用しています:
+以下は、[GitLab CI/CD](../../ci/_index.md)に関する現在の設定です。ここに記載されていない設定または機能制限はすべて、関連ドキュメントに記載されているデフォルトを使用しています。
 
 | 設定                                                                          | GitLab.com                                                                                                 | デフォルト（GitLab Self-Managed） |
 |----------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|------------------------|
-| アーティファクトの最大サイズ（圧縮）                                              | 1 GB                                                                                                       | [アーティファクトの最大サイズ](../../administration/settings/continuous_integration.md#set-maximum-artifacts-size)を参照してください。 |
-| アーティファクトの[有効期限](../../ci/yaml/_index.md#artifactsexpire_in)               | 特に指定がない限り30日間                                                                         | [アーティファクトのデフォルトの有効期限](../../administration/settings/continuous_integration.md#set-default-artifacts-expiration)を参照してください。2020年6月22日より前に作成されたアーティファクトには、有効期限はありません。 |
+| アーティファクトの最大サイズ（圧縮）                                              | 1 GB                                                                                                       | [アーティファクトの最大サイズ](../../administration/settings/continuous_integration.md#maximum-artifacts-size)を参照してください。 |
+| アーティファクトの[有効期限](../../ci/yaml/_index.md#artifactsexpire_in)               | 特に指定がない限り30日間                                                                         | [アーティファクトのデフォルトの有効期限](../../administration/settings/continuous_integration.md#default-artifacts-expiration)を参照してください。2020年6月22日より前に作成されたアーティファクトには、有効期限はありません。 |
 | スケジュールされたパイプラインCron                                                          | `*/5 * * * *`                                                                                              | [パイプラインスケジュールの詳細設定](../../administration/cicd/_index.md#change-maximum-scheduled-pipeline-frequency)を参照してください。 |
-| パイプライン毎の最大ジョブ数                                                | Freeプランの場合は`500`、すべてのトライアルプランの場合は`1000`、Premiumの場合は`1500`、Ultimateの場合は`2000`              | [パイプライン毎の最大ジョブ数](../../administration/instance_limits.md#maximum-number-of-jobs-in-a-pipeline)を参照してください。 |
-| アクティブなパイプラインの最大ジョブ数                                                 | Freeプランの場合は`500`、すべてのトライアルプランの場合は`1000`、Premiumの場合は`20000`、Ultimateの場合は`100000`           | [アクティブなパイプライン内のジョブ数](../../administration/instance_limits.md#number-of-jobs-in-active-pipelines)を参照してください。 |
-| プロジェクトに対するCI/CDサブスクリプションの最大数                                         | `2`                                                                                                        | [プロジェクトに対するCI/CDサブスクリプションの数](../../administration/instance_limits.md#number-of-cicd-subscriptions-to-a-project)を参照してください。 |
-| プロジェクト内のパイプライントリガーの最大数                                 | `25000`                                                                                                    | [パイプライントリガー数を制限する](../../administration/instance_limits.md#limit-the-number-of-pipeline-triggers)を参照してください。 |
-| プロジェクト内のパイプラインスケジュールの最大数                                           | Freeプランの場合は`10`、すべての有料プランの場合は`50`                                                                | [パイプラインスケジュール数](../../administration/instance_limits.md#number-of-pipeline-schedules)を参照してください。 |
-| 各スケジュールに対するパイプラインの最大数                                                   | Freeプランの場合は`24`、すべての有料プランの場合は`288`                                                               | [1日にパイプラインスケジュールによって作成できるパイプラインの数を制限する](../../administration/instance_limits.md#limit-the-number-of-pipelines-created-by-a-pipeline-schedule-each-day)を参照してください。 |
+| アクティブなパイプラインの最大ジョブ数                                                 | Freeプランの場合は`500`、すべてのトライアルプランの場合は`1000`、Premiumの場合は`20000`、Ultimateの場合は`100000`           | 「[アクティブなパイプライン内のジョブ数](../../administration/instance_limits.md#number-of-jobs-in-active-pipelines)」を参照してください。 |
+| プロジェクトに対するCI/CDサブスクリプションの最大数                                         | `2`                                                                                                        | 「[プロジェクトに対するCI/CDサブスクリプションの数](../../administration/instance_limits.md#number-of-cicd-subscriptions-to-a-project)」を参照してください。 |
+| プロジェクト内のパイプライントリガーの最大数                                 | `25000`                                                                                                    | 「[パイプライントリガー数を制限する](../../administration/instance_limits.md#limit-the-number-of-pipeline-triggers)」を参照してください。 |
+| プロジェクト内のパイプラインスケジュールの最大数                                           | Freeプランの場合は`10`、すべての有料プランの場合は`50`                                                                | 「[パイプラインスケジュール数](../../administration/instance_limits.md#number-of-pipeline-schedules)」を参照してください。 |
+| 各スケジュールに対するパイプラインの最大数                                                   | Freeプランの場合は`24`、すべての有料プランの場合は`288`                                                               | 「[1日にパイプラインスケジュールによって作成できるパイプラインの数を制限する](../../administration/instance_limits.md#limit-the-number-of-pipelines-created-by-a-pipeline-schedule-each-day)」を参照してください。 |
 | 各セキュリティポリシープロジェクトに対して定義されたスケジュールルールの最大数        | すべての有料プランで無制限                                                                               | [セキュリティポリシープロジェクトに対して定義されたスケジュールルールの数](../../administration/instance_limits.md#limit-the-number-of-schedule-rules-defined-for-security-policy-project)を参照してください。 |
 | スケジュールされたジョブのアーカイブ                                                          | 3か月                                                                                                   | なし。2020年6月22日より前に作成されたジョブは、2020年9月22日以降にアーカイブされました。 |
-| 各[単体テストレポート](../../ci/testing/unit_test_reports.md)の最大テストケース数 | `500000`                                                                                                   | 無制限。             |
-| 登録済みのRunnerの最大数                                                       | Freeプラン: 各グループに対して`50`、各プロジェクトに対して`50`<br/>すべての有料プラン: 各グループに対して`1000`、各プロジェクトに対して`1000` | [スコープごとの登録Runner数](../../administration/instance_limits.md#number-of-registered-runners-for-each-scope)を参照してください。 |
-| dotenv変数の制限                                                        | Freeプラン: `50`<br>Premiumプラン: `100`<br>Ultimateプラン: `150`                                             | [dotenv変数を制限する](../../administration/instance_limits.md#limit-dotenv-variables)を参照してください。 |
-| ダウンストリームパイプラインの最大トリガーレート（特定のプロジェクト、ユーザー、コミットの場合） | 毎分`350`                                                                                           | [ダウンストリームパイプラインの最大トリガーレート](../../administration/settings/continuous_integration.md#limit-downstream-pipeline-trigger-rate)を参照してください。 |
-| パイプラインの階層ツリー内のダウンストリームパイプラインの最大数            | `1000`                                                                                                     | [パイプライン階層サイズを制限する](../../administration/instance_limits.md#limit-pipeline-hierarchy-size)を参照してください。 |
+| 各[単体試験レポート](../../ci/testing/unit_test_reports.md)の最大テストケース数 | `500000`                                                                                                   | 無制限。             |
+| 登録済みRunnerの最大数                                                       | Freeプラン: 各グループに対して`50`、各プロジェクトに対して`50`<br/>すべての有料プラン: 各グループに対して`1000`、各プロジェクトに対して`1000` | 「[スコープごとの登録Runner数](../../administration/instance_limits.md#number-of-registered-runners-for-each-scope)」を参照してください。 |
+| dotenv変数の制限                                                        | Freeプラン: `50`<br>Premiumプラン: `100`<br>Ultimateプラン: `150`                                             | 「[dotenv変数を制限する](../../administration/instance_limits.md#limit-dotenv-variables)」を参照してください。 |
+| ダウンストリームパイプラインの最大トリガーレート（特定のプロジェクト、ユーザー、コミットの場合） | 毎分`350`                                                                                           | [ダウンストリームパイプラインの最大トリガーレート](../../administration/settings/continuous_integration.md#maximum-downstream-pipeline-trigger-rate)を参照してください。 |
 
-## コンテナレジストリ {#container-registry}
+## コンテナレジストリ
 
-| 設定                                | GitLab.com                       | GitLab Self-Managed |
+| 設定                                | GitLab.com                       | デフォルト（Self-Managed） |
 |:---------------------------------------|:---------------------------------|------------------------|
 | ドメイン名                            | `registry.gitlab.com`            |                        |
 | IPアドレス                             | `35.227.35.254`                  |                        |
@@ -87,39 +86,27 @@ GitLab.comでは、これらの[GitLab CI/CD](../../ci/_index.md)設定を使用
 | CDN IPアドレス                         | `34.149.22.116`                  |                        |
 | 認証トークンの有効期間（分） | `15`                             | [コンテナレジストリトークンの有効期間の延長](../../administration/packages/container_registry.md#increase-token-duration)を参照してください。 |
 
-GitLabコンテナレジストリを使用するには、Dockerクライアントが以下にアクセスできる必要があります:
+GitLabコンテナレジストリを使用するには、Dockerクライアントが以下にアクセスできる必要があります。
 
 - 認証用のレジストリエンドポイントとGitLab.com
 - イメージをダウンロードするためのGoogle Cloud StorageまたはGoogle Cloud Content Delivery Network
 
 GitLab.comはCloudflareによって保護されています。GitLab.comへの受信接続については、CloudflareのCIDRブロック（[IPv4](https://www.cloudflare.com/ips-v4/)および[IPv6](https://www.cloudflare.com/ips-v6/)）を許可する必要がある場合があります。
 
-## 差分表示の制限 {#diff-display-limits}
-
-GitLab.comでは、差分ファイルの表示に関する設定を変更できません。これらの制限は、GitLab UIとAPIエンドポイントの両方に適用されます。
-
-| 設定                 | 定義                                     | GitLab.com |
-|-------------------------|------------------------------------------------|------------|
-| 差分の最大パッチサイズ | 差分全体の合計サイズ。             | 200 KB |
-| 差分の最大ファイル数      | 差分で変更されたファイルの合計数。   | 3,000 |
-| 差分の最大行数      | 差分で変更された行の合計数。   | 100,000 |
-
-GitLab Self-Managedでは、[差分の制限を変更できます](../../administration/diff_limits.md#configure-diff-limits)。
-
-## メール {#email}
+## メール
 
 メール設定、IPアドレス、エイリアス
 
-### 確認設定 {#confirmation-settings}
+### 確認設定
 
-GitLab.comでは、次のメール確認設定が使用されます:
+GitLab.comでは、次のメール確認設定が使用されます。
 
-- [`email_confirmation_setting`](../../administration/settings/sign_up_restrictions.md#confirm-user-email)は**ハード**に設定されています。
+- [`email_confirmation_setting`](../../administration/settings/sign_up_restrictions.md#confirm-user-email)は**Hard**に設定されています。
 - [`unconfirmed_users_delete_after_days`](../../administration/moderate_users.md#automatically-delete-unconfirmed-users)は3日に設定されています。
 
-### IPアドレス {#ip-addresses}
+### IPアドレス
 
-GitLab.comは、`mg.gitlab.com`ドメインからメールを送信するために[Mailgun](https://www.mailgun.com/)を使用しており、独自の専用IPアドレスを持っています:
+GitLab.comは、`mg.gitlab.com`ドメインからメールを送信するために[Mailgun](https://www.mailgun.com/)を使用しており、独自の専用IPアドレスを持っています。
 
 - `23.253.183.236`
 - `69.72.35.190`
@@ -134,96 +121,89 @@ GitLab.comは、`mg.gitlab.com`ドメインからメールを送信するため�
 
 `mg.gitlab.com`のIPアドレスは、いつでも変更される可能性があります。
 
-### サービスデスクのエイリアス {#service-desk-alias}
+### サービスデスクのエイリアス
 
 GitLab.comには、メールアドレス`contact-project+%{key}@incoming.gitlab.com`を持つサービスデスク用に設定されたメールボックスがあります。このメールボックスを使用するには、プロジェクト設定で[カスタムサフィックス](../project/service_desk/configure.md#configure-a-suffix-for-service-desk-alias-email)を設定します。
 
-## GitLab.comにおけるGitaly RPCの並行処理の制限 {#gitaly-rpc-concurrency-limits-on-gitlabcom}
+## GitLab.comにおけるGitaly RPCの並行処理の制限
 
 リポジトリごとのGitaly RPCの並行処理およびキューイングの制限は、`git clone`などのさまざまな種類のGit操作に対して設定されています。これらの制限を超えると、`fatal: remote error: GitLab is currently unable to handle this request due to load`メッセージがクライアントに返されます。
 
-前のオペレーションが完了する前にオペレーションが開始される場合、フェッチまたはクローンのオペレーションは同時実行されます。
+管理者向けドキュメントについては、「[RPCの並行処理を制限する](../../administration/gitaly/concurrency_limiting.md#limit-rpc-concurrency)」を参照してください。
 
-| オペレーション               | GitLab.comの制限         |
-|:------------------------|:-------------------------|
-| HTTPフェッチとクローン | 同時実行オペレーション60件 |
-| SSHフェッチとクローン  | 同時実行オペレーション30件 |
+## GitLab Pages
 
-管理者向けドキュメントについては、[RPCの並行処理を制限する](../../administration/gitaly/concurrency_limiting.md#limit-rpc-concurrency)を参照してください。
+[GitLab Pages](../project/pages/_index.md)の一部の設定は、[Self-Managedインスタンスのデフォルト](../../administration/pages/_index.md)とは異なります。
 
-## GitLab Pages {#gitlab-pages}
+| 設定                                           | GitLab.com             |
+|:--------------------------------------------------|:-----------------------|
+| ドメイン名                                       | `gitlab.io`            |
+| IPアドレス                                        | `35.185.44.232`        |
+| カスタムドメインのサポート                        | {{< icon name="check-circle" >}} 可 |
+| TLS証明書のサポート                      | {{< icon name="check-circle" >}} 可 |
+| サイトの最大サイズ                                 | 1 GB                   |
+| GitLab Pages Webサイトごとのカスタムドメインの数 | 150                    |
 
-[GitLab Pages](../project/pages/_index.md)の一部の設定は、[GitLab Self-Managed](../../administration/pages/_index.md)のデフォルトとは異なります:
-
-| 設定                                                | GitLab.com |
-|--------------------------------------------------------|------------|
-| ドメイン名                                            | `gitlab.io` |
-| IPアドレス                                             | `35.185.44.232` |
-| カスタムドメインのサポート                             | {{< icon name="check-circle" >}}あり |
-| TLS証明書のサポート                           | {{< icon name="check-circle" >}}あり |
-| サイトの最大サイズ                                      | 1 GB       |
-| GitLab Pages Webサイトごとのカスタムドメインの数 | 150        |
-
-Pagesサイトの最大サイズは、[GitLab CI/CD設定](#cicd)の一部であるアーティファクトの最大サイズによって異なります。
+Pagesサイトの最大サイズは、[GitLab CI/CD](#cicd)の一部であるアーティファクトの最大サイズによって異なります。
 
 [レート制限](#rate-limits-on-gitlabcom)はGitLab Pagesにも存在します。
 
-## 大規模なGitLab.com {#gitlabcom-at-scale}
+## 大規模なGitLab.com
 
-GitLab.comでは、GitLab Enterprise EditionのLinuxパッケージのインストールに加えて、次のアプリケーションと設定を使用してスケールを実現しています。すべての設定は、[Kubernetesの設定](https://gitlab.com/gitlab-com/gl-infra/k8s-workloads/gitlab-com)または[Chef Cookbook](https://gitlab.com/gitlab-cookbooks)として公開されています。
+GitLab.comでは、GitLab EnterpriseエディションのLinuxパッケージのインストールに加えて、次のアプリケーションと設定を使用してスケールを実現しています。すべての設定は、[Kubernetesの設定](https://gitlab.com/gitlab-com/gl-infra/k8s-workloads/gitlab-com)または[Chef Cookbook](https://gitlab.com/gitlab-cookbooks)として公開されています。
 
-### Consul {#consul}
+### Consul
 
-サービスディスカバリ: 
+サービスディスカバリ:
 
 - [`gitlab-cookbooks` / `gitlab_consul` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab_consul)
 
-### Elasticクラスター {#elastic-cluster}
+### Elasticクラスター
 
-ElasticsearchとKibanaをモニタリングソリューションの一部として使用しています:
+ElasticsearchとKibanaをモニタリングソリューションの一部として使用しています。
 
 - [`gitlab-cookbooks` / `gitlab-elk` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab-elk)
 - [`gitlab-cookbooks` / `gitlab_elasticsearch` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab_elasticsearch)
 
-### Fluentd {#fluentd}
+### Fluentd
 
-Fluentdを使用してGitLab logを統合しています: 
+Fluentdを使用してGitLabログを統合しています。
 
 - [`gitlab-cookbooks` / `gitlab_fluentd` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab_fluentd)
 
-### Grafana {#grafana}
+### Grafana
 
-モニタリングデータの視覚化: 
+モニタリングデータの視覚化:
 
 - [`gitlab-cookbooks` / `gitlab-grafana` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab-grafana)
 
-### HAProxy {#haproxy}
+### HAProxy
 
-高性能TCP/HTTPロードバランサー: 
+高性能TCP/HTTPロードバランサー:
 
 - [`gitlab-cookbooks` / `gitlab-haproxy` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab-haproxy)
 
-### Prometheus {#prometheus}
+### Prometheus
 
-Prometheusはモニタリングスタックを完了します:
+Prometheusはモニタリングスタックを完了します。
 
 - [`gitlab-cookbooks` / `gitlab-prometheus` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab-prometheus)
 
-### Sentry {#sentry}
+### Sentry
 
-オープンソースのエラートラッキング: 
+オープンソースのエラートラッキング:
 
 - [`gitlab-cookbooks` / `gitlab-sentry` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab-sentry)
 
-## GitLabでホストされるRunner {#gitlab-hosted-runners}
+## GitLabでホストされるRunner
 
 GitLabでホストされるRunnerを使用して、GitLab.comおよびGitLab DedicatedでCI/CDジョブを実行し、さまざまな環境でアプリケーションをシームレスにビルド、テスト、デプロイできます。
 
 詳細については、[GitLabでホストされるRunner](../../ci/runners/_index.md)を参照してください。
 
-## ホスト名リスト {#hostname-list}
+## ホスト名リスト
 
-ローカルHTTP(S)プロキシまたはエンドユーザーのコンピューターを管理するその他のWebブロックソフトウェアで許可リストを設定する際は、次のホスト名を追加してください。GitLab.comのPagesは、次のホスト名からコンテンツを読み込みます:
+ローカルHTTP（S）プロキシまたはエンドユーザーのコンピューターを管理するその他のWebブロックソフトウェアで許可リストを設定する際は、次のホスト名を追加してください。GitLab.comのPagesは、次のホスト名からコンテンツを読み込みます。
 
 - `gitlab.com`
 - `*.gitlab.com`
@@ -231,46 +211,46 @@ GitLabでホストされるRunnerを使用して、GitLab.comおよびGitLab Ded
 - `*.gitlab.io`
 - `*.gitlab.net`
 
-`docs.gitlab.com`および`about.gitlab.com`経由で提供されるドキュメントおよびGitLab企業ページも、一般的なパブリックCDNホスト名から特定のページコンテンツを直接読み込みます。
+`docs.gitlab.com`および`about.gitlab.com`経由で提供されるドキュメントおよび企業ページも、一般的なパブリックCDNホスト名から特定のページコンテンツを直接読み込みます。
 
-### コンテナレジストリホスト名リスト {#container-registry-hostname-list}
+## インポート
 
-`registry.gitlab.com`からイメージをプルする場合は、これらのホスト名を許可リストに追加してください:
+GitLabへのデータのインポートに関する設定。
 
-- `*.storage.googleapis.com`
-- `*.cdn.registry.gitlab-static.net`
+### デフォルトのインポートソース
 
-## インポート {#imports}
-
-GitLab.comでは、GitLabへのデータのインポートを制限する設定を使用します。
-
-### デフォルトのインポートソース {#default-import-sources}
-
-デフォルトで使用できる[インポートソース](../project/import/_index.md#supported-import-sources)は、使用するGitLabによって異なります:
+デフォルトで使用できる[インポートソース](../project/import/_index.md#supported-import-sources)は、使用するGitLabによって異なります。
 
 - GitLab.com: デフォルトでは、使用可能なすべてのインポートソースが有効になっています。
-- GitLab Self-Managed: デフォルトでは、インポートソースは有効になっていないため、[有効](../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources)にする必要があります。
+- GitLab Self-Managed: デフォルトでは、インポートソースは有効になっていないため、[有効にする](../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources)必要があります。
 
-### インポート時のプレースホルダユーザー制限 {#import-placeholder-user-limits}
+### インポートプレースホルダーユーザーの制限
 
-GitLab.comへのインポートでは、各トップレベルネームスペースの[プレースホルダユーザー](../project/import/_index.md#placeholder-users)数が制限されます。制限は、プランとシート数によって異なります。詳細については、[GitLab.comのプレースホルダーユーザー制限の表](../project/import/_index.md#placeholder-user-limits)を参照してください。
+GitLab.comでのインポート時に作成される[プレースホルダーユーザー](../project/import/_index.md#placeholder-users)の数は、トップレベルのネームスペースごとに制限されています。制限は、プランとシート数によって異なります。詳細については、[GitLab.comのプレースホルダーユーザー制限の表](../project/import/_index.md#placeholder-user-limits)を参照してください。
 
-## IP範囲 {#ip-range}
+## IP範囲
 
-GitLab.comは、Web/APIフリートからのトラフィックにIP範囲`34.74.90.64/28`および`34.74.226.0/24`を使用します。この範囲全体がGitLabにのみ割り当てられています。Webhookまたはリポジトリのミラーリングからの接続は、これらのIPアドレスから行われます。これらの接続を許可する必要があります。
+GitLab.comは、Web/APIフリートからのトラフィックにIP範囲`34.74.90.64/28`および`34.74.226.0/24`を使用します。この範囲全体がGitLabにのみ割り当てられています。Webhookまたはリポジトリのミラーリングからの接続はこれらのIPから送信されることが予想されるため、許可してください。
 
-- 受信接続 - GitLab.comはCloudflareによって保護されています。GitLab.comへの受信接続については、CloudflareのCIDRブロック（[IPv4](https://www.cloudflare.com/ips-v4/)および[IPv6](https://www.cloudflare.com/ips-v6/)）を許可してください。
+GitLab.comはCloudflareによって保護されています。GitLab.comへの受信接続の場合、CloudflareのCIDRブロック（[IPv4](https://www.cloudflare.com/ips-v4/)および[IPv6](https://www.cloudflare.com/ips-v6/)）を許可する必要がある場合があります。
 
-- CI/CD Runnerからの送信接続 - CI/CD Runnerからの送信接続用の静的なIPアドレスは用意されていません。ただし、次のガイドラインが役立ちます:
-  - Linux GPU対応およびLinux Arm64 Runnerは、Google Cloudの`us-central1`にデプロイされます。
-  - その他のGitLab.comインスタンスRunnerは、Google Cloudの`us-east1`にデプロイされます。
-  - macOS Runnerは、`us-east-1`リージョンのAWSでホストされ、RunnerマネージャーはGoogle Cloudでホストされます。
+CI/CD Runnerからの発信接続については、静的IPアドレスを提供していません。ほとんどのGitLab.comインスタンスrunnerは、`us-east1`のGoogle Cloudにデプロイされますが、_Linux GPU対応_および_Linux Arm64_は`us-central1`でホストされます。IPベースのファイアウォールを設定するには、[GCPのIPアドレス範囲またはCIDRブロック](https://cloud.google.com/compute/docs/faq#find_ip_range)を調べてください。macOS Runnerは、`us-east-1`リージョンのAWSでホストされ、RunnerマネージャーはGoogle Cloudでホストされます。IPベースのファイアウォールを設定するには、[AWS IPアドレス範囲](https://docs.aws.amazon.com/vpc/latest/userguide/aws-ip-ranges.html)と[Google Cloud](https://cloud.google.com/compute/docs/faq#find_ip_range)の両方を許可する必要があります。
 
-IPベースのファイアウォールを設定するには、[AWS IPアドレス範囲](https://docs.aws.amazon.com/vpc/latest/userguide/aws-ip-ranges.html)と[Google Cloud IPアドレス範囲](https://cloud.google.com/compute/docs/faq#find_ip_range)の両方を許可する必要があります。
+## GitLab.comのログ
 
-[GCPのIPアドレス範囲またはCIDRブロック](https://cloud.google.com/compute/docs/faq#find_ip_range)を調べる方法を参照してください。
+ログの解析には[Fluentd](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#fluentd)を使用します。Fluentdはログを[Stackdriver Logging](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#stackdriver)と[Cloud Pub/Sub](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#cloud-pubsub)に送信します。Stackdriverは、ログをGoogle Cold Storage（GCS）に長期保存するために使用されます。Cloud Pub/Subは、[`pubsubbeat`](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#pubsubbeat-vms)を使用してログを[Elasticクラスター](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#elastic)に転送するために使用されます。
 
-## レビュアーと担当者の最大数 {#maximum-number-of-reviewers-and-assignees}
+手順書では、次の詳細情報を確認できます。
+
+- [ログに記録している内容の詳細なリスト](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#what-are-we-logging)
+- [現在のログ保持ポリシー](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#retention)
+- [ログインフラストラクチャの図](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#logging-infrastructure-overview)
+
+### ジョブログ
+
+デフォルトでは、GitLabはジョブログに有効期限を設定しません。ジョブログは無期限に保持され、期限切れになるようにGitLab.comで設定することはできません。[Jobs APIを使用して手動でジョブログを消去](../../api/jobs.md#erase-a-job)するか、[パイプラインを削除](../../ci/pipelines/_index.md#delete-a-pipeline)することができます。
+
+## レビュアーと担当者の最大数
 
 {{< history >}}
 
@@ -279,17 +259,17 @@ IPベースのファイアウォールを設定するには、[AWS IPアドレ�
 
 {{< /history >}}
 
-マージリクエストでは、次の最大数が適用されます:
+マージリクエストでは、次の最大数が適用されます。
 
 - 担当者の最大数: 200
 - レビュアーの最大数: 200
 
-## マージリクエストの制限 {#merge-request-limits}
+## マージリクエストの制限
 
 {{< history >}}
 
-- GitLab 17.10で`merge_requests_diffs_limit`[フラグ](../../administration/feature_flags/_index.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/521970)されました。デフォルトでは無効になっています。
-- GitLab 17.10のGitLab.comで[有効](https://gitlab.com/gitlab-org/gitlab/-/issues/521970)になりました。
+- GitLab 17.10で、`merge_requests_diffs_limit`という名前の[フラグとともに](../../administration/feature_flags.md)[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/521970)されました。デフォルトでは無効になっています。
+- GitLab 17.10の[GitLab.comで有効になりました](https://gitlab.com/gitlab-org/gitlab/-/issues/521970)。
 
 {{< /history >}}
 
@@ -299,110 +279,89 @@ IPベースのファイアウォールを設定するには、[AWS IPアドレ�
 
 {{< /alert >}}
 
-GitLabでは、各マージリクエストを1,000件の差分[バージョン](../project/merge_requests/versions.md)に制限しています。この制限に達したマージリクエストは、それ以上更新できません。代わりに、影響を受けたマージリクエストを完了し、新しいマージリクエストを作成してください。
+GitLabでは、各マージリクエストを1,000件の[差分バージョン](../project/merge_requests/versions.md)に制限しています。この制限に達したマージリクエストは、それ以上更新できません。代わりに、影響を受けたマージリクエストをクローズし、新しいマージリクエストを作成してください。
 
-### 差分のコミット制限 {#diff-commits-limit}
+## パスワードの要件
 
-{{< history >}}
+GitLab.comでは、新規アカウントおよびパスワード変更時のパスワードについて、次の要件があります。
 
-- GitLab 17.11で`merge_requests_diff_commits_limit`[フラグ](../../administration/feature_flags/_index.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/527036)されました。デフォルトでは無効になっています。
+- 最小文字数8文字
+- 最大文字数128文字
+- すべての文字が使用可能（例: `~`、`!`、`@`、`#`、`$`、`%`、`^`、`&`、`*`、`()`、`[]`、`_`、`+`、`=`、`-`）
 
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-この機能の利用可否は、機能フラグによって制御されます。詳細については、履歴を参照してください。
-
-{{< /alert >}}
-
-GitLabでは、各マージリクエストが1,000,000件の差分コミットに制限されています。この制限に達したマージリクエストは、それ以上更新できません。代わりに、影響を受けたマージリクエストを完了し、新しいマージリクエストを作成してください。
-
-## パスワードの要件 {#password-requirements}
-
-GitLab.comでは、新規アカウントおよびパスワード変更時のパスワードについて、次の要件を設けています:
-
-- 最小文字数8文字。
-- 最大文字数128文字。
-- すべての文字が使用可能。例: `~`、`!`、`@`、`#`、`$`、`%`、`^`、`&`、`*`、`()`、`[]`、`_`、`+`、`=`、`-`。
-
-## グループの作成 {#group-creation}
-
-{{< history >}}
-
-- [導入](https://gitlab.com/gitlab-org/gitlab/-/issues/506673)されたGitLab 18.0。
-- GitLab 18.5でGitLab SaaS管理者例外が[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/560840)されました。
-
-{{< /history >}}
-
-GitLab.comでは、[トップレベルグループの作成](../../api/groups.md#create-a-group)はUIからのみ可能です。管理者のみがAPIを使用してトップレベルグループを作成できます。
-
-## プロジェクトとグループの削除 {#project-and-group-deletion}
+## プロジェクトとグループの削除
 
 プロジェクトとグループの削除に関連する設定
 
-### グループの遅延削除 {#delayed-group-deletion}
+### グループの遅延削除
 
-{{< history >}}
+{{< details >}}
 
-- GitLab PremiumおよびGitLab Ultimateでは、GitLab 16.1でグループの遅延削除がデフォルトで有効になっています。
-- GitLab 18.0でGitLab PremiumからGitLab Freeに[移行](https://gitlab.com/groups/gitlab-org/-/epics/17208)しました。
-- 18.0.2で[削除期間の延長](https://gitlab.com/groups/gitlab-org/-/epics/17375)が7日間から30日間に変更されました。
+- プラン: Premium、Ultimate
+- 提供形態: GitLab.com
 
-{{< /history >}}
+{{< /details >}}
 
-グループは30日間の遅延後、完全に削除されます。
+2023年5月8日以降、デフォルトですべてのグループで遅延削除が有効になっています。
 
-[削除対象としてマークされたグループを表示および復元](../group/_index.md#restore-a-group)する方法をご覧ください。
+グループは7日間の遅延後、完全に削除されます。
 
-### プロジェクトの遅延削除 {#delayed-project-deletion}
+Freeプランをご利用の場合、グループはすぐに削除され、復元できません。
 
-{{< history >}}
+[削除対象としてマークされたグループを表示および復元](../group/_index.md#restore-a-group)できます。
 
-- GitLab PremiumおよびGitLab Ultimateでは、GitLab 16.1でプロジェクトの遅延削除がデフォルトで有効になっています。
-- GitLab 18.0でGitLab PremiumからGitLab Freeに[移行](https://gitlab.com/groups/gitlab-org/-/epics/17208)しました。
-- 18.0.2で[削除期間の延長](https://gitlab.com/groups/gitlab-org/-/epics/17375)が7日間から30日間に変更されました。
+### プロジェクトの遅延削除
 
-{{< /history >}}
+{{< details >}}
 
-プロジェクトは30日間の遅延後、完全に削除されます。
+- プラン: Premium、Ultimate
+- 提供形態: GitLab.com
 
-[削除対象としてマークされたプロジェクトを表示および復元](../project/working_with_projects.md#restore-a-project)する方法をご覧ください。
+{{< /details >}}
 
-### 休止プロジェクトの削除 {#dormant-project-deletion}
+2023年5月8日以降、デフォルトですべてのグループでプロジェクトの遅延削除が有効になっています。
 
-GitLab.comでは、[休止プロジェクトの削除](../../administration/dormant_project_deletion.md)は無効になっています。
+プロジェクトは7日間の遅延後、完全に削除されます。
 
-## パッケージレジストリの制限 {#package-registry-limits}
+Freeプランをご利用の場合、プロジェクトはすぐに削除され、復元できません。
 
-[GitLabパッケージレジストリ](../packages/package_registry/_index.md)にアップロードされるパッケージの[最大ファイルサイズ](../../administration/instance_limits.md#file-size-limits)は、形式によって異なります:
+[削除対象としてマークされたプロジェクトを表示および復元](../project/working_with_projects.md#restore-a-project)できます。
+
+### 無効なプロジェクトの削除
+
+GitLab.comで、[無効なプロジェクトの削除](../../administration/inactive_project_deletion.md)は無効になっています。
+
+## パッケージレジストリの制限
+
+[GitLabパッケージレジストリ](../packages/package_registry/_index.md)にアップロードされるパッケージの[最大ファイルサイズ](../../administration/instance_limits.md#file-size-limits)は、形式によって異なります。
 
 | パッケージの種類           | GitLab.com                         |
 |------------------------|------------------------------------|
 | Conan                  | 5 GB                               |
 | 汎用                | 5 GB                               |
 | Helm                   | 5 MB                               |
-| 機械学習モデル | 10 GB（アップロードは5 GBに制限） |
 | Maven                  | 5 GB                               |
 | NPM                    | 5 GB                               |
 | NuGet                  | 5 GB                               |
 | PyPi                   | 5 GB                               |
 | Terraform              | 1 GB                               |
+| 機械学習モデル | 10 GB（アップロードは5 GBに制限） |
 
-## Puma {#puma}
+## Puma
 
 GitLab.comでは、[Pumaリクエストタイムアウト](../../administration/operations/puma.md#change-the-worker-timeout)のデフォルトである60秒を使用しています。
 
-## GitLab.comのレート制限 {#rate-limits-on-gitlabcom}
+## GitLab.comのレート制限
 
 {{< alert type="note" >}}
 
-管理者ドキュメントについては、[レート制限](../../security/rate_limits.md)を参照してください。
+管理者ドキュメントについては、「[レート制限](../../security/rate_limits.md)」を参照してください。
 
 {{< /alert >}}
 
-リクエストがレート制限されている場合、GitLabは`429`ステータスコードで応答します。クライアントは、リクエストを再度試行する前に待機する必要があります。この応答には、[レート制限の応答](#rate-limiting-responses)で詳しく説明されている情報ヘッダーも含まれる場合があります。プロジェクト、グループ、およびユーザーAPIのレート制限レスポンスには、情報ヘッダーは含まれていません。
+リクエストがレート制限されている場合、GitLab は`429`ステータスコードで応答します。クライアントは、リクエストを再度試行する前に待機する必要があります。また、「[レート制限の応答](#rate-limiting-responses)」で詳しく説明されているこの応答には、情報ヘッダーもあります。
 
-次の表は、GitLab.comのレート制限について説明しています:
+次の表は、GitLab.comのレート制限について説明しています。
 
 | レート制限                                                       | 設定                       |
 |:-----------------------------------------------------------------|:------------------------------|
@@ -429,70 +388,66 @@ GitLab.comでは、[Pumaリクエストタイムアウト](../../administration/
 | ユーザーフォロワーのリクエスト（`/api/v4/users/:id/followers`）            | 毎分100件のリクエスト       |
 | ユーザーのフォローリクエスト（`/api/v4/users/:id/following`）            | 毎分100件のリクエスト       |
 | ユーザーステータスのリクエスト（`/api/v4/users/:user_id/status`）             | 毎分240件のリクエスト       |
-| ユーザーSSHキーのリクエスト（`/api/v4/users/:user_id/keys`）             | 毎分120件のリクエスト       |
-| 単一SSHキーのリクエスト（`/api/v4/users/:id/keys/:key_id`）         | 毎分120件のリクエスト       |
+| ユーザーSSH鍵のリクエスト（`/api/v4/users/:user_id/keys`）             | 毎分120件のリクエスト       |
+| 単一SSH鍵のリクエスト（`/api/v4/users/:id/keys/:key_id`）         | 毎分120件のリクエスト       |
 | ユーザーGPGキーリクエスト（`/api/v4/users/:id/gpg_keys`）              | 毎分120件のリクエスト       |
 | 単一のGPGキーリクエスト（`/api/v4/users/:id/gpg_keys/:key_id`）     | 毎分120件のリクエスト       |
 | ユーザープロジェクトリクエスト（`/api/v4/users/:user_id/projects`）         | 毎分300件のリクエスト       |
 | ユーザーがコントリビュートしたプロジェクトのリクエスト（`/api/v4/users/:user_id/contributed_projects`） | 毎分100件のリクエスト |
-| ユーザーのStar付きプロジェクトのリクエスト（`/api/v4/users/:user_id/starred_projects`） | 毎分100件のリクエスト      |
+| ユーザーのお気に入りプロジェクトのリクエスト（`/api/v4/users/:user_id/starred_projects`） | 毎分100件のリクエスト      |
 | プロジェクトリストのリクエスト（`/api/v4/projects`）                        | 10分ごとに2,000件のリクエスト |
 | グループプロジェクトのリクエスト（`/api/v4/groups/:id/projects`）            | 毎分600件のリクエスト       |
 | 単一プロジェクトのリクエスト（`/api/v4/projects/:id`）                   | 毎分400件のリクエスト       |
 | グループリストのリクエスト（`/api/v4/groups`）                            | 毎分200件のリクエスト       |
 | 単一グループのリクエスト（`/api/v4/groups/:id`）                       | 毎分400件のリクエスト       |
-| Runnerトークンを使用してジョブをリクエストするRunnerジョブ (`/api/v4/jobs/request`) | 毎分2,000件のリクエスト     |
-| ジョブトークンを使用してRunnerジョブトレースパッチをリクエストする (`/api/v4/jobs/trace`) | 毎分2,000件のリクエスト     |
-| ジョブトークンを使用してRunnerジョブをリクエストする (`/api/v4/jobs/*`)          | 毎分200件のリクエスト       |
-| プロジェクト内のすべてのプロジェクトメンバーをリストします                              | 毎分60件のリクエスト        |
 
 [保護パス](#protected-paths-throttle)および[rawエンドポイント](../../administration/settings/rate_limits_on_raw_endpoints.md)のレート制限の詳細については、リンク先をご覧ください。
 
-GitLabは、いくつかのレイヤーでリクエストのレート制限を行うことができます。ここにリストされているレート制限は、アプリケーションで設定されています。これらの制限は、各IPアドレスに対して最も制限の厳しいものです。
+GitLabは、いくつかのレイヤーでリクエストのレート制限を行うことができます。ここにリストされているレート制限は、アプリケーションで設定されています。これらの制限は、各IPアドレスに対して最も制限の厳しいものです。GitLab.comのレート制限の詳細については、[ハンドブックのドキュメント](https://handbook.gitlab.com/handbook/engineering/infrastructure/rate-limiting)を参照してください。
 
-### エクスポートファイルをアップロードすることによるグループとプロジェクトのインポート {#group-and-project-import-by-uploading-export-files}
+### エクスポートファイルをアップロードすることによるグループとプロジェクトのインポート
 
-不正行為の防止のため、GitLab.comはレート制限を使用します:
+不正利用を防ぐため、以下はレート制限されています。
 
 - プロジェクトとグループのインポート
 - ファイルを使用するグループおよびプロジェクトのエクスポート
 - エクスポートのダウンロード
 
-詳細については、以下を参照してください:
+詳細については、以下を参照してください。
 
 - [プロジェクトのインポート/エクスポートのレート制限](../project/settings/import_export.md#rate-limits)
 - [グループのインポート/エクスポートのレート制限](../project/settings/import_export.md#rate-limits-1)
 
-### IPブロック {#ip-blocks}
+### IPブロック
 
 IPブロックは、GitLab.comが単一のIPアドレスからシステムが潜在的に悪意のあるものと見なす異常なトラフィックを受信した場合に発生する可能性があります。これは、レート制限の設定に基づく可能性があります。異常なトラフィックが停止すると、次のセクションで説明するように、ブロックの種類に応じてIPアドレスが自動的に解放されます。
 
 GitLab.comへのすべてのリクエストに対して`403 Forbidden`エラーが表示される場合は、ブロックをトリガーしている可能性のある自動プロセスがないか確認してください。サポートが必要な場合は、影響を受けているIPアドレスなどの詳細を添えて[GitLabサポート](https://support.gitlab.com)にお問い合わせください。
 
-#### Gitおよびコンテナレジストリの認証失敗によるBAN {#git-and-container-registry-failed-authentication-ban}
+#### Gitおよびコンテナレジストリの認証失敗によるBAN
 
-単一のIPアドレスから1分間に300件の認証失敗リクエストが送信された場合、GitLab.comは15分間HTTPステータスコード`403`を返します。
+単一のIPアドレスから1分間に300件の認証失敗リクエストを受信した場合、GitLab.comは15分間HTTPステータスコード`403`を返します。
 
 これは、Gitリクエストおよびコンテナレジストリ（`/jwt/auth`）リクエスト（結合）にのみ適用されます。
 
-この制限は、次のようになります:
+この制限は、次のようになります。
 
 - 認証に成功したリクエストでリセットされます。たとえば、299件の認証失敗リクエストの後に1件の成功リクエストがあり、その後に299件の認証失敗リクエストが続いても、BANはトリガーされません。
-- `gitlab-ci-token`で認証されたJSON Webトークンリクエストには適用されません。
+- `gitlab-ci-token`で認証されたJWTリクエストには適用されません。
 
 応答ヘッダーは提供されません。
 
-`git`リクエストは`https`経由で常に最初に認証されていないリクエストを送信します。これにより、プライベートリポジトリでは`401`エラーが発生します。`git`は次に、ユーザー名、パスワード、またはアクセストークン（利用可能な場合）を使用して認証されたリクエストを試行します。これらのリクエストでは、同時にあまりに多くのリクエストが送信されると、一時的なIPブロックにつながる可能性があります。このイシューを解決するには、[SSHキーを使用してGitLabと通信します](../ssh.md)。
+`git`リクエストは`https`経由で常に最初に認証されていないリクエストを送信します。これにより、プライベートリポジトリでは`401`エラーが発生します。`git`は次に、ユーザー名、パスワード、またはアクセストークン（利用可能な場合）を使用して認証されたリクエストを試行します。これらのリクエストでは、同時にあまりに多くのリクエストが送信されると、一時的なIPブロックにつながる可能性があります。この問題を解決するには、[SSH鍵を使用してGitLabと通信します](../ssh.md)。
 
-### 設定できない制限 {#non-configurable-limits}
+### 設定できない制限
 
-GitLab.comで使用されている設定不能なレート制限の詳細については、[設定できない制限](../../security/rate_limits.md#non-configurable-limits)を参照してください
+設定できないレート制限で、GitLab.comでも使用されているレート制限については、「[設定できない制限](../../security/rate_limits.md#non-configurable-limits)」を参照してください。
 
-### ページネーションレスポンスヘッダー {#pagination-response-headers}
+### ページネーション応答ヘッダー
 
 パフォーマンス上の理由から、クエリが10,000件を超えるレコードを返す場合、[GitLabは一部のヘッダーを除外](../../api/rest/_index.md#pagination-response-headers)します。
 
-### 保護パスのスロットル {#protected-paths-throttle}
+### 保護パスのスロットル
 
 同じIPアドレスが1分間に10件を超えるPOSTリクエストを保護パスに送信すると、GitLab.comは`429` HTTPステータスコードを返します。
 
@@ -500,34 +455,34 @@ GitLab.comで使用されている設定不能なレート制限の詳細につ�
 
 [ユーザーとIPのレート制限](../../administration/settings/user_and_ip_rate_limits.md#response-headers)には、ブロックされたリクエストに応答するヘッダーのリストが含まれています。
 
-詳細については、[保護パス](../../administration/settings/protected_paths.md)を参照してください。
+詳細については、「[保護パス](../../administration/settings/protected_paths.md)」を参照してください。
 
-### レート制限の応答 {#rate-limiting-responses}
+### レート制限の応答
 
-レート制限の応答については、以下を参照してください:
+レート制限の応答については、以下を参照してください。
 
 - [ブロックされたリクエストに対する応答のヘッダーリスト](../../administration/settings/user_and_ip_rate_limits.md#response-headers)
 - [カスタマイズ可能な応答テキスト](../../administration/settings/user_and_ip_rate_limits.md#use-a-custom-rate-limit-response)
 
-### SSHの最大接続数 {#ssh-maximum-number-of-connections}
+### SSHの最大接続数
 
-GitLab.comは、[`MaxStartups`設定](https://man.openbsd.org/sshd_config.5#MaxStartups)を使用して、同時実行される認証されていないSSH接続の最大数を定義します。許可されている最大数を超える接続が同時に発生した場合、それらの接続はドロップされ、ユーザーに[`ssh_exchange_identification`エラー](../../topics/git/troubleshooting_git.md#ssh_exchange_identification-error)が表示されます。
+GitLab.com は、[MaxStartups設定](https://man.openbsd.org/sshd_config.5#MaxStartups)を使用して、同時実行される認証されていないSSH接続の最大数を定義します。許可されている最大数を超える接続が同時に発生した場合、それらの接続はドロップされ、ユーザーに[`ssh_exchange_identification`エラー](../../topics/git/troubleshooting_git.md#ssh_exchange_identification-error)が表示されます。
 
-### 表示レベル設定 {#visibility-settings}
+### 表示レベル設定
 
-プロジェクト、グループ、スニペットには、GitLab.comで[無効になっている](https://gitlab.com/gitlab-org/gitlab/-/issues/12388) [内部表示レベル](../public_access.md#internal-projects-and-groups)設定があります。
+プロジェクト、グループ、スニペットには、GitLab.comで[無効になっている](https://gitlab.com/gitlab-org/gitlab/-/issues/12388)[内部表示レベル](../public_access.md#internal-projects-and-groups)設定があります。
 
-## Sidekiq {#sidekiq}
+## Sidekiq
 
 GitLab.comは、Rubyジョブのスケジュール設定のために、[Sidekiq](https://sidekiq.org)を[外部プロセス](../../administration/sidekiq/_index.md)として実行します。
 
 現在の設定は、[GitLab.com Kubernetesポッド設定](https://gitlab.com/gitlab-com/gl-infra/k8s-workloads/gitlab-com/-/blob/master/releases/gitlab/values/gprd.yaml.gotmpl)にあります。
 
-## SSHキーと認証 {#ssh-keys-and-authentication}
+## SSH鍵と認証
 
-SSHでの認証に関連する設定。最大接続数については、[SSHの最大接続数](#ssh-maximum-number-of-connections)を参照してください。
+SSHでの認証に関連する設定。最大接続数については、「[SSHの最大接続数](#ssh-maximum-number-of-connections)」を参照してください。
 
-### 代替SSHポート {#alternative-ssh-port}
+### 代替SSHポート
 
 GitLab.comには、`git+ssh`に対して[別のSSHポート](https://about.gitlab.com/blog/2016/02/18/gitlab-dot-com-now-supports-an-alternate-git-plus-ssh-port/)を使用してアクセスできます。
 
@@ -536,7 +491,7 @@ GitLab.comには、`git+ssh`に対して[別のSSHポート](https://about.gitla
 | `Hostname` | `altssh.gitlab.com` |
 | `Port`     | `443`               |
 
-次に、`~/.ssh/config`の例を示します:
+次に、`~/.ssh/config`の例を示します。
 
 ```plaintext
 Host gitlab.com
@@ -547,15 +502,15 @@ Host gitlab.com
   IdentityFile ~/.ssh/gitlab
 ```
 
-### SSHホストキーのフィンガープリント {#ssh-host-keys-fingerprints}
+### SSHホストキーのフィンガープリント
 
 現在のインスタンス設定に移動して、GitLab.comのSSHホストキーのフィンガープリントを確認します。
 
 1. GitLabにサインインします。
-1. 左側のサイドバーで、**ヘルプ**（{{< icon name="question-o" >}}） > **ヘルプ**を選択します。
-1. ヘルプページで、**Check the current instance configuration**（現在のインスタンス設定を確認する）を選択します。
+1. 左側のサイドバーで、**ヘルプ**（{{< icon name="question-o" >}}）>**ヘルプ**を選択します。
+1. ヘルプページで、**現在のインスタンス設定を確認する**を選択します。
 
-インスタンス設定では、**SSHホストキーのフィンガープリント**が表示されます:
+インスタンス設定では、**SSHホストキーのフィンガープリント**が表示されます。
 
 | アルゴリズム        | MD5（非推奨） | SHA256  |
 |------------------|------------------|---------|
@@ -565,13 +520,13 @@ Host gitlab.com
 
 GitLab.comリポジトリに初めて接続するとき、これらのキーのいずれかが出力に表示されます。
 
-### SSHキーの制限 {#ssh-key-restrictions}
+### SSH鍵の制限
 
-GitLab.comは、デフォルトの[SSHキー制限](../../security/ssh_keys_restrictions.md)を使用します。
+GitLab.comは、デフォルトの[SSH鍵制限](../../security/ssh_keys_restrictions.md)を使用します。
 
-### SSH `known_hosts`エントリ {#ssh-known_hosts-entries}
+### SSH`known_hosts`エントリ
 
-SSHで手動フィンガープリントの確認をスキップするには、以下を`.ssh/known_hosts`に追加します:
+SSHで手動フィンガープリントの確認をスキップするには、以下を`.ssh/known_hosts`に追加します。
 
 ```plaintext
 gitlab.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAfuCHKVTjquxvt6CM6tdG4SLp1Btn/nOeHHE5UOzRdf
@@ -579,36 +534,21 @@ gitlab.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCsj2bNKTBSpIYDEGk9KxsGh3mySTRgM
 gitlab.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBFSMqzJeV9rUzU4kWitGjeR4PWSa29SPqJ1fVkhtj3Hw9xjLVXVYrU9QlYWrOLXBpQ6KWjbjTDTdDkoohFzgbEY=
 ```
 
-## Webhook {#webhooks}
+## Webhook
 
 次の制限が[Webhook](../project/integrations/webhooks.md)に適用されます。
 
-### レート制限 {#rate-limits}
+### レート制限
 
 トップレベルのネームスペースごとに、Webhookを呼び出すことができる1分あたりの回数は制限されます。この制限は、プランとサブスクリプションのシート数によって異なります。
 
-| プラン                                                   | GitLab.comのデフォルト |
-|--------------------------------------------------------|------------------------|
-| GitLab Free                                            | `500`                  |
-| GitLab Premium、`99`シート以下                    | `1,600`                |
-| GitLab Premium、`100-399`シート                        | `2,800`                |
-| GitLab Premium、`400`シート以上                    | `4,000`                |
-| GitLab Ultimateとオープンソース、`999`シート以下  | `6,000`                |
-| GitLab Ultimateとオープンソース、`1,000-4,999`シート   | `9,000`                |
-| GitLab Ultimateとオープンソース、`5,000`シート以上 | `13,000`               |
+| プラン              | GitLab.comのデフォルト  |
+|----------------------|-------------------------|
+| Free    | `500` |
+| Premium | `99`シート以下: `1,600`<br>`100-399`シート: `2,800`<br>`400`シート以上: `4,000` |
+| Ultimateとオープンソース |`999`シート以下: `6,000`<br>`1,000-4,999`シート: `9,000`<br>`5,000`シート以上: `13,000` |
 
-### セキュリティポリシーの制限 {#security-policy-limits}
-
-セキュリティポリシープロジェクトに追加できるポリシーの最大数。これらの制限は、各種ポリシーに個別に適用されます。たとえば、同じセキュリティポリシープロジェクトに、5つのマージリクエスト承認ポリシーと5つのスキャン実行ポリシーを設定できます。
-
-| ポリシーの種類                                            | デフォルトの制限                             |
-|--------------------------------------------------------|-------------------------------------------|
-| マージリクエスト承認ポリシー                        | セキュリティポリシープロジェクトごとに5つのポリシー |
-| スキャン実行ポリシー                                | セキュリティポリシープロジェクトごとに5つのポリシー |
-| パイプライン実行ポリシー                            | セキュリティポリシープロジェクトごとに5つのポリシー |
-| 脆弱性管理ポリシー                      | セキュリティポリシープロジェクトごとに5つのポリシー |
-
-### その他の制限 {#other-limits}
+### その他の制限
 
 | 設定                                                             | GitLab.comのデフォルト |
 |:--------------------------------------------------------------------|:-----------------------|
@@ -617,9 +557,9 @@ gitlab.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAA
 | タイムアウト                                                             | 10秒             |
 | [Pagesの並列デプロイ](../project/pages/parallel_deployments.md#limits) | 100件の追加のデプロイ（Premiumプラン）、500件の追加のデプロイ（Ultimateプラン） |
 
-GitLab Self-Managedインスタンス制限については、以下を参照してください:
+GitLab Self-Managedインスタンスの制限については、以下を参照してください。
 
-- [Webhookのレート制限](../../administration/instance_limits.md#webhook-rate-limit)。
-- [Webhookの数](../../administration/instance_limits.md#number-of-webhooks)。
-- [Webhookのタイムアウト](../../administration/instance_limits.md#webhook-timeout)。
-- [Parallel Pages deployments](../../administration/instance_limits.md#number-of-parallel-pages-deployments)。
+- [Webhookのレート制限](../../administration/instance_limits.md#webhook-rate-limit)
+- [Webhookの数](../../administration/instance_limits.md#number-of-webhooks)
+- [Webhookのタイムアウト](../../administration/instance_limits.md#webhook-timeout)
+- [Pagesの並列デプロイ](../../administration/instance_limits.md#number-of-parallel-pages-deployments)

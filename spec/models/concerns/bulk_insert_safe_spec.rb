@@ -282,8 +282,7 @@ RSpec.describe BulkInsertSafe, feature_category: :database do
       it 'successfully inserts an item' do
         expect(ActiveRecord::InsertAll).to receive(:new)
           .with(
-            bulk_insert_items_with_composite_pk_class.insert_all_proxy_class.all,
-            instance_of(Gitlab::Database::LoadBalancing::ConnectionProxy),
+            bulk_insert_items_with_composite_pk_class.insert_all_proxy_class,
             [new_object.as_json],
             on_duplicate: :raise, returning: false, unique_by: %w[instance_id name]
           ).and_call_original

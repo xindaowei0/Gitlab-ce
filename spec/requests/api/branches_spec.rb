@@ -23,13 +23,6 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
   describe "GET /projects/:id/repository/branches", :use_clean_rails_redis_caching, :clean_gitlab_redis_shared_state do
     let(:route) { "/projects/#{project_id}/repository/branches" }
 
-    it_behaves_like 'enforcing job token policies', :read_repositories,
-      allow_public_access_for_enabled_project_features: :repository do
-      let(:request) do
-        get api(route), params: { job_token: target_job.token }
-      end
-    end
-
     shared_examples_for 'repository branches' do
       RSpec::Matchers.define :has_up_to_merged_branch_names_count do |expected|
         match do |actual|
@@ -173,36 +166,6 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
       end
     end
 
-    context 'when regex parameter is passed' do
-      context 'with branch exists' do
-        it 'returns correct branches' do
-          get api(route, user), params: { per_page: 100, regex: branch_name }
-
-          searched_branch_names = json_response.map { |branch| branch['name'] }
-          project_branch_names = project.repository.branch_names.grep(/#{branch_name}/)
-
-          expect(searched_branch_names).to match_array(project_branch_names)
-        end
-      end
-
-      context 'when branch does not exist' do
-        it 'returns an empty array' do
-          get api(route, user), params: { per_page: 100, regex: 'unknown_branch' }
-
-          expect(json_response).to eq []
-        end
-      end
-
-      context 'when regex is invalid' do
-        it 'returns 400 error' do
-          get api(route, user), params: { per_page: 100, regex: "(invalid" }
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['message']).to eq('Regex is invalid')
-        end
-      end
-    end
-
     context 'when search parameter is passed' do
       context 'and branch exists' do
         it 'returns correct branches' do
@@ -308,20 +271,6 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
             get api(route), params: { per_page: 1 }
           end
         end
-      end
-    end
-
-    context 'when authenticated with a token that has the ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      it 'returns the repository branches successfully' do
-        get api("/projects/#{project_id}/repository/branches", oauth_access_token: oauth_token), params: { per_page: 100 }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to match_response_schema('public_api/v4/branches')
-
-        branch_names = json_response.map { |branch| branch['name'] }
-        expect(branch_names).to match_array(project.repository.branch_names)
       end
     end
 
@@ -966,19 +915,6 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
       expect(response).to have_gitlab_http_status(:bad_request)
       expect(json_response['message']).to eq(error_message)
     end
-
-    context 'when authenticated with a token that has the ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      it 'returns the repository branches successfully' do
-        post api(route, oauth_access_token: oauth_token), params: { branch: 'feature1', ref: branch_sha }
-
-        expect(response).to have_gitlab_http_status(:created)
-        expect(response).to match_response_schema('public_api/v4/branch')
-        expect(json_response['name']).to eq('feature1')
-        expect(json_response['commit']['id']).to eq(branch_sha)
-      end
-    end
   end
 
   describe 'DELETE /projects/:id/repository/branches/:branch' do
@@ -1038,18 +974,6 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
       delete api("/projects/#{project.id}/repository/merged_branches", guest)
 
       expect(response).to have_gitlab_http_status(:forbidden)
-    end
-
-    context 'when user is not authorized and project is public' do
-      before do
-        project.update!(visibility_level: Gitlab::VisibilityLevel::PUBLIC)
-      end
-
-      it 'returns a 403 error' do
-        delete api("/projects/#{project.id}/repository/merged_branches")
-
-        expect(response).to have_gitlab_http_status(:forbidden)
-      end
     end
   end
 end

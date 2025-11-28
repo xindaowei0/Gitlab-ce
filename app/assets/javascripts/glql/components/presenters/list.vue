@@ -1,8 +1,6 @@
 <script>
 import { GlIcon, GlIntersperse, GlLink, GlSprintf, GlSkeletonLoader } from '@gitlab/ui';
-import FieldPresenter from './field.vue';
-
-const DEFAULT_PAGE_SIZE = 5;
+import { eventHubByKey } from '../../utils/event_hub_factory';
 
 export default {
   name: 'ListPresenter',
@@ -12,18 +10,18 @@ export default {
     GlLink,
     GlSprintf,
     GlSkeletonLoader,
-    FieldPresenter,
   },
+  inject: ['presenter', 'queryKey'],
   props: {
     data: {
-      required: false,
+      required: true,
       type: Object,
-      default: () => ({ nodes: [] }),
+      validator: ({ nodes }) => Array.isArray(nodes),
     },
-    fields: {
-      required: false,
-      type: Array,
-      default: () => [],
+    config: {
+      required: true,
+      type: Object,
+      validator: ({ fields }) => Array.isArray(fields) && fields.length > 0,
     },
     listType: {
       required: false,
@@ -31,22 +29,40 @@ export default {
       default: 'ul',
       validator: (value) => ['ul', 'ol'].includes(value),
     },
-    loading: {
+    showPreview: {
       required: false,
-      type: [Boolean, Number],
+      type: Boolean,
       default: false,
     },
+  },
+  data() {
+    return {
+      eventHub: eventHubByKey(this.queryKey),
+      isLoadingMore: false,
+      pageSize: 5,
+    };
   },
   computed: {
     items() {
       return this.data.nodes || [];
     },
-    fieldsExceptTitle() {
-      return this.fields?.filter((item) => item.key !== 'title');
+    fields() {
+      return this.config.fields?.filter((item) => item.key !== 'title');
     },
-    pageSize() {
-      return typeof this.loading === 'number' ? this.loading : DEFAULT_PAGE_SIZE;
-    },
+  },
+  mounted() {
+    this.eventHub.$on('loadMore', (pageSize) => {
+      this.pageSize = pageSize;
+      this.isLoadingMore = true;
+    });
+
+    this.eventHub.$on('loadMoreComplete', () => {
+      this.isLoadingMore = false;
+    });
+
+    this.eventHub.$on('loadMoreError', () => {
+      this.isLoadingMore = false;
+    });
   },
 };
 </script>
@@ -54,10 +70,10 @@ export default {
   <component :is="listType" class="content-list !gl-mb-0" data-testid="list">
     <li
       v-for="(item, itemIndex) in items"
-      :key="item.id || itemIndex"
+      :key="itemIndex"
       class="!gl-m-0 gl-list-inside !gl-px-5 !gl-py-3 gl-transition-background hover:gl-bg-strong dark:hover:gl-bg-neutral-700"
       :class="{
-        'gl-border-b !gl-border-b-section': itemIndex !== items.length - 1 || loading,
+        'gl-border-b !gl-border-b-section': itemIndex !== items.length - 1 || isLoadingMore,
       }"
       :data-testid="`list-item-${itemIndex}`"
     >
@@ -65,18 +81,18 @@ export default {
         class="gl-str-truncated gl-inline-block gl-max-w-[calc(100%-40px)] gl-pl-2 gl-pt-1 gl-align-top"
       >
         <h3 class="!gl-heading-5 !gl-mb-1 gl-truncate">
-          <field-presenter :item="item" field-key="title" />
+          <component :is="presenter.forField(item, 'title')" />
         </h3>
         <div>
           <gl-intersperse separator=" · ">
-            <span v-for="field in fieldsExceptTitle" :key="field.key">
-              <field-presenter :item="item" :field-key="field.key" />
+            <span v-for="field in fields" :key="field.key">
+              <component :is="presenter.forField(item, field.key)" />
             </span>
           </gl-intersperse>
         </div>
       </div>
     </li>
-    <template v-if="loading">
+    <template v-if="showPreview || isLoadingMore">
       <li
         v-for="i in pageSize"
         :key="i"

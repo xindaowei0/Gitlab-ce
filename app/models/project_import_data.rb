@@ -45,6 +45,10 @@ class ProjectImportData < ApplicationRecord
     self.credentials = credentials.to_h.merge(hash) unless hash.empty?
   end
 
+  def clear_credentials
+    self.credentials = {}
+  end
+
   def user_mapping_enabled?
     self.data&.dig('user_contribution_mapping_enabled') || false
   end

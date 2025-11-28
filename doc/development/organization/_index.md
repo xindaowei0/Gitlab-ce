@@ -76,73 +76,6 @@ When working on settings, we need to make sure that:
 - Updating settings is taken into consideration.
 - If we want to move from project to project namespace, we follow a similar database process to the one described in Phase 1.
 
-## Organization routing
-
-Organization-scoped routes use the `/o/:organization_path/*path` pattern. These routes are created by redrawing all existing routes within an organization scope in `config/routes.rb`.
-
-### How it works
-
-In `config/routes.rb`, all routes are defined within a scope block:
-
-```ruby
-scope(
-  path: '/o/:organization_path',
-  constraints: { organization_path: Gitlab::PathRegex.organization_route_regex },
-  as: :organization
-) do
-  draw_all_routes
-end
-```
-
-This approach:
-
-1. Redraws all existing routes under the `/o/:organization_path` prefix
-1. Validates the organization path using a regex constraint
-1. Preserves organization context throughout the request lifecycle
-
-For example, `GET /o/my-org/projects` routes to `ProjectsController#index` (same as `/projects`) with the organization context available via `Current.organization`.
-
-This creates organization-scoped versions of all routes without requiring separate controller or route definitions.
-
-### Routes not yet organization-scoped
-
-Some routes are not currently available under the organization scope:
-
-- **Devise OmniAuth callbacks** - Devise does not support scoping OmniAuth callbacks under a dynamic segment, so these remain at the global level
-- **API routes** - API endpoints are not yet organization-scoped
-
-## Organization URL helpers
-
-Organization URL helpers automatically switch between organization-scoped routes (`/o/:organization_path/...`) and global routes based on the current organization context. This allows you to use standard Rails URL helpers like `projects_path` throughout your code, and they automatically generate the correct URL based on whether an organization context is present.
-
-### How it works
-
-The organization URL helper system is implemented in [`Routing::OrganizationsHelper::MappedHelpers`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/helpers/routing/organizations_helper.rb). When routes are loaded, the system:
-
-1. Scans all routes to find organization-scoped routes (those containing `/o/:organization_path`)
-1. Builds a mapping between global route names and organization route names
-1. Overrides standard Rails URL helpers (like `projects_path`, `groups_url`, etc.) to be organization-aware
-1. When `Current.organization` is present and the organization has scoped paths enabled, the helpers automatically use the organization-scoped version of the route
-1. Preserves the original `root_path` and `root_url` as `unscoped_root_path` and `unscoped_root_url`
-
-### Usage
-
-Use standard global route helpers and let the system automatically switch to organization-scoped routes when appropriate:
-
-```ruby
-# Recommended: Use global route helpers
-projects_path                    # Automatically becomes /o/my-org/projects if Current.organization is set
-project_issues_path(@project)    # Automatically becomes /o/my-org/namespace/project/-/issues
-```
-
-Use explicit organization helpers only when you need to generate a URL for a specific organization that differs from `Current.organization`, or when working outside the request layer (services, workers, Rake tasks) where `Current.organization` is not available:
-
-```ruby
-# Explicit organization helpers
-organization_projects_path(organization_path: 'my-org')           # /o/my-org/projects
-organization_project_issues_path(@project, organization_path: 'my-org')  # /o/my-org/namespace/project/-/issues
-```
-
 ## Organizations & cells
 
 For the [Cells](../cells) project, GitLab will rely on organizations. A cell will host one or more organizations. When a request is made, the [HTTP Router Service](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/http_routing_service/) will route it to the correct cell.
@@ -151,7 +84,7 @@ For the [Cells](../cells) project, GitLab will rely on organizations. A cell wil
 
 All tables with the following [`gitlab_schema`](../cells/_index.md#available-cells--organization-schemas) are considered organization level:
 
-- `gitlab_main_org`
+- `gitlab_main_cell`
 - `gitlab_ci`
 - `gitlab_sec`
 - `gitlab_main_user`
@@ -171,29 +104,9 @@ The actual name of the foreign key can be anything but it must reference a row
 in `projects` or `groups`. The chosen `sharding_key` column must be non-nullable.
 
 Setting multiple `sharding_key`, with nullable columns are also allowed, provided that
-the table has a check constraint that correctly ensures exactly one of the keys must be non-nullable for a row in the table.
+the table has a check constraint that correctly ensures at least one of the keys must be non-nullable for a row in the table.
 See [`NOT NULL` constraints for multiple columns](../database/not_null_constraints.md#not-null-constraints-for-multiple-columns)
-for instructions on creating these constraints. The reasoning for adding sharding keys, and which keys to add to a table/row, goes like this:
-
-- In order to move organizations across cells, we want `organization_id` on all rows of all tables
-- But `organization_id` on rows that are actually owned by a top-level group (or its subgroups or projects) makes top-level group
-  transfer inefficient (due to `organization_id` rewrites) to the point of being impractical
-- Compromise: Add `organization_id` or `namespace_id` to all rows of all tables
-- But `namespace_id` on rows of tables that are actually owned by projects makes project transfer (and certain subgroup transfers) inefficient
-  (due to `namespace_id` rewrites) to the point of being impractical
-- Compromise: Add `organization_id` or `namespace_id` or `project_id` to all rows of all tables, which ever is the most specific
-
-#### Conclusions
-
-There is no benefit of filling `namespace_id` if a row is also owned by `project_id`
-
-There is a performance impact on group/project transfer to filling `namespace_id` if a row is also owned by `project_id`.
-Though if your table is small then the performance impact is small.
-It can be confusing to have 2 sharding key values on some rows.
-
-#### Guideline
-
-Every row must have exactly 1 sharding key, and it should be as specific as possible. Exceptions cannot be made on large tables.
+for instructions on creating these constraints.
 
 The following are examples of valid sharding keys:
 
@@ -237,7 +150,7 @@ The following are examples of valid sharding keys:
 
   ```yaml
   sharding_key:
-    user_id: users
+    user_id: user
   ```
 
 #### The sharding key must be immutable
@@ -378,6 +291,31 @@ There are likely edge cases where this `desired_sharding_key` structure is not
 suitable for backfilling a `sharding_key`. In such cases the team owning the
 table will need to create the necessary merge requests to add the
 `sharding_key` manually.
+
+#### Exempting certain tables from having sharding keys
+
+Certain tables can be exempted from having sharding keys by adding
+
+```yaml
+exempt_from_sharding: true
+```
+
+to the table's database dictionary file. This can be used for:
+
+- JiHu specific tables, since they do not have any data on the .com database. [!145905](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145905)
+- tables that are marked to be dropped soon, like `operations_feature_flag_scopes`. [!147541](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147541).
+  These tables should be dropped as soon as practical.
+
+Do not use `exempt_from_sharding` for any other purposes.
+Tables which are exempt breaks our efforts at isolation and will introduce issues later in the Organizations and Cells projects.
+
+When tables are exempted from sharding key requirements, they also do not show up in our
+[progress dashboard](https://cells-progress-tracker-gitlab-org-tenant-scale-g-f4ad96bf01d25f.gitlab.io/sharding_keys).
+
+Exempted tables must not have foreign key, or loose foreign key references, as
+this may cause the target cell's database to have foreign key violations when data is
+moved.
+See [#471182](https://gitlab.com/gitlab-org/gitlab/-/issues/471182) for examples and possible solutions.
 
 ### Ensure sharding key presence on application level
 

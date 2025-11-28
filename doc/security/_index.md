@@ -15,12 +15,12 @@ title: Secure GitLab
 
 ## General information
 
-This section covers general information and recommendations about the platform.
+This section covers some general information and recommendations regarding the platform.
 
-- [Password and OAuth token storage](password_storage.md)
-- [Password generation for users created through integrated authentication](passwords_for_integrated_authentication_methods.md)
-- [CRIME vulnerability management](crime_vulnerability.md)
-- [Secret rotation for third-party integrations](rotate_integrations_secrets.md)
+- [How passwords and OAuth tokens are stored](password_storage.md).
+- [How passwords for users created through integrated authentication are generated](passwords_for_integrated_authentication_methods.md).
+- [How we manage the CRIME vulnerability](crime_vulnerability.md).
+- [Secrets for third-party integrations should be rotated regularly](rotate_integrations_secrets.md).
 
 ## Recommendations
 
@@ -67,7 +67,7 @@ You can find all those directories listed in the [Linux package configuration do
 - [How to configure import and export limits and timeouts](../administration/settings/import_and_export_settings.md).
 - [Review Runner security considerations and recommendations](https://docs.gitlab.com/runner/security/).
 - [Review CI/CD variables security considerations](../ci/variables/_index.md#cicd-variable-security).
-- [Review pipeline security for usage and protection of secrets in CI/CD Pipelines](../ci/pipeline_security/_index.md).
+- [Review pipeline security for usage and protection of secrets in CI/CD Pipelines](../ci/pipelines/pipeline_security.md).
 - [Instance-wide compliance and security policy management](compliance_security_policy_management.md).
 
 ### Patching
@@ -82,7 +82,7 @@ GitLab Self-Managed customers and administrators are responsible for the securit
 - [Review Runner job logs information](../administration/cicd/job_logs.md).
 - [How to use correlation ID to trace logs](../administration/logs/tracing_correlation_id.md).
 - [Logging configuration and access](https://docs.gitlab.com/omnibus/settings/logs.html).
-- [How to configure audit event streaming](../administration/compliance/audit_event_streaming.md).
+- [How to configure audit event streaming](../administration/audit_event_streaming/_index.md).
 
 ## Response
 

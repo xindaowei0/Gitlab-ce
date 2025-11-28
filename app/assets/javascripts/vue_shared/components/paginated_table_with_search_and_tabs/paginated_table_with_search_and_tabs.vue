@@ -1,5 +1,5 @@
 <script>
-import { GlAlert, GlBadge, GlKeysetPagination, GlTab, GlTabs } from '@gitlab/ui';
+import { GlAlert, GlBadge, GlPagination, GlTab, GlTabs } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import Api from '~/api';
 import { updateHistory, setUrlParams } from '~/lib/utils/url_utility';
@@ -21,7 +21,7 @@ export default {
   components: {
     GlAlert,
     GlBadge,
-    GlKeysetPagination,
+    GlPagination,
     GlTabs,
     GlTab,
     FilteredSearchBar,
@@ -156,14 +156,18 @@ export default {
 
       return value;
     },
+    itemsForCurrentTab() {
+      return this.itemsCount?.[this.filteredByStatus.toLowerCase()] ?? 0;
+    },
     showPaginationControls() {
       return Boolean(this.pageInfo?.hasNextPage || this.pageInfo?.hasPreviousPage);
     },
-    paginationInfo() {
-      return {
-        hasNextPage: Boolean(this.pageInfo?.hasNextPage),
-        hasPreviousPage: Boolean(this.pageInfo?.hasPreviousPage),
-      };
+    previousPage() {
+      return Math.max(this.pagination.page - 1, 0);
+    },
+    nextPage() {
+      const nextPage = this.pagination.page + 1;
+      return nextPage > Math.ceil(this.itemsForCurrentTab / defaultPageSize) ? null : nextPage;
     },
   },
   mounted() {
@@ -184,22 +188,25 @@ export default {
 
       this.$emit('tabs-changed', { filters, status });
     },
-    handleNextPage() {
-      const { endCursor } = this.pageInfo;
-      this.pagination = {
-        ...initialPaginationState,
-        nextPageCursor: endCursor,
-      };
-      this.$emit('page-changed', this.pagination);
-    },
-    handlePrevPage() {
-      const { startCursor } = this.pageInfo;
-      this.pagination = {
-        lastPageSize: defaultPageSize,
-        firstPageSize: null,
-        prevPageCursor: startCursor,
-        nextPageCursor: '',
-      };
+    handlePageChange(page) {
+      const { startCursor, endCursor } = this.pageInfo;
+
+      if (page > this.pagination.page) {
+        this.pagination = {
+          ...initialPaginationState,
+          nextPageCursor: endCursor,
+          page,
+        };
+      } else {
+        this.pagination = {
+          lastPageSize: defaultPageSize,
+          firstPageSize: null,
+          prevPageCursor: startCursor,
+          nextPageCursor: '',
+          page,
+        };
+      }
+
       this.$emit('page-changed', this.pagination);
     },
     resetPagination() {
@@ -250,7 +257,7 @@ export default {
       };
 
       updateHistory({
-        url: setUrlParams(params, { url: window.location.href, clearParams: true }),
+        url: setUrlParams(params, window.location.href, true),
         title: document.title,
         replace: true,
       });
@@ -296,18 +303,20 @@ export default {
       />
     </div>
 
-    <h4 class="gl-my-5 gl-block @md/panel:gl-hidden">
+    <h4 class="my-3 gl-block md:gl-hidden">
       <slot name="title"></slot>
     </h4>
 
     <slot v-if="showItems" name="table"></slot>
 
-    <gl-keyset-pagination
+    <gl-pagination
       v-if="showPaginationControls"
-      v-bind="paginationInfo"
-      class="gl-my-6 gl-flex gl-justify-center"
-      @prev="handlePrevPage"
-      @next="handleNextPage"
+      :value="pagination.page"
+      :prev-page="previousPage"
+      :next-page="nextPage"
+      align="center"
+      class="gl-pagination gl-mt-3"
+      @input="handlePageChange"
     />
 
     <slot v-if="!showItems" name="empty-state"></slot>

@@ -4,7 +4,6 @@ group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: no
 title: Geo sites Admin area
-description: Configure Geo sites.
 ---
 
 {{< details >}}
@@ -19,8 +18,8 @@ You can configure various settings for GitLab Geo sites. For more information, s
 
 On either the primary or secondary site:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Geo** > **Sites**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Geo > Sites**.
 
 ## Common settings
 
@@ -32,20 +31,8 @@ All Geo sites have the following settings:
 | Name    | The unique identifier for the Geo site. It's highly recommended to use a physical location as a name. Good examples are `London Office` or `us-east-1`. Avoid words like `primary`, `secondary`, `Geo`, or `DR`. This makes the failover process easier because the physical location does not change, but the Geo site role can. All nodes in a single Geo site use the same site name. Nodes use the `gitlab_rails['geo_node_name']` setting in `/etc/gitlab/gitlab.rb` to lookup their Geo site record in the PostgreSQL database. If `gitlab_rails['geo_node_name']` is not set, the node's `external_url` with trailing slash is used as fallback. The value of `Name` is case-sensitive, and most characters are allowed. |
 | URL     | The instance's user-facing URL. |
 
-### Allowed Geo IP
-
-The **Allowed Geo IP** setting controls which IP addresses are allowed to make requests to the primary site
-from secondary sites. The primary site uses this setting to validate:
-
-- Git HTTP requests from secondary sites.
-- Geo API requests from secondary sites.
-
-The **Allowed Geo IP** setting:
-
-- Has no effect on secondary sites. The setting is replicated to secondary sites in the database, but is not used there.
-- Accepts a comma-separated list of IP addresses and CIDR blocks, like `192.168.1.1, 10.0.0.0/8, 2001:db8::/32`.
-- Has a default value of `0.0.0.0/0, ::/0`, which allows requests from any IP address.
-- Cannot be modified on secondary sites, because their databases are read-only.
+The site you're browsing is indicated with a blue `Current` label, and
+the **primary** node is listed first as `Primary site`.
 
 ## Secondary site settings
 
@@ -86,12 +73,12 @@ which is used by users. Internal URL does not need to be a private address.
 
 The Internal URL of a **secondary** site is used by the **primary** site to
 contact it. For example, to retrieve sync or verification tracking metadata for
-display in the Admin Area at **Geo** > **Sites** > **Project Repositories**.
+display in the Admin Area at **Geo > Sites > Project Repositories**.
 
 The internal URL defaults to external URL. To change it:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Geo** > **Sites**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Geo > Sites**.
 1. Select **Edit** on the site you want to customize.
 1. Edit the internal URL.
 1. Select **Save changes**.

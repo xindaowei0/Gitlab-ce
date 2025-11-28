@@ -7,26 +7,20 @@ module Sidebars
       class ObservabilityMenu < ::Sidebars::Menu
         override :configure_menu_items
         def configure_menu_items
-          return false unless o11y_settings_access_enabled? || (feature_enabled? && observability_access?)
+          return false unless feature_enabled?
 
-          if context.group.observability_group_o11y_setting&.persisted?
-            add_item(services_menu_item)
-            add_item(traces_explorer_menu_item)
-            add_item(logs_explorer_menu_item)
-            add_item(metrics_explorer_menu_item)
-            add_item(infrastructure_monitoring_menu_item)
-            add_item(dashboard_menu_item)
-            add_item(messaging_queues_menu_item)
-            add_item(api_monitoring_menu_item)
-            add_item(alerts_menu_item)
-            add_item(exceptions_menu_item)
-            add_item(service_map_menu_item)
-            add_item(notification_channels_menu_item)
-          end
-
-          add_item(setup_menu_item)
-
-          add_item(o11y_settings_menu_item) if o11y_settings_access_enabled?
+          add_item(services_menu_item)
+          add_item(traces_explorer_menu_item)
+          add_item(logs_explorer_menu_item)
+          add_item(metrics_explorer_menu_item)
+          add_item(infrastructure_monitoring_menu_item)
+          add_item(dashboard_menu_item)
+          add_item(messaging_queues_menu_item)
+          add_item(api_monitoring_menu_item)
+          add_item(alerts_menu_item)
+          add_item(exceptions_menu_item)
+          add_item(service_map_menu_item)
+          add_item(settings_menu_item)
 
           true
         end
@@ -65,22 +59,14 @@ module Sidebars
 
         private
 
-        def observability_access?
-          Ability.allowed?(context.current_user, :read_observability_portal, context.group)
-        end
-
         def feature_enabled?
           ::Feature.enabled?(:observability_sass_features, context.group)
-        end
-
-        def o11y_settings_access_enabled?
-          ::Feature.enabled?(:o11y_settings_access, context.current_user)
         end
 
         def services_menu_item
           link = group_observability_path(context.group, 'services')
           ::Sidebars::MenuItem.new(
-            title: s_('Observability|Services'),
+            title: _('Services'),
             link: link,
             active_routes: { page: link },
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu,
@@ -92,7 +78,7 @@ module Sidebars
         def traces_explorer_menu_item
           link = group_observability_path(context.group, 'traces-explorer')
           ::Sidebars::MenuItem.new(
-            title: s_('Observability|Traces explorer'),
+            title: _('Traces Explorer'),
             link: link,
             active_routes: { page: link },
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu,
@@ -104,7 +90,7 @@ module Sidebars
         def logs_explorer_menu_item
           link = group_observability_path(context.group, 'logs/logs-explorer')
           ::Sidebars::MenuItem.new(
-            title: s_('Observability|Logs explorer'),
+            title: _('Logs Explorer'),
             link: link,
             active_routes: { page: link },
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu,
@@ -116,7 +102,7 @@ module Sidebars
         def metrics_explorer_menu_item
           link = group_observability_path(context.group, 'metrics-explorer/summary')
           ::Sidebars::MenuItem.new(
-            title: s_('Observability|Metrics explorer'),
+            title: _('Metrics Explorer'),
             link: link,
             active_routes: { page: link },
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu,
@@ -128,7 +114,7 @@ module Sidebars
         def infrastructure_monitoring_menu_item
           link = group_observability_path(context.group, 'infrastructure-monitoring/hosts')
           ::Sidebars::MenuItem.new(
-            title: s_('Observability|Infrastructure monitoring'),
+            title: _('Infrastructure Monitoring'),
             link: link,
             active_routes: { page: link },
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu,
@@ -140,7 +126,7 @@ module Sidebars
         def dashboard_menu_item
           link = group_observability_path(context.group, 'dashboard')
           ::Sidebars::MenuItem.new(
-            title: s_('Observability|Dashboard'),
+            title: _('Dashboard'),
             link: link,
             active_routes: { page: link },
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu,
@@ -152,7 +138,7 @@ module Sidebars
         def messaging_queues_menu_item
           link = group_observability_path(context.group, 'messaging-queues')
           ::Sidebars::MenuItem.new(
-            title: s_('Observability|Messaging queues'),
+            title: _('Messaging Queues'),
             link: link,
             active_routes: { page: link },
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu,
@@ -164,7 +150,7 @@ module Sidebars
         def api_monitoring_menu_item
           link = group_observability_path(context.group, 'api-monitoring/explorer')
           ::Sidebars::MenuItem.new(
-            title: s_('Observability|API monitoring'),
+            title: _('API Monitoring'),
             link: link,
             active_routes: { page: link },
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu,
@@ -176,7 +162,7 @@ module Sidebars
         def alerts_menu_item
           link = group_observability_path(context.group, 'alerts')
           ::Sidebars::MenuItem.new(
-            title: s_('Observability|Alerts'),
+            title: _('Alerts'),
             link: link,
             active_routes: { page: link },
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu,
@@ -188,7 +174,7 @@ module Sidebars
         def exceptions_menu_item
           link = group_observability_path(context.group, 'exceptions')
           ::Sidebars::MenuItem.new(
-            title: s_('Observability|Exceptions'),
+            title: _('Exceptions'),
             link: link,
             active_routes: { page: link },
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu,
@@ -200,7 +186,7 @@ module Sidebars
         def service_map_menu_item
           link = group_observability_path(context.group, 'service-map')
           ::Sidebars::MenuItem.new(
-            title: s_('Observability|Service map'),
+            title: _('Service Map'),
             link: link,
             active_routes: { page: link },
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu,
@@ -209,39 +195,15 @@ module Sidebars
           )
         end
 
-        def notification_channels_menu_item
-          link = group_observability_path(context.group, 'settings/channels')
+        def settings_menu_item
+          link = group_observability_path(context.group, 'settings')
           ::Sidebars::MenuItem.new(
-            title: s_('Observability|Notification channels'),
+            title: _('Settings'),
             link: link,
             active_routes: { page: link },
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu,
-            item_id: :notification_channels,
-            container_html_options: { class: 'shortcuts-notification-channels' }
-          )
-        end
-
-        def o11y_settings_menu_item
-          link = edit_group_observability_o11y_service_settings_path(context.group)
-          ::Sidebars::MenuItem.new(
-            title: s_('Observability|O11y service settings'),
-            link: link,
-            active_routes: { page: link },
-            super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu,
-            item_id: :o11y_settings,
-            container_html_options: { class: 'shortcuts-o11y-settings' }
-          )
-        end
-
-        def setup_menu_item
-          link = group_observability_setup_path(context.group)
-          ::Sidebars::MenuItem.new(
-            title: s_('Observability|Setup'),
-            link: link,
-            super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::ObservabilityMenu,
-            item_id: :setup,
-            container_html_options: { class: 'shortcuts-request-access' },
-            active_routes: { page: link }
+            item_id: :settings,
+            container_html_options: { class: 'shortcuts-settings' }
           )
         end
       end

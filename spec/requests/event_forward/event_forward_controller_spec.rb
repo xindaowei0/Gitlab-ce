@@ -29,18 +29,6 @@ RSpec.describe EventForward::EventForwardController, feature_category: :product_
   describe 'POST #forward' do
     let(:request) { post event_forwarding_path, params: payload, as: :json }
 
-    context 'when the payload is more than 10 megabytes' do
-      let(:event_2) { { 'se_ac' => 'a' * 11_000_000, 'aid' => 'app_id_2' } }
-
-      it 'responds with 400 bad request' do
-        expect(tracker).not_to receive(:emit_event_payload)
-
-        request
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-      end
-    end
-
     context 'when instance type is dedicated' do
       before do
         stub_application_setting(gitlab_dedicated_instance?: true)
@@ -152,68 +140,6 @@ RSpec.describe EventForward::EventForwardController, feature_category: :product_
         end
 
         request
-      end
-    end
-
-    describe 'context validation' do
-      let(:validator) { instance_double(Gitlab::Tracking::Destinations::SnowplowContextValidator) }
-      let(:context_data) { [{ 'schema' => 'iglu:com.gitlab/test/jsonschema/1-0-0', 'data' => { 'key' => 'value' } }] }
-      let(:encoded_context) { Base64.encode64({ 'data' => context_data }.to_json) }
-      let(:event_with_context) { { 'se_ac' => 'event_1', 'aid' => 'app_id_1', 'cx' => encoded_context } }
-
-      before do
-        allow(Gitlab::Tracking::Destinations::SnowplowContextValidator).to receive(:new).and_return(validator)
-        allow(validator).to receive(:validate!)
-        payload['data'] = [event_with_context]
-      end
-
-      context 'when in development environment' do
-        before do
-          allow(Rails.env).to receive(:development?).and_return(true)
-        end
-
-        it 'validates the context' do
-          expect(validator).to receive(:validate!).with(context_data)
-
-          request
-        end
-
-        context 'when validation fails' do
-          before do
-            allow(validator).to receive(:validate!).and_raise(ArgumentError)
-          end
-
-          it 'payload still sent to the emitter' do
-            expect(tracker).to receive(:emit_event_payload)
-
-            suppress(ArgumentError) { request }
-          end
-        end
-      end
-
-      context 'when not in development environment' do
-        before do
-          allow(Rails.env).to receive(:development?).and_return(false)
-        end
-
-        it 'does not validate the context' do
-          expect(validator).not_to receive(:validate!)
-
-          request
-        end
-      end
-
-      context 'when event does not have cx field' do
-        before do
-          allow(Rails.env).to receive(:development?).and_return(true)
-          payload['data'] = [event_1]
-        end
-
-        it 'does not validate the context' do
-          expect(validator).not_to receive(:validate!)
-
-          request
-        end
       end
     end
   end

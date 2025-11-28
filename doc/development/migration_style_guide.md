@@ -678,18 +678,6 @@ def down
 end
 ```
 
-#### Minimizing lock contention with 2-step foreign key validation
-
-For high-traffic tables or when adding foreign keys that might cause lock contention during deployment, consider separating the foreign key creation and validation into different migrations. **This is especially important for partitioned tables**, where foreign keys must be added to each partition individually before being added to the parent table.
-
-1. **First migration**: Add the foreign key with `validate: false` to avoid blocking writes during deployment
-1. **Second migration**: Validate the foreign key asynchronously using `prepare_async_foreign_key_validation`
-1. **Third migration**: Add the parent foreign key (for partitioned tables) after validation is complete
-
-While `add_concurrent_foreign_key` already performs 2-step validation (add without validation, then validate) internally, separating these steps across different migrations provides deployment flexibility by allowing validation to happen outside the deployment window, reducing deployment time and risk.
-
-This approach minimizes deployment blocking due to lock contention, as seen in production incidents like [this one](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/20468) where foreign key validation took longer than expected during critical deployment windows.
-
 ### Usage with non-transactional migrations
 
 Only when we disable transactional migrations using `disable_ddl_transaction!`, we can use
@@ -873,11 +861,6 @@ combining it with other operations that don't require `disable_ddl_transaction!`
 ## Adding indexes
 
 Before adding an index, consider if one is necessary. The [Adding Database indexes](database/adding_database_indexes.md) guide contains more details to help you decide if an index is necessary and provides best practices for adding indexes.
-
-## Unique indexes
-
-For more information about unique index requirements in a Cells architecture,
-see [Unique constraints in Cells](cells/_index.md#unique-constraints).
 
 ## Testing for existence of indexes
 
@@ -1064,9 +1047,7 @@ Table **has foreign keys**:
 - Remove the application code related to the table, such as models,
   controllers, and services.
 - In a post-deployment migration, remove the foreign keys using the
-  `with_lock_retries` helper method. If you are removing multiple foreign
-  keys, you must drop each key in a separate migration to avoid lock contention.
-- In another subsequent post-deployment
+  `with_lock_retries` helper method. In another subsequent post-deployment
   migration, use `drop_table`.
 
 This can all be in a single migration if you're sure the code is not used.
@@ -1294,7 +1275,7 @@ By default hash keys will be strings. Optionally you can add a custom data type 
 
 ```ruby
 class BuildMetadata
-  attribute :config_options, ::Gitlab::Database::Type::IndifferentJsonb.new # for indifferent access or ::Gitlab::Database::Type::SymbolizedJsonb.new if you need symbols only as keys.
+  attribute :config_options, ::Gitlab::Database::Type::IndifferentJsonb.new # for indifferent accesss or ::Gitlab::Database::Type::SymbolizedJsonb.new if you need symbols only as keys.
 end
 ```
 
@@ -1364,42 +1345,36 @@ class AddSecretToSomething < Gitlab::Database::Migration[2.1]
 end
 ```
 
-When storing encrypted attributes in a JSONB column, it's good to add a length validation that
-[follows the Active Record Encryption recommendations](https://guides.rubyonrails.org/active_record_encryption.html#important-about-storage-and-column-size).
-For most encrypted attributes, a 510 max length should be enough.
+When storing encrypted attributes in a JSONB column, you need to:
+
+1. Add JSON schema validation
+1. Add length validation following [Active Record Encryption recommendations](https://guides.rubyonrails.org/active_record_encryption.html#important-about-storage-and-column-size)
+1. Allow `nil` values if the attribute is optional
+
+### Model Configuration
 
 ```ruby
 class Something < ApplicationRecord
   encrypts :secret
-  validates :secret, length: { maximum: 510 }
-end
-```
-
-## Enhanced validation with type safety
-
-For additional data integrity, validate both the format and type of the plain value before encryption:
-
-```ruby
-class Something < ApplicationRecord
-  encrypts :secret
-
   validates :secret,
-            length: { maximum: 510 },
-            format: { with: /\A[a-zA-Z]+\z/, allow_nil: true }
-
-  validate :ensure_string_type
-
-  private
-
-  def ensure_string_type
-    unless secret.is_a?(String) || secret.nil?
-      errors.add(:secret, "must be a string")
-    end
-  end
+            json_schema: { filename: 'something_secret' },
+            allow_nil: true,
+            length: { maximum: 510 }
 end
 ```
 
-This approach validates the plain value (not the underlying JSONB value) using Rails' format validator and ensures type safety by asserting that the attribute is a `String` or `nil`.
+### JSON Schema
+
+Create a JSON schema file at `config/json_schemas/something_secret.json`:
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Secret Configuration",
+  "type": "string",
+  "description": "Encrypted secret value"
+}
+```
 
 ## Testing
 

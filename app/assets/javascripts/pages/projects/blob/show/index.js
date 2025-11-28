@@ -29,7 +29,6 @@ import initFileTreeBrowser from '~/repository/file_tree_browser';
 import LastCommit from '~/repository/components/last_commit.vue';
 import projectPathQuery from '~/repository/queries/project_path.query.graphql';
 import refsQuery from '~/repository/queries/ref.query.graphql';
-import { showAlertFromLocalStorage } from '~/lib/utils/local_storage_alert';
 
 import PerformancePlugin from '~/performance/vue_performance_plugin';
 
@@ -75,7 +74,6 @@ const initLastCommitApp = (router) => {
 
 initAmbiguousRefModal();
 initFindFileShortcut();
-showAlertFromLocalStorage();
 
 if (viewBlobEl) {
   const {
@@ -90,7 +88,6 @@ if (viewBlobEl) {
     escapedRef,
     canDownloadCode,
     fullName,
-    hasRevsFile,
     ...dataset
   } = viewBlobEl.dataset;
 
@@ -126,7 +123,6 @@ if (viewBlobEl) {
       userId,
       explainCodeAvailable: parseBoolean(explainCodeAvailable),
       canDownloadCode: parseBoolean(canDownloadCode),
-      hasRevsFile: parseBoolean(hasRevsFile),
       ...provideWebIdeLink(dataset),
     },
     render(createElement) {

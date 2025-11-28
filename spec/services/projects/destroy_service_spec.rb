@@ -199,20 +199,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
     end
   end
 
-  context 'when the parent group has been marked for deletion' do
-    let_it_be(:parent_group) do
-      create(:group_with_deletion_schedule)
-    end
-
-    let(:project) { create(:project, namespace: parent_group) }
-
-    before do
-      project.add_owner(user)
-    end
-
-    it_behaves_like 'deleting the project'
-  end
-
   context "deleting a project with merge requests" do
     let!(:merge_request) { create(:merge_request, source_project: project) }
 
@@ -220,53 +206,14 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       allow(project).to receive(:destroy!).and_return(true)
     end
 
-    it "deletes MergeRequestDiffFile records of the merge request" do
-      merge_request_diffs = merge_request.merge_request_diffs
-      expect(merge_request_diffs.size).to eq(1)
+    [MergeRequestDiffCommit, MergeRequestDiffFile].each do |model|
+      it "deletes #{model} records of the merge request" do
+        merge_request_diffs = merge_request.merge_request_diffs
+        expect(merge_request_diffs.size).to eq(1)
 
-      records_count = MergeRequestDiffFile.where(merge_request_diff_id: merge_request_diffs.first.id).count
+        records_count = model.where(merge_request_diff_id: merge_request_diffs.first.id).count
 
-      expect { destroy_project(project, user, {}) }.to change { MergeRequestDiffFile.count }.by(-records_count)
-    end
-
-    it "does not delete MergeRequestDiffCommit records directly (handled by loose foreign key worker)" do
-      merge_request_diffs = merge_request.merge_request_diffs
-      expect(merge_request_diffs.size).to eq(1)
-
-      expect { destroy_project(project, user, {}) }.not_to change { MergeRequestDiffCommit.count }
-    end
-
-    it 'deletes MergeRequest::CommitsMetadata records associated to project' do
-      another_project = create(:project, :repository)
-      create(:merge_request, source_project: another_project)
-
-      records_count = MergeRequest::CommitsMetadata.where(project_id: project.id).count
-
-      expect(records_count).not_to eq(0)
-
-      expect { destroy_project(project, user, {}) }
-        .to change { MergeRequest::CommitsMetadata.count }
-        .by(-records_count)
-
-      expect(MergeRequest::CommitsMetadata.count).not_to eq(0)
-    end
-
-    context 'when there are no MergeRequest::CommitsMetadata records associated to project' do
-      it 'does not delete MergeRequest::CommitsMetadata records' do
-        another_project = create(:project, :repository)
-
-        expect { destroy_project(another_project, user, {}) }
-          .not_to change { MergeRequest::CommitsMetadata.count }
-      end
-    end
-
-    context 'when merge_request_diff_commits_dedup is disabled' do
-      before do
-        stub_feature_flags(merge_request_diff_commits_dedup: false)
-      end
-
-      it 'does not delete MergeRequest::CommitsMetadata records' do
-        expect { destroy_project(project, user, {}) }.not_to change { MergeRequest::CommitsMetadata.count }
+        expect { destroy_project(project, user, {}) }.to change { model.count }.by(-records_count)
       end
     end
   end

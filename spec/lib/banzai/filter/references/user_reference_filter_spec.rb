@@ -9,12 +9,12 @@ RSpec.describe Banzai::Filter::References::UserReferenceFilter, feature_category
     user.to_reference
   end
 
-  let(:project) { create(:project, :public) }
-  let(:user) { create(:user) }
+  let(:project)   { create(:project, :public) }
+  let(:user)      { create(:user) }
+  subject { user }
+
   let(:subject_name) { "user" }
   let(:reference) { get_reference(user) }
-
-  subject { user }
 
   it_behaves_like 'user reference or project reference'
 
@@ -173,11 +173,12 @@ RSpec.describe Banzai::Filter::References::UserReferenceFilter, feature_category
   context 'in group context' do
     let(:group) { create(:group) }
     let(:group_member) { create(:user) }
-    let(:context) { { author: group_member, project: nil, group: group } }
 
     before do
       group.add_developer(group_member)
     end
+
+    let(:context) { { author: group_member, project: nil, group: group } }
 
     it 'supports a special @all mention' do
       stub_feature_flags(disable_all_mention: false)
@@ -224,7 +225,7 @@ RSpec.describe Banzai::Filter::References::UserReferenceFilter, feature_category
 
   describe '#org_user_detail' do
     let(:org_user_detail) { create(:organization_user_detail, organization: project.organization) }
-    let(:author) { create(:user, organization: project.organization) }
+    let(:author) { create(:user, in_organization: project.organization) }
 
     it 'supports mentioning users aliased within organization' do
       reference = org_user_detail.to_reference
@@ -241,8 +242,8 @@ RSpec.describe Banzai::Filter::References::UserReferenceFilter, feature_category
     end
 
     context 'with no context for filter' do
-      let!(:user) { create(:user) }
-      let!(:org_user_detail) { create(:organization_user_detail, user: user) }
+      let!(:user) { create(:user, :with_organization) }
+      let!(:org_user_detail) { create(:organization_user_detail, user: user, organization: user.organizations.first) }
 
       it 'supports mentioning user aliases from default organization' do
         expect(Organizations::Organization.count).to eq(1)
@@ -321,9 +322,5 @@ RSpec.describe Banzai::Filter::References::UserReferenceFilter, feature_category
   it_behaves_like 'limits the number of filtered items' do
     let(:text) { "#{reference} #{reference} #{reference}" }
     let(:ends_with) { "</a> #{reference}" }
-  end
-
-  it_behaves_like 'ReferenceFilter#references_in' do
-    let(:filter_instance) { described_class.new(nil, { project: nil }) }
   end
 end

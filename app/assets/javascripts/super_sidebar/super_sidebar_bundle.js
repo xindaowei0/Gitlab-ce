@@ -10,7 +10,6 @@ import {
   initSuperSidebarCollapsedState,
 } from './super_sidebar_collapsed_state_manager';
 import SuperSidebar from './components/super_sidebar.vue';
-import SuperTopbar from './components/super_topbar.vue';
 import SuperSidebarToggle from './components/super_sidebar_toggle.vue';
 
 export { initPageBreadcrumbs } from './super_sidebar_breadcrumbs';
@@ -28,6 +27,7 @@ const getTrialStatusWidgetData = (sidebarData) => {
       trialDiscoverPagePath,
       purchaseNowUrl,
       featureId,
+      dismissEndpoint,
     } = convertObjectPropsToCamelCase(sidebarData.trial_widget_data_attrs);
 
     return {
@@ -39,30 +39,12 @@ const getTrialStatusWidgetData = (sidebarData) => {
       trialDiscoverPagePath,
       purchaseNowUrl,
       featureId,
+      dismissEndpoint,
     };
   }
 
   return {
     showTrialWidget: false,
-  };
-};
-
-const getDuoAgentPlatformWidgetData = (sidebarData) => {
-  if (sidebarData.duoAgentWidgetProvide) {
-    const { actionPath, stateProgression, initialState, contextualAttributes } =
-      sidebarData.duoAgentWidgetProvide;
-
-    return {
-      showDuoAgentPlatformWidget: true,
-      actionPath,
-      stateProgression,
-      initialState,
-      contextualAttributes,
-    };
-  }
-
-  return {
-    showDuoAgentPlatformWidget: false,
   };
 };
 
@@ -87,8 +69,6 @@ export const getSuperSidebarData = () => {
   const isImpersonating = parseBoolean(sidebarData.is_impersonating);
   const isGroup = Boolean(sidebarData.current_context?.namespace === CONTEXT_NAMESPACE_GROUPS);
 
-  const { projectStudioEnabled, projectStudioAvailable } = document.body.dataset;
-
   return {
     el,
     rootPath,
@@ -111,8 +91,6 @@ export const getSuperSidebarData = () => {
     contextSwitcherLinks,
     isImpersonating,
     isGroup,
-    projectStudioEnabled: parseBoolean(projectStudioEnabled),
-    projectStudioAvailable: parseBoolean(projectStudioAvailable),
   };
 };
 
@@ -138,8 +116,6 @@ export const initSuperSidebar = async ({
   contextSwitcherLinks,
   isImpersonating,
   isGroup,
-  projectStudioEnabled,
-  projectStudioAvailable,
 }) => {
   if (!el) return false;
 
@@ -155,7 +131,6 @@ export const initSuperSidebar = async ({
       currentPath,
       isImpersonating,
       ...getTrialStatusWidgetData(sidebarData),
-      ...getDuoAgentPlatformWidgetData(sidebarData),
       commandPaletteCommands,
       commandPaletteLinks,
       contextSwitcherLinks,
@@ -179,8 +154,6 @@ export const initSuperSidebar = async ({
       ),
       isGroup,
       isSaas: parseBoolean(isSaas),
-      projectStudioEnabled,
-      projectStudioAvailable,
     },
     store: createStore({
       searchPath,
@@ -220,81 +193,6 @@ export const initSuperSidebarToggle = () => {
       // Copy classes from HAML-defined button to ensure same positioning,
       // including JS_TOGGLE_EXPAND_CLASS.
       return h(SuperSidebarToggle, { class: el.className });
-    },
-  });
-};
-
-/**
- * This init function duplicates the args of `initSuperSidebar` for now.
- * TODO: When we clean up the `paneled_view` feature flag, we should remove the unused args from
- * both functions.
- */
-export const initSuperTopbar = async ({
-  rootPath,
-  sidebarData,
-  searchPath,
-  issuesPath,
-  mrPath,
-  autocompletePath,
-  settingsPath,
-  searchContext,
-  projectsPath,
-  groupsPath,
-  projectFilesPath,
-  projectBlobPath,
-  commandPaletteCommands,
-  commandPaletteLinks,
-  contextSwitcherLinks,
-  isImpersonating,
-  isGroup,
-  isSaas,
-  projectStudioEnabled,
-  projectStudioAvailable,
-}) => {
-  const el = document.querySelector('.js-super-topbar');
-  if (!el) return false;
-
-  return new Vue({
-    el,
-    apolloProvider: await getApolloProvider(),
-    provide: {
-      rootPath,
-      isImpersonating,
-      commandPaletteCommands,
-      commandPaletteLinks,
-      contextSwitcherLinks,
-      autocompletePath,
-      settingsPath,
-      searchContext,
-      projectFilesPath,
-      projectBlobPath,
-      projectsPath,
-      groupsPath,
-      groupPath: groupsPath,
-      fullPath: sidebarData.work_items?.full_path,
-      canAdminLabel: parseBoolean(sidebarData.work_items?.can_admin_label),
-      workItemPlanningViewEnabled: parseBoolean(
-        sidebarData.work_items?.work_item_planning_view_enabled,
-      ),
-      isGroup,
-      isSaas: parseBoolean(isSaas),
-      projectStudioEnabled,
-      projectStudioAvailable,
-    },
-    store: createStore({
-      searchPath,
-      issuesPath,
-      mrPath,
-      autocompletePath,
-      searchContext,
-      search: '',
-    }),
-    render(h) {
-      return h(SuperTopbar, {
-        props: {
-          sidebarData,
-        },
-      });
     },
   });
 };

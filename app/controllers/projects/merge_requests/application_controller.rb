@@ -8,6 +8,7 @@ class Projects::MergeRequests::ApplicationController < Projects::ApplicationCont
   feature_category :code_review_workflow
 
   before_action do
+    push_force_frontend_feature_flag(:glql_integration, !!project&.glql_integration_feature_flag_enabled?)
     push_force_frontend_feature_flag(:glql_load_on_click, !!project&.glql_load_on_click_feature_flag_enabled?)
   end
 
@@ -89,15 +90,17 @@ class Projects::MergeRequests::ApplicationController < Projects::ApplicationCont
     @merge_request.close
   end
 
+  # rubocop: disable CodeReuse/ActiveRecord
   def commit
     commit_id = params[:commit_id].presence
     return unless commit_id
 
-    return unless @merge_request.commit_exists?(commit_id) ||
+    return unless @merge_request.all_commits.exists?(sha: commit_id) ||
       @merge_request.recent_context_commits.map(&:id).include?(commit_id)
 
     @commit ||= @project.commit(commit_id)
   end
+  # rubocop: enable CodeReuse/ActiveRecord
 
   def build_merge_request
     params[:merge_request] ||= ActionController::Parameters.new(source_project: @project)

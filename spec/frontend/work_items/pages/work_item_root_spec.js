@@ -50,10 +50,12 @@ describe('Work items root component', () => {
 
     expect(findWorkItemDetail().props()).toEqual({
       isModal: false,
+      newCommentTemplatePaths: [],
       workItemId: null,
       workItemIid: '1',
       workItemFullPath: 'full-path',
       isDrawer: false,
+      modalIsGroup: null,
       isBoard: false,
     });
   });

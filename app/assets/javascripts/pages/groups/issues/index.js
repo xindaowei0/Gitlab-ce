@@ -1,4 +1,3 @@
-import { WORKSPACE_GROUP } from '~/issues/constants';
-import { initWorkItemsRoot } from '~/work_items';
+import { mountIssuesListApp } from '~/issues/list';
 
-initWorkItemsRoot({ workspaceType: WORKSPACE_GROUP });
+mountIssuesListApp();

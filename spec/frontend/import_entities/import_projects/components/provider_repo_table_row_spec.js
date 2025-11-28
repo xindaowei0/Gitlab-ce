@@ -118,7 +118,7 @@ describe('ProviderRepoTableRow', () => {
           'Are you sure you want to import the project to a personal namespace?',
         );
         expect(modal.text()).toContain(
-          'When you import to a personal namespace, all contributions are assigned to the personal namespace owner and they cannot be reassigned. To map contributions to real users, import to a group instead.',
+          'Importing a project into a personal namespace results in all contributions being mapped to the same bot user and they cannot be reassigned. To map contributions to actual users, import the project to a group instead.',
         );
       });
 

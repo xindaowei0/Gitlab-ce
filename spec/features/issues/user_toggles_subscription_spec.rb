@@ -8,6 +8,10 @@ RSpec.describe "User toggles subscription", :js, feature_category: :team_plannin
   let(:user2) { create(:user) }
   let(:issue) { create(:issue, project: project, author: user) }
 
+  before do
+    stub_feature_flags(work_item_view_for_issues: true)
+  end
+
   context 'user is not logged in' do
     before do
       stub_feature_flags(notifications_todos_buttons: false)
@@ -60,7 +64,7 @@ RSpec.describe "User toggles subscription", :js, feature_category: :team_plannin
       visit(project_issue_path(project, issue))
     end
 
-    it 'toggles subscription', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/550723' do
+    it 'toggles subscription' do
       click_button('Notifications off')
       wait_for_requests
 

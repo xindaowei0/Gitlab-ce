@@ -6,12 +6,11 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
   include ExternalAuthorizationServiceHelpers
 
   let_it_be(:user) { create(:user) }
-  let_it_be(:namespace) { user.namespace }
   let(:project_name) { 'GitLab' }
   let(:opts) do
     {
       name: project_name,
-      namespace_id: namespace.id
+      namespace_id: user.namespace.id
     }
   end
 
@@ -19,28 +18,24 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
     subject(:project) { create_project(user, opts) }
 
     before_all do
-      create(:admin_label, title: 'bug', organization: namespace.organization)
-      create(:admin_label)
+      Label.create!(title: 'bug', template: true)
     end
 
-    it 'creates labels on project creation. Only those that belong to the project organization' do
-      expect(project.reload.labels).to contain_exactly(
-        have_attributes(
-          type: 'ProjectLabel',
-          project_id: project.id,
-          title: 'bug'
-        )
+    it 'creates labels on project creation' do
+      expect(project.labels).to include have_attributes(
+        type: eq('ProjectLabel'),
+        project_id: eq(project.id),
+        title: eq('bug')
       )
     end
 
     context 'using gitlab project import' do
       before do
-        stub_application_setting(import_sources: %w[gitlab_project])
         opts[:import_type] = 'gitlab_project'
       end
 
       it 'does not creates labels on project creation' do
-        expect(project.reload.labels).to be_empty
+        expect(project.labels.size).to eq(0)
       end
     end
   end
@@ -193,12 +188,6 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
       expect(Rails.cache).to receive(:delete).with(['users', user.id, 'personal_projects_count'])
 
       create_project(user, opts)
-    end
-
-    it 'creates a project_repository record' do
-      project = create_project(user, opts)
-
-      expect(project.project_repository).to be_persisted
     end
 
     it 'creates associated project settings' do
@@ -551,7 +540,7 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
     it 'stores import data and URL' do
       expect(imported_project.import_data).to be_persisted
       expect(imported_project.import_data.data).to eq(import_data[:data])
-      expect(imported_project.unsafe_import_url).to eq('http://import-url')
+      expect(imported_project.import_url).to eq('http://import-url')
     end
 
     it 'tracks for imported project' do
@@ -946,7 +935,7 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
     subject(:project) { create_project(user, opts) }
 
     context 'when an instance-level instance specific integration' do
-      let!(:instance_specific_integration) { create(:beyond_identity_integration, :instance) }
+      let!(:instance_specific_integration) { create(:beyond_identity_integration) }
 
       it 'creates integration inheriting from the instance level integration' do
         expect(project.integrations.count).to eq(1)
@@ -981,16 +970,16 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
     end
 
     context 'with an active instance-level integration' do
-      let!(:instance_integration) { create(:confluence_integration, :instance, confluence_url: 'https://instance.atlassian.net/wiki') }
+      let!(:instance_integration) { create(:prometheus_integration, :instance, api_url: 'https://prometheus.instance.com/') }
 
       it 'creates an integration from the instance-level integration' do
         expect(project.integrations.count).to eq(1)
-        expect(project.integrations.first.confluence_url).to eq(instance_integration.confluence_url)
+        expect(project.integrations.first.api_url).to eq(instance_integration.api_url)
         expect(project.integrations.first.inherit_from_id).to eq(instance_integration.id)
       end
 
       context 'with an active group-level integration' do
-        let!(:group_integration) { create(:confluence_integration, :group, group: group, confluence_url: 'https://group.atlassian.net/wiki') }
+        let!(:group_integration) { create(:prometheus_integration, :group, group: group, api_url: 'https://prometheus.group.com/') }
         let!(:group) do
           create(:group).tap do |group|
             group.add_owner(user)
@@ -1006,12 +995,12 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
 
         it 'creates an integration from the group-level integration' do
           expect(project.integrations.count).to eq(1)
-          expect(project.integrations.first.confluence_url).to eq(group_integration.confluence_url)
+          expect(project.integrations.first.api_url).to eq(group_integration.api_url)
           expect(project.integrations.first.inherit_from_id).to eq(group_integration.id)
         end
 
         context 'with an active subgroup' do
-          let!(:subgroup_integration) { create(:confluence_integration, :group, group: subgroup, confluence_url: 'https://subgroup.atlassian.net/wiki') }
+          let!(:subgroup_integration) { create(:prometheus_integration, :group, group: subgroup, api_url: 'https://prometheus.subgroup.com/') }
           let!(:subgroup) do
             create(:group, parent: group).tap do |subgroup|
               subgroup.add_owner(user)
@@ -1027,7 +1016,7 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
 
           it 'creates an integration from the subgroup-level integration' do
             expect(project.integrations.count).to eq(1)
-            expect(project.integrations.first.confluence_url).to eq(subgroup_integration.confluence_url)
+            expect(project.integrations.first.api_url).to eq(subgroup_integration.api_url)
             expect(project.integrations.first.inherit_from_id).to eq(subgroup_integration.id)
           end
         end
@@ -1374,43 +1363,17 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
     end
   end
 
-  context 'pages unique domain default setting' do
-    before do
-      stub_pages_setting(enabled: true)
-    end
+  it 'adds pages unique domain', feature_category: :pages do
+    stub_pages_setting(enabled: true)
 
-    context 'when pages_unique_domain_default_enabled is true' do
-      before do
-        stub_application_setting(pages_unique_domain_default_enabled: true)
-      end
+    expect(Gitlab::Pages)
+    .to receive(:add_unique_domain_to)
+    .and_call_original
 
-      it 'adds pages unique domain', feature_category: :pages do
-        expect(Gitlab::Pages)
-          .to receive(:add_unique_domain_to)
-          .and_call_original
+    project = create_project(user, opts)
 
-        project = create_project(user, opts)
-
-        expect(project.project_setting.pages_unique_domain_enabled).to eq(true)
-        expect(project.project_setting.pages_unique_domain).to be_present
-      end
-    end
-
-    context 'when pages_unique_domain_default_enabled is false' do
-      before do
-        stub_application_setting(pages_unique_domain_default_enabled: false)
-      end
-
-      it 'does not add pages unique domain', feature_category: :pages do
-        expect(Gitlab::Pages)
-          .not_to receive(:add_unique_domain_to)
-
-        project = create_project(user, opts)
-
-        expect(project.project_setting.pages_unique_domain_enabled).to eq(false)
-        expect(project.project_setting.pages_unique_domain).to be_nil
-      end
-    end
+    expect(project.project_setting.pages_unique_domain_enabled).to eq(true)
+    expect(project.project_setting.pages_unique_domain).to be_present
   end
 
   context 'setting protect_merge_request_pipelines settings' do

@@ -149,8 +149,8 @@ module Projects
       # hook failed and caused us to end up here. A destroyed model will be a frozen hash,
       # which cannot be altered.
       unless project.destroyed?
-        # Restrict project visibility if the parent namespace visibility was made more restrictive while the project was scheduled for deletion.
-        visibility_level = project.visibility_level_allowed_by_namespace? ? project.visibility_level : project.namespace.visibility_level
+        # Restrict project visibility if the parent group visibility was made more restrictive while the project was scheduled for deletion.
+        visibility_level = project.visibility_level_allowed_by_group? ? project.visibility_level : project.group.visibility_level
         project.update(delete_error: message, pending_delete: false, visibility_level: visibility_level)
       end
 
@@ -202,44 +202,32 @@ module Projects
       log_info("Attempting to destroy #{project.full_path} (#{project.id})")
     end
 
-    # Removing merge_request_diff_files records may cause timeouts, so they
-    #   can be deleted in batches.
+    # Projects will have at least one merge_request_diff_commit for every commit
+    #   contained in every MR, which deleting via `project.destroy!` and
+    #   cascading deletes may exceed statement timeouts, causing failures.
+    #   (see https://gitlab.com/gitlab-org/gitlab/-/issues/346166)
     #
-    # Note: MergeRequestDiffCommit records are now handled by the loose foreign key worker
-    #   after removing FK fk_rails_316aaceda3.
+    # Removing merge_request_diff_files records may also cause timeouts, so they
+    #   can be deleted in batches as well.
     #
     # rubocop: disable CodeReuse/ActiveRecord
     def destroy_mr_diff_relations!
       delete_batch_size = 1000
 
       project.merge_requests.each_batch(column: :iid, of: BATCH_SIZE) do |relation_ids|
-        loop do
-          inner_query = MergeRequestDiffFile
-            .select(:merge_request_diff_id, :relative_order)
-            .where(merge_request_diff_id: MergeRequestDiff.where(merge_request_id: relation_ids).select(:id))
-            .limit(delete_batch_size)
+        [MergeRequestDiffCommit, MergeRequestDiffFile].each do |model|
+          loop do
+            inner_query = model
+              .select(:merge_request_diff_id, :relative_order)
+              .where(merge_request_diff_id: MergeRequestDiff.where(merge_request_id: relation_ids).select(:id))
+              .limit(delete_batch_size)
 
-          deleted_rows = MergeRequestDiffFile
-            .where("(merge_request_diff_files.merge_request_diff_id, merge_request_diff_files.relative_order) IN (?)", inner_query)
-            .delete_all
+            deleted_rows = model
+              .where("(#{model.table_name}.merge_request_diff_id, #{model.table_name}.relative_order) IN (?)", inner_query) # rubocop:disable GitlabSecurity/SqlInjection
+              .delete_all
 
-          break if deleted_rows == 0
-        end
-      end
-
-      if Feature.enabled?(:merge_request_diff_commits_dedup, project)
-        loop do
-          inner_query = MergeRequest::CommitsMetadata
-            .select(:id)
-            .where(project_id: project.id)
-            .limit(delete_batch_size)
-
-          deleted_rows = MergeRequest::CommitsMetadata
-            .where(project_id: project.id)
-            .where(id: inner_query)
-            .delete_all
-
-          break if deleted_rows == 0
+            break if deleted_rows == 0
+          end
         end
       end
     end
@@ -282,8 +270,8 @@ module Projects
         ::Ci::DestroySecureFileService.new(project, current_user).execute(secure_file)
       end
 
-      destroy_orphaned_ci_job_artifacts!
       delete_commit_statuses
+      destroy_orphaned_ci_job_artifacts!
     end
 
     # This method will delete all orphaned CI Job artifacts for the project, which are job artifacts
@@ -344,6 +332,13 @@ module Projects
       )
     end
 
+    # The project can have multiple webhooks with hundreds of thousands of web_hook_logs.
+    # By default, they are removed with "DELETE CASCADE" option defined via foreign_key.
+    # But such queries can exceed the statement_timeout limit and fail to delete the project.
+    # (see https://gitlab.com/gitlab-org/gitlab/-/issues/26259)
+    #
+    # To prevent that we use WebHooks::DestroyService. It deletes logs in batches and
+    # produces smaller and faster queries to the database.
     def destroy_web_hooks!
       project.hooks.find_each do |web_hook|
         result = ::WebHooks::DestroyService.new(current_user).execute(web_hook)

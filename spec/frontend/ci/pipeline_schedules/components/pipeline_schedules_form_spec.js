@@ -1,5 +1,5 @@
 import { GlForm, GlLoadingIcon } from '@gitlab/ui';
-import Vue, { nextTick } from 'vue';
+import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -9,7 +9,7 @@ import { visitUrl } from '~/lib/utils/url_utility';
 import { createAlert } from '~/alert';
 import PipelineInputsForm from '~/ci/common/pipeline_inputs/pipeline_inputs_form.vue';
 import PipelineSchedulesForm from '~/ci/pipeline_schedules/components/pipeline_schedules_form.vue';
-import VariablesForm from '~/ci/common/variables_form.vue';
+import PipelineVariablesFormGroup from '~/ci/pipeline_schedules/components/pipeline_variables_form_group.vue';
 import RefSelector from '~/ref/components/ref_selector.vue';
 import { REF_TYPE_BRANCHES, REF_TYPE_TAGS } from '~/ref/constants';
 import TimezoneDropdown from '~/vue_shared/components/timezone_dropdown/timezone_dropdown.vue';
@@ -89,6 +89,7 @@ describe('Pipeline schedules form', () => {
     wrapper = shallowMountExtended(PipelineSchedulesForm, {
       propsData: {
         timezoneData: timezoneDataFixture,
+        refParam: 'master',
         editing,
         canSetPipelineVariables,
       },
@@ -108,7 +109,7 @@ describe('Pipeline schedules form', () => {
   const findCancelButton = () => wrapper.findByTestId('schedule-cancel-button');
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findPipelineInputsForm = () => wrapper.findComponent(PipelineInputsForm);
-  const findPipelineVariables = () => wrapper.findComponent(VariablesForm);
+  const findPipelineVariables = () => wrapper.findComponent(PipelineVariablesFormGroup);
 
   const emitInputEvents = (updateData) => {
     findPipelineInputsForm().vm.$emit('update-inputs', updateData);
@@ -190,10 +191,9 @@ describe('Pipeline schedules form', () => {
       createComponent();
 
       expect(findPipelineVariables().exists()).toBe(true);
-      expect(findPipelineVariables().props()).toMatchObject({
+      expect(findPipelineVariables().props()).toEqual({
         initialVariables: [],
         editing: false,
-        userCalloutsFeatureName: 'pipeline_new_inputs_adoption_banner',
       });
     });
 
@@ -250,8 +250,10 @@ describe('Pipeline schedules form', () => {
     it('displays empty variable list', () => {
       createComponent();
 
-      expect(findPipelineVariables().props('initialVariables')).toEqual([]);
-      expect(findPipelineVariables().props('editing')).toEqual(false);
+      expect(findPipelineVariables().props()).toEqual({
+        initialVariables: [],
+        editing: false,
+      });
     });
 
     it('tracks the modified inputs', async () => {
@@ -545,17 +547,6 @@ describe('Pipeline schedules form', () => {
 
       const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
       expect(trackEventSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  describe.each([false, true])('when `validity-change` event is emitted with %s', (state) => {
-    it(`sets Create pipeline schedule button disabled state to ${!state}`, async () => {
-      createComponent();
-
-      findPipelineVariables().vm.$emit('validity-change', state);
-      await nextTick();
-
-      expect(findSubmitButton().props('disabled')).toBe(!state);
     });
   });
 });

@@ -22,11 +22,6 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   props: {
-    modalTitle: {
-      type: String,
-      required: false,
-      default: null,
-    },
     buttonText: {
       type: String,
       required: true,
@@ -45,23 +40,18 @@ export default {
       required: false,
       default: 'delete',
     },
-    passwordRequired: {
-      type: Boolean,
-      required: true,
-    },
     path: {
       type: String,
+      required: true,
+    },
+    passwordRequired: {
+      type: Boolean,
       required: true,
     },
     variant: {
       type: String,
       required: false,
       default: 'danger',
-    },
-    size: {
-      type: String,
-      required: false,
-      default: 'medium',
     },
   },
   data() {
@@ -105,7 +95,7 @@ export default {
   <div class="gl-contents">
     <gl-modal
       v-model="modalVisible"
-      :title="modalTitle || buttonText"
+      :title="buttonText"
       size="sm"
       :modal-id="modalId"
       :action-primary="actionPrimary"
@@ -134,20 +124,12 @@ export default {
       v-gl-tooltip
       :title="buttonText"
       :aria-label="buttonText"
-      category="secondary"
+      :variant="variant"
       :icon="icon"
       data-testid="2fa-action-button"
       @click="showModal"
     />
-    <gl-button
-      v-else
-      :variant="variant"
-      category="secondary"
-      :size="size"
-      data-testid="2fa-action-button"
-      block
-      @click="showModal"
-    >
+    <gl-button v-else :variant="variant" data-testid="2fa-action-button" block @click="showModal">
       {{ buttonText }}
     </gl-button>
   </div>

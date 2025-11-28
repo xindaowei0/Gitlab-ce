@@ -2,7 +2,7 @@
 stage: AI-powered
 group: Duo Chat
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Documentation for the REST API for GitLab Duo Chat.
+description: Documentation for the REST API for Duo Chat.
 title: GitLab Duo Chat completions API
 ---
 
@@ -20,17 +20,11 @@ Prerequisites:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/133015) in GitLab 16.7 [with a flag](../administration/feature_flags/_index.md) named `access_rest_chat`. Disabled by default. This feature is internal-only.
-- `additional_context` parameter [added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162650) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `duo_additional_context`. Disabled by default. This feature is internal-only.
-- `additional_context` parameter [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181305) in GitLab 17.9.
-- `additional_context` parameter [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/514559) in GitLab 18.0. Feature flag `duo_additional_context` removed.
+- [Added additional_context parameter](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162650) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `duo_additional_context`. Disabled by default. This feature is internal-only.
+- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181305) in GitLab 17.9 [with a flag](../administration/feature_flags/_index.md) named `duo_additional_context`.
+  - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/514559) in GitLab 18.0. Feature flag `duo_additional_context` removed in GitLab 18.0.
 
 {{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag. For more information, see the history.
-
-{{< /alert >}}
 
 ```plaintext
 POST /chat/completions
@@ -49,10 +43,10 @@ Supported attributes:
 |--------------------------|-----------------|----------|-------------------------------------------------------------------------|
 | `content`                | string          | Yes      | Question sent to Chat.                                                  |
 | `resource_type`          | string          | No       | Type of resource that is sent with Chat question.                       |
-| `resource_id`            | string, integer | No       | ID of the resource. Can be a resource ID (integer) or a commit hash (string). |
+| `resource_id`            | string, integer | No       | ID of the resource. Can be a resource ID (integer) or a commit hash (string).                                                 |
 | `referer_url`            | string          | No       | Referer URL.                                                            |
 | `client_subscription_id` | string          | No       | Client Subscription ID.                                                 |
-| `with_clean_history`     | boolean         | No       | Indicates if history should be reset before and after the request. |
+| `with_clean_history`     | boolean         | No       | Indicates if we need to reset the history before and after the request. |
 | `project_id`             | integer         | No       | Project ID. Required if `resource_type` is a commit.                    |
 | `additional_context`     | array           | No       | An array of additional context items for this chat request. See [Context attributes](#context-attributes) for a list of parameters this attribute accepts. |
 

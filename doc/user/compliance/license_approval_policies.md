@@ -3,7 +3,6 @@ stage: Security Risk Management
 group: Security Policies
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: License approval policies
-description: Understand how to specify criteria using license approval policy for approval of a merge request before it can be merged. Applies to protected target branches only.
 ---
 
 {{< details >}}
@@ -22,7 +21,11 @@ description: Understand how to specify criteria using license approval policy fo
 
 Use license approval policies to specify criteria that determines when approval is required before a merge request can be merged.
 
-License approval policies apply only to [protected](../project/repository/branches/protected.md) target branches.
+{{< alert type="note" >}}
+
+License approval policies are applicable to [protected](../project/repository/branches/protected.md) target branches only.
+
+{{< /alert >}}
 
 The following video provides an overview of these policies.
 
@@ -39,8 +42,8 @@ License approval policies rely on the output of a dependency scanning job to ver
 
 To ensure enforcement of your policies, you should enable dependency scanning on your target development projects. You can achieve this a few different ways:
 
-- Create a [scan execution policy](../application_security/policies/scan_execution_policies.md) that enforces dependency scanning to run in all target development projects.
-- Work with your development teams to configure [dependency scanning](../application_security/dependency_scanning/_index.md) in each of their projects' `.gitlab-ci.yml` files or enable it using a [security configuration](../application_security/detect/security_configuration.md).
+- Create a [scan execution policy](../application_security/policies/scan_execution_policies.md) that enforces Dependency Scanning to run in all target development projects.
+- Work with your development teams to configure [dependency scanning](../application_security/dependency_scanning/_index.md) in each of their projects' `.gitlab-ci.yml` files or enable it by using the [Security Configuration panel](../application_security/detect/security_configuration.md).
 
 License approval policies require license information from [GitLab-supported packages](license_scanning_of_cyclonedx_files/_index.md#supported-languages-and-package-managers).
 
@@ -50,10 +53,10 @@ Create a license approval policy to enforce license compliance.
 
 To create a license approval policy:
 
-1. [Link a security policy project](../application_security/policies/enforcement/security_policy_projects.md#link-to-a-security-policy-project) to your development group, subgroup, or project (the Owner role is required).
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Policies**.
-1. Create a new [merge request approval policy](../application_security/policies/merge_request_approval_policies.md).
+1. [Link a security policy project](../application_security/policies/security_policy_projects.md#link-to-a-security-policy-project) to your development group, subgroup, or project (the Owner role is required).
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Secure > Policies**.
+1. Create a new [Merge request approval Policy](../application_security/policies/merge_request_approval_policies.md).
 1. In your policy rule, select **License scanning**.
 
 ## Criteria defining which licenses require approval
@@ -72,13 +75,13 @@ The following types of criteria can be used to determine whether or not approval
 
 ![License approval policy](img/license_approval_policy_v15_9.png)
 
-If a license is found that violates the license approval policy, it blocks the merge request and instructs the developer to remove it. The merge request cannot be merged until the `denied` license is removed unless an eligible approver for the license approval policy approves the merge request.
+If a license is found that violates the license approval policy, it blocks the merge request and instructs the developer to remove it. Note, the merge request is not able to be merged until the `denied` license is removed unless an eligible approver for the License Approval Policy approves the merge request.
 
 ![Merge request with denied licenses](img/denied_licenses_v15_3.png)
 
 ## Troubleshooting
 
-### The license compliance widget is stuck in a loading state
+### The License Compliance widget is stuck in a loading state
 
 A loading spinner is displayed in the following scenarios:
 
@@ -86,7 +89,7 @@ A loading spinner is displayed in the following scenarios:
 - If the pipeline is complete, but still parsing the results in the background.
 - If the license scanning job is complete, but the pipeline is still running.
 
-The license compliance widget polls every few seconds for updated results. When the pipeline is complete, the first poll after pipeline completion triggers the parsing of the results. This can take a few seconds depending on the size of the generated report.
+The License Compliance widget polls every few seconds for updated results. When the pipeline is complete, the first poll after pipeline completion triggers the parsing of the results. This can take a few seconds depending on the size of the generated report.
 
 The final state is when a successful pipeline run has been completed, parsed, and the licenses displayed in the widget.
 
@@ -101,7 +104,7 @@ any of the following situations:
 
 To address this issue:
 
-1. Review the **Licenses** tab in the pipeline page to identify which components have `unknown` licenses or review `out-of-policy` licenses generated by the GitLab security bot.
+1. Review the **Licenses** tab in the pipeline page to identify which components have `unknown` licenses or review `out-of-policy` licenses generated by the GitLab Security Bot.
 1. Manually investigate these components to determine their actual licenses.
 1. If the licenses cannot be determined or are not acceptable, consider removing or replacing the affected components.
 
@@ -110,5 +113,7 @@ If you need to temporarily allow merging with `unknown` licenses:
 1. Edit your license approval policy.
 1. Add `unknown` to the list of allowed licenses.
 1. After addressing the issue, remember to remove `unknown` from the allowed licenses list to maintain proper license compliance.
+
+We are planning enhancements to allow for excluding licenses only for specific packages in [epic 10203](https://gitlab.com/groups/gitlab-org/-/epics/10203).
 
 Always consult with your legal team when dealing with license compliance issues, especially when handling `unknown` licenses.

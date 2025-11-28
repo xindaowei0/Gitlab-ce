@@ -3,7 +3,7 @@ stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab.com settings
-description: Configuration for the GitLab.com instance.
+description: Instance configurations.
 ---
 
 {{< details >}}
@@ -111,8 +111,7 @@ For incoming connections to GitLab.com, you must allow CIDR blocks of Cloudflare
 
 ## Diff display limits
 
-The settings for the display of diff files cannot be changed on GitLab.com. These limits
-apply to both the GitLab UI and API endpoints.
+The settings for the display of diff files cannot be changed on GitLab.com.
 
 | Setting                 | Definition                                     | GitLab.com |
 |-------------------------|------------------------------------------------|------------|
@@ -168,13 +167,6 @@ operations, like `git clone`. When these limits are exceeded, a
 `fatal: remote error: GitLab is currently unable to handle this request due to load` message is
 returned to the client.
 
-A fetch or clone operation is concurrent when the operation starts before a previous operation finishes.
-
-| Operation               | GitLab.com limit         |
-|:------------------------|:-------------------------|
-| HTTP fetches and clones | 60 concurrent operations |
-| SSH fetches and clones  | 30 concurrent operations |
-
 For administrator documentation, see
 [limit RPC concurrency](../../administration/gitaly/concurrency_limiting.md#limit-rpc-concurrency).
 
@@ -187,8 +179,8 @@ Some settings for [GitLab Pages](../project/pages/_index.md) differ from the
 |--------------------------------------------------------|------------|
 | Domain name                                            | `gitlab.io` |
 | IP address                                             | `35.185.44.232` |
-| Support for custom domains                             | {{< yes >}} |
-| Support for TLS certificates                           | {{< yes >}} |
+| Support for custom domains                             | {{< icon name="check-circle" >}} Yes |
+| Support for TLS certificates                           | {{< icon name="check-circle" >}} Yes |
 | Maximum site size                                      | 1 GB       |
 | Number of custom domains for each GitLab Pages website | 150        |
 
@@ -269,20 +261,13 @@ GitLab.com load content from these hostnames:
 Documentation and GitLab company pages served over `docs.gitlab.com` and `about.gitlab.com`
 also load certain page content directly from common public CDN hostnames.
 
-### Container registry hostname list
-
-Add these additional hostnames to your allow-lists if you pull images from `registry.gitlab.com`:
-
-- `*.storage.googleapis.com`
-- `*.cdn.registry.gitlab-static.net`
-
 ## Imports
 
 GitLab.com uses settings to limit importing data into GitLab.
 
 ### Default import sources
 
-The [import sources](../project/import/_index.md) (migration tools) that are available to you by default depend on
+The [import sources](../project/import/_index.md#supported-import-sources) that are available to you by default depend on
 which GitLab you use:
 
 - GitLab.com: All available import sources are enabled by default.
@@ -291,10 +276,10 @@ which GitLab you use:
 
 ### Import placeholder user limits
 
-Imports into GitLab.com limit the number of [placeholder users](../import/mapping.md#placeholder-users)
+Imports into GitLab.com limit the number of [placeholder users](../project/import/_index.md#placeholder-users)
 for each top-level namespace. The limits differ depending on your plan and seat count.
 For more information, see the
-[table of placeholder user limits for GitLab.com](../import/mapping.md#placeholder-user-limits).
+[table of placeholder user limits for GitLab.com](../project/import/_index.md#placeholder-user-limits).
 
 ## IP range
 
@@ -315,6 +300,29 @@ repository mirroring come from these IP addresses. You should allow these connec
 To configure an IP-based firewall, you must allow both [AWS IP address ranges](https://docs.aws.amazon.com/vpc/latest/userguide/aws-ip-ranges.html) and [Google Cloud IP address ranges](https://cloud.google.com/compute/docs/faq#find_ip_range).
 
 See how to look up [IP address ranges or CIDR blocks for GCP](https://cloud.google.com/compute/docs/faq#find_ip_range).
+
+## Logs on GitLab.com
+
+[Fluentd](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#fluentd)
+parses our logs, then sends them to:
+
+- [Stackdriver Logging](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#stackdriver),
+  which stores logs long-term in Google Cold Storage (GCS).
+- [Cloud Pub/Sub](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#cloud-pubsub),
+  which forwards logs to an [Elastic cluster](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#elastic) using [`pubsubbeat`](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#pubsubbeat-vms).
+
+For more information, see our runbooks:
+
+- A [detailed list of what we're logging](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#what-are-we-logging)
+- Our [current log retention policies](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#retention)
+- A [diagram of our logging infrastructure](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#logging-infrastructure-overview)
+
+### Job logs
+
+By default, GitLab does not expire job logs. Job logs are retained indefinitely,
+and can't be configured on GitLab.com to expire. You can erase job logs
+[manually with the Jobs API](../../api/jobs.md#erase-a-job) or by
+[deleting a pipeline](../../ci/pipelines/_index.md#delete-a-pipeline)
 
 ## Maximum number of reviewers and assignees
 
@@ -380,14 +388,7 @@ GitLab.com sets these requirements for passwords on new accounts and password ch
 
 ## Group creation
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/506673) in GitLab 18.0
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/560840) the GitLab SAAS administrator exception in GitLab 18.5
-
-{{< /history >}}
-
-On GitLab.com, [top-level group creation](../../api/groups.md#create-a-group) is only allowed through the UI. Only administrators can use the API to create top-level groups.
+On GitLab.com, [top-level group creation](../../api/groups.md#create-a-group) is not available through the API. It must be performed through the UI.
 
 ## Project and group deletion
 
@@ -399,11 +400,10 @@ Settings related to the deletion of projects and groups.
 
 - Delayed group deletion enabled by default for GitLab Premium and GitLab Ultimate in GitLab 16.1.
 - [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
-- [Increased deletion period](https://gitlab.com/groups/gitlab-org/-/epics/17375) from seven days to 30 days in 18.0.2.
 
 {{< /history >}}
 
-Groups are permanently deleted after a 30-day delay.
+Groups are permanently deleted after a seven-day delay.
 
 See how to [view and restore groups marked for deletion](../group/_index.md#restore-a-group).
 
@@ -413,11 +413,10 @@ See how to [view and restore groups marked for deletion](../group/_index.md#rest
 
 - Delayed project deletion enabled by default for GitLab Premium and GitLab Ultimate in GitLab 16.1.
 - [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
-- [Increased deletion period](https://gitlab.com/groups/gitlab-org/-/epics/17375) from seven-days to 30 days in 18.0.2.
 
 {{< /history >}}
 
-Projects are permanently deleted after a 30-day delay.
+Projects are permanently deleted after a seven-day delay.
 
 See how to [view and restore projects marked for deletion](../project/working_with_projects.md#restore-a-project).
 
@@ -464,47 +463,43 @@ for the Projects, Groups, and Users APIs do not include informational headers.
 
 The following table describes the rate limits for GitLab.com:
 
-| Rate limit                                                       | Setting                         |
-|:-----------------------------------------------------------------|:--------------------------------|
-| Protected paths for an IP address                                | 10 requests each minute         |
-| Raw endpoint traffic for a project, commit, or file path         | 300 requests each minute        |
-| Unauthenticated traffic from an IP address                       | 500 requests each minute        |
-| Authenticated API traffic for a user                             | 2,000 requests each minute      |
-| Authenticated non-API HTTP traffic for a user                    | 1,000 requests each minute      |
-| All traffic from an IP address                                   | 2,000 requests each minute      |
-| Issue creation                                                   | 200 requests each minute        |
-| Note creation on issues and merge requests                       | 60 requests each minute         |
-| Advanced, project, or group search API for an IP address         | 10 requests each minute         |
+| Rate limit                                                       | Setting                       |
+|:-----------------------------------------------------------------|:------------------------------|
+| Protected paths for an IP address                                | 10 requests each minute        |
+| Raw endpoint traffic for a project, commit, or file path         | 300 requests each minute       |
+| Unauthenticated traffic from an IP address                       | 500 requests each minute       |
+| Authenticated API traffic for a user                             | 2,000 requests each minute     |
+| Authenticated non-API HTTP traffic for a user                    | 1,000 requests each minute     |
+| All traffic from an IP address                                   | 2,000 requests each minute     |
+| Issue creation                                                   | 200 requests each minute       |
+| Note creation on issues and merge requests                       | 60 requests each minute        |
+| Advanced, project, or group search API for an IP address         | 10 requests each minute        |
 | GitLab Pages requests for an IP address                          | 1,000 requests every 50 seconds |
 | GitLab Pages requests for a GitLab Pages domain                  | 5,000 requests every 10 seconds |
 | GitLab Pages TLS connections for an IP address                   | 1,000 requests every 50 seconds |
 | GitLab Pages TLS connections for a GitLab Pages domain           | 400 requests every 10 seconds   |
-| Pipeline creation requests for a project, user, or commit        | 25 requests each minute         |
+| Pipeline creation requests for a project, user, or commit        | 25 requests each minute        |
 | Alert integration endpoint requests for a project                | 3,600 requests every hour       |
 | GitLab Duo `aiAction`  requests                                  | 160 requests every 8 hours      |
-| [Pull mirroring](../project/repository/mirror/pull.md) intervals | 5 minutes                       |
+| [Pull mirroring](../project/repository/mirror/pull.md) intervals | 5 minutes                     |
 | API requests from a user to `/api/v4/users/:id`                  | 300 requests every 10 minutes   |
-| GitLab package cloud requests for an IP address ([introduced](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/24083) in GitLab 16.11) | 3,000 requests each minute      |
-| GitLab repository files | 500 requests each minute        |
-| User followers requests (`/api/v4/users/:id/followers`)            | 100 requests each minute        |
-| User following requests (`/api/v4/users/:id/following`)            | 100 requests each minute        |
-| User status requests (`/api/v4/users/:user_id/status`)             | 240 requests each minute        |
-| User SSH keys requests (`/api/v4/users/:user_id/keys`)             | 120 requests each minute        |
-| Single SSH key requests (`/api/v4/users/:id/keys/:key_id`)         | 120 requests each minute        |
-| User GPG keys requests (`/api/v4/users/:id/gpg_keys`)              | 120 requests each minute        |
-| Single GPG key requests (`/api/v4/users/:id/gpg_keys/:key_id`)     | 120 requests each minute        |
-| User projects requests (`/api/v4/users/:user_id/projects`)         | 300 requests each minute        |
-| User contributed projects requests (`/api/v4/users/:user_id/contributed_projects`) | 100 requests each minute        |
-| User starred projects requests (`/api/v4/users/:user_id/starred_projects`) | 100 requests each minute        |
+| GitLab package cloud requests for an IP address ([introduced](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/24083) in GitLab 16.11) | 3,000 requests each minute |
+| GitLab repository files | 500 requests each minute |
+| User followers requests (`/api/v4/users/:id/followers`)            | 100 requests each minute       |
+| User following requests (`/api/v4/users/:id/following`)            | 100 requests each minute       |
+| User status requests (`/api/v4/users/:user_id/status`)             | 240 requests each minute       |
+| User SSH keys requests (`/api/v4/users/:user_id/keys`)             | 120 requests each minute       |
+| Single SSH key requests (`/api/v4/users/:id/keys/:key_id`)         | 120 requests each minute       |
+| User GPG keys requests (`/api/v4/users/:id/gpg_keys`)              | 120 requests each minute       |
+| Single GPG key requests (`/api/v4/users/:id/gpg_keys/:key_id`)     | 120 requests each minute       |
+| User projects requests (`/api/v4/users/:user_id/projects`)         | 300 requests each minute       |
+| User contributed projects requests (`/api/v4/users/:user_id/contributed_projects`) | 100 requests each minute |
+| User starred projects requests (`/api/v4/users/:user_id/starred_projects`) | 100 requests each minute      |
 | Projects list requests (`/api/v4/projects`)                        | 2,000 requests every 10 minutes |
-| Group projects requests (`/api/v4/groups/:id/projects`)            | 600 requests each minute        |
-| Single project requests (`/api/v4/projects/:id`)                   | 400 requests each minute        |
-| Groups list requests (`/api/v4/groups`)                            | 200 requests each minute        |
-| Single group requests (`/api/v4/groups/:id`)                       | 400 requests each minute        |
-| Runner jobs requests using a runner token (`/api/v4/jobs/request`) | 2,000 requests each minute      |
-| Runner job trace patch requests using a job token (`/api/v4/jobs/trace`) | 2,000 requests each minute      |
-| Runner jobs requests using a job token (`/api/v4/jobs/*`)          | 200 requests each minute        |
-| List all project members in a project                              | 200 requests each minute        |
+| Group projects requests (`/api/v4/groups/:id/projects`)            | 600 requests each minute       |
+| Single project requests (`/api/v4/projects/:id`)                   | 400 requests each minute       |
+| Groups list requests (`/api/v4/groups`)                            | 200 requests each minute       |
+| Single group requests (`/api/v4/groups/:id`)                       | 400 requests each minute       |
 
 More details are available on the rate limits for
 [protected paths](#protected-paths-throttle) and
@@ -718,4 +713,4 @@ For GitLab Self-Managed instance limits, see:
 - [Webhook rate limit](../../administration/instance_limits.md#webhook-rate-limit).
 - [Number of webhooks](../../administration/instance_limits.md#number-of-webhooks).
 - [Webhook timeout](../../administration/instance_limits.md#webhook-timeout).
-- [Parallel Pages deployments](../../administration/instance_limits.md#number-of-parallel-pages-deployments).
+- [Parallel Pages deployments](../../administration/instance_limits.md#number-of-parallel-pages-deployments)..

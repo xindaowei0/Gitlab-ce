@@ -77,6 +77,7 @@ RSpec.describe Gitlab::BitbucketServerImport::ProjectCreator, feature_category: 
             project_key: project_key,
             repo_slug: repo_slug,
             timeout_strategy: timeout_strategy,
+            bitbucket_server_notes_separate_worker: true,
             user_contribution_mapping_enabled: true
           }
         },
@@ -89,8 +90,10 @@ RSpec.describe Gitlab::BitbucketServerImport::ProjectCreator, feature_category: 
       creator.execute
     end
 
-    context 'when all feature flags are disabled' do
+    context 'when feature flags are disabled' do
       before do
+        stub_feature_flags(bitbucket_server_notes_separate_worker: false)
+        stub_feature_flags(importer_user_mapping: false)
         stub_feature_flags(bitbucket_server_user_mapping: false)
       end
 
@@ -102,6 +105,7 @@ RSpec.describe Gitlab::BitbucketServerImport::ProjectCreator, feature_category: 
               project_key: project_key,
               repo_slug: repo_slug,
               timeout_strategy: timeout_strategy,
+              bitbucket_server_notes_separate_worker: false,
               user_contribution_mapping_enabled: false
             }
           }

@@ -42,14 +42,7 @@ RSpec.describe 'Adding a Note', feature_category: :team_planning do
 
     it_behaves_like 'a Note mutation when the given resource id is not for a Noteable'
 
-    context 'with quarantine', quarantine: {
-      issue: [
-        'https://gitlab.com/gitlab-org/gitlab/-/issues/556774',
-        'https://gitlab.com/gitlab-org/gitlab/-/issues/552090'
-      ]
-    } do
-      it_behaves_like 'a Note mutation when there are rate limit validation errors'
-    end
+    it_behaves_like 'a Note mutation when there are rate limit validation errors'
 
     it 'returns the note' do
       post_graphql_mutation(mutation, current_user: current_user)
@@ -191,19 +184,6 @@ RSpec.describe 'Adding a Note', feature_category: :team_planning do
         expect { post_graphql_mutation(mutation, current_user: current_user) }
           .to change { noteable.reload.merge_jid.present? }.from(false).to(true)
       end
-    end
-  end
-
-  describe '.authorization' do
-    it 'allows ai_workflows scope token' do
-      expect(Mutations::Notes::Create::Note.authorization.permitted_scopes).to include(:ai_workflows)
-    end
-  end
-
-  describe 'note field with :ai_workflows scope' do
-    it "includes :ai_workflows scope for the note field" do
-      field = Mutations::Notes::Create::Note.fields['note']
-      expect(field.instance_variable_get(:@scopes)).to include(:ai_workflows)
     end
   end
 end

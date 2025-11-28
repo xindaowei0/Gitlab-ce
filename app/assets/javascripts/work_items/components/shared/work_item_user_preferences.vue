@@ -9,12 +9,11 @@ import {
 import produce from 'immer';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
-import { InternalEvents } from '~/tracking';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import updateWorkItemsDisplaySettings from '~/work_items/graphql/update_user_preferences.mutation.graphql';
 import updateWorkItemListUserPreference from '~/work_items/graphql/update_work_item_list_user_preferences.mutation.graphql';
-import getUserWorkItemsPreferences from '~/work_items/graphql/get_user_preferences.query.graphql';
-import { WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS, METADATA_KEYS } from '~/work_items/constants';
+import getUserWorkItemsDisplaySettingsPreferences from '~/work_items/graphql/get_user_preferences.query.graphql';
+import { WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS } from '~/work_items/constants';
 
 export default {
   name: 'WorkItemUserPreferences',
@@ -28,8 +27,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [InternalEvents.mixin()],
-  inject: ['isSignedIn', 'isGroupIssuesList'],
+  inject: ['isGroup', 'isSignedIn'],
   i18n: {
     displayOptions: s__('WorkItems|Display options'),
     yourPreferences: s__('WorkItems|Your preferences'),
@@ -43,24 +41,6 @@ export default {
       default: () => ({}),
     },
     fullPath: {
-      type: String,
-      required: true,
-    },
-    isEpicsList: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    workItemTypeId: {
-      type: String,
-      required: true,
-    },
-    sortKey: {
       type: String,
       required: true,
     },
@@ -82,12 +62,9 @@ export default {
       return this.displaySettings.namespacePreferences?.hiddenMetadataKeys || [];
     },
     applicableMetadataPreferences() {
-      return WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS.filter((item) => {
-        if (item.key === METADATA_KEYS.STATUS) {
-          return !this.isEpicsList;
-        }
-        return !this.isGroup || item.isPresentInGroup || this.isGroupIssuesList;
-      });
+      return this.$options.constants.WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS.filter(
+        (item) => !this.isGroup || item.isPresentInGroup,
+      );
     },
   },
   methods: {
@@ -99,8 +76,7 @@ export default {
     },
 
     async toggleMetadataDisplaySettings(metadataKey) {
-      const wasHidden = this.hiddenMetadataKeys.includes(metadataKey);
-      const newHiddenKeys = wasHidden
+      const newHiddenKeys = this.hiddenMetadataKeys.includes(metadataKey)
         ? this.hiddenMetadataKeys.filter((key) => key !== metadataKey)
         : [...this.hiddenMetadataKeys, metadataKey];
 
@@ -115,19 +91,6 @@ export default {
             namespace: this.fullPath,
             displaySettings: input,
           },
-          optimisticResponse: {
-            workItemUserPreferenceUpdate: {
-              errors: [],
-              userPreferences: {
-                displaySettings: {
-                  hiddenMetadataKeys: newHiddenKeys,
-                },
-                sort: this.sortKey,
-                __typename: 'WorkItemTypesUserPreference',
-              },
-              __typename: 'WorkItemUserPreferenceUpdatePayload',
-            },
-          },
           update: (
             cache,
             {
@@ -138,25 +101,19 @@ export default {
           ) => {
             cache.updateQuery(
               {
-                query: getUserWorkItemsPreferences,
-                variables: { namespace: this.fullPath, workItemTypeId: this.workItemTypeId },
+                query: getUserWorkItemsDisplaySettingsPreferences,
+                variables: { namespace: this.fullPath },
               },
               (existingData) =>
                 produce(existingData, (draftData) => {
-                  draftData.currentUser.workItemPreferences = {
-                    ...(draftData.currentUser.workItemPreferences ?? {}),
-                    displaySettings: userPreferences.displaySettings,
-                  };
+                  if (draftData?.currentUser?.workItemPreferences) {
+                    draftData.currentUser.workItemPreferences.displaySettings =
+                      userPreferences.displaySettings;
+                  }
                 }),
             );
           },
         });
-
-        if (!wasHidden) {
-          this.trackEvent('work_item_metadata_field_hidden', {
-            property: metadataKey,
-          });
-        }
       } catch (error) {
         createAlert({
           message: __('Something went wrong while saving the preference.'),
@@ -167,11 +124,9 @@ export default {
     },
 
     async toggleSidePanelPreference() {
-      const isEnabled = this.shouldOpenItemsInSidePanel;
-
       const input = {
         workItemsDisplaySettings: {
-          shouldOpenItemsInSidePanel: !isEnabled,
+          shouldOpenItemsInSidePanel: !this.shouldOpenItemsInSidePanel,
         },
       };
 
@@ -191,8 +146,8 @@ export default {
           ) => {
             cache.updateQuery(
               {
-                query: getUserWorkItemsPreferences,
-                variables: { namespace: this.fullPath, workItemTypeId: this.workItemTypeId },
+                query: getUserWorkItemsDisplaySettingsPreferences,
+                variables: { namespace: this.fullPath },
               },
               (existingData) =>
                 produce(existingData, (draftData) => {
@@ -204,10 +159,6 @@ export default {
             );
           },
         });
-
-        if (isEnabled) {
-          this.trackEvent('work_item_drawer_disabled');
-        }
       } catch (error) {
         createAlert({
           message: __('Something went wrong while saving the preference.'),
@@ -218,6 +169,9 @@ export default {
         this.isLoading = false;
       }
     },
+  },
+  constants: {
+    WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS,
   },
 };
 </script>
@@ -232,7 +186,7 @@ export default {
     no-caret
     placement="bottom-end"
     :auto-close="false"
-    class="gl-mt-[10px] @sm/panel:gl-mt-0"
+    class="gl-mt-[10px] sm:gl-mt-0"
     @shown="showDropdown"
     @hidden="hideDropdown"
   >
@@ -257,7 +211,7 @@ export default {
         </template>
       </gl-disclosure-dropdown-item>
     </div>
-    <div class="!gl-border-t gl-mt-2 !gl-border-t-gray-300 gl-pt-3">
+    <div class="border-top gl-mt-2 gl-pt-3">
       <div>
         <span class="gl-pl-4 gl-text-sm gl-font-bold">{{ $options.i18n.yourPreferences }}</span>
         <help-popover icon="information-o">

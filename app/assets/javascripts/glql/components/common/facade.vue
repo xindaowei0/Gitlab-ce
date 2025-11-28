@@ -1,6 +1,14 @@
 <script>
-import { GlAlert, GlButton, GlModal, GlIntersectionObserver, GlSkeletonLoader } from '@gitlab/ui';
-import { uniqueId } from 'lodash';
+import {
+  GlAlert,
+  GlButton,
+  GlModal,
+  GlIntersectionObserver,
+  GlIcon,
+  GlLink,
+  GlSprintf,
+  GlExperimentBadge,
+} from '@gitlab/ui';
 import { __, sprintf } from '~/locale';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { renderMarkdown } from '~/notes/utils';
@@ -8,8 +16,10 @@ import SafeHtml from '~/vue_shared/directives/safe_html';
 import { InternalEvents } from '~/tracking';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { copyGLQLNodeAsGFM } from '../../utils/copy_as_gfm';
+import { executeAndPresentQuery, presentPreview, loadMore } from '../../core';
 import Counter from '../../utils/counter';
-import GlqlResolver from './resolver.vue';
+import { eventHubByKey } from '../../utils/event_hub_factory';
+import GlqlFooter from './footer.vue';
 import GlqlActions from './actions.vue';
 import GlqlFootnote from './footnote.vue';
 
@@ -21,10 +31,13 @@ export default {
     GlAlert,
     GlButton,
     GlModal,
+    GlIcon,
+    GlLink,
+    GlSprintf,
+    GlExperimentBadge,
     GlIntersectionObserver,
-    GlSkeletonLoader,
     CrudComponent,
-    GlqlResolver,
+    GlqlFooter,
     GlqlFootnote,
     GlqlActions,
   },
@@ -32,28 +45,28 @@ export default {
     SafeHtml,
   },
   mixins: [InternalEvents.mixin(), glFeatureFlagsMixin()],
+  inject: ['queryKey'],
   props: {
-    queryKey: {
-      required: true,
-      type: String,
-    },
-    queryYaml: {
+    query: {
       required: true,
       type: String,
     },
   },
   data() {
     return {
-      crudComponentId: `glql-${this.queryKey}`,
+      eventHub: eventHubByKey(this.queryKey),
 
       queryModalSettings: {
-        id: uniqueId('glql-modal-'),
+        id: `glql-${this.queryKey}`,
         show: false,
         title: '',
         primaryAction: { text: __('Copy source') },
         cancelAction: { text: __('Close') },
       },
 
+      loadOnClick: true,
+      previewPresenter: null,
+      finalPresenter: null,
       error: {
         variant: 'warning',
         title: null,
@@ -61,142 +74,188 @@ export default {
         action: null,
       },
 
-      loading: false,
-      itemsCount: null,
-      retryCount: 0,
-      showResolver: false,
-
-      query: undefined,
-      config: undefined,
-      data: undefined,
-
       preClasses: 'code highlight code-syntax-highlight-theme',
 
       isCollapsed: false,
     };
   },
   computed: {
-    title() {
-      if (this.config?.title) return this.config.title;
-      if (this.loading) return '';
-
-      return this.config?.display === 'table'
-        ? __('Embedded table view')
-        : __('Embedded list view');
+    data() {
+      return this.finalPresenter?.data || {};
     },
-    description() {
-      return this.config?.description;
+    config() {
+      return this.finalPresenter?.config || this.previewPresenter?.config || {};
+    },
+    isPreview() {
+      return !this.finalPresenter;
+    },
+    title() {
+      return (
+        this.config.title || (this.config.display === 'table' ? __('GLQL table') : __('GLQL list'))
+      );
     },
     showEmptyState() {
-      return this.data?.nodes?.length === 0;
+      return this.data.nodes?.length === 0 && !this.isPreview;
     },
     showCopyContentsAction() {
-      return Boolean(this.data?.count) && !this.isCollapsed;
+      return Boolean(this.data.count) && !this.isCollapsed && !this.isPreview;
     },
     hasError() {
       return this.error.title || this.error.message;
     },
     wrappedQuery() {
       // eslint-disable-next-line @gitlab/require-i18n-strings
-      return `\`\`\`glql\n${this.queryYaml}\n\`\`\``;
-    },
-    loadOnClick() {
-      return this.glFeatures.glqlLoadOnClick;
-    },
-    showLoadBtn() {
-      return this.loadOnClick && !this.showResolver;
+      return `\`\`\`glql\n${this.query}\n\`\`\``;
     },
   },
-  watch: {
-    config() {
-      this.isCollapsed = this.config?.collapsed || false;
-    },
+  async mounted() {
+    this.loadOnClick = this.glFeatures.glqlLoadOnClick;
+
+    this.eventHub.$on('viewSource', this.viewSource.bind(this));
+    this.eventHub.$on('copySource', this.copySource.bind(this));
+    this.eventHub.$on('copyAsGFM', this.copyAsGFM.bind(this));
+    this.eventHub.$on('reload', this.reload.bind(this));
+    this.eventHub.$on('loadMore', this.loadMore.bind(this));
   },
+
   methods: {
     viewSource({ title }) {
       Object.assign(this.queryModalSettings, { title, show: true });
     },
 
     copySource() {
-      // eslint-disable-next-line no-restricted-properties
       navigator.clipboard.writeText(this.wrappedQuery);
     },
 
     reload() {
-      this.data = undefined;
-      this.showResolver = true;
-      this.retryCount += 1;
-      this.error = {};
+      this.reloadGlqlBlock();
     },
 
     async copyAsGFM() {
-      await copyGLQLNodeAsGFM(this.$refs.resolver.$el);
+      await copyGLQLNodeAsGFM(this.$refs.presenter.$el);
     },
 
-    onAppear() {
-      this.showResolver = this.showResolver || this.checkGlqlBlocksCount();
+    async loadMore() {
+      try {
+        const data = await loadMore(this.query, this.data.pageInfo.endCursor);
+        this.finalPresenter.data.pageInfo = data.pageInfo;
+        this.finalPresenter.data.nodes.push(...data.nodes);
+
+        this.eventHub.$emit('loadMoreComplete', this.finalPresenter.data);
+      } catch (error) {
+        this.handleQueryError(__('Unable to load the next page.'));
+        this.eventHub.$emit('loadMoreError');
+      }
+    },
+
+    loadGlqlBlock() {
+      if (this.finalPresenter || this.previewPresenter) return;
+
+      if (this.glFeatures.glqlLoadOnClick || this.checkGlqlBlocksCount()) {
+        this.loadPreviewPresenter();
+        this.loadFinalPresenter();
+      }
+    },
+
+    reloadGlqlBlock() {
+      this.finalPresenter = null;
+      this.previewPresenter = null;
+
+      this.dismissAlert();
+      this.loadPreviewPresenter();
+      this.loadFinalPresenter();
+    },
+
+    async loadFinalPresenter() {
+      try {
+        this.finalPresenter = await executeAndPresentQuery(this.query, this.queryKey);
+        this.trackRender();
+      } catch (error) {
+        switch (error.networkError?.statusCode) {
+          case 503:
+            this.handleTimeoutError();
+            break;
+          case 403:
+            this.handleForbiddenError();
+            break;
+          default:
+            this.handleQueryError(error.message);
+        }
+      }
+    },
+
+    async loadPreviewPresenter() {
+      this.dismissAlert();
+
+      try {
+        this.previewPresenter = await presentPreview(this.query, this.queryKey);
+      } catch (error) {
+        this.handleQueryError(error.message);
+      }
     },
 
     checkGlqlBlocksCount() {
-      // When forcing load on click, don't bother checking the number of GLQL blocks loaded.
-      if (this.loadOnClick) return false;
-
       try {
         this.$options.numGlqlBlocks.increment();
         return true;
       } catch (e) {
-        this.error = {
-          variant: 'warning',
-          title: sprintf(
-            __(
-              'Only %{n} embedded views can be automatically displayed on a page. Click the button below to manually display this view.',
-            ),
-            { n: MAX_GLQL_BLOCKS },
-          ),
-          action: __('Display view'),
-        };
+        this.handleLimitError();
         return false;
       }
     },
-    renderMarkdown,
-    onResolverChange({ loading, query, config, data, aggregate, groupBy, error }) {
-      this.loading = loading;
-      this.query = query;
-      this.config = config;
-      this.data = data;
-      this.itemsCount = aggregate?.length && groupBy?.length ? null : data?.count;
 
-      if (error) {
-        this.handleError(error);
-      }
+    handleQueryError(message) {
+      this.error = { ...this.$options.i18n.glqlDisplayError, message };
     },
-    handleError(error) {
-      switch (error.networkError?.statusCode) {
-        case 503:
-          this.error = {
-            variant: 'warning',
-            title: __('Embedded view timed out. Add more filters to reduce the number of results.'),
-            action: __('Retry'),
-          };
-          break;
-        case 403:
-          this.error = {
-            variant: 'danger',
-            title: __('You do not have permission to view this embedded view.'),
-          };
-          break;
-        default:
-          this.error = {
-            variant: 'warning',
-            title: __('An error occurred when trying to display this embedded view:'),
-            message: error.message,
-          };
+    handleLimitError() {
+      this.error = this.$options.i18n.glqlLimitError;
+    },
+    handleTimeoutError() {
+      this.error = this.$options.i18n.glqlTimeoutError;
+    },
+    handleForbiddenError() {
+      this.error = this.$options.i18n.glqlForbiddenError;
+    },
+    dismissAlert() {
+      this.error = { variant: 'warning' };
+    },
+    renderMarkdown,
+    async trackRender() {
+      try {
+        this.trackEvent('render_glql_block', { label: this.queryKey });
+      } catch (e) {
+        // ignore any tracking errors
       }
     },
   },
   safeHtmlConfig: { ALLOWED_TAGS: ['code'] },
   i18n: {
-    loadGlqlView: __('Load embedded view'),
+    glqlDisplayError: {
+      variant: 'warning',
+      title: __('An error occurred when trying to display this GLQL view:'),
+    },
+    glqlLimitError: {
+      variant: 'warning',
+      title: sprintf(
+        __(
+          'Only %{n} GLQL views can be automatically displayed on a page. Click the button below to manually display this block.',
+        ),
+        { n: MAX_GLQL_BLOCKS },
+      ),
+      action: __('Display block'),
+    },
+    glqlTimeoutError: {
+      variant: 'warning',
+      title: sprintf(__('GLQL view timed out. Add more filters to reduce the number of results.'), {
+        n: MAX_GLQL_BLOCKS,
+      }),
+      action: __('Retry'),
+    },
+    glqlForbiddenError: {
+      variant: 'danger',
+      title: __('GLQL view timed out. Try again later.'),
+    },
+    loadGlqlView: __('Load GLQL view'),
   },
   numGlqlBlocks: new Counter(MAX_GLQL_BLOCKS),
 };
@@ -207,9 +266,9 @@ export default {
       <gl-alert
         :variant="error.variant"
         class="!gl-my-3"
-        :dismissible="false"
         :primary-button-text="error.action"
-        @primaryAction="reload"
+        @dismiss="dismissAlert"
+        @primaryAction="reloadGlqlBlock"
       >
         {{ error.title }}
         <ul v-if="error.message" class="!gl-mb-0">
@@ -218,64 +277,53 @@ export default {
       </gl-alert>
     </template>
 
-    <div v-if="hasError || showLoadBtn" class="markdown-code-block gl-relative">
+    <div v-if="loadOnClick" class="markdown-code-block gl-relative">
       <pre :class="preClasses"><gl-button
-        v-if="showLoadBtn"
         class="gl-font-regular gl-absolute gl-z-1 gl-top-2/4 gl-left-2/4"
         style="transform: translate(-50%, -50%)"
         :aria-label="$options.i18n.loadGlqlView"
-        @click="showResolver = true"
-      >{{ $options.i18n.loadGlqlView }}</gl-button><code :class="{ 'gl-opacity-2': showLoadBtn }">{{ queryYaml }}</code></pre>
+        @click="loadOnClick = false"
+      >{{ $options.i18n.loadGlqlView }}</gl-button><code class="gl-opacity-2">{{ query }}</code></pre>
     </div>
-    <gl-intersection-observer v-else @appear.once="onAppear">
-      <crud-component
-        :anchor-id="crudComponentId"
-        :title="title"
-        :description="description"
-        :count="itemsCount"
-        is-collapsible
-        :collapsed="isCollapsed"
-        keep-alive-collapsed-content
-        :show-zero-count="!loading"
-        persist-collapsed-state
-        class="!gl-mt-5"
-        :body-class="{
-          '!gl-m-0 !gl-p-0': loading || (data && data.count),
-          '!gl-overflow-hidden': true,
-        }"
-        @collapsed="isCollapsed = true"
-        @expanded="isCollapsed = false"
-      >
-        <template v-if="!title" #title>
-          <div data-testid="title-skeleton-loader">
-            <gl-skeleton-loader :lines="1" />
+    <gl-intersection-observer v-else @appear="loadGlqlBlock">
+      <template v-if="finalPresenter || previewPresenter">
+        <crud-component
+          :anchor-id="queryKey"
+          :title="title"
+          :description="config.description"
+          :count="data.count"
+          is-collapsible
+          persist-collapsed-state
+          class="!gl-mt-5"
+          :body-class="{ '!gl-m-0 !gl-p-0': data.count || isPreview }"
+          @collapsed="isCollapsed = true"
+          @expanded="isCollapsed = false"
+        >
+          <template #actions>
+            <glql-actions :show-copy-contents="showCopyContentsAction" :modal-title="title" />
+          </template>
+
+          <component :is="finalPresenter.component" v-if="finalPresenter" ref="presenter" />
+          <component :is="previewPresenter.component" v-else-if="previewPresenter && !hasError" />
+          <div
+            v-if="data.count && data.nodes.length < data.count"
+            class="gl-border-t gl-border-section gl-p-3"
+          >
+            <glql-footer :count="data.nodes.length" :total-count="data.count" />
           </div>
-        </template>
 
-        <template #actions>
-          <glql-actions
-            :show-copy-contents="showCopyContentsAction"
-            :modal-title="title"
-            @viewSource="viewSource"
-            @copySource="copySource"
-            @copyAsGFM="copyAsGFM"
-            @reload="reload"
-          />
-        </template>
+          <template v-if="showEmptyState" #empty>
+            {{ __('No data found for this query.') }}
+          </template>
 
-        <glql-resolver
-          v-if="showResolver"
-          ref="resolver"
-          :key="retryCount"
-          :glql-query="queryYaml"
-          @change="onResolverChange"
-        />
-
-        <template v-if="showEmptyState" #empty>
-          {{ __('No data found for this query.') }}
-        </template>
-      </crud-component>
-      <glql-footnote v-if="!isCollapsed" />
+          <template #footer>
+            <glql-footnote />
+          </template>
+        </crud-component>
+      </template>
+      <div v-else-if="hasError" class="markdown-code-block gl-relative">
+        <pre :class="preClasses"><code>{{ query }}</code></pre>
+      </div>
     </gl-intersection-observer>
     <gl-modal
       v-model="queryModalSettings.show"

@@ -12,26 +12,38 @@
     BROWSERSLIST_IGNORE_OLD_DATA: "true"
     GRAPHQL_SCHEMA_APOLLO_FILE: "tmp/tests/graphql/gitlab_schema_apollo.graphql"
 
+update-static-analysis-cache:
+  extends:
+    - .static-analysis-base
+    - .rubocop-job-cache-push
+    - .shared:rules:update-cache
+  stage: prepare
+  script:
+    # Silence cop offenses for rules with "grace period".
+    # This will notify Slack if offenses were silenced.
+    # For the moment we only cache `tmp/rubocop_cache` so we don't need to run all the tasks.
+    - fail_on_warnings bundle exec rake rubocop:check:graceful
+
 static-analysis:
   extends:
     - .static-analysis-base
     - .static-analysis-cache
     - .static-analysis:rules:static-analysis
-    - .use-pg16
   needs:
     - job: cache:ruby-gems
       optional: true
     - job: cache:node-modules
       optional: true
-    - job: db:setup pg16
-      optional: true
   parallel: 2
-  variables:
-    SETUP_DB: "true"
   script:
-    - yarn_install_script
-    - scripts/install_frontend_islands
-    - fail_on_warnings scripts/static-analysis
+    - |
+      function static_analysis() {
+        yarn_install_script
+        fail_on_warnings scripts/static-analysis
+      }
+
+      run_with_custom_exit_code static_analysis
+
 
 static-verification-with-database:
   extends:
@@ -65,57 +77,37 @@ generate-apollo-graphql-schema:
 .eslint-base:
   extends:
     - .static-analysis-base
-  needs:
-    - job: generate-apollo-graphql-schema
-      optional: true
-    - job: compile-fe-islands
-      optional: true
+    - .yarn-cache
+  needs: ['generate-apollo-graphql-schema']
   variables:
     USE_BUNDLE_INSTALL: "false"
     ESLINT_CODE_QUALITY_REPORT: "gl-code-quality-report.json"
-  before_script:
-    - !reference [.default-before_script, before_script]
-    - yarn_install_script
-  cache:
-    - !reference [.yarn-cache, cache]
 
 eslint-changed-files:
   extends:
     - .eslint-base
     - .frontend:rules:eslint-changed-files
   script:
-    - ./tooling/ci/changed_files.rb eslint
+    - |
+      function eslint_script() {
+        yarn_install_script
+        ./tooling/ci/changed_files.rb eslint
+      }
+
+      run_with_custom_exit_code eslint_script
 
 eslint:
   extends:
     - .eslint-base
     - .frontend:rules:eslint-default
   script:
-    - yarn run lint:eslint:all --format gitlab
-  artifacts:
-    reports:
-      codequality: gl-code-quality-report.json
+    - |
+      function eslint_script() {
+        yarn_install_script
+        yarn run lint:eslint:all --format gitlab
+      }
 
-.eslint:fe-islands:
-  extends:
-    - .eslint-base
-    - .frontend:rules:fe-islands:test
-    - .fe-islands-parallel
-  needs:
-    - cache:fe-islands-hash
-    - job: validate-fe-islands-ci
-      optional: true
-    - job: compile-fe-islands
-      optional: true
-  cache:
-    - !reference [.yarn-cache, cache]
-    - !reference [.fe-islands-yarn-cache, cache]
-  before_script:
-    - !reference [.default-before_script, before_script]
-    - yarn_install_script
-  script:
-    - cd ee/frontend_islands/apps/${FE_APP_DIR}
-    - yarn run lint --format gitlab
+      run_with_custom_exit_code eslint_script
   artifacts:
     reports:
       codequality: gl-code-quality-report.json
@@ -128,8 +120,13 @@ eslint-docs:
   variables:
     USE_BUNDLE_INSTALL: "false"
   script:
-    - yarn_install_script
-    - scripts/frontend/lint_docs_links.mjs
+    - |
+      function eslint_docs_script() {
+        yarn_install_script
+        scripts/frontend/lint_docs_links.mjs
+      }
+
+      run_with_custom_exit_code eslint_docs_script
 
 haml-lint:
   extends:
@@ -150,7 +147,7 @@ haml-lint:
 rubocop:
   extends:
     - .static-analysis-base
-    - .rubocop-job-cache-push
+    - .rubocop-job-cache
     - .static-analysis:rules:rubocop
   needs:
     - job: detect-tests
@@ -161,14 +158,13 @@ rubocop:
     - |
       # For non-merge request, or when RUN_ALL_RUBOCOP is 'true', run all RuboCop rules
       if [ -z "${CI_MERGE_REQUEST_IID:-$FIND_CHANGES_MERGE_REQUEST_IID}" ] || [ "${RUN_ALL_RUBOCOP}" == "true" ]; then
-        if [ "${CI_PIPELINE_SOURCE}" != "schedule" ]; then
-          # Silence cop offenses for rules with "grace period".
-          # To avoid frequent notification, unset slack webhook url for everything but scheduled pipelines
-          unset CI_SLACK_WEBHOOK_URL
-        fi
+        # Silence cop offenses for rules with "grace period".
+        # We won't notify Slack if offenses were silenced to avoid frequent messages.
+        # Job `update-static-analysis-cache` takes care of Slack notifications every 2 hours.
+        unset CI_SLACK_WEBHOOK_URL
         fail_on_warnings bundle exec rake rubocop:check:graceful
       else
-        select_existing_files < "${GLCI_PREDICTIVE_CHANGED_FILES_PATH}" > "${RUBOCOP_TARGET_FILES}"
+        select_existing_files < "${RSPEC_CHANGED_FILES_PATH}" > "${RUBOCOP_TARGET_FILES}"
         # Skip running RuboCop if there's no target files
         if [ -s "${RUBOCOP_TARGET_FILES}" ]; then
           fail_on_warnings bundle exec rubocop --parallel --force-exclusion $(cat ${RUBOCOP_TARGET_FILES})
@@ -229,12 +225,11 @@ rails-next-dependency-check:
 feature-flags-usage:
   extends:
     - .static-analysis-base
-    # rubocop cache for this job is disabled since it creates files under tmp/feature_flags/*.used,
-    # the cache would prevent these files from being created
-    - .ruby-cache
-    # this jobs is a non optional needs for rspec:feature-flags job so it should use same rule to ensure it is present
-    - .rails:rules:rspec-feature-flags
+    - .rubocop-job-cache
+    - .static-analysis:rules:rubocop
   script:
+    # We need to disable the cache for this cop since it creates files under tmp/feature_flags/*.used,
+    # the cache would prevent these files from being created.
     - fail_on_warnings bundle exec rubocop --only Gitlab/MarkUsedFeatureFlags --cache false
   artifacts:
     expire_in: 31d
@@ -256,10 +251,6 @@ semgrep-appsec-custom-rules:
   stage: lint
   extends:
     - .semgrep-appsec-custom-rules:rules
-  rules:
-    - if: $CI_MERGE_REQUEST_DRAFT == "true"
-      when: never
-    - !reference [.semgrep-appsec-custom-rules:rules, rules]
   image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}returntocorp/semgrep:1.99.0
   needs: []
   script:
@@ -308,21 +299,6 @@ custom-roles-verify:
   script:
     - bundle exec rake gitlab:custom_roles:check_docs
 
-permissions-verify:
-  variables:
-    SETUP_DB: "false"
-  extends:
-    - .default-retry
-    - .ruby-cache
-    - .default-before_script
-    - .permissions:rules:permissions-verify
-  stage: lint
-  needs:
-    - job: cache:ruby-gems
-      optional: true
-  script:
-    - bundle exec rake gitlab:permissions:validate
-
 ci-job-token-policies-verify:
   variables:
     SETUP_DB: "false"
@@ -356,10 +332,6 @@ ping-appsec-for-sast-findings:
   image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}alpine:latest
   extends:
     - .ping-appsec-for-sast-findings:rules
-  rules:
-    - if: $CI_MERGE_REQUEST_DRAFT == "true"
-      when: never
-    - !reference [.ping-appsec-for-sast-findings:rules, rules]
   variables:
     # Project Access Token bot ID for /gitlab-com/gl-security/product-security/appsec/sast-custom-rules
     BOT_USER_ID: 19650678

@@ -168,7 +168,7 @@ to stop them from running:
 - Use [`rules`](../yaml/_index.md#rules) to skip tests that aren't needed. For example,
   skip backend tests when only the frontend code is changed.
 - Run non-essential [scheduled pipelines](schedules.md) less frequently.
-- Distribute [`cron` schedules](schedules.md#distribute-pipeline-schedules-to-prevent-system-load) evenly across time.
+- Distribute [`cron` schedules](schedules.md#view-and-optimize-pipeline-schedules) evenly across time.
 
 ### Fail fast
 
@@ -194,7 +194,7 @@ be more efficient, but can also make pipelines harder to understand and analyze.
 ### Caching
 
 Another optimization method is to [cache](../caching/_index.md) dependencies. If your
-dependencies change rarely, like [NodeJS `/node_modules`](../caching/examples.md#cache-nodejs-dependencies),
+dependencies change rarely, like [NodeJS `/node_modules`](../caching/_index.md#cache-nodejs-dependencies),
 caching can make pipeline execution much faster.
 
 You can use [`cache:when`](../yaml/_index.md#cachewhen) to cache downloaded dependencies

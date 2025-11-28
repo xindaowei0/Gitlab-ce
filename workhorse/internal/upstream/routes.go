@@ -2,7 +2,6 @@ package upstream
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -23,9 +22,7 @@ import (
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/dependencyproxy"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/git"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/gitaly"
 	gobpkg "gitlab.com/gitlab-org/gitlab/workhorse/internal/gob"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/healthcheck"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/helper"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/imageresizer"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/metrics"
@@ -60,8 +57,8 @@ type routeOptions struct {
 	tracing         bool
 	isGeoProxyRoute bool
 	matchers        []matcherFunc
+	allowOrigins    *regexp.Regexp
 	bodyLimit       int64
-	bodyLimitMode   bodylimit.Mode
 }
 
 const (
@@ -121,18 +118,15 @@ func withGeoProxy() func(*routeOptions) {
 	}
 }
 
-func withBodyLimit(bodyLimit int64) func(*routeOptions) {
+func withAllowOrigins(pattern string) func(*routeOptions) {
 	return func(options *routeOptions) {
-		options.bodyLimit = bodyLimit
+		options.allowOrigins = compileRegexp(pattern)
 	}
 }
 
-func withBodyLimitMode(bodyLimitMode bodylimit.Mode) func(*routeOptions) {
+func withBodyLimit(bodyLimit int64) func(*routeOptions) {
 	return func(options *routeOptions) {
-		if bodyLimitMode < bodylimit.ModeDisabled || bodyLimitMode > bodylimit.ModeEnforced {
-			panic(fmt.Sprintf("invalid body limit mode: %d", bodyLimitMode))
-		}
-		options.bodyLimitMode = bodyLimitMode
+		options.bodyLimit = bodyLimit
 	}
 }
 
@@ -141,7 +135,7 @@ func (u *upstream) observabilityMiddlewares(handler http.Handler, method string,
 		handler,
 		log.WithAccessLogger(u.accessLogger),
 		log.WithTrustedProxies(u.TrustedCIDRsForXForwardedFor),
-		log.WithExtraFields(func(r *http.Request) log.Fields {
+		log.WithExtraFields(func(_ *http.Request) log.Fields {
 			fields := log.Fields{
 				"route":      metadata.regexpStr, // This field matches the `route` label in Prometheus metrics
 				"route_id":   metadata.routeID,
@@ -150,10 +144,6 @@ func (u *upstream) observabilityMiddlewares(handler http.Handler, method string,
 
 			if opts != nil {
 				fields["body_limit"] = opts.bodyLimit
-			}
-
-			if correlationID := r.Header.Get(git.XGitalyCorrelationID); correlationID != "" {
-				fields[string(gitaly.GitalyCorrelationIDKey)] = correlationID
 			}
 
 			return fields
@@ -182,9 +172,8 @@ func (u *upstream) observabilityMiddlewares(handler http.Handler, method string,
 func (u *upstream) route(method string, metadata routeMetadata, handler http.Handler, opts ...func(*routeOptions)) routeEntry {
 	// Instantiate a route with the defaults
 	options := routeOptions{
-		tracing:       true,
-		bodyLimit:     100 * 1024 * 1024,       // 100MB
-		bodyLimitMode: bodylimit.ModeUseGlobal, // use global mode without redefining
+		tracing:   true,
+		bodyLimit: 100 * 1024 * 1024, // 100MB
 	}
 
 	for _, f := range opts {
@@ -197,9 +186,12 @@ func (u *upstream) route(method string, metadata routeMetadata, handler http.Han
 		// Add distributed tracing
 		handler = tracing.Handler(handler, tracing.WithRouteIdentifier(metadata.regexpStr))
 	}
+	if options.allowOrigins != nil {
+		handler = corsMiddleware(handler, options.allowOrigins)
+	}
 
 	if options.bodyLimit > 0 {
-		handler = withBodyLimitContext(options.bodyLimit, options.bodyLimitMode, handler)
+		handler = withBodyLimitContext(options.bodyLimit, handler)
 	}
 
 	return routeEntry{
@@ -249,30 +241,11 @@ func (ro *routeEntry) isMatch(cleanedPath string, req *http.Request) bool {
 	return ok
 }
 
-// ProxyOption defines a function type for configuring proxy middleware
-type ProxyOption func(http.Handler) http.Handler
-
-// WithSuccessTracking adds success tracking middleware to the proxy
-func WithSuccessTracking(tracker *healthcheck.SuccessTracker) ProxyOption {
-	return func(handler http.Handler) http.Handler {
-		if tracker == nil {
-			return handler
-		}
-		return healthcheck.BackendSuccessTrackingMiddleware(tracker)(handler)
-	}
-}
-
-func buildProxy(backend *url.URL, version string, rt http.RoundTripper, cfg config.Config, dependencyProxyInjector *dependencyproxy.Injector, opts ...ProxyOption) http.Handler {
+func buildProxy(backend *url.URL, version string, rt http.RoundTripper, cfg config.Config, dependencyProxyInjector *dependencyproxy.Injector) http.Handler {
 	proxier := proxypkg.NewProxy(backend, version, rt)
 
-	// Apply optional middleware
-	var handler http.Handler = proxier
-	for _, opt := range opts {
-		handler = opt(handler)
-	}
-
 	return senddata.SendData(
-		sendfile.SendFile(apipkg.Block(handler)),
+		sendfile.SendFile(apipkg.Block(proxier)),
 		git.SendArchive,
 		git.SendBlob,
 		git.SendDiff,
@@ -291,21 +264,9 @@ func buildProxy(backend *url.URL, version string, rt http.RoundTripper, cfg conf
 
 func configureRoutes(u *upstream) {
 	api := u.APIClient
-	static := &staticpages.Static{DocumentRoot: u.DocumentRoot, Exclude: staticExclude, API: u.APIClient}
+	static := &staticpages.Static{DocumentRoot: u.DocumentRoot, Exclude: staticExclude}
 	dependencyProxyInjector := dependencyproxy.NewInjector()
-	dwHandler := duoworkflow.NewHandler(api, u.rdb)
-
-	if u.upgradedConnsManager != nil {
-		u.upgradedConnsManager.Register(dwHandler)
-	}
-
-	// Build proxy with optional success tracking
-	var proxyOpts []ProxyOption
-	if u.healthCheckServer != nil {
-		proxyOpts = append(proxyOpts, WithSuccessTracking(u.healthCheckServer.GetSuccessTracker()))
-	}
-
-	proxy := buildProxy(u.Backend, u.Version, u.RoundTripper, u.Config, dependencyProxyInjector, proxyOpts...)
+	proxy := buildProxy(u.Backend, u.Version, u.RoundTripper, u.Config, dependencyProxyInjector)
 	cableProxy := proxypkg.NewProxy(u.CableBackend, u.Version, u.CableRoundTripper)
 
 	assetsNotFoundHandler := NotFoundUnless(u.DevelopmentMode, proxy)
@@ -327,7 +288,7 @@ func configureRoutes(u *upstream) {
 
 	tempfileMultipartProxy := upload.FixedPreAuthMultipart(api, proxy, preparer, &u.Config)
 	ciAPIProxyQueue := queueing.QueueRequests("ci_api_job_requests", tempfileMultipartProxy, u.APILimit, u.APIQueueLimit, u.APIQueueTimeout, prometheus.DefaultRegisterer)
-	ciAPILongPolling := builds.RegisterHandler(ciAPIProxyQueue, u.watchKeyHandler, u.APICILongPollingDuration, u.shutdownChan)
+	ciAPILongPolling := builds.RegisterHandler(ciAPIProxyQueue, u.watchKeyHandler, u.APICILongPollingDuration)
 
 	dependencyProxyInjector.SetUploadHandler(requestBodyUploader)
 
@@ -387,7 +348,7 @@ func configureRoutes(u *upstream) {
 		// Duo Workflow websocket
 		u.wsRoute(
 			newRoute(apiPattern+`v4/ai/duo_workflows/ws\z`, "duo_workflow_ws", railsBackend),
-			dwHandler.Build()),
+			duoworkflow.Handler(api)),
 
 		// Long poll and limit capacity given to jobs/request and builds/register.json
 		u.route("",
@@ -410,13 +371,6 @@ func configureRoutes(u *upstream) {
 		// Maven Artifact Repository
 		u.route("PUT",
 			newRoute(apiProjectPattern+`/packages/maven/`, "projects_api_packages_maven", railsBackend), requestBodyUploader),
-
-		// NPM
-		u.route("PUT",
-			newRoute(apiProjectPattern+`/packages/npm/-/package/[^/]+/dist-tags/[^/]+`, "projects_api_packages_npm_dist_tags", railsBackend), proxy),
-
-		u.route("PUT",
-			newRoute(apiProjectPattern+`/packages/npm/.*`, "projects_api_packages_npm", railsBackend), requestBodyUploader),
 
 		// Conan Artifact Repository
 		u.route("PUT",
@@ -473,9 +427,6 @@ func configureRoutes(u *upstream) {
 			newRoute(apiGroupPattern+`/wikis/attachments\z`, "api_groups_wikis_attachments", railsBackend), tempfileMultipartProxy),
 		u.route("POST",
 			newRoute(apiPattern+`graphql\z`, "api_graphql", railsBackend), tempfileMultipartProxy, withBodyLimit(20*1024*1024)), // 20 Mb
-		// See https://gitlab.com/gitlab-org/gitlab/-/issues/535366
-		u.route("POST",
-			newRoute(apiProjectPattern+`/remote_mirrors\z`, "api_projects_remote_mirrors", railsBackend), proxy, withBodyLimit(100*1024), withBodyLimitMode(bodylimit.ModeEnforced)), // 100 Kb
 		u.route("POST",
 			newRoute(apiTopicPattern, "api_topics", railsBackend), tempfileMultipartProxy),
 		u.route("PUT",
@@ -543,10 +494,6 @@ func configureRoutes(u *upstream) {
 		u.route("PUT",
 			newRoute(apiPattern+`v4/users/[0-9]+\z`, "api_users", railsBackend), tempfileMultipartProxy),
 
-		// SBOM Vulnerability Scans
-		u.route("POST",
-			newRoute(apiPattern+`v4/jobs/[0-9]+/sbom_scans\z`, "api_jobs_sbom_scans", railsBackend), mimeMultipartUploader),
-
 		// GitLab Observability Backend (GOB). Write paths are versioned with v1 to align with
 		// OpenTelemetry compatibility, where SDKs POST to /v1/traces, /v1/logs and /v1/metrics.
 		u.route("POST", newRoute(apiProjectPattern+`/observability/v1/traces`, "api_observability_traces", railsBackend), gob.WithProjectAuth("/write/traces")),
@@ -575,6 +522,7 @@ func configureRoutes(u *upstream) {
 				assetsNotFoundHandler,
 			),
 			withoutTracing(), // Tracing on assets is very noisy
+			withAllowOrigins("^https://.*\\.web-ide\\.gitlab-static\\.net$"),
 		),
 
 		// Uploads
@@ -665,6 +613,7 @@ func configureRoutes(u *upstream) {
 				assetsNotFoundHandler,
 			),
 			withoutTracing(), // Tracing on assets is very noisy
+			withAllowOrigins("^https://.*\\.web-ide\\.gitlab-static\\.net$"),
 		),
 
 		// Don't define a catch-all route. If a route does not match, then we know
@@ -683,9 +632,26 @@ func denyWebsocket(next http.Handler) http.Handler {
 	})
 }
 
+func corsMiddleware(next http.Handler, allowOriginRegex *regexp.Regexp) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requestOrigin := r.Header.Get("Origin")
+		hasOriginMatch := allowOriginRegex.MatchString(requestOrigin)
+		hasMethodMatch := r.Method == "GET" || r.Method == "HEAD" || r.Method == "OPTIONS"
+
+		if hasOriginMatch && hasMethodMatch {
+			w.Header().Set("Access-Control-Allow-Origin", requestOrigin)
+			// why: `Vary: Origin` is needed because allowable origin is variable
+			//      https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#the_http_response_headers
+			w.Header().Set("Vary", "Origin")
+		}
+
+		next.ServeHTTP(w, r)
+	})
+}
+
 func allowedProxy(proxy http.Handler, dependencyProxyInjector *dependencyproxy.Injector, u *upstream) http.Handler {
-	if u.CircuitBreakerConfig.Enabled {
-		roundTripperCircuitBreaker := circuitbreaker.NewRoundTripper(u.RoundTripper, &u.CircuitBreakerConfig, u.rdb)
+	if u.Config.CircuitBreakerConfig.Enabled {
+		roundTripperCircuitBreaker := circuitbreaker.NewRoundTripper(u.RoundTripper, &u.CircuitBreakerConfig, u.Config.Redis)
 
 		return buildProxy(u.Backend, u.Version, roundTripperCircuitBreaker, u.Config, dependencyProxyInjector)
 	}
@@ -694,16 +660,9 @@ func allowedProxy(proxy http.Handler, dependencyProxyInjector *dependencyproxy.I
 }
 
 // Define a context key with a body limit value for route
-func withBodyLimitContext(bodyLimit int64, bodyLimitMode bodylimit.Mode, next http.Handler) http.Handler {
+func withBodyLimitContext(bodyLimit int64, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		ctx = context.WithValue(ctx, bodylimit.BodyLimitKey, bodyLimit)
-
-		// if mode is redefined for the route
-		if bodyLimitMode != bodylimit.ModeUseGlobal {
-			ctx = context.WithValue(ctx, bodylimit.BodyLimitMode, bodyLimitMode)
-		}
-
+		ctx := context.WithValue(r.Context(), bodylimit.BodyLimitKey, bodyLimit)
 		r = r.WithContext(ctx)
 		next.ServeHTTP(w, r)
 	})

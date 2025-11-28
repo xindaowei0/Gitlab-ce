@@ -2,7 +2,6 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: View and debug unit test results without searching through job logs.
 title: Unit test reports
 ---
 
@@ -47,29 +46,26 @@ For test case limits, see [Maximum test cases per unit test report](../../user/g
 
 ### JUnit XML format specification
 
-GitLab parses a subset of JUnit XML elements and attributes to display test results in the UI.
+GitLab parses the following elements and attributes from your JUnit XML files:
 
 | XML Element  | XML Attribute   | Description |
 | ------------ | --------------- | ----------- |
-| `testsuites` | `time`          | Total execution time for all test suites. Used for test execution time calculations. |
-| `testsuite`  | `name`          | Test suite name. Parsed for internal grouping. |
-| `testsuite`  | `time`          | Execution time for an individual test suite. Used for test execution time calculations. |
-| `testcase`   | `classname`     | Test class or category name. Displayed as the suite name in UI. |
-| `testcase`   | `name`          | Individual test name. |
-| `testcase`   | `file`          | File path where the test is defined. |
-| `testcase`   | `time`          | Test execution time in seconds. |
-| `failure`    | Element content | Failure message and stack trace. |
-| `error`      | Element content | Error message and stack trace. |
-| `skipped`    | Element content | Reason for skipping the test. |
-| `system-out` | Element content | System output and attachment tags. Only parsed from `testcase` elements. |
-| `system-err` | Element content | System error output. Only parsed from `testcase` elements. |
+| `testsuite`  | `name`          | Test suite name (parsed but not displayed in UI) |
+| `testcase`   | `classname`     | Test class or category name (used as the suite name) |
+| `testcase`   | `name`          | Individual test name |
+| `testcase`   | `file`          | File path where the test is defined |
+| `testcase`   | `time`          | Test execution time in seconds |
+| `failure`    | Element content | Failure message and stack trace |
+| `error`      | Element content | Error message and stack trace |
+| `skipped`    | Element content | Reason for skipping the test |
+| `system-out` | Element content | System output and attachment tags (only parsed from `testcase` elements) |
+| `system-err` | Element content | System error output (only parsed from `testcase` elements) |
 
-The following elements and attributes are not parsed:
+{{< alert type="note" >}}
 
-- `testsuite` attributes (tests, failures, errors, timestamp)
-- `testcase` attributes (assertions, line, status)
-- `properties` elements
-- `system-out` and `system-err` at the `testsuite` level
+The `testcase classname` attribute is used as the suite name, not the `testsuite name` attribute.
+
+{{< /alert >}}
 
 #### XML structure example
 
@@ -191,7 +187,7 @@ The test name is copied to your clipboard.
 
 ## View test results in pipelines
 
-View all test suites and cases in pipeline details, including results from child pipelines.
+View all test suites and cases in pipeline details.
 
 To view pipeline test results:
 
@@ -199,28 +195,9 @@ To view pipeline test results:
 1. Select the **Tests** tab.
 1. Select any test suite to see individual test cases.
 
-![Test results showing 1671 tests with 1 minute 11 seconds total execution time and individual job execution times.](img/pipelines_junit_test_report_v18_3.png)
+![Pipeline test results](img/pipelines_junit_test_report_v18_1.png)
 
 You can also retrieve test reports with the [Pipelines API](../../api/pipelines.md#get-a-test-report-for-a-pipeline).
-
-### Test timing metrics
-
-Test results display different timing metrics:
-
-Pipeline duration
-: Elapsed time from when the pipeline starts until it completes.
-
-Test execution time
-: Total time spent running all tests across all jobs, added together.
-
-Queue time
-: Time jobs spent waiting for available runners.
-
-When jobs run in parallel, cumulative test execution time can exceed pipeline duration.
-
-Pipeline duration shows how long you wait for results, while test execution time shows compute resources used.
-
-For example, a pipeline that completes in 81 minutes might show 9 hours 10 minutes of test execution time if many test jobs run in parallel across multiple runners.
 
 ## Add screenshots to test reports
 

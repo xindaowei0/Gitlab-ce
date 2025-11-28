@@ -52,9 +52,12 @@ module Ci
     belongs_to :runner_version, inverse_of: :runner_managers, primary_key: :version, foreign_key: :version,
       class_name: 'Ci::RunnerVersion'
 
+    before_validation :ensure_organization_id, on: :update, if: :runner
+
     validates :runner, presence: true
     validates :runner_type, presence: true, on: :create
     validates :system_xid, presence: true, length: { maximum: 64 }
+    validates :sharding_key_id, presence: true, on: :create, unless: :instance_type?
     validates :organization_id, presence: true, on: [:create, :update], unless: :instance_type?
     validates :version, length: { maximum: 2048 }
     validates :revision, length: { maximum: 255 }
@@ -63,8 +66,8 @@ module Ci
     validates :ip_address, length: { maximum: 1024 }
     validates :config, json_schema: { filename: 'ci_runner_config' }
     validates :runtime_features, json_schema: { filename: 'ci_runner_runtime_features' }
-    validates :labels, json_schema: { filename: 'ci_runner_labels' }
 
+    validate :no_sharding_key_id, if: :instance_type?
     validate :no_organization_id, if: :instance_type?
 
     cached_attr_reader :version, :revision, :platform, :architecture, :ip_address, :contacted_at,
@@ -141,17 +144,6 @@ module Ci
       exists?(ip_address:)
     end
 
-    def self.version_regex_expression_for_version(version)
-      case version
-      when /\d+\.\d+\.\d+/
-        '^\d+\.\d+\.\d+'
-      when /\d+\.\d+(\.)?/
-        '^\d+\.\d+\.'
-      else
-        '^\d+\.'
-      end
-    end
-
     def uncached_contacted_at
       read_attribute(:contacted_at)
     end
@@ -164,7 +156,7 @@ module Ci
       #
       ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
         values = values&.slice(:version, :revision, :platform, :architecture, :ip_address, :config,
-          :executor, :runtime_features, :labels) || {}
+          :executor, :runtime_features) || {}
 
         values.merge!(contacted_at: Time.current, creation_state: :finished)
 
@@ -180,15 +172,6 @@ module Ci
         # We save data without validation, it will always change due to `contacted_at`
         update_columns(values) if persist_cached_data?
       end
-    end
-
-    # While using update_columns may be useful from performance perspective, we still want
-    # the `updated_at` column to be updated. As most updates to the Ci::RunnerManager entity
-    # happen through the `heartbeat` method, when receiving some new/updated details from the
-    # runner side and without this change, `updated_at` may equal to `created_at` even months
-    # later, while the record did get multiple changes in that time.
-    def update_columns(attrs = {})
-      super(attrs.reverse_merge(updated_at: Time.current))
     end
 
     def supports_after_script_on_cancel?
@@ -212,8 +195,28 @@ module Ci
       Ci::Runners::ProcessRunnerVersionUpdateWorker.perform_async(new_version)
     end
 
+    def no_sharding_key_id
+      errors.add(:runner_manager, 'cannot have sharding_key_id assigned') if sharding_key_id
+    end
+
     def no_organization_id
       errors.add(:runner_manager, 'cannot have organization_id assigned') if organization_id
+    end
+
+    # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/523851
+    def ensure_organization_id
+      self.organization_id = runner.organization_id
+    end
+
+    def self.version_regex_expression_for_version(version)
+      case version
+      when /\d+\.\d+\.\d+/
+        '^\d+\.\d+\.\d+'
+      when /\d+\.\d+(\.)?/
+        '^\d+\.\d+\.'
+      else
+        '^\d+\.'
+      end
     end
   end
 end

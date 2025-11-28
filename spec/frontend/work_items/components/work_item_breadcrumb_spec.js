@@ -13,6 +13,7 @@ describe('WorkItemBreadcrumb', () => {
     $route = {},
     listPath = '/epics',
     isGroup = true,
+    workItemsAlpha = false,
     workItemPlanningView = false,
     workItemViewForIssues = false,
     props = {},
@@ -21,6 +22,7 @@ describe('WorkItemBreadcrumb', () => {
       provide: {
         workItemType,
         glFeatures: {
+          workItemsAlpha,
           workItemPlanningView,
           workItemViewForIssues,
         },
@@ -91,10 +93,11 @@ describe('WorkItemBreadcrumb', () => {
         ]);
       });
 
-      it('renders root breadcrumb with router link if user turned work item view on and is on work item project issues list', () => {
+      it('renders root breadcrumb with router link if user turned work item view on and alpha flag is on', () => {
         createComponent({
           isGroup: false,
           listPath: '/issues',
+          workItemsAlpha: true,
           workItemViewForIssues: true,
         });
 
@@ -108,15 +111,13 @@ describe('WorkItemBreadcrumb', () => {
           },
         ]);
       });
-    });
 
-    describe('when task is on work_items path with feature flag off', () => {
-      it('renders root `Issues` breadcrumb with href to respect feature flag state', () => {
+      it('renders root breadcrumb with href if user turned work item view on and alpha flag is off', () => {
         createComponent({
           isGroup: false,
           listPath: '/issues',
+          workItemsAlpha: false,
           workItemViewForIssues: true,
-          $route: { path: '/work_items/123' },
         });
 
         expect(findBreadcrumb().props('items')).toEqual([

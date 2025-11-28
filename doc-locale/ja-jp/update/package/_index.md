@@ -1,41 +1,34 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Linuxパッケージインスタンスをアップグレードする
-description: 単一ノードのLinuxパッケージベースのインスタンスをアップグレードします。
+title: Linuxパッケージのインスタンスをアップグレードする
 ---
 
 {{< details >}}
 
 - プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed
+- 提供: GitLab Self-Managed
 
 {{< /details >}}
 
-Linuxパッケージインスタンスをアップグレードする手順は、単一ノードのGitLabインスタンスか、マルチノードのGitLabインスタンスかによって異なります。マルチノードのLinuxパッケージGitLabインスタンスをアップグレードするには、以下を参照してください:
+LinuxパッケージのインスタンスをGitLabのより新しいバージョンにアップグレードするには、いくつかの手順が必要です。その多くはLinuxパッケージのインストールに固有のものです。
 
-- [ダウンタイム](../with_downtime.md)を設けてマルチノードインスタンスをアップグレードする
-- [ダウンタイム](../zero_downtime.md)なしでマルチノードインスタンスをアップグレードする
+## ダウンタイム
 
-単一ノードのLinuxパッケージGitLabインスタンスをアップグレードするには、このページの情報を参照してください。
+- 単一ノードをインストールする場合、アップグレードの進行中、ユーザーはGitLabを利用できません。ユーザーのウェブブラウザーに、**デプロイ進行中**のメッセージまたは`502`エラーが表示されます。
+- 複数ノードのインストールについては、[ゼロダウンタイムアップグレード](../zero_downtime.md)を実行する方法を参照してください。
+- 複数ノードインストールへのアップグレードは、[ダウンタイムあり](../with_downtime.md)でも実行できます。
 
-{{< alert type="note" >}}
+## GitLabの以前のバージョン
 
-製品ドキュメントをホストしている場合は、[以降のバージョンにアップグレードすることもできます](../../administration/docs_self_host.md#upgrade-the-product-documentation-to-a-later-version)。
+GitLabの[以前](https://archives.docs.gitlab.com)のバージョンのバージョン固有の情報については、ドキュメントアーカイブを参照してください。アーカイブ内のドキュメントのバージョンには、さらに以前のバージョンのGitLabに関するバージョン固有の情報が含まれています。
 
-{{< /alert >}}
+たとえば、[GitLab 15.11のドキュメント](https://archives.docs.gitlab.com/15.11/ee/update/package/#version-specific-changes)には、GitLab 11までのバージョンに関する情報が含まれています。
 
-## 前提要件 {#prerequisites}
+## データベースの自動バックアップをスキップする
 
-単一ノードのLinuxパッケージGitLabインスタンスをアップグレードする前に:
-
-- [必要な情報を読み取り、必要な手順を実行する](../plan_your_upgrade.md)必要があります。
-- 必要に応じて、[サポートされているオペレーティングシステム](../../install/package/_index.md)にアップグレードします。
-- オペレーティングシステムのアップグレードの際に`glibc`のバージョンが変更された場合は、インデックスの破損を避けるために、[PostgreSQLのオペレーティングシステムのアップグレード](../../administration/postgresql/upgrading_os.md)に従う必要があります。
-- PostgreSQL、Redis、およびGitalyが実行されていることを確認します。
-
-GitLabデータベースは、新しいGitLabバージョンをインストールする前にバックアップされます。次の場所に空のファイルを作成すると、このデータベースの自動バックアップをスキップできます（`/etc/gitlab/skip-auto-backup`）:
+GitLabデータベースは、より新しいGitLabバージョンをインストールする前にバックアップされます。次の場所に空のファイルを作成すると、このデータベースの自動バックアップをスキップできます。
 
 ```shell
 sudo touch /etc/gitlab/skip-auto-backup
@@ -43,206 +36,143 @@ sudo touch /etc/gitlab/skip-auto-backup
 
 ただし、ご自身で最新の完全な[バックアップ](../../administration/backup_restore/_index.md)を保持しておく必要があります。
 
-## 単一ノードのLinuxパッケージインスタンスをアップグレードします {#upgrade-a-single-node-linux-package-instance}
+## Linuxパッケージインスタンスをアップグレードする
 
-単一ノードのLinuxパッケージインスタンスをアップグレードするには:
+Linuxパッケージインスタンスをアップグレードするには:
 
-1. アップグレード中に[メンテナンスモードをオンにすること](../../administration/maintenance_mode/_index.md)を検討してください。
-1. [実行中のCI/CDパイプラインとジョブ](../plan_your_upgrade.md#pause-cicd-pipelines-and-jobs)を一時停止します。
-1. GitLabのバージョンと同じバージョンに[GitLab Runner](https://docs.gitlab.com/runner/install/)をアップグレードします。
-1. [LinuxパッケージでGitLabをアップグレードする](#upgrade-with-the-linux-package)。
+1. メインのGitLabアップグレードドキュメントで[初期手順を完了](../_index.md#upgrade-gitlab)します。
+1. パッケージ以外のインストールからGitLabパッケージインストールにアップグレードする場合は、[パッケージ以外のインストールからGitLabパッケージインストールにアップグレードする](https://docs.gitlab.com/omnibus/update/convert_to_omnibus.html)の手順に従ってください。
+1. 以下のセクションに従ってアップグレードを続行します。
 
-アップグレード後:
+### 必須サービス
 
-1. [実行中のCI/CDパイプラインとジョブ](../plan_your_upgrade.md#pause-cicd-pipelines-and-jobs)の一時停止を解除します。
-1. 有効になっている場合は、[メンテナンスモードをオフにします](../../administration/maintenance_mode/_index.md#disable-maintenance-mode)。
-1. [アップグレードヘルスチェックを実行します](../plan_your_upgrade.md#run-upgrade-health-checks)。
+GitLabインスタンスをオンラインにした状態でアップグレードを実行できます。アップグレードコマンドを実行するときは、PostgreSQL、Redis、およびGitalyが実行されている必要があります。
 
-## Linuxパッケージでアップグレードする {#upgrade-with-the-linux-package}
+### 公式リポジトリを使用する（推奨）
 
-単一ノードで実行されているGitLabをアップグレードするか、マルチノードのGitLabインスタンスの一部であるノードをアップグレードするには、次のいずれかの方法でアップグレードします:
+すべてのGitLab[パッケージ](https://packages.gitlab.com/gitlab/)は、GitLab[パッケージサーバー](https://packages.gitlab.com/gitlab/)に公開されています。6つのリポジトリが保持されています。
 
-- [公式リポジトリを使用する](#upgrade-with-the-official-repositories-recommended)。
-- [ダウンロードしたパッケージを使用する](#upgrade-with-a-downloaded-package)。
+- [`gitlab/gitlab-ee`](https://packages.gitlab.com/gitlab/gitlab-ee): すべてのCommunityエディション機能に加えて、[Enterpriseエディション](https://about.gitlab.com/pricing/)の機能を含む完全なGitLabパッケージ。
+- [`gitlab/gitlab-ce`](https://packages.gitlab.com/gitlab/gitlab-ce): Communityエディション機能のみを含む簡素化されたパッケージ。
+- [`gitlab/gitlab-fips`](https://packages.gitlab.com/gitlab/gitlab-fips): [FIPS準拠](../../development/fips_gitlab.md)ビルド。
+- [`gitlab/unstable`](https://packages.gitlab.com/gitlab/unstable): リリース候補およびその他の不安定なバージョン。
+- [`gitlab/nightly-builds`](https://packages.gitlab.com/gitlab/nightly-builds): 毎日夜間に作成されるビルド。
+- [`gitlab/raspberry-pi2`](https://packages.gitlab.com/gitlab/raspberry-pi2): [Raspberry Pi](https://www.raspberrypi.org)パッケージ用に構築された公式Communityエディションリリース。
 
-### 公式リポジトリでアップグレードする（推奨） {#upgrade-with-the-official-repositories-recommended}
+GitLab [Communityエディション](https://about.gitlab.com/install/?version=ce)または[Enterpriseエディション](https://about.gitlab.com/install/)をインストールしている場合、公式 GitLabリポジトリがすでに設定されているはずです。
 
-すべてのGitLabパッケージは、GitLab[パッケージサーバー](https://packages.gitlab.com/gitlab/)に公開されています。
+#### 最新バージョンにアップグレードする
 
-| リポジトリ                                                                             | 説明 |
-|:---------------------------------------------------------------------------------------|:------------|
-| [`gitlab/gitlab-ce`](https://packages.gitlab.com/gitlab/gitlab-ce)                     | Community Edition機能のみを含む簡素化されたパッケージ。 |
-| [`gitlab/gitlab-ee`](https://packages.gitlab.com/gitlab/gitlab-ee)                     | すべてのCommunity Edition機能に加えて、Enterprise Edition機能を含む完全なGitLabパッケージ。 |
-| [`gitlab/nightly-builds`](https://packages.gitlab.com/gitlab/nightly-builds)           | 毎日夜間に作成されるビルド。 |
-| [`gitlab/nightly-fips-builds`](https://packages.gitlab.com/gitlab/nightly-fips-builds) | 毎晩FIPS準拠ビルド。 |
-| [`gitlab/gitlab-fips`](https://packages.gitlab.com/gitlab/gitlab-fips)                 | FIPS準拠ビルド。 |
+GitLabを定期的に（たとえば、毎月）アップグレードする場合は、Linuxディストリビューション用のパッケージマネージャーを使用して最新バージョンにアップグレードできます。
 
-デフォルトでは、Linuxディストリビューションパッケージマネージャーは、利用可能な最新バージョンのパッケージをインストールします。[アップグレード](../upgrade_paths.md)で複数の停止が必要な場合、GitLabの最新メジャーバージョンに直接アップグレードすることはできません。アップグレードに複数のバージョンが含まれている場合は、アップグレードごとに特定のGitLabパッケージバージョンを指定する必要があります。
-
-アップグレードに中間ステップがない場合は、最新バージョンに直接アップグレードできます。
-
-{{< tabs >}}
-
-{{< tab title="Ubuntu/Debian" >}}
+最新のGitLabバージョンにアップグレードするには:
 
 ```shell
-# GitLab Enterprise Edition (specific version)
-sudo apt update && sudo apt install gitlab-ee=<version>-ee.0
-
-# GitLab Community Edition (specific version)
-sudo apt update && sudo apt install gitlab-ce=<version>-ce.0
-
-# GitLab Enterprise Edition (latest version)
+# Ubuntu/Debian
 sudo apt update && sudo apt install gitlab-ee
 
-# GitLab Community Edition (latest version)
-sudo apt update && sudo apt install gitlab-ce
-```
-
-{{< /tab >}}
-
-{{< tab title="Amazon Linux 2" >}}
-
-```shell
-# GitLab Enterprise Edition (specific version)
-sudo yum install gitlab-ee-<version>-ee.0.amazon2
-
-# GitLab Community Edition (specific version)
-sudo yum install gitlab-ce-<version>-ce.0.amazon2
-
-# GitLab Enterprise Edition (latest version)
+# RHEL/CentOS 7 and Amazon Linux 2
 sudo yum install gitlab-ee
 
-# GitLab Community Edition (latest version)
-sudo yum install gitlab-ce
-```
-
-{{< /tab >}}
-
-{{< tab title="RHEL/Oracle Linux/AlmaLinux 8/9" >}}
-
-```shell
-# GitLab Enterprise Edition (specific version)
-sudo dnf install gitlab-ee-<version>-ee.0.el9
-
-# GitLab Enterprise Edition (specific version)
-sudo dnf install gitlab-ee-<version>-ee.0.el8
-
-# GitLab Community Edition (specific version)
-sudo dnf install gitlab-ce-<version>-ce.0.el9
-
-# GitLab Community Edition (specific version)
-sudo dnf install gitlab-ce-<version>-ce.0.el8
-
-# GitLab Enterprise Edition (latest version)
+# RHEL/Almalinux 8/9 and Amazon Linux 2023
 sudo dnf install gitlab-ee
 
-# GitLab Community Edition (latest version)
-sudo dnf install gitlab-ce
-```
-
-{{< /tab >}}
-
-{{< tab title="Amazon Linux 2023" >}}
-
-```shell
-# GitLab Enterprise Edition (specific version)
-sudo dnf install gitlab-ee-<version>-ee.0.amazon2023
-
-# GitLab Community Edition (specific version)
-sudo dnf install gitlab-ce-<version>-ce.0.amazon2023
-
-# GitLab Enterprise Edition (latest version)
-sudo dnf install gitlab-ee
-
-# GitLab Community Edition (latest version)
-sudo dnf install gitlab-ce
-```
-
-{{< /tab >}}
-
-{{< tab title="OpenSUSE Leap 15.5" >}}
-
-```shell
-# GitLab Enterprise Edition (specific version)
-sudo zypper install gitlab-ee=<version>-ee.sles15
-
-# GitLab Community Edition (specific version)
-sudo zypper install gitlab-ce=<version>-ce.sles15
-
-# GitLab Enterprise Edition (latest version)
+# SUSE
 sudo zypper install gitlab-ee
-
-# GitLab Community Edition (latest version)
-sudo zypper install gitlab-ce
 ```
 
-{{< /tab >}}
+{{< alert type="note" >}}
 
-{{< tab title="SUSE Enterprise Server 12.2/12.5" >}}
+GitLab Communityエディションの場合、`gitlab-ee`を`gitlab-ce`に置き換えます。
 
-```shell
-# GitLab Enterprise Edition (specific version)
-sudo zypper install gitlab-ee=<version>-ee.0.sles12
+{{< /alert >}}
 
-# GitLab Community Edition (specific version)
-sudo zypper install gitlab-ce=<version>-ce.0.sles12
+#### 特定のバージョンにアップグレードする
 
-# GitLab Enterprise Edition (latest version)
-sudo zypper install gitlab-ee
+Linuxパッケージマネージャーは、インストールおよびアップグレードに使用できる最新バージョンのパッケージをデフォルトでインストールします。最新のメジャーバージョンに直接アップグレードすると、複数段階の[アップグレードパス](../upgrade_paths.md)を必要とする以前のGitLabバージョンで問題が発生する可能性があります。アップグレードパスは複数のバージョンにまたがる可能性があるため、アップグレードごとに特定のGitLabパッケージを指定する必要があります。
 
-# GitLab Community Edition (latest version)
-sudo zypper install gitlab-ce
-```
+パッケージマネージャーのインストールまたはアップグレードコマンドで目的のGitLabバージョン番号を指定するには:
 
-{{< /tab >}}
+1. インストールされているパッケージのバージョン番号を識別します。
 
-{{< /tabs >}}
+   ```shell
+   # Ubuntu/Debian
+   sudo apt-cache madison gitlab-ee
 
-### ダウンロードしたパッケージでアップグレードする {#upgrade-with-a-downloaded-package}
+   # RHEL/CentOS 7 and Amazon Linux 2
+   yum --showduplicates list gitlab-ee
+
+   # RHEL/Almalinux 8/9 and Amazon Linux 2023
+   dnf --showduplicates list gitlab-ee
+
+   # SUSE
+   zypper search -s gitlab-ee
+   ```
+
+1. 次のいずれかのコマンドを使用し、`gitlab-ee`をインストールする次のサポートバージョンに置き換えて、特定の`<version>`パッケージをインストールします（インストールするバージョンがサポートされているパスの一部であることを確認するには、[アップグレードパス](../upgrade_paths.md)を確認してください）。
+
+   ```shell
+   # Ubuntu/Debian
+   sudo apt install gitlab-ee=<version>-ee.0
+
+   # RHEL/CentOS 7 and Amazon Linux 2
+   sudo yum install gitlab-ee-<version>-ee.0.el7
+
+   # RHEL/Almalinux 8/9
+   sudo dnf install gitlab-ee-<version>-ee.0.el8
+
+   # Amazon Linux 2023
+   sudo dnf install gitlab-ee-<version>-ee.0.amazon2023
+
+   # OpenSUSE Leap 15.5
+   sudo zypper install gitlab-ee=<version>-ee.sles15
+
+   # SUSE Enterprise Server 12.2/12.5
+   sudo zypper install gitlab-ee=<version>-ee.0.sles12
+   ```
+
+{{< alert type="note" >}}
+
+GitLab Communityエディションの場合、`ee`を`ce`に置き換えます。
+
+{{< /alert >}}
+
+### ダウンロードしたパッケージを使用する
 
 公式リポジトリを使用したくない場合は、パッケージをダウンロードして手動でインストールできます。この方法は、GitLabを初めてインストールするか、アップグレードする場合に使用できます。
 
-GitLabをダウンロードしてインストールまたはアップグレードするには、次の手順に従います:
+GitLabをダウンロードしてインストールまたはアップグレードするには:
 
-1. お使いの[パッケージ](#upgrade-with-the-official-repositories-recommended)の公式リポジトリに移動します。
-1. インストールするバージョンを検索して、リストをフィルタリングします。たとえば、`18.4.1`です。単一バージョンに対して複数のパッケージ（サポートされているディストリビューションとアーキテクチャにそれぞれ1つ）が存在する場合があります。一部のファイルは複数のLinuxディストリビューションに関連するため、ファイル名の横にLinuxディストリビューションを示すラベルがあります。
+1. お使いの[パッケージ](#by-using-the-official-repositories-recommended)の公式リポジトリに移動します。
+1. インストールするバージョンを検索して、リストをフィルタリングします。たとえば、`14.1.8`などです。単一バージョンに対して複数のパッケージ（サポートされているディストリビューションとアーキテクチャにそれぞれ1つ）が存在する場合があります。ファイル名が同じ場合があるため、ファイル名の横にはディストリビューションを示すラベルがあります。
 1. インストールするバージョンのパッケージを探し、リストからファイル名を選択します。
 1. 右上隅で、**ダウンロード**を選択します。
-1. パッケージのダウンロード後、次のいずれかのコマンドを使用して、`<package_name>`を、ダウンロードしたパッケージ名に置き換えてインストールします:
-
-   {{< tabs >}}
-
-   {{< tab title="Ubuntu/Debian" >}}
+1. パッケージのダウンロード後、次のいずれかのコマンドを使用し、 `<package_name>`をダウンロードしたパッケージ名に置き換えてインストールします。
 
    ```shell
+   # Debian/Ubuntu
    dpkg -i <package_name>
-   ```
 
-   {{< /tab >}}
-
-   {{< tab title="Amazon Linux 2" >}}
-
-   ```shell
+   # RHEL/CentOS 7 and Amazon Linux 2
    rpm -Uvh <package_name>
-   ```
 
-   {{< /tab >}}
-
-   {{< tab title="RHEL/Oracle Linux/AlmaLinux 8/9およびAmazon Linux 2023" >}}
-
-   ```shell
+   # RHEL/Almalinux 8/9 and Amazon Linux 2023
    dnf install <package_name>
-   ```
 
-   {{< /tab >}}
-
-   {{< tab title="SUSEとOpenSUSE" >}}
-
-   ```shell
+   # SUSE
    zypper install <package_name>
    ```
 
-   {{< /tab >}}
+{{< alert type="note" >}}
 
-   {{< /tabs >}}
+GitLab Communityエディションの場合、`gitlab-ee`を`gitlab-ce`に置き換えます。
+
+{{< /alert >}}
+
+## 製品ドキュメントをアップグレードする（オプション）
+
+[製品ドキュメントをインストール](../../administration/docs_self_host.md)した場合は、[新しいバージョンにアップグレードする](../../administration/docs_self_host.md#upgrade-using-docker)方法を参照してください。
+
+## トラブルシューティング
+
+詳細については、[トラブルシューティング](package_troubleshooting.md)を参照してください。

@@ -1,9 +1,8 @@
 ---
-stage: Plan
-group: Project Management
+stage: Create
+group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Mattermost notifications
-description: "Configure Mattermost notifications to receive notifications from GitLab in Mattermost channels."
 ---
 
 {{< details >}}
@@ -29,14 +28,14 @@ in Mattermost:
 1. [Enable incoming webhooks](https://docs.mattermost.com/configure/integrations-configuration-settings.html#enable-incoming-webhooks).
 1. [Add an incoming webhook](https://developers.mattermost.com/integrate/webhooks/incoming/#create-an-incoming-webhook).
 1. Choose a display name, description and channel, those can be overridden on GitLab.
-1. Save it and copy the **Webhook URL** that is needed for GitLab.
+1. Save it and copy the **Webhook URL** because we need this later for GitLab.
 
 Incoming Webhooks might be blocked on your Mattermost instance. Ask your Mattermost administrator
 to enable it on:
 
-- **Mattermost System Console** > **Integrations** > **Integration Management** in Mattermost
+- **Mattermost System Console > Integrations > Integration Management** in Mattermost
   versions 5.12 and later.
-- **Mattermost System Console** > **Integrations** > **Custom Integrations** in Mattermost
+- **Mattermost System Console > Integrations > Custom Integrations** in Mattermost
   versions 5.11 and earlier.
 
 Display name override is not enabled by default, you need to ask your administrator to enable it on that same section.
@@ -52,8 +51,8 @@ Display name override is not enabled by default, you need to ask your administra
 After the Mattermost instance has an incoming webhook set up, you can set up GitLab
 to send the notifications:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Integrations**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Integrations**.
 1. Select **Mattermost notifications**.
 1. Select the GitLab events to generate notifications for. For each event you select, input the Mattermost channel
    to receive the notification. You do not need to add the hash sign (`#`).

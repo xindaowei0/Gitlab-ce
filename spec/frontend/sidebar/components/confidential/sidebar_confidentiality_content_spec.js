@@ -1,4 +1,4 @@
-import { GlIcon } from '@gitlab/ui';
+import { GlIcon, GlAlert } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import SidebarConfidentialityContent from '~/sidebar/components/confidential/sidebar_confidentiality_content.vue';
 
@@ -9,10 +9,11 @@ describe('Sidebar Confidentiality Content', () => {
   const findText = () => wrapper.find('[data-testid="confidential-text"]');
   const findCollapsedIcon = () => wrapper.find('[data-testid="sidebar-collapsed-icon"]');
 
-  const createComponent = ({ confidential = false } = {}) => {
+  const createComponent = ({ confidential = false, issuableType = 'issue' } = {}) => {
     wrapper = shallowMount(SidebarConfidentialityContent, {
       propsData: {
         confidential,
+        issuableType,
       },
     });
   };
@@ -43,20 +44,36 @@ describe('Sidebar Confidentiality Content', () => {
   });
 
   describe('when issue is confidential', () => {
-    beforeEach(() => {
-      createComponent({ confidential: true });
-    });
-
     it('renders a confidential icon', () => {
+      createComponent({ confidential: true });
       expect(findIcon().props('name')).toBe('eye-slash');
     });
 
     it('adds `is-active` class to the icon', () => {
+      createComponent({ confidential: true });
       expect(findIcon().classes()).toContain('is-active');
     });
 
-    it('displays confidential text', () => {
-      expect(findText().text()).toBe('Confidential');
+    it('displays a correct confidential text for issue', () => {
+      createComponent({ confidential: true });
+
+      const alertEl = findText().findComponent(GlAlert);
+
+      expect(alertEl.props()).toMatchObject({
+        showIcon: false,
+        dismissible: false,
+        variant: 'warning',
+      });
+      expect(alertEl.text()).toBe(
+        'Only project members with at least the Planner role, the author, and assignees can view or be notified about this issue.',
+      );
+    });
+
+    it('displays a correct confidential text for epic', () => {
+      createComponent({ confidential: true, issuableType: 'epic' });
+      expect(findText().findComponent(GlAlert).text()).toBe(
+        'Only group members with at least the Planner role can view or be notified about this epic.',
+      );
     });
   });
 });

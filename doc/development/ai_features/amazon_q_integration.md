@@ -5,10 +5,10 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 title: Amazon Q integration for testing and evaluation
 ---
 
-This guide combines and builds on the following guides and sources. It describes Amazon Q set-up for testing and evaluation purposes:
-
-- [Set up GitLab Duo with Amazon Q](../../user/duo_amazon_q/setup.md)
-- [code-suggestions development guide](code_suggestions.md)
+> This guide combines and build on top of the following guides and sources. It describes Amazon Q setup for testing and evaluation purposes:
+>
+> - [Set up GitLab Duo with Amazon Q](../../user/duo_amazon_q/setup.md)
+> - [code-suggestions development guide](../code_suggestions/_index.md)
 
 This guide describes how to set up Amazon Q in a GitLab Linux package running in a VM, using the staging AI Gateway. The reason we need a GitLab Linux package instance instead of GDK is that the GitLab instance needs an HTTPS URL that can be accessed by Amazon Q.
 
@@ -41,7 +41,7 @@ This guide describes how to set up Amazon Q in a GitLab Linux package running in
       gitlab_rails['env'] = {
         "GITLAB_LICENSE_MODE" => "test",
         "CUSTOMER_PORTAL_URL" => "https://customers.staging.gitlab.com",
-        "CLOUD_CONNECTOR_BASE_URL" => "https://cloud.staging.gitlab.com"
+        "AI_GATEWAY_URL" => "https://cloud.staging.gitlab.com/ai"
       }
       ```
 
@@ -50,7 +50,7 @@ This guide describes how to set up Amazon Q in a GitLab Linux package running in
    1. Go to [staging customers portal](https://customers.staging.gitlab.com/), select "Signin with GitLab.com account".
    1. Instead of clicking "Buy new subscription", go to the [product page](https://customers.staging.gitlab.com/subscriptions/new?plan_id=2c92a00c76f0c6c20176f2f9328b33c9) directly. For reason of this, see [buy_subscription](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/8aa922840091ad5c5d96ada43d0065a1b6198841/doc/flows/buy_subscription.md)
    1. Purchase the subscription using [a test credit card](https://gitlab.com/gitlab-org/customers-gitlab-com/#testing-credit-card-information). An activation code will be given. Do not purchase a duo-pro add-on, because currently duo-pro and Q are mutually exclusive.
-   1. Go to the GitLab instance created earlier (`https://<vm-instance-external-ip>.nip.io`), log in with root account. Then on the left sidebar, go to **Admin** > **Subscription**, and enter the activation code
+   1. Go to the GitLab instance created earlier (`https://<vm-instance-external-ip>.nip.io`), log in with root account. Then on the left sidebar, go to **Admin > Subscription**, and enter the activation code
 
 ## Create and configure an AWS sandbox
 

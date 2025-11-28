@@ -27,15 +27,19 @@ module.exports = (path, options = {}) => {
   const reporters = ['default'];
   const VUE_JEST_TRANSFORMER = USE_VUE_3 ? '@vue/vue3-jest' : '@vue/vue2-jest';
   const setupFilesAfterEnv = [`<rootDir>/${path}/test_setup.js`, 'jest-canvas-mock'];
-  const vueModuleNameMappers = {
-    // consume @gitlab-ui from source to allow us to compile in either Vue 2 or Vue 3
-    '@gitlab/ui/dist/charts$': '@gitlab/ui/src/charts',
-    '@gitlab/ui$': '@gitlab/ui/src',
-  };
+  const vueModuleNameMappers = {};
   const globals = {};
 
-  const customElements = ['fe-island-duo-next'];
-  const isCE = (tag) => customElements.includes(tag);
+  if (EXPLICIT_VUE_VERSION) {
+    Object.assign(vueModuleNameMappers, {
+      '^@gitlab/ui/dist/([^.]*)$': [
+        '<rootDir>/node_modules/@gitlab/ui/src/$1.vue',
+        '<rootDir>/node_modules/@gitlab/ui/src/$1.js',
+        '<rootDir>/node_modules/@gitlab/ui/dist/$1.js',
+      ],
+      '^@gitlab/ui$': '<rootDir>/node_modules/@gitlab/ui/src/index.js',
+    });
+  }
 
   if (USE_VUE_3) {
     setupFilesAfterEnv.unshift('<rootDir>/spec/frontend/vue_compat_test_setup.js');
@@ -57,7 +61,6 @@ module.exports = (path, options = {}) => {
           compatConfig: {
             MODE: 2,
           },
-          isCustomElement: isCE,
         },
       },
     });
@@ -75,9 +78,6 @@ module.exports = (path, options = {}) => {
         addFileAttribute: 'true',
       },
     ]);
-
-    reporters.push(['<rootDir>/scripts/frontend/jest_json_reporter.js', {}]);
-    reporters.push(['<rootDir>/scripts/frontend/jest_test_map_reporter.js', {}]);
   }
 
   const glob = `${path}/**/*@([._])spec.js`;
@@ -137,7 +137,6 @@ module.exports = (path, options = {}) => {
   if (isEE) {
     const rootDirEE = '<rootDir>/ee/app/assets/javascripts$1';
     const specDirEE = '<rootDir>/ee/spec/frontend/$1';
-    const feIslandsDirEE = '<rootDir>/ee/frontend_islands/apps/$1';
     Object.assign(moduleNameMapper, {
       '^ee(/.*)$': rootDirEE,
       '^ee_component(/.*)$': rootDirEE,
@@ -146,7 +145,6 @@ module.exports = (path, options = {}) => {
       '^ee_else_ce_jest/(.*)$': specDirEE,
       '^any_else_ce(/.*)$': rootDirEE,
       '^jh_else_ee(/.*)$': rootDirEE,
-      '^fe_islands(/.*)$': feIslandsDirEE,
       [TEST_FIXTURES_PATTERN]: `<rootDir>${TEST_FIXTURES_HOME_EE}$1`,
       ...extModuleNameMapperEE,
     });
@@ -278,7 +276,6 @@ module.exports = (path, options = {}) => {
       IS_EE: isEE,
       IS_JH: isJH,
       url: TEST_HOST,
-      customExportConditions: ['node', 'node-addons'],
     },
     testRunner: 'jest-jasmine2',
     prettierPath: undefined,
@@ -299,6 +296,5 @@ module.exports = (path, options = {}) => {
     Set nothing for CI, because we want to use the auto-logic for the cores
      */
     maxWorkers: process.env.CI ? '' : '60%',
-    testPathIgnorePatterns: ['<rootDir>/ee/frontend_islands'],
   };
 };

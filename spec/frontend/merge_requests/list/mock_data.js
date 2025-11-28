@@ -26,7 +26,6 @@ export const getQueryResponse = {
             resolvedDiscussionsCount: 4,
             resolvableDiscussionsCount: 4,
             webPath: 'project/-/merge_requests/789',
-            draft: false,
             assignees: {
               nodes: [
                 {
@@ -92,12 +91,6 @@ export const getQueryResponse = {
             taskCompletionStatus: {
               completedCount: 0,
               count: 1,
-            },
-            project: {
-              id: 'gid://gitlab/Project/1',
-              repository: {
-                rootRef: 'main',
-              },
             },
           },
         ],

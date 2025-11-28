@@ -71,7 +71,7 @@ export default {
     },
     modalId() {
       return sprintf(REVOKE_TOKEN_MODAL_ID, {
-        tokenId: this.token.id,
+        tokenName: this.token.name,
       });
     },
     primaryModalProps() {

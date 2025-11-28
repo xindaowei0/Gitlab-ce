@@ -21,14 +21,17 @@ title: Terraform Module Registry
 
 With the Terraform Module Registry, you can:
 
-- Use GitLab projects as a private registry for Terraform modules.
-- Create and publish modules with GitLab CI/CD, which can then be consumed from other private projects.
+- Use GitLab projects as a
+private registry for Terraform modules.
+- Create and publish
+modules with GitLab CI/CD, which can then be consumed from other private
+projects.
 
 ## Authenticate to the Terraform Module Registry
 
 To authenticate to the Terraform Module Registry, you need either:
 
-- A [personal access token](../../profile/personal_access_tokens.md) with at least the `read_api` scope.
+- A [personal access token](../../../api/rest/authentication.md#personalprojectgroup-access-tokens) with at least the `read_api` scope.
 - A [CI/CD job token](../../../ci/jobs/ci_job_token.md).
 - A [deploy token](../../project/deploy_tokens/_index.md) with the `read_package_registry` or `write_package_registry` scope, or both.
 
@@ -66,8 +69,8 @@ PUT /projects/:id/packages/terraform/modules/:module-name/:module-system/:module
 | Attribute          | Type            | Required | Description                                                                                                                      |
 | -------------------| --------------- | ---------| -------------------------------------------------------------------------------------------------------------------------------- |
 | `id`               | integer/string  | yes      | The ID or [URL-encoded path of the project](../../../api/rest/_index.md#namespaced-paths).                                    |
-| `module-name`      | string          | yes      | The module name. Supported syntax: 1 to 64 ASCII characters, including lowercase letters (a-z) and digits (0-9). |
-| `module-system`    | string          | yes      | The module system. Supported syntax: 1 to 64 ASCII characters, including lowercase letters (a-z) and digits (0-9). For more information, see [Module Registry Protocol](https://opentofu.org/docs/internals/module-registry-protocol/). |
+| `module-name`      | string          | yes      | The module name. **Supported syntax**: 1 to 64 ASCII characters, including lowercase letters (a-z) and digits (0-9). |
+| `module-system`    | string          | yes      | The module system. **Supported syntax**: 1 to 64 ASCII characters, including lowercase letters (a-z) and digits (0-9). For more information, see [Module Registry Protocol](https://opentofu.org/docs/internals/module-registry-protocol/). |
 | `module-version`   | string          | yes      | The module version. Should follow the [semantic versioning specification](https://semver.org/). |
 
 Provide the file content in the request body.
@@ -204,15 +207,14 @@ For example, if:
 
 - The project is `gitlab.example.com/parent-group/subgroup/my-project`.
 - The Terraform module is `my-infra-package`.
-
-If duplicates are allowed, `my-infra-package` is a valid module.
-If duplicates are not allowed, the module name must be unique in all
+If duplicates are allowed, `my-infra-package` is a valid module. 
+If duplicates are not allowed, the module name must be unique in all 
 projects in all groups under `parent-group`.
 
 When you name a module, keep these naming conventions in mind:
 
 - Your project and group names must not include a dot (`.`).
-  For example, `source = "gitlab.example.com/my.group/project.name"` is invalid.
+For example, `source = "gitlab.example.com/my.group/project.name"` is invalid.
 - Module versions should follow the [semantic versioning specification](https://semver.org/).
 
 ### Allow duplicate Terraform modules
@@ -228,8 +230,8 @@ By default, the Terraform Module Registry enforces uniqueness for module names i
 
 To allow publishing duplicate module names:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Packages and registries**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Packages and registries**.
 1. In the **Terraform module** row of the **Duplicate packages** table, turn off the **Allow duplicates** toggle.
 1. Optional. In the **Exceptions** text box, enter a regular expression that matches the names of modules to allow.
 
@@ -264,8 +266,8 @@ For more information on module resolution, see [module resolution workflow](#mod
 
 To view Terraform modules in your project or group:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Operate** > **Terraform modules**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Operate > Terraform modules**.
 
 You can search, sort, and filter modules on this page.
 
@@ -343,7 +345,7 @@ If there are [duplicate module names](#allow-duplicate-terraform-modules) in the
 
 To download a Terraform module:
 
-1. On the left sidebar, select **Operate** > **Terraform modules**.
+1. On the left sidebar, select **Operate > Terraform modules**.
 1. Select the name of the module you want to download.
 1. From the **Assets** table, select the module you want to download.
 
@@ -356,7 +358,7 @@ You can delete modules by using [the packages API](../../../api/packages.md#dele
 
 To delete a module in the UI, from your project:
 
-1. On the left sidebar, select **Operate** > **Terraform modules**.
+1. On the left sidebar, select **Operate > Terraform modules**.
 1. Find the name of the package you want to delete.
 1. Select **Delete**.
 
@@ -372,7 +374,7 @@ which removes this menu item from the sidebar.
 
 You can also remove the Terraform Module Registry for a specific project:
 
-1. In your project, go to **Settings** > **General**.
+1. In your project, go to **Settings > General**.
 1. Expand the **Visibility, project features, permissions** section and toggle **Packages** off.
 1. Select **Save changes**.
 

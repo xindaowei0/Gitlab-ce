@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 module Types
   module Ci
     # rubocop: disable Graphql/AuthorizeTypes
@@ -54,10 +53,6 @@ module Types
 
       def id(parent:)
         "#{object.id}-#{parent.id}"
-      end
-
-      def favicon
-        Gitlab::Favicon.ci_status_overlay(object.favicon)
       end
 
       def action

@@ -25,8 +25,6 @@ module EncryptedUserPassword
   # Also migrates the user password to the configured
   # encryption type (BCrypt or PBKDF2+SHA512), if needed.
   def valid_password?(password)
-    # On Ubuntu 22.04 FIPS, attempting to hash a password < 8 bytes results in PKCS5_PBKDF2_HMAC: invalid key length
-    return false unless password.length >= ApplicationSetting::DEFAULT_MINIMUM_PASSWORD_LENGTH
     return false unless password_matches?(password)
 
     migrate_password!(password)
@@ -35,8 +33,6 @@ module EncryptedUserPassword
   def password=(new_password)
     @password = new_password # rubocop:disable Gitlab/ModuleWithInstanceVariables
     return unless new_password.present?
-
-    return unless new_password.to_s.length >= ApplicationSetting::DEFAULT_MINIMUM_PASSWORD_LENGTH
 
     # Use SafeRequestStore to cache the password hash during registration
     # This prevents redundant bcrypt operations when the same password is set on multiple
@@ -49,18 +45,6 @@ module EncryptedUserPassword
     self.encrypted_password = Gitlab::SafeRequestStore.fetch(hash_key) do
       hash_this_password(new_password)
     end
-  end
-
-  def migrated_password?
-    return false if password_strategy != encryptor
-
-    if BCRYPT_STRATEGY == password_strategy
-      return true if bcrypt_password_matches_current_stretches?
-    elsif PBKDF2_SHA512_STRATEGY == password_strategy
-      return true if pbkdf2_password_matches_salt_length?
-    end
-
-    false
   end
 
   private
@@ -105,10 +89,16 @@ module EncryptedUserPassword
   def migrate_password!(password)
     # A note on ordering here:
     # Other code expects to use this function to switch between pbkdf2 and bcrypt.
-    # Hence, if password is unmigrated, we need to fail immediately and migrate.
+    # Hence, if password strategy != encryptor, we need to fail immediately and migrate.
     # Reversing this ordering will break tests in spec/models/concerns/encrypted_user_password_spec.rb.
 
-    return true if migrated_password?
+    if password_strategy == encryptor
+      if BCRYPT_STRATEGY == password_strategy
+        return true if bcrypt_password_matches_current_stretches?
+      elsif PBKDF2_SHA512_STRATEGY == password_strategy
+        return true if pbkdf2_password_matches_salt_length?
+      end
+    end
 
     skip_password_change_notification!
     # We get some password_change emails even when

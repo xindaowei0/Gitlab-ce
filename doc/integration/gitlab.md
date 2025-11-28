@@ -18,7 +18,7 @@ To enable the GitLab.com OmniAuth provider you must register your application wi
 GitLab.com generates an application ID and secret key for you to use.
 
 1. Sign in to GitLab.com.
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Applications**.
 1. Provide the required details for **Add new application**.
@@ -36,7 +36,7 @@ GitLab.com generates an application ID and secret key for you to use.
    If you:
 
    - Plan to use the importer, you can leave scopes as they are.
-   - Only want to use this application for authentication, you should use a more minimal set of scopes. `read_user` is sufficient.
+   - Only want to use this application for authentication, we recommend using a more minimal set of scopes. `read_user` is sufficient.
 
 1. Select **Save application**.
 1. You should now see an **Application ID** and **Secret**. Keep this page open as you continue
@@ -113,7 +113,7 @@ GitLab.com generates an application ID and secret key for you to use.
    {{< alert type="note" >}}
 
    In GitLab 15.1 and earlier, the `site` parameter requires an `/api/v4` suffix.
-   You should drop this suffix after upgrading to GitLab 15.2 or later.
+   We recommend you drop this suffix after you upgrade to GitLab 15.2 or later.
 
    {{< /alert >}}
 
@@ -134,7 +134,7 @@ signed in.
 
 {{< history >}}
 
-- Introduced in GitLab 14.8 [with a flag](../administration/feature_flags/_index.md) named `omniauth_login_minimal_scopes`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/337663) in GitLab 14.8 [with a flag](../administration/feature_flags/_index.md) named `omniauth_login_minimal_scopes`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/351331) in GitLab 14.9.
 - [Feature flag `omniauth_login_minimal_scopes`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/83453) removed in GitLab 15.2
 

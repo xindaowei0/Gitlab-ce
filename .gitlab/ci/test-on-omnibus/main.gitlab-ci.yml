@@ -176,8 +176,20 @@ group-saml:
   variables:
     QA_SCENARIO: Test::Integration::GroupSAML
   rules:
-    - !reference [.rules:test:omnibus-base, rules]
     - if: $QA_SUITES =~ /Test::Integration::GroupSAML/
+
+oauth:
+  extends:
+    - .omnibus-e2e
+  variables:
+    QA_SCENARIO: Test::Instance::Image
+    QA_GITLAB_HOSTNAME: "gitlab"
+    QA_GITLAB_USE_TLS: "true"
+    QA_RSPEC_TAGS: --tag oauth
+    GITLAB_QA_OPTS: --omnibus-config github_oauth
+  rules:
+    - !reference [.rules:test:omnibus-base, rules]
+    - if: $QA_SUITES =~ /Test::Integration::OAuth/
 
 instance-saml:
   extends: .omnibus-e2e
@@ -530,9 +542,12 @@ upload-test-runtime-data:
   variables:
     QA_JSON_REPORT_FILE_PATTERN: $CI_PROJECT_DIR/gitlab-qa-run-*/gitlab-*-qa-*/rspec-*.json
 
-process-backend-coverage:
+export-test-metrics:
   extends:
-    - .process-backend-coverage
+    - .export-test-metrics
+    - .rules:report:process-results
+  variables:
+    QA_METRICS_REPORT_FILE_PATTERN: $CI_PROJECT_DIR/gitlab-qa-run-*/**/test-metrics-*.json
 
 notify-slack:
   extends:

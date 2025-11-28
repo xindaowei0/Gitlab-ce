@@ -2,8 +2,7 @@
 stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshoot GitHub migration
-description: "Troubleshooting GitHub import issues including failed processes, missing prefixes, and large project errors."
+title: Troubleshooting importing a project from GitHub to GitLab
 ---
 
 {{< details >}}
@@ -92,10 +91,3 @@ required to perform the import.
 GitLab Self-Managed instances that run GitLab 15.10 or earlier, and are behind proxies, cannot resolve DNS for `github.com` or `api.github.com`.
 The GitLab instance fails to connect to GitHub during the import and you must add `github.com` and `api.github.com`
 entries in the [allowlist for local requests](../../../security/webhooks.md#allow-outbound-requests-to-certain-ip-addresses-and-domains).
-
-## Related topics
-
-- [Import and export settings](../../../administration/settings/import_and_export_settings.md).
-- [Sidekiq configuration for imports](../../../administration/sidekiq/configuration_for_imports.md).
-- [Running multiple Sidekiq processes](../../../administration/sidekiq/extra_sidekiq_processes.md).
-- [Processing specific job classes](../../../administration/sidekiq/processing_specific_job_classes.md).

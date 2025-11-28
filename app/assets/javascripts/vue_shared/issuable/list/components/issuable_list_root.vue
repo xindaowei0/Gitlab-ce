@@ -1,11 +1,5 @@
 <script>
-import {
-  GlAlert,
-  GlBadge,
-  GlKeysetPagination,
-  GlPagination,
-  GlIntersectionObserver,
-} from '@gitlab/ui';
+import { GlAlert, GlBadge, GlKeysetPagination, GlSkeletonLoader, GlPagination } from '@gitlab/ui';
 import EmptyResult from '~/vue_shared/components/empty_result.vue';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import PageSizeSelector from '~/vue_shared/components/page_size_selector.vue';
@@ -14,19 +8,20 @@ import { __ } from '~/locale';
 import { DRAG_DELAY } from '~/sortable/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import FilteredSearchBar from '~/vue_shared/components/filtered_search_bar/filtered_search_bar_root.vue';
-import ResourceListsLoadingStateList from '~/vue_shared/components/resource_lists/loading_state_list.vue';
+
 import issuableEventHub from '~/issues/list/eventhub';
 import { DEFAULT_SKELETON_COUNT, PAGE_SIZE_STORAGE_KEY } from '../constants';
 import IssuableBulkEditSidebar from './issuable_bulk_edit_sidebar.vue';
 import IssuableItem from './issuable_item.vue';
 import IssuableTabs from './issuable_tabs.vue';
+import IssuableGrid from './issuable_grid.vue';
 
 const VueDraggable = () => import('vuedraggable');
 
 export default {
   vueDraggableAttributes: {
     animation: 200,
-    forceFallback: false,
+    forceFallback: true,
     ghostClass: 'gl-invisible',
     tag: 'ul',
     delay: DRAG_DELAY,
@@ -36,17 +31,17 @@ export default {
     GlAlert,
     GlBadge,
     GlKeysetPagination,
+    GlSkeletonLoader,
     IssuableTabs,
     FilteredSearchBar,
     IssuableItem,
+    IssuableGrid,
     IssuableBulkEditSidebar,
     GlPagination,
     VueDraggable,
     PageSizeSelector,
-    ResourceListsLoadingStateList,
     LocalStorageSync,
     EmptyResult,
-    GlIntersectionObserver,
   },
   props: {
     namespace: {
@@ -212,6 +207,11 @@ export default {
       required: false,
       default: false,
     },
+    isGridView: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     activeIssuable: {
       type: Object,
       required: false,
@@ -237,21 +237,10 @@ export default {
       required: false,
       default: () => [],
     },
-    alwaysAllowCustomEmptyState: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    searchTimeout: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
       checkedIssuableIds: [],
-      isStickyHeaderVisible: false,
     };
   },
   computed: {
@@ -286,11 +275,7 @@ export default {
       handler(params) {
         if (Object.keys(params).length) {
           updateHistory({
-            url: setUrlParams(params, {
-              url: window.location.href,
-              clearParams: true,
-              decodeParams: true,
-            }),
+            url: setUrlParams(params, window.location.href, true, false, true),
             title: document.title,
             replace: true,
           });
@@ -337,9 +322,6 @@ export default {
         getIdFromGraphQLId(issuable.id) === getIdFromGraphQLId(this.activeIssuable?.id),
       );
     },
-    toggleStickyHeader(isVisible) {
-      this.isStickyHeaderVisible = isVisible;
-    },
   },
   PAGE_SIZE_STORAGE_KEY,
 };
@@ -373,7 +355,7 @@ export default {
       :checkbox-checked="allIssuablesChecked"
       :show-friendly-text="showFilteredSearchFriendlyText"
       terms-as-tokens
-      class="row-content-block gl-grow gl-border-t-0 @sm/panel:gl-flex"
+      class="row-content-block gl-grow gl-border-t-0 sm:gl-flex"
       data-testid="issuable-search-container"
       @checked-input="handleAllIssuablesCheckedInput"
       @onFilter="$emit('filter', $event)"
@@ -383,43 +365,8 @@ export default {
         <slot name="user-preference"></slot>
       </template>
     </filtered-search-bar>
-    <gl-intersection-observer
-      @appear="toggleStickyHeader(false)"
-      @disappear="toggleStickyHeader(true)"
-    >
-      <transition name="issuable-header-slide">
-        <div
-          v-if="isStickyHeaderVisible"
-          class="sticky-filter gl-fixed gl-left-auto gl-right-auto gl-z-3 gl-hidden @md/panel:gl-block"
-        >
-          <filtered-search-bar
-            :namespace="namespace"
-            :recent-searches-storage-key="recentSearchesStorageKey"
-            :search-input-placeholder="searchInputPlaceholder"
-            :tokens="searchTokens"
-            :sort-options="sortOptions"
-            :initial-filter-value="initialFilterValue"
-            :initial-sort-by="initialSortBy"
-            :sync-filter-and-sort="syncFilterAndSort"
-            :show-checkbox="showBulkEditSidebar"
-            :checkbox-checked="allIssuablesChecked"
-            :show-friendly-text="showFilteredSearchFriendlyText"
-            terms-as-tokens
-            class="row-content-block gl-grow gl-border-t-0 @sm/panel:gl-flex"
-            data-testid="issuable-search-container"
-            @checked-input="handleAllIssuablesCheckedInput"
-            @onFilter="$emit('filter', $event)"
-            @onSort="$emit('sort', $event)"
-          >
-            <template #user-preference>
-              <slot name="user-preference"></slot>
-            </template>
-          </filtered-search-bar>
-        </div>
-      </transition>
-    </gl-intersection-observer>
     <gl-alert
-      v-if="error && !searchTimeout"
+      v-if="error"
       variant="danger"
       :class="{ 'gl-mt-5': !hasItems && !issuablesLoading }"
       :dismissible="hasItems"
@@ -436,16 +383,15 @@ export default {
       </template>
     </issuable-bulk-edit-sidebar>
     <slot name="list-body"></slot>
-    <slot name="before-list-items"></slot>
-    <resource-lists-loading-state-list
-      v-if="issuablesLoading"
-      :left-lines-count="3"
-      :list-length="skeletonItemCount"
-    />
+    <ul v-if="issuablesLoading" class="content-list">
+      <li v-for="n in skeletonItemCount" :key="n" class="issue !gl-px-5 !gl-py-5">
+        <gl-skeleton-loader />
+      </li>
+    </ul>
     <template v-else>
       <component
         :is="issuablesWrapper"
-        v-if="issuables.length > 0"
+        v-if="issuables.length > 0 && !isGridView"
         class="content-list issuable-list issues-list"
         :class="{ 'manual-ordering': isManualOrdering }"
         v-bind="$options.vueDraggableAttributes"
@@ -513,14 +459,16 @@ export default {
           </template>
         </issuable-item>
       </component>
-      <empty-result v-else-if="!alwaysAllowCustomEmptyState && initialFilterValue.length > 0" />
-      <slot v-else-if="searchTimeout" name="search-timeout"></slot>
+      <div v-else-if="issuables.length > 0 && isGridView">
+        <issuable-grid />
+      </div>
+      <empty-result v-else-if="initialFilterValue.length > 0" />
       <slot v-else-if="!error" name="empty-state"></slot>
     </template>
 
     <div
       data-testid="list-footer"
-      class="gl-relative gl-mt-6 gl-flex gl-justify-between @md/panel:!gl-justify-center"
+      class="gl-relative gl-mt-6 gl-flex gl-justify-between md:!gl-justify-center"
     >
       <gl-keyset-pagination
         v-if="showPaginationControls && useKeysetPagination"
@@ -549,7 +497,7 @@ export default {
       >
         <page-size-selector
           :value="defaultPageSize"
-          class="gl-relative gl-right-0 @md/panel:gl-absolute"
+          class="gl-relative gl-right-0 md:gl-absolute"
           @input="handlePageSizeChange"
         />
       </local-storage-sync>

@@ -1,26 +1,9 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::Json::StreamValidator, feature_category: :shared do
   using RSpec::Parameterized::TableSyntax
-
-  describe '.user_facing_error_message' do
-    subject(:error_message) { described_class.user_facing_error_message(exception_class.new) }
-
-    where(:expected_error_message, :exception_class) do
-      "Parameters nested too deeply" | described_class::DepthLimitError
-      "Array parameter too large" | described_class::ArraySizeLimitError
-      "Hash parameter too large" | described_class::HashSizeLimitError
-      "Too many total parameters" | described_class::ElementCountLimitError
-      "JSON body too large" | described_class::BodySizeExceededError
-      "Invalid JSON: limit exceeded" | StandardError
-    end
-
-    with_them do
-      it { is_expected.to eq(expected_error_message) }
-    end
-  end
 
   describe 'parsing valid JSON' do
     let(:options) do
@@ -34,7 +17,7 @@ RSpec.describe Gitlab::Json::StreamValidator, feature_category: :shared do
 
     subject(:parse) do
       validator = described_class.new(options)
-      validator.validate!(json)
+      validator.sc_parse(json)
       validator.result
     end
 
@@ -58,79 +41,6 @@ RSpec.describe Gitlab::Json::StreamValidator, feature_category: :shared do
     end
   end
 
-  describe 'with literal strings' do
-    let(:options) do
-      {
-        max_depth: 3,
-        max_array_size: 5,
-        max_hash_size: 10,
-        max_total_elements: 50,
-        max_json_size_bytes: 20
-      }
-    end
-
-    subject(:validator) do
-      described_class.new(options)
-    end
-
-    where(:json, :body_bytesize) do
-      'true' | 4
-      'false' | 5
-      'null' | 4
-      "123" | 3
-      "-123" | 4
-      "-1.23" | 5
-      "-1.23e10" | 8
-      "-1.23E-1" | 8
-      '"simple"' | 8
-      '"hello world"' | 13
-      '""' | 2
-    end
-
-    with_them do
-      it 'returns true for valid JSON within limits' do
-        expect(validator.validate!(json)).to be_nil
-        expect(validator.result).to be_nil
-        expect(validator.metadata).to eq({
-          body_bytesize: body_bytesize,
-          total_elements: 0,
-          max_array_count: 0,
-          max_hash_count: 0,
-          max_depth: 0
-        })
-      end
-    end
-
-    context 'when literal string exceeds max_json_size_bytes' do
-      it 'raises BodySizeExceededError' do
-        json = "\"#{'a' * 30}\""
-
-        expect { validator.validate!(json) }
-          .to raise_error(described_class::BodySizeExceededError, 'JSON body too large: 32 bytes')
-      end
-    end
-
-    context 'when numeric number has encoding errors' do
-      it 'raises EncodingError' do
-        json = "\xFF\xFE123"
-
-        expect { validator.validate!(json) }.to raise_error(EncodingError)
-      end
-    end
-  end
-
-  context 'when json is nil' do
-    it 'returns nil' do
-      expect(described_class.new({}).validate!(nil)).to be_nil
-    end
-  end
-
-  context 'when json is an empty string' do
-    it 'returns nil' do
-      expect(described_class.new({}).validate!('')).to be_nil
-    end
-  end
-
   describe 'complex structure with depth limit' do
     let(:options) do
       {
@@ -146,7 +56,7 @@ RSpec.describe Gitlab::Json::StreamValidator, feature_category: :shared do
 
     subject(:parse) do
       validator = described_class.new(options)
-      validator.validate!(json)
+      validator.sc_parse(json)
       validator.result
     end
 
@@ -168,7 +78,7 @@ RSpec.describe Gitlab::Json::StreamValidator, feature_category: :shared do
 
     subject(:parse) do
       validator = described_class.new(options)
-      validator.validate!(json)
+      validator.sc_parse(json)
     end
 
     where(:max_json_size_bytes, :json, :error_message) do
@@ -189,7 +99,7 @@ RSpec.describe Gitlab::Json::StreamValidator, feature_category: :shared do
 
     subject(:parse) do
       validator = described_class.new(options)
-      validator.validate!(json)
+      validator.sc_parse(json)
     end
 
     where(:max_depth, :json, :error_message) do
@@ -211,7 +121,7 @@ RSpec.describe Gitlab::Json::StreamValidator, feature_category: :shared do
 
     subject(:parse) do
       validator = described_class.new(options)
-      validator.validate!(json)
+      validator.sc_parse(json)
     end
 
     where(:max_size, :json, :error_message) do
@@ -233,7 +143,7 @@ RSpec.describe Gitlab::Json::StreamValidator, feature_category: :shared do
 
     subject(:parse) do
       validator = described_class.new(options)
-      validator.validate!(json)
+      validator.sc_parse(json)
     end
 
     where(:max_size, :json, :error_message) do
@@ -255,7 +165,7 @@ RSpec.describe Gitlab::Json::StreamValidator, feature_category: :shared do
 
     subject(:parse) do
       validator = described_class.new(options)
-      validator.validate!(json)
+      validator.sc_parse(json)
     end
 
     where(:max_elements, :json, :expected_error) do
@@ -284,7 +194,7 @@ RSpec.describe Gitlab::Json::StreamValidator, feature_category: :shared do
 
     subject(:parse) do
       validator = described_class.new(options)
-      validator.validate!(json)
+      validator.sc_parse(json)
       validator.result
     end
 
@@ -323,7 +233,7 @@ RSpec.describe Gitlab::Json::StreamValidator, feature_category: :shared do
 
     subject(:parse) do
       validator = described_class.new(options)
-      validator.validate!(json)
+      validator.sc_parse(json)
       validator.result
     end
 
@@ -345,7 +255,7 @@ RSpec.describe Gitlab::Json::StreamValidator, feature_category: :shared do
 
     subject(:parse) do
       validator = described_class.new(options)
-      validator.validate!(json)
+      validator.sc_parse(json)
     end
 
     where(:json) do
@@ -381,7 +291,7 @@ RSpec.describe Gitlab::Json::StreamValidator, feature_category: :shared do
 
     subject(:metadata) do
       validator = described_class.new(options)
-      validator.validate!(json)
+      validator.sc_parse(json)
       validator.metadata
     end
 

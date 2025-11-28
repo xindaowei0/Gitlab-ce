@@ -31,7 +31,7 @@ RSpec.describe Gitlab::UrlBuilder do
       :project_snippet   | ->(snippet)       { "/#{snippet.project.full_path}/-/snippets/#{snippet.id}" }
       :project_wiki      | ->(wiki)          { "/#{wiki.container.full_path}/-/wikis/home" }
       :release           | ->(release)       { "/#{release.project.full_path}/-/releases/#{release.tag}" }
-      :organization      | ->(organization)  { "/o/#{organization.path}" }
+      :organization      | ->(organization)  { "/-/organizations/#{organization.path}" }
       :ci_build          | ->(build)         { "/#{build.project.full_path}/-/jobs/#{build.id}" }
       :ci_pipeline       | ->(pipeline)      { "/#{pipeline.project.full_path}/-/pipelines/#{pipeline.id}" }
       :design            | ->(design)        { "/#{design.project.full_path}/-/design_management/designs/#{design.id}/raw_image" }
@@ -66,6 +66,7 @@ RSpec.describe Gitlab::UrlBuilder do
       :package                             | ->(package) { "/#{package.project.full_path}/-/packages/#{package.id}" }
       :user_namespace                      | ->(user_namespace) { "/#{user_namespace.owner.full_path}" }
       :project_namespace                   | ->(project_namespace) { "/#{project_namespace.project.full_path}" }
+      :abuse_report_note                   | ->(note) { "/admin/abuse_reports/#{note.abuse_report_id}#anti_abuse_reports_note_#{note.id}" }
     end
 
     with_them do
@@ -82,7 +83,7 @@ RSpec.describe Gitlab::UrlBuilder do
     end
 
     context 'when passing a Service Desk issue', feature_category: :service_desk do
-      let(:service_desk_issue) { create(:work_item, :issue, author: create(:support_bot)) }
+      let(:service_desk_issue) { create(:work_item, :issue, author: Users::Internal.support_bot) }
 
       subject { described_class.build(service_desk_issue, only_path: true) }
 

@@ -20,15 +20,14 @@ RSpec.describe Database::MarkMigrationService, feature_category: :database do
 
   before do
     ctx = instance_double(ActiveRecord::MigrationContext, migrations: migrations)
-
-    allow(connection.pool).to receive(:migration_context).and_return(ctx)
+    allow(connection).to receive(:migration_context).and_return(ctx)
   end
 
   describe '#execute' do
     subject(:execute) { service.execute }
 
     def versions
-      connection.pool.schema_migration.versions.count { |v| v == version.to_s }
+      connection.schema_migration.versions.count { |v| v == version.to_s }
     end
 
     it 'marks the migration as successful' do

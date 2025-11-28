@@ -51,7 +51,6 @@ blog post.
 {{< history >}}
 
 - The maximum number of components per project [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/436565) from 10 to 30 in GitLab 16.9.
-- The maximum number of components per project [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/569158) from 30 to 100 in GitLab 18.5.
 
 {{< /history >}}
 
@@ -94,9 +93,9 @@ The repository must contain:
 
 - A `README.md` Markdown file documenting the details of all the components in the repository.
 - A top level `templates/` directory that contains all the component configurations.
-  In this directory, you can:
-  - Use single files ending in `.yml` for each component, like `templates/secret-detection.yml`.
-  - Create subdirectories with a `template.yml` for each component,
+  In this directory:
+  - For simple components, use single files ending in `.yml` for each component, like `templates/secret-detection.yml`.
+  - For complex components, create subdirectories with a `template.yml` for each component,
     like `templates/secret-detection/template.yml`. Only the `template.yml` file is used by other projects
     using the component. Other files in these directories are not released with the component,
     but can be used for things like tests or building container images.
@@ -131,8 +130,8 @@ For example:
 
   ```plaintext
   ├── templates/
-  │   ├── my-component.yml
-  │   └── my-other-component/
+  │   ├── my-simple-component.yml
+  │   └── my-complex-component/
   │       ├── template.yml
   │       ├── Dockerfile
   │       └── test.sh
@@ -143,9 +142,8 @@ For example:
 
   In this example:
 
-  - The `my-component` component's configuration is defined in a single file.
-  - The `my-other-component` component's configuration contains multiple files in a directory.
-    Only the `template.yml` file can be used by other projects using the component.
+  - The `my-simple-component` component's configuration is defined in a single file.
+  - The `my-complex-component` component's configuration contains multiple files in a directory.
 
 ## Use a component
 
@@ -206,10 +204,10 @@ In order of highest priority first, the component version can be:
 - A commit SHA, for example `e3262fdd0914fa823210cdb79a8c421e2cef79d8`.
 - A tag, for example: `1.0.0`. If a tag and commit SHA exist with the same name,
   the commit SHA takes precedence over the tag. Components released to the CI/CD Catalog
-  must be tagged with a [semantic version](#semantic-versioning).
+  should be tagged with a [semantic version](#semantic-versioning).
 - A branch name, for example `main`. If a branch and tag exist with the same name,
   the tag takes precedence over the branch.
-- `~latest` or a partial semantic version, which selects the latest version within the specified pattern
+- `~latest`, which always points to the latest semantic version
   published in the CI/CD Catalog. Use `~latest` only if you want to use the absolute
   latest version at all times, which could include breaking changes. `~latest`
   does not include pre-releases, for example `1.0.1-rc`, which are not considered
@@ -219,7 +217,7 @@ You can use any version supported by the component, but using a version publishe
 to the CI/CD catalog is recommended. The version referenced with a commit SHA or branch name
 might not be published in the CI/CD catalog, but could be used for testing.
 
-#### Partial semantic versions
+#### Semantic version ranges
 
 {{< history >}}
 
@@ -227,77 +225,48 @@ might not be published in the CI/CD catalog, but could be used for testing.
 
 {{< /history >}}
 
-You can use partial semantic version numbers and the keyword `~latest` when referencing
-a CI/CD catalog component to select the latest published version that matches your specification.
-
-These formats only work with published CI/CD catalog components, not with regular project components.
-This ensures that when you use formats like `1.2` or `~latest`, you only pull components that have been validated and published to the catalog, rather than potentially untested code from any repository.
+When [referencing a CI/CD catalog component](#component-versions), you can use a
+special format to specify the latest [semantic version](#semantic-versioning) in a range.
 
 This approach offers significant benefits for both consumers and authors of components:
 
-- For users, using partial versions is an excellent way to automatically receive
+- For users, using version ranges is an excellent way to automatically receive
   minor or patch updates without risking breaking changes from major releases. This ensures
   your pipelines stay up-to-date with the latest bug fixes and security patches
   while maintaining stability.
-- For component authors, partial version support allows major version releases
+- For component authors, the use of version ranges allows major version releases
   without risk of immediately breaking existing pipelines. Users who have
-  specified partial versions continue to use the latest compatible minor or patch version,
+  specified version ranges continue to use the latest compatible minor or patch version,
   giving them time to update their pipelines at their own pace.
 
-Use:
+To specify the latest release of:
 
-- `1.2` to select the latest `1.2.*` version
-- `1` to select the latest `1.*.*` version
-- `~latest` to select the latest released version
+- A minor version, use both the major and minor version numbers in the reference,
+  but not the patch version number. For example, use `1.1` to use the latest version
+  that starts with `1.1`, including `1.1.0` or `1.1.9`, but not `1.2.0`.
+- A major version, use only the major version number in the reference. For example,
+  use `1` to use the latest version that starts with `1.`, like `1.0.0` or `1.9.9`,
+  but not `2.0.0`.
+- All versions, use `~latest` to use the latest released version.
 
-For example, a component has versions: `1.0.0`, `1.1.0`, `1.1.1`, `1.2.0`, `2.0.0`, `2.0.1`, `2.1.0`
+For example, a component is released in this exact order:
 
-When referencing the component:
+1. `1.0.0`
+1. `1.1.0`
+1. `2.0.0`
+1. `1.1.1`
+1. `1.2.0`
+1. `2.1.0`
+1. `2.0.1`
 
-- `1` selects `1.2.0`
-- `1.1` selects `1.1.1`
-- `~latest` selects `2.1.0`
+In this example, referencing the component with:
 
-Pre-release versions are never fetched when using partial version selection. To fetch
+- `1` would use the `1.2.0` version.
+- `1.1` would use the `1.1.1` version.
+- `~latest` would use the `2.1.0` version.
+
+Pre-release versions are never fetched when referencing a version range. To fetch
 a pre-release version, specify the full version, for example `1.0.1-rc`.
-
-### Use component context in components
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438275) in GitLab 18.6 as a [beta](../../policy/development_stages_support.md#beta) [with a flag](../../administration/feature_flags/_index.md) named `ci_component_context_interpolation`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/571986) in GitLab 18.7. Feature flag `ci_component_context_interpolation` removed.
-
-{{< /history >}}
-
-Components can access metadata about themselves with a component context [CI/CD expression](../yaml/expressions.md).
-Use this expression in component templates to reference the version, commit SHA, and other
-metadata dynamically.
-
-To use component context in a component, you must:
-
-1. Declare which component context fields the component needs in the [`spec:component`](../yaml/_index.md#speccomponent) header.
-   `spec:component` supports `name`, `sha`, `version`, and `reference` fields.
-1. Reference the context fields using the CI/CD expression `$[[ component.field-name ]]` in the component template.
-
-For example, a component that references a Docker image built with the same version:
-
-```yaml
-spec:
-  component: [name, version, reference]
-  inputs:
-    image_tag:
-      default: latest
----
-
-build-image:
-  image: registry.example.com/$[[ component.name ]]:$[[ component.version ]]
-  script:
-    - echo "Building with component version $[[ component.version ]]"
-    - echo "Component reference: $[[ component.reference ]]"
-```
-
-You can also use component context to [reference versioned resources](examples.md#use-component-context-to-reference-versioned-resources).
 
 ## Write a component
 
@@ -315,27 +284,22 @@ While it's possible for a component to use other components in turn, make sure t
   all the time and that consumers of your component get consistent behavior.
 - Update your dependencies regularly by pinning them to newer releases. Then publish a new release of your components with updated
   dependencies.
-- Evaluate the permissions of dependencies, and use dependencies that require the least amount of permissions.
-  For example, if you need to build an image, consider using [Buildah](https://buildah.io/) instead of Docker, so that you don't
-  require a Runner with a privileged Docker daemon.
 
 ### Write a clear `README.md`
 
 Each component project should have clear and comprehensive documentation. To
 write a good `README.md` file:
 
-- Start with a summary of the capabilities that the components provide.
+- The documentation should start with a summary of the capabilities that the components in the project provide.
 - If the project contains multiple components, use a [table of contents](../../user/markdown.md#table-of-contents)
   to help users quickly jump to a specific component's details.
-- Add a `## Components` section with sub-sections like `### Component A` for each component.
+- Add a `## Components` section with sub-sections like `### Component A` for each component in the project.
 - In each component section:
-  - Describe what the component does.
+  - Add a description of what the component does.
   - Add at least one YAML example showing how to use it.
-  - Use [`spec:inputs:description`](../yaml/_index.md#specinputsdescription) to
-    document any variables or secrets the component uses.
-  - Do not duplicate input documentation in the `README`. Inputs appear automatically on the component page.
-    Instead, link to the published component.
-- Add a `## Contribute` section if contributions are welcome.
+  - If the component uses inputs, add a table showing all inputs with name, description, type, and default value.
+  - If the component uses any variables or secrets, those should be documented too.
+- A `## Contribute` section is recommended if contributions are welcome.
 
 If a component needs more instructions, add additional documentation in a Markdown file
 in the component directory and link to it from the main `README.md` file. For example:
@@ -351,7 +315,7 @@ templates/
     └── docs.md
 ```
 
-For an example, see the [AWS components README](https://gitlab.com/components/aws/-/blob/main/README.md).
+For an example of a component `README.md`, see the [Deploy to AWS with GitLab CI/CD component's `README.md`](https://gitlab.com/components/aws/-/blob/main/README.md).
 
 ### Test the component
 
@@ -383,7 +347,7 @@ ensure-job-added:
   script:
     - |
       route="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/jobs"
-      count=`curl --silent --header "JOB-TOKEN: ${CI_JOB_TOKEN}" "$route" | jq 'map(select(.name | contains("component job of my-component"))) | length'`
+      count=`curl --silent "$route" | jq 'map(select(.name | contains("component job of my-component"))) | length'`
       if [ "$count" != "1" ]; then
         exit 1; else
         echo "Component Job present"
@@ -393,7 +357,7 @@ ensure-job-added:
 # create the release.
 create-release:
   stage: release
-  image: registry.gitlab.com/gitlab-org/cli:latest
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
   script: echo "Creating release $CI_COMMIT_TAG"
   rules:
     - if: $CI_COMMIT_TAG
@@ -647,7 +611,7 @@ For a click-through demo, see [the CI/CD Catalog beta Product Tour](https://gitl
 
 To access the CI/CD Catalog and view the published components that are available to you:
 
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to**.
 1. Select **Explore**.
 1. Select **CI/CD Catalog**.
 
@@ -679,8 +643,8 @@ Prerequisites:
 
 To set the project as a catalog project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
 1. Turn on the **CI/CD Catalog project** toggle.
 
@@ -717,7 +681,7 @@ To publish a new version of the component to the catalog:
    ```yaml
    create-release:
      stage: release
-     image: registry.gitlab.com/gitlab-org/cli:latest
+     image: registry.gitlab.com/gitlab-org/release-cli:latest
      script: echo "Creating release $CI_COMMIT_TAG"
      rules:
        - if: $CI_COMMIT_TAG
@@ -939,7 +903,7 @@ you deliver to users, follow these best practices:
 
 ### `content not found` message
 
-You might receive an error message similar to the following when using the `~latest` or a partial semantic
+You might receive an error message similar to the following when using the `~latest`
 version qualifier to reference a component hosted by a [catalog project](#set-a-component-project-as-a-catalog-project):
 
 ```plaintext

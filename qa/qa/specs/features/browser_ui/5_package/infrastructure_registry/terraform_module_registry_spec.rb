@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', :requires_admin, feature_category: :package_registry do
+  RSpec.describe 'Package', :requires_admin, product_group: :package_registry do
     describe 'Terraform Module Registry',
       quarantine: {
-        issue: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/14568',
-        type: :flaky
+        only: { job: 'airgapped' },
+        issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/417407',
+        type: :investigating
       } do
       include Runtime::Fixtures
 

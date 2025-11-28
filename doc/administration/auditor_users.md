@@ -3,7 +3,6 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Auditor users
-description: Provide read-only access for auditing and compliance monitoring across all resources.
 ---
 
 {{< details >}}
@@ -44,8 +43,8 @@ An auditor user counts as a billable user and consumes a license seat.
 
 To create a new auditor user:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Users**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Users**.
 1. Select **New user**.
 1. In the **Account** section, enter the required account information.
 1. For **User type**, select **Auditor**.

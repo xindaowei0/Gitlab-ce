@@ -40,11 +40,6 @@ export default {
       required: false,
       default: () => [],
     },
-    toggleCategory: {
-      type: String,
-      required: false,
-      default: null,
-    },
     dropdownClass: {
       type: [Array, String, Object],
       required: false,
@@ -59,11 +54,6 @@ export default {
       type: String,
       required: false,
       default: '',
-    },
-    buttonTitle: {
-      type: String,
-      required: false,
-      default: null,
     },
   },
   data() {
@@ -92,11 +82,23 @@ export default {
     placement() {
       return this.right ? 'bottom-end' : 'bottom-start';
     },
+    newCustomEmoji() {
+      return {
+        text: __('Create new emoji'),
+        href: this.newEmojiPath,
+        extraAttrs: {
+          'data-testid': 'create-new-emoji',
+        },
+      };
+    },
     smileIcon() {
       return this.isHovered || this.isFocused || this.isVisible;
     },
   },
   methods: {
+    categoryAppeared(category) {
+      this.currentCategory = category;
+    },
     async scrollToCategory(categoryName) {
       const categories = await getEmojiCategories();
       const { top } = categories[categoryName];
@@ -164,9 +166,8 @@ export default {
       <template #toggle>
         <gl-button
           v-gl-tooltip
-          :title="buttonTitle || $options.i18n.addReaction"
+          :title="$options.i18n.addReaction"
           :class="[toggleClass, { 'is-active': isVisible }]"
-          :category="toggleCategory"
           class="add-reaction-button btn-icon gl-relative gl-h-full"
           data-testid="add-reaction-button"
           @mouseover="onButtonHovered"

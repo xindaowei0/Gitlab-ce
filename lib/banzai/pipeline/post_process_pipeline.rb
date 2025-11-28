@@ -5,7 +5,6 @@ module Banzai
     class PostProcessPipeline < BasePipeline
       def self.filters
         @filters ||= FilterArray[
-          Filter::References::ExternalIssueReferenceFilter::LinkResolutionFilter,
           Filter::TruncateVisibleFilter,
           Filter::PlaceholdersPostFilter,
           *internal_link_filters,
@@ -36,3 +35,5 @@ module Banzai
     end
   end
 end
+
+Banzai::Pipeline::PostProcessPipeline.prepend_mod_with('Banzai::Pipeline::PostProcessPipeline')

@@ -35,7 +35,7 @@ RSpec.describe 'Abuse reports', :js, feature_category: :insider_threat do
       before do
         visit project_issue_path(project, issue)
 
-        click_button 'More actions', match: :first
+        click_button 'Issue actions'
       end
 
       it_behaves_like 'reports the user with an abuse category'
@@ -88,8 +88,7 @@ RSpec.describe 'Abuse reports', :js, feature_category: :insider_threat do
         expect(page).to have_content 'Thank you for your report'
       end
 
-      it 'allows multiple users to report the same user', :js,
-        quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/563735' do
+      it 'allows multiple users to report the same user', :js do
         fill_and_submit_abuse_category_form
         fill_and_submit_report_abuse_form
 
@@ -121,8 +120,7 @@ RSpec.describe 'Abuse reports', :js, feature_category: :insider_threat do
       it_behaves_like 'reports the user with an abuse category'
     end
 
-    context 'when reporting a comment',
-      quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/5981' do
+    context 'when reporting a comment' do
       let_it_be(:issue) { create(:issue, project: project, author: abusive_user) }
       let_it_be(:comment) do
         create(:discussion_note_on_issue, author: abusive_user, project: project, noteable: issue, note: 'some note')
@@ -130,10 +128,7 @@ RSpec.describe 'Abuse reports', :js, feature_category: :insider_threat do
 
       before do
         visit project_issue_path(project, issue)
-
-        within('.note') do
-          click_button 'More actions'
-        end
+        find('.more-actions-toggle button').click
       end
 
       it_behaves_like 'reports the user with an abuse category'

@@ -4,7 +4,7 @@ module Projects
   module Security
     module ConfigurationHelper
       def security_upgrade_path
-        promo_pricing_url
+        "#{ApplicationHelper.promo_url}/pricing/"
       end
 
       def vulnerability_training_docs_path
@@ -13,9 +13,6 @@ module Projects
           anchor: 'enable-security-training-for-vulnerabilities'
         )
       end
-
-      # Overridden in EE
-      def group_configuration_path; end
     end
   end
 end

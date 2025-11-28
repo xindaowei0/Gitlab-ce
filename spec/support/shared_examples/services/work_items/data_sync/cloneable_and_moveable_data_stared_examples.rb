@@ -105,7 +105,7 @@ RSpec.shared_examples 'cloneable and moveable widget data' do
   end
 
   def wi_sent_notifications(work_item)
-    work_item.reload.partitioned_sent_notifications.pluck(:recipient_id)
+    work_item.reload.sent_notifications.pluck(:recipient_id)
   end
 
   def wi_timelogs(work_item)
@@ -159,7 +159,7 @@ RSpec.shared_examples 'cloneable and moveable widget data' do
       project: original_work_item.project, recipient: create(:user)
     )
     # create sent notification for original work item and return recipients as `expected` value for later comparison.
-    original_work_item.reload.partitioned_sent_notifications.pluck(:recipient_id)
+    original_work_item.reload.sent_notifications.pluck(:recipient_id)
   end
 
   let_it_be(:crm_contacts) do
@@ -250,13 +250,10 @@ RSpec.shared_examples 'cloneable and moveable widget data' do
                          [:group_level, { namespace: original_work_item.namespace }]
                        end
 
-    child_item_type1 = ::WorkItems::Type.find(WorkItems::SystemDefined::HierarchyRestriction.where(
-      parent_type_id: original_work_item.work_item_type.id
-    ).min_by(&:id).child_type_id).base_type
-
-    child_item_type2 = ::WorkItems::Type.find(WorkItems::SystemDefined::HierarchyRestriction.where(
-      parent_type_id: original_work_item.work_item_type.id
-    ).max_by(&:id).child_type_id).base_type
+    child_item_type1 =  WorkItems::HierarchyRestriction.where(parent_type: original_work_item.work_item_type).order(
+      id: :asc).first.child_type.base_type
+    child_item_type2 =  WorkItems::HierarchyRestriction.where(parent_type: original_work_item.work_item_type).order(
+      id: :asc).last.child_type.base_type
 
     child_item1 = create(:work_item, child_item_type1, *namespace_params)
     create(:parent_link, work_item: child_item1, work_item_parent: original_work_item)
@@ -311,7 +308,6 @@ RSpec.shared_examples 'cloneable and moveable widget data' do
 
   let_it_be(:move) { WorkItems::DataSync::MoveService }
   let_it_be(:clone) { WorkItems::DataSync::CloneService }
-  let_it_be(:always_cleaned_up_widgets) { [:work_item_parent] }
 
   # rubocop: disable Layout/LineLength -- improved readability with one line per widget
   let_it_be(:widgets) do
@@ -321,7 +317,7 @@ RSpec.shared_examples 'cloneable and moveable widget data' do
       { widget: :email_participants, assoc_name: :email_participants,          eval_value: :wi_emails,             expected: emails,        operations: [move] },
       { widget: :milestone,          assoc_name: :milestone,                   eval_value: :wi_milestone,          expected: milestone,     operations: [move, clone] },
       { widget: :notifications,      assoc_name: :subscriptions,               eval_value: :wi_subscriptions,      expected: subscriptions, operations: [move] },
-      { widget: :notifications,      assoc_name: :partitioned_sent_notifications, eval_value: :wi_sent_notifications, expected: notifications, operations: [move] },
+      { widget: :notifications,      assoc_name: :sent_notifications,          eval_value: :wi_sent_notifications, expected: notifications, operations: [move] },
       { widget: :time_tracking,      assoc_name: :timelogs,                    eval_value: :wi_timelogs,           expected: timelogs,      operations: [move] },
       { widget: :crm_contacts,       assoc_name: :customer_relations_contacts, eval_value: :wi_crm_contacts,       expected: crm_contacts,  operations: [move, clone] },
       { widget: :designs,            assoc_name: :designs,                     eval_value: :wi_designs,            expected: designs,       operations: [move, clone] },
@@ -356,6 +352,7 @@ RSpec.shared_examples 'for clone and move services' do
       # - do not consider cases where widget is missing, because that covers the cases of non-widget associations,
       #   e.g. related_vulnerabilities in EE
       next if widget[:widget].present? && new_work_item.get_widget(widget[:widget]).blank?
+
       # This example is being called from EE spec where we text move/clone on a group level work item(Epic).
       # Designs are only available for project level work items so we will skip the spec group level work items.
       next if widget[:assoc_name] == :designs && original_work_item.project.blank?
@@ -372,15 +369,16 @@ RSpec.shared_examples 'for clone and move services' do
         expect([widget_value].flatten).to be_blank
       end
 
-      non_cleanupable_widgets = [:partitioned_sent_notifications, :sent_notifications, :work_item_children]
+      non_cleanupable_widgets = [:sent_notifications, :work_item_children]
       cleanup_data = Feature.enabled?(:cleanup_data_source_work_item_data, original_work_item.resource_parent)
 
-      if (cleanup_data || always_cleaned_up_widgets.include?(widget[:assoc_name])) && described_class == move
+      if cleanup_data && described_class == move
         expect(original_work_item.reload.public_send(widget[:assoc_name], *widget[:widget_args])).to be_blank
       elsif non_cleanupable_widgets.exclude?(widget[:assoc_name])
         # sent notifications and child work items are re-linked to new work item during the `move`
         # rather than deleted afterwards, so the original work item loses these items even before getting to the
         # cleanup data step.
+
         unless widget[:expected].blank?
           expect(original_work_item.reload.public_send(widget[:assoc_name], *widget[:widget_args])).not_to be_blank
         end

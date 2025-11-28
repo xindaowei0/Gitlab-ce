@@ -16,8 +16,6 @@ module Ci
 
     STORE_COLUMN = :file_store
     PLAN_LIMIT_PREFIX = 'ci_max_artifact_size_'
-    MAX_EXPOSED_AS_LENGTH = 100
-    EXPOSED_PATH_REGEX = /\A[^*]*\z/
 
     InvalidArtifactError = Class.new(StandardError)
 
@@ -28,7 +26,7 @@ module Ci
     partitionable scope: :job, partitioned: true
     query_constraints :id, :partition_id
 
-    enum :accessibility, { public: 0, private: 1, none: 2, maintainer: 3 }, suffix: true
+    enum :accessibility, { public: 0, private: 1, none: 2 }, suffix: true
 
     belongs_to :project
     belongs_to :job,
@@ -59,8 +57,6 @@ module Ci
     validates :job, presence: true
     validates :file_format, presence: true, unless: :trace?, on: :create
     validate :validate_file_format!, unless: :trace?, on: :create
-    validates :exposed_as, length: { maximum: MAX_EXPOSED_AS_LENGTH }
-    validate :validate_exposed_paths, if: -> { exposed_paths.present? }
 
     scope :not_expired, -> { where('expire_at IS NULL OR expire_at > ?', Time.current) }
     scope :for_sha, ->(sha, project_id) { joins(job: :pipeline).merge(Ci::Pipeline.for_sha(sha).for_project(project_id)) }
@@ -115,6 +111,12 @@ module Ci
     #                 This is the default value.
     enum :file_location, Enums::Ci::JobArtifact.file_location
 
+    def validate_file_format!
+      unless Enums::Ci::JobArtifact.type_and_format_pairs[self.file_type&.to_sym] == self.file_format&.to_sym
+        errors.add(:base, _('Invalid file format with specified file type'))
+      end
+    end
+
     def self.of_report_type(report_type)
       file_types = file_types_for_report(report_type)
 
@@ -163,27 +165,6 @@ module Ci
       service.update_statistics
     end
 
-    def self.archived_trace_exists_for?(job_id)
-      where(job_id: job_id).trace.take&.stored?
-    end
-
-    def self.max_artifact_size(type:, project:)
-      limit_name = "#{PLAN_LIMIT_PREFIX}#{type}"
-
-      max_size = project.actual_limits.limit_for(
-        limit_name,
-        alternate_limit: -> { project.closest_setting(:max_artifacts_size) }
-      )
-
-      max_size&.megabytes.to_i
-    end
-
-    def validate_file_format!
-      unless Enums::Ci::JobArtifact.type_and_format_pairs[self.file_type&.to_sym] == self.file_format&.to_sym
-        errors.add(:base, _('Invalid file format with specified file type'))
-      end
-    end
-
     def local_store?
       [nil, ::JobArtifactUploader::Store::LOCAL].include?(self.file_store)
     end
@@ -215,13 +196,32 @@ module Ci
       file&.file&.exists?
     end
 
+    def self.archived_trace_exists_for?(job_id)
+      where(job_id: job_id).trace.take&.stored?
+    end
+
+    def self.max_artifact_size(type:, project:)
+      limit_name = "#{PLAN_LIMIT_PREFIX}#{type}"
+
+      max_size = project.actual_limits.limit_for(
+        limit_name,
+        alternate_limit: -> { project.closest_setting(:max_artifacts_size) }
+      )
+
+      max_size&.megabytes.to_i
+    end
+
     def to_deleted_object_attrs(pick_up_at = nil)
-      store_dir_value, file_value = resolve_file_path_for_deletion
+      final_path_store_dir, final_path_filename = nil
+      if file_final_path.present?
+        final_path_store_dir = File.dirname(file_final_path)
+        final_path_filename = File.basename(file_final_path)
+      end
 
       {
         file_store: file_store,
-        store_dir: store_dir_value,
-        file: file_value,
+        store_dir: final_path_store_dir || file.store_dir.to_s,
+        file: final_path_filename || file_identifier,
         pick_up_at: set_pick_up_at(pick_up_at),
         project_id: project_id
       }
@@ -241,10 +241,6 @@ module Ci
       none_accessibility?
     end
 
-    def maintainer_access?
-      maintainer_accessibility?
-    end
-
     def each_blob(&blk)
       if junit? && artifact_report.nil?
         build_artifact_report(status: :validated, validation_error: nil, project_id: project_id)
@@ -260,28 +256,6 @@ module Ci
     end
 
     private
-
-    def resolve_file_path_for_deletion
-      return [File.dirname(file_final_path), File.basename(file_final_path)] if file_final_path.present?
-
-      return [nil, nil] if object_storage_inaccessible?
-
-      extract_path_from_uploader
-    end
-
-    def object_storage_inaccessible?
-      file_store == ObjectStorage::Store::REMOTE && !JobArtifactUploader.object_store_enabled?
-    end
-
-    def extract_path_from_uploader
-      [file.store_dir.to_s, file_identifier]
-    rescue RuntimeError => e
-      if e.message.match?(/Object Storage is not enabled|storage.*not.*configured/i)
-        [nil, nil]
-      else
-        raise e
-      end
-    end
 
     def set_pick_up_at(pick_up_at)
       (pick_up_at || expire_at || Time.current).clamp(1.day.ago, 1.hour.from_now)
@@ -320,12 +294,6 @@ module Ci
 
     def log_destroy
       Gitlab::Ci::Artifacts::Logger.log_deleted(self, __method__)
-    end
-
-    def validate_exposed_paths
-      return if exposed_paths.is_a?(Array) && exposed_paths.all? { |path| path.match?(EXPOSED_PATH_REGEX) }
-
-      errors.add(:exposed_paths, 'must be an array of strings without `*`')
     end
   end
 end

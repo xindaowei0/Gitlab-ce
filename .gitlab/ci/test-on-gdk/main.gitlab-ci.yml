@@ -118,18 +118,6 @@ gdk-instance-with-load-balancer:
     - !reference [".rules:test:never-schedule-pipeline", rules]
     - !reference [".rules:test:gdk-load-balancer-changes", rules]
 
-# Run E2E tests for Secrets Manager (requires OpenBao)
-gdk-instance-secrets-manager:
-  extends:
-    - .gdk-qa-base
-  variables:
-    QA_SCENARIO: Test::Integration::SecretsManager
-    QA_RSPEC_TAGS: --tag secrets_manager
-    WITH_SECRETS_MANAGER: "true"
-    QA_FEATURE_FLAGS: "secrets_manager=enabled"
-  rules:
-    - when: on_success
-
 # ==========================================
 # Post test stage
 # ==========================================
@@ -143,6 +131,11 @@ upload-test-runtime-data:
     - .upload-test-runtime-data
     - .rules:report:upload-test-runtime-data
 
+export-test-metrics:
+  extends:
+    - .export-test-metrics
+    - .rules:report:process-results
+
 export-code-paths-mapping:
   extends:
     - .export-code-paths-mapping
@@ -150,10 +143,6 @@ export-code-paths-mapping:
 export-frontend-code-paths-mapping:
   extends:
     - .export-frontend-code-paths-mapping
-
-process-backend-coverage:
-  extends:
-    - .process-backend-coverage
 
 notify-slack:
   extends:

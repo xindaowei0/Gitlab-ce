@@ -1,5 +1,5 @@
 import { shallowMount } from '@vue/test-utils';
-import { GlSingleStat } from '@gitlab/ui/src/charts';
+import { GlSingleStat } from '@gitlab/ui/dist/charts';
 import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
 import PlaceholderUsersStats from '~/usage_quotas/import/components/placeholder_users_stats.vue';
 
@@ -38,7 +38,8 @@ describe('PlaceholderUsersStats', () => {
     const helpPageLink = findHelpPageLink();
 
     expect(helpPageLink.props()).toMatchObject({
-      href: 'user/import/mapping',
+      href: 'user/project/import/_index',
+      anchor: 'placeholder-user-limits',
     });
     expect(helpPageLink.text()).toBe('Learn more');
   });

@@ -2,7 +2,6 @@
 stage: Application Security Testing
 group: Composition analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Scans container images in a Kubernetes cluster for vulnerabilities.
 title: Operational container scanning
 ---
 
@@ -54,7 +53,7 @@ The `cadence` field is required. GitLab supports the following types of CRON syn
 
 {{< alert type="note" >}}
 
-Other elements of the [CRON syntax](https://docs.oracle.com/cd/E12058_01/doc/doc.1014/e12030/cron_expressions.htm) may work in the cadence field if supported by the [cron](https://github.com/robfig/cron) used in your implementation. However, GitLab does not officially test or support them.
+Other elements of the [CRON syntax](https://docs.oracle.com/cd/E12058_01/doc/doc.1014/e12030/cron_expressions.htm) may work in the cadence field if supported by the [cron](https://github.com/robfig/cron) we are using in our implementation, however, GitLab does not officially test or support them.
 
 {{< /alert >}}
 
@@ -103,13 +102,13 @@ The Kubernetes agent must be running in your cluster to scan running container i
 
 {{< alert type="note" >}}
 
-Operational container scanning operates independently of GitLab pipelines. It is fully automated and managed by the Kubernetes Agent, which initiates new scans at the scheduled time configured in the Scan Execution Policy. The agent creates a dedicated Job within your cluster to perform the scan and report findings back to GitLab.
+Operational Container Scanning operates independently of GitLab pipelines. It is fully automated and managed by the Kubernetes Agent, which initiates new scans at the scheduled time configured in the Scan Execution Policy. The agent creates a dedicated Job within your cluster to perform the scan and report findings back to GitLab.
 {{< /alert >}}
 
 Here is an example of a policy which enables operational container scanning within the cluster the Kubernetes agent is attached to:
 
 ```yaml
-- name: Enforce container scanning in cluster connected through my-gitlab-agent for default and kube-system namespaces
+- name: Enforce Container Scanning in cluster connected through my-gitlab-agent for default and kube-system namespaces
   enabled: true
   rules:
   - type: schedule
@@ -131,7 +130,7 @@ The keys for a schedule rule are:
 
 {{< alert type="note" >}}
 
-Other elements of the [CRON syntax](https://docs.oracle.com/cd/E12058_01/doc/doc.1014/e12030/cron_expressions.htm) may work in the cadence field if supported by the [cron](https://github.com/robfig/cron) used in your implementation. However, GitLab does not officially test or support them.
+Other elements of the [CRON syntax](https://docs.oracle.com/cd/E12058_01/doc/doc.1014/e12030/cron_expressions.htm) may work in the cadence field if supported by the [cron](https://github.com/robfig/cron) we are using in our implementation, however, GitLab does not officially test or support them.
 
 {{< /alert >}}
 
@@ -184,8 +183,8 @@ When using a fractional value for CPU, format the value as a string.
 
 {{< alert type="note" >}}
 
-- Resource requirements must be set using the agent configuration file, even when operational container scanning is enabled through scan execution policies.
-- When using Google Kubernetes Engine (GKE) for Kubernetes orchestration, [ephemeral storage limits are automatically set to equal requests](https://cloud.google.com/kubernetes-engine/docs/concepts/autopilot-resource-requests#resource-limits).
+- Resource requirements can only be set by using the agent configuration. If you enabled Operational Container Scanning through scan execution policies and need to configure resource requirements, you should do so via the agent configuration file.
+- When using Google Kubernetes Engine (GKE) for Kubernetes orchestration, [the ephemeral storage limit value will always be set to equal the request value](https://cloud.google.com/kubernetes-engine/docs/concepts/autopilot-resource-requests#resource-limits). This is enforced by GKE.
 
 {{< /alert >}}
 
@@ -298,36 +297,12 @@ To do this:
     delete_report_artifact: false
   ```
 
-## Configure Trivy severity threshold filter
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/559278) in GitLab 18.4.
-
-{{< /history >}}
-
-OCS scans for vulnerabilities for all [severity](../../application_security/vulnerabilities/severities.md) levels by default.
-
-To report only vulnerabilities at or above a specific severity level, set the configuration variable `severity_threshold` to that value.
-After you set a severity threshold, vulnerabilities below the severity you choose are no longer returned in the Vulnerability Report, API payloads, and other reporting mechanisms.
-
-This allows you to focus on vulnerabilities that meet your organization's risk tolerance needs.
-
-Supported threshold values are `UNKNOWN`, `LOW`, `MEDIUM`, `HIGH`, and `CRITICAL`.
-
-For example, to report vulnerabilities of high and critical severity:
-
-```yaml
-container_scanning:
-  severity_threshold: "HIGH"
-```
-
 ## View cluster vulnerabilities
 
 To view vulnerability information in GitLab:
 
-1. On the left sidebar, select **Search or go to** and find the project that contains the agent configuration file. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Operate** > **Kubernetes clusters**.
+1. On the left sidebar, select **Search or go to** and find the project that contains the agent configuration file.
+1. Select **Operate > Kubernetes clusters**.
 1. Select the **Agent** tab.
 1. Select an agent to view the cluster vulnerabilities.
 

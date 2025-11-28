@@ -3,13 +3,11 @@ import {
   GlDisclosureDropdown,
   GlDisclosureDropdownGroup,
   GlDisclosureDropdownItem,
-  GlLink,
 } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import InviteMembersTrigger from '~/invite_members/components/invite_members_trigger.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import CreateMenu from '~/super_sidebar/components/create_menu.vue';
-import { CREATION_CONTEXT_SUPER_SIDEBAR, WORK_ITEM_TYPE_NAME_EPIC } from '~/work_items/constants';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { createNewMenuGroups, createNewMenuProjects } from '../mock_data';
 
@@ -21,29 +19,29 @@ describe('CreateMenu component', () => {
   const findGlDisclosureDropdownGroups = () => wrapper.findAllComponents(GlDisclosureDropdownGroup);
   const findGlDisclosureDropdownItems = () => wrapper.findAllComponents(GlDisclosureDropdownItem);
   const findInviteMembersTrigger = () => wrapper.findComponent(InviteMembersTrigger);
+  const findCreateGroupWorkItemModalTrigger = () =>
+    wrapper.findByTestId('new-group-work-item-trigger');
   const findCreateWorkItemModalTrigger = () => wrapper.findByTestId('new-work-item-trigger');
+  const findCreateGroupWorkItemModal = () => wrapper.findByTestId('new-group-work-item-modal');
   const findCreateWorkItemModal = () => wrapper.findByTestId('new-work-item-modal');
 
-  const createWrapper = ({ props = {}, provide = {}, stubs = {} } = {}) => {
+  const createWrapper = ({ provide = {} } = {}, groups = createNewMenuGroups) => {
     wrapper = shallowMountExtended(CreateMenu, {
       provide: {
         isImpersonating: false,
         fullPath: 'full-path',
         isGroup: false,
         workItemPlanningViewEnabled: true,
-        projectStudioEnabled: false,
         ...provide,
       },
       propsData: {
-        groups: createNewMenuGroups,
-        ...props,
+        groups,
       },
       stubs: {
         InviteMembersTrigger,
         CreateWorkItemModal,
         GlDisclosureDropdown,
         GlEmoji: { template: '<div/>' },
-        ...stubs,
       },
       directives: {
         GlTooltip: createMockDirective('gl-tooltip'),
@@ -64,7 +62,7 @@ describe('CreateMenu component', () => {
       createWrapper();
 
       expect(findGlDisclosureDropdown().props('dropdownOffset')).toEqual({
-        crossAxis: -158,
+        crossAxis: -177,
         mainAxis: 4,
       });
     });
@@ -93,134 +91,117 @@ describe('CreateMenu component', () => {
       expect(findInviteMembersTrigger().exists()).toBe(true);
     });
 
-    describe('create new work item modal', () => {
+    describe('create new group work item modal', () => {
       it('renders work item menu item correctly', () => {
-        createWrapper({ props: { groups: createNewMenuProjects } });
+        expect(findCreateGroupWorkItemModalTrigger().exists()).toBe(true);
+      });
 
+      it('does not render the modal by default', () => {
+        expect(findCreateGroupWorkItemModal().exists()).toBe(false);
+      });
+
+      it('shows modal when clicking work item dropdown item', async () => {
+        findCreateGroupWorkItemModalTrigger().vm.$emit('action');
+        await nextTick();
+
+        expect(findCreateGroupWorkItemModal().exists()).toBe(true);
+        expect(findCreateGroupWorkItemModal().props('isGroup')).toBe(true);
+        expect(findCreateGroupWorkItemModal().props('visible')).toBe(true);
+        expect(findCreateGroupWorkItemModal().props('hideButton')).toBe(true);
+      });
+
+      it('hides modal when hideModal event is emitted', async () => {
+        findCreateGroupWorkItemModalTrigger().vm.$emit('action');
+        await nextTick();
+
+        expect(findCreateGroupWorkItemModal().exists()).toBe(true);
+
+        findCreateGroupWorkItemModal().vm.$emit('hideModal');
+        await nextTick();
+
+        expect(findCreateGroupWorkItemModal().exists()).toBe(false);
+      });
+
+      it('shows a toast when work item is created', async () => {
+        const workItem = {
+          workItemType: { name: 'Epic' },
+          webUrl: 'https://gitlab.com/group/project/-/epics/123',
+        };
+
+        findCreateGroupWorkItemModalTrigger().vm.$emit('action');
+        await nextTick();
+
+        expect(findCreateGroupWorkItemModal().exists()).toBe(true);
+        findCreateGroupWorkItemModal().vm.$emit('workItemCreated', workItem);
+        await nextTick();
+
+        expect(findCreateGroupWorkItemModal().exists()).toBe(false);
+
+        expect(mockToast).toHaveBeenCalledWith('Epic created', {
+          autoHideDelay: 10000,
+          action: {
+            text: 'View details',
+            onClick: expect.any(Function),
+          },
+        });
+      });
+    });
+
+    describe('create new work item modal', () => {
+      beforeEach(() => {
+        createWrapper({}, createNewMenuProjects);
+      });
+      it('renders work item menu item correctly', () => {
         expect(findCreateWorkItemModalTrigger().exists()).toBe(true);
       });
 
       it('does not render the modal by default', () => {
-        createWrapper({ props: { groups: createNewMenuProjects } });
-
         expect(findCreateWorkItemModal().exists()).toBe(false);
       });
 
       it('shows modal when clicking work item dropdown item', async () => {
-        createWrapper({ props: { groups: createNewMenuProjects } });
-
         findCreateWorkItemModalTrigger().vm.$emit('action');
         await nextTick();
 
-        expect(findCreateWorkItemModal().props()).toMatchObject({
-          creationContext: CREATION_CONTEXT_SUPER_SIDEBAR,
-          hideButton: true,
-          isGroup: false,
-          visible: true,
-        });
+        expect(findCreateWorkItemModal().exists()).toBe(true);
+        expect(findCreateWorkItemModal().props('isGroup')).toBe(false);
+        expect(findCreateWorkItemModal().props('visible')).toBe(true);
+        expect(findCreateWorkItemModal().props('hideButton')).toBe(true);
       });
 
       it('hides modal when hideModal event is emitted', async () => {
-        createWrapper({ props: { groups: createNewMenuProjects } });
-
         findCreateWorkItemModalTrigger().vm.$emit('action');
         await nextTick();
 
-        expect(findCreateWorkItemModal().props('visible')).toBe(true);
+        expect(findCreateWorkItemModal().exists()).toBe(true);
 
         findCreateWorkItemModal().vm.$emit('hideModal');
         await nextTick();
 
-        expect(findCreateWorkItemModal().props('visible')).toBe(false);
+        expect(findCreateWorkItemModal().exists()).toBe(false);
       });
 
-      it('lazy loads CreateWorkItemModal but does not unmount it when hidden', async () => {
-        createWrapper({ props: { groups: createNewMenuProjects } });
+      it('shows a toast when work item is created', async () => {
+        const workItem = {
+          workItemType: { name: 'Epic' },
+          webUrl: 'https://gitlab.com/group/project/-/epics/123',
+        };
+
+        findCreateWorkItemModalTrigger().vm.$emit('action');
+        await nextTick();
+
+        findCreateWorkItemModal().vm.$emit('workItemCreated', workItem);
+        await nextTick();
 
         expect(findCreateWorkItemModal().exists()).toBe(false);
 
-        findCreateWorkItemModalTrigger().vm.$emit('action');
-        await nextTick();
-
-        expect(findCreateWorkItemModal().exists()).toBe(true);
-
-        findCreateWorkItemModal().vm.$emit('hideModal');
-        await nextTick();
-
-        expect(findCreateWorkItemModal().exists()).toBe(true);
-      });
-
-      it('does not include href on dropdown item, to prevent it being rendered as an `<a>`', () => {
-        createWrapper({
-          provide: { workItemPlanningViewEnabled: false },
-          props: { groups: createNewMenuProjects },
-          stubs: { GlDisclosureDropdownItem },
-        });
-
-        expect(findCreateWorkItemModalTrigger().props('item')).toMatchObject({
-          href: undefined,
-        });
-      });
-
-      describe('link', () => {
-        it('renders link', () => {
-          createWrapper({
-            provide: { workItemPlanningViewEnabled: false },
-            props: { groups: createNewMenuProjects },
-            stubs: { GlDisclosureDropdownItem },
-          });
-
-          expect(findCreateWorkItemModalTrigger().findComponent(GlLink).attributes('href')).toBe(
-            'issues/new',
-          );
-        });
-
-        it('opens modal when clicked', async () => {
-          createWrapper({
-            provide: { workItemPlanningViewEnabled: false },
-            props: { groups: createNewMenuProjects },
-            stubs: { GlDisclosureDropdownItem },
-          });
-
-          findCreateWorkItemModalTrigger()
-            .findComponent(GlLink)
-            .vm.$emit('click', { stopPropagation: jest.fn() });
-          await nextTick();
-
-          expect(findCreateWorkItemModal().exists()).toBe(true);
-        });
-
-        it('does not render when workItemPlanningViewEnabled=true', () => {
-          createWrapper({
-            provide: { workItemPlanningViewEnabled: true },
-            props: { groups: createNewMenuProjects },
-            stubs: { GlDisclosureDropdownItem },
-          });
-
-          expect(findCreateWorkItemModalTrigger().findComponent(GlLink).exists()).toBe(false);
-        });
-      });
-
-      describe('preselected work item type', () => {
-        it.each`
-          isGroup  | workItemPlanningViewEnabled | preselectedWorkItemType
-          ${true}  | ${false}                    | ${WORK_ITEM_TYPE_NAME_EPIC}
-          ${true}  | ${true}                     | ${null}
-          ${false} | ${true}                     | ${null}
-          ${false} | ${false}                    | ${null}
-        `(
-          'only returns Epic when group and workItemPlanningViewEnabled=false',
-          async ({ isGroup, workItemPlanningViewEnabled, preselectedWorkItemType }) => {
-            createWrapper({ provide: { isGroup, workItemPlanningViewEnabled } });
-
-            findCreateWorkItemModalTrigger().vm.$emit('action');
-            await nextTick();
-
-            expect(findCreateWorkItemModal().props('preselectedWorkItemType')).toBe(
-              preselectedWorkItemType,
-            );
+        expect(mockToast).toHaveBeenCalledWith('Epic created', {
+          autoHideDelay: 10000,
+          action: {
+            text: 'View details',
+            onClick: expect.any(Function),
           },
-        );
+        });
       });
     });
 
@@ -246,7 +227,7 @@ describe('CreateMenu component', () => {
     createWrapper({ provide: { isImpersonating: true } });
 
     expect(findGlDisclosureDropdown().props('dropdownOffset')).toEqual({
-      crossAxis: -158,
+      crossAxis: -143,
       mainAxis: 4,
     });
   });

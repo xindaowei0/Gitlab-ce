@@ -13,16 +13,27 @@ RSpec.describe 'Incident Management index', :js, feature_category: :incident_man
     sign_in(user)
 
     visit project_incidents_path(project)
+    wait_for_all_requests
   end
 
   describe 'incident list is visited' do
     context 'by reporter' do
       let(:user) { reporter }
 
-      it 'when "Create incident" is clicked shows the create issue page with the Incident type pre-selected' do
-        click_link 'Create incident'
+      it 'shows the create new incident button' do
+        expect(page).to have_selector('.create-incident-button')
+      end
 
-        expect(page).to have_select('Type', selected: 'Incident')
+      it 'when clicked shows the create issue page with the Incident type pre-selected' do
+        find('.create-incident-button').click
+        wait_for_all_requests
+
+        expect(page).to have_selector('.dropdown-menu-toggle')
+        expect(page).to have_selector('.js-issuable-type-filter-dropdown-wrap')
+
+        page.within('.js-issuable-type-filter-dropdown-wrap') do
+          expect(page).to have_content('Incident')
+        end
       end
     end
   end

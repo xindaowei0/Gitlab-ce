@@ -72,8 +72,8 @@ Prerequisites:
 
 {{< tab title="From a project" >}}
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Edit** > **New workspace**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Edit > New workspace**.
 1. From the **Cluster agent** dropdown list, select a cluster agent owned by the group the project belongs to.
 1. From the **Git reference** dropdown list, select the branch, tag, or commit hash
    GitLab uses to create the workspace. By default, this is the branch you're viewing.
@@ -88,10 +88,10 @@ Prerequisites:
 
 {{< tab title="From a merge request" >}}
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. On the left sidebar, select **Code** > **Merge requests**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Code > Merge requests**.
 1. Select the merge request you want to create a workspace for.
-1. Select **Code** > **Open in Workspace**.
+1. Select **Code > Open in Workspace**.
 1. From the **Cluster agent** dropdown list, select a cluster agent owned by the group the project belongs to.
 1. From the **Git reference** dropdown list, select the branch, tag, or commit hash
    GitLab uses to create the workspace. By default, this is the source branch of the merge request.
@@ -109,11 +109,6 @@ Prerequisites:
 The workspace might take a few minutes to start.
 To open the workspace, under **Preview**, select the workspace.
 You also have access to the terminal and can install any necessary dependencies.
-
-### Monitor workspace startup progress
-
-When you start a workspace, you can monitor the progress of initialization tasks and `postStart`
-events by checking the workspace logs. For more information, see [Workspace logs directory](_index.md#workspace-logs-directory).
 
 ## Platform compatibility
 
@@ -245,7 +240,7 @@ To connect to a workspace with an SSH client:
 
 1. Get the name of the workspace:
 
-   1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+   1. On the left sidebar, select **Search or go to**.
    1. Select **Your work**.
    1. Select **Workspaces**.
    1. Copy the name of the workspace you want to connect to.
@@ -266,28 +261,18 @@ When you connect to `gitlab-workspaces-proxy` through the TCP load balancer,
 
 ### Update your workspace container image
 
-You can update your custom workspace images in two ways.
-
-If your workspace image is based on the [workspace base image](_index.md#workspace-base-image),
-SSH support is already configured and ready to use. This approach ensures your image has all
-necessary workspace configurations.
-For detailed instructions, see [Create a custom workspace image](create_image.md).
-
-If you prefer not to use the workspace base image, you can build from your own base image. If you do
-this, configure SSH support manually in your runtime images:
+To update your runtime images for SSH connections:
 
 1. Install [`sshd`](https://man.openbsd.org/sshd.8) in your runtime images.
 1. Create a user named `gitlab-workspaces` to allow access to your container without a password.
 
-The following is an SSH configuration example:
-
-```dockerfile
+```Dockerfile
 FROM golang:1.20.5-bullseye
 
 # Install `openssh-server` and other dependencies
 RUN apt update \
     && apt upgrade -y \
-    && apt install openssh-server sudo curl git wget software-properties-common apt-transport-https --yes \
+    && apt install  openssh-server sudo curl git wget software-properties-common apt-transport-https --yes \
     && rm -rf /var/lib/apt/lists/*
 
 # Permit empty passwords

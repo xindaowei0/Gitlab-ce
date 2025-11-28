@@ -1,132 +1,57 @@
 import {
   availableGraphQLProjectActions,
   deleteParams,
-  renderArchiveSuccessToast,
   renderDeleteSuccessToast,
   renderRestoreSuccessToast,
-  renderUnarchiveSuccessToast,
 } from '~/vue_shared/components/projects_list/utils';
 import {
-  ACTION_COPY_ID,
-  ACTION_ARCHIVE,
-  ACTION_DELETE,
-  ACTION_DELETE_IMMEDIATELY,
   ACTION_EDIT,
   ACTION_RESTORE,
-  ACTION_UNARCHIVE,
+  ACTION_DELETE,
 } from '~/vue_shared/components/list_actions/constants';
 import toast from '~/vue_shared/plugins/global_toast';
 
 jest.mock('~/vue_shared/plugins/global_toast');
 
-const MOCK_PROJECT = {
+const MOCK_PROJECT_DELAY_DELETION_ENABLED = {
   nameWithNamespace: 'With Delay Project',
   fullPath: 'path/to/project/2',
+  markedForDeletionOn: null,
+  permanentDeletionDate: '2024-03-31',
   group: {
     id: 'gid://gitlab/Group/2',
   },
 };
 
-const MOCK_PROJECT_DELAY_DELETION_ENABLED = {
-  ...MOCK_PROJECT,
-  markedForDeletion: false,
-  isSelfDeletionScheduled: false,
-  permanentDeletionDate: '2024-03-31',
-};
-
 const MOCK_PROJECT_PENDING_DELETION = {
-  ...MOCK_PROJECT,
-  markedForDeletion: true,
-  isSelfDeletionScheduled: true,
+  nameWithNamespace: 'Pending Deletion Project',
+  fullPath: 'path/to/project/3',
+  markedForDeletionOn: '2024-03-24',
   permanentDeletionDate: '2024-03-31',
+  group: {
+    id: 'gid://gitlab/Group/3',
+  },
 };
 
 describe('availableGraphQLProjectActions', () => {
   describe.each`
-    userPermissions                                  | markedForDeletion | isSelfDeletionInProgress | isSelfDeletionScheduled | archived | availableActions
-    ${{ viewEditPage: false, removeProject: false }} | ${false}          | ${false}                 | ${false}                | ${false} | ${[ACTION_COPY_ID]}
-    ${{ viewEditPage: true, removeProject: false }}  | ${false}          | ${false}                 | ${false}                | ${false} | ${[ACTION_COPY_ID, ACTION_EDIT]}
-    ${{ viewEditPage: false, removeProject: true }}  | ${false}          | ${false}                 | ${false}                | ${false} | ${[ACTION_COPY_ID, ACTION_DELETE]}
-    ${{ viewEditPage: true, removeProject: true }}   | ${false}          | ${false}                 | ${false}                | ${false} | ${[ACTION_COPY_ID, ACTION_EDIT, ACTION_DELETE]}
-    ${{ viewEditPage: true, removeProject: false }}  | ${true}           | ${false}                 | ${false}                | ${false} | ${[ACTION_COPY_ID, ACTION_EDIT]}
-    ${{ viewEditPage: true, removeProject: true }}   | ${true}           | ${false}                 | ${false}                | ${false} | ${[ACTION_COPY_ID, ACTION_EDIT]}
-    ${{ viewEditPage: true, removeProject: true }}   | ${true}           | ${false}                 | ${true}                 | ${false} | ${[ACTION_COPY_ID, ACTION_EDIT, ACTION_RESTORE, ACTION_DELETE_IMMEDIATELY]}
-    ${{ viewEditPage: true, removeProject: true }}   | ${true}           | ${false}                 | ${false}                | ${false} | ${[ACTION_COPY_ID, ACTION_EDIT]}
-    ${{ viewEditPage: true, removeProject: true }}   | ${true}           | ${false}                 | ${true}                 | ${false} | ${[ACTION_COPY_ID, ACTION_EDIT, ACTION_RESTORE, ACTION_DELETE_IMMEDIATELY]}
-    ${{ viewEditPage: true, removeProject: true }}   | ${true}           | ${true}                  | ${false}                | ${false} | ${[]}
-    ${{ viewEditPage: true, removeProject: true }}   | ${true}           | ${true}                  | ${true}                 | ${false} | ${[]}
-    ${{ archiveProject: true }}                      | ${false}          | ${false}                 | ${false}                | ${false} | ${[ACTION_COPY_ID, ACTION_ARCHIVE]}
-    ${{ archiveProject: true }}                      | ${false}          | ${false}                 | ${false}                | ${true}  | ${[ACTION_COPY_ID, ACTION_UNARCHIVE]}
-    ${{ archiveProject: false }}                     | ${false}          | ${false}                 | ${false}                | ${false} | ${[ACTION_COPY_ID]}
-    ${{ archiveProject: false }}                     | ${false}          | ${false}                 | ${false}                | ${true}  | ${[ACTION_COPY_ID]}
+    userPermissions                                  | markedForDeletionOn | availableActions
+    ${{ viewEditPage: false, removeProject: false }} | ${null}             | ${[]}
+    ${{ viewEditPage: true, removeProject: false }}  | ${null}             | ${[ACTION_EDIT]}
+    ${{ viewEditPage: false, removeProject: true }}  | ${null}             | ${[ACTION_DELETE]}
+    ${{ viewEditPage: true, removeProject: true }}   | ${null}             | ${[ACTION_EDIT, ACTION_DELETE]}
+    ${{ viewEditPage: true, removeProject: false }}  | ${'2024-12-31'}     | ${[ACTION_EDIT]}
+    ${{ viewEditPage: true, removeProject: true }}   | ${'2024-12-31'}     | ${[ACTION_EDIT, ACTION_RESTORE, ACTION_DELETE]}
   `(
     'availableGraphQLProjectActions',
-    ({
-      userPermissions,
-      markedForDeletion,
-      isSelfDeletionInProgress,
-      isSelfDeletionScheduled,
-      archived,
-      availableActions,
-    }) => {
-      beforeEach(() => {
-        window.gon = {
-          allow_immediate_namespaces_deletion: true,
-        };
-      });
-
-      it(`when userPermissions = ${JSON.stringify(userPermissions)}, markedForDeletion is ${markedForDeletion}, isSelfDeletionInProgress is ${isSelfDeletionInProgress}, isSelfDeletionScheduled is ${isSelfDeletionScheduled}, and  archived is ${archived} then availableActions = [${availableActions}] and is sorted correctly`, () => {
+    ({ userPermissions, markedForDeletionOn, availableActions }) => {
+      it(`when userPermissions = ${JSON.stringify(userPermissions)}, markedForDeletionOn is ${markedForDeletionOn}, then availableActions = [${availableActions}] and is sorted correctly`, () => {
         expect(
-          availableGraphQLProjectActions({
-            userPermissions,
-            markedForDeletion,
-            isSelfDeletionInProgress,
-            isSelfDeletionScheduled,
-            archived,
-          }),
+          availableGraphQLProjectActions({ userPermissions, markedForDeletionOn }),
         ).toStrictEqual(availableActions);
       });
     },
   );
-
-  describe('when allow_immediate_namespaces_deletion is disabled', () => {
-    beforeEach(() => {
-      window.gon = {
-        allow_immediate_namespaces_deletion: false,
-      };
-    });
-
-    it('does not allow deleting immediately', () => {
-      expect(
-        availableGraphQLProjectActions({
-          userPermissions: { viewEditPage: true, removeProject: true },
-          markedForDeletion: true,
-          isSelfDeletionInProgress: false,
-          isSelfDeletionScheduled: true,
-        }),
-      ).toStrictEqual([ACTION_COPY_ID, ACTION_EDIT, ACTION_RESTORE]);
-    });
-  });
-});
-
-describe('renderArchiveSuccessToast', () => {
-  it('calls toast correctly', () => {
-    renderArchiveSuccessToast(MOCK_PROJECT);
-
-    expect(toast).toHaveBeenCalledWith(
-      `Project '${MOCK_PROJECT.nameWithNamespace}' has been successfully archived.`,
-    );
-  });
-});
-
-describe('renderUnarchiveSuccessToast', () => {
-  it('calls toast correctly', () => {
-    renderUnarchiveSuccessToast(MOCK_PROJECT);
-
-    expect(toast).toHaveBeenCalledWith(
-      `Project '${MOCK_PROJECT.nameWithNamespace}' has been successfully unarchived.`,
-    );
-  });
 });
 
 describe('renderRestoreSuccessToast', () => {

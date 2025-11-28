@@ -24,11 +24,11 @@ RSpec.describe 'Query', feature_category: :shared do
       post_graphql(gitpod_enabled_query)
     end
 
-    context 'When Ona is enabled for the application' do
+    context 'When Gitpod is enabled for the application' do
       it { expect(graphql_data).to include('gitpodEnabled' => true) }
     end
 
-    context 'When Ona is disabled for the application' do
+    context 'When Gitpod is disabled for the application' do
       let(:gitpod_enabled) { false }
 
       it { expect(graphql_data).to include('gitpodEnabled' => false) }
@@ -118,8 +118,7 @@ RSpec.describe 'Query', feature_category: :shared do
   end
 
   describe '.ciPipelineStage' do
-    let_it_be(:ci_pipeline) { create(:ci_empty_pipeline, project: project) }
-    let_it_be(:ci_stage) { create(:ci_stage, name: 'graphql test stage', project: project, pipeline: ci_pipeline) }
+    let_it_be(:ci_stage) { create(:ci_stage, name: 'graphql test stage', project: project) }
 
     let(:query) do
       <<~GRAPHQL

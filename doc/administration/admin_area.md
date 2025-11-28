@@ -1,6 +1,6 @@
 ---
-stage: None - Facilitated functionality, see https://handbook.gitlab.com/handbook/product/categories/#facilitated-functionality
-group: Unassigned - Facilitated functionality, see https://handbook.gitlab.com/handbook/product/categories/#facilitated-functionality
+stage: none
+group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Manage your GitLab instance and configure features in the UI.
 title: GitLab Admin area
@@ -16,13 +16,10 @@ title: GitLab Admin area
 The **Admin** area provides a web UI to manage and configure features of a
 GitLab Self-Managed instance. If you are an administrator, to access the **Admin** area:
 
-- In GitLab 18.5 and later, if you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off):
-  - In the upper-right corner, select **Admin**.
-  - On the top bar, select **Search or go to**, then select **Admin area**.
 - In GitLab 17.3 and later: on the left sidebar, at the bottom, select **Admin**.
 - In GitLab 16.7 and later: on the left sidebar, at the bottom, select **Admin area**.
 - In GitLab 16.1 and later: on the left sidebar, select **Search or go to**, then select **Admin**.
-- In GitLab 16.0 and earlier: on the top bar, select **Main menu** > **Admin**.
+- In GitLab 16.0 and earlier: on the top bar, select **Main menu > Admin**.
 
 If the GitLab instance uses Admin Mode, you must
 [enable Admin Mode for your session](settings/sign_in_restrictions.md#turn-on-admin-mode-for-your-session) before
@@ -37,59 +34,44 @@ On GitLab.com, the **Admin** area feature is not available.
 
 ## Administering projects
 
-{{< history >}}
+To administer all projects in the GitLab instance from the **Admin** area's Projects page:
 
-- New look [introduced](https://gitlab.com/groups/gitlab-org/-/epics/17782) in GitLab 18.2 [with a flag](feature_flags/_index.md) named `admin_projects_vue`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/549452) in GitLab 18.3. Feature flag `admin_projects_vue` removed.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Projects**.
+1. Select the **All**, **Private**, **Internal**, or **Public** tab to list only
+   projects of that criteria.
+1. Optional. Combine these filter and sort options to find your desired projects:
 
-{{< /history >}}
+   - Select **Filter by name**. Enter the project name you want to find, and GitLab filters
+     projects as you enter text.
 
-To administer all projects in the GitLab instance:
+   - Select **Sort by** to sort projects by:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Projects**. The page shows each project's:
+     - Updated date
+     - Last created
+     - Name
+     - Most stars
+     - Oldest created
+     - Oldest updated
+     - Largest repository
 
-   - Name
-   - Description
-   - Visibility level
-   - Role
-   - Topics
-   - Status
-   - Storage size
-   - Number of stars
-   - Number of forks
-   - Number of merge requests
-   - Number of issues
+   - Select **Sort by** to filter projects:
 
-1. Optional. Select a tab:
+     - Hide (or show) archived projects
+     - Show archived projects only
+     - Owned by anyone
+     - Owned by me
 
-   - **Active** shows all active projects.
-   - **Inactive** shows projects that are archived or pending deletion.
-
-1. Optional. Combine filters to find your desired projects. Filter by:
-
-   - Name. You must enter at least three characters.
-   - Visibility, either public, internal, or private.
-   - Programming language.
-   - Group or user namespace.
-   - Projects where you have the Owner role.
-
-1. Optional. To change the sort order, select the sort dropdown list and choose the desired order.
-   The available sort options are:
-
-   - Name
-   - Created date
-   - Updated date
-   - Stars
-   - Storage size
+   - To filter to projects in a namespace, select **Namespace**. Enter text to filter for your desired
+     namespace, then select it.
 
 ### Edit a project
 
 To edit a project's name or description from the **Admin** area's Projects page:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Projects**.
-1. Find the project you want to edit and select **Actions** ({{< icon name="ellipsis_v" >}}) > **Edit**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Projects**.
+1. Next to the project you want to edit, select **Edit**.
 1. Edit the **Project name** or **Project description**.
 1. Select **Save Changes**.
 
@@ -97,10 +79,9 @@ To edit a project's name or description from the **Admin** area's Projects page:
 
 To delete a project:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Projects**.
-1. Find the project you want to edit and select **Actions** ({{< icon name="ellipsis_v" >}}) > **Delete**.
-1. On the confirmation dialog, select **Yes, delete project**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Projects**.
+1. Next to the project you want to edit, select **Delete**.
 
 ## Administering users
 
@@ -121,8 +102,8 @@ The **Admin** area's Users page shows this information for each user:
 
 To administer all users from the **Admin** area's Users page:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Users**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Users**.
 1. Optional. To change the sort order, which defaults to user name:
 
    1. Select the sort dropdown list.
@@ -133,7 +114,7 @@ To administer all users from the **Admin** area's Users page:
    - User **access level**.
    - Whether **two-factor authentication** is enabled or disabled.
    - User **state**.
-   - Whether the user **type** is [placeholder](../user/import/mapping.md#placeholder-users).
+   - Whether the user **type** is [placeholder](../user/project/import/_index.md#placeholder-users).
 
 1. Optional. In the user search field, enter text, then press <kbd>Enter</kbd>. This case-insensitive
    text search applies partial matching to name, username, and email.
@@ -144,8 +125,8 @@ To edit a user, find the user's row and select **Edit**.
 
 To delete the user, or delete the user and their contributions, from the **Admin** area's Users page:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Users**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Users**.
 1. Find the user you want to delete. In the row, select **User administration**
    ({{< icon name="ellipsis_v">}}), then select the desired option.
 
@@ -157,10 +138,10 @@ This enables you to see what the user sees in GitLab, and take actions on behalf
 To impersonate a user:
 
 - Through the UI:
-  1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-  1. On the left sidebar, select **Overview** > **Users**.
+  1. On the left sidebar, at the bottom, select **Admin**.
+  1. On the left sidebar, select **Overview > Users**.
   1. From the list of users, select a user.
-  1. In the upper right, select **Impersonate**.
+  1. On the top right, select **Impersonate**.
   1. To stop impersonating, on the left sidebar at the top, select **Stop impersonating** ({{< icon name="incognito">}}).
 - With the API, using [impersonation tokens](../api/rest/authentication.md#impersonation-tokens).
 
@@ -188,8 +169,8 @@ SCIM-related issues and confirm the identities being used for an account.
 
 To do this:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Users**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Users**.
 1. From the list of users, select a user.
 1. Select **Identities**.
 
@@ -216,9 +197,9 @@ in groups and projects. It includes this data, and is limited to the first 100,0
 
 To export user permissions for all active users in your GitLab instance:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Users**.
-1. In the upper right, select **Export permissions as CSV** ({{< icon name="export" >}}).
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Users**.
+1. On the top right, select **Export permissions as CSV** ({{< icon name="export" >}}).
 
 ### Users statistics
 
@@ -229,14 +210,14 @@ calculated daily. User changes made after the last update are not reflected. The
 - Blocked users
 - Total users
 
-GitLab billing is based on the number of [billable users](../subscriptions/manage_users_and_seats.md#billable-users).
+GitLab billing is based on the number of [billable users](../subscriptions/self_managed/_index.md#billable-users).
 
 ### Add email to user
 
 To add email addresses to user accounts manually:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Users**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Users**.
 1. Locate the user and select them.
 1. Select **Edit**.
 1. In **Email**, enter the new email address. This adds the new email address to the
@@ -249,99 +230,53 @@ The [Cohorts](user_cohorts.md) tab displays the monthly cohorts of new users and
 
 ## Prevent a user from creating top-level groups
 
-Administrators can prevent specific users from creating top-level groups. These users can still
-create subgroups and collaborate in existing organizational structures.
+By default, users can create top-level groups. To prevent a user from creating a top-level group:
 
-To prevent a user from creating top-level groups:
-
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Users**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Users**.
 1. Locate the user and select them.
 1. Select **Edit**.
 1. Clear the **Can create top-level group** checkbox.
 1. Select **Save changes**.
 
-After you turn off this setting:
-
-- The user cannot create top-level groups.
-- The user can create subgroups in groups where they have at least the Maintainer role,
-  depending on the [subgroup creation permissions](../user/group/subgroups/_index.md#change-who-can-create-subgroups)
-  for the group.
+It is also possible to limit which roles can
+[create a subgroup of another group](../user/group/subgroups/_index.md#change-who-can-create-subgroups).
 
 ## Administering groups
 
-{{< history >}}
-
-- New look [introduced](https://gitlab.com/groups/gitlab-org/-/epics/17783) in GitLab 18.2 [with a flag](feature_flags/_index.md) named `admin_groups_vue`. Disabled by default.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/553229) in GitLab 18.5.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/574017) in GitLab 18.6. Feature flag `admin_groups_vue` removed.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
 To administer all groups in the GitLab instance:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Groups**. The page shows each group's:
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Groups**. The page shows the group's:
 
-   - Name
-   - Description
-   - Visibility level
-   - Role
-   - Status
-   - Storage size
-   - Number of subgroups
-   - Number of projects
-   - Member count
+   - Name.
+   - Description.
+   - Size.
+   - Number of projects in the group.
+   - Member count.
+   - Privacy level: whether the group is private, internal, or public.
 
-1. Optional. Select a tab:
-
-   - **Active** shows all active groups.
-   - **Inactive** shows groups that are pending deletion.
-
+1. To manage a group, find the group's row and select **Edit** or **Delete**.
 1. Optional. To change the sort order, select the sort dropdown list and choose the desired order.
    The available sort options are:
 
-   - Name
-   - Created date
-   - Updated date
-   - [Storage size](../user/storage_usage_quotas.md)
+   - Created date (default).
+   - Updated date.
+   - Storage size. This option sorts groups by the total storage used, including Git repositories
+     and Large File Storage (LFS) for all projects in the group. For more information, see
+     [usage quotas](../user/storage_usage_quotas.md).
 
-1. Optional. To filter groups by name, in the search bar, enter at least three characters.
+1. Optional. To search for groups by name, enter your criteria in the search field. The group search is
+   case-insensitive, and applies partial matching.
 1. Optional. To [create a new group](../user/group/_index.md#create-a-group) select **New group**.
-
-### Edit a group
-
-To edit a group's name or description from the **Admin** area's Groups page:
-
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Groups**.
-1. Find the group you want to edit and select **Actions** ({{< icon name="ellipsis_v" >}}) > **Edit**.
-1. Edit the **Group name** or **Group description**.
-1. Select **Save Changes**.
-
-### Delete a group
-
-To delete a group:
-
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Groups**.
-1. Find the group you want to edit and select **Actions** ({{< icon name="ellipsis_v" >}}) > **Delete**.
-1. On the confirmation dialog, select **Confirm**.
 
 ## Administering topics
 
-{{< details >}}
+{{< history >}}
 
-- Status: Beta
+- Merging topics [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366884) in GitLab 15.5.
 
-{{< /details >}}
+{{< /history >}}
 
 Categorize and find similar projects with [topics](../user/project/project_topics.md).
 
@@ -349,15 +284,15 @@ Categorize and find similar projects with [topics](../user/project/project_topic
 
 To view all topics in the GitLab instance:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Topics**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Topics**.
 
 For each topic, the page displays its name and the number of projects labeled with the topic.
 
 ### Search for topics
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Topics**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Topics**.
 1. In the search box, enter your search criteria.
    The topic search is case-insensitive and applies partial matching.
 
@@ -365,8 +300,8 @@ For each topic, the page displays its name and the number of projects labeled wi
 
 To create a topic:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Topics**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Topics**.
 1. Select **New topic**.
 1. Enter the **Topic slug (name)** and **Topic title**.
 1. Optional. Enter a **Description** and add a **Topic avatar**.
@@ -383,8 +318,8 @@ Do not include sensitive information in the name of a topic.
 You can edit a topic's name, title, description, and avatar at any time.
 To edit a topic:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Topics**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Topics**.
 1. Select **Edit** in that topic's row.
 1. Edit the topic slug (name), title, description, or avatar.
 1. Select **Save changes**.
@@ -394,8 +329,8 @@ To edit a topic:
 If you no longer need a topic, you can permanently remove it.
 To remove a topic:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Topics**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Topics**.
 1. To remove a topic, select **Remove** in that topic's row.
 
 ### Merge topics
@@ -406,8 +341,8 @@ After a merged topic is deleted, you cannot restore it.
 
 To merge topics:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Topics**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Topics**.
 1. Select **Merge topics**.
 1. From the **Source topic** dropdown list, select the topic you want to merge and remove.
 1. From the **Target topic** dropdown list, select the topic you want to merge the source topic into.
@@ -420,8 +355,8 @@ page. For more details, see [Gitaly](gitaly/_index.md).
 
 To access the **Gitaly servers** page:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Gitaly servers**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Gitaly servers**.
 
 The page includes this information about each Gitaly server:
 
@@ -460,8 +395,8 @@ they were last updated. Each project shows:
 
 To administer all organizations in the GitLab instance from this page:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Organizations**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Organizations**.
 
 ## CI/CD section
 
@@ -469,14 +404,14 @@ To administer all organizations in the GitLab instance from this page:
 
 {{< history >}}
 
-- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/340859) from **Overview** > **Runners** to **CI/CD** > **Runners** in GitLab 15.8.
+- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/340859) from **Overview > Runners** to **CI/CD > Runners** in GitLab 15.8.
 
 {{< /history >}}
 
 To administer all runners in the GitLab instance:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **CI/CD** > **Runners**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **CI/CD > Runners**.
 
 This information is shown for each runner:
 
@@ -520,8 +455,8 @@ To filter runners by status, type, and tag:
 
 To delete multiple runners at the same time:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Runners**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Runners**.
 1. To the left of the runner you want to delete, select the checkbox.
    To select all runners on the page, select the checkbox above
    the list.
@@ -531,14 +466,14 @@ To delete multiple runners at the same time:
 
 {{< history >}}
 
-- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/386311) from **Overview** > **Jobs** to **CI/CD** > **Jobs** in GitLab 15.8.
+- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/386311) from **Overview > Jobs** to **CI/CD > Jobs** in GitLab 15.8.
 
 {{< /history >}}
 
 To administer all jobs in the GitLab instance:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **CI/CD** > **Jobs**. All jobs are listed, in descending order of job ID.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **CI/CD > Jobs**. All jobs are listed, in descending order of job ID.
 1. Select the **All** tab to list all jobs. Select the **Pending**, **Running**, or **Finished**
    tab to list only jobs of that status.
 
@@ -587,7 +522,7 @@ perform background processes.
 
 The Sidekiq dashboard contains:
 
-- A tab for each [job's lifecycle status](https://github.com/sidekiq/sidekiq/wiki/Job-Lifecycle).
+- A tab per jobs' status.
 - A breakdown of background job statistics.
 - A live graph of **Processed** and **Failed** jobs, with a selectable polling interval.
 - An historical graph of **Processed** and **Failed** jobs, with a selectable time span.
@@ -597,59 +532,6 @@ The Sidekiq dashboard contains:
   - Number of connections
   - Current memory usage, measured in MB
   - Peak memory usage, measured in MB
-
-### Database diagnostics
-
-{{< history >}}
-
-- Collation health check [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/555916) in GitLab 18.3.
-- Schema health check [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199796) in GitLab 18.3 with missing indexes, tables, foreign keys, and sequences checks.
-- Wrong sequence owners check [added to schema health check](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197521) in GitLab 18.4.
-
-{{< /history >}}
-
-The database diagnostics page consists of a number of checks that
-attempt to flag common problems with the database:
-
-- Index corruption caused by [change in PostgreSQL collations](https://gitlab.com/groups/gitlab-org/-/epics/8573)
-- [Schema discrepancies](https://gitlab.com/groups/gitlab-org/-/epics/3928)
-
-To run each check, select the run button for the check. Selecting the run button
-schedules a background job that will report information from the check to the page.
-
-#### Collation health check
-
-The collation health check attempts to detect PostgreSQL issues that
-result in corrupted indexes. This commonly happens if the previous
-operating system running PostgreSQL used a version of `glibc` earlier than
-version 2.28. For more information, see the documentation about
-[upgrading operating systems for PostgreSQL](postgresql/upgrading_os.md).
-
-Any issues are listed in a **Corrupted Indexes** section. If you have issues, you can
-[repair corrupted indexes](raketasks/maintenance.md#repair-corrupted-database-indexes).
-
-The collation health check also attempts to flag duplicates on commonly-affected tables:
-
-- `ci_refs`
-- `ci_resource_groups`
-- `environments`
-- `merge_request_diff_commit_users`
-- `sbom_components`
-- `tags`
-- `topics`
-
-For more information, see [issue 505982](https://gitlab.com/gitlab-org/gitlab/-/issues/505982).
-
-The dashboard lists the identical information shown in the
-[`gitlab:db:collation_checker` Rake task](raketasks/maintenance.md#detect-postgresql-collation-version-mismatches).
-
-#### Schema health check
-
-The schema health check compares the state of the database against the target schema and lists detected
-discrepancies. No automated schema repair tool is available.
-
-If you notice any false positives or have any questions about the results of the check, see the
-[feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/567561).
 
 ### Logs
 

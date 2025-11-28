@@ -20,7 +20,7 @@ RSpec.describe 'Migrations Validation', feature_category: :database do
 
   where(:migration) do
     Gitlab::Database.database_base_models.flat_map do |_, model|
-      model.connection_pool.migration_context.migrations
+      model.connection.migration_context.migrations
     end.uniq
   end
 

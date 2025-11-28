@@ -24,8 +24,6 @@ RSpec.describe 'kroki rendering', :js, feature_category: :markdown do
     visit project_issue_path(project, issue)
 
     within('.description') do
-      click_button 'Read more'
-
       expect(page).to have_css('img')
       expect(page).not_to have_text 'Warning: Displaying this diagram might cause performance issues on this page.'
     end

@@ -13,7 +13,6 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
   before_action :add_gon_variables
   before_action :verify_confirmed_email!, :verify_admin_allowed!
   # rubocop: disable Rails/LexicallyScopedActionFilter -- :create is defined in Doorkeeper::AuthorizationsController
-  before_action :validate_pkce_for_dynamic_applications, only: [:new, :create]
   after_action :audit_oauth_authorization, only: [:create]
   # rubocop: enable Rails/LexicallyScopedActionFilter
 
@@ -79,24 +78,9 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
     # Cannot be achieved with a before_action hook, due to the execution order.
     downgrade_scopes! if action_name == 'new'
 
-    # Default scope to `mcp` for MCP server requests and dynamic MCP applications.
-    params[:scope] = Gitlab::Auth::MCP_SCOPE.to_s if resource_is_mcp_server? || should_default_to_mcp_scope?
     params[:organization_id] = ::Current.organization.id
 
     super
-  end
-
-  def resource_is_mcp_server?
-    params[:resource].present? && params[:resource].end_with?('/api/v4/mcp')
-  end
-
-  def should_default_to_mcp_scope?
-    params[:scope].blank? &&
-      doorkeeper_application&.dynamic? &&
-      # Verify application only has mcp scope. Dynamic apps are always created with
-      # only mcp scope (see dynamic_registrations_controller.rb), but this check
-      # guards against future changes or manual modifications.
-      doorkeeper_application&.scopes == Doorkeeper::OAuth::Scopes.from_string(Gitlab::Auth::MCP_SCOPE.to_s)
   end
 
   # limit scopes when signing in with GitLab
@@ -164,24 +148,8 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
     ) && !doorkeeper_application&.trusted?
   end
 
-  def validate_pkce_for_dynamic_applications
-    return unless doorkeeper_application&.dynamic?
-
-    if params[:code_challenge].blank?
-      pre_auth.error = :pkce_required_for_dynamic_applications
-      render "doorkeeper/authorizations/error"
-      return
-    end
-
-    return unless params[:code_challenge_method].present? && params[:code_challenge_method] != 'S256'
-
-    pre_auth.error = :invalid_code_challenge_method
-    render "doorkeeper/authorizations/error"
-  end
-
-  # Used by `set_current_organization` in BaseActionController
-  def organization_params
-    {}
+  def set_current_organization
+    ::Current.organization = Gitlab::Current::Organization.new(user: current_user).organization
   end
 end
 

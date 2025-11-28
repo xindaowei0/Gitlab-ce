@@ -2,9 +2,20 @@
 import { GlCard } from '@gitlab/ui';
 
 export default {
-  name: 'RootGraphLayout',
   components: {
     GlCard,
+  },
+  props: {
+    stageClasses: {
+      type: String,
+      required: false,
+      default: '',
+    },
+    jobClasses: {
+      type: String,
+      required: false,
+      default: '',
+    },
   },
 };
 </script>

@@ -37,11 +37,6 @@
   }
 }
 
-// Avoid background scrolling when zen is in fullscreen
-.zen-mode-fullscreen {
-  overflow-y: clip;
-}
-
 .zen-control {
   padding: 0;
   @apply gl-text-subtle;
@@ -52,9 +47,6 @@
 .zen-control-leave {
   display: none;
   position: absolute;
-  @apply sm:gl-p-3 #{!important};
-  @apply sm:gl-text-base #{!important};
-  @apply gl-leading-0 #{!important};
-  @apply gl-right-3;
-  @apply gl-top-3;
+  @apply sm:gl-p-3 sm:gl-text-base gl-leading-0 #{!important};
+  @apply gl-right-3 gl-top-3;
 }

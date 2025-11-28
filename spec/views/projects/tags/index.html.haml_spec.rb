@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'projects/tags/index.html.haml', feature_category: :source_code_management do
+RSpec.describe 'projects/tags/index.html.haml' do
   include RenderedHtml
 
   let_it_be(:project)  { create(:project, :repository) }
@@ -18,6 +18,7 @@ RSpec.describe 'projects/tags/index.html.haml', feature_category: :source_code_m
     assign(:repository, project.repository)
     assign(:releases, project.releases)
     assign(:tags, Kaminari.paginate_array(tags).page(0))
+    assign(:tags_pipelines, { git_tag.name => pipeline })
 
     allow(view).to receive(:current_ref).and_return('master')
     allow(view).to receive(:current_user).and_return(project.namespace.owner)
@@ -104,17 +105,6 @@ RSpec.describe 'projects/tags/index.html.haml', feature_category: :source_code_m
       expect(content).to include(
         "The git server, Gitaly, is not available at this time. Please contact your administrator."
       )
-    end
-  end
-
-  context 'clipboard button' do
-    it 'renders a clipboard button for each tag' do
-      render
-
-      tags.each do |tag|
-        expect(rendered).to have_css("button[data-clipboard-text='#{tag.name}']")
-        expect(rendered).to have_css("button[title='Copy tag name']")
-      end
     end
   end
 

@@ -21,19 +21,9 @@ module API
     content_type :yaml, 'text/yaml'
 
     formatter :yaml, ->(object, _) do
-      # Handle cases where present_carrierwave_file! returns a string as the response body
-      return object if object.is_a?(String)
-
       yaml_content = object.serializable_hash.stringify_keys.to_yaml
 
       yaml_content.gsub(Gitlab::Regex.helm_index_app_version_quote_regex, '\1"\2"')
-    end
-
-    helpers do
-      def find_metadata_cache(project_id)
-        ::Packages::Helm::MetadataCache
-          .find_by_project_id_and_channel(project_id, params[:channel])
-      end
     end
 
     authenticate_with do |accept|
@@ -69,23 +59,10 @@ module API
           project = authorized_user_project(action: :read_package)
           authorize_read_package!(project)
 
-          helm_metadata_cache = find_metadata_cache(project.id)
-          if helm_metadata_cache
-            helm_metadata_cache.touch_last_downloaded_at unless request.head?
-            present_carrierwave_file!(helm_metadata_cache.file)
+          packages = Packages::Helm::PackagesFinder.new(project, params[:channel]).execute
 
-            break
-          end
-
-          packages = ::Packages::Helm::PackagesFinder.new(project, params[:channel]).execute
-          metadata = ::Packages::Helm::GenerateMetadataService.new(params[:id], params[:channel], packages).execute
-
-          ::Packages::Helm::BulkSyncHelmMetadataCacheService.new(
-            current_user,
-            ::Packages::PackageFile.for_package_ids(packages.map(&:id)).for_helm_with_channel(project, params[:channel])
-          ).execute
-
-          present metadata.payload, with: ::API::Entities::Helm::Index
+          present ::Packages::Helm::IndexPresenter.new(params[:id], params[:channel], packages),
+            with: ::API::Entities::Helm::Index
         end
 
         desc 'Download a chart' do
@@ -156,7 +133,7 @@ module API
 
           package = ::Packages::CreateTemporaryPackageService.new(
             authorized_user_project, current_user, declared_params.merge(build: current_authenticated_job)
-          ).execute(::Packages::Helm::Package, name: ::Packages::Helm::TEMPORARY_PACKAGE_NAME)
+          ).execute(:helm, name: ::Packages::Helm::TEMPORARY_PACKAGE_NAME)
 
           chart_params = {
             file: params[:chart],

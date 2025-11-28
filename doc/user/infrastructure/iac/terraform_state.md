@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab-managed Terraform/OpenTofu state
 ---
@@ -16,7 +16,6 @@ title: GitLab-managed Terraform/OpenTofu state
 
 - Support for state names that contain periods introduced in GitLab 15.7 [with a flag](../../../administration/feature_flags/_index.md) named `allow_dots_on_tf_state_names`. Disabled by default.
 - Support for state names that contain periods [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/385597) in GitLab 16.0. Feature flag `allow_dots_on_tf_state_names` removed.
-- Support for GitLab-managed OpenTofu and Terraform states [introduced](https://gitlab.com/gitlab-org/cli/-/issues/7954) in GitLab 18.3. Requires GitLab CLI (`glab`) 1.66 or later.
 
 {{< /history >}}
 
@@ -53,7 +52,7 @@ For GitLab Self-Managed, before you can use GitLab for your OpenTofu state files
 
 - An administrator must [set up Terraform/OpenTofu state storage](../../../administration/terraform_state.md).
 - You must turn on the **Infrastructure** menu for your project:
-  1. Go to **Settings** > **General**.
+  1. Go to **Settings > General**.
   1. Expand **Visibility, project features, permissions**.
   1. Under **Infrastructure**, turn on the toggle.
 
@@ -112,24 +111,6 @@ When you use `-backend-config`, the configuration is:
 
 This configuration can lead to problems like [being unable to lock the state files in CI jobs](troubleshooting.md#cant-lock-terraform-state-files-in-ci-jobs-for-terraform-apply-with-a-previous-jobs-plan).
 
-#### Customize the plan filename
-
-By default, the `gitlab-tofu plan` (or `gitlab-terraform plan`) command always writes the plan output to a file named `plan.cache`.
-
-To change the filename, set the `TF_PLAN_CACHE` environment variable in your CI/CD pipeline configuration. For example, to
-set the filename to `my-plan.tfplan`:
-
-```yaml
-variables:
-  TF_PLAN_CACHE: "my-plan.tfplan"
-```
-
-{{< alert type="note" >}}
-
-Do not set the output filename by passing the `-out=<filename>` option. GitLab commands override this option.
-
-{{< /alert >}}
-
 ## Access the state from your local machine
 
 You can access the GitLab-managed OpenTofu state from your local machine.
@@ -146,8 +127,8 @@ inconsistent. Instead, use a remote storage resource.
    [initialized for CI/CD](#initialize-an-opentofu-state-as-a-backend-by-using-gitlab-cicd).
 1. Copy a pre-populated OpenTofu `init` command:
 
-   1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-   1. Select **Operate** > **Terraform states**.
+   1. On the left sidebar, select **Search or go to** and find your project.
+   1. Select **Operate > Terraform states**.
    1. Next to the environment you want to use, select **Actions**
       ({{< icon name="ellipsis_v" >}}) and select **Copy Terraform init command**.
 
@@ -167,22 +148,6 @@ You should run these commands [on your local machine](#access-the-state-from-you
 
 ### Set up the initial backend
 
-{{< tabs >}}
-
-{{< tab title="Using the GitLab CLI (glab)" >}}
-
-To initialize a backend with `glab`, run the following command:
-
-```shell
-glab opentofu init <old_state_name>
-```
-
-{{< /tab >}}
-
-{{< tab title="Manually with OpenTofu CLI" >}}
-
-To initialize a backend with OpenTofu CLI, run the following command:
-
 ```shell
 PROJECT_ID="<gitlab-project-id>"
 TF_USERNAME="<gitlab-username>"
@@ -199,13 +164,6 @@ tofu init \
   -backend-config=unlock_method=DELETE \
   -backend-config=retry_wait_min=5
 ```
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-If the backend is initialized successfully,
-you receive the following response:
 
 ```plaintext
 Initializing the backend...
@@ -231,20 +189,8 @@ commands will detect it and remind you to do so if necessary.
 Now that `tofu init` has created a `.terraform/` directory that knows where
 the old state is, you can tell it about the new location:
 
-{{< tabs >}}
-
-{{< tab title="Using the GitLab CLI (glab)" >}}
-
 ```shell
-glab opentofu init <new-state-name> -- -migrate-state
-```
-
-{{< /tab >}}
-
-{{< tab title="Manually with OpenTofu CLI" >}}
-
-```shell
-TF_ADDRESS="https://gitlab.com/api/v4/projects/${PROJECT_ID}/terraform/state/<new-state-name>"
+TF_ADDRESS="https://gitlab.com/api/v4/projects/${PROJECT_ID}/terraform/state/new-state-name"
 
 tofu init \
   -migrate-state \
@@ -257,14 +203,6 @@ tofu init \
   -backend-config=unlock_method=DELETE \
   -backend-config=retry_wait_min=5
 ```
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-If the backend is initialized successfully,
-you receive the following response. If you type `yes`, it copies your state from the old location to the new
-location. You can then go back to running it in GitLab CI/CD:
 
 ```plaintext
 Initializing the backend...
@@ -299,6 +237,9 @@ If you ever set or change modules or backend configuration for Terraform,
 rerun this command to reinitialize your working directory. If you forget, other
 commands will detect it and remind you to do so if necessary.
 ```
+
+If you type `yes`, it copies your state from the old location to the new
+location. You can then go back to running it in GitLab CI/CD.
 
 ## Use your GitLab backend as a remote data source
 
@@ -364,202 +305,49 @@ To read the OpenTofu state in the target project, you need at least the Develope
 
 To view OpenTofu state files:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Operate** > **Terraform states**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Operate > Terraform states**.
 
 [An epic exists](https://gitlab.com/groups/gitlab-org/-/epics/4563) to track improvements to this UI.
 
 ### Manage individual OpenTofu state versions
 
-Manage individual state versions using either
-the GitLab CLI (`glab`) or the API.
+Individual state versions can be managed using the GitLab REST API.
 
-Prerequisites:
-
-- To get state versions using their serial number, you must have at least the Developer role.
-- To remove state versions using their serial number, you must have at least the Maintainer role.
-
-To get state versions using their serial number:
-{{< tabs >}}
-
-{{< tab title="Using the GitLab CLI (glab)" >}}
+If you have at least the Developer role, you can retrieve state versions by using their serial number::
 
 ```shell
-glab opentofu state download <your_state_name> <version_serial_number>
+curl --header "Private-Token: <your_access_token>" "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>/versions/<version-serial>"
 ```
 
-{{< /tab >}}
-
-{{< tab title="Manually with curl" >}}
+If you have at least the Maintainer role, you can remove state versions by using their serial number:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-     --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>/versions/<version_serial_number>"
+curl --header "Private-Token: <your_access_token>" --request DELETE "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>/versions/<version-serial>"
 ```
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-To remove state versions using their serial number:
-
-{{< tabs >}}
-
-{{< tab title="Using the GitLab CLI (glab)" >}}
-
-```shell
-glab opentofu state delete <your_state_name> <version_serial_number>
-```
-
-{{< /tab >}}
-
-{{< tab title="Manually with curl" >}}
-
-```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
-     --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>/versions/<version_serial_number>"
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
 
 ### Remove a state file
 
-Prerequisites:
+If you have at least the Maintainer role, you can remove a state file.
 
-- To remove a state file, you must have at least the Maintainer role.
+1. On the left sidebar, select **Operate > Terraform states**.
+1. In the **Actions** column, select **Actions** ({{< icon name="ellipsis_v" >}}) and then **Remove state file and versions**.
 
-{{< tabs >}}
+### Remove a state file by using the API
 
-{{< tab title="Using the GitLab CLI (glab)" >}}
-
-```shell
-glab opentofu state delete <your_state_name>
-```
-
-{{< /tab >}}
-
-{{< tab title="Manually with curl" >}}
+You can remove a state file by making a request to the REST API using a personal access token:
 
 ```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
-     --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>"
+curl --header "Private-Token: <your_access_token>" --request DELETE "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>"
 ```
 
 You can also use [CI/CD job token](../../../ci/jobs/ci_job_token.md) and basic authentication:
 
 ```shell
-curl --request DELETE --user "gitlab-ci-token:$CI_JOB_TOKEN" \
-     --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>"
+curl --user "gitlab-ci-token:$CI_JOB_TOKEN" --request DELETE "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>"
 ```
 
 You can also use [the GraphQL API](../../../api/graphql/reference/_index.md#mutationterraformstatedelete).
-
-{{< /tab >}}
-
-{{< tab title="Using the UI" >}}
-
-To remove a state file using the UI:
-
-1. On the left sidebar, select **Operate** > **Terraform states**.
-1. In the **Actions** column, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Remove state file and versions**.
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-### Lock and unlock a state
-
-Prerequisites:
-
-- To lock a state file, you must have at least the Maintainer role.
-
-{{< tabs >}}
-
-{{< tab title="Using the GitLab CLI (glab)" >}}
-
-```shell
-# Lock a state file
-glab opentofu state lock <your_state_name>
-
-# Unlock a state file
-glab opentofu state unlock <your_state_name>
-```
-
-{{< /tab >}}
-
-{{< tab title="Manually with curl" >}}
-
-```shell
-# Lock a state file
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
-     --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>/lock"
-
-# Unlock a state file
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
-     --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>/lock"
-```
-
-{{< /tab >}}
-
-{{< tab title="Using the UI" >}}
-
-To lock or unlock a state file using the UI:
-
-1. On the left sidebar, select **Operate** > **Terraform states**.
-1. In the **Actions** column, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Lock** to lock or **Actions** ({{< icon name="ellipsis_v" >}}) > **Unlock**.
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-### Download a state file
-
-Prerequisites:
-
-- To download a state file, you must have at least the Developer role.
-
-{{< tabs >}}
-
-{{< tab title="Using the GitLab CLI (glab)" >}}
-
-```shell
-# Download the latest state
-glab opentofu state download <your_state_name>
-
-# Download a specific version (serial) of a state
-glab opentofu state download <your_state_name> <your_serial>
-```
-
-{{< /tab >}}
-
-{{< tab title="Manually with curl" >}}
-
-```shell
-# Download the latest state
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-     --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>"
-
-# Download a specific version (serial) of a state
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-     --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>/versions/<version_serial_number>"
-```
-
-{{< /tab >}}
-
-{{< tab title="Using the UI" >}}
-
-To download the latest state file using the UI:
-
-1. On the left sidebar, select **Operate** > **Terraform states**.
-1. In the **Actions** column, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Download JSON**.
-
-There is no way to download a specific version of the state using the UI.
-
-{{< /tab >}}
-
-{{< /tabs >}}
 
 ## Related topics
 

@@ -102,7 +102,7 @@ module Sidebars
           return ::Sidebars::NilMenuItem.new(item_id: :usage_quotas) unless context.group.usage_quotas_enabled?
 
           ::Sidebars::MenuItem.new(
-            title: s_('UsageQuota|Usage quotas'),
+            title: s_('UsageQuota|Usage Quotas'),
             link: group_usage_quotas_path(context.group),
             active_routes: { path: 'usage_quotas#root' },
             item_id: :usage_quotas
@@ -117,13 +117,9 @@ module Sidebars
           ::Sidebars::MenuItem.new(
             title: _('Packages and registries'),
             link: group_settings_packages_and_registries_path(context.group),
-            active_routes: { controller: packages_and_registries_controllers },
+            active_routes: { controller: :packages_and_registries },
             item_id: :packages_and_registries
           )
-        end
-
-        def packages_and_registries_controllers
-          %i[packages_and_registries]
         end
       end
     end

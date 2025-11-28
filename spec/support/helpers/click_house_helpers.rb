@@ -15,10 +15,8 @@ module ClickHouseHelpers
           id: event.id,
           path: path,
           author_id: event.author_id,
-          # The target* getters for Event/PushEvent are overriden. We need to use `read_attribute`
-          # to copy the true value.
-          target_id: event.read_attribute(:target_id),
-          target_type: event.read_attribute(:target_type),
+          target_id: event.target_id,
+          target_type: event.target_type,
           action: Event.actions[event.action],
           created_at: event.created_at,
           updated_at: event.updated_at
@@ -32,8 +30,7 @@ module ClickHouseHelpers
   def insert_ci_builds_to_click_house(builds)
     result = clickhouse_fixture(:ci_finished_builds, builds.map do |build|
       build.slice(
-        %i[id project_id pipeline_id status finished_at created_at started_at queued_at runner_id name
-          stage_id]).symbolize_keys
+        %i[id project_id pipeline_id status finished_at created_at started_at queued_at runner_id]).symbolize_keys
           .merge(
             runner_run_untagged: build.runner&.run_untagged,
             runner_type: Ci::Runner.runner_types[build.runner&.runner_type],
@@ -77,11 +74,7 @@ module ClickHouseHelpers
     structure = data.first.keys
 
     rows = data.map do |row|
-      cols = structure.map do |col|
-        val = row[col].is_a?(Hash) ? row[col].to_json : row[col]
-        ClickHouseHelpers.quote(val)
-      end
-
+      cols = structure.map { |col| ClickHouseHelpers.quote(row[col]) }
       "(#{cols.join(', ')})"
     end
 

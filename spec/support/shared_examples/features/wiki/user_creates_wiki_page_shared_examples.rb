@@ -86,7 +86,9 @@ RSpec.shared_examples 'User creates wiki page' do
 
       expect(page).to have_current_path(wiki_page_path(wiki, "test"), ignore_query: true)
 
-      click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
+      page.within(:css, ".wiki-page-header") do
+        expect(page).to have_content("New page")
+      end
 
       click_link("Home")
 
@@ -100,7 +102,9 @@ RSpec.shared_examples 'User creates wiki page' do
 
       expect(page).to have_current_path(wiki_page_path(wiki, "api"), ignore_query: true)
 
-      click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
+      page.within(:css, ".wiki-page-header") do
+        expect(page).to have_content("New page")
+      end
 
       click_link("Home")
 
@@ -113,6 +117,10 @@ RSpec.shared_examples 'User creates wiki page' do
       click_link("Create this page…")
 
       expect(page).to have_current_path(wiki_page_path(wiki, "raketasks"), ignore_query: true)
+
+      page.within(:css, ".wiki-page-header") do
+        expect(page).to have_content("New page")
+      end
     end
 
     it "creates ASCII wiki with LaTeX blocks", :js do
@@ -170,9 +178,7 @@ RSpec.shared_examples 'User creates wiki page' do
 
       page.within('.wiki-form') do
         find('#wiki_format option[value=org]').select_option
-
-        # use `clear: nil` to avoid extra list `*` chars from being added
-        fill_in(:wiki_content, with: org_content, fill_options: { clear: nil })
+        fill_in(:wiki_content, with: org_content)
         click_button('Create page')
       end
 

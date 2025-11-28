@@ -1,11 +1,6 @@
 import getStateKey from 'ee_else_ce/vue_merge_request_widget/stores/get_state_key';
 import { STATUS_CLOSED, STATUS_MERGED, STATUS_OPEN } from '~/issues/constants';
-import {
-  getTimeago,
-  localeDateFormat,
-  newDate,
-  timeagoLanguageCode,
-} from '~/lib/utils/datetime_utility';
+import { formatDate, getTimeago, newDate, timeagoLanguageCode } from '~/lib/utils/datetime_utility';
 import { machine } from '~/lib/utils/finite_state_machine';
 import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
 import { badgeState } from '~/merge_requests/badge_state';
@@ -68,7 +63,6 @@ export default class MergeRequestStore {
     this.squashIsReadonly = data.squash_readonly;
     this.enableSquashBeforeMerge = this.enableSquashBeforeMerge || true;
     this.squashIsSelected = data.squash_readonly ? data.squash_on_merge : data.squash;
-    this.isSHAMismatch = this.sha !== data.diff_head_sha;
 
     this.iid = data.iid;
     this.title = data.title;
@@ -94,7 +88,6 @@ export default class MergeRequestStore {
     this.mergeRequestDiffsPath = data.diffs_path;
     this.approvalsWidgetType = data.approvals_widget_type;
     this.mergeRequestWidgetPath = data.merge_request_widget_path;
-    this.mergeRequestPath = this.mergeRequestPath || data.merge_request_path;
 
     if (data.issues_links) {
       const links = data.issues_links;
@@ -144,7 +137,6 @@ export default class MergeRequestStore {
     this.ciStatus = data.ci_status;
     this.isPipelinePassing =
       this.ciStatus === 'success' || this.ciStatus === 'success-with-warnings';
-    this.isPipelineFailed = this.ciStatus === 'failed' || this.ciStatus === 'canceled';
     this.isPipelineSkipped = this.ciStatus === 'skipped';
     this.pipelineDetailedStatus = pipelineStatus;
     this.isPipelineActive = data.pipeline ? data.pipeline.active : false;
@@ -198,31 +190,34 @@ export default class MergeRequestStore {
     this.issuableId = mergeRequest.id;
     this.projectArchived = project.archived;
     this.onlyAllowMergeIfPipelineSucceeds = project.onlyAllowMergeIfPipelineSucceeds;
+    this.allowMergeOnSkippedPipeline = project.allowMergeOnSkippedPipeline;
 
     this.autoMergeEnabled = mergeRequest.autoMergeEnabled;
+    this.canBeMerged = mergeRequest.mergeStatus === 'can_be_merged';
     this.canMerge = mergeRequest.userPermissions.canMerge;
 
+    this.commitsCount = mergeRequest.commitCount;
     this.branchMissing =
       mergeRequest.detailedMergeStatus !== 'NOT_OPEN' &&
-      (this.sourceBranchRemoved || !this.targetBranchSha);
+      (!mergeRequest.sourceBranchExists || !mergeRequest.targetBranchExists);
+    this.hasConflicts = mergeRequest.conflicts;
+    this.hasMergeableDiscussionsState = mergeRequest.mergeableDiscussionsState === false;
     this.mergeError = mergeRequest.mergeError;
+    this.mergeStatus = mergeRequest.mergeStatus;
+    this.mergeAfter = mergeRequest.mergeAfter;
+    this.isPipelineFailed = this.ciStatus === 'failed' || this.ciStatus === 'canceled';
+    this.isSHAMismatch = this.sha !== mergeRequest.diffHeadSha;
+    this.shouldBeRebased = mergeRequest.shouldBeRebased;
     this.draft = mergeRequest.draft;
     this.mergeRequestState = mergeRequest.state;
-
-    this.commitsCount = mergeRequest.commitCount || this.commitsCount;
-    this.detailedMergeStatus = mergeRequest.detailedMergeStatus || this.detailedMergeStatus;
+    this.detailedMergeStatus = mergeRequest.detailedMergeStatus;
 
     this.setState();
   }
 
   setGraphqlSubscriptionData(data) {
-    this.commitsCount = data.commitCount || this.commitsCount;
-    this.detailedMergeStatus = data.detailedMergeStatus || this.detailedMergeStatus;
-    this.availableAutoMergeStrategies =
-      data.availableAutoMergeStrategies || this.availableAutoMergeStrategies;
-    this.preferredAutoMergeStrategy = MergeRequestStore.getPreferredAutoMergeStrategy(
-      this.availableAutoMergeStrategies,
-    );
+    this.detailedMergeStatus = data.detailedMergeStatus;
+    this.commitsCount = data.commitCount;
 
     this.setState();
   }
@@ -329,8 +324,8 @@ export default class MergeRequestStore {
     return {
       mergedBy: MergeRequestStore.formatUserObject(metrics.merged_by),
       closedBy: MergeRequestStore.formatUserObject(metrics.closed_by),
-      closedAt: localeDateFormat.asDateTimeFull.format(newDate(metrics.closed_at)),
-      mergedAt: localeDateFormat.asDateTimeFull.format(newDate(metrics.merged_at)),
+      mergedAt: formatDate(metrics.merged_at),
+      closedAt: formatDate(metrics.closed_at),
       readableMergedAt: MergeRequestStore.getReadableDate(metrics.merged_at),
       readableClosedAt: MergeRequestStore.getReadableDate(metrics.closed_at),
     };

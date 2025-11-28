@@ -9,8 +9,7 @@ RSpec.describe Gitlab::HTTP, feature_category: :shared do
       deny_all_requests_except_allowed: false,
       dns_rebinding_protection_enabled: true,
       outbound_local_requests_allowlist: [],
-      silent_mode_enabled: false,
-      parser: Gitlab::HttpResponseParser
+      silent_mode_enabled: false
     }
   end
 
@@ -80,37 +79,6 @@ RSpec.describe Gitlab::HTTP, feature_category: :shared do
 
           expect { result.value }.to raise_error(Gitlab::Utils::ConcurrentRubyThreadIsUsedError,
             "Cannot run 'db' if running from `Concurrent::Promise`.")
-        end
-      end
-    end
-
-    context 'when response is a JSON payload' do
-      before do
-        stub_request(:get, 'http://example.org').to_return(status: 200,
-          body: '{"key1": {"key2": {"key3": "value"}}}',
-          headers: { 'Content-Type' => 'application/json' })
-      end
-
-      it 'parses the response using the Gitlab::HttpResponseParser parser' do
-        expect_next_instance_of(Gitlab::HttpResponseParser) do |parser|
-          expect(parser).to receive(:json).and_call_original
-        end
-
-        result = described_class.get('http://example.org')
-
-        expect(result.parsed_response).to eq({ 'key1' => { 'key2' => { 'key3' => 'value' } } })
-      end
-
-      context 'when body content exceeds the number of JSON structural characters' do
-        before do
-          stub_application_setting(max_http_response_json_structural_chars: 4)
-        end
-
-        it 'raises JSON::ParserError' do
-          result = described_class.get('http://example.org')
-
-          expect { result.parsed_response }
-            .to raise_error(JSON::ParserError, 'JSON response exceeded the maximum number of objects')
         end
       end
     end

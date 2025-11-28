@@ -1,13 +1,11 @@
 <script>
 import { GlTooltipDirective, GlLink, GlButton, GlSearchBoxByClick, GlSprintf } from '@gitlab/ui';
-import { backOff } from '~/lib/utils/common_utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement, backOff } from '~/lib/utils/common_utils';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { s__, n__, sprintf } from '~/locale';
-import { compactJobLog, getLineText } from '~/ci/job_details/utils';
+import { compactJobLog } from '~/ci/job_details/utils';
 
 export default {
-  name: 'JobLogTopBar',
   i18n: {
     scrollToBottomButtonLabel: s__('Job|Scroll to bottom'),
     scrollToTopButtonLabel: s__('Job|Scroll to top'),
@@ -44,6 +42,10 @@ export default {
       required: true,
     },
     isScrollBottomDisabled: {
+      type: Boolean,
+      required: true,
+    },
+    isScrollingDown: {
       type: Boolean,
       required: true,
     },
@@ -150,7 +152,7 @@ export default {
       const compactedLog = compactJobLog(this.jobLog);
 
       compactedLog.forEach((line) => {
-        const lineText = getLineText(line);
+        const lineText = line.content[0].text;
 
         if (lineText.toLocaleLowerCase().includes(this.searchTerm.toLocaleLowerCase())) {
           this.searchResults.push(line);
@@ -160,12 +162,12 @@ export default {
       if (this.searchResults.length > 0) {
         this.$emit('searchResults', this.searchResults);
 
-        const { lineNumber } = this.searchResults[0];
-        const logLine = document.querySelector(`.js-log-line #L${lineNumber}`);
+        // BE returns zero based index, we need to add one to match the line numbers in the DOM
+        const firstSearchResult = `#L${this.searchResults[0].lineNumber + 1}`;
+        const logLine = document.querySelector(`.js-log-line ${firstSearchResult}`);
 
         if (logLine) {
-          const topBarHeight = this.$el.offsetHeight || 0;
-          setTimeout(() => scrollToElement(logLine, { offset: topBarHeight * -1 }));
+          setTimeout(() => scrollToElement(logLine));
 
           const message = sprintf(
             n__(
@@ -191,10 +193,8 @@ export default {
 };
 </script>
 <template>
-  <div
-    class="top-bar js-job-log-top-bar gl-flex gl-flex-wrap gl-items-center gl-justify-between gl-gap-3"
-  >
-    <div class="gl-hidden gl-truncate @sm/panel:gl-block">
+  <div class="top-bar gl-flex gl-flex-wrap gl-items-center gl-justify-between gl-gap-3">
+    <div class="gl-hidden gl-truncate sm:gl-block">
       <!-- truncated log information -->
       <span data-testid="showing-last">
         <template v-if="isJobLogSizeVisible">
@@ -254,6 +254,7 @@ export default {
           :title="$options.i18n.scrollToNextFailureButtonLabel"
           :aria-label="$options.i18n.scrollToNextFailureButtonLabel"
           :disabled="shouldDisableJumpToFailures"
+          class="btn-scroll"
           data-testid="job-top-bar-scroll-to-failure"
           icon="soft-wrap"
           @click="handleScrollToNextFailure"
@@ -262,6 +263,7 @@ export default {
         <div v-gl-tooltip :title="$options.i18n.scrollToTopButtonLabel">
           <gl-button
             :disabled="isScrollTopDisabled"
+            class="btn-scroll"
             data-testid="job-top-bar-scroll-top"
             icon="scroll_up"
             :aria-label="$options.i18n.scrollToTopButtonLabel"
@@ -272,8 +274,10 @@ export default {
         <div v-gl-tooltip :title="$options.i18n.scrollToBottomButtonLabel">
           <gl-button
             :disabled="isScrollBottomDisabled"
+            class="js-scroll-bottom btn-scroll"
             data-testid="job-top-bar-scroll-bottom"
             icon="scroll_down"
+            :class="{ animate: isScrollingDown }"
             :aria-label="$options.i18n.scrollToBottomButtonLabel"
             @click="handleScrollToBottom"
           />
@@ -286,6 +290,7 @@ export default {
             :disabled="!fullScreenModeAvailable"
             :title="$options.i18n.enterFullscreen"
             :aria-label="$options.i18n.enterFullscreen"
+            class="btn-scroll"
             data-testid="job-top-bar-enter-fullscreen"
             icon="maximize"
             @click="handleFullscreenMode"
@@ -296,6 +301,7 @@ export default {
           v-if="fullScreenEnabled"
           :title="$options.i18n.exitFullScreen"
           :aria-label="$options.i18n.exitFullScreen"
+          class="btn-scroll"
           data-testid="job-top-bar-exit-fullscreen"
           icon="minimize"
           @click="handleExitFullscreenMode"

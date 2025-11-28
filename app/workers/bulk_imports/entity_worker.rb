@@ -19,16 +19,7 @@ module BulkImports
     PERFORM_DELAY = 5.seconds
 
     def perform(entity_id)
-      @entity = ::BulkImports::Entity.find_by_id(entity_id)
-
-      unless @entity
-        Sidekiq.logger.warn(
-          class: self.class.name,
-          entity_id: entity_id,
-          message: 'Entity not found'
-        )
-        return
-      end
+      @entity = ::BulkImports::Entity.find(entity_id)
 
       return unless @entity.started?
 
@@ -45,16 +36,7 @@ module BulkImports
     end
 
     def perform_failure(exception, entity_id)
-      @entity = ::BulkImports::Entity.find_by_id(entity_id)
-
-      unless @entity
-        Sidekiq.logger.warn(
-          class: self.class.name,
-          entity_id: entity_id,
-          message: 'Entity not found (failure)'
-        )
-        return
-      end
+      @entity = ::BulkImports::Entity.find(entity_id)
 
       Gitlab::ErrorTracking.track_exception(
         exception,
@@ -100,7 +82,8 @@ module BulkImports
           if Import::BulkImports::EphemeralData.new(entity.bulk_import.id).importer_user_mapping_enabled?
             Import::LoadPlaceholderReferencesWorker.perform_async(
               Import::SOURCE_DIRECT_TRANSFER,
-              entity.bulk_import.id
+              entity.bulk_import.id,
+              'current_user_id' => entity.bulk_import.user_id
             )
           end
         end

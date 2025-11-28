@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Analytics', feature_category: :service_ping do
+  RSpec.describe 'Analytics' do
     describe 'Performance bar display', :requires_admin, :skip_live_env do
       context 'when logged in as an admin user' do
         # performance metrics: pg, gitaly, redis, rugged (feature flagged), total (not always provided)
@@ -31,19 +31,24 @@ module QA
           quarantine: {
             issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/547796',
             type: :investigating,
-            only: { job: /cng-instance|cng-relative-url/ }
+            only: { job: "cng-instance" }
           }
         ) do
           # Issue pages always make AJAX requests
           issue.visit!
 
-          Resource::WorkItem.fabricate_via_browser_ui! do |issue|
+          work_item_enabled = Page::Project::Issue::Show.perform(&:work_item_enabled?)
+          resource_type = work_item_enabled ? Resource::WorkItem : Resource::Issue
+
+          resource_type.fabricate_via_browser_ui! do |issue|
             issue.title = 'Performance bar test'
           end
 
           Page::Layout::PerformanceBar.perform do |bar_component|
             expect(bar_component).to have_performance_bar
             expect(bar_component).to have_detailed_metrics(minimum_metrics_count)
+            # Always requested on issue pages, but not work items
+            expect(bar_component).to have_request_for('realtime_changes') unless work_item_enabled
           end
         end
       end

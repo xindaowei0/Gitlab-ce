@@ -13,11 +13,12 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
 
   let_it_be(:user) { create(:user) }
   let_it_be(:project) { create(:project) }
-  let_it_be_with_reload(:issue) { create(:issue, project: project, description: 'Some **issue** description') }
+  let_it_be(:issue) { create(:issue, project: project, description: 'Some **issue** description') }
   let_it_be(:email) { 'someone@gitlab.com' }
+  let_it_be(:expected_unsubscribe_url) { unsubscribe_sent_notification_url('b7721fc7e8419911a8bea145236a0519') }
   let_it_be(:credential) { build(:service_desk_custom_email_credential, project: project).save!(validate: false) }
   let_it_be(:verification) { create(:service_desk_custom_email_verification, project: project) }
-  let_it_be_with_reload(:service_desk_setting) { create(:service_desk_setting, project: project, custom_email: 'user@example.com') }
+  let_it_be(:service_desk_setting) { create(:service_desk_setting, project: project, custom_email: 'user@example.com') }
   let_it_be(:issue_email_participant) { create(:issue_email_participant, issue: issue, email: email) }
 
   let(:template) { double(content: template_content) }
@@ -50,9 +51,7 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
         expect(subject.parts[1].content_type).to include('text/html')
 
         # Sets issue email participant in sent notification
-        expect(
-          PartitionedSentNotification.where(noteable: issue).first.issue_email_participant)
-        .to eq(issue_email_participant)
+        expect(issue.reset.sent_notifications.first.issue_email_participant).to eq(issue_email_participant)
       end
     end
 
@@ -140,7 +139,6 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
     end
 
     context 'with an issue id, issue path and unsubscribe url placeholders' do
-      let(:expected_unsubscribe_url) { unsubscribe_sent_notification_url(PartitionedSentNotification.last) }
       let(:template_content) do
         'thank you, **your new issue:** %{ISSUE_ID}, path: %{ISSUE_PATH}' \
           '[Unsubscribe](%{UNSUBSCRIBE_URL})'
@@ -289,10 +287,17 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
 
     it 'generates Reply-To address from custom email' do
       reply_address = subject.reply_to.first
-      notification = PartitionedSentNotification.last
-      expected_reply_address = service_desk_setting.custom_email.sub('@', "+#{notification.partitioned_reply_key}@")
+      expected_reply_address = service_desk_setting.custom_email.sub('@', "+#{SentNotification.last.reply_key}@")
 
       expect(reply_address).to eq(expected_reply_address)
+    end
+
+    context 'when feature flag service_desk_custom_email_reply is disabled' do
+      before do
+        stub_feature_flags(service_desk_custom_email_reply: false)
+      end
+
+      it { is_expected.to have_header 'Reply-To', /<reply+(.*)@#{Gitlab.config.gitlab.host}>\Z/ }
     end
   end
 
@@ -306,7 +311,7 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
 
     let_it_be(:expected_html) { expected_text }
 
-    before do
+    before_all do
       issue.update!(external_author: email)
     end
 
@@ -344,11 +349,12 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
     context 'with template' do
       context 'with all-user reference in a an external author comment' do
         let_it_be(:note) { create(:note_on_issue, noteable: issue, project: project, note: "Hey @all, just a ping", author: Users::Internal.support_bot) }
-        let(:expected_template_html) { 'Hey @all, just a ping' }
 
         let(:template_content) { 'some text %{ NOTE_TEXT  }' }
 
         context 'when `disable_all_mention` is disabled' do
+          let(:expected_template_html) { 'Hey , just a ping' }
+
           before do
             stub_feature_flags(disable_all_mention: false)
           end
@@ -357,6 +363,8 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
         end
 
         context 'when `disable_all_mention` is enabled' do
+          let(:expected_template_html) { 'Hey @all, just a ping' }
+
           before do
             stub_feature_flags(disable_all_mention: true)
           end

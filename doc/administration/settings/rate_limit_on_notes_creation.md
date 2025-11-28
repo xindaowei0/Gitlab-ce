@@ -16,8 +16,8 @@ You can configure the per-user rate limit for requests to the note creation endp
 
 To change the note creation rate limit:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Network**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Network**.
 1. Expand **Notes rate limit**.
 1. In the **Maximum requests per minute** box, enter the new value.
 1. Optional. In the **Users to exclude from the rate limit** box, list users allowed to exceed the limit.
@@ -33,5 +33,5 @@ The default value is `300`.
 Requests over the rate limit are logged into the `auth.log` file.
 
 For example, if you set a limit of 300, requests using the
-[`Projects::NotesController#create`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/controllers/projects/notes_controller.rb)
+[Projects::NotesController#create](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/controllers/projects/notes_controller.rb)
 action exceeding a rate of 300 per minute are blocked. Access to the endpoint is allowed after one minute.

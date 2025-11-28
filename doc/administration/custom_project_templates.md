@@ -4,7 +4,7 @@ group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: yes
 description: Configure project templates and make them available to all projects on your GitLab instance.
-title: Custom project templates for your instance
+title: Custom instance-level project templates
 ---
 
 {{< details >}}
@@ -31,8 +31,8 @@ might edit the template projects without understanding the side effects.
 
 To select the group to manage the project templates for your instance:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Templates**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Templates**.
 1. Expand **Custom project templates**.
 1. Select a group to use.
 1. Select **Save changes**.

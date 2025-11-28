@@ -9,7 +9,7 @@ When working with GitLab Duo Chat, you might encounter the following issues.
 
 ## The **GitLab Duo Chat** button is not displayed
 
-If the button is not visible in the upper right of the UI,
+If the button is not visible in the upper-right of the UI,
 ensure GitLab Duo Chat [is enabled](turn_on_off.md).
 
 The **GitLab Duo Chat** button is not displayed on
@@ -163,35 +163,21 @@ Some possible reasons:
 
 - A client-side error caused by a bug in the GitLab code.
 - A server-side error caused by a bug in the Anthropic code.
-- An HTTP request that did not reach the AI gateway.
+- An HTTP request that didn't reach the AI gateway.
 
 [An issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/479465) to more clearly specify the reason for the error.
 
 To resolve the issue, try your request again.
 
-If the error persists, use the `/new` or `/reset` command to start a new conversation.
+If the error persists, use the `/clear` command to reset the chat.
 If the problem continues, report the issue to the GitLab Support team.
-
-### GitLab Duo Self-Hosted
-
-If you encounter this error when using Chat with GitLab Duo Self-Hosted, there was a
-problem connecting to the AI gateway.
-
-To resolve this, use the [self-hosted debugging script](../../administration/gitlab_duo_self_hosted/troubleshooting.md#use-debugging-scripts) to check that the AI gateway is accessible from the
-GitLab instance and working as expected.
-
-If the problem persists, report the issue to the GitLab support team.
 
 ## `Error A1002`
 
 You might get an error that states
 `I'm sorry, I couldn't respond in time. Please try again. Error code: A1002`.
 
-This error occurs when no events are returned from the AI gateway or GitLab
-failed to parse the events.
-
-Try your request again, or check the [AI Gateway logs](../../administration/gitlab_duo_self_hosted/logging.md)
-for any errors.
+This error occurs when no events are returned from AI gateway or GitLab failed to parse the events. Try your request again.
 
 ## `Error A1003`
 
@@ -199,61 +185,6 @@ You might get an error that states
 `I'm sorry, I couldn't respond in time. Please try again. Error code: A1003`.
 
 This error occurs when streaming response from AI gateway failed. Try your request again.
-
-### GitLab Duo Self-Hosted
-
-If you encounter this issue when using Chat with GitLab Duo Self-Hosted, check
-if streaming is working:
-
-1. In the AI gateway container, run the following command:
-
-   ```shell
-   curl --request 'POST' \
-   'http://localhost:5052/v2/chat/agent' \
-   --header 'accept: application/json' \
-   --header 'Content-Type: application/json' \
-   --header 'x-gitlab-enabled-feature-flags: expanded_ai_logging' \
-   --data '{
-     "messages": [
-       {
-         "role": "user",
-         "content": "Hello",
-         "context": null,
-         "current_file": null,
-         "additional_context": []
-       }
-     ],
-     "model_metadata": {
-       "provider": "custom_openai",
-       "name": "mistral",
-       "endpoint": "<change here>",
-       "api_key": "<change here>",
-       "identifier": "<change here>"
-     },
-     "unavailable_resources": [],
-     "options": {
-       "agent_scratchpad": {
-         "agent_type": "react",
-         "steps": []
-       }
-     }
-   }'
-   ```
-
-   If streaming is working, chunked responses should be displayed. If it is not working,
-   the response will be empty.
-
-1. To check if this is a model deployment issue, check the
-   [AI gateway logs](../../administration/gitlab_duo_self_hosted/logging.md)
-   for specific error messages.
-
-1. To validate the connection, disable streaming by setting the
-   `AIGW_CUSTOM_MODELS__DISABLE_STREAMING` environment variable in your AI gateway
-   container:
-
-   ```shell
-   docker run .... -e AIGW_CUSTOM_MODELS__DISABLE_STREAMING=true ...
-   ```
 
 ## `Error A1004`
 
@@ -274,19 +205,7 @@ This error occurs when the length of prompts exceeds the max token limit of the 
 You might get an error that states
 `I'm sorry, Duo Chat agent reached the limit before finding an answer for your question. Please try a different prompt or clear your conversation history with /clear. Error code: A1006`.
 
-This error occurs when ReAct agent failed to find a solution for your query. Try a different prompt or start a new conversation with `/new` or `/reset`.
-
-## `Error A1007`
-
-You might get an error that states `There was an error processing your request. Please try again or contact support if the issue persists. Error code: A1007`.
-
-This error occurs when an unexpected error was encountered handling your request in the GitLab Duo Agent Platform.
-
-## `Error A1008`
-
-You might get an error that states `There was an error processing your request. Please try again or contact support if the issue persists. Error code: A1008`.
-
-This error occurs when your request was submitted to an upstream LLM provider used by the GitLab Duo Agent Platform.
+This error occurs when ReAct agent failed to find a solution for your query. Try a different prompt or clear your conversation history with `/clear`.
 
 ## `Error A6000`
 
@@ -294,7 +213,7 @@ You might get an error that states
 `I'm sorry, I couldn't respond in time. Please try a more specific request or enter /clear to start a new chat. Error code: A6000`.
 
 This is a fallback error that occurs when there is a problem with GitLab Duo Chat.
-Try a more specific request, enter `/new` to start a new chat, or leave feedback to help us improve.
+Try a more specific request, enter `/clear` to start a new chat, or leave feedback to help us improve.
 
 ## `Error A9999`
 
@@ -303,8 +222,6 @@ You might get an error that states
 
 This error occurs when an unknown error occurs in ReAct agent. Try your request again.
 
-If the problem persists, [report the issue to the GitLab support team](https://about.gitlab.com/support/).
-
 ## `Error G3001`
 
 You might get an error that states
@@ -312,36 +229,6 @@ You might get an error that states
 
 This error occurs when GitLab Duo Chat is not available in your subscription.
 Try a different request and contact your administrator.
-
-## `Error G3002`
-
-You might get an error that states
-`I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab Duo namespace in your user preferences.`.
-
-This error occurs when you belong to multiple GitLab Duo namespaces, and have not selected a default namespace.
-
-To resolve this, [assign a default GitLab Duo namespace](../gitlab_duo/model_selection.md#assign-a-default-gitlab-duo-namespace).
-
-## Agentic Chat-specific issues
-
-### Slow response times
-
-Agentic Chat can be slower than Classic Chat in processing and responding to requests.
-
-This issue occurs because Agentic Chat makes multiple API calls to gather information,
-so responses can take much longer.
-
-### Limited permissions
-
-Agentic Chat can access the same resources that your GitLab user has permission to
-access. If you find that Agentic Chat cannot access the resources needed to answer
-your request, check your [user permissions](../permissions.md).
-
-### Search limitations
-
-Agentic Chat uses keyword-based search instead of semantic search.
-Agentic Chat might miss relevant content that does not contain the exact keywords
-used in the search.
 
 ## Header mismatch issue
 

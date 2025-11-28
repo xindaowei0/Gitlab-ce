@@ -19,7 +19,7 @@ import PipelineInputsForm from '~/ci/common/pipeline_inputs/pipeline_inputs_form
 import createPipelineScheduleMutation from '../graphql/mutations/create_pipeline_schedule.mutation.graphql';
 import updatePipelineScheduleMutation from '../graphql/mutations/update_pipeline_schedule.mutation.graphql';
 import getPipelineSchedulesQuery from '../graphql/queries/get_pipeline_schedules.query.graphql';
-import VariablesForm from '../../common/variables_form.vue';
+import PipelineVariablesFormGroup from './pipeline_variables_form_group.vue';
 
 const scheduleId = queryToObject(window.location.search).id;
 
@@ -39,7 +39,7 @@ export default {
     GlLoadingIcon,
     IntervalPatternInput,
     PipelineInputsForm,
-    VariablesForm,
+    PipelineVariablesFormGroup,
     RefSelector,
     TimezoneDropdown,
   },
@@ -56,6 +56,11 @@ export default {
     timezoneData: {
       type: Array,
       required: true,
+    },
+    refParam: {
+      type: String,
+      required: false,
+      default: '',
     },
     editing: {
       type: Boolean,
@@ -131,7 +136,6 @@ export default {
         totalModified: 0,
         newlyModified: 0,
       },
-      isSubmitDisabled: false,
     };
   },
   i18n: {
@@ -157,7 +161,6 @@ export default {
       'PipelineSchedules|An error occurred while trying to fetch the pipeline schedule.',
     ),
   },
-  userCalloutsFeatureName: 'pipeline_new_inputs_adoption_banner',
   computed: {
     dropdownTranslations() {
       return {
@@ -202,9 +205,6 @@ export default {
     },
   },
   methods: {
-    handleValidityChange(isFormValid) {
-      this.isSubmitDisabled = !isFormValid;
-    },
     async createPipelineSchedule() {
       try {
         const {
@@ -309,7 +309,7 @@ export default {
     <gl-form-group
       :label="$options.i18n.description"
       label-for="schedule-description"
-      class="@lg/panel:gl-w-2/3"
+      class="lg:gl-w-2/3"
     >
       <gl-form-input
         id="schedule-description"
@@ -323,12 +323,11 @@ export default {
     <!--Timezone-->
     <gl-form-group
       :label="$options.i18n.cronTimezoneText"
-      label-for="user_timezone"
-      class="@lg/panel:gl-w-2/3"
+      label-for="schedule-timezone"
+      class="lg:gl-w-2/3"
     >
       <timezone-dropdown
         id="schedule-timezone"
-        input-id="user_timezone"
         :value="cronTimezone"
         :timezone-data="timezoneData"
         name="schedule-timezone"
@@ -340,7 +339,7 @@ export default {
     <gl-form-group
       :label="$options.i18n.intervalPattern"
       label-for="schedule-interval"
-      class="@lg/panel:gl-w-2/3"
+      class="lg:gl-w-2/3"
     >
       <interval-pattern-input
         id="schedule-interval"
@@ -354,7 +353,7 @@ export default {
     <gl-form-group
       :label="$options.i18n.targetBranchTag"
       label-for="schedule-target-branch-tag"
-      class="@lg/panel:gl-w-2/3"
+      class="lg:gl-w-2/3"
     >
       <ref-selector
         id="schedule-target-branch-tag"
@@ -379,13 +378,11 @@ export default {
       @update-inputs-metadata="handleInputsMetadataUpdate"
     />
     <!--Variable List-->
-    <variables-form
+    <pipeline-variables-form-group
       v-if="canSetPipelineVariables"
       :initial-variables="variables"
       :editing="editing"
-      :user-callouts-feature-name="$options.userCalloutsFeatureName"
       @update-variables="updatedVariables = $event"
-      @validity-change="handleValidityChange"
     />
 
     <!--Activated-->
@@ -397,15 +394,14 @@ export default {
         type="submit"
         variant="confirm"
         data-testid="schedule-submit-button"
-        class="gl-w-full @sm/panel:gl-w-auto"
-        :disabled="isSubmitDisabled"
+        class="gl-w-full sm:gl-w-auto"
       >
         {{ buttonText }}
       </gl-button>
       <gl-button
         :href="schedulesPath"
         data-testid="schedule-cancel-button"
-        class="gl-w-full @sm/panel:gl-w-auto"
+        class="gl-w-full sm:gl-w-auto"
       >
         {{ $options.i18n.cancel }}
       </gl-button>

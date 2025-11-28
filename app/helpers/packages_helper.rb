@@ -23,9 +23,10 @@ module PackagesHelper
     expose_url(package_registry_project_path)
   end
 
-  def terraform_module_presenter(package)
-    presenter = ::Packages::TerraformModule::PackagePresenter.new(package)
-    presenter.to_json
+  def package_from_presenter(package)
+    presenter = ::Packages::Detail::PackagePresenter.new(package)
+
+    presenter.detail_view.to_json
   end
 
   def pypi_registry_url(project)
@@ -39,7 +40,7 @@ module PackagesHelper
     if project.project_feature.public_packages?
       full_url
     else
-      full_url.sub!('://', '://gitlab-ci-token:<your_personal_token>@')
+      full_url.sub!('://', '://__token__:<your_personal_token>@')
     end
   end
 
@@ -157,13 +158,6 @@ module PackagesHelper
       ).to_s,
       cleanup_settings_path: cleanup_image_tags_project_settings_packages_and_registries_path(project)
     )
-  end
-
-  def packages_and_registries_group_settings_template_data(group)
-    {
-      group_path: group.full_path,
-      group_dependency_proxy_path: group_dependency_proxy_path(group)
-    }
   end
 
   private

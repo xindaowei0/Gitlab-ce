@@ -88,8 +88,7 @@ class EventFilter
     when TEAM
       in_operator_params(
         array_data: array_data,
-        # TODO: Remove nil filter once backfill is complete https://gitlab.com/gitlab-org/gitlab/-/issues/565789
-        scope: Event.where(target_type: [nil, Event::TARGET_TYPES[:project].name]),
+        scope: Event.where(target_type: nil),
         order_hint_column: :target_type,
         in_column: :action,
         in_values: Event.actions.values_at(*Event::TEAM_ACTIONS)
@@ -118,6 +117,14 @@ class EventFilter
     else
       in_operator_params(array_data: array_data)
     end
+  end
+
+  def filters
+    [ALL, PUSH, MERGED, ISSUE, COMMENTS, TEAM, WIKI, DESIGNS]
+  end
+
+  def ==(other)
+    other.is_a?(self.class) && filter == other.filter
   end
 
   private
@@ -180,7 +187,7 @@ class EventFilter
       cartesian = array_scope_ids.product(in_values)
       column_list = Arel::Nodes::ValuesList.new(cartesian)
 
-      as = "array_ids(id, #{Event.adapter_class.quote_column_name(in_column)})"
+      as = "array_ids(id, #{Event.connection.quote_column_name(in_column)})"
       from = Arel::Nodes::Grouping.new(column_list).as(as)
       {
         array_scope: array_scope_model.select(:id, in_column).from(from),
@@ -213,10 +220,6 @@ class EventFilter
 
   def design_events(events)
     events.for_design
-  end
-
-  def filters
-    [ALL, PUSH, MERGED, ISSUE, COMMENTS, TEAM, WIKI, DESIGNS]
   end
 end
 # rubocop: enable CodeReuse/ActiveRecord

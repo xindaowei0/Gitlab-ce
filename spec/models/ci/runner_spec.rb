@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_category: :runner_core do
+RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_category: :runner do
   include StubGitlabCalls
   include ::TokenAuthenticatableMatchers
 
@@ -25,7 +25,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     it { is_expected.to have_many(:runner_namespaces).inverse_of(:runner) }
     it { is_expected.to have_many(:groups).through(:runner_namespaces) }
     it { is_expected.to have_one(:owner_runner_namespace).class_name('Ci::RunnerNamespace') }
-    it { is_expected.to have_one(:owner_runner_project).class_name('Ci::RunnerProject') }
 
     it { is_expected.to have_many(:taggings).class_name('Ci::RunnerTagging').inverse_of(:runner) }
     it { is_expected.to have_many(:tags).class_name('Ci::Tag') }
@@ -61,41 +60,11 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
   end
 
   describe '#owner_runner_namespace' do
-    let!(:runner) { build(:ci_runner, :group, groups: [group]) }
+    it 'considers the first group' do
+      runner = create(:ci_runner, :group, groups: [group])
 
-    subject { runner.owner_runner_namespace }
-
-    context 'when not persisted' do
-      it { is_expected.to be_nil }
-    end
-
-    context 'when persisted' do
-      before do
-        runner.save!
-      end
-
-      it 'returns the first runner_namespace association' do
-        is_expected.to have_attributes(runner_id: runner.id, namespace_id: runner.groups.first.id)
-      end
-    end
-  end
-
-  describe '#owner_runner_project' do
-    let!(:runner) { build(:ci_runner, :project, projects: [project, other_project]) }
-
-    subject { runner.owner_runner_project }
-
-    context 'when not persisted' do
-      it { is_expected.to be_nil }
-    end
-
-    context 'when persisted' do
-      before do
-        runner.save!
-      end
-
-      it 'returns the first runner_project' do
-        is_expected.to have_attributes(runner_id: runner.id, project_id: runner.projects.first.id)
+      with_cross_joins_prevented do
+        expect(runner.owner_runner_namespace.namespace_id).to eq(runner.groups.first.id)
       end
     end
   end
@@ -158,12 +127,22 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     it { is_expected.to validate_presence_of(:access_level) }
     it { is_expected.to validate_presence_of(:runner_type) }
     it { is_expected.to validate_presence_of(:registration_type) }
+    it { is_expected.to validate_presence_of(:sharding_key_id) }
     it { is_expected.to validate_presence_of(:organization_id).on([:create, :update]) }
 
     context 'when runner is instance type' do
       let(:runner) { build(:ci_runner, :instance_type) }
 
       it { expect(runner).to be_valid }
+
+      context 'when sharding_key_id is present' do
+        let(:runner) { build(:ci_runner, :instance_type, sharding_key_id: non_existing_record_id) }
+
+        it 'is invalid' do
+          expect(runner).to be_invalid
+          expect(runner.errors.full_messages).to contain_exactly('Runner cannot have sharding_key_id assigned')
+        end
+      end
 
       context 'when organization_id is present' do
         let(:runner) { build(:ci_runner, :instance_type, organization_id: non_existing_record_id) }
@@ -341,13 +320,9 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
     context 'when runner has creator' do
       let(:creator) { create(:user) }
-      let!(:runner) { build(:ci_runner, creator: creator) }
+      let(:runner) { build(:ci_runner, creator: creator) }
 
       it { is_expected.to eq creator }
-
-      it 'memoizes the result' do
-        expect(ActiveRecord::QueryRecorder.new { 2.times { owner } }.count).to eq(1)
-      end
     end
   end
 
@@ -493,7 +468,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
   end
 
   describe '.recent', :freeze_time do
-    subject { described_class.recent.ids }
+    subject { described_class.recent }
 
     let!(:runner1) { create(:ci_runner, :unregistered, :created_within_stale_deadline) }
     let!(:runner2) { create(:ci_runner, :unregistered, :stale) }
@@ -501,7 +476,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     let!(:runner4) { create(:ci_runner, :stale, :contacted_within_stale_deadline) }
     let!(:runner5) { create(:ci_runner, :stale) }
 
-    it { is_expected.to contain_exactly(runner1.id, runner3.id, runner4.id) }
+    it { is_expected.to contain_exactly(runner1, runner3, runner4) }
   end
 
   describe '#stale?', :clean_gitlab_redis_cache, :freeze_time do
@@ -611,8 +586,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
     let_it_be(:pipeline) { create(:ci_pipeline) }
     let_it_be_with_refind(:build) { create(:ci_build, pipeline: pipeline) }
-    let_it_be(:build_with_aa_tag) { create(:ci_build, pipeline: pipeline, tag_list: ['aa']) }
-    let_it_be(:build_with_bb_tag) { create(:ci_build, pipeline: pipeline, tag_list: ['bb']) }
     let_it_be(:runner_project) { build.project }
     let_it_be_with_refind(:runner) { create(:ci_runner, :project, projects: [runner_project]) }
 
@@ -629,12 +602,10 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     context 'when runner does not have tags' do
       it { is_expected.to be_truthy }
 
-      context 'and build has tags' do
-        let(:build) { build_with_aa_tag }
+      it 'cannot handle build with tags' do
+        build.tag_list = ['aa']
 
-        it 'cannot handle build with tags' do
-          is_expected.to be_falsey
-        end
+        is_expected.to be_falsey
       end
     end
 
@@ -642,20 +613,16 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       let(:tag_list) { %w[bb cc] }
 
       shared_examples 'tagged build picker' do
-        context 'and build has tags' do
-          let(:build) { build_with_bb_tag }
+        it 'can handle build with matching tags' do
+          build.tag_list = ['bb']
 
-          it 'can handle build with matching tags' do
-            is_expected.to be_truthy
-          end
+          is_expected.to be_truthy
         end
 
-        context 'and build has non-matching tags' do
-          let(:build) { build_with_aa_tag }
+        it 'cannot handle build without matching tags' do
+          build.tag_list = ['aa']
 
-          it 'cannot handle build' do
-            is_expected.to be_falsey
-          end
+          is_expected.to be_falsey
         end
       end
 
@@ -769,7 +736,10 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
       with_them do
         let(:tag_list) { runner_tags }
-        let!(:build) { create(:ci_build, pipeline: pipeline, tag_list: build_tags) }
+
+        before do
+          build.tag_list = build_tags
+        end
 
         it { is_expected.to eq(result) }
       end
@@ -999,7 +969,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     let_it_be(:projects) { create_list(:project, 2, group: group) }
 
     describe '#owner' do
-      let!(:project_runner) { create(:ci_runner, :project, projects: associated_projects) }
+      let(:project_runner) { create(:ci_runner, :project, projects: associated_projects) }
 
       subject(:owner) { project_runner.owner }
 
@@ -1007,13 +977,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         let(:associated_projects) { projects }
 
         it { is_expected.to eq projects.first }
-
-        it 'memoizes the result' do
-          # loads runner_projects and project
-          expect(ActiveRecord::QueryRecorder
-                    .new { 4.times { owner } }
-                    .count).to eq(2)
-        end
       end
 
       context 'with project2 as first project associated with runner' do
@@ -1050,17 +1013,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
               is_expected.to eq projects.last
             end
           end
-        end
-      end
-
-      context 'when not persisted' do
-        let!(:project_runner) { build(:ci_runner, :project, projects: [project]) }
-
-        it 'returns the project from in-memory runner_projects collection' do
-          expect(project_runner).not_to receive(:owner_runner_project)
-          expect(project_runner).to receive(:runner_projects).and_call_original
-
-          expect(owner).to eq(project)
         end
       end
     end
@@ -1210,7 +1162,9 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
 
     context 'runner cannot pick the build' do
-      let(:build) { FactoryBot.build(:ci_build, tag_list: [:docker]) }
+      before do
+        build.tag_list = [:docker]
+      end
 
       it 'does not call #tick_runner_queue' do
         expect(runner).not_to receive(:tick_runner_queue)
@@ -1527,34 +1481,24 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
       context 'with runner assigned to group' do
         let(:owner_group) { create(:group) }
-        let!(:runner) { create(:ci_runner, :group, groups: [owner_group]) }
+        let(:runner) { create(:ci_runner, :group, groups: [owner_group]) }
 
         it { is_expected.to eq owner_group }
 
-        context 'and owner group and runner_namespaces are deleted' do
+        context 'and owner group is deleted' do
           before do
             owner_group.destroy!
-            runner.runner_namespaces.where(namespace_id: group.id).delete_all
-            runner.clear_memoization(:owner)
           end
 
-          it { is_expected.to be_nil }
-        end
+          it { is_expected.to eq owner_group }
 
-        it 'memoizes the result' do
-          # loads runner_namespaces & namespace
-          expect(ActiveRecord::QueryRecorder.new { 4.times { owner } }.count).to eq(2)
-        end
-      end
+          it "becomes nil when corresponding runner namespace is deleted" do
+            runner.runner_namespaces.where(namespace_id: group.id).delete_all
+            runner.clear_memoization(:owner)
+            runner.reload
 
-      context 'when not persisted' do
-        let!(:runner) { build(:ci_runner, :group, groups: [group]) }
-
-        it 'returns the group from in-memory runner_namespaces collection' do
-          expect(runner).not_to receive(:owner_runner_namespace)
-          expect(runner).to receive(:runner_namespaces).and_call_original
-
-          expect(owner).to eq(group)
+            is_expected.to be_nil
+          end
         end
       end
 
@@ -1577,25 +1521,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       it { is_expected.to match(/[0-9a-zA-Z_-]{8}/) }
       it { is_expected.not_to start_with(described_class::REGISTRATION_RUNNER_TOKEN_PREFIX) }
       it { is_expected.not_to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
-    end
-
-    context 'with custom instance prefix' do
-      let_it_be(:runner) { create(:ci_runner, registration_type: :authenticated_user) }
-      let_it_be(:instance_prefix) { 'instanceprefix' }
-
-      before do
-        stub_application_setting(instance_token_prefix: instance_prefix)
-        runner.reset_token!
-      end
-
-      specify { expect(runner.token).to start_with(instance_prefix) }
-
-      it 'starts with the token itself instead of the instance prefix' do
-        token_without_prefixes = runner.token.delete_prefix("#{instance_prefix}-")
-                                             .delete_prefix(described_class::CREATED_RUNNER_TOKEN_PREFIX)
-
-        expect(subject).to start_with(token_without_prefixes[0...described_class::RUNNER_SHORT_SHA_LENGTH])
-      end
     end
 
     context 'when legacy token' do
@@ -1689,7 +1614,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
     shared_examples 'a group runner encrypted token' do |prefix|
       let(:runner_type) { :group_type }
-      let(:attrs) { { groups: [group], organization_id: group.organization_id } }
+      let(:attrs) { { groups: [group], sharding_key_id: group.id } }
 
       it_behaves_like 'an encrypted routable token for resource', prefix do
         let(:resource) { group }
@@ -1698,7 +1623,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
     shared_examples 'a project runner encrypted token' do |prefix|
       let(:runner_type) { :project_type }
-      let(:attrs) { { projects: [project], organization_id: project.organization_id } }
+      let(:attrs) { { projects: [project], sharding_key_id: project.id } }
 
       it_behaves_like 'an encrypted routable token for resource', prefix do
         let(:resource) { project }
@@ -1919,6 +1844,48 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
   end
 
+  describe '#ensure_organization_id' do
+    context 'with group runner' do
+      let(:runner) { build(:ci_runner, :group, groups: [group]) }
+
+      specify { expect(runner).to be_valid }
+
+      context 'when organization_id is not present' do
+        before do
+          runner.save!
+
+          # Simulate a pre-existing record with a NULL organization_id value
+          runner.update_columns(organization_id: nil)
+        end
+
+        it 'populates organization_id from owner on save', :aggregate_failures do
+          expect { runner.save! }
+            .to change { runner.organization_id }.from(nil).to(runner.owner.organization_id)
+        end
+      end
+    end
+
+    context 'with project runner' do
+      let(:runner) { build(:ci_runner, :project, projects: [project]) }
+
+      specify { expect(runner).to be_valid }
+
+      context 'when organization_id is not present' do
+        before do
+          runner.save!
+
+          # Simulate a pre-existing record with a NULL organization_id value
+          runner.update_columns(organization_id: nil)
+        end
+
+        it 'populates organization_id from owner on save', :aggregate_failures do
+          expect { runner.save! }
+            .to change { runner.organization_id }.from(nil).to(runner.owner.organization_id)
+        end
+      end
+    end
+  end
+
   describe '#ensure_manager' do
     subject(:ensure_manager) { runner.ensure_manager(system_xid) }
 
@@ -1939,6 +1906,19 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         expect { ensure_manager }
           .to change { runner.runner_managers.with_system_xid(system_xid).pluck(:organization_id) }
             .from([]).to([runner.organization_id])
+      end
+
+      context 'when organization_id is not present' do
+        before do
+          # Simulate a pre-existing record with a NULL organization_id value
+          runner.update_columns(organization_id: nil)
+        end
+
+        it 'populates organization_id from owner' do
+          expect { ensure_manager }
+            .to change { runner.runner_managers.with_system_xid(system_xid).pluck(:organization_id) }
+              .from([]).to([runner.owner.organization_id])
+        end
       end
     end
 
@@ -2137,38 +2117,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     subject { described_class.available_statuses }
 
     it { is_expected.to eq(%w[active paused online offline never_contacted stale]) }
-  end
-
-  describe '.created_runner_prefix' do
-    subject { described_class.created_runner_prefix }
-
-    context 'without custom instance wide prefix' do
-      it 'returns the default prefix' do
-        expect(subject).to eq(described_class::CREATED_RUNNER_TOKEN_PREFIX)
-      end
-    end
-
-    context 'with custom instance wide prefix' do
-      let_it_be(:instance_prefix) { 'instanceprefix' }
-
-      before do
-        stub_application_setting(instance_token_prefix: instance_prefix)
-      end
-
-      it 'returns the custom instance prefix and the default prefix' do
-        expect(subject).to eq("#{instance_prefix}-#{described_class::CREATED_RUNNER_TOKEN_PREFIX}")
-      end
-
-      context 'with feature flag custom_prefix_for_all_token_types disabled' do
-        before do
-          stub_feature_flags(custom_prefix_for_all_token_types: false)
-        end
-
-        it 'returns the default prefix' do
-          expect(subject).to eq(described_class::CREATED_RUNNER_TOKEN_PREFIX)
-        end
-      end
-    end
   end
 
   describe '.online_contact_time_deadline', :freeze_time do
@@ -2496,18 +2444,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         it { is_expected.not_to include(locked_project_runner) }
         it { is_expected.not_to include(instance_runner) }
       end
-
-      context 'with different organization' do
-        let_it_be(:other_org) { create(:organization) }
-        let_it_be(:other_org_group) { create(:group, organization: other_org) }
-        let_it_be(:other_org_project) { create(:project, organization: other_org, group: other_org_group) }
-        let_it_be(:other_org_runner) { create(:ci_runner, :project, projects: [other_org_project]) }
-
-        subject { described_class.assignable_for(other_project) }
-
-        it { is_expected.to include(unlocked_project_runner) }
-        it { is_expected.not_to include(other_org_runner) }
-      end
     end
 
     describe '.order_by' do
@@ -2692,24 +2628,44 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         it { is_expected.to contain_exactly(instance_runner, group_runner, project_runner) }
       end
     end
-  end
 
-  describe '#tagging_tag_ids' do
-    subject(:tagging_tag_ids) { runner.tagging_tag_ids }
+    describe '.with_sharding_key' do
+      subject(:scope) { described_class.with_runner_type(runner_type).with_sharding_key(sharding_key_id) }
 
-    context 'when runner has tags' do
-      let(:runner) { create(:ci_runner, :instance, tag_list: %w[ruby postgres docker]) }
+      let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
+      let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project, other_project]) }
 
-      it 'returns tag_ids from taggings' do
-        is_expected.to eq(runner.taggings.pluck(:tag_id))
-        expect(tagging_tag_ids.size).to eq(3)
+      context 'with group_type' do
+        let(:runner_type) { 'group_type' }
+
+        context 'when sharding_key_id exists' do
+          let(:sharding_key_id) { group.id }
+
+          it { is_expected.to contain_exactly(group_runner) }
+        end
+
+        context 'when sharding_key_id does not exist' do
+          let(:sharding_key_id) { non_existing_record_id }
+
+          it { is_expected.to eq [] }
+        end
       end
-    end
 
-    context 'when runner has no tags' do
-      let(:runner) { create(:ci_runner, :instance) }
+      context 'with project_type' do
+        let(:runner_type) { 'project_type' }
 
-      it { is_expected.to eq([]) }
+        context 'when sharding_key_id exists' do
+          let(:sharding_key_id) { project.id }
+
+          it { is_expected.to contain_exactly(project_runner) }
+        end
+
+        context 'when sharding_key_id does not exist' do
+          let(:sharding_key_id) { non_existing_record_id }
+
+          it { is_expected.to eq [] }
+        end
+      end
     end
   end
 end

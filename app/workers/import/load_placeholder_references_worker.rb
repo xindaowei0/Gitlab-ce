@@ -15,7 +15,9 @@ module Import
       new.perform_failure(exception, msg['args'].first, msg['args'].second)
     end
 
-    def perform(import_source, import_uid, _params = {})
+    def perform(import_source, import_uid, params = {})
+      return unless Feature.enabled?(:importer_user_mapping, User.actor_from_id(params['current_user_id']))
+
       ::Import::PlaceholderReferences::LoadService.new(
         import_source: import_source,
         import_uid: import_uid

@@ -119,9 +119,11 @@ module Gitlab
                                 inner_table[column.attribute_name].eq(nil)
                               ])
 
-                              conditions = Arel::Nodes::Or.new([not_null_condition, null_condition])
+                              conditions = Arel::Nodes::Grouping.new([
+                                Arel::Nodes::Or.new(not_null_condition, null_condition)
+                              ])
 
-                              lateral_scope.where(Arel::Nodes::Grouping.new([conditions]))
+                              lateral_scope.where(conditions)
                             else
                               lateral_scope.where(eq_condition)
                             end

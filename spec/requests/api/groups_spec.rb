@@ -7,12 +7,12 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
   include UploadHelpers
   include WorkhorseHelpers
 
-  let_it_be(:user1) { create(:user, can_create_group: false) }
-  let_it_be(:user2) { create(:user) }
-  let_it_be(:user3) { create(:user) }
-  let_it_be(:admin) { create(:admin) }
+  let_it_be(:user1) { create(:user, can_create_group: false, organizations: [current_organization]) }
+  let_it_be(:user2) { create(:user, organizations: [current_organization]) }
+  let_it_be(:user3) { create(:user, organizations: [current_organization]) }
+  let_it_be(:admin) { create(:admin, organizations: [current_organization]) }
   let_it_be(:group1) { create(:group, path: 'some_path', avatar: File.open(uploaded_image_temp_path), owners: user1, organization: current_organization) }
-  let_it_be(:group2) { create(:group, :private, owners: user2) }
+  let_it_be(:group2) { create(:group, :private, owners: user2, organization: current_organization) }
   let_it_be(:project1) { create(:project, namespace: group1) }
   let_it_be(:project2) { create(:project, namespace: group2, name: 'testing') }
   let_it_be(:project3) { create(:project, namespace: group1, path: 'test', visibility_level: Gitlab::VisibilityLevel::PRIVATE) }
@@ -125,21 +125,15 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
 
         create(:group, :public)
 
-        # Note: We allow 1 additional query for checking duo_enterprise add-on purchases
-        # This is needed for the auto_duo_code_review_enabled field
         expect do
           get api("/groups", user)
-        end.not_to exceed_all_query_limit(control).with_threshold(1)
+        end.not_to exceed_all_query_limit(control)
       end
     end
 
     it_behaves_like 'rate limited endpoint', rate_limit_key: :groups_api do
       def request
         get api("/groups")
-      end
-
-      def request_with_second_scope
-        get api("/groups", user2)
       end
     end
 
@@ -646,10 +640,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       def request
         get api("/groups/#{group2.id}")
       end
-
-      def request_with_second_scope
-        get api("/groups/#{group2.id}", user1)
-      end
     end
 
     context 'when unauthenticated' do
@@ -698,7 +688,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
 
       it "returns one of user1's groups", :aggregate_failures do
         # TODO remove this in https://gitlab.com/gitlab-org/gitlab/-/issues/545723.
-        allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(108)
+        allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(107)
 
         project = create(:project, namespace: group2, path: 'Foo')
         project2 = create(:project, namespace: group2, path: 'Foo2')
@@ -723,7 +713,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect(json_response['auto_devops_enabled']).to eq(group1.auto_devops_enabled)
         expect(json_response['emails_disabled']).to eq(group1.emails_disabled?)
         expect(json_response['emails_enabled']).to eq(group1.emails_enabled?)
-        expect(json_response['show_diff_preview_in_email']).to eq(group1.show_diff_preview_in_email?)
         expect(json_response['mentions_disabled']).to eq(group1.mentions_disabled)
         expect(json_response['project_creation_level']).to eq('maintainer')
         expect(json_response['subgroup_creation_level']).to eq('maintainer')
@@ -838,16 +827,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect do
           get api("/groups/#{group1.id}", user1)
         end.not_to exceed_query_limit(control)
-      end
-
-      context 'with oauth token that has ai_workflows scope' do
-        let(:token) { create(:oauth_access_token, user: user1, scopes: [:ai_workflows]) }
-
-        it "allows access" do
-          get api("/groups/#{group1.id}", oauth_access_token: token)
-
-          expect(response).to have_gitlab_http_status(:ok)
-        end
       end
     end
 
@@ -1045,73 +1024,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect(response_groups).to contain_exactly(group1.id, group_with_deletion_on.id, group_without_deletion.id)
       end
     end
-
-    context 'step_up_auth_required_oauth_provider attribute' do
-      let(:ommiauth_provider_config) do
-        GitlabSettings::Options.new(
-          name: "openid_connect",
-          step_up_auth: {
-            namespace: {
-              id_token: {
-                required: {
-                  acr: 'gold'
-                }
-              }
-            }
-          }
-        )
-      end
-
-      before do
-        stub_omniauth_setting(enabled: true, providers: [ommiauth_provider_config])
-      end
-
-      context 'when user has admin_group permission' do
-        it 'includes step_up_auth_required_oauth_provider' do
-          group1.update!(step_up_auth_required_oauth_provider: 'openid_connect')
-
-          get api("/groups/#{group1.id}", user1)
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response).to include('step_up_auth_required_oauth_provider' => 'openid_connect')
-        end
-
-        it 'returns nil when not configured' do
-          get api("/groups/#{group1.id}", user1)
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response).to include('step_up_auth_required_oauth_provider' => nil)
-        end
-      end
-
-      context 'when user lacks admin_group permission' do
-        let(:guest) { create(:user, guest_of: group1) }
-
-        it 'excludes step_up_auth_required_oauth_provider' do
-          group1.update!(step_up_auth_required_oauth_provider: 'openid_connect')
-
-          get api("/groups/#{group1.id}", guest)
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response).not_to include('step_up_auth_required_oauth_provider')
-        end
-      end
-
-      context 'when feature flag is disabled' do
-        before do
-          stub_feature_flags(omniauth_step_up_auth_for_namespace: false)
-        end
-
-        it 'excludes step_up_auth_required_oauth_provider' do
-          group1.update!(step_up_auth_required_oauth_provider: 'openid_connect')
-
-          get api("/groups/#{group1.id}", user1)
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response).not_to include('step_up_auth_required_oauth_provider')
-        end
-      end
-    end
   end
 
   describe 'PUT /groups/:id' do
@@ -1212,7 +1124,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect(json_response['auto_devops_enabled']).to eq(nil)
         expect(json_response['emails_disabled']).to eq(false)
         expect(json_response['emails_enabled']).to eq(true)
-        expect(json_response['show_diff_preview_in_email']).to eq(true)
         expect(json_response['mentions_disabled']).to eq(nil)
         expect(json_response['project_creation_level']).to eq("noone")
         expect(json_response['subgroup_creation_level']).to eq("maintainer")
@@ -1228,7 +1139,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect(json_response['avatar_url']).to end_with('dk.png')
         expect(json_response['math_rendering_limits_enabled']).to eq(false)
         expect(json_response['lock_math_rendering_limits_enabled']).to eq(true)
-        expect(json_response['step_up_auth_required_oauth_provider']).to be_nil
       end
 
       context 'when updating :emails_disabled' do
@@ -1258,14 +1168,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
             expect(json_response['emails_enabled']).to eq(false)
           end
         end
-      end
-
-      it 'updates show_diff_preview_in_email?' do
-        put api("/groups/#{group1.id}", user1), params: { show_diff_preview_in_email: false }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['show_diff_preview_in_email']).to eq(false)
-        expect(group1.reload.show_diff_preview_in_email).to eq(false)
       end
 
       context 'when default_branch_protection_defaults set to No one' do
@@ -1375,82 +1277,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
               expect(response).to have_gitlab_http_status(:ok)
               expect(json_response['enabled_git_access_protocol']).to eq(protocol)
             end
-          end
-        end
-      end
-
-      context 'updating the `step_up_auth_required_oauth_provider` attribute' do
-        let(:ommiauth_provider_config) do
-          GitlabSettings::Options.new(
-            name: "openid_connect",
-            step_up_auth: {
-              namespace: {
-                id_token: {
-                  required: {
-                    acr: 'gold'
-                  }
-                }
-              }
-            }
-          )
-        end
-
-        before do
-          stub_omniauth_setting(enabled: true, providers: [ommiauth_provider_config])
-        end
-
-        context 'when user has admin_group permission' do
-          it 'updates step_up_auth_required_oauth_provider' do
-            put api("/groups/#{group1.id}", user1), params: {
-              step_up_auth_required_oauth_provider: 'openid_connect'
-            }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response).to include('step_up_auth_required_oauth_provider' => 'openid_connect')
-            expect(group1.reload.step_up_auth_required_oauth_provider).to eq('openid_connect')
-          end
-
-          it 'returns validation error for invalid provider' do
-            put api("/groups/#{group1.id}", user1), params: {
-              step_up_auth_required_oauth_provider: 'invalid_provider'
-            }
-
-            expect(response).to have_gitlab_http_status(:bad_request)
-            expect(json_response['message']['namespace_settings.step_up_auth_required_oauth_provider'])
-              .to include('is not included in the list')
-          end
-        end
-
-        context 'when user lacks admin_group permission' do
-          let(:developer) { create(:user, developer_of: group1) }
-
-          before do
-            group1.add_developer(developer)
-          end
-
-          it 'returns forbidden' do
-            put api("/groups/#{group1.id}", developer), params: {
-              step_up_auth_required_oauth_provider: 'openid_connect'
-            }
-
-            expect(response).to have_gitlab_http_status(:forbidden)
-          end
-        end
-
-        context 'when feature flag is disabled' do
-          before do
-            stub_feature_flags(omniauth_step_up_auth_for_namespace: false)
-          end
-
-          it 'ignores the parameter' do
-            put api("/groups/#{group1.id}", user1), params: {
-              step_up_auth_required_oauth_provider: 'openid_connect',
-              description: 'Updated description'
-            }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(group1.reload.step_up_auth_required_oauth_provider).to be_nil
-            expect(group1.description).to eq('Updated description')
           end
         end
       end
@@ -1566,10 +1392,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
     it_behaves_like 'rate limited endpoint', rate_limit_key: :group_projects_api do
       def request
         get api("/groups/#{group1.id}/projects")
-      end
-
-      def request_with_second_scope
-        get api("/groups/#{group1.id}/projects", user2)
       end
     end
 
@@ -2184,10 +2006,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       def request
         get api(path)
       end
-
-      def request_with_second_scope
-        get api(path, user2)
-      end
     end
 
     context 'when authenticated as user' do
@@ -2475,10 +2293,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       def request
         get api(path)
       end
-
-      def request_with_second_scope
-        get api(path, user2)
-      end
     end
 
     context 'when authenticated as user' do
@@ -2671,7 +2485,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
 
       it 'returns 403' do
         post api("/groups/#{group.id}/archive", user1)
-        expect(response).to have_gitlab_http_status(:unprocessable_entity)
+        expect(response).to have_gitlab_http_status(:forbidden)
       end
     end
   end
@@ -2728,6 +2542,17 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
     context 'when authenticated as non-owner' do
       it 'returns 403' do
         post api("/groups/#{group.id}/unarchive", user2)
+        expect(response).to have_gitlab_http_status(:forbidden)
+      end
+    end
+
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(archive_group: false)
+      end
+
+      it 'returns 403' do
+        post api("/groups/#{group.id}/unarchive", user1)
         expect(response).to have_gitlab_http_status(:forbidden)
       end
     end
@@ -3056,13 +2881,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       end
     end
 
-    it_behaves_like 'restricted visibility level for API', 'group' do
-      let(:endpoint) { '/groups' }
-      let(:params_with_public_visibility) do
-        { name: 'test-group', path: 'test-group', visibility: 'public' }
-      end
-    end
-
     context "when authenticated as user without group permissions" do
       it "does not create group" do
         group = attributes_for_group_api
@@ -3117,10 +2935,8 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         end
 
         context 'and organization_id is passed' do
-          let!(:organization_owner) { create(:organization_owner, user: admin, organization: organization) }
-
           it 'creates group within organization' do
-            post api('/groups', admin), params: attributes_for_group_api(organization_id: organization.id)
+            post api('/groups', user3), params: attributes_for_group_api(organization_id: organization.id)
 
             expect(response).to have_gitlab_http_status(:created)
             expect(json_response['organization_id']).to eq(organization.id)
@@ -3150,10 +2966,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       context 'when user is not an organization user' do
         context 'when organization is public' do
           let_it_be(:organization) { create(:organization, :public) }
-
-          before do
-            stub_current_organization(organization)
-          end
 
           it 'does not create the group' do
             post api('/groups', user3), params: attributes_for_group_api(organization_id: organization.id)
@@ -3346,30 +3158,27 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
   describe "DELETE /groups/:id" do
     let(:group) { group1 }
     let(:user) { user1 }
-    let(:admin_mode) { false }
     let(:params) { {} }
 
-    subject(:api_request) { delete api("/groups/#{group.id}", user, admin_mode: admin_mode), params: params }
+    subject { delete api("/groups/#{group.id}", user), params: params }
 
     shared_examples_for 'immediately enqueues the job to delete the group' do
       it 'immediately enqueues the job to delete the group', :clean_gitlab_redis_queues do
         Sidekiq::Testing.fake! do
-          expect { api_request }.to change(GroupDestroyWorker.jobs, :size).by(1)
+          expect { subject }.to change(GroupDestroyWorker.jobs, :size).by(1)
         end
 
         expect(response).to have_gitlab_http_status(:accepted)
       end
     end
 
-    shared_examples_for 'does not immediately enqueues the job to delete the group' do
-      let(:expected_http_status) { :bad_request }
-
+    shared_examples_for 'does not immediately enqueues the job to delete the group' do |error_message|
       it 'does not immediately enqueues the job to delete the group', :clean_gitlab_redis_queues do
         Sidekiq::Testing.fake! do
-          expect { api_request }.not_to change(GroupDestroyWorker.jobs, :size)
+          expect { subject }.not_to change(GroupDestroyWorker.jobs, :size)
         end
 
-        expect(response).to have_gitlab_http_status(expected_http_status)
+        expect(response).to have_gitlab_http_status(:bad_request)
         expect(json_response['message']).to eq(error_message)
       end
     end
@@ -3377,7 +3186,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
     shared_examples_for 'marks group for delayed deletion' do
       it 'marks group for delayed deletion', :clean_gitlab_redis_queues do
         Sidekiq::Testing.fake! do
-          expect { api_request }.not_to change(GroupDestroyWorker.jobs, :size)
+          expect { subject }.not_to change(GroupDestroyWorker.jobs, :size)
         end
 
         group.reload
@@ -3390,117 +3199,62 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
 
     it_behaves_like 'marks group for delayed deletion'
 
-    context 'when ancestor is already marked for deletion' do
-      let(:ancestor) { create(:group_with_deletion_schedule, organization: group.organization) }
+    context 'when permanently_remove param is sent' do
+      context 'if permanently_remove is true' do
+        let(:params) { { permanently_remove: true } }
 
-      before do
-        group.parent = ancestor
-        group.save!
-      end
+        context 'if group is a subgroup' do
+          let(:subgroup) { create(:group, parent: group) }
 
-      it 'do not mark group for delayed deletion but return success', :clean_gitlab_redis_queues do
-        Sidekiq::Testing.fake! do
-          expect { subject }.not_to change(GroupDestroyWorker.jobs, :size)
-        end
+          subject { delete api("/groups/#{subgroup.id}", user), params: params }
 
-        group.reload
+          context 'when group is already marked for deletion' do
+            before do
+              create(:group_deletion_schedule, group: subgroup, marked_for_deletion_on: Date.current)
+            end
 
-        expect(response).to have_gitlab_http_status(:accepted)
-        expect(group.marked_for_deletion_on).to be_nil
-        expect(group.deleting_user).to be_nil
-      end
-    end
+            context 'when full_path param is not passed' do
+              it_behaves_like 'does not immediately enqueues the job to delete the group',
+                '`full_path` is incorrect. You must enter the complete path for the subgroup.'
+            end
 
-    context 'when permanently_remove param is true' do
-      let(:params) { { permanently_remove: true } }
+            context 'when full_path param is not equal to full_path' do
+              let(:params) { { permanently_remove: true, full_path: subgroup.path } }
 
-      context 'if group is a subgroup' do
-        let(:parent_group) { create(:group) }
+              it_behaves_like 'does not immediately enqueues the job to delete the group',
+                '`full_path` is incorrect. You must enter the complete path for the subgroup.'
+            end
 
-        before do
-          group.update!(parent: parent_group)
-        end
-
-        describe 'when the :allow_immediate_namespaces_deletion application setting is false' do
-          before do
-            stub_application_setting(allow_immediate_namespaces_deletion: false)
-          end
-
-          it_behaves_like 'does not immediately enqueues the job to delete the group' do
-            let(:error_message) { '`permanently_remove` option is not permitted on this instance.' }
-          end
-
-          context 'when current user is an admin' do
-            let_it_be(:user) { admin }
-            let(:admin_mode) { true }
-
-            context 'when group is already marked for deletion' do
-              let(:params) { { permanently_remove: true, full_path: group.full_path } }
-
-              before do
-                create(:group_deletion_schedule, group: group, marked_for_deletion_on: Date.current)
-                group.add_owner(admin)
-              end
+            context 'when the full_path param is passed and it matches the full path of subgroup' do
+              let(:params) { { permanently_remove: true, full_path: subgroup.full_path } }
 
               it_behaves_like 'immediately enqueues the job to delete the group'
-
-              context 'when admin_mode is false' do
-                let(:admin_mode) { false }
-
-                it_behaves_like 'does not immediately enqueues the job to delete the group' do
-                  let(:error_message) { '`permanently_remove` option is not permitted on this instance.' }
-                end
-              end
             end
+          end
+
+          context 'when group is not marked for deletion' do
+            it_behaves_like 'does not immediately enqueues the job to delete the group', 'Group must be marked for deletion first.'
           end
         end
 
-        context 'when group is not marked for deletion' do
-          it_behaves_like 'does not immediately enqueues the job to delete the group' do
-            let(:error_message) { 'Group must be marked for deletion first.' }
-          end
-        end
+        context 'if group is not a subgroup' do
+          subject { delete api("/groups/#{group.id}", user), params: params }
 
-        context 'when group is already marked for deletion' do
-          before do
-            create(:group_deletion_schedule, group: group, marked_for_deletion_on: Date.current)
-          end
-
-          context 'when full_path param is not passed' do
-            it_behaves_like 'does not immediately enqueues the job to delete the group' do
-              let(:error_message) { '`full_path` is incorrect. You must enter the complete path for the subgroup.' }
-            end
-          end
-
-          context 'when full_path param is not equal to full_path' do
-            let(:params) { { permanently_remove: true, full_path: group.path } }
-
-            it_behaves_like 'does not immediately enqueues the job to delete the group' do
-              let(:error_message) { '`full_path` is incorrect. You must enter the complete path for the subgroup.' }
-            end
-          end
-
-          context 'when the full_path param is passed and it matches the full path of subgroup' do
-            let(:params) { { permanently_remove: true, full_path: group.full_path } }
-
-            it_behaves_like 'immediately enqueues the job to delete the group'
-          end
+          it_behaves_like 'does not immediately enqueues the job to delete the group', '`permanently_remove` option is only available for subgroups.'
         end
       end
 
-      context 'if group is not a subgroup' do
-        describe 'when the :allow_immediate_namespaces_deletion application setting is false' do
-          before do
-            stub_application_setting(allow_immediate_namespaces_deletion: false)
-          end
+      context 'if permanently_remove is not true' do
+        context 'when it is false' do
+          let(:params) { { permanently_remove: false } }
 
-          it_behaves_like 'does not immediately enqueues the job to delete the group' do
-            let(:error_message) { '`permanently_remove` option is not permitted on this instance.' }
-          end
+          it_behaves_like 'marks group for delayed deletion'
         end
 
-        it_behaves_like 'does not immediately enqueues the job to delete the group' do
-          let(:error_message) { '`permanently_remove` option is only available for subgroups.' }
+        context 'when it is non boolean' do
+          let(:params) { { permanently_remove: 'something_random' } }
+
+          it_behaves_like 'marks group for delayed deletion'
         end
       end
     end
@@ -3512,7 +3266,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       end
 
       it 'returns an error' do
-        api_request
+        subject
 
         expect(response).to have_gitlab_http_status(:bad_request)
         expect(json_response['message']).to eq('error')
@@ -3610,7 +3364,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       context 'when using a group path in URL' do
         context 'with a valid group path' do
           it "transfers project to group" do
-            post api("/groups/#{group1.reload.path}/projects/#{project_path}", admin, admin_mode: true)
+            post api("/groups/#{group1.path}/projects/#{project_path}", admin, admin_mode: true)
 
             expect(response).to have_gitlab_http_status(:created)
           end
@@ -3795,18 +3549,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         end
       end
 
-      context 'when the group is archived' do
-        before do
-          group.update!(archived: true)
-        end
-
-        it 'fails with forbidden' do
-          make_request(user)
-
-          expect(response).to have_gitlab_http_status(:forbidden)
-        end
-      end
-
       context 'when the ID of a non-existent group is mentioned as the new parent group' do
         let(:params) { { group_id: non_existing_record_id } }
 
@@ -3839,80 +3581,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
           expect(response).to have_gitlab_http_status(:created)
           expect(json_response['parent_id']).to eq(new_parent_group.id)
         end
-      end
-    end
-  end
-
-  describe 'POST /groups/:id/transfer_to_organization' do
-    let_it_be(:organization) { create(:organization) }
-    let_it_be(:group_to_transfer) { create(:group, :private) }
-    let_it_be(:subgroup) { create(:group, :private, parent: group_to_transfer) }
-
-    before do
-      group_to_transfer.add_owner(user1)
-    end
-
-    context 'when authenticated as group owner' do
-      it 'initiates the transfer' do
-        expect_next_instance_of(Organizations::Groups::TransferService) do |service|
-          expect(service).to receive(:async_execute).and_return(
-            ServiceResponse.success(message: 'Group transfer to organization initiated')
-          )
-        end
-
-        post api("/groups/#{group_to_transfer.id}/transfer_to_organization", user1),
-          params: { organization_id: organization.id }
-
-        expect(response).to have_gitlab_http_status(:accepted)
-        expect(json_response['id']).to eq(group_to_transfer.id)
-      end
-
-      context 'when service returns error' do
-        it 'returns bad request' do
-          expect_next_instance_of(Organizations::Groups::TransferService) do |service|
-            expect(service).to receive(:async_execute).and_return(
-              ServiceResponse.error(message: 'Group must be a top-level group')
-            )
-          end
-
-          post api("/groups/#{subgroup.id}/transfer_to_organization", user1),
-            params: { organization_id: organization.id }
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['message']).to include('Group must be a top-level group')
-        end
-      end
-    end
-
-    context 'when organization does not exist' do
-      it 'returns not found' do
-        post api("/groups/#{group_to_transfer.id}/transfer_to_organization", user1),
-          params: { organization_id: non_existing_record_id }
-
-        expect(response).to have_gitlab_http_status(:not_found)
-        expect(json_response['message']).to eq('404 Organization Not Found')
-      end
-    end
-
-    context 'when user is not group owner' do
-      before do
-        group_to_transfer.add_developer(user2) # Add this line
-      end
-
-      it 'returns forbidden' do
-        post api("/groups/#{group_to_transfer.id}/transfer_to_organization", user2),
-          params: { organization_id: organization.id }
-
-        expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
-
-    context 'when not authenticated' do
-      it 'returns unauthorized' do
-        post api("/groups/#{group_to_transfer.id}/transfer_to_organization"),
-          params: { organization_id: organization.id }
-
-        expect(response).to have_gitlab_http_status(:unauthorized)
       end
     end
   end

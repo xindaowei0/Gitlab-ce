@@ -4,14 +4,11 @@ module API
   class Groups < ::API::Base
     include PaginationParams
     include Helpers::CustomAttributes
-    include APIGuard
 
     before do
       authenticate_non_get!
       set_current_organization
     end
-
-    allow_access_with_scope :ai_workflows, if: ->(request) { request.get? || request.head? }
 
     helpers Helpers::GroupsHelpers
 
@@ -79,7 +76,7 @@ module API
       def authorized_params?(group, params)
         return true if can?(current_user, :admin_group, group)
 
-        can?(current_user, :admin_runners, group) &&
+        can?(current_user, :admin_runner, group) &&
           params.keys == [:shared_runners_setting]
       end
 
@@ -173,9 +170,7 @@ module API
       end
 
       def immediately_delete_subgroup_error(group)
-        if !Gitlab::CurrentSettings.allow_immediate_namespaces_deletion_for_user?(current_user)
-          '`permanently_remove` option is not permitted on this instance.'
-        elsif !group.subgroup?
+        if !group.subgroup?
           '`permanently_remove` option is only available for subgroups.'
         elsif !group.self_deletion_scheduled?
           'Group must be marked for deletion first.'
@@ -189,14 +184,15 @@ module API
 
         if permanently_remove
           error = immediately_delete_subgroup_error(group)
-          render_api_error!(error, 400) if error
 
+          render_api_error!(error, 400) if error
+        end
+
+        if permanently_remove
           destroy_conditionally!(group) do
             ::Groups::DestroyService.new(group, current_user).async_execute
           end
 
-          return accepted!
-        elsif group.ancestor_scheduled_for_deletion?
           return accepted!
         end
 
@@ -341,7 +337,7 @@ module API
         group.preload_shared_group_links
 
         mark_throttle! :update_namespace_name, scope: group if params.key?(:name) && params[:name].present?
-        authorize_any! [:admin_group, :admin_runners], group
+        authorize_any! [:admin_group, :admin_runner], group
 
         group.remove_avatar! if params.key?(:avatar) && params[:avatar].nil?
 
@@ -641,7 +637,7 @@ module API
       end
       post ':id/transfer', feature_category: :groups_and_projects do
         group = find_group!(params[:id])
-        authorize! :change_group, group
+        authorize! :admin_group, group
 
         new_parent_group = find_group!(params[:group_id]) if params[:group_id].present?
 
@@ -652,45 +648,6 @@ module API
           present group, with: Entities::GroupDetail, current_user: current_user
         else
           render_api_error!(service.error, 400)
-        end
-      end
-
-      desc 'Transfer a group to an organization' do
-        success Entities::GroupDetail
-        failure [
-          { code: 400, message: 'Bad request' },
-          { code: 401, message: 'Unauthorized' },
-          { code: 403, message: 'Forbidden' },
-          { code: 404, message: 'Group or Organization not found' },
-          { code: 422, message: 'Unprocessable entity' }
-        ]
-        tags %w[groups]
-      end
-      params do
-        requires :organization_id, type: Integer, desc: 'The ID of the organization to transfer the group to'
-      end
-      post ':id/transfer_to_organization', feature_category: :groups_and_projects do
-        group = find_group!(params[:id])
-
-        organization = ::Organizations::Organization.find_by_id(params[:organization_id])
-
-        not_found!('Organization') unless organization
-
-        authorize! :admin_group, group
-
-        service = ::Organizations::Groups::TransferService.new(
-          group: group,
-          new_organization: organization,
-          current_user: current_user
-        )
-
-        result = service.async_execute
-
-        if result[:status] == :success
-          status 202
-          present group, with: Entities::GroupDetail, current_user: current_user
-        else
-          render_api_error!(result[:message], result[:http_status] || 400)
         end
       end
 

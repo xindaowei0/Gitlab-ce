@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Deploy boards (deprecated)
 ---
@@ -54,7 +54,7 @@ With deploy boards you can gain more insight into deploys with benefits such as:
 
 Here's an example of a deploy board of the production environment.
 
-![Dashboard showing production environment deployment with Kubernetes cluster pods.](img/deploy_boards_landing_page_v9_0.png)
+![deploy boards landing page](img/deploy_boards_landing_page_v9_0.png)
 
 The squares represent pods in your Kubernetes cluster that are associated with
 the given environment. Hovering above each square you can see the state of a
@@ -114,7 +114,7 @@ To display the deploy boards for a specific [environment](../../ci/environments/
 1. Ensure Kubernetes annotations of `app.gitlab.com/env: $CI_ENVIRONMENT_SLUG`
    and `app.gitlab.com/app: $CI_PROJECT_PATH_SLUG` are applied to the
    deployments, replica sets, and pods, where `$CI_ENVIRONMENT_SLUG` and
-   `$CI_PROJECT_PATH_SLUG` are the values of the CI/CD variables. GitLab uses these variables to
+   `$CI_PROJECT_PATH_SLUG` are the values of the CI/CD variables. This is so we can
    lookup the proper environment in a cluster/namespace which may have more
    than one. These resources should be contained in the namespace defined in
    the Kubernetes service setting. You can use an [Auto deploy](../../topics/autodevops/stages.md#auto-deploy) `.gitlab-ci.yml`
@@ -123,12 +123,12 @@ To display the deploy boards for a specific [environment](../../ci/environments/
    Kubernetes as well. The image below demonstrates how this is shown inside
    Kubernetes.
 
-   If you use GCP to manage clusters, you can see the deployment details in GCP itself by navigating to **Workloads** > **deployment name** > **Details**:
+   If you use GCP to manage clusters, you can see the deployment details in GCP itself by navigating to **Workloads > deployment name > Details**:
 
-   ![GCP deployment boards details.](img/deploy_boards_kubernetes_label_v11_9.png)
+   ![deploy boards Kubernetes Label](img/deploy_boards_kubernetes_label_v11_9.png)
 
 Once all of these previous instructions are set up and the pipeline has run at least once,
-go to the environments page under **Operate** > **Environments**.
+go to the environments page under **Operate > Environments**.
 
 Deploy boards are visible by default. You can explicitly select
 the triangle next to their respective environment name to hide them.

@@ -2,7 +2,6 @@
 
 module API
   class MergeRequests < ::API::Base
-    include ::API::Concerns::McpAccess
     include APIGuard
     include PaginationParams
     include Helpers::Unidiff
@@ -13,8 +12,6 @@ module API
 
     before { authenticate_non_get! }
 
-    allow_mcp_access_read
-    allow_mcp_access_create
     allow_access_with_scope :ai_workflows, if: ->(request) do
       request.get? || request.head? || mr_update?(request) || mr_create?(request)
     end
@@ -53,11 +50,11 @@ module API
     end
 
     def self.mr_update?(request)
-      request.put? && request.path.match?(%r{/api/v\d+/projects/[^/]+/merge_requests/\d+$})
+      request.put? && request.path.match?(%r{/api/v\d+/projects/\d+/merge_requests/\d+$})
     end
 
     def self.mr_create?(request)
-      request.post? && request.path.match?(%r{/api/v\d+/projects/[^/]+/merge_requests$})
+      request.post? && request.path.match?(%r{/api/v\d+/projects/\d+/merge_requests$})
     end
 
     def self.update_params_at_least_one_of
@@ -308,9 +305,6 @@ module API
           desc: 'Returns the request having the given `iid`.',
           documentation: { is_array: true }
       end
-      route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_merge_requests,
-        allow_public_access_for_enabled_project_features: [:repository, :merge_requests]
       get ":id/merge_requests", feature_category: :code_review_workflow, urgency: :low do
         authorize! :read_merge_request, user_project
         validate_search_rate_limit! if declared_params[:search].present?
@@ -349,27 +343,17 @@ module API
           desc: 'The target project of the merge request defaults to the :id of the project.'
         use :optional_params
       end
-      route_setting :mcp, tool_name: :create_merge_request, params: [:id, :title, :source_branch, :target_branch, :target_project_id, :optional_params]
       post ":id/merge_requests", feature_category: :code_review_workflow, urgency: :low do
         Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/20770')
 
         authorize! :create_merge_request_from, user_project
 
-        Labkit::UserExperienceSli.start(:create_merge_request)
-
         mr_params = declared_params(include_missing: false)
         mr_params[:force_remove_source_branch] = mr_params.delete(:remove_source_branch)
         mr_params = convert_parameters_from_legacy_format(mr_params)
-        validator = ::Gitlab::Auth::ScopeValidator.new(current_user, Gitlab::Auth::RequestAuthenticator.new(request))
-        mr_params[:scope_validator] ||= validator
 
-        begin
-          merge_request = ::MergeRequests::CreateService
-                            .new(project: user_project, current_user: current_user, params: mr_params)
-                            .execute
-        rescue QuickActions::InterpretService::QuickActionsNotAllowedError => error
-          forbidden!(error.message)
-        end
+        merge_request = ::MergeRequests::CreateService.new(project: user_project, current_user: current_user, params: mr_params).execute
+
         handle_merge_request_errors!(merge_request)
 
         present merge_request, with: Entities::MergeRequest, current_user: current_user, project: user_project
@@ -412,10 +396,6 @@ module API
         ]
         tags %w[merge_requests]
       end
-      route_setting :mcp, tool_name: :get_merge_request, params: [:id, :merge_request_iid]
-      route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_merge_requests,
-        allow_public_access_for_enabled_project_features: [:repository, :merge_requests]
       get ':id/merge_requests/:merge_request_iid', feature_category: :code_review_workflow, urgency: :low do
         merge_request = find_merge_request_with_access(params[:merge_request_iid])
 
@@ -440,7 +420,7 @@ module API
       get ':id/merge_requests/:merge_request_iid/participants', feature_category: :code_review_workflow, urgency: :low do
         merge_request = find_merge_request_with_access(params[:merge_request_iid])
 
-        participants = ::Kaminari.paginate_array(merge_request.participants(current_user))
+        participants = ::Kaminari.paginate_array(merge_request.visible_participants(current_user))
 
         present paginate(participants), with: Entities::UserBasic
       end
@@ -461,6 +441,9 @@ module API
         present paginate(reviewers), with: Entities::MergeRequestReviewer
       end
 
+      params do
+        use :pagination
+      end
       desc 'Get single merge request commits' do
         detail 'Get a list of merge request commits.'
         success Entities::Commit
@@ -469,11 +452,6 @@ module API
         ]
         tags %w[merge_requests]
       end
-      params do
-        requires :merge_request_iid, type: Integer, desc: 'The internal ID of the merge request.'
-        use :pagination
-      end
-      route_setting :mcp, tool_name: :get_merge_request_commits, params: [:id, :merge_request_iid, :per_page, :page]
       get ':id/merge_requests/:merge_request_iid/commits', feature_category: :code_review_workflow, urgency: :low do
         merge_request = find_merge_request_with_access(params[:merge_request_iid])
         merge_request_diff = merge_request.merge_request_diff
@@ -607,11 +585,9 @@ module API
         tags %w[merge_requests]
       end
       params do
-        requires :merge_request_iid, type: Integer, desc: 'The internal ID of the merge request.'
         use :pagination
         use :with_unidiff
       end
-      route_setting :mcp, tool_name: :get_merge_request_diffs, params: [:id, :merge_request_iid, :per_page, :page]
       get ':id/merge_requests/:merge_request_iid/diffs', feature_category: :code_review_workflow, urgency: :low do
         merge_request = find_merge_request_with_access(params[:merge_request_iid])
 
@@ -642,10 +618,6 @@ module API
         ]
         tags %w[merge_requests]
       end
-      params do
-        requires :merge_request_iid, type: Integer, desc: 'The internal ID of the merge request.'
-      end
-      route_setting :mcp, tool_name: :get_merge_request_pipelines, params: [:id, :merge_request_iid, :per_page, :page]
       get ':id/merge_requests/:merge_request_iid/pipelines', urgency: :low, feature_category: :pipeline_composition do
         pipelines = merge_request_pipelines_with_access
         present paginate(pipelines), with: Entities::Ci::PipelineBasic
@@ -677,18 +649,19 @@ module API
 
         if params[:async]
           service.execute_async(merge_request)
-
-          status :accepted
         else
           pipeline = service.execute(merge_request).payload
-          if pipeline.nil?
-            not_allowed!
-          elsif pipeline.persisted?
-            status :ok
-            present pipeline, with: ::API::Entities::Ci::Pipeline
-          else
-            render_validation_error!(pipeline)
-          end
+        end
+
+        if params[:async]
+          status :accepted
+        elsif pipeline.nil?
+          not_allowed!
+        elsif pipeline.persisted?
+          status :ok
+          present pipeline, with: ::API::Entities::Ci::Pipeline
+        else
+          render_validation_error!(pipeline)
         end
       end
 
@@ -724,16 +697,10 @@ module API
         mr_params[:force_remove_source_branch] = mr_params.delete(:remove_source_branch) if mr_params.has_key?(:remove_source_branch)
         mr_params = convert_parameters_from_legacy_format(mr_params)
         mr_params[:use_specialized_service] = true
-        validator = ::Gitlab::Auth::ScopeValidator.new(current_user, Gitlab::Auth::RequestAuthenticator.new(request))
-        mr_params[:scope_validator] ||= validator
 
-        begin
-          merge_request = ::MergeRequests::UpdateService
-            .new(project: user_project, current_user: current_user, params: mr_params)
-            .execute(merge_request)
-        rescue QuickActions::InterpretService::QuickActionsNotAllowedError => error
-          forbidden!(error.message)
-        end
+        merge_request = ::MergeRequests::UpdateService
+          .new(project: user_project, current_user: current_user, params: mr_params)
+          .execute(merge_request)
 
         handle_merge_request_errors!(merge_request)
 

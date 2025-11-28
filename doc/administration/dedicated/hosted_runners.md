@@ -1,6 +1,6 @@
 ---
-stage: Production Engineering
-group: Runners Platform
+stage: Verify
+group: Hosted Runners
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Use hosted runners to run your CI/CD jobs on GitLab Dedicated.
 title: Hosted runners for GitLab Dedicated
@@ -108,8 +108,6 @@ To create hosted runners:
 
 You will receive an email notification when your hosted runner is ready to use.
 
-[Outbound private links](#outbound-private-link) configured for existing runners don't apply to new runners. A separate request is required for each new runner.
-
 #### View hosted runners in Switchboard
 
 To view hosted runners:
@@ -138,8 +136,8 @@ Compute usage visualizations are not available, but an [epic](https://gitlab.com
 
 To view hosted runners in GitLab:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **CI/CD** > **Runners**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **CI/CD > Runners**.
 1. Optional. Select **Fleet dashboard**.
 
 #### Configure hosted runners in GitLab

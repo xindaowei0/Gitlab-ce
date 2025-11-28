@@ -235,23 +235,23 @@ RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, :use_cl
             }
           }
         },
-        "does insert into features" => {
+        "does insert into software_licenses" => {
           migration: ->(klass) do
             def up
-              features_class.create!(key: 'aaa')
+              software_license_class.create!(name: 'aaa')
             end
 
             def down
-              features_class.where(key: 'aaa').delete_all
+              software_license_class.where(name: 'aaa').delete_all
             end
 
-            def features_class
+            def software_license_class
               Class.new(Gitlab::Database::Migration[2.0]::MigrationRecord) do
-                self.table_name = 'features'
+                self.table_name = 'software_licenses'
               end
             end
           end,
-          query_matcher: /INSERT INTO "features"/,
+          query_matcher: /INSERT INTO "software_licenses"/,
           expected: {
             no_gitlab_schema: {
               main: :dml_not_allowed,
@@ -380,6 +380,37 @@ RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, :use_cl
             },
             gitlab_schema_gitlab_main: {
               main: :ddl_not_allowed,
+              ci: :skipped
+            }
+          }
+        },
+        "does schedule background migrations on gitlab_main" => {
+          migration: ->(klass) do
+            def up
+              queue_background_migration_jobs_by_range_at_intervals(
+                define_batchable_model('vulnerability_occurrences'),
+                'RemoveDuplicateVulnerabilitiesFindings',
+                2.minutes.to_i,
+                batch_size: 5_000
+              )
+            end
+
+            def down
+              # no-op
+            end
+          end,
+          query_matcher: /FROM "vulnerability_occurrences"/,
+          expected: {
+            no_gitlab_schema: {
+              main: :dml_not_allowed,
+              ci: :dml_not_allowed
+            },
+            gitlab_schema_gitlab_shared: {
+              main: :runtime_error,
+              ci: :runtime_error
+            },
+            gitlab_schema_gitlab_main: {
+              main: :dml_access_denied,
               ci: :skipped
             }
           }

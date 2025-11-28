@@ -1,6 +1,5 @@
 <script>
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
-import { isGid, getIdFromGraphQLId } from '~/graphql_shared/utils';
 import Tracking from '~/tracking';
 import { BUTTON_TOOLTIP_RETRY, BUTTON_TOOLTIP_CANCEL, TRACKING_CATEGORIES } from '~/ci/constants';
 import PipelineMultiActions from './pipeline_multi_actions.vue';
@@ -8,7 +7,6 @@ import PipelinesManualActions from './pipelines_manual_actions.vue';
 import PipelineStopModal from './pipeline_stop_modal.vue';
 
 export default {
-  name: 'PipelineOperations',
   BUTTON_TOOLTIP_RETRY,
   BUTTON_TOOLTIP_CANCEL,
   directives: {
@@ -36,33 +34,10 @@ export default {
     };
   },
   computed: {
-    fullPath() {
-      return this.pipeline?.project?.fullPath || this.pipeline?.project?.full_path.slice(1);
-    },
     hasActions() {
-      const hasRESTActions =
-        this.pipeline?.details?.has_manual_actions || this.pipeline?.details?.has_scheduled_actions;
-      const hasGraphQLActions =
-        this.pipeline?.hasManualActions || this.pipeline?.hasScheduledActions;
-
-      return hasRESTActions || hasGraphQLActions;
-    },
-    isRetryable() {
-      return this.pipeline?.flags?.retryable || this.pipeline?.retryable;
-    },
-    isCancelable() {
-      return this.pipeline?.flags?.cancelable || this.pipeline?.cancelable;
-    },
-    pipelineId() {
-      if (isGid(this.pipeline.id)) {
-        return getIdFromGraphQLId(this.pipeline.id);
-      }
-
-      return this.pipeline.id;
-    },
-    pipelineIid() {
-      // GraphQL returns a string, pipeline manual actions expects a number
-      return Number(this.pipeline.iid);
+      return (
+        this.pipeline?.details?.has_manual_actions || this.pipeline?.details?.has_scheduled_actions
+      );
     },
   },
   watch: {
@@ -113,17 +88,14 @@ export default {
     />
 
     <div class="btn-group">
-      <slot name="duo-workflow-action"></slot>
       <pipelines-manual-actions
         v-if="hasActions"
-        :iid="pipelineIid"
-        :full-path="fullPath"
+        :iid="pipeline.iid"
         @refresh-pipeline-table="$emit('refresh-pipelines-table')"
       />
 
       <gl-button
-        v-if="isRetryable"
-        :key="`retry-${isRetrying}`"
+        v-if="pipeline.flags.retryable"
         v-gl-tooltip
         :aria-label="$options.BUTTON_TOOLTIP_RETRY"
         :title="$options.BUTTON_TOOLTIP_RETRY"
@@ -138,8 +110,7 @@ export default {
       />
 
       <gl-button
-        v-if="isCancelable"
-        :key="`cancel-${isCanceling}`"
+        v-if="pipeline.flags.cancelable"
         v-gl-tooltip
         :aria-label="$options.BUTTON_TOOLTIP_CANCEL"
         :title="$options.BUTTON_TOOLTIP_CANCEL"
@@ -153,7 +124,7 @@ export default {
         @click="handleCancelClick"
       />
 
-      <pipeline-multi-actions :pipeline-id="pipelineId" />
+      <pipeline-multi-actions :pipeline-id="pipeline.id" />
     </div>
   </div>
 </template>

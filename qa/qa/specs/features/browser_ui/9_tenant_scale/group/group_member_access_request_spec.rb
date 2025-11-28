@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Tenant Scale', :requires_admin, feature_category: :organization do
+  RSpec.describe 'Tenant Scale', :requires_admin, product_group: :organizations do
     describe 'Group member access request' do
       let!(:admin_api_client) { Runtime::API::Client.as_admin }
 
@@ -50,11 +50,7 @@ module QA
           end
 
           it 'adds user to the group',
-            testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/386792',
-            quarantine: {
-              type: :flaky,
-              issue: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/1693'
-            } do
+            testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/386792' do
             found_member = group.reload!.find_member(user.username)
 
             expect(found_member).not_to be_nil

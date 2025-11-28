@@ -49,8 +49,8 @@ Prerequisites:
 - If your mirror connects with `ssh://`, the host key must be detectable on the server,
   or you must have a local copy of the key.
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Mirroring repositories**.
 1. Select **Add new**.
 1. Enter a **Git repository URL**. The repository must be accessible over `http://`, `https://`, `ssh://`, or `git://`.
@@ -82,20 +82,11 @@ For more information, see [Get your SSH public key](#get-your-ssh-public-key).
 
 To mirror a repository with SSH authentication:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Mirroring repositories**.
 1. Select **Add new**.
-1. Enter a **Git repository URL**. Provide a URL in the format `ssh://gitlab.com/gitlab-org/gitlab.git`.
-
-   {{< alert type="note" >}}
-
-   SSH URLs must use the format `ssh://host/path/to/repo.git` instead of
-   SCP-style URLs (`git@host:path/to/repo.git`). Replace the colon (`:`)
-   with a slash (`/`) and add the `ssh://` prefix.
-
-   {{< /alert >}}
-
+1. Enter a **Git repository URL**. Provide a URL in the following format: `ssh://gitlab.com/gitlab-org/gitlab.git`
 1. Select a **Mirror direction**. For more information, see [Pull mirroring](pull.md) and [Push mirroring](push.md).
 1. Select either **Detect host keys** or **Input host keys manually**.
 1. In the **Authentication method** field, select **SSH public key**
@@ -161,8 +152,8 @@ Prerequisites:
 
 - You must have at least the Maintainer role for the project.
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Mirroring repositories**.
 1. Scroll to **Mirrored repositories** and identify the mirror to update.
 1. Select **Update now** ({{< icon name="retry" >}}).
@@ -177,7 +168,7 @@ GitLab supports these authentication methods:
 
 For a [project access token](../../settings/project_access_tokens.md) or
 [group access token](../../../group/settings/group_access_tokens.md),
-use a non-blank value as a username and the token as the password.
+use the username (not token name) and the token as the password.
 
 ### SSH authentication
 
@@ -202,8 +193,8 @@ When you mirror a repository and select the **SSH public key** as your
 authentication method, GitLab generates a public key for you. The non-GitLab server
 needs this key to establish trust with your GitLab repository. To copy your SSH public key:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Mirroring repositories**.
 1. Scroll to **Mirrored repositories**.
 1. Identify the correct repository, and select **Copy SSH public key** ({{< icon name="copy-to-clipboard" >}}).

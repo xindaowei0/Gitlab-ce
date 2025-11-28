@@ -261,7 +261,6 @@ module ApplicationSettingsHelper
       :after_sign_up_text,
       :akismet_api_key,
       :akismet_enabled,
-      :allow_immediate_namespaces_deletion,
       :allow_local_requests_from_hooks_and_services,
       :allow_local_requests_from_web_hooks_and_services,
       :allow_local_requests_from_system_hooks,
@@ -365,11 +364,7 @@ module ApplicationSettingsHelper
       :housekeeping_incremental_repack_period,
       :housekeeping_optimize_repository_period,
       :html_emails_enabled,
-      :iframe_rendering_enabled,
-      :iframe_rendering_allowlist,
-      :iframe_rendering_allowlist_raw,
       :import_sources,
-      :inactive_resource_access_tokens_delete_after_days,
       :inactive_projects_delete_after_months,
       :inactive_projects_min_size_mb,
       :inactive_projects_send_warning_email_after_months,
@@ -389,8 +384,6 @@ module ApplicationSettingsHelper
       :max_github_response_json_value_count,
       :max_http_decompressed_size,
       :max_http_response_size_limit,
-      :max_http_response_json_depth,
-      :max_http_response_json_structural_chars,
       :max_import_size,
       :max_import_remote_file_size,
       :max_login_attempts,
@@ -405,7 +398,6 @@ module ApplicationSettingsHelper
       :notify_on_unknown_sign_in,
       :organization_cluster_agent_authorization_enabled,
       :pages_domain_verification_enabled,
-      :pages_unique_domain_default_enabled,
       :password_authentication_enabled_for_web,
       :password_authentication_enabled_for_git,
       :performance_bar_allowed_group_path,
@@ -456,7 +448,6 @@ module ApplicationSettingsHelper
       :spam_check_api_key,
       :terminal_max_session_time,
       :terms,
-      :terraform_state_encryption_enabled,
       :throttle_authenticated_api_enabled,
       :throttle_authenticated_api_period_in_seconds,
       :throttle_authenticated_api_requests_per_period,
@@ -509,7 +500,6 @@ module ApplicationSettingsHelper
       :unique_ips_limit_per_user,
       :unique_ips_limit_time_window,
       :usage_ping_enabled,
-      :usage_ping_generation_enabled,
       :usage_ping_features_enabled,
       :use_clickhouse_for_analytics,
       :user_default_external,
@@ -580,7 +570,6 @@ module ApplicationSettingsHelper
       :group_runner_token_expiration_interval,
       :project_runner_token_expiration_interval,
       :pipeline_limit_per_project_user_sha,
-      :pipeline_limit_per_user,
       :invitation_flow_enforcement,
       :can_create_group,
       :can_create_organization,
@@ -604,7 +593,6 @@ module ApplicationSettingsHelper
       :project_api_limit,
       :project_invited_groups_api_limit,
       :projects_api_limit,
-      :project_members_api_limit,
       :create_organization_api_limit,
       :user_contributed_projects_api_limit,
       :user_projects_api_limit,
@@ -643,19 +631,14 @@ module ApplicationSettingsHelper
       :minimum_language_server_version,
       :vscode_extension_marketplace,
       :vscode_extension_marketplace_enabled,
-      :vscode_extension_marketplace_extension_host_domain,
       :reindexing_minimum_index_size,
       :reindexing_minimum_relative_bloat_size,
       :anonymous_searches_allowed,
-      :default_search_scope,
       :git_push_pipeline_limit,
-      :delay_user_account_self_deletion,
-      :resource_usage_limits,
-      :runner_jobs_request_api_limit,
-      :runner_jobs_patch_trace_api_limit,
-      :runner_jobs_endpoints_api_limit
+      :delay_user_account_self_deletion
     ].tap do |settings|
       unless Gitlab.com?
+        settings << :resource_usage_limits
         settings << :deactivate_dormant_users
         settings << :deactivate_dormant_users_period
         settings << :nuget_skip_metadata_url_validation
@@ -735,7 +718,7 @@ module ApplicationSettingsHelper
       minimum_password_length_min: ApplicationSetting::DEFAULT_MINIMUM_PASSWORD_LENGTH,
       minimum_password_length_max: Devise.password_length.max,
       minimum_password_length_help_link:
-        promo_url(path: '/handbook/security/', anchor: 'gitlab-password-policy-guidelines'),
+        'https://about.gitlab.com/handbook/security/#gitlab-password-policy-guidelines',
       domain_allowlist_raw: @application_setting.domain_allowlist_raw,
       new_user_signups_cap: @application_setting[:new_user_signups_cap].to_s,
       domain_denylist_enabled: @application_setting[:domain_denylist_enabled].to_s,
@@ -774,11 +757,6 @@ module ApplicationSettingsHelper
     {
       deletion_adjourned_period: @application_setting[:deletion_adjourned_period]
     }
-  end
-
-  # Overridden in EE
-  def custom_admin_roles_available?
-    false
   end
 end
 

@@ -3,6 +3,8 @@ import {
   GlLink,
   GlIcon,
   GlAvatarsInline,
+  GlAvatarLink,
+  GlAvatar,
   GlTooltipDirective,
   GlDisclosureDropdown,
   GlDisclosureDropdownItem,
@@ -11,7 +13,6 @@ import {
 import ItemMilestone from '~/issuable/components/issue_milestone.vue';
 import TooltipOnTruncate from '~/vue_shared/directives/tooltip_on_truncate';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
-import UserLinkWithTooltip from '~/vue_shared/components/user_link_with_tooltip.vue';
 import { __, s__, sprintf } from '~/locale';
 import toast from '~/vue_shared/plugins/global_toast';
 import { STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
@@ -22,9 +23,10 @@ export default {
     GlLink,
     GlIcon,
     GlAvatarsInline,
+    GlAvatarLink,
+    GlAvatar,
     ItemMilestone,
     CiIcon,
-    UserLinkWithTooltip,
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
     GlBadge,
@@ -113,7 +115,6 @@ export default {
   methods: {
     copyToClipboard(text, message) {
       if (this.isModal) {
-        // eslint-disable-next-line no-restricted-properties
         navigator.clipboard.writeText(text);
       }
       toast(message);
@@ -128,7 +129,7 @@ export default {
 <template>
   <div class="gl-flex gl-w-full gl-items-start gl-justify-between gl-gap-3">
     <div
-      class="gl-flex gl-min-w-0 gl-grow gl-flex-wrap gl-items-center gl-justify-between gl-gap-3 gl-gap-y-0 @xl/panel:gl-flex-nowrap"
+      class="gl-flex gl-min-w-0 gl-grow gl-flex-wrap gl-items-center gl-justify-between gl-gap-3 gl-gap-y-0 xl:gl-flex-nowrap"
     >
       <div class="item-title gl-flex gl-min-w-0 gl-items-center gl-gap-3">
         <gl-icon
@@ -150,9 +151,7 @@ export default {
         </gl-link>
       </div>
       <div class="item-info-area gl-mt-1 gl-flex gl-shrink-0 gl-grow gl-gap-3">
-        <div
-          class="item-meta gl-flex gl-grow gl-flex-wrap-reverse gl-gap-3 @sm/panel:gl-justify-between"
-        >
+        <div class="item-meta gl-flex gl-grow gl-flex-wrap-reverse gl-gap-3 sm:gl-justify-between">
           <div class="item-path-area item-path-id gl-flex gl-flex-wrap gl-items-center gl-gap-3">
             <span
               v-gl-tooltip
@@ -166,12 +165,12 @@ export default {
             <item-milestone
               v-if="milestone"
               :milestone="milestone"
-              class="gl-hidden gl-cursor-help gl-text-subtle @sm/panel:gl-block"
+              class="gl-hidden gl-cursor-help gl-text-subtle sm:gl-block"
             />
           </div>
           <div class="item-attributes-area gl-flex gl-items-center gl-gap-3">
             <div
-              class="item-assignees gl-order-md-2 gl-flex gl-shrink-0 gl-items-center gl-gap-3 gl-self-end"
+              class="item-assignees order-md-2 gl-flex gl-shrink-0 gl-items-center gl-gap-3 gl-self-end"
             >
               <gl-badge
                 v-if="isMergedOrClosed"
@@ -192,7 +191,9 @@ export default {
                 :badge-sr-only-text="assigneesCollapsedTooltip"
               >
                 <template #avatar="{ avatar }">
-                  <user-link-with-tooltip :label="s__('WorkItem|Assignee')" :avatar="avatar" />
+                  <gl-avatar-link v-gl-tooltip :href="avatar.webUrl" :title="avatar.name">
+                    <gl-avatar :alt="avatar.name" :src="avatar.avatarUrl" :size="16" />
+                  </gl-avatar-link>
                 </template>
               </gl-avatars-inline>
             </div>
@@ -205,7 +206,7 @@ export default {
       v-gl-tooltip
       icon="ellipsis_v"
       size="small"
-      class="@sm/panel:gl-max-w-11/12 -gl-mr-2 gl-grow-0 @sm/panel:gl-block @sm/panel:gl-align-top"
+      class="sm:gl-max-w-11/12 -gl-mr-2 gl-grow-0 sm:gl-block sm:gl-align-top"
       data-testid="work-item-mr-actions-dropdown"
       text-sr-only
       :toggle-text="__('More actions')"

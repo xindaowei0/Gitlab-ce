@@ -46,7 +46,6 @@ describe('TwoFactorActionConfirm', () => {
 
       it('renders default `danger` variant', () => {
         expect(findButton().props('variant')).toBe('danger');
-        expect(findButton().props('category')).toBe('secondary');
         expect(findButton().props('block')).toBe(true);
       });
 
@@ -55,13 +54,6 @@ describe('TwoFactorActionConfirm', () => {
         createComponent({ variant });
 
         expect(findButton().props('variant')).toBe(variant);
-      });
-
-      it('renders custom size', () => {
-        const size = 'small';
-        createComponent({ size });
-
-        expect(findButton().props('size')).toBe(size);
       });
 
       it('renders the modal when button is clicked', async () => {
@@ -93,8 +85,15 @@ describe('TwoFactorActionConfirm', () => {
         expect(buttonTooltipDirective).toBeDefined();
       });
 
-      it('renders default `default` variant', () => {
-        expect(findButton().props('variant')).toBe('default');
+      it('renders default `danger` variant', () => {
+        expect(findButton().props('variant')).toBe('danger');
+      });
+
+      it('renders custom variant', () => {
+        const variant = 'confirm';
+        createComponent({ icon, variant });
+
+        expect(findButton().props('variant')).toBe(variant);
       });
 
       it('renders the modal when button is clicked', async () => {
@@ -115,12 +114,6 @@ describe('TwoFactorActionConfirm', () => {
       expect(modal.props('size')).toBe('sm');
       expect(modal.text()).toBe(defaultProps.message);
       expect(findModal().props('actionCancel').text).toBe('Cancel');
-    });
-
-    it('renders the title override', () => {
-      const titleOverride = 'title override';
-      createComponent({ modalTitle: titleOverride });
-      expect(findModal().props('title')).toBe(titleOverride);
     });
 
     it('renders a primary action button with default variant', () => {

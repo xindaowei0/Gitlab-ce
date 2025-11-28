@@ -15,8 +15,8 @@ module SystemNotes
 
     protected
 
-    def create_note(note_summary, skip_touch_noteable: false)
-      note_params = note_summary.note.merge(system: true, skip_touch_noteable: skip_touch_noteable)
+    def create_note(note_summary)
+      note_params = note_summary.note.merge(system: true)
       note_params[:system_note_metadata] = SystemNoteMetadata.new(note_summary.metadata) if note_summary.metadata?
 
       Note.create(note_params)
@@ -32,10 +32,12 @@ module SystemNotes
 
     def handle_container_type(container)
       case container
-      when Project, Namespaces::ProjectNamespace
-        @project = container.owner_entity
+      when Project
+        @project = container
       when Group
         @group = container
+      when Namespaces::ProjectNamespace
+        @project = container.project
       end
     end
   end

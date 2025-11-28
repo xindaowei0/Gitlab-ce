@@ -22,47 +22,74 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
       expect(type.enabled_widget_definitions).to match_array([widget1])
     end
 
-    describe '#allowed_child_types_by_name' do
-      it 'returns child types from hierarchy restrictions' do
-        epic_type = described_class.find_by(base_type: :epic)
-        issue_type = described_class.find_by(base_type: :issue)
+    it 'has many `child_restrictions`' do
+      is_expected.to have_many(:child_restrictions)
+        .class_name('WorkItems::HierarchyRestriction')
+        .with_foreign_key('parent_type_id')
+    end
 
-        expect(epic_type.allowed_child_types_by_name).to include(issue_type)
-      end
+    it 'has many `parent_restrictions`' do
+      is_expected.to have_many(:parent_restrictions)
+        .class_name('WorkItems::HierarchyRestriction')
+        .with_foreign_key('child_type_id')
+    end
 
-      it 'returns empty array when no child types are defined' do
-        custom_type = create(:work_item_type, :non_default)
-
-        expect(custom_type.allowed_child_types_by_name).to be_empty
+    describe 'allowed_child_types_by_name' do
+      it 'defines association' do
+        is_expected.to have_many(:allowed_child_types_by_name)
+          .through(:child_restrictions)
+          .class_name('::WorkItems::Type')
+          .with_foreign_key(:child_type_id)
       end
 
       it 'sorts by name ascending' do
-        issue_type = described_class.find_by(base_type: :issue)
+        expected_type_names = %w[Atype Ztype gtype]
+        parent_type = create(:work_item_type, :non_default)
 
-        names = issue_type.allowed_child_types_by_name.pluck(:name)
-        expect(names).to eq(names.sort_by(&:downcase))
+        expected_type_names.shuffle.each do |name|
+          create(
+            :hierarchy_restriction,
+            parent_type: parent_type,
+            child_type: create(:work_item_type, :non_default, name: name)
+          )
+        end
+
+        expect(parent_type.allowed_child_types_by_name.pluck(:name)).to match_array(expected_type_names)
       end
     end
 
-    describe '#allowed_parent_types_by_name' do
-      it 'returns parent types from hierarchy restrictions' do
-        task_type = described_class.find_by(base_type: :task)
-        issue_type = described_class.find_by(base_type: :issue)
-
-        expect(task_type.allowed_parent_types_by_name).to include(issue_type)
-      end
-
-      it 'returns empty array when no parent types are defined' do
-        custom_type = create(:work_item_type, :non_default)
-
-        expect(custom_type.allowed_parent_types_by_name).to be_empty
+    describe 'allowed_parent_types_by_name' do
+      it 'defines association' do
+        is_expected.to have_many(:allowed_parent_types_by_name)
+          .through(:parent_restrictions)
+          .class_name('::WorkItems::Type')
+          .with_foreign_key(:parent_type_id)
       end
 
       it 'sorts by name ascending' do
-        task_type = described_class.find_by(base_type: :task)
+        expected_type_names = %w[Atype Ztype gtype]
+        child_type = create(:work_item_type, :non_default)
 
-        names = task_type.allowed_parent_types_by_name.pluck(:name)
-        expect(names).to eq(names.sort)
+        expected_type_names.shuffle.each do |name|
+          create(
+            :hierarchy_restriction,
+            parent_type: create(:work_item_type, :non_default, name: name),
+            child_type: child_type
+          )
+        end
+
+        expect(child_type.allowed_parent_types_by_name.pluck(:name)).to match_array(expected_type_names)
+      end
+    end
+  end
+
+  describe 'callbacks' do
+    describe 'after_save' do
+      subject(:work_item_type) { build(:work_item_type) }
+
+      it 'calls #clear_reactive_cache!' do
+        is_expected.to receive(:clear_reactive_cache!)
+        work_item_type.save!(name: 'foo')
       end
     end
   end
@@ -128,8 +155,11 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
     it 'returns default work item type by base type without calling importer' do
       expect(Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter).not_to receive(:upsert_types).and_call_original
       expect(Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter).not_to receive(:upsert_widgets)
+      expect(Gitlab::DatabaseImporters::WorkItems::HierarchyRestrictionsImporter).not_to receive(:upsert_restrictions)
+      expect(Gitlab::DatabaseImporters::WorkItems::RelatedLinksRestrictionsImporter)
+        .not_to receive(:upsert_restrictions)
 
-      is_expected.to eq(default_issue_type)
+      expect(subject).to eq(default_issue_type)
     end
 
     context 'when default types are missing' do
@@ -137,20 +167,18 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
         described_class.delete_all
       end
 
-      subject(:default_by_type) { described_class.default_by_type(base_type) }
-
       it 'raises an error' do
         expect do
-          default_by_type
+          subject
         end.to raise_error(
           WorkItems::Type::DEFAULT_TYPES_NOT_SEEDED,
           <<~STRING
-        Default work item types have not been created yet. Make sure the DB has been seeded successfully.
-        See related documentation in
-        https://docs.gitlab.com/omnibus/settings/database.html#seed-the-database-fresh-installs-only
+            Default work item types have not been created yet. Make sure the DB has been seeded successfully.
+            See related documentation in
+            https://docs.gitlab.com/omnibus/settings/database.html#seed-the-database-fresh-installs-only
 
-        If you have additional questions, you can ask in
-        https://gitlab.com/gitlab-org/gitlab/-/issues/423483
+            If you have additional questions, you can ask in
+            https://gitlab.com/gitlab-org/gitlab/-/issues/423483
           STRING
         )
       end
@@ -162,7 +190,7 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
 
         it 'does not raise an error' do
           expect do
-            default_by_type
+            subject
           end.not_to raise_error
         end
       end
@@ -218,41 +246,135 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
     end
   end
 
+  describe '#default_issue?' do
+    context 'when work item type is default Issue' do
+      let(:work_item_type) { build(:work_item_type, name: described_class::TYPE_NAMES[:issue]) }
+
+      it 'returns true' do
+        expect(work_item_type.default_issue?).to be(true)
+      end
+    end
+
+    context 'when work item type is not Issue' do
+      let(:work_item_type) { build(:work_item_type, :non_default) }
+
+      it 'returns false' do
+        expect(work_item_type.default_issue?).to be(false)
+      end
+    end
+  end
+
   describe '#allowed_child_types' do
-    let_it_be(:epic_type) { described_class.find_by(base_type: :epic) }
-    let_it_be(:issue_type) { described_class.find_by(base_type: :issue) }
+    let_it_be(:work_item_type) { create(:work_item_type, :non_default) }
+    let_it_be(:child_type) { create(:work_item_type, :non_default) }
+    let_it_be(:restriction) { create(:hierarchy_restriction, parent_type: work_item_type, child_type: child_type) }
 
-    subject { epic_type.allowed_child_types }
+    subject { work_item_type.allowed_child_types(cache: cached) }
 
-    it 'returns queried data' do
-      is_expected.to include(issue_type) # Changed from expect(subject)
+    context 'when cache is true' do
+      let(:cached) { true }
+
+      before do
+        allow(work_item_type).to receive(:with_reactive_cache).and_call_original
+      end
+
+      it 'returns the cached data' do
+        expect(work_item_type).to receive(:with_reactive_cache)
+        expect(Rails.cache).to receive(:exist?).with("work_items_type:#{work_item_type.id}:alive")
+        is_expected.to eq([child_type])
+      end
+    end
+
+    context 'when cache is false' do
+      let(:cached) { false }
+
+      it 'returns queried data' do
+        expect(work_item_type).not_to receive(:with_reactive_cache)
+        is_expected.to eq([child_type])
+      end
     end
   end
 
   describe '#allowed_parent_types' do
-    let_it_be(:issue_type) { described_class.find_by(base_type: :issue) }
-    let_it_be(:epic_type) { described_class.find_by(base_type: :epic) }
+    let_it_be(:work_item_type) { create(:work_item_type, :non_default) }
+    let_it_be(:parent_type) { create(:work_item_type, :non_default) }
+    let_it_be(:restriction) { create(:hierarchy_restriction, parent_type: parent_type, child_type: work_item_type) }
 
-    subject { issue_type.allowed_parent_types }
+    subject { work_item_type.allowed_parent_types(cache: cached) }
 
-    it 'returns queried data' do
-      is_expected.to include(epic_type)
+    context 'when cache is true' do
+      let(:cached) { true }
+
+      before do
+        allow(work_item_type).to receive(:with_reactive_cache).and_call_original
+      end
+
+      it 'returns the cached data' do
+        expect(work_item_type).to receive(:with_reactive_cache)
+        expect(Rails.cache).to receive(:exist?).with("work_items_type:#{work_item_type.id}:alive")
+        is_expected.to eq([parent_type])
+      end
+    end
+
+    context 'when cache is false' do
+      let(:cached) { false }
+
+      it 'returns queried data' do
+        expect(work_item_type).not_to receive(:with_reactive_cache)
+        is_expected.to eq([parent_type])
+      end
     end
   end
 
   describe '#descendant_types' do
-    let(:epic_type) { described_class.find_by(base_type: :epic) }
-    let(:issue_type) { described_class.find_by(base_type: :issue) }
-    let(:task_type) { described_class.find_by(base_type: :task) }
+    let(:epic_type) { create(:work_item_type, :non_default) }
+    let(:issue_type) { create(:work_item_type, :non_default) }
+    let(:task_type) { create(:work_item_type, :non_default) }
 
-    subject(:descendant_types) { epic_type.descendant_types }
+    subject { epic_type.descendant_types }
 
-    it 'returns all possible descendant types' do
-      is_expected.to include(epic_type, issue_type, task_type)
+    before do
+      create(:hierarchy_restriction, parent_type: epic_type, child_type: epic_type)
+      create(:hierarchy_restriction, parent_type: epic_type, child_type: issue_type)
+      create(:hierarchy_restriction, parent_type: issue_type, child_type: task_type)
     end
 
-    it 'handles circular dependencies correctly' do
-      expect { descendant_types }.not_to raise_error
+    it 'returns all possible descendant types' do
+      is_expected.to contain_exactly(epic_type, issue_type, task_type)
+    end
+  end
+
+  describe '#calculate_reactive_cache' do
+    let(:work_item_type) { build(:work_item_type) }
+
+    subject { work_item_type.calculate_reactive_cache }
+
+    it 'returns cache data for allowed child types' do
+      child_types = create_list(:work_item_type, 2)
+      parent_types = create_list(:work_item_type, 2)
+      cache_data = { allowed_child_types_by_name: child_types, allowed_parent_types_by_name: parent_types }
+
+      expect(work_item_type).to receive(:allowed_child_types_by_name).and_return(child_types)
+      expect(work_item_type).to receive(:allowed_parent_types_by_name).and_return(parent_types)
+
+      is_expected.to eq(cache_data)
+    end
+  end
+
+  describe '.allowed_group_level_types' do
+    let_it_be(:group) { create(:group) }
+    let_it_be(:non_ee_types) { described_class.base_types.keys.excluding('epic') }
+
+    subject { described_class.allowed_group_level_types(group) }
+
+    it { is_expected.to include(*non_ee_types) }
+
+    context 'when create_group_level_work_items feature flag is disabled' do
+      before do
+        stub_feature_flags(create_group_level_work_items: false)
+      end
+
+      it { is_expected.to be_empty }
     end
   end
 
@@ -274,8 +396,8 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
       let(:work_item_type) { issue_type }
 
       it 'returns all supported types except itself' do
-        is_expected.to include(incident_type, task_type, ticket_type)
-        is_expected.not_to include(issue_type)
+        expect(subject).to include(incident_type, task_type, ticket_type)
+        expect(subject).not_to include(issue_type)
       end
     end
 
@@ -283,8 +405,8 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
       let(:work_item_type) { incident_type }
 
       it 'returns all supported types except itself' do
-        is_expected.to include(issue_type, task_type, ticket_type)
-        is_expected.not_to include(incident_type)
+        expect(subject).to include(issue_type, task_type, ticket_type)
+        expect(subject).not_to include(incident_type)
       end
     end
 
@@ -292,7 +414,7 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
       let(:work_item_type) { create(:work_item_type, :epic) }
 
       it 'does not include epic as it is excluded from supported conversion types' do
-        is_expected.not_to include(work_item_type)
+        expect(subject).not_to include(work_item_type)
       end
     end
 
@@ -300,7 +422,7 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
       let(:work_item_type) { create(:work_item_type, :objective) }
 
       it 'returns empty array as objective is excluded from supported conversion types' do
-        is_expected.not_to include(work_item_type)
+        expect(subject).not_to include(work_item_type)
       end
     end
 
@@ -312,7 +434,7 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
           .with(resource_parent, developer_user)
           .and_call_original
 
-        work_item_type.supported_conversion_types(resource_parent, developer_user)
+        subject
       end
     end
   end

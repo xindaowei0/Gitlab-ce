@@ -12,7 +12,7 @@ module Pajamas
     # @param href url
     # @param text text
     # @param variant select {{ Pajamas::BadgeComponent::VARIANT_OPTIONS }}
-    def default(icon: :tanuki, icon_only: false, href: nil, text: "Tanuki", variant: :neutral)
+    def default(icon: :tanuki, icon_only: false, href: nil, text: "Tanuki", variant: :muted)
       render Pajamas::BadgeComponent.new(
         text,
         icon: icon,
@@ -25,9 +25,7 @@ module Pajamas
     # Using the content slot
     # ---
     #
-    # Use the content slot instead of the `text` param when things get more complicated than a plain
-    # string.
-    #
+    # Use the content slot instead of the `text` param when things get more complicated than a plain string.
     # All other options (`icon`, etc.) work as usual.
     def slot
       render Pajamas::BadgeComponent.new(variant: :info) do
@@ -75,10 +73,9 @@ module Pajamas
     # Icon only
     # ---
     #
-    # Shows only the icon. The text parameter is still required for accessibility and becomes the
-    # aria-label.
+    # Uses an icon only.
     def icon_only
-      render Pajamas::BadgeComponent.new('Due date', variant: :success, icon: 'calendar', icon_only: true)
+      render Pajamas::BadgeComponent.new(variant: :success, icon: 'calendar')
     end
   end
 end

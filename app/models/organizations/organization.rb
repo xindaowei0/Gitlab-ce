@@ -5,14 +5,7 @@ module Organizations
     include Gitlab::Utils::StrongMemoize
     include Gitlab::SQL::Pattern
     include Gitlab::VisibilityLevel
-    include Gitlab::Routing.url_helpers
     include FeatureGate
-    include Organizations::Isolatable
-    include Cells::Claimable
-
-    cells_claims_attribute :path, type: CLAIMS_BUCKET_TYPE::ORGANIZATION_PATH
-
-    cells_claims_metadata subject_type: CLAIMS_SUBJECT_TYPE::ORGANIZATION, subject_key: :id
 
     DEFAULT_ORGANIZATION_ID = 1
 
@@ -24,28 +17,22 @@ module Organizations
       joins(:organization_users).merge(Organizations::OrganizationUser.by_user(user))
                                 .order(:id)
     }
-    scope :by_path, ->(path) { where(path: path) }
 
     before_destroy :check_if_default_organization
 
     has_many :namespaces
     has_many :groups
     has_many :root_groups, -> { roots }, class_name: 'Group', inverse_of: :organization
-    has_many :pool_repositories
     has_many :projects
     has_many :snippets
-    has_many :snippet_repositories, inverse_of: :organization
     has_many :topics, class_name: "Projects::Topic"
     has_many :integrations
-    has_many :system_hooks
 
     has_one :settings, class_name: "OrganizationSetting"
-    has_one :isolated_record, class_name: 'Organizations::OrganizationIsolation',
-      inverse_of: :organization, autosave: true
-
     has_one :organization_detail, inverse_of: :organization, autosave: true
 
     has_many :organization_users, inverse_of: :organization
+    has_many :organization_user_aliases, inverse_of: :organization # deprecated
     has_many :organization_user_details, inverse_of: :organization
     # if considering disable_joins on the below see:
     # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/140343#note_1705047949
@@ -62,7 +49,6 @@ module Organizations
       length: { minimum: 2, maximum: 255 }
 
     validate :check_visibility_level, if: -> { new_record? || visibility_level_changed? }
-    validate :check_organization_reserved_name, if: -> { new_record? }
 
     delegate :description, :description_html, :avatar, :avatar_url, :remove_avatar!, to: :organization_detail
 
@@ -121,32 +107,6 @@ module Organizations
       Gitlab::UrlBuilder.build(self, only_path: only_path)
     end
 
-    # For example:
-    # scoped path   - /o/my-org/my-group/my-project
-    # unscoped path - /my-group/my-project
-    def scoped_paths?
-      Feature.enabled?(:organization_scoped_paths, self) && !default?
-    end
-
-    def inspect
-      "#<#{self.class.name} id:#{id} path:#{path}>"
-    end
-
-    # Root path in the context of this organization instance.
-    def root_path
-      return organization_root_path(self) if scoped_paths?
-
-      unscoped_root_path
-    end
-
-    # Deprecated, use root_path instead.
-    # Will be removed in future commit.
-    def full_path
-      return '' unless scoped_paths?
-
-      "/o/#{path}"
-    end
-
     private
 
     # The visibility must be broader than the visibility of any contained root groups.
@@ -157,19 +117,6 @@ module Organizations
       return if visibility_level >= max_group_level
 
       errors.add(:visibility_level, _("can not be more restrictive than group visibility levels"))
-    end
-
-    # The 'o' path is reserved as it's used for routing organization resources
-    # Example: /o/:organization_path
-    def check_organization_reserved_name
-      return if default?
-      return unless Namespace.filter_by_path('o').top_level.exists?
-
-      errors.add(
-        :base,
-        _('Cannot create organization. The `o` namespace is a reserved path. ' \
-          'Please rename the group or user before creating an organization.')
-      )
     end
 
     def check_if_default_organization

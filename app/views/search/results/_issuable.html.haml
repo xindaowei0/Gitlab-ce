@@ -1,7 +1,7 @@
 - position = local_assigns.fetch(:position, nil)
 
-.search-result-row.gl-row.gl-no-gutters.gl-flex.gl-flex-col.gl-mt-5{ class: '!gl-pb-5 !gl-mb-0 @sm/panel:gl-flex-row' }
-  .gl-col-sm-9
+.search-result-row.row.gl-flex.sm:gl-flex-row.gl-flex-col.gl-mt-5{ class: '!gl-pb-5 !gl-mb-0' }
+  .col-sm-9
     %span.gl-flex.gl-items-center
       = gl_badge_tag issuable_state_text(issuable), variant: issuable_state_to_badge_class(issuable)
       = sprite_icon('eye-slash', css_class: 'gl-fill-icon-subtle gl-ml-2') if issuable.respond_to?(:confidential?) && issuable.confidential?
@@ -24,11 +24,10 @@
         - presented_labels_sorted_by_title(issuable.labels, issuable.project).each do |label|
           = link_to_label(label)
 
-  .gl-col-sm-3.gl-mt-3.gl-text-right{ class: "@sm/panel:gl-mt-0" }
-    %li.gl-list-none
-      - if issuable.respond_to?(:upvotes_count) && issuable.upvotes_count > 0
+  .col-sm-3.gl-mt-3.sm:gl-mt-0.gl-text-right
+    - if issuable.respond_to?(:upvotes_count) && issuable.upvotes_count > 0
+      %li.gl-list-none
         %span.has-tooltip{ title: _('Upvotes') }
           = sprite_icon('thumb-up', css_class: "gl-align-middle")
           = issuable.upvotes_count
-      = render_if_exists partial: 'search/results/work_item_status', locals: { issuable: issuable }
     %span.gl-text-subtle.gl-text-sm= sprintf(s_('updated %{time_ago}'), { time_ago: time_ago_with_tooltip(issuable.updated_at, placement: 'bottom') }).html_safe

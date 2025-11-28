@@ -28,11 +28,10 @@ GitLab Duo with Amazon Q cannot be combined with other GitLab Duo add-ons.
 
 {{< /alert >}}
 
-To get a subscription for GitLab Duo with Amazon Q, contact your Account Executive.
+To use GitLab Duo with Amazon Q, you can [request access to a lab environment](https://about.gitlab.com/partners/technology-partners/aws/#interest).
 
-To request a trial, [fill out this form](https://about.gitlab.com/partners/technology-partners/aws/#form).
-
-To set up GitLab Duo with Amazon Q on GitLab Self-Managed, complete the following steps.
+If you'd prefer to set up GitLab Duo with Amazon Q on GitLab Self-Managed,
+complete the following steps.
 
 ## Set up GitLab Duo with Amazon Q
 
@@ -49,13 +48,13 @@ To set up GitLab Duo with Amazon Q, you must:
 ### Prerequisites
 
 - You must have GitLab Self-Managed:
-  - On GitLab 17.11 or later.
-  - Amazon Q uses the GitLab instance's REST APIs to read and write data when performing requested actions and must be able to access your HTTPS URL ([the SSL certificate must not be self-signed](https://docs.gitlab.com/omnibus/settings/ssl/)).
-  - The instance must allow inbound network access from Amazon Q services that originate from the following IP addresses, by using TCP/TLS on
-    the port your instance is configured to use. This is [port 443 by default](../../administration/package_information/defaults.md#ports).
+  - On GitLab 17.8 or later.
+  - On an instance in AWS. The instance must allow incoming network access to Amazon Q services originating from these IP addresses:
     - `34.228.181.128`
     - `44.219.176.187`
     - `54.226.244.221`
+  - With an HTTPS URL that can be accessed by Amazon Q (the SSL certificate must not be self-signed).
+    For more details about SSL, see [Configure SSL for a Linux package installation](https://docs.gitlab.com/omnibus/settings/ssl/).
   - With an Ultimate subscription that is synchronized with GitLab, and
     the GitLab Duo with Amazon Q add-on.
 
@@ -81,8 +80,8 @@ Prerequisites:
 - You must be an administrator.
 
 1. Sign in to GitLab.
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **GitLab Duo with Amazon Q**.
 1. Select **View configuration setup**.
 1. Under step 1, copy the provider URL and audience. You will need them in the next step.
@@ -90,7 +89,7 @@ Prerequisites:
 Now, create an AWS identity provider:
 
 1. Sign in to the [AWS IAM console](https://console.aws.amazon.com/iam).
-1. Select **Access Management** > **Identity providers**.
+1. Select **Access Management > Identity providers**.
 1. Select **Add provider**.
 1. For **Provider type**, select **OpenID Connect**.
 1. For **Provider URL**, enter the value from GitLab.
@@ -108,7 +107,7 @@ After you set up the IAM role, you cannot change the AWS account that's associat
 
 {{< /alert >}}
 
-1. In the AWS IAM console, select **Access Management** > **Roles** > **Create role**.
+1. In the AWS IAM console, select **Access Management > Roles > Create role**.
 1. Select **Web identity**.
 1. For **Web identity**, select the provider URL you entered earlier.
 1. For **Audience**, select the audience value you entered earlier.
@@ -149,7 +148,7 @@ After you set up the IAM role, you cannot change the AWS account that's associat
 
 To create an inline policy, rather than using a managed policy:
 
-1. Select **Permissions** > **Add permissions** > **Create inline policy**.
+1. Select **Permissions > Add permissions > Create inline policy**.
 1. Select **JSON** and paste the following in the editor:
 
    ```json
@@ -193,7 +192,7 @@ To create an inline policy, rather than using a managed policy:
    }
    ```
 
-1. Select **Actions** > **Optimize for readability** to make AWS format and parse the JSON.
+1. Select **Actions > Optimize for readability** to make AWS format and parse the JSON.
 1. Select **Next**.
 1. Name the policy `gitlab-duo-amazon-q-policy` and select **Create policy**.
 
@@ -227,8 +226,8 @@ Prerequisites:
 To finish setting up GitLab Duo with Amazon Q:
 
 1. Sign in to GitLab.
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **GitLab Duo with Amazon Q**.
 1. Select **View configuration setup**.
 1. Under **IAM role's ARN**, paste the ARN.
@@ -295,28 +294,6 @@ With the condition key, you can limit who can use CMK for encrypting or decrypti
 For more information, see
 [`kms:ViaService` in the AWS KMS Developer Guide](https://docs.aws.amazon.com/kms/latest/developerguide/conditions-kms.html#conditions-kms-via-service).
 
-## Configure GitLab to use AWS hosted AI gateway
-
-You can configure GitLab to use the hosted AI gateway on AWS.
-
-1. Start a [Rails console session](../../administration/operations/rails_console.md#starting-a-rails-console-session). For example, for installations that use the Linux package, run:
-
-   ```shell
-   sudo gitlab-rails console
-   ```
-
-1.To view the currently assigned service URL, run:
-
-   ```ruby
-   Ai::Setting.instance.ai_gateway_url
-   ```
-
-1. To update the service URL, run:
-
-   ```ruby
-   Ai::Setting.instance.update!(ai_gateway_url: "https://cloud.gitlab.com/aws/ai")
-   ```
-
 ## Turn off GitLab Duo with Amazon Q
 
 You can turn off GitLab Duo with Amazon Q for the instance, group, or project.
@@ -330,8 +307,8 @@ Prerequisites:
 To turn off GitLab Duo with Amazon Q for the instance:
 
 1. Sign in to GitLab.
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **GitLab Duo with Amazon Q**.
 1. Select **View configuration setup**.
 1. Select **Always off**.
@@ -345,8 +322,8 @@ Prerequisites:
 
 To turn off GitLab Duo with Amazon Q for a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
 1. Expand **Amazon Q**.
 1. Choose an option:
    - To turn it off for the group, but let other groups or projects turn it on, select **Off by default**.
@@ -361,8 +338,8 @@ Prerequisites:
 
 To turn off GitLab Duo with Amazon Q for a project:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
 1. Under **Amazon Q**, turn the toggle off.
 1. Select **Save changes**.
@@ -371,58 +348,3 @@ To turn off GitLab Duo with Amazon Q for a project:
 
 If you experience issues connecting GitLab to Amazon Q,
 ensure your GitLab installation meets [all the prerequisites](#prerequisites).
-
-You might also encounter the following issue.
-
-### GitLab instance UUID mismatch
-
-You might encounter a `GitLab instance UUID mismatch` error when disconnecting Amazon Q. This issue typically occurs when:
-
-- The GitLab instance has been restored from a backup.
-- The GitLab instance has been migrated to new infrastructure.
-- The GitLab instance UUID has changed for any other reason.
-
-To confirm that a mismatched UUID is the root cause, proceed with the following validation steps.
-
-#### Validate
-
-1. Sign in to the EC2 instance where GitLab is hosted.
-1. Access the Rails console.
-1. Get the current UUID: `Gitlab::CurrentSettings.current_application_settings.uuid`
-1. Get the JWT token:
-
-   ```ruby
-   token = CloudConnector::Tokens.get(unit_primitive: :agent_quick_actions, resource: :instance)
-   JWT.decode(token, false, nil)
-   ```
-
-The issue is apparent when a mismatch in the UUID exists between the `sub` field in step 3 and the `gitlab_instance_uuid` from step 4.
-
-To resolve this issue, complete the following steps.
-
-1. Remove all active licenses.
-1. Delete all subscription add-on purchases:
-
-   Open the Rails console and execute:
-
-   ```ruby
-   GitlabSubscriptions::AddOnPurchase.all.destroy_all
-   ```
-
-1. Execute instance UUID reset.
-   In the Rails console, execute:
-
-   ```ruby
-   ApplicationSetting.update!(uuid: SecureRandom.uuid)
-   ```
-
-1. Apply the active license.
-1. Wait a minute or so and synchronize the license. This action forces the cloud connector token to regenerate. (Without this step, a header mismatch occurs.)
-1. Update the IdP and IAM role with the new UUID.
-1. Choose a next step:
-   - Continue using the existing setup by updating the existing IdP and IAM role with the new UUID and continue using GitLab Duo with Amazon Q.
-   - Off-board:
-     1. Off-board from GitLab Duo with Amazon Q.
-     1. Set up a new connection if desired.
-
-When you are done, the UUID mismatch issue should be resolved and GitLab Duo with Amazon Q should function properly with the new configuration.

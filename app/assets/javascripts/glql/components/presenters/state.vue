@@ -3,15 +3,15 @@ import { GlBadge } from '@gitlab/ui';
 import { __ } from '~/locale';
 
 const badgeVariants = {
-  MergeRequest: { opened: 'success', closed: 'danger', merged: 'info' },
+  mergeRequests: { opened: 'success', closed: 'danger', merged: 'info' },
   default: { opened: 'success', closed: 'info' },
 };
 const badgeLabels = {
-  MergeRequest: { opened: __('Open'), closed: __('Closed'), merged: __('Merged') },
+  mergeRequests: { opened: __('Open'), closed: __('Closed'), merged: __('Merged') },
   default: { opened: __('Open'), closed: __('Closed') },
 };
 const badgeIcons = {
-  MergeRequest: {
+  mergeRequests: {
     opened: 'merge-request-open',
     closed: 'merge-request-close',
     merged: 'merge',
@@ -39,15 +39,15 @@ export default {
       required: true,
       type: String,
     },
-    item: {
-      required: true,
-      type: Object,
+    source: {
+      required: false,
+      type: String,
+      default: '',
     },
   },
   data() {
     const state = normalizeState(this.data);
-    // eslint-disable-next-line no-underscore-dangle
-    const source = normalizeSource(this.item?.__typename);
+    const source = normalizeSource(this.source);
     const badgeVariant = badgeVariants[source][state];
     const badgeLabel = badgeLabels[source][state];
     const badgeIcon = badgeIcons[source][state];

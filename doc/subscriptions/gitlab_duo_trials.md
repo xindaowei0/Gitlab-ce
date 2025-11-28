@@ -18,7 +18,7 @@ To try GitLab Duo, you can get access for a limited time with a free trial.
 During the trial period, you'll have access to the full feature set for whichever add-on you chose.
 When the trial period is over, to maintain your access, you can purchase the add-on.
 
-Trials of the GitLab Duo add-ons last 30 days.
+Trials of the GitLab Duo add-ons last 60 days.
 
 ## Start GitLab Duo Pro trial
 
@@ -31,12 +31,12 @@ You can get a trial of GitLab Duo Pro if you have the Premium tier on GitLab.com
 
 Prerequisites:
 
-- You must have the Owner role for a top-level group that has an active paid Premium subscription. Indirect ownership through group membership is not sufficient.
+- You must have the Owner role for a top-level group that has an active paid Premium subscription.
 
 To start a GitLab Duo Pro trial on GitLab.com:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Billing**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Billing**.
 1. Select **Start a free GitLab Duo Pro trial**.
 1. Complete the fields.
 1. Select **Continue**.
@@ -62,7 +62,7 @@ To start a GitLab Duo Pro trial on GitLab Self-Managed or GitLab Dedicated:
      1. At the top of the page, the subscription name appears in a badge.
 
         ![Subscription name](img/subscription_name_v17_0.png)
-   - Ensure the email address you submit for trial registration matches the email address of the [subscription contact](billing_account.md#change-your-subscription-contact).
+   - Ensure the email address you submit for trial registration matches the email address of the [subscription contact](customers_portal.md#change-your-subscription-contact).
 1. Select **Submit**.
 
 The trial automatically synchronizes to your instance within 24 hours. After the trial has synchronized, [assign seats](subscription-add-ons.md#assign-gitlab-duo-seats) to users that you want to access GitLab Duo.
@@ -91,8 +91,8 @@ Prerequisites:
 
 To start a GitLab Duo Enterprise trial on GitLab.com:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Billing**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Billing**.
 1. Select **Start a free GitLab Duo Enterprise trial**.
 1. Complete the fields.
 1. Select **Continue**.
@@ -117,7 +117,7 @@ To start a GitLab Duo Enterprise trial on GitLab Self-Managed or GitLab Dedicate
      1. At the top of the page, the subscription name appears in a badge.
 
         ![Subscription name](img/subscription_name_v17_0.png)
-   - Ensure the email address you submit for trial registration matches the email address of the [subscription contact](billing_account.md#change-your-subscription-contact).
+   - Ensure the email address you submit for trial registration matches the email address of the [subscription contact](customers_portal.md#change-your-subscription-contact).
 1. Select **Submit**.
 
 The trial automatically synchronizes to your instance within 24 hours. After the trial has synchronized, [assign seats](subscription-add-ons.md#assign-gitlab-duo-seats) to users that you want to access GitLab Duo.

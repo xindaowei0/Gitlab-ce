@@ -9,12 +9,6 @@ title: Manage subscription
 ## Buy a subscription
 
 You can buy a subscription for GitLab.com or GitLab Self-Managed.
-The subscription determines which features are available for your private projects.
-
-After you subscribe to GitLab, you can manage the details of your subscription.
-If you experience any issues, see the [troubleshooting GitLab subscription](gitlab_com/gitlab_subscription_troubleshooting.md).
-
-Organizations with public open source projects can apply to the [GitLab for Open Source program](community_programs.md#gitlab-for-open-source).
 
 ### For GitLab.com
 
@@ -24,13 +18,6 @@ Organizations with public open source projects can apply to the [GitLab for Open
 - Offering: GitLab.com
 
 {{< /details >}}
-
-GitLab.com is the GitLab multi-tenant software-as-a-service (SaaS) offering.
-You don't need to install anything to use GitLab.com, you only need to [sign up](https://gitlab.com/users/sign_up).
-When you sign up, you choose:
-
-- [A subscription](https://about.gitlab.com/pricing/).
-- The number of seats you want.
 
 A GitLab.com subscription applies to a top-level group.
 Members of every subgroup and project in the group:
@@ -48,7 +35,7 @@ To subscribe to GitLab.com:
 1. Create additional users and
    [add them to the group](../user/group/_index.md#add-users-to-a-group). The users in this group, its subgroups, and projects can use
    the features of your subscription tier, and they consume a seat in your subscription.
-1. On the left sidebar, select **Settings** > **Billing** and choose a tier. You are taken to the Customers Portal.
+1. On the left sidebar, select **Settings > Billing** and choose a tier. You are taken to the Customers Portal.
 1. Fill out the form to complete your purchase.
 
 ### For GitLab Self-Managed
@@ -91,8 +78,8 @@ Prerequisites:
 
 To see the status of your GitLab.com subscription:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Billing**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Billing**.
 
 The following information is displayed:
 
@@ -101,7 +88,7 @@ The following information is displayed:
 | **Seats in subscription**   | If this is a paid plan, represents the number of seats you've bought for this group. |
 | **Seats currently in use**  | Number of seats in use. Select **See usage** to see a list of the users using these seats. |
 | **Maximum seats used**      | Highest number of seats you've used. |
-| **Seats owed**              | **Max seats used** - **Seats in subscription**. |
+| **Seats owed**              | **Max seats used** minus **Seats in subscription**. |
 | **Subscription start date** | Date your subscription started. |
 | **Subscription end date**   | Date your current subscription ends. |
 
@@ -120,7 +107,7 @@ Prerequisites:
 
 You can view the status of your subscription:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Subscription**.
 
 The **Subscription** page includes the following information:
@@ -132,32 +119,6 @@ The **Subscription** page includes the following information:
 - Number of billable users
 - Maximum users
 - Number of users over subscription
-
-## Review your account
-
-You should regularly review your billing account settings and purchasing information.
-
-To review your billing account settings:
-
-1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. Select **Billing account settings**.
-1. Verify or update:
-   - Under **Payment methods**, the credit card on file.
-   - Under **Company information**, the subscription and billing contact details.
-1. Save any changes.
-
-You should also regularly review your user accounts to make sure that you are only
-renewing for the correct number of active billable users. Inactive user accounts:
-
-- Might count as billable users. You pay more than
-  you should if you renew inactive user accounts.
-- Can be a security risk. A regular review helps reduce this risk.
-
-For more information, see the documentation on:
-
-- [User statistics](../administration/admin_area.md#users-statistics).
-- [License usage](../administration/license_usage.md).
-- [Managing users and subscription seats](manage_users_and_seats.md#manage-users-and-subscription-seats).
 
 ## Upgrade subscription tier
 
@@ -211,7 +172,7 @@ The renewal period start date is displayed on the group Billing page under **Nex
 Contact the:
 
 - [Support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293)
-  if you need help accessing the Customers Portal or changing the contact person who manages your subscription.
+if you need help accessing the Customers Portal or changing the contact person who manages your subscription.
 - [Sales team](https://customers.gitlab.com/contact_us) if you need help renewing your subscription.
 
 ### Check when subscription expires
@@ -230,17 +191,17 @@ expires. To check when you can renew:
 
 Prerequisites:
 
-- For GitLab Self-Managed, you must [synchronize subscription data](#subscription-data-synchronization) and review your account at least two days before renewal to ensure your changes are synchronized.
+- For GitLab Self-Managed, you must [synchronize subscription data](#subscription-data-synchronization) and [review your account](self_managed/_index.md#review-your-account) at least two days before renewal to ensure your changes are synchronized.
 
 When a subscription is set to auto-renew, it renews automatically at midnight UTC on the expiration date without a gap in available service.
 You receive [email notifications](#renewal-notifications) before a subscription automatically renews.
 
-Seat counts do not decrease automatically at renewal time. If you have more billable users than your current subscription quantity at renewal time, your seat count increases automatically to match the current number of users in your
-[group](manage_users_and_seats.md#view-seat-usage) or [instance](manage_users_and_seats.md#view-users).
-To avoid unexpectedly renewing your subscription for more seats, learn how to [renew for fewer seats](#renew-for-fewer-seats).
-
 Subscriptions purchased through the Customers Portal are set to auto-renew by default,
 but you can [turn off automatic subscription renewal](#turn-on-or-turn-off-automatic-subscription-renewal).
+
+The number of user seats is adjusted to fit the number of billable users in your
+[group](gitlab_com/_index.md#view-seat-usage) or [instance](self_managed/_index.md#view-users)
+at the time of renewal, if that number is higher than the current subscription quantity.
 
 #### Turn on or turn off automatic subscription renewal
 
@@ -256,7 +217,7 @@ You can use the Customers Portal to turn on or turn off automatic subscription r
      automatically renew. To disable automatic renewal:
      1. In **Subscription actions** ({{< icon name="ellipsis_v" >}}), select **Cancel subscription**.
      1. Select a reason for canceling.
-     1. Optional. In **Would you like to add anything?**, enter any relevant information.
+     1. Optional: In **Would you like to add anything?**, enter any relevant information.
      1. Select **Cancel subscription**.
 
 ### Renew manually
@@ -265,7 +226,7 @@ To manually renew your subscription:
 
 1. Determine the number of users you need in the next subscription period.
 1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. Under your existing subscription, select **Start renewal**. This button does not display
+1. Under your existing subscription, select **Renew**. This button does not display
    until 15 days before the subscription expires.
 1. If renewing Premium or Ultimate products, in the **Seats** text box, enter the
    total number of user seats you need for the upcoming year.
@@ -273,7 +234,7 @@ To manually renew your subscription:
    {{< alert type="note" >}}
 
    Make sure this number is equal to, or greater than
-   the number of [billable users](manage_users_and_seats.md#billable-users) in the system at the time of renewal.
+   the number of [billable users](self_managed/_index.md#billable-users) in the system at the time of renewal.
 
    {{< /alert >}}
 
@@ -282,7 +243,7 @@ To manually renew your subscription:
    [overage](quarterly_reconciliation.md) is due when you renew.
 
    In the **Users over license** text box, enter the number of
-   [users over subscription](manage_users_and_seats.md#users-over-subscription-limit) for the user overage incurred.
+   [users over subscription](self_managed/_index.md#users-over-subscription) for the user overage incurred.
 1. Optional. If renewing add-on products, review and update the desired quantity. You can also remove products.
 1. Optional. If upgrading the subscription tier, select the desired option.
 1. Review your renewal details and select **Renew subscription** to complete the
@@ -299,8 +260,9 @@ Subscription renewals with fewer seats must have or exceed the current number of
 
 Before you renew your subscription:
 
-- For GitLab.com, [reduce the number of billable users](manage_users_and_seats.md#remove-users-from-subscription)
-  if it exceeds the number of seats you want to renew for.
+- For GitLab.com,
+[reduce the number of billable users](gitlab_com/_index.md#remove-users-from-subscription)
+if it exceeds the number of seats you want to renew for.
 - For GitLab Self-Managed, [block inactive or unwanted users](../administration/moderate_users.md#block-a-user).
 
 To manually renew your subscription for fewer seats, you can either:
@@ -328,10 +290,10 @@ about the renewal.
 An invoice is generated for your renewal. To view or download this renewal invoice,
 go to the [Customers Portal invoices page](https://customers.gitlab.com/invoices).
 
-If your account has a [saved credit card](billing_account.md#change-your-payment-method),
+If your account has a [saved credit card](customers_portal.md#change-your-payment-method),
 the card is charged for the invoice amount.
 
-If a payment cannot be processed or the auto-renewal fails for any other reason,
+If we are unable to process a payment or the auto-renewal fails for any other reason,
 you have 14 days to renew your subscription, after which your GitLab tier is downgraded.
 
 ## Expired subscription
@@ -342,6 +304,7 @@ For example, if a subscription is valid from January 1, 2024 until January 1, 20
 
 - It expires at 11:59:59 PM UTC December 31, 2024.
 - It is considered expired from 12:00:00 AM UTC January 1, 2025.
+- The grace period of 14 days starts at 12:00:00 AM UTC January 1, 2025 and ends at 11:59:59 PM UTC January 14, 2025.
 
 ### For GitLab.com
 
@@ -352,9 +315,9 @@ For example, if a subscription is valid from January 1, 2024 until January 1, 20
 
 {{< /details >}}
 
-When your subscription expires, paid features are no longer available.
-However, you can continue to use free features.
-To resume paid feature functionality, renew your subscription.
+When your subscription expires, you can continue to use paid features of GitLab for 14 days.
+After 14 days, paid features are no longer available, but you can continue to use free features.
+To resume paid feature functionality, purchase a new subscription.
 
 ### For GitLab Self-Managed
 
@@ -365,7 +328,7 @@ To resume paid feature functionality, renew your subscription.
 
 {{< /details >}}
 
-When your license expires:
+When your license expires, after a 14 day grace period:
 
 - Your instance becomes read-only.
 - GitLab locks features, such as Git pushes and issue creation.
@@ -415,7 +378,7 @@ also automated.
 
 You can also manually synchronize subscription data at any time.
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Subscription**.
 1. In the **Subscription details** section, select **Sync** ({{< icon name="retry" >}}).
 
@@ -439,14 +402,14 @@ Customers Portal:
   - Company name
   - Licensee name
   - Licensee email
-- Historical [maximum user count](manage_users_and_seats.md#self-managed-billing-and-usage)
-- [Billable users count](manage_users_and_seats.md#billable-users)
+- Historical [maximum user count](self_managed/_index.md#maximum-users)
+- [Billable users count](self_managed/_index.md#billable-users)
 - GitLab version
 - Hostname
 - Instance ID
 - Unique instance ID
 
-Additionally, you get add-on metrics such as:
+Additionally, we also send add-on metrics such as:
 
 - Add-on type
 - Purchased seats
@@ -487,12 +450,12 @@ Example of a license sync request:
 To change the group linked to a GitLab.com subscription:
 
 1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in) with a
-   [linked](billing_account.md#link-a-gitlabcom-account) GitLab.com account.
+   [linked](customers_portal.md#link-a-gitlabcom-account) GitLab.com account.
 1. Do one of the following:
    - If the subscription is not linked to a group, select **Link subscription to a group**.
    - If the subscription is already linked to a group, select **Subscription actions** ({{< icon name="ellipsis_v" >}}) > **Change linked group**.
 1. Select the desired group from the **New Namespace** dropdown list. For a group to appear here, you must have the Owner role for that group.
-1. If the [total number of users](manage_users_and_seats.md#view-seat-usage) in your group exceeds the number of seats in your subscription,
+1. If the [total number of users](gitlab_com/_index.md#view-seat-usage) in your group exceeds the number of seats in your subscription,
    you are prompted to pay for the additional users. Subscription charges are calculated based on
    the total number of users in a group, including its subgroups and nested projects.
 
@@ -513,8 +476,8 @@ For a demo, see [Linking GitLab Subscription to the Namespace](https://youtu.be/
 
 Contacts can renew a subscription, cancel a subscription, or transfer the subscription to a different namespace.
 
-You can [change profile owner information](billing_account.md#change-profile-owner-information)
-and [add another billing account manager](billing_account.md#add-a-billing-account-manager).
+You can [change profile owner information](customers_portal.md#change-profile-owner-information)
+and [add another billing account manager](customers_portal.md#add-a-billing-account-manager).
 
 ### Transfer restrictions
 

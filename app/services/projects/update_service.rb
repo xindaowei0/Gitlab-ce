@@ -37,6 +37,8 @@ module Projects
       update_project!
       after_update
 
+      UnlinkForkService.new(project, current_user).execute if archiving_project?
+
       success
     rescue ActiveRecord::ActiveRecordError
       update_failed!
@@ -54,8 +56,19 @@ module Projects
 
     private
 
+    def archiving_project?
+      project.previous_changes[:archived] == [false, true]
+    end
+
     def update_project!
-      project.update!(params.except(*non_assignable_project_params))
+      if Feature.disabled?(:replicate_deletion_schedule_operations, project)
+        return project.update!(params.except(*non_assignable_project_params))
+      end
+
+      project.transaction do
+        project.deletion_schedule&.destroy! if params[:remove_deletion_schedule]
+        project.update!(params.except(*non_assignable_project_params))
+      end
     end
 
     def ensure_ci_cd_settings
@@ -321,8 +334,36 @@ module Projects
     end
 
     def publish_events
+      publish_project_archived_event
+      publish_project_attributed_changed_event
       publish_project_features_changed_event
-      publish_project_visibility_changed_event
+    end
+
+    def publish_project_archived_event
+      return unless project.archived_previously_changed?
+
+      event = Projects::ProjectArchivedEvent.new(data: {
+        project_id: @project.id,
+        namespace_id: @project.namespace_id,
+        root_namespace_id: @project.root_namespace.id
+      })
+
+      Gitlab::EventStore.publish(event)
+    end
+
+    def publish_project_attributed_changed_event
+      changes = @project.previous_changes
+
+      return if changes.blank?
+
+      event = Projects::ProjectAttributesChangedEvent.new(data: {
+        project_id: @project.id,
+        namespace_id: @project.namespace_id,
+        root_namespace_id: @project.root_namespace.id,
+        attributes: changes.keys
+      })
+
+      Gitlab::EventStore.publish(event)
     end
 
     def publish_project_features_changed_event
@@ -340,21 +381,8 @@ module Projects
       Gitlab::EventStore.publish(event)
     end
 
-    def publish_project_visibility_changed_event
-      return unless @project.visibility_level_previously_changed?
-
-      event = Projects::ProjectVisibilityChangedEvent.new(data: {
-        project_id: @project.id,
-        namespace_id: @project.namespace_id,
-        root_namespace_id: @project.root_namespace.id,
-        visibility_level: @project.visibility_level
-      })
-
-      Gitlab::EventStore.publish(event)
-    end
-
     def non_assignable_project_params
-      [:default_branch]
+      [:default_branch, :remove_deletion_schedule]
     end
   end
 end

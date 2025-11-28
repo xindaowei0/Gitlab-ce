@@ -1,5 +1,6 @@
 ---
 Database/AvoidUsingConnectionExecute:
+  Details: grace period
   Exclude:
     - 'app/models/analytics/cycle_analytics/stage_event_hash.rb'
     - 'app/models/concerns/analytics/cycle_analytics/stage_event_model.rb'
@@ -9,6 +10,7 @@ Database/AvoidUsingConnectionExecute:
     - 'app/models/merge_request/metrics.rb'
     - 'app/models/namespaces/descendants.rb'
     - 'app/models/postgresql/replication_slot.rb'
+    - 'app/models/project_group_link.rb'
     - 'app/models/trending_project.rb'
     - 'ee/app/models/concerns/geo/verification_state.rb'
     - 'ee/app/models/dora/daily_metrics.rb'
@@ -26,7 +28,6 @@ Database/AvoidUsingConnectionExecute:
     - 'lib/gitlab/database/lock_writes_manager.rb'
     - 'lib/gitlab/database/migrations/observers/query_statistics.rb'
     - 'lib/gitlab/database/migrations/observers/total_database_size_change.rb'
-    - 'lib/gitlab/database/migrations/prepared_async_dml_operations_testing/index_creator.rb'
     - 'lib/gitlab/database/partitioning/detached_partition_dropper.rb'
     - 'lib/gitlab/database/partitioning/partition_manager.rb'
     - 'lib/gitlab/database/partitioning_migration_helpers/bulk_copy.rb'

@@ -31,8 +31,8 @@ References are displayed as issue links.
 
 To disable the GitLab issue tracker for a project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
 1. Under **Issues**, turn off the toggle.
 1. Select **Save changes**.
@@ -52,7 +52,6 @@ You can configure any of the following external issue trackers:
 - [Custom issue tracker](../user/project/integrations/custom_issue_tracker.md)
 - [Engineering Workflow Management (EWM)](../user/project/integrations/ewm.md)
 - [Jira](jira/_index.md)
-- [Linear](../user/project/integrations/linear.md)
 - [Phorge](../user/project/integrations/phorge.md)
 - [Redmine](../user/project/integrations/redmine.md)
 - [YouTrack](../user/project/integrations/youtrack.md)

@@ -50,13 +50,13 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_header.vue', (
     });
 
     it('renders the status badge with correct variant', () => {
-      expect(findBadge().props('variant')).toBe('neutral');
-      expect(findBadge().text()).toContain('finished');
+      expect(findBadge().props('variant')).toBe('muted');
+      expect(findBadge().text()).toContain('SUCCESS');
     });
 
     it('renders the status icon', () => {
       expect(findStatusIcon().exists()).toBe(true);
-      expect(findStatusIcon().props('name')).toBe('work-item-test-case');
+      expect(findStatusIcon().props('name')).toBe('issue-type-test-case');
     });
 
     it('renders the author information', () => {
@@ -76,7 +76,7 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_header.vue', (
     const testCases = [
       { status: 'running', variant: 'success' },
       { status: 'scheduled', variant: 'info' },
-      { status: 'finished', variant: 'neutral' },
+      { status: 'finished', variant: 'muted' },
       { status: 'failed', variant: 'warning' },
       { status: 'killed', variant: 'danger' },
     ];

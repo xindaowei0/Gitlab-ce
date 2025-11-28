@@ -1,13 +1,10 @@
 #import "ee_else_ce/work_items/graphql/work_item_type.fragment.graphql"
 
-query namespaceWorkItemTypes($fullPath: ID!, $name: IssueType, $onlyAvailable: Boolean = false) {
+query namespaceWorkItemTypes($fullPath: ID!, $name: IssueType) {
   workspace: namespace(fullPath: $fullPath) {
     id
     webUrl
-    userPermissions {
-      setNewWorkItemMetadata
-    }
-    workItemTypes(name: $name, onlyAvailable: $onlyAvailable) {
+    workItemTypes(name: $name) {
       nodes {
         ...WorkItemTypeFragment
       }

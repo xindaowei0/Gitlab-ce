@@ -10,7 +10,6 @@ class Import::BaseController < ApplicationController
       redirect_back: true
     )
   }, only: [:create]
-
   feature_category :importers
   urgency :low
 

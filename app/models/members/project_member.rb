@@ -41,9 +41,25 @@ class ProjectMember < Member
 
     # For those who get to see a modal with a role dropdown, here are the options presented
     def permissible_access_level_roles(current_user, project)
-      return {} if current_user.nil?
+      # This method is a stopgap in preparation for https://gitlab.com/gitlab-org/gitlab/-/issues/364087
+      if Ability.allowed?(current_user, :manage_owners, project)
+        Gitlab::Access.options_with_owner
+      else
+        ProjectMember.access_level_roles
+      end
+    end
 
-      project.roles_user_can_assign(current_user)
+    def permissible_access_level_roles_for_project_access_token(current_user, project)
+      if Ability.allowed?(current_user, :manage_owners, project)
+        Gitlab::Access.options_with_owner
+      else
+        max_access_level = project.team.max_member_access(current_user.id)
+        return {} unless max_access_level.present?
+
+        ProjectMember.access_level_roles.filter do |_, value|
+          value <= max_access_level
+        end
+      end
     end
 
     def access_level_roles

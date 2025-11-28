@@ -3,7 +3,6 @@ stage: Tenant Scale
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Disaster Recovery (Geo)
-description: Recover from a disaster, using a Geo instance.
 ---
 
 {{< details >}}
@@ -105,8 +104,8 @@ Note the following when promoting a secondary:
 - If you are using [location-aware DNS](../secondary_proxy/_index.md#configure-location-aware-dns), the runners should automatically connect to the new primary after the old primary is removed from the DNS entry.
 - If you don't expect the runners connected to the previous primary to come back, you should remove them:
   - Through the UI:
-    1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-    1. Select **CI/CD** > **Runners** and remove them.
+    1. On the left sidebar, at the bottom, select **Admin**.
+    1. Select **CI/CD > Runners** and remove them.
   - Using the [Runners API](../../../api/runners.md).
 
 #### Promoting a **secondary** site running on a single node
@@ -219,12 +218,12 @@ with the **secondary** site:
 
      # The path to your pg_ctl binary. You may need to adjust this path to match
      # your PostgreSQL installation
-     PG_CTL_BINARY=/usr/lib/postgresql/16/bin/pg_ctl
+     PG_CTL_BINARY=/usr/lib/postgresql/10/bin/pg_ctl
 
      # The path to your PostgreSQL data directory. You may need to adjust this
      # path to match your PostgreSQL installation. You can also run
      # `SHOW data_directory;` from PostgreSQL to find your data directory
-     PG_DATA_DIRECTORY=/etc/postgresql/16/main
+     PG_DATA_DIRECTORY=/etc/postgresql/10/main
 
      # Promote the PostgreSQL database and allow read/write operations
      sudo -u $PG_SUPERUSER $PG_CTL_BINARY -D $PG_DATA_DIRECTORY promote
@@ -418,20 +417,6 @@ and after that you also need two extra steps.
 Now we need to make each **secondary** site listen to changes on the new **primary** site. To do that you need
 to [initiate the replication process](../setup/database.md#step-3-initiate-the-replication-process) again but this time
 for another **primary** site. All the old replication settings are overwritten.
-
-Existing secondary sites will all have populated databases so you may see a message like this:
-
-```shell
-Found data inside the gitlabhq_production database! If you are sure you are in the secondary server, override with --force
-```
-
-After you have confirmed that you are on the appropriate secondary site, initiate the replication with `--force`.
-
-{{< alert type="warning" >}}
-
-Using `--force` causes **all existing data in the database on that secondary server to be deleted**.
-
-{{< /alert >}}
 
 ## Promoting a secondary Geo cluster in the GitLab Helm chart
 

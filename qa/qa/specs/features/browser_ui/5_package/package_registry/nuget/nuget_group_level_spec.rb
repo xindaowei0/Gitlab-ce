@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', :object_storage, feature_category: :package_registry, quarantine: {
-    issue: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/14565',
-    type: :flaky
+  RSpec.describe 'Package', :object_storage, product_group: :package_registry, quarantine: {
+    issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/455304',
+    only: { condition: -> { ENV['QA_RUN_TYPE']&.match?('gdk-instance') } },
+    type: :investigating
   } do
     describe 'NuGet group level endpoint', :external_api_calls do
       using RSpec::Parameterized::TableSyntax
@@ -63,9 +64,9 @@ module QA
       end
 
       where(:case_name, :authentication_token_type, :token_name, :testcase) do
-        'using personal access token' | :personal_access_token | 'Personal access token' | 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/479652'
-        'using ci job token'          | :ci_job_token          | 'CI Job Token'          | 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/479654'
-        'using group deploy token'    | :group_deploy_token    | 'Deploy Token'          | 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/479653'
+        'using personal access token' | :personal_access_token | 'Personal access token' | 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347597'
+        'using ci job token'          | :ci_job_token          | 'CI Job Token'          | 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347595'
+        'using group deploy token'    | :group_deploy_token    | 'Deploy Token'          | 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347596'
       end
 
       with_them do

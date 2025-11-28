@@ -80,7 +80,7 @@ module IssuesHelper
 
   def show_new_issue_link?(project)
     return false unless project
-    return false if project.self_or_ancestors_archived?
+    return false if project.archived?
 
     # We want to show the link to users that are not signed in, that way they
     # get directed to the sign-in/sign-up flow and afterwards to the new issue page.
@@ -198,6 +198,19 @@ module IssuesHelper
     )
   end
 
+  def group_issues_list_data(group, current_user)
+    common_issues_list_data(group, current_user).merge(
+      can_create_projects: can?(current_user, :create_projects, group).to_s,
+      can_read_crm_contact: can?(current_user, :read_crm_contact, group.crm_group).to_s,
+      can_read_crm_organization: can?(current_user, :read_crm_organization, group.crm_group).to_s,
+      group_id: group.id,
+      has_any_issues: @has_issues.to_s,
+      has_any_projects: @has_projects.to_s,
+      new_project_path: new_project_path(namespace_id: group.id),
+      time_tracking_limit_to_hours: Gitlab::CurrentSettings.time_tracking_limit_to_hours.to_s
+    )
+  end
+
   def dashboard_issues_list_data(current_user)
     {
       autocomplete_award_emojis_path: autocomplete_award_emojis_path,
@@ -212,7 +225,8 @@ module IssuesHelper
       is_public_visibility_restricted:
         Gitlab::CurrentSettings.restricted_visibility_levels&.include?(Gitlab::VisibilityLevel::PUBLIC).to_s,
       is_signed_in: current_user.present?.to_s,
-      rss_path: url_for(safe_params.merge(rss_url_options))
+      rss_path: url_for(safe_params.merge(rss_url_options)),
+      is_status_feature_enabled_on_instance: Feature.enabled?(:work_item_status_feature_flag, :instance).to_s
     }
   end
 

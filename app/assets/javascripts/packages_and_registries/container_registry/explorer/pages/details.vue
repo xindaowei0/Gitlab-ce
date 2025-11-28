@@ -1,5 +1,6 @@
 <script>
-import { GlEmptyState, GlSkeletonLoader } from '@gitlab/ui';
+import { GlResizeObserverDirective, GlEmptyState, GlSkeletonLoader } from '@gitlab/ui';
+import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import { createAlert } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
 import { joinPaths } from '~/lib/utils/url_utility';
@@ -17,6 +18,7 @@ import {
   ALERT_DANGER_IMAGE,
   FETCH_IMAGES_LIST_ERROR_MESSAGE,
   UNFINISHED_STATUS,
+  MISSING_OR_DELETED_IMAGE_BREADCRUMB,
   MISSING_OR_DELETED_IMAGE_TITLE,
   MISSING_OR_DELETED_IMAGE_MESSAGE,
 } from '../constants/index';
@@ -35,8 +37,11 @@ export default {
     StatusAlert,
     DeleteImage,
   },
+  directives: {
+    GlResizeObserver: GlResizeObserverDirective,
+  },
   mixins: [Tracking.mixin()],
-  inject: ['config'],
+  inject: ['breadCrumbState', 'config'],
   i18n: {
     MISSING_OR_DELETED_IMAGE_TITLE,
     MISSING_OR_DELETED_IMAGE_MESSAGE,
@@ -59,6 +64,9 @@ export default {
       variables() {
         return this.queryVariables;
       },
+      result() {
+        this.updateBreadcrumb();
+      },
       error() {
         createAlert({ message: FETCH_IMAGES_LIST_ERROR_MESSAGE });
       },
@@ -68,6 +76,7 @@ export default {
     return {
       containerRepository: {},
       itemsToBeDeleted: [],
+      isMobile: false,
       mutationLoading: false,
       deleteAlertType: null,
       hidePartialCleanupWarning: false,
@@ -89,7 +98,6 @@ export default {
         !this.hidePartialCleanupWarning
       );
     },
-    // eslint-disable-next-line vue/no-unused-properties -- tracking() is required by Tracking mixin.
     tracking() {
       return {
         label: 'registry_image_delete',
@@ -100,8 +108,17 @@ export default {
     },
   },
   methods: {
+    updateBreadcrumb() {
+      const name = this.containerRepository?.id
+        ? this.containerRepository?.name || this.containerRepository?.project?.path
+        : MISSING_OR_DELETED_IMAGE_BREADCRUMB;
+      this.breadCrumbState.updateName(name);
+    },
     confirmDelete() {
       this.$refs.deleteImage.doDelete();
+    },
+    handleResize() {
+      this.isMobile = GlBreakpointInstance.getBreakpointSize() === 'xs';
     },
     dismissPartialCleanupWarning() {
       this.hidePartialCleanupWarning = true;
@@ -128,7 +145,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-my-3">
+  <div v-gl-resize-observer="handleResize" class="gl-my-3">
     <template v-if="containerRepository">
       <delete-alert
         v-model="deleteAlertType"
@@ -159,7 +176,7 @@ export default {
       <tags-list
         :id="$route.params.id"
         :is-image-loading="isLoading"
-        :disabled="pageActionsAreDisabled"
+        :is-mobile="isMobile"
         @delete="showAlert"
       />
 

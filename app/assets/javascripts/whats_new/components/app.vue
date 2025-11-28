@@ -1,70 +1,43 @@
 <script>
-import { GlDrawer, GlResizeObserverDirective } from '@gitlab/ui';
+import { GlDrawer, GlInfiniteScroll, GlResizeObserverDirective } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapActions } from 'vuex';
 import Tracking from '~/tracking';
 import { getContentWrapperHeight } from '~/lib/utils/dom_utils';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { getDrawerBodyHeight } from '../utils/get_drawer_body_height';
-import FeaturedCarousel from './featured_carousel.vue';
-import OtherUpdates from './other_updates.vue';
+import Feature from './feature.vue';
+import SkeletonLoader from './skeleton_loader.vue';
 
 const trackingMixin = Tracking.mixin();
 
 export default {
   components: {
     GlDrawer,
-    FeaturedCarousel,
-    OtherUpdates,
+    GlInfiniteScroll,
+    SkeletonLoader,
+    Feature,
   },
   directives: {
     GlResizeObserver: GlResizeObserverDirective,
   },
-  mixins: [trackingMixin, glFeatureFlagsMixin()],
+  mixins: [trackingMixin],
   props: {
     versionDigest: {
       type: String,
       required: false,
       default: undefined,
     },
-    initialReadArticles: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    markAsReadPath: {
-      type: String,
-      required: false,
-      default: undefined,
-    },
-    mostRecentReleaseItemsCount: {
-      type: Number,
-      required: true,
-    },
     withClose: {
-      type: Function,
-      required: false,
-      default: () => {},
-    },
-    updateHelpMenuUnreadBadge: {
       type: Function,
       required: false,
       default: () => {},
     },
   },
   computed: {
-    ...mapState(['open', 'features', 'pageInfo', 'drawerBodyHeight', 'fetching', 'readArticles']),
+    ...mapState(['open', 'features', 'pageInfo', 'drawerBodyHeight', 'fetching']),
     getDrawerHeaderHeight() {
       return getContentWrapperHeight();
     },
-  },
-  watch: {
-    readArticles(newVal) {
-      this.updateHelpMenuUnreadBadge(this.mostRecentReleaseItemsCount - newVal.length);
-    },
-  },
-  created() {
-    this.setReadArticles(this.initialReadArticles);
   },
   mounted() {
     this.openDrawer(this.versionDigest);
@@ -80,13 +53,7 @@ export default {
     });
   },
   methods: {
-    ...mapActions([
-      'openDrawer',
-      'closeDrawer',
-      'fetchItems',
-      'setDrawerBodyHeight',
-      'setReadArticles',
-    ]),
+    ...mapActions(['openDrawer', 'closeDrawer', 'fetchItems', 'setDrawerBodyHeight']),
     bottomReached() {
       const page = this.pageInfo.nextPage;
       if (page) {
@@ -131,24 +98,25 @@ export default {
       @close="close"
     >
       <template #title>
-        <h3 id="whats-new-drawer-heading" class="gl-heading-3-fixed gl-my-3 gl-ml-3">
-          {{ __("What's new at GitLab") }}
-        </h3>
+        <h2 id="whats-new-drawer-heading" class="page-title gl-heading-2-fixed gl-my-2">
+          {{ __("What's new") }}
+        </h2>
       </template>
-
-      <div>
-        <featured-carousel class="featured-carousel" />
-
-        <other-updates
-          :features="features"
-          :read-articles="readArticles"
-          :total-articles-to-read="mostRecentReleaseItemsCount"
-          :mark-as-read-path="markAsReadPath"
-          :fetching="fetching"
-          :drawer-body-height="drawerBodyHeight"
-          class="other-updates gl-pt-3"
+      <template v-if="features.length || !fetching">
+        <gl-infinite-scroll
+          :fetched-items="features.length"
+          :max-list-height="drawerBodyHeight"
+          class="gl-p-0"
           @bottomReached="bottomReached"
-        />
+        >
+          <template #items>
+            <feature v-for="feature in features" :key="feature.name" :feature="feature" />
+          </template>
+        </gl-infinite-scroll>
+      </template>
+      <div v-else class="gl-mt-5">
+        <skeleton-loader />
+        <skeleton-loader />
       </div>
     </gl-drawer>
     <div v-if="open" class="whats-new-modal-backdrop modal-backdrop" @click="close"></div>

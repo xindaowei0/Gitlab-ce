@@ -92,6 +92,9 @@ FactoryBot.define do
 
   factory :prometheus_integration, class: 'Integrations::Prometheus' do
     project
+    active { true }
+    api_url { 'https://prometheus.example.com/' }
+    manual_configuration { true }
   end
 
   factory :bamboo_integration, class: 'Integrations::Bamboo' do
@@ -140,10 +143,6 @@ FactoryBot.define do
       username { 'jira_user' }
       password { 'my-secret-password' }
       jira_auth_type { 0 }
-    end
-
-    trait :jira_server do
-      deployment_type { 'server' }
     end
 
     after(:build) do |integration, evaluator|
@@ -503,13 +502,6 @@ FactoryBot.define do
     jira_cloud_app_service_ids { 'b:YXJpOmNsb3VkOmdyYXBoOjpzZXJ2aWNlLzI=' }
   end
 
-  factory :linear_integration, class: 'Integrations::Linear' do
-    project
-    active { true }
-    type { 'Integrations::Linear' }
-    workspace_url { 'https://linear.app/example' }
-  end
-
   # this is for testing storing values inside properties, which is deprecated and will be removed in
   # https://gitlab.com/gitlab-org/gitlab/issues/29404
   trait :without_properties_callback do
@@ -536,6 +528,6 @@ FactoryBot.define do
   trait :instance do
     project { nil }
     instance { true }
-    organization { association(:common_organization) }
+    organization { association(:organization) }
   end
 end

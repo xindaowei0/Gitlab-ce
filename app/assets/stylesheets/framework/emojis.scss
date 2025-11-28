@@ -1,5 +1,3 @@
-@use "sass:math";
-
 gl-emoji {
   font-style: normal;
   display: inline-block;
@@ -26,21 +24,6 @@ gl-emoji {
   }
 }
 
-.dashboard-status-emoji {
-  @apply gl-text-[1.5rem];
-  @apply gl-mt-1;
-}
-
-.gl-platform-windows .dashboard-status-emoji {
-  @apply -gl-mt-[0.2rem];
-  @apply -gl-ml-2;
-}
-
-.gl-platform-linux .dashboard-status-emoji {
-  @apply gl-text-[1.125rem];
-  @apply -gl-mt-1;
-}
-
 .emoji-picker-category-header {
   position: sticky;
   background: linear-gradient(to bottom, $white 50%, transparent 100%);
@@ -49,7 +32,7 @@ gl-emoji {
 .emoji-picker-emoji {
   height: 30px;
   // Create a width that fits 9 emojis per row
-  width: math.div(100, 9) * 1%;
+  width: 100 / 9 * 1%;
   mix-blend-mode: normal !important;
 
   gl-emoji {

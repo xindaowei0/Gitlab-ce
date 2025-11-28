@@ -1,9 +1,8 @@
 ---
-stage: none
-group: unassigned
+stage: Create
+group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Project integrations API
-description: "Set up and manage integrations for a project with the REST API."
 ---
 
 {{< details >}}
@@ -13,11 +12,9 @@ description: "Set up and manage integrations for a project with the REST API."
 
 {{< /details >}}
 
-Use this API to manage [integrations](../user/project/integrations/_index.md) for a project.
+Use this API to work with external services that integrate with GitLab.
 
-Prerequisites:
-
-- You must have at least the Maintainer role for the project.
+This API requires an access token with at least the Maintainer role.
 
 ## List all active integrations
 
@@ -874,7 +871,15 @@ fix security issues before hackers can exploit them.
 
 You can configure GitLab to reject commits based on GitGuardian policies.
 
-For known issues and troubleshooting steps, see [GitGuardian troubleshooting](../user/project/integrations/git_guardian.md#troubleshooting).
+### Known issues
+
+- Pushes can be delayed or can time out. With the GitGuardian integration, pushes are sent to a third-party, and GitLab has no control over the connection with GitGuardian or the GitGuardian process.
+- Due to a [GitGuardian API limitation](https://api.gitguardian.com/docs#operation/multiple_scan), the integration ignores files over the size of 1 MB. They are not scanned.
+- If a pushed file has a name over 256 characters long the push won't go through.
+  For more information, see [GitGuardian API documentation](https://api.gitguardian.com/docs#operation/multiple_scan) .
+
+Troubleshooting steps on [the integration page](../user/project/integrations/git_guardian.md#troubleshooting)
+show how to mitigate some of these problems.
 
 ### Set up GitGuardian
 
@@ -1178,7 +1183,7 @@ GET /projects/:id/integrations/google-cloud-platform-artifact-registry
 
 {{< history >}}
 
-- Introduced in GitLab 16.10 as a [beta](../policy/development_stages_support.md) feature [with a flag](../administration/feature_flags/_index.md) named `google_cloud_support_feature_flag`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439200) in GitLab 16.10 as a [beta](../policy/development_stages_support.md) feature [with a flag](../administration/feature_flags/_index.md) named `google_cloud_support_feature_flag`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150472) in GitLab 17.1. Feature flag `google_cloud_support_feature_flag` removed.
 - `use_inherited_settings` parameter [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467089) in GitLab 17.2 [with a flag](../administration/feature_flags/_index.md) named `integration_api_inheritance`. Disabled by default.
 - `use_inherited_settings` parameter [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/467186) in GitLab 17.3. Feature flag `integration_api_inheritance` removed.
@@ -1503,45 +1508,6 @@ Get the Jira issues integration settings for a project.
 
 ```plaintext
 GET /projects/:id/integrations/jira
-```
-
-## Linear
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198297) in GitLab 18.3.
-
-{{< /history >}}
-
-### Set up Linear
-
-Set up the Linear integration for a group.
-
-```plaintext
-PUT /projects/:id/integrations/linear
-```
-
-Parameters:
-
-| Parameter     | Type   | Required | Description    |
-| ------------- | ------ | -------- | -------------- |
-| `workspace_url`  | string | yes     | URL of the issue.     |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
-
-### Disable Linear
-
-Disable the Linear integration for a group. Integration settings are reset.
-
-```plaintext
-DELETE /projects/:id/integrations/linear
-```
-
-### Get Linear settings
-
-Get the Linear integration settings for a group.
-
-```plaintext
-GET /projects/:id/integrations/linear
 ```
 
 ## Matrix notifications

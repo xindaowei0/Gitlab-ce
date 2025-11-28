@@ -91,12 +91,13 @@ RSpec.shared_examples 'set up an integration' do |endpoint:, integration:, paren
       request
 
       current_integration = parent_resource.integrations.by_name(integration).first
-      manual_activation = current_integration&.manual_activation?
-      delta = manual_activation ? 1 : 0
+      manual_or_special = current_integration&.manual_activation? ||
+        current_integration.is_a?(::Integrations::Prometheus)
+      delta = manual_or_special ? 1 : 0
 
       expect(parent_resource.integrations.by_name(integration).count).to eq(initial_count + delta)
 
-      if manual_activation
+      if manual_or_special
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response['slug']).to eq(dashed_integration)
 
@@ -188,11 +189,19 @@ RSpec.shared_examples 'get an integration settings' do |endpoint:, integration:,
   end
 
   def deactive_integration!
-    initialized_integration.deactivate!
+    return initialized_integration.deactivate! unless initialized_integration.is_a?(::Integrations::Prometheus)
+
+    # Integrations::Prometheus sets `#active` itself within a `before_save`:
+    initialized_integration.manual_configuration = false
+    initialized_integration.save!
   end
 
   def activate_integration!
-    initialized_integration.activate!
+    return initialized_integration.activate! unless initialized_integration.is_a?(::Integrations::Prometheus)
+
+    # Integrations::Prometheus sets `#active` itself within a `before_save`:
+    initialized_integration.manual_configuration = true
+    initialized_integration.save!
   end
 
   context 'when the integration is not active' do

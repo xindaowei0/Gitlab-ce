@@ -281,7 +281,7 @@ In addition to standard logging in the GitLab Rails Monolith instance, specializ
 
 ### Error response received while categorizing question
 
-  - Description: logged when response returned is not successful
+  - Description: logged when response returned is not succesful
   - Class: `Gitlab::Llm::AiGateway::Completions::CategorizeQuestions`
   - Ai_event_name: error
   - Level: error
@@ -529,7 +529,7 @@ In addition to standard logging in the GitLab Rails Monolith instance, specializ
   - Rails: no
   - Sidekiq: yes
 
-### No access to GitLab Duo Chat
+### No access to Duo Chat
 
   - Description: No access to duo chat
   - Class: `Gitlab::Llm::Utils::Authorizer`
@@ -687,7 +687,7 @@ In addition to standard logging in the GitLab Rails Monolith instance, specializ
   - Rails: no
   - Sidekiq: yes
 
-### Received error from GitLab Duo Chat Agent
+### Received error from Duo Chat Agent
 
   - Description: Error returned when streaming
   - Class: `Gitlab::Duo::Chat::StepExecutor`
@@ -700,7 +700,7 @@ In addition to standard logging in the GitLab Rails Monolith instance, specializ
   - Rails: no
   - Sidekiq: yes
 
-### Failed to parse a chunk from GitLab Duo Chat Agent
+### Failed to parse a chunk from Duo Chat Agent
 
   - Description: failed to parse a chunk
   - Class: `Gitlab::Duo::Chat::AgentEventParser`

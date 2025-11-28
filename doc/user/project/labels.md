@@ -77,8 +77,8 @@ You can also assign and unassign labels with [quick actions](quick_actions.md):
 
 To view the **project's labels**:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 
 Or:
 
@@ -94,8 +94,8 @@ project or group path where it was created.
 
 To view the **group's labels**:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Labels**.
 
 Or:
 
@@ -122,8 +122,8 @@ Prerequisites:
 
 To create a project label:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 1. Select **New label**.
 1. In the **Title** field, enter a short, descriptive name for the label. You
    can also use this field to create [scoped, mutually exclusive labels](#scoped-labels).
@@ -162,8 +162,8 @@ To do so:
 
 To create a group label:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Labels**.
 1. Select **New label**.
 1. In the **Title** field, enter a short, descriptive name for the label. You
    can also use this field to create [scoped, mutually exclusive labels](#scoped-labels).
@@ -221,8 +221,8 @@ Prerequisites:
 
 To edit a **project** label:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 1. Next to the label you want to edit, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and then select **Edit**.
 1. Select **Save changes**.
 
@@ -230,8 +230,8 @@ To edit a **project** label:
 
 To edit a **group** label:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Labels**.
 1. Next to the label you want to edit, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and then select **Edit**.
 1. Select **Save changes**.
 
@@ -258,92 +258,22 @@ Prerequisites:
 
 To delete a **project** label:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 1. Next to the **Subscribe** button, select ({{< icon name="ellipsis_v" >}}), and then select **Delete**.
 
 ### Delete a group label
 
 To delete a **group** label:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Labels**.
 1. Either:
 
    - Next to the **Subscribe** button, select ({{< icon name="ellipsis_v" >}}).
    - Next to the label you want to edit, select **Edit** ({{< icon name="pencil" >}}).
 
 1. Select **Delete**.
-
-## Archived labels
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/4233) in GitLab 18.3 [with a flag](../../administration/feature_flags/_index.md) named `labels_archive`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
-
-You can archive labels that are no longer actively used but need to be preserved
-for historical perspective and search purposes.
-
-For example, you might archive
-release labels like `Q4-25` after a release is complete, keeping them available
-for searches while removing them from the label selection dropdown list.
-
-When you archive a label:
-
-- The label is hidden from the label selection dropdown list in issues, merge requests, and epics.
-- The label remains visible on existing issues, merge requests, and epics where it was previously assigned.
-- You can still search for the label and view historical data.
-- The label appears in a separate **Archived** tab on the **Labels** page.
-
-### Archive a label
-
-Prerequisites:
-
-- You must have at least the Planner role for the project or group.
-
-To archive a label:
-
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
-1. Next to the label you want to archive, select **Edit** ({{< icon name="pencil" >}}).
-1. Select the **Archived** checkbox.
-1. Select **Save changes**.
-
-The label is archived and [deprioritized](#set-label-priority).
-
-### View archived labels
-
-To view archived labels:
-
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
-1. Go to the labels page for your project or group.
-1. Select the **Archived** tab.
-
-### Unarchive a label
-
-Prerequisites:
-
-- You must have at least the Planner role for the project or group.
-
-To unarchive a label:
-
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
-1. Select the **Archived** tab.
-1. Next to the label you want to unarchive, select **Edit** ({{< icon name="pencil" >}}).
-1. Clear the **Archived** checkbox.
-1. Select Save changes.
 
 ## Promote a project label to a group label
 
@@ -373,8 +303,8 @@ Prerequisites:
 
 To promote a project label to a group label:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 1. Next to the **Subscribe** button, select the three dots ({{< icon name="ellipsis_v" >}}) and
    select **Promote to group label**.
 
@@ -436,8 +366,8 @@ Prerequisites:
 
 To add the default labels to the project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 1. Select **Generate a default set of labels**.
 
 The following labels are created:
@@ -596,8 +526,8 @@ Prerequisites:
 
 To prioritize a label:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 1. Next to a label you want to prioritize, select the star ({{< icon name="star-o" >}}).
 
 ![Labels prioritized](img/labels_prioritized_v13_5.png)
@@ -652,8 +582,8 @@ After you set a label as locked, nobody can undo it or delete the label.
 
 To set a label to get locked on merge:
 
-1. On the left sidebar, select **Search or go to** and find your group or project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your group or project.
+1. Select **Manage > Labels**.
 1. Next to the label you want to edit, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and then select **Edit**.
 1. Select the **Lock label after a merge request is merged** checkbox.
 1. Select **Save changes**.

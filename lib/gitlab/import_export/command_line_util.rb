@@ -69,8 +69,7 @@ module Gitlab
 
           # When migrating from Gitlab::HTTP to Gitlab:HTTP_V2, we need to pass `extra_allowed_uris` as an option
           # instead of `allow_object_storage`.
-          options = { stream_body: true, allow_object_storage: true, headers: { 'Accept-Encoding' => 'identity' } }
-          Gitlab::HTTP.get(url, options) do |fragment|
+          Gitlab::HTTP.get(url, stream_body: true, allow_object_storage: true) do |fragment|
             if [301, 302, 303, 307].include?(fragment.code)
               ::Import::Framework::Logger.warn(message: "received redirect fragment", fragment_code: fragment.code)
             elsif fragment.code == 200

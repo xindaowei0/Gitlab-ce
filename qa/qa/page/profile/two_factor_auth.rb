@@ -16,6 +16,14 @@ module QA
           element 'register-2fa-app-button'
         end
 
+        # Remove when we delete the redesign_user_account_otp feature flag
+        view 'app/views/profiles/two_factor_auths/show.html.haml' do
+          element 'otp-secret-content'
+          element 'pin-code-field'
+          element 'current-password-field'
+          element 'register-2fa-app-button'
+        end
+
         view 'app/assets/javascripts/authentication/two_factor_auth/components/recovery_codes.vue' do
           element 'proceed-button'
           element 'copy-button'
@@ -27,14 +35,13 @@ module QA
           page.refresh
 
           click_element 'configure-it-later-button'
-          wait_until(max_duration: 10, message: "Waiting for dashboard page") do
-            # Support both old and new homepage flows
-            has_text?("Welcome to GitLab") || has_text?("Today's highlights")
+          wait_until(max_duration: 10, message: "Waiting for create a group page") do
+            has_text?("Welcome to GitLab") && has_text?("Create a group")
           end
         end
 
         def otp_secret_content
-          click_register_otp_authenticator_button
+          click_register_otp_authenticator_button if Runtime::Feature.enabled?(:redesign_user_account_otp)
 
           find_element('otp-secret-content').text.gsub('Key:', '').delete(' ')
         end

@@ -4,7 +4,7 @@ module QA
   RSpec.describe 'Software Supply Chain Security', :skip_live_env,
     requires_admin: 'creates users and instance OAuth application',
     only: { condition: -> { Runtime::Env.release } },
-    feature_category: :system_access, quarantine: {
+    product_group: :authentication, quarantine: {
       type: :investigating,
       issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/515686'
     } do
@@ -78,7 +78,7 @@ module QA
         expect(page.driver.current_url).to include(consumer_host)
 
         Page::Dashboard::Welcome.perform do |welcome|
-          expect(welcome).to have_welcome_title("Today's highlights")
+          expect(welcome).to have_welcome_title("Welcome to GitLab")
         end
       end
     end

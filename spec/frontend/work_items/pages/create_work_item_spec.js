@@ -12,7 +12,6 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import CreateWorkItemCancelConfirmationModal from '~/work_items/components/create_work_item_cancel_confirmation_modal.vue';
 import {
-  CREATION_CONTEXT_NEW_ROUTE,
   WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_ISSUE,
@@ -29,8 +28,6 @@ jest.mock('~/lib/utils/url_utility', () => ({
   visitUrl: jest.fn(),
   updateHistory: jest.fn(),
   removeParams: jest.fn(),
-  getBaseURL: jest.fn().mockReturnValue('http://127.0.0.0:3000'),
-  relativePathToAbsolute: jest.fn().mockImplementation((path) => path),
 }));
 
 jest.mock('~/work_items/graphql/cache_utils', () => ({
@@ -83,12 +80,11 @@ describe('Create work item page component', () => {
   const findCancelConfirmationModal = () =>
     wrapper.findComponent(CreateWorkItemCancelConfirmationModal);
 
-  it('renders CreateWorkItem component with expected props', () => {
+  it('passes the isGroup prop to the CreateWorkItem component', () => {
     const pushMock = jest.fn();
     createComponent({ $router: { push: pushMock } });
 
     expect(findCreateWorkItem().props()).toMatchObject({
-      creationContext: CREATION_CONTEXT_NEW_ROUTE,
       isGroup: false,
       preselectedWorkItemType: WORK_ITEM_TYPE_NAME_ISSUE,
     });
@@ -100,6 +96,7 @@ describe('Create work item page component', () => {
 
     expect(findCreateWorkItem().props()).toMatchObject({
       alwaysShowWorkItemTypeSelect: true,
+      allowedWorkItemTypes: ['Incident', 'Issue', 'Task'],
     });
   });
 

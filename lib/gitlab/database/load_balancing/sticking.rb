@@ -21,15 +21,7 @@ module Gitlab
         # With use_primary_on_empty_location: true we will assume you need the primary if we can't find a matching
         # location for the namespace, id pair. You should only use use_primary_on_empty_location in rare cases because
         # we unstick once we find all replicas are caught up one time so it can be wasteful on the primary.
-        # If hash_id is true then we only store a hash of id in Redis. This is useful for sensitive data like API
-        # tokens.
-        def find_caught_up_replica(
-          namespace, id,
-          use_primary_on_failure: true,
-          use_primary_on_empty_location: false,
-          hash_id: false)
-          id = id_as_hash(id) if hash_id
-
+        def find_caught_up_replica(namespace, id, use_primary_on_failure: true, use_primary_on_empty_location: false)
           location = last_write_location_for(namespace, id)
 
           result = if location
@@ -52,34 +44,42 @@ module Gitlab
 
         # Starts sticking to the primary for the given namespace and id, using
         # the latest WAL pointer from the primary.
-        # If hash_id is true then we only store a hash of id in Redis. This is useful for sensitive data like API
-        # tokens.
-        def stick(namespace, id, hash_id: false)
-          id = id_as_hash(id) if hash_id
-
+        def stick(namespace, id)
           with_primary_write_location do |location|
             set_write_location_for(namespace, id, location)
+            capture_stick_logs(namespace, id, location)
           end
           use_primary!
         end
 
-        def bulk_stick(namespace, ids, hash_id: false)
+        def bulk_stick(namespace, ids)
           with_primary_write_location do |location|
             ids.each do |id|
-              id = id_as_hash(id) if hash_id
-
               set_write_location_for(namespace, id, location)
             end
+            capture_stick_logs(namespace, ids, location)
           end
           use_primary!
         end
 
         private
 
-        # Sometimes we use sensitive data like API tokens as sticking keys. We do not want or need to store those in
-        # Redis so we just use a hash instead.
-        def id_as_hash(id)
-          Digest::SHA256.hexdigest(id.to_s)
+        def log_database_sticking_operations_enabled?
+          Feature.enabled?(:log_database_sticking_operations, Feature.current_pod)
+        end
+
+        def capture_stick_logs(namespace, ids, location)
+          return unless log_database_sticking_operations_enabled?
+          return unless namespace.to_sym == :user
+
+          id = Array(ids).first # Only log the first ID to reduce log volume for bulk operations
+
+          ::Gitlab::Database::LoadBalancing::Logger.info(
+            event: :load_balancer_stick_logging,
+            client_id: "#{namespace}/#{id}",
+            stick_id: id,
+            stick_type: namespace,
+            current_lsn: location)
         end
 
         def with_primary_write_location

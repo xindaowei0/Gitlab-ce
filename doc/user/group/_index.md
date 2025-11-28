@@ -101,7 +101,7 @@ the immediate parent group.
 
 To explore all public or internal groups:
 
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to**.
 1. Select **View all my groups**.
 1. In the upper right, select **Explore groups**.
 
@@ -110,13 +110,12 @@ To explore all public or internal groups:
 {{< history >}}
 
 - **Member** tab [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13781) in GitLab 18.2 [with a flag](../../administration/feature_flags/_index.md) named `your_work_groups_vue`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/542790) in GitLab 18.3. Feature flag `your_work_groups_vue` removed.
 
 {{< /history >}}
 
 To view groups where you have direct or indirect membership:
 
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to**.
 1. Select **View all my groups**.
 
 This page shows groups that you are a member of through:
@@ -124,32 +123,7 @@ This page shows groups that you are a member of through:
 - Membership of a subgroup's parent group.
 - Direct or inherited membership of a project in the group or subgroup.
 
-### View inactive groups
-
-{{< history >}}
-
-- **Inactive** tab [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13781) in GitLab 18.2 [with a flag](../../administration/feature_flags/_index.md) named `your_work_groups_vue`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/542790) in GitLab 18.3. Feature flag `your_work_groups_vue` removed.
-
-{{< /history >}}
-
-A group is inactive when it is either pending deletion or it has been archived.
-
-To view all inactive groups:
-
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **View all my groups**.
-1. Select the **Inactive** tab.
-
-Each inactive group in the list displays a badge to indicate that the group is either
-archived or pending deletion.
-
-If the group is pending deletion, the list also shows:
-
-- The time the group is scheduled for final deletion.
-- A **Restore** action. When you restore a group:
-  - The **Pending deletion** label is removed. The group is no longer scheduled for deletion.
-  - The group is removed from the **Inactive** tab.
+If the `your_work_groups_vue` feature flag is enabled, groups that you are a member of appear in the **Member** tab.
 
 ## View a group
 
@@ -171,7 +145,7 @@ The group overview page displays information about the group and its members, su
 
 To view a group:
 
-- On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+- On the left sidebar, select **Search or go to** and find your group.
 
 You can search for the subgroups and projects of the group
 and sort them in ascending or descending order.
@@ -186,7 +160,7 @@ You might need the group ID if you want to interact with it using the [GitLab AP
 
 To find the Group ID:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your Group.
 1. On the Group overview page, in the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}).
 1. Select **Copy Group ID**.
 
@@ -194,8 +168,8 @@ To find the Group ID:
 
 To view the activity of a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Activity**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Activity**.
 1. Optional. To filter activity by contribution type, select a tab:
 
    - **All**: All contributions by group members in the group and group's projects.
@@ -213,7 +187,7 @@ To create a group:
 
 <!-- vale gitlab_base.FutureTense = NO -->
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**.
 1. Select **Create group**.
 1. In the **Group name** text box, enter the name of the group. For a list of words that cannot be used as group names, see
    [reserved names](../reserved_names.md).
@@ -240,8 +214,8 @@ Prerequisites:
 
 To edit group details:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
 1. In the **Group name** text box, enter your group name. See the [limitations on group names](../reserved_names.md).
 1. Optional. In the **Group description (optional)** text box, enter your group description.
    The description is limited to 500 characters.
@@ -263,7 +237,7 @@ When you leave a group:
 
 To leave a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. On the group overview page, in the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}).
 1. Select **Leave group**, then **Leave group** again.
 
@@ -276,58 +250,59 @@ To leave a group:
 
 {{< /history >}}
 
-By default, when you delete a group for the first time, it enters a pending deletion state.
-Delete a group again to remove it immediately.
-
-Prerequisites:
-
-- You must have the Owner role for a group.
-- If the groups contains any project, owners must be [allowed to delete projects](../../administration/settings/visibility_and_access_controls.md#restrict-project-deletion-to-administrators).
-
 To delete a group and its contents:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
 1. Expand the **Advanced** section.
-1. In the **Delete group** section, select **Delete**.
-1. On the confirmation dialog, enter the group name and select **Confirm**.
+1. In the **Delete group** section, select **Delete group**.
+1. On the confirmation dialog, type the group name and select **Confirm**.
 
 You can also delete a group from the groups dashboard:
 
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to**.
 1. Select **View all my groups**.
 1. Select ({{< icon name="ellipsis_v" >}}) for the group you want to delete.
 1. Select **Delete**.
-1. On the confirmation dialog, enter the group name and select **Confirm**.
+1. In the **Delete group** section, select **Delete group**.
+1. On the confirmation dialog, type the group name and select **Confirm**.
 
-This action adds a background job to mark a group for deletion. On GitLab.com, the group is deleted after 30 days. On GitLab Self-Managed,
-you can modify the retention period through the [instance settings](../../administration/settings/visibility_and_access_controls.md#deletion-protection).
+This action adds a background job to mark a group for deletion. By default, the job schedules the deletion seven days in the future. You can modify this retention period through the [instance settings](../../administration/settings/visibility_and_access_controls.md#deletion-protection).
 
 If the user who scheduled the group deletion loses access to the group (for example, by leaving the group, having their role downgraded, or being banned from the group) before the deletion occurs,
-the deletion job instead restores the group, and the group is no longer scheduled for deletion.
+the deletion job will instead restore and unarchive the group, so the group will no longer be scheduled for deletion.
 
-{{< alert type="warning" >}}
+   {{< alert type="warning" >}}
 
-If the user who scheduled the group deletion regains Owner role or administrator access before the job runs, then the job removes the group permanently.
+   If the user who scheduled the group deletion regains Owner role or administrator access before the job runs, then the job removes the group permanently.
 
-{{< /alert >}}
+   {{< /alert >}}
+
+### View groups pending deletion
+
+{{< history >}}
+
+- **Inactive** tab [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13781) in GitLab 18.2 [with a flag](../../administration/feature_flags/_index.md) named `your_work_groups_vue`. Disabled by default.
+
+{{< /history >}}
+
+To view a list of the subgroups that are pending deletion in a group:
+
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Subgroups and projects**.
+
+Groups that are marked for deletion are labeled **Pending deletion**.
+
+If the `your_work_groups_vue` feature flag is enabled, groups marked for deletion appear in the **Inactive** tab.
 
 ## Delete a group immediately
 
 {{< history >}}
 
-- Enabled delayed deletion by default [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/561680) in GitLab 18.4 [with a flag](../../administration/feature_flags/_index.md) named `disallow_immediate_deletion`. Disabled by default.
-- [Replaced](https://gitlab.com/gitlab-org/gitlab/-/issues/569453) in GitLab 18.5 by an instance setting to allow immediate deletion of groups and projects scheduled for deletion. [Controlled by a flag](../../administration/feature_flags/_index.md) named `allow_immediate_namespaces_deletion`. Feature flag is disabled by default.
+- Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
+- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
 
 {{< /history >}}
-
-{{< alert type="warning" >}}
-
-On GitLab.com and GitLab Dedicated, after a group is deleted, its data is retained for 30 days, and immediate deletion is not available.
-If you must delete a group immediately on GitLab.com, you can open a [support ticket](https://about.gitlab.com/support/).
-
-{{< /alert >}}
 
 If you don't want to wait, you can delete a group immediately.
 
@@ -338,10 +313,10 @@ Prerequisites:
 
 To immediately delete a group marked for deletion:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
 1. Expand **Advanced**.
-1. In the **Delete group** section, select **Delete immediately**.
+1. In the **Permanently delete group** section, select **Delete group**.
 1. Confirm the action when asked to.
 
 This action deletes the group, its subgroups, projects, and all related resources, including issues and merge requests.
@@ -350,39 +325,16 @@ This action deletes the group, its subgroups, projects, and all related resource
 
 To restore a group that is marked for deletion:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
 1. Expand the **Advanced** section.
 1. In the **Restore group** section, select **Restore group**.
-
-## Manage groups with the Actions menu
-
-You can view a list of all your groups
-and manage them with the **Actions** menu.
-
-Prerequisites:
-
-- All of the available actions, except leaving a group, require the Owner role.
-
-To access the **Actions** menu for groups:
-
-1. On the left sidebar, select **Search or go to** > **View all my groups**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. On the **Groups** page, find your group and select the **Actions** menu ({{< icon name="ellipsis_v" >}}).
-1. Select an action.
-
-The following actions are available, depending on the state of the group:
-
-| Group state      | Actions available       |
-| ---------------- | ----------------------- |
-| Active           | **Edit**, **Archive**, **Transfer**, **Leave group**, **Delete** |
-| Archived         | **Unarchive**, **Leave group**, **Delete** |
-| Pending deletion | **Restore**, **Leave group** |
 
 ## Request access to a group
 
 As a user, you can request to be a member of a group, if an administrator allows it.
 
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to**.
 1. Select **View all my groups**.
 1. In the upper right, select **Explore groups**.
 1. In the **Search by name** text box, enter the name of the group you want to join.
@@ -399,8 +351,8 @@ If you change your mind before your request is approved, select
 
 To view members of a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Members**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
 
 A table displays the member's:
 
@@ -422,7 +374,7 @@ For more information, see [issue 23020](https://gitlab.com/gitlab-org/gitlab/-/i
 
 {{< /alert >}}
 
-To view all namespace members (and their respective occupied seats), in the top-level namespace, [view the **Usage quotas** page](../../subscriptions/manage_users_and_seats.md#view-seat-usage).
+To view all namespace members (and their respective occupied seats), in the top-level namespace, [view the **Usage Quotas** page](../../subscriptions/gitlab_com/_index.md#view-seat-usage).
 
 ## Filter and sort members in a group
 
@@ -437,8 +389,8 @@ In lists of group members, entries can display the following badges:
 - **SAML**, to indicate the member has a [SAML account](saml_sso/_index.md) connected to them.
 - **Enterprise**, to indicate that the member of the top-level group is an [enterprise user](../enterprise_user/_index.md).
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Members**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
 1. Above the list of members, in the **Filter members** text box, enter your search criteria. To view:
    - Direct members of the group, select **Membership = Direct**.
    - Inherited, shared, and inherited shared members of the group, select **Membership = Indirect**.
@@ -449,8 +401,8 @@ In lists of group members, entries can display the following badges:
 
 You can search for members by name, username, or [public email](../profile/_index.md#set-your-public-email).
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Members**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
 1. Above the list of members, in the **Filter members** box, enter search criteria.
 1. To the right of the **Filter members** box, select the magnifying glass ({{< icon name="search" >}}).
 
@@ -458,8 +410,8 @@ You can search for members by name, username, or [public email](../profile/_inde
 
 You can sort members by **Account**, **Access granted**, **Role**, or **Last sign-in**.
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Members**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
 1. Above the list of members, in the upper-right corner, from the **Account** list, select
    the criteria to filter by.
 1. To switch the sort between ascending and descending, to the right of the **Account** list, select the
@@ -484,8 +436,8 @@ Prerequisites:
   - If [user invitations are not allowed](../../administration/settings/visibility_and_access_controls.md#prevent-invitations-to-groups-and-projects), an administrator must add the user.
   - If [administrator approval is enabled](../../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions), an administrator must approve the invitation.
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Members**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
 1. Select **Invite members**.
 1. If the user:
 
@@ -527,8 +479,8 @@ If [administrator approval for role promotions](../../administration/settings/si
 
 To view users pending promotion:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Members**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
 1. Select the **Role promotions** tab.
 
 If the **Role promotions** tab is not displayed, the group has no pending promotions.
@@ -544,8 +496,8 @@ Prerequisites:
 
 To remove a member from a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Members**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
 1. Next to the member you want to remove, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
 1. Select **Remove member**.
 1. Optional. On the **Remove member** confirmation dialog, select one or both checkboxes:
@@ -574,8 +526,8 @@ By default, users with at least the:
 
 To specify which roles can create projects in a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
 1. Expand the **Permissions and group features** section.
 1. From **Minimum role required to create projects**, select an option.
 1. Select **Save changes**.

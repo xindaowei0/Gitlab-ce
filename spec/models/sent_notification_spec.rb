@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe SentNotification, :request_store, feature_category: :shared do
-  include SentNotificationHelpers
-
   let_it_be(:user) { create(:user) }
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :repository, group: group) }
@@ -63,7 +61,9 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
       context 'when noteable is a DesignManagement::Design' do
         let(:noteable) { create(:design, issue: create(:issue, project: project)).reload }
 
-        it { is_expected.to eq(project.project_namespace_id) }
+        # Using project.namespace_id here instead of project.project_namespace_id as that's the value the trigger
+        # sets for design_management_designs records in the DB. That shouls also be a valid sharding key.
+        it { is_expected.to eq(project.namespace_id) }
       end
 
       context 'when noteable is a Issue' do
@@ -106,7 +106,7 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
 
   shared_examples 'a successful sent notification' do
     it 'creates a new SentNotification' do
-      expect { subject }.to change { PartitionedSentNotification.count }.by(1)
+      expect { subject }.to change { described_class.count }.by(1)
     end
   end
 
@@ -120,115 +120,19 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
     end
   end
 
-  describe 'sliding_list partitioning' do
-    let(:partitioned_class) { PartitionedSentNotification }
-    let(:partition_manager) { Gitlab::Database::Partitioning::PartitionManager.new(partitioned_class) }
-
-    describe 'next_partition_if callback' do
-      let(:active_partition) { partitioned_class.partitioning_strategy.active_partition }
-
-      subject(:value) { partitioned_class.partitioning_strategy.next_partition_if.call(active_partition) }
-
-      context 'when the partition is empty' do
-        it { is_expected.to be(false) }
-      end
-
-      context 'when the partition has records' do
-        before do
-          create_sent_notification(project: project)
-          create_sent_notification(project: project)
-        end
-
-        it { is_expected.to be(false) }
-      end
-
-      context 'when the first record of the partition is older than PARTITION_DURATION' do
-        before do
-          create_sent_notification(
-            project: project,
-            created_at: (partitioned_class::PARTITION_DURATION + 1.day).ago
-          )
-          create_sent_notification
-        end
-
-        it { is_expected.to be(true) }
-      end
-    end
-  end
-
-  describe '.for' do
-    let_it_be_with_reload(:sent_notification) { create_sent_notification(project: project) }
-
-    subject(:found_sent_notification) { described_class.for(reply_key) }
-
-    context 'when reply_key is not a string' do
-      let(:reply_key) { nil }
-
-      it { is_expected.to be_nil }
-    end
-
-    context 'when reply key uses old format' do
-      let_it_be(:sent_notification) { create_sent_notification(:legacy_reply_key, project: project) }
-      let(:reply_key) { sent_notification.reply_key }
-
-      it { is_expected.to eq(sent_notification) }
-
-      context 'when sent_notification is only found in the legacy table' do
-        before do
-          PartitionedSentNotification.where(id: sent_notification.id).delete_all
-        end
-
-        it { is_expected.to be_nil }
-      end
-
-      context 'when more than one record exists with the same reply_key' do
-        before do
-          sent_notification.dup.save!
-        end
-
-        it { is_expected.to be_nil }
-      end
-    end
-
-    context 'when reply key uses partitioned table format' do
-      let_it_be(:sent_notification) { create_sent_notification(project: project) }
-      let_it_be(:reply_key) do
-        sent_notification.partitioned_reply_key
-      end
-
-      it { is_expected.to eq(sent_notification) }
-
-      context 'when more than one record exists with the same reply_key' do
-        before do
-          sent_notification.dup.save!
-        end
-
-        it { is_expected.to be_nil }
-      end
-    end
-  end
-
   describe '.record' do
     let_it_be(:issue) { create(:issue) }
 
-    subject(:sent_notification) { described_class.record(issue, user.id) }
+    subject { described_class.record(issue, user.id) }
 
     it_behaves_like 'a successful sent notification'
     it_behaves_like 'a non-sticky write'
-
-    it 'creates a record only on the partitioned table' do
-      expect do
-        sent_notification
-      end.to not_change { SentNotification.count }.and(
-        change { PartitionedSentNotification.count }.by(1)
-      )
-    end
 
     context 'with issue email participant' do
       let!(:issue_email_participant) { create(:issue_email_participant, issue: issue) }
 
       subject(:sent_notification) do
-        described_class.record(issue, user.id, {
+        described_class.record(issue, user.id, described_class.reply_key, {
           issue_email_participant: issue_email_participant
         })
       end
@@ -263,14 +167,6 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
         expect(subject.in_reply_to_discussion_id).to eq(note.discussion_id)
       end
     end
-  end
-
-  describe '#partitioned_reply_key' do
-    let_it_be(:sent_notification) { create(:sent_notification, project: project) }
-
-    subject { sent_notification.partitioned_reply_key }
-
-    it { is_expected.to eq(sent_notification.reply_key) }
   end
 
   describe '#unsubscribable?' do
@@ -506,19 +402,6 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
         new_note = subject.create_reply('Test')
         expect(new_note.in_reply_to?(note)).to be_truthy
         expect(new_note.discussion_id).to eq(note.discussion_id)
-      end
-    end
-  end
-
-  describe '#noteable' do
-    context 'when finding a commit fails' do
-      let!(:commit) { project.commit }
-      let!(:sent_notification) { described_class.record(commit, user) }
-
-      it 'returns nil' do
-        allow(project).to receive(:commit).and_raise(StandardError)
-
-        expect(sent_notification.noteable).to be_nil
       end
     end
   end

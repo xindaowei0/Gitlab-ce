@@ -3,7 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe WorkItems::DataSync::MoveService, feature_category: :team_planning do
-  let_it_be(:support_bot) { create(:support_bot) }
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, group: group) }
   let_it_be(:target_project) { create(:project, group: group) }
@@ -20,6 +19,13 @@ RSpec.describe WorkItems::DataSync::MoveService, feature_category: :team_plannin
       target_namespace: target_namespace,
       current_user: current_user
     )
+  end
+
+  before_all do
+    # Ensure support bot user is created so creation doesn't count towards query limit
+    # and we don't try to obtain an exclusive lease within a transaction.
+    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
+    Users::Internal.support_bot_id
   end
 
   context 'when user does not have permissions' do
@@ -148,6 +154,7 @@ RSpec.describe WorkItems::DataSync::MoveService, feature_category: :team_plannin
           duplicated_to_id: original_work_item.duplicated_to_id,
           moved_to_id: original_work_item.moved_to_id,
           promoted_to_epic_id: original_work_item.promoted_to_epic_id,
+          external_key: original_work_item.external_key,
           upvotes_count: original_work_item.upvotes_count,
           blocking_issues_count: original_work_item.blocking_issues_count,
           service_desk_reply_to: service_desk_alias_address

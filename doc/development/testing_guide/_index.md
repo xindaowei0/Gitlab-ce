@@ -39,7 +39,7 @@ system tests, parameterized tests etc.
 
 ## Testing Strategy
 
-[Testing strategy document](testing_strategy.md) defines the blueprint for GitLab automated testing — where tests run, when they execute, and what they block across the development lifecycle.
+[Testing strategy document](testing_strategy.md) defines the blueprint for GitLab automated testing — where tests run, when they execute, and what they block across the development lifecycle. 
 
 ## Frontend testing standards and style guidelines
 
@@ -53,13 +53,17 @@ tips and tricks to get the most out of white-box testing.
 
 ## Flaky tests
 
-What are [flaky tests](unhealthy_tests.md#flaky-tests), the different kind of flaky tests we encountered, and what
+What are [flaky tests](flaky_tests.md), the different kind of flaky tests we encountered, and what
 we do about them.
 
 ## GitLab pipelines
 
 How GitLab test suite [is run in the CI context](../pipelines/_index.md): setup, caches, artifacts,
 parallelization, monitoring.
+
+## Review apps
+
+How [review apps](review_apps.md) are set up for GitLab CE/EE and how to use them.
 
 ## Testing Rake tasks
 

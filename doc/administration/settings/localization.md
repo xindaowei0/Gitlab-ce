@@ -1,6 +1,6 @@
 ---
-stage: None - Facilitated functionality, see https://handbook.gitlab.com/handbook/product/categories/#facilitated-functionality
-group: Unassigned - Facilitated functionality, see https://handbook.gitlab.com/handbook/product/categories/#facilitated-functionality
+stage: none
+group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: yes
 title: Localization
@@ -21,8 +21,8 @@ deployment.
 You can change the [Default first day of the week](../../user/profile/preferences.md)
 for the entire GitLab instance:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
 1. Scroll to the **Localization** section, and select your desired first day of the week.
 
 ## Change the default language
@@ -30,6 +30,6 @@ for the entire GitLab instance:
 You can change the [Default language](../../user/profile/preferences.md)
 for the entire GitLab instance:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
 1. Scroll to the **Localization** section, and select your desired default language.

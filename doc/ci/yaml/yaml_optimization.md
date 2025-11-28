@@ -3,7 +3,6 @@ stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Optimize GitLab CI/CD configuration files
-description: Use YAML anchors, !reference tags, and the `extends` keyword to reduce CI/CD configuration file complexity.
 ---
 
 {{< details >}}
@@ -20,8 +19,6 @@ files by using:
   Read more about the various [YAML features](https://learnxinyminutes.com/docs/yaml/).
 - The [`extends` keyword](#use-extends-to-reuse-configuration-sections),
   which is more flexible and readable. You should use `extends` where possible.
-
-To create multiple similar jobs, but with different variable values, use [`parallel:matrix](../jobs/job_control.md#run-a-matrix-of-parallel-trigger-jobs).
 
 ## Anchors
 
@@ -446,8 +443,6 @@ test-vars-2:
 ```
 
 There's a [known issue](../debugging.md#config-should-be-an-array-of-hashes-error-message) when using `!reference` tags with the [`parallel:matrix` keyword](_index.md#parallelmatrix).
-
-You cannot use [CI/CD inputs](../inputs/_index.md) in `!reference` tags, because `!reference` tags are evaluated before input interpolation.
 
 ### Nest `!reference` tags in `script`, `before_script`, and `after_script`
 

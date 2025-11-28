@@ -13,7 +13,7 @@ title: GitLab Pages SSL/TLS certificates
 {{< /details >}}
 
 Every GitLab Pages project on GitLab.com is available under
-HTTPS for the default Pages domain (`*.gitlab.io`). After you set
+HTTPS for the default Pages domain (`*.gitlab.io`). Once you set
 up your Pages project with your custom (sub)domain, if you want
 it secured by HTTPS, you must issue a certificate for that
 (sub)domain and install it on your project.
@@ -44,11 +44,7 @@ Now we have a different picture. [According to Josh Aas](https://letsencrypt.org
 
 <!-- vale gitlab_base.rulename = YES -->
 
-> We've come to realize that HTTPS is important for almost all websites. It's important for any website that
-> allows people to sign in with a password, any website that [tracks its users](https://www.washingtonpost.com/news/the-switch/wp/2013/12/10/nsa-uses-google-cookies-to-pinpoint-targets-for-hacking/)
-> in any way, any website that [doesn't want its content altered](https://arstechnica.com/tech-policy/2014/09/why-comcasts-javascript-ad-injections-threaten-security-net-neutrality/),
-> and for any site that offers content people might not want others to know they are consuming.
-> We've also learned that any site not secured by HTTPS [can be used to attack other sites](https://krebsonsecurity.com/2015/04/dont-be-fodder-for-chinas-great-cannon/).
+> _We've come to realize that HTTPS is important for almost all websites. It's important for any website that allows people to sign in with a password, any website that [tracks its users](https://www.washingtonpost.com/news/the-switch/wp/2013/12/10/nsa-uses-google-cookies-to-pinpoint-targets-for-hacking/) in any way, any website that [doesn't want its content altered](https://arstechnica.com/tech-policy/2014/09/why-comcasts-javascript-ad-injections-threaten-security-net-neutrality/), and for any site that offers content people might not want others to know they are consuming. We've also learned that any site not secured by HTTPS [can be used to attack other sites](https://krebsonsecurity.com/2015/04/dont-be-fodder-for-chinas-great-cannon/)._
 
 Therefore, the reason why certificates are so important is that they encrypt
 the connection between the **client** (you, your visitors)
@@ -72,11 +68,13 @@ GitLab Pages accepts certificates provided in the [PEM](https://knowledge.digice
 [self-signed certificates](https://en.wikipedia.org/wiki/Self-signed_certificate). [Self-signed certificates are typically not used](https://www.mcafee.com/blogs/other-blogs/mcafee-labs/self-signed-certificates-secure-so-why-ban/)
 for public websites for security reasons and to ensure that browsers trust your site's certificate.
 
-Different certificates have different security levels. A static personal website doesn't
+There are various kinds of certificates, each one
+with a certain security level. A static personal website doesn't
 require the same security level as an online banking web app,
 for instance.
 
-Some certificate authorities offer free certificates, aiming to make the internet more secure
+There are some certificate authorities that
+offer free certificates, aiming to make the internet more secure
 to everyone. The most popular is [Let's Encrypt](https://letsencrypt.org/),
 which issues certificates trusted by most of browsers, it's open
 source, and free to use. See [GitLab Pages integration with Let's Encrypt](lets_encrypt_integration.md) to enable HTTPS on your custom domain.

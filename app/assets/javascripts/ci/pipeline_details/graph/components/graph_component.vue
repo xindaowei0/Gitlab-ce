@@ -1,5 +1,4 @@
 <script>
-import { GlResizeObserverDirective } from '@gitlab/ui';
 import {
   generateColumnsFromLayersListMemoized,
   keepLatestDownstreamPipelines,
@@ -18,9 +17,6 @@ export default {
     LinkedPipelinesColumn: () =>
       import(/* webpackChunkName: 'linked_pipelines_column' */ './linked_pipelines_column.vue'),
     StageColumnComponent,
-  },
-  directives: {
-    GlResizeObserver: GlResizeObserverDirective,
   },
   props: {
     configPaths: {
@@ -60,10 +56,6 @@ export default {
       required: false,
       default: MAIN,
     },
-    userPermissions: {
-      type: Object,
-      required: true,
-    },
   },
   pipelineTypeConstants: {
     DOWNSTREAM,
@@ -84,8 +76,6 @@ export default {
         jobName: '',
         expanded: false,
       },
-      containerWidth: 0,
-      containerScrollWidth: 0,
     };
   },
   computed: {
@@ -141,22 +131,9 @@ export default {
     upstreamPipelines() {
       return this.hasUpstreamPipelines ? this.pipeline.upstream : [];
     },
-    currentPipelinePermissions() {
-      if (!this.pipeline?.id) {
-        return {};
-      }
-      return this.userPermissions[this.pipeline?.id] || {};
-    },
-    hasHorizontalOverflow() {
-      if (!this.containerWidth) return false;
-      return this.containerScrollWidth > this.containerWidth;
-    },
   },
   mounted() {
-    this.$nextTick(() => {
-      this.getMeasurements();
-      this.updateContainerWidth();
-    });
+    this.getMeasurements();
   },
   methods: {
     getMeasurements() {
@@ -164,25 +141,6 @@ export default {
         width: this.$refs[this.containerId].scrollWidth,
         height: this.$refs[this.containerId].scrollHeight,
       };
-    },
-    updateContainerWidth() {
-      const container = this.$refs.mainPipelineContainer;
-      if (container) {
-        this.containerWidth = container.clientWidth;
-        this.containerScrollWidth = container.scrollWidth;
-      }
-    },
-    syncScrollToSticky({ target }) {
-      const { stickyScrollbar } = this.$refs;
-      if (!stickyScrollbar) return;
-
-      stickyScrollbar.scrollLeft = target.scrollLeft;
-    },
-    syncScrollFromSticky({ target }) {
-      const mainContainer = this.$refs.mainPipelineContainer;
-      if (!mainContainer) return;
-
-      mainContainer.scrollLeft = target.scrollLeft;
     },
     onError(payload) {
       this.$emit('error', payload);
@@ -215,17 +173,16 @@ export default {
 <template>
   <div class="js-pipeline-graph">
     <div
-      :ref="isLinkedPipeline ? 'linkedPipelineContainer' : 'mainPipelineContainer'"
+      ref="mainPipelineContainer"
       class="pipeline-graph gl-position-relative gl-flex gl-whitespace-nowrap gl-rounded-lg"
       :class="{
         'pipeline-graph-container gl-pipeline-min-h gl-mt-3 gl-items-start gl-overflow-auto gl-bg-subtle gl-pb-8 gl-pt-3':
           !isLinkedPipeline,
-        'gl-bg-strong @sm/panel:gl-ml-5': isLinkedPipeline,
+        'gl-bg-strong sm:gl-ml-5': isLinkedPipeline,
       }"
       data-testid="pipeline-container"
-      @scroll="syncScrollToSticky"
     >
-      <linked-graph-wrapper v-gl-resize-observer="updateContainerWidth">
+      <linked-graph-wrapper>
         <template #upstream>
           <linked-pipelines-column
             v-if="showUpstreamPipelines"
@@ -236,7 +193,6 @@ export default {
             :skip-retry-modal="skipRetryModal"
             :type="$options.pipelineTypeConstants.UPSTREAM"
             :view-type="viewType"
-            :user-permissions="userPermissions"
             @error="onError"
             @setSkipRetryModal="$emit('setSkipRetryModal')"
           />
@@ -269,7 +225,7 @@ export default {
                 :source-job-hovered="hoveredSourceJobName"
                 :pipeline-expanded="pipelineExpanded"
                 :pipeline-id="pipeline.id"
-                :user-permissions="currentPipelinePermissions"
+                :user-permissions="pipeline.userPermissions"
                 @refreshPipelineGraph="$emit('refreshPipelineGraph')"
                 @setSkipRetryModal="$emit('setSkipRetryModal')"
                 @jobHover="setJob"
@@ -281,7 +237,7 @@ export default {
         <template #downstream>
           <linked-pipelines-column
             v-if="showDownstreamPipelines"
-            class="@sm/panel:gl-ml-3"
+            class="sm:gl-ml-3"
             :config-paths="configPaths"
             :linked-pipelines="downstreamPipelines"
             :column-title="__('Downstream')"
@@ -289,7 +245,6 @@ export default {
             :show-links="showJobLinks"
             :type="$options.pipelineTypeConstants.DOWNSTREAM"
             :view-type="viewType"
-            :user-permissions="userPermissions"
             data-testid="downstream-pipelines"
             @downstreamHovered="setSourceJob"
             @pipelineExpandToggle="togglePipelineExpanded"
@@ -300,20 +255,6 @@ export default {
           />
         </template>
       </linked-graph-wrapper>
-    </div>
-
-    <div
-      v-if="!isLinkedPipeline && hasHorizontalOverflow"
-      ref="stickyScrollbar"
-      data-testid="sticky-scrollbar"
-      class="gl-z-10 gl-border-t gl-sticky gl-bottom-0 gl-h-5 gl-overflow-x-auto gl-overflow-y-hidden gl-bg-subtle"
-      @scroll="syncScrollFromSticky"
-    >
-      <div
-        data-testid="sticky-scrollbar-inner"
-        :style="{ width: `${containerScrollWidth}px` }"
-        class="gl-h-1"
-      ></div>
     </div>
   </div>
 </template>

@@ -65,16 +65,6 @@ RSpec.describe UserPreference, feature_category: :user_profile do
       it { is_expected.not_to allow_value("").for(:pass_user_identities_to_ci_jwt) }
     end
 
-    describe 'new_ui_enabled' do
-      it { is_expected.to validate_inclusion_of(:new_ui_enabled).in_array([true, false]) }
-      it { is_expected.to allow_value(nil).for(:new_ui_enabled) }
-    end
-
-    describe 'early_access_studio_participant' do
-      it { is_expected.to validate_inclusion_of(:early_access_studio_participant).in_array([true, false]) }
-      it { is_expected.not_to allow_value(nil).for(:early_access_studio_participant) }
-    end
-
     describe 'visibility_pipeline_id_type' do
       it 'is set to 0 by default' do
         pref = described_class.new
@@ -112,6 +102,36 @@ RSpec.describe UserPreference, feature_category: :user_profile do
       it { is_expected.to define_enum_for(:organization_groups_projects_display).with_values(projects: 0, groups: 1) }
     end
 
+    describe 'user belongs to the home organization' do
+      let_it_be(:organization) { create(:organization) }
+
+      before do
+        user_preference.home_organization = organization
+      end
+
+      context 'when user is an organization user' do
+        before do
+          create(:organization_user, organization: organization, user: user)
+        end
+
+        it 'does not add any validation errors' do
+          user_preference.home_organization = organization
+
+          expect(user_preference).to be_valid
+          expect(user_preference.errors).to be_empty
+        end
+      end
+
+      context 'when user is not an organization user' do
+        it 'adds a validation error' do
+          user_preference.home_organization = organization
+
+          expect(user_preference).to be_invalid
+          expect(user_preference.errors.messages[:user].first).to eq(_("is not part of the given organization"))
+        end
+      end
+    end
+
     describe 'timezone_valid' do
       context 'when timezone is nil' do
         it { is_expected.to be_valid }
@@ -146,6 +166,10 @@ RSpec.describe UserPreference, feature_category: :user_profile do
         end
       end
     end
+  end
+
+  describe 'associations' do
+    it { is_expected.to belong_to(:home_organization).class_name('Organizations::Organization').optional }
   end
 
   describe 'notes filters global keys' do
@@ -251,6 +275,30 @@ RSpec.describe UserPreference, feature_category: :user_profile do
     end
   end
 
+  describe '#early_access_event_tracking?' do
+    let(:participant) { true }
+    let(:tracking) { true }
+    let(:user_preference) do
+      build(:user_preference, early_access_program_participant: participant, early_access_program_tracking: tracking)
+    end
+
+    context 'when user participate in beta and agreed on tracking' do
+      it { expect(user_preference.early_access_event_tracking?).to be true }
+    end
+
+    context 'when user does not participate' do
+      let(:participant) { false }
+
+      it { expect(user_preference.early_access_event_tracking?).to be false }
+    end
+
+    context 'when user did not agree on tracking' do
+      let(:tracking) { false }
+
+      it { expect(user_preference.early_access_event_tracking?).to be false }
+    end
+  end
+
   describe '#extensions_marketplace_opt_in_url' do
     where(:opt_in_url, :expectation) do
       [
@@ -297,7 +345,7 @@ RSpec.describe UserPreference, feature_category: :user_profile do
     end
   end
 
-  describe '#text_editor', :allow_rich_text_editor_for_new_users do
+  describe '#text_editor' do
     let(:pref) { described_class.new(text_editor_type: text_editor_type) }
     let(:text_editor_type) { :not_set }
 
@@ -322,15 +370,6 @@ RSpec.describe UserPreference, feature_category: :user_profile do
         it 'returns true for default_text_editor_enabled' do
           expect(pref.default_text_editor_enabled).to be true
         end
-      end
-    end
-
-    context 'when creating a new user' do
-      it 'sets rich text editor as default' do
-        pref = described_class.new
-        expect(pref.text_editor_type).to eq('rich_text_editor')
-        expect(pref.text_editor).to eq('rich_text_editor')
-        expect(pref.default_text_editor_enabled).to be true
       end
     end
   end

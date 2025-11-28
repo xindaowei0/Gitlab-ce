@@ -529,33 +529,6 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
       expect(user.reload.user_preference.issues_sort).to eq('priority')
     end
-
-    context 'when work_item_planning_view feature flag is enabled' do
-      it 'redirects to work items path with issue type filter' do
-        get :issues, params: { id: group.to_param }
-
-        expect(response).to redirect_to(group_work_items_path(group, params: { 'not[type][]' => 'epic' }))
-      end
-
-      it 'preserves query parameters except type when redirecting' do
-        get :issues, params: { id: group.to_param, search: 'bug', sort: 'created_desc', type: 'old_type' }
-
-        expect(response).to redirect_to(group_work_items_path(group, params: { search: 'bug', sort: 'created_desc', 'not[type][]' => 'epic' }))
-      end
-    end
-
-    context 'when work_item_planning_view feature flag is disabled' do
-      before do
-        stub_feature_flags(work_item_planning_view: false)
-      end
-
-      it 'renders the issues page' do
-        get :issues, params: { id: group.to_param }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to render_template 'groups/issues'
-      end
-    end
   end
 
   describe 'GET #merge_requests', :sidekiq_might_not_need_inline do
@@ -605,7 +578,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
           it 'redirects to group path' do
             subject
 
-            expect(response).to redirect_to(group_path(group.reload))
+            expect(response).to redirect_to(group_path(group))
           end
         end
 
@@ -617,7 +590,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
             expect(json_response['message'])
             .to eq(
-              "'#{group.reload.name}' has been scheduled for deletion and will be deleted on " \
+              "'#{group.name}' has been scheduled for deletion and will be deleted on " \
                 "#{permanent_deletion_date_formatted(group)}.")
           end
         end
@@ -625,7 +598,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
       context 'failure' do
         before do
-          allow(::Groups::MarkForDeletionService).to receive_message_chain(:new, :execute).and_return(ServiceResponse.error(message: 'error'))
+          allow(::Groups::MarkForDeletionService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: 'error' })
         end
 
         it 'does not mark the group for deletion' do
@@ -660,33 +633,6 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
         context 'when permanently_remove param is set' do
           let(:params) { { permanently_remove: true } }
 
-          describe 'when the :allow_immediate_namespaces_deletion application setting is false' do
-            before do
-              stub_application_setting(allow_immediate_namespaces_deletion: false)
-            end
-
-            it 'returns error' do
-              Sidekiq::Testing.fake! do
-                expect { subject }.not_to change { GroupDestroyWorker.jobs.size }
-              end
-
-              expect(response).to have_gitlab_http_status(:not_found)
-            end
-          end
-
-          context 'when current user is an admin' do
-            let_it_be(:user) { admin_with_admin_mode }
-
-            it 'deletes the group immediately and redirects to root path' do
-              expect(GroupDestroyWorker).to receive(:perform_async)
-
-              subject
-
-              expect(response).to redirect_to(root_path)
-              expect(flash[:toast]).to include "Group '#{group.name}' is being deleted."
-            end
-          end
-
           context 'for a html request' do
             it 'deletes the group immediately and redirects to root path' do
               expect(GroupDestroyWorker).to receive(:perform_async)
@@ -710,22 +656,26 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
             end
           end
         end
-      end
 
-      context 'when group ancestor is marked for deletion' do
-        let(:nested_group) { create(:group, :nested, parent: group) }
+        context 'when permanently_remove param is not set' do
+          context 'for a html request' do
+            it 'redirects to edit path with error' do
+              subject
 
-        before do
-          create(:group_deletion_schedule, group: group, marked_for_deletion_on: Date.current)
-        end
+              expect(response).to redirect_to(edit_group_path(group))
+              expect(flash[:alert]).to include "Group has been already marked for deletion"
+            end
+          end
 
-        subject { delete :destroy, format: format, params: { id: nested_group.to_param, **params } }
+          context 'for a json request' do
+            let(:format) { :json }
 
-        it 'redirect to edit page and shows an alert to the user' do
-          subject
+            it 'returns json with message' do
+              subject
 
-          expect(response).to have_gitlab_http_status(:found)
-          expect(flash[:alert]).to eq("Group ancestor has already been marked for deletion")
+              expect(json_response['message']).to eq("Group has been already marked for deletion")
+            end
+          end
         end
       end
     end
@@ -773,7 +723,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
       context 'when the restore fails' do
         before do
-          allow(::Groups::RestoreService).to receive_message_chain(:new, :execute).and_return(ServiceResponse.error(message: 'error'))
+          allow(::Groups::RestoreService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: 'error' })
         end
 
         it 'does not restore the group' do
@@ -1254,28 +1204,6 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
       end
     end
 
-    context 'when transferring an archived group' do
-      let(:group) { create(:group, :public) }
-      let(:new_parent_group) { create(:group, :public) }
-
-      before do
-        group.update!(archived: true)
-        group.add_owner(user)
-        new_parent_group.add_owner(user)
-
-        put :transfer,
-          params: {
-            id: group.to_param,
-            new_parent_group_id: new_parent_group.id
-          }
-      end
-
-      it 'returns not found' do
-        expect(response).to have_gitlab_http_status(:not_found)
-        expect(group.reload.parent).to be_nil
-      end
-    end
-
     context 'when the user is not allowed to transfer the group' do
       let(:new_parent_group) { create(:group, :public) }
       let(:group) { create(:group, :public) }
@@ -1595,10 +1523,6 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
     end
 
     describe 'GET #issues' do
-      before do
-        stub_feature_flags(work_item_planning_view: false)
-      end
-
       subject { get :issues, params: { id: group.to_param } }
 
       it_behaves_like 'disabled when using an external authorization service'

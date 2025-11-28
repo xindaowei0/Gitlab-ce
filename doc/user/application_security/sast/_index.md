@@ -2,7 +2,7 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Static application security testing (SAST)
+title: Static Application Security Testing (SAST)
 description: Scanning, configuration, analyzers, vulnerabilities, reporting, customization, and integration.
 ---
 
@@ -50,7 +50,7 @@ table.no-vertical-table-lines tr {
 
 {{< /details >}}
 
-Static application security testing (SAST) discovers vulnerabilities in your source code before they
+Static Application Security Testing (SAST) discovers vulnerabilities in your source code before they
 reach production. Integrated directly into your CI/CD pipeline, SAST identifies security issues
 during development when they're easiest and most cost-effective to fix.
 
@@ -62,17 +62,17 @@ your workflow.
 
 The following table lists the GitLab tiers in which each feature is available.
 
-| Feature                                                                                  | In Free & Premium | In Ultimate |
-|:-----------------------------------------------------------------------------------------|:------------------|:------------|
-| Basic scanning with [open-source analyzers](#supported-languages-and-frameworks)         | {{< yes >}}       | {{< yes >}} |
-| Downloadable [SAST JSON report](#download-a-sast-report)                                 | {{< yes >}}       | {{< yes >}} |
-| Cross-file, cross-function scanning with [GitLab Advanced SAST](gitlab_advanced_sast.md) | {{< no >}}        | {{< yes >}} |
-| New findings in [merge request widget](#merge-request-widget)                            | {{< no >}}        | {{< yes >}} |
-| New findings in [merge request changes view](#merge-request-changes-view)                | {{< no >}}        | {{< yes >}} |
-| [Vulnerability Management](../vulnerabilities/_index.md)                                 | {{< no >}}        | {{< yes >}} |
-| [UI-based scanner configuration](#configure-sast-by-using-the-ui)                        | {{< no >}}        | {{< yes >}} |
-| [Ruleset customization](customize_rulesets.md)                                           | {{< no >}}        | {{< yes >}} |
-| [Advanced Vulnerability Tracking](#advanced-vulnerability-tracking)                      | {{< no >}}        | {{< yes >}} |
+| Feature                                                                                  | In Free & Premium                    | In Ultimate |
+|:-----------------------------------------------------------------------------------------|:-------------------------------------|:------------|
+| Basic scanning with [open-source analyzers](#supported-languages-and-frameworks)         | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| Downloadable [SAST JSON report](#download-a-sast-report)                                 | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| Cross-file, cross-function scanning with [GitLab Advanced SAST](gitlab_advanced_sast.md) | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
+| New findings in [merge request widget](#merge-request-widget)                            | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
+| New findings in [merge request changes view](#merge-request-changes-view)                | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
+| [Vulnerability Management](../vulnerabilities/_index.md)                                 | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
+| [UI-based scanner configuration](#configure-sast-by-using-the-ui)                        | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
+| [Ruleset customization](customize_rulesets.md)                                           | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
+| [Advanced Vulnerability Tracking](#advanced-vulnerability-tracking)                      | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
 
 ## Getting started
 
@@ -80,32 +80,32 @@ If you are new to SAST, the following steps show how to enable SAST for your pro
 
 Prerequisites:
 
-- Linux-based GitLab Runner with either the Docker or Kubernetes executor. If you're using hosted
-  runners for GitLab.com, this is enabled by default.
+- Linux-based GitLab Runner with the [`docker`](https://docs.gitlab.com/runner/executors/docker.html) or
+  [`kubernetes`](https://docs.gitlab.com/runner/install/kubernetes.html) executor. If you're using
+  hosted runners for GitLab.com, this is enabled by default.
   - Windows Runners are not supported.
   - CPU architectures other than amd64 are not supported.
-- GitLab CI/CD configuration (`.gitlab-ci.yml`) must include the `test` stage, which is included by
-  default. If you redefine the stages in the `.gitlab-ci.yml` file, the `test` stage is required.
+- GitLab CI/CD configuration (`.gitlab-ci.yml`) must include the `test` stage, which is included by default. If you redefine the stages in the `.gitlab-ci.yml` file, the `test` stage is required.
 
 To enable SAST:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. If your project does not already have one, create a `.gitlab-ci.yml` file in the root directory.
 1. At the top of the `.gitlab-ci.yml` file, add one of the following lines:
 
 Using a template:
 
-```yaml
-include:
-  - template: Jobs/SAST.gitlab-ci.yml
-```
+   ```yaml
+   include:
+     - template: Jobs/SAST.gitlab-ci.yml
+   ```
 
 Or using a CI component:
 
-```yaml
-include:
-  - component: gitlab.com/components/sast/sast@main
-```
+   ```yaml
+   include:
+     - component: gitlab.com/components/sast/sast@main
+   ```
 
 At this point, SAST is enabled in your pipeline.
 If supported source code is present, the appropriate analyzers and default rules automatically scan for vulnerabilities when a pipeline runs.
@@ -124,17 +124,15 @@ After completing these steps, you can:
 - Review [optimization tips](#optimization).
 - Plan a [rollout to more projects](#roll-out).
 
-For details on other configuration methods, see [Configuration](#configuration).
-
 ## Understanding the results
 
 You can review vulnerabilities in a pipeline:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. On the left sidebar, select **Build** > **Pipelines**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Build > Pipelines**.
 1. Select the pipeline.
 1. Select the **Security** tab.
-1. Either download results, or select a vulnerability to view its details (Ultimate only), including:
+1. Select a vulnerability to view its details, including:
    - Description: Explains the cause of the vulnerability, its potential impact, and recommended remediation steps.
    - Status: Indicates whether the vulnerability has been triaged or resolved.
    - Severity: Categorized into six levels based on impact.
@@ -144,11 +142,7 @@ You can review vulnerabilities in a pipeline:
    - Scanner: Identifies which analyzer detected the vulnerability.
    - Identifiers: A list of references used to classify the vulnerability, such as CWE identifiers and the IDs of the rules that detected it.
 
-SAST vulnerabilities are named according to the primary Common Weakness Enumeration (CWE) identifier for the discovered vulnerability.
-Read the description of each vulnerability finding to learn more about the specific issue that the scanner has detected.
-For more information on SAST coverage, see [SAST rules](rules.md).
-
-In Ultimate, you can also download the security scan results:
+You can also download the security scan results:
 
 - In the pipeline's **Security** tab, select **Download results**.
 
@@ -162,53 +156,9 @@ Findings are generated on feature branches. When they are merged into the defaul
 
 Additional ways to see SAST results:
 
-- Merge request widget: Shows newly introduced or resolved findings.
-- Merge request changes view: Shows inline annotations for changed lines.
-- Vulnerability report: Shows confirmed vulnerabilities on the default branch.
-
-A pipeline consists of multiple jobs, including SAST and DAST scanning. If any job fails to finish
-for any reason, the security dashboard does not show SAST scanner output. For example, if the SAST
-job finishes but the DAST job fails, the security dashboard does not show SAST results. On failure,
-the analyzer outputs an exit code.
-
-### Merge request widget
-
-{{< details >}}
-
-- Tier: Ultimate
-
-{{< /details >}}
-
-SAST results display in the merge request widget area if a report from the target branch is available for comparison.
-The merge request widget shows:
-
-- new SAST findings that are introduced by the MR.
-- existing findings that are resolved by the MR.
-
-The results are compared using advanced vulnerability tracking whenever it is available.
-
-![Security Merge request widget](img/sast_mr_widget_v16_7.png)
-
-### Merge request changes view
-
-{{< details >}}
-
-- Tier: Ultimate
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10959) in GitLab 16.6 with a [flag](../../../administration/feature_flags/_index.md) named `sast_reports_in_inline_diff`. Disabled by default.
-- Enabled by default in GitLab 16.8.
-- [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/410191) in GitLab 16.9.
-
-{{< /history >}}
-
-SAST results display in the merge request **Changes** view. Lines containing SAST
-issues are marked by a symbol beside the gutter. Select the symbol to see the list of issues, then select an issue to see its details.
-
-![SAST Inline Indicator](img/sast_inline_indicator_v16_7.png)
+- [Merge request widget](#merge-request-widget): Shows newly introduced or resolved findings.
+- [Merge request changes view](#merge-request-changes-view): Shows inline annotations for changed lines.
+- [Vulnerability report](../vulnerability_report/_index.md): Shows confirmed vulnerabilities on the default branch.
 
 ## Optimization
 
@@ -221,12 +171,12 @@ To optimize SAST according to your requirements you can:
 
 To disable a rule, for example because it generates too many false positives:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Create a `.gitlab/sast-ruleset.toml` file at the root of your project if one does not already exist.
 1. In the vulnerability's details, locate the ID of the rule that triggered the finding.
 1. Use the rule ID to disable the rule. For example, to disable `gosec.G107-1`, add the following in `.gitlab/sast-ruleset.toml`:
 
-   ```toml
+   ```yaml
    [semgrep]
      [[semgrep.ruleset]]
        disable = true
@@ -255,7 +205,7 @@ After you are confident in the SAST results for a single project, you can extend
 
 - Use [enforced scan execution](../detect/security_configuration.md#create-a-shared-configuration) to apply SAST settings across groups.
 - Share and reuse a central ruleset by [specifying a remote configuration file](customize_rulesets.md#specify-a-remote-configuration-file).
-- If you have unique requirements, SAST can be run in an offline environment or under SELinux constraints.
+- If you have unique requirements, SAST can be run in [offline environments](#running-sast-in-an-offline-environment) or under [SELinux](#running-sast-in-selinux) constraints.
 
 ## Supported languages and frameworks
 
@@ -263,82 +213,45 @@ GitLab SAST supports scanning the following languages and frameworks.
 
 The available scanning options depend on the GitLab tier:
 
-- In Ultimate, GitLab Advanced SAST provides more accurate results. You should use it for the languages it supports.
+- In Ultimate, [GitLab Advanced SAST](gitlab_advanced_sast.md) provides more accurate results. You should use it for the languages it supports.
 - In all tiers, you can use GitLab-provided analyzers, based on open-source scanners, to scan your code.
 
-For more information about language support plans in SAST, see the [category direction page](https://about.gitlab.com/direction/application_security_testing/static-analysis/sast/#language-support).
+For more information about our plans for language support in SAST, see the [category direction page](https://about.gitlab.com/direction/application_security_testing/static-analysis/sast/#language-support).
 
-### Languages with full support
-
-{{< history >}}
-
-- Support for C/C++ [introduced](https://gitlab.com/groups/gitlab-org/-/epics/14271) in GitLab 18.6.
-
-{{< /history >}}
-
-These languages are supported by both GitLab Advanced SAST (Ultimate) and standard analyzers (all tiers):
-
-| Language               | GitLab Advanced SAST<sup>1</sup> | Standard analyzer<sup>2</sup> |
-|------------------------|----------------------------------|-------------------------------|
-| C                      | {{< yes >}}                      | {{< yes >}}                   |
-| C++                    | {{< yes >}}                      | {{< yes >}}                   |
-| C#                     | {{< yes >}}                      | {{< yes >}}                   |
-| Go                     | {{< yes >}}                      | {{< yes >}}                   |
-| Java<sup>3</sup>       | {{< yes >}}                      | {{< yes >}}                   |
-| Java Properties        | {{< yes >}}                      | {{< yes >}}                   |
-| JavaScript<sup>4</sup> | {{< yes >}}                      | {{< yes >}}                   |
-| PHP                    | {{< yes >}}                      | {{< yes >}}                   |
-| Python                 | {{< yes >}}                      | {{< yes >}}                   |
-| Ruby<sup>5</sup>       | {{< yes >}}                      | {{< yes >}}                   |
-| TypeScript             | {{< yes >}}                      | {{< yes >}}                   |
-| YAML<sup>6</sup>       | {{< yes >}}                      | {{< yes >}}                   |
+| Language                                             | Supported by [GitLab Advanced SAST](gitlab_advanced_sast.md) (Ultimate only)                                      | Supported by another [analyzer](analyzers.md) (all tiers) |
+|------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------|
+| Apex (Salesforce)                                    | {{< icon name="dotted-circle" >}} No                                                                              | {{< icon name="check-circle" >}} Yes: [PMD-Apex](https://gitlab.com/gitlab-org/security-products/analyzers/pmd-apex) |
+| C                                                    | {{< icon name="dotted-circle" >}} No; tracked in [epic 14271](https://gitlab.com/groups/gitlab-org/-/epics/14271) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| C++                                                  | {{< icon name="dotted-circle" >}} No; tracked in [epic 14271](https://gitlab.com/groups/gitlab-org/-/epics/14271) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| C#                                                   | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| Elixir (Phoenix)                                     | {{< icon name="dotted-circle" >}} No                                                                              | {{< icon name="check-circle" >}} Yes: [Sobelow](https://gitlab.com/gitlab-org/security-products/analyzers/sobelow) |
+| Go                                                   | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| Groovy                                               | {{< icon name="dotted-circle" >}} No                                                                              | {{< icon name="check-circle" >}} Yes: [SpotBugs](https://gitlab.com/gitlab-org/security-products/analyzers/spotbugs) with the find-sec-bugs plugin<sup><b><a href="#spotbugs-footnote">1</a></b></sup> |
+| Java                                                 | {{< icon name="check-circle" >}} Yes, including Java Server Pages (JSP)                                           | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) (including Android) |
+| JavaScript, including Node.js and React              | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| Kotlin                                               | {{< icon name="dotted-circle" >}} No; tracked in [epic 15173](https://gitlab.com/groups/gitlab-org/-/epics/15173) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) (including Android) |
+| Objective-C (iOS)                                    | {{< icon name="dotted-circle" >}} No                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| PHP                                                  | {{< icon name="dotted-circle" >}} No; tracked in [epic 14273](https://gitlab.com/groups/gitlab-org/-/epics/14273) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| Python                                               | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| Ruby, including Ruby on Rails                        | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| Scala                                                | {{< icon name="dotted-circle" >}} No; tracked in [epic 15174](https://gitlab.com/groups/gitlab-org/-/epics/15174) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| Swift (iOS)                                          | {{< icon name="dotted-circle" >}} No                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| TypeScript                                           | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| YAML<sup><b><a href="#yaml-footnote">2</a></b></sup> | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| Java Properties                                      | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
 
 **Footnotes**:
 
-<!-- Disable ordered list rule https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md#md029---ordered-list-item-prefix -->
-<!-- markdownlint-disable MD029 -->
+1. <a id="spotbugs-footnote"></a>The SpotBugs-based analyzer supports [Gradle](https://gradle.org/), [Maven](https://maven.apache.org/), and [SBT](https://www.scala-sbt.org/). It can also be used with variants like the [Gradle wrapper](https://docs.gradle.org/current/userguide/gradle_wrapper.html), [Grails](https://grails.org/), and the [Maven wrapper](https://github.com/takari/maven-wrapper). However, SpotBugs has [limitations](https://gitlab.com/gitlab-org/gitlab/-/issues/350801) when used against [Ant](https://ant.apache.org/)-based projects. You should use the GitLab Advanced SAST or Semgrep-based analyzer for Ant-based Java or Scala projects.
+1. <a id="yaml-footnote"></a>`YAML` support is restricted to the following file patterns:
 
-1. [GitLab Advanced SAST](gitlab_advanced_sast.md) - Ultimate tier only.
-2. All tiers. Uses [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) analyzer with [GitLab-managed rules](rules.md#semgrep-based-analyzer) unless otherwise specified.
-3. Including Java Server Pages (JSP) and Android.
-4. Including Node.js and React.
-5. Including Ruby on Rails.
-6. YAML support is restricted to the following file patterns:
    - `application*.yml`
    - `application*.yaml`
    - `bootstrap*.yml`
    - `bootstrap*.yaml`
 
-<!-- markdownlint-enable MD029 -->
-
-### Languages with standard analyzer support only
-
-These languages are supported by standard analyzers (all tiers) but not by GitLab Advanced SAST:
-
-| Language           | Standard analyzer<sup>1</sup>                                                                           | Proposed support<sup>2</sup> |
-|--------------------|---------------------------------------------------------------------------------------------------------|------------------------------|
-| Apex (Salesforce)  | {{< yes >}} [PMD-Apex](https://gitlab.com/gitlab-org/security-products/analyzers/pmd-apex)              | None                         |
-| Elixir (Phoenix)   | {{< yes >}} [Sobelow](https://gitlab.com/gitlab-org/security-products/analyzers/sobelow)                | None                         |
-| Groovy             | {{< yes >}} [SpotBugs](https://gitlab.com/gitlab-org/security-products/analyzers/spotbugs)<sup>3</sup>  | None                         |
-| Kotlin<sup>4</sup> | {{< yes >}}                                                                                             | [Epic 15173](https://gitlab.com/groups/gitlab-org/-/epics/15173) |
-| Objective-C (iOS)  | {{< yes >}}                                                                                             | [Epic 16318](https://gitlab.com/groups/gitlab-org/-/epics/16318) |
-| Scala              | {{< yes >}}                                                                                             | [Epic 15174](https://gitlab.com/groups/gitlab-org/-/epics/15174) |
-| Swift (iOS)        | {{< yes >}}                                                                                             | [Epic 16318](https://gitlab.com/groups/gitlab-org/-/epics/16318) |
-
-**Footnotes**:
-
-1. All tiers. Uses [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep)
-   analyzer with [GitLab-managed rules](rules.md#semgrep-based-analyzer) unless otherwise specified.
-1. The referenced epic proposes GitLab Advanced SAST support for these languages.
-1. SpotBugs with the find-sec-bugs plugin. Supports Gradle, Maven, and SBT. It can also be used with variants
-   like the Gradle wrapper, Grails, and the Maven wrapper. However, SpotBugs has
-   [limitations](https://gitlab.com/gitlab-org/gitlab/-/issues/350801) when used against Ant-based
-   projects. You should use the GitLab Advanced SAST or Semgrep-based analyzer for Ant-based Java or
-   Scala projects.
-1. Including Android.
-
 The SAST CI/CD template also includes an analyzer job that can scan Kubernetes manifests and Helm charts; this job is off by default.
-See [Enabling Kubesec analyzer](#enabling-kubesec-analyzer) or consider [IaC scanning](../iac_scanning/_index.md), which supports additional platforms, instead.
+See [Enabling Kubesec analyzer](#enabling-kubesec-analyzer) or consider [IaC Scanning](../iac_scanning/_index.md), which supports additional platforms, instead.
 
 To learn more about SAST analyzers that are no longer supported, see [Analyzers that have reached End of Support](analyzers.md#analyzers-that-have-reached-end-of-support).
 
@@ -351,33 +264,26 @@ To learn more about SAST analyzers that are no longer supported, see [Analyzers 
 
 {{< /details >}}
 
-Source code is volatile; as developers make changes, source code may move in the same file or
-between files. Security analyzers may have already reported vulnerabilities that are being tracked
-in the vulnerability report. These vulnerabilities are linked to specific problematic code fragments
-so that they can be found and fixed. If the code fragments are not tracked reliably as they move,
-vulnerability management is harder because the same vulnerability could be reported again.
+Source code is volatile; as developers make changes, source code may move within files or between files.
+Security analyzers may have already reported vulnerabilities that are being tracked in the [vulnerability report](../vulnerability_report/_index.md).
+These vulnerabilities are linked to specific problematic code fragments so that they can be found and fixed.
+If the code fragments are not tracked reliably as they move, vulnerability management is harder because the same vulnerability could be reported again.
 
-GitLab SAST uses an advanced vulnerability tracking algorithm to more accurately identify when the
-same vulnerability has moved in the same file due to refactoring or unrelated changes.
+GitLab SAST uses an advanced vulnerability tracking algorithm to more accurately identify when the same vulnerability has moved within a file due to refactoring or unrelated changes.
 
-Support for advanced vulnerability tracking depends on the language and analyzers used.
+Advanced vulnerability tracking is available in a subset of the [supported languages](#supported-languages-and-frameworks) and [analyzers](analyzers.md):
 
-Languages supported by both GitLab Advanced SAST analyzers and Semgrep-based analyzers:
+- C, in the Semgrep-based only
+- C++, in the Semgrep-based only
+- C#, in the GitLab Advanced SAST and Semgrep-based analyzers
+- Go, in the GitLab Advanced SAST and Semgrep-based analyzers
+- Java, in the GitLab Advanced SAST and Semgrep-based analyzers
+- JavaScript, in the GitLab Advanced SAST and Semgrep-based analyzers
+- PHP, in the Semgrep-based analyzer only
+- Python, in the GitLab Advanced SAST and Semgrep-based analyzers
+- Ruby, in the Semgrep-based analyzer only
 
-- C
-- C++
-- C#
-- Go
-- Java
-- JavaScript
-- Python
-
-Languages supported only by Semgrep-based analyzers:
-
-- PHP
-- Ruby
-
-Support for more languages and analyzers is tracked in [epic 5144](https://gitlab.com/groups/gitlab-org/-/epics/5144).
+Support for more languages and analyzers is tracked in [this epic](https://gitlab.com/groups/gitlab-org/-/epics/5144).
 
 For more information, see the confidential project `https://gitlab.com/gitlab-org/security-products/post-analyzers/tracking-calculator`. The content of this project is available only to GitLab team members.
 
@@ -385,8 +291,8 @@ For more information, see the confidential project `https://gitlab.com/gitlab-or
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/368284) in GitLab 15.9 [with a project flag](../../../administration/feature_flags/_index.md) named `sec_mark_dropped_findings_as_resolved`.
-- Enabled by default in GitLab 15.10.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/368284) in GitLab 15.9 [with a project-level flag](../../../administration/feature_flags/_index.md) named `sec_mark_dropped_findings_as_resolved`.
+- Enabled by default in GitLab 15.10. On GitLab.com, [contact Support](https://about.gitlab.com/support/) if you need to disable the flag for your project.
 - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/375128) in GitLab 16.2.
 
 {{< /history >}}
@@ -394,7 +300,7 @@ For more information, see the confidential project `https://gitlab.com/gitlab-or
 To help you focus on the vulnerabilities that are still relevant, GitLab SAST automatically [resolves](../vulnerabilities/_index.md#vulnerability-status-values) vulnerabilities when:
 
 - You [disable a predefined rule](customize_rulesets.md#disable-predefined-rules).
-- A rule is removed from the default ruleset.
+- We remove a rule from the default ruleset.
 
 Automatic resolution is available only for findings from the [Semgrep-based analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep).
 The Vulnerability Management system leaves a comment on automatically-resolved vulnerabilities so you still have a historical record of the vulnerability.
@@ -431,34 +337,89 @@ To use SAST in a FIPS-compliant manner, you must [exclude other analyzers from r
 
 {{< /alert >}}
 
+## Vulnerability details
+
+SAST vulnerabilities are named according to the primary Common Weakness Enumeration (CWE) identifier for the discovered vulnerability.
+Read the description of each vulnerability finding to learn more about the specific issue that the scanner has detected.
+
+For more information on SAST coverage, see [SAST rules](rules.md).
+
 ## Download a SAST report
 
-Each SAST analyzer outputs a JSON report as a job artifact. The file contains details of all
-detected vulnerabilities. You can download the file for processing outside GitLab.
+Each SAST analyzer outputs a JSON report as a job artifact.
+The file contains details of all detected vulnerabilities.
+You can [download](../../../ci/jobs/job_artifacts.md#download-job-artifacts) the file for processing outside GitLab.
 
 For more information, see:
 
 - [SAST report file schema](https://gitlab.com/gitlab-org/security-products/security-report-schemas/-/blob/master/dist/sast-report-format.json)
 - [Example SAST report file](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep/-/blob/main/qa/expect/js/default/gl-sast-report.json)
 
+## View SAST results
+
+{{< details >}}
+
+- Tier: Ultimate
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
+
+In Ultimate, the [SAST report file](#download-a-sast-report) is processed by GitLab and the details are shown in the UI:
+
+- [Merge request widget](#merge-request-widget)
+- [Merge request changes view](#merge-request-changes-view)
+- [Vulnerability report](../vulnerability_report/_index.md)
+- [Pipeline security report](../detect/security_scanning_results.md)
+
+A pipeline consists of multiple jobs, including SAST and DAST scanning. If any job fails to finish
+for any reason, the security dashboard does not show SAST scanner output. For example, if the SAST
+job finishes but the DAST job fails, the security dashboard does not show SAST results. On failure,
+the analyzer outputs an exit code.
+
+### Merge request widget
+
+SAST results display in the merge request widget area if a report from the target branch is available for comparison.
+The merge request widget shows:
+
+- new SAST findings that are introduced by the MR.
+- existing findings that are resolved by the MR.
+
+The results are compared using [Advanced Vulnerability Tracking](#advanced-vulnerability-tracking) whenever it is available.
+
+![Security Merge request widget](img/sast_mr_widget_v16_7.png)
+
+### Merge request changes view
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10959) in GitLab 16.6 with a [flag](../../../administration/feature_flags/_index.md) named `sast_reports_in_inline_diff`. Disabled by default.
+- Enabled by default in GitLab 16.8.
+- [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/410191) in GitLab 16.9.
+
+{{< /history >}}
+
+SAST results display in the merge request **Changes** view. Lines containing SAST
+issues are marked by a symbol beside the gutter. Select the symbol to see the list of issues, then select an issue to see its details.
+
+![SAST Inline Indicator](img/sast_inline_indicator_v16_7.png)
+
 ## Configuration
 
-SAST scanning runs in your CI/CD pipeline. When you add the GitLab-managed CI/CD template to your
-pipeline, the right SAST analyzers automatically scan your code and save results as SAST report
-artifacts.
+SAST scanning runs in your CI/CD pipeline.
+When you add the GitLab-managed CI/CD template to your pipeline, the right [SAST analyzers](analyzers.md) automatically scan your code and save results as [SAST report artifacts](../../../ci/yaml/artifacts_reports.md#artifactsreportssast).
 
 To configure SAST for a project you can:
 
 - Use [Auto SAST](../../../topics/autodevops/stages.md#auto-sast), provided by
   [Auto DevOps](../../../topics/autodevops/_index.md).
-- Configure SAST in your CI/CD YAML.
-- Configure SAST by using the UI.
+- [Configure SAST in your CI/CD YAML](#configure-sast-in-your-cicd-yaml).
+- [Configure SAST by using the UI](#configure-sast-by-using-the-ui).
 
 You can enable SAST across many projects by [enforcing scan execution](../detect/security_configuration.md#create-a-shared-configuration).
 
-To configure GitLab Advanced SAST (available in GitLab Ultimate only), see [GitLab Advanced SAST](gitlab_advanced_sast.md#configuration).
+To configure Advanced SAST (available in GitLab Ultimate only), follow these [instructions](gitlab_advanced_sast.md#configuration).
 
-You can [change configuration variables](#available-cicd-variables) or [customize detection rules](customize_rulesets.md) if needed, but GitLab SAST is designed to be used in its default configuration.
+You can [change configuration variables](_index.md#available-cicd-variables) or [customize detection rules](customize_rulesets.md) if needed, but GitLab SAST is designed to be used in its default configuration.
 
 ### Configure SAST in your CI/CD YAML
 
@@ -508,24 +469,20 @@ The method you can use depends on your GitLab license tier.
 
 {{< /details >}}
 
-{{< history >}}
-
-- [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/410013) individual SAST analyzers configuration options from the UI in GitLab 16.2.
-
-{{< /history >}}
+> [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/410013) individual SAST analyzers configuration options from the UI in GitLab 16.2.
 
 {{< alert type="note" >}}
 
 The configuration tool works best with no existing `.gitlab-ci.yml` file, or with a minimal
-configuration file. If you have a complex GitLab configuration file it might not be parsed
-successfully, and an error might occur.
+configuration file. If you have a complex GitLab configuration file it may not be parsed
+successfully, and an error may occur.
 
 {{< /alert >}}
 
 To enable and configure SAST with customizations:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Security configuration**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Secure > Security configuration**.
 1. If the latest pipeline for the default branch of the project has completed
    and produced valid `SAST` artifacts, select **Configure SAST**, otherwise
    select **Enable SAST** in the Static Application Security Testing (SAST) row.
@@ -543,15 +500,15 @@ Pipelines now include a SAST job.
 {{< alert type="note" >}}
 
 The configuration tool works best with no existing `.gitlab-ci.yml` file, or with a minimal
-configuration file. If you have a complex GitLab configuration file it might not be parsed
-successfully, and an error might occur.
+configuration file. If you have a complex GitLab configuration file it may not be parsed
+successfully, and an error may occur.
 
 {{< /alert >}}
 
 To enable and configure SAST with default settings:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Secure** > **Security configuration**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Secure > Security configuration**.
 1. In the SAST section, select **Configure with a merge request**.
 1. Review and merge the merge request to enable SAST.
 
@@ -581,7 +538,7 @@ In some cases, you may need to use a specific version.
 For example, you might need to avoid a regression in a later release.
 
 To override the automatic update behavior, set the `SAST_ANALYZER_IMAGE_TAG` CI/CD variable
-in your CI/CD configuration file after you include the `SAST.gitlab-ci.yml` template.
+in your CI/CD configuration file after you include the [`SAST.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/SAST.gitlab-ci.yml).
 
 Only set this variable within a specific job.
 If you set it [at the top level](../../../ci/variables/_index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file), the version you set is used for other SAST analyzers.
@@ -637,12 +594,9 @@ variables:
 
 ### Scan other languages with the Semgrep-based analyzer
 
-You can customize the Semgrep-based SAST analyzer to scan languages that are not supported by a
-GitLab-managed ruleset. However, because GitLab does not provide rulesets for these other languages,
-you must
-[replace or add to the predefined rules](customize_rulesets.md#replace-or-add-to-the-predefined-rules)
-to cover them. You must also modify the `rules` of the `semgrep-sast` CI/CD job so that the job runs
-when the relevant files are modified.
+You can customize the [Semgrep-based analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) to scan languages that aren't [supported](#supported-languages-and-frameworks) with a GitLab-managed ruleset.
+However, because GitLab does not provide rulesets for these other languages, you must provide a [custom ruleset](customize_rulesets.md#build-a-custom-configuration) to cover them.
+You must also modify the `rules` of the `semgrep-sast` CI/CD job so that the job runs when the relevant files are modified.
 
 #### Scan a Rust application
 
@@ -662,7 +616,7 @@ For example, to scan a Rust application, you must:
        target = "rust.yml"
    ```
 
-   For more details, see [Replace or add to the predefined rules](customize_rulesets.md#replace-or-add-to-the-predefined-rules).
+   Read more on [customizing rulesets](customize_rulesets.md#build-a-custom-configuration).
 
 1. Override the `semgrep-sast` job to add a rule that detects Rust (`.rs`) files. Define the following in the `.gitlab-ci.yml` file:
 
@@ -691,25 +645,22 @@ spotbugs-sast:
 
 ### Using pre-compilation with SpotBugs analyzer
 
-The SpotBugs-based analyzer scans compiled bytecode for Groovy projects. By default, it
-automatically attempts to fetch dependencies and compile your code so it can be scanned.
+The SpotBugs-based analyzer scans compiled bytecode for `Groovy` projects. By default, it automatically attempts to fetch dependencies and compile your code so it can be scanned.
+Automatic compilation can fail if:
 
-Automatic compilation can fail if either:
+- your project requires custom build configurations
+- you use language versions that aren't built into the analyzer
 
-- Your project requires custom build configurations.
-- You use language versions that aren't built into the analyzer.
-
-To resolve these issues, skip the analyzer's compilation step and directly provide artifacts from an
-earlier stage in your pipeline instead. This strategy is called pre-compilation.
+To resolve these issues, you should skip the analyzer's compilation step and directly provide artifacts from an earlier stage in your pipeline instead.
+This strategy is called _pre-compilation_.
 
 #### Sharing pre-compiled artifacts
 
-1. Use a compilation job (typically named `build`) to compile your project and store the compiled
-   output as a `job artifact` by using the CI/CD `artifacts: paths` variable.
+1. Use a compilation job (typically named `build`) to compile your project and store the compiled output as a `job artifact` using [`artifacts: paths`](../../../ci/yaml/_index.md#artifactspaths).
 
-   - For Maven projects, the output folder is usually the `target` directory.
-   - For Gradle projects, it's typically the `build` directory.
-   - If your project uses a custom output location, set the artifacts path accordingly.
+   - For `Maven` projects, the output folder is usually the `target` directory
+   - For `Gradle` projects, it's typically the `build` directory
+   - If your project uses a custom output location, set the artifacts path accordingly
 
 1. Disable automatic compilation by setting the `COMPILE: "false"` CI/CD variable in the `spotbugs-sast` job.
 
@@ -783,7 +734,8 @@ See [Use security scanning tools with merge request pipelines](../detect/securit
 
 ### Available CI/CD variables
 
-SAST can be configured using the `variables` parameter in `.gitlab-ci.yml`.
+SAST can be configured using the [`variables`](../../../ci/yaml/_index.md#variables) parameter in
+`.gitlab-ci.yml`.
 
 {{< alert type="warning" >}}
 
@@ -793,9 +745,9 @@ including a large number of false positives.
 
 {{< /alert >}}
 
-The following example includes the SAST template to override the `SEARCH_MAX_DEPTH` variable to `10`
-in all jobs. The template is evaluated before the pipeline configuration, so the last mention of the
-variable takes precedence.
+The following example includes the SAST template to override the `SEARCH_MAX_DEPTH`
+variable to `10` in all jobs. The template is [evaluated before](../../../ci/yaml/_index.md#include) the pipeline
+configuration, so the last mention of the variable takes precedence.
 
 ```yaml
 include:
@@ -863,24 +815,12 @@ The following are Docker image-related CI/CD variables.
     </tr>
     <tr>
       <td>
-        <a href="https://docs.gitlab.com/user/application_security/sast/gitlab_advanced_sast/">GitLab Advanced SAST</a><sup><b><a href="#sast-excluded-paths-semgrep">2</a></b>,</sup><sup><b><a href="#sast-excluded-paths-all-other-sast-analyzers">3</a></b></sup>
+        <a href="gitlab_advanced_sast.md">GitLab Advanced SAST</a><sup><b><a href="#sast-excluded-paths-semgrep">2</a></b>,</sup><sup><b><a href="#sast-excluded-paths-all-other-sast-analyzers">3</a></b></sup>
       </td>
     </tr>
     <tr>
       <td>
         All other SAST analyzers<sup><b><a href="#sast-excluded-paths-all-other-sast-analyzers">3</a></b></sup>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>SAST_SEMGREP_EXCLUDED_PATHS</code>
-      </td>
-      <td>
-        Comma-separated list of paths that are excluded specifically for the Semgrep analyzer when the GitLab Advanced SAST analyzer runs at the same time. This prevents duplicate vulnerabilities by excluding files already scanned by GitLab Advanced SAST. This list is merged with <code>SAST_EXCLUDED_PATHS</code>.
-      </td>
-      <td>None</td>
-      <td>
-        <a href="https://gitlab.com/gitlab-org/security-products/analyzers/semgrep">Semgrep</a>
       </td>
     </tr>
     <tr>
@@ -902,7 +842,7 @@ The following are Docker image-related CI/CD variables.
         <code>SEARCH_MAX_DEPTH</code>
       </td>
       <td rowspan="3">
-        The number of directory levels the analyzer descends into when searching for matching files to scan.<sup><b><a href="#search-max-depth-description">5</a></b></sup>
+        The number of directory levels the analyzer will descend into when searching for matching files to scan.<sup><b><a href="#search-max-depth-description">5</a></b></sup>
       </td>
       <td rowspan="2">
         <code>
@@ -915,7 +855,7 @@ The following are Docker image-related CI/CD variables.
     </tr>
     <tr>
       <td>
-        <a href="https://docs.gitlab.com/user/application_security/sast/gitlab_advanced_sast/">GitLab Advanced SAST</a>
+        <a href="gitlab_advanced_sast.md">GitLab Advanced SAST</a>
       </td>
     </tr>
     <tr>
@@ -994,32 +934,32 @@ The following are Docker image-related CI/CD variables.
 
 Some analyzers can be customized with CI/CD variables.
 
-| CI/CD variable                      | Analyzer             | Default                                  | Description |
-|-------------------------------------|----------------------|------------------------------------------|-------------|
-| `GITLAB_ADVANCED_SAST_ENABLED`      | GitLab Advanced SAST | `false`                                  | Set to `true` to enable GitLab Advanced SAST scanning (available in GitLab Ultimate only). |
-| `SCAN_KUBERNETES_MANIFESTS`         | Kubesec              | `"false"`                                | Set to `"true"` to scan Kubernetes manifests. |
-| `KUBESEC_HELM_CHARTS_PATH`          | Kubesec              |                                          | Optional path to Helm charts that `helm` uses to generate a Kubernetes manifest that `kubesec` scans. If dependencies are defined, `helm dependency build` should be ran in a `before_script` to fetch the necessary dependencies. |
-| `KUBESEC_HELM_OPTIONS`              | Kubesec              |                                          | Additional arguments for the `helm` executable. |
-| `COMPILE`                           | SpotBugs             | `true`                                   | Set to `false` to disable project compilation and dependency fetching. |
-| `ANT_HOME`                          | SpotBugs             |                                          | The `ANT_HOME` variable. |
-| `ANT_PATH`                          | SpotBugs             | `ant`                                    | Path to the `ant` executable. |
-| `GRADLE_PATH`                       | SpotBugs             | `gradle`                                 | Path to the `gradle` executable. |
-| `JAVA_OPTS`                         | SpotBugs             | `-XX:MaxRAMPercentage=80`                | Additional arguments for the `java` executable. |
-| `JAVA_PATH`                         | SpotBugs             | `java`                                   | Path to the `java` executable. |
-| `SAST_JAVA_VERSION`                 | SpotBugs             | `17`                                     | Java version used. Supported versions are `17` and `11`. |
-| `MAVEN_CLI_OPTS`                    | SpotBugs             | `--batch-mode -DskipTests=true`          | Additional arguments for the `mvn` or `mvnw` executable. |
-| `MAVEN_PATH`                        | SpotBugs             | `mvn`                                    | Path to the `mvn` executable. |
-| `MAVEN_REPO_PATH`                   | SpotBugs             | `$HOME/.m2/repository`                   | Path to the Maven local repository (shortcut for the `maven.repo.local` property). |
-| `SBT_PATH`                          | SpotBugs             | `sbt`                                    | Path to the `sbt` executable. |
-| `FAIL_NEVER`                        | SpotBugs             | `false`                                  | Set to `true` or `1` to ignore compilation failure. |
-| `SAST_SEMGREP_METRICS`              | Semgrep              | `true`                                   | Set to `false` to disable sending anonymized scan metrics to `r2c`. |
-| `SAST_SCANNER_ALLOWED_CLI_OPTS`     | Semgrep              | `--max-target-bytes=1000000 --timeout=5` | CLI options (arguments with value, or flags) that are passed to the underlying security scanner when running scan operation. Only a limited set of [options](#security-scanner-configuration) are accepted. Separate a CLI option and its value using either a blank space or equals (`=`) character. For example: `name1 value1` or `name1=value1`. Multiple options must be separated by blank spaces. For example: `name1 value1 name2 value2`. |
-| `SAST_RULESET_GIT_REFERENCE`        | All                  |                                          | Defines a path to a custom ruleset configuration. If a project has a `.gitlab/sast-ruleset.toml` file committed, that local configuration takes precedence and the file from `SAST_RULESET_GIT_REFERENCE` isn't used. This variable is available for the Ultimate tier only. |
-| `SECURE_ENABLE_LOCAL_CONFIGURATION` | All                  | `false`                                  | Enables the option to use custom ruleset configuration. If `SECURE_ENABLE_LOCAL_CONFIGURATION` is set to `false`, the project's custom ruleset configuration file at `.gitlab/sast-ruleset.toml` is ignored and the file from `SAST_RULESET_GIT_REFERENCE` or the default configuration takes precedence. |
+| CI/CD variable                      | Analyzer             | Default                                         | Description |
+|-------------------------------------|----------------------|-------------------------------------------------|-------------|
+| `GITLAB_ADVANCED_SAST_ENABLED`      | GitLab Advanced SAST | `false`                                         | Set to `true` to enable [GitLab Advanced SAST](gitlab_advanced_sast.md) scanning (available in GitLab Ultimate only). |
+| `SCAN_KUBERNETES_MANIFESTS`         | Kubesec              | `"false"`                                       | Set to `"true"` to scan Kubernetes manifests. |
+| `KUBESEC_HELM_CHARTS_PATH`          | Kubesec              |                                                 | Optional path to Helm charts that `helm` uses to generate a Kubernetes manifest that `kubesec` scans. If dependencies are defined, `helm dependency build` should be ran in a `before_script` to fetch the necessary dependencies. |
+| `KUBESEC_HELM_OPTIONS`              | Kubesec              |                                                 | Additional arguments for the `helm` executable. |
+| `COMPILE`                           | SpotBugs             | `true`                                          | Set to `false` to disable project compilation and dependency fetching. |
+| `ANT_HOME`                          | SpotBugs             |                                                 | The `ANT_HOME` variable. |
+| `ANT_PATH`                          | SpotBugs             | `ant`                                           | Path to the `ant` executable. |
+| `GRADLE_PATH`                       | SpotBugs             | `gradle`                                        | Path to the `gradle` executable. |
+| `JAVA_OPTS`                         | SpotBugs             | `-XX:MaxRAMPercentage=80`                       | Additional arguments for the `java` executable. |
+| `JAVA_PATH`                         | SpotBugs             | `java`                                          | Path to the `java` executable. |
+| `SAST_JAVA_VERSION`                 | SpotBugs             | `8` for GitLab < 15 </br> `17` for GitLab >= 15 | Which Java version to use. [Starting in GitLab 15.0](https://gitlab.com/gitlab-org/gitlab/-/issues/352549), supported versions are `11` and `17`. Before GitLab 15.0, supported versions are `8` and `11`. |
+| `MAVEN_CLI_OPTS`                    | SpotBugs             | `--batch-mode -DskipTests=true`                 | Additional arguments for the `mvn` or `mvnw` executable. |
+| `MAVEN_PATH`                        | SpotBugs             | `mvn`                                           | Path to the `mvn` executable. |
+| `MAVEN_REPO_PATH`                   | SpotBugs             | `$HOME/.m2/repository`                          | Path to the Maven local repository (shortcut for the `maven.repo.local` property). |
+| `SBT_PATH`                          | SpotBugs             | `sbt`                                           | Path to the `sbt` executable. |
+| `FAIL_NEVER`                        | SpotBugs             | `false`                                         | Set to `true` or `1` to ignore compilation failure. |
+| `SAST_SEMGREP_METRICS`              | Semgrep              | `true`                                          | Set to `false` to disable sending anonymized scan metrics to [r2c](https://semgrep.dev). |
+| `SAST_SCANNER_ALLOWED_CLI_OPTS`     | Semgrep              | `--max-target-bytes=1000000 --timeout=5`        | CLI options (arguments with value, or flags) that are passed to the underlying security scanner when running scan operation. Only a limited set of [options](#security-scanner-configuration) are accepted. Separate a CLI option and its value using either a blank space or equals (`=`) character. For example: `name1 value1` or `name1=value1`. Multiple options must be separated by blank spaces. For example: `name1 value1 name2 value2`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/368565) in GitLab 15.3. |
+| `SAST_RULESET_GIT_REFERENCE`        | All                  |                                                 | Defines a path to a custom ruleset configuration. If a project has a `.gitlab/sast-ruleset.toml` file committed, that local configuration takes precedence and the file from `SAST_RULESET_GIT_REFERENCE` isn't used. This variable is available for the Ultimate tier only. |
+| `SECURE_ENABLE_LOCAL_CONFIGURATION` | All                  | `false`                                         | Enables the option to use custom ruleset configuration. If `SECURE_ENABLE_LOCAL_CONFIGURATION` is set to `false`, the project's custom ruleset configuration file at `.gitlab/sast-ruleset.toml` is ignored and the file from `SAST_RULESET_GIT_REFERENCE` or the default configuration takes precedence. |
 
 #### Security scanner configuration
 
-SAST analyzers internally use OSS security scanners to perform the analysis. GitLab sets the recommended
+SAST analyzers internally use OSS security scanners to perform the analysis. We set the recommended
 configuration for the security scanner so that you need not to worry about tuning them. However,
 there can be some rare cases where our default scanner configuration does not suit your
 requirements.
@@ -1114,9 +1054,10 @@ flags are added to the scanner's CLI options.
 
 #### Custom CI/CD variables
 
-When the GitLab SAST template is used, all standard SAST configuration CI/CD variables
-and [custom variables](../../../ci/variables/_index.md#define-a-cicd-variable-in-the-ui) are
-propagated to the underlying SAST analyzer images.
+In addition to the aforementioned SAST configuration CI/CD variables,
+all [custom variables](../../../ci/variables/_index.md#define-a-cicd-variable-in-the-ui) are propagated
+to the underlying SAST analyzer images if
+[the SAST vendored template](#configuration) is used.
 
 ### Exclude code from analysis
 
@@ -1176,22 +1117,22 @@ To use SAST in an offline environment, you need:
 GitLab Runner has a [default `pull_policy` of `always`](https://docs.gitlab.com/runner/executors/docker.html#using-the-always-pull-policy),
 meaning the runner tries to pull Docker images from the GitLab container registry even if a local
 copy is available. The GitLab Runner [`pull_policy` can be set to `if-not-present`](https://docs.gitlab.com/runner/executors/docker.html#using-the-if-not-present-pull-policy)
-in an offline environment if you prefer using only locally available Docker images. However,
-keep the pull policy setting to `always` if not in an offline environment. This setting
+in an offline environment if you prefer using only locally available Docker images. However, we
+recommend keeping the pull policy setting to `always` if not in an offline environment, as this
 enables the use of updated scanners in your CI/CD pipelines.
 
 ### Make GitLab SAST analyzer images available inside your Docker registry
 
-For SAST with all supported languages and frameworks, import the following default SAST analyzer
-images from `registry.gitlab.com` into your
+For SAST with all [supported languages and frameworks](#supported-languages-and-frameworks),
+import the following default SAST analyzer images from `registry.gitlab.com` into your
 [local Docker container registry](../../packages/container_registry/_index.md):
 
 ```plaintext
-registry.gitlab.com/security-products/gitlab-advanced-sast:2
-registry.gitlab.com/security-products/kubesec:6
-registry.gitlab.com/security-products/pmd-apex:6
-registry.gitlab.com/security-products/semgrep:6
-registry.gitlab.com/security-products/sobelow:6
+registry.gitlab.com/security-products/gitlab-advanced-sast:1
+registry.gitlab.com/security-products/kubesec:5
+registry.gitlab.com/security-products/pmd-apex:5
+registry.gitlab.com/security-products/semgrep:5
+registry.gitlab.com/security-products/sobelow:5
 registry.gitlab.com/security-products/spotbugs:5
 ```
 
@@ -1200,12 +1141,9 @@ The process for importing Docker images into a local offline Docker registry dep
 process by which external resources can be imported or temporarily accessed. These scanners are [periodically updated](../detect/vulnerability_scanner_maintenance.md)
 with new definitions, and you may be able to make occasional updates on your own.
 
-For details on saving and transporting Docker images as a file, see the Docker documentation on:
-
-- `docker save`
-- `docker load`
-- `docker export`
-- `docker import`
+For details on saving and transporting Docker images as a file, see the Docker documentation on
+[`docker save`](https://docs.docker.com/reference/cli/docker/image/save/), [`docker load`](https://docs.docker.com/reference/cli/docker/image/load/),
+[`docker export`](https://docs.docker.com/reference/cli/docker/container/export/), and [`docker import`](https://docs.docker.com/reference/cli/docker/image/import/).
 
 #### If support for Custom Certificate Authorities are needed
 

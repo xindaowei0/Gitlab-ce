@@ -18,6 +18,8 @@
 - @force_desktop_expanded_sidebar = true
 
 = gitlab_ui_form_for @user, url: profile_preferences_path, remote: true, method: :put, html: { id: "profile-preferences-form" } do |f|
+  = render_if_exists 'profiles/preferences/code_suggestions_settings_self_assignment'
+
   = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Mode'),
     id: 'appearance',
     options: { class: 'js-preferences-form' }) do |c|
@@ -29,35 +31,6 @@
           mode.name,
           radio_options: { checked: user_color_mode_id == mode.id }
 
-  - if project_studio_enabled?
-    = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Theme'),
-      id: 'application-theme',
-      options: { class: 'js-preferences-form application-theme' }) do |c|
-      - c.with_description do
-        = s_('Preferences|Select the accent color for the application interface.')
-      - c.with_body do
-        .application-theme.gl-grid.gl-grid-cols-2.gl-gap-5{ class: '@sm/panel:gl-grid-cols-3 @lg/panel:gl-grid-cols-6' }
-          - Gitlab::Themes.each do |theme|
-            %label
-              .preview{ class: theme.css_class }
-              = f.gitlab_ui_radio_component :theme_id, theme.id,
-                theme.name,
-                radio_options: { checked: user_theme_id == theme.id }
-  - else
-    = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Navigation'),
-      id: 'navigation-theme',
-      options: { class: 'js-preferences-form application-theme' }) do |c|
-      - c.with_description do
-        = s_('Preferences|Choose the navigation theme.')
-      - c.with_body do
-        .application-theme.gl-grid.gl-grid-cols-2.gl-gap-5{ class: '@sm/panel:gl-grid-cols-3 @lg/panel:gl-grid-cols-6' }
-          - Gitlab::Themes.each do |theme|
-            %label
-              .preview{ class: theme.css_class }
-              = f.gitlab_ui_radio_component :theme_id, theme.id,
-                theme.name,
-                radio_options: { checked: user_theme_id == theme.id }
-
   = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Syntax highlighting'),
     id: 'syntax-highlighting-theme',
     options: { class: 'js-preferences-form' }) do |c|
@@ -67,7 +40,7 @@
       - if user_application_light_mode? || user_application_system_mode?
         = f.label class: 'label-bold' do
           = s_('Preferences|Light color scheme')
-        .gl-grid.gl-gap-5.gl-grid-cols-2.gl-mb-5{ class: '@sm/panel:gl-grid-cols-3 @md/panel:gl-grid-cols-4 @lg/panel:gl-grid-cols-6', data: { testid: 'syntax-highlighting-light-color-scheme' } }
+        .gl-grid.gl-gap-5.gl-grid-cols-2.sm:gl-grid-cols-3.md:gl-grid-cols-4.lg:gl-grid-cols-6.gl-mb-5{ data: { testid: 'syntax-highlighting-light-color-scheme' } }
           - Gitlab::ColorSchemes.each do |scheme|
             %label
               .gl-mb-3= image_tag "#{scheme.css_class}-scheme-preview.png", alt: "#{scheme.css_class} scheme preview", class: 'gl-rounded-base gl-max-w-full'
@@ -77,7 +50,7 @@
       - if user_application_dark_mode? || user_application_system_mode?
         = f.label class: 'label-bold' do
           = s_('Preferences|Dark color scheme')
-        .gl-grid.gl-gap-5.gl-grid-cols-2.gl-mb-5{ class: '@sm/panel:gl-grid-cols-3 @md/panel:gl-grid-cols-4 @lg/panel:gl-grid-cols-6', data: { testid: 'syntax-highlighting-dark-color-scheme' } }
+        .gl-grid.gl-gap-5.gl-grid-cols-2.sm:gl-grid-cols-3.md:gl-grid-cols-4.lg:gl-grid-cols-6.gl-mb-5{ data: { testid: 'syntax-highlighting-dark-color-scheme' } }
           - Gitlab::ColorSchemes.each do |scheme|
             %label
               .gl-mb-3= image_tag "#{scheme.css_class}-scheme-preview.png", alt: "#{scheme.css_class} scheme preview", class: 'gl-rounded-base gl-max-w-full'
@@ -93,7 +66,19 @@
     - c.with_body do
       #js-profile-preferences-diffs-colors-app{ data: user_diffs_colors }
 
-  = render_if_exists 'profiles/preferences/code_suggestions_settings_self_assignment'
+  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Navigation'),
+    id: 'navigation-theme',
+    options: { class: 'js-preferences-form application-theme' }) do |c|
+    - c.with_description do
+      = s_('Preferences|Choose the navigation theme.')
+    - c.with_body do
+      .application-theme.row
+        - Gitlab::Themes.each do |theme|
+          %label.col-6.col-sm-4.col-md-3.col-xl-2.gl-mb-5
+            .preview{ class: theme.css_class }
+            = f.gitlab_ui_radio_component :theme_id, theme.id,
+              theme.name,
+              radio_options: { checked: user_theme_id == theme.id }
 
   = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Behavior'),
     id: 'behavior',
@@ -127,6 +112,9 @@
           = f.gitlab_ui_radio_component :text_editor, :rich_text_editor, s_('TextEditor|Rich text editor'), help_text: rich_text_editor_help_text
           = f.gitlab_ui_radio_component :text_editor, :plain_text_editor, s_('TextEditor|Plain text editor'), help_text: plain_text_editor_help_text
 
+      - if Feature.enabled?(:ui_for_organizations, current_user)
+        #js-home-organization-setting{ data: { app_data: home_organization_setting_app_data } }
+
       .js-listbox-input{ data: { label: s_('Preferences|Homepage'), description: s_('Preferences|Choose what content you want to see by default on your homepage.'), name: 'user[dashboard]', items: dashboard_choices.to_json, value: dashboard_value, block: true.to_s, toggle_class: 'gl-form-input-xl' } }
 
       = render_if_exists 'profiles/preferences/group_overview_selector', f: f # EE-specific
@@ -137,10 +125,6 @@
         = f.select :project_view, project_view_choices, {}, class: 'gl-form-select custom-select gl-form-input-xl gl-block'
         .form-text.gl-text-subtle
           = s_('Preferences|Choose what content you want to see on a project’s overview page.')
-
-
-      = render_if_exists 'profiles/preferences/default_duo_group', f: f # EE-specific
-
       .form-group
         = f.gitlab_ui_checkbox_component :project_shortcut_buttons, s_('Preferences|Show shortcut buttons above files on project overview')
       .form-group
@@ -223,5 +207,7 @@
       .form-group
         = f.gitlab_ui_checkbox_component :enabled_following,
         s_('Preferences|Enable follow users')
+
+  = render_if_exists 'profiles/preferences/zoekt_settings', form: f
 
   #js-profile-preferences-app{ data: data_attributes }

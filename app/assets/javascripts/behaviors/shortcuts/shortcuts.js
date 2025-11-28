@@ -19,7 +19,6 @@ import {
   TOGGLE_CANARY,
   TOGGLE_MARKDOWN_PREVIEW,
   FIND_AND_REPLACE,
-  GO_TO_HOMEPAGE,
   GO_TO_YOUR_TODO_LIST,
   GO_TO_ACTIVITY_FEED,
   GO_TO_YOUR_ISSUES,
@@ -29,7 +28,6 @@ import {
   GO_TO_MILESTONE_LIST,
   GO_TO_YOUR_SNIPPETS,
   GO_TO_YOUR_REVIEW_REQUESTS,
-  DUO_CHAT,
 } from './keybindings';
 import { disableShortcuts, shouldDisableShortcuts } from './shortcuts_toggle';
 
@@ -87,7 +85,6 @@ export default class Shortcuts {
       [HIDE_APPEARING_CONTENT, Shortcuts.hideAppearingContent],
       [TOGGLE_CANARY, Shortcuts.onToggleCanary],
 
-      [GO_TO_HOMEPAGE, () => findAndFollowLink('.brand-logo')],
       [GO_TO_YOUR_TODO_LIST, () => findAndFollowLink('.shortcuts-todos')],
       [GO_TO_ACTIVITY_FEED, () => findAndFollowLink('.dashboard-shortcuts-activity')],
       [GO_TO_YOUR_ISSUES, () => findAndFollowLink('.dashboard-shortcuts-issues')],
@@ -111,7 +108,6 @@ export default class Shortcuts {
       [GO_TO_YOUR_SNIPPETS, () => findAndFollowLink('.dashboard-shortcuts-snippets')],
 
       [TOGGLE_MARKDOWN_PREVIEW, Shortcuts.toggleMarkdownPreview],
-      [DUO_CHAT, Shortcuts.focusDuoChat],
     ]);
 
     addStopCallback((e, element, combo) =>
@@ -296,8 +292,6 @@ export default class Shortcuts {
   }
 
   static async focusSearchFile(e) {
-    if (!/^projects:/.test(document.body.dataset.page)) return;
-
     if (e?.key) {
       InternalEvents.trackEvent(FIND_FILE_SHORTCUT_CLICK);
     }
@@ -319,14 +313,6 @@ export default class Shortcuts {
     elements.forEach((element) => {
       element.style.display = 'none';
     });
-
-    if (e.preventDefault) {
-      e.preventDefault();
-    }
-  }
-
-  static focusDuoChat(e) {
-    document.querySelector('.js-tanuki-bot-chat-toggle')?.click();
 
     if (e.preventDefault) {
       e.preventDefault();

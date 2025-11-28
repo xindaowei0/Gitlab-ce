@@ -34,14 +34,8 @@ module API
         end
       end
 
-      def web_ide_request?
-        return false unless access_token.respond_to?(:application)
-
-        access_token.application&.id == WebIde::DefaultOauthApplication.oauth_application_id
-      end
-
-      def track_web_ide_commit_events
-        return unless web_ide_request?
+      def track_commit_events
+        return unless find_user_from_warden
 
         Gitlab::InternalEvents.track_event('create_commit_from_web_ide', user: current_user, project: user_project)
         Gitlab::InternalEvents.track_event('g_edit_by_web_ide', user: current_user, project: user_project)
@@ -257,7 +251,7 @@ module API
         if result[:status] == :success
           commit_detail = user_project.repository.commit(result[:result])
 
-          track_web_ide_commit_events
+          track_commit_events
 
           present commit_detail, with: Entities::CommitDetail, include_stats: params[:stats], current_user: current_user
         else
@@ -276,9 +270,6 @@ module API
         requires :sha, type: String, desc: 'A commit sha, or the name of a branch or tag'
         optional :stats, type: Boolean, default: true, desc: 'Include commit stats'
       end
-      route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_repositories,
-        allow_public_access_for_enabled_project_features: :repository
       get ':id/repository/commits/:sha', requirements: API::COMMIT_ENDPOINT_REQUIREMENTS do
         commit = user_project.commit(params[:sha])
 
@@ -326,7 +317,7 @@ module API
         commit = user_project.commit(params[:sha])
 
         not_found! 'Commit' unless commit
-        notes = commit.notes.with_api_entity_associations.order_created_at_id_asc
+        notes = commit.notes.with_api_entity_associations.fresh
 
         present paginate(notes), with: Entities::CommitNote
       end
@@ -583,9 +574,6 @@ module API
         optional :state, type: String, desc: 'Filter merge-requests by state', documentation: { example: 'merged' }
         use :pagination
       end
-      route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_repositories,
-        allow_public_access_for_enabled_project_features: [:repository, :merge_requests]
       get ':id/repository/commits/:sha/merge_requests', requirements: API::COMMIT_ENDPOINT_REQUIREMENTS, urgency: :low do
         authorize! :read_merge_request, user_project
 

@@ -90,14 +90,9 @@ module Resolvers
       description: <<~DESC
                Path of the blob changed in merge request.
                Requires state, targetBranches, and createdAfter arguments.
+               Available only when the feature flag `filter_blob_path` is enabled.
       DESC
 
-    argument :closed_after, Types::TimeType,
-      required: false,
-      description: 'Merge requests closed after the date.'
-    argument :closed_before, Types::TimeType,
-      required: false,
-      description: 'Merge requests closed before the date.'
     argument :created_after, Types::TimeType,
       required: false,
       description: 'Merge requests created after the timestamp.'

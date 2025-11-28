@@ -38,8 +38,7 @@ import {
 import { mergeUrlParams } from '~/lib/utils/url_utility';
 import eventHub from '~/notes/event_hub';
 import diffsEventHub from '~/diffs/event_hub';
-import { handleLocationHash, historyPushState } from '~/lib/utils/common_utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { handleLocationHash, historyPushState, scrollToElement } from '~/lib/utils/common_utils';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { useNotes } from '~/notes/store/legacy_notes';
@@ -47,7 +46,7 @@ import { globalAccessorPlugin } from '~/pinia/plugins';
 import { diffMetadata } from '../../mock_data/diff_metadata';
 
 jest.mock('~/alert');
-jest.mock('~/lib/utils/scroll_utils');
+
 jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal');
 confirmAction.mockResolvedValueOnce(false);
 
@@ -87,6 +86,7 @@ describe('legacyDiffs actions', () => {
     jest.spyOn(window.history, 'pushState');
     jest.spyOn(commonUtils, 'historyPushState');
     jest.spyOn(commonUtils, 'handleLocationHash').mockImplementation(() => null);
+    jest.spyOn(commonUtils, 'scrollToElement').mockImplementation(() => null);
     jest.spyOn(utils, 'convertExpandLines').mockImplementation(() => null);
     jest.spyOn(utils, 'idleCallback').mockImplementation(() => null);
     ['requestAnimationFrame', 'requestIdleCallback'].forEach((method) => {
@@ -1527,7 +1527,7 @@ describe('legacyDiffs actions', () => {
           expect(historyPushState).toHaveBeenCalledWith(new URL(`${TEST_HOST}#test`), {
             skipScrolling: true,
           });
-          expect(scrollToElement).toHaveBeenCalledWith('.diff-files-holder', { behavior: 'auto' });
+          expect(scrollToElement).toHaveBeenCalledWith('.diff-files-holder', { duration: 0 });
         });
 
         it('loads the file and then scrolls to it', async () => {
@@ -1540,8 +1540,8 @@ describe('legacyDiffs actions', () => {
           expect(commonUtils.historyPushState).toHaveBeenCalledWith(new URL(`${TEST_HOST}/#test`), {
             skipScrolling: true,
           });
-          expect(scrollToElement).toHaveBeenCalledWith('.diff-files-holder', {
-            behavior: 'auto',
+          expect(commonUtils.scrollToElement).toHaveBeenCalledWith('.diff-files-holder', {
+            duration: 0,
           });
           expect(store.fetchFileByFile).toHaveBeenCalledWith();
         });
@@ -1632,7 +1632,7 @@ describe('legacyDiffs actions', () => {
       store.renderFileForDiscussionId('123');
 
       expect($emit).toHaveBeenCalledTimes(1);
-      expect(scrollToElement).toHaveBeenCalledTimes(1);
+      expect(commonUtils.scrollToElement).toHaveBeenCalledTimes(1);
     });
 
     it('jumps to discussion on already rendered and expanded file', () => {
@@ -1643,7 +1643,7 @@ describe('legacyDiffs actions', () => {
 
       expect(store[types.SET_FILE_COLLAPSED]).not.toHaveBeenCalled();
       expect($emit).toHaveBeenCalledTimes(1);
-      expect(scrollToElement).not.toHaveBeenCalled();
+      expect(commonUtils.scrollToElement).not.toHaveBeenCalled();
     });
   });
 
@@ -2469,36 +2469,6 @@ describe('legacyDiffs actions', () => {
       );
     });
 
-    it('does nothing for lines in removed files', () => {
-      return testAction(
-        store.fetchLinkedExpandedLine,
-        { fileHash: 'foo', oldLine: 10, newLine: 0 },
-        {
-          linkedFileHash: 'foo',
-          diffFiles: [
-            { file_hash: 'foo', highlighted_diff_lines: [{ old_line: 10, new_line: 10 }] },
-          ],
-        },
-        [],
-        [],
-      );
-    });
-
-    it('does nothing for lines in added files', () => {
-      return testAction(
-        store.fetchLinkedExpandedLine,
-        { fileHash: 'foo', oldLine: 0, newLine: 10 },
-        {
-          linkedFileHash: 'foo',
-          diffFiles: [
-            { file_hash: 'foo', highlighted_diff_lines: [{ old_line: 10, new_line: 10 }] },
-          ],
-        },
-        [],
-        [],
-      );
-    });
-
     it('propagates the error when fetching expanded line data', () => {
       const fakeError = new Error();
       store.loadMoreLines.mockRejectedValueOnce(fakeError);
@@ -2763,35 +2733,6 @@ describe('legacyDiffs actions', () => {
           },
         });
       });
-    });
-  });
-
-  describe('setCurrentFileHash', () => {
-    it('commits SET_CURRENT_DIFF_FILE if hash does not start with note_', () => {
-      return testAction(
-        store.setCurrentFileHash,
-        'filehash',
-        {},
-        [
-          {
-            type: store[types.SET_CURRENT_DIFF_FILE],
-            payload: 'filehash',
-          },
-        ],
-        [],
-      );
-    });
-
-    it('does not commit SET_CURRENT_DIFF_FILE if hash starts with note_', () => {
-      return testAction(store.setCurrentFileHash, 'note_filehash', {}, [], []);
-    });
-  });
-
-  describe('setFileViewEffectsProcessed', () => {
-    it('set viewEffectsProcessed field on the file', () => {
-      store.diffFiles = [{ file_hash: 'foo' }];
-      store.setFileViewEffectsProcessed(store.diffFiles[0], true);
-      expect(store.diffFiles[0].viewEffectsProcessed).toBe(true);
     });
   });
 });

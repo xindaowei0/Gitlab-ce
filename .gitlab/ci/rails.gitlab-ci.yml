@@ -16,14 +16,23 @@ setup-test-env:
     - .rails:rules:setup-test-env
   stage: prepare
   needs:
-    - job: cache:workhorse-hash
     - job: cache:ruby-gems
       optional: true
   variables:
     SETUP_DB: "false"
   script:
-    - source scripts/gitlab_component_helpers.sh
-    - setup_test_env
+    - |
+      function setup_test_env() {
+        echo $CI_MERGE_REQUEST_APPROVED
+        source scripts/gitlab_component_helpers.sh
+        download_and_extract_gitlab_workhorse_package || true
+        section_start "setup-test-env" "Setting up testing environment"; scripts/setup-test-env; section_end "setup-test-env";
+        select_gitlab_workhorse_essentials
+        section_start "gitaly-test-build" "Compiling Gitaly binaries"; scripts/gitaly-test-build; section_end "gitaly-test-build";  # Do not use 'bundle exec' here
+        strip_executable_binaries "${TMP_TEST_FOLDER}"
+      }
+
+      run_with_custom_exit_code setup_test_env
   artifacts:
     expire_in: 7d
     paths:
@@ -45,7 +54,7 @@ setup-test-env:
       - ${TMP_TEST_FOLDER}/gitlab-test.bundle
       - ${TMP_TEST_FOLDER}/repositories/
       - ${TMP_TEST_FOLDER}/second_storage/
-      - ${TMP_TEST_FOLDER}/gitlab-workhorse
+      - ${TMP_TEST_GITLAB_WORKHORSE_PATH}/
       - ${TMP_TEST_FOLDER}/openbao/bin/
       - log/*.log
     when: always
@@ -59,6 +68,34 @@ setup-test-env-fips:
     BUILD_OS: "ubi"
     OS_VERSION: ${UBI_VERSION}
 
+update-setup-test-env-cache:
+  extends:
+    - setup-test-env
+    - .setup-test-env-cache-push
+    - .shared:rules:update-cache
+  artifacts:
+    paths: []  # This job's purpose is only to update the cache.
+
+update-setup-test-env-cache-fips:
+  extends:
+    - setup-test-env-fips
+    - .setup-test-env-cache-push
+    - .shared:rules:update-cache
+
+update-gitaly-binaries-cache:
+  extends:
+    - setup-test-env
+    - .gitaly-binaries-cache-push
+    - .shared:rules:update-gitaly-binaries-cache
+  artifacts:
+    paths: []  # This job's purpose is only to update the cache.
+
+update-gitaly-binaries-cache-fips:
+  extends:
+    - setup-test-env-fips
+    - .gitaly-binaries-cache-push
+    - .shared:rules:update-gitaly-binaries-cache
+
 # Used in:
 #   - rspec:coverage
 #   - rspec:undercoverage
@@ -69,6 +106,7 @@ setup-test-env-fips:
     - .with-ruby-slim-image
   variables:
     BUNDLE_WITHOUT: ""  # This is to override the variable defined in .gitlab-ci.yml
+    BUNDLE_ONLY: "coverage"
   before_script:
     - source scripts/utils.sh
     - bundle_install_script
@@ -212,8 +250,6 @@ rspec integration pg16 praefect:
     - .rails:rules:praefect-with-db
 
 rspec system pg16:
-  tags:
-    - $GLCI_MEDIUM_RUNNER_REQUIRED
   extends:
     - .rspec-base-pg16
     - .rspec-system-parallel
@@ -221,88 +257,41 @@ rspec system pg16:
   variables:
     DEBUG_GITLAB_TRANSACTION_STACK: "true"
 
-rspec system pg16 project-studio-enabled:
-  tags:
-    - $GLCI_MEDIUM_RUNNER_REQUIRED
-  extends:
-    - .rspec-base-pg16
-    - .rspec-system-parallel
-    - .rails:rules:ee-only-system
-  variables:
-    DEBUG_GITLAB_TRANSACTION_STACK: "true"
-    GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED: "true"
-  rules:
-    - if: '$CI_MERGE_REQUEST_IID == null'
-      when: never
-    - !reference [.rails:rules:ee-only-system, rules]
-
-rspec system pg16 vue3:
-  extends:
-    - rspec system pg16
-    - .rails:rules:ee-and-foss-system-vue3
-  needs:
-    # Same as needs of "rspec system pg16" with
-    # "compile-test-assets vue3" instead of "compile-test-assets"
-    - !reference [.repo-from-artifacts, needs]
-    - job: "setup-test-env"
-    - job: "retrieve-tests-metadata"
-    - job: "compile-test-assets vue3"
-    - job: "detect-tests"
-      optional: true
-    - job: "db:setup pg16"
-      optional: true
-
 rspec system pg16 single-redis:
   extends:
     - rspec system pg16
     - .no-redis-cluster
     - .rspec-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:single-redis", rules]
+    - .rails:rules:single-redis
 
 rspec system pg16 single-db:
   extends:
     - rspec system pg16
     - .single-db-rspec
     - .rspec-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:single-db", rules]
+    - .rails:rules:single-db
 
 rspec system pg16 single-db-ci-connection:
   extends:
     - rspec system pg16
     - .single-db-ci-connection-rspec
     - .rspec-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    # NOTE: Previously (in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169907), both the
-    # .rails:rules:single-db-ci-connection and .rails:rules:single-db were included as regular
-    # 'extends' array entries. But this may not have been the best way to implement it,
-    # due to the first-match-wins behavior of 'rules' (https://docs.gitlab.com/ci/yaml/#rules),
-    # because there consequently needs to be duplication between the two rule sets.
-    # Nevertheless, this previous implementation has been preserved here with the conversion to '!reference'.
-    - !reference [".rails:rules:single-db-ci-connection", rules]
-    - !reference [".rails:rules:single-db", rules]
+    - .rails:rules:single-db-ci-connection
+    - .rails:rules:single-db
 
 rspec system pg16 single-db-sec-connection:
   extends:
     - rspec system pg16
     - .single-db-sec-connection-rspec
     - .rspec-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:single-db-sec-connection", rules]
+    - .rails:rules:single-db-sec-connection
 
 rspec system pg16 praefect:
   extends:
     - rspec system pg16
     - .praefect-with-db
     - .rspec-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:praefect-with-db", rules]
+    - .rails:rules:praefect-with-db
 
 # Test jobs that run without Gitaly's transactions enabled. These will be removed once
 # transactions are always in use in Gitaly.
@@ -330,7 +319,6 @@ rspec system pg16 no_gitaly_transactions:
   extends:
     - rspec system pg16
     - .gitaly-without-transactions
-    - .rails:rules:only-run-system-if-medium-runners-available
 
 rspec-ee migration pg16 no_gitaly_transactions:
   extends:
@@ -356,8 +344,6 @@ rspec-ee system pg16 no_gitaly_transactions:
   extends:
     - rspec-ee system pg16
     - .ee-only-gitaly-without-transactions
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
 
 rspec fast_spec_helper:
   extends:
@@ -593,11 +579,11 @@ rspec:artifact-collector ee remainder:
     - job: rspec-ee fail-fast # 1 job
       optional: true
   rules:
-    - !reference ['.rails:rules:rspec fail-fast', rules]
     - !reference ['.rails:rules:ee-only-migration', rules]
     - !reference ['.rails:rules:ee-only-background-migration', rules]
     - !reference ['.rails:rules:ee-only-integration', rules]
     - !reference ['.rails:rules:ee-only-system', rules]
+    - !reference ['.rails:rules:rspec fail-fast', rules]
 
 rspec:coverage:
   extends:
@@ -633,18 +619,7 @@ rspec:coverage:
     - job: rspec:artifact-collector ee remainder
       optional: true
   script:
-    - bundle exec scripts/merge-simplecov
-    - |
-      if [ -e coverage/coverage.xml ]; then
-        echo "coverage.xml size before stripping whitespace: $(cat coverage/coverage.xml | wc -c | numfmt --to=si --padding=1)"
-        sed -i -E 's/^ +//' coverage/coverage.xml
-        echo "coverage.xml size after stripping whitespace: $(cat coverage/coverage.xml | wc -c | numfmt --to=si --padding=1)"
-
-        # Split into many coverage files, or copy the main coverage file as a fallback.
-        bundle exec ruby scripts/cobertura_splitter.rb coverage/coverage.xml || cp coverage/coverage.xml coverage/coverage-0.xml
-      else
-        echo "Warning: coverage/coverage.xml not found, skipping whitespace stripping"
-      fi
+    - run_with_custom_exit_code bundle exec scripts/merge-simplecov
   coverage: '/LOC \((\d+\.\d+%)\) covered.$/'
   artifacts:
     name: coverage
@@ -653,12 +628,10 @@ rspec:coverage:
       - coverage/index.html
       - coverage/assets/
       - coverage/lcov/
-      - rspec/
-      - crystalball/
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: coverage/coverage-*.xml
+        path: coverage/coverage.xml
 
 rspec:undercoverage:
   extends:
@@ -710,9 +683,9 @@ rspec:schedule-weekly-report-failures:
   when: on_failure
   script:
     - if [ "$CI_COMMIT_BRANCH" == "$CI_DEFAULT_BRANCH" ]; then
-        (scripts/slack g_global_search_alerts "☠️ \`${CI_JOB_NAME}\` weekly testing pipeline failed! ☠️ See ${CI_JOB_URL}" ci_failing "GitLab Bot" && exit 1);
+      (scripts/slack g_global_search_alerts "☠️ \`${CI_JOB_NAME}\` weekly testing pipeline failed! ☠️ See ${CI_JOB_URL}" ci_failing "GitLab Bot" && exit 1);
       else
-        (echo "☠️ \`${CI_JOB_NAME}\` weekly testing pipeline failed! ☠️ See ${CI_JOB_URL}");
+      echo "☠️ \`${CI_JOB_NAME}\` weekly testing pipeline failed! ☠️ See ${CI_JOB_URL}"
       fi
 
 rspec:flaky-tests-report:
@@ -768,29 +741,29 @@ rspec-predictive:pipeline-generate:
   script:
     - |
       scripts/generate_rspec_pipeline.rb \
-        -t "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}" \
+        -t "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}" \
         -k "${KNAPSACK_RSPEC_SUITE_REPORT_PATH}" \
-        -f "${GLCI_PREDICTIVE_RSPEC_MATCHING_TESTS_FOSS_PATH}" \
+        -f "${RSPEC_MATCHING_TESTS_FOSS_PATH}" \
         -j "${DEFAULT_RSPEC_PREDICTIVE_JOB_TAGS}" \
-        -o "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}.yml"
+        -o "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml"
     - |
       scripts/generate_rspec_pipeline.rb \
-        -t "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}" \
+        -t "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}" \
         -k "${KNAPSACK_RSPEC_SUITE_REPORT_PATH}" \
-        -f "${GLCI_PREDICTIVE_RSPEC_MATCHING_TESTS_EE_PATH}" \
+        -f "${RSPEC_MATCHING_TESTS_EE_PATH}" \
         -j "${DEFAULT_RSPEC_PREDICTIVE_JOB_TAGS}" \
-        -o "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}-ee.yml" \
+        -o "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml" \
         -p "ee/"
-    - echo "Content of ${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}.yml:"
-    - cat "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}.yml"
+    - echo "Content of ${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml:"
+    - cat "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml"
     - echo "\n================================================\n"
-    - echo "Content of ${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}-ee.yml:"
-    - cat "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}-ee.yml"
+    - echo "Content of ${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml:"
+    - cat "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
   artifacts:
     expire_in: 1 day
     paths:
-      - "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}.yml"
-      - "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}-ee.yml"
+      - "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml"
+      - "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
 
 rspec:predictive:trigger:
   extends:
@@ -815,7 +788,7 @@ rspec:predictive:trigger:
       yaml_variables: true
       pipeline_variables: true
     include:
-      - artifact: "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}.yml"
+      - artifact: "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml"
         job: rspec-predictive:pipeline-generate
 
 rspec:predictive:trigger single-db:
@@ -838,7 +811,7 @@ rspec-ee:predictive:trigger:
   extends: rspec:predictive:trigger
   trigger:
     include:
-      - artifact: "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}-ee.yml"
+      - artifact: "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
         job: rspec-predictive:pipeline-generate
   variables:
     PIPELINE_NAME: 'rspec-ee:predictive'
@@ -847,7 +820,7 @@ rspec-ee:predictive:trigger single-db:
   extends: rspec:predictive:trigger single-db
   trigger:
     include:
-      - artifact: "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}-ee.yml"
+      - artifact: "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
         job: rspec-predictive:pipeline-generate
   variables:
     PIPELINE_NAME: 'rspec-ee:predictive single-db'
@@ -856,7 +829,7 @@ rspec-ee:predictive:trigger single-db-ci-connection:
   extends: rspec:predictive:trigger single-db-ci-connection
   trigger:
     include:
-      - artifact: "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}-ee.yml"
+      - artifact: "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
         job: rspec-predictive:pipeline-generate
   variables:
     PIPELINE_NAME: 'rspec-ee:predictive single-db-ci-connection'
@@ -994,62 +967,38 @@ rspec-ee integration pg16 single-db-sec-connection:
     - .rails:rules:single-db-sec-connection-ee
 
 rspec-ee system pg16:
-  tags:
-    - $GLCI_MEDIUM_RUNNER_REQUIRED
   extends:
     - .rspec-ee-base-pg16
     - .rspec-ee-system-parallel
     - .rails:rules:ee-only-system
-
-rspec-ee system pg16 project-studio-enabled:
-  tags:
-    - $GLCI_MEDIUM_RUNNER_REQUIRED
-  extends:
-    - .rspec-ee-base-pg16
-    - .rspec-ee-system-parallel
-    - .rails:rules:ee-only-system
-  variables:
-    GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED: "true"
-  rules:
-    - if: '$CI_MERGE_REQUEST_IID == null'
-      when: never
-    - !reference [.rails:rules:ee-only-system, rules]
 
 rspec-ee system pg16 single-db:
   extends:
     - rspec-ee system pg16
     - .single-db-rspec
     - .rspec-ee-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:single-db-ee", rules]
+    - .rails:rules:single-db-ee
 
 rspec-ee system pg16 single-redis:
   extends:
     - rspec-ee system pg16
     - .no-redis-cluster
     - .rspec-ee-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:single-redis-ee", rules]
+    - .rails:rules:single-redis-ee
 
 rspec-ee system pg16 single-db-ci-connection:
   extends:
     - rspec-ee system pg16
     - .single-db-ci-connection-rspec
     - .rspec-ee-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:single-db-ci-connection-ee", rules]
+    - .rails:rules:single-db-ci-connection-ee
 
 rspec-ee system pg16 single-db-sec-connection:
   extends:
     - rspec-ee system pg16
     - .single-db-sec-connection-rspec
     - .rspec-ee-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:single-db-sec-connection-ee", rules]
+    - .rails:rules:single-db-sec-connection-ee
 
 # Integration tests with Elasticsearch and PG production versions
 # These run on merge requests which meet certain conditions and the nightly pipeline
@@ -1073,7 +1022,6 @@ rspec-ee system pg16 es8:
     - .rspec-ee-base-pg16-es8
     - .rspec-ee-system-parallel
   rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
     - !reference [".rails:rules:run-search-tests", rules]
     - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
 
@@ -1082,6 +1030,39 @@ rspec-ee system pg16 es8:
 
 ##########################################
 # EE/FOSS: default branch nightly scheduled jobs #
+
+# PG14
+rspec migration pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-migration-parallel
+
+rspec background_migration pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-background-migration-parallel
+
+rspec unit pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-unit-parallel
+
+rspec integration pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-integration-parallel
+
+rspec system pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-system-parallel
 
 # PG15
 rspec migration pg15:
@@ -1113,10 +1094,8 @@ rspec integration pg15:
 rspec system pg15:
   extends:
     - .rspec-base-pg15
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
     - .rspec-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage", rules]
 
 # PG16 is the default now.
 
@@ -1150,16 +1129,46 @@ rspec integration pg17:
 rspec system pg17:
   extends:
     - .rspec-base-pg17
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
     - .rspec-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage", rules]
-
 # EE/FOSS: default branch nightly scheduled jobs #
 ##########################################
 
 #####################################
 # EE: default branch nightly scheduled jobs #
+
+# PG14
+rspec-ee migration pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-migration-parallel
+
+rspec-ee background_migration pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-background-migration-parallel
+
+rspec-ee unit pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-unit-parallel
+
+rspec-ee integration pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-integration-parallel
+
+rspec-ee system pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-system-parallel
 
 # PG15
 rspec-ee migration pg15:
@@ -1191,10 +1200,8 @@ rspec-ee integration pg15:
 rspec-ee system pg15:
   extends:
     - .rspec-ee-base-pg15
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
     - .rspec-ee-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
 
 # PG16
 # Integration tests with supported Elasticsearch and OpenSearch versions
@@ -1227,17 +1234,13 @@ rspec-ee system pg16 opensearch1:
   extends:
     - .rspec-ee-base-pg16-opensearch1
     - .rspec-ee-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
 
 rspec-ee system pg16 opensearch2:
   extends:
     - .rspec-ee-base-pg16-opensearch2
     - .rspec-ee-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
 
 # Production version tests for ES and PG in nightly pipeline are defined in the previous section
 
@@ -1273,11 +1276,8 @@ rspec-ee integration pg17:
 rspec-ee system pg17:
   extends:
     - .rspec-ee-base-pg17
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
     - .rspec-ee-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
-
 # EE: default branch nightly scheduled jobs #
 #####################################
 
@@ -1305,9 +1305,7 @@ rspec-ee system pg16 es9:
     - .rspec-base-pg16
     - .rspec-ee-base-pg16-es9
     - .rspec-ee-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:default-branch-schedule-weekly--code-backstage-ee-only", rules]
+    - .rails:rules:default-branch-schedule-weekly--code-backstage-ee-only
 
 rspec-ee unit pg16 opensearch-latest:
   extends:
@@ -1328,9 +1326,7 @@ rspec-ee system pg16 opensearch-latest:
     - .rspec-base-pg16
     - .rspec-ee-base-pg16-opensearch-latest
     - .rspec-ee-system-parallel
-  rules:
-    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
-    - !reference [".rails:rules:default-branch-schedule-weekly--code-backstage-ee-only", rules]
+    - .rails:rules:default-branch-schedule-weekly--code-backstage-ee-only
 
 # EE: default branch weekly scheduled jobs #
 ##################################################
@@ -1338,17 +1334,6 @@ rspec-ee system pg16 opensearch-latest:
 ##################################################
 # EE: Canonical MR pipelines
 .rspec-fail-fast:
-  tags:
-    # NOTE: the fail-fast job is a special case with regard to GLCI_MEDIUM_RUNNER_REQUIRED,
-    # because it can contain both non-system and system tests, and thus must still always be run
-    # even on environments which do NOT have medium runners available to reliably run system tests
-    # with the latest chrome. So, in this case, we do not add a "never" rule to exclude the job
-    # like all the other system test jobs. So it's enabled, but instead of requiring a valid
-    # runner tag in these environments, we just allow it to use the default value of
-    # an empty string, which means that no runner tag will match, and thus the default runners
-    # will be used. This is still safe for those environments, because if no system test jobs ran,
-    # then no system tests can fail, and thus should never be included in the set of fail-fast tests
-    - $GLCI_MEDIUM_RUNNER_REQUIRED
   extends:
     - .rails:rules:rspec fail-fast
   stage: test
@@ -1361,14 +1346,14 @@ rspec fail-fast:
     - .rspec-base-pg16
     - .rspec-fail-fast  # extends from .rspec-fail-fast last to override script from .rspec-base-pg16
   variables:
-    MATCHING_TESTS_PATH: "${GLCI_PREDICTIVE_RSPEC_MATCHING_TESTS_FOSS_PATH}"
+    MATCHING_TESTS_PATH: "${RSPEC_MATCHING_TESTS_FOSS_PATH}"
 
 rspec-ee fail-fast:
   extends:
     - .rspec-ee-base-pg16
     - .rspec-fail-fast  # extends from .rspec-fail-fast last to override script from .rspec-ee-base-pg16
   variables:
-    MATCHING_TESTS_PATH: "${GLCI_PREDICTIVE_RSPEC_MATCHING_TESTS_EE_PATH}"
+    MATCHING_TESTS_PATH: "${RSPEC_MATCHING_TESTS_EE_PATH}"
 
 fail-pipeline-early:
   extends:
@@ -1386,8 +1371,6 @@ fail-pipeline-early:
     - fail_pipeline_early
 
 .base-rspec-pg16-rerun-previous-failed-tests:
-  tags:
-    - $GLCI_MEDIUM_RUNNER_REQUIRED # See note above on .rspec-fail-fast regarding special-case usage of GLCI_MEDIUM_RUNNER_REQUIRED
   extends:
     - .rails:rules:rerun-previous-failed-tests
   stage: test

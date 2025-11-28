@@ -24,16 +24,21 @@ class AbuseReport < ApplicationRecord
 
   belongs_to :reporter, class_name: 'User', inverse_of: :reported_abuse_reports
   belongs_to :user, inverse_of: :abuse_reports
-  belongs_to :organization, class_name: 'Organizations::Organization', optional: false
   belongs_to :resolved_by, class_name: 'User', inverse_of: :resolved_abuse_reports
 
   has_many :events, class_name: 'ResourceEvents::AbuseReportEvent', inverse_of: :abuse_report
+  has_many :label_links, inverse_of: :abuse_report, class_name: 'AntiAbuse::Reports::LabelLink'
+  has_many :labels, through: :label_links, source: :abuse_report_label,
+    class_name: 'AntiAbuse::Reports::Label'
   has_many :admin_abuse_report_assignees, class_name: "Admin::AbuseReportAssignee"
   has_many :assignees, class_name: "User", through: :admin_abuse_report_assignees
+
   has_many :abuse_events, class_name: 'AntiAbuse::Event', inverse_of: :abuse_report
+
+  has_many :notes, class_name: 'AntiAbuse::Reports::Note'
   has_many :user_mentions, class_name: 'AntiAbuse::Reports::UserMention'
 
-  validates :reporter, presence: true
+  validates :reporter, presence: true, on: :create
   validates :user, presence: true, on: :create
   validates :message, presence: true
   validates :category, presence: true
@@ -75,6 +80,7 @@ class AbuseReport < ApplicationRecord
   scope :by_reporter_id, ->(reporter_id) { where(reporter_id: reporter_id) }
   scope :by_category, ->(category) { where(category: category) }
   scope :with_users, -> { includes(:reporter, :user) }
+  scope :with_labels, -> { includes(:labels) }
 
   enum :category, {
     spam: 1,
@@ -168,7 +174,7 @@ class AbuseReport < ApplicationRecord
   end
 
   def uploads_sharding_key
-    { organization_id: organization_id }
+    {}
   end
 
   private
@@ -181,19 +187,8 @@ class AbuseReport < ApplicationRecord
     Group.find_by_full_path(route_hash[:group_id])
   end
 
-  # NOTE: recognize_path uses RFC3986 URI parser, which is stricter and
-  # raises URI::InvalidURIError on malformed URLs. We pre-parse the input
-  # so we can fall back to stripping fragments, avoiding "bad URI (is not URI?)".
-  # Rack's RFC2396 parser can't be used here because recognize_path doesn't expose it.
   def route_hash
-    url = begin
-      URI.parse(reported_from_url)
-      reported_from_url
-    rescue URI::InvalidURIError
-      reported_from_url.to_s.split('#').first
-    end
-
-    match = Rails.application.routes.recognize_path(url)
+    match = Rails.application.routes.recognize_path(reported_from_url)
     return {} if match[:unmatched_route].present?
 
     match

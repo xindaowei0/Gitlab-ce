@@ -43,7 +43,6 @@ module Ci
     validates :description, presence: true
     validates :variables, nested_attributes_duplicates: true
     validates :inputs, nested_attributes_duplicates: { child_attributes: %i[name] }
-    validates :project, presence: true
 
     validates :inputs, length: {
       maximum: Ci::Pipeline::INPUTS_LIMIT,
@@ -57,7 +56,6 @@ module Ci
     scope :preloaded, -> { preload(:owner, project: [:route]) }
     scope :owned_by, ->(user) { where(owner: user) }
     scope :for_project, ->(project_id) { where(project_id: project_id) }
-    scope :with_project_path, -> { includes(project: [:route, { namespace: :route }]) }
 
     accepts_nested_attributes_for :inputs, allow_destroy: true
     accepts_nested_attributes_for :variables, allow_destroy: true
@@ -97,17 +95,6 @@ module Ci
       self.next_run_at = ::Ci::PipelineSchedules::CalculateNextRunService # rubocop: disable CodeReuse/ServiceClass
                            .new(project)
                            .execute(self, fallback_method: method(:calculate_next_run_at))
-    end
-
-    # Don't depend on hooks to set the value of `next_run_at` as
-    # allow_next_run_at_update? will interfere with the process.
-    # Explicitly set the value here before each save operation instead.
-    override :schedule_next_run!
-    def schedule_next_run!
-      return if cron_values_changed?
-
-      set_next_run_at
-      super
     end
 
     def daily_limit
@@ -159,19 +146,6 @@ module Ci
       strong_memoize_with(:ambiguous_ref, ref) do
         project.repository.ambiguous_ref?(ref)
       end
-    end
-
-    def cron_values_changed?
-      cron_changed? || cron_timezone_changed?
-    end
-
-    # This method will block updates to next_run_at on simple record mutations
-    # that don't affect the cron or the cron_timezone.
-    # Operations that explicitly set the next_run_at should
-    # call schedule_next_run!
-    override :allow_next_run_at_update?
-    def allow_next_run_at_update?
-      cron_values_changed?
     end
   end
 end

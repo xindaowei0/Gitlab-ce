@@ -4,7 +4,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
   scope(
     path: 'groups/*id',
     controller: :groups,
-    constraints: { id: Gitlab::PathRegex.full_namespace_route_regex, format: /(atom|ics)/ }
+    constraints: { id: Gitlab::PathRegex.full_namespace_route_regex, format: /(html|json|atom|ics)/ }
   ) do
     scope(path: '-') do
       # rubocop:disable Cop/PutGroupRoutesUnderScope -- These routes are legit and the cop rule will be improved in https://gitlab.com/gitlab-org/gitlab/-/issues/230703
@@ -36,18 +36,12 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
     as: :group,
     constraints: { group_id: Gitlab::PathRegex.full_namespace_route_regex }
   ) do
-    get :work_items, to: 'work_items#rss', constraints: ->(req) { req.format == :atom }
-    get :work_items, to: 'work_items#calendar', constraints: ->(req) { req.format == :ics }
     namespace :settings do
       resource :ci_cd, only: [:show, :update], controller: 'ci_cd' do
         put :reset_registration_token
         patch :update_auto_devops
         post :create_deploy_token, path: 'deploy_token/create', to: 'repository#create_deploy_token'
         get :runner_setup_scripts, format: :json
-      end
-
-      resource :issues, param: :work_item_type do
-        get '(/*vueroute)', to: 'work_items#show', as: :issues, format: false
       end
 
       resource :repository, only: [:show], controller: 'repository' do
@@ -83,7 +77,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       resource :packages_and_registries, only: [:show]
     end
 
-    resource :usage_quotas, only: [] do
+    resource :usage_quotas do
       get '/', to: 'usage_quotas#root'
     end
 
@@ -191,14 +185,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
 
     resource :import_history, only: [:show]
 
-    namespace :observability do
-      resource :o11y_service_settings, only: [:update, :edit, :destroy]
-      resource :setup, only: [:show], controller: 'setup'
-      resource :access_requests, only: [:create]
-    end
     resources :observability, only: [:show]
-
-    resources :step_up_auths, only: [:new]
 
     post :preview_markdown
 
@@ -208,7 +195,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
   scope(
     path: '*id',
     as: :group,
-    constraints: { id: Gitlab::PathRegex.full_namespace_route_regex, format: /(atom)/ },
+    constraints: { id: Gitlab::PathRegex.full_namespace_route_regex, format: /(html|json|atom)/ },
     controller: :groups
   ) do
     get '/', action: :show

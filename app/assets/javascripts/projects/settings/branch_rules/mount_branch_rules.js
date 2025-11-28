@@ -23,14 +23,11 @@ export default function mountBranchRules(el, store, allowEditSquashSetting = fal
     approvalRulesPath,
     statusChecksPath,
     branchesPath,
-    securityPoliciesPath,
     showStatusChecks,
     showApprovers,
     showCodeOwners,
     showEnterpriseAccessLevels,
     canAdminProtectedBranches,
-    canAdminGroupProtectedBranches,
-    groupSettingsRepositoryPath,
   } = el.dataset;
 
   return new Vue({
@@ -45,14 +42,11 @@ export default function mountBranchRules(el, store, allowEditSquashSetting = fal
       approvalRulesPath,
       statusChecksPath,
       branchesPath,
-      securityPoliciesPath,
       showStatusChecks: parseBoolean(showStatusChecks),
       showApprovers: parseBoolean(showApprovers),
       showCodeOwners: parseBoolean(showCodeOwners),
       showEnterpriseAccessLevels: parseBoolean(showEnterpriseAccessLevels),
       canAdminProtectedBranches: parseBoolean(canAdminProtectedBranches),
-      canAdminGroupProtectedBranches: parseBoolean(canAdminGroupProtectedBranches),
-      groupSettingsRepositoryPath,
       allowEditSquashSetting,
     },
     render(h) {

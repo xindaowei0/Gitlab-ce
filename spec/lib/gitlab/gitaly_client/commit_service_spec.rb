@@ -207,56 +207,47 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
           {
             path: 'files/locked/foo.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/foo.lfs',
             old_blob_id: "0000000000000000000000000000000000000000",
-            new_blob_id: "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-            commit_id: "ade1c0b4b116209ed2a9958436b26f89085ec383"
+            new_blob_id: "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
           },
           {
             path: 'files/locked/foo.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644', old_path: 'files/locked/foo.lfs',
             old_blob_id: "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-            new_blob_id: "3eac02ca74e5b8e5df01dbdfdd7a9905c5e12007",
-            commit_id: "594937c22df7a093888ff13af518f2b683f5f719"
+            new_blob_id: "3eac02ca74e5b8e5df01dbdfdd7a9905c5e12007"
           },
           {
             path: 'files/locked/bar.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/bar.lfs',
             old_blob_id: "0000000000000000000000000000000000000000",
-            new_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1",
-            commit_id: "760c58db5a6f3b64ad7e3ff6b3c4a009da7d9b33"
+            new_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1"
           },
           {
             path: 'files/locked/foo.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644', old_path: 'files/locked/foo.lfs',
             old_blob_id: "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-            new_blob_id: "3eac02ca74e5b8e5df01dbdfdd7a9905c5e12007",
-            commit_id: "2b298117a741cdb06eb48df2c33f1390cf89f7e8"
+            new_blob_id: "3eac02ca74e5b8e5df01dbdfdd7a9905c5e12007"
           },
           {
             path: 'files/locked/bar.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/bar.lfs',
             old_blob_id: "0000000000000000000000000000000000000000",
-            new_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1",
-            commit_id: "2b298117a741cdb06eb48df2c33f1390cf89f7e8"
+            new_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1"
           },
           {
             path: 'files/locked/bar.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644', old_path: 'files/locked/bar.lfs',
             old_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1",
-            new_blob_id: "9d8e9599c93013dee199bfdc13e8365c11652bba",
-            commit_id: "c41e12c387b4e0e41bfc17208252d6a6430f2fcd"
+            new_blob_id: "9d8e9599c93013dee199bfdc13e8365c11652bba"
           },
           {
             path: 'files/locked/bar.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644', old_path: 'files/locked/bar.lfs',
             old_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1",
-            new_blob_id: "9d8e9599c93013dee199bfdc13e8365c11652bba",
-            commit_id: "1ada92f78a19f27cb442a0a205f1c451a3a15432"
+            new_blob_id: "9d8e9599c93013dee199bfdc13e8365c11652bba"
           },
           {
             path: 'files/locked/baz.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/baz.lfs',
             old_blob_id: "0000000000000000000000000000000000000000",
-            new_blob_id: "dd1a523861a19addf2cce888119a07560be334b9",
-            commit_id: "1ada92f78a19f27cb442a0a205f1c451a3a15432"
+            new_blob_id: "dd1a523861a19addf2cce888119a07560be334b9"
           },
           {
             path: 'files/locked/baz.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/baz.lfs',
             old_blob_id: "0000000000000000000000000000000000000000",
-            new_blob_id: "dd1a523861a19addf2cce888119a07560be334b9",
-            commit_id: "1ada92f78a19f27cb442a0a205f1c451a3a15432"
+            new_blob_id: "dd1a523861a19addf2cce888119a07560be334b9"
           }
         ].as_json
       end
@@ -272,38 +263,32 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
           {
             path: 'files/locked/foo.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/foo.lfs',
             old_blob_id: "0000000000000000000000000000000000000000",
-            new_blob_id: "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-            commit_id: "ade1c0b4b116209ed2a9958436b26f89085ec383"
+            new_blob_id: "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
           },
           {
             path: 'files/locked/foo.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644', old_path: 'files/locked/foo.lfs',
             old_blob_id: "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-            new_blob_id: "3eac02ca74e5b8e5df01dbdfdd7a9905c5e12007",
-            commit_id: "594937c22df7a093888ff13af518f2b683f5f719"
+            new_blob_id: "3eac02ca74e5b8e5df01dbdfdd7a9905c5e12007"
           },
           {
             path: 'files/locked/bar.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/bar.lfs',
             old_blob_id: "0000000000000000000000000000000000000000",
-            new_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1",
-            commit_id: "760c58db5a6f3b64ad7e3ff6b3c4a009da7d9b33"
+            new_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1"
           },
           {
             path: 'files/locked/bar.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644', old_path: 'files/locked/bar.lfs',
             old_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1",
-            new_blob_id: "9d8e9599c93013dee199bfdc13e8365c11652bba",
-            commit_id: "760c58db5a6f3b64ad7e3ff6b3c4a009da7d9b33"
+            new_blob_id: "9d8e9599c93013dee199bfdc13e8365c11652bba"
           },
           {
             path: 'files/locked/baz.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/baz.lfs',
             old_blob_id: "0000000000000000000000000000000000000000",
-            new_blob_id: "dd1a523861a19addf2cce888119a07560be334b9",
-            commit_id: "1ada92f78a19f27cb442a0a205f1c451a3a15432"
+            new_blob_id: "dd1a523861a19addf2cce888119a07560be334b9"
           },
           {
             path: 'files/locked/baz.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/baz.lfs',
             old_blob_id: "0000000000000000000000000000000000000000",
-            new_blob_id: "dd1a523861a19addf2cce888119a07560be334b9",
-            commit_id: "1ada92f78a19f27cb442a0a205f1c451a3a15432"
+            new_blob_id: "dd1a523861a19addf2cce888119a07560be334b9"
           }
         ].as_json
       end
@@ -389,8 +374,7 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
               "old_mode" => "100644",
               "old_path" => "CHANGELOG",
               "path" => "CHANGELOG.md",
-              "status" => "RENAMED",
-              "commit_id" => "94bb47ca1297b7b3731ff2a36923640991e9236f"
+              "status" => "RENAMED"
             }
           ]
 
@@ -410,8 +394,7 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
               "old_mode" => "100644",
               "old_path" => "CHANGELOG",
               "path" => "CHANGELOG",
-              "status" => "DELETED",
-              "commit_id" => "94bb47ca1297b7b3731ff2a36923640991e9236f"
+              "status" => "DELETED"
             },
             {
               "new_blob_id" => "53855584db773c3df5b5f61f72974cb298822fbb",
@@ -420,8 +403,7 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
               "old_mode" => "0",
               "old_path" => "CHANGELOG.md",
               "path" => "CHANGELOG.md",
-              "status" => "ADDED",
-              "commit_id" => "94bb47ca1297b7b3731ff2a36923640991e9236f"
+              "status" => "ADDED"
             }
           ]
 
@@ -461,58 +443,6 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
         returned_value = described_class.new(repository).find_changed_paths([empty_commit])
 
         expect(returned_value).to eq([])
-      end
-    end
-
-    context 'when a TreeRequest is used' do
-      let(:merge_commit_diff_mode) { nil }
-      let(:left_tree_id) { '1b12f15a11fc6e62177bef08f47bc7b5ce50b141' }
-      let(:right_tree_id) { 'b83d6e391c22777fca1ed3012fce84f633d7fed0' }
-      let(:tree_object) { Gitlab::Git::DiffTree.new(left_tree_id, right_tree_id) }
-
-      let(:request) do
-        Gitaly::FindChangedPathsRequest.new(
-          repository: repository_message,
-          requests: [
-            Gitaly::FindChangedPathsRequest::Request.new(
-              tree_request: Gitaly::FindChangedPathsRequest::Request::TreeRequest.new(
-                left_tree_revision: repository.commit.parent_ids.first,
-                right_tree_revision: repository.commit.id
-              )
-            )
-          ],
-          merge_commit_diff_mode: described_class::MERGE_COMMIT_DIFF_MODES[merge_commit_diff_mode],
-          find_renames: false
-        )
-      end
-
-      let(:response) do
-        Gitaly::FindChangedPathsResponse.new(
-          paths: [
-            Gitaly::ChangedPaths.new(
-              status: :ADDED,
-              path: 'README.md',
-              old_path: 'README.md',
-              old_mode: 0,
-              new_mode: 0o100644,
-              old_blob_id: Gitlab::Git::SHA1_BLANK_SHA,
-              new_blob_id: '1a0b36b3cdad1d2ee32457c102a8c0b7056fa863'
-              # commit_id intentionally omitted
-            )
-          ]
-        )
-      end
-
-      it 'returns paths without commit_id' do
-        expect_any_instance_of(Gitaly::DiffService::Stub)
-          .to receive(:find_changed_paths)
-          .with(request, kind_of(Hash))
-          .and_return([response])
-
-        result = described_class.new(repository)
-          .find_changed_paths([tree_object])
-
-        expect(result.first.commit_id).to be_blank
       end
     end
   end
@@ -1059,22 +989,6 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
 
       client.find_commits(order: 'default', author: "Billy Baggins <bilbo@shire.com>")
     end
-
-    it 'sends an RPC request with a message_regex' do
-      request = Gitaly::FindCommitsRequest.new(
-        repository: repository_message,
-        disable_walk: true,
-        order: 'NONE',
-        message_regex: '^foo',
-        global_options: Gitaly::GlobalOptions.new(literal_pathspecs: false)
-      )
-
-      expect_any_instance_of(Gitaly::CommitService::Stub)
-        .to receive(:find_commits).with(request, kind_of(Hash))
-        .and_return([])
-
-      client.find_commits(message_regex: '^foo')
-    end
   end
 
   describe '#object_existence_map' do
@@ -1333,16 +1247,17 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
 
   describe '#get_commit_signatures' do
     let(:project) { create(:project, :test_repo) }
-    let(:without_signature) { "e63f41fe459e62e1228fcef60d7189127aeba95a" } # has no signature
-    let(:signed_by_user) do
-      [
+
+    it 'returns commit signatures for specified commit ids', :aggregate_failures do
+      without_signature = "e63f41fe459e62e1228fcef60d7189127aeba95a" # has no signature
+
+      signed_by_user = [
         "a17a9f66543673edf0a3d1c6b93bdda3fe600f32", # has signature
         "7b5160f9bb23a3d58a0accdbe89da13b96b1ece9"  # SSH signature
       ]
-    end
-    let(:large_signed_text) { "8cf8e80a5a0546e391823c250f2b26b9cf15ce88" } # has signature and commit message > 4MB
 
-    it 'returns commit signatures with committer email for specified commit ids', :aggregate_failures do
+      large_signed_text = "8cf8e80a5a0546e391823c250f2b26b9cf15ce88" # has signature and commit message > 4MB
+
       signatures = client.get_commit_signatures(
         [without_signature, large_signed_text, *signed_by_user]
       )
@@ -1353,7 +1268,6 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
         expect(signatures[commit_id][:signature]).to be_present
         expect(signatures[commit_id][:signer]).to eq(:SIGNER_USER)
         expect(signatures[commit_id][:author_email]).to be_present
-        expect(signatures[commit_id][:committer_email]).to be_present
       end
 
       signed_by_user.each do |commit_id|
@@ -1361,79 +1275,9 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
         expect(signatures[commit_id][:signed_text]).to include(commit.message)
         expect(signatures[commit_id][:signed_text]).to include(commit.description)
         expect(signatures[commit_id][:author_email]).to eq(commit.author_email)
-        expect(signatures[commit_id][:committer_email]).to eq(commit.committer_email)
       end
 
       expect(signatures[large_signed_text][:signed_text].size).to eq(4971878)
-    end
-
-    context 'when committer email is present in Gitaly response' do
-      it 'includes committer email in the signature' do
-        # Mock Gitaly response with committer email
-        allow_any_instance_of(Gitaly::CommitService::Stub).to receive(:get_commit_signatures) do
-          [
-            Gitaly::GetCommitSignaturesResponse.new(
-              commit_id: signed_by_user.first,
-              signature: 'test-signature',
-              signed_text: 'test-signed-text',
-              signer: :SIGNER_USER,
-              author: Gitaly::CommitAuthor.new(email: 'author@example.com'),
-              committer: Gitaly::CommitAuthor.new(email: 'committer@example.com')
-            )
-          ]
-        end
-
-        signatures = client.get_commit_signatures([signed_by_user.first])
-
-        expect(signatures[signed_by_user.first][:committer_email]).to eq('committer@example.com')
-      end
-    end
-
-    describe 'presence logic edge cases' do
-      before do
-        allow_any_instance_of(Gitaly::CommitService::Stub).to receive(:get_commit_signatures) do
-          [
-            Gitaly::GetCommitSignaturesResponse.new(
-              commit_id: signed_by_user.first,
-              signature: 'test-signature',
-              signed_text: 'test-signed-text',
-              signer: :SIGNER_USER,
-              author: Gitaly::CommitAuthor.new(email: 'author@example.com'),
-              committer: committer
-            )
-          ]
-        end
-      end
-
-      context 'when committer is nil' do
-        let(:committer) { nil }
-
-        it 'does not populate committer email' do
-          signatures = client.get_commit_signatures([signed_by_user.first])
-
-          expect(signatures[signed_by_user.first][:committer_email]).to eq(''.b)
-        end
-      end
-
-      context 'when committer email is nil' do
-        let(:committer) { Gitaly::CommitAuthor.new(email: nil) }
-
-        it 'does not populate committer email' do
-          signatures = client.get_commit_signatures([signed_by_user.first])
-
-          expect(signatures[signed_by_user.first][:committer_email]).to eq(''.b)
-        end
-      end
-
-      context 'when committer email is empty string' do
-        let(:committer) { Gitaly::CommitAuthor.new(email: '') }
-
-        it 'does not populate committer email' do
-          signatures = client.get_commit_signatures([signed_by_user.first])
-
-          expect(signatures[signed_by_user.first][:committer_email]).to eq(''.b)
-        end
-      end
     end
   end
 

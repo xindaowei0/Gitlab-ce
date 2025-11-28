@@ -14,18 +14,12 @@ module Gitlab
       TMP_DIR = File.join(Dir.tmpdir, 'github_attachments').freeze
       SUPPORTED_VIDEO_MEDIA_TYPES = %w[mov mp4 webm].freeze
 
-      RATE_LIMIT_HTTP_STATUS = 429
-      RATE_LIMIT_DEFAULT_RESET_IN = 120
+      attr_reader :file_url, :filename, :file_size_limit, :options
 
-      attr_reader :file_url, :filename, :file_size_limit, :options, :web_endpoint
-
-      def initialize(
-        file_url, options: {}, file_size_limit: DEFAULT_FILE_SIZE_LIMIT,
-        web_endpoint: ::Octokit::Default.web_endpoint)
+      def initialize(file_url, options: {}, file_size_limit: DEFAULT_FILE_SIZE_LIMIT)
         @file_url = file_url
         @options = options
         @file_size_limit = file_size_limit
-        @web_endpoint = web_endpoint
 
         filename = URI(file_url).path.split('/').last
         @filename = ensure_filename_size(filename)
@@ -36,12 +30,9 @@ module Gitlab
 
         download_url = get_assets_download_redirection_url
 
-        # skip download for GHE server urls that redirect to a login url
-        return file_url if download_url.include?("login?return_to=")
-
         parsed_file_name = File.basename(URI.parse(download_url).path)
 
-        # if the file has a video filetype extension, we update both the @filename and @filepath with the filetype ext.
+        # if the file is a media type, we update both the @filename and @filepath with the filetype extension
         if parsed_file_name.end_with?(*SUPPORTED_VIDEO_MEDIA_TYPES.map { |ext| ".#{ext}" })
           @filename = ensure_filename_size(parsed_file_name)
           add_extension_to_file_path(filename)
@@ -73,8 +64,6 @@ module Gitlab
         options[:follow_redirects] = false
         response = ::Import::Clients::HTTP.get(file_url, options)
 
-        raise_rate_limit_error(response) if rate_limited?(response)
-
         if response.redirection?
           response.headers[:location]
         else
@@ -83,7 +72,7 @@ module Gitlab
       end
 
       def github_assets_url_regex
-        %r{#{Regexp.escape(web_endpoint)}/.*/(assets|files)/}
+        %r{#{Regexp.escape(::Gitlab::GithubImport::MarkdownText.github_url)}/.*/(assets|files)/}
       end
 
       def download_from(url)
@@ -92,37 +81,16 @@ module Gitlab
         Gitlab::HTTP.perform_request(Net::HTTP::Get, url, stream_body: true) do |chunk|
           next if [301, 302, 303, 307, 308].include?(chunk.code)
 
-          raise_rate_limit_error(chunk) if rate_limited?(chunk)
-
           raise DownloadError, "Error downloading file from #{url}. Error code: #{chunk.code}" if chunk.code != 200
 
           file.write(chunk)
           validate_size!(file.size)
-        rescue AttachmentsDownloader::DownloadError, Gitlab::GithubImport::RateLimitError
+        rescue Gitlab::GithubImport::AttachmentsDownloader::DownloadError
           delete
           raise
         end
 
         file
-      end
-
-      def rate_limited?(response)
-        response.code == RATE_LIMIT_HTTP_STATUS
-      end
-
-      def raise_rate_limit_error(response)
-        # HTTParty::Response (redirect check) uses headers method with symbol keys
-        # HTTParty::ResponseFragment (streaming) uses http_response which is Net::HTTPResponse
-        retry_after = if response.respond_to?(:headers)
-                        response.headers&.[](:'retry-after')
-                      else
-                        response.http_response&.[]('retry-after')
-                      end
-
-        reset_in = retry_after.to_i
-        reset_in = RATE_LIMIT_DEFAULT_RESET_IN if reset_in == 0
-
-        raise RateLimitError.new("Rate limit exceeded. Response code: #{response.code}", reset_in)
       end
 
       def filepath

@@ -77,6 +77,13 @@ export default {
         return {};
       },
     },
+    paginationType: {
+      type: String,
+      required: true,
+      validator(value) {
+        return [PAGINATION_TYPE_KEYSET, PAGINATION_TYPE_OFFSET].includes(value);
+      },
+    },
   },
   data() {
     return {
@@ -129,9 +136,6 @@ export default {
     pageInfo() {
       return this.items.pageInfo || {};
     },
-    paginationType() {
-      return this.tab.paginationType;
-    },
     keysetPagination() {
       if (!this.startCursor && !this.endCursor) {
         return {
@@ -174,7 +178,7 @@ export default {
       if (this.tab.listComponent.name === NESTED_GROUPS_PROJECTS_LIST_COMPONENT_NAME) {
         return {
           ...baseProps,
-          expandedOverride: Boolean(this.search),
+          initialExpanded: Boolean(this.search),
         };
       }
 
@@ -245,7 +249,7 @@ export default {
       try {
         const response = await this.$apollo.query({
           query: this.tab.query,
-          variables: { parentId, ...this.tab.variables },
+          variables: { parentId },
         });
         const { nodes } = get(response.data, this.tab.queryPath);
 
@@ -288,12 +292,6 @@ export default {
       this.$emit('offset-page-change', page);
     },
     onClickAvatar() {
-      if (this.eventTracking?.clickItem) {
-        this.trackEvent(this.eventTracking.clickItem, {
-          label: this.tab.value,
-        });
-      }
-
       if (!this.eventTracking?.clickItemAfterFilter) {
         return;
       }

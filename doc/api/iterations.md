@@ -12,9 +12,8 @@ title: Project iterations API
 
 {{< /details >}}
 
-Use this API to access [project iterations](../user/group/iterations/_index.md).
-
-For group iterations, use the [group iterations API](group_iterations.md).
+This page describes the project iterations API.
+There's a separate [group iterations API](group_iterations.md) page.
 
 We no longer have project-level iterations, but you can use this endpoint to fetch the iterations of the project's ancestor groups.
 
@@ -50,9 +49,7 @@ GET /projects/:id/iterations?updated_after=2013-10-02T09%3A24%3A18Z
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/iterations"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/iterations"
 ```
 
 Example response:

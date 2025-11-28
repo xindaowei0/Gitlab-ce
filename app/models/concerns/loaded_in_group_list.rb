@@ -21,10 +21,7 @@ module LoadedInGroupList
     end
 
     def with_selects_for_list(archived: nil, active: nil)
-      with_route
-        .with_namespace_details
-        .with_counts(archived:, active:)
-        .preload(:deletion_schedule, :namespace_settings, :namespace_settings_with_ancestors_inherited_settings)
+      with_route.with_namespace_details.with_counts(archived:, active:).preload(:deletion_schedule)
     end
 
     private
@@ -92,7 +89,7 @@ module LoadedInGroupList
   end
 
   def project_count
-    @project_count ||= try(:preloaded_project_count) || projects.count
+    @project_count ||= try(:preloaded_project_count) || projects.non_archived.count
   end
 
   def subgroup_count

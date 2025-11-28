@@ -279,7 +279,10 @@ module Gitlab
         end
 
         def after_read_callback(record)
-          user_contributions_export_mapper.cache_user_contributions_on_record(record)
+          if Feature.enabled?(:importer_user_mapping, current_user)
+            user_contributions_export_mapper.cache_user_contributions_on_record(record)
+          end
+
           remove_cached_external_diff(record)
         end
 
@@ -301,11 +304,9 @@ module Gitlab
         end
 
         def log_relation_export(relation, size = nil)
-          message = "Exporting relation: #{relation}"
-          payload = log_base_data
-          payload[:relation] = relation.to_s
-          payload[:number_of_records] = size if size
-          logger.info(message: message, **payload)
+          message = "Exporting #{relation} relation"
+          message += ". Number of records to export: #{size}" if size
+          logger.info(message: message, **log_base_data)
         end
 
         def increment_exported_objects_counter

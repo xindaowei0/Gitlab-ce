@@ -1,8 +1,8 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Employ best practices for managing your infrastructure.
+description: Learn how to employ best practices for managing your infrastructure.
 title: Get started managing your infrastructure
 ---
 
@@ -18,7 +18,7 @@ GitLab offers various features to speed up and simplify your infrastructure mana
 
 Infrastructure management is part of a larger workflow:
 
-![Manage infrastructure in the Release section of the GitLab DevOps lifecycle.](img/get_started_managing_infrastructure_v16_11.png)
+![Workflow](img/get_started_managing_infrastructure_v16_11.png)
 
 ## Step 1: Use code to manage your infrastructure
 

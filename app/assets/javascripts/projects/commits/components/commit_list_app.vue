@@ -22,25 +22,22 @@ export default {
     getFormattedDate(dateTime) {
       return localeDateFormat.asDate.format(new Date(dateTime));
     },
-    handleFilter() {
-      // TODO: - integrate with graphql in https://gitlab.com/gitlab-org/gitlab/-/issues/550474
-    },
   },
 };
 </script>
 
 <template>
   <div class="gl-mt-5">
-    <commit-list-header @filter="handleFilter" />
+    <commit-list-header />
     <ol class="gl-my-6 gl-list-none gl-p-0">
       <li v-for="commit in commits" :key="commit.id" data-testid="daily-commits">
-        <h2 class="gl-mb-5 gl-flex gl-items-center gl-gap-3 gl-text-base @md/panel:gl-gap-5">
+        <div class="gl-mb-3 gl-flex gl-items-center gl-gap-5">
           <gl-icon name="commit" />
           <time class="gl-font-bold" :datetime="commit.day">
             {{ getFormattedDate(commit.day) }}
           </time>
-        </h2>
-        <ul class="daily-commits-item gl-mb-6 gl-list-none gl-p-0">
+        </div>
+        <ul class="commit-list-item gl-mb-6 gl-list-none gl-p-0">
           <commit-list-item
             v-for="dailyCommit in commit.dailyCommits"
             :key="dailyCommit.id"

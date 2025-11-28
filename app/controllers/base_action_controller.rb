@@ -21,19 +21,14 @@
 # rubocop:disable Gitlab/NamespacedClass -- Base controllers live in the global namespace
 class BaseActionController < ActionController::Base
   extend ContentSecurityPolicyPatch
-  include CurrentOrganization
 
   content_security_policy do |p|
     next if p.directives.blank?
     next unless Gitlab::CurrentSettings.snowplow_enabled? && !Gitlab::CurrentSettings.snowplow_collector_hostname.blank?
 
-    append_to_content_security_policy(p, 'connect-src', [Gitlab::CurrentSettings.snowplow_collector_hostname])
-  end
-
-  def append_to_content_security_policy(policy, directive, values)
-    existing_value = policy.directives[directive] || policy.directives['default-src']
-    new_value = Array.wrap(existing_value) | values
-    policy.directives[directive] = new_value
+    default_connect_src = p.directives['connect-src'] || p.directives['default-src']
+    connect_src_values = Array.wrap(default_connect_src) | [Gitlab::CurrentSettings.snowplow_collector_hostname]
+    p.connect_src(*connect_src_values)
   end
 end
 # rubocop:enable Gitlab/NamespacedClass

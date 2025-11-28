@@ -17,10 +17,7 @@ module Environments
     private
 
     def stop_environment(job)
-      environment = job.persisted_environment
-      environment.fire_state_event(:stop_complete)
-
-      Environments::DeleteManagedResourcesService.new(environment, current_user: job.user).execute
+      job.persisted_environment.fire_state_event(:stop_complete)
     end
   end
 end

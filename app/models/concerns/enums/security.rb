@@ -17,52 +17,6 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
       cluster_image_scanning: 9
     }.freeze
 
-    ANALYZER_STATUSES = {
-      not_configured: 0,
-      success: 1,
-      failed: 2
-    }.freeze
-
-    EDITABLE_STATES = {
-      locked: 0,
-      editable_attributes: 10,
-      editable: 20
-    }.freeze
-
-    CATEGORIES_TEMPLATE_TYPES = {
-      business_impact: 0,
-      business_unit: 1,
-      application: 2,
-      exposure: 3
-    }.freeze
-
-    BUSINESS_IMPACT_ATTRIBUTES_TYPES = {
-      mission_critical: 0,
-      business_critical: 1,
-      business_operational: 2,
-      business_administrative: 3,
-      non_essential: 4
-    }.freeze
-
-    SCAN_PROFILES_TYPES = {
-      sast: 0,
-      secret_detection: 1,
-      container_scanning: 3,
-      dependency_scanning: 4
-    }.freeze
-
-    SCAN_PROFILE_TRIGGER_TYPES = {
-      default_branch_pipeline: 0,
-      merge_request_pipeline: 1
-    }.freeze
-
-    DEFAULT_CONFIGURATION_SOURCE = :sbom
-
-    CONFIGURATION_SOURCE_TYPES = {
-      DEFAULT_CONFIGURATION_SOURCE => 0,
-      pmdb: 1
-    }.with_indifferent_access.freeze
-
     def self.analyzer_types
       ANALYZER_TYPES
     end
@@ -74,34 +28,6 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
         secret_detection_pipeline_based: 12,
         container_scanning_pipeline_based: 13
       })
-    end
-
-    def self.analyzer_statuses
-      ANALYZER_STATUSES
-    end
-
-    def self.editable_states
-      EDITABLE_STATES
-    end
-
-    def self.categories_template_types
-      CATEGORIES_TEMPLATE_TYPES
-    end
-
-    def self.attributes_template_types
-      BUSINESS_IMPACT_ATTRIBUTES_TYPES
-    end
-
-    def self.configuration_source_types
-      CONFIGURATION_SOURCE_TYPES
-    end
-
-    def self.scan_profile_types
-      SCAN_PROFILES_TYPES
-    end
-
-    def self.scan_profile_trigger_types
-      SCAN_PROFILE_TRIGGER_TYPES
     end
   end
 end

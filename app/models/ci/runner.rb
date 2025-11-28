@@ -21,15 +21,15 @@ module Ci
     self.primary_key = :id
 
     add_authentication_token_field :token,
-      encrypted: :required,
+      encrypted: :optional,
       expires_at: :compute_token_expiration,
       format_with_prefix: :prefix_for_new_and_legacy_runner,
       routable_token: {
         if: ->(token_owner_record) { token_owner_record.owner },
         payload: {
           o: ->(token_owner_record) { token_owner_record.owner.try(:organization_id) },
-          g: ->(token_owner_record) { token_owner_record.group_type? ? token_owner_record.owner.id : nil },
-          p: ->(token_owner_record) { token_owner_record.project_type? ? token_owner_record.owner.id : nil },
+          g: ->(token_owner_record) { token_owner_record.group_type? ? token_owner_record.sharding_key_id : nil },
+          p: ->(token_owner_record) { token_owner_record.project_type? ? token_owner_record.sharding_key_id : nil },
           u: ->(token_owner_record) { token_owner_record.creator_id },
           t: ->(token_owner_record) { token_owner_record.partition_id }
         }
@@ -105,12 +105,12 @@ module Ci
 
     # currently we have only 1 namespace assigned, but order is here for consistency
     has_one :owner_runner_namespace, -> { order(:id) }, class_name: 'Ci::RunnerNamespace'
-    has_one :owner_runner_project, -> { order(:id) }, class_name: 'Ci::RunnerProject'
 
     has_one :last_build, -> { order('id DESC') }, class_name: 'Ci::Build'
 
     belongs_to :creator, class_name: 'User', optional: true
 
+    before_validation :ensure_organization_id, on: :update
     before_save :ensure_token
     after_destroy :cleanup_runner_queue
 
@@ -152,6 +152,7 @@ module Ci
     scope :created_by_admins, -> { with_creator_id(User.admins.ids) }
 
     scope :with_creator_id, ->(value) { where(creator_id: value) }
+    scope :with_sharding_key, ->(value) { where(sharding_key_id: value) }
 
     scope :belonging_to_group_or_project_descendants, ->(group_id) {
       group_ids = Ci::NamespaceMirror.by_group_and_descendants(group_id).select(:namespace_id)
@@ -223,7 +224,6 @@ module Ci
       exclude_runners = unscoped { project.runners.select(:id) }.to_sql
 
       where(locked: false)
-        .where(organization_id: project.organization_id)
         .where.not("ci_runners.id IN (#{exclude_runners})")
         .project_type
     end
@@ -243,6 +243,7 @@ module Ci
     scope :with_api_entity_associations, -> { preload(:creator) }
 
     validate :tag_constraints
+    validates :sharding_key_id, presence: true, unless: :instance_type?
     validates :organization_id, presence: true, on: [:create, :update], unless: :instance_type?
     validates :name, length: { maximum: 256 }, if: :name_changed?
     validates :description, length: { maximum: 1024 }, if: :description_changed?
@@ -251,6 +252,7 @@ module Ci
     validates :registration_type, presence: true
 
     validate :no_projects, unless: :project_type?
+    validate :no_sharding_key_id, if: :instance_type?
     validate :no_organization_id, if: :instance_type?
     validate :no_groups, unless: :group_type?
     validate :any_project, if: :project_type?
@@ -288,7 +290,7 @@ module Ci
     #
     # Returns an ActiveRecord::Relation.
     def self.search(query)
-      with_encrypted_tokens(encode(query)).or(fuzzy_search(query, [:description]))
+      where(token: query).or(fuzzy_search(query, [:description]))
     end
 
     def self.online_contact_time_deadline
@@ -353,10 +355,6 @@ module Ci
       ::Ci::RunnerTagging
     end
 
-    def self.created_runner_prefix
-      ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(CREATED_RUNNER_TOKEN_PREFIX)
-    end
-
     def runner_matcher
       Gitlab::Ci::Matching::RunnerMatcher.new({
         runner_ids: [id],
@@ -385,6 +383,11 @@ module Ci
 
       begin
         transaction do
+          if projects.id_in(sharding_key_id).empty? && !update_project_id
+            self.errors.add(:assign_to, 'Runner is orphaned and no fallback owner exists')
+            next false
+          end
+
           self.runner_projects << ::Ci::RunnerProject.new(project: project, runner: self)
           self.save!
         end
@@ -417,14 +420,16 @@ module Ci
     def owner
       case runner_type
       when 'instance_type'
-        memoize_owner { ::User.find_by_id(creator_id) }
+        ::User.find_by_id(creator_id)
       when 'group_type'
-        persisted? ? memoize_owner { owner_runner_namespace&.namespace } : runner_namespaces.first&.namespace
+        runner_namespaces.first&.namespace
       when 'project_type'
         # If runner projects are not yet saved (e.g. when calculating `routable_token`), use in-memory collection
-        persisted? ? memoize_owner { owner_runner_project&.project } : runner_projects.first&.project
+        candidates = persisted? ? runner_projects.order(:id) : runner_projects
+        candidates.first&.project
       end
     end
+    strong_memoize_attr :owner
 
     def belongs_to_one_project?
       runner_projects.one?
@@ -446,16 +451,10 @@ module Ci
       return unless token
 
       # We want to show the first characters of the hash, so we need to bypass any fixed components of the token, such
-      # as instance_prefix, CREATED_RUNNER_TOKEN_PREFIX, REGISTRATION_RUNNER_TOKEN_PREFIX or legacy_partition_id_prefix_in_16_bit_encode
-
+      # as CREATED_RUNNER_TOKEN_PREFIX, REGISTRATION_RUNNER_TOKEN_PREFIX or legacy_partition_id_prefix_in_16_bit_encode
       legacy_partition_prefix = legacy_partition_id_prefix_in_16_bit_encode
       start_index = if authenticated_user_registration_type?
-                      instance_prefix = ::Authn::TokenField::PrefixHelper.instance_prefix
-                      if instance_prefix.present? && token.starts_with?(instance_prefix)
-                        CREATED_RUNNER_TOKEN_PREFIX.length + "#{instance_prefix}-".length
-                      else
-                        CREATED_RUNNER_TOKEN_PREFIX.length
-                      end
+                      CREATED_RUNNER_TOKEN_PREFIX.length
                     elsif token.start_with?(REGISTRATION_RUNNER_TOKEN_PREFIX)
                       REGISTRATION_RUNNER_TOKEN_PREFIX.length
                     else
@@ -469,10 +468,6 @@ module Ci
 
     def has_tags?
       tag_list.any?
-    end
-
-    def tagging_tag_ids
-      taggings.pluck(:tag_id)
     end
 
     def predefined_variables
@@ -555,7 +550,10 @@ module Ci
     def ensure_manager(system_xid)
       # rubocop: disable Performance/ActiveRecordSubtransactionMethods -- This is used only in API endpoints outside of transactions
       RunnerManager.safe_find_or_create_by!(runner_id: id, system_xid: system_xid.to_s) do |m|
+        ensure_organization_id # TODO: Remove in https://gitlab.com/gitlab-org/gitlab/-/issues/523850
+
         m.runner_type = runner_type
+        m.sharding_key_id = sharding_key_id
         m.organization_id = organization_id
       end
       # rubocop: enable Performance/ActiveRecordSubtransactionMethods
@@ -597,6 +595,20 @@ module Ci
       Project.order(projects_added_to_runner_asc).find_by_id(project_ids)
     end
 
+    # Ensure we have a valid sharding_key_id. Logic is similar to the one used in
+    # Ci::Runners::UpdateProjectRunnersOwnerService when a project is deleted
+    def update_project_id
+      project_id = fallback_owner_project&.id
+
+      return if project_id.nil?
+
+      self.clear_memoization(:owner)
+      self.sharding_key_id = project_id
+
+      runner_managers.where(runner_type: :project_type).each_batch { |batch| batch.update_all(sharding_key_id: project_id) }
+      taggings.where(runner_type: :project_type).update_all(sharding_key_id: project_id)
+    end
+
     def compute_token_expiration_instance
       return unless expiration_interval = Gitlab::CurrentSettings.runner_token_expiration_interval
 
@@ -613,6 +625,13 @@ module Ci
       Project.id_in(runner_projects.map(&:project_id))
         .filter_map(&:effective_runner_token_expiration_interval)
         .min&.from_now
+    end
+
+    # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/523851
+    def ensure_organization_id
+      return if instance_type?
+
+      self.organization_id ||= owner&.organization_id
     end
 
     def cleanup_runner_queue
@@ -642,6 +661,10 @@ module Ci
         errors.add(:tags_list,
           "Too many tags specified. Please limit the number of tags to #{TAG_LIST_MAX_LENGTH}")
       end
+    end
+
+    def no_sharding_key_id
+      errors.add(:runner, 'cannot have sharding_key_id assigned') if sharding_key_id
     end
 
     def no_organization_id
@@ -678,13 +701,7 @@ module Ci
     def prefix_for_new_and_legacy_runner
       return REGISTRATION_RUNNER_TOKEN_PREFIX if registration_token_registration_type?
 
-      self.class.created_runner_prefix
-    end
-
-    def memoize_owner
-      strong_memoize(:owner) do # rubocop: disable Gitlab/StrongMemoizeAttr -- need to memoize with conditions
-        yield
-      end
+      CREATED_RUNNER_TOKEN_PREFIX
     end
   end
 end

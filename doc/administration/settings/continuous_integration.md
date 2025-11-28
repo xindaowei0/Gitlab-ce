@@ -30,8 +30,8 @@ Customize CI/CD settings, including Auto DevOps, instance runners, and job artif
 
 To access these settings:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
 1. Expand **Continuous Integration and Deployment**.
 
 ### Configure Auto DevOps for all projects
@@ -70,8 +70,8 @@ To add instance runner details:
 
 To view the rendered details:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Settings > CI/CD**.
 1. Expand **Runners**.
 
 ![A project's runner settings shows a message about instance runner guidelines.](img/continuous_integration_instance_runner_details_v17_6.png)
@@ -86,8 +86,8 @@ Prerequisites:
 
 To share a project runner with multiple projects:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. From the left sidebar, select **CI/CD** > **Runners**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. From the left sidebar, select **CI/CD > Runners**.
 1. Select the runner you want to edit.
 1. In the upper-right corner, select **Edit** ({{< icon name="pencil" >}}).
 1. Under **Restrict projects for this runner**, search for a project.
@@ -127,9 +127,9 @@ To change the maximum artifact size for an instance:
 
 To change the maximum artifact size for a group or project:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
-1. Expand **General pipelines**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Settings > CI/CD**.
+1. Expand **General pipelines**
 1. Change the value of **Maximum artifacts size** (in MB).
 1. Select **Save changes**.
 
@@ -292,8 +292,8 @@ The default value is `0`, which means there is no restriction.
 Set the maximum number of tag or branch pipelines that can be triggered by a single Git push.
 For more information about this limit, see [number of pipelines per Git push](../instance_limits.md#number-of-pipelines-per-git-push).
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
 1. Expand **Continuous Integration and Deployment**.
 1. Change the value of **Pipeline limit per Git push**.
 1. Select **Save changes**.
@@ -388,8 +388,8 @@ Configure NuGet package validation, Helm package limits, package file size limit
 
 To access these settings:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
 1. Expand **Package registry**.
 
 ### Skip NuGet package metadata URL validation
@@ -446,22 +446,17 @@ Control whether package requests are forwarded to public registries when package
 
 By default, GitLab forwards package requests to their respective public registries:
 
-- Maven requests are forwarded to [Maven Central](https://search.maven.org/).
-- npm requests are forwarded to [npmjs.com](https://www.npmjs.com/).
-- PyPI requests are forwarded to [pypi.org](https://pypi.org/).
+- Maven requests to [Maven Central](https://search.maven.org/)
+- npm requests to [npmjs.com](https://www.npmjs.com/)
+- PyPI requests to [pypi.org](https://pypi.org/)
 
-To turn off package forwarding:
+To stop package forwarding:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. On the left sidebar, select **Groups** and find your group.
-1. On the left sidebar, select **Settings** > **CI/CD**.
-1. Expand **Package registry**.
-1. Clear either of the following checkboxes:
-   - **Forward npm package requests**
-   - **Forward PyPI package requests**
+1. Clear any of these checkboxes:
+   - **Forward Maven package requests to the Maven registry if the packages are not found in the GitLab Package registry**
+   - **Forward npm package requests to the npm registry if the packages are not found in the GitLab package registry**
+   - **Forward PyPI package requests to the PyPI registry if the packages are not found in the GitLab package registry**
 1. Select **Save changes**.
-
-To turn off request forwarding for Maven packages, see [Maven packages in the package registry](../../user/packages/maven_repository/_index.md#request-forwarding-to-maven-central).
 
 ## Access runner settings
 
@@ -469,8 +464,8 @@ Configure runner version management and registration settings.
 
 To access these settings:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
 1. Expand **Runners**.
 
 ### Control runner version management
@@ -495,8 +490,8 @@ Control who can register runners and whether to allow registration tokens.
 
 {{< alert type="warning" >}}
 
-The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
-and is not recommended.
+The option to pass runner registration tokens and support for certain configuration arguments are
+[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and is planned for removal in GitLab 20.0.
 Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
 to generate an authentication token to register runners. This process provides full
 traceability of runner ownership and enhances your runner fleet's security.
@@ -534,8 +529,8 @@ Prerequisites:
 
 To restrict runner registration for a specific group:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Groups** and find your group.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Groups** and find your group.
 1. Select **Edit**.
 1. Under **Runner Registration**, clear the **New group runners can be registered** checkbox.
 1. Select **Save changes**.
@@ -546,8 +541,8 @@ Control how CI/CD job tokens can access your projects.
 
 To access these settings:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
 1. Expand **Job token permissions**.
 
 ### Enforce job token allowlist
@@ -574,16 +569,15 @@ Control how CI/CD job logs are stored and processed.
 
 To access these settings:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > CI/CD**.
 1. Expand **Job logs**.
 
 ### Configure incremental logging
 
 {{< history >}}
 
-- Instance setting [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186182) in GitLab 17.11, replacing the `ci_enable_live_trace` [feature flag](../../administration/feature_flags/_index.md).
-- `ci_enable_live_trace` feature flag [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/189232) in GitLab 18.0.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350883) in GitLab 17.11.
 
 {{< /history >}}
 
@@ -599,9 +593,6 @@ Prerequisites:
 
 To turn on incremental logging for all projects:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **CI/CD**.
-1. Expand the **Job logs** section.
 1. Under **Incremental logging configuration**, select the **Turn on incremental logging** checkbox.
 1. Select **Save changes**.
 
@@ -655,7 +646,7 @@ in the pipeline editor.
 To select a CI/CD template for the required pipeline configuration:
 
 1. On the left sidebar, at the bottom, select **Admin Area**.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand the **Required pipeline configuration** section.
 1. Select a CI/CD template from the dropdown list.
 1. Select **Save changes**.

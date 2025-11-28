@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe SentNotificationsController, feature_category: :shared do
-  include SentNotificationHelpers
-
   let_it_be(:user) { create(:user) }
   let_it_be(:project) { create(:project, :public) }
   let_it_be(:private_project) { create(:project, :private) }
@@ -34,10 +32,10 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
   let(:target_project) { project }
 
   let(:sent_notification) do
-    create_sent_notification(project: target_project, noteable: noteable, recipient: user)
+    create(:sent_notification, project: target_project, noteable: noteable, recipient: user)
   end
 
-  let(:id) { sent_notification.partitioned_reply_key }
+  let(:id) { sent_notification.reply_key }
   let(:perform_request) { unsubscribe }
 
   def force_unsubscribe
@@ -64,7 +62,7 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
 
   shared_examples 'validates parameters and records' do
     context 'when the ID passed does not exist' do
-      let(:id) { sent_notification.partitioned_reply_key.reverse }
+      let(:id) { sent_notification.reply_key.reverse }
 
       before do
         perform_request
@@ -104,9 +102,9 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
 
   shared_examples 'unsubscribes an external participant' do
     context 'when support bot is the notification recipient' do
-      let(:support_bot) { create(:support_bot) }
       let(:sent_notification) do
-        create_sent_notification(project: target_project, noteable: noteable, recipient: support_bot)
+        create(:sent_notification,
+          project: target_project, noteable: noteable, recipient: Users::Internal.support_bot)
       end
 
       it 'deletes the external author on the issue' do
@@ -119,10 +117,10 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
         end
 
         let(:sent_notification) do
-          create_sent_notification(
+          create(:sent_notification,
             project: target_project,
             noteable: noteable,
-            recipient: support_bot,
+            recipient: Users::Internal.support_bot,
             issue_email_participant: other_issue_email_participant
           )
         end
@@ -144,23 +142,8 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
     end
   end
 
-  shared_examples 'appends user information to the logs' do
-    it 'sets the sent notification recipient as authenticated user' do
-      expect(controller).to receive(:append_info_to_payload).and_wrap_original do |method, payload|
-        method.call(payload)
-
-        expect(payload[:user_id]).to eq(user.id)
-        expect(payload[:username]).to eq(user.username)
-      end
-
-      perform_request
-    end
-  end
-
   describe 'GET unsubscribe' do
     context 'when the user is not logged in' do
-      it_behaves_like 'appends user information to the logs'
-
       context 'when the force param is passed' do
         let(:perform_request) { force_unsubscribe }
 
@@ -315,7 +298,7 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
         end
 
         let(:sent_notification) do
-          create_sent_notification(project: project, noteable: merge_request, recipient: user)
+          create(:sent_notification, project: project, noteable: merge_request, recipient: user)
         end
 
         before do
@@ -343,7 +326,7 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
           end
 
           let(:sent_notification) do
-            create_sent_notification(project: project, noteable: design, recipient: user)
+            create(:sent_notification, project: project, noteable: design, recipient: user)
           end
 
           before do
@@ -392,14 +375,6 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
         end
       end
     end
-
-    context 'when different user is logged in' do
-      before do
-        sign_in(create(:user))
-      end
-
-      it_behaves_like 'appends user information to the logs'
-    end
   end
 
   describe 'POST unsubscribe' do
@@ -410,7 +385,6 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
       ForgeryProtection.with_forgery_protection { example.run }
     end
 
-    it_behaves_like 'appends user information to the logs'
     it_behaves_like 'validates parameters and records'
 
     context 'when the user is not logged in' do

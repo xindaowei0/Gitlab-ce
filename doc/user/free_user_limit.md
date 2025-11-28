@@ -1,6 +1,6 @@
 ---
-stage: Fulfillment
-group: Seat Management
+stage: Growth
+group: Acquisition
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Free user limit
 ---
@@ -38,7 +38,7 @@ User limits do not apply to users in the Free tier of:
     - GitLab for Open Source
     - GitLab for Education
     - GitLab for Startups
-- [GitLab Self-Managed subscriptions](../subscriptions/manage_subscription.md)
+- [GitLab Self-Managed subscriptions](../subscriptions/self_managed/_index.md)
 
 For more information, you can [talk to an expert](https://page.gitlab.com/usage_limits_help.html).
 
@@ -84,8 +84,8 @@ Prerequisites:
 
 - You must have the Owner role for the group.
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Usage quotas**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Usage Quotas**.
 1. To view all members, select the **Seats** tab.
 
 On this page, you can view and manage all members in your namespace. For example,
@@ -117,7 +117,7 @@ a paid subscription in the Premium or Ultimate tier, make sure that
 to either of the following:
 
 - The correct top-level namespace.
-- Your [Customers Portal](../subscriptions/billing_account.md) account.
+- Your [Customers Portal](../subscriptions/customers_portal.md) account.
 
 ### Impact of transferred groups on subscription costs
 
@@ -136,7 +136,7 @@ For example, your company has Group A and Group B:
 
 Users that are not part of the top-level namespace require additional seats to
 remain active. For more information, see
-[buy seats for your subscription](../subscriptions/manage_users_and_seats.md#buy-more-seats).
+[buy seats for your subscription](../subscriptions/gitlab_com/_index.md#buy-seats-for-a-subscription).
 
 ## Increase the five-user limit
 

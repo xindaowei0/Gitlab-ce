@@ -172,10 +172,6 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
           expect(response).to have_gitlab_http_status(expected_status)
         end
       end
-
-      it_behaves_like 'updating personal access token last used' do
-        subject { authorize_upload_file(workhorse_headers.merge(personal_access_token_header)) }
-      end
     end
 
     context 'application security' do
@@ -446,7 +442,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
               aggregate_failures do
                 expect(response).to have_gitlab_http_status(:created)
 
-                package = ::Packages::Generic::Package.for_projects(project).find_by(name: 'mypackage')
+                package = project.packages.find_by(name: 'mypackage')
                 expect(package).to be_hidden
               end
             end
@@ -531,7 +527,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
               end.to change { ::Packages::Generic::Package.for_projects(project).count }.by(1)
 
               expect(response).to have_gitlab_http_status(:created)
-              expect(::Packages::PackageFile.for_projects(project).find_by(file_name:)).not_to be_nil
+              expect(project.package_files.find_by(file_name:)).not_to be_nil
             end
           end
         end
@@ -858,10 +854,6 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       end
     end
 
-    it_behaves_like 'updating personal access token last used' do
-      subject { upload_file(params, workhorse_headers.merge(personal_access_token_header)) }
-    end
-
     def upload_file(
       params, request_headers, send_rewritten_field: true, package_name: 'mypackage',
       package_version: '0.0.1', file_name: 'myfile.tar.gz')
@@ -1129,35 +1121,24 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       end
     end
 
-    context 'for checksum headers' do
-      let(:expected_checksum) { Digest::SHA256.hexdigest('test content') }
+    shared_examples 'log content type determination' do
+      it 'logs content type determination' do
+        expect(Gitlab::AppJsonLogger).to receive(:info).with(
+          determined_content_type: 'application/gzip'
+        )
 
-      before do
-        project.add_developer(user)
+        subject
       end
 
-      context 'when package file has a checksum' do
+      context 'when feature flag is disabled' do
         before do
-          package_file.update_column(:file_sha256, expected_checksum)
-          package_file.reload
+          stub_feature_flags(packages_generic_package_content_type: false)
         end
 
-        it 'includes X-Checksum-SHA256 header in response' do
-          download_file(personal_access_token_header)
+        it 'does not log content type determination' do
+          expect(Gitlab::AppJsonLogger).not_to receive(:info)
 
-          expect(response.headers['X-Checksum-SHA256']).to eq(expected_checksum)
-        end
-      end
-
-      context 'when package file has no checksum' do
-        before do
-          package_file.update_column(:file_sha256, nil)
-        end
-
-        it 'does not include X-Checksum-SHA256 header' do
-          download_file(personal_access_token_header)
-
-          expect(response.headers).not_to have_key('X-Checksum-SHA256')
+          subject
         end
       end
     end
@@ -1180,6 +1161,8 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
           stub_package_file_object_storage
         end
 
+        it_behaves_like 'log content type determination'
+
         it 'includes response-content-disposition and filename in the redirect file URL' do
           download
 
@@ -1198,8 +1181,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
             allow_localhost: true,
             allowed_endpoints: [],
             response_headers: {
-              'Content-Disposition' => disposition_header,
-              'X-Checksum-SHA256' => package_file.file_sha256
+              'Content-Disposition' => disposition_header
             },
             ssrf_filter: true
           }
@@ -1209,7 +1191,9 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
           stub_package_file_object_storage(proxy_download: true)
         end
 
-        it 'sends a file with response-content-disposition, filename, and X-Checksum-SHA256 header' do
+        it_behaves_like 'log content type determination'
+
+        it 'sends a file with response-content-disposition and filename' do
           expect(::Gitlab::Workhorse).to receive(:send_url)
             .with(instance_of(String), expected_headers)
             .and_call_original
@@ -1223,27 +1207,12 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       end
     end
 
-    it_behaves_like 'updating personal access token last used' do
-      subject { download_file(personal_access_token_header) }
-    end
-
-    context 'for head request' do
-      before do
-        project.add_developer(user)
-        download_file(personal_access_token_header, method: :head)
-      end
-
-      it 'does not bump last downloaded at field' do
-        expect(package.reload.last_downloaded_at).to be_nil
-      end
-    end
-
-    def download_file(request_headers, package_name: nil, file_name: nil, method: :get)
+    def download_file(request_headers, package_name: nil, file_name: nil)
       package_name ||= package.name
       file_name ||= package_file.file_name
       url = "/projects/#{project.id}/packages/generic/#{package_name}/#{package.version}/#{file_name}"
 
-      public_send(method, api(url), headers: request_headers)
+      get api(url), headers: request_headers
     end
   end
 end

@@ -14,12 +14,9 @@ module Gitlab
       include Gitlab::UsageDataCounters::RedisHashCounter
 
       def track_event(event_name, category: nil, additional_properties: {}, **kwargs)
-        extract_additional_properties!(event_name, additional_properties, kwargs)
-
         Gitlab::Tracking::EventValidator.new(event_name, additional_properties, kwargs).validate!
 
         send_snowplow_event = kwargs.key?(:send_snowplow_event) ? kwargs.delete(:send_snowplow_event) : true
-
         event_router = Gitlab::InternalEvents::EventsRouter.new(event_name, additional_properties, kwargs)
         track_analytics_event(event_name, send_snowplow_event, category: category,
           additional_properties: event_router.public_additional_properties, **kwargs)
@@ -35,19 +32,12 @@ module Gitlab
           extra[k] = kwargs[k].is_a?(::ApplicationRecord) ? kwargs[k].try(:id) : kwargs[k]
         end
 
-        error_payload = {
-          server_version: Gitlab::VERSION,
+        Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
+          e,
           event_name: event_name,
           additional_properties: additional_properties,
           kwargs: extra
-        }
-
-        if Gitlab.com? || Gitlab.dev_or_test_env? # rubocop:disable Gitlab/AvoidGitlabInstanceChecks -- not a feature, need to process errors on SM instances differently
-          Gitlab::ErrorTracking.track_and_raise_for_dev_exception(e, **error_payload)
-        else
-          Gitlab::AppLogger.warn(e, **error_payload)
-        end
-
+        )
         nil
       end
 
@@ -194,22 +184,19 @@ module Gitlab
         )
       end
 
-      def gitlab_sdk_client; end
+      def gitlab_sdk_client
+        app_id = ENV['GITLAB_ANALYTICS_ID']
+        host = ENV['GITLAB_ANALYTICS_URL']
+
+        return unless app_id.present? && host.present?
+
+        buffer_size = Feature.enabled?(:internal_events_batching) ? SNOWPLOW_EMITTER_BUFFER_SIZE : DEFAULT_BUFFER_SIZE
+        GitlabSDK::Client.new(app_id: app_id, host: host, buffer_size: buffer_size)
+      end
       strong_memoize_attr :gitlab_sdk_client
 
       def base_additional_properties_keys
         Gitlab::Tracking::EventValidator::BASE_ADDITIONAL_PROPERTIES.keys
-      end
-
-      def extract_additional_properties!(event_name, additional_properties, kwargs)
-        return unless additional_properties.empty?
-
-        event_definition = Gitlab::Tracking::EventDefinition.find(event_name)
-        return unless event_definition&.additional_properties
-
-        event_definition.additional_properties.each_key do |key|
-          additional_properties[key] = kwargs.delete(key) if kwargs.key?(key)
-        end
       end
     end
   end

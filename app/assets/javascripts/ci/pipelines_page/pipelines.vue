@@ -1,11 +1,5 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
-/*
-  Important: This component is considered the legacy component,
-  and will be removed soon. If you add code to this one, please be sure
-  to mirror that functionality in `ci/pipelines_page/pipelines_graphql.vue`
-  https://gitlab.com/groups/gitlab-org/-/epics/16394
-*/
 import NO_PIPELINES_SVG from '@gitlab/svgs/dist/illustrations/empty-state/empty-pipeline-md.svg?url';
 import ERROR_STATE_SVG from '@gitlab/svgs/dist/illustrations/empty-state/empty-job-failed-md.svg?url';
 import { GlCollapsibleListbox, GlEmptyState, GlIcon, GlLoadingIcon } from '@gitlab/ui';
@@ -29,7 +23,6 @@ import NavigationTabs from '~/vue_shared/components/navigation_tabs.vue';
 import TablePagination from '~/vue_shared/components/pagination/table_pagination.vue';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
-import ExternalConfigEmptyState from '~/ci/common/empty_state/external_config_empty_state.vue';
 import PipelinesService from './services/pipelines_service';
 import { ANY_TRIGGER_AUTHOR } from './constants';
 import NoCiEmptyState from './components/empty_state/no_ci_empty_state.vue';
@@ -48,12 +41,10 @@ export default {
     PipelinesFilteredSearch,
     PipelinesTable,
     TablePagination,
-    ExternalConfigEmptyState,
     PipelineAccountVerificationAlert: () =>
       import('ee_component/vue_shared/components/pipeline_account_verification_alert.vue'),
   },
   mixins: [PipelinesMixin, Tracking.mixin()],
-  inject: ['usesExternalConfig'],
   props: {
     store: {
       type: Object,
@@ -108,7 +99,6 @@ export default {
 
     // without tabs
     emptyState: 'emptyState',
-    externalConfigEmptyState: 'externalConfigEmptyState',
   },
   scopes: {
     all: 'all',
@@ -119,12 +109,7 @@ export default {
   computed: {
     /**
      * `hasGitlabCi` handles both internal and external CI.
-     */
-    hasLocalCiConfig() {
-      return this.hasGitlabCi && !this.usesExternalConfig;
-    },
-    /**
-     * The order on which the checks are made in this method is
+     * The order on which  the checks are made in this method is
      * important to guarantee we handle all the corner cases.
      */
     stateToRender() {
@@ -142,16 +127,8 @@ export default {
         return stateMap.tableList;
       }
 
-      if (this.scope !== 'all' && this.scope !== null) {
+      if ((this.scope !== 'all' && this.scope !== null) || this.hasGitlabCi) {
         return stateMap.emptyTab;
-      }
-
-      if (this.hasLocalCiConfig) {
-        return stateMap.emptyTab;
-      }
-
-      if (this.usesExternalConfig) {
-        return stateMap.externalConfigEmptyState;
       }
 
       return stateMap.emptyState;
@@ -246,7 +223,6 @@ export default {
 
       this.track('click_filter_tabs', { label: TRACKING_CATEGORIES.tabs, property: scope });
     },
-    // eslint-disable-next-line vue/no-unused-properties -- successCallback() is part of the component's public API.
     successCallback(resp) {
       // Because we are polling & the user is interacting verify if the response received
       // matches the last request made
@@ -385,9 +361,9 @@ export default {
       />
     </div>
 
-    <div v-if="shouldRenderTabs" class="gl-flex">
+    <div v-if="stateToRender !== $options.stateMap.emptyState" class="gl-flex">
       <div
-        class="row-content-block gl-flex gl-max-w-full gl-flex-grow gl-flex-wrap gl-gap-4 gl-border-b-0 @sm/panel:gl-flex-nowrap"
+        class="row-content-block gl-flex gl-max-w-full gl-flex-grow gl-flex-wrap gl-gap-4 gl-border-b-0 sm:gl-flex-nowrap"
       >
         <pipelines-filtered-search
           class="gl-flex gl-max-w-full gl-flex-grow"
@@ -396,7 +372,7 @@ export default {
         />
         <gl-collapsible-listbox
           v-model="visibilityPipelineIdType"
-          class="gl-grow @sm/panel:gl-grow-0"
+          class="gl-grow sm:gl-grow-0"
           toggle-class="gl-grow"
           :toggle-text="selectedPipelineKeyOption.text"
           :items="$options.pipelineKeyOptions"
@@ -410,11 +386,7 @@ export default {
         v-if="stateToRender === $options.stateMap.loading"
         :label="s__('Pipelines|Loading Pipelines')"
         size="lg"
-        class="gl-mt-5"
-      />
-      <external-config-empty-state
-        v-else-if="stateToRender === $options.stateMap.externalConfigEmptyState"
-        :new-pipeline-path="newPipelinePath"
+        class="prepend-top-20"
       />
 
       <no-ci-empty-state

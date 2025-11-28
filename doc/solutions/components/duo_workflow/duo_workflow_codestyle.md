@@ -2,8 +2,7 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-description: Guide for using GitLab Duo Workflow to automatically apply Java coding style guidelines to projects, with configuration, execution, and sample use cases.
-title: Duo Workflow Use Case for Applying Coding Style
+title: Duo Workflow Use Case for Applying Coding Style 
 ---
 
 {{< details >}}
@@ -23,7 +22,7 @@ title: Duo Workflow Use Case for Applying Coding Style
 
 ## Duo Workflow Use Case: Improve Java Application with Style Guide
 
-The document describes GitLab Duo Workflow Solution with prompt and context library. The purpose of the solution is to improve application coding based on defined style.
+The document describes GitLab Duo Workflow Solution with prompt and context library. The purpose of the solution is to improve appliction coding based on defined style.
 
 This solution provides a GitLab issue as the prompt and the style guide as the context, designed to automate Java style guidelines to codebases using GitLab Duo Workflow. The prompt and context library enables Duo Workflow to:
 
@@ -31,7 +30,7 @@ This solution provides a GitLab issue as the prompt and the style guide as the c
 1. Understand domain-specific coding standards, and
 1. Apply consistent formatting to Java code while preserving functionality.
 
-For detailed information about GitLab Duo Workflow, review [the document here](../../../user/duo_agent_platform/_index.md).
+For detailed information about GitLab Duo Workflow, review [the document here](../../../user/duo_workflow/_index.md).
 
 ### Key Benefits
 
@@ -46,17 +45,17 @@ For detailed information about GitLab Duo Workflow, review [the document here](.
 
 When properly configured, the prompt will transform your code to match enterprise standards, similar to the transformation shown in this diff:
 
-![Duo Workflow view displaying instructions, task analysis, and resolution steps](img/duoworkflow-style_output_v17_10.png)
+![Duo Workflow Output](img/duoworkflow-style_output_v17_10.png)
 
-![Updated code snippet with consistent formatting after style guide transformation by Duo Workflow](img/duoworkflow_style_code_transform_v17_10.png)
+![Style Guide Applied](img/duoworkflow_style_code_transform_v17_10.png)
 
-## Configure the Solution Prompt and Context Library
+## Configure the Solutio Prompt and Context Library
 
 ### Basic Setup
 
 To run the agentic workflow to review and apply style to your application, you need to set up this use case prompt and context library.
 
-1. **Set up the prompt and context library** by cloning `Enterprise Code Quality Standards` project
+1. **Set up the prompt and contet library** by cloning `Enterprise Code Quality Standards` project
 1. **Create a GitLab issue** `Review and Apply Style` with the prompt content from the library file `.gitlab/workflows/java-style-workflow.md`
 1. **In the issue** `Review and Apply Style` configure the workflow variables as detailed in the [Configuration section](#configuration-guide)
 1. **In your VS code** with the project `Enterprise Code Quality Standards`, start the Duo Workflow with a simple [workflow prompt](#example-duo-workflow-prompt)

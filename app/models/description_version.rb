@@ -10,7 +10,7 @@ class DescriptionVersion < ApplicationRecord
   belongs_to :namespace
 
   validates :namespace, presence: true
-  validates_with ExactlyOnePresentValidator, fields: :issuable_id_attrs
+  validate :exactly_one_issuable
 
   before_validation :ensure_namespace_id
 
@@ -28,12 +28,31 @@ class DescriptionVersion < ApplicationRecord
 
   private
 
-  def ensure_namespace_id
-    self.namespace_id = Gitlab::Issuable::NamespaceGetter.new(issuable, allow_nil: true).namespace_id
+  def parent_namespace_id
+    case issuable
+    when Issue
+      issuable.namespace_id
+    when MergeRequest
+      issuable.project.project_namespace_id
+    end
   end
 
-  def issuable_id_attrs
-    self.class.issuable_attrs.map { |attr| :"#{attr}_id" }
+  def ensure_namespace_id
+    return if namespace_id && namespace_id > 0
+
+    self.namespace_id = parent_namespace_id
+  end
+
+  def exactly_one_issuable
+    issuable_count = self.class.issuable_attrs.count { |attr| self["#{attr}_id"] }
+
+    if issuable_count != 1
+      errors.add(
+        :base,
+        _("Exactly one of %{attributes} is required") %
+          { attributes: self.class.issuable_attrs.join(', ') }
+      )
+    end
   end
 end
 

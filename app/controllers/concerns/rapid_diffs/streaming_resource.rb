@@ -7,6 +7,8 @@ module RapidDiffs
     include DiffHelper
 
     def diffs
+      return render_404 unless rapid_diffs_enabled?
+
       streaming_start_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
       stream_headers
@@ -20,14 +22,14 @@ module RapidDiffs
 
       streaming_time = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - streaming_start_time).round(2)
       response.stream.write "<server-timings streaming=\"#{streaming_time}\"></server-timings>"
-    rescue ActionController::Live::ClientDisconnected, IOError
+    rescue ActionController::Live::ClientDisconnected
       # Ignored
     rescue StandardError => e
       Gitlab::AppLogger.error("Error streaming diffs: #{e.message}")
       error_component = ::RapidDiffs::StreamingErrorComponent.new(message: e.message)
       response.stream.write error_component.render_in(context)
     ensure
-      response.stream.close unless response.stream.closed?
+      response.stream.close
     end
 
     def request
@@ -39,6 +41,10 @@ module RapidDiffs
     end
 
     private
+
+    def rapid_diffs_enabled?
+      ::Feature.enabled?(:rapid_diffs, current_user, type: :beta)
+    end
 
     def resource
       raise NotImplementedError
@@ -102,7 +108,7 @@ module RapidDiffs
     end
 
     def render_empty_state
-      response.stream.write render ::RapidDiffs::EmptyStateComponent.new, layout: false
+      response.stream.write render ::RapidDiffs::EmptyStateComponent.new
     end
 
     def sorted?

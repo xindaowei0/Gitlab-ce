@@ -10,7 +10,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
 
   let_it_be_with_refind(:package_settings) { create(:namespace_package_setting, :group) }
   let_it_be_with_refind(:group) { package_settings.namespace }
-  let_it_be(:user) { create(:user, organization: group.organization) }
+  let_it_be(:user) { create(:user) }
   let_it_be(:project, reload: true) { create(:project, :public, namespace: group, developers: user) }
   let_it_be(:package, reload: true) { create(:maven_package, project: project, name: project.full_path) }
   let_it_be(:maven_metadatum, reload: true) { package.maven_metadatum }
@@ -40,34 +40,34 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
     Gitlab::Database::LoadBalancing::SessionMap.clear_session
   end
 
-  shared_examples 'handling groups and subgroups for' do |shared_example_name, visibilities: { public: :redirect }|
+  shared_examples 'handling groups and subgroups for' do |shared_example_name, shared_example_args = {}, visibilities: { public: :redirect }|
     context 'within a group' do
       visibilities.each do |visibility, not_found_response|
         context "that is #{visibility}" do
-          before_all do
-            group.update_column(:visibility_level, Gitlab::VisibilityLevel.level_value(visibility.to_s))
+          before do
+            group.update!(visibility_level: Gitlab::VisibilityLevel.level_value(visibility.to_s))
           end
 
-          it_behaves_like shared_example_name, not_found_response
+          it_behaves_like shared_example_name, not_found_response, shared_example_args
         end
       end
     end
 
     context 'within a subgroup' do
-      let_it_be_with_reload(:subgroup) { create(:group, parent: group, visibility_level: group.visibility_level) }
+      let_it_be_with_reload(:subgroup) { create(:group, parent: group) }
 
-      before_all do
+      before do
         move_project_to_namespace(subgroup)
       end
 
       visibilities.each do |visibility, not_found_response|
         context "that is #{visibility}" do
-          before_all do
-            subgroup.update_column(:visibility_level, Gitlab::VisibilityLevel.level_value(visibility.to_s))
-            group.update_column(:visibility_level, Gitlab::VisibilityLevel.level_value(visibility.to_s))
+          before do
+            subgroup.update!(visibility_level: Gitlab::VisibilityLevel.level_value(visibility.to_s))
+            group.update!(visibility_level: Gitlab::VisibilityLevel.level_value(visibility.to_s))
           end
 
-          it_behaves_like shared_example_name, not_found_response
+          it_behaves_like shared_example_name, not_found_response, shared_example_args
         end
       end
     end
@@ -77,14 +77,14 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
     it_behaves_like 'handling groups and subgroups for', shared_example_name, visibilities: visibilities
 
     context 'within a user namespace' do
-      before_all do
+      before do
         move_project_to_namespace(user.namespace)
       end
 
       visibilities.each do |visibility|
         context "that is #{visibility}" do
-          before_all do
-            user.namespace.update_column(:visibility_level, Gitlab::VisibilityLevel.level_value(visibility.to_s))
+          before do
+            user.namespace.update!(visibility_level: Gitlab::VisibilityLevel.level_value(visibility.to_s))
           end
 
           it_behaves_like shared_example_name
@@ -266,7 +266,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
     end
   end
 
-  shared_examples 'forwarding package requests' do |not_found_response: 'package not found'|
+  shared_examples 'forwarding package requests' do
     context 'request forwarding' do
       include_context 'dependency proxy helpers context'
 
@@ -280,15 +280,11 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
         it_behaves_like 'returning response status', :not_found
       end
 
-      shared_examples 'unauthorized access' do
-        it_behaves_like 'returning response status', :unauthorized
-      end
-
       where(:forward, :package_in_project, :shared_examples_name) do
         true  | true  | 'successfully returning the file'
         true  | false | 'redirecting the request'
         false | true  | 'successfully returning the file'
-        false | false | not_found_response
+        false | false | 'package not found'
       end
 
       with_them do
@@ -304,9 +300,9 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
       context 'with maven_central_request_forwarding disabled' do
         where(:forward, :package_in_project, :shared_examples_name) do
           true  | true  | 'successfully returning the file'
-          true  | false | not_found_response
+          true  | false | 'package not found'
           false | true  | 'successfully returning the file'
-          false | false | not_found_response
+          false | false | 'package not found'
         end
 
         with_them do
@@ -334,12 +330,6 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
       subject { download_file(file_name: '%0d%0ahttp:/%2fexample.com') }
 
       it_behaves_like 'returning response status with error', status: :bad_request, error: 'file_name should be a valid file path'
-    end
-  end
-
-  shared_examples 'not touching last downloaded at field for head request' do
-    it 'does not touch last downloaded at field' do
-      expect { subject }.not_to change { package_file.package.reload.last_downloaded_at }
     end
   end
 
@@ -385,9 +375,9 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
     end
 
     context 'internal project' do
-      before_all do
+      before do
         project.team.truncate
-        project.update_column(:visibility_level, Gitlab::VisibilityLevel::INTERNAL)
+        project.update!(visibility_level: Gitlab::VisibilityLevel::INTERNAL)
       end
 
       subject { download_file_with_token(file_name: package_file.file_name) }
@@ -420,8 +410,8 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
     context 'private project' do
       subject { download_file_with_token(file_name: package_file.file_name) }
 
-      before_all do
-        project.update_column(:visibility_level, Gitlab::VisibilityLevel::PRIVATE)
+      before do
+        project.update!(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
       end
 
       shared_examples 'getting a file' do
@@ -502,14 +492,6 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
       end
     end
 
-    it_behaves_like 'updating personal access token last used' do
-      subject { download_file_with_token(file_name: package_file.file_name) }
-    end
-
-    it_behaves_like 'not touching last downloaded at field for head request' do
-      subject { head api("/packages/maven/#{maven_metadatum.path}/#{package_file.file_name}"), headers: headers_with_token }
-    end
-
     def download_file(file_name:, params: {}, request_headers: headers, path: maven_metadatum.path)
       get api("/packages/maven/#{path}/#{file_name}"), params: params, headers: request_headers
     end
@@ -520,12 +502,12 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
   end
 
   describe 'GET /api/v4/groups/:id/-/packages/maven/*path/:file_name' do
-    before_all do
+    before do
       project.team.truncate
       group.add_developer(user)
     end
 
-    it_behaves_like 'forwarding package requests', not_found_response: 'unauthorized access'
+    it_behaves_like 'forwarding package requests'
 
     context 'a public project' do
       let(:snowplow_gitlab_standard_context) { { project: project, namespace: project.namespace, property: 'i_package_maven_user' } }
@@ -542,10 +524,8 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
           download_file(file_name: package_file.file_name + '.sha1')
 
           expect(response).to have_gitlab_http_status(:ok)
-          expect(response).to have_attributes(
-            media_type: 'text/plain',
-            body: package_file.file_sha1
-          )
+          expect(response.media_type).to eq('text/plain')
+          expect(response.body).to eq(package_file.file_sha1)
         end
 
         context 'with a non existing maven path' do
@@ -561,9 +541,9 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
     end
 
     context 'internal project' do
-      before_all do
+      before do
         group.member(user).destroy!
-        project.update_column(:visibility_level, Gitlab::VisibilityLevel::INTERNAL)
+        project.update!(visibility_level: Gitlab::VisibilityLevel::INTERNAL)
       end
 
       subject { download_file_with_token(file_name: package_file.file_name) }
@@ -590,17 +570,25 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
 
       it_behaves_like 'rejecting request with invalid params'
 
-      it_behaves_like 'handling groups and subgroups for', 'getting a file for a group', visibilities: { internal: :unauthorized, public: :redirect }
+      it_behaves_like 'handling groups and subgroups for', 'getting a file for a group', visibilities: { internal: :unauthorized, public: :unauthorized }
+
+      context 'when the FF maven_remove_permissions_check_from_finder disabled' do
+        before do
+          stub_feature_flags(maven_remove_permissions_check_from_finder: false)
+        end
+
+        it_behaves_like 'handling groups and subgroups for', 'getting a file for a group', visibilities: { internal: :unauthorized, public: :redirect }
+      end
     end
 
     context 'private project' do
-      before_all do
-        project.update_column(:visibility_level, Gitlab::VisibilityLevel::PRIVATE)
+      before do
+        project.update!(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
       end
 
       subject { download_file_with_token(file_name: package_file.file_name) }
 
-      shared_examples 'getting a file for a group' do |not_found_response|
+      shared_examples 'getting a file for a group' do |not_found_response, download_denied_status: :forbidden|
         it_behaves_like 'tracking the file download event'
         it_behaves_like 'bumping the package last downloaded at field'
         it_behaves_like 'successfully returning the file'
@@ -615,7 +603,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
 
             subject
 
-            expect(response).to have_gitlab_http_status(:redirect)
+            expect(response).to have_gitlab_http_status(download_denied_status)
           end
         end
 
@@ -669,7 +657,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
 
         let!(:package_dup) { create(:maven_package, project: recent_project, name: package.name, version: package.version) }
 
-        before_all do
+        before do
           group.add_guest(user)
           project.add_developer(user)
         end
@@ -680,13 +668,33 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
           end
 
           context 'when user does not have enough permission for the recent project' do
+            it 'tries to download the recent package' do
+              subject
+
+              expect(response).to have_gitlab_http_status(:forbidden)
+            end
+          end
+
+          context 'when the FF maven_remove_permissions_check_from_finder disabled' do
+            before do
+              stub_feature_flags(maven_remove_permissions_check_from_finder: false)
+            end
+
             it_behaves_like 'bumping the package last downloaded at field'
             it_behaves_like 'successfully returning the file'
           end
         end
       end
 
-      it_behaves_like 'handling groups and subgroups for', 'getting a file for a group', visibilities: { private: :unauthorized, internal: :unauthorized, public: :redirect }
+      it_behaves_like 'handling groups and subgroups for', 'getting a file for a group', visibilities: { private: :unauthorized, internal: :unauthorized, public: :unauthorized }
+
+      context 'when the FF maven_remove_permissions_check_from_finder disabled' do
+        before do
+          stub_feature_flags(maven_remove_permissions_check_from_finder: false)
+        end
+
+        it_behaves_like 'handling groups and subgroups for', 'getting a file for a group', { download_denied_status: :redirect }, visibilities: { private: :unauthorized, internal: :unauthorized, public: :redirect }
+      end
 
       context 'with a reporter from a subgroup accessing the root group' do
         let_it_be(:root_group) { create(:group, :private) }
@@ -694,7 +702,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
 
         subject { download_file_with_token(file_name: package_file.file_name, request_headers: headers_with_token, group_id: root_group.id) }
 
-        before_all do
+        before do
           project.update!(namespace: group)
           group.add_reporter(user)
         end
@@ -711,24 +719,13 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
       context 'with anonymous access to a public registry' do
         let(:headers_with_token) { {} }
 
-        before_all do
+        before do
           project.project_feature.update!(package_registry_access_level: ::ProjectFeature::PUBLIC)
+          stub_feature_flags(maven_remove_permissions_check_from_finder: false)
         end
 
         it_behaves_like 'successfully returning the file'
-
-        context 'when package does not exist in the public registry' do
-          before do
-            stub_feature_flags(maven_central_request_forwarding: false)
-          end
-
-          subject { download_file_with_token(file_name: 'unknown-file.jar') }
-
-          it_behaves_like 'returning response status', :unauthorized
-        end
       end
-
-      it_behaves_like 'updating personal access token last used'
     end
 
     context 'maven metadata file' do
@@ -749,7 +746,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
 
       subject { download_file_with_token(file_name: package_file3.file_name) }
 
-      before_all do
+      before do
         sub_group1.add_developer(user)
         sub_group2.add_developer(user)
         # the package with the most recently published file should be returned
@@ -782,14 +779,6 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
           subject
         end
       end
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      subject { download_file_with_token(file_name: package_file.file_name) }
-    end
-
-    it_behaves_like 'not touching last downloaded at field for head request' do
-      subject { head api("/groups/#{group.id}/-/packages/maven/#{maven_metadatum.path}/#{package_file.file_name}"), headers: headers_with_token }
     end
 
     def download_file(file_name:, params: {}, request_headers: headers, path: maven_metadatum.path, group_id: group.id)
@@ -844,8 +833,8 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
     end
 
     context 'private project' do
-      before_all do
-        project.update_column(:visibility_level, Gitlab::VisibilityLevel::PRIVATE)
+      before do
+        project.update!(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
       end
 
       subject { download_file_with_token(file_name: package_file.file_name) }
@@ -903,14 +892,6 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
     end
 
     it_behaves_like 'forwarding package requests'
-
-    it_behaves_like 'updating personal access token last used' do
-      subject { download_file_with_token(file_name: package_file.file_name) }
-    end
-
-    it_behaves_like 'not touching last downloaded at field for head request' do
-      subject { head api("/projects/#{project.id}/packages/maven/#{maven_metadatum.path}/#{package_file.file_name}"), headers: headers_with_token }
-    end
 
     def download_file(file_name:, params: {}, request_headers: headers, path: maven_metadatum.path)
       get api("/projects/#{project.id}/packages/maven/" \
@@ -1087,10 +1068,6 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
       end
     end
 
-    it_behaves_like 'updating personal access token last used' do
-      subject { authorize_upload_with_token }
-    end
-
     def authorize_upload(params = {}, request_headers = headers)
       put api("/projects/#{project.id}/packages/maven/com/example/my-app/#{version}/maven-metadata.xml/authorize"), params: params, headers: request_headers
     end
@@ -1187,7 +1164,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
       it 'creates package and stores package file' do
         expect_use_primary
 
-        expect { upload_file_with_token(params: params) }.to change { ::Packages::Maven::Package.for_projects(project).count }.by(1)
+        expect { upload_file_with_token(params: params) }.to change { project.packages.count }.by(1)
           .and change { Packages::Maven::Metadatum.count }.by(1)
           .and change { Packages::PackageFile.count }.by(1)
 
@@ -1255,7 +1232,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
         let(:file_name) { 'a' * (Packages::Maven::FindOrCreatePackageService::MAX_FILE_NAME_LENGTH + 1) }
 
         it 'rejects request' do
-          expect { upload_file_with_token(params: params, file_name: file_name) }.not_to change { ::Packages::Maven::Package.for_projects(project).count }
+          expect { upload_file_with_token(params: params, file_name: file_name) }.not_to change { project.packages.count }
 
           expect(response).to have_gitlab_http_status(:bad_request)
           expect(json_response['message']).to include('File name is too long')
@@ -1266,7 +1243,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
         let(:version) { '$%123' }
 
         it 'rejects request' do
-          expect { upload_file_with_token(params: params) }.not_to change { ::Packages::Maven::Package.for_projects(project).count }
+          expect { upload_file_with_token(params: params) }.not_to change { project.packages.count }
 
           expect(response).to have_gitlab_http_status(:bad_request)
           expect(json_response['message']).to include('Validation failed')
@@ -1471,8 +1448,6 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
           end
         end
       end
-
-      it_behaves_like 'updating personal access token last used'
     end
 
     def upload_file(params: {}, request_headers: headers, file_extension: 'jar', file_name: 'my-app-1.0-20180724.124855-1')

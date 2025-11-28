@@ -3,7 +3,7 @@ Lint/EmptyBlock:
   Exclude:
     - 'config/application.rb'
     - 'ee/spec/factories/incident_management/escalation_rules.rb'
-    - 'ee/spec/finders/ee/snippets_finder_spec.rb'
+    - 'ee/spec/finders/snippets_finder_spec.rb'
     - 'ee/spec/graphql/types/epic_type_spec.rb'
     - 'ee/spec/graphql/types/incident_management/escalation_rule_input_type_spec.rb'
     - 'ee/spec/lib/gitlab/ci/minutes/cost_factor_spec.rb'
@@ -11,6 +11,7 @@ Lint/EmptyBlock:
     - 'ee/spec/lib/gitlab/search_context/builder_spec.rb'
     - 'ee/spec/models/concerns/ee/noteable_spec.rb'
     - 'ee/spec/models/dast/profile_schedule_spec.rb'
+    - 'ee/spec/models/ee/ci/build_dependencies_spec.rb'
     - 'ee/spec/models/ee/user_spec.rb'
     - 'ee/spec/models/environment_spec.rb'
     - 'ee/spec/models/protected_environment_spec.rb'

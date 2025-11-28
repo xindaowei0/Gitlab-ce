@@ -157,113 +157,7 @@ def method
 end
 ```
 
-### Method ordering within classes
-
-For ordering methods at the class level (public, protected, private sections), refer to
-[RuboCop's `Layout/ClassStructure`](https://www.rubydoc.info/gems/rubocop/RuboCop/Cop/Layout/ClassStructure).
-
-Within each visibility section, consider the following principles to improve readability:
-
-#### Rule: Order methods by level of abstraction (high-level before low-level)
-
-Methods should generally be ordered from highest to lowest level of abstraction. This means:
-
-- Methods that orchestrate or coordinate work should come first
-- Helper methods that support those orchestrator methods should come after
-
-This follows the ["newspaper style"](https://medium.com/codex/clean-code-formatting-summary-9a475ba10ac8)
-or ["stepdown rule"](https://dzone.com/articles/the-stepdown-rule) principle,
-where code reads like a story from top to bottom,
-with the most important operations first and implementation details revealed progressively.
-
-```ruby
-# good - orchestrator method before helpers
-class CommitMessageProcessor
-  def execute
-    other_method_calls
-    process_commit_message
-  end
-
-  private
-
-  def process_commit_message
-    title = extract_title(commit.message)
-    body = extract_body(commit.message)
-
-    # ... process title and body
-  end
-
-  def extract_title(message)
-    message.split("\n").first
-  end
-
-  def extract_body(message)
-    message.split("\n")[1..]
-  end
-end
-```
-
-```ruby
-# bad - helper methods before the method that uses them
-class CommitMessageProcessor
-  def execute
-    other_method_calls
-    process_commit_message
-  end
-
-  private
-
-  def extract_title(message)
-    message.split("\n").first
-  end
-
-  def extract_body(message)
-    message.split("\n")[1..]
-  end
-
-  def process_commit_message
-    title = extract_title(commit.message)
-    body = extract_body(commit.message)
-
-    # ... process title and body
-  end
-end
-```
-
-This ordering helps readers understand:
-
-- **What** the code does (by reading the high-level method first)
-- **How** it does it (by reading the helper methods after)
-
-Following this ordering pattern helps reviewers and future maintainers understand code flow more quickly,
-especially in service objects, processors, and other classes with clear orchestration patterns.
-
-Exceptions to this ordering may be appropriate when:
-
-- Methods are grouped by a domain concept that's more important than abstraction level
-- Alphabetical ordering provides significant value for a large number of similar methods
-
-{{< alert type="note" >}}
-
-When a class has multiple high-level methods that serve different, unrelated purposes,
-group each high-level method with its supporting helper methods. Alternatively, consider extracting
-the implementation into separate service classes where each class has a single clear responsibility.
-
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
-Beyond two levels of method calls (a method calling a method calling a method),
-this pattern can become unwieldy and hard to follow. If you find yourself with deep nesting,
-consider refactoring into separate classes or simplifying the logic.
-
-{{< /alert >}}
-
-## Rails / ActiveRecord
-
-This section contains GitLab-specific guidelines for Rails and ActiveRecord usage.
-
-### Avoid ActiveRecord callbacks
+## Avoid ActiveRecord callbacks
 
 [ActiveRecord callbacks](https://guides.rubyonrails.org/active_record_callbacks.html) allow
 you to "trigger logic before or after an alteration of an object's state."
@@ -274,7 +168,7 @@ thoroughly understand the reasons for doing so.
 When adding new lifecycle events for ActiveRecord objects, it is preferable to
 add the logic to a service class instead of a callback.
 
-#### Why callbacks should be avoided
+## Why callbacks should be avoided
 
 In general, callbacks should be avoided because:
 
@@ -299,7 +193,7 @@ The GitLab codebase relies heavily on callbacks and it is hard to refactor them
 once added due to invisible dependencies. As a result, this guideline does not
 call for removing all existing callbacks.
 
-#### When to use callbacks
+### When to use callbacks
 
 Callbacks can be used in special cases. Some examples of cases where adding a
 callback makes sense:
@@ -309,7 +203,7 @@ callback makes sense:
 - Incrementing cache counts.
 - Data normalization that only relates to data on the current model.
 
-#### Example of moving from a callback to a service
+### Example of moving from a callback to a service
 
 There is a project with the following basic data model:
 
@@ -401,56 +295,6 @@ approach. But we already some benefits:
   repository created for a project, we can create a new service class rather
   than needing to refactor to `Project` and `Repository` classes.
 - Each instance of a `Project` factory does not create a second (`Repository`) object.
-
-### ApplicationRecord / ActiveRecord model scopes
-
-When creating a new scope, consider the following prefixes.
-
-#### `for_`
-
-For scopes which filter `where(belongs_to: record)`.
-For example:
-
-```ruby
-scope :for_project, ->(project) { where(project: project) }
-Timelogs.for_project(project)
-```
-
-#### `with_`
-
-For scopes which `joins`, `includes`, or filters `where(has_one: record)` or `where(has_many: record)` or `where(boolean condition)`
-For example:
-
-```ruby
-scope :with_labels, -> { includes(:labels) }
-AbuseReport.with_labels
-
-scope :with_status, ->(status) { where(status: status) }
-Clusters::AgentToken.with_status(:active)
-
-scope :with_due_date, -> { where.not(due_date: nil) }
-Issue.with_due_date
-```
-
-It is also fine to use custom scope names, for example:
-
-```ruby
-scope :undeleted, -> { where('policy_index >= 0') }
-Security::Policy.undeleted
-```
-
-#### `order_by_`
-
-For scopes which `order`.
-For example:
-
-```ruby
-scope :order_by_name, -> { order(:name) }
-Namespace.order_by_name
-
-scope :order_by_updated_at, ->(direction = :asc) { order(updated_at: direction) }
-Project.order_by_updated_at(:desc)
-```
 
 ## Styles we have no opinion on
 

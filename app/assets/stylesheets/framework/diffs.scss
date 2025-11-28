@@ -16,40 +16,15 @@ $diff-file-header: 41px;
   .file-title-flex-parent {
     cursor: pointer;
 
-    @supports (container-type: scroll-state) {
-      container-type: scroll-state;
-      container-name: file-holder-wrapper;
-
-      @container file-holder-wrapper scroll-state(stuck: top) {
-        &::before,
-        &::after {
-          content: '';
-          @apply gl-absolute;
-          @apply gl-top-0;
-          @apply gl-w-4;
-          @apply gl-h-4;
-          @apply gl-bg-inherit;
-        }
-
-        &::before {
-          @apply gl-left-0;
-        }
-
-        &::after {
-          @apply gl-right-0;
-        }
-      }
-    }
-
     .dropdown-menu {
       cursor: auto;
     }
 
     &:has(.gl-new-dropdown-toggle[aria-expanded="true"]) {
-      z-index: $zindex-dropdown-menu;
-    }
+   z-index: $zindex-dropdown-menu;
+  }
 
-    @include gl-container-width-down(sm, panel) {
+    @media (max-width: map-get($grid-breakpoints, sm)-1) {
       .file-header-content {
         width: 0;
         flex: 1;
@@ -60,7 +35,7 @@ $diff-file-header: 41px;
       }
     }
 
-    @include gl-container-width-up(md, panel) {
+    @media (min-width: map-get($grid-breakpoints, md)) {
       position: sticky;
       top: calc(#{$calc-application-header-height} + #{$mr-sticky-header-height} - #{$gl-border-size-1});
       z-index: 120;
@@ -87,23 +62,15 @@ $diff-file-header: 41px;
     }
   }
 
-  @include gl-container-width-up(md, panel) {
+  @media (min-width: map-get($grid-breakpoints, md)) {
     &.conflict .file-title,
     &.conflict .file-title-flex-parent {
       top: $calc-application-header-height;
     }
   }
 
-  @include gl-container-width-up(md, panel, false) {
-    &.conflict .file-title,
-    &.conflict .file-title-flex-parent {
-      top: 0;
-    }
-  }
-
   .diff-content {
-    @apply gl-bg-default;
-    @apply gl-text-default;
+    @apply gl-bg-default gl-text-default;
 
     .unfold {
       cursor: pointer;
@@ -343,8 +310,7 @@ $diff-file-header: 41px;
     }
 
     li {
-      @apply gl-text-subtle;
-      @apply gl-border-l;
+      @apply gl-text-subtle gl-border-l;
       padding: 0 12px 0 16px;
       cursor: pointer;
 
@@ -430,18 +396,6 @@ $diff-file-header: 41px;
   }
 }
 
-@include gl-container-width-up(md, panel, false) {
-  .panel-content {
-    .diff-file .file-title,
-    .diff-file .file-title-flex-parent {
-      &,
-      &.is-wiki {
-        top: calc(#{$mr-sticky-header-height} - 2px);
-      }
-    }
-  }
-}
-
 .code .diff-grid-row.line_holder.diff-tr .diff-td.commented:not(.hll) {
   --highlight-border-color: #{$gl-color-blue-300};
   background-color: $gl-color-blue-50;
@@ -456,18 +410,21 @@ table.code {
   margin: 0;
   padding: 0;
   table-layout: fixed;
-  border-radius: 0 0 $gl-border-radius-base-inner $gl-border-radius-base-inner;
+  border-radius: 0 0 $gl-border-radius-large $gl-border-radius-large;
 
   .diff-td.highlight-top {
-    box-shadow: inset 0 1px var(--highlight-border-color, $blue-300);
+    box-shadow: 0 -1px var(--highlight-border-color, $blue-300);
+    z-index: 1;
   }
 
   .diff-td.highlight-bottom {
-    box-shadow: inset 0 -1px var(--highlight-border-color, $blue-300);
+    box-shadow: 0 1px var(--highlight-border-color, $blue-300);
+    z-index: 1;
   }
 
   .diff-td.highlight-top.highlight-bottom {
-    box-shadow: inset 0 -1px var(--highlight-border-color, $blue-300), inset 0 1px var(--highlight-border-color, $blue-300);
+    box-shadow: 0 -1px var(--highlight-border-color, $blue-300), 0 1px var(--highlight-border-color, $blue-300);
+    z-index: 2;
   }
 
   .diff-tr.line_holder .diff-td,
@@ -512,24 +469,19 @@ table.code {
         }
       }
 
-      &:not(.js-unfold-bottom) a {
-        position: relative;
-
-        &::before {
-          // do not position this element absolutely, otherwise empty lines will collapse
-          content: attr(data-linenumber);
-        }
-
-        &::after {
-          content: "";
-          position: absolute;
-          top: 0;
-          bottom: 0;
-          left: -5px;
-          right: -10px;
-        }
+      &:not(.js-unfold-bottom) a::before {
+        content: attr(data-linenumber);
+        height: 24px;
+        min-width: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: end;
+        position: absolute;
+        top: 50%;
+        right: 0;
+        padding-inline: 10px;
+        transform: translateY(-50%);
       }
-
     }
 
     &.line_content {
@@ -658,6 +610,40 @@ table.code {
   max-height: 50vh;
 }
 
+// Mobile
+@media (max-width: 480px) {
+  .diff-title {
+    margin: 0;
+
+    .file-mode {
+      display: none;
+    }
+  }
+
+  .diff-controls {
+    position: static;
+    text-align: center;
+  }
+}
+
+// Bigger screens
+@media (min-width: 481px) {
+  .diff-title {
+    margin-right: 200px;
+
+    .file-mode {
+      margin-left: 10px;
+    }
+  }
+
+  .diff-controls {
+    float: right;
+    position: absolute;
+    top: 5px;
+    right: 15px;
+  }
+}
+
 .diff-comments-more-count,
 .diff-notes-collapse,
 .inline-findings-collapse {
@@ -696,9 +682,7 @@ table.code {
 }
 
 .note-container {
-  @apply gl-bg-subtle;
-  @apply gl-border-t;
-  @apply gl-border-t-subtle;
+  @apply gl-bg-subtle gl-border-t gl-border-t-subtle;
 
   // double jagged line divider
   .discussion-notes + .discussion-notes::before,
@@ -812,8 +796,7 @@ table.code {
       margin-left: $note-spacing-left;
 
       &[aria-expanded="false"] {
-        @apply gl-border-b;
-        @apply gl-border-b-section;
+        @apply gl-border-b gl-border-b-section;
       }
     }
   }
@@ -843,7 +826,7 @@ table.code {
   }
 }
 
-@include gl-container-width-down(lg, panel) {
+@media (max-width: map-get($grid-breakpoints, lg)-1) {
   .diffs .files {
     flex-direction: column;
   }

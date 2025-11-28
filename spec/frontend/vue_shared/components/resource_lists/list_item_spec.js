@@ -1,7 +1,8 @@
-import { GlAvatar, GlAvatarLabeled, GlIcon } from '@gitlab/ui';
+import { GlAvatarLabeled, GlIcon } from '@gitlab/ui';
 import membershipProjectsGraphQlResponse from 'test_fixtures/graphql/projects/your_work/membership_projects.query.graphql.json';
-import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import ListItem from '~/vue_shared/components/resource_lists/list_item.vue';
+import ListItemDescription from '~/vue_shared/components/resource_lists/list_item_description.vue';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/formatter';
@@ -39,13 +40,8 @@ describe('ListItem', () => {
     resource: group,
   };
 
-  const createComponent = ({
-    mountFn = shallowMountExtended,
-    propsData = {},
-    stubs = {},
-    scopedSlots = {},
-  } = {}) => {
-    wrapper = mountFn(ListItem, {
+  const createComponent = ({ propsData = {}, stubs = {}, scopedSlots = {} } = {}) => {
+    wrapper = shallowMountExtended(ListItem, {
       propsData: { ...defaultPropsData, ...propsData },
       scopedSlots: {
         'avatar-meta': '<div data-testid="avatar-meta"></div>',
@@ -60,32 +56,25 @@ describe('ListItem', () => {
   };
 
   const findAvatarLabeled = () => wrapper.findComponent(GlAvatarLabeled);
-  const findDescription = () => wrapper.findByTestId('description-html');
+  const findDescription = () => wrapper.findComponent(ListItemDescription);
   const findListActions = () => wrapper.findComponent(ListActions);
   const findTimeAgoTooltip = () => wrapper.findComponent(TimeAgoTooltip);
 
   it('renders avatar', () => {
-    createComponent({
-      propsData: {
-        avatarAttrs: { itemprop: 'image', labelLinkAttrs: { itemprop: 'name' } },
-      },
-      mountFn: mountExtended,
-    });
+    createComponent();
 
     const avatarLabeled = findAvatarLabeled();
 
     expect(avatarLabeled.props()).toMatchObject({
       label: group.avatarLabel,
       labelLink: group.relativeWebUrl,
-      labelLinkAttrs: { itemprop: 'name' },
-      entityId: group.id,
-      entityName: group.fullName,
-      src: group.avatarUrl,
-      shape: 'rect',
     });
 
-    expect(avatarLabeled.findComponent(GlAvatar).attributes()).toMatchObject({
-      itemprop: 'image',
+    expect(avatarLabeled.attributes()).toMatchObject({
+      'entity-id': group.id.toString(),
+      'entity-name': group.fullName,
+      src: group.avatarUrl,
+      shape: 'rect',
     });
   });
 
@@ -156,22 +145,32 @@ describe('ListItem', () => {
   });
 
   describe('when avatar-default slot is not provided', () => {
-    it('renders description', () => {
-      createComponent({ mountFn: mountExtended });
+    describe('when resource has a description', () => {
+      beforeEach(() => {
+        createComponent();
+      });
 
-      expect(findDescription().exists()).toBe(true);
+      it('renders description', () => {
+        expect(findDescription().props('descriptionHtml')).toBe(
+          defaultPropsData.resource.descriptionHtml,
+        );
+      });
     });
 
-    describe('when descriptionAttrs prop is provided', () => {
+    describe('when resource does not have a description', () => {
       beforeEach(() => {
         createComponent({
-          mountFn: mountExtended,
-          propsData: { descriptionAttrs: { itemprop: 'description' } },
+          propsData: {
+            resource: {
+              ...group,
+              descriptionHtml: null,
+            },
+          },
         });
       });
 
-      it('adds attributes to description', () => {
-        expect(findDescription().attributes()).toMatchObject({ itemprop: 'description' });
+      it('does not render description', () => {
+        expect(findDescription().exists()).toBe(false);
       });
     });
   });

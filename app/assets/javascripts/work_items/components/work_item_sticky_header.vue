@@ -2,13 +2,10 @@
 import { GlIntersectionObserver, GlButton, GlLink } from '@gitlab/ui';
 import HiddenBadge from '~/issuable/components/hidden_badge.vue';
 import LockedBadge from '~/issuable/components/locked_badge.vue';
-import ArchivedBadge from '~/issuable/components/archived_badge.vue';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
 import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.vue';
 import ImportedBadge from '~/vue_shared/components/imported_badge.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
-import { STATE_CLOSED } from '~/work_items/constants';
 import { findNotesWidget } from '../utils';
 import TodosToggle from './shared/todos_toggle.vue';
 import WorkItemStateBadge from './work_item_state_badge.vue';
@@ -19,7 +16,6 @@ export default {
     HiddenBadge,
     ImportedBadge,
     LockedBadge,
-    ArchivedBadge,
     GlIntersectionObserver,
     TodosToggle,
     ConfidentialityBadge,
@@ -27,7 +23,6 @@ export default {
     WorkItemNotificationsWidget,
     GlButton,
     GlLink,
-    WorkItemTypeIcon,
   },
   mixins: [glFeatureFlagMixin()],
   props: {
@@ -36,6 +31,10 @@ export default {
       required: true,
     },
     isStickyHeaderShowing: {
+      type: Boolean,
+      required: true,
+    },
+    workItemNotificationsSubscribed: {
       type: Boolean,
       required: true,
     },
@@ -48,16 +47,6 @@ export default {
       type: Array,
       required: false,
       default: () => [],
-    },
-    isDrawer: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    archived: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   computed: {
@@ -77,30 +66,7 @@ export default {
       return this.glFeatures.notificationsTodosButtons;
     },
   },
-  watch: {
-    isStickyHeaderShowing: {
-      handler(isShowing) {
-        if (isShowing) {
-          this.$nextTick(() => {
-            this.syncStickyHeaderHeight();
-          });
-        }
-      },
-      immediate: true,
-    },
-  },
-  methods: {
-    syncStickyHeaderHeight() {
-      const el = this.$refs.stickyHeader;
-      if (!el) return;
-      const container = document.documentElement;
-      const heightPx = `${el.offsetHeight}px`;
-      container.style.setProperty('--work-item-sticky-header-height', heightPx);
-    },
-  },
   WORKSPACE_PROJECT,
-  STATE_CLOSED,
-  TITLE_CLASS: 'gl-mr-auto gl-block gl-truncate gl-pr-3 gl-font-bold gl-text-strong',
 };
 </script>
 
@@ -112,17 +78,14 @@ export default {
     <transition name="issuable-header-slide">
       <div
         v-if="isStickyHeaderShowing"
-        ref="stickyHeader"
-        class="issue-sticky-header gl-border-b gl-z-3 gl-bg-default gl-py-2"
-        :class="{ 'gl-absolute gl-left-0 gl-top-10': isDrawer, 'gl-fixed': !isDrawer }"
+        class="issue-sticky-header gl-border-b gl-fixed gl-z-3 gl-bg-default gl-py-2"
         data-testid="work-item-sticky-header"
       >
         <div
-          class="work-item-sticky-header-text gl-mx-auto gl-flex gl-items-center gl-gap-3 gl-px-5 @xl/panel:gl-px-6"
+          class="work-item-sticky-header-text gl-mx-auto gl-flex gl-items-center gl-gap-2 gl-px-5 xl:gl-px-6"
         >
-          <archived-badge v-if="archived" :issuable-type="workItemType" />
           <work-item-state-badge
-            v-else-if="workItemState === $options.STATE_CLOSED"
+            v-if="workItemState"
             :work-item-state="workItemState"
             :promoted-to-epic-url="workItem.promotedToEpicUrl"
             :duplicated-to-work-item-url="workItem.duplicatedToWorkItemUrl"
@@ -137,16 +100,11 @@ export default {
           <locked-badge v-if="isDiscussionLocked" :issuable-type="workItemType" />
           <hidden-badge v-if="workItem.hidden" />
           <imported-badge v-if="workItem.imported" />
-          <work-item-type-icon
-            v-if="workItemType"
-            class="gl-align-middle"
-            :work-item-type="workItemType"
-            icon-class="gl-fill-icon-subtle"
-          />
-          <span v-if="isDrawer" :class="$options.TITLE_CLASS">
-            {{ workItem.title }}
-          </span>
-          <gl-link v-else :class="$options.TITLE_CLASS" href="#top" :title="workItem.title">
+          <gl-link
+            class="gl-mr-auto gl-block gl-truncate gl-pr-3 gl-font-bold gl-text-strong"
+            href="#top"
+            :title="workItem.title"
+          >
             {{ workItem.title }}
           </gl-link>
           <gl-button
@@ -169,6 +127,7 @@ export default {
           <work-item-notifications-widget
             v-if="newTodoAndNotificationsEnabled"
             :work-item-id="workItem.id"
+            :subscribed-to-notifications="workItemNotificationsSubscribed"
             @error="$emit('error')"
           />
           <slot name="actions"></slot>

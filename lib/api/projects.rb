@@ -86,9 +86,7 @@ module API
       end
 
       def immediately_delete_project_error(project)
-        if !Gitlab::CurrentSettings.allow_immediate_namespaces_deletion_for_user?(current_user)
-          '`permanently_remove` option is not permitted on this instance.'
-        elsif !project.self_deletion_scheduled?
+        if !project.marked_for_deletion_at?
           'Project must be marked for deletion first.'
         elsif project.full_path != params[:full_path]
           '`full_path` is incorrect. You must enter the complete path for the project.'
@@ -100,14 +98,15 @@ module API
 
         if permanently_remove
           error = immediately_delete_project_error(user_project)
-          return render_api_error!(error, 400) if error
 
+          return render_api_error!(error, 400) if error
+        end
+
+        if permanently_remove
           destroy_conditionally!(user_project) do
             ::Projects::DestroyService.new(user_project, current_user, {}).async_execute
           end
 
-          return accepted!
-        elsif user_project.ancestor_scheduled_for_deletion?
           return accepted!
         end
 
@@ -214,7 +213,7 @@ module API
         projects = reorder_projects(projects) unless order_by_similarity?(allow_unauthorized: false)
         projects = apply_filters(projects)
 
-        records, options = paginate_with_strategies(projects, options[:request_scope], use_cursor: false) do |projects|
+        records, options = paginate_with_strategies(projects, options[:request_scope]) do |projects|
           projects, options = with_custom_attributes(projects, options)
 
           options = options.reverse_merge(
@@ -634,13 +633,9 @@ module API
       post ':id/archive', feature_category: :groups_and_projects do
         authorize!(:archive_project, user_project)
 
-        result = ::Projects::ArchiveService.new(project: user_project, current_user: current_user).execute
+        ::Projects::UpdateService.new(user_project, current_user, archived: true).execute
 
-        if result.success?
-          present_project user_project, with: Entities::Project, current_user: current_user
-        else
-          render_api_error!(result.message, 400)
-        end
+        present_project user_project, with: Entities::Project, current_user: current_user
       end
 
       desc 'Unarchive a project' do
@@ -653,13 +648,9 @@ module API
       post ':id/unarchive', feature_category: :groups_and_projects, urgency: :default do
         authorize!(:archive_project, user_project)
 
-        result = ::Projects::UnarchiveService.new(project: user_project, current_user: current_user).execute
+        ::Projects::UpdateService.new(user_project, current_user, archived: false).execute
 
-        if result.success?
-          present_project user_project, with: Entities::Project, current_user: current_user
-        else
-          render_api_error!(result.message, 400)
-        end
+        present_project user_project, with: Entities::Project, current_user: current_user
       end
 
       desc 'Star a project' do
@@ -1059,7 +1050,6 @@ module API
         args = declared_params(include_missing: false)
         args[:permission_scope] = :transfer_projects
         args[:exact_matches_first] = true
-        args[:organization] = Current.organization
 
         groups = ::Groups::UserGroupsFinder.new(current_user, current_user, args).execute
         groups = groups.excluding_groups(user_project.group).with_route

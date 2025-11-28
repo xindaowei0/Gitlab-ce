@@ -106,11 +106,6 @@ Cop/StaticTranslationDefinition:
     - 'spec/**/*'
     - 'ee/spec/**/*'
 
-Gitlab/SaasFeatureAvailableOutsideEe:
-  Enabled: true
-  Exclude:
-    - 'ee/**/*'
-
 InternalAffairs/DeprecateCopHelper:
   Enabled: true
   Include:
@@ -170,13 +165,6 @@ Style/SignalException:
     - '**/*/Dangerfile'
     - 'tooling/danger/**/*.rb'
 
-# See https://gitlab.com/groups/gitlab-org/-/epics/5076
-RSpec/RailsControllerTesting:
-  Enabled: true
-  Include:
-    - '{,ee/,jh/}spec/controllers/**/*'
-    - '{,ee/,jh/}spec/requests/**/*'
-
 RSpec/SpecFilePathFormat:
   Exclude:
     - 'qa/**/*'
@@ -190,8 +178,8 @@ RSpec/SpecFilePathFormat:
 RSpec/SpecFilePathSuffix:
   Exclude:
     - 'qa/**/*'
-    - 'spec/frontend/fixtures/**/*'
-    - 'ee/spec/frontend/fixtures/**/*'
+    - 'spec/frontend/fixtures/*'
+    - 'ee/spec/frontend/fixtures/*'
     - 'spec/requests/api/v3/*'
     - 'spec/fixtures/**/*'
 
@@ -582,13 +570,6 @@ Gitlab/AvoidCurrentOrganization:
     - 'spec/**/*'
     - 'ee/spec/**/*'
 
-Gitlab/AvoidUserOrganization:
-  Enabled: true
-  Exclude:
-    - 'lib/gitlab/current/organization.rb'
-    - 'spec/**/*'
-    - 'ee/spec/**/*'
-
 Gitlab/DisallowCurrentOrganizationIdSafeNavigation:
   Description: 'Use `Current.organization.id` instead of `Current.organization&.id`. `Current.organization` is expected to be assigned.'
   Enabled: true
@@ -634,16 +615,24 @@ Gitlab/RSpec/AvoidSetup:
 Gitlab/RSpec/MisplacedEeSpecFile:
   Enabled: true
   Include:
-    - 'ee/spec/**/*_spec.rb'
+    - 'ee/spec/lib/**/*_spec.rb'
+    - 'ee/spec/components/**/*_spec.rb'
+    - 'ee/spec/controllers/**/*_spec.rb'
+    - 'ee/spec/experiments/**/*_spec.rb'
+    - 'ee/spec/finders/**/*_spec.rb'
+    - 'ee/spec/graphql/**/*_spec.rb'
+    - 'ee/spec/helpers/**/*_spec.rb'
+    - 'ee/spec/mailers/**/*_spec.rb'
+    - 'ee/spec/models/**/*_spec.rb'
+    - 'ee/spec/policies/**/*_spec.rb'
+    - 'ee/spec/presenters/**/*_spec.rb'
+    - 'ee/spec/serializers/**/*_spec.rb'
+    - 'ee/spec/services/**/*_spec.rb'
+    - 'ee/spec/validators/**/*_spec.rb'
+    - 'ee/spec/workers/**/*_spec.rb'
   Exclude:
     - 'ee/spec/**/ee/**/*_spec.rb'
     - 'ee/spec/lib/remote_development/**/*_spec.rb'
-
-# Detects CE specs testing EE-only classes
-Gitlab/RSpec/MisplacedEeSpecFileInCe:
-  Enabled: true
-  Include:
-    - 'spec/**/*_spec.rb'
 
 RSpec/DuplicateSpecLocation:
   Enabled: true
@@ -693,10 +682,6 @@ Gitlab/PolicyRuleBoolean:
     - 'app/policies/**/*'
     - 'ee/app/policies/**/*'
 
-Gitlab/PolicyConditionScope:
-  Include:
-    - '{,ee/,jh/}app/policies/**/*.rb'
-
 Cop/InjectEnterpriseEditionModule:
   Enabled: true
   Exclude:
@@ -720,7 +705,6 @@ Gitlab/AvoidFeatureGet:
 
 Gitlab/FeatureFlagKeyDynamic:
   Enabled: true
-  SafeAutoCorrect: false
 
 RSpec/WebMockEnable:
   Enabled: true
@@ -768,7 +752,7 @@ RSpec/FactoriesInMigrationSpecs:
 RSpec/FeatureCategory:
   Enabled: true
   Exclude:
-    - 'qa/spec/**/*.rb'
+    - 'qa/**/*.rb'
     - 'gems/**/*.rb'
 
 RSpec/FactoryBot/AvoidCreate:
@@ -838,37 +822,6 @@ API/GrapeArrayMissingCoerce:
     - 'ee/**/api/**/*.rb'
 
 API/ClassLevelAllowAccessWithScope:
-  Enabled: true
-  Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
-
-API/DescriptionDetail:
-  Enabled: true
-  Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
-
-API/DescriptionSuccessResponse:
-  Enabled: true
-  Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
-
-API/DescriptionTags:
-  Enabled: true
-  SafeAutoCorrect: false
-  Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
-
-API/ParameterDescription:
-  Enabled: true
-  Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
-
-API/ParameterType:
   Enabled: true
   Include:
     - 'lib/**/api/**/*.rb'
@@ -1079,11 +1032,6 @@ Cop/PutGroupRoutesUnderScope:
     - 'config/routes/group.rb'
     - 'ee/config/routes/group.rb'
 
-Mcp/UseApiService:
-  Enabled: true
-  Include:
-    - 'app/services/mcp/tools/*'
-
 Migration/ComplexIndexesRequireName:
   Exclude:
     - !ruby/regexp /\Adb\/(post_)?migrate\/201.*\.rb\z/
@@ -1100,10 +1048,6 @@ Migration/PreventIndexCreation:
     - !ruby/regexp /\Adb\/(post_)?migrate\/201.*\.rb\z/
     - !ruby/regexp /\Adb\/(post_)?migrate\/2020.*\.rb\z/
     - !ruby/regexp /\Adb\/(post_)?migrate\/20210[1-6].*\.rb\z/
-
-Migration/PreventForeignKeyCreation:
-  Enabled: true
-  EnforcedSince: 20250116000000
 
 Migration/SchemaAdditionMethodsNoPost:
   Enabled: true
@@ -1277,7 +1221,6 @@ Cop/SidekiqApiUsage:
     - 'lib/gitlab/redis/queues.rb'
     - 'app/workers/concerns/application_worker.rb'
     - 'config/initializers/active_job_shard_support.rb'
-    - 'app/workers/concurrency_limit/resume_worker.rb'
 
 Cop/FeatureFlagUsage:
   Include:
@@ -1310,10 +1253,6 @@ Search/NamespacedClass:
     - 'lib/gitlab/sidekiq_middleware/pause_control/strategies/zoekt.rb'
     - 'lib/tasks/**/*.rake'
     - 'ee/lib/tasks/**/*.rake'
-    - 'app/services/mcp/tools/**/*.rb'
-    - 'ee/app/services/mcp/tools/**/*.rb'
-    - 'ee/app/services/ee/mcp/tools/**/*.rb'
-    - 'ee/app/finders/security/*.rb'
 
 SidekiqLoadBalancing/WorkerDataConsistency:
   Enabled: true
@@ -1435,7 +1374,6 @@ Cop/ActiveRecordDependent:
 
 Gitlab/Rails/AttrEncrypted:
   Enabled: true
-  SafeAutoCorrect: false
   Include:
   - '{,ee/,jh/}app/models/**/*.rb'
   - 'db/migrate/*.rb'
@@ -1477,14 +1415,3 @@ RSpec/Dialect:
   # This cop rule produces too many false positives.
   # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173889#note_2232088196
   Enabled: false
-
-Gitlab/UseParamKeyForConvertingClassName:
-  Enabled: true
-
-Gitlab/NoHelpersInPresenters:
-  Enabled: true
-  Include:
-    - '{,ee/,jh/}app/presenters/**/*.rb'
-
-Gitlab/PreventOrganizationFirst:
-  Enabled: true

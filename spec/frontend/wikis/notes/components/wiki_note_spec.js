@@ -5,8 +5,8 @@ import WikiNote from '~/wikis/wiki_notes/components/wiki_note.vue';
 import NoteHeader from '~/wikis/wiki_notes/components/note_header.vue';
 import NoteActions from '~/wikis/wiki_notes/components/note_actions.vue';
 import NoteBody from '~/wikis/wiki_notes/components/note_body.vue';
-import deleteNoteMutation from '~/wikis/wiki_notes/graphql/delete_wiki_page_note.mutation.graphql';
-import wikiNoteToggleAwardEmojiMutation from '~/wikis/wiki_notes/graphql/wiki_note_toggle_award_emoji.mutation.graphql';
+import deleteNoteMutation from '~/wikis/graphql/notes/delete_wiki_page_note.mutation.graphql';
+import wikiNoteToggleAwardEmojiMutation from '~/wikis/graphql/notes/wiki_note_toggle_award_emoji.mutation.graphql';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import AwardsList from '~/vue_shared/components/awards_list.vue';
@@ -40,10 +40,6 @@ describe('WikiNote', () => {
     return shallowMountExtended(WikiNote, {
       propsData: {
         noteableId,
-        resolvable: true,
-        isResolved: true,
-        discussionId: '1',
-        resolvedBy: { name: 'user1', id: '1' },
         ...props,
       },
       mocks: {
@@ -120,26 +116,7 @@ describe('WikiNote', () => {
         showEdit: false,
         canReportAsAbuse: true,
         accessLevel: 'Maintainer',
-        canResolve: true,
-        isResolved: false,
-        discussionId: '1',
       });
-    });
-
-    it('renders note actions without resolve button when the user cannot resolve', () => {
-      const noteWithoutPermission = {
-        ...note,
-        userPermissions: {
-          ...note.userPermissions,
-          resolveNote: false,
-        },
-      };
-
-      wrapper = createWrapper({ note: noteWithoutPermission });
-
-      const noteActions = wrapper.findComponent(NoteActions);
-
-      expect(noteActions.props('canResolve')).not.toBe(true);
     });
 
     it('renders note body correctly', () => {

@@ -1,9 +1,8 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Set up Postfix for incoming email
-description: Configure Postfix for incoming email.
 ---
 
 {{< details >}}
@@ -153,7 +152,7 @@ Courier, which we install later to add IMAP authentication, requires mailboxes t
 
 1. Test the new setup:
 
-   1. Follow steps 1 and 2 of [Test the out-of-the-box setup](#test-the-out-of-the-box-setup).
+   1. Follow steps 1 and 2 of _[Test the out-of-the-box setup](#test-the-out-of-the-box-setup)_.
    1. Check if the `incoming` user received the email:
 
       ```shell

@@ -9,34 +9,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   # the table name to remove this once a decision has been made.
   let(:allowed_to_be_missing_sharding_key) do
     [
-      'web_hook_logs_daily', # temporary copy of web_hook_logs
-      'uploads_9ba88c4165', # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
-      'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
-      'award_emoji_archived', # temp table: https://gitlab.com/gitlab-org/gitlab/-/issues/580326
-      'authentication_event_archived_records' # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202447
-    ]
-  end
-
-  # The following tables have a `desired_sharding_key` but are missing a `sharding_key_issue_url`.
-  # This list serves as a temporary exemption for existing tables to prevent spec failures.
-  # DO NOT ADD new tables to this list. New tables must have a `sharding_key_issue_url`.
-  let(:allowed_to_be_missing_sharding_key_issue_url) do
-    %w[
-      bulk_import_batch_trackers
-      cluster_platforms_kubernetes
-      cluster_providers_aws
-      cluster_providers_gcp
-      clusters_kubernetes_namespaces
-      deployment_clusters
-      deployment_merge_requests
-      gpg_key_subkeys
-      merge_request_context_commit_diff_files
-      merge_request_diff_commits
-      merge_request_diff_files
-      merge_request_diff_files_99208b8fac
-      p_ci_build_trace_metadata
-      security_findings
-      spam_logs
+      'web_hook_logs_daily' # temporary copy of web_hook_logs
     ]
   end
 
@@ -44,42 +17,46 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   # the table name to remove this once a decision has been made.
   let(:allowed_to_be_missing_not_null) do
     [
+      'analytics_devops_adoption_segments.namespace_id',
+      *['badges.project_id', 'badges.group_id'],
+      'ci_pipeline_schedules.project_id',
+      'ci_sources_pipelines.project_id',
+      'ci_triggers.project_id',
+      'gpg_signatures.project_id',
+      *['internal_ids.project_id', 'internal_ids.namespace_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/451900
+      *['labels.project_id', 'labels.group_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/434356
       'member_roles.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444161
-      *uploads_and_partitions,
-      'security_scans.project_id', # NOT NULL constraint NOT VALID
-      'keys.organization_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/577246
-      'oauth_applications.organization_id' # https://gitlab.com/gitlab-org/gitlab/-/issues/579291
+      *['todos.project_id', 'todos.group_id'],
+      *uploads_and_partitions
     ]
   end
 
   # The following tables are work in progress as part of
   # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
-  # TODO: Remove these exceptions once the issue is closed.
+  # TODO: Remove these excepttions once the issue is closed.
   let(:uploads_and_partitions) do
-    %w[
-      abuse_report_uploads.organization_id
-      achievement_uploads.namespace_id
-      ai_vectorizable_file_uploads.project_id
-      alert_management_alert_metric_image_uploads.project_id
-      bulk_import_export_upload_uploads.project_id bulk_import_export_upload_uploads.namespace_id
-      dependency_list_export_part_uploads.organization_id
-      dependency_list_export_uploads.organization_id dependency_list_export_uploads.namespace_id
-      dependency_list_export_uploads.project_id
-      design_management_action_uploads.namespace_id
-      import_export_upload_uploads.project_id import_export_upload_uploads.namespace_id
-      issuable_metric_image_uploads.namespace_id
-      namespace_uploads.namespace_id
-      organization_detail_uploads.organization_id
-      project_import_export_relation_export_upload_uploads.project_id
-      project_topic_uploads.organization_id
-      project_uploads.project_id
-      snippet_uploads.organization_id
-      user_permission_export_upload_uploads.uploaded_by_user_id
-      user_uploads.organization_id
-      vulnerability_export_part_uploads.organization_id
-      vulnerability_export_uploads.organization_id
-      vulnerability_archive_export_uploads.project_id
-      vulnerability_remediation_uploads.project_id
+    [
+      "achievement_uploads.namespace_id",
+      "ai_vectorizable_file_uploads.project_id",
+      "alert_management_alert_metric_image_uploads.project_id",
+      "bulk_import_export_upload_uploads.project_id", "bulk_import_export_upload_uploads.namespace_id",
+      "dependency_list_export_part_uploads.organization_id",
+      "dependency_list_export_uploads.organization_id", "dependency_list_export_uploads.namespace_id",
+      "dependency_list_export_uploads.project_id",
+      "design_management_action_uploads.namespace_id",
+      "import_export_upload_uploads.project_id", "import_export_upload_uploads.namespace_id",
+      "issuable_metric_image_uploads.namespace_id",
+      "namespace_uploads.namespace_id",
+      "note_uploads.namespace_id",
+      "organization_detail_uploads.organization_id",
+      "project_import_export_relation_export_upload_uploads.project_id",
+      "project_topic_uploads.organization_id",
+      "project_uploads.project_id",
+      "snippet_uploads.organization_id",
+      "vulnerability_export_part_uploads.organization_id",
+      "vulnerability_export_uploads.organization_id",
+      "vulnerability_archive_export_uploads.project_id",
+      "vulnerability_remediation_uploads.project_id"
     ]
   end
 
@@ -115,7 +92,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'value_stream_dashboard_counts.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/439555
       'project_audit_events.project_id',
       'group_audit_events.group_id',
-      'user_audit_events.user_id',
       # aggregated table, a worker ensures eventual consistency
       'analytics_cycle_analytics_issue_stage_events.group_id',
       # aggregated table, a worker ensures eventual consistency
@@ -125,16 +101,15 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'gitlab_subscription_histories.namespace_id',
       # allowed as it points to itself
       'organizations.id',
+      # allowed as it points to itself
+      'users.id',
       # contains an object storage reference. Group_id is the sharding key but we can't use the usual cascade delete FK.
       'virtual_registries_packages_maven_cache_entries.group_id',
       # The table contains references in the object storage and thus can't have cascading delete
       # nor being NULL by the definition of a sharding key.
       'packages_nuget_symbols.project_id',
       'packages_package_files.project_id',
-      'merge_request_commits_metadata.project_id',
-      'sbom_vulnerability_scans.project_id',
-      'p_duo_workflows_checkpoints.project_id',
-      'p_duo_workflows_checkpoints.namespace_id'
+      'merge_request_commits_metadata.project_id'
     ]
   end
 
@@ -164,9 +139,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       sharding_key.each do |column_name, referenced_table_name|
         expect(column_exists?(table_name, column_name)).to eq(true),
           "Could not find sharding key column #{table_name}.#{column_name}"
-        expect(referenced_table_name).to be_in(allowed_sharding_key_referenced_tables),
-          "#{table_name} uses an incorrect sharding_key (#{referenced_table_name}). " \
-            "Allowed values: #{allowed_sharding_key_referenced_tables.to_sentence}"
+        expect(referenced_table_name).to be_in(allowed_sharding_key_referenced_tables)
 
         if allowed_to_be_missing_foreign_key.include?("#{table_name}.#{column_name}")
           expect(has_foreign_key?(table_name, column_name)).to eq(false),
@@ -271,23 +244,24 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
 
     # Step 3: Check foreign keys using Rails schema introspection
     work_in_progress = {
-      "authentication_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/561359",
       "snippet_user_mentions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517825",
-      "bulk_import_trackers" => "https://gitlab.com/gitlab-org/gitlab/-/issues/560846",
+      "bulk_import_failures" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517824",
       "organization_users" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476210',
       "push_rules" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476212',
+      "snippets" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476216',
       "topics" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/463254',
       "oauth_access_tokens" => "https://gitlab.com/gitlab-org/gitlab/-/issues/496717",
       "oauth_access_grants" => "https://gitlab.com/gitlab-org/gitlab/-/issues/496717",
       "oauth_openid_requests" => "https://gitlab.com/gitlab-org/gitlab/-/issues/496717",
       "oauth_device_grants" => "https://gitlab.com/gitlab-org/gitlab/-/issues/496717",
+      "bulk_import_trackers" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517823",
       "ai_duo_chat_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/516140",
       "fork_networks" => "https://gitlab.com/gitlab-org/gitlab/-/issues/522958",
+      "merge_request_diff_commit_users" => "https://gitlab.com/gitlab-org/gitlab/-/issues/526725",
       "bulk_import_configurations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/536521",
-      "pool_repositories" => "https://gitlab.com/gitlab-org/gitlab/-/issues/490484",
+      "integrations" => "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186439",
       # All the tables below related to uploads are part of the same work to
       # add sharding key to the table
-      "admin_roles" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553437",
       "uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "abuse_report_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "achievement_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
@@ -301,6 +275,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "import_export_upload_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "issuable_metric_image_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "namespace_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
+      "note_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "organization_detail_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "project_import_export_relation_export_upload_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "project_topic_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
@@ -315,33 +290,24 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "vulnerability_remediation_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       # End of uploads related tables
       "ci_runner_machines" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
-      "instance_type_ci_runner_machines" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
-      "clusters" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553452",
-      "ci_runners" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
       "instance_type_ci_runners" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
+      "group_type_ci_runner_machines" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
+      "project_type_ci_runner_machines" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
       "ci_runner_taggings" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
       "ci_runner_taggings_instance_type" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
+      "ci_runners" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
+      "group_type_ci_runners" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
+      "instance_type_ci_runner_machines" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
+      "project_type_ci_runners" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
+      "ci_runner_taggings_group_type" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549027",
+      "ci_runner_taggings_project_type" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549028",
       "customer_relations_contacts" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549029",
-      "abuse_report_labels" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
-      "abuse_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
-      "spam_logs" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553470",
-      "user_agent_details" => "https://gitlab.com/gitlab-org/gitlab/-/work_items/574387",
-      "abuse_report_assignees" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553428",
-      "labels" => "https://gitlab.com/gitlab-org/gitlab/-/issues/563889",
-      "member_roles" => "https://gitlab.com/gitlab-org/gitlab/-/issues/567738",
-      "award_emoji_archived" => "https://gitlab.com/gitlab-org/gitlab/-/issues/580326",
-      "system_note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/571215",
-      "note_diff_files" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550694",
-      "keys" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553463",
-      "suggestions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550696",
-      "commit_user_mentions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550692",
-      "note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550695",
-      "slack_integrations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/524680",
-      "diff_note_positions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550693",
-      'award_emoji' => 'https://gitlab.com/gitlab-org/gitlab/-/issues/514604',
-      "oauth_applications" => "https://gitlab.com/gitlab-org/gitlab/-/issues/579291",
-      "scim_oauth_access_tokens" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553107"
+      "issue_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549030",
+      "jira_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549032",
+      "zentao_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549043",
+      "users" => "https://gitlab.com/gitlab-org/gitlab/-/issues/546559"
     }
+    has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }
 
     columns_to_check = organization_id_columns.reject { |column| work_in_progress[column[0]] }
     messages = columns_to_check.filter_map do |column|
@@ -353,9 +319,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
         foreign_keys = ApplicationRecord.connection.foreign_keys(table_name)
         org_fk = foreign_keys.find { |fk| fk.column == 'organization_id' && fk.to_table == 'organizations' }
 
-        unless org_fk || table_or_routing_table_has_org_id_lfk(table_name, loose_foreign_keys)
-          violations << 'no foreign key'
-        end
+        violations << 'no foreign key' unless org_fk || has_lfk.call(loose_foreign_keys.fetch(table_name, {}))
       rescue ActiveRecord::StatementInvalid
         # Table might not exist or be accessible
         violations << 'no foreign key'
@@ -363,7 +327,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
 
       violations.delete_if do |v|
         (v == 'nullable / not null constraint missing' && has_null_check_constraint?(table_name, 'organization_id')) ||
-          (v == 'no foreign key' && table_or_routing_table_has_org_id_lfk(table_name, loose_foreign_keys))
+          (v == 'no foreign key' && has_lfk.call(loose_foreign_keys.fetch(table_name, {})))
       end
 
       "  #{table_name} - #{violations.join(', ')}" if violations.any?
@@ -410,12 +374,57 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
     end
   end
 
+  it 'does not allow tables that are permanently exempted from sharding to have sharding keys' do
+    tables_exempted_from_sharding.each do |entry|
+      expect(entry.sharding_key).to be_nil,
+        "#{entry.table_name} is exempted from sharding and hence should not have a sharding key defined"
+    end
+  end
+
+  it 'does not allow tables with FK references to be permanently exempted', :aggregate_failures do
+    tables_exempted_from_sharding_table_names = tables_exempted_from_sharding.map(&:table_name)
+
+    tables_exempted_from_sharding.each do |entry|
+      fks = referenced_foreign_keys(entry.table_name).to_a
+
+      fks.reject! { |fk| fk.constrained_table_name.in?(tables_exempted_from_sharding_table_names) }
+
+      # Remove after https://gitlab.com/gitlab-org/gitlab/-/issues/515383 is resolved
+      tables_to_be_fixed = %w[shards]
+      if entry.table_name.in?(tables_to_be_fixed)
+        raise "Expected there to be failures, but no failures for #{entry.table_name}." unless fks.present?
+
+        puts "Table #{entry.table_name} will need to be fixed later. There are references from:\n\n" \
+          "#{fks.map(&:constrained_table_name).join("\n")}"
+
+        next
+      end
+
+      expect(fks).to be_empty,
+        "#{entry.table_name} is exempted from sharding, but has foreign key references to it.\n" \
+          "For more information, see " \
+          "https://docs.gitlab.com/development/cells/#exempting-certain-tables-from-having-sharding-keys.\n" \
+          "The tables with foreign key references are:\n\n" \
+          "#{fks.map(&:constrained_table_name).join("\n")}"
+
+      lfks = referenced_loose_foreign_keys(entry.table_name)
+      lfks.reject! { |lfk| lfk.from_table.in?(tables_exempted_from_sharding_table_names) }
+
+      expect(lfks).to be_empty,
+        "#{entry.table_name} is exempted from sharding, but has loose foreign key references to it.\n" \
+          "For more information, see " \
+          "https://docs.gitlab.com/development/cells/#exempting-certain-tables-from-having-sharding-keys.\n" \
+          "The tables with loose foreign key references are:\n\n" \
+          "#{lfks.map(&:from_table).join("\n")}"
+    end
+  end
+
   it 'allows tables that have a sharding key to only have a sharding-key-required schema' do
     expect(tables_with_sharding_keys_not_in_sharding_key_required_schema).to be_empty, <<~ERROR.squish
       Tables: #{tables_with_sharding_keys_not_in_sharding_key_required_schema.join(',')}
       have a sharding key defined, but does not have a sharding-key-required schema assigned.
       Tables with sharding keys should have a schema where `require_sharding_key` is enabled
-      like `gitlab_main_org` or `gitlab_ci`.
+      like `gitlab_main_cell` or `gitlab_ci`.
       Please change the `gitlab_schema` of these tables accordingly.
     ERROR
   end
@@ -423,22 +432,12 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   it 'does not allow invalid follow-up issue URLs', :aggregate_failures do
     issue_url_regex = %r{\Ahttps://gitlab\.com/gitlab-org/gitlab/-/issues/\d+\z}
 
-    ::Gitlab::Database::Dictionary.entries.each do |entry|
-      if entry.sharding_key.present?
+    entries_with_issue_link.each do |entry|
+      if entry.sharding_key.present? || entry.desired_sharding_key.present?
         expect(entry.sharding_key_issue_url).not_to be_present,
           "You must remove `sharding_key_issue_url` from #{entry.table_name} now that it " \
-            "has a valid sharding key."
-      elsif entry.desired_sharding_key.present?
-        if allowed_to_be_missing_sharding_key_issue_url.include?(entry.table_name)
-          expect(entry.sharding_key_issue_url).to be_blank,
-            "The table #{entry.table_name} has a `sharding_key_issue_url` but is listed in " \
-              "`allowed_to_be_missing_sharding_key_issue_url`. Please remove it from the exemption list."
-        else
-          expect(entry.sharding_key_issue_url).to match(issue_url_regex),
-            "The table #{entry.table_name} has a `desired_sharding_key` which indicates work is in progress. " \
-              "Please add a valid `sharding_key_issue_url` (https://gitlab.com/gitlab-org/gitlab/-/issues/XXX)."
-        end
-      elsif entry.sharding_key_issue_url.present?
+            "has a valid sharding key/desired sharding key."
+      else
         expect(entry.sharding_key_issue_url).to match(issue_url_regex),
           "Invalid `sharding_key_issue_url` url for #{entry.table_name}. Please use the following format: " \
             "https://gitlab.com/gitlab-org/gitlab/-/issues/XXX"
@@ -461,6 +460,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   def tables_missing_sharding_key(starting_from_milestone:)
     ::Gitlab::Database::Dictionary.entries.filter_map do |entry|
       entry.table_name if entry.sharding_key.blank? &&
+        !entry.exempt_from_sharding? &&
         entry.milestone_greater_than_or_equal_to?(starting_from_milestone) &&
         ::Gitlab::Database::GitlabSchema.require_sharding_key?(entry.gitlab_schema)
     end
@@ -469,9 +469,10 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   def tables_missing_sharding_key_or_sharding_in_progress
     ::Gitlab::Database::Dictionary.entries.filter_map do |entry|
       entry.table_name if entry.sharding_key.blank? &&
+        !entry.exempt_from_sharding? &&
+        ::Gitlab::Database::GitlabSchema.require_sharding_key?(entry.gitlab_schema) &&
         entry.sharding_key_issue_url.blank? &&
-        entry.desired_sharding_key.blank? &&
-        ::Gitlab::Database::GitlabSchema.require_sharding_key?(entry.gitlab_schema)
+        entry.desired_sharding_key.blank?
     end
   end
 
@@ -491,33 +492,14 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
     end
   end
 
+  def tables_exempted_from_sharding
+    ::Gitlab::Database::Dictionary.entries.select(&:exempt_from_sharding?)
+  end
+
   def tables_with_sharding_keys_not_in_sharding_key_required_schema
     ::Gitlab::Database::Dictionary.entries.filter_map do |entry|
       entry.table_name if entry.sharding_key.present? &&
         !::Gitlab::Database::GitlabSchema.require_sharding_key?(entry.gitlab_schema)
     end
-  end
-
-  def has_organization_id_lfk(lfks)
-    lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' }
-  end
-
-  def table_or_routing_table_has_org_id_lfk(table_name, loose_foreign_keys)
-    table_lfks = loose_foreign_keys.fetch(table_name, {})
-
-    # Check if the table itself has a loose foreign key
-    return true if has_organization_id_lfk(table_lfks)
-
-    # For partitioned tables, also check if the parent/routing table has a loose foreign key
-    return false unless Gitlab::Database::PostgresPartition.partition_exists?(table_name)
-
-    partition = Gitlab::Database::PostgresPartition.find_by(
-      "identifier = concat(current_schema(), '.', ?)", table_name
-    )
-    return false unless partition&.parent_identifier
-
-    parent_table_name = partition.parent_identifier.split('.').last
-    parent_table_lfks = loose_foreign_keys.fetch(parent_table_name, {})
-    has_organization_id_lfk(parent_table_lfks)
   end
 end

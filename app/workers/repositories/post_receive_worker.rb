@@ -12,18 +12,13 @@ module Repositories
     include Gitlab::Experiment::Dsl
     include ::Gitlab::ExclusiveLeaseHelpers
 
-    # Max number of references supported by granular update
-    # It's an arbitrary number, but it should cover the majority of jobs (with one reference in changes).
-    GRANULAR_UPDATE_LIMIT = 5
-
     feature_category :source_code_management
     urgency :high
     worker_resource_boundary :cpu
     weight 5
     loggable_arguments 0, 1, 2, 3
 
-    def perform(gl_repository, identifier, changes, push_options = {}, params = {})
-      gitaly_context = params['gitaly_context'] || {}
+    def perform(gl_repository, identifier, changes, push_options = {})
       container, project, repo_type = Gitlab::GlRepository.parse(gl_repository)
       @project = project
       @gl_repository = gl_repository
@@ -37,7 +32,7 @@ module Repositories
       # Use Sidekiq.logger so arguments can be correlated with execution
       # time and thread ID's.
       Sidekiq.logger.info "changes: #{changes.inspect}" if SidekiqLogArguments.enabled?
-      post_received = Gitlab::GitPostReceive.new(container, identifier, changes, push_options, gitaly_context)
+      post_received = Gitlab::GitPostReceive.new(container, identifier, changes, push_options)
 
       if repo_type.wiki?
         process_wiki_changes(post_received, container)
@@ -66,13 +61,12 @@ module Repositories
 
       push_options = post_received.push_options
       changes = post_received.changes
-      gitaly_context = post_received.gitaly_context
 
       # We only need to expire certain caches once per push
       expire_caches(post_received, project.repository)
       enqueue_project_cache_update(post_received, project)
 
-      process_ref_changes(project, user, push_options: push_options, changes: changes, gitaly_context: gitaly_context)
+      process_ref_changes(project, user, push_options: push_options, changes: changes)
       update_remote_mirrors(post_received, project)
       after_project_changes_hooks(project, user, changes.refs, changes.repository_data)
     end
@@ -120,25 +114,11 @@ module Repositories
     # Expire the repository status, branch, and tag cache once per push.
     def expire_caches(post_received, repository)
       repository.expire_status_cache if repository.empty?
-      expire_branch_cache(post_received, repository) if post_received.includes_branches?
-      expire_tag_cache(post_received, repository) if post_received.includes_tags?
+      expire_branch_cache(repository) if post_received.includes_branches?
+      expire_tag_cache(repository) if post_received.includes_tags?
     end
 
-    def expire_branch_cache(post_received, repository)
-      refs_to_update = post_received.changes.branch_changes.map { |b| b[:ref] } # rubocop:disable Rails/Pluck -- usage of pluck triggers CodeReuse/ActiveRecord
-
-      if repository.repo_type.project? && refs_to_update.count <= GRANULAR_UPDATE_LIMIT &&
-          Feature.enabled?(:incremental_cache_for_refs, @project)
-        # Lock to prevent race conditions during concurrent ref updates
-        with_lock(:branch) do
-          # Update cache only for branches that were changed
-          refs_to_update.each do |ref|
-            repository.granular_ref_name_update(ref)
-          end
-        end
-        return
-      end
-
+    def expire_branch_cache(repository)
       unless Feature.enabled?(:post_receive_sync_refresh_cache, @project)
         repository.expire_branches_cache
         return
@@ -164,22 +144,7 @@ module Repositories
       repository.expire_branches_cache
     end
 
-    def expire_tag_cache(post_received, repository)
-      refs_to_update = post_received.changes.tag_changes.map { |b| b[:ref] } # rubocop:disable Rails/Pluck -- usage of pluck triggers CodeReuse/ActiveRecord
-
-      if repository.repo_type.project? && refs_to_update.count <= GRANULAR_UPDATE_LIMIT &&
-          Feature.enabled?(:incremental_cache_for_refs, repository.project)
-        # Lock to prevent race conditions during concurrent ref updates
-        with_lock(:tag) do
-          # Update cache only for tags that were changed
-          refs_to_update.each do |ref|
-            repository.granular_ref_name_update(ref)
-          end
-        end
-
-        return
-      end
-
+    def expire_tag_cache(repository)
       unless Feature.enabled?(:post_receive_sync_refresh_cache, @project)
         repository.expire_caches_for_tags
         return

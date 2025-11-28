@@ -9,7 +9,6 @@ class MembersFinder
   # Params can be any of the following:
   #   sort:       string
   #   search:     string
-  #   user_types: [string]
   attr_reader :params
 
   def initialize(project, current_user, params: {})
@@ -57,8 +56,6 @@ class MembersFinder
     members = members.sort_by_attribute(params[:sort]) if params[:sort].present?
     members = members.owners_and_maintainers if params[:owners_and_maintainers].present?
     members = members.by_access_level(params[:access_levels]) if params[:access_levels].present?
-    members = members.by_user_types(params[:user_types]) if params[:user_types].present?
-    members = members.including_user_ids(params[:ids]) if params[:ids].present?
     filter_by_max_role(members)
   end
 
@@ -95,7 +92,7 @@ class MembersFinder
 
     invited_groups_ids_including_ancestors = invited_groups_including_ancestors.select(:id)
     invited_group_members = GroupMember.with_source_id(invited_groups_ids_including_ancestors).non_minimal_access
-    return invited_group_members.select(member_columns_for_invited_members) if project.share_with_group_enabled?
+    return invited_group_members.select(Member.column_names) if project.share_with_group_enabled?
 
     # Return no access for invited group members when project sharing with group is disabled
     invited_group_members.coerce_to_no_access
@@ -147,16 +144,6 @@ class MembersFinder
 
       "#{member_union_table}.#{column_name}"
     end.join(',')
-  end
-
-  # Remove me when group project sharing is enabled
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/468329
-  def member_columns_for_invited_members
-    Member.column_names.map do |column_name|
-      next Member.null_member_role_id_sql if column_name == 'member_role_id'
-
-      column_name
-    end
   end
 end
 

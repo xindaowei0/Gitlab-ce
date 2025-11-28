@@ -13,9 +13,8 @@ title: Group repository storage moves API
 
 {{< /details >}}
 
-Use this API to manage [group repository storage moves](../administration/operations/moving_repositories.md).
-This API can help you, for example,
-[migrate to Gitaly Cluster (Praefect)](../administration/gitaly/praefect/_index.md#migrate-to-gitaly-cluster-praefect)
+Group wiki repositories can be moved between storages. This API can help you, for example,
+[migrate to Gitaly Cluster](../administration/gitaly/praefect/_index.md#migrate-to-gitaly-cluster)
 or migrate a [group wiki](../user/project/wiki/group.md). This API does not manage
 project repositories in a group. To schedule project moves, use the
 [project repository storage moves API](project_repository_storage_moves.md).
@@ -250,7 +249,8 @@ Example response:
 ## Schedule repository storage moves for all groups on a storage shard
 
 Schedules repository storage moves for each group repository stored on the source storage shard.
-This endpoint migrates all groups at once.
+This endpoint migrates all groups at once. For more information, see
+[Move all groups](../administration/operations/moving_repositories.md#move-all-groups).
 
 ```plaintext
 POST /group_repository_storage_moves
@@ -279,7 +279,3 @@ Example response:
   "message": "202 Accepted"
 }
 ```
-
-## Related topics
-
-- [Moving repositories managed by GitLab](../administration/operations/moving_repositories.md)

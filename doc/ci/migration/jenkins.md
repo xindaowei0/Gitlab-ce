@@ -2,7 +2,7 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrate from Jenkins
+title: Migrating from Jenkins
 ---
 
 {{< details >}}
@@ -28,9 +28,9 @@ Additionally, there are some important differences between the two:
 - GitLab CI/CD pipelines are all configured in a YAML format configuration file.
   Jenkins uses either a Groovy format configuration file (declarative pipelines)
   or Jenkins DSL (scripted pipelines).
-- GitLab offers [GitLab.com](../../subscriptions/manage_users_and_seats.md#gitlabcom-billing-and-usage), a multi-tenant SaaS service,
+- GitLab offers [GitLab.com](../../subscriptions/gitlab_com/_index.md), a multi-tenant SaaS service,
   and [GitLab Dedicated](../../subscriptions/gitlab_dedicated/_index.md), a fully isolated
-  single-tenant SaaS service. You can also run your own [GitLab Self-Managed](../../subscriptions/manage_subscription.md)
+  single-tenant SaaS service. You can also run your own [GitLab Self-Managed](../../subscriptions/self_managed/_index.md)
   instance. Jenkins deployments must be self-hosted.
 - GitLab provides source code management (SCM) out of the box. Jenkins requires a separate
   SCM solution to store code.
@@ -464,7 +464,7 @@ stage('deploy_staging') {
 }
 ```
 
-In this example, the job only runs when the branch you are committing to is named `staging`.
+In this example, the job only runs when the branch we are committing to is named `staging`.
 
 The equivalent GitLab CI/CD `.gitlab-ci.yml` file would be:
 
@@ -659,9 +659,13 @@ Secrets management in Jenkins is usually handled with the `Secret` type field or
 Credentials Plugin. Credentials stored in the Jenkins settings can be exposed to
 jobs as environment variables by using the Credentials Binding plugin.
 
-For secrets management in GitLab, you can use one of the [supported integrations](../secrets/_index.md)
+For secrets management in GitLab, you can use one of the supported integrations
 for an external service. These services securely store secrets outside of your GitLab project,
-though you must have a subscription for the service.
+though you must have a subscription for the service:
+
+- [HashiCorp Vault](../secrets/hashicorp_vault.md)
+- [Azure Key Vault](../secrets/azure_key_vault.md)
+- [Google Cloud Secret Manager](../secrets/gcp_secret_manager.md)
 
 GitLab also supports [OIDC authentication](../secrets/id_token_authentication.md)
 for other third party services that support OIDC.

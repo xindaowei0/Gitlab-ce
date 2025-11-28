@@ -24,6 +24,7 @@ export default {
     return {
       hasQuickAction: false,
       quickActionExplanation: '',
+      insertTrailingBreak: false,
     };
   },
   computed: {
@@ -39,8 +40,7 @@ export default {
   },
   methods: {
     async updateNodeView() {
-      const parent = this.$el.parentElement;
-      const isRootElement = parent?.classList.contains('ProseMirror') || !parent?.parentElement;
+      const isRootElement = this.$el.parentElement?.classList.contains('ProseMirror');
       const content = this.contentEditor.serializer.serialize({ doc: this.node.content }) || '';
 
       this.hasQuickAction = isRootElement && quickActionRegex.test(content);

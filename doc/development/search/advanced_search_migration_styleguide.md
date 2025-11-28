@@ -286,10 +286,9 @@ end
 
 Removes specified fields from an index.
 
-Checks in batches if any documents that match `DOCUMENT_TYPE` have the fields specified in Elasticsearch. If documents exist, uses a Painless script to perform `update_by_query`.
+Requires the `index_name` method and `DOCUMENT_TYPE` constant. If there is one field to remove, add the `field_to_remove` method, otherwise add `fields_to_remove` with an array of fields.
 
-- For single fields, define `field_to_remove` method and `DOCUMENT_TYPE` constant
-- For multiple fields, define `fields_to_remove` method and `DOCUMENT_TYPE` constant
+Checks in batches if any documents that match `document_type` have the fields specified in Elasticsearch. If documents exist, uses a Painless script to perform `update_by_query`.
 
 ```ruby
 class MigrationName < Elastic::Migration
@@ -298,9 +297,15 @@ class MigrationName < Elastic::Migration
   batched!
   throttle_delay 1.minute
 
-  DOCUMENT_TYPE = User
-
   private
+
+  def index_name
+    User.__elasticsearch__.index_name
+  end
+
+  def document_type
+    'user'
+  end
 
   def fields_to_remove
     %w[two_factor_enabled has_projects]
@@ -555,19 +560,6 @@ class MigrationName < Elastic::Migration
 end
 ```
 
-You can test this migration with the `'migration reindexes all data'` shared examples.
-If the factory name differs from `DOCUMENT_TYPE`, override `factory_to_create_objects`
-with the correct factory name.
-
-```ruby
-include_examples 'migration reindexes all data' do
-  let(:objects) { create_list(:issue, 3) }
-  let(:factory_to_create_objects) { :work_item }
-  let(:expected_throttle_delay) { 30.seconds }
-  let(:expected_batch_size) { 30_000 }
-end
-```
-
 #### `Search::Elastic::MigrationHelper`
 
 Contains methods you can use when a migration doesn't fit the previous examples.
@@ -637,6 +629,12 @@ end
 
 If a migration fails or is halted on GitLab.com, we prefer to revert the change that introduced the migration. This
 prevents self-managed customers from receiving a broken migration and reduces the need for backports.
+
+### When to merge
+
+We prefer not to merge migrations within 1 week of the release. This allows time for a revert if a migration fails or
+doesn't work as expected. Migrations still in development or review during the final week of the release should be pushed
+to the next milestone.
 
 ### Multi-version compatibility
 

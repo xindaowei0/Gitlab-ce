@@ -226,27 +226,6 @@ RSpec.describe API::Internal::Base, feature_category: :system_access do
       end
     end
 
-    context 'allowed scopes' do
-      [
-        :api, :read_api, :read_user, :create_runner, :manage_runner,
-        :k8s_proxy, :self_rotate, :mcp, :granular, :read_repository,
-        :write_repository, :ai_features
-      ].each do |scope|
-        it "returns a token for scope: #{scope}" do
-          post api('/internal/personal_access_token'),
-            params: {
-              key_id: key.id,
-              name: 'newtoken',
-              scopes: [scope]
-            },
-            headers: gitlab_shell_internal_api_request_header
-
-          expect(json_response['success']).to be_truthy
-          expect(json_response['token']).to start_with(PersonalAccessToken.token_prefix)
-        end
-      end
-    end
-
     it 'returns token with expiry as PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS' do
       freeze_time do
         post api('/internal/personal_access_token'),
@@ -780,8 +759,10 @@ RSpec.describe API::Internal::Base, feature_category: :system_access do
           end
         end
 
-        context 'with audit event', unless: Gitlab.ee? do
-          it 'sets "need_audit" parameter as false in CE context' do
+        context 'with audit event' do
+          it 'does not send a git streaming audit event' do
+            expect(::Gitlab::Audit::Auditor).not_to receive(:audit)
+
             pull(key, project)
 
             expect(response).to have_gitlab_http_status(:ok)
@@ -803,6 +784,7 @@ RSpec.describe API::Internal::Base, feature_category: :system_access do
             expect(json_response["gl_root_namespace_id"]).to eq(project.root_namespace.id)
             expect(json_response["gl_key_type"]).to eq("key")
             expect(json_response["gl_key_id"]).to eq(key.id)
+            expect(json_response["need_audit"]).to be_falsy
             expect(json_response["gitaly"]).not_to be_nil
             expect(json_response["gitaly"]["repository"]).not_to be_nil
             expect(json_response["gitaly"]["repository"]["storage_name"]).to eq(project.repository.gitaly_repository.storage_name)
@@ -817,12 +799,6 @@ RSpec.describe API::Internal::Base, feature_category: :system_access do
             def request
               push(key, project)
             end
-          end
-
-          it 'sets "need_audit" parameter as false in CE context', unless: Gitlab.ee? do
-            push(key, project)
-
-            expect(json_response["need_audit"]).to be_falsy
           end
         end
 
@@ -1002,7 +978,7 @@ RSpec.describe API::Internal::Base, feature_category: :system_access do
             pull(key, project)
 
             expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['gl_console_messages']).to eq(['INFO: Your SSH key expires soon. Please generate a new key.'])
+            expect(json_response['gl_console_messages']).to eq(['INFO: Your SSH key is expiring soon. Please generate a new key.'])
           end
         end
 
@@ -1656,7 +1632,7 @@ RSpec.describe API::Internal::Base, feature_category: :system_access do
     end
 
     it 'sticks to the primary' do
-      expect(User.sticking).to receive(:find_caught_up_replica).with(:user, user.id, hash_id: false)
+      expect(User.sticking).to receive(:find_caught_up_replica).with(:user, user.id)
 
       post api("/internal/pre_receive"), params: valid_params, headers: gitlab_shell_internal_api_request_header
     end

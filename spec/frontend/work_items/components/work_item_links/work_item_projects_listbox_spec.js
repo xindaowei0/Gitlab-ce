@@ -164,7 +164,7 @@ describe('WorkItemProjectsListbox', () => {
       expect(dropdownItem.text()).toContain(namespaceProjectsData[0].namespace.name);
     });
 
-    it('auto-selects the current project when the selected project is in the list of projects', async () => {
+    it('auto-selects the current project', async () => {
       await nextTick();
 
       expect(findDropdownToggle().text()).toBe(namespaceProjectsData[0].name);
@@ -186,28 +186,6 @@ describe('WorkItemProjectsListbox', () => {
         projectSearch: '',
       });
       expect(findDropdownToggle().text()).toBe(namespaceProjectsData[0].name);
-    });
-
-    it('auto-selects the frequently used project if the selected project is not in the list of projects', async () => {
-      setLocalstorageFrequentItems();
-
-      await createComponent({
-        isGroup: false,
-        selectedProjectFullPath: '/group-a/unavailable-project',
-      });
-
-      expect(findDropdownToggle().text()).toBe('Example project B');
-
-      removeLocalstorageFrequentItems();
-    });
-
-    it('auto-selects the first project when frequently used projects are not available and the selected project is not in the list of projects', async () => {
-      await createComponent({
-        isGroup: false,
-        selectedProjectFullPath: '/group-a/unavailable-project',
-      });
-
-      expect(findDropdownToggle().text()).toBe('Example project A');
     });
 
     it('supports selecting a project', async () => {

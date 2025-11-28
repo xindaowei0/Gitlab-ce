@@ -15,8 +15,9 @@ module ResourceAccessTokens
       return error("User does not have permission to create #{resource_type} access token") unless has_permission_to_create?
 
       access_level = params[:access_level] || Gitlab::Access::MAINTAINER
+      return error("Could not provision owner access to project access token") if do_not_allow_owner_access_level_for_project_bot?(access_level)
 
-      return error("Access level of the token contains permissions not held by the creating user") unless valid_access_level?(access_level)
+      return error("Access level of the token can't be greater the access level of the user who created the token") unless validate_access_level(access_level)
 
       return error(s_('AccessTokens|Access token limit reached')) if reached_access_token_limit?
 
@@ -144,8 +145,17 @@ module ResourceAccessTokens
       ServiceResponse.success(payload: { access_token: access_token })
     end
 
-    def valid_access_level?(access_level)
-      resource.can_assign_role?(current_user, access_level)
+    def validate_access_level(access_level)
+      return true if current_user.bot?
+      return true if current_user.can?(:owner_access, resource)
+
+      resource.member?(current_user, access_level.to_i)
+    end
+
+    def do_not_allow_owner_access_level_for_project_bot?(access_level)
+      resource.is_a?(Project) &&
+        access_level.to_i == Gitlab::Access::OWNER &&
+        !current_user.can?(:manage_owners, resource)
     end
   end
 end

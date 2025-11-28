@@ -1,47 +1,47 @@
 # frozen_string_literal: true
 
 module Projects
-  class MarkForDeletionService < ::Namespaces::MarkForDeletionBaseService
+  class MarkForDeletionService < BaseService
+    def execute
+      return success if project.marked_for_deletion_at?
+
+      result = ::Projects::UpdateService.new(
+        project,
+        current_user,
+        project_update_service_params
+      ).execute
+      log_error(result[:message]) if result[:status] == :error
+
+      if result[:status] == :success
+        log_event
+        send_project_deletion_notification
+
+        ## Trigger root statistics refresh, to skip project_statistics of
+        ## projects marked for deletion
+        ::Namespaces::ScheduleAggregationWorker.perform_async(project.namespace_id)
+      end
+
+      result
+    end
+
     private
 
-    def remove_permission
-      :remove_project
+    def send_project_deletion_notification
+      ::NotificationService.new.project_scheduled_for_deletion(project)
     end
 
-    def notification_method
-      :project_scheduled_for_deletion
+    def log_event
+      log_info("User #{current_user.id} marked project #{project.full_path} for deletion")
     end
 
-    def resource_name
-      'project'
-    end
-
-    def execute_deletion
-      ServiceResponse.from_legacy_hash(
-        ::Projects::UpdateService.new(
-          resource,
-          current_user,
-          update_service_params
-        ).execute
-      )
-    end
-
-    def update_service_params
+    def project_update_service_params
       {
         archived: true,
-        name: suffixed_identifier(resource.name),
-        path: suffixed_identifier(resource.path),
-        marked_for_deletion_at: Time.current,
+        name: "#{project.name}-deleted-#{project.id}",
+        path: "#{project.path}-deleted-#{project.id}",
+        marked_for_deletion_at: Time.current.utc,
         deleting_user: current_user
       }
-    end
-
-    def post_success
-      super
-
-      ## Trigger root statistics refresh, to skip project_statistics of
-      ## projects marked for deletion
-      ::Namespaces::ScheduleAggregationWorker.perform_async(resource.namespace_id)
     end
   end
 end

@@ -1,19 +1,20 @@
 <script>
-import { GlToggle, GlLink, GlButton, GlSprintf } from '@gitlab/ui';
+import { GlCard, GlToggle, GlButton } from '@gitlab/ui';
 import CascadingLockIcon from '~/namespaces/cascading_settings/components/cascading_lock_icon.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { __, s__ } from '~/locale';
-
-import { amazonQHelpPath, duoFlowHelpPath, duoHelpPath } from '../constants';
+import { duoHelpPath, amazonQHelpPath } from '../constants';
 import ProjectSettingRow from './project_setting_row.vue';
 import ExclusionSettings from './exclusion_settings.vue';
 
 export default {
+  i18n: {
+    saveChanges: __('Save changes'),
+  },
   name: 'GitlabDuoSettings',
   components: {
+    GlCard,
     GlToggle,
-    GlSprintf,
-    GlLink,
     GlButton,
     ProjectSettingRow,
     CascadingLockIcon,
@@ -21,22 +22,7 @@ export default {
   },
   mixins: [glFeatureFlagMixin()],
   props: {
-    duoAvailabilityCascadingSettings: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
-    duoRemoteFlowsCascadingSettings: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
-    duoFoundationalFlowsCascadingSettings: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
-    duoSastFpDetectionCascadingSettings: {
+    cascadingSettingsData: {
       type: Object,
       required: false,
       default: () => ({}),
@@ -71,46 +57,15 @@ export default {
       required: false,
       default: () => ({}),
     },
-    initialDuoRemoteFlowsAvailability: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    initialDuoFoundationalFlowsAvailability: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    initialDuoSastFpDetectionEnabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    experimentFeaturesEnabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    paidDuoTier: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
       autoReviewEnabled: this.amazonQAutoReviewEnabled,
       duoEnabled: this.duoFeaturesEnabled,
-      exclusionRules: this.duoContextExclusionSettings?.exclusionRules || [],
-      duoRemoteFlowsAvailability: this.initialDuoRemoteFlowsAvailability,
-      duoFoundationalFlowsAvailability: this.initialDuoFoundationalFlowsAvailability,
-      duoSastFpDetectionEnabled: this.initialDuoSastFpDetectionEnabled,
+      exclusionRules: this.duoContextExclusionSettings?.exclusion_rules || [],
     };
   },
   computed: {
-    areDuoFlowsAvailable() {
-      return this.duoEnabled && this.glFeatures.duoWorkflowInCi;
-    },
     duoEnabledSetting() {
       if (this.amazonQAvailable) {
         return {
@@ -130,36 +85,13 @@ export default {
       return null;
     },
     shouldShowExclusionSettings() {
-      return (
-        this.licensedAiFeaturesAvailable &&
-        this.showDuoContextExclusion &&
-        this.experimentFeaturesEnabled &&
-        this.paidDuoTier
-      );
+      return this.licensedAiFeaturesAvailable && this.showDuoContextExclusion;
     },
-    showAvailabilityCascadingButton() {
+    showCascadingButton() {
       return (
         this.duoFeaturesLocked &&
-        this.duoAvailabilityCascadingSettings &&
-        Object.keys(this.duoAvailabilityCascadingSettings).length
-      );
-    },
-    showRemoteFlowsCascadingLock() {
-      return (
-        this.duoRemoteFlowsCascadingSettings?.lockedByAncestor ||
-        this.duoRemoteFlowsCascadingSettings?.lockedByApplicationSetting
-      );
-    },
-    areFoundationalFlowsLocked() {
-      return (
-        this.duoFoundationalFlowsCascadingSettings?.lockedByAncestor ||
-        this.duoFoundationalFlowsCascadingSettings?.lockedByApplicationSetting
-      );
-    },
-    showSastFpDetectionCascadingLock() {
-      return (
-        this.duoSastFpDetectionCascadingSettings?.lockedByAncestor ||
-        this.duoSastFpDetectionCascadingSettings?.lockedByApplicationSetting
+        this.cascadingSettingsData &&
+        Object.keys(this.cascadingSettingsData).length
       );
     },
     showDuoContextExclusion() {
@@ -183,15 +115,15 @@ export default {
       });
     },
   },
-  duoFlowHelpPath,
-  i18n: {
-    saveChanges: __('Save changes'),
-  },
 };
 </script>
 
 <template>
-  <div class="project-visibility-setting" data-testid="gitlab-duo-settings">
+  <gl-card
+    class="project-visibility-setting"
+    body-class="gl-flex gl-flex-col gl-gap-6"
+    data-testid="gitlab-duo-settings-card"
+  >
     <project-setting-row
       v-if="duoEnabledSetting"
       data-testid="duo-settings"
@@ -202,13 +134,11 @@ export default {
     >
       <template #label-icon>
         <cascading-lock-icon
-          v-if="showAvailabilityCascadingButton"
+          v-if="showCascadingButton"
           data-testid="duo-cascading-lock-icon"
-          :is-locked-by-group-ancestor="duoAvailabilityCascadingSettings.lockedByAncestor"
-          :is-locked-by-application-settings="
-            duoAvailabilityCascadingSettings.lockedByApplicationSetting
-          "
-          :ancestor-namespace="duoAvailabilityCascadingSettings.ancestorNamespace"
+          :is-locked-by-group-ancestor="cascadingSettingsData.lockedByAncestor"
+          :is-locked-by-application-settings="cascadingSettingsData.lockedByApplicationSetting"
+          :ancestor-namespace="cascadingSettingsData.ancestorNamespace"
           class="gl-ml-1"
         />
       </template>
@@ -223,7 +153,7 @@ export default {
       />
       <div
         v-if="amazonQAvailable"
-        class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 @md/panel:gl-pl-7"
+        class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 md:gl-pl-7"
       >
         <project-setting-row
           :label="s__('AI|Enable Auto Review')"
@@ -239,114 +169,7 @@ export default {
             :label="s__('AI|Auto Review')"
             label-position="hidden"
             name="project[amazon_q_auto_review_enabled]"
-            data-testid="amazon-q-auto-review-enabled"
-          />
-        </project-setting-row>
-      </div>
-      <div
-        v-else-if="areDuoFlowsAvailable"
-        class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5"
-      >
-        <project-setting-row
-          :label="s__('DuoAgentPlatform|Allow flow execution')"
-          class="gl-mt-5"
-          :help-text="
-            s__('DuoAgentPlatform|Allow GitLab Duo agents to execute flows in this project.')
-          "
-        >
-          <template #label-icon>
-            <cascading-lock-icon
-              v-if="showRemoteFlowsCascadingLock"
-              data-testid="duo-flows-cascading-lock-icon"
-              :is-locked-by-group-ancestor="duoRemoteFlowsCascadingSettings.lockedByAncestor"
-              :is-locked-by-application-settings="
-                duoRemoteFlowsCascadingSettings.lockedByApplicationSetting
-              "
-              :ancestor-namespace="duoRemoteFlowsCascadingSettings.ancestorNamespace"
-              class="gl-ml-1"
-            />
-          </template>
-          <gl-toggle
-            v-model="duoRemoteFlowsAvailability"
-            class="gl-mt-2"
-            :disabled="duoFeaturesLocked || !duoEnabled || showRemoteFlowsCascadingLock"
-            :label="s__('DuoAgentPlatform|Remote GitLab Duo Flows')"
-            label-position="hidden"
-            name="project[project_setting_attributes][duo_remote_flows_enabled]"
-            data-testid="duo-remote-flows-enabled"
-          />
-          <template #help-link>
-            <gl-sprintf :message="s__('DuoAgentPlatform|%{linkStart}What are flows%{linkEnd}?')">
-              <template #link="{ content }">
-                <gl-link :href="$options.duoFlowHelpPath" target="_blank">{{ content }}</gl-link>
-              </template>
-            </gl-sprintf>
-          </template>
-        </project-setting-row>
-        <project-setting-row
-          v-if="glFeatures.duoFoundationalFlows"
-          :label="s__('DuoAgentPlatform|Allow foundational flows')"
-          :help-text="
-            s__(
-              'DuoAgentPlatform|Allow GitLab Duo agents to execute foundational flows in this project.',
-            )
-          "
-        >
-          <template #label-icon>
-            <cascading-lock-icon
-              v-if="areFoundationalFlowsLocked"
-              data-testid="duo-foundational-flows-cascading-lock-icon"
-              :is-locked-by-group-ancestor="duoFoundationalFlowsCascadingSettings.lockedByAncestor"
-              :is-locked-by-application-settings="
-                duoFoundationalFlowsCascadingSettings.lockedByApplicationSetting
-              "
-              :ancestor-namespace="duoFoundationalFlowsCascadingSettings.ancestorNamespace"
-              class="gl-ml-1"
-            />
-          </template>
-          <gl-toggle
-            v-model="duoFoundationalFlowsAvailability"
-            class="gl-mt-2"
-            :disabled="
-              duoFeaturesLocked ||
-              !duoEnabled ||
-              !duoRemoteFlowsAvailability ||
-              areFoundationalFlowsLocked
-            "
-            :label="s__('DuoAgentPlatform|Foundational GitLab Duo Flows')"
-            label-position="hidden"
-            name="project[project_setting_attributes][duo_foundational_flows_enabled]"
-            data-testid="duo-foundational-flows-enabled"
-          />
-        </project-setting-row>
-        <project-setting-row
-          v-if="glFeatures.aiExperimentSastFpDetection"
-          :label="s__('DuoSAST|Use Duo SAST False Positive Detection')"
-          class="gl-mt-5"
-          :help-text="
-            s__('DuoSAST|Turn on False Positive Detection for Vulnerabilities on default branch')
-          "
-        >
-          <template #label-icon>
-            <cascading-lock-icon
-              v-if="showSastFpDetectionCascadingLock"
-              data-testid="duo-sast-fp-detection-cascading-lock-icon"
-              :is-locked-by-group-ancestor="duoSastFpDetectionCascadingSettings.lockedByAncestor"
-              :is-locked-by-application-settings="
-                duoSastFpDetectionCascadingSettings.lockedByApplicationSetting
-              "
-              :ancestor-namespace="duoSastFpDetectionCascadingSettings.ancestorNamespace"
-              class="gl-ml-1"
-            />
-          </template>
-          <gl-toggle
-            v-model="duoSastFpDetectionEnabled"
-            class="gl-mt-2"
-            :disabled="duoFeaturesLocked || !duoEnabled || showSastFpDetectionCascadingLock"
-            :label="s__('DuoSAST|Use Duo SAST False Positive Detection')"
-            label-position="hidden"
-            name="project[project_setting_attributes][duo_sast_fp_detection_enabled]"
-            data-testid="duo-sast-fp-detection-enabled"
+            data-testid="amazon_q_auto_review_enabled"
           />
         </project-setting-row>
       </div>
@@ -354,7 +177,6 @@ export default {
 
     <exclusion-settings
       v-if="shouldShowExclusionSettings"
-      class="gl-mt-6"
       :exclusion-rules="exclusionRules"
       @update="handleExclusionRulesUpdate"
     />
@@ -380,14 +202,15 @@ export default {
       />
     </div>
 
-    <gl-button
-      variant="confirm"
-      type="submit"
-      class="gl-mt-6"
-      data-testid="gitlab-duo-save-button"
-      :disabled="duoFeaturesLocked"
-    >
-      {{ $options.i18n.saveChanges }}
-    </gl-button>
-  </div>
+    <template #footer>
+      <gl-button
+        variant="confirm"
+        type="submit"
+        data-testid="gitlab-duo-save-button"
+        :disabled="duoFeaturesLocked"
+      >
+        {{ $options.i18n.saveChanges }}
+      </gl-button>
+    </template>
+  </gl-card>
 </template>

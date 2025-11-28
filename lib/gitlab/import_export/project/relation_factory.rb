@@ -40,10 +40,8 @@ module Gitlab
                       links: 'Releases::Link',
                       commit_author: 'MergeRequest::DiffCommitUser',
                       committer: 'MergeRequest::DiffCommitUser',
-                      merge_request_commits_metadata: 'MergeRequest::CommitsMetadata',
                       merge_request_diff_commits: 'MergeRequestDiffCommit',
                       work_item_type: 'WorkItems::Type',
-                      work_item_description: 'WorkItems::Description',
                       user_contributions: 'User',
                       squash_option: 'Projects::BranchRules::SquashOption' }.freeze
 
@@ -70,7 +68,6 @@ module Gitlab
           Ci::ExternalPullRequest
           DesignManagement::Design
           MergeRequest::DiffCommitUser
-          MergeRequest::CommitsMetadata
           MergeRequestDiffCommit
           WorkItems::Type
         ].freeze
@@ -220,7 +217,7 @@ module Gitlab
           # When author is not present for source release set the author as ghost user.
 
           if @relation_hash['author_id'].blank?
-            @relation_hash['author_id'] = Users::Internal.for_organization(@importable.organization_id).ghost.id
+            @relation_hash['author_id'] = Users::Internal.ghost.id
           end
         end
 

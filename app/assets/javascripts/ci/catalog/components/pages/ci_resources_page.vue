@@ -17,7 +17,6 @@ import getCatalogResourcesCount from '../../graphql/queries/get_ci_catalog_resou
 import { DEFAULT_SORT_VALUE, SCOPE } from '../../constants';
 
 export default {
-  name: 'CiResourcesPage',
   i18n: {
     fetchError: s__('CiCatalog|There was an error fetching CI/CD Catalog projects.'),
     countFetchError: s__('CiCatalog|There was an error fetching the CI/CD Catalog project count.'),
@@ -100,6 +99,9 @@ export default {
     },
     isLoadingCounts() {
       return this.$apollo.queries.catalogResourcesCount.loading;
+    },
+    namespacesCount() {
+      return this.catalogResourcesCount.namespaces;
     },
   },
   methods: {
@@ -188,7 +190,10 @@ export default {
     <empty-state v-else-if="!hasResources" :search-term="searchTerm" />
     <template v-else>
       <ci-resources-list
+        :current-page="currentPage"
         :page-info="pageInfo"
+        :prev-text="__('Prev')"
+        :next-text="__('Next')"
         :resources="catalogResources"
         @onPrevPage="handlePrevPage"
         @onNextPage="handleNextPage"

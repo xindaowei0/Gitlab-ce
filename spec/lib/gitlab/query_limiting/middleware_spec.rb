@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::QueryLimiting::Middleware do
   describe '#call' do
@@ -13,16 +13,6 @@ RSpec.describe Gitlab::QueryLimiting::Middleware do
 
       expect(middleware.call({ number: 10 }))
         .to eq({ number: 10 })
-    end
-
-    it 'skips query limiting when suppressed' do
-      expect(Gitlab::QueryLimiting::Transaction).not_to receive(:run)
-
-      Gitlab::QueryLimiting.with_suppressed do
-        middleware = described_class.new(->(env) { env })
-
-        expect(middleware.call({ number: 10 })).to eq({ number: 10 })
-      end
     end
   end
 

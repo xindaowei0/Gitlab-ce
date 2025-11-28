@@ -1,40 +1,25 @@
 <script>
-import {
-  GlButton,
-  GlLink,
-  GlSprintf,
-  GlTooltipDirective,
-  GlIcon,
-  GlModalDirective,
-} from '@gitlab/ui';
+import { GlButton, GlLink, GlSprintf, GlTooltipDirective } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import TimeAgo from '~/vue_shared/components/time_ago_tooltip.vue';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
-import wikiPageQuery from '~/wikis/graphql/wiki_page.query.graphql';
-import wikiPageSubscribeMutation from '~/wikis/graphql/wiki_page_subscribe.mutation.graphql';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import WikiMoreDropdown from './wiki_more_dropdown.vue';
-import RestoreVersionModal from './restore_version_modal.vue';
 
 export default {
   components: {
     GlButton,
-    GlIcon,
     GlLink,
     GlSprintf,
     WikiMoreDropdown,
     TimeAgo,
     PageHeading,
-    RestoreVersionModal,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
-    GlModal: GlModalDirective,
   },
   inject: {
     pageHeading: { default: null },
     showEditButton: { default: null },
-    showRestoreVersionButton: { default: null },
     isPageTemplate: { default: null },
     editButtonUrl: { default: null },
     lastVersion: { default: null },
@@ -42,28 +27,9 @@ export default {
     authorUrl: { default: null },
     isEditingPath: { default: null },
     wikiUrl: { default: null },
-    createFromTemplateUrl: { default: null },
     pagePersisted: { default: null },
-    queryVariables: { default: null },
-  },
-  apollo: {
-    wikiPage: {
-      query: wikiPageQuery,
-      variables() {
-        return { ...this.queryVariables, skipDiscussions: true };
-      },
-    },
-  },
-  data() {
-    return {
-      changingSubState: false,
-      wikiPage: {},
-    };
   },
   computed: {
-    showCreateFromTemplateButton() {
-      return this.showEditButton && this.isPageTemplate && this.createFromTemplateUrl;
-    },
     pageHeadingComputed() {
       let { pageHeading } = this;
 
@@ -89,17 +55,7 @@ export default {
       return this.isPageTemplate ? this.$options.i18n.editTemplate : this.$options.i18n.editPage;
     },
     editTooltip() {
-      return `${this.editTooltipText} <kbd class='flat gl-ml-2' aria-hidden=true>e</kbd>`;
-    },
-    subscribeItem() {
-      return {
-        text: this.wikiPage?.subscribed ? __('Notifications On') : __('Notifications Off'),
-        icon: this.wikiPage?.subscribed ? 'notifications' : 'notifications-off',
-        action: this.toggleSubscribe,
-        extraAttrs: {
-          'data-testid': 'page-subscribe-button',
-        },
-      };
+      return `${this.editTooltipText} <kbd class='flat ml-1' aria-hidden=true>e</kbd>`;
     },
   },
   mounted() {
@@ -125,53 +81,9 @@ export default {
     setEditingMode() {
       this.$emit('is-editing', true);
     },
-    async toggleSubscribe() {
-      if (this.changingSubState) return;
-
-      this.changingSubState = true;
-      const newSubState = !this.wikiPage.subscribed;
-
-      try {
-        await this.$apollo.mutate({
-          mutation: wikiPageSubscribeMutation,
-          variables: {
-            id: this.wikiPage.id,
-            subscribed: newSubState,
-          },
-          optimisticResponse: {
-            wikiPageSubscribe: {
-              errors: [],
-              wikiPage: {
-                id: this.wikiPage.id,
-                subscribed: newSubState,
-              },
-            },
-          },
-        });
-
-        const message = newSubState
-          ? __('Notifications turned on')
-          : __('Notifications turned off');
-        this.$toast.show(message);
-      } catch (error) {
-        this.handleSubscribeError(error, newSubState);
-      }
-
-      this.changingSubState = false;
-    },
-    handleSubscribeError(error, newSubState) {
-      const message = newSubState
-        ? __('An error occurred while subscribing to this page. Please try again later.')
-        : __('An error occurred while unsubscribing from this page. Please try again later.');
-
-      this.$toast.show(message);
-      Sentry.captureException(error);
-    },
   },
   i18n: {
     edit: __('Edit'),
-    restoreText: __('Restore this version'),
-    cancelText: __('Cancel'),
     newPage: s__('Wiki|New page'),
     editPage: s__('Wiki|Edit page'),
     newTemplate: s__('Wiki|New template'),
@@ -179,54 +91,16 @@ export default {
     newSidebar: s__('Wiki|New custom sidebar'),
     editSidebar: s__('Wiki|Edit custom sidebar'),
     lastEdited: s__('Wiki|Last edited by %{author} %{timeago}'),
-    createFromTemplate: s__('Wiki|Create from template'),
-    createFromTemplateTitle: s__('Wiki|Create a new wiki page using this template'),
-  },
-  modal: {
-    restoreVersionModalId: 'wiki-restore-version-modal',
   },
 };
 </script>
 
 <template>
   <div
-    class="js-wiki-page-header wiki-page-header has-sidebar-toggle detail-page-header gl-flex gl-flex-wrap gl-border-b-0 !gl-pt-0"
+    class="wiki-page-header has-sidebar-toggle detail-page-header border-bottom-0 gl-flex gl-flex-wrap !gl-pt-0"
   >
-    <page-heading class="gl-w-full">
-      <template #heading>
-        <gl-button
-          v-gl-tooltip.html
-          data-testid="wiki-sidebar-toggle"
-          icon="list-bulleted"
-          category="tertiary"
-          class="wiki-sidebar-header-toggle js-sidebar-wiki-toggle-open gl-mr-2"
-          :aria-label="__('Toggle sidebar')"
-        />
-        <span>
-          {{ pageHeadingComputed }}
-        </span>
-      </template>
+    <page-heading :heading="pageHeadingComputed" class="gl-w-full">
       <template v-if="!isEditingPath" #actions>
-        <gl-button
-          v-if="showCreateFromTemplateButton"
-          v-gl-tooltip.html
-          :title="$options.i18n.createFromTemplateTitle"
-          data-testid="wiki-create-from-template-button"
-          :href="createFromTemplateUrl"
-        >
-          {{ $options.i18n.createFromTemplate }}
-        </gl-button>
-
-        <gl-button
-          v-if="showRestoreVersionButton"
-          v-gl-modal="$options.modal.restoreVersionModalId"
-          data-testid="wiki-restore-version-button"
-        >
-          {{ $options.i18n.restoreText }}
-        </gl-button>
-
-        <restore-version-modal :modal-id="$options.modal.restoreVersionModalId" />
-
         <gl-button
           v-if="showEditButton"
           v-gl-tooltip.html
@@ -238,17 +112,9 @@ export default {
         </gl-button>
         <gl-button
           v-gl-tooltip.html
-          class="btn-icon"
-          :disabled="!wikiPage.id"
-          :title="subscribeItem.text"
-          data-testid="wiki-subscribe-button"
-          @click="toggleSubscribe"
-        >
-          <gl-icon
-            :name="subscribeItem.icon"
-            :class="{ '!gl-text-status-info': wikiPage.subscribed }"
-          />
-        </gl-button>
+          icon="chevron-double-lg-left"
+          class="js-sidebar-wiki-toggle md:gl-hidden"
+        />
         <wiki-more-dropdown />
       </template>
       <template v-if="lastVersion" #description>

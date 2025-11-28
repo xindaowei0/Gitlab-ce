@@ -13,7 +13,7 @@ import (
 	"github.com/jpillora/backoff"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
-	redis "github.com/redis/go-redis/v9"
+	"github.com/redis/go-redis/v9"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/log"
 )
@@ -326,6 +326,7 @@ func (kw *KeyWatcher) WatchKey(ctx context.Context, key, value string, timeout t
 
 	select {
 	case <-kw.shutdown:
+		log.WithFields(log.Fields{"key": key}).Info("stopping watch due to shutdown")
 		return WatchKeyStatusNoChange, nil
 	case currentValue := <-notify:
 		if currentValue == "" {

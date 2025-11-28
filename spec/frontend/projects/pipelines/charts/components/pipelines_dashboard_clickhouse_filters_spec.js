@@ -83,7 +83,7 @@ describe('PipelinesDashboardClickhouseFilters', () => {
         'On-Demand DAST Validation',
         'Scheduled Scan Execution Policy',
         'Container Registry Push',
-        'Duo Agent Platform',
+        'Duo Workflow',
         'Scheduled Pipeline Execution Policy',
         'Unknown',
       ]);

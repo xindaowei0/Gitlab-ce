@@ -1,5 +1,6 @@
 ---
 Database/JsonbSizeLimit:
+  Details: grace period
   Exclude:
     - 'app/models/abuse_report.rb'
     - 'app/models/activity_pub/releases_subscription.rb'
@@ -45,6 +46,7 @@ Database/JsonbSizeLimit:
     - 'app/models/vulnerability.rb'
     - 'app/models/work_items/user_preference.rb'
     - 'app/models/work_items/widget_definition.rb'
+    - 'ee/app/models/ai/active_context/collection.rb'
     - 'ee/app/models/ai/conversation/message.rb'
     - 'ee/app/models/authz/admin_role.rb'
     - 'ee/app/models/cloud_connector/access.rb'
@@ -78,5 +80,8 @@ Database/JsonbSizeLimit:
     - 'ee/app/models/security/vulnerability_management_policy_rule.rb'
     - 'ee/app/models/vulnerabilities/archived_record.rb'
     - 'ee/app/models/vulnerabilities/finding.rb'
+    - 'lib/gitlab/background_migration/backfill_draft_status_on_merge_requests_with_corrected_regex.rb'
+    - 'lib/gitlab/background_migration/migrate_links_for_vulnerability_findings.rb'
+    - 'lib/gitlab/background_migration/purge_stale_security_scans.rb'
     - 'lib/gitlab/ci/config/entry/imageable.rb'
     - 'lib/gitlab/ci/config/entry/job.rb'

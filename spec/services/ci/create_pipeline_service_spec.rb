@@ -228,10 +228,10 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
               stub_ci_pipeline_yaml_file(config)
             end
 
-            it 'is not cancelable' do
+            it 'is cancelable' do
               pipeline = execute_service.payload
 
-              expect(pipeline.builds.find_by(name: 'rspec').interruptible).to be_falsy
+              expect(pipeline.builds.find_by(name: 'rspec').interruptible).to be_nil
             end
           end
 
@@ -304,15 +304,15 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
             interruptible_status =
               pipeline_on_previous_commit
                 .builds
-                .joins(:job_definition)
-                .pluck(:name, "#{Ci::JobDefinition.quoted_table_name}.interruptible")
+                .joins(:metadata)
+                .pluck(:name, "#{Ci::BuildMetadata.quoted_table_name}.interruptible")
 
             expect(interruptible_status).to contain_exactly(
               ['build_1_1', true],
               ['build_1_2', true],
               ['build_2_1', true],
               ['build_3_1', false],
-              ['build_4_1', false]
+              ['build_4_1', nil]
             )
           end
 
@@ -765,7 +765,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
         stub_ci_pipeline_yaml_file(YAML.dump({
           rspec: { script: 'rspec', retry: retry_value }
         }))
-        stub_ci_job_definition(rspec_job, options: { retry: retry_value })
+        rspec_job.update!(options: { retry: retry_value })
       end
 
       context 'as an integer' do
@@ -785,7 +785,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
       end
     end
 
-    shared_examples 'with resource group' do
+    context 'with resource group' do
       context 'when resource group is defined' do
         before do
           config = YAML.dump(
@@ -823,9 +823,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
       end
     end
 
-    it_behaves_like 'with resource group'
-
-    shared_examples 'when resource group is defined for review app deployment' do
+    context 'when resource group is defined for review app deployment' do
       before do
         config = YAML.dump(
           review_app: {
@@ -876,8 +874,6 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
         expect(execute_service.payload).to be_created_successfully
       end
     end
-
-    it_behaves_like 'when resource group is defined for review app deployment'
 
     context 'with timeout' do
       context 'when builds with custom timeouts are configured' do
@@ -1192,13 +1188,14 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
       end
 
       let(:pipeline) { response.payload }
-      let(:ref_name) { 'refs/heads/feature' }
-      let(:source_sha) { project.commit(ref_name).id }
-      let(:target_sha) { nil }
 
       before do
         stub_ci_pipeline_yaml_file(YAML.dump(config))
       end
+
+      let(:ref_name) { 'refs/heads/feature' }
+      let(:source_sha) { project.commit(ref_name).id }
+      let(:target_sha) { nil }
 
       context 'when source is external pull request' do
         let(:source) { :external_pull_request_event }
@@ -1347,13 +1344,14 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
       end
 
       let(:pipeline) { response.payload }
-      let(:ref_name) { 'refs/heads/feature' }
-      let(:source_sha) { project.commit(ref_name).id }
-      let(:target_sha) { nil }
 
       before do
         stub_ci_pipeline_yaml_file(YAML.dump(config))
       end
+
+      let(:ref_name) { 'refs/heads/feature' }
+      let(:source_sha) { project.commit(ref_name).id }
+      let(:target_sha) { nil }
 
       context 'when source is merge request' do
         let(:source) { :merge_request_event }
@@ -1409,8 +1407,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
 
               pipeline
 
-              expect(MergeRequests::UpdateHeadPipelineWorker).to have_received(:perform_async).with(
-                'Ci::PipelineCreatedEvent', { 'pipeline_id' => pipeline.id, 'partition_id' => pipeline.partition_id })
+              expect(MergeRequests::UpdateHeadPipelineWorker).to have_received(:perform_async).with('Ci::PipelineCreatedEvent', { 'pipeline_id' => pipeline.id })
             end
 
             context 'when target sha is specified' do
@@ -1784,29 +1781,6 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
           expect(failed_request['error']).to eq('Insufficient permissions to create a new pipeline')
           expect(failed_request['status']).to eq(::Ci::PipelineCreation::Requests::FAILED)
         end
-      end
-    end
-
-    describe 'stop writing to ci_builds_metadata' do
-      # This config includes all non-EE metadata attributes that are written on pipeline creation
-      let(:config) do
-        YAML.dump(
-          job: {
-            interruptible: true,
-            script: 'echo',
-            variables: { VAR: 'test' },
-            environment: { name: 'env' },
-            id_tokens: { ID_TOKEN: { aud: 'https://test' } }
-          }
-        )
-      end
-
-      before do
-        stub_ci_pipeline_yaml_file(config)
-      end
-
-      it 'does not write to ci_builds_metadata' do
-        expect { execute_service }.to not_change { Ci::BuildMetadata.count }
       end
     end
   end

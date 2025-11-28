@@ -44,7 +44,7 @@ helps you track your work. It sorts your work into clear categories to help you:
 
 To see your merge request homepage on GitLab.com, either:
 
-- Use the <kbd>Shift</kbd>+<kbd>m</kbd> [keyboard shortcut](../../user/shortcuts.md).
+- Use the <kbd>Shift</kbd> + <kbd>m</kbd> [keyboard shortcut](../../user/shortcuts.md).
 - On the left sidebar, select **Merge requests**.
 
 It's organized into three tabs, to help you focus on what needs your attention right now, while
@@ -56,13 +56,13 @@ still giving you access to other recent work:
 - **Merged**: These merge requests merged in the last 14 days, and you were an assignee or a reviewer.
 - **Search**: Search all merge requests, and filter them as needed.
 
-GitLab shows the total number of **Active** merge requests in the left sidebar on all pages. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this information is in the upper-right corner. For example, this user has:
+GitLab shows the total number of **Active** merge requests on the left sidebar on all pages. For example, this user has:
 
-![The upper-right corner showing the number of active merge requests.](img/homepage_totals_v18_7.png)
+![The top left area of the ](img/homepage_totals_v17_9.png)
 
-- 8 open issues ({{< icon name="work-item-issue" >}})
-- 3 active merge requests ({{< icon name="merge-request-open" >}})
-- 6 to-do items ({{< icon name="todo-done" >}})
+- 31 open issues ({{< icon name="issue-type-issue" >}})
+- 8 active merge requests ({{< icon name="merge-request-open" >}})
+- 29 to-do items ({{< icon name="todo-done" >}})
 
 Each table row groups related information about a merge request together into columns:
 
@@ -84,7 +84,7 @@ Each table row groups related information about a merge request together into co
 
 ## Set your display preferences
 
-In the upper right, select **Display preferences** ({{< icon name="preferences">}}) to sort your merge requests by:
+On the top right, select **Display preferences** ({{< icon name="preferences">}}) to sort your merge requests by:
 
 - **Workflow**. This view groups merge requests by their status. Merge requests needing your attention are shown first, regardless of whether
   you are the author or the reviewer.
@@ -98,7 +98,7 @@ In the **Workflow** view, the **Active** tab sorts merge requests in this order:
 
 - **Returned to you**
 - **Review requested**
-- **Your merge requests**
+- **Assigned to you**
 
 Merge requests in these states are excluded from the **Active** count:
 
@@ -170,12 +170,21 @@ This review flow assumes:
 
 Merge requests in one of the **Active** statuses count toward the total shown on the left sidebar:
 
-- Active statuses: **Returned to you**, **Review requested**, **Your merge requests**
+- Active statuses: **Assigned to you**, **Returned to you**, **Review requested**
 - Inactive statuses: **Waiting for assignee**, **Waiting for approvals**, **Approved by you**, **Approved by others**
 
 ## Workflow view: active statuses
 
 These merge requests need attention from you, or a member of your team.
+
+### Assigned to you
+
+You're the merge request author or assignee. You've not added reviewers yet.
+
+- Next step: Add reviewers to start the review process.
+- Statuses:
+  - **Draft**: The merge request is marked as draft.
+  - **Reviewers needed**: The merge request is not a draft, but has no reviewers.
 
 ### Returned to you
 
@@ -194,15 +203,6 @@ You're a reviewer for this merge request.
 - Statuses:
   - **Requested**: You've not yet started a review.
   - **Review started**: You've started a review, but not completed it yet.
-
-### Your merge requests
-
-You're the merge request author or assignee. You've not added reviewers yet.
-
-- Next step: Add reviewers to start the review process.
-- Statuses:
-  - **Draft**: The merge request is marked as draft.
-  - **Reviewers needed**: The merge request is not a draft, but has no reviewers.
 
 ## Workflow view: inactive statuses
 

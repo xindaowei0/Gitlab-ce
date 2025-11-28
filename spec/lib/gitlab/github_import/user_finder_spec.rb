@@ -3,17 +3,13 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_state, feature_category: :importers do
-  let_it_be(:user_namespace) { create(:namespace) }
-  let_it_be_with_reload(:project) do
+  let_it_be(:project) do
     create(
       :project,
-      :in_group,
       import_type: 'github',
       import_url: 'https://github.com/user/repo.git'
     )
   end
-
-  let_it_be(:ghost_user) { Users::Internal.for_organization(project.organization).ghost }
 
   let(:client) { instance_double(Gitlab::GithubImport::Client) }
   let(:settings) { Gitlab::GithubImport::Settings.new }
@@ -22,9 +18,7 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
   subject(:finder) { described_class.new(project, client) }
 
   before do
-    project.build_or_assign_import_data(data: {
-      user_contribution_mapping_enabled: user_mapping_enabled
-    })
+    project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: user_mapping_enabled })
   end
 
   describe '#author_id_for' do
@@ -42,19 +36,19 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
         user = { id: 4, login: 'kittens' }
         note = { author: user }
 
-        expect(finder).to receive(:user_id_for).with(user, ghost: true).and_return(ghost_user.id)
+        expect(finder).to receive(:user_id_for).with(user, ghost: true).and_return(Users::Internal.ghost.id)
 
-        expect(finder.author_id_for(note)).to eq([ghost_user.id, true])
+        expect(finder.author_id_for(note)).to eq([Users::Internal.ghost.id, true])
       end
 
       it 'returns the ID of the ghost user when the object has no user' do
         note = { author: nil }
 
-        expect(finder.author_id_for(note)).to eq([ghost_user.id, true])
+        expect(finder.author_id_for(note)).to eq([Users::Internal.ghost.id, true])
       end
 
       it 'returns the ID of the ghost user when the given object is nil' do
-        expect(finder.author_id_for(nil)).to eq([ghost_user.id, true])
+        expect(finder.author_id_for(nil)).to eq([Users::Internal.ghost.id, true])
       end
     end
 
@@ -86,7 +80,7 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
   describe '#user_id_for' do
     context 'when passed `nil`' do
       it 'returns the ghost user id' do
-        expect(finder.user_id_for(nil)).to eq(ghost_user.id)
+        expect(finder.user_id_for(nil)).to eq(Users::Internal.ghost.id)
       end
 
       context 'when `ghost:` is false' do
@@ -98,7 +92,7 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
 
     context 'when user is GitHub ghost user' do
       it 'returns the ghost user id' do
-        expect(finder.user_id_for({ login: 'ghost' })).to eq(ghost_user.id)
+        expect(finder.user_id_for({ login: 'ghost' })).to eq(Users::Internal.ghost.id)
       end
 
       context 'when `ghost:` is false' do
@@ -141,21 +135,6 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
 
         expect { finder.user_id_for(user) }.to change { Import::SourceUser.count }.by(1)
         expect(finder.user_id_for(user)).not_to eq(source_user.mapped_user_id)
-      end
-
-      context 'when the project is imported into a personal namespace' do
-        before do
-          project.update!(namespace: user_namespace)
-        end
-
-        it 'returns the user namespace owner id' do
-          user = { id: 6, login: 'anything' }
-
-          allow(client).to receive(:user).and_return({ name: 'Source name' })
-
-          expect { finder.user_id_for(user) }.not_to change { Import::SourceUser.count }
-          expect(finder.user_id_for(user)).to eq(user_namespace.owner_id)
-        end
       end
     end
   end
@@ -813,17 +792,6 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
 
     it 'returns false when the associated source user does not have an accepted status' do
       expect(finder.source_user_accepted?(user)).to be(false)
-    end
-
-    context 'when the project is imported into a personal namespace' do
-      before do
-        project.update!(namespace: user_namespace)
-      end
-
-      # User contributions are assigned directly to the namespace owner, effectively behaving as accepted source users
-      it 'returns true' do
-        expect(finder.source_user_accepted?(user)).to be(true)
-      end
     end
 
     context 'when user contribution mapping is disabled' do

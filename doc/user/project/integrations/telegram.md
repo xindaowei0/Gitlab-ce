@@ -1,9 +1,8 @@
 ---
-stage: Plan
-group: Project Management
+stage: Create
+group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Telegram
-description: "Configure the Telegram integration to receive notifications from GitLab in Telegram chats or channels."
 ---
 
 {{< details >}}
@@ -58,11 +57,11 @@ After you invite the bot to a Telegram channel, you can configure GitLab to send
 
 1. To enable the integration:
    - **For your group or project**:
-     1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-     1. Select **Settings** > **Integrations**.
+     1. On the left sidebar, select **Search or go to** and find your project or group.
+     1. Select **Settings > Integrations**.
    - **For your instance**:
-     1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-     1. Select **Settings** > **Integrations**.
+     1. On the left sidebar, at the bottom, select **Admin**.
+     1. Select **Settings > Integrations**.
 1. Select **Telegram**.
 1. Under **Enable integration**, select the **Active** checkbox.
 1. Optional. In **Hostname**, enter the hostname of your [local bot API server](https://core.telegram.org/bots/api#using-a-local-bot-api-server).

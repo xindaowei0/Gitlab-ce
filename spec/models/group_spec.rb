@@ -45,6 +45,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it { is_expected.to have_many(:clusters).class_name('Clusters::Cluster') }
     it { is_expected.to have_many(:container_repositories) }
     it { is_expected.to have_many(:milestones) }
+    it { is_expected.to have_many(:group_deploy_keys) }
     it { is_expected.to have_many(:integrations) }
     it { is_expected.to have_one(:dependency_proxy_setting) }
     it { is_expected.to have_one(:dependency_proxy_image_ttl_policy) }
@@ -261,11 +262,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it { is_expected.to include_module(Referable) }
   end
 
-  describe 'delegations' do
-    it { is_expected.to delegate_method(:step_up_auth_required_oauth_provider).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:step_up_auth_required_oauth_provider=).to(:namespace_settings).with_arguments(:args) }
-  end
-
   describe 'validations' do
     let_it_be(:private_organization) { create(:organization, :private) }
     let_it_be(:public_organization) { create(:organization, :public) }
@@ -305,7 +301,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
         it 'does not allow a subgroup to have the same name as an existing subgroup' do
           sub_group1 = create(:group, parent: group, name: "SG", path: 'api')
-          sub_group2 = described_class.new(parent: group, name: "SG", path: 'api2', organization: sub_group1.organization)
+          sub_group2 = described_class.new(parent: group, name: "SG", path: 'api2', organization: organization)
 
           expect(sub_group1).to be_valid
           expect(sub_group2).not_to be_valid
@@ -1079,32 +1075,16 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   end
 
   describe '.sort_by_attribute' do
-    let_it_be(:group_1) { create(:group, id: 10, name: 'Y group') }
-    let_it_be(:group_2) { create(:group, id: 11, name: 'J group', created_at: 2.days.ago, updated_at: 1.day.ago) }
-    let_it_be(:group_3) { create(:group, id: 12, name: 'A group') }
-    let_it_be(:group_4) { create(:group, id: 13, name: 'F group', created_at: 1.day.ago, updated_at: 1.day.ago) }
-
-    let_it_be(:project_1) do
-      create(:project, namespace: group_1, statistics: create(:project_statistics, storage_size: 1278370))
-    end
-
-    let_it_be(:project_2) do
-      create(:project, namespace: group_2, statistics: create(:project_statistics, storage_size: 3178370))
-    end
-
-    let_it_be(:project_3) do
-      create(:project, namespace: group_3, statistics: create(:project_statistics, storage_size: 1178370))
-    end
-
-    let_it_be(:project_4) do
-      create(:project, namespace: group_4, statistics: create(:project_statistics, storage_size: 2278370))
-    end
-
-    subject { described_class.with_statistics.with_route.sort_by_attribute(sort) }
-
     before do
       group.destroy!
     end
+
+    let!(:group_1) { create(:group, id: 10, name: 'Y group') }
+    let!(:group_2) { create(:group, id: 11, name: 'J group', created_at: 2.days.ago, updated_at: 1.day.ago) }
+    let!(:group_3) { create(:group, id: 12, name: 'A group') }
+    let!(:group_4) { create(:group, id: 13, name: 'F group', created_at: 1.day.ago, updated_at: 1.day.ago) }
+
+    subject { described_class.with_statistics.with_route.sort_by_attribute(sort) }
 
     context 'when sort by is not provided' do
       let(:sort) { nil }
@@ -1150,19 +1130,83 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       it { is_expected.to eq([group_2, group_4, group_1, group_3]) }
     end
 
-    context 'when sort by storage_size_keyset_asc' do
-      let(:sort) { 'storage_size_keyset_asc' }
-
-      it { is_expected.to match_array([group_3, group_1, group_4, group_2]) }
-    end
-
-    context 'when sort by storage_size_keyset_desc' do
-      let(:sort) { 'storage_size_keyset_desc' }
-
-      it { is_expected.to match_array([group_2, group_4, group_1, group_3]) }
-    end
-
     context 'when sort by storage_size_desc' do
+      let!(:project_1) do
+        create(:project,
+          namespace: group_1,
+          statistics: build(
+            :project_statistics,
+            namespace: group_1,
+            repository_size: 2178370,
+            storage_size: 1278370,
+            wiki_size: 505,
+            lfs_objects_size: 202,
+            build_artifacts_size: 303,
+            pipeline_artifacts_size: 707,
+            packages_size: 404,
+            snippets_size: 605,
+            uploads_size: 808
+          )
+        )
+      end
+
+      let!(:project_2) do
+        create(:project,
+          namespace: group_2,
+          statistics: build(
+            :project_statistics,
+            namespace: group_2,
+            repository_size: 3178370,
+            storage_size: 3178370,
+            wiki_size: 505,
+            lfs_objects_size: 202,
+            build_artifacts_size: 303,
+            pipeline_artifacts_size: 707,
+            packages_size: 404,
+            snippets_size: 605,
+            uploads_size: 808
+          )
+        )
+      end
+
+      let!(:project_3) do
+        create(:project,
+          namespace: group_3,
+          statistics: build(
+            :project_statistics,
+            namespace: group_3,
+            repository_size: 1278370,
+            storage_size: 1178370,
+            wiki_size: 505,
+            lfs_objects_size: 202,
+            build_artifacts_size: 303,
+            pipeline_artifacts_size: 707,
+            packages_size: 404,
+            snippets_size: 605,
+            uploads_size: 808
+          )
+        )
+      end
+
+      let!(:project_4) do
+        create(:project,
+          namespace: group_4,
+          statistics: build(
+            :project_statistics,
+            namespace: group_4,
+            repository_size: 2178370,
+            storage_size: 2278370,
+            wiki_size: 505,
+            lfs_objects_size: 202,
+            build_artifacts_size: 303,
+            pipeline_artifacts_size: 707,
+            packages_size: 404,
+            snippets_size: 605,
+            uploads_size: 808
+          )
+        )
+      end
+
       let(:sort) { 'storage_size_desc' }
 
       it { is_expected.to eq([group_2, group_4, group_1, group_3]) }
@@ -1692,60 +1736,50 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       end
     end
 
-    shared_examples 'ancestor aware active scope' do
+    describe '.active' do
+      let_it_be(:active_group) { create(:group) }
+      let_it_be(:archived_group) { create(:group, :archived) }
+      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule) }
+
+      subject { described_class.active }
+
+      it { is_expected.to include(active_group) }
+      it { is_expected.not_to include(marked_for_deletion_group) }
+      it { is_expected.not_to include(archived_group) }
+    end
+
+    describe '.self_and_ancestors_active' do
       let_it_be(:active_group) { create(:group) }
       let_it_be(:inactive_group) { create(:group, :archived) }
       let_it_be(:inactive_subgroup) { create(:group, parent: inactive_group) }
+
+      subject { described_class.self_and_ancestors_active }
 
       it { is_expected.to include(active_group) }
       it { is_expected.not_to include(inactive_group, inactive_subgroup) }
     end
 
-    describe '.active' do
-      subject { described_class.active }
+    describe '.inactive' do
+      let_it_be(:active_group) { create(:group) }
+      let_it_be(:archived_group) { create(:group, :archived) }
+      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule) }
 
-      it_behaves_like 'ancestor aware active scope'
+      subject { described_class.inactive }
+
+      it { is_expected.to include(archived_group) }
+      it { is_expected.to include(marked_for_deletion_group) }
+      it { is_expected.not_to include(active_group) }
     end
 
-    describe '.self_and_ancestors_active' do
-      subject { described_class.self_and_ancestors_active }
-
-      it_behaves_like 'ancestor aware active scope'
-    end
-
-    shared_examples 'ancestor aware inactive scope' do
+    describe '.self_or_ancestors_inactive' do
       let_it_be(:active_group) { create(:group) }
       let_it_be(:inactive_group) { create(:group, :archived) }
       let_it_be(:inactive_subgroup) { create(:group, parent: inactive_group) }
 
-      it { is_expected.to include(inactive_group, inactive_subgroup) }
-      it { is_expected.not_to include(active_group) }
-    end
-
-    describe '.inactive' do
-      subject { described_class.inactive }
-
-      it_behaves_like 'ancestor aware inactive scope'
-    end
-
-    describe '.self_or_ancestors_inactive' do
       subject { described_class.self_or_ancestors_inactive }
 
-      it_behaves_like 'ancestor aware inactive scope'
-    end
-
-    describe '.with_integrations' do
-      let_it_be(:group_with_integration) { create(:group) }
-      let_it_be(:group_without_integration) { create(:group) }
-
-      before do
-        create(:integrations_slack, :group, group: group_with_integration, group_mention_events: true, group_confidential_mention_events: true)
-      end
-
-      subject { described_class.with_integrations }
-
-      it { is_expected.to include(group_with_integration) }
-      it { is_expected.not_to include(group_without_integration) }
+      it { is_expected.to include(inactive_group, inactive_subgroup) }
+      it { is_expected.not_to include(active_group) }
     end
   end
 
@@ -2298,8 +2332,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  it_behaves_like 'a resource that has roles', :group
-
   def setup_group_members(group)
     members = {
       owner: create(:user),
@@ -2470,7 +2502,9 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
     context 'when organization owner' do
       let_it_be(:group) { create(:group) }
-      let_it_be(:org_owner) { create(:user, owner_of: group.organization) }
+      let_it_be(:org_owner) do
+        create(:organization_owner, organization: organization).user
+      end
 
       it 'returns OWNER by default' do
         expect(group.max_member_access_for_user(org_owner)).to eq(Gitlab::Access::OWNER)
@@ -4286,68 +4320,45 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#work_items_consolidated_list_enabled?' do
+  describe '#work_items_feature_flag_enabled?' do
     it_behaves_like 'checks self and root ancestor feature flag' do
-      let(:feature_flag) { :work_item_planning_view }
-      let(:feature_flag_method) { :work_items_consolidated_list_enabled? }
+      let(:feature_flag) { :work_items }
+      let(:feature_flag_method) { :work_items_feature_flag_enabled? }
     end
   end
 
-  describe '#work_items_saved_views_enabled?' do
-    let_it_be(:user) { create(:user) }
-
-    context 'when work_items_saved_views is enabled for the group' do
-      before do
-        stub_feature_flags(work_items_saved_views: group)
-      end
-
-      it 'returns true regardless of user' do
-        expect(group.work_items_saved_views_enabled?).to eq(true)
-        expect(group.work_items_saved_views_enabled?(user)).to eq(true)
-      end
-    end
-
-    context 'when work_items_saved_views is disabled for the group' do
-      before do
-        stub_feature_flags(work_items_saved_views: false)
-      end
-
-      context 'when work_items_saved_views_user is enabled for the user' do
-        before do
-          stub_feature_flags(work_items_saved_views_user: user)
-        end
-
-        it 'returns true when user is provided' do
-          expect(group.work_items_saved_views_enabled?(user)).to eq(true)
-        end
-
-        it 'returns false when no user is provided' do
-          expect(group.work_items_saved_views_enabled?).to eq(false)
-        end
-      end
-
-      context 'when work_items_saved_views_user feature flag is disabled' do
-        before do
-          stub_feature_flags(work_items_saved_views_user: false)
-        end
-
-        it 'returns false' do
-          expect(group.work_items_saved_views_enabled?(user)).to eq(false)
-          expect(group.work_items_saved_views_enabled?).to eq(false)
-        end
-      end
+  describe '#work_items_beta_feature_flag_enabled?' do
+    it_behaves_like 'checks self and root ancestor feature flag' do
+      let(:feature_flag) { :work_items_beta }
+      let(:feature_flag_method) { :work_items_beta_feature_flag_enabled? }
     end
   end
 
-  describe '#has_active_hooks?' do
+  describe '#work_items_alpha_feature_flag_enabled?' do
+    it_behaves_like 'checks self and root ancestor feature flag' do
+      let(:feature_flag) { :work_items_alpha }
+      let(:feature_flag_method) { :work_items_alpha_feature_flag_enabled? }
+    end
+  end
+
+  describe '#work_item_status_feature_available?' do
+    subject { group.work_item_status_feature_available? }
+
+    it { is_expected.to be false }
+  end
+
+  describe '#supports_group_work_items?' do
     let(:group) { build(:group) }
 
-    subject { group.has_active_hooks? }
+    subject { group.supports_group_work_items? }
 
-    # Would work in plain CE-version since it's implementation always returns false.
-    # Would work in EE-version since licensed features are disabled for specs in specs/ by deafult.
-    it 'returns false' do
-      expect(subject).to be false
+    it { is_expected.to be false }
+  end
+
+  describe '#glql_integration_feature_flag_enabled?' do
+    it_behaves_like 'checks self and root ancestor feature flag' do
+      let(:feature_flag) { :glql_integration }
+      let(:feature_flag_method) { :glql_integration_feature_flag_enabled? }
     end
   end
 
@@ -4355,6 +4366,13 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it_behaves_like 'checks self and root ancestor feature flag' do
       let(:feature_flag) { :glql_load_on_click }
       let(:feature_flag_method) { :glql_load_on_click_feature_flag_enabled? }
+    end
+  end
+
+  describe '#work_items_bulk_edit_feature_flag_enabled?' do
+    it_behaves_like 'checks self and root ancestor feature flag' do
+      let(:feature_flag) { :work_items_bulk_edit }
+      let(:feature_flag_method) { :work_items_bulk_edit_feature_flag_enabled? }
     end
   end
 
@@ -4393,35 +4411,15 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
 
     describe '#shared_with_groups_of_ancestors_and_self' do
-      let!(:shared_reporter_group_1) {  create(:group_group_link, :reporter, shared_group: group).shared_with_group }
-      let!(:shared_reporter_group_2) {  create(:group_group_link, :reporter, shared_group: sub_group).shared_with_group }
-      let!(:shared_reporter_group_3) {  create(:group_group_link, :reporter, shared_group: sub_sub_group).shared_with_group }
-
-      let(:shared_with_group) { [shared_group_1, shared_reporter_group_1] }
-      let(:shared_with_sub_group) { shared_with_group + [shared_group_2, shared_reporter_group_2] }
-      let(:shared_with_sub_sub_group) { shared_with_sub_group + [shared_group_3, shared_reporter_group_3] }
-
-      where(:shared_group, :shared_with_groups) do
-        ref(:group)         | ref(:shared_with_group)
-        ref(:sub_group)     | ref(:shared_with_sub_group)
-        ref(:sub_sub_group) | ref(:shared_with_sub_sub_group)
+      where(:subject_group, :result) do
+        ref(:group)         | lazy { [shared_group_1].map(&:id) }
+        ref(:sub_group)     | lazy { [shared_group_1, shared_group_2].map(&:id) }
+        ref(:sub_sub_group) | lazy { [shared_group_1, shared_group_2, shared_group_3].map(&:id) }
       end
 
       with_them do
-        subject { shared_group.shared_with_groups_of_ancestors_and_self }
-
-        it { is_expected.to match_array(shared_with_groups) }
-      end
-
-      describe '#with_developer_maintainer_owner_access' do
-        let(:shared_with_group) { [shared_group_1] }
-        let(:shared_with_sub_group) { shared_with_group + [shared_group_2] }
-        let(:shared_with_sub_sub_group) { shared_with_sub_group + [shared_group_3] }
-
-        with_them do
-          subject { shared_group.shared_with_groups_of_ancestors_and_self.with_developer_maintainer_owner_access }
-
-          it { is_expected.to match_array(shared_with_groups) }
+        it 'returns correct group shares' do
+          expect(subject_group.shared_with_groups_of_ancestors_and_self.ids).to match_array(result)
         end
       end
     end
@@ -4625,13 +4623,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       let_it_be(:group_with_inactive_ancestor) { create(:group, parent: inactive_group) }
 
       specify { expect(group_with_inactive_ancestor.active?).to be(false) }
-    end
-  end
-
-  describe '#roles_user_can_assign' do
-    it_behaves_like 'roles_user_can_assign' do
-      let(:resource) { group }
-      let(:membership) { create(:group_member, user: user, group: resource) }
     end
   end
 end

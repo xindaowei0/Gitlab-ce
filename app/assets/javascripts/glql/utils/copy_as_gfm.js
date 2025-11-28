@@ -6,6 +6,7 @@ export async function copyGLQLNodeAsGFM(el) {
       // eslint-disable-next-line no-param-reassign
       time.textContent = time.title;
     });
+    [...e.querySelectorAll('.gl-new-dropdown')].forEach((dropdown) => dropdown.remove());
   };
 
   const div = document.createElement('div');
@@ -20,6 +21,5 @@ export async function copyGLQLNodeAsGFM(el) {
     'text/html': new Blob([html], { type: 'text/html' }),
   });
 
-  // eslint-disable-next-line no-restricted-properties -- navigator.clipboard intentionally used here
   navigator.clipboard.write([clipboardItem]);
 }

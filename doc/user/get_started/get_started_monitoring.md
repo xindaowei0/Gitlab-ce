@@ -1,8 +1,8 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Monitor your app and respond to incidents.
+description: Learn how to monitor your app and respond to incidents.
 title: Get started with monitoring your application in GitLab
 ---
 
@@ -11,7 +11,7 @@ GitLab observability features help you track errors, analyze application perform
 
 These capabilities are part of the larger DevOps workflow:
 
-![Diagram of the main things to do in GitLab with the "Monitor your application" section highlighted.](img/get_started_monitor_app_v17_3.png)
+![Workflow](img/get_started_monitor_app_v17_3.png)
 
 All of these features can be used independently. For example, you can use
 tracing or incidents without using error tracking. However, for the best experience,

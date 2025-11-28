@@ -6,7 +6,7 @@ class ResourceTimeboxEvent < ResourceEvent
 
   self.abstract_class = true
 
-  validates_with ExactlyOnePresentValidator, fields: :issuable_id_attrs, unless: :importing?
+  validate :exactly_one_issuable, unless: :importing?
 
   enum :action, {
     add: 1,
@@ -43,4 +43,4 @@ class ResourceTimeboxEvent < ResourceEvent
   end
 end
 
-ResourceTimeboxEvent.prepend_mod
+ResourceTimeboxEvent.prepend_mod_with('ResourceTimeboxEvent')

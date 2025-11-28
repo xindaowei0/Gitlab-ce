@@ -71,8 +71,8 @@ Adding more sections changes how GitLab evaluates the file:
 - GitLab treats [entries without sections](advanced.md#regular-entries-and-sections), including rules defined
   before the first section header, as if they were another, unnamed section.
 - Each section enforces its rules separately.
-- When a file path matches multiple entries in a section, only the last matching entry in that section is used.
-- When a file path matches entries in multiple sections, the last matching entry in each section is used.
+- Only one Code Owner pattern per section is matched to a file path.
+- Rules defined later in the file take precedence over earlier rules.
 
 For example, in a `CODEOWNERS` file with sections that define the Code Owners of a `README` file:
 
@@ -93,9 +93,9 @@ README.md @user3
   - `@user3`, from `[README other owners]`.
 - The Code Owners for `internal/README.md` are:
   - `@admin`, from the unnamed section.
-  - `@user4`, from `[README Owners]`. Both `README.md` and `internal/README.md` entries in this
-    section match the file, but only the last matching entry in the section is used.
-  - `@user3` from `[README other owners]`.
+  - `@user4`, from the last entry in `[README Owners]`.
+  - `@user3` from `[README other owners]`. (Both lines in `[README Owners]` match this file's name,
+    but only the last line in the section is kept.)
 
 To add a section to the `CODEOWNERS` file, enter a section name in square brackets,
 followed by the files or directories, and users, groups, or subgroups:
@@ -225,7 +225,7 @@ for the project. The following rules apply:
 - Project and group visibility settings do not affect eligibility.
 - Users [banned from a group](../../group/moderate_users.md) cannot be Code Owners.
 - Eligible users include those with:
-  - Direct membership in the project with at least the Developer role.
+  - Direct membership in the project with Developer role or higher.
   - Membership in the project's group (direct or inherited).
   - Membership in any of the project's group's ancestors.
   - Direct or inherited membership in a group that has been invited to the project.
@@ -242,10 +242,7 @@ the following rules apply:
 - Eligible groups include:
   - The project's group.
   - The project's group's ancestors.
-  - Groups invited directly to the project with at least the Developer role.
-  - Groups shared with the project's group or its ancestors.
-    The shared group must have at least the Developer role in the parent group.
-    For more information, see [groups shared with parent groups](advanced.md#groups-shared-with-parent-groups).
+  - Groups that are invited to the project with Developer role or higher.
 
 ### Role eligibility
 
@@ -339,7 +336,7 @@ In this example:
 
 {{< alert type="note" >}}
 
-When [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled, you cannot set a group or subgroup as a Code Owner. For more information, see [Incompatibility with Global SAML group memberships lock](troubleshooting.md#incompatibility-with-global-group-memberships-locks).
+When [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled, you cannot set a group or subgroup as a Code Owner. For more information, see [Incompatibility with Global SAML group memberships lock](troubleshooting.md#incompatibility-with-global-saml-group-memberships-lock).
 
 {{< /alert >}}
 

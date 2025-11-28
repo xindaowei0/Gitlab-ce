@@ -67,6 +67,14 @@ module MergeRequests
       todo_service.update_merge_request(merge_request, current_user)
     end
 
+    def reopen_service
+      MergeRequests::ReopenService
+    end
+
+    def close_service
+      MergeRequests::CloseService
+    end
+
     def after_update(merge_request, old_associations)
       super
 
@@ -96,7 +104,7 @@ module MergeRequests
     end
 
     override :change_state
-    def change_state(merge_request, state_event)
+    def change_state(merge_request)
       return unless super
 
       @trigger_work_item_updated = true
@@ -317,10 +325,7 @@ module MergeRequests
 
     override :quick_action_options
     def quick_action_options
-      {
-        merge_request_diff_head_sha: params.delete(:merge_request_diff_head_sha),
-        scope_validator: params[:scope_validator]
-      }
+      { merge_request_diff_head_sha: params.delete(:merge_request_diff_head_sha) }
     end
 
     def update_merge_request_with_specialized_service(merge_request)

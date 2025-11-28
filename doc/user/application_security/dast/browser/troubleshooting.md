@@ -12,10 +12,7 @@ support ticket. For more details, see the [GitLab Support](https://about.gitlab.
 
 ## When something goes wrong
 
-When something goes wrong with a DAST scan:
-
-- If you're setting up DAST for the first time, check [setting up DAST](#setting-up-dast).
-- If you have a particular error message, check [known problems](#known-problems).
+When something goes wrong with a DAST scan, if you have a particular error message then check [known problems](#known-problems).
 
 Otherwise, try to discover the problem by answering the following questions:
 
@@ -24,115 +21,6 @@ Otherwise, try to discover the problem by answering the following questions:
 - [Any reason why DAST would not work?](#any-reason-why-dast-would-not-work)
 - [How does your application work?](#how-does-your-application-work)
 - [What is DAST doing?](#what-is-dast-doing)
-
-### Setting up DAST
-
-You might encounter the following issues when you set up DAST for the first time.
-
-#### Configuration validation failed: required field URL was not set
-
-When you include the DAST template without defining the target URL, the pipeline fails during configuration validation with the following error:
-
-```plaintext
-ERR MAIN  configuration validation failed error="the required field URL was not set"
-```
-
-This error indicates that DAST doesn't know which URL to scan. To fix this issue, define the target URL with one of these methods:
-
-- Set the `DAST_TARGET_URL` CI/CD variable in your `.gitlab-ci.yml` file:
-
-  ```yaml
-  stages:
-    - dast
-
-  include:
-    - template: Security/DAST.gitlab-ci.yml
-
-  dast:
-    variables:
-      DAST_TARGET_URL: "https://example.com"
-  ```
-
-- Create an `environment_url.txt` file in the project's root and add the target URL. Use this method to test applications in dynamic environments.
-
-#### Runner cannot connect to target application
-
-When your runner can't reach your target application, the DAST scan fails with connection errors. This commonly happens due to network configuration or firewall issues.
-
-DAST needs to connect to your application using the URL you specified:
-
-- If your `DAST_TARGET_URL` or `DAST_AUTH_URL` includes a port number, ensure your runner can access that specific port.
-- If no port is specified in the URL, DAST uses standard ports:
-  - Port `80` for HTTP URLs (for example, `http://example.com`).
-  - Port `443` for HTTPS URLs (for example, `https://example.com`).
-
-Common causes of connectivity issues include:
-
-- Mixed HTTP and HTTPS content. Your application may use both HTTP and HTTPS. For example, if your target URL is `http://example.com` but the site loads resources from `https://example.com`, ensure your runner can access both ports.
-- Custom ports. If your application runs on a non-standard port, include it in your `DAST_TARGET_URL`. For example, `https://example.com:8443`.
-- Firewall rules. If your application is behind a firewall, configure rules to allow traffic from your runner's IP address.
-- Internal and external networks. Ensure your runner is on a network that can reach your application. For example, if you test on a staging environment on an internal network, use a runner on the same network.
-
-#### Target connection issues
-
-Before DAST begins a scan, it checks if the target URL is reachable. If the target URL cannot be reached, DAST produces detailed error messages to help diagnose the issue. By default, DAST retries a connection every two seconds, up to 60 seconds. You can configure when DAST retries a connection with `DAST_TARGET_CHECK_TIMEOUT`.
-
-If you experience connectivity issues:
-
-1. Verify your `DAST_TARGET_URL` configuration.
-   - Check for typos in the hostname, port, or protocol.
-   - Ensure the URL includes the protocol (`http://` or `https://`).
-   - Verify the port number matches where your application is running.
-
-1. Test connectivity from the runner.
-   - Test the connection: `curl --verbose "http://your-target-url:port"`
-   - Check DNS resolution: `nslookup your-hostname.com`
-   - Verify the port is open: `nc -zv your-hostname.com port`
-
-1. Verify your application is running.
-   - Check that your application has started successfully.
-   - Review application logs for startup errors.
-   - Ensure all dependencies, including databases and APIs, are available.
-
-1. Check network and firewall configuration.
-   - Ensure firewall rules allow traffic on the required ports.
-   - For internal applications, ensure the runner can access internal DNS servers.
-
-1. If your application takes a long time to start or become healthy, increase the timeout:
-
-   ```yaml
-      variables:
-        DAST_TARGET_CHECK_TIMEOUT: "5m"  # Wait up to 5 minutes
-   ```
-
-#### DNS lookup failed
-
-You might see an error like `DNS lookup failed`.
-This happens when DAST can't find the server address for the hostname you provided because:
-
-- The hostname in `DAST_TARGET_URL` is misspelled or incorrect.
-- The domain hasn't been registered or doesn't exist.
-- There are DNS resolution issues in your network or runner environment.
-
-#### Connection refused
-
-You might see an error that says `connection refused`.
-This usually happens when the server exists, but:
-
-- The application hasn't finished starting up yet.
-- The application is running on a different port than specified.
-- A firewall is blocking the connection between the runner and your application.
-- The application crashed or failed to start.
-
-#### Target responded with HTTP 5xx error
-
-You might see the target application respond with an `HTTP 5xx` error. This happens when the application is reachable, but is responding with server errors like  `500 Internal Server Error`, `502 Bad Gateway`, `503 Service Unavailable`, or `504 Gateway Timeout`.
-
-You might see server errors when:
-
-- The application is starting up and not fully ready.
-- The application has a configuration error.
-- Required dependencies, like databases and APIs, aren't available.
 
 ### What is the expected outcome?
 
@@ -186,24 +74,15 @@ may require additional configuration settings.
 
 ### What is DAST doing?
 
-{{< history >}}
+Logging remains the best way to understand what DAST is doing:
 
-- Concise logs introduced in GitLab [18.3](https://gitlab.com/gitlab-org/gitlab/-/issues/553625).
-
-{{< /history >}}
-
-The job console (CI/CD job log) provides a concise summary of what DAST is doing.
-For more detailed diagnostic information, you can configure the log file to produce granular output.
-
-The following logging options are available:
-
-- [Diagnostic logs](#diagnostic-logs), useful for understanding what the analyzer is doing.
+- [Browser-based analyzer logging](#browser-based-analyzer-logging), useful for understanding what the analyzer is doing.
 - [Chromium DevTools logging](#chromium-devtools-logging), useful to inspect the communication between DAST and Chromium.
 - [Chromium Logs](#chromium-logs), useful for logging errors when Chromium crashes unexpectedly.
 
-## Diagnostic logs
+## Browser-based analyzer logging
 
-Use the analyzer log file to diagnose scan issues. You can log different parts of the analyzer at different levels.
+The analyzer log is one of the most useful tools to help diagnose problems with a scan. Different parts of the analyzer can be logged at different levels.
 
 ### Log message format
 
@@ -217,8 +96,9 @@ For example, the following log entry has level `INFO`, is part of the `CRAWL` lo
 
 ### Log destination
 
-Logs are sent to the log file artifact. You can configure each destination to accept different logs using
-the environment variable `DAST_LOG_FILE_CONFIG`.
+Logs are sent either to file or to console (the CI/CD job log). You can configure each destination to accept different logs using
+the environment variables `DAST_LOG_CONFIG` for console logs and `DAST_LOG_FILE_CONFIG` for file logs.
+
 For example:
 
 ```yaml
@@ -228,6 +108,7 @@ include:
 dast:
   variables:
     DAST_BROWSER_SCAN: "true"
+    DAST_LOG_CONFIG: "auth:debug"                               # console log defaults to INFO level, logs AUTH module at DEBUG
     DAST_LOG_FILE_CONFIG: "loglevel:debug,cache:warn"           # file log defaults to DEBUG level, logs CACHE module at WARN
 ```
 
@@ -322,7 +203,7 @@ dast:
     DAST_LOG_CONFIG: "crawl:debug"
 ```
 
-For example, the following output shows that four anchor links discovered during the crawl of the page at `https://example.com`.
+For example, the following output shows that four anchor links we discovered during the crawl of the page at `https://example.com`.
 
 ```plaintext
 2022-11-17T11:18:05.578 DBG CRAWL executing step nav_id=6ec647d8255c729160dd31cb124e6f89 path="LoadURL [https://example.com]" step=1
@@ -401,23 +282,6 @@ dast:
     DAST_LOG_DEVTOOLS_CONFIG: "Default:suppress;Fetch:messageAndBody,truncate:2000;Network:messageAndBody,truncate:2000;Log:messageAndBody,truncate:2000;Console:messageAndBody,truncate:2000"
 ```
 
-### Override the job console output
-
-By default, the job console displays a concise summary of DAST activity.
-To output the full diagnostic log to the job console, set both the `DAST_FF_DIAGNOSTIC_JOB_OUTPUT` and `DAST_LOG_CONFIG` variables:
-
-```yaml
-include:
-  - template: DAST.gitlab-ci.yml
-
-dast:
-  variables:
-    DAST_FF_DIAGNOSTIC_JOB_OUTPUT: "true"
-    DAST_LOG_CONFIG: "crawl:debug"                               # console log defaults to INFO level, logs AUTH module at DEBUG
-```
-
-[Issue 552171](https://gitlab.com/gitlab-org/gitlab/-/issues/552171) proposes to remove this option in GitLab 19.0.
-
 ## Chromium logs
 
 In the rare event that Chromium crashes, it can be helpful to write the Chromium process `STDOUT` and `STDERR` to log.
@@ -453,6 +317,9 @@ An example log is as follows, where DAST blocked the JavaScript file found at `h
 This can be changed using the configuration `DAST_PAGE_MAX_RESPONSE_SIZE_MB`. For example,
 
 ```yaml
+include:
+  - template: DAST.gitlab-ci.yml
+
 dast:
   variables:
     DAST_PAGE_MAX_RESPONSE_SIZE_MB: "25"
@@ -474,27 +341,3 @@ The crawler typically begins at the defined target URL and attempts to find furt
 #### Make sure requests are not getting blocked
 
 By default DAST only allows requests to the target URL's domain. If your website makes requests to domains other than the target's, use `DAST_SCOPE_ALLOW_HOSTS` to specify such hosts. Example: "example.com" makes an authentication request to "auth.example.com" to renew the authentication token. Because the domain is not allowed, the request gets blocked and the crawler fails to find new pages.
-
-#### Maximum actions and crawler timeout
-
-The crawler has default limits on its activity and time spent on the target site:
-
-1. By default, the crawler processes 10,000 actions. An action can be selecting a link or filling out a form. If
-   the crawler breaches this limit, you see the debug level log `not adding navigation as it exceeds max actions`.
-1. By default, the crawler runs for a maximum of 24 hours. If it exceeds this time limit, you see the trace
-   level log `crawl complete, timed out`.
-
-When the crawler reached either of these limits, the scanner stops and cannot cover the target website completely.
-Therefore, a breach of these limits might indicate a problem during the scan and a potential opportunity for optimization.
-
-If your application has template-based pages with similar structure but different data across pages or
-you notice URL patterns (for example, `/products/item-123`, `/products/item-456`, `/products/item-789`),
-configure [grouped URLs](configuration/customize_settings.md#grouped-urls) to reduce scan time while
-maintaining security coverage.
-
-Grouped URLs work well for e-commerce sites with many product pages, content-based sites, or search interfaces
-(for example, `/search?q=term&page=1`, `/search?q=term&page=2`).
-
-For more information about managing scan time, see [manage scan time](configuration/customize_settings.md#managing-scan-time).
-If no other strategy is suitable and your target site is extensive, increase the crawler timeout (`DAST_CRAWL_TIMEOUT`)
-or max actions (`DAST_CRAWL_MAX_ACTIONS`).

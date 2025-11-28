@@ -24,7 +24,6 @@ query getYourWorkUserProjects(
       search: $search
       minAccessLevel: $minAccessLevel
       programmingLanguageName: $programmingLanguageName
-      includePersonal: true
     ) @include(if: $contributed) {
       nodes {
         ...Project
@@ -35,7 +34,6 @@ query getYourWorkUserProjects(
       count
     }
     starredProjects(
-      active: true
       first: $first
       last: $last
       before: $before

@@ -1,29 +1,30 @@
 import { createTestingPinia } from '@pinia/testing';
-import { nextTick } from 'vue';
 import { setHTMLFixture } from 'helpers/fixtures';
-import { RapidDiffsFacade } from '~/rapid_diffs/app';
+import { createRapidDiffsApp } from '~/rapid_diffs/app';
 import { initViewSettings } from '~/rapid_diffs/app/view_settings';
-import { DiffFile } from '~/rapid_diffs/web_components/diff_file';
-import { statuses, useDiffsList } from '~/rapid_diffs/stores/diffs_list';
+import { DiffFile } from '~/rapid_diffs/diff_file';
+import { useDiffsList } from '~/rapid_diffs/stores/diffs_list';
 import { pinia } from '~/pinia/instance';
 import { initHiddenFilesWarning } from '~/rapid_diffs/app/init_hidden_files_warning';
-import { initFileBrowser } from '~/rapid_diffs/app/file_browser';
-import { StreamingError } from '~/rapid_diffs/web_components/streaming_error';
+import { initFileBrowser } from '~/rapid_diffs/app/init_file_browser';
+import { StreamingError } from '~/rapid_diffs/streaming_error';
 import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
-import { fixWebComponentsStreamingOnSafari } from '~/rapid_diffs/app/quirks/safari_fix';
+import { fixWebComponentsStreamingOnSafari } from '~/rapid_diffs/app/safari_fix';
 import { DIFF_FILE_MOUNTED } from '~/rapid_diffs/dom_events';
 import { useMockIntersectionObserver } from 'helpers/mock_dom_observer';
-import { disableBrokenContentVisibility } from '~/rapid_diffs/app/quirks/content_visibility_fix';
+import { disableBrokenContentVisibility } from '~/rapid_diffs/app/content_visibility_fix';
 import { useApp } from '~/rapid_diffs/stores/app';
 
 jest.mock('~/lib/graphql');
+jest.mock('~/awards_handler');
+jest.mock('~/mr_notes/stores');
 jest.mock('~/rapid_diffs/app/view_settings');
 jest.mock('~/rapid_diffs/app/init_hidden_files_warning');
-jest.mock('~/rapid_diffs/app/file_browser');
-jest.mock('~/rapid_diffs/app/quirks/safari_fix');
-jest.mock('~/rapid_diffs/app/quirks/content_visibility_fix');
+jest.mock('~/rapid_diffs/app/init_file_browser');
+jest.mock('~/rapid_diffs/app/safari_fix');
+jest.mock('~/rapid_diffs/app/content_visibility_fix');
 
-describe('Rapid Diffs App Facade', () => {
+describe('Rapid Diffs App', () => {
   const { trigger } = useMockIntersectionObserver();
 
   let app;
@@ -38,7 +39,6 @@ describe('Rapid Diffs App Facade', () => {
   };
   const getHiddenFilesWarningTarget = () => document.querySelector('[data-hidden-files-warning]');
   const getDiffFile = () => document.querySelector('diff-file');
-  const getLoadingIndicator = () => document.querySelector('[data-list-loading]');
 
   const createApp = (data = {}) => {
     setHTMLFixture(
@@ -55,11 +55,10 @@ describe('Rapid Diffs App Facade', () => {
           <div data-file-browser-toggle></div>
           <div data-hidden-files-warning></div>
           <div data-stream-remaining-diffs></div>
-          <div data-list-loading></div>
         </div>
       `,
     );
-    app = new RapidDiffsFacade();
+    app = createRapidDiffsApp();
   };
 
   beforeAll(() => {
@@ -150,22 +149,6 @@ describe('Rapid Diffs App Facade', () => {
     app.hide();
     app.show();
     expect(useApp().appVisible).toBe(true);
-  });
-
-  it('shows loading indicator when streaming', async () => {
-    createApp();
-    app.init();
-    useDiffsList(pinia).status = statuses.streaming;
-    await nextTick();
-    expect(getLoadingIndicator().hidden).toBe(false);
-  });
-
-  it('hides loading indicator when not streaming', async () => {
-    createApp();
-    app.init();
-    useDiffsList(pinia).status = statuses.idle;
-    await nextTick();
-    expect(getLoadingIndicator().hidden).toBe(true);
   });
 
   it('delegates clicks', () => {

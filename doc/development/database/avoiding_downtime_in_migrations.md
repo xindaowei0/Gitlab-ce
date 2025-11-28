@@ -568,10 +568,8 @@ This operation is safe as there's no code using the table just yet.
 
 ## Dropping tables
 
-Dropping tables requires a multi-release process to avoid downtime:
-
-1. **Release M**: Remove all application code that uses the table
-1. **Release M+1**: Drop the table using a post-deployment migration
+Dropping tables can be done safely using a post-deployment migration, but only
+if the application no longer uses the table.
 
 Add the table to [`db/docs/deleted_tables`](https://gitlab.com/gitlab-org/gitlab/-/tree/master/db/docs/deleted_tables) using the process described in [database dictionary](database_dictionary.md#dropping-tables).
 Even though the table is deleted, it is still referenced in database migrations.
@@ -639,7 +637,7 @@ to migrate the existing data:
 # frozen_string_literal: true
 
 class BackfillMergeRequestMetricsForBigintConversion < Gitlab::Database::Migration[2.1]
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   TABLE = :merge_request_metrics
   COLUMNS = %i[id]
@@ -825,7 +823,7 @@ class to handle the connection.
 As the Unified Backup CLI code is in a separate gem, the main codebase also contains specs to ensure the required views
 return the information needed by the tool. This ensures a "contract" between the two codebases.
 
-In case any of the columns needed by this view needs to change, follow those steps:
+In case any of the columns needed by this vew needs to change, follow those steps:
 
 - To drop a column
   - Coordinate with Durability team (responsible for the Unified Backup) and Gitaly (responsible for `gitaly-backup`)

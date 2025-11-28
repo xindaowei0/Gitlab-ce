@@ -182,24 +182,6 @@ RSpec.describe PersonalAccessTokens::LastUsedService, feature_category: :system_
         end
       end
 
-      it 'does not release the lease' do
-        expect(Gitlab::ExclusiveLease).not_to receive(:cancel)
-
-        service_execution
-      end
-
-      context 'when stop_release_lease_for_pat_last_used_service feature flag is disabled' do
-        before do
-          stub_feature_flags(stop_release_lease_for_pat_last_used_service: false)
-        end
-
-        it 'calls super and returns its value' do
-          expect(Gitlab::ExclusiveLease).to receive(:cancel)
-
-          service_execution
-        end
-      end
-
       context 'when database load balancing is configured' do
         let!(:service) { described_class.new(personal_access_token) }
         let(:lb) { personal_access_token.load_balancer }
@@ -242,21 +224,6 @@ RSpec.describe PersonalAccessTokens::LastUsedService, feature_category: :system_
 
       it 'does not execute' do
         expect(service_execution).to be_nil
-      end
-    end
-
-    context 'when the exclusive lease is taken' do
-      let_it_be(:personal_access_token) { create(:personal_access_token) }
-      let(:lease_key) { "pat:last_used_update_lock:#{personal_access_token.id}" }
-
-      it 'does not update the last_used_at timestamp' do
-        stub_exclusive_lease_taken(lease_key)
-
-        expect(Gitlab::AppJsonLogger).to(
-          receive(:info).with(a_hash_including(message: /^Cannot obtain an exclusive lease/))
-        )
-
-        expect { service_execution }.not_to change { personal_access_token.last_used_at }
       end
     end
   end

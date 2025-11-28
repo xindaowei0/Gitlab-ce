@@ -1,5 +1,6 @@
 import { nextTick } from 'vue';
-import { GlBreakpointInstance, breakpoints } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance as bp, breakpoints } from '@gitlab/ui/dist/utils';
+import ExtraInfo from 'jh_else_ce/super_sidebar/components/extra_info.vue';
 import { Mousetrap } from '~/lib/mousetrap';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import SuperSidebar from '~/super_sidebar/components/super_sidebar.vue';
@@ -9,7 +10,6 @@ import SidebarPeekBehavior from '~/super_sidebar/components/sidebar_peek_behavio
 import SidebarHoverPeekBehavior from '~/super_sidebar/components/sidebar_hover_peek_behavior.vue';
 import SidebarPortalTarget from '~/super_sidebar/components/sidebar_portal_target.vue';
 import SidebarMenu from '~/super_sidebar/components/sidebar_menu.vue';
-import IconOnlyToggle from '~/super_sidebar/components/icon_only_toggle.vue';
 import {
   sidebarState,
   SUPER_SIDEBAR_PEEK_STATE_CLOSED as STATE_CLOSED,
@@ -37,25 +37,10 @@ jest.mock('~/super_sidebar/utils', () => ({
 
 const trialWidgetStubTestId = 'trial-widget';
 const TrialWidgetStub = { template: `<div data-testid="${trialWidgetStubTestId}" />` };
-const dapWidgetStubTestId = 'dap-widget';
-const DapWidgetStub = {
-  template: `<div data-testid="${dapWidgetStubTestId}" />`,
-  inject: {
-    isAuthorized: { default: false },
-    requestCount: { default: 0 },
-    showRequestAccess: { default: false },
-    hasRequested: { default: false },
-    showDuoAgentPlatformWidget: { default: false },
-  },
-  render(h) {
-    return this.showDuoAgentPlatformWidget
-      ? h('div', { attrs: { 'data-testid': dapWidgetStubTestId } })
-      : null;
-  },
-};
 const UserBarStub = {
   template: `<div><a href="#">link</a></div>`,
 };
+
 const peekClass = 'super-sidebar-peek';
 const hasPeekedClass = 'super-sidebar-has-peeked';
 const peekHintClass = 'super-sidebar-peek-hint';
@@ -72,11 +57,9 @@ describe('SuperSidebar component', () => {
   const findPeekBehavior = () => wrapper.findComponent(SidebarPeekBehavior);
   const findHoverPeekBehavior = () => wrapper.findComponent(SidebarHoverPeekBehavior);
   const findTrialWidget = () => wrapper.findByTestId(trialWidgetStubTestId);
-  const findDapWidget = () => wrapper.findByTestId(dapWidgetStubTestId);
-  const findIconOnlyToggle = () => wrapper.findComponent(IconOnlyToggle);
   const findSidebarMenu = () => wrapper.findComponent(SidebarMenu);
   const findAdminLink = () => wrapper.findByTestId('sidebar-admin-link');
-  const findContextHeader = () => wrapper.find('#super-sidebar-context-header');
+  const findContextHeader = () => wrapper.findComponent('#super-sidebar-context-header');
   let trackingSpy = null;
 
   const createWrapper = ({
@@ -89,12 +72,6 @@ describe('SuperSidebar component', () => {
     wrapper = shallowMountExtended(SuperSidebar, {
       provide: {
         showTrialWidget: false,
-        projectStudioEnabled: false,
-        showDuoAgentPlatformWidget: false,
-        isAuthorized: false,
-        requestCount: 0,
-        showRequestAccess: false,
-        hasRequested: false,
         ...provide,
       },
       propsData: {
@@ -102,7 +79,6 @@ describe('SuperSidebar component', () => {
       },
       stubs: {
         TrialWidget: TrialWidgetStub,
-        DuoAgentPlatformWidget: DapWidgetStub,
         UserBar: stubComponent(UserBar, UserBarStub),
       },
       attachTo: document.body,
@@ -126,11 +102,6 @@ describe('SuperSidebar component', () => {
 
     it('does not render skip to main content link when logged out', () => {
       createWrapper({ sidebarData: { is_logged_in: false } });
-      expect(findSkipToLink().exists()).toBe(false);
-    });
-
-    it('does not render skip to main content link when project studio is enabled', () => {
-      createWrapper({ provide: { projectStudioEnabled: true } });
       expect(findSkipToLink().exists()).toBe(false);
     });
 
@@ -162,14 +133,23 @@ describe('SuperSidebar component', () => {
       expect(findHelpCenter().props('sidebarData')).toBe(mockSidebarData);
     });
 
+    it('renders extra info section', () => {
+      createWrapper();
+      expect(wrapper.findComponent(ExtraInfo).exists()).toBe(true);
+    });
+
     it('does not render SidebarMenu when items are empty', () => {
-      createWrapper({ sidebarData: { ...mockSidebarData, current_menu_items: [] } });
+      createWrapper();
       expect(findSidebarMenu().exists()).toBe(false);
     });
 
     it('renders SidebarMenu with menu items', () => {
-      createWrapper();
-      expect(findSidebarMenu().props('items')).toBe(mockSidebarData.current_menu_items);
+      const menuItems = [
+        { id: 1, title: 'Menu item 1' },
+        { id: 2, title: 'Menu item 2' },
+      ];
+      createWrapper({ sidebarData: { ...mockSidebarData, current_menu_items: menuItems } });
+      expect(findSidebarMenu().props('items')).toBe(menuItems);
     });
 
     it('renders SidebarPortalTarget', () => {
@@ -221,17 +201,6 @@ describe('SuperSidebar component', () => {
       createWrapper();
 
       expect(findTrialWidget().exists()).toBe(false);
-    });
-
-    it('does not render Duo agent platform widget', () => {
-      createWrapper();
-
-      expect(findDapWidget().exists()).toBe(false);
-    });
-
-    it('does not render icon-only toggle', () => {
-      createWrapper();
-      expect(findIconOnlyToggle().exists()).toBe(false);
     });
 
     it('does not have peek behaviors', () => {
@@ -340,111 +309,6 @@ describe('SuperSidebar component', () => {
     });
   });
 
-  describe('in the panel-based layout', () => {
-    describe('on desktop', () => {
-      describe('in icon-only mode', () => {
-        beforeEach(() => {
-          createWrapper({
-            provide: {
-              projectStudioEnabled: true,
-              showTrialWidget: true,
-              showDuoAgentPlatformWidget: true,
-            },
-            sidebarState: { isMobile: false, isIconOnly: true },
-          });
-        });
-
-        it('renders the icon-only toggle', () => {
-          expect(findIconOnlyToggle().exists()).toBe(true);
-        });
-
-        it('does not render the context header text', () => {
-          expect(findContextHeader().exists()).toBe(false);
-        });
-
-        it('does not render the any widgets', () => {
-          expect(findTrialWidget().exists()).toBe(false);
-          expect(findDapWidget().exists()).toBe(false);
-        });
-      });
-
-      describe('in full mode', () => {
-        beforeEach(() => {
-          createWrapper({
-            provide: {
-              projectStudioEnabled: true,
-              showTrialWidget: true,
-              showDuoAgentPlatformWidget: true,
-            },
-            sidebarState: { isMobile: false, isIconOnly: false },
-          });
-        });
-
-        it('renders the context header normally', () => {
-          expect(findContextHeader().text()).toBe('Your work');
-        });
-
-        it('renders the widgets', () => {
-          expect(findTrialWidget().exists()).toBe(true);
-          expect(findDapWidget().exists()).toBe(true);
-        });
-      });
-    });
-
-    describe('on mobile', () => {
-      beforeEach(() => {
-        createWrapper({
-          provide: { projectStudioEnabled: true },
-          sidebarState: { isMobile: true },
-        });
-      });
-
-      it('does not render the icon-only toggle', () => {
-        expect(findIconOnlyToggle().exists()).toBe(false);
-      });
-
-      it('sets the correct class', () => {
-        expect(findSidebar().classes()).toContain('super-sidebar-is-mobile');
-      });
-    });
-
-    describe('when toggling between modes', () => {
-      beforeEach(() => {
-        createWrapper({
-          provide: { projectStudioEnabled: true },
-        });
-      });
-
-      it('does not have the `.super-sidebar-toggled-manually` class by default', () => {
-        expect(findSidebar().classes()).not.toContain('super-sidebar-toggled-manually');
-      });
-
-      it('adds the `.super-sidebar-toggled-manually` class when the sidebar mode is toggled', async () => {
-        findIconOnlyToggle().vm.$emit('toggle');
-        await nextTick();
-
-        expect(findSidebar().classes()).toContain('super-sidebar-toggled-manually');
-      });
-
-      it('removes the `.super-sidebar-toggled-manually` class once the sidebar mode has transitioned', async () => {
-        findIconOnlyToggle().vm.$emit('toggle');
-        await nextTick();
-        findSidebar().trigger('transitionend');
-        await nextTick();
-
-        expect(findSidebar().classes()).not.toContain('super-sidebar-toggled-manually');
-      });
-    });
-
-    it('does not render when items are empty', () => {
-      createWrapper({
-        provide: { projectStudioEnabled: true },
-        sidebarData: { ...mockSidebarData, current_menu_items: [] },
-      });
-      expect(findSidebar().exists()).toBe(false);
-    });
-  });
-
   describe('nav container', () => {
     beforeEach(() => {
       createWrapper();
@@ -465,90 +329,10 @@ describe('SuperSidebar component', () => {
     });
   });
 
-  describe('when a Duo agent platform widget is active', () => {
-    beforeEach(() => {
-      createWrapper({
-        provide: {
-          showDuoAgentPlatformWidget: true,
-          isAuthorized: false,
-          showRequestAccess: false,
-          hasRequested: false,
-          requestCount: 0,
-        },
-      });
-    });
-
-    it('renders Duo agent platform widget', () => {
-      expect(findDapWidget().exists()).toBe(true);
-    });
-
-    describe('with admin access', () => {
-      beforeEach(() => {
-        createWrapper({
-          provide: {
-            showDuoAgentPlatformWidget: true,
-            isAuthorized: true,
-            showRequestAccess: false,
-            hasRequested: false,
-            requestCount: 5,
-          },
-        });
-      });
-
-      it('passes admin status to widget', () => {
-        expect(findDapWidget().vm.isAuthorized).toBe(true);
-      });
-
-      it('passes request count to widget', () => {
-        expect(findDapWidget().vm.requestCount).toBe(5);
-      });
-    });
-
-    describe('with request access functionality', () => {
-      beforeEach(() => {
-        createWrapper({
-          provide: {
-            showDuoAgentPlatformWidget: true,
-            isAuthorized: false,
-            showRequestAccess: true,
-            hasRequested: false,
-            requestCount: 0,
-          },
-        });
-      });
-
-      it('shows request access option', () => {
-        expect(findDapWidget().vm.showRequestAccess).toBe(true);
-      });
-
-      it('shows request not yet made', () => {
-        expect(findDapWidget().vm.hasRequested).toBe(false);
-      });
-    });
-
-    describe('with request already made', () => {
-      beforeEach(() => {
-        createWrapper({
-          provide: {
-            showDuoAgentPlatformWidget: true,
-            isAuthorized: false,
-            showRequestAccess: true,
-            hasRequested: true,
-            requestCount: 0,
-          },
-        });
-      });
-
-      it('shows request has been made', () => {
-        expect(findDapWidget().vm.hasRequested).toBe(true);
-      });
-    });
-  });
-
   describe('keyboard interactivity', () => {
     it('does not bind keydown events on screens xl and above', async () => {
       jest.spyOn(document, 'addEventListener');
-      jest.spyOn(GlBreakpointInstance, 'windowWidth').mockReturnValue(xl);
+      jest.spyOn(bp, 'windowWidth').mockReturnValue(xl);
       createWrapper();
 
       isCollapsed.mockReturnValue(false);
@@ -559,7 +343,7 @@ describe('SuperSidebar component', () => {
 
     it('binds keydown events on screens below xl', () => {
       jest.spyOn(document, 'addEventListener');
-      jest.spyOn(GlBreakpointInstance, 'windowWidth').mockReturnValue(lg);
+      jest.spyOn(bp, 'windowWidth').mockReturnValue(lg);
       createWrapper();
 
       expect(document.addEventListener).toHaveBeenCalledWith('keydown', wrapper.vm.focusTrap);
@@ -587,14 +371,6 @@ describe('SuperSidebar component', () => {
     });
   });
 
-  describe('showTierBadge computed property', () => {
-    it('returns false when tier_badge_href is omitted', () => {
-      createWrapper({ sidebarData: mockSidebarData });
-
-      expect(wrapper.vm.showTierBadge).toBe(false);
-    });
-  });
-
   describe('focusing first focusable element', () => {
     const findFirstFocusableElement = () => findUserBar().find('a');
     let focusSpy;
@@ -605,7 +381,7 @@ describe('SuperSidebar component', () => {
     });
 
     it('focuses the first focusable element when sidebar is not peeking', async () => {
-      jest.spyOn(GlBreakpointInstance, 'windowWidth').mockReturnValue(lg);
+      jest.spyOn(bp, 'windowWidth').mockReturnValue(lg);
 
       wrapper.vm.sidebarState.isCollapsed = false;
       await nextTick();
@@ -615,7 +391,7 @@ describe('SuperSidebar component', () => {
     });
 
     it("doesn't focus the first focusable element when sidebar is peeking", async () => {
-      jest.spyOn(GlBreakpointInstance, 'windowWidth').mockReturnValue(lg);
+      jest.spyOn(bp, 'windowWidth').mockReturnValue(lg);
 
       findHoverPeekBehavior().vm.$emit('change', STATE_OPEN);
       await nextTick();
@@ -624,7 +400,7 @@ describe('SuperSidebar component', () => {
     });
 
     it("doesn't focus the first focusable element when sidebar is collapsed", async () => {
-      jest.spyOn(GlBreakpointInstance, 'windowWidth').mockReturnValue(lg);
+      jest.spyOn(bp, 'windowWidth').mockReturnValue(lg);
 
       wrapper.vm.sidebarState.isCollapsed = false;
       await nextTick();
@@ -646,7 +422,7 @@ describe('SuperSidebar component', () => {
 
     const ESC_KEY = 27;
     it('collapses sidebar when sidebar is in overlay mode', async () => {
-      jest.spyOn(GlBreakpointInstance, 'windowWidth').mockReturnValue(lg);
+      jest.spyOn(bp, 'windowWidth').mockReturnValue(lg);
       await findSidebar().trigger('keydown.esc', { keyCode: ESC_KEY });
 
       expect(toggleSuperSidebarCollapsed).toHaveBeenCalled();
@@ -660,7 +436,7 @@ describe('SuperSidebar component', () => {
     });
 
     it('does nothing when sidebar is not overlapping', () => {
-      jest.spyOn(GlBreakpointInstance, 'windowWidth').mockReturnValue(xl);
+      jest.spyOn(bp, 'windowWidth').mockReturnValue(xl);
 
       findSidebar().trigger('keydown', { keyCode: ESC_KEY });
       expect(toggleSuperSidebarCollapsed).not.toHaveBeenCalled();

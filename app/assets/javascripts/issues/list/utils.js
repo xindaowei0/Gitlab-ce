@@ -1,5 +1,5 @@
 import produce from 'immer';
-import { TYPENAME_ITERATIONS_CADENCE, TYPENAME_WORK_ITEM } from '~/graphql_shared/constants';
+import { TYPENAME_ITERATIONS_CADENCE } from '~/graphql_shared/constants';
 import { getIdFromGraphQLId, convertToGraphQLId } from '~/graphql_shared/utils';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
@@ -7,7 +7,6 @@ import { __, s__ } from '~/locale';
 import {
   FILTERED_SEARCH_TERM,
   OPERATOR_NOT,
-  OPERATOR_IS,
   OPERATOR_OR,
   OPERATOR_AFTER,
   OPERATORS_TO_GROUP,
@@ -25,7 +24,6 @@ import {
   TOKEN_TYPE_EPIC,
   TOKEN_TYPE_WEIGHT,
   TOKEN_TYPE_STATE,
-  TOKEN_TYPE_PARENT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import { DEFAULT_PAGE_SIZE } from '~/vue_shared/issuable/list/constants';
 import {
@@ -34,7 +32,6 @@ import {
   WIDGET_TYPE_AWARD_EMOJI,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_LABELS,
-  WIDGET_TYPE_TIME_TRACKING,
   WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_TASK,
@@ -56,8 +53,6 @@ import {
   filtersMap,
   HEALTH_STATUS_ASC,
   HEALTH_STATUS_DESC,
-  STATUS_ASC,
-  STATUS_DESC,
   LABEL_PRIORITY_ASC,
   LABEL_PRIORITY_DESC,
   MILESTONE_DUE_ASC,
@@ -98,9 +93,9 @@ export const getDefaultWorkItemTypes = () => [
 ];
 
 export const getTypeTokenOptions = () => [
-  { icon: 'work-item-issue', title: s__('WorkItem|Issue'), value: 'issue' },
-  { icon: 'work-item-incident', title: s__('WorkItem|Incident'), value: 'incident' },
-  { icon: 'work-item-task', title: s__('WorkItem|Task'), value: 'task' },
+  { icon: 'issue-type-issue', title: s__('WorkItem|Issue'), value: 'issue' },
+  { icon: 'issue-type-incident', title: s__('WorkItem|Incident'), value: 'incident' },
+  { icon: 'issue-type-task', title: s__('WorkItem|Task'), value: 'task' },
 ];
 
 export const getInitialPageParams = (
@@ -134,7 +129,6 @@ export const getSortOptions = ({
   hasBlockedIssuesFeature,
   hasIssuableHealthStatusFeature,
   hasIssueWeightsFeature,
-  hasStatusFeature,
   hasPriority = true,
   hasMilestoneDueDate = true,
   hasDueDate = true,
@@ -257,17 +251,6 @@ export const getSortOptions = ({
     });
   }
 
-  if (hasStatusFeature) {
-    sortOptions.push({
-      id: sortOptions.length + 1,
-      title: __('Status'),
-      sortDirection: {
-        ascending: STATUS_ASC,
-        descending: STATUS_DESC,
-      },
-    });
-  }
-
   if (hasIssueWeightsFeature && hasWeight) {
     sortOptions.push({
       id: sortOptions.length + 1,
@@ -308,34 +291,8 @@ const getOperatorFromUrlParamKey = (tokenType, urlParamKey) =>
     Object.values(filterObj).includes(urlParamKey),
   )[0];
 
-export const convertMultipleIsTypeTokensToOr = (tokens) => {
-  const typeIsTokenIndices = [];
-  tokens.forEach((token, index) => {
-    if (token.type === TOKEN_TYPE_TYPE && token.value.operator === OPERATOR_IS) {
-      typeIsTokenIndices.push(index);
-    }
-  });
-
-  if (typeIsTokenIndices.length <= 1) {
-    return tokens;
-  }
-
-  return tokens.map((token, index) => {
-    if (typeIsTokenIndices.includes(index)) {
-      return {
-        ...token,
-        value: {
-          ...token.value,
-          operator: OPERATOR_OR,
-        },
-      };
-    }
-    return token;
-  });
-};
-
-export const getFilterTokens = (locationSearch, options = {}) => {
-  const tokens = Array.from(new URLSearchParams(locationSearch).entries())
+export const getFilterTokens = (locationSearch, options = {}) =>
+  Array.from(new URLSearchParams(locationSearch).entries())
     .filter(
       ([key]) =>
         urlParamKeys.includes(key) && (options.includeStateToken || key !== TOKEN_TYPE_STATE),
@@ -348,13 +305,6 @@ export const getFilterTokens = (locationSearch, options = {}) => {
         value: { data, operator },
       };
     });
-  if (options.convertTypeTokens) {
-    const hasTypeToken = tokens.some((token) => token.type === TOKEN_TYPE_TYPE);
-    if (hasTypeToken) return convertMultipleIsTypeTokensToOr(tokens);
-  }
-
-  return tokens;
-};
 
 export function groupMultiSelectFilterTokens(filterTokensToGroup, tokenDefs) {
   const groupedTokens = [];
@@ -406,10 +356,6 @@ export const isIterationCadenceIdParam = (type, data) => {
   return type === TOKEN_TYPE_ITERATION && data?.includes('&');
 };
 
-export const isParentIdParam = (type) => {
-  return type === TOKEN_TYPE_PARENT;
-};
-
 const getFilterType = ({ type, value: { data, operator } }) => {
   const isUnionedAuthor = type === TOKEN_TYPE_AUTHOR && operator === OPERATOR_OR;
   const isUnionedLabel = type === TOKEN_TYPE_LABEL && operator === OPERATOR_OR;
@@ -449,20 +395,14 @@ const requiresUpperCaseValue = (tokenType, value) =>
   tokenType === TOKEN_TYPE_TYPE || isWildcardValue(tokenType, value);
 
 const formatData = (token) => {
-  const { data } = token.value;
-
-  if (Array.isArray(data)) {
-    return data.map((item) => formatData({ ...token, value: { ...token.value, data: item } }));
-  }
-
-  if (requiresUpperCaseValue(token.type, data)) {
-    return data.toUpperCase();
+  if (requiresUpperCaseValue(token.type, token.value.data)) {
+    return token.value.data.toUpperCase();
   }
   if ([TOKEN_TYPE_CONFIDENTIAL, TOKEN_TYPE_DRAFT].includes(token.type)) {
-    return data === 'yes';
+    return token.value.data === 'yes';
   }
 
-  return data;
+  return token.value.data;
 };
 
 function fullIterationCadenceId(id) {
@@ -478,22 +418,7 @@ export const convertToApiParams = (filterTokens) => {
   const not = new Map();
   const or = new Map();
 
-  // Normalize type tokens: convert OPERATOR_OR to OPERATOR_IS
-  // because backend doesn't support or[type][] yet
-  const normalizedTokens = filterTokens.map((token) => {
-    if (token.type === TOKEN_TYPE_TYPE && token.value.operator === OPERATOR_OR) {
-      return {
-        ...token,
-        value: {
-          ...token.value,
-          operator: OPERATOR_IS,
-        },
-      };
-    }
-    return token;
-  });
-
-  normalizedTokens.filter(isNotEmptySearchToken).forEach((token) => {
+  filterTokens.filter(isNotEmptySearchToken).forEach((token) => {
     const filterType = getFilterType(token);
     const apiField = filtersMap[token.type][API_PARAM][filterType];
     let obj;
@@ -517,19 +442,6 @@ export const convertToApiParams = (filterTokens) => {
           ? [obj.get(secondApiField), iterationWildCardId].flat()
           : iterationWildCardId,
       );
-    } else if (isParentIdParam(token.type)) {
-      // Due to complex nature of the hierarchy filters we had to add this block
-      // https://gitlab.com/gitlab-org/gitlab/-/issues/565597
-      if (token.value.operator === OPERATOR_NOT) {
-        obj.set(apiField, [convertToGraphQLId(TYPENAME_WORK_ITEM, data)]);
-      } else {
-        obj.set('hierarchyFilters', {
-          [apiField]: wildcardFilterValues.includes(data)
-            ? data.toUpperCase()
-            : [convertToGraphQLId(TYPENAME_WORK_ITEM, data)],
-          includeDescendantWorkItems: true,
-        });
-      }
     } else {
       obj.set(apiField, obj.has(apiField) ? [obj.get(apiField), data].flat() : data);
     }
@@ -617,12 +529,6 @@ export function mapWorkItemWidgetsToIssuableFields({
         currentWidget[property]
       ) {
         activeItem[property] = { __persist: true, ...currentWidget[property] };
-        return;
-      }
-
-      // handling the case for time tracking
-      if (property === WORK_ITEM_TO_ISSUABLE_MAP[WIDGET_TYPE_TIME_TRACKING]) {
-        activeItem[property] = currentWidget.humanReadableAttributes?.timeEstimate;
         return;
       }
       activeItem[property] = currentWidget[property];

@@ -21,8 +21,6 @@ RSpec.describe 'Member autocomplete', :js, feature_category: :groups_and_project
     before do
       if resource_name == 'commit'
         fill_in 'note[note]', with: '@'
-      elsif resource_name == 'issue'
-        fill_in 'Add a reply', with: '@'
       else
         fill_in 'Comment', with: '@'
       end
@@ -48,7 +46,7 @@ RSpec.describe 'Member autocomplete', :js, feature_category: :groups_and_project
 
     it 'suggests member of private group' do
       visit project_issue_path(project, noteable)
-      fill_in 'Add a reply', with: '@priv'
+      fill_in 'Comment', with: '@priv'
 
       expect(find_autocomplete_menu).to have_text(private_group_member.username)
     end
@@ -90,8 +88,8 @@ RSpec.describe 'Member autocomplete', :js, feature_category: :groups_and_project
   end
 
   context 'when mentioning users with OrganizationUserDetail username alias' do
-    let_it_be(:organization) { create(:organization) }
-    let_it_be(:author) { create(:user, organization: organization) }
+    let_it_be(:author) { create(:user, :with_organization) }
+    let_it_be(:organization) { author.organizations.first }
     let_it_be(:project) { create(:project, :public, :repository, organization: organization) }
     let_it_be(:admin_bot) { Users::Internal.for_organization(organization).admin_bot }
 
@@ -110,7 +108,7 @@ RSpec.describe 'Member autocomplete', :js, feature_category: :groups_and_project
       expect(admin_bot.username).not_to eq(organization_user_detail.username)
 
       visit project_issue_path(project, noteable)
-      fill_in 'Add a reply', with: "#{User.reference_prefix}#{admin_bot.username[0..2]}"
+      fill_in 'Comment', with: "#{User.reference_prefix}#{admin_bot.username[0..2]}"
 
       expect(find_autocomplete_menu).to have_text(organization_user_detail.username)
       expect(find_autocomplete_menu).not_to have_text(admin_bot.username)

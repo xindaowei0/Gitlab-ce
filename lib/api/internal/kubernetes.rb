@@ -43,6 +43,26 @@ module API
             check_agent_token
           end
 
+          # TODO: Remove this endpoint once KAS points to the new endpoint - /internal/agents/agentk/agent_info
+          #       https://gitlab.com/gitlab-org/gitlab/-/issues/550719
+          desc 'Gets agent info' do
+            detail 'Retrieves agent info for the given token'
+          end
+          route_setting :authentication, cluster_agent_token_allowed: true
+          get '/agent_info', feature_category: :deployment_management, urgency: :low do
+            project = agent.project
+
+            status 200
+            {
+              project_id: project.id,
+              agent_id: agent.id,
+              agent_name: agent.name,
+              gitaly_info: gitaly_info(project),
+              gitaly_repository: gitaly_repository(project),
+              default_branch: project.default_branch_or_main
+            }
+          end
+
           desc 'Verify agent access to a project' do
             detail 'Verifies if the agent (owning the token) is authorized to access the given project'
           end
@@ -99,8 +119,6 @@ module API
             service_response = ::Clusters::Agents::AuthorizeProxyUserService.new(user, agent).execute
             render_api_error!(service_response[:message], service_response[:reason]) unless service_response.success?
 
-            set_feature_flag_header_for_agent(user: user, agent: agent)
-
             service_response.payload
           end
         end
@@ -110,7 +128,7 @@ module API
             detail 'Updates usage metrics for agent'
           end
           params do
-            optional :counters, type: Hash, desc: 'Object that contains metric counters used to increment Kubernetes API proxy operations' do
+            optional :counters, type: Hash do
               optional :k8s_api_proxy_request, type: Integer, desc: 'The count to increment the k8s_api_proxy_request metric by'
               optional :flux_git_push_notifications_total, type: Integer, desc: 'The count to increment the flux_git_push_notifications_total metrics by'
               optional :k8s_api_proxy_requests_via_ci_access, type: Integer, desc: 'The count to increment the k8s_api_proxy_requests_via_ci_access metric by'
@@ -118,7 +136,7 @@ module API
               optional :k8s_api_proxy_requests_via_pat_access, type: Integer, desc: 'The count to increment the k8s_api_proxy_requests_via_pat_access metric by'
             end
 
-            optional :unique_counters, type: Hash, desc: 'Object that contains arrays of unique user and agent IDs' do
+            optional :unique_counters, type: Hash do
               optional :k8s_api_proxy_requests_unique_users_via_ci_access, type: Array[Integer], desc: 'An array of users that have interacted with the CI tunnel via `ci_access`'
               optional :k8s_api_proxy_requests_unique_agents_via_ci_access, type: Array[Integer], desc: 'An array of agents that have interacted with the CI tunnel via `ci_access`'
               optional :k8s_api_proxy_requests_unique_users_via_user_access, type: Array[Integer], desc: 'An array of users that have interacted with the CI tunnel via `user_access`'

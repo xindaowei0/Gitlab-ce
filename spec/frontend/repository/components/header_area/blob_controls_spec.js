@@ -21,7 +21,7 @@ import blobControlsQuery from '~/repository/queries/blob_controls.query.graphql'
 import userGitpodInfo from '~/repository/queries/user_gitpod_info.query.graphql';
 import applicationInfoQuery from '~/repository/queries/application_info.query.graphql';
 import createRouter from '~/repository/router';
-import OpenMrBadge from '~/badges/components/open_mr_badge/open_mr_badge.vue';
+import OpenMrBadge from '~/repository/components/header_area/open_mr_badge.vue';
 import ForkSuggestionModal from '~/repository/components/header_area/fork_suggestion_modal.vue';
 import {
   blobControlsDataMock,
@@ -89,6 +89,7 @@ describe('Blob controls component', () => {
     blobControlsResolver = blobControlsSuccessResolver,
     currentUserResolver = currentUserSuccessResolver,
     applicationInfoResolver = applicationInfoSuccessResolver,
+    glFeatures = {},
   } = {}) => {
     const projectPath = 'some/project';
     router = createRouter(projectPath, refMock);
@@ -110,6 +111,7 @@ describe('Blob controls component', () => {
       router,
       apolloProvider: fakeApollo,
       provide: {
+        glFeatures,
         currentRef: refMock,
       },
       directives: {
@@ -151,11 +153,16 @@ describe('Blob controls component', () => {
   });
 
   describe('MR badge', () => {
-    it('should render the badge', async () => {
-      await createComponent();
+    it('should render the badge if `filter_blob_path` flag is on', async () => {
+      await createComponent({ glFeatures: { filterBlobPath: true } });
       expect(findOpenMrBadge().exists()).toBe(true);
       expect(findOpenMrBadge().props('blobPath')).toBe('/some/file.js');
       expect(findOpenMrBadge().props('projectPath')).toBe('some/project');
+    });
+
+    it('should not render the badge if `filter_blob_path` flag is off', async () => {
+      await createComponent({ glFeatures: { filterBlobPath: false } });
+      expect(findOpenMrBadge().exists()).toBe(false);
     });
   });
 
@@ -165,7 +172,7 @@ describe('Blob controls component', () => {
     });
 
     it('does not render on mobile layout', () => {
-      expect(findFindButton().classes()).toContain('gl-hidden', '@sm/panel:gl-inline-flex');
+      expect(findFindButton().classes()).toContain('gl-hidden', 'sm:gl-inline-flex');
     });
 
     it('correctly formats tooltip', () => {
@@ -206,7 +213,7 @@ describe('Blob controls component', () => {
     });
 
     it('does not render on mobile layout', () => {
-      expect(findBlameButton().classes()).toContain('gl-hidden', '@sm/panel:gl-inline-flex');
+      expect(findBlameButton().classes()).toContain('gl-hidden', 'sm:gl-inline-flex');
     });
 
     it('does not render blame button when blobInfo.storedExternally is true', async () => {

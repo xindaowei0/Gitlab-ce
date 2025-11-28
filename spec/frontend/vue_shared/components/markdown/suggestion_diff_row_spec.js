@@ -96,7 +96,7 @@ describe('SuggestionDiffRow', () => {
 
       const lineContent = wrapper.find('td.line_content');
 
-      expect(lineContent.classes()).toContain('!gl-table-cell');
+      expect(lineContent.classes()).toContain('d-table-cell');
       expect(lineContent.text()).toEqual('');
     });
 
@@ -113,7 +113,7 @@ describe('SuggestionDiffRow', () => {
       });
 
       lineContent = wrapper.find('td.line_content');
-      expect(lineContent.classes()).not.toContain('!gl-table-cell');
+      expect(lineContent.classes()).not.toContain('d-table-cell');
 
       factory({
         propsData: {
@@ -125,7 +125,7 @@ describe('SuggestionDiffRow', () => {
       });
 
       lineContent = wrapper.find('td.line_content');
-      expect(lineContent.classes()).not.toContain('!gl-table-cell');
+      expect(lineContent.classes()).not.toContain('d-table-cell');
     });
   });
 

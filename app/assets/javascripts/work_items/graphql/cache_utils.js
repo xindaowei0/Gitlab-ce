@@ -57,7 +57,7 @@ const updateNotesWidgetDataInDraftData = (draftData, notesWidget) => {
  * @param currentNotes
  * @param newNote
  */
-export const updateCacheAfterCreatingNote = (currentNotes, newNote, { prepend = false } = {}) => {
+export const updateCacheAfterCreatingNote = (currentNotes, newNote) => {
   if (!newNote) {
     return currentNotes;
   }
@@ -76,12 +76,7 @@ export const updateCacheAfterCreatingNote = (currentNotes, newNote, { prepend = 
       return;
     }
 
-    if (prepend) {
-      notesWidget.discussions.nodes.unshift(newNote.discussion);
-    } else {
-      notesWidget.discussions.nodes.push(newNote.discussion);
-    }
-
+    notesWidget.discussions.nodes.push(newNote.discussion);
     updateNotesWidgetDataInDraftData(draftData, notesWidget);
   });
 };
@@ -207,48 +202,40 @@ export const addHierarchyChild = ({ cache, id, workItem, atIndex = null }) => {
 };
 
 export const addHierarchyChildren = ({ cache, id, workItem, childrenIds }) => {
-  const hierarchyWidget = findHierarchyWidget(workItem);
-  if (!hierarchyWidget) return;
-
-  const cacheId = cache.identify({ __typename: 'WorkItem', id });
-  if (!cacheId) return;
-
-  const newChildren =
-    hierarchyWidget.children?.nodes?.filter((child) => childrenIds.includes(child.id)) || [];
-
-  cache.modify({
-    id: cacheId,
-    fields: {
-      widgets(existing = []) {
-        return existing.map((widget) => {
-          if (widget.type !== WIDGET_TYPE_HIERARCHY) return widget;
-
-          const existingChildren = widget.children || {};
-          const existingNodes = existingChildren.nodes || [];
-
-          const existingIds = existingNodes.map((n) => n.id);
-
-          // Avoid duplicates
-          const uniqueNewChildren = newChildren.filter((child) => !existingIds.includes(child.id));
-
-          // Separate open/closed
-          const openChildren = uniqueNewChildren.filter((child) => child.state !== STATE_CLOSED);
-          const closedChildren = uniqueNewChildren.filter((child) => child.state === STATE_CLOSED);
-
-          // Open first, then existing, then closed
-          const mergedNodes = [...openChildren, ...existingNodes, ...closedChildren];
-          return {
-            ...widget,
-            children: {
-              ...existingChildren,
-              nodes: mergedNodes,
-            },
-            count: mergedNodes.length,
-            hasChildren: mergedNodes.length > 0,
-          };
-        });
-      },
+  const queryArgs = {
+    query: getWorkItemTreeQuery,
+    variables: {
+      id,
     },
+  };
+  const sourceData = cache.readQuery(queryArgs);
+
+  if (!sourceData) {
+    return;
+  }
+
+  cache.writeQuery({
+    ...queryArgs,
+    data: produce(sourceData, (draftState) => {
+      const widget = findHierarchyWidget(draftState?.workItem);
+      const newChildren = findHierarchyWidgetChildren(workItem);
+
+      const existingChildren = findHierarchyWidgetChildren(draftState?.workItem);
+
+      const childrenToAdd = newChildren.filter((item) => {
+        return childrenIds.includes(item.id);
+      });
+
+      for (const item of childrenToAdd) {
+        if (item.state === STATE_CLOSED) {
+          existingChildren.push(item);
+        } else {
+          existingChildren.unshift(item);
+        }
+      }
+      widget.hasChildren = childrenToAdd?.length > 0;
+      widget.count += childrenToAdd.length;
+    }),
   });
 };
 
@@ -321,19 +308,13 @@ export const getNewWorkItemSharedCache = ({
   workItemAttributesWrapperOrder,
   widgetDefinitions,
   fullPath,
-  context,
   workItemType,
   relatedItemId,
   isValidWorkItemDescription,
   workItemDescription = '',
 }) => {
-  const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({ fullPath, context, relatedItemId });
-  const fullDraftAutosaveKey = getNewWorkItemAutoSaveKey({
-    fullPath,
-    context,
-    workItemType,
-    relatedItemId,
-  });
+  const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({ fullPath, relatedItemId });
+  const fullDraftAutosaveKey = getNewWorkItemAutoSaveKey({ fullPath, workItemType, relatedItemId });
   const workItemTypeSpecificWidgets =
     getWorkItemWidgets(JSON.parse(getDraft(fullDraftAutosaveKey))) || {};
   const sharedCacheWidgets = JSON.parse(getDraft(widgetsAutosaveKey)) || {};
@@ -426,8 +407,8 @@ export const getNewWorkItemSharedCache = ({
           weight: sharedCacheWidgets[WIDGET_TYPE_WEIGHT]
             ? sharedCacheWidgets[WIDGET_TYPE_WEIGHT]?.weight || null
             : null,
-          rolledUpWeight: null,
-          rolledUpCompletedWeight: null,
+          rolledUpWeight: 0,
+          rolledUpCompletedWeight: 0,
           widgetDefinition: {
             editable: weightWidgetData?.editable,
             rollUp: weightWidgetData?.rollUp,
@@ -555,9 +536,6 @@ export const getNewWorkItemSharedCache = ({
         widgets.push({
           type: 'TIME_TRACKING',
           timeEstimate: 0,
-          humanReadableAttributes: {
-            timeEstimate: '',
-          },
           timelogs: {
             nodes: [],
             __typename: 'WorkItemTimelogConnection',
@@ -634,7 +612,6 @@ export const getNewWorkItemSharedCache = ({
 
 export const setNewWorkItemCache = async ({
   fullPath,
-  context,
   widgetDefinitions,
   workItemType,
   workItemTypeId,
@@ -673,7 +650,7 @@ export const setNewWorkItemCache = async ({
   const isValidWorkItemTitle = workItemTitle.trim().length > 0;
   const isValidWorkItemDescription = workItemDescription.trim().length > 0;
 
-  const autosaveKey = getNewWorkItemAutoSaveKey({ fullPath, context, workItemType, relatedItemId });
+  const autosaveKey = getNewWorkItemAutoSaveKey({ fullPath, workItemType, relatedItemId });
   const getStorageDraftString = getDraft(autosaveKey);
 
   const draftData = JSON.parse(getDraft(autosaveKey));
@@ -683,7 +660,6 @@ export const setNewWorkItemCache = async ({
     workItemAttributesWrapperOrder,
     widgetDefinitions,
     fullPath,
-    context,
     workItemType,
     isValidWorkItemDescription,
     workItemDescription,
@@ -748,8 +724,6 @@ export const setNewWorkItemCache = async ({
           movedToWorkItemUrl: null,
           duplicatedToWorkItemUrl: null,
           promotedToEpicUrl: null,
-          showPlanUpgradePromotion: false,
-          userDiscussionsCount: 0,
           project: null,
           namespace: {
             id: newWorkItemPath,

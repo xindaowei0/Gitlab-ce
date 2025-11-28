@@ -8,20 +8,16 @@ module Gitlab
   module Ssh
     class Signature
       include Gitlab::Utils::StrongMemoize
-      include SignatureType
 
       GIT_NAMESPACE = 'git'
 
-      def initialize(signature_text, signed_text, signer, commit)
+      def initialize(signature_text, signed_text, signer, commit, author_email)
         @signature_text = signature_text
         @signed_text = signed_text
         @signer = signer
         @commit = commit
         @committer_email = commit.committer_email
-      end
-
-      def type
-        :ssh
+        @author_email = author_email
       end
 
       def verification_status
@@ -48,21 +44,22 @@ module Gitlab
 
           next public_key.public_key.fingerprint if public_key.is_a?(SSHData::Certificate)
 
-          public_key&.fingerprint
+          public_key.fingerprint
         end
       end
-      # The fingerprint returned in key_fingerprint is a SHA256 given the lookup in signed_by_key
-      # method. We alias :key_fingerprint_sha256 here so app/views/projects/commit/_signature_badge.html.haml
-      # can render correctly
-      alias_method :key_fingerprint_sha256, :key_fingerprint
 
       def user_id
+        if verification_status == :verified_system && Feature.enabled?(:check_for_mailmapped_commit_emails,
+          @commit.project)
+          return User.find_by_any_email(author_email)&.id
+        end
+
         signed_by_key&.user_id
       end
 
       private
 
-      attr_reader :commit, :committer_email
+      attr_reader :commit, :committer_email, :author_email
 
       def all_attributes_present?
         # Signing an empty string is valid, but signature_text and committer_email
@@ -101,8 +98,6 @@ module Gitlab
       end
 
       def signature
-        return unless @signature_text.present?
-
         strong_memoize(:signature) do
           ::SSHData::Signature.parse_pem(@signature_text)
         rescue SSHData::DecodeError

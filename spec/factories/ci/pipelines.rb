@@ -55,10 +55,6 @@ FactoryBot.define do
       end
     end
 
-    trait :tag do
-      tag { true }
-    end
-
     trait :created do
       status { :created }
     end
@@ -139,7 +135,7 @@ FactoryBot.define do
         status { :success }
 
         after(:build) do |pipeline, evaluator|
-          pipeline.builds << build(:ci_build, :success, :report_results, pipeline: pipeline, project: pipeline.project)
+          pipeline.builds << build(:ci_build, :report_results, pipeline: pipeline, project: pipeline.project)
         end
       end
 
@@ -264,8 +260,8 @@ FactoryBot.define do
       end
 
       trait :with_job do
-        after(:create) do |pipeline, evaluator|
-          pipeline.builds << create(:ci_build, pipeline: pipeline, project: pipeline.project)
+        after(:build) do |pipeline, evaluator|
+          pipeline.builds << build(:ci_build, pipeline: pipeline, project: pipeline.project)
         end
       end
 

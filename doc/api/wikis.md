@@ -12,10 +12,8 @@ title: Project wikis API
 
 {{< /details >}}
 
-Use this API to manage [project wikis](../user/project/wiki/_index.md).
+The project [wikis](../user/project/wiki/_index.md) API is available only in APIv4.
 An API for [group wikis](group_wikis.md) is also available.
-
-Comments on a wiki page are called `notes`. To interact with them, use the [notes API](notes.md#project-wikis).
 
 ## List wiki pages
 
@@ -27,7 +25,7 @@ GET /projects/:id/wikis
 
 | Attribute      | Type           | Required | Description |
 | -------------- | -------------- | -------- | ----------- |
-| `id`           | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`           | integer/string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `with_content` | boolean        | No       | Include pages' content. |
 
 ```shell
@@ -72,7 +70,7 @@ GET /projects/:id/wikis/:slug
 
 | Attribute     | Type           | Required | Description |
 | ------------- | -------------- | -------- | ----------- |
-| `id`          | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`          | integer/string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `slug`        | string         | Yes      | URL encoded slug (a unique string) of the wiki page, such as `dir%2Fpage_name`. |
 | `render_html` | boolean        | No       | Return the rendered HTML of the wiki page. |
 | `version`     | string         | No       | Wiki page version SHA. |
@@ -104,7 +102,7 @@ POST /projects/:id/wikis
 
 | Attribute | Type           | Required | Description |
 | ----------| -------------- | -------- | ----------- |
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer/string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `content` | string         | Yes      | The content of the wiki page. |
 | `title`   | string         | Yes      | The title of the wiki page. |
 | `format`  | string         | No       | The format of the wiki page. Available formats are: `markdown` (default), `rdoc`, `asciidoc`, and `org`. |
@@ -137,7 +135,7 @@ PUT /projects/:id/wikis/:slug
 
 | Attribute | Type           | Required                          | Description |
 | --------- | -------        | --------------------------------- | ----------- |
-| `id`      | integer or string | Yes                               | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer/string | Yes                               | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `content` | string         | Yes, if `title` is not provided   | The content of the wiki page. |
 | `title`   | string         | Yes, if `content` is not provided | The title of the wiki page. |
 | `format`  | string         | No                                | The format of the wiki page. Available formats are: `markdown` (default), `rdoc`, `asciidoc`, and `org`. |
@@ -172,7 +170,7 @@ DELETE /projects/:id/wikis/:slug
 
 | Attribute | Type           | Required | Description |
 | --------- | -------------- | -------- | ----------- |
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer/string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `slug`    | string         | Yes      | URL-encoded slug (a unique string) of the wiki page, such as `dir%2Fpage_name`. |
 
 ```shell
@@ -194,7 +192,7 @@ POST /projects/:id/wikis/attachments
 
 | Attribute | Type           | Required | Description |
 | --------- | -------------- | -------- | ----------- |
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer/string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `file`    | string         | Yes      | The attachment to be uploaded. |
 | `branch`  | string         | No       | The name of the branch. Defaults to the wiki repository default branch. |
 

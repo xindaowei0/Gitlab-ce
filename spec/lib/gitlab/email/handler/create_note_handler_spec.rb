@@ -7,13 +7,12 @@ RSpec.describe Gitlab::Email::Handler::CreateNoteHandler, feature_category: :sha
 
   let_it_be_with_reload(:user) { create(:user, email: 'jake@adventuretime.ooo') }
   let_it_be(:project) { create(:project, :public, :repository) }
-  let_it_be(:support_bot) { create(:support_bot) }
 
   let(:noteable)  { note.noteable }
   let(:note)      { create(:diff_note_on_merge_request, project: project) }
   let(:email_raw) { fixture_file('emails/valid_reply.eml') }
   let!(:sent_notification) do
-    SentNotification.record_note(note, user.id, { reply_key: mail_key })
+    SentNotification.record_note(note, user.id, mail_key)
   end
 
   before do
@@ -42,8 +41,7 @@ RSpec.describe Gitlab::Email::Handler::CreateNoteHandler, feature_category: :sha
 
   context 'when the incoming email is from a different email address' do
     before do
-      SentNotification
-        .for(sent_notification.reply_key).update!(recipient: original_recipient)
+      SentNotification.find_by(reply_key: mail_key).update!(recipient: original_recipient)
     end
 
     context 'when the issue is not a Service Desk issue' do
@@ -70,7 +68,7 @@ RSpec.describe Gitlab::Email::Handler::CreateNoteHandler, feature_category: :sha
     end
 
     context 'when the issue is a Service Desk issue' do
-      let(:original_recipient) { support_bot }
+      let(:original_recipient) { Users::Internal.support_bot }
 
       it 'does not raise a UserNotFoundError' do
         expect { receiver.execute }.not_to raise_error
@@ -78,17 +76,8 @@ RSpec.describe Gitlab::Email::Handler::CreateNoteHandler, feature_category: :sha
     end
   end
 
-  context 'when mail key has the wrong format' do
-    let(:email_raw) { fixture_file('emails/wrong_mail_key.eml') }
-
-    it 'raises a UnknownIncomingEmail' do
-      expect { receiver.execute }.to raise_error(Gitlab::Email::UnknownIncomingEmail)
-    end
-  end
-
   context 'when no sent notification for the mail key could be found' do
-    let(:email_raw) { fixture_file('emails/valid_reply.eml') }
-    let(:sent_notification) { nil }
+    let(:email_raw) { fixture_file('emails/wrong_mail_key.eml') }
 
     it 'raises a SentNotificationNotFoundError' do
       expect { receiver.execute }.to raise_error(Gitlab::Email::SentNotificationNotFoundError)
@@ -222,7 +211,7 @@ RSpec.describe Gitlab::Email::Handler::CreateNoteHandler, feature_category: :sha
 
   context 'when note is authored from external author for service desk' do
     before do
-      SentNotification.for(mail_key).update!(recipient: support_bot)
+      SentNotification.find_by(reply_key: mail_key).update!(recipient: Users::Internal.support_bot)
     end
 
     context 'when email contains text, quoted text and quick commands' do
@@ -233,12 +222,11 @@ RSpec.describe Gitlab::Email::Handler::CreateNoteHandler, feature_category: :sha
       end
 
       it 'links external participant' do
-        expect { receiver.execute }.to change { Notes::NoteMetadata.count }.by(1)
+        receiver.execute
 
         new_note = noteable.notes.last
 
         expect(new_note.note_metadata.external_author).to eq('jake@adventuretime.ooo')
-        expect(new_note.note_metadata.namespace_id).to eq(new_note.namespace_id)
       end
     end
   end
@@ -249,10 +237,10 @@ RSpec.describe Gitlab::Email::Handler::CreateNoteHandler, feature_category: :sha
 
     let!(:sent_notification) do
       allow(::ServiceDesk).to receive(:enabled?).with(project).and_return(true)
-      SentNotification.record_note(note, support_bot.id)
+      SentNotification.record_note(note, Users::Internal.support_bot.id)
     end
 
-    let(:reply_address) { "support+#{sent_notification.partitioned_reply_key}@example.com" }
+    let(:reply_address) { "support+#{sent_notification.reply_key}@example.com" }
     let(:reopen_note) { noteable.notes.last }
     let(:email_raw) do
       <<~EMAIL
@@ -280,7 +268,7 @@ RSpec.describe Gitlab::Email::Handler::CreateNoteHandler, feature_category: :sha
 
       let!(:sent_notification) do
         allow(::ServiceDesk).to receive(:enabled?).with(project).and_return(true)
-        SentNotification.record_note(note, support_bot.id)
+        SentNotification.record_note(note, Users::Internal.support_bot.id)
       end
 
       it 'does not reopen issue but adds external participants comment' do
@@ -296,7 +284,7 @@ RSpec.describe Gitlab::Email::Handler::CreateNoteHandler, feature_category: :sha
           expect(noteable.reset).to be_open
 
           expect(reopen_note).to be_confidential
-          expect(reopen_note.author).to eq(support_bot)
+          expect(reopen_note.author).to eq(Users::Internal.support_bot)
           expect(reopen_note.note).to include(reopen_comment_body)
         end
       end

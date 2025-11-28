@@ -2,7 +2,7 @@
 
 module QA
   RSpec.describe 'Software Supply Chain Security', :skip_signup_disabled, :requires_admin,
-    feature_category: :system_access do
+    product_group: :authentication do
     describe 'while LDAP is enabled', :orchestrated, :ldap_no_tls,
       testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347934' do
       it 'allows the user to register and login' do
@@ -106,10 +106,7 @@ module QA
           with_application_settings(require_admin_approval_after_user_signup: true) { example.run }
         end
 
-        it 'allows user login after approval', quarantine: {
-          issue: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/6479',
-          type: :flaky
-        } do
+        it 'allows user login after approval' do
           user # sign up user
 
           expect(page).to have_text(signed_up_waiting_approval_text)

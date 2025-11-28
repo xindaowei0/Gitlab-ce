@@ -3,7 +3,7 @@ mutation workItemSubscribe($input: WorkItemSubscribeInput!) {
     errors
     workItem {
       id
-      widgets(onlyTypes: [NOTIFICATIONS]) {
+      widgets {
         ... on WorkItemWidgetNotifications {
           type
           subscribed

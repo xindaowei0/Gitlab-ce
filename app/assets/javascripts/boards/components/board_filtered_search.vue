@@ -404,7 +404,6 @@ export default {
 
       return filtersCopy;
     },
-    // eslint-disable-next-line vue/no-unused-properties -- updateTokens() is called via $refs by ee/boards/components/board_filtered_search.vue
     updateTokens() {
       this.$emit('setFilters', this.formattedFilterParams());
       this.filteredSearchKey += 1;
@@ -413,11 +412,7 @@ export default {
       this.filterParams = this.getFilterParams(filters);
 
       updateHistory({
-        url: setUrlParams(this.urlParams, {
-          url: window.location.href,
-          clearParams: true,
-          decodeParams: true,
-        }),
+        url: setUrlParams(this.urlParams, window.location.href, true, false, true),
         title: document.title,
         replace: true,
       });

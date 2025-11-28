@@ -18,14 +18,13 @@ title: Database development guidelines
 ## Upgrade
 
 - [Timeline for version upgrades](pg_upgrade_timeline.md)
-- [Database upgrade DDL lock](database_upgrade_ddl_lock.md)
 
 ## Tooling
 
 - [Understanding EXPLAIN plans](understanding_explain_plans.md)
 - [explain.depesz.com](https://explain.depesz.com/) or [explain.dalibo.com](https://explain.dalibo.com/) for visualizing the output of `EXPLAIN`
 - [pgFormatter](https://sqlformat.darold.net/) a PostgreSQL SQL syntax beautifier
-- [`db:check-migrations` job](dbcheck-migrations-job.md)
+- [db:check-migrations job](dbcheck-migrations-job.md)
 - [Database migration pipeline](database_migration_pipeline.md)
 
 ## Migrations
@@ -68,7 +67,7 @@ title: Database development guidelines
 
 - [Adding database indexes](adding_database_indexes.md)
 - [Adding Foreign key constraints without downtime](foreign_keys.md#avoiding-downtime-and-migration-failures)
-- [Compatibility with Cells](../cells/_index.md)
+- [Compatiblity with Cells](../cells/_index.md)
 - [Check for background migrations before upgrading](../../update/background_migrations.md)
 - [Client-side connection-pool](client_side_connection_pool.md)
 - [Constraints naming conventions](constraint_naming_convention.md)
@@ -130,7 +129,6 @@ including the major methods:
 - [Rebuild GitLab features using ClickHouse 1: Activity data](clickhouse/gitlab_activity_data.md)
 - [Rebuild GitLab features using ClickHouse 2: Merge Request analytics](clickhouse/merge_request_analytics.md)
 - [Tiered Storage in ClickHouse](clickhouse/tiered_storage.md)
-- [Reviewer guidelines](clickhouse/reviewer_guidelines.md)
 
 ## Miscellaneous
 
