@@ -14583,6 +14583,12 @@ msgstr ""
 msgid "Click %{link_to} to view the request."
 msgstr ""
 
+msgid "Click %{strongStart}Delete%{strongEnd} to confirm."
+msgstr ""
+
+msgid "Click Delete to confirm."
+msgstr ""
+
 msgid "Click the link below to confirm your email address (%{email})"
 msgstr ""
 
@@ -46068,6 +46074,12 @@ msgstr[1] ""
 msgid "On the left sidebar, select %{compliance_center_link} to view them."
 msgstr ""
 
+msgid "On the upper right, select the overflow menu, then select %{strongStart}Delete%{strongEnd}."
+msgstr ""
+
+msgid "On the upper right, select the overflow menu, then select Delete."
+msgstr ""
+
 msgid "On this page"
 msgstr ""
 
@@ -46646,6 +46658,12 @@ msgid "Open new window"
 msgstr ""
 
 msgid "Open raw"
+msgstr ""
+
+msgid "Open the %{itemLinkStart}%{item_name} Catalog Item page%{itemLinkEnd}."
+msgstr ""
+
+msgid "Open the %{item_name} Catalog Item page: %{url}."
 msgstr ""
 
 msgid "Open the GitLab Duo AI assistant panel from anywhere in GitLab. Ask questions, request code help, or get guidance without interrupting your workflow."
@@ -69524,6 +69542,9 @@ msgstr ""
 msgid "To continue, you need to select the link in the confirmation email we sent to verify your email address. If you didn't get our email, select %{strongStart}Resend confirmation email.%{strongEnd}"
 msgstr ""
 
+msgid "To delete the item from the UI:"
+msgstr ""
+
 msgid "To disable the setting, set this value to 0."
 msgstr ""
 
@@ -75499,6 +75520,9 @@ msgstr ""
 msgid "When merge requests and commits in the default branch close, any issues they reference also close."
 msgstr ""
 
+msgid "When the confirmation dialog appears, choose your preferred deletion method (hard delete is recommended)."
+msgstr ""
+
 msgid "When the pipeline for this merge request succeeds, it will %{linkStart}automatically merge%{linkEnd}."
 msgstr ""
 
@@ -77904,6 +77928,9 @@ msgstr ""
 msgid "You can also use group access tokens with Git to authenticate over HTTP(S). %{link_start}Learn more.%{link_end}"
 msgstr ""
 
+msgid "You can also use our GraphQL API to remove an item:"
+msgstr ""
+
 msgid "You can also use project access tokens with Git to authenticate over HTTP(S). %{link_start}Learn more.%{link_end}"
 msgstr ""
 
@@ -78022,9 +78049,6 @@ msgid "You can still use and manage existing tokens. %{link_start}Learn more.%{l
 msgstr ""
 
 msgid "You can unsubscribe from further updates to this ticket. To receive updates in the future, you will have to be added again as a participant."
-msgstr ""
-
-msgid "You can use our GraphQL API to remove an item:"
 msgstr ""
 
 msgid "You can view it in your %{pat_link_start}personal access tokens%{pat_link_end} settings."
