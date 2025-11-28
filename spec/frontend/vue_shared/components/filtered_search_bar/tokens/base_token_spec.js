@@ -118,6 +118,7 @@ describe('BaseToken', () => {
 
   const findGlFilteredSearchToken = () => wrapper.findComponent(GlFilteredSearchToken);
   const findMockSuggestionList = () => wrapper.findByTestId(mockSuggestionListTestId);
+  const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
 
   const getMockSuggestionListSuggestions = () =>
     JSON.parse(findMockSuggestionList().attributes('data-suggestions'));
@@ -413,6 +414,34 @@ describe('BaseToken', () => {
         expect(wrapper.findComponent(GlDropdownText).text()).toBe(expected);
       });
     });
+
+    describe('with static suggestions', () => {
+      it('does not render loading icon when hasStaticSuggestions is true', () => {
+        wrapper = createComponent({
+          props: {
+            hasStaticSuggestions: true,
+            suggestions: [{ id: 'Foo' }],
+          },
+          data: { isFetching: false },
+          mountFn: shallowMountExtended,
+        });
+
+        expect(findLoadingIcon().exists()).toBe(false);
+      });
+
+      it('renders loading icon when hasStaticSuggestions is false', () => {
+        wrapper = createComponent({
+          props: {
+            hasStaticSuggestions: false,
+            suggestions: [],
+          },
+          data: { isFetching: false },
+          mountFn: shallowMountExtended,
+        });
+
+        expect(findLoadingIcon().exists()).toBe(true);
+      });
+    });
   });
 
   describe('methods', () => {
@@ -467,7 +496,7 @@ describe('BaseToken', () => {
         stubs: { Portal: true },
       });
 
-      expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
+      expect(findLoadingIcon().exists()).toBe(true);
     });
 
     it('renders  `footer` slot when present', () => {

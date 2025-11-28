@@ -1,4 +1,8 @@
-import { GlFilteredSearchSuggestion, GlFilteredSearchTokenSegment } from '@gitlab/ui';
+import {
+  GlFilteredSearchSuggestion,
+  GlFilteredSearchTokenSegment,
+  GlLoadingIcon,
+} from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import BaseToken from '~/vue_shared/components/filtered_search_bar/tokens/base_token.vue';
@@ -65,6 +69,7 @@ describe('WorkItemTypeToken', () => {
   const findBaseToken = () => wrapper.findComponent(BaseToken);
   const findSuggestions = () => wrapper.findAllComponents(GlFilteredSearchSuggestion);
   const findTokenSegments = () => wrapper.findAllComponents(GlFilteredSearchTokenSegment);
+  const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
 
   describe('template', () => {
     beforeEach(async () => {
@@ -79,6 +84,18 @@ describe('WorkItemTypeToken', () => {
       const baseTokenEl = findBaseToken();
 
       expect(baseTokenEl.exists()).toBe(true);
+    });
+
+    it('does not show loading icon for static suggestions', async () => {
+      wrapper = createComponent({
+        active: true,
+        config: { ...mockTypeToken },
+        stubs: { Portal: true },
+      });
+
+      await nextTick();
+
+      expect(findLoadingIcon().exists()).toBe(false);
     });
 
     it('renders token item when single value is selected', () => {

@@ -81,6 +81,11 @@ export default {
       required: false,
       default: () => [],
     },
+    hasStaticSuggestions: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -334,7 +339,7 @@ export default {
         :suggestions="preloadedSuggestions"
         :selections="selectedTokens"
       ></slot>
-      <gl-loading-icon v-if="!isFetching" size="sm" />
+      <gl-loading-icon v-if="!isFetching && !hasStaticSuggestions" size="sm" />
       <template v-if="showAvailableSuggestions">
         <slot
           name="suggestions-list"

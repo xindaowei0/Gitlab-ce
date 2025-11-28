@@ -65,6 +65,7 @@ export default {
     :suggestions="workItemTypes"
     :get-active-token-value="getActiveType"
     :value-identifier="getTypeValue"
+    has-static-suggestions
     v-bind="$attrs"
     v-on="$listeners"
   >
