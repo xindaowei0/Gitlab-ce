@@ -38,4 +38,65 @@ RSpec.describe BulkImports::BatchTracker, type: :model, feature_category: :impor
       expect(batch.reload.canceled?).to eq(true)
     end
   end
+
+  describe 'db trigger' do
+    it 'sets the appropriate sharding key column when the organization is set' do
+      entity = create(:bulk_import_entity)
+      entity.reload
+      expect(entity.organization_id).not_to be_nil
+      expect(entity.namespace_id).to be_nil
+      expect(entity.project_id).to be_nil
+
+      tracker = create(:bulk_import_tracker, entity: entity)
+      tracker.reload
+      expect(tracker.organization_id).to eq(entity.organization_id)
+      expect(tracker.namespace_id).to be_nil
+      expect(tracker.project_id).to be_nil
+
+      batch_tracker = create(:bulk_import_batch_tracker, tracker: tracker)
+      batch_tracker.reload
+      expect(batch_tracker.organization_id).to eq(tracker.organization_id)
+      expect(batch_tracker.namespace_id).to be_nil
+      expect(batch_tracker.project_id).to be_nil
+    end
+
+    it 'sets the appropriate sharding key column when the group is set' do
+      group = create(:group)
+      entity = create(:bulk_import_entity, :group_entity, group: group)
+      entity.reload
+      expect(entity.namespace_id).not_to be_nil
+      expect(entity.project_id).to be_nil
+
+      tracker = create(:bulk_import_tracker, entity: entity)
+      tracker.reload
+      expect(tracker.organization_id).to be_nil
+      expect(tracker.namespace_id).to eq(entity.namespace_id)
+      expect(tracker.project_id).to be_nil
+
+      batch_tracker = create(:bulk_import_batch_tracker, tracker: tracker)
+      batch_tracker.reload
+      expect(batch_tracker.organization_id).to be_nil
+      expect(batch_tracker.namespace_id).to eq(tracker.namespace_id)
+      expect(batch_tracker.project_id).to be_nil
+    end
+
+    it 'sets the appropriate sharding key column when the project is set' do
+      project = create(:project)
+      entity = create(:bulk_import_entity, :project_entity, project: project)
+      entity.reload
+      expect(entity.project_id).not_to be_nil
+
+      tracker = create(:bulk_import_tracker, entity: entity)
+      tracker.reload
+      expect(tracker.organization_id).to be_nil
+      expect(tracker.namespace_id).to be_nil
+      expect(tracker.project_id).to eq(entity.project_id)
+
+      batch_tracker = create(:bulk_import_batch_tracker, tracker: tracker)
+      batch_tracker.reload
+      expect(batch_tracker.organization_id).to be_nil
+      expect(batch_tracker.namespace_id).to be_nil
+      expect(batch_tracker.project_id).to eq(tracker.project_id)
+    end
+  end
 end
