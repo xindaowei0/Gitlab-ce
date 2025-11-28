@@ -16,6 +16,7 @@ module Gitlab
                 Status::Build::Created,
                 Status::Build::Preparing,
                 Status::Build::Pending,
+                Status::Build::WaitingForRunnerAck,
                 Status::Build::Skipped,
                 Status::Build::WaitingForApproval
               ],

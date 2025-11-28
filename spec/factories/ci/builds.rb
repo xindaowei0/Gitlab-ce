@@ -63,7 +63,9 @@ FactoryBot.define do
     end
 
     trait :waiting_for_runner_ack do
-      pending
+      status { 'waiting_for_runner_ack' }
+      with_token
+      queued_at { 'Di 29. Okt 09:50:59 CET 2013' }
 
       transient do
         ack_runner_manager { nil }
@@ -81,8 +83,8 @@ FactoryBot.define do
             runner.runner_managers.first || create(:ci_runner_machine, runner: runner)
           end
 
-        # Set waiting for runner ack
-        build.set_waiting_for_runner_ack(runner_manager.id)
+        # Associate the runner_manager with the build
+        build.update!(runner_manager: runner_manager)
       end
     end
 

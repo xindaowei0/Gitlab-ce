@@ -26,7 +26,6 @@ RSpec.describe 'Job confirmation integration', :freeze_time, :clean_gitlab_redis
         # Verify job transitioned directly to running (feature flag disabled)
         job = Ci::Build.find(job_id)
         expect(job).to be_running
-        expect(job.runner_ack_wait_status).to eq(:not_waiting)
         expect(job.runner_id).to eq(runner.id)
         expect(job.runner_manager).to eq(runner_manager)
         expect(job.started_at).to be_present
@@ -102,14 +101,12 @@ RSpec.describe 'Job confirmation integration', :freeze_time, :clean_gitlab_redis
         job_id = job_response['id']
         job_token = job_response['token']
 
-        # Verify job is assigned to runner but still pending
+        # Verify job is assigned to runner and in waiting_for_runner_ack state
         job = Ci::Build.find(job_id)
-        expect(job).to be_pending
-        expect(job.runner_ack_wait_status).to eq(:waiting)
+        expect(job).to be_waiting_for_runner_ack
         expect(job.runner_id).to eq(runner.id)
-        expect(job.runner_manager).to be_nil
-        expect(job.runner_manager_id_waiting_for_ack).to eq(runner_manager.id)
-        expect(job.queued_at - job.created_at).to eq 10.seconds
+        expect(job.runner_manager).to eq(runner_manager)
+        expect(job.queued_at).to eq 10.seconds.after(job.created_at)
 
         # Verify job is removed from pending builds queue
         expect(Ci::PendingBuild.where(build: job)).to be_empty
@@ -126,10 +123,9 @@ RSpec.describe 'Job confirmation integration', :freeze_time, :clean_gitlab_redis
           expect(response).to have_gitlab_http_status(:ok)
           expect(response.body).to eq('200')
 
-          # Job should still be pending
+          # Job should still be in waiting_for_runner_ack state
           job.reload
-          expect(job).to be_pending
-          expect(job.runner_manager_id_waiting_for_ack).to eq(runner_manager.id)
+          expect(job).to be_waiting_for_runner_ack
         end
 
         # Step 3: Runner accepts the job using PUT /jobs/:id with state=running
@@ -144,10 +140,8 @@ RSpec.describe 'Job confirmation integration', :freeze_time, :clean_gitlab_redis
         # Verify job transitioned to running
         job.reload
         expect(job).to be_running
-        expect(job.runner_ack_wait_status).to eq(:not_waiting)
         expect(job.started_at).to be_present
-        expect(job.started_at - job.queued_at).to eq 6.seconds
-        expect(job.runner_manager_id_waiting_for_ack).to be_nil
+        expect(job.started_at).to eq 6.seconds.after(job.queued_at)
 
         # Verify running build tracking entry was created
         running_build = Ci::RunningBuild.find_by(build: job)
@@ -178,19 +172,18 @@ RSpec.describe 'Job confirmation integration', :freeze_time, :clean_gitlab_redis
           setup_build_queue_service_hook(runner) do
             # Simulate state of a job that is already waiting for another runner manager
             build.all_queuing_entries.delete_all
-            build.update!(runner_id: other_runner.id)
-            build.set_waiting_for_runner_ack(other_runner_manager.id)
+            build.update!(runner_id: other_runner.id, status: :waiting_for_runner_ack)
 
-            expect(build.runner_ack_wait_status).to eq(:waiting)
+            expect(build).to be_waiting_for_runner_ack
           end
 
           post '/api/v4/jobs/request', params: runner_params
 
           expect(response).to have_gitlab_http_status(:no_content)
 
-          expect(build.reload).to be_pending
-          expect(build.runner_ack_wait_status).to eq(:waiting) # POST call did not have an effect on the job
-          expect(build.runner_id).to eq(other_runner.id)       # and runner_id stays the same
+          expect(build.reload).to be_waiting_for_runner_ack
+          expect(build).to be_waiting_for_runner_ack     # POST call did not have an effect on the job
+          expect(build.runner_id).to eq(other_runner.id) # and runner_id stays the same
           expect(Ci::PendingBuild.where(build: build)).to be_empty
         end
 
@@ -201,7 +194,8 @@ RSpec.describe 'Job confirmation integration', :freeze_time, :clean_gitlab_redis
               build.all_queuing_entries.delete_all
               build.update!(runner_id: runner.id)
 
-              expect(build.runner_ack_wait_status).to eq(:wait_expired)
+              # Build is pending with runner assigned but not in waiting state (wait expired)
+              expect(build).to be_pending
             end
 
             post '/api/v4/jobs/request', params: runner_params.merge(
@@ -210,9 +204,9 @@ RSpec.describe 'Job confirmation integration', :freeze_time, :clean_gitlab_redis
 
             expect(response).to have_gitlab_http_status(:created)
 
-            expect(build.reload).to be_pending
-            expect(build.runner_ack_wait_status).to eq(:waiting) # Sets the job to waiting status again
-            expect(build.runner_id).to eq(other_runner.id)       # with other runner
+            build.reload
+            expect(build).to be_waiting_for_runner_ack     # Sets the job to waiting status again
+            expect(build.runner_id).to eq(other_runner.id) # with other runner
             expect(Ci::PendingBuild.where(build: build)).to be_empty
           end
         end
@@ -240,11 +234,9 @@ RSpec.describe 'Job confirmation integration', :freeze_time, :clean_gitlab_redis
         job_id = job_response['id']
         job_token = job_response['token']
 
-        # Verify job is assigned to runner but still pending
+        # Verify job is assigned to runner but still in waiting_for_runner_ack state
         job = Ci::Build.find(job_id)
-        expect(job).to be_pending
-        expect(job.runner_ack_wait_status).to eq(:waiting)
-        expect(job.runner_manager_id_waiting_for_ack).to eq(runner_manager.id)
+        expect(job).to be_waiting_for_runner_ack
 
         # Step 2: Runner reports job failure during preparation
         put "/api/v4/jobs/#{job_id}", params: {
@@ -260,8 +252,6 @@ RSpec.describe 'Job confirmation integration', :freeze_time, :clean_gitlab_redis
         job.reload
         expect(job).to be_failed
         expect(job.failure_reason).to eq('runner_system_failure')
-        expect(job.runner_ack_wait_status).to eq(:not_waiting)
-        expect(job.runner_manager_id_waiting_for_ack).to be_nil
 
         # Verify no running build tracking entry was created
         expect(Ci::RunningBuild.find_by(build: job)).to be_nil
@@ -290,8 +280,7 @@ RSpec.describe 'Job confirmation integration', :freeze_time, :clean_gitlab_redis
 
           # Verify job is in waiting state
           build.reload
-          expect(build).to be_pending
-          expect(build.runner_ack_wait_status).to eq(:waiting)
+          expect(build).to be_waiting_for_runner_ack
 
           # Step 2: Disable feature flag mid-flight
           stub_feature_flags(allow_runner_job_acknowledgement: false)
@@ -305,11 +294,6 @@ RSpec.describe 'Job confirmation integration', :freeze_time, :clean_gitlab_redis
           # Should still process the acknowledgment
           expect(response).to have_gitlab_http_status(:ok)
           expect(build.reload).to be_running
-
-          # Verify Redis state is cleaned up
-          ::Gitlab::Redis::SharedState.with do |redis|
-            expect(redis.exists(runner_build_ack_queue_key)).to be_zero
-          end
         end
 
         context 'with multiple runners' do
@@ -368,12 +352,6 @@ RSpec.describe 'Job confirmation integration', :freeze_time, :clean_gitlab_redis
           }
           expect(response).to have_gitlab_http_status(:ok)
         end
-      end
-
-      private
-
-      def runner_build_ack_queue_key
-        build.send(:runner_ack_queue).redis_key
       end
     end
 

@@ -33,17 +33,17 @@ The two-phase commit feature introduces a new workflow where:
 
 #### Current workflow (legacy)
 
-1. Job created → pending state, added to `ci_pending_builds`
-1. Runner requests job → job assigned to runner, transitioned to running, moved from `ci_pending_builds` to `ci_running_builds`
+1. Job created → `pending` state, added to `ci_pending_builds`
+1. Runner requests job → job assigned to runner, transitioned to `running`, moved from `ci_pending_builds` to `ci_running_builds`
 1. Runner executes job
 
 #### New workflow (two-phase commit)
 
-1. Job created → pending state, added to `ci_pending_builds`
-1. Runner requests job → job assigned to runner, remains pending, removed from `ci_pending_builds` and added to Redis cache
+1. Job created → `pending` state, added to `ci_pending_builds`
+1. Runner requests job → job assigned to runner, transitioned to `waiting_for_runner_ack` state, removed from `ci_pending_builds`
 1. Runner performs preparation tasks
-1. Runner sends keep-alive signals (optional) and GitLab checks against Redis cache
-1. Runner signals acceptance → job transitioned to running (entry created in `ci_running_builds`)
+1. Runner sends keep-alive signals (optional) to prevent timeout
+1. Runner signals acceptance → job transitioned to `running` state (entry created in `ci_running_builds`)
 1. Runner executes job
 
 ## Implementation details
@@ -68,7 +68,7 @@ Runners that support two-phase commit must include the feature in their capabili
 
 - **Endpoint**: `POST /api/v4/jobs/request`
 - **Behavior**:
-  - For runners with `two_phase_job_commit`: Job assigned but remains `pending`
+  - For runners with `two_phase_job_commit`: Job assigned and transitioned to `waiting_for_runner_ack` state
   - For legacy runners: Job assigned and transitioned to `running` (unchanged)
 
 #### Job status update (modified)
@@ -88,20 +88,28 @@ Runners that support two-phase commit must include the feature in their capabili
 
 ### Database changes
 
-No database schema changes are required. The implementation uses existing fields and state transitions.
+The `waiting_for_runner_ack` state was added to the `status` enum in the `ci_builds` table. This is a formal state in the job state machine.
 
 ### State management
 
 #### Job states
 
-- **pending**: Job is waiting for runner or runner is preparing
+- **pending**: Job is waiting in the queue for a runner
+- **waiting_for_runner_ack**: Job has been assigned to a runner and is waiting for the runner to confirm acceptance
 - **running**: Job is actively being executed by runner
 - **Other states**: Unchanged
+
+#### State transitions
+
+- `pending` → `waiting_for_runner_ack`: When runner requests job (two-phase commit enabled)
+- `pending` → `running`: When runner requests job (legacy workflow)
+- `waiting_for_runner_ack` → `running`: When runner confirms job acceptance
+- `waiting_for_runner_ack` → `failed`: When runner declines job or timeout occurs
 
 #### Queue management
 
 - Jobs are removed from `ci_pending_builds` when assigned to a runner (both workflows)
-- For two-phase commit: Job remains `pending` until runner acceptance or a timeout
+- For two-phase commit: Job transitions to `waiting_for_runner_ack` state until runner acceptance or timeout
 - For legacy: Job transitions to `running` immediately
 
 ## Backward compatibility
@@ -120,15 +128,17 @@ No configuration changes are required. The feature is automatically available wh
 
 ### Metrics
 
-- Existing job timing metrics remain unchanged
-- New metrics may be added for preparation time tracking
-- Runner heartbeat metrics continue to work
+The following Prometheus metrics track two-phase commit behavior:
+
+- `gitlab_ci_queue_operations_total{operation="runner_assigned_waiting_for_ack"}`: Jobs assigned to `waiting_for_runner_ack` state
+- `gitlab_ci_queue_operations_total{operation="runner_assigned_run"}`: Jobs assigned directly to `running` state (legacy)
+- `gitlab_ci_queue_operations_total{operation="runner_queue_timeout"}`: Jobs that timed out while waiting for acknowledgment
 
 ### Logging
 
-- Job assignment events are logged with two-phase commit context
-- Runner provisioning status updates are logged
-- Existing job execution logs are unchanged
+- Job state transitions are logged in structured logs
+- Jobs in `waiting_for_runner_ack` state are visible in database queries
+- Timeout events are logged when jobs fail to receive acknowledgment
 
 ## Testing
 
@@ -141,10 +151,10 @@ The feature includes comprehensive test coverage:
 
 ## Future enhancements
 
-While not implemented in the initial version, the two-phase commit foundation enables:
+The two-phase commit foundation enables:
 
-1. **Job Declination**: Runners could decline jobs they cannot execute
-1. **Timeout Handling**: Automatic job reassignment if runners don't accept within a timeout
+1. **Job Declination**: Runners can decline jobs they cannot execute (already supported)
+1. **Timeout Handling**: Automatic job reassignment if runners don't accept within a timeout (implemented via `RetryStuckWaitingJobWorker`)
 1. **Smart Routing**: Router daemons could use the two-phase commit for more efficient job distribution
 1. **Preparation Time Tracking**: Separate tracking of preparation vs. execution time
 

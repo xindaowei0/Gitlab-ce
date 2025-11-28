@@ -236,6 +236,33 @@ RSpec.describe Gitlab::Ci::Status::Build::Factory do
     end
   end
 
+  context 'when build is waiting for runner acknowledgment' do
+    let(:build) { create(:ci_build, :waiting_for_runner_ack) }
+
+    it 'matches correct core status' do
+      expect(factory.core_status).to be_a Gitlab::Ci::Status::WaitingForRunnerAck
+    end
+
+    it 'matches correct extended statuses' do
+      expect(factory.extended_statuses)
+        .to match_array [Gitlab::Ci::Status::Build::WaitingForRunnerAck, Gitlab::Ci::Status::Build::Cancelable]
+    end
+
+    it 'fabricates a cancelable build status' do
+      expect(status).to be_a Gitlab::Ci::Status::Build::Cancelable
+    end
+
+    it 'fabricates status with correct details' do
+      expect(status.text).to eq s_('CiStatusText|Waiting')
+      expect(status.icon).to eq 'status_pending'
+      expect(status.favicon).to eq 'favicon_status_pending'
+      expect(status.illustration).to include(:image, :size, :title, :content)
+      expect(status.label).to eq s_('CiStatusLabel|waiting for runner acknowledgment')
+      expect(status).to have_details
+      expect(status).to have_action
+    end
+  end
+
   context 'when build is skipped' do
     let(:build) { create(:ci_build, :skipped) }
 

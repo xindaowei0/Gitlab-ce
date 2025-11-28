@@ -12,6 +12,7 @@ module Ci
       preparing
       waiting_for_callback
       pending
+      waiting_for_runner_ack
       running
       success
       failed
@@ -22,7 +23,8 @@ module Ci
       scheduled
     ].freeze
     STARTED_STATUSES = %w[running success failed].freeze
-    ACTIVE_STATUSES = %w[waiting_for_resource preparing waiting_for_callback pending running].freeze
+    ACTIVE_STATUSES = %w[waiting_for_resource preparing waiting_for_callback pending waiting_for_runner_ack
+      running].freeze
     COMPLETED_STATUSES = %w[success failed canceled skipped].freeze
     COMPLETED_WITH_MANUAL_STATUSES = COMPLETED_STATUSES + %w[manual]
     STOPPED_STATUSES = COMPLETED_STATUSES + BLOCKED_STATUS
@@ -30,6 +32,7 @@ module Ci
       failed
       preparing
       pending
+      waiting_for_runner_ack
       running
       waiting_for_callback
       waiting_for_resource
@@ -43,13 +46,13 @@ module Ci
     ].freeze
     PASSED_WITH_WARNINGS_STATUSES = %w[failed canceled].to_set.freeze
     IGNORED_STATUSES = %w[manual].to_set.freeze
-    EXECUTING_STATUSES = %w[running canceling].freeze
+    EXECUTING_STATUSES = %w[waiting_for_runner_ack running canceling].freeze
     ALIVE_STATUSES = ORDERED_STATUSES - COMPLETED_STATUSES - BLOCKED_STATUS
     CANCELABLE_STATUSES = (ORDERED_STATUSES - COMPLETED_STATUSES - ['canceling']).freeze
     STATUSES_ENUM = { created: 0, pending: 1, running: 2, success: 3,
                       failed: 4, canceled: 5, skipped: 6, manual: 7,
                       scheduled: 8, preparing: 9, waiting_for_resource: 10,
-                      waiting_for_callback: 11, canceling: 12 }.freeze
+                      waiting_for_callback: 11, canceling: 12, waiting_for_runner_ack: 13 }.freeze
 
     UnknownStatusError = Class.new(StandardError)
 
@@ -95,6 +98,7 @@ module Ci
         state :preparing, value: 'preparing'
         state :waiting_for_callback, value: 'waiting_for_callback'
         state :pending, value: 'pending'
+        state :waiting_for_runner_ack, value: 'waiting_for_runner_ack'
         state :running, value: 'running'
         state :failed, value: 'failed'
         state :success, value: 'success'
@@ -112,6 +116,7 @@ module Ci
       scope :waiting_for_callback, -> { with_status(:waiting_for_callback) }
       scope :running, -> { with_status(:running) }
       scope :pending, -> { with_status(:pending) }
+      scope :waiting_for_runner_ack, -> { with_status(:waiting_for_runner_ack) }
       scope :success, -> { with_status(:success) }
       scope :failed, -> { with_status(:failed) }
       scope :canceling, -> { with_status(:canceling) }

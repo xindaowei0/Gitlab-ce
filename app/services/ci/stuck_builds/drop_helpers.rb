@@ -22,7 +22,8 @@ module Ci
       def drop_waiting_for_ack(builds, failure_reason:)
         builds.each_batch(of: BATCH_SIZE) do |batch|
           batch.each do |build|
-            next if build.runner_manager_id_waiting_for_ack.present?
+            # Only drop builds that are still in waiting_for_runner_ack state
+            next unless build.waiting_for_runner_ack?
 
             Gitlab::ApplicationContext.with_context(project: build.project) do
               drop_build :waiting_for_ack, build, failure_reason

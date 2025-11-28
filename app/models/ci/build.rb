@@ -52,6 +52,11 @@ module Ci
 
     TOKEN_PREFIX = 'glcbt-'
 
+    # The maximum time GitLab will wait for a runner to acknowledge a job assignment
+    # during the two-phase commit workflow. If the runner doesn't send a heartbeat
+    # within this time, the job will be marked as timed out and retried.
+    RUNNER_ACK_WAIT_TIMEOUT = 2.minutes
+
     has_one :pending_state, class_name: 'Ci::BuildPendingState', foreign_key: :build_id, inverse_of: :build
     has_one :queuing_entry, class_name: 'Ci::PendingBuild', foreign_key: :build_id, inverse_of: :build
     has_one :runtime_metadata, class_name: 'Ci::RunningBuild', foreign_key: :build_id, inverse_of: :build
@@ -164,10 +169,6 @@ module Ci
     }
 
     delegate :name, to: :project, prefix: true
-
-    delegate :set_waiting_for_runner_ack,
-      :heartbeat_runner_ack_wait, :cancel_wait_for_runner_ack, :runner_manager_id_waiting_for_ack,
-      to: :runner_ack_queue
 
     validates :coverage, numericality: true, allow_blank: true
     validates :ref, presence: true
@@ -348,7 +349,7 @@ module Ci
         true
       end
 
-      before_transition pending: :running do |build| # rubocop: disable Style/SymbolProc -- Better readability
+      before_transition pending: [:waiting_for_runner_ack, :running] do |build| # rubocop: disable Style/SymbolProc -- Better readability
         build.update_timeout_state
       end
 
@@ -867,7 +868,10 @@ module Ci
     end
 
     def needs_touch?
-      Time.current - updated_at > 15.minutes.to_i
+      timeout = 15.minutes
+      timeout = 1.minute if waiting_for_runner_ack?
+
+      updated_at < timeout.ago
     end
 
     def remove_token!
@@ -1294,23 +1298,6 @@ module Ci
       super
     end
 
-    # Returns the current status of the runner acknowledgement wait process for two-phase job acceptance.
-    #
-    # @return [Symbol] One of:
-    #   - `:waiting` - Pending job has been assigned to a runner and is actively waiting for the runner to acknowledge
-    #                  that it has picked up the job. The runner manager ID is present in Redis.
-    #   - `:not_waiting` - Job is not in a waiting state. This occurs when either the job is not in pending
-    #                      status, or the job has not been assigned to a runner yet (no `runner_id``).
-    #   - `:wait_expired` - Job was previously assigned to a runner and was waiting for acknowledgement,
-    #                       but the wait period has expired. The runner manager ID is no longer present in Redis,
-    #                       indicating the runner failed to acknowledge within the expected timeframe.
-    def runner_ack_wait_status
-      return :not_waiting unless pending? && runner_id.present?
-      return :waiting if runner_manager_id_waiting_for_ack.present?
-
-      :wait_expired
-    end
-
     def uses_protected_cache?
       return false unless user
       return false unless project.ci_separated_caches
@@ -1496,10 +1483,6 @@ module Ci
 
     def prefix_and_partition_for_token
       ::Ci::Builds::TokenPrefix.encode(self)
-    end
-
-    def runner_ack_queue
-      @runner_ack_queue ||= Gitlab::Ci::Build::RunnerAckQueue.new(self)
     end
   end
 end

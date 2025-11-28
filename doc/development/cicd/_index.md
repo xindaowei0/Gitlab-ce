@@ -143,7 +143,7 @@ which picks the next job and assigns it to the runner.
 
 **Job state transitions depend on runner capabilities:**
 
-- **If the runner supports `two_phase_job_commit` feature**: The job remains in `pending` state while the runner prepares,
+- **If the runner supports `two_phase_job_commit` feature**: The job transitions to `waiting_for_runner_ack` state while the runner prepares,
   then transitions to `running` when the runner signals readiness through `PUT /jobs/:id`.
 - **Otherwise**: The job transitions to a `running` state, which again triggers
   `ProcessPipelineService` due to the status change.
@@ -213,14 +213,13 @@ When the runner is connected, it requests the next `pending` job to run by polli
 Since 18.5, GitLab supports a two-phase commit workflow for job execution that improves timing accuracy and reliability.
 This feature allows runners to:
 
-1. **Request and receive a job** while keeping it in `pending` state during preparation.
+1. **Request and receive a job** while transitioning it to `waiting_for_runner_ack` state during preparation.
 1. **Signal readiness** to transition the job to `running` state when actually ready to execute.
 
 For runners that support the two-phase commit feature (indicated by `two_phase_job_commit: true` in their capabilities),
 the job assignment process works as follows:
 
-- **Phase 1**: Runner requests a job → job assigned to runner but remains `pending`, removed from `ci_pending_builds`
-  and tracked in Redis cache.
+- **Phase 1**: Runner requests a job → job assigned to runner and transitioned to `waiting_for_runner_ack` state, removed from `ci_pending_builds`.
 - **Phase 2**: Runner completes preparation → signals acceptance → job transitions to `running` state.
 
 For legacy runners, the traditional workflow continues unchanged: job assignment immediately transitions the job to
@@ -228,6 +227,8 @@ For legacy runners, the traditional workflow continues unchanged: job assignment
 
 This two-phase approach ensures that only actual execution time is counted, improving compute minute accuracy and
 reducing issues with jobs getting stuck during runner preparation.
+
+For more details, see [Two-phase commit for CI/CD jobs](two_phase_job_commit.md).
 
 {{< alert type="note" >}}
 

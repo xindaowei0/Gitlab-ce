@@ -65,6 +65,10 @@ FactoryBot.define do
       status { 'pending' }
     end
 
+    trait :waiting_for_runner_ack do
+      status { 'waiting_for_runner_ack' }
+    end
+
     trait :waiting_for_resource do
       status { 'waiting_for_resource' }
     end

@@ -147,11 +147,15 @@ class CommitStatus < Ci::ApplicationRecord
     end
 
     event :run do
-      transition pending: :running
+      transition [:pending, :waiting_for_runner_ack] => :running
+    end
+
+    event :acknowledge_runner do
+      transition pending: :waiting_for_runner_ack
     end
 
     event :skip do
-      transition [:created, :waiting_for_resource, :preparing, :pending] => :skipped
+      transition [:created, :waiting_for_resource, :preparing, :pending, :waiting_for_runner_ack] => :skipped
     end
 
     event :drop do
@@ -162,6 +166,7 @@ class CommitStatus < Ci::ApplicationRecord
         :preparing,
         :waiting_for_callback,
         :pending,
+        :waiting_for_runner_ack,
         :running,
         :manual,
         :scheduled
@@ -170,7 +175,8 @@ class CommitStatus < Ci::ApplicationRecord
 
     event :success do
       transition canceling: :canceled # runner returns success/failed
-      transition [:created, :waiting_for_resource, :preparing, :waiting_for_callback, :pending, :running] => :success
+      transition [:created, :waiting_for_resource, :preparing, :waiting_for_callback, :pending,
+        :waiting_for_runner_ack, :running] => :success
     end
 
     event :cancel do
@@ -193,7 +199,7 @@ class CommitStatus < Ci::ApplicationRecord
       commit_status.queued_at = Time.current
     end
 
-    before_transition [:created, :preparing, :pending] => :running do |commit_status|
+    before_transition [:created, :preparing, :pending, :waiting_for_runner_ack] => :running do |commit_status|
       commit_status.started_at = Time.current
     end
 

@@ -91,7 +91,8 @@ RSpec.describe Ci::Stage, :models, feature_category: :continuous_integration do
 
     let(:not_transitionable) do
       [
-        { from_status: :canceled, to_status: :canceling }
+        { from_status: :canceled, to_status: :canceling },
+        { from_status: :waiting_for_runner_ack, to_status: :pending }
       ]
     end
 

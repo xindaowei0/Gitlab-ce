@@ -257,7 +257,9 @@ CI/CD jobs can have the following statuses:
 - `scheduled`: Job has been scheduled but execution hasn't started.
 - `skipped`: Job was skipped due to conditions or dependencies.
 - `success`: Job completed successfully.
+- `waiting_for_callback`: Job is waiting for a callback from an external service.
 - `waiting_for_resource`: Job is waiting for resources to become available.
+- `waiting_for_runner_ack`: Job has been assigned to a runner and is waiting for confirmation that the runner has accepted it.
 
 ### View the source of a job
 

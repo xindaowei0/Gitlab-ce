@@ -2,14 +2,12 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::RetryWaitingJobService, :clean_gitlab_redis_shared_state, feature_category: :continuous_integration do
+RSpec.describe Ci::RetryWaitingJobService, feature_category: :continuous_integration do
   let_it_be(:user, freeze: true) { create(:user) }
   let_it_be(:project, freeze: true) { create(:project, maintainers: [user]) }
   let_it_be(:pipeline, freeze: true) { create(:ci_pipeline, project: project, user: user) }
   let_it_be(:runner, freeze: true) { create(:ci_runner, :with_runner_manager) }
 
-  let(:runner_manager_id) { runner.runner_managers.sole.id }
-  let(:redis_klass) { Gitlab::Redis::SharedState }
   let(:metrics) { instance_double(Gitlab::Ci::Queue::Metrics) }
   let(:service) { described_class.new(build, metrics) }
 
@@ -63,6 +61,11 @@ RSpec.describe Ci::RetryWaitingJobService, :clean_gitlab_redis_shared_state, fea
         create(:ci_build, :waiting_for_runner_ack, pipeline: pipeline, runner: runner, user: user)
       end
 
+      before do
+        # Simulate that enough time has passed for the wait to expire
+        build.update_column(:updated_at, 3.minutes.ago)
+      end
+
       it 'increments runner_queue_timeout metric' do
         expect(metrics).to receive(:increment_queue_operation).with(:runner_queue_timeout)
 
@@ -70,7 +73,7 @@ RSpec.describe Ci::RetryWaitingJobService, :clean_gitlab_redis_shared_state, fea
       end
 
       it 'drops the build with runner_provisioning_timeout reason' do
-        expect { execute }.to change { build.reload.status }.from('pending').to('failed')
+        expect { execute }.to change { build.reload.status }.from('waiting_for_runner_ack').to('failed')
         expect(build.failure_reason).to eq('runner_provisioning_timeout')
       end
 
@@ -83,9 +86,10 @@ RSpec.describe Ci::RetryWaitingJobService, :clean_gitlab_redis_shared_state, fea
           it_behaves_like 'job is not in waiting state'
         end
 
-        context 'with build redis ttl not yet elapsed' do
+        context 'with wait period not yet elapsed' do
           before do
-            build.set_waiting_for_runner_ack(runner_manager_id)
+            # Reset updated_at to recent time (within the 2-minute window)
+            build.update_column(:updated_at, 30.seconds.ago)
           end
 
           it 'returns error response' do
@@ -101,7 +105,7 @@ RSpec.describe Ci::RetryWaitingJobService, :clean_gitlab_redis_shared_state, fea
           end
 
           it 'does not drop the build' do
-            expect { execute }.not_to change { build.reload.status }.from('pending')
+            expect { execute }.not_to change { build.reload.status }.from('waiting_for_runner_ack')
           end
         end
       end
@@ -124,7 +128,7 @@ RSpec.describe Ci::RetryWaitingJobService, :clean_gitlab_redis_shared_state, fea
         end
 
         it 'still drops the build' do
-          expect { execute }.to change { build.reload.status }.from('pending').to('failed')
+          expect { execute }.to change { build.reload.status }.from('waiting_for_runner_ack').to('failed')
           expect(build.failure_reason).to eq('runner_provisioning_timeout')
         end
       end
@@ -134,7 +138,8 @@ RSpec.describe Ci::RetryWaitingJobService, :clean_gitlab_redis_shared_state, fea
       let!(:build) { create(:ci_build, :waiting_for_runner_ack, pipeline: pipeline, user: user, runner: runner) }
 
       before do
-        expire_redis_ttl(runner_build_ack_queue_key)
+        # Simulate that enough time has passed for the wait to expire
+        build.update_column(:updated_at, 3.minutes.ago)
       end
 
       specify { expect(build).not_to be_retryable }
@@ -148,7 +153,7 @@ RSpec.describe Ci::RetryWaitingJobService, :clean_gitlab_redis_shared_state, fea
 
         it 'drops the job with runner_provisioning_timeout reason and retries it' do
           expect { execute }
-            .to change { build.reload.status }.from('pending').to('failed')
+            .to change { build.reload.status }.from('waiting_for_runner_ack').to('failed')
             .and change { Ci::Build.count }.by(1)
 
           expect(build.reload).to be_failed
@@ -194,18 +199,6 @@ RSpec.describe Ci::RetryWaitingJobService, :clean_gitlab_redis_shared_state, fea
           expect(execute.payload[:reason]).to eq(:not_auto_retryable)
         end
       end
-    end
-  end
-
-  private
-
-  def runner_build_ack_queue_key
-    build.send(:runner_ack_queue).redis_key
-  end
-
-  def expire_redis_ttl(cache_key)
-    redis_klass.with do |redis|
-      redis.del(cache_key)
     end
   end
 end

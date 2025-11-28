@@ -468,13 +468,14 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
     let(:not_transitionable) do
       [
-        { from_status: :canceled, to_status: :canceling }
+        { from_status: :canceled, to_status: :canceling },
+        { from_status: :waiting_for_runner_ack, to_status: :pending }
       ]
     end
 
     where(:from_status, :to_status) do
       from_status_names = described_class.state_machines[:status].states.map(&:name)
-      to_status_names = from_status_names - [:created] # we never want to transition into created
+      to_status_names = from_status_names - [:created, :waiting_for_runner_ack] # we never want to transition into created or waiting_for_runner_ack
 
       from_status_names.product(to_status_names)
     end

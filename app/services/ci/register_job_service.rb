@@ -383,37 +383,34 @@ module Ci
     end
 
     def assign_job_to_waiting_state(build, runner_manager)
-      # The runner supports two-phase commit. Let's remove the build from the `ci_pending_builds` table so that it
-      # won't be assigned to other runners, while we wait for the runner to accept or decline the job.
-      # In the meantime, the build/runner manager association will live in Redis.
+      # The runner supports two-phase commit. Transition the build to `waiting_for_runner_ack` state.
+      # This removes it from the `ci_pending_builds` table so it won't be assigned to other runners,
+      # while we wait for the runner to accept or decline the job.
       success = false
       @logger.instrument(:assign_runner_waiting) do
-        # Add pending job to Redis, bailing out if it is already assigned to a runner manager
-        break unless build.set_waiting_for_runner_ack(runner_manager.id)
+        # Wrap both operations in a transaction to prevent race conditions
+        build.transaction do
+          # Transition to waiting_for_runner_ack state
+          # This will trigger before_transition hooks (including update_timeout_state)
+          build.acknowledge_runner!
 
-        # Save job and remove pending job from db queue
-        Ci::Build.transaction do
-          build.update_timeout_state
-          build.save!
-
-          Ci::UpdateBuildQueueService.new.remove!(build)
+          # The runner_manager join record is created here to track which runner manager
+          # is waiting to acknowledge the job
+          build.runner_manager = runner_manager if runner_manager
         end
 
         Ci::RetryStuckWaitingJobWorker.perform_in(
-          Gitlab::Ci::Build::RunnerAckQueue::RUNNER_ACK_QUEUE_EXPIRY_TIME, build.id
+          Ci::Build::RUNNER_ACK_WAIT_TIMEOUT, build.id
         )
 
         success = true
-      rescue ActiveRecord::ActiveRecordError
-        # If we didn't manage to save the pending job, let's roll back the Redis change
-        build.cancel_wait_for_runner_ack
-
-        raise
-      rescue Redis::BaseError
-        break
+      rescue ActiveRecord::StaleObjectError, StateMachines::InvalidTransition
+        # Another runner is concurrently processing this build
+        # Return false to continue the loop and try the next build
+        success = false
       end
 
-      @metrics.increment_queue_operation(:runner_assigned_waiting) if success
+      @metrics.increment_queue_operation(:runner_assigned_waiting_for_ack) if success
 
       success
     end
