@@ -14,6 +14,7 @@ RSpec.describe Types::Ci::JobAnalyticsType, feature_category: :fleet_visibility 
       rateOfSuccess
       rateOfFailed
       rateOfCanceled
+      statistics
     ]
 
     expect(described_class).to have_graphql_fields(*expected_fields)
@@ -45,6 +46,12 @@ RSpec.describe Types::Ci::JobAnalyticsType, feature_category: :fleet_visibility 
         expect(BatchLoader::GraphQL).to receive(:for).with(stage.id).and_call_original
         expect(stage_field.value).to eq(stage)
       end
+    end
+  end
+
+  describe '#statistics' do
+    it 'exposes statistics field' do
+      expect(described_class).to have_graphql_field(:statistics)
     end
   end
 end

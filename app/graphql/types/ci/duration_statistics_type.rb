@@ -18,6 +18,10 @@ module Types
           object[:"p#{p}"]
         end
       end
+
+      field :mean, Types::DurationType,
+        null: true,
+        description: 'Mean duration.'
     end
     # rubocop: enable Graphql/AuthorizeTypes
   end
