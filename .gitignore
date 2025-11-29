@@ -10,6 +10,7 @@
 .directory
 .history
 .eslintcache
+.env
 /.envrc
 eslint-report.html
 /.gitlab_shell_secret

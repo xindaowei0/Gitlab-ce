@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::JiraImport::IssueSerializer do
+RSpec.describe Gitlab::JiraImport::IssueSerializer, feature_category: :team_planning do
   describe '#execute' do
     let_it_be(:group) { create(:group) }
     let_it_be(:project) { create(:project, group: group) }
@@ -38,6 +38,12 @@ RSpec.describe Gitlab::JiraImport::IssueSerializer do
       }
     end
 
+    let(:rendered_fields) do
+      {
+        'description' => description
+      }
+    end
+
     let(:jira_issue) do
       double(
         id: '1234',
@@ -49,7 +55,8 @@ RSpec.describe Gitlab::JiraImport::IssueSerializer do
         assignee: assignee,
         reporter: reporter,
         status: double(statusCategory: { 'key' => jira_status }),
-        fields: fields
+        fields: fields,
+        renderedFields: rendered_fields
       )
     end
 
@@ -58,6 +65,8 @@ RSpec.describe Gitlab::JiraImport::IssueSerializer do
     let(:expected_description) do
       <<~MD
         basic description
+
+
 
         ---
 

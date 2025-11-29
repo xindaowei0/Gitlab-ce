@@ -19,6 +19,7 @@ RSpec.describe Gitlab::JiraImport::ImportIssueWorker, feature_category: :importe
 
   describe '#perform', :clean_gitlab_redis_shared_state do
     let(:issue_type) { ::WorkItems::Type.default_issue_type }
+    let(:description) { 'basic description' }
 
     let(:parent_field) do
       { 'key' => 'FOO-2', 'id' => '1050', 'fields' => { 'summary' => 'parent issue FOO' } }
@@ -30,6 +31,12 @@ RSpec.describe Gitlab::JiraImport::ImportIssueWorker, feature_category: :importe
       }
     end
 
+    let(:rendered_fields) do
+      {
+        'description' => description
+      }
+    end
+
     # rubocop: disable RSpec/VerifiedDoubles -- instance doubles don't return expected values
     let(:assignee_ids) { double(attrs: { 'displayName' => 'Solver', 'accountId' => '1234' }) }
 
@@ -38,13 +45,14 @@ RSpec.describe Gitlab::JiraImport::ImportIssueWorker, feature_category: :importe
         id: '1234',
         key: 'PROJECT-5',
         summary: 'some title',
-        description: 'basic description',
+        description: description,
         created: '2020-01-01 20:00:00',
         updated: '2020-01-10 20:00:00',
         assignee: assignee_ids,
         reporter: nil,
         status: double(statusCategory: { 'key' => 'new' }),
-        fields: fields
+        fields: fields,
+        renderedFields: rendered_fields
       )
     end
     # rubocop: enable RSpec/VerifiedDoubles

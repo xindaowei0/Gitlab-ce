@@ -2375,6 +2375,7 @@ DEPENDENCIES
   request_store (~> 1.7.0)
   responders (~> 3.0)
   retriable (~> 3.1.2)
+  reverse_markdown
   rexml (~> 3.4.0)
   rouge (~> 4.6.1)
   rqrcode (~> 2.2)

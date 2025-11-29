@@ -1,0 +1,6 @@
+---
+title: Fix Jira issue import by replacing deprecated API with HTTP-based services
+merge_request: 213882
+author:
+type: fixed
+issue: https://gitlab.com/gitlab-org/gitlab/-/issues/581103

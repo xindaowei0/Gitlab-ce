@@ -8,15 +8,14 @@ module Gitlab
       # We set it to 1000 in case they change their mind.
       BATCH_SIZE = 1000
 
-      attr_reader :imported_items_cache_key, :start_at, :job_waiter
+      attr_reader :imported_items_cache_key, :job_waiter
 
-      def initialize(project, client = nil)
+      def initialize(project)
         super
-        # get cached start_at value, or zero if not cached yet
-        @start_at = Gitlab::JiraImport.get_issues_next_start_at(project.id)
         @imported_items_cache_key = JiraImport.already_imported_cache_key(:issues, project.id)
         @job_waiter = JobWaiter.new
         @issue_type = ::WorkItems::Type.default_issue_type
+        @jira_integration = project.jira_integration
       end
 
       def execute
@@ -25,26 +24,37 @@ module Gitlab
 
       private
 
+      attr_reader :jira_integration
+
       def import_issues
         return job_waiter if jira_last_page_reached?
 
-        issues = fetch_issues(start_at)
-        update_start_at_with(issues)
+        response = fetch_issues
+        return job_waiter unless response.success?
+
+        issues = response.payload[:issues]
+        update_pagination_state(response.payload)
 
         schedule_issue_import_workers(issues)
       end
 
       def jira_last_page_reached?
-        start_at < 0
+        pagination_state = Gitlab::JiraImport.get_pagination_state(project.id)
+        pagination_state[:is_last] == true
       end
 
-      def update_start_at_with(issues)
-        @start_at += issues.size
+      def update_pagination_state(payload)
+        is_last = payload[:is_last]
+        next_page_token = payload[:next_page_token]
+        page = payload[:page]
 
-        # store -1 if this is the last page to be imported, so no more `ImportIssuesWorker` workers are scheduled
-        # from Gitlab::JiraImport::Stage::ImportIssuesWorker#perform
-        @start_at = -1 if issues.blank?
-        Gitlab::JiraImport.store_issues_next_started_at(project.id, start_at)
+        state = {
+          is_last: is_last || payload[:issues].blank?,
+          next_page_token: next_page_token,
+          page: page
+        }
+
+        Gitlab::JiraImport.store_pagination_state(project.id, state)
       end
 
       def schedule_issue_import_workers(issues)
@@ -79,7 +89,7 @@ module Gitlab
             # see Gitlab::JiraImport::Stage::FinishImportWorker
             mark_as_imported(jira_issue.id)
           rescue StandardError => ex
-            # handle exceptionn here and skip the failed to import issue, instead of
+            # handle exception here and skip the failed to import issue, instead of
             # failing to import the entire batch of issues
 
             # track the failed to import issue.
@@ -91,8 +101,26 @@ module Gitlab
         job_waiter
       end
 
-      def fetch_issues(start_at)
-        client.Issue.jql("PROJECT='#{jira_project_key}' ORDER BY created ASC", { max_results: BATCH_SIZE, start_at: start_at })
+      def fetch_issues
+        jql = "PROJECT='#{jira_project_key}' ORDER BY created ASC"
+        pagination_state = Gitlab::JiraImport.get_pagination_state(project.id)
+
+        params = {
+          jql: jql,
+          per_page: BATCH_SIZE,
+          query_options: {
+            fields: (::Jira::Requests::Issues::ListService::DEFAULT_FIELDS + %w[description]).join(','),
+            expand: 'renderedFields'
+          }
+        }
+
+        if jira_integration.data_fields.deployment_cloud?
+          params[:next_page_token] = pagination_state[:next_page_token]
+          ::Jira::Requests::Issues::CloudListService.new(jira_integration, params).execute
+        else
+          params[:page] = pagination_state[:page] || 1
+          ::Jira::Requests::Issues::ServerListService.new(jira_integration, params).execute
+        end
       end
     end
   end

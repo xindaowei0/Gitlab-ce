@@ -39,8 +39,13 @@ module Gitlab
       end
 
       def description
+        markdown_description = ReverseMarkdown.convert(
+          jira_issue.renderedFields['description'],
+          unknown_tags: :bypass,
+          tag_border: ''
+        )
         body = []
-        body << jira_issue.description
+        body << markdown_description
         body << MetadataCollector.new(jira_issue).execute
 
         body.join
