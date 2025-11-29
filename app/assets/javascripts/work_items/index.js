@@ -54,13 +54,12 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     isIssueRepositioningDisabled,
     hasProjects,
     newIssuePath,
-    workItemsSavedViewsEnabled,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
   const router = createRouter({ fullPath, workspaceType, defaultBranch });
 
-  const breadcrumbParams = { workItemType };
+  const breadcrumbParams = { workItemType, isGroup };
 
   if (workItemType === WORK_ITEM_TYPE_NAME_EPIC) {
     breadcrumbParams.listPath = epicsListPath;
@@ -117,7 +116,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       showNewIssueLink: parseBoolean(showNewWorkItem),
       isIssueRepositioningDisabled: parseBoolean(isIssueRepositioningDisabled),
       hasProjects: parseBoolean(hasProjects),
-      workItemsSavedViewsEnabled: parseBoolean(workItemsSavedViewsEnabled),
     },
     mounted() {
       performanceMarkAndMeasure({

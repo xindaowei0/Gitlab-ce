@@ -150,7 +150,7 @@ Turn on GitLab Duo Chat:
 <!-- markdownlint-disable MD044 -->
 1. In VS Code, go to **Settings** > **Settings**.
 1. Search for `agent platform`.
-1. Under **GitLab** > **Duo Agent Platform: Enabled**, select the
+1. Under **Gitlab › Duo Agent Platform: Enabled**, select the
    **Enable GitLab Duo Agent Platform** checkbox.
 <!-- markdownlint-enable MD044 -->
 
@@ -310,8 +310,8 @@ Individual conversations expire and are automatically deleted after 30 days of i
 
 {{< /history >}}
 
-Use custom rules to specify instructions for GitLab Duo Chat to follow for every conversation in
-your IDE.
+In your IDE, if you have specific instructions that you want
+GitLab Duo Chat to follow in every conversation, you can create custom rules.
 
 You can create custom rules at two levels:
 
@@ -360,16 +360,16 @@ User-level custom rules apply to all of your projects and workspaces.
 Workspace-level custom rules apply only to a specific project or workspace.
 
 1. In your IDE workspace, create a custom rules file: `.gitlab/duo/chat-rules.md`.
-1. Add custom rules to the file. For example:
+1. Enter the custom rules into the file. For example:
 
    ```markdown
-   - Don't put comments in the generated code
-   - Be brief in your explanations
-   - Always use single quotes for JavaScript strings
+   - don't put comments in the generated code
+   - be brief in your explanations
+   - always use single quotes for JavaScript strings
    ```
 
 1. Save the file.
-1. To apply the new custom rules, start a new GitLab Duo conversation.
+1. To have GitLab Duo Chat follow the new custom rules, start a new conversation.
 
    You must do this every time you change the custom rules.
 
@@ -377,8 +377,7 @@ For more information, see the [Custom rules in GitLab Duo Agentic Chat blog](htt
 
 #### Update custom rules
 
-To update your custom rules, edit and save the custom rules file. Then, start a new GitLab Duo
-conversation to apply the updated rules.
+To update your custom rules, edit and save the custom rules file.
 
 You cannot use Chat to edit your custom rules file directly.
 
@@ -398,7 +397,6 @@ To manage who must approve any changes to custom rules, use [Code Owners](../pro
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19251) in GitLab 18.4 as a [beta](../../policy/development_stages_support.md#beta) feature with a [flag](../../administration/feature_flags/_index.md) called `ai_user_model_switching`. Disabled by default.
 - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/560319) in GitLab 18.4.
 - [Available on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/19344) in GitLab 18.6.
-- Feature flag `ai_user_model_switching` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214042) in GitLab 18.7.
 
 {{< /history >}}
 
@@ -428,7 +426,7 @@ Prerequisites:
 {{< tab title="Self-managed" >}}
 
 - The administrator has not selected a model for the instance. If a model has been selected for the instance,
-  you cannot change the model for Chat.
+you cannot change the model for Chat.
 - Your instance must be connected to the GitLab AI gateway.
 
 {{< /tab >}}
@@ -473,25 +471,6 @@ After you create a conversation with an agent:
 - If you use the chat history to go back to the same conversation, it uses the same agent.
 - If you go back to a conversation and the associated agent is no longer available,
   you cannot continue that conversation.
-
-## Prompt caching
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/577544) in GitLab 18.7.
-
-{{< /history >}}
-
-Prompt caching is enabled by default to improve GitLab Duo Chat (Agentic) latency.
-When prompt caching is enabled, chat prompt data is temporarily stored in memory by the model
-vendor (Anthropic or VertexAI). Prompt caching significantly improves latency by avoiding the
-re-processing of cached prompt and input data.
-
-### Turn off prompt caching
-
-You can [turn off prompt caching](../project/repository/code_suggestions/_index.md#turn-off-prompt-caching)
-for top-level groups in the GitLab Duo settings.
-This also turns off prompt caching for Code Suggestions.
 
 ## GitLab Duo Chat capabilities
 

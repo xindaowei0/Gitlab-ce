@@ -246,14 +246,12 @@ export default {
           selectable_reviewers_count: selectableList.length,
         });
       });
-
-      return additions.length;
     },
     processReviewers() {
-      const additions = this.trackReviewersSelectEvent();
+      this.trackReviewersSelectEvent();
       this.updateReviewers();
 
-      if (additions > 0 && this.usage === 'simple') {
+      if (this.usage === 'simple') {
         this.trackEvent(REQUEST_REVIEW_SIMPLE);
       }
     },

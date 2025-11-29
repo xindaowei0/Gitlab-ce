@@ -120,44 +120,8 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
     end
   end
 
-  describe 'sliding_list partitioning' do
-    let(:partitioned_class) { PartitionedSentNotification }
-    let(:partition_manager) { Gitlab::Database::Partitioning::PartitionManager.new(partitioned_class) }
-
-    describe 'next_partition_if callback' do
-      let(:active_partition) { partitioned_class.partitioning_strategy.active_partition }
-
-      subject(:value) { partitioned_class.partitioning_strategy.next_partition_if.call(active_partition) }
-
-      context 'when the partition is empty' do
-        it { is_expected.to be(false) }
-      end
-
-      context 'when the partition has records' do
-        before do
-          create_sent_notification(project: project)
-          create_sent_notification(project: project)
-        end
-
-        it { is_expected.to be(false) }
-      end
-
-      context 'when the first record of the partition is older than PARTITION_DURATION' do
-        before do
-          create_sent_notification(
-            project: project,
-            created_at: (partitioned_class::PARTITION_DURATION + 1.day).ago
-          )
-          create_sent_notification
-        end
-
-        it { is_expected.to be(true) }
-      end
-    end
-  end
-
   describe '.for' do
-    let_it_be_with_reload(:sent_notification) { create_sent_notification(project: project) }
+    let_it_be_with_reload(:sent_notification) { create(:sent_notification, project: project) }
 
     subject(:found_sent_notification) { described_class.for(reply_key) }
 
@@ -168,10 +132,16 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
     end
 
     context 'when reply key uses old format' do
-      let_it_be(:sent_notification) { create_sent_notification(:legacy_reply_key, project: project) }
+      let_it_be(:sent_notification) { create(:sent_notification, :legacy_reply_key, project: project) }
       let(:reply_key) { sent_notification.reply_key }
 
       it { is_expected.to eq(sent_notification) }
+
+      it 'finds in the partitioned p_sent_notifications table' do
+        expect(PartitionedSentNotification).to receive(:find_by)
+
+        found_sent_notification
+      end
 
       context 'when sent_notification is only found in the legacy table' do
         before do
@@ -179,14 +149,24 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
         end
 
         it { is_expected.to be_nil }
-      end
 
-      context 'when more than one record exists with the same reply_key' do
-        before do
-          sent_notification.dup.save!
+        context 'when sent_notifications_without_fallback feature flag is disabled' do
+          before do
+            stub_feature_flags(sent_notifications_without_fallback: false)
+          end
+
+          it { is_expected.to eq(sent_notification) }
+
+          it 'logs that a record was only found in the legacy table' do
+            expect(Gitlab::AppLogger).to receive(:info).with(
+              class: described_class.name,
+              message: 'SentNotification found but not backfilled',
+              sent_notification_id: sent_notification.id
+            )
+
+            found_sent_notification
+          end
         end
-
-        it { is_expected.to be_nil }
       end
     end
 
@@ -197,14 +177,6 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
       end
 
       it { is_expected.to eq(sent_notification) }
-
-      context 'when more than one record exists with the same reply_key' do
-        before do
-          sent_notification.dup.save!
-        end
-
-        it { is_expected.to be_nil }
-      end
     end
   end
 
@@ -222,6 +194,20 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
       end.to not_change { SentNotification.count }.and(
         change { PartitionedSentNotification.count }.by(1)
       )
+    end
+
+    context 'when insert_into_p_sent_notifications feature flag is disabled' do
+      before do
+        stub_feature_flags(insert_into_p_sent_notifications: false)
+      end
+
+      it 'creates a record in both tables' do
+        expect do
+          sent_notification
+        end.to change { SentNotification.count }.by(1).and(
+          change { PartitionedSentNotification.count }.by(1)
+        )
+      end
     end
 
     context 'with issue email participant' do

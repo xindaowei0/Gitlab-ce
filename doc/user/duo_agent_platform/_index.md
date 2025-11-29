@@ -5,6 +5,15 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab Duo Agent Platform
 ---
 
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Beta
+
+{{< /details >}}
+
 {{< collapsible title="Model information" >}}
 
 - LLM: Anthropic [Claude Sonnet 4](https://www.anthropic.com/claude/sonnet)
@@ -47,10 +56,10 @@ In addition, to use the Agent Platform in your IDE:
 
 - You must install an editor extension, like the GitLab Workflow extension for VS Code, and authenticate with GitLab.
 - You must have a project in a [group namespace](../namespace/_index.md) and have at least the Developer role.
+- You must [ensure an HTTP/2 connection to the backend service is possible](troubleshooting.md#network-issues).
+- For [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md), you must use [WebSocket connection instead of gRPC](troubleshooting.md#use-websocket-connection-instead-of-grpc).
 
 ## Related topics
 
-- [GitLab Duo Chat (Agentic)](../gitlab_duo_chat/agentic_chat.md)
-- [AI Catalog](ai_catalog.md)
-- [Agents](agents/_index.md)
+- [GitLab Duo Agentic Chat](../gitlab_duo_chat/agentic_chat.md)
 - [Flows](flows/_index.md)

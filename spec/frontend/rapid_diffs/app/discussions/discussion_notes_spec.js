@@ -5,15 +5,6 @@ import NoteableNote from '~/rapid_diffs/app/discussions/noteable_note.vue';
 import SystemNote from '~/vue_shared/components/notes/system_note.vue';
 import ToggleRepliesWidget from '~/notes/components/toggle_replies_widget.vue';
 
-jest.mock('~/vue_shared/components/notes/system_note.vue', () => {
-  return {
-    props: jest.requireActual('~/vue_shared/components/notes/system_note.vue').default.props,
-    render() {
-      return null;
-    },
-  };
-});
-
 describe('DiscussionNotes', () => {
   let wrapper;
 
@@ -28,9 +19,6 @@ describe('DiscussionNotes', () => {
       propsData,
       provide: merge(defaultProvisions, provide),
       scopedSlots,
-      stubs: {
-        SystemNote,
-      },
     });
   };
 
@@ -48,13 +36,10 @@ describe('DiscussionNotes', () => {
     expect(wrapper.emitted('toggleDiscussionReplies')).toStrictEqual([[]]);
   });
 
-  it('provides footer slot when expanded', () => {
+  it('provides footer slot', () => {
     const footer = jest.fn();
-    createComponent(
-      { notes: [{ id: 'foo' }, { id: 'bar' }], expanded: true },
-      { scopedSlots: { footer } },
-    );
-    expect(footer).toHaveBeenCalledWith({ hasReplies: true });
+    createComponent({ notes: [{ id: 'foo' }, { id: 'bar' }] }, { scopedSlots: { footer } });
+    expect(footer).toHaveBeenCalledWith({ repliesVisible: true });
   });
 
   describe('noteable notes', () => {
@@ -74,22 +59,6 @@ describe('DiscussionNotes', () => {
         createComponent({ notes: [note] });
         wrapper.findComponent(NoteableNote).vm.$emit('startReplying');
         expect(wrapper.emitted('startReplying')).toStrictEqual([[]]);
-      });
-
-      it('propagates toggleAward event', () => {
-        const award = 'smile';
-        const note = { id: 'foo' };
-        createComponent({ notes: [note] });
-        wrapper.findComponent(NoteableNote).vm.$emit('toggleAward', award);
-        expect(wrapper.emitted('toggleAward')).toStrictEqual([[{ note, award }]]);
-      });
-
-      it('propagates noteEdited event', () => {
-        const value = 'smile';
-        const note = { id: 'foo' };
-        createComponent({ notes: [note] });
-        wrapper.findComponent(NoteableNote).vm.$emit('noteEdited', value);
-        expect(wrapper.emitted('noteEdited')).toStrictEqual([[{ note, value }]]);
       });
     });
 
@@ -125,18 +94,11 @@ describe('DiscussionNotes', () => {
           expect(wrapper.emitted('noteUpdated')).toStrictEqual([[updatedNote]]);
         });
 
-        it('propagates toggleAward event', () => {
+        it('propagates award event', () => {
           const award = 'smile';
           createComponent({ notes });
-          findNoteableNote().vm.$emit('toggleAward', award);
-          expect(wrapper.emitted('toggleAward')).toStrictEqual([[{ note, award }]]);
-        });
-
-        it('propagates noteEdited event', () => {
-          const value = 'smile';
-          createComponent({ notes });
-          findNoteableNote().vm.$emit('noteEdited', value);
-          expect(wrapper.emitted('noteEdited')).toStrictEqual([[{ note, value }]]);
+          findNoteableNote().vm.$emit('award', award);
+          expect(wrapper.emitted('award')).toStrictEqual([[{ note, award }]]);
         });
       });
     });

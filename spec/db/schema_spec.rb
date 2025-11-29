@@ -30,6 +30,7 @@ RSpec.describe 'Database schema',
   let(:ignored_fk_columns_map) do
     {
       abuse_reports: %w[user_id],
+      abuse_report_notes: %w[discussion_id],
       ai_code_suggestion_events: %w[user_id],
       ai_duo_chat_events: %w[user_id],
       ai_troubleshoot_job_events: %w[user_id job_id],
@@ -260,8 +261,12 @@ RSpec.describe 'Database schema',
       workspaces_agent_config_versions: %w[item_id], # polymorphic associations
       work_item_types: %w[correct_id old_id], # temporary columns that are not foreign keys
       instance_integrations: %w[project_id group_id inherit_from_id], # these columns are not used in instance integrations
+      group_scim_identities: %w[temp_source_id], # temporary column that is not a foreign key
+      group_scim_auth_access_tokens: %w[temp_source_id], # temporary column that is not a foreign key
       secret_detection_token_statuses: %w[project_id],
       security_finding_token_statuses: %w[security_finding_id project_id],
+      system_access_group_microsoft_graph_access_tokens: %w[temp_source_id], # temporary column that is not a foreign key
+      system_access_group_microsoft_applications: %w[temp_source_id], # temporary column that is not a foreign key
       system_note_metadata: %w[organization_id], # column will be dropped in 18.8
       subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id], # Managed by paper_trail gem, no need for FK on the historical data
       virtual_registries_packages_maven_cache_entries: %w[group_id], # We can't use a foreign key due to object storage references
