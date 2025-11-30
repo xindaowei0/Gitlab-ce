@@ -22,6 +22,7 @@ module SentNotificationsShared # rubocop:disable Gitlab/BoundedContexts -- Tempo
     belongs_to :namespace
 
     validates :recipient, :namespace_id, presence: true
+    validates :reply_key, presence: true, uniqueness: true
     validates :noteable_id, presence: true, unless: :for_commit?
     validates :commit_id, :project, presence: true, if: :for_commit?
     validates :in_reply_to_discussion_id, format: { with: /\A\h{40}\z/, allow_nil: true }
@@ -40,23 +41,26 @@ module SentNotificationsShared # rubocop:disable Gitlab/BoundedContexts -- Tempo
       matches = FULL_REPLY_KEY_REGEX.match(reply_key)
       return unless matches
 
-      result = if matches[:reply_key]
-                 partition_result = ::PartitionedSentNotification.where(
-                   partition: matches[:partition], reply_key: matches[:reply_key]
-                 ).to_a
+      if matches[:reply_key]
+        ::PartitionedSentNotification.find_by(partition: matches[:partition], reply_key: matches[:reply_key])
+      else
+        partitioned_record = ::PartitionedSentNotification.find_by(reply_key: matches[:legacy_key])
+        if partitioned_record.present? || Feature.enabled?(:sent_notifications_without_fallback, :instance)
+          return partitioned_record
+        end
 
-                 if partition_result.any?
-                   partition_result
-                 else
-                   ::PartitionedSentNotification.where(reply_key: matches[:reply_key]).to_a
-                 end
-               else
-                 ::PartitionedSentNotification.where(reply_key: matches[:legacy_key]).to_a
-               end
+        legacy_record = ::SentNotification.find_by(reply_key: matches[:legacy_key])
 
-      # We don't expect collisions, but in the unlikely case of one, behave like the record has been deleted
-      # Discussed in https://gitlab.com/gitlab-org/gitlab/-/issues/577844#note_2838135886
-      result.one? ? result.first : nil
+        if legacy_record.present?
+          Gitlab::AppLogger.info(
+            class: name,
+            message: 'SentNotification found but not backfilled',
+            sent_notification_id: legacy_record.id
+          )
+        end
+
+        legacy_record
+      end
     end
 
     def record(noteable, recipient_id, attrs = {})
@@ -78,10 +82,27 @@ module SentNotificationsShared # rubocop:disable Gitlab/BoundedContexts -- Tempo
         commit_id: commit_id
       )
 
-      # Non-sticky write is used as `.record` is only used in ActionMailer
-      # where there are no queries to SentNotification.
-      ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
-        ::PartitionedSentNotification.create(attrs)
+      if Feature.enabled?(:insert_into_p_sent_notifications, :instance)
+        # Non-sticky write is used as `.record` is only used in ActionMailer
+        # where there are no queries to SentNotification.
+        new_record = ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
+          ::PartitionedSentNotification.create(attrs)
+        end
+
+        return new_record
+      end
+
+      legacy_record = ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
+        create(attrs)
+      end
+
+      return legacy_record unless legacy_record.persisted?
+
+      # This is temporary until we only use the new partitioned table. As a first step will continue to write
+      # only to the original table and let the trigger write to the parttioned table. When reads look good, we
+      # can start writing directly to the new table
+      ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).use_primary(write_fallback: false) do
+        ::PartitionedSentNotification.find_by(id: legacy_record.id)
       end
     end
 

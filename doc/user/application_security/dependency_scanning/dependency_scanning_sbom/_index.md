@@ -621,7 +621,6 @@ These variables can replace spec inputs and are also compatible with the beta `l
 
 | CI/CD variables             | Description |
 | ----------------------------|------------ |
-| `ANALYZER_ARTIFACT_DIR`     | Directory where CycloneDX reports (SBOMs) are saved. Default `${CI_PROJECT_DIR}/sca-artifacts`. |
 | `DS_EXCLUDED_ANALYZERS`     | Specify the analyzers (by name) to exclude from dependency scanning. |
 | `DS_EXCLUDED_PATHS`         | Exclude files and directories from the scan based on the paths. A comma-separated list of patterns. Patterns can be globs (see [`doublestar.Match`](https://pkg.go.dev/github.com/bmatcuk/doublestar/v4@v4.0.2#Match) for supported patterns), or file or folder paths (for example, `doc,spec`). See [Exclusion patterns](#exclusion-patterns) for matching rules. This is a pre-filter which is applied before the scan is executed. Applies both for dependency detection and static reachability. Default: `"**/spec,**/test,**/tests,**/tmp,**/node_modules,**/.bundle,**/vendor,**/.git"`. |
 | `DS_MAX_DEPTH`              | Defines how many directory levels deep that the analyzer should search for supported files to scan. A value of `-1` scans all directories regardless of depth. Default: `2`. |
@@ -697,14 +696,14 @@ For more information see [available spec inputs](#available-spec-inputs) and [av
 
 The generated reports are uploaded to the GitLab instance when the CI job completes and usually processed after pipeline completion.
 
-The SBOM reports are used to support other SBOM based features like the [dependency list](../../dependency_list/_index.md), [license scanning](../../../compliance/license_scanning_of_cyclonedx_files/_index.md) or [continuous vulnerability scanning](../../continuous_vulnerability_scanning/_index.md).
+The SBOM reports are used to support other SBOM based features like the [Dependency List](../../dependency_list/_index.md), [License Scanning](../../../compliance/license_scanning_of_cyclonedx_files/_index.md) or [Continuous Vulnerability Scanning](../../continuous_vulnerability_scanning/_index.md).
 
-The dependency scanning report follows the generic process for [security scanning results](../../detect/security_scanning_results.md)
+The Dependency Scanning report follows the generic process for [security scanning results](../../detect/security_scanning_results.md)
 
 - If the dependency scanning report is declared by a CI/CD job on the default branch: vulnerabilities are created,
-  and can be seen in the [vulnerability report](../../vulnerability_report/_index.md).
+and can be seen in the [vulnerability report](../../vulnerability_report/_index.md).
 - If the dependency scanning report is declared by a CI/CD job on a non-default branch: security findings are created,
-  and can be seen in the [security tab of the pipeline view](../../detect/security_scanning_results.md) and MR security widget.
+and can be seen in the [security tab of the pipeline view](../../detect/security_scanning_results.md) and MR security widget.
 
 ## Offline support
 

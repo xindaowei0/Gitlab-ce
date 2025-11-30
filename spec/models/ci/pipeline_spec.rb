@@ -660,16 +660,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       end
     end
 
-    describe '.created_on_or_after', :freeze_time do
-      let_it_be(:new_pipeline_1) { create(:ci_pipeline, created_at: 1.day.ago) }
-
-      subject { described_class.created_on_or_after(1.day.ago) }
-
-      it 'returns the newer pipeline' do
-        is_expected.to contain_exactly(new_pipeline, new_pipeline_1)
-      end
-    end
-
     describe '.created_before' do
       subject { described_class.created_before(1.day.ago) }
 
@@ -995,18 +985,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '.order_created_at_asc_id_asc', :freeze_time do
-    subject(:pipelines_ordered_by_created_at_id) { described_class.order_created_at_asc_id_asc }
-
-    let_it_be(:pipeline1) { create(:ci_pipeline, project: project, created_at: 1.week.ago) }
-    let_it_be(:pipeline2) { create(:ci_pipeline, project: project, created_at: 1.day.ago) }
-    let_it_be(:pipeline3) { create(:ci_pipeline, project: project, created_at: 1.day.ago) }
-
-    it 'returns pipelines sorted by created_at ascending and id ascending' do
-      expect(pipelines_ordered_by_created_at_id).to eq([pipeline1, pipeline2, pipeline3])
-    end
-  end
-
   describe '.jobs_count_in_alive_pipelines' do
     before do
       ::Ci::HasStatus::ALIVE_STATUSES.each do |status|
@@ -1028,7 +1006,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '.legacy_builds_count_in_alive_pipelines' do
+  describe '.builds_count_in_alive_pipelines' do
     before do
       ::Ci::HasStatus::ALIVE_STATUSES.each do |status|
         alive_pipeline = create(:ci_pipeline, status: status, project: project)
@@ -1044,7 +1022,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
 
     it 'includes all builds in alive pipelines created in the last 24 hours' do
-      expect(described_class.legacy_builds_count_in_alive_pipelines)
+      expect(described_class.builds_count_in_alive_pipelines)
         .to eq(::Ci::HasStatus::ALIVE_STATUSES.count)
     end
   end

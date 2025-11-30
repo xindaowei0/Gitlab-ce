@@ -163,11 +163,6 @@
     "MemberRole",
     "StandardRole"
   ],
-  "NamespaceMetadata": [
-    "GroupNamespaceMetadata",
-    "ProjectNamespaceMetadata",
-    "UserNamespaceMetadata"
-  ],
   "NamespaceUnion": [
     "CiDeletedNamespace",
     "Namespace"

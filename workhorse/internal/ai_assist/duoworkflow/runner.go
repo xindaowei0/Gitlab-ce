@@ -10,8 +10,6 @@ import (
 	"sync"
 	"time"
 
-	redsync "github.com/go-redsync/redsync/v4"
-	redis "github.com/redis/go-redis/v9"
 	pb "gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/clients/gopb/contract"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
@@ -22,11 +20,8 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-const wsWriteDeadline = 60 * time.Second
 const wsCloseTimeout = 5 * time.Second
 const wsStopWorkflowTimeout = 10 * time.Second
-
-var errFailedToAcquireLockError = errors.New("handleWebSocketMessages: failed to acquire lock")
 
 var normalClosureErrCodes = []int{websocket.CloseGoingAway, websocket.CloseNormalClosure}
 
@@ -44,7 +39,6 @@ type websocketConn interface {
 	WriteMessage(int, []byte) error
 	WriteControl(int, []byte, time.Time) error
 	SetReadDeadline(time.Time) error
-	SetWriteDeadline(time.Time) error
 	Close() error
 }
 
@@ -64,13 +58,9 @@ type runner struct {
 	client      *Client
 	sendMu      sync.Mutex
 	mcpManager  mcpManager
-	lockManager *workflowLockManager
-	workflowID  string
-	mutex       *redsync.Mutex
-	lockFlow    bool
 }
 
-func newRunner(conn websocketConn, rails *api.API, r *http.Request, cfg *api.DuoWorkflow, rdb *redis.Client) (*runner, error) {
+func newRunner(conn websocketConn, rails *api.API, r *http.Request, cfg *api.DuoWorkflow) (*runner, error) {
 	userAgent := r.Header.Get("User-Agent")
 
 	client, err := NewClient(cfg.ServiceURI, cfg.Headers, cfg.Secure, userAgent)
@@ -89,13 +79,6 @@ func newRunner(conn websocketConn, rails *api.API, r *http.Request, cfg *api.Duo
 		log.WithRequest(r).WithError(err).Info("failed to initialize MCP server(s)")
 	}
 
-	lockFlow := cfg.LockConcurrentFlow
-
-	if lockFlow && rdb == nil {
-		log.WithRequest(r).Info("Workflow locking will be skipped as redis is not configured")
-		lockFlow = false
-	}
-
 	return &runner{
 		rails:       rails,
 		token:       cfg.Headers["x-gitlab-oauth-token"],
@@ -105,8 +88,6 @@ func newRunner(conn websocketConn, rails *api.API, r *http.Request, cfg *api.Duo
 		wf:          wf,
 		client:      client,
 		mcpManager:  mcpManager,
-		lockManager: newWorkflowLockManager(rdb),
-		lockFlow:    lockFlow,
 	}, nil
 }
 
@@ -115,17 +96,6 @@ func (r *runner) Execute(ctx context.Context) error {
 
 	go r.handleWebSocketMessages(errCh)
 	go r.handleAgentMessages(ctx, errCh)
-
-	// Unfortunately the lock is acquired in handleWebSocketMessage.  This is
-	// because the workflowID is not known until after we see the startReq. But
-	// we need to keep it as long as either of these connections is running. So
-	// we release it here instead.
-	defer func() {
-		if r.lockFlow {
-			log.WithRequest(r.originalReq).Info("Releasing lock for workflow")
-			r.lockManager.releaseLock(ctx, r.mutex, r.workflowID)
-		}
-	}()
 
 	return <-errCh
 }
@@ -211,15 +181,7 @@ func (r *runner) handleWebSocketMessage(message []byte) error {
 	}
 
 	if startReq := response.GetStartRequest(); startReq != nil {
-		// Acquire distributed lock when workflow starts
-		if r.lockFlow {
-			if err := r.acquireWorkflowLock(startReq); err != nil {
-				return err
-			}
-		}
-
 		startReq.McpTools = append(startReq.McpTools, r.mcpManager.Tools()...)
-		startReq.PreapprovedTools = append(startReq.PreapprovedTools, r.mcpManager.PreApprovedTools()...)
 	}
 
 	log.WithContextFields(r.originalReq.Context(), log.Fields{
@@ -237,24 +199,6 @@ func (r *runner) handleWebSocketMessage(message []byte) error {
 		return fmt.Errorf("handleWebSocketMessage: failed to write a gRPC message: %v", err)
 	}
 
-	return nil
-}
-
-func (r *runner) acquireWorkflowLock(startReq *pb.StartWorkflowRequest) error {
-	r.workflowID = startReq.WorkflowID
-
-	if r.workflowID == "" {
-		log.WithRequest(r.originalReq).Error("No workflow ID provided in StartWorkflowRequest")
-		return fmt.Errorf("handleWebSocketMessage: no workflow ID provided in StartWorkflowRequest")
-	}
-
-	mutex, err := r.lockManager.acquireLock(r.originalReq.Context(), r.workflowID)
-	if err != nil {
-		log.WithRequest(r.originalReq).WithError(err).Error("Failed to acquire workflow lock")
-		return errFailedToAcquireLockError
-	}
-
-	r.mutex = mutex
 	return nil
 }
 
@@ -328,11 +272,6 @@ func (r *runner) sendActionToWs(action *pb.Action) error {
 	r.marshalBuf, err = marshaler.MarshalAppend(r.marshalBuf[:0], action)
 	if err != nil {
 		return fmt.Errorf("sendActionToWs: failed to unmarshal action: %v", err)
-	}
-
-	deadline := time.Now().Add(wsWriteDeadline)
-	if deadlineErr := r.conn.SetWriteDeadline(deadline); deadlineErr != nil {
-		return fmt.Errorf("sendActionToWs: failed to set write deadline: %v", deadlineErr)
 	}
 
 	if err = r.conn.WriteMessage(websocket.BinaryMessage, r.marshalBuf); err != nil {

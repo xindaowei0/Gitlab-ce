@@ -9,8 +9,17 @@ class QueueBackfillLicensesOutsideSpdxCatalogue < Gitlab::Database::Migration[2.
   BATCH_SIZE = 1000
   SUB_BATCH_SIZE = 100
 
-  # This migration is already finalized and we are removing the software_licenses table.
-  def up; end
+  def up
+    queue_batched_background_migration(
+      MIGRATION,
+      :software_license_policies,
+      :id,
+      batch_size: BATCH_SIZE,
+      sub_batch_size: SUB_BATCH_SIZE
+    )
+  end
 
-  def down; end
+  def down
+    delete_batched_background_migration(MIGRATION, :software_license_policies, :id, [])
+  end
 end

@@ -516,16 +516,6 @@ done
 echo "Package download complete"
 ```
 
-## Delete a package
-
-Before you delete a package, make sure you understand
-the [associated security risks](../package_registry/supported_functionality.md#deleting-packages).
-
-To delete a package, you can either:
-
-- [Use the UI](../package_registry/reduce_package_registry_storage.md#delete-a-package).
-- [Use the API](../../../api/packages.md#delete-a-project-package).
-
 ## Verify file integrity with checksums
 
 SHA256 checksums are automatically calculated and stored for all uploaded files. You can use these checksums to verify the integrity of downloaded files.
