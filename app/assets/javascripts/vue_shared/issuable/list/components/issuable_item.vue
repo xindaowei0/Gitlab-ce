@@ -303,7 +303,8 @@ export default {
         // incidents and Service Desk issues
         !this.isIncident &&
         !this.isServiceDeskIssue &&
-        !this.isTestCase
+        !this.isTestCase &&
+        this.glFeatures.workItemViewForIssues
       );
     },
     hiddenIssuableTitle() {

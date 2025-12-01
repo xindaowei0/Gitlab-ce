@@ -61,7 +61,7 @@ import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName, removeParams, updateHistory } from '~/lib/utils/url_utility';
-import { __, s__, n__, formatNumber } from '~/locale';
+import { __, s__, n__ } from '~/locale';
 import {
   OPERATOR_IS,
   OPERATORS_AFTER_BEFORE,
@@ -237,7 +237,6 @@ export default {
     'isIssueRepositioningDisabled',
     'hasProjects',
     'newIssuePath',
-    'workItemPlanningViewEnabled',
   ],
   props: {
     eeWorkItemUpdateCount: {
@@ -904,11 +903,6 @@ export default {
       };
     },
     showProjectNewWorkItem() {
-      if (this.workItemPlanningViewEnabled) {
-        // In CE, groups cannot enable create_work_items, so showNewWorkItem is always false (only enabled in EE).
-        // However, we need to show the button for CE groups with projects (!hasEpicsFeature indicates CE).
-        return (this.isGroup && this.hasProjects && !this.hasEpicsFeature) || this.showNewWorkItem;
-      }
       return this.showNewWorkItem && !this.isGroupIssuesList;
     },
     showGroupNewWorkItem() {
@@ -918,10 +912,7 @@ export default {
       if (this.workItemsCount === null) {
         return '';
       }
-      return n__('WorkItem|%d item', 'WorkItem|%d items', this.workItemsCount).replace(
-        '%d',
-        formatNumber(this.workItemsCount),
-      );
+      return n__('WorkItem|%d item', 'WorkItem|%d items', this.workItemsCount);
     },
     workItemTypeId() {
       const workItemTypeName = this.workItemType || WORK_ITEM_TYPE_NAME_ISSUE;
@@ -1569,7 +1560,6 @@ export default {
                 :is-group="isGroup"
                 :preselected-work-item-type="preselectedWorkItemType"
                 :is-epics-list="isEpicsList"
-                :show-project-selector="!hasEpicsFeature"
                 @workItemCreated="handleWorkItemCreated"
               />
               <new-resource-dropdown
@@ -1658,7 +1648,6 @@ export default {
                   :full-path="rootPageFullPath"
                   :is-group="isGroup"
                   :preselected-work-item-type="preselectedWorkItemType"
-                  :show-project-selector="!hasEpicsFeature"
                   @workItemCreated="handleWorkItemCreated"
                 />
               </template>

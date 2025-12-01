@@ -127,7 +127,6 @@ gem 'invisible_captcha', '~> 2.3.0', feature_category: :insider_threat
 # Two-factor authentication
 gem 'devise-two-factor', '~> 4.1.1', feature_category: :system_access
 gem 'rqrcode', '~> 2.2', feature_category: :system_access
-gem 'webauthn', '~> 3.0', feature_category: :system_access
 
 gem 'attr_encrypted', '~> 4.2', feature_category: :shared
 
@@ -695,6 +694,8 @@ gem 'oj-introspect', '~> 0.8', feature_category: :shared
 gem 'multi_json', '~> 1.17.0', feature_category: :shared
 gem 'yajl-ruby', '~> 1.4.3', require: 'yajl', feature_category: :shared
 
+gem 'webauthn', '~> 3.0', feature_category: :shared
+
 # IPAddress utilities
 gem 'ipaddress', '~> 0.8.3', feature_category: :shared
 
@@ -737,8 +738,10 @@ gem "nkf", "~> 0.2.0", feature_category: :shared
 # gems/gitlab-http/lib/net_http/connect_patch.rb.
 # It can be upgraded but care must be taken to preserve the patch.
 gem 'net-http', '= 0.6.0', feature_category: :shared
-
-gem 'uri', '~> 1.1.1', feature_category: :shared
+# This is locked to 0.13.0 because the default parser changes from RFC2396 to RFC3986,
+# which can be removed after Rails 7.2 upgrade
+# See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173142#note_2277952450
+gem 'uri', '= 0.13.3', feature_category: :shared
 
 gem 'duo_api', '~> 1.3', feature_category: :system_access
 

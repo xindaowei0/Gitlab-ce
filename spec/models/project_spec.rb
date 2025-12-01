@@ -1766,9 +1766,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to delegate_method(:pypi_package_requests_forwarding).to(:namespace) }
     it { is_expected.to delegate_method(:npm_package_requests_forwarding).to(:namespace) }
     it { is_expected.to delegate_method(:deletion_schedule).to(:project_namespace).allow_nil }
-    it { is_expected.to delegate_method(:allowed_work_item_types).to(:project_namespace).allow_nil }
-    it { is_expected.to delegate_method(:allowed_work_item_type?).to(:project_namespace).allow_nil }
-    it { is_expected.to delegate_method(:supports_work_items?).to(:project_namespace).allow_nil }
 
     describe 'read project settings' do
       %i[
@@ -10555,13 +10552,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         expect_worker_to_be_enqueued
         run_export
       end
-    end
-  end
-
-  describe '#roles_user_can_assign' do
-    it_behaves_like 'roles_user_can_assign' do
-      let(:resource) { create(:project) }
-      let(:membership) { create(:project_member, user: user, project: resource) }
     end
   end
 end

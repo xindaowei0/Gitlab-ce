@@ -674,7 +674,6 @@ class ApplicationSetting < ApplicationRecord
       :packages_cleanup_package_file_worker_capacity,
       :pages_extra_deployments_default_expiry_seconds,
       :pipeline_limit_per_project_user_sha,
-      :pipeline_limit_per_user,
       :project_api_limit,
       :project_invited_groups_api_limit,
       :projects_api_limit,
@@ -946,11 +945,6 @@ class ApplicationSetting < ApplicationRecord
     reindexing_minimum_relative_bloat_size: [:float, { default: 0.2 }]
 
   validates :database_reindexing, json_schema: { filename: "application_setting_database_reindexing" }
-
-  jsonb_accessor :database_settings,
-    background_operations_max_jobs: [:integer, { default: 10 }]
-
-  validates :database_settings, json_schema: { filename: "application_setting_database_settings" }
 
   attr_encrypted :external_auth_client_key, encryption_options_base_32_aes_256_gcm
   attr_encrypted :external_auth_client_key_pass, encryption_options_base_32_aes_256_gcm
@@ -1240,8 +1234,7 @@ class ApplicationSetting < ApplicationRecord
       users_api_limit_ssh_keys: [:integer, { default: 120 }],
       users_api_limit_ssh_key: [:integer, { default: 120 }],
       users_api_limit_gpg_keys: [:integer, { default: 120 }],
-      users_api_limit_gpg_key: [:integer, { default: 120 }],
-      pipeline_limit_per_user: [:integer, { default: 0 }]
+      users_api_limit_gpg_key: [:integer, { default: 120 }]
     }
   end
 

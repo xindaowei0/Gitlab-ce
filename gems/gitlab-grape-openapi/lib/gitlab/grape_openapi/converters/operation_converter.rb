@@ -88,9 +88,7 @@ module Gitlab
         end
 
         def extract_tags
-          Array(@route.settings.dig(:description, :tags)).map do |tag|
-            Gitlab::GrapeOpenapi::Models::Tag.normalize_tag_name(tag)
-          end
+          @route.settings.dig(:description, :tags)
         end
 
         def path_segments

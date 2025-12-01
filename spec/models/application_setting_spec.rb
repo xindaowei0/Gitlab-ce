@@ -40,7 +40,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         authorized_keys_enabled: true,
         autocomplete_users_limit: 300,
         autocomplete_users_unauthenticated_limit: 100,
-        background_operations_max_jobs: 10,
         bulk_import_concurrent_pipeline_batch_limit: 25,
         bulk_import_enabled: false,
         bulk_import_max_download_file_size: 5120,
@@ -313,8 +312,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           ::WebIde::ExtensionMarketplace::DEFAULT_EXTENSION_HOST_DOMAIN,
         whats_new_variant: 'all_tiers', # changed from 0 to "all_tiers" due to enum conversion
         wiki_asciidoc_allow_uri_includes: false,
-        wiki_page_max_content_bytes: 5.megabytes,
-        pipeline_limit_per_user: 0
+        wiki_page_max_content_bytes: 5.megabytes
       )
     end
   end
@@ -576,7 +574,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           users_api_limit_gpg_keys
           users_api_limit_gpg_key
           git_push_pipeline_limit
-          pipeline_limit_per_user
         ]
       end
 
@@ -2725,27 +2722,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
 
   describe '#ci_delete_pipelines_in_seconds_limit_human_readable_long' do
     it { expect(setting.ci_delete_pipelines_in_seconds_limit_human_readable_long).to eq('1 year') }
-  end
-
-  describe '#database_settings' do
-    let(:valid_settings) do
-      {
-        background_operations_max_jobs: 10
-      }
-    end
-
-    # valid json
-    it { is_expected.to allow_value({}).for(:database_settings) }
-    it { is_expected.to allow_value(valid_settings).for(:database_settings) }
-
-    # invalid json
-    it { is_expected.not_to allow_value({ background_operations_max_jobs: 0 }).for(:database_settings) }
-    it { is_expected.not_to allow_value({ background_operations_max_jobs: -1 }).for(:database_settings) }
-    it { is_expected.not_to allow_value({ invalid_key: 10 }).for(:database_settings) }
-
-    it 'sets the correct default value' do
-      expect(setting.background_operations_max_jobs).to eq(10)
-    end
   end
 
   describe '#custom_default_search_scope_set?' do
