@@ -28,6 +28,7 @@ RSpec.describe "Admin::AbuseReports", :js, feature_category: :insider_threat do
       expect_displayed_reports_count(2)
 
       expect_report_shown(open_report, open_report2)
+      expect_report_not_shown(closed_report)
 
       within_testid('abuse-reports-filtered-search-bar') do
         expect(page).to have_content 'Status = Open'

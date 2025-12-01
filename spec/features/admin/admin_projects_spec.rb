@@ -28,6 +28,7 @@ RSpec.describe "Admin::Projects", :with_current_organization, feature_category: 
       visit admin_project_path(project)
 
       expect(page).to have_content(/Expires in \d day/)
+      expect(page).to have_content(/Expires in \d\d:\d\d/)
     end
 
     it 'renders absolute time' do

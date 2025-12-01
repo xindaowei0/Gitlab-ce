@@ -74,7 +74,7 @@ RSpec.configure do |config|
   config.use_instantiated_fixtures = false
   config.fixture_paths = [Rails.root]
 
-  config.verbose_retry = true
+  config.verbose_retry = false
   config.display_try_failure_messages = true
 
   config.infer_spec_type_from_file_location!
