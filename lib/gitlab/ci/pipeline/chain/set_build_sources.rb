@@ -16,8 +16,7 @@ module Gitlab
                                  pipeline.source
                                end
 
-                build.build_build_source(source: build_source,
-                  project_id: project.id)
+                build.build_job_source(source: build_source, project_id: project.id)
               end
             end
           end
