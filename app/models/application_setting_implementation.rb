@@ -361,8 +361,7 @@ module ApplicationSettingImplementation
         disable_invite_members: false,
         enforce_pipl_compliance: false,
         model_prompt_cache_enabled: true,
-        lock_model_prompt_cache_enabled: false,
-        pipeline_limit_per_user: 0
+        lock_model_prompt_cache_enabled: false
       }.tap do |hsh|
         hsh.merge!(non_production_defaults) unless Rails.env.production?
       end

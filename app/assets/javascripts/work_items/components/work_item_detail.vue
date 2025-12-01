@@ -537,6 +537,9 @@ export default {
     namespaceFullName() {
       return this.workItem?.namespace?.fullName || '';
     },
+    contextualViewEnabled() {
+      return this.glFeatures?.workItemViewForIssues;
+    },
     hasChildren() {
       return this.workItemHierarchy?.hasChildren;
     },
@@ -625,8 +628,6 @@ export default {
   mounted() {
     addShortcutsExtension(ShortcutsWorkItems);
     document.addEventListener('actioncable:reconnected', this.refetchIfStale);
-
-    this.enableEditModeFromQuery();
   },
   methods: {
     async fetchAllowedChildTypes(workItemId) {
@@ -698,7 +699,11 @@ export default {
         return;
       }
 
-      if (modalWorkItem.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT || this.isDrawer) {
+      if (
+        !this.contextualViewEnabled ||
+        modalWorkItem.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT ||
+        this.isDrawer
+      ) {
         return;
       }
       if (event) {
@@ -924,11 +929,6 @@ export default {
       if (now - this.lastRealtimeUpdatedAt > staleThreshold) {
         this.$apollo.queries.workItem.refetch();
         this.lastRealtimeUpdatedAt = now;
-      }
-    },
-    enableEditModeFromQuery() {
-      if (getParameterByName('edit') === 'true') {
-        this.enableEditMode();
       }
     },
   },
@@ -1339,7 +1339,7 @@ export default {
                 :confidential="workItem.confidential"
                 :allowed-child-types="allowedChildTypes"
                 :is-drawer="isDrawer"
-                contextual-view-enabled
+                :contextual-view-enabled="contextualViewEnabled"
                 @show-modal="openContextualView"
                 @addChild="$emit('addChild')"
               />
@@ -1353,7 +1353,7 @@ export default {
                 :can-admin-work-item-link="canAdminWorkItemLink"
                 :active-child-item-id="activeChildItemId"
                 :has-blocked-work-items-feature="hasBlockedWorkItemsFeature"
-                contextual-view-enabled
+                :contextual-view-enabled="contextualViewEnabled"
                 @showModal="openContextualView"
               />
 
@@ -1405,7 +1405,7 @@ export default {
         </section>
       </section>
       <work-item-drawer
-        v-if="!isDrawer"
+        v-if="contextualViewEnabled && !isDrawer"
         :active-item="activeChildItem"
         :open="isItemSelected"
         :issuable-type="activeChildItemType"

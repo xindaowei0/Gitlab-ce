@@ -2,25 +2,25 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Status::Build::Pending, feature_category: :continuous_integration do
-  let_it_be(:user, freeze: true) { create(:user) }
+RSpec.describe Gitlab::Ci::Status::Build::Pending do
+  let(:user) { create(:user) }
 
-  let(:core_status) { instance_double(Gitlab::Ci::Status::Core) }
-
-  subject(:status) { described_class.new(core_status) }
+  subject do
+    described_class.new(double('subject'))
+  end
 
   describe '#illustration' do
-    it { expect(status.illustration).to include(:image, :size, :title, :content) }
+    it { expect(subject.illustration).to include(:image, :size, :title, :content) }
   end
 
   describe '.matches?' do
-    subject(:matches?) { described_class.matches?(build, user) }
+    subject { described_class.matches?(build, user) }
 
     context 'when build is pending' do
       let(:build) { create(:ci_build, :pending) }
 
       it 'is a correct match' do
-        is_expected.to be true
+        expect(subject).to be true
       end
     end
 
@@ -28,7 +28,7 @@ RSpec.describe Gitlab::Ci::Status::Build::Pending, feature_category: :continuous
       let(:build) { create(:ci_build, :success) }
 
       it 'does not match' do
-        is_expected.to be false
+        expect(subject).to be false
       end
     end
   end
