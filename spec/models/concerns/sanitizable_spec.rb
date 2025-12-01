@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Sanitizable, feature_category: :dynamic_application_security_testing do
+RSpec.describe Sanitizable do
   using RSpec::Parameterized::TableSyntax
 
   let_it_be(:klass) do
