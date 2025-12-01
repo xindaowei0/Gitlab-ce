@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe ConfirmationsController, feature_category: :system_access do
+RSpec.describe ConfirmationsController, :with_current_organization, feature_category: :system_access do
   include DeviseHelpers
 
   before do
