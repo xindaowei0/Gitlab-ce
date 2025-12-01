@@ -409,20 +409,10 @@ class Namespace < ApplicationRecord
     end
   end
 
-  def archive
-    return false if archived?
-
-    namespace_settings.update(archived: true)
-  end
-
-  def unarchive
-    return false unless archived?
-
-    namespace_settings.update(archived: false)
-  end
-
+  # Archived state is now managed by the state machine in Namespaces::Stateful
+  # Use namespace.archive! and namespace.unarchive! instead
   def archived?
-    !!namespace_settings&.archived?
+    state == Namespaces::Stateful::STATES[:archived]
   end
 
   alias_method :self_archived?, :archived?
