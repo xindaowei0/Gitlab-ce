@@ -88,6 +88,7 @@ Supported attributes:
 | `job`       | string            | Yes      | The name of the job. |
 | `ref_name`  | string            | Yes      | Branch or tag name in repository. HEAD or SHA references are not supported. For merge request pipelines, use `refs/merge-requests/:iid/head` instead of the branch name. |
 | `job_token` | string            | No       | CI/CD job token for multi-project pipelines. Premium and Ultimate only. |
+| `search_recent_successful_pipelines` | boolean | No | When `true`, searches across recent successful pipelines instead of just the latest one. Defaults to `false`. |
 
 If successful, returns [`200`](rest/troubleshooting.md#status-codes) and serves the artifacts file.
 
@@ -109,6 +110,34 @@ artifact_download:
     - 'curl --location --output artifacts.zip \
          --url "https://gitlab.example.com/api/v4/projects/$CI_PROJECT_ID/jobs/artifacts/main/download?job=test&job_token=$CI_JOB_TOKEN"'
 ```
+
+### Search across recent successful pipelines
+
+By default, this endpoint searches for the job only in the latest successful pipeline.
+If the job doesn't exist in that pipeline, a `404 Not Found` error is returned.
+
+To search for the job across recent successful pipelines (not just the latest one), set the
+`search_recent_successful_pipelines` parameter to `true`.
+
+Prerequisites:
+
+- The `ci_search_successful_pipelines` feature flag must be enabled for the project.
+- You must have appropriate permissions to access the project's job artifacts.
+
+Example:
+
+```shell
+curl --location \
+  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --url "https://gitlab.example.com/api/v4/projects/1/jobs/artifacts/main/download?job=test&search_recent_successful_pipelines=true"
+```
+
+**Limitations:**
+
+When `search_recent_successful_pipelines=true`:
+
+- The search is limited to the **100 most recent successful pipelines** for the specified reference.
+- If a job/artifact exists in an older successful pipeline (beyond the 100 most recent), it will not be found and a 404 error will be returned.
 
 ## Download a single artifact file by job ID
 
