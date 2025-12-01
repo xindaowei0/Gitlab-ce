@@ -18,7 +18,6 @@ issues:
 - resource_iteration_events
 - assignment_events
 - sent_notifications
-- partitioned_sent_notifications
 - sentry_issue
 - issuable_severity
 - label_links
@@ -1315,6 +1314,7 @@ vulnerability_finding:
   - cve_enrichments
   - triggered_workflows
   - flip_guard
+  - detection_transitions
 scanner:
   - findings
   - security_findings
