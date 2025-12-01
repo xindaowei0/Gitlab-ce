@@ -184,8 +184,6 @@ RSpec/ContextWording:
     - 'ee/spec/graphql/ee/resolvers/clusters/agents_resolver_spec.rb'
     - 'ee/spec/graphql/ee/resolvers/namespace_projects_resolver_spec.rb'
     - 'ee/spec/graphql/ee/types/issue_type_spec.rb'
-    - 'ee/spec/graphql/mutations/audit_events/streaming/headers/create_spec.rb'
-    - 'ee/spec/graphql/mutations/audit_events/streaming/headers/destroy_spec.rb'
     - 'ee/spec/graphql/mutations/boards/epic_boards/create_spec.rb'
     - 'ee/spec/graphql/mutations/boards/epic_boards/destroy_spec.rb'
     - 'ee/spec/graphql/mutations/boards/epic_boards/epic_move_list_spec.rb'

@@ -41,8 +41,6 @@ Layout/LineContinuationSpacing:
     - 'ee/spec/features/protected_branches_spec.rb'
     - 'ee/spec/features/protected_tags_spec.rb'
     - 'ee/spec/features/registrations/email_confirmation_spec.rb'
-    - 'ee/spec/graphql/mutations/audit_events/streaming/event_type_filters/destroy_spec.rb'
-    - 'ee/spec/graphql/mutations/audit_events/streaming/headers/destroy_spec.rb'
     - 'ee/spec/graphql/mutations/requirements_management/export_requirements_spec.rb'
     - 'ee/spec/helpers/ee/labels_helper_spec.rb'
     - 'ee/spec/helpers/push_rules_helper_spec.rb'

@@ -17,20 +17,12 @@
     "AlertManagementHttpIntegration",
     "AlertManagementPrometheusIntegration"
   ],
-  "AmazonS3ConfigurationInterface": [
-    "AmazonS3ConfigurationType",
-    "InstanceAmazonS3ConfigurationType"
-  ],
   "AuditEventStreamingDestinationInterface": [
     "GroupAuditEventStreamingDestination",
     "InstanceAuditEventStreamingDestination"
   ],
   "BaseDiscussionInterface": [
     "Discussion"
-  ],
-  "BaseHeaderInterface": [
-    "AuditEventStreamingHeader",
-    "AuditEventsStreamingInstanceHeader"
   ],
   "BaseNoteInterface": [
     "Note"
@@ -113,10 +105,6 @@
     "IntegerExpression",
     "StringExpression"
   ],
-  "ExternalAuditEventDestinationInterface": [
-    "ExternalAuditEventDestination",
-    "InstanceExternalAuditEventDestination"
-  ],
   "GitlabSubscriptionUsageEventLocation": [
     "Group",
     "Project"
@@ -126,10 +114,6 @@
   ],
   "GoogleCloudArtifactRegistryArtifactDetails": [
     "GoogleCloudArtifactRegistryDockerImageDetails"
-  ],
-  "GoogleCloudLoggingConfigurationInterface": [
-    "GoogleCloudLoggingConfigurationType",
-    "InstanceGoogleCloudLoggingConfigurationType"
   ],
   "GroupInterface": [
     "Group",

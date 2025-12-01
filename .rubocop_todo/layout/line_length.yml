@@ -1370,7 +1370,6 @@ Layout/LineLength:
     - 'ee/spec/requests/api/graphql/mutations/analytics/devops_adoption/enabled_namespaces/bulk_enable_spec.rb'
     - 'ee/spec/requests/api/graphql/mutations/analytics/devops_adoption/enabled_namespaces/disable_spec.rb'
     - 'ee/spec/requests/api/graphql/mutations/analytics/devops_adoption/enabled_namespaces/enable_spec.rb'
-    - 'ee/spec/requests/api/graphql/mutations/audit_events/external_audit_event_destinations/create_spec.rb'
     - 'ee/spec/requests/api/graphql/mutations/boards/epic_boards/epic_move_list_spec.rb'
     - 'ee/spec/requests/api/graphql/mutations/boards/lists/update_limit_metrics_spec.rb'
     - 'ee/spec/requests/api/graphql/mutations/boards/update_epic_user_preferences_spec.rb'
