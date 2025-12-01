@@ -14,11 +14,15 @@ module Types
       field :icon_name, GraphQL::Types::String,
         null: true,
         description: 'Icon name of the work item type.'
-      field :id, ::Types::GlobalIDType[::WorkItems::Type],
+      field :id, ::Types::GlobalIDType[::WorkItems::TypeInterface],
         null: false,
         scopes: [:api, :read_api, :ai_workflows],
         description: 'Global ID of the work item type.'
       field :name, GraphQL::Types::String,
+        null: false,
+        scopes: [:api, :read_api, :ai_workflows],
+        description: 'Name of the work item type.'
+      field :internationalized_name, GraphQL::Types::String,
         null: false,
         scopes: [:api, :read_api, :ai_workflows],
         description: 'Name of the work item type.'
@@ -36,12 +40,24 @@ module Types
       field :unavailable_widgets_on_conversion, [::Types::WorkItems::WidgetDefinitionInterface],
         null: true,
         description: 'Widgets that will be lost when converting from source work item type to target work item type.' do
-          argument :target, ::Types::GlobalIDType[::WorkItems::Type],
+          argument :target, ::Types::GlobalIDType[::WorkItems::TypeInterface],
             required: true,
             description: 'Target work item type to convert to.'
         end
 
+      field :configuration, ::Types::WorkItems::ConfigurationType,
+        null: true,
+        description: 'Configuration settings for the work item type.'
+
+      def internationalized_name
+        # TODO: custom types
+        _(object.name)
+      end
+
       def widget_definitions
+        puts "typetype widgets called"
+        pp context[:resource_parent]
+        pp object.widgets(context[:resource_parent])
         object.widgets(context[:resource_parent])
       end
 
@@ -52,10 +68,16 @@ module Types
       def unavailable_widgets_on_conversion(target:)
         source_type = object
         target_type = GitlabSchema.find_by_gid(target).sync
+        puts "typetype unavailable widgets on conversion"
+        pp target_type
 
         return [] unless source_type && target_type
 
         source_type.unavailable_widgets_on_conversion(target_type, context[:resource_parent])
+      end
+
+      def configuration
+        object
       end
     end
   end

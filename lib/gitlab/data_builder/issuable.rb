@@ -45,7 +45,7 @@ module Gitlab
       def object_kind
         # To prevent a breaking change, ensure we use `issue` for work items of type issue.
         # https://gitlab.com/gitlab-org/gitlab/-/issues/517947
-        if issuable.is_a?(WorkItem) && issuable.work_item_type.issue?
+        if issuable.is_a?(WorkItem) && issuable.work_item_type.key == :issue
           "issue"
         else
           issuable.class.name.underscore

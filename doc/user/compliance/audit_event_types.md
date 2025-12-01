@@ -546,9 +546,8 @@ Audit event types belong to the following product categories.
 | Type name | Event triggered when | Saved to database | Introduced in | Scope |
 |:----------|:---------------------|:------------------|:--------------|:------|
 | [`policy_project_updated`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/102154) | The security policy project is updated for a project | {{< icon name="check-circle" >}} Yes | GitLab [15.6](https://gitlab.com/gitlab-org/gitlab/-/issues/377877) | Group, Project |
+| [`policy_warn_mode_approval_settings_overrides`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/208969) | A merge request approval policy in warn mode sets more restrictive `approval_settings`. | {{< icon name="dotted-circle" >}} No | GitLab [18.6](https://gitlab.com/gitlab-org/gitlab/-/issues/563867) | Project |
 | [`policy_warn_mode_merge_request_approval`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210351) | A merge request approval would have been prevented by a security policy in warn mode. | {{< icon name="check-circle" >}} Yes | GitLab [18.6](https://gitlab.com/gitlab-org/gitlab/-/issues/563867) | Project |
-| [`policy_warn_mode_merge_request_approval_settings_overrides`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/212756) | A merge request's target branch is affected by a policy in warn mode that sets more restrictive approval settings if the policy changes from warn mode to enforced. | {{< icon name="dotted-circle" >}} No | GitLab [18.7](https://gitlab.com/gitlab-org/gitlab/-/issues/580797) | Project |
-| [`policy_warn_mode_push_settings_overrides`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/209501) | Approval settings from a security policy in warn mode will override branch protections | {{< icon name="dotted-circle" >}} No | GitLab [18.7](https://gitlab.com/gitlab-org/gitlab/-/issues/563867) | Project |
 | [`security_policy_access_token_push_bypass`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196249) | Branch push that is blocked by a security policy is bypassed for configured access token | {{< icon name="check-circle" >}} Yes | GitLab [18.2](https://gitlab.com/gitlab-org/gitlab/-/issues/549644) | Project |
 | [`security_policy_create`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192797) | A security policy is created | {{< icon name="check-circle" >}} Yes | GitLab [18.1](https://gitlab.com/gitlab-org/gitlab/-/issues/539230) | Project |
 | [`security_policy_delete`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192797) | A security policy is deleted | {{< icon name="check-circle" >}} Yes | GitLab [18.1](https://gitlab.com/gitlab-org/gitlab/-/issues/539230) | Project |
@@ -696,7 +695,6 @@ Audit event types belong to the following product categories.
 | [`authenticated_with_password`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198216) | User successfully signed in with password | {{< icon name="check-circle" >}} Yes | GitLab [18.3](https://gitlab.com/gitlab-org/gitlab/-/issues/555101) | User |
 | [`authenticated_with_two_factor`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198216) | User successfully signed in with two-factor authentication | {{< icon name="check-circle" >}} Yes | GitLab [18.3](https://gitlab.com/gitlab-org/gitlab/-/issues/555101) | User |
 | [`authenticated_with_webauthn`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198216) | User successfully signed in with WebAuthn device | {{< icon name="check-circle" >}} Yes | GitLab [18.3](https://gitlab.com/gitlab-org/gitlab/-/issues/555101) | User |
-| [`ip_restricted_group_accessed`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/211595) | Attempting to access IP restricted group. | {{< icon name="dotted-circle" >}} No | GitLab [18.7](https://gitlab.com/gitlab-org/gitlab/-/issues/578692) | Group |
 | [`step_up_auth_required_oauth_provider_updated`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199423) | Step-up authentication OAuth provider requirement is updated | {{< icon name="check-circle" >}} Yes | GitLab [18.4](https://gitlab.com/gitlab-org/gitlab/-/issues/556943) | Group |
 
 ### Team planning
@@ -786,7 +784,6 @@ Audit event types belong to the following product categories.
 | Type name | Event triggered when | Saved to database | Introduced in | Scope |
 |:----------|:---------------------|:------------------|:--------------|:------|
 | [`project_feature_infrastructure_access_level_updated`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/106919) | A project's infrastructure access level setting is updated | {{< icon name="check-circle" >}} Yes | GitLab [15.7](https://gitlab.com/gitlab-org/gitlab/-/issues/369305) | Project |
-| [`remove_vulnerability_false_positive_flag`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213091) | A user removes a false positive flag from a vulnerability. | {{< icon name="check-circle" >}} Yes | GitLab [18.7](https://gitlab.com/gitlab-org/gitlab/-/issues/578903) | Project |
 
 ### Webhooks
 

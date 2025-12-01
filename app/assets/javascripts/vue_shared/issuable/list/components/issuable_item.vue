@@ -139,6 +139,9 @@ export default {
         this.issuable.namespace?.fullPath || this.issuable.reference?.split(this.issuableSymbol)[0]
       );
     },
+    isLegacyView() {
+      return this.issuable.workItemType?.configuration.useLegacyView;
+    },
     isIncident() {
       return (
         this.issuable.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT ||
@@ -301,9 +304,10 @@ export default {
         !this.isGroup &&
         // Use legacy view for unsupported work item types
         // incidents and Service Desk issues
-        !this.isIncident &&
+        !this.isLegacyView &&
         !this.isServiceDeskIssue &&
-        !this.isTestCase
+        !this.isTestCase &&
+        this.glFeatures.workItemViewForIssues
       );
     },
     hiddenIssuableTitle() {
@@ -345,7 +349,7 @@ export default {
       e.preventDefault();
       // Unsupported types incidents and Service Desk issues
       // should not open in drawer
-      if (this.isIncident || this.isServiceDeskIssue || this.isTestCase || !this.preventRedirect) {
+      if (this.isLegacyView || this.isServiceDeskIssue || this.isTestCase || !this.preventRedirect) {
         this.navigateToIssuable();
         return;
       }

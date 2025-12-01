@@ -6,8 +6,7 @@ import {
   shouldStopPagination,
   hasMorePages,
   isExpandable,
-  createItemVisibilityObserver,
-  observeElements,
+  handleTreeKeydown,
 } from '~/repository/file_tree_browser/utils';
 import { FTB_MAX_PAGES, FTB_MAX_DEPTH } from '~/repository/constants';
 
@@ -149,59 +148,45 @@ describe('File tree browser utilities', () => {
     });
   });
 
-  describe('createItemVisibilityObserver', () => {
-    afterEach(() => document.querySelector('.js-static-panel-inner')?.remove());
+  describe('handleTreeKeydown', () => {
+    let container;
+    let items;
 
-    it('creates an IntersectionObserver instance', () => {
-      const observer = createItemVisibilityObserver(jest.fn());
+    const triggerKey = (key, fromIndex) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true });
+      Object.defineProperty(event, 'target', { value: items[fromIndex], enumerable: true });
+      Object.defineProperty(event, 'currentTarget', { value: container, enumerable: true });
+      items[fromIndex].focus();
+      handleTreeKeydown(event);
+      return event;
+    };
 
-      expect(observer).toBeInstanceOf(IntersectionObserver);
-      observer.disconnect();
+    beforeEach(() => {
+      container = document.createElement('div');
+      container.setAttribute('role', 'tree');
+      container.innerHTML = `
+      <button role="treeitem">Item 0</button>
+      <button role="treeitem">Item 1</button>
+      <button role="treeitem">Item 2</button>
+    `;
+      document.body.appendChild(container);
+      items = container.querySelectorAll('[role="treeitem"]');
     });
 
-    it('creates observer with scrollMargin option and custom root element', () => {
-      const customRoot = document.createElement('div');
-      const mockIntersectionObserver = jest.fn();
-      global.IntersectionObserver = mockIntersectionObserver;
-      createItemVisibilityObserver(jest.fn(), customRoot);
+    afterEach(() => document.body.removeChild(container));
 
-      expect(mockIntersectionObserver).toHaveBeenCalledWith(expect.any(Function), {
-        root: customRoot,
-        scrollMargin: '1500px',
+    describe.each`
+      key            | from | to
+      ${'ArrowDown'} | ${0} | ${1}
+      ${'ArrowUp'}   | ${1} | ${0}
+      ${'ArrowUp'}   | ${0} | ${0}
+      ${'ArrowDown'} | ${2} | ${2}
+    `('$key from item $from', ({ key, from, to }) => {
+      it(`moves focus to item ${to}`, () => {
+        triggerKey(key, from);
+
+        expect(document.activeElement).toBe(items[to]);
       });
-    });
-
-    it('creates observer with null root when panel does not exist', () => {
-      const mockIntersectionObserver = jest.fn();
-      global.IntersectionObserver = mockIntersectionObserver;
-      createItemVisibilityObserver(jest.fn());
-
-      expect(mockIntersectionObserver).toHaveBeenCalledWith(expect.any(Function), {
-        root: null,
-        scrollMargin: '1500px',
-      });
-    });
-  });
-
-  describe('observeElements', () => {
-    it('observes all elements matching the default selector', () => {
-      const container = document.createElement('div');
-      container.innerHTML = '<li data-item-id="1"></li><li data-item-id="2"></li>';
-      const observer = { observe: jest.fn() };
-
-      observeElements(container, observer);
-
-      expect(observer.observe).toHaveBeenCalledTimes(2);
-    });
-
-    it('observes elements matching a custom selector', () => {
-      const container = document.createElement('div');
-      container.innerHTML = '<div class="item"></div><div class="item"></div>';
-      const observer = { observe: jest.fn() };
-
-      observeElements(container, observer, '.item');
-
-      expect(observer.observe).toHaveBeenCalledTimes(2);
     });
   });
 });

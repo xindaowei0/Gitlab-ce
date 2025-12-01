@@ -1,0 +1,14 @@
+---
+table_name: work_item_custom_types
+classes:
+- WorkItems::Statuses::Custom::Type
+feature_categories:
+- team_planning
+description: Stores organization or namespace-level custom status definitions for work items
+introduced_by_url: TBD
+milestone: '18.6'
+gitlab_schema: gitlab_main_org
+sharding_key:
+  organization_id: organizations
+  namespace_id: namespaces
+table_size: small

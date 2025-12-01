@@ -24,7 +24,7 @@ module Gitlab
         end
         types WorkItem
         params do
-          promote_to_map[current_type.base_type].join(' | ')
+          promote_to_map[current_type.key].join(' | ')
         end
         condition { supports_promotion? }
         command :promote_to do |type_name|
@@ -130,7 +130,7 @@ module Gitlab
       end
 
       def supports_promotion?
-        current_type.base_type.in?(promote_to_map.keys)
+        current_type.key.in?(promote_to_map.keys)
       end
 
       def promotion_allowed?
@@ -142,7 +142,7 @@ module Gitlab
       end
 
       def supports_promote_to?(type_name)
-        promote_to_map[current_type.base_type].include?(type_name)
+        promote_to_map[current_type.key].include?(type_name)
       end
 
       def promote_to_map

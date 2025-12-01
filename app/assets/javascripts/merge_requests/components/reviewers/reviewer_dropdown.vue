@@ -14,7 +14,6 @@ import {
   REQUEST_REVIEW_SIMPLE,
   SEARCH_SELECT_REVIEWER_EVENT,
   SELECT_REVIEWER_EVENT,
-  REMOVE_REVIEWER_EVENT,
 } from '../../constants';
 import {
   getReviewersForList,
@@ -152,9 +151,6 @@ export default {
         username: gon?.current_username,
         name: gon?.current_user_fullname,
         avatarUrl: gon?.current_user_avatar_url,
-        mergeRequestInteraction: {
-          canMerge: Boolean(this.userPermissions?.canMerge),
-        },
       };
     },
     isSearchEmpty() {
@@ -235,7 +231,6 @@ export default {
       // so we should exclude them for when we check the position
       const selectableList = difference(listUsernames, previousUsernames);
       const additions = difference(this.currentSelectedReviewers, previousUsernames);
-      const removals = difference(previousUsernames, this.currentSelectedReviewers);
 
       additions.forEach((added) => {
         // Convert from 0- to 1-index
@@ -248,19 +243,12 @@ export default {
           selectable_reviewers_count: selectableList.length,
         });
       });
-      removals.forEach(() => {
-        this.trackEvent(REMOVE_REVIEWER_EVENT, {
-          via: `ui_${this.usage}`,
-        });
-      });
-
-      return additions.length;
     },
     processReviewers() {
-      const additions = this.trackReviewersSelectEvent();
+      this.trackReviewersSelectEvent();
       this.updateReviewers();
 
-      if (additions > 0 && this.usage === 'simple') {
+      if (this.usage === 'simple') {
         this.trackEvent(REQUEST_REVIEW_SIMPLE);
       }
     },
@@ -287,13 +275,15 @@ export default {
 
       if (!currentUsername || isSelected || !this.isSearchEmpty) return users;
 
-      const currentUserInList = users.find((user) => user.username === currentUsername);
+      const currentUserIndex = users.findIndex((user) => user.username === currentUsername);
 
-      if (currentUserInList) {
-        return [currentUserInList, ...users.filter((user) => user.username !== currentUsername)];
-      }
+      if (currentUserIndex <= 0) return users;
 
-      return [this.mapUser(this.currentUser), ...users];
+      return [
+        users[currentUserIndex],
+        ...users.slice(0, currentUserIndex),
+        ...users.slice(currentUserIndex + 1),
+      ];
     },
   },
   i18n: {

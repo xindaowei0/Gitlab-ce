@@ -30,7 +30,7 @@ module Mutations
         update_result = ::WorkItems::UpdateService.new(
           container: work_item.project,
           current_user: current_user,
-          params: { work_item_type: work_item_type, issue_type: work_item_type.base_type },
+          params: { work_item_type: work_item_type, issue_type: work_item_type.key },
           perform_spam_check: true
         ).execute(work_item)
 
@@ -45,7 +45,7 @@ module Mutations
       private
 
       def find_work_item_type!(gid)
-        work_item_type = ::WorkItems::Type.find_by_id(gid.model_id)
+        work_item_type = ::WorkItems::SystemDefined::Type.find(gid.model_id)
 
         return work_item_type if work_item_type.present?
 
@@ -54,7 +54,7 @@ module Mutations
       end
 
       def authorize_work_item_type!(work_item, work_item_type)
-        return if current_user.can?(:"create_#{work_item_type.base_type}", work_item)
+        return if current_user.can?(:"create_#{work_item_type.key}", work_item)
 
         message = format(_('You are not allowed to change the Work Item type to %{name}.'), name: work_item_type.name)
         raise_resource_not_available_error! message

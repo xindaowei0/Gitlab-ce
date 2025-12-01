@@ -59,6 +59,7 @@ module WorkItems
 
           raise Gitlab::Graphql::Errors::ArgumentError, ::Types::IssuableStateEnum::INVALID_LOCKED_MESSAGE
         }
+      # TODO: Accept list of global IDs
       argument :types,
         [::Types::IssueTypeEnum],
         as: :issue_types,

@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Runtime
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting common Geo errors
@@ -115,7 +115,7 @@ The following environment variables are supported.
 | Variable      | Description | Default value |
 | ------------- | ----------- | ------------- |
 | `NTP_HOST`    | The NTP host. | `pool.ntp.org` |
-| `NTP_PORT`    | The NTP port the host listens on. | `123` |
+| `NTP_PORT`    | The NTP port the host listens on. | `ntp` |
 | `NTP_TIMEOUT` | The NTP timeout in seconds. | The value defined in the `net-ntp` Ruby library ([60 seconds](https://github.com/zencoder/net-ntp/blob/3d0990214f439a5127782e0f50faeaf2c8ca7023/lib/net/ntp/ntp.rb#L6)). |
 
 If the Rake task skips the `OpenSSH configured to use AuthorizedKeysCommand` check, the

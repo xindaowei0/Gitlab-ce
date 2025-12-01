@@ -98,6 +98,7 @@ module IssuesHelper
       can?(current_user, :create_merge_request_in, @project)
   end
 
+  # TODO: service desk issue type specific
   def show_moved_service_desk_issue_warning?(issue)
     return false unless issue.moved_from
     return false unless issue.from_service_desk?
@@ -108,7 +109,7 @@ module IssuesHelper
 
   def issue_header_actions_data(project, issuable, current_user, issuable_sidebar)
     new_issuable_params = { issue: {}, add_related_issue: issuable.iid }
-    if issuable.work_item_type&.incident?
+    if issuable.work_item_type&.key == :incident
       new_issuable_params[:issuable_template] = 'incident'
       new_issuable_params[:issue][:issue_type] = 'incident'
     end

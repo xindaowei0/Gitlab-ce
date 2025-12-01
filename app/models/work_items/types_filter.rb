@@ -1,23 +1,32 @@
 # frozen_string_literal: true
 
 module WorkItems
+  # TODO: This class only works with strings ...
   class TypesFilter
     include ::Gitlab::Utils::StrongMemoize
 
+    # Move these to type configuration.
     OKR_TYPES = %w[key_result objective].freeze
     DISABLED_WORKFLOW_TYPES = %w[requirement test_case].freeze
 
-    class << self
-      include ::Gitlab::Utils::StrongMemoize
+    # TODO: Maybe we just pass the type object? Lets not rely on string matching long term?
+    # Also a good idea when we introduce configurations
+    def self.allowed?(container:, type:)
+      new(container: container)
+        .allowed_types
+        .include?(type.to_s)
+    end
 
-      def allowed_types_for_issues
-        base_types.excluding('epic', *OKR_TYPES)
-      end
+    def self.allowed_types_for_issues
+      base_types.excluding('epic', *OKR_TYPES)
+    end
 
-      def base_types
-        ::WorkItems::Type.base_types.keys.map(&:to_s)
-      end
-      strong_memoize_attr :base_types
+    def self.base_types
+      # Make it system defined ready...
+      # ::WorkItems::SystemDefined::Type.all.map { |type| type.key.to_s }
+      #
+      # Now make it custom ready
+      ::WorkItems::TypeProvider.new(@container&.root_ancestor).all.map { |type| type.key.to_s }
     end
 
     def initialize(container:)

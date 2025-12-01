@@ -75,21 +75,23 @@ module Issues
     def set_work_item_type(issue)
       work_item_type = if params[:work_item_type_id].present?
                          params.delete(:work_item_type)
-                         WorkItems::Type.find_by(id: params.delete(:work_item_type_id)) # rubocop: disable CodeReuse/ActiveRecord
+                         WorkItems::SystemDefined::Type.find(params[:work_item_type_id].to_i)
+                        #  WorkItems::Type.find_by(id: params.delete(:work_item_type_id)) # rubocop: disable CodeReuse/ActiveRecord
                        else
                          params.delete(:work_item_type)
                        end
 
       # We need to support the legacy input params[:issue_type] even if we don't have the issue_type column anymore.
       # In the future only params[:work_item_type] should be provided
-      base_type = work_item_type&.base_type || params[:issue_type]
+      base_type = work_item_type&.key || params[:issue_type]
 
       issue.work_item_type = if create_issue_type_allowed?(container, base_type)
-                               work_item_type || WorkItems::Type.default_by_type(base_type)
+                               work_item_type || WorkItems::SystemDefined::Type[base_type]
+                              #  work_item_type || WorkItems::Type.default_by_type(base_type)
                              else
                                # If no work item type was provided or not allowed, we need to set it to
                                # the default issue_type
-                               WorkItems::Type.default_by_type(::Issue::DEFAULT_ISSUE_TYPE)
+                               WorkItems::SystemDefined::Type.default
                              end
     end
 

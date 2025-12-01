@@ -68,10 +68,7 @@ function createComponent(
         userPermissionsQuery,
         jest.fn().mockResolvedValue({
           data: {
-            project: {
-              id: 1,
-              mergeRequest: { id: 1, userPermissions: { adminMergeRequest, canMerge: true } },
-            },
+            project: { id: 1, mergeRequest: { id: 1, userPermissions: { adminMergeRequest } } },
           },
         }),
       ],
@@ -222,52 +219,26 @@ describe('Reviewer dropdown component', () => {
       });
 
       describe('when current user is not selected', () => {
-        describe('when current user is in the first page of query results', () => {
-          beforeEach(async () => {
-            createComponent(true, { selectedReviewers: [] }, [
-              createMockUser(),
-              createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-              createMockUser({ id: 3, name: 'Current User', username: 'currentuser' }),
-            ]);
-            await waitForPromises();
+        beforeEach(async () => {
+          createComponent(true, { selectedReviewers: [] }, [
+            createMockUser(),
+            createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
+            createMockUser({ id: 3, name: 'Current User', username: 'currentuser' }),
+          ]);
+          await waitForPromises();
 
-            findDropdown().vm.$emit('shown');
-            await waitForPromises();
-          });
-
-          it('moves current user to the top of the unselected users list', () => {
-            const items = findDropdown().props('items');
-            const usersGroup = items.find((group) => group.text === 'Users');
-
-            expect(usersGroup.options[0]).toMatchObject({
-              value: 'currentuser',
-              text: 'Current User',
-              secondaryText: '@currentuser',
-            });
-          });
+          findDropdown().vm.$emit('shown');
+          await waitForPromises();
         });
 
-        describe('when current user is not in the first page of query results', () => {
-          beforeEach(async () => {
-            createComponent(true, { selectedReviewers: [] }, [
-              createMockUser(),
-              createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-            ]);
-            await waitForPromises();
+        it('moves current user to the top of the unselected users list', () => {
+          const items = findDropdown().props('items');
+          const usersGroup = items.find((group) => group.text === 'Users');
 
-            findDropdown().vm.$emit('shown');
-            await waitForPromises();
-          });
-
-          it('adds current user to the top of the unselected users list', () => {
-            const items = findDropdown().props('items');
-            const usersGroup = items.find((group) => group.text === 'Users');
-
-            expect(usersGroup.options[0]).toMatchObject({
-              value: 'currentuser',
-              text: 'Current User',
-              secondaryText: '@currentuser',
-            });
+          expect(usersGroup.options[0]).toMatchObject({
+            value: 'currentuser',
+            text: 'Current User',
+            secondaryText: '@currentuser',
           });
         });
       });
@@ -471,7 +442,7 @@ describe('Reviewer dropdown component', () => {
       });
 
       describe('simple sidebar usage (without using the reviewers panel)', () => {
-        it('sends the "simple sidebar" tracking event when reviewers are added', async () => {
+        it('sends the "simple sidebar" tracking event', async () => {
           createComponent(true, {
             users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
             usage: 'simple',
@@ -490,124 +461,6 @@ describe('Reviewer dropdown component', () => {
             undefined,
           );
         });
-
-        it('does not send the "simple sidebar" tracking event when reviewers are removed', async () => {
-          createComponent(true, {
-            users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-            selectedReviewers: [createMockUser()],
-            usage: 'simple',
-          });
-
-          await waitForPromises();
-
-          findDropdown().vm.$emit('select', []);
-          findDropdown().vm.$emit('hidden');
-
-          await waitForPromises();
-
-          expect(trackEventSpy).not.toHaveBeenCalledWith(
-            'user_requests_review_from_mr_simple_sidebar',
-            {},
-            undefined,
-          );
-        });
-
-        it('tracks reviewer removal', async () => {
-          createComponent(true, {
-            users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-            selectedReviewers: [
-              createMockUser(),
-              createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-            ],
-            usage: 'simple',
-          });
-
-          await waitForPromises();
-
-          findDropdown().vm.$emit('select', ['root']);
-          findDropdown().vm.$emit('hidden');
-
-          await waitForPromises();
-
-          expect(trackEventSpy).toHaveBeenCalledWith(
-            'reviewer_removed_from_mr',
-            {
-              via: 'ui_simple',
-            },
-            undefined,
-          );
-        });
-      });
-
-      it('tracks reviewer removal events', async () => {
-        createComponent(true, {
-          users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-          selectedReviewers: [
-            createMockUser(),
-            createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-          ],
-        });
-
-        await waitForPromises();
-
-        findDropdown().vm.$emit('select', ['root']);
-        findDropdown().vm.$emit('hidden');
-
-        await waitForPromises();
-
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'reviewer_removed_from_mr',
-          {
-            via: 'ui_complex',
-          },
-          undefined,
-        );
-      });
-
-      it('tracks multiple reviewer removals', async () => {
-        createComponent(true, {
-          users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-          selectedReviewers: [
-            createMockUser(),
-            createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-          ],
-        });
-
-        await waitForPromises();
-
-        findDropdown().vm.$emit('select', []);
-        findDropdown().vm.$emit('hidden');
-
-        await waitForPromises();
-
-        expect(trackEventSpy).toHaveBeenCalledTimes(2);
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'reviewer_removed_from_mr',
-          {
-            via: 'ui_complex',
-          },
-          undefined,
-        );
-      });
-
-      it('does not track removal events when no reviewers are removed', async () => {
-        createComponent(true, {
-          users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-          selectedReviewers: [createMockUser()],
-        });
-
-        await waitForPromises();
-
-        findDropdown().vm.$emit('select', ['root']);
-        findDropdown().vm.$emit('hidden');
-
-        await waitForPromises();
-
-        expect(trackEventSpy).not.toHaveBeenCalledWith(
-          'reviewer_removed_from_mr',
-          expect.anything(),
-          undefined,
-        );
       });
 
       describe('"suggested" historical position', () => {

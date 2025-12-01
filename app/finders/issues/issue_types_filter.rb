@@ -16,7 +16,9 @@ module Issues # rubocop:disable Gitlab/BoundedContexts -- existing Finders modul
     end
 
     def valid_param_types?
-      (::WorkItems::Type.base_types.keys & param_types).sort == param_types.sort
+      all_keys = ::WorkItems::SystemDefined::Type.all.map(&:key)
+      param_types_as_symbols = param_types.map(&:to_sym)
+      (all_keys & param_types_as_symbols).sort == param_types_as_symbols.sort
     end
 
     def param_types

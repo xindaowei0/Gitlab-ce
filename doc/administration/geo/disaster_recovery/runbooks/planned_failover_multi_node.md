@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Runtime
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ignore_in_report: true
@@ -220,7 +220,7 @@ follow these steps to avoid unnecessary data loss:
      sudo gitlab-ctl geo promote
      ```
 
-   - To promote the secondary site to primary without any further confirmation:
+   - To promote the secondary site to primary **without any further confirmation**:
 
      ```shell
      sudo gitlab-ctl geo promote --force
@@ -234,7 +234,7 @@ follow these steps to avoid unnecessary data loss:
      sudo gitlab-ctl geo promote
      ```
 
-   - To promote the secondary site to primary without any further confirmation:
+   - To promote the secondary site to primary **without any further confirmation**:
 
      ```shell
      sudo gitlab-ctl geo promote --force

@@ -23,20 +23,6 @@ module ActiveRecord
     #   attribute :name, :string
     # end
     #
-    # Or items can also be a method, as
-    #
-    # class StaticModel
-    #   include ActiveRecord::FixedItemsModel::Model
-    #
-    #   def self.fixed_items
-    #     [
-    #       { id: 1, name: 'To do' }
-    #     ]
-    #   end
-    #
-    #   attribute :name, :string
-    # end
-    #
     # Usage:
     #
     # StaticModel.find(1)
@@ -51,6 +37,14 @@ module ActiveRecord
       include ActiveModel::Attributes
 
       class_methods do
+        def auto_generate_ids!
+          @auto_generate_ids = true
+        end
+
+        def auto_generate_ids?
+          @auto_generate_ids || false
+        end
+
         def all
           load_items! if storage.empty?
 
@@ -75,44 +69,49 @@ module ActiveRecord
           @storage ||= []
         end
 
-        private
+        # This could be helpful if we decide to put configuration in boolean attributes
+        # and expose them directly on the type without any wrapper like
+        # wit.configuration?(:ee_only) or some other wrapper.
+        def attribute(name, type = nil, **options)
+          super
 
-        def raw_items
-          @raw_items ||= begin
-            has_items_constant = const_defined?(:ITEMS, true)
-            has_fixed_items_method = respond_to?(:fixed_items, true)
-
-            if has_items_constant && has_fixed_items_method
-              raise "Both ITEMS constant and .fixed_items method are defined. Please use only one approach."
-            elsif has_items_constant
-              self::ITEMS
-            elsif has_fixed_items_method
-              fixed_items
-            else
-              raise "No .fixed_items method or ITEMS constant defined for model #{name}!"
+          # Auto-generate predicate method for boolean attributes.
+          if type == :boolean
+            define_method("#{name}?") do
+              public_send(name)
             end
           end
         end
 
+        private
+
         def load_items!
           validate_items_definition!
 
-          raw_items.each do |item_definition|
+          items_to_load = auto_generate_ids? ? items_with_generated_ids : self::ITEMS || self.fixed_items
+
+          items_to_load.each do |item_definition|
             item = new(item_definition)
-            unless item.valid?
-              raise "Static definition in ITEMS or .fixed_items is invalid! #{item.errors.full_messages.join(', ')}"
-            end
+            raise "Static definition in ITEMS is invalid! #{item.errors.full_messages.join(', ')}" unless item.valid?
 
             storage[item.id] = item
           end
         end
 
+        def items_with_generated_ids
+          self::ITEMS.each_with_index.map do |item_definition, index|
+            item_definition.merge(id: index + 1)
+          end
+        end
+
         def validate_items_definition!
-          unique_ids = raw_items.map { |item| item[:id] }.uniq
+          return if auto_generate_ids?
 
-          return if unique_ids.size == raw_items.size
+          unique_ids = self::ITEMS.map { |item| item[:id] }.uniq
 
-          raise "Static definition ITEMS or .fixed_items has #{raw_items.size - unique_ids.size} duplicated IDs!"
+          return if unique_ids.size == self::ITEMS.size
+
+          raise "Static definition ITEMS has #{self::ITEMS.size - unique_ids.size} duplicated IDs!"
         end
 
         def validate_attributes_exist!(attribute_names_to_check)

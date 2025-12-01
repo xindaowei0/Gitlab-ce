@@ -35,9 +35,8 @@ at a time. If you move your domain to another paid group, all enterprise users a
 claimed by the new group.
 
 Group domains are linked to a project in your top-level group. The linked project needs
-to have [GitLab Pages](../project/pages/_index.md) enabled to verify the domain, but does not need
-to create or deploy a GitLab Pages website. On GitLab.com, GitLab Pages is enabled by default
-for all projects, so no configuration is required.
+[GitLab Pages](../project/pages/_index.md), but does not need to create a GitLab Pages website.
+If GitLab Pages is turned off, you cannot verify the domain.
 
 Even though the domain is linked to a project, it is available to the entire group hierarchy
 including all nested subgroups and projects. Members in the linked project with
@@ -235,8 +234,14 @@ Enterprise users can follow the same process as other GitLab users to
 The new email address must be from a verified domain. If your organization has no verified
 domains, your enterprise users cannot change their primary email address.
 
+Enterprise users can follow the same process as other GitLab users to
+[change their primary email address](../../user/profile/_index.md#change-your-primary-email).
+
 Group Owners can modify the email address for enterprise users in their group with the
 [group enterprise users API](../../api/group_enterprise_users.md#modify-an-enterprise-user).
+
+The new email address must be from a verified domain. If your group has no verified
+domains, your enterprise users cannot change their primary email address.
 
 Only GitLab support can change the primary email address to an email address from a
 non-verified domain. This action [releases the enterprise user](#release-an-enterprise-user).

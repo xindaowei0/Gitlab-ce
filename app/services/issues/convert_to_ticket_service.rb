@@ -57,6 +57,7 @@ module Issues
     end
 
     def ticket?
+      # TODO: service desk issue type specific
       target.from_service_desk?
     end
 

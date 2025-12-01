@@ -25,6 +25,7 @@ class Issue < ApplicationRecord
   include EachBatch
   include PgFullTextSearchable
   include Gitlab::DueAtFilterable
+  include Gitlab::Utils::StrongMemoize
 
   extend ::Gitlab::Utils::Override
 
@@ -48,6 +49,7 @@ class Issue < ApplicationRecord
   #
   # This should be kept consistent with the enums used for the GraphQL issue list query in
   # https://gitlab.com/gitlab-org/gitlab/-/blob/1379c2d7bffe2a8d809f23ac5ef9b4114f789c07/app/assets/javascripts/issues/list/constants.js#L154-158
+  # # TODO: Do we need them?
   TYPES_FOR_LIST = %w[issue incident test_case task objective key_result].freeze
 
   # Types of issues that should be displayed on issue board lists
@@ -75,9 +77,40 @@ class Issue < ApplicationRecord
 
   belongs_to :duplicated_to, class_name: 'Issue'
   belongs_to :closed_by, class_name: 'User'
-  belongs_to :work_item_type, class_name: 'WorkItems::Type'
   belongs_to :moved_to, class_name: 'Issue', inverse_of: :moved_from
   has_one :moved_from, class_name: 'Issue', foreign_key: :moved_to_id, inverse_of: :moved_to
+
+  # We cannot use the belongs_to_fixed_items association here because we'll resolve
+  # system-defined and custom types here.
+  def work_item_type
+    # TODO: Use only single entry point to fetch the work item type
+    # real custom type
+    # return custom_work_item_type if custom_work_item_type.present?
+
+    # converted types
+    # work_item_type_id: 5, but task was converted and now has custom id 444 but custom_type_id is nil
+    #  find custom type by converted_from_system_defined_type_identifier = 5
+    # that's what we need to cache!
+
+    # system defined type
+    # WorkItems::SystemDefined::Type.find(work_item_type_id) if work_item_type_id
+    # custom_type_id: --> real custom work item type
+    # work_item_type_id: --> system-defined work item type
+
+    # custom_type_id empty
+    # work_item_type_id present --> converted from system defined and select the custom one --> if not select system defined one
+
+    # How do we resolve custom types here?
+    # I think we want to pass it to the TypeProvider to abstract that away and it'll use some caching to efficiently fetch this?
+    # Or use batch loading on the graphql side?
+    WorkItems::TypeProvider.new(namespace.root_ancestor).find(work_item_type_id)
+  end
+  strong_memoize_attr :work_item_type
+
+  def work_item_type=(type)
+    clear_memoization(:work_item_type)
+    self.work_item_type_id = type&.id
+  end
 
   has_internal_id :iid, scope: :namespace, track_if: -> { !importing? }
 
@@ -140,7 +173,7 @@ class Issue < ApplicationRecord
 
   validates :project, presence: true, if: -> { !namespace || namespace.is_a?(Namespaces::ProjectNamespace) }
   validates :namespace, presence: true
-  validates :work_item_type, presence: true
+  # validates :work_item_type, presence: true
   validates :confidential, inclusion: { in: [true, false], message: 'must be a boolean' }
 
   validate :allowed_work_item_type_change, on: :update, if: :work_item_type_id_changed?
@@ -217,11 +250,11 @@ class Issue < ApplicationRecord
   scope :preload_namespace, -> { preload(:namespace) }
   scope :preload_routables, -> { preload(project: [:route, { namespace: :route }]) }
   scope :preload_namespace_routables, -> { preload(namespace: [:route, { parent: :route }]) }
-  scope :preload_for_rss, -> { preload(:author, :assignees, :labels, :milestone, :work_item_type, :project, { project: :namespace }) }
+  scope :preload_for_rss, -> { preload(:author, :assignees, :labels, :milestone, :project, { project: :namespace }) }
 
   scope :with_alert_management_alerts, -> { joins(:alert_management_alert) }
   scope :with_api_entity_associations, -> {
-    preload(:work_item_type,
+    preload(
       :timelogs, :closed_by, :assignees, :author, :issuable_severity,
       :labels, namespace: [{ parent: :route }, :route], milestone: { project: [:route, { namespace: :route }] },
       project: [:project_namespace, :project_feature, :route, { group: :route }, { namespace: :route }],
@@ -230,14 +263,16 @@ class Issue < ApplicationRecord
   }
   scope :with_issue_type, ->(types) {
     type_ids = Array(types).filter_map do |type|
-      WorkItems::Type::BASE_TYPES.dig(type.to_sym, :id)
+      # WorkItems::Type::BASE_TYPES.dig(type.to_sym, :id)
+      WorkItems::SystemDefined::Type[type]&.id
     end
 
     where(work_item_type_id: type_ids)
   }
   scope :without_issue_type, ->(types) {
     type_ids = Array(types).filter_map do |type|
-      WorkItems::Type::BASE_TYPES.dig(type.to_sym, :id)
+      # WorkItems::Type::BASE_TYPES.dig(type.to_sym, :id)
+      WorkItems::SystemDefined::Type[type]&.id
     end
 
     where.not(work_item_type_id: type_ids)
@@ -259,8 +294,10 @@ class Issue < ApplicationRecord
     where(
       "(author_id = ? AND work_item_type_id = ?) OR work_item_type_id = ?",
       Users::Internal.support_bot.id,
-      WorkItems::Type.default_issue_type.id,
-      WorkItems::Type.default_by_type(:ticket).id
+      # WorkItems::Type.default_issue_type.id,
+      WorkItems::SystemDefined::Type.default.id,
+      # WorkItems::Type.default_by_type(:ticket).id
+      WorkItems::SystemDefined::Type[:ticket].id
     )
   }
   scope :inc_relations_for_view, -> do
@@ -291,9 +328,9 @@ class Issue < ApplicationRecord
   scope :with_non_null_relative_position, -> { where.not(relative_position: nil) }
   scope :with_projects_matching_search_data, -> { where('issue_search_data.project_id = issues.project_id') }
 
-  scope :with_work_item_type, -> {
-    joins(:work_item_type)
-  }
+  # scope :with_work_item_type, -> {
+  #   joins(:work_item_type)
+  # }
 
   before_validation :ensure_namespace_id, :ensure_work_item_type, :ensure_namespace_traversal_ids
   before_validation :ensure_work_item_description, if: :importing?
@@ -727,7 +764,7 @@ class Issue < ApplicationRecord
   end
 
   def from_service_desk?
-    author.support_bot?
+    author_id == Users::Internal.support_bot_id
   end
 
   def issue_link_type
@@ -808,11 +845,11 @@ class Issue < ApplicationRecord
   # Persisted records will always have a work_item_type. This method is useful
   # in places where we use a non persisted issue to perform feature checks
   def work_item_type_with_default
-    work_item_type || WorkItems::Type.default_by_type(DEFAULT_ISSUE_TYPE)
+    work_item_type || WorkItems::SystemDefined::Type.default
   end
 
   def issue_type
-    work_item_type_with_default.base_type
+    work_item_type_with_default.key.to_s
   end
 
   def hook_attrs
@@ -874,18 +911,21 @@ class Issue < ApplicationRecord
   end
 
   def epic_work_item?
-    work_item_type&.epic?
+    # work_item_type&.epic?
+    work_item_type&.key == :epic
   end
 
   def group_epic_work_item?
     epic_work_item? && group_level?
   end
 
-  # Service Desk issues and incidents should not use the work item view,
-  # since these have not been migrated over to using the work items framework.
-  # These should continue to use the .../issues/... path and render as issues.
   def show_as_work_item?
-    !from_service_desk? && !work_item_type&.incident?
+    # Service Desk issues and incidents should not use the work item view, since these have not been migrated over to
+    # using the work items framework. These should continue to use the .../issues/... path and render as issues.
+    # TODO: service desk issue type specific
+    !from_service_desk? &&
+      !work_item_type&.configured_for?(:use_legacy_view) &&
+      Feature.enabled?(:work_item_view_for_issues, project&.group)
   end
 
   def ensure_work_item_description
@@ -963,7 +1003,8 @@ class Issue < ApplicationRecord
   def ensure_work_item_type
     return if work_item_type.present? || work_item_type_id.present? || work_item_type_id_change&.last.present?
 
-    self.work_item_type = WorkItems::Type.default_by_type(DEFAULT_ISSUE_TYPE)
+    # self.work_item_type = WorkItems::Type.default_by_type(DEFAULT_ISSUE_TYPE)
+    self.work_item_type = WorkItems::SystemDefined::Type.default
   end
 
   def ensure_namespace_traversal_ids

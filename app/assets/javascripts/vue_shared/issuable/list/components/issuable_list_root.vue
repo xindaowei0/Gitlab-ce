@@ -1,11 +1,5 @@
 <script>
-import {
-  GlAlert,
-  GlBadge,
-  GlKeysetPagination,
-  GlPagination,
-  GlIntersectionObserver,
-} from '@gitlab/ui';
+import { GlAlert, GlBadge, GlKeysetPagination, GlPagination } from '@gitlab/ui';
 import EmptyResult from '~/vue_shared/components/empty_result.vue';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import PageSizeSelector from '~/vue_shared/components/page_size_selector.vue';
@@ -26,7 +20,7 @@ const VueDraggable = () => import('vuedraggable');
 export default {
   vueDraggableAttributes: {
     animation: 200,
-    forceFallback: false,
+    forceFallback: true,
     ghostClass: 'gl-invisible',
     tag: 'ul',
     delay: DRAG_DELAY,
@@ -46,7 +40,6 @@ export default {
     ResourceListsLoadingStateList,
     LocalStorageSync,
     EmptyResult,
-    GlIntersectionObserver,
   },
   props: {
     namespace: {
@@ -251,7 +244,6 @@ export default {
   data() {
     return {
       checkedIssuableIds: [],
-      isStickyHeaderVisible: false,
     };
   },
   computed: {
@@ -337,9 +329,6 @@ export default {
         getIdFromGraphQLId(issuable.id) === getIdFromGraphQLId(this.activeIssuable?.id),
       );
     },
-    toggleStickyHeader(isVisible) {
-      this.isStickyHeaderVisible = isVisible;
-    },
   },
   PAGE_SIZE_STORAGE_KEY,
 };
@@ -383,41 +372,6 @@ export default {
         <slot name="user-preference"></slot>
       </template>
     </filtered-search-bar>
-    <gl-intersection-observer
-      @appear="toggleStickyHeader(false)"
-      @disappear="toggleStickyHeader(true)"
-    >
-      <transition name="issuable-header-slide">
-        <div
-          v-if="isStickyHeaderVisible"
-          class="sticky-filter gl-fixed gl-left-auto gl-right-auto gl-z-3 gl-hidden @md/panel:gl-block"
-        >
-          <filtered-search-bar
-            :namespace="namespace"
-            :recent-searches-storage-key="recentSearchesStorageKey"
-            :search-input-placeholder="searchInputPlaceholder"
-            :tokens="searchTokens"
-            :sort-options="sortOptions"
-            :initial-filter-value="initialFilterValue"
-            :initial-sort-by="initialSortBy"
-            :sync-filter-and-sort="syncFilterAndSort"
-            :show-checkbox="showBulkEditSidebar"
-            :checkbox-checked="allIssuablesChecked"
-            :show-friendly-text="showFilteredSearchFriendlyText"
-            terms-as-tokens
-            class="row-content-block gl-grow gl-border-t-0 @sm/panel:gl-flex"
-            data-testid="issuable-search-container"
-            @checked-input="handleAllIssuablesCheckedInput"
-            @onFilter="$emit('filter', $event)"
-            @onSort="$emit('sort', $event)"
-          >
-            <template #user-preference>
-              <slot name="user-preference"></slot>
-            </template>
-          </filtered-search-bar>
-        </div>
-      </transition>
-    </gl-intersection-observer>
     <gl-alert
       v-if="error && !searchTimeout"
       variant="danger"

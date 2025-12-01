@@ -18,22 +18,25 @@ module Resolvers
         required: false,
         experiment: { milestone: "18.6" }
 
-      def resolve_with_lookahead(name: nil, only_available: false)
+        def resolve_with_lookahead(name: nil, only_available: false)
         context.scoped_set!(:resource_parent, object)
 
-        ::WorkItems::TypesFinder
-          .new(container: object)
-          .execute(name: name, only_available: only_available)
-          .then { |types| apply_lookahead(types) }
+        # For simplicity:
+        ::WorkItems::TypeProvider.new(object.root_ancestor).all
+        # TODO: Use the types finder, but rework it so it uses the TypeProvider and uses objects instead of strings?
+        # ::WorkItems::TypesFinder
+        #   .new(container: object)
+        #   .execute(name: name, only_available: only_available)
+        #   .then { |types| apply_lookahead(types) }
       end
 
-      private
+      # private
 
-      def preloads
-        {
-          widget_definitions: :enabled_widget_definitions
-        }
-      end
+      # def preloads
+      #   {
+      #     widget_definitions: :enabled_widget_definitions
+      #   }
+      # end
     end
   end
 end

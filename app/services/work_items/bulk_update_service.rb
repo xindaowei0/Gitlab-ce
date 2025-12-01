@@ -48,7 +48,8 @@ module WorkItems
     end
 
     def all_widget_keys
-      @all_widget_keys ||= ::WorkItems::WidgetDefinition.available_widgets.map(&:api_symbol)
+      # @all_widget_keys ||= ::WorkItems::WidgetDefinition.available_widgets.map(&:api_symbol)
+      @all_widget_keys ||= ::WorkItems::SystemDefined::WidgetDefinition.available_widgets.map(&:api_symbol)
     end
 
     def extract_supported_widget_params(work_item_type, attributes, resource_parent)

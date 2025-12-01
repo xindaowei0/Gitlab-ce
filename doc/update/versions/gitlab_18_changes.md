@@ -92,8 +92,6 @@ required upgrade stops occur at versions:
 
   Git operations such clone, push, and pull are unaffected by this issue.
 
-- From GitLab 18.0, the minimum supported version of PostgreSQL is 16. For more information, see [installation requirements](../../install/requirements.md#postgresql).
-
 ## Geo installations 18.4.4
 
 - The missing Geo [migration](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210512) that prevents Geo log cursor on the secondary site to start is fixed.
@@ -126,8 +124,8 @@ For more information, see [HTTP request limits](../../administration/instance_li
 ### GitLab Duo
 
 - A new worker `LdapAddOnSeatSyncWorker` was introduced, which could unintentionally remove all users from
-  GitLab Duo seats nightly when LDAP is enabled. This was fixed in GitLab 18.4.0 and 18.3.2. See
-  [issue 565064](https://gitlab.com/gitlab-org/gitlab/-/issues/565064) for details.
+GitLab Duo seats nightly when LDAP is enabled. This was fixed in GitLab 18.4.0 and 18.3.2. See
+[issue 565064](https://gitlab.com/gitlab-org/gitlab/-/issues/565064) for details.
 
 ### Geo installations 18.3.0
 
@@ -150,7 +148,7 @@ For more information, see [HTTP request limits](../../administration/instance_li
 ## 18.1.0
 
 - Elasticsearch indexing might fail with `strict_dynamic_mapping_exception` errors for Elasticsearch version 7. To resolve, see the "Possible fixes" section in [issue 566413](https://gitlab.com/gitlab-org/gitlab/-/issues/566413).
-- GitLab versions 18.1.0 and 18.1.1 show errors in PostgreSQL logs such as `ERROR:  relation "ci_job_artifacts" does not exist at ...`.
+- GitLab versions 18.1.0 and 18.1.1 show errors in PostgreSQL logs such as `ERROR:  relation "ci_job_artifacts" does not exist at ...`. 
   These errors in the logs can be safely ignored but could trigger monitoring alerts, including on Geo sites. To resolve this issue, update to GitLab 18.1.2 or later.
 
 ### Geo installations 18.1.0

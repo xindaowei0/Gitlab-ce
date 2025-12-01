@@ -31,7 +31,7 @@ class WorkItem < Issue
 
   scope :inc_relations_for_permission_check, -> {
     includes(
-      :author, :work_item_type, { project: [:project_feature, { namespace: :route }, :group] }, { namespace: [:route] }
+      :author, { project: [:project_feature, { namespace: :route }, :group] }, { namespace: [:route] }
     )
   }
 
@@ -66,8 +66,12 @@ class WorkItem < Issue
   end
 
   scope :with_enabled_widget_definition, ->(type) do
-    joins(work_item_type: :enabled_widget_definitions)
-      .merge(::WorkItems::WidgetDefinition.by_enabled_widget_type(type))
+    where(
+      work_item_type_id: WorkItems::SystemDefined::Type
+        .all
+        .select { |wit| wit.widgets(nil).include?(type) }
+        .map(&:id)
+    )
   end
 
   scope :with_group_level_and_project_issues_enabled, ->(include_group_level_items: true) do
@@ -266,7 +270,8 @@ class WorkItem < Issue
       Gitlab::SQL::CTE.new(:work_item_ids_cte, id_in(ids))
         .apply_to(all)
         .in_namespaces_with_cte(namespaces)
-        .includes(:work_item_type)
+        # Removed .includes(:work_item_type) - work_item_type is now loaded via TypeProvider
+        # and is not an ActiveRecord association
     end
   end
 
@@ -452,7 +457,7 @@ class WorkItem < Issue
       user: author,
       project: project,
       additional_properties: {
-        label: work_item_type.base_type
+        label: work_item_type.key.to_s
       }
     )
   end

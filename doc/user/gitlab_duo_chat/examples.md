@@ -47,8 +47,7 @@ The example questions on this page, including the [slash commands](#gitlab-duo-c
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, and JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -85,8 +84,7 @@ To keep Chat up to date with the documentation, its knowledge base is updated da
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -126,8 +124,7 @@ For tips on how GitLab Duo Chat can improve your productivity with issues and ep
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -254,8 +251,7 @@ You can ask about a specific GitLab pipeline job. For example:
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -287,8 +283,7 @@ If the work item contains a large amount of text (more than 40,000 words), GitLa
 
 {{< collapsible title="Editor and model information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
 
@@ -307,7 +302,7 @@ If the work item contains a large amount of text (more than 40,000 words), GitLa
 You can ask GitLab Duo Chat to explain selected code:
 
 1. Select some code in your IDE.
-1. In GitLab Duo Chat, type `/explain`.
+1. In Duo Chat, type `/explain`.
 
    ![Selecting code and asking GitLab Duo Chat to explain using the /explain slash command.](img/code_selection_duo_chat_v17_4.png)
 
@@ -343,8 +338,7 @@ In the GitLab UI, you can also explain code in:
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -385,8 +379,7 @@ You can also ask Chat to generate code. For example:
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -419,8 +412,7 @@ A follow-up to the question `How to start a C# project?` could be:
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, the Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -449,8 +441,7 @@ Programming languages that require compiling the source code may throw cryptic e
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -464,7 +455,7 @@ Programming languages that require compiling the source code may throw cryptic e
 
 {{< /history >}}
 
-Add repository files to your GitLab Duo Chat conversations in VS Code or JetBrains IDEs
+Add repository files to your Duo Chat conversations in VS Code or JetBrains IDEs
 by typing `/include` and choosing the files.
 
 Prerequisites:
@@ -500,8 +491,7 @@ You cannot use [Quick Chat](_index.md#in-an-editor-window) to add files or ask q
 
 {{< collapsible title="Editor and model information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: Web IDE, VS Code, JetBrains IDEs
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
 
@@ -520,7 +510,7 @@ You cannot use [Quick Chat](_index.md#in-an-editor-window) to add files or ask q
 You can ask GitLab Duo Chat to refactor selected code:
 
 1. Select some code in your IDE.
-1. In GitLab Duo Chat, type `/refactor`.
+1. In Duo Chat, type `/refactor`.
 
 You can include additional instructions to be considered. For example:
 
@@ -549,8 +539,7 @@ For more information, see:
 
 {{< collapsible title="Editor and model information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: Web IDE, VS Code, JetBrains IDEs
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
 
@@ -568,7 +557,7 @@ For more information, see:
 You can ask GitLab Duo Chat to fix selected code:
 
 1. Select some code in your IDE.
-1. In GitLab Duo Chat, type `/fix`.
+1. In Duo Chat, type `/fix`.
 
 You can include additional instructions to be considered. For example:
 
@@ -590,8 +579,7 @@ You can include additional instructions to be considered. For example:
 
 {{< collapsible title="Editor and model information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: Web IDE, VS Code, JetBrains IDEs
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
 
@@ -610,7 +598,7 @@ You can include additional instructions to be considered. For example:
 You can ask GitLab Duo Chat to create tests for the selected code:
 
 1. Select some code in your IDE.
-1. In GitLab Duo Chat, type `/tests`.
+1. In Duo Chat, type `/tests`.
 
 You can include additional instructions to be considered. For example:
 
@@ -635,8 +623,7 @@ For more information, see [Use GitLab Duo Chat in VS Code](_index.md#use-gitlab-
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -793,11 +780,11 @@ type `/reset` and select **Send**.
 
 In both cases, the conversation history will not be considered when you ask new questions.
 Starting a new conversation might help improve the answers when you switch contexts,
-because GitLab Duo Chat will not get confused by the unrelated conversations.
+because Duo Chat will not get confused by the unrelated conversations.
 
 ## GitLab Duo Chat slash commands
 
-GitLab Duo Chat has a list of universal, GitLab UI, and IDE commands, each of which is preceded by a slash (`/`).
+Duo Chat has a list of universal, GitLab UI, and IDE commands, each of which is preceded by a slash (`/`).
 
 Use the commands to quickly accomplish specific tasks.
 
@@ -806,15 +793,9 @@ Use the commands to quickly accomplish specific tasks.
 {{< details >}}
 
 - Add-on: GitLab Duo Core, Pro, or Enterprise
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -827,7 +808,7 @@ Use the commands to quickly accomplish specific tasks.
 |---------|-------------------------------------------------------------------------------------------------------------------------------|
 | /new    | [Start a new conversation, but keep the previous conversations in the chat history](#delete-or-start-a-new-conversation)      |
 | /reset  | [Clear the chat window and reset the conversation](#delete-or-start-a-new-conversation)                                       |
-| /help   | Learn more about how GitLab Duo Chat works                                                                                           |
+| /help   | Learn more about how Duo Chat works                                                                                           |
 
 {{< alert type="note" >}}
 
@@ -850,7 +831,7 @@ On GitLab.com, in GitLab 17.10 and later, when having [multiple conversations](_
 
 {{< /history >}}
 
-These commands are dynamic and are available only in the GitLab UI when using GitLab Duo Chat:
+These commands are dynamic and are available only in the GitLab UI when using Duo Chat:
 
 | Command                | Purpose                                                                                                            | Area |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------ | ---- |
@@ -863,15 +844,9 @@ These commands are dynamic and are available only in the GitLab UI when using Gi
 {{< details >}}
 
 - Add-on: GitLab Duo Core, Pro, or Enterprise
+- Editors: Web IDE, VS Code, JetBrains IDEs
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors - GitLab Duo Chat (Agentic): VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -880,7 +855,7 @@ These commands are dynamic and are available only in the GitLab UI when using Gi
 
 {{< /history >}}
 
-These commands work only when using GitLab Duo Chat in supported IDEs:
+These commands work only when using Duo Chat in supported IDEs:
 
 | Command   | Purpose                                           |
 |-----------|---------------------------------------------------|

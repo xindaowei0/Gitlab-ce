@@ -273,6 +273,7 @@ module Gitlab
             ServiceDesk.enabled?(quick_action_target.resource_parent) &&
             current_user.can?(:"admin_#{quick_action_target.to_ability_name}", quick_action_target) &&
             quick_action_target.respond_to?(:from_service_desk?) &&
+            # TODO: service desk issue type specific
             !quick_action_target.from_service_desk?
         end
         command :convert_to_ticket do |email = ""|
@@ -290,11 +291,11 @@ module Gitlab
         execution_message { _('Issue has been promoted to incident') }
         types Issue
         condition do
-          !quick_action_target.work_item_type&.incident? &&
+          !quick_action_target.work_item_type&.key == :incident &&
             current_user.can?(:"set_#{quick_action_target.issue_type}_metadata", quick_action_target)
         end
         command :promote_to_incident do
-          @updates[:work_item_type] = ::WorkItems::Type.default_by_type(:incident)
+          @updates[:work_item_type] = ::WorkItems::SystemDefined::Type[:incident]
         end
 
         desc { _('Add customer relation contacts') }
@@ -334,7 +335,7 @@ module Gitlab
         params '<timeline comment> | <date(YYYY-MM-DD)> <time(HH:MM)>'
         types Issue
         condition do
-          quick_action_target.work_item_type&.incident? &&
+          quick_action_target.work_item_type&.key == :incident &&
             current_user.can?(:admin_incident_management_timeline_event, quick_action_target)
         end
         parse_params do |event_params|

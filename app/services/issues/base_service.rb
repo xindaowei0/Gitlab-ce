@@ -43,7 +43,7 @@ module Issues
       issue.namespace.execute_hooks(issue_data, hooks_scope)
       issue.namespace.execute_integrations(issue_data, hooks_scope)
 
-      execute_incident_hooks(issue, issue_data) if issue.work_item_type&.incident?
+      execute_incident_hooks(issue, issue_data) if issue.work_item_type&.key == :incident
       execute_group_mention_hooks(issue, issue_data) if action == 'open'
     end
 
@@ -58,8 +58,8 @@ module Issues
     end
 
     def find_work_item_type_id(issue_type)
-      work_item_type = WorkItems::Type.default_by_type(issue_type)
-      work_item_type ||= WorkItems::Type.default_issue_type
+      work_item_type = WorkItems::SystemDefined::Type[issue_type.to_sym]
+      work_item_type ||= WorkItems::SystemDefined::Type.default
 
       work_item_type.id
     end
@@ -69,7 +69,7 @@ module Issues
 
       params.delete(:issue_type) unless create_issue_type_allowed?(issue, params[:issue_type])
 
-      if params[:work_item_type].present? && !create_issue_type_allowed?(project, params[:work_item_type].base_type)
+      if params[:work_item_type].present? && !create_issue_type_allowed?(project, params[:work_item_type].key)
         params.delete(:work_item_type)
       end
 

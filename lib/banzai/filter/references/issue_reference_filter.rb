@@ -27,7 +27,7 @@ module Banzai
           return Issue.none if parent.is_a?(Group)
 
           parent.issues.iid_in(ids.to_a)
-                .includes(:project, :namespace, :work_item_type)
+                .includes(:project, :namespace)
         end
 
         def object_link_text_extras(issue, matches)
@@ -50,7 +50,7 @@ module Banzai
         private
 
         def additional_object_attributes(issue)
-          { issue_type: issue.work_item_type.base_type }
+          { issue_type: issue.work_item_type.key }
         end
 
         def issue_path(issue)

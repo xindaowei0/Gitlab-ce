@@ -467,7 +467,7 @@ module SystemNotes
     end
 
     def change_issue_type(previous_type)
-      previous = previous_type.humanize(capitalize: false)
+      previous = previous_type.to_s.humanize(capitalize: false)
       new = noteable.issue_type.humanize(capitalize: false)
       body = "changed type from #{previous} to #{new}"
 
@@ -521,6 +521,7 @@ module SystemNotes
     def hierarchy_note_params(action, parent, child)
       return {} unless child && parent
 
+      # TODO: custom type name
       child_type = child.issue_type.humanize(capitalize: false)
       parent_type = parent.issue_type.humanize(capitalize: false)
       child_reference, parent_reference = if child.namespace_id == parent.namespace_id

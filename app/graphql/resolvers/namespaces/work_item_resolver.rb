@@ -30,7 +30,8 @@ module Resolvers
       private
 
       def log_recent_view(work_item)
-        base_type = work_item.work_item_type.base_type
+        # base_type = work_item.work_item_type.base_type
+        base_type = work_item.work_item_type.key
 
         return unless self.class.recent_services_map.key?(base_type)
 

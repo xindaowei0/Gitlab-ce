@@ -114,7 +114,7 @@ module Issues
     attr_reader :perform_spam_check, :extra_params
 
     def create_timeline_event(issue)
-      return unless issue.work_item_type&.incident?
+      return unless issue.work_item_type&.key == :incident
 
       IncidentManagement::TimelineEvents::CreateService.create_incident(issue, current_user)
     end

@@ -101,7 +101,9 @@ module Routing
     end
 
     def use_issue_path?(work_item)
-      work_item.work_item_type.issue? || work_item.work_item_type.incident? || work_item.from_service_desk?
+      # TODO: service desk issue type specific
+      # work_item.work_item_type.issue? || work_item.work_item_type.incident? || work_item.from_service_desk?
+      work_item.work_item_type.key == :issue || work_item.work_item_type.key == :incident || work_item.from_service_desk?
     end
   end
 end

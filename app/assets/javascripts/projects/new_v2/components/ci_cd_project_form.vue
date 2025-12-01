@@ -12,7 +12,7 @@ import csrf from '~/lib/utils/csrf';
 import { s__, sprintf } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import MultiStepFormTemplate from '~/vue_shared/components/multi_step_form_template.vue';
-import { isReasonableGitUrl } from '~/lib/utils/url_utility';
+import { isReasonableURL } from '../utils';
 import SharedProjectCreationFields from './shared_project_creation_fields.vue';
 
 export default {
@@ -60,7 +60,7 @@ export default {
   },
   methods: {
     async checkConnection() {
-      this.isRepositoryUrlValid = isReasonableGitUrl(this.repositoryUrl);
+      this.isRepositoryUrlValid = isReasonableURL(this.repositoryUrl);
       if (!this.isRepositoryUrlValid) return;
 
       this.isCheckingConnection = true;
@@ -142,7 +142,7 @@ export default {
 
         <div class="gl-my-6 gl-flex gl-items-center gl-gap-4">
           <div class="gl-border-t gl-w-full"></div>
-          <div class="gl-text-default">{{ __('or') }}</div>
+          <div class="gl-text-primary">{{ __('or') }}</div>
           <div class="gl-border-t gl-w-full"></div>
         </div>
 

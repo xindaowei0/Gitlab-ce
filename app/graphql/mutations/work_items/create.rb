@@ -142,7 +142,8 @@ module Mutations
             _('Only project level work items can be created to resolve noteable discussions')
         end
 
-        return if container.allowed_work_item_type?(type.base_type)
+        # return if ::WorkItems::SystemDefined::Type.allowed_group_level_types(container).include?(type.key)
+        return if ::WorkItems::TypesFilter.allowed?(container: container, type: type.key)
 
         raise_resource_not_available_error!
       end
@@ -157,12 +158,7 @@ module Mutations
             _('Only Merge Requests are allowed as a noteable to resolve discussions of at the moment.')
         end
 
-        if discussion_attributes[:discussion_id].present?
-          discussion = noteable.find_discussion(discussion_attributes[:discussion_id])
-          raise_resource_not_available_error! unless discussion&.can_resolve?(current_user)
-        else
-          raise_resource_not_available_error! unless noteable.discussions_can_be_resolved_by?(current_user)
-        end
+        raise_resource_not_available_error! unless current_user.can?(:resolve_note, noteable)
 
         attributes[:discussion_to_resolve] = discussion_attributes[:discussion_id]
         attributes[:merge_request_to_resolve_discussions_object] = noteable
@@ -171,7 +167,7 @@ module Mutations
 
       def params_with_work_item_type(attributes)
         work_item_type_id = attributes.delete(:work_item_type_id)&.model_id
-        work_item_type = ::WorkItems::Type.find_by_id(work_item_type_id)
+        work_item_type = ::WorkItems::SystemDefined::Type.find(work_item_type_id)
 
         attributes[:work_item_type] = work_item_type
 
