@@ -48236,7 +48236,6 @@ todoのソートオプション。
 | <a id="usertypeghost"></a>`GHOST` | ゴースト。 |
 | <a id="usertypehuman"></a>`HUMAN` | 人間。 |
 | <a id="usertypeimport_user"></a>`IMPORT_USER` | インポートユーザー。 |
-| <a id="usertypemigration_bot"></a>`MIGRATION_BOT` | 移行ボット。 |
 | <a id="usertypeplaceholder"></a>`PLACEHOLDER` | プレースホルダー。 |
 | <a id="usertypeproject_bot"></a>`PROJECT_BOT` | プロジェクトボット。 |
 | <a id="usertypesecurity_bot"></a>`SECURITY_BOT` | セキュリティボット。 |
