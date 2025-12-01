@@ -2487,16 +2487,23 @@ RSpec.describe Repository, feature_category: :source_code_management do
       create(:merge_request, source_branch: 'feature', target_branch: project.default_branch, source_project: project)
     end
 
-    it 'merges two branches and returns the merge commit id' do
-      message = 'New merge commit'
-      merge_commit_id =
-        repository.merge_to_branch(user,
-          source_sha: merge_request.diff_head_sha,
-          target_branch: merge_request.target_branch,
-          target_sha: repository.commit(merge_request.target_branch).sha,
-          message: message)
+    let(:params) do
+      {
+        source_sha: merge_request.diff_head_sha,
+        target_branch: merge_request.target_branch,
+        target_sha: repository.commit(merge_request.target_branch).sha,
+        message: 'New merge commit'
+      }
+    end
 
-      expect(repository.commit(merge_commit_id).message).to eq(message)
+    subject(:merge_to_branch) do
+      repository.merge_to_branch(user, **params)
+    end
+
+    it 'merges two branches and returns the merge commit id' do
+      merge_commit_id = merge_to_branch
+
+      expect(repository.commit(merge_commit_id).message).to eq(params[:message])
       expect(repository.commit(merge_request.target_branch).sha).to eq(merge_commit_id)
     end
 
@@ -2506,13 +2513,39 @@ RSpec.describe Repository, feature_category: :source_code_management do
       repository.create_file(user, 'file.txt', 'CONTENT', message: 'Add file', branch_name: project.default_branch)
 
       merge_commit_id =
-        repository.merge_to_branch(user,
+        repository.merge_to_branch(
+          user,
           source_sha: merge_request.diff_head_sha,
           target_branch: merge_request.target_branch,
           target_sha: target_sha,
-          message: 'New merge commit')
+          message: 'New merge commit'
+        )
 
       expect(merge_commit_id).to be_nil
+    end
+
+    describe 'sets commits signing depending on GitLab installation and settings' do
+      using RSpec::Parameterized::TableSyntax
+
+      where(:is_saas, :web_based_commit_signing_enabled, :expected_sign) do
+        true  | true  | true   # GitLab.com with signing enabled
+        true  | false | false  # GitLab.com with signing disabled
+        false | true  | true   # Self-managed with signing enabled (should always be true)
+      end
+
+      with_them do
+        before do
+          stub_saas_features(repositories_web_based_commit_signing: is_saas)
+          allow(repository.project).to receive(:web_based_commit_signing_enabled)
+            .and_return(web_based_commit_signing_enabled)
+        end
+
+        it 'calls merge_to_branch with the expected value for sign' do
+          expect(repository.raw_repository).to receive(:merge).with(user, **params.merge(sign: expected_sign))
+
+          subject
+        end
+      end
     end
   end
 
