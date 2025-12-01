@@ -38,7 +38,7 @@ module Observability
       HUMANIZED_ATTRIBUTES[attribute.to_sym] || super
     end
 
-    def self.observability_settings_for(resource)
+    def self.observability_setting_for(resource)
       return unless resource
 
       group = resource.is_a?(Project) ? resource.group : resource
