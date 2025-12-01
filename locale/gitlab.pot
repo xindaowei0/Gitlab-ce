@@ -25243,6 +25243,9 @@ msgstr ""
 msgid "DuoAgenticChat|The agent associated with this conversation is no longer available. You can view the conversation history but cannot send new messages."
 msgstr ""
 
+msgid "DuoAgenticChat|This chat was deleted."
+msgstr ""
+
 msgid "DuoAgentsPlatform|AI Catalog"
 msgstr ""
 
@@ -36330,6 +36333,9 @@ msgid "Invalid login or password"
 msgstr ""
 
 msgid "Invalid name %{input} was given for this default stage, allowed names: %{names}"
+msgstr ""
+
+msgid "Invalid name for the compliance control %{name}"
 msgstr ""
 
 msgid "Invalid passkey data received. Try creating a new passkey."
