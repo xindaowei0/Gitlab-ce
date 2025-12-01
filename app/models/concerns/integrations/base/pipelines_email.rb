@@ -44,6 +44,10 @@ module Integrations
           type: :checkbox,
           description: -> { _('Send notifications for broken pipelines.') }
 
+        field :notify_only_when_status_changes,
+          type: :checkbox,
+          description: -> { _('Send notifications only when the pipeline status changes.') }
+
         field :notify_only_default_branch,
           type: :checkbox,
           api_only: true,
@@ -63,6 +67,7 @@ module Integrations
 
           if properties.blank?
             self.notify_only_broken_pipelines = true
+            self.notify_only_when_status_changes = false if respond_to?(:notify_only_when_status_changes)
             self.branches_to_be_notified = "default"
           elsif !notify_only_default_branch.nil?
             # In older versions, there was only a boolean property named
@@ -106,13 +111,26 @@ module Integrations
 
         def notify_for_pipeline?(data)
           case data[:object_attributes][:status]
-          when 'success'
-            !notify_only_broken_pipelines?
           when 'failed'
-            true
+            notify_for_failed_pipeline?(data)
+          when 'success'
+            notify_for_successful_pipeline?(data)
           else
             false
           end
+        end
+
+        def notify_for_failed_pipeline?(data)
+          return true unless notify_only_when_status_changes?
+
+          data.dig(:object_attributes, :ref_status_name) == "broken"
+        end
+
+        def notify_for_successful_pipeline?(data)
+          return false if notify_only_broken_pipelines?
+          return true unless notify_only_when_status_changes?
+
+          data.dig(:object_attributes, :ref_status_name) == "fixed"
         end
 
         def retrieve_recipients

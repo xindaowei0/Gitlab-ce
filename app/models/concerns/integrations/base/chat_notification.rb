@@ -84,6 +84,7 @@ module Integrations
 
         if properties.empty?
           self.notify_only_broken_pipelines = true if respond_to?(:notify_only_broken_pipelines)
+          self.notify_only_when_status_changes = false if respond_to?(:notify_only_when_status_changes)
           self.branches_to_be_notified = "default"
           self.labels_to_be_notified_behavior = MATCH_ANY_LABEL
         elsif !notify_only_default_branch.nil?
@@ -239,7 +240,8 @@ module Integrations
 
         return false if labels.blank?
 
-        matching_labels = labels_to_be_notified_list & labels.pluck(:title) # rubocop:disable Database/AvoidUsingPluckWithoutLimit -- Legacy use
+        label_titles = labels.filter_map { |label| label[:title] }
+        matching_labels = labels_to_be_notified_list & label_titles
 
         if labels_to_be_notified_behavior == MATCH_ALL_LABELS
           labels_to_be_notified_list.difference(matching_labels).empty?
@@ -327,13 +329,26 @@ module Integrations
 
       def notify_for_pipeline?(data)
         case data[:object_attributes][:status]
-        when 'success'
-          !notify_only_broken_pipelines?
         when 'failed'
-          true
+          notify_for_failed_pipeline?(data)
+        when 'success'
+          notify_for_successful_pipeline?(data)
         else
           false
         end
+      end
+
+      def notify_for_failed_pipeline?(data)
+        return true unless notify_only_when_status_changes?
+
+        data.dig(:object_attributes, :ref_status_name) == "broken"
+      end
+
+      def notify_for_successful_pipeline?(data)
+        return false if notify_only_broken_pipelines?
+        return true unless notify_only_when_status_changes?
+
+        data.dig(:object_attributes, :ref_status_name) == "fixed"
       end
 
       def channels_for_event(event)
