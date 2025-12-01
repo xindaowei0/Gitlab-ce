@@ -97,6 +97,7 @@ class Issue < ApplicationRecord
   has_many :zoom_meetings
   has_many :user_mentions, class_name: "IssueUserMention", dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
   has_many :sent_notifications, as: :noteable
+  has_many :partitioned_sent_notifications, as: :noteable
   has_many :designs, class_name: 'DesignManagement::Design', inverse_of: :issue
   has_many :design_versions, class_name: 'DesignManagement::Version', inverse_of: :issue do
     def most_recent
@@ -727,7 +728,7 @@ class Issue < ApplicationRecord
   end
 
   def from_service_desk?
-    author.support_bot?
+    author_id == Users::Internal.support_bot_id
   end
 
   def issue_link_type
@@ -881,11 +882,12 @@ class Issue < ApplicationRecord
     epic_work_item? && group_level?
   end
 
-  # Service Desk issues and incidents should not use the work item view,
-  # since these have not been migrated over to using the work items framework.
-  # These should continue to use the .../issues/... path and render as issues.
   def show_as_work_item?
-    !from_service_desk? && !work_item_type&.incident?
+    # Service Desk issues and incidents should not use the work item view, since these have not been migrated over to
+    # using the work items framework. These should continue to use the .../issues/... path and render as issues.
+    !from_service_desk? &&
+      !work_item_type&.incident? &&
+      Feature.enabled?(:work_item_view_for_issues, project&.group)
   end
 
   def ensure_work_item_description
