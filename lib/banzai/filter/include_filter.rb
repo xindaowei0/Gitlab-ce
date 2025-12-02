@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'gitlab-glfm-markdown'
+require 'glfm_markdown'
 
 module Banzai
   module Filter

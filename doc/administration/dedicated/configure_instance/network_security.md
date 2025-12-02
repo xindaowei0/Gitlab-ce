@@ -132,9 +132,6 @@ during onboarding or randomly selected.
 Prerequisites:
 
 - Your VPC must be in the same region as your GitLab Dedicated instance.
-- Use IAM principals with role names only. Do not include role paths.
-  - Valid: `arn:aws:iam::AWS_ACCOUNT_ID:role/RoleName`
-  - Invalid: `arn:aws:iam::AWS_ACCOUNT_ID:role/somepath/AnotherRoleName`
 
 To create an inbound private link:
 
@@ -420,7 +417,7 @@ To add a private hosted zone:
      Only links with the `Available` or `Pending Acceptance` status are shown.
      - For other PHZ entries, provide a list of DNS aliases.
 1. Select **Save**.
-   Your PHZ entry and any aliases should appear in the list.
+Your PHZ entry and any aliases should appear in the list.
 1. Scroll to the top of the page, and select whether to apply the changes immediately or during the next maintenance window.
 
 ### Add a private hosted zone with a support request

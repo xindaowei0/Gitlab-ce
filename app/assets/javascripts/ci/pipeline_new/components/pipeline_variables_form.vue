@@ -51,10 +51,6 @@ export default {
       required: false,
       default: () => ({}),
     },
-    pipelineVariables: {
-      type: Array,
-      required: true,
-    },
   },
   data() {
     return {
@@ -87,9 +83,6 @@ export default {
     this.clearTimeouts();
   },
   methods: {
-    onValidityChange(state) {
-      this.$emit('validity-change', state);
-    },
     onVariablesUpdate(variables) {
       this.$emit('variables-updated', filterVariables(variables));
     },
@@ -121,10 +114,6 @@ export default {
 
       this.mergeParams(variables, CI_VARIABLE_TYPE_ENV_VAR, this.variableParams);
       this.mergeParams(variables, CI_VARIABLE_TYPE_FILE, this.fileParams);
-
-      this.pipelineVariables.forEach((variable) => {
-        this.mergeParams(variables, variable.variableType, { [variable.key]: variable.value });
-      });
 
       this.currentRefVariables = variables;
     },
@@ -218,7 +207,6 @@ export default {
     :is-loading="isLoading"
     :user-callouts-feature-name="$options.userCalloutsFeatureName"
     @update-variables="onVariablesUpdate"
-    @validity-change="onValidityChange"
   >
     <template #description>
       <gl-sprintf

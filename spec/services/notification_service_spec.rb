@@ -1084,11 +1084,9 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
           allow(::Gitlab::Email::IncomingEmail).to receive(:supports_wildcard?).and_return(true)
         end
 
-        let_it_be(:project) { create(:project) }
-        let_it_be(:support_bot) { create(:support_bot) }
         let(:mailer) { double(deliver_later: true) }
-        let(:issue) { create(:issue, project: project, author: support_bot) }
-
+        let(:issue) { create(:issue, author: Users::Internal.support_bot) }
+        let(:project) { issue.project }
         let(:note) { create(:note, noteable: issue, project: project) }
 
         subject(:notification_service) { described_class.new }
@@ -1167,7 +1165,7 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
               let!(:note) do
                 create(
                   :note_on_issue,
-                  author: support_bot,
+                  author: Users::Internal.support_bot,
                   noteable: issue,
                   project_id: issue.project_id,
                   note: '@mention referenced, @unsubscribed_mentioned and @outsider also'
@@ -1818,9 +1816,9 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
           notification.new_note(note)
 
-          expect(SentNotification.last(3).map(&:recipient).map(&:id))
+          expect(PartitionedSentNotification.last(3).map(&:recipient).map(&:id))
             .to contain_exactly(*merge_request.assignees.pluck(:id), merge_request.author.id, @u_watcher.id)
-          expect(SentNotification.last.in_reply_to_discussion_id).to eq(note.discussion_id)
+          expect(PartitionedSentNotification.last.in_reply_to_discussion_id).to eq(note.discussion_id)
         end
 
         it_behaves_like 'project emails are disabled' do

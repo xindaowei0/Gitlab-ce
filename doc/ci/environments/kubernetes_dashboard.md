@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Dashboard for Kubernetes
 ---
@@ -88,7 +88,7 @@ Prerequisites:
 To configure a dashboard for a dynamic environment:
 
 - Specify the agent in your `.gitlab-ci.yml` file. You must specify the full path to the agent configuration project,
-  followed by a colon and the name of the agent.
+followed by a colon and the name of the agent.
 
 For example:
 

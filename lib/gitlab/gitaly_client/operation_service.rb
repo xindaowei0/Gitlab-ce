@@ -145,7 +145,7 @@ module Gitlab
         end
       end
 
-      def user_merge_to_ref(user, source_sha:, branch:, target_ref:, message:, first_parent_ref:, expected_old_oid: '', sign: false)
+      def user_merge_to_ref(user, source_sha:, branch:, target_ref:, message:, first_parent_ref:, expected_old_oid: "")
         request = Gitaly::UserMergeToRefRequest.new(
           repository: @gitaly_repo,
           source_sha: source_sha,
@@ -155,8 +155,7 @@ module Gitlab
           message: encode_binary(message),
           first_parent_ref: encode_binary(first_parent_ref),
           expected_old_oid: expected_old_oid,
-          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i),
-          sign: sign
+          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
         )
 
         response = gitaly_client_call(@repository.storage, :operation_service,
@@ -269,7 +268,7 @@ module Gitlab
       # rubocop:disable Metrics/ParameterLists
       def user_cherry_pick(
         user:, commit:, branch_name:, message:,
-        start_branch_name:, start_repository:, author_name: nil, author_email: nil, dry_run: false, target_sha: nil, sign: false
+        start_branch_name:, start_repository:, author_name: nil, author_email: nil, dry_run: false, target_sha: nil
       )
         request = Gitaly::UserCherryPickRequest.new(
           repository: @gitaly_repo,
@@ -283,8 +282,7 @@ module Gitlab
           commit_author_email: encode_binary(author_email),
           dry_run: dry_run,
           timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i),
-          expected_old_oid: target_sha,
-          sign: sign
+          expected_old_oid: target_sha
         )
 
         response = gitaly_client_call(
