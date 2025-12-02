@@ -202,12 +202,6 @@
 .if-schedule-maintenance: &if-schedule-maintenance
   if: '$CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TYPE == "maintenance"'
 
-.if-missing-clickhouse-coverage-credentials: &if-missing-clickhouse-coverage-credentials
-  if: '$GLCI_CLICKHOUSE_METRICS_URL == null || $GLCI_CLICKHOUSE_TEST_COVERAGE_DB == null || $GLCI_CLICKHOUSE_METRICS_USERNAME == null || $GLCI_CLICKHOUSE_METRICS_PASSWORD == null'
-
-.if-coverband-enabled: &if-coverband-enabled
-  if: '$COVERBAND_ENABLED == "true"'
-
 .if-default-branch-schedule-nightly: &if-default-branch-schedule-nightly
   if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TYPE == "nightly"'
 
@@ -331,7 +325,6 @@
 
 .docs-patterns: &docs-patterns
   - ".gitlab/ci/docs.gitlab-ci.yml"
-  - ".gitlab/ci/rules.gitlab-ci.yml"
   - ".gitlab/route-map.yml"
   - ".markdownlint-cli2.yaml"
   - "doc/**/*"
@@ -343,11 +336,6 @@
 
 .docs-i18n-patterns: &docs-i18n-patterns
   - ".gitlab/ci/docs.gitlab-ci.yml"
-  - ".gitlab/ci/rules.gitlab-ci.yml"
-  - ".gitlab/route-map.yml"
-  - ".markdownlint-cli2.yaml"
-  - "doc/.markdownlint/**/*"
-  - "doc/.vale/**/*"
   - "doc-locale/**/*"
   - "doc-locale/.markdownlint/.markdownlint-cli2.yaml"
   - "scripts/i18n_lint_doc.sh"
@@ -355,11 +343,6 @@
 
 .docs-ja-jp-patterns: &docs-ja-jp-patterns
   - ".gitlab/ci/docs.gitlab-ci.yml"
-  - ".gitlab/ci/rules.gitlab-ci.yml"
-  - ".gitlab/route-map.yml"
-  - ".markdownlint-cli2.yaml"
-  - "doc/.markdownlint/**/*"
-  - "doc/.vale/**/*"
   - "scripts/i18n_lint_language_vale.sh"
   - "doc-locale/ja-jp/**/*"
   - "doc-locale/ja-jp/.*"
@@ -1667,13 +1650,12 @@
     - <<: *if-default-refs
       changes: *code-backstage-patterns
 
-.frontend:rules:fe-islands:
+.frontend:rules:fe-islands:predictive:
   rules:
+    - if: '$ENABLE_JEST_PREDICTIVE == "true"'
     - <<: *if-not-ee
       when: never
     - <<: *if-merge-request
-      changes: *frontend-fe-predictive-patterns
-    - <<: *if-default-refs
       changes: *frontend-fe-predictive-patterns
 
 .frontend:rules:jest:predictive:
@@ -1761,7 +1743,11 @@
       changes: [".gitlab/ci/rules.gitlab-ci.yml", ".gitlab/ci/frontend.gitlab-ci.yml"]
       allow_failure: true
 
-.frontend:rules:test-linters:
+.frontend:rules:jest-vue3-nightly:
+  rules:
+    - <<: *if-default-branch-schedule-nightly
+
+.frontend:rules:jest-linters:
   rules:
     - <<: *if-merge-request-labels-run-all-jest
     - <<: *if-default-refs
@@ -2667,29 +2653,9 @@
   rules:
     - <<: *if-not-ee
       when: never
-    - <<: *if-missing-clickhouse-coverage-credentials
+    - if: '$GLCI_CLICKHOUSE_METRICS_URL == null || $GLCI_CLICKHOUSE_TEST_COVERAGE_DB == null || $GLCI_CLICKHOUSE_METRICS_USERNAME == null || $GLCI_CLICKHOUSE_METRICS_PASSWORD == null'
       when: never
     - <<: *if-schedule-maintenance
-
-# Export RSpec-only coverage (skips when E2E coverage is being collected via Coverband)
-.rails:rules:coverage-export-rspec-only:
-  rules:
-    - <<: *if-not-ee
-      when: never
-    - <<: *if-missing-clickhouse-coverage-credentials
-      when: never
-    - <<: *if-coverband-enabled
-      when: never
-    - <<: *if-schedule-maintenance
-
-# Export merged RSpec + E2E coverage (only when Coverband is enabled)
-.rails:rules:coverage-export-rspec-and-e2e:
-  rules:
-    - <<: *if-not-ee
-      when: never
-    - <<: *if-missing-clickhouse-coverage-credentials
-      when: never
-    - <<: *if-coverband-enabled
 
 .rails:rules:rspec-undercoverage:
   rules:
@@ -3183,15 +3149,6 @@
     - <<: *if-default-refs
       changes: *workhorse-patterns
 
-.workhorse:rules:workhorse-coverage:
-  rules:
-    - <<: *if-not-ee
-      when: never
-    - <<: *if-missing-clickhouse-coverage-credentials
-      when: never
-    - <<: *if-schedule-maintenance
-      changes: *workhorse-patterns
-
 #############
 # GDK rules #
 #############
@@ -3204,8 +3161,6 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-merge-request-targeting-stable-branch
-      when: never
-    - <<: *if-tag
       when: never
     - <<: *if-default-refs
       changes: *gdk-update-patterns
@@ -3447,8 +3402,3 @@
   rules:
     - <<: *if-merge-request-tier-3
       when: never
-
-.test-metadata:rules:export-predictive-test-metrics:
-  rules:
-    - <<: *if-merge-request-tier-3
-      changes: *code-backstage-patterns

@@ -75,8 +75,8 @@ You can also configure specific aspects of your pipelines through the GitLab UI:
 - [Custom CI/CD variables](../variables/_index.md#for-a-project).
 
 If you use VS Code to edit your GitLab CI/CD configuration, the [GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/_index.md)
-helps you [validate your configuration](../../editor_extensions/visual_studio_code/cicd.md#test-gitlab-cicd-configuration)
-and [view your pipeline status](../../editor_extensions/visual_studio_code/cicd.md#view-pipeline-information).
+helps you [validate your configuration](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#validate-gitlab-ci-configuration)
+and [view your pipeline status](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#information-about-your-branch-pipelines-mr-closing-issue).
 
 ### Run a pipeline manually
 
@@ -285,12 +285,6 @@ capitalization, to your commit message.
 
 Alternatively, with Git 2.10 or later, use the `ci.skip` [Git push option](../../topics/git/commit.md#push-options-for-gitlab-cicd).
 The `ci.skip` push option does not skip merge request pipelines.
-
-When you skip a pipeline:
-
-- An empty pipeline, with no jobs or stages, is still created in GitLab.
-  The pipeline appears in the UI and can be returned in API responses.
-- The pipeline status is **Skipped** in the UI, and `skipped` in the API.
 
 {{< alert type="note" >}}
 

@@ -1,13 +1,13 @@
 <script>
 import { mapState } from 'pinia';
-import { GlTooltipDirective, GlLoadingIcon, GlTooltip, GlButton } from '@gitlab/ui';
+import { GlTooltipDirective, GlLoadingIcon, GlFormInput, GlIcon, GlTooltip } from '@gitlab/ui';
+import micromatch from 'micromatch';
 import { createAlert } from '~/alert';
 import FileRow from '~/vue_shared/components/file_row.vue';
 import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/file_tree_browser_toggle.vue';
 import { s__, __ } from '~/locale';
-import { waitForElement } from '~/lib/utils/dom_utils';
 import { InternalEvents } from '~/tracking';
-import { joinPaths, buildURLwithRefType } from '~/lib/utils/url_utility';
+import { joinPaths } from '~/lib/utils/url_utility';
 import paginatedTreeQuery from 'shared_queries/repository/paginated_tree.query.graphql';
 import { TREE_PAGE_SIZE } from '~/repository/constants';
 import { getRefType } from '~/repository/utils/ref_type';
@@ -16,8 +16,6 @@ import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { Mousetrap } from '~/lib/mousetrap';
 import Shortcut from '~/behaviors/shortcuts/shortcut.vue';
 import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
-import { EVENT_OPEN_GLOBAL_SEARCH } from '~/vue_shared/global_search/constants';
-import getRefMixin from '~/repository/mixins/get_ref';
 import {
   normalizePath,
   dedupeByFlatPathAndId,
@@ -37,14 +35,15 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   components: {
-    GlButton,
+    GlFormInput,
+    GlIcon,
     FileRow,
     GlLoadingIcon,
     FileTreeBrowserToggle,
     GlTooltip,
     Shortcut,
   },
-  mixins: [InternalEvents.mixin(), getRefMixin],
+  mixins: [InternalEvents.mixin()],
   props: {
     currentRef: {
       type: String,
@@ -62,6 +61,7 @@ export default {
   },
   data() {
     return {
+      filter: '',
       directoriesCache: {},
       expandedPathsMap: {},
       loadingPathsMap: {},
@@ -87,12 +87,27 @@ export default {
     shortcutsDisabled() {
       return shouldDisableShortcuts();
     },
+    filteredFlatFilesList() {
+      const filter = this.filter.trim();
+      if (!filter) return this.flatFilesList;
+
+      const terms = filter
+        .toLowerCase()
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const pattern = terms.length > 1 ? `(${terms.join('|')})` : terms[0];
+
+      return this.flatFilesList.filter((item) =>
+        micromatch.contains(item.path || '', pattern, { nocase: true }),
+      );
+    },
     currentRouterPath() {
       return this.$route.params?.path && normalizePath(this.$route.params.path);
     },
     siblingMap() {
       const map = new Map();
-      this.flatFilesList.forEach((item) => {
+      this.filteredFlatFilesList.forEach((item) => {
         const key = `${item.parentPath || ''}-${item.level}`;
         if (!map.has(key)) map.set(key, []);
         map.get(key).push(item.id);
@@ -102,7 +117,7 @@ export default {
     ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserIsPeekOn']),
   },
   watch: {
-    flatFilesList(newList) {
+    filteredFlatFilesList(newList) {
       this.$nextTick(() => this.observeListItems());
       if (newList.length && !newList.find((item) => item.id === this.activeItemId)) {
         this.activeItemId = newList[0].id; // Reset active item to first in list if current active item was filtered out
@@ -155,14 +170,7 @@ export default {
         directoryList.push({
           id: `${treePath}-${tree.id}-${index}`,
           path: treePath,
-          routerPath: buildURLwithRefType({
-            path: joinPaths(
-              '/-/tree',
-              this.escapedRef,
-              treePath.split('/').map(encodeURIComponent).join('/'),
-            ),
-            refType: this.refType,
-          }),
+          routerPath: joinPaths('/-/tree', this.currentRef, treePath),
           type: 'tree',
           name: tree.name,
           level,
@@ -190,14 +198,7 @@ export default {
           id: `${blobPath}-${blob.id}-${index}`,
           fileHash: blob.sha,
           path: blobPath,
-          routerPath: buildURLwithRefType({
-            path: joinPaths(
-              '/-/blob',
-              this.escapedRef,
-              blobPath.split('/').map(encodeURIComponent).join('/'),
-            ),
-            refType: this.refType,
-          }),
+          routerPath: joinPaths('/-/blob', this.currentRef, blobPath),
           name: blob.name,
           mode: blob.mode,
           level,
@@ -361,22 +362,13 @@ export default {
         this.trackEvent('focus_file_tree_browser_filter_bar_on_repository_page', {
           label: 'shortcut',
         });
-        this.openGlobalSearch();
+        filterBar.focus();
       }
     },
     onFilterBarClick() {
       this.trackEvent('focus_file_tree_browser_filter_bar_on_repository_page', {
         label: 'click',
       });
-
-      this.openGlobalSearch();
-    },
-    async openGlobalSearch() {
-      document.dispatchEvent(new CustomEvent(EVENT_OPEN_GLOBAL_SEARCH));
-      const searchInput = await waitForElement('#super-sidebar-search-modal #search');
-      if (!searchInput) return;
-      searchInput.value = '~';
-      searchInput.dispatchEvent(new Event('input')); // Ensures the @input handler is called on global_search.vue
     },
     filterInputTooltipTarget() {
       // The input might not always be available (i.e. when the FTB is in collapsed state)
@@ -387,7 +379,7 @@ export default {
       return [siblings.length, siblings.indexOf(item.id) + 1];
     },
     onTreeKeydown(event) {
-      const items = this.flatFilesList;
+      const items = this.filteredFlatFilesList;
       const current = items.findIndex((i) => i.id === this.activeItemId);
       const item = items[current];
 
@@ -425,7 +417,7 @@ export default {
       nextItem.focus(); // Ensures the next available item is focussed after loading more items
     },
   },
-  searchLabel: s__('Repository|Search files (*.vue, *.rb...)'),
+  filterPlaceholder: s__('Repository|Filter files (*.vue, *.rb...)'),
 };
 </script>
 
@@ -439,24 +431,23 @@ export default {
     </div>
 
     <div class="gl-relative gl-flex">
-      <gl-button
+      <gl-icon name="filter" class="gl-absolute gl-left-3 gl-top-3" variant="subtle" />
+      <gl-form-input
         ref="filterInput"
-        icon="search"
-        data-testid="search-trigger"
-        :aria-label="$options.searchLabel"
+        v-model="filter"
+        :aria-label="__('Filter input')"
         :aria-keyshortcuts="filterSearchShortcutKey"
-        class="gl-w-full !gl-px-3"
-        button-text-classes="gl-flex gl-w-full gl-text-secondary"
+        type="search"
+        class="!gl-pl-7"
+        :placeholder="$options.filterPlaceholder"
         @click="onFilterBarClick"
-      >
-        <span class="gl-grow gl-text-left">{{ $options.searchLabel }}</span>
-      </gl-button>
+      />
       <gl-tooltip
         v-if="!shortcutsDisabled"
         custom-class="file-browser-filter-tooltip"
         :target="filterInputTooltipTarget"
       >
-        {{ __('Focus on the search bar') }}
+        {{ __('Focus on the filter bar') }}
         <shortcut
           class="gl-whitespace-nowrap"
           :shortcuts="$options.FOCUS_FILE_TREE_BROWSER_FILTER_BAR.defaultKeys"
@@ -470,14 +461,14 @@ export default {
       :aria-label="__('File tree')"
     >
       <ul
-        v-if="flatFilesList.length"
+        v-if="filteredFlatFilesList.length"
         ref="fileTreeList"
         class="gl-h-full gl-min-h-0 gl-flex-grow gl-list-none gl-overflow-y-auto !gl-pl-2"
         role="tree"
         @keydown="onTreeKeydown"
       >
         <li
-          v-for="item in flatFilesList"
+          v-for="item in filteredFlatFilesList"
           :key="`${item.path}-${item.type}`"
           :ref="item.id === activeItemId ? 'activeItem' : undefined"
           :data-item-id="item.id"

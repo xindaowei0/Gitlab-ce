@@ -12,6 +12,12 @@ title: GitLab Pages custom domains
 
 {{< /details >}}
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/238461) in GitLab 15.4, you can use verified domains to [bypass user email confirmation for SAML- or SCIM-provisioned users](../../../group/saml_sso/_index.md#bypass-user-email-confirmation-with-verified-domains).
+
+{{< /history >}}
+
 You can use custom domains:
 
 - With GitLab Pages.
@@ -66,24 +72,6 @@ After you add a new domain to Pages, the verification code prompts you. Copy the
 and paste them in your domain's control panel as a `TXT` record on the next step.
 
 ![GitLab Pages showing the generated verification code for a new domain.](img/get_domain_verification_code_v12_0.png)
-
-The structure of the **Verification status** field is:
-
-- Name/Host:
-  - For root domains: `_gitlab-pages-verification-code.example.com`
-  - For subdomains: `_gitlab-pages-verification-code.subdomain.example.com`
-- DNS record type: `TXT`
-- Value: `gitlab-pages-verification-code=00112233445566778899aabbccddeeff`
-  (use your actual code from GitLab)
-
-{{< alert type="note" >}}
-
-Some DNS providers, like Cloudflare, automatically append your domain name to the
-Name or Host field. If your provider does this, enter only
-`_gitlab-pages-verification-code` for root domains or
-`_gitlab-pages-verification-code.subdomain` for subdomains.
-
-{{< /alert >}}
 
 #### 3. Set up DNS records
 
@@ -147,7 +135,7 @@ without any path.
 
 ##### For both root and subdomains
 
-You might need to point both the subdomain and root
+There are a few cases where you need to point both the subdomain and root
 domain to the same website, for instance, `example.com` and `www.example.com`.
 
 They require:

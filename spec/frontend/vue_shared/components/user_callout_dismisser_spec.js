@@ -17,6 +17,12 @@ Vue.use(VueApollo);
 
 const initialSlotProps = (changes = {}) => ({
   dismiss: expect.any(Function),
+  isAnonUser: false,
+  isDismissed: false,
+  isLoadingQuery: true,
+  isLoadingMutation: false,
+  mutationError: null,
+  queryError: null,
   shouldShowCallout: false,
   ...changes,
 });
@@ -36,6 +42,9 @@ describe('UserCalloutDismisser', () => {
   // Mutation handlers
   const mutationSuccessHandlerSpy = jest.fn((variables) =>
     Promise.resolve(userCalloutMutationResponse(variables)),
+  );
+  const mutationErrorHandlerSpy = jest.fn((variables) =>
+    Promise.resolve(userCalloutMutationResponse(variables, ['mutation error'])),
   );
 
   const defaultScopedSlotSpy = jest.fn();
@@ -87,7 +96,8 @@ describe('UserCalloutDismisser', () => {
     it('passes expected slot props to child', () => {
       expect(defaultScopedSlotSpy).toHaveBeenLastCalledWith(
         initialSlotProps({
-          shouldShowCallout: false,
+          isDismissed: true,
+          isLoadingQuery: false,
         }),
       );
     });
@@ -105,6 +115,7 @@ describe('UserCalloutDismisser', () => {
     it('passes expected slot props to child', () => {
       expect(defaultScopedSlotSpy).toHaveBeenLastCalledWith(
         initialSlotProps({
+          isLoadingQuery: false,
           shouldShowCallout: true,
         }),
       );
@@ -123,7 +134,8 @@ describe('UserCalloutDismisser', () => {
     it('passes expected slot props to child', () => {
       expect(defaultScopedSlotSpy).toHaveBeenLastCalledWith(
         initialSlotProps({
-          shouldShowCallout: false,
+          isLoadingQuery: false,
+          queryError: expect.any(Error),
         }),
       );
     });
@@ -141,7 +153,8 @@ describe('UserCalloutDismisser', () => {
     it('passes expected slot props to child', () => {
       expect(defaultScopedSlotSpy).toHaveBeenLastCalledWith(
         initialSlotProps({
-          shouldShowCallout: false,
+          isAnonUser: true,
+          isLoadingQuery: false,
         }),
       );
     });
@@ -171,6 +184,7 @@ describe('UserCalloutDismisser', () => {
     it('passes expected slot props to child', () => {
       expect(defaultScopedSlotSpy).toHaveBeenLastCalledWith(
         initialSlotProps({
+          isLoadingQuery: false,
           shouldShowCallout: true,
         }),
       );
@@ -178,28 +192,111 @@ describe('UserCalloutDismisser', () => {
   });
 
   describe('dismissing', () => {
-    beforeEach(() => {
-      createComponent({
-        queryHandler: successHandlerFactory(),
-        mutationHandler: mutationSuccessHandlerSpy,
+    describe('given it succeeds', () => {
+      beforeEach(() => {
+        createComponent({
+          queryHandler: successHandlerFactory(),
+          mutationHandler: mutationSuccessHandlerSpy,
+        });
+
+        return waitForPromises();
+      });
+
+      it('dismissing calls mutation', () => {
+        expect(mutationSuccessHandlerSpy).not.toHaveBeenCalled();
+
+        callDismissSlotProp();
+
+        expect(mutationSuccessHandlerSpy).toHaveBeenCalledWith({
+          input: { featureName: MOCK_FEATURE_NAME },
+        });
+      });
+
+      it('passes expected slot props to child', async () => {
+        expect(defaultScopedSlotSpy).toHaveBeenLastCalledWith(
+          initialSlotProps({
+            isLoadingQuery: false,
+            shouldShowCallout: true,
+          }),
+        );
+
+        callDismissSlotProp();
+
+        // Wait for Vue re-render due to prop change
+        await nextTick();
+
+        expect(defaultScopedSlotSpy).toHaveBeenLastCalledWith(
+          initialSlotProps({
+            isDismissed: true,
+            isLoadingMutation: true,
+            isLoadingQuery: false,
+          }),
+        );
+
+        // Wait for mutation to resolve
+        await waitForPromises();
+
+        expect(defaultScopedSlotSpy).toHaveBeenLastCalledWith(
+          initialSlotProps({
+            isDismissed: true,
+            isLoadingQuery: false,
+          }),
+        );
       });
     });
 
-    it('calls mutation and updates slotProps.shouldShowCallout', async () => {
-      expect(mutationSuccessHandlerSpy).not.toHaveBeenCalled();
-      expect(defaultScopedSlotSpy).toHaveBeenLastCalledWith(
-        expect.objectContaining({ shouldShowCallout: true }),
-      );
+    describe('given it fails', () => {
+      beforeEach(() => {
+        createComponent({
+          queryHandler: successHandlerFactory(),
+          mutationHandler: mutationErrorHandlerSpy,
+        });
 
-      callDismissSlotProp();
-      await nextTick();
-
-      expect(mutationSuccessHandlerSpy).toHaveBeenCalledWith({
-        input: { featureName: MOCK_FEATURE_NAME },
+        return waitForPromises();
       });
-      expect(defaultScopedSlotSpy).toHaveBeenLastCalledWith(
-        expect.objectContaining({ shouldShowCallout: false }),
-      );
+
+      it('calls mutation', () => {
+        expect(mutationErrorHandlerSpy).not.toHaveBeenCalled();
+
+        callDismissSlotProp();
+
+        expect(mutationErrorHandlerSpy).toHaveBeenCalledWith({
+          input: { featureName: MOCK_FEATURE_NAME },
+        });
+      });
+
+      it('passes expected slot props to child', async () => {
+        expect(defaultScopedSlotSpy).toHaveBeenLastCalledWith(
+          initialSlotProps({
+            isLoadingQuery: false,
+            shouldShowCallout: true,
+          }),
+        );
+
+        callDismissSlotProp();
+
+        // Wait for Vue re-render due to prop change
+        await nextTick();
+
+        expect(defaultScopedSlotSpy).toHaveBeenLastCalledWith(
+          initialSlotProps({
+            isDismissed: true,
+            isLoadingMutation: true,
+            isLoadingQuery: false,
+          }),
+        );
+
+        // Wait for mutation to resolve
+        await waitForPromises();
+
+        expect(defaultScopedSlotSpy).toHaveBeenLastCalledWith(
+          initialSlotProps({
+            isDismissed: true,
+            isLoadingQuery: false,
+            mutationError: ['mutation error'],
+          }),
+        );
+      });
     });
   });
 });

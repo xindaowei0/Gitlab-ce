@@ -109,12 +109,10 @@ module AuthenticatesWithTwoFactor
   end
 
   def authenticate_with_two_factor_via_webauthn(user)
-    result = Webauthn::AuthenticateService.new(user, user_params[:device_response], session[:challenge]).execute
-
-    if result.success?
+    if Webauthn::AuthenticateService.new(user, user_params[:device_response], session[:challenge]).execute
       handle_two_factor_success(user)
     else
-      handle_two_factor_failure(user, 'WebAuthn', result.message)
+      handle_two_factor_failure(user, 'WebAuthn', _('Authentication via WebAuthn device failed.'))
     end
   end
 
@@ -223,10 +221,6 @@ module AuthenticatesWithTwoFactor
 
   def passkey_via_2fa_enabled?(user)
     Feature.enabled?(:passkeys, user) && user.two_factor_enabled? && user.passkeys_enabled?
-  end
-
-  def destroy_all_but_current_user_session!(user, session)
-    ActiveSession.destroy_all_but_current(user, session)
   end
 end
 

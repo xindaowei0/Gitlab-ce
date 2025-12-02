@@ -25,6 +25,7 @@ import {
   getFilterTokens,
   getInitialPageParams,
   getSortOptions,
+  getTypeTokenOptions,
   groupMultiSelectFilterTokens,
 } from 'ee_else_ce/issues/list/utils';
 import axios from '~/lib/utils/axios_utils';
@@ -61,7 +62,7 @@ import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName, removeParams, updateHistory } from '~/lib/utils/url_utility';
-import { __, s__, n__, formatNumber } from '~/locale';
+import { __, s__, n__ } from '~/locale';
 import {
   OPERATOR_IS,
   OPERATORS_AFTER_BEFORE,
@@ -117,7 +118,6 @@ import getWorkItemsSlimQuery from 'ee_else_ce/work_items/graphql/list/get_work_i
 import getWorkItemsCountOnlyQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_count_only.query.graphql';
 import searchProjectsQuery from '~/issues/list/queries/search_projects.query.graphql';
 import hasWorkItemsQuery from '~/work_items/graphql/list/has_work_items.query.graphql';
-import { initWorkItemsFeedback } from '~/work_items_feedback';
 import CreateWorkItemModal from '../components/create_work_item_modal.vue';
 import WorkItemHealthStatus from '../components/work_item_health_status.vue';
 import WorkItemDrawer from '../components/work_item_drawer.vue';
@@ -156,16 +156,11 @@ const CrmContactToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/crm_contact_token.vue');
 const WorkItemParentToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/work_item_parent_token.vue');
-const WorkItemTypeToken = () =>
-  import('~/vue_shared/components/filtered_search_bar/tokens/work_item_type_token.vue');
 
 const statusMap = {
   [STATUS_OPEN]: STATE_OPEN,
   [STATUS_CLOSED]: STATE_CLOSED,
 };
-
-const CONSOLIDATED_LIST_FEEDBACK_PROMPT_EXPIRY = '2026-01-01';
-const FEATURE_NAME = 'work_item_consolidated_list_feedback';
 
 export default {
   CREATION_CONTEXT_LIST_ROUTE,
@@ -237,7 +232,6 @@ export default {
     'isIssueRepositioningDisabled',
     'hasProjects',
     'newIssuePath',
-    'workItemPlanningViewEnabled',
   ],
   props: {
     eeWorkItemUpdateCount: {
@@ -657,11 +651,11 @@ export default {
         tokens.push({
           type: TOKEN_TYPE_TYPE,
           title: TOKEN_TITLE_TYPE,
-          icon: 'work-item-issue',
+          icon: 'issue-type-issue',
           unique: true,
-          token: WorkItemTypeToken,
-          operators: OPERATORS_IS_NOT_OR,
-          multiSelect: true,
+          token: GlFilteredSearchToken,
+          operators: OPERATORS_IS_NOT,
+          options: this.typeTokenOptions,
         });
       }
 
@@ -845,6 +839,14 @@ export default {
         [STATUS_ALL]: all,
       };
     },
+    typeTokenOptions() {
+      return getTypeTokenOptions({
+        hasEpicsFeature: this.hasEpicsFeature,
+        hasOkrsFeature: this.hasOkrsFeature,
+        hasQualityManagementFeature: this.hasQualityManagementFeature,
+        isGroupIssuesList: this.isGroupIssuesList,
+      });
+    },
     urlFilterParams() {
       return convertToUrlParams(this.filterTokens, {
         hasCustomFieldsFeature: this.hasCustomFieldsFeature,
@@ -878,7 +880,7 @@ export default {
       return this.glFeatures.workItemsClientSideBoards;
     },
     isPlanningViewsEnabled() {
-      return this.glFeatures.workItemPlanningView || !this.withTabs;
+      return this.glFeatures.workItemPlanningView;
     },
     preselectedWorkItemType() {
       return this.isEpicsList ? WORK_ITEM_TYPE_NAME_EPIC : WORK_ITEM_TYPE_NAME_ISSUE;
@@ -904,11 +906,6 @@ export default {
       };
     },
     showProjectNewWorkItem() {
-      if (this.workItemPlanningViewEnabled) {
-        // In CE, groups cannot enable create_work_items, so showNewWorkItem is always false (only enabled in EE).
-        // However, we need to show the button for CE groups with projects (!hasEpicsFeature indicates CE).
-        return (this.isGroup && this.hasProjects && !this.hasEpicsFeature) || this.showNewWorkItem;
-      }
       return this.showNewWorkItem && !this.isGroupIssuesList;
     },
     showGroupNewWorkItem() {
@@ -918,10 +915,7 @@ export default {
       if (this.workItemsCount === null) {
         return '';
       }
-      return n__('WorkItem|%d item', 'WorkItem|%d items', this.workItemsCount).replace(
-        '%d',
-        formatNumber(this.workItemsCount),
-      );
+      return n__('WorkItem|%d item', 'WorkItem|%d items', this.workItemsCount);
     },
     workItemTypeId() {
       const workItemTypeName = this.workItemType || WORK_ITEM_TYPE_NAME_ISSUE;
@@ -929,9 +923,6 @@ export default {
     },
     shouldLoad() {
       return !this.isInitialLoadComplete || (!this.isSortKeyInitialized && !this.error);
-    },
-    isBulkEditDisabled() {
-      return this.showBulkEditSidebar || this.workItems.length === 0;
     },
   },
   watch: {
@@ -954,21 +945,6 @@ export default {
         this.checkDrawerParams();
       } else {
         this.activeItem = null;
-      }
-    },
-    isGroup(value) {
-      if (this.isPlanningViewsEnabled && value) {
-        initWorkItemsFeedback({
-          feedbackIssue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/579558',
-          feedbackIssueText: __('Share feedback on the experience'),
-          badgeContent: __(
-            'All your work items are now in one place, making them easier to manage.',
-          ),
-          badgeTitle: __('New unified list'),
-          badgePopoverTitle: __('New unified work items list'),
-          featureName: FEATURE_NAME,
-          expiry: CONSOLIDATED_LIST_FEEDBACK_PROMPT_EXPIRY,
-        });
       }
     },
   },
@@ -1235,7 +1211,6 @@ export default {
       const tokens = getFilterTokens(window.location.search, {
         includeStateToken: !this.withTabs,
         hasCustomFieldsFeature: this.hasCustomFieldsFeature,
-        convertTypeTokens: true,
       });
       this.filterTokens = groupMultiSelectFilterTokens(tokens, this.searchTokens);
 
@@ -1507,7 +1482,7 @@ export default {
             </gl-button>
             <gl-button
               v-if="allowBulkEditing"
-              :disabled="isBulkEditDisabled"
+              :disabled="showBulkEditSidebar"
               data-testid="bulk-edit-start-button"
               @click="showBulkEditSidebar = true"
             >
@@ -1555,7 +1530,7 @@ export default {
               </gl-button>
               <gl-button
                 v-if="allowBulkEditing"
-                :disabled="isBulkEditDisabled"
+                :disabled="showBulkEditSidebar"
                 data-testid="bulk-edit-start-button"
                 @click="showBulkEditSidebar = true"
               >
@@ -1569,7 +1544,6 @@ export default {
                 :is-group="isGroup"
                 :preselected-work-item-type="preselectedWorkItemType"
                 :is-epics-list="isEpicsList"
-                :show-project-selector="!hasEpicsFeature"
                 @workItemCreated="handleWorkItemCreated"
               />
               <new-resource-dropdown
@@ -1658,7 +1632,6 @@ export default {
                   :full-path="rootPageFullPath"
                   :is-group="isGroup"
                   :preselected-work-item-type="preselectedWorkItemType"
-                  :show-project-selector="!hasEpicsFeature"
                   @workItemCreated="handleWorkItemCreated"
                 />
               </template>

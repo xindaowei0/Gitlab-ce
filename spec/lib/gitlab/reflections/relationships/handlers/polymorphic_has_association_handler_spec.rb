@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::Reflections::Relationships::Handlers::PolymorphicHasAssociationHandler, feature_category: :database do
   # rubocop:disable RSpec/VerifiedDoubles -- Using generic mock objects

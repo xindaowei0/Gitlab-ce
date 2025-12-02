@@ -46,7 +46,7 @@
               = render 'layouts/alerts', alert_class: alert_class, context: context
 
               %div{ class: "#{container_class unless @no_container} #{@content_class}" }
-                %main#content-body.content{ class: "gl-@container/panel gl-pb-3", **page_itemtype }
+                %main#content-body.content{ class: "gl-@container/panel", **page_itemtype }
                   -# mount drawers here for better page performance
                   #js-drawer-container
                   -# Sticky alerts
@@ -63,7 +63,8 @@
           class: 'gl-@container/panel !gl-absolute gl-shadow-lg @xl/content-panels:gl-w-1/2 @xl/content-panels:gl-shadow-none @xl/content-panels:!gl-relative'
         }
 
-    = dispensable_render_if_exists 'layouts/duo_chat_panel'
+    .paneled-view.ai-panels
+      = dispensable_render_if_exists 'layouts/duo_chat_panel'
 
   - else
     - @content_wrapper_class = "#{@content_wrapper_class || ""} gl-@container" if project_studio_enabled?
