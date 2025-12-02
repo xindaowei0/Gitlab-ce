@@ -1,1 +1,7 @@
 files:
+   - reason: "Migration to new architecture in progress"
+     feature_issue: https://gitlab.com/groups/gitlab-org/-/epics/54321
+     removal_issue: https://gitlab.com/gitlab-org/gitlab/-/issues/09876
+     feature_category: groups_and_projects
+     paths:
+       - app/assets/javascripts/legacy_component.js

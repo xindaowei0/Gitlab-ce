@@ -174,6 +174,7 @@ describeSkipVue3(skipReason, () => {
     countsOnlyHandler = defaultCountsOnlyHandler,
     mockPreferencesHandler = mockPreferencesQueryHandler,
     userPreferenceMutationResponse = userPreferenceMutationHandler,
+    workItemsToggleEnabled = true,
     workItemPlanningView = false,
     props = {},
     additionalHandlers = [],
@@ -187,6 +188,7 @@ describeSkipVue3(skipReason, () => {
       ...window.gon,
       features: {
         workItemsClientSideBoards: false,
+        workItemViewForIssues: workItemsToggleEnabled,
       },
     };
     wrapper = shallowMountExtended(WorkItemsListApp, {
@@ -1154,6 +1156,9 @@ describeSkipVue3(skipReason, () => {
           mountComponent({
             mockPreferencesHandler: mockHandler,
             provide: {
+              glFeatures: {
+                workItemViewForIssues: false,
+              },
               isSignedIn: true,
             },
           });
@@ -1215,7 +1220,7 @@ describeSkipVue3(skipReason, () => {
           ]);
         });
 
-        describe('work item drawer', () => {
+        describe('workItemDrawerEnabled', () => {
           it('does not render drawer when shouldOpenItemsInSidePanel is false', async () => {
             const mockHandler = jest.fn().mockResolvedValue({
               data: {
@@ -1240,7 +1245,7 @@ describeSkipVue3(skipReason, () => {
             expect(findDrawer().exists()).toBe(false);
           });
 
-          it('renders drawer when shouldOpenItemsInSidePanel is true', async () => {
+          it('renders drawer when shouldOpenItemsInSidePanel is true and feature is enabled', async () => {
             const mockHandler = jest.fn().mockResolvedValue({
               data: {
                 currentUser: {
@@ -1255,7 +1260,14 @@ describeSkipVue3(skipReason, () => {
               },
             });
 
-            mountComponent({ mockPreferencesHandler: mockHandler });
+            mountComponent({
+              mockPreferencesHandler: mockHandler,
+              provide: {
+                glFeatures: {
+                  workItemViewForIssues: false,
+                },
+              },
+            });
             await waitForPromises();
 
             expect(findDrawer().exists()).toBe(true);
