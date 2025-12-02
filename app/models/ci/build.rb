@@ -64,6 +64,13 @@ module Ci
     has_many :report_results, class_name: 'Ci::BuildReportResult', foreign_key: :build_id, inverse_of: :build
     has_one :namespace, through: :project
 
+    has_one :build_source,
+      ->(build) { in_partition(build) },
+      class_name: 'Ci::BuildSource',
+      foreign_key: :build_id,
+      inverse_of: :build,
+      partition_foreign_key: :partition_id
+
     # Projects::DestroyService destroys Ci::Pipelines, which use_fast_destroy on :job_artifacts
     # before we delete builds. By doing this, the relation should be empty and not fire any
     # DELETE queries when the Ci::Build is destroyed. The next step is to remove `dependent: :destroy`.
@@ -208,20 +215,6 @@ module Ci
           .scoped_job
           .where("config -> 'options' -> 'artifacts' -> 'reports' ?| array[:job_types]", job_types: job_types)
       )
-    end
-
-    scope :timed_out_builds, -> do
-      joins(:runtime_metadata)
-        .where("#{Ci::RunningBuild.table_name}.created_at + INTERVAL \'1 second\' * #{table_name}.timeout <= ?",
-          Time.current)
-        .where(arel_table[:partition_id].eq(Ci::RunningBuild.arel_table[:partition_id]))
-    end
-
-    scope :not_timed_out_builds, -> do
-      joins(:runtime_metadata)
-        .where("#{Ci::RunningBuild.table_name}.created_at + INTERVAL \'1 second\' * #{table_name}.timeout > ?",
-          Time.current)
-        .where(arel_table[:partition_id].eq(Ci::RunningBuild.arel_table[:partition_id]))
     end
 
     # TODO: remove this scope with `ci_builds_metadata`
@@ -420,13 +413,6 @@ module Ci
               Gitlab::AppLogger.error "Unable to auto-retry job #{build.id}: #{e}"
             end
           end
-        end
-      end
-
-      before_transition running: [:failed] do |build|
-        if build.failure_reason&.to_sym == :job_execution_timeout
-          # If job was stuck or timed-out, only bill the set timeout.
-          build.finished_at = build.started_at + build.timeout.seconds
         end
       end
 
@@ -874,9 +860,9 @@ module Ci
     def tag_list
       # Check job_definition first to avoid loading project if not needed
       return super if job_definition.nil?
-      return super if Feature.disabled?(:ci_build_uses_job_definition_tag_list, Project.actor_from_id(project_id))
+      return super if Feature.disabled?(:ci_build_uses_job_definition_tag_list, project)
 
-      job_definition.tag_list
+      Gitlab::Ci::Tags::TagList.new(job_definition.config.fetch(:tag_list, []))
     end
     strong_memoize_attr :tag_list
 
@@ -1274,6 +1260,11 @@ module Ci
       (::Time.current - queued_at).seconds.to_i
     end
     strong_memoize_attr :time_in_queue_seconds
+
+    def source
+      build_source&.source || pipeline.source
+    end
+    strong_memoize_attr :source
 
     def token
       return encoded_jwt if user&.composite_identity_enforced? || use_jwt_for_ci_cd_job_token?

@@ -362,10 +362,12 @@ You can also create an epic by
 
 ## Go to an epic from an issue
 
+<!-- Update this section after flag work_item_view_for_issues is removed to refer to the Parent section in the sidebar -->
+
 If an issue belongs to an epic, you can go to the parent epic from:
 
 - Breadcrumbs at the top of the issue.
-- The **Parent** section in the right sidebar.
+- The **Epic** section in the right sidebar.
 
 ## View epics list
 
@@ -397,7 +399,7 @@ Whether you can view an epic depends on the [group visibility level](../../publi
 the epic's [confidentiality status](#make-an-epic-confidential):
 
 - Public group and a non-confidential epic: Anyone can view the epic.
-- Private group and non-confidential epic: You must have at least the Guest role for the group, or be a member of a project in the group or one of its subgroups.
+- Private group and non-confidential epic: You must have at least the Guest role for the group.
 - Confidential epic (regardless of group visibility): You must have at least the Planner
   role for the group.
 

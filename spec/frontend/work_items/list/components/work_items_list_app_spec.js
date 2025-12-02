@@ -75,7 +75,11 @@ import {
   STATE_CLOSED,
   WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_NAME_EPIC,
+  WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_ISSUE,
+  WORK_ITEM_TYPE_NAME_KEY_RESULT,
+  WORK_ITEM_TYPE_NAME_OBJECTIVE,
+  WORK_ITEM_TYPE_NAME_TASK,
 } from '~/work_items/constants';
 import { createRouter } from '~/work_items/router';
 import workItemsReorderMutation from '~/work_items/graphql/work_items_reorder.mutation.graphql';
@@ -174,6 +178,7 @@ describeSkipVue3(skipReason, () => {
     countsOnlyHandler = defaultCountsOnlyHandler,
     mockPreferencesHandler = mockPreferencesQueryHandler,
     userPreferenceMutationResponse = userPreferenceMutationHandler,
+    workItemsToggleEnabled = true,
     workItemPlanningView = false,
     props = {},
     additionalHandlers = [],
@@ -187,6 +192,7 @@ describeSkipVue3(skipReason, () => {
       ...window.gon,
       features: {
         workItemsClientSideBoards: false,
+        workItemViewForIssues: workItemsToggleEnabled,
       },
     };
     wrapper = shallowMountExtended(WorkItemsListApp, {
@@ -246,7 +252,6 @@ describeSkipVue3(skipReason, () => {
         isIssueRepositioningDisabled,
         hasProjects,
         newIssuePath: '',
-        workItemPlanningViewEnabled: false,
         ...provide,
       },
       propsData: {
@@ -1154,6 +1159,9 @@ describeSkipVue3(skipReason, () => {
           mountComponent({
             mockPreferencesHandler: mockHandler,
             provide: {
+              glFeatures: {
+                workItemViewForIssues: false,
+              },
               isSignedIn: true,
             },
           });
@@ -1215,7 +1223,7 @@ describeSkipVue3(skipReason, () => {
           ]);
         });
 
-        describe('work item drawer', () => {
+        describe('workItemDrawerEnabled', () => {
           it('does not render drawer when shouldOpenItemsInSidePanel is false', async () => {
             const mockHandler = jest.fn().mockResolvedValue({
               data: {
@@ -1240,7 +1248,7 @@ describeSkipVue3(skipReason, () => {
             expect(findDrawer().exists()).toBe(false);
           });
 
-          it('renders drawer when shouldOpenItemsInSidePanel is true', async () => {
+          it('renders drawer when shouldOpenItemsInSidePanel is true and feature is enabled', async () => {
             const mockHandler = jest.fn().mockResolvedValue({
               data: {
                 currentUser: {
@@ -1255,7 +1263,14 @@ describeSkipVue3(skipReason, () => {
               },
             });
 
-            mountComponent({ mockPreferencesHandler: mockHandler });
+            mountComponent({
+              mockPreferencesHandler: mockHandler,
+              provide: {
+                glFeatures: {
+                  workItemViewForIssues: false,
+                },
+              },
+            });
             await waitForPromises();
 
             expect(findDrawer().exists()).toBe(true);
@@ -1527,16 +1542,6 @@ describeSkipVue3(skipReason, () => {
         it('does not render the new resource dropdown when group has projects', () => {
           expect(findNewResourceDropdown().exists()).toBe(false);
         });
-
-        it('disables the bulk edit button', async () => {
-          mountComponent({
-            ...getEmptyQueryHandler(),
-          });
-
-          await waitForPromises();
-
-          expect(findBulkEditStartButton().props('disabled')).toBe(true);
-        });
       });
     });
 
@@ -1713,6 +1718,39 @@ describeSkipVue3(skipReason, () => {
       await waitForPromises();
 
       expect(findCreateWorkItemModal().props('creationContext')).toBe(CREATION_CONTEXT_LIST_ROUTE);
+    });
+
+    describe('allowedWorkItemTypes', () => {
+      it('returns empty array when group', async () => {
+        mountComponent({ provide: { isGroup: true } });
+        await waitForPromises();
+
+        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([]);
+      });
+
+      it('returns project-level types when project', async () => {
+        mountComponent({ provide: { isGroup: false } });
+        await waitForPromises();
+
+        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([
+          WORK_ITEM_TYPE_NAME_INCIDENT,
+          WORK_ITEM_TYPE_NAME_ISSUE,
+          WORK_ITEM_TYPE_NAME_TASK,
+        ]);
+      });
+
+      it('returns project-level types including okr types when project and when okrs is enabled', async () => {
+        mountComponent({ provide: { isGroup: false, hasOkrsFeature: true } });
+        await waitForPromises();
+
+        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([
+          WORK_ITEM_TYPE_NAME_INCIDENT,
+          WORK_ITEM_TYPE_NAME_ISSUE,
+          WORK_ITEM_TYPE_NAME_TASK,
+          WORK_ITEM_TYPE_NAME_KEY_RESULT,
+          WORK_ITEM_TYPE_NAME_OBJECTIVE,
+        ]);
+      });
     });
 
     describe('alwaysShowWorkItemTypeSelect', () => {
