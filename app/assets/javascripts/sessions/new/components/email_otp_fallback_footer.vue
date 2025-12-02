@@ -56,7 +56,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-mt-3 gl-text-center gl-text-subtle">
+  <div class="gl-mt-3 gl-text-center gl-text-secondary">
     <gl-sprintf
       :message="
         __(

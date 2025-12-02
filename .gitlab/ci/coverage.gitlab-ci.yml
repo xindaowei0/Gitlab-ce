@@ -59,11 +59,11 @@ test-coverage:export-rspec-and-e2e:
     - job: rspec:coverage
     - job: update-tests-metadata
   script:
-    - ruby scripts/coverage/download_e2e_coverage_from_child_pipeline.rb
+    - ruby scripts/coverage/download_e2e_artifacts_from_child_pipeline.rb
     - ruby scripts/coverage/merge_backend_coverage.rb
     - echo "Exporting merged RSpec + E2E coverage to ClickHouse..."
     - bundle exec test-coverage
-        --test-reports 'rspec/rspec-*.json'
+        --test-reports 'rspec/rspec-*.json,e2e-test-reports/rspec-*.json'
         --coverage-report 'coverage-backend/coverage.lcov'
         --test-map 'crystalball/packed-mapping.json.gz'
         --clickhouse-url "${CLICKHOUSE_URL}"
@@ -76,6 +76,56 @@ test-coverage:export-rspec-and-e2e:
       - coverage/
       - crystalball/
       - rspec/
+      - e2e-test-reports/
+    expire_in: 7d
+
+test-coverage:export-jest-and-e2e:
+  extends:
+    - .coverage-export-base
+    - .with-ci-node-image
+    - .yarn-cache
+    - .frontend:rules:coverage-frontend
+  stage: post-qa
+  needs:
+    - job: e2e:test-on-gdk
+    - job: coverage-frontend
+  before_script:
+    - !reference [.default-utils-before_script, before_script]
+    - eval "bundle install ${BUNDLE_INSTALL_FLAGS}"
+    - source scripts/utils.sh
+    - yarn_install_script
+  script:
+    - ruby scripts/coverage/download_e2e_artifacts_from_child_pipeline.rb
+    - |
+      echo "Merging Jest + E2E coverage..."
+      node scripts/frontend/merge_coverage_frontend.js
+    - |
+      echo "Merging E2E test mappings with Jest mappings..."
+      node scripts/frontend/merge_e2e_frontend_test_mapping.js || echo "Warning: E2E test mapping merge failed"
+
+      if [ -f "jest-test-mapping/merged-source-to-test.json" ]; then
+        TEST_MAP_FILE="jest-test-mapping/merged-source-to-test.json"
+        echo "Using merged test mapping: $TEST_MAP_FILE"
+      else
+        TEST_MAP_FILE="jest-test-mapping/jest-source-to-test.json"
+        echo "Using original Jest mapping: $TEST_MAP_FILE"
+      fi
+
+      echo "Exporting merged Jest + E2E coverage to ClickHouse..."
+      bundle exec test-coverage \
+        --test-reports 'jest-reports/**/*.json,e2e-test-reports/rspec-*.json' \
+        --coverage-report 'coverage-frontend/lcov.info' \
+        --test-map "${TEST_MAP_FILE}" \
+        --clickhouse-url "${CLICKHOUSE_URL}" \
+        --clickhouse-database "${CLICKHOUSE_DATABASE}" \
+        --clickhouse-username "${CLICKHOUSE_USERNAME}"
+  artifacts:
+    paths:
+      - coverage-frontend/
+      - coverage-e2e-frontend/
+      - jest-reports/
+      - jest-test-mapping/
+      - e2e-test-reports/
     expire_in: 7d
 
 test-coverage:export-workhorse:

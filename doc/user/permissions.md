@@ -780,7 +780,7 @@ Project permissions for [repository](project/repository/_index.md) features incl
    Ultimate license can view private repository content if an administrator (on GitLab Self-Managed
    or GitLab Dedicated) or group owner (on GitLab.com) gives those users permission. The administrator
    or group owner can create a [custom role](custom_roles/_index.md) through the API or UI and assign
-   that role to the users. In GitLab 18.7 and later, users with the Planner role can view private repository content.
+   that role to the users.
 2. On GitLab Self-Managed, users with the Guest role are able to perform this action only on public
    and internal projects (not on private projects). [External users](../administration/external_users.md)
    must be given explicit access (at least the **Reporter** role) even if the project is internal. Users
@@ -883,16 +883,13 @@ For more information, see
 {{< history >}}
 
 - Support for inviting users with Minimal Access role [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/106438) in GitLab 15.9.
-- Minimal Access users made non-billable [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210596) in GitLab 18.7.
 
 {{< /history >}}
 
 Users with the Minimal Access role do not:
 
 - Automatically have access to projects and subgroups in that top-level group.
-- Count as licensed seats, provided the user has no other role anywhere in the instance or in the namespace.
-
-If a user with the Minimal Access role is granted a higher role (Guest or higher) in any project or subgroup, they become billable and consume a license seat based on their highest role.
+- Count as licensed seats on GitLab Self-Managed Ultimate subscriptions or any GitLab.com subscriptions, provided the user has no other role anywhere in the instance or in the GitLab.com namespace.
 
 Owners must explicitly add these users to the specific subgroups and
 projects.

@@ -181,11 +181,9 @@ export default {
     };
   },
   computed: {
-    allowForcePush() {
-      return this.branchProtection?.allowForcePush;
-    },
     forcePushAttributes() {
-      const title = this.allowForcePush
+      const { allowForcePush } = this.branchProtection || {};
+      const title = allowForcePush
         ? this.$options.i18n.allowForcePushTitle
         : this.$options.i18n.doesNotAllowForcePushTitle;
 
@@ -223,10 +221,6 @@ export default {
     },
     // needed to override EE component
     modificationBlockedByPolicy() {
-      return false;
-    },
-    // needed to override EE component
-    protectedFromPushBySecurityPolicy() {
       return false;
     },
     pushAccessLevels() {
@@ -463,7 +457,7 @@ export default {
               id: this.branchRule.id,
               name,
               branchProtection: {
-                allowForcePush: this.allowForcePush,
+                allowForcePush: this.branchProtection.allowForcePush,
                 codeOwnerApprovalRequired: this.branchProtection.codeOwnerApprovalRequired,
                 pushAccessLevels: this.getAccessLevelInputFromEdges(
                   this.branchProtection.pushAccessLevels.edges,
@@ -537,9 +531,7 @@ export default {
               <gl-link :href="securityPoliciesPath">{{ content }}</gl-link>
             </template>
             <template #link="{ content }">
-              <gl-link :href="$options.policiesDocumentationLink" target="_blank">{{
-                content
-              }}</gl-link>
+              <gl-link :href="$options.policiesDocumentationLink">{{ content }}</gl-link>
             </template>
           </gl-sprintf>
         </gl-popover>
@@ -623,7 +615,6 @@ export default {
           :count="pushAccessLevels.total"
           :header-link-title="$options.i18n.manageProtectionsLinkTitle"
           :header-link-href="protectedBranchesPath"
-          :is-protected-by-policy="protectedFromPushBySecurityPolicy"
           :roles="pushAccessLevels.roles"
           :users="pushAccessLevels.users"
           :groups="pushAccessLevels.groups"
@@ -642,8 +633,7 @@ export default {
           class="gl-mt-6"
           data-testid="force-push-content"
           data-test-id-prefix="force-push"
-          :is-protected="allowForcePush"
-          :is-protected-by-policy="protectedFromPushBySecurityPolicy"
+          :is-protected="branchProtection.allowForcePush"
           :label="$options.i18n.allowForcePushLabel"
           :icon-title="forcePushAttributes.title"
           :description="forcePushAttributes.description"

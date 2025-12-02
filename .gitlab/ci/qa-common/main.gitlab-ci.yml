@@ -131,23 +131,42 @@ stages:
   rules:
     - if: '$BABEL_ENV == "istanbul"'
 
-.process-backend-coverage:
+.process-e2e-coverage:
   extends:
-    - .qa-install
+    - .with-ci-node-image
+    - .yarn-cache
   stage: report
+  variables:
+    NODE_ENV: "development"  # Need devDependencies for istanbul packages
   before_script:
     - cd $CI_PROJECT_DIR
+    - source scripts/utils.sh
+    - yarn_install_script
   script:
-    - echo "Collecting E2E Coverband coverage files..."
+    - |
+      if [ "$COVERBAND_ENABLED" != "true" ] || [ "$BABEL_ENV" != "istanbul" ]; then
+        echo "Warning: COVERBAND_ENABLED=$COVERBAND_ENABLED, BABEL_ENV=$BABEL_ENV"
+        echo "Both should be set for coverage collection. Check CI configuration."
+      fi
+    - echo "Collecting E2E backend coverage files..."
     - mkdir -p coverage-e2e-backend
     - cp qa/tmp/coverband-coverage-*.json coverage-e2e-backend/ 2>/dev/null || echo "No Coverband files found"
+    - echo "Processing E2E frontend coverage..."
+    - yarn node scripts/frontend/merge_e2e_coverage.js
+    - echo "Collecting E2E frontend test mappings..."
+    - cp qa/tmp/js-coverage-by-example-*.json coverage-e2e-frontend/ 2>/dev/null || echo "No E2E test mapping files found"
+    - echo "Collecting E2E test report files..."
+    - mkdir -p e2e-test-reports
+    - cp qa/tmp/rspec-*.json e2e-test-reports/ 2>/dev/null || echo "No E2E test report files found"
   artifacts:
     paths:
       - coverage-e2e-backend/
+      - coverage-e2e-frontend/
+      - e2e-test-reports/
     expire_in: 7d
     when: always
   rules:
-    - if: '$COVERBAND_ENABLED == "true"'
+    - if: '$COVERBAND_ENABLED == "true" && $BABEL_ENV == "istanbul"'
 
 .notify-slack:
   extends:
