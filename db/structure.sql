@@ -19348,6 +19348,25 @@ CREATE SEQUENCE instance_audit_events_streaming_headers_id_seq
 
 ALTER SEQUENCE instance_audit_events_streaming_headers_id_seq OWNED BY instance_audit_events_streaming_headers.id;
 
+CREATE TABLE instance_foundational_agents_statuses (
+    id bigint NOT NULL,
+    ai_settings_id bigint NOT NULL,
+    reference text NOT NULL,
+    enabled boolean NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    CONSTRAINT check_af8f9cafe1 CHECK ((char_length(reference) <= 255))
+);
+
+CREATE SEQUENCE instance_foundational_agents_statuses_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE instance_foundational_agents_statuses_id_seq OWNED BY instance_foundational_agents_statuses.id;
+
 CREATE TABLE instance_model_selection_feature_settings (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -21406,6 +21425,25 @@ CREATE TABLE namespace_details (
     state_metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT check_namespace_details_state_metadata_is_hash CHECK ((jsonb_typeof(state_metadata) = 'object'::text))
 );
+
+CREATE TABLE namespace_foundational_agents_statuses (
+    id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
+    reference text NOT NULL,
+    enabled boolean NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    CONSTRAINT check_37ec6f39bd CHECK ((char_length(reference) <= 255))
+);
+
+CREATE SEQUENCE namespace_foundational_agents_statuses_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE namespace_foundational_agents_statuses_id_seq OWNED BY namespace_foundational_agents_statuses.id;
 
 CREATE TABLE namespace_import_users (
     id bigint NOT NULL,
@@ -32372,6 +32410,8 @@ ALTER TABLE ONLY insights ALTER COLUMN id SET DEFAULT nextval('insights_id_seq':
 
 ALTER TABLE ONLY instance_audit_events_streaming_headers ALTER COLUMN id SET DEFAULT nextval('instance_audit_events_streaming_headers_id_seq'::regclass);
 
+ALTER TABLE ONLY instance_foundational_agents_statuses ALTER COLUMN id SET DEFAULT nextval('instance_foundational_agents_statuses_id_seq'::regclass);
+
 ALTER TABLE ONLY instance_model_selection_feature_settings ALTER COLUMN id SET DEFAULT nextval('instance_model_selection_feature_settings_id_seq'::regclass);
 
 ALTER TABLE ONLY integrations ALTER COLUMN id SET DEFAULT nextval('integrations_id_seq'::regclass);
@@ -32533,6 +32573,8 @@ ALTER TABLE ONLY namespace_bans ALTER COLUMN id SET DEFAULT nextval('namespace_b
 ALTER TABLE ONLY namespace_cluster_agent_mappings ALTER COLUMN id SET DEFAULT nextval('namespace_cluster_agent_mappings_id_seq'::regclass);
 
 ALTER TABLE ONLY namespace_commit_emails ALTER COLUMN id SET DEFAULT nextval('namespace_commit_emails_id_seq'::regclass);
+
+ALTER TABLE ONLY namespace_foundational_agents_statuses ALTER COLUMN id SET DEFAULT nextval('namespace_foundational_agents_statuses_id_seq'::regclass);
 
 ALTER TABLE ONLY namespace_import_users ALTER COLUMN id SET DEFAULT nextval('namespace_import_users_id_seq'::regclass);
 
@@ -35604,6 +35646,9 @@ ALTER TABLE ONLY instance_audit_events
 ALTER TABLE ONLY instance_audit_events_streaming_headers
     ADD CONSTRAINT instance_audit_events_streaming_headers_pkey PRIMARY KEY (id);
 
+ALTER TABLE ONLY instance_foundational_agents_statuses
+    ADD CONSTRAINT instance_foundational_agents_statuses_pkey PRIMARY KEY (id);
+
 ALTER TABLE ONLY instance_model_selection_feature_settings
     ADD CONSTRAINT instance_model_selection_feature_settings_pkey PRIMARY KEY (id);
 
@@ -35894,6 +35939,9 @@ ALTER TABLE ONLY namespace_commit_emails
 
 ALTER TABLE ONLY namespace_details
     ADD CONSTRAINT namespace_details_pkey PRIMARY KEY (namespace_id);
+
+ALTER TABLE ONLY namespace_foundational_agents_statuses
+    ADD CONSTRAINT namespace_foundational_agents_statuses_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY namespace_import_users
     ADD CONSTRAINT namespace_import_users_pkey PRIMARY KEY (id);
@@ -41882,6 +41930,8 @@ CREATE INDEX index_identities_on_saml_provider_id ON identities USING btree (sam
 
 CREATE INDEX index_identities_on_user_id ON identities USING btree (user_id);
 
+CREATE UNIQUE INDEX index_ifas_on_ai_settings_id_on_reference ON instance_foundational_agents_statuses USING btree (ai_settings_id, reference);
+
 CREATE INDEX index_im_issuable_escalation_statuses_on_policy_id ON incident_management_issuable_escalation_statuses USING btree (policy_id);
 
 CREATE UNIQUE INDEX index_im_oncall_schedules_on_project_id_and_iid ON incident_management_oncall_schedules USING btree (project_id, iid);
@@ -42755,6 +42805,8 @@ CREATE INDEX index_namespaces_on_type_and_id ON namespaces USING btree (type, id
 CREATE INDEX index_namespaces_public_groups_name_id ON namespaces USING btree (name, id) WHERE (((type)::text = 'Group'::text) AND (visibility_level = 20));
 
 CREATE INDEX index_namespaces_sync_events_on_namespace_id ON namespaces_sync_events USING btree (namespace_id);
+
+CREATE UNIQUE INDEX index_nfas_on_namespaced_id_on_reference ON namespace_foundational_agents_statuses USING btree (namespace_id, reference);
 
 CREATE INDEX index_non_requested_project_members_on_source_id_and_type ON members USING btree (source_id, source_type) WHERE ((requested_at IS NULL) AND ((type)::text = 'ProjectMember'::text));
 
@@ -52255,6 +52307,9 @@ ALTER TABLE ONLY gpg_signatures
 ALTER TABLE ONLY virtual_registries_container_registry_upstreams
     ADD CONSTRAINT fk_rails_11d127aa33 FOREIGN KEY (registry_id) REFERENCES virtual_registries_container_registries(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY instance_foundational_agents_statuses
+    ADD CONSTRAINT fk_rails_11f888b2a2 FOREIGN KEY (ai_settings_id) REFERENCES ai_settings(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY group_secrets_managers
     ADD CONSTRAINT fk_rails_12159a4355 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
@@ -53997,6 +54052,9 @@ ALTER TABLE ONLY vs_code_settings
 
 ALTER TABLE ONLY audit_events_group_streaming_event_type_filters
     ADD CONSTRAINT fk_rails_e07e457a27 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY namespace_foundational_agents_statuses
+    ADD CONSTRAINT fk_rails_e0ef85eb19 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY label_priorities
     ADD CONSTRAINT fk_rails_e161058b0f FOREIGN KEY (label_id) REFERENCES labels(id) ON DELETE CASCADE;
