@@ -148,11 +148,6 @@ export default {
       required: false,
       default: () => [],
     },
-    immersive: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     let editingMode;
@@ -281,7 +276,7 @@ export default {
     renderMarkdown(markdown) {
       const url = setUrlParams(
         { render_quick_actions: this.supportsQuickActions },
-        { url: joinPaths(window.location.origin, this.renderMarkdownPath) },
+        joinPaths(window.location.origin, this.renderMarkdownPath),
       );
       return axios
         .post(url, { text: markdown })
@@ -470,7 +465,6 @@ export default {
         :editable="!disabled"
         :disable-attachments="disableAttachments"
         :code-suggestions-config="codeSuggestionsConfig"
-        :immersive="immersive"
         :data-testid="formFieldProps['data-testid'] || 'markdown-editor-form-field'"
         @initialized="setEditorAsAutofocused"
         @change="updateMarkdownFromContentEditor"

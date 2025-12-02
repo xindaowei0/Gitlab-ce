@@ -50,9 +50,7 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
         expect(subject.parts[1].content_type).to include('text/html')
 
         # Sets issue email participant in sent notification
-        expect(
-          SentNotification.where(noteable: issue).first.issue_email_participant
-        ).to eq(issue_email_participant)
+        expect(issue.reset.sent_notifications.first.issue_email_participant).to eq(issue_email_participant)
       end
     end
 
@@ -140,7 +138,7 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
     end
 
     context 'with an issue id, issue path and unsubscribe url placeholders' do
-      let(:expected_unsubscribe_url) { unsubscribe_sent_notification_url(SentNotification.last) }
+      let(:expected_unsubscribe_url) { unsubscribe_sent_notification_url(PartitionedSentNotification.last) }
       let(:template_content) do
         'thank you, **your new issue:** %{ISSUE_ID}, path: %{ISSUE_PATH}' \
           '[Unsubscribe](%{UNSUBSCRIBE_URL})'
@@ -279,12 +277,17 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
     it 'uses SMTP delivery method and custom email settings' do
       expect_service_desk_custom_email_delivery_options(service_desk_setting)
 
+      # Don't use ActionMailer::Base.smtp_settings, because it only contains explicitly set values.
+      merged_default_settings = Mail::SMTP.new({}).settings
+      # When forcibly used the configuration has a higher timeout. Ensure it's the default!
+      expect(subject.delivery_method.settings[:read_timeout]).to eq(merged_default_settings[:read_timeout])
+
       expect(Gitlab::AppLogger).to have_received(:info).with({ category: 'custom_email' })
     end
 
     it 'generates Reply-To address from custom email' do
       reply_address = subject.reply_to.first
-      notification = SentNotification.last
+      notification = PartitionedSentNotification.last
       expected_reply_address = service_desk_setting.custom_email.sub('@', "+#{notification.partitioned_reply_key}@")
 
       expect(reply_address).to eq(expected_reply_address)
@@ -339,11 +342,12 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
     context 'with template' do
       context 'with all-user reference in a an external author comment' do
         let_it_be(:note) { create(:note_on_issue, noteable: issue, project: project, note: "Hey @all, just a ping", author: Users::Internal.support_bot) }
-        let(:expected_template_html) { 'Hey @all, just a ping' }
 
         let(:template_content) { 'some text %{ NOTE_TEXT  }' }
 
         context 'when `disable_all_mention` is disabled' do
+          let(:expected_template_html) { 'Hey , just a ping' }
+
           before do
             stub_feature_flags(disable_all_mention: false)
           end
@@ -352,6 +356,8 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
         end
 
         context 'when `disable_all_mention` is enabled' do
+          let(:expected_template_html) { 'Hey @all, just a ping' }
+
           before do
             stub_feature_flags(disable_all_mention: true)
           end
@@ -544,6 +550,7 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
 
     it 'forcibly uses SMTP delivery method and has correct settings' do
       expect_service_desk_custom_email_delivery_options(service_desk_setting)
+      expect(mail.delivery_method.settings[:read_timeout]).to eq(described_class::VERIFICATION_EMAIL_TIMEOUT)
 
       # defaults are unchanged after email overrode settings
       expect(Mail::SMTP.new({}).settings).to include(expected_delivery_method_defaults)

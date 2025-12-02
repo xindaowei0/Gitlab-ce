@@ -221,21 +221,6 @@ rspec system pg16:
   variables:
     DEBUG_GITLAB_TRANSACTION_STACK: "true"
 
-rspec system pg16 classic-ui:
-  tags:
-    - $GLCI_MEDIUM_RUNNER_REQUIRED
-  extends:
-    - .rspec-base-pg16
-    - .rspec-system-parallel
-    - .rails:rules:ee-only-system
-  variables:
-    DEBUG_GITLAB_TRANSACTION_STACK: "true"
-    GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED: "false"
-  rules:
-    - if: '$CI_MERGE_REQUEST_IID == null'
-      when: never
-    - !reference [.rails:rules:ee-only-system, rules]
-
 rspec system pg16 vue3:
   extends:
     - rspec system pg16
@@ -653,8 +638,6 @@ rspec:coverage:
       - coverage/index.html
       - coverage/assets/
       - coverage/lcov/
-      - rspec/
-      - crystalball/
     reports:
       coverage_report:
         coverage_format: cobertura
@@ -1001,20 +984,6 @@ rspec-ee system pg16:
     - .rspec-ee-system-parallel
     - .rails:rules:ee-only-system
 
-rspec-ee system pg16 classic-ui:
-  tags:
-    - $GLCI_MEDIUM_RUNNER_REQUIRED
-  extends:
-    - .rspec-ee-base-pg16
-    - .rspec-ee-system-parallel
-    - .rails:rules:ee-only-system
-  variables:
-    GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED: "false"
-  rules:
-    - if: '$CI_MERGE_REQUEST_IID == null'
-      when: never
-    - !reference [.rails:rules:ee-only-system, rules]
-
 rspec-ee system pg16 single-db:
   extends:
     - rspec-ee system pg16
@@ -1083,6 +1052,76 @@ rspec-ee system pg16 es8:
 ##########################################
 # EE/FOSS: default branch nightly scheduled jobs #
 
+# PG14
+rspec migration pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-migration-parallel
+
+rspec background_migration pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-background-migration-parallel
+
+rspec unit pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-unit-parallel
+
+rspec integration pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-integration-parallel
+
+rspec system pg14:
+  extends:
+    - .rspec-base-pg14
+    - .rspec-system-parallel
+  rules:
+    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
+    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage", rules]
+
+# PG15
+rspec migration pg15:
+  extends:
+    - .rspec-base-pg15
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-migration-parallel
+
+rspec background_migration pg15:
+  extends:
+    - .rspec-base-pg15
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-background-migration-parallel
+
+rspec unit pg15:
+  extends:
+    - .rspec-base-pg15
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-unit-parallel
+
+rspec integration pg15:
+  extends:
+    - .rspec-base-pg15
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-integration-parallel
+
+rspec system pg15:
+  extends:
+    - .rspec-base-pg15
+    - .rspec-system-parallel
+  rules:
+    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
+    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage", rules]
+
 # PG16 is the default now.
 
 # PG17
@@ -1125,6 +1164,76 @@ rspec system pg17:
 
 #####################################
 # EE: default branch nightly scheduled jobs #
+
+# PG14
+rspec-ee migration pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-migration-parallel
+
+rspec-ee background_migration pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-background-migration-parallel
+
+rspec-ee unit pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-unit-parallel
+
+rspec-ee integration pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-integration-parallel
+
+rspec-ee system pg14:
+  extends:
+    - .rspec-ee-base-pg14
+    - .rspec-ee-system-parallel
+  rules:
+    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
+    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
+
+# PG15
+rspec-ee migration pg15:
+  extends:
+    - .rspec-ee-base-pg15
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-migration-parallel
+
+rspec-ee background_migration pg15:
+  extends:
+    - .rspec-ee-base-pg15
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-background-migration-parallel
+
+rspec-ee unit pg15:
+  extends:
+    - .rspec-ee-base-pg15
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-unit-parallel
+
+rspec-ee integration pg15:
+  extends:
+    - .rspec-ee-base-pg15
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-integration-parallel
+
+rspec-ee system pg15:
+  extends:
+    - .rspec-ee-base-pg15
+    - .rspec-ee-system-parallel
+  rules:
+    - !reference [".rails:rules:only-run-system-if-medium-runners-available", rules]
+    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
 
 # PG16
 # Integration tests with supported Elasticsearch and OpenSearch versions

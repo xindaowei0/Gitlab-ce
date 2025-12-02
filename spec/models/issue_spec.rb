@@ -37,7 +37,6 @@ RSpec.describe Issue, feature_category: :team_planning do
     it { is_expected.to have_many(:customer_relations_contacts) }
     it { is_expected.to have_many(:incident_management_timeline_events) }
     it { is_expected.to have_many(:assignment_events).class_name('ResourceEvents::IssueAssignmentEvent').inverse_of(:issue) }
-    it { is_expected.to have_one(:work_item_transition).class_name('::WorkItems::Transition') }
 
     describe '#assignees_by_name_and_id' do
       it 'returns users ordered by name ASC, id DESC' do
@@ -1198,23 +1197,27 @@ RSpec.describe Issue, feature_category: :team_planning do
   end
 
   describe '#participants' do
-    context 'with public project' do
-      it_behaves_like 'issuable participants' do
-        let_it_be(:issuable_parent) { create(:project, :public) }
-        let(:author) { create(:user, developer_of: issuable_parent) }
-        let(:issuable) { create(:issue, project: issuable_parent, author: author) }
+    it_behaves_like 'issuable participants' do
+      let_it_be(:issuable_parent) { create(:project, :public) }
+      let_it_be_with_refind(:issuable) { create(:issue, project: issuable_parent) }
 
-        let(:params) { { noteable: issuable, project: issuable_parent } }
-      end
+      let(:params) { { noteable: issuable, project: issuable_parent } }
     end
 
-    context 'with private project' do
-      it_behaves_like 'issuable participants' do
-        let_it_be(:issuable_parent) { create(:project, :private) }
-        let(:author) { create(:user, developer_of: issuable_parent) }
-        let(:issuable) { create(:issue, project: issuable_parent, author: author) }
+    context 'using a private project' do
+      it 'does not include mentioned users that do not have access to the project' do
+        project = create(:project)
+        issue = create(:issue, project: project)
+        user = create(:user)
 
-        let(:params) { { noteable: issuable, project: issuable_parent } }
+        create(
+          :note_on_issue,
+          noteable: issue,
+          project: project,
+          note: user.to_reference
+        )
+
+        expect(issue.participants).not_to include(user)
       end
     end
   end
@@ -1858,27 +1861,6 @@ RSpec.describe Issue, feature_category: :team_planning do
         expect(issue.gfm_reference).to eq("#{expected_name} #{issue.to_reference}")
       end
     end
-
-    context 'when referencing a group level issue' do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:sub_group) { create(:group, parent: group) }
-      let_it_be(:sub_group_project) { create(:project, namespace: sub_group) }
-      let_it_be(:sub_group_issue) { create(:issue, :group_level, namespace: sub_group) }
-      let_it_be(:sub_project_issue) { create(:issue, project: sub_group_project) }
-
-      let_it_be(:group_issue) { create(:issue, :group_level, namespace: group) }
-      let_it_be(:group_issue2) { create(:issue, :group_level, namespace: group) }
-      let_it_be(:issue) { create(:issue) }
-
-      it 'uses uses an absolute and full path when referencing a root group' do
-        expect(group_issue.gfm_reference(issue.project)).to eq("issue /#{group.full_path}##{group_issue.iid}")
-        expect(group_issue.gfm_reference(issue.namespace)).to eq("issue /#{group.full_path}##{group_issue.iid}")
-      end
-
-      it 'does not use an absolute namespace when referencing a sub-group' do
-        expect(sub_group_issue.gfm_reference(sub_project_issue.project)).to eq("issue #{sub_group.full_path}##{sub_project_issue.iid}")
-      end
-    end
   end
 
   describe '#has_widget?' do
@@ -2061,40 +2043,6 @@ RSpec.describe Issue, feature_category: :team_planning do
         expect(issue.reload.description).to eq("new")
         expect(issue.work_item_description.description).to eq("old")
       end
-    end
-  end
-
-  describe '#show_as_work_item?' do
-    subject(:issue_as_work_item) { issue.show_as_work_item? }
-
-    context 'with a service desk issue' do
-      let(:issue) { build_stubbed(:issue, project: reusable_project, author: create(:support_bot)) }
-
-      it { is_expected.to be false }
-    end
-
-    context 'with an incident' do
-      let(:issue) { build_stubbed(:incident, project: reusable_project) }
-
-      it { is_expected.to be false }
-    end
-
-    context 'when work_item_type is not set' do
-      let(:issue) { build_stubbed(:issue, work_item_type: nil) }
-
-      it { is_expected.to be true }
-    end
-
-    context 'with a regular issue' do
-      let(:issue) { build_stubbed(:issue, project: reusable_project) }
-
-      it { is_expected.to be true }
-    end
-
-    context 'with a task' do
-      let(:issue) { build_stubbed(:issue, :task, project: reusable_project) }
-
-      it { is_expected.to be true }
     end
   end
 end

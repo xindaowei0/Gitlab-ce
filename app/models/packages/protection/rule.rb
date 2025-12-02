@@ -3,8 +3,6 @@
 module Packages
   module Protection
     class Rule < ApplicationRecord
-      before_save :ensure_pattern_type_and_target_field
-
       NPM_PACKAGE_NAME_FORMAT = {
         with: Gitlab::Regex::Packages::Protection::Rules.protection_rules_npm_package_name_pattern_regex,
         message: ->(_object, _data) { _('should be a valid NPM package name with optional wildcard characters.') }
@@ -119,9 +117,9 @@ module Packages
         cte_name = :projects_and_packages_cte
         cte = Gitlab::SQL::CTE.new(cte_name, cte_query)
 
-        rules_cte_project_id = "#{cte_name}.#{adapter_class.quote_column_name('project_id')}"
-        rules_cte_package_name = "#{cte_name}.#{adapter_class.quote_column_name('package_name')}"
-        rules_cte_package_type = "#{cte_name}.#{adapter_class.quote_column_name('package_type')}"
+        rules_cte_project_id = "#{cte_name}.#{connection.quote_column_name('project_id')}"
+        rules_cte_package_name = "#{cte_name}.#{connection.quote_column_name('package_name')}"
+        rules_cte_package_type = "#{cte_name}.#{connection.quote_column_name('package_type')}"
 
         protection_rule_exsits_subquery = select(1)
           .where("#{rules_cte_project_id} = project_id")
@@ -142,11 +140,6 @@ module Packages
         return unless minimum_access_level_for_delete.blank? && minimum_access_level_for_push.blank?
 
         errors.add(:base, _('A rule must have at least a minimum access role for push or delete.'))
-      end
-
-      def ensure_pattern_type_and_target_field
-        self.pattern_type ||= Packages::Protection::Rule.pattern_types[:wildcard]
-        self.target_field ||= Packages::Protection::Rule.target_fields[:package_name]
       end
     end
   end

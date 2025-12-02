@@ -101,7 +101,7 @@ describe('WorkItemRelationshipList', () => {
 
   it('opens the drawer on click when the item is not an incident', () => {
     createComponent({ linkedItems: mockLinkedItems });
-    findWorkItemLinkChildContents().vm.$emit('click', { target: null });
+    findWorkItemLinkChildContents().vm.$emit('click');
 
     expect(wrapper.emitted('showModal')).toEqual([
       [expect.objectContaining({ child: mockLinkedItems[0].workItem })],
@@ -117,7 +117,7 @@ describe('WorkItemRelationshipList', () => {
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Incident',
-            iconName: 'work-item-incident',
+            iconName: 'issue-type-incident',
             __typename: 'WorkItemType',
           },
         },

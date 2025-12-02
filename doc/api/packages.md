@@ -18,7 +18,7 @@ title: Packages API
 
 {{< /history >}}
 
-Use this API to interact with [GitLab Packages](../administration/packages/_index.md).
+The API documentation of [GitLab Packages](../administration/packages/_index.md).
 
 ## List packages
 

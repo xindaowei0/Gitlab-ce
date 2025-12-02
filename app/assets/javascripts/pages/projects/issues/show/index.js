@@ -13,7 +13,7 @@ const initWorkItemPage = async () => {
 
 const issuableData = issuableInitialDataById('js-issuable-app');
 
-if (!isLegacyIssueType(issuableData)) {
+if (!isLegacyIssueType(issuableData) && gon.features.workItemViewForIssues) {
   initWorkItemPage();
 } else {
   initLegacyIssuePage();

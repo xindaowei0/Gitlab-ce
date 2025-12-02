@@ -1,10 +1,4 @@
-import {
-  GlModal,
-  GlSprintf,
-  GlFormInputGroup,
-  GlButton,
-  GlDisclosureDropdownItem,
-} from '@gitlab/ui';
+import { GlModal, GlSprintf, GlFormInputGroup, GlButton } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
@@ -12,7 +6,7 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import WorkItemByEmail from '~/work_items/components/work_item_by_email.vue';
-import SimpleCopyButton from '~/vue_shared/components/simple_copy_button.vue';
+import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
 import namespaceRegenerateNewWorkItemEmailAddressMutation from '~/work_items/graphql/namespace_regenerate_new_work_item_email_address.mutation.graphql';
 
 Vue.use(VueApollo);
@@ -42,8 +36,7 @@ describe('WorkItemByEmail', () => {
           GlSprintf,
           GlFormInputGroup,
           GlButton,
-          SimpleCopyButton,
-          GlDisclosureDropdownItem,
+          ModalCopyButton,
         },
         directives: {
           glModal: {
@@ -73,7 +66,7 @@ describe('WorkItemByEmail', () => {
     mutationHandler = jest.fn();
   });
 
-  const findDisclosureDropdownItem = () => wrapper.findComponent(GlDisclosureDropdownItem);
+  const findButton = () => wrapper.findComponent(GlButton);
   const findFormInputGroup = () => wrapper.findComponent(GlFormInputGroup);
   const findMailtoButton = () =>
     wrapper
@@ -91,13 +84,13 @@ describe('WorkItemByEmail', () => {
   describe('modal button', () => {
     it('renders a link with "Email a new work item to this project"', () => {
       createComponent();
-      expect(findDisclosureDropdownItem().text()).toBe('Email work item to this project');
+      expect(findButton().text()).toBe('Email a new work item to this project');
     });
 
     it('opens the modal when the user clicks the button', () => {
       createComponent();
 
-      findDisclosureDropdownItem().vm.$emit('click');
+      findButton().vm.$emit('click');
 
       expect(glModalDirective).toHaveBeenCalled();
     });

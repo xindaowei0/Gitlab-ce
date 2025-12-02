@@ -20,7 +20,7 @@ module RapidDiffs
 
       streaming_time = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - streaming_start_time).round(2)
       response.stream.write "<server-timings streaming=\"#{streaming_time}\"></server-timings>"
-    rescue ActionController::Live::ClientDisconnected, IOError
+    rescue ActionController::Live::ClientDisconnected
       # Ignored
     rescue StandardError => e
       Gitlab::AppLogger.error("Error streaming diffs: #{e.message}")
@@ -102,7 +102,7 @@ module RapidDiffs
     end
 
     def render_empty_state
-      response.stream.write render ::RapidDiffs::EmptyStateComponent.new, layout: false
+      response.stream.write render ::RapidDiffs::EmptyStateComponent.new
     end
 
     def sorted?

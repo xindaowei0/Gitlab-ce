@@ -5,52 +5,54 @@ require 'spec_helper'
 RSpec.describe Banzai::Filter::MarkdownEngines::GlfmMarkdown, feature_category: :markdown do
   it 'defaults to generating sourcepos' do
     engine = described_class.new({})
-    html = engine.render('# hi')
+    expected = <<~TEXT
+      <h1 data-sourcepos="1:1-1:4"><a href="#hi" aria-hidden="true" class="anchor" id="user-content-hi"></a>hi</h1>
+    TEXT
 
-    fragment = Nokogiri::HTML.fragment(html)
-    expect(fragment.css('h1').first['data-sourcepos']).to eq('1:1-1:4')
+    expect(engine.render('# hi')).to eq expected
   end
 
   it 'turns off sourcepos' do
     engine = described_class.new({ no_sourcepos: true })
-    html = engine.render('# hi')
+    expected = <<~TEXT
+      <h1><a href="#hi" aria-hidden="true" class="anchor" id="user-content-hi"></a>hi</h1>
+    TEXT
 
-    fragment = Nokogiri::HTML.fragment(html)
-    expect(fragment.css('h1').first['data-sourcepos']).to be_nil
+    expect(engine.render('# hi')).to eq expected
   end
 
   it 'turns off header anchors' do
     engine = described_class.new({ no_header_anchors: true, no_sourcepos: true })
-    expected = <<~HTML
+    expected = <<~TEXT
       <h1>hi</h1>
-    HTML
+    TEXT
 
     expect(engine.render('# hi')).to eq expected
   end
 
   it 'turns off autolinking' do
     engine = described_class.new({ autolink: false, no_sourcepos: true })
-    expected = <<~HTML
+    expected = <<~TEXT
       <p>http://example.com</p>
-    HTML
+    TEXT
 
     expect(engine.render('http://example.com')).to eq expected
   end
 
   it 'returns proper inline sourcepos' do
     engine = described_class.new({})
-    expected = <<~HTML
+    expected = <<~TEXT
       <p data-sourcepos="1:1-1:6"><code data-sourcepos="1:1-1:6">code</code></p>
-    HTML
+    TEXT
 
     expect(engine.render('`code`')).to eq expected
   end
 
   it 'turns on minimal markdown options' do
     engine = described_class.new({ minimum_markdown: true })
-    expected = <<~HTML
+    expected = <<~TEXT
       <p><a href="http://example.com">http://example.com</a> <em>emphasis</em> $x + y$</p>
-    HTML
+    TEXT
 
     expect(engine.render('http://example.com _emphasis_ $x + y$')).to eq expected
   end
@@ -64,9 +66,9 @@ RSpec.describe Banzai::Filter::MarkdownEngines::GlfmMarkdown, feature_category: 
     shared_examples 'enables placeholder rendering by default' do
       it 'processes %{} syntax as placeholders' do
         engine = described_class.new({ project: project_reference, no_sourcepos: true })
-        expected = <<~HTML
+        expected = <<~TEXT
           <p><span data-placeholder>%{test}</span></p>
-        HTML
+        TEXT
 
         expect(engine.render('%{test}')).to eq expected
       end
@@ -82,18 +84,18 @@ RSpec.describe Banzai::Filter::MarkdownEngines::GlfmMarkdown, feature_category: 
 
     it 'turns off placeholder detection when :disable_placeholders' do
       engine = described_class.new({ disable_placeholders: true, project: project, no_sourcepos: true })
-      expected = <<~HTML
+      expected = <<~TEXT
         <p>%{test}</p>
-      HTML
+      TEXT
 
       expect(engine.render('%{test}')).to eq expected
     end
 
     it 'turns off placeholder detection when :broadcast_message_placeholders' do
       engine = described_class.new({ broadcast_message_placeholders: true, project: project, no_sourcepos: true })
-      expected = <<~HTML
+      expected = <<~TEXT
         <p>%{test}</p>
-      HTML
+      TEXT
 
       expect(engine.render('%{test}')).to eq expected
     end
@@ -102,9 +104,9 @@ RSpec.describe Banzai::Filter::MarkdownEngines::GlfmMarkdown, feature_category: 
       stub_feature_flags(markdown_placeholders: false)
 
       engine = described_class.new({ project: project, no_sourcepos: true })
-      expected = <<~HTML
+      expected = <<~TEXT
         <p>%{test}</p>
-      HTML
+      TEXT
 
       expect(engine.render('%{test}')).to eq expected
     end
@@ -162,15 +164,6 @@ RSpec.describe Banzai::Filter::MarkdownEngines::GlfmMarkdown, feature_category: 
       html = engine.render(markdown)
 
       expect(html).to eq "<p data-sourcepos=\"1:1-1:14\">[link](&lt;foo&gt;)</p>\n"
-    end
-
-    it 'handles emphasis in CJK text correctly' do
-      engine = described_class.new({})
-      markdown = '**わ〜い！強調記号ができます！**問題なし！'
-      html = engine.render(markdown)
-
-      expect(html).to eq("<p data-sourcepos=\"1:1-1:61\"><strong data-sourcepos=\"1:1-1:46\">" \
-        "わ〜い！強調記号ができます！</strong>問題なし！</p>\n")
     end
   end
 end

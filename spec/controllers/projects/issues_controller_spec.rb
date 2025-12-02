@@ -41,7 +41,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
         it 'redirects to work items index page' do
           get :index, params: { namespace_id: project.namespace, project_id: project }
 
-          expect(response).to redirect_to(project_work_items_path(project))
+          expect(response).to redirect_to(project_work_items_path(project, 'type[]' => 'issue'))
         end
 
         context 'when work_item_planning_view: false' do
@@ -93,7 +93,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       it 'redirects to work items index page' do
         get :index, params: { namespace_id: project.namespace, project_id: project }
 
-        expect(response).to redirect_to(project_work_items_path(project))
+        expect(response).to redirect_to(project_work_items_path(project, 'type[]' => 'issue'))
       end
 
       context 'when work_item_planning_view: false' do
@@ -200,28 +200,10 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
     end
 
     context 'when issue is not a task and work items feature flag is enabled' do
-      context 'when work_item_planning_view is enabled' do
-        before do
-          stub_feature_flags(work_item_planning_view: true)
-        end
+      it 'does not redirect to work items route' do
+        get :show, params: { namespace_id: project.namespace, project_id: project, id: issue.iid }
 
-        it 'redirects to work items route' do
-          get :show, params: { namespace_id: project.namespace, project_id: project, id: issue.iid }
-
-          expect(response).to redirect_to project_work_item_path(project, issue.iid)
-        end
-      end
-
-      context 'when work_item_planning_view is disabled' do
-        before do
-          stub_feature_flags(work_item_planning_view: false)
-        end
-
-        it 'does not redirect to work items route' do
-          get :show, params: { namespace_id: project.namespace, project_id: project, id: issue.iid }
-
-          expect(response).to render_template(:show)
-        end
+        expect(response).to render_template(:show)
       end
     end
 
@@ -249,11 +231,11 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       end
 
       context 'edit action' do
-        let(:query) { { query: 'any', edit: 'true' } }
+        let(:query) { { query: 'any' } }
 
         it_behaves_like 'redirects to show work item page' do
           subject(:make_request) do
-            get :edit, params: { namespace_id: project.namespace, project_id: project, id: task.iid, query: 'any' }
+            get :edit, params: { namespace_id: project.namespace, project_id: project, id: task.iid, **query }
           end
         end
       end
@@ -269,52 +251,6 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
             }
           end
         end
-      end
-    end
-  end
-
-  describe 'GET #edit' do
-    context 'when visiting issues edit route and user can edit issue' do
-      before do
-        project.add_developer(user)
-        sign_in(user)
-      end
-
-      it 'redirects to issues detail page with edit parameter' do
-        get :edit, params: { namespace_id: project.namespace, project_id: project, id: issue.iid }
-
-        expect(response).to redirect_to(project_issue_path(project, issue, edit: 'true'))
-        expect(response).to have_gitlab_http_status(:found)
-      end
-    end
-
-    context 'when visiting issues edit route and user cannot edit issue' do
-      before do
-        project.add_guest(user)
-        sign_in(user)
-      end
-
-      it 'redirects to issue detail page without edit parameter' do
-        get :edit, params: { namespace_id: project.namespace, project_id: project, id: issue.iid }
-
-        expect(response).to redirect_to(project_issue_path(project, issue, params: {}))
-        expect(response).to have_gitlab_http_status(:found)
-      end
-    end
-
-    context 'when item is a work item type and user cannot edit' do
-      let(:work_item_issue) { create(:issue, :task, project: project) }
-
-      before do
-        project.add_guest(user)
-        sign_in(user)
-      end
-
-      it 'redirects to work item detail page without edit parameter' do
-        get :edit, params: { namespace_id: project.namespace, project_id: project, id: work_item_issue }
-
-        expect(response).to redirect_to(project_work_item_path(project, work_item_issue.iid, params: {}))
-        expect(response).to have_gitlab_http_status(:found)
       end
     end
   end
@@ -844,10 +780,6 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
     let_it_be(:unescaped_parameter_value) { create(:issue, :confidential, project: project, author: author) }
     let_it_be(:request_forgery_timing_attack) { create(:issue, :confidential, project: project, assignees: [assignee]) }
 
-    before do
-      stub_feature_flags(work_item_planning_view: false)
-    end
-
     shared_examples_for 'restricted action' do |http_status|
       it 'returns 404 for guests' do
         sign_out(:user)
@@ -1079,53 +1011,34 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
           }
       end
 
-      context 'when work_item_planning_view: true' do
-        before do
-          stub_feature_flags(work_item_planning_view: true)
-        end
+      it 'avoids (most) N+1s loading labels', :request_store do
+        label = create(:label, project: project).to_reference
+        labels = create_list(:label, 10, project: project).map(&:to_reference)
+        issue = create(:issue, project: project, description: 'Test issue')
 
-        it 'redirects to consolidated list' do
-          sign_in(user)
-          go(id: issue.to_param)
+        control = ActiveRecord::QueryRecorder.new { issue.update!(description: [issue.description, label].join(' ')) }
 
-          expect(response).to redirect_to(project_work_item_path(project, issue.iid))
-        end
+        # Follow-up to get rid of this `2 * label.count` requirement: https://gitlab.com/gitlab-org/gitlab-foss/issues/52230
+        expect { issue.update!(description: [issue.description, labels].join(' ')) }
+          .not_to exceed_query_limit(control).with_threshold(2 * labels.count)
       end
 
-      context 'when work_item_planning_view: false' do
-        before do
-          stub_feature_flags(work_item_planning_view: false)
-        end
+      it 'logs the view with Gitlab::Search::RecentIssues' do
+        sign_in(user)
+        recent_issues_double = instance_double(::Gitlab::Search::RecentIssues, log_view: nil)
+        expect(::Gitlab::Search::RecentIssues).to receive(:new).with(user: user).and_return(recent_issues_double)
 
-        it 'avoids (most) N+1s loading labels', :request_store do
-          label = create(:label, project: project).to_reference
-          labels = create_list(:label, 10, project: project).map(&:to_reference)
-          issue = create(:issue, project: project, description: 'Test issue')
+        go(id: issue.to_param)
 
-          control = ActiveRecord::QueryRecorder.new { issue.update!(description: [issue.description, label].join(' ')) }
+        expect(response).to be_successful
+        expect(recent_issues_double).to have_received(:log_view).with(issue)
+      end
 
-          # Follow-up to get rid of this `2 * label.count` requirement: https://gitlab.com/gitlab-org/gitlab-foss/issues/52230
-          expect { issue.update!(description: [issue.description, labels].join(' ')) }
-            .not_to exceed_query_limit(control).with_threshold(2 * labels.count)
-        end
-
-        it 'logs the view with Gitlab::Search::RecentIssues' do
-          sign_in(user)
-          recent_issues_double = instance_double(::Gitlab::Search::RecentIssues, log_view: nil)
-          expect(::Gitlab::Search::RecentIssues).to receive(:new).with(user: user).and_return(recent_issues_double)
+      context 'when not logged in' do
+        it 'does not log the view with Gitlab::Search::RecentIssues' do
+          expect(::Gitlab::Search::RecentIssues).not_to receive(:new)
 
           go(id: issue.to_param)
-
-          expect(response).to be_successful
-          expect(recent_issues_double).to have_received(:log_view).with(issue)
-        end
-
-        context 'when not logged in' do
-          it 'does not log the view with Gitlab::Search::RecentIssues' do
-            expect(::Gitlab::Search::RecentIssues).not_to receive(:new)
-
-            go(id: issue.to_param)
-          end
         end
       end
     end
@@ -1144,7 +1057,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
     end
 
     describe 'GET #edit' do
-      it_behaves_like 'restricted action', success: 302
+      it_behaves_like 'restricted action', success: 200
 
       def go(id:)
         get :edit,
@@ -1721,7 +1634,17 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
     end
 
     it 'starts covered experience for create_merge_request' do
-      expect { create_merge_request }.to start_user_experience(:create_merge_request)
+      expect { create_merge_request }.to start_covered_experience(:create_merge_request)
+    end
+
+    context 'when covered_experience_create_merge_request feature flag is disabled' do
+      before do
+        stub_feature_flags(covered_experience_create_merge_request: false)
+      end
+
+      it 'does not start covered experience' do
+        expect { create_merge_request }.not_to start_covered_experience(:create_merge_request)
+      end
     end
 
     def create_merge_request
@@ -1849,7 +1772,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
 
   describe 'GET service_desk' do
     let_it_be(:project) { create(:project_empty_repo, :public) }
-    let_it_be(:support_bot) { create(:support_bot) }
+    let_it_be(:support_bot) { Users::Internal.support_bot }
     let_it_be(:other_user) { create(:user) }
     let_it_be(:service_desk_issue_1) { create(:issue, project: project, author: support_bot) }
     let_it_be(:service_desk_issue_2) { create(:issue, project: project, author: support_bot, assignees: [other_user]) }

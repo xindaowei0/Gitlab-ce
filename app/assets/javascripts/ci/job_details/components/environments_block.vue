@@ -10,7 +10,6 @@ const STATUS_OUT_OF_DATE = 'out_of_date';
 const STATUS_FAILED = 'failed';
 
 export default {
-  name: 'EnvironmentsBlock',
   components: {
     CiIcon,
     GlLink,
@@ -184,7 +183,7 @@ export default {
       data-testid="jobs-environment-info"
     >
       <ci-icon :status="iconStatus" />
-      <p class="gl-mb-0 gl-inline-block gl-self-center" data-testid="job-environment-text">
+      <p class="gl-mb-0 gl-inline-block gl-self-center">
         <gl-sprintf :message="environment">
           <template #environmentLink>
             <gl-link
