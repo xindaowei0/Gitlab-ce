@@ -21,6 +21,7 @@ title: Zoekt
 - Feature flags `index_code_with_zoekt` and `search_code_with_zoekt` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148378) in GitLab 17.1.
 - [Changed](https://gitlab.com/groups/gitlab-org/-/epics/17918) from beta to limited availability in GitLab 18.6.
 - Feature flag `zoekt_cross_namespace_search` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213413) in GitLab 18.7.
+- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/519660) in GitLab 18.7. Feature flag `zoekt_rollout_worker` removed.
 
 {{< /history >}}
 
@@ -179,7 +180,6 @@ Tasks pending/processing by type: (none)
 
 Feature Flags (Non-Default Values)
 - zoekt_load_balancer:             disabled
-- zoekt_rollout_worker:            enabled
 - zoekt_search_meta_project_ids:   disabled
 - zoekt_traversal_id_queries:      disabled
 
