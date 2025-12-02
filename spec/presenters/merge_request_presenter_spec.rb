@@ -157,12 +157,26 @@ RSpec.describe MergeRequestPresenter do
     describe '#closing_issues_links' do
       subject { described_class.new(resource, current_user: user).closing_issues_links }
 
+      context 'when consolidated list is disabled' do
+        before do
+          stub_feature_flags(work_item_planning_view: false)
+        end
+
+        it 'presents closing issues links' do
+          is_expected.to match("#{project.full_path}/-/issues/#{issue_a.iid}")
+        end
+
+        it 'does not present related issues links' do
+          is_expected.not_to match("#{project.full_path}/-/issues/#{issue_b.iid}")
+        end
+      end
+
       it 'presents closing issues links' do
-        is_expected.to match("#{project.full_path}/-/issues/#{issue_a.iid}")
+        is_expected.to match("#{project.full_path}/-/work_items/#{issue_a.iid}")
       end
 
       it 'does not present related issues links' do
-        is_expected.not_to match("#{project.full_path}/-/issues/#{issue_b.iid}")
+        is_expected.not_to match("#{project.full_path}/-/work_items/#{issue_b.iid}")
       end
 
       it 'appends status when closing issue is already closed' do
@@ -177,8 +191,18 @@ RSpec.describe MergeRequestPresenter do
           .mentioned_issues_links
       end
 
-      it 'presents related issues links' do
-        is_expected.to match("#{project.full_path}/-/issues/#{issue_b.iid}")
+      context 'when consolidated list is disabled' do
+        before do
+          stub_feature_flags(work_item_planning_view: false)
+        end
+
+        it 'presents related issues links' do
+          is_expected.to match("#{project.full_path}/-/issues/#{issue_b.iid}")
+        end
+      end
+
+      it 'presents related work items links' do
+        is_expected.to match("#{project.full_path}/-/work_items/#{issue_b.iid}")
       end
 
       it 'does not present closing issues links' do

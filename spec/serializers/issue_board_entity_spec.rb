@@ -54,8 +54,24 @@ RSpec.describe IssueBoardEntity do
   end
 
   describe 'real_path' do
-    it 'has an issue path' do
-      expect(subject[:real_path]).to eq(project_issue_path(project, resource.iid))
+    context 'when consolidated list is disabled' do
+      before do
+        stub_feature_flags(work_item_planning_view: false)
+      end
+
+      it 'has an issue path' do
+        expect(subject[:real_path]).to eq(project_issue_path(project, resource.iid))
+      end
+    end
+
+    context 'when consolidated list is enabled' do
+      before do
+        stub_feature_flags(work_item_planning_view: true)
+      end
+
+      it 'has an issue path' do
+        expect(subject[:real_path]).to eq(project_work_item_path(project, resource.iid))
+      end
     end
 
     context 'when issue is of type task' do

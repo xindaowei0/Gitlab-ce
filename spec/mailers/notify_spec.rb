@@ -121,14 +121,12 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         it_behaves_like 'appearance header and footer enabled'
         it_behaves_like 'appearance header and footer not enabled'
 
-        it 'has the correct subject and body' do
-          aggregate_failures do
-            is_expected.to have_referable_subject(merge_request)
-            is_expected.to have_body_text(project_merge_request_path(project, merge_request))
-            is_expected.to have_body_text(merge_request.source_branch)
-            is_expected.to have_body_text(merge_request.target_branch)
-            is_expected.to have_body_text(reviewer.name)
-          end
+        it 'has the correct subject and body', :aggregate_failures do
+          is_expected.to have_referable_subject(merge_request)
+          is_expected.to have_body_text(project_merge_request_path(project, merge_request))
+          is_expected.to have_body_text(merge_request.source_branch)
+          is_expected.to have_body_text(merge_request.target_branch)
+          is_expected.to have_body_text(reviewer.name)
         end
 
         it 'contains the description' do
@@ -727,8 +725,15 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         end
 
         it 'contains an introduction' do
-          issuable_url = "project_#{note.noteable_type.underscore}_url"
-          issuable_url = "project_wiki_url" if note.for_wiki_page?
+          issuable_url =
+            if note.for_wiki_page?
+              "project_wiki_url"
+            elsif note.noteable.try(:show_as_work_item?)
+              "project_work_item_url"
+            else
+              "project_#{note.noteable_type.underscore}_url"
+            end
+
           anchor = "note_#{note.id}"
 
           is_expected.to have_body_text(
@@ -822,7 +827,6 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
 
       describe 'on an issue' do
         let(:note) { create_note }
-        let(:note_on_issue_path) { project_issue_path(project, issue, anchor: "note_#{note.id}") }
 
         def create_note
           create(:discussion_note_on_issue, noteable: issue, project: project, author: note_author)
@@ -853,8 +857,28 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
           is_expected.to have_referable_subject(issue, reply: true)
         end
 
-        it 'contains a link to the issue note' do
-          is_expected.to have_body_text note_on_issue_path
+        context 'when consolidated list is disabled' do
+          let(:note_on_issue_path) { project_issue_path(project, issue, anchor: "note_#{note.id}") }
+
+          before do
+            stub_feature_flags(work_item_planning_view: false)
+          end
+
+          it 'contains a link to the issue note' do
+            is_expected.to have_body_text note_on_issue_path
+          end
+        end
+
+        context 'when consolidated list is enabled' do
+          let(:note_on_issue_path) { project_work_item_path(project, issue, anchor: "note_#{note.id}") }
+
+          before do
+            stub_feature_flags(work_item_planning_view: true)
+          end
+
+          it 'contains a link to the issue note' do
+            is_expected.to have_body_text note_on_issue_path
+          end
         end
       end
 
@@ -1435,6 +1459,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         context 'when a user has permissions to access the new issue' do
           before do
             new_issue.project.add_developer(recipient)
+            stub_feature_flags(work_item_planning_view: false)
           end
 
           it_behaves_like 'an answer to an existing thread with reply-by-email enabled', group_level do

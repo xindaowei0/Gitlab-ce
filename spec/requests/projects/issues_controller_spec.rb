@@ -113,6 +113,7 @@ RSpec.describe Projects::IssuesController, feature_category: :team_planning do
   describe 'GET #discussions' do
     before do
       login_as(user)
+      stub_feature_flags(work_item_planning_view: false)
     end
 
     let_it_be(:discussion) { create(:discussion_note_on_issue, noteable: issue, project: issue.project) }

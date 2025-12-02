@@ -183,11 +183,11 @@ RSpec.shared_examples 'it should show Gmail Actions Join now link' do
   it { is_expected.to have_body_text('Join now') }
 end
 
-RSpec.shared_examples 'it should show Gmail Actions View Issue link' do |group_level = false|
+RSpec.shared_examples 'it should show Gmail Actions View Issue link' do
   it_behaves_like 'it should have Gmail Actions links'
 
   it 'show the correct view action text' do
-    if group_level
+    if issue.show_as_work_item?
       is_expected.to have_body_text('View Work item')
     else
       is_expected.to have_body_text('View Issue')

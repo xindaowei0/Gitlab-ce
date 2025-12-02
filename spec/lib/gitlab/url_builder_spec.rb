@@ -2,8 +2,10 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::UrlBuilder do
+RSpec.describe Gitlab::UrlBuilder, feature_category: :shared do
   subject { described_class }
+
+  let_it_be(:support_bot) { create(:support_bot) }
 
   describe '#build' do
     it 'delegates to the class method' do
@@ -16,68 +18,113 @@ RSpec.describe Gitlab::UrlBuilder do
   describe '.build' do
     using RSpec::Parameterized::TableSyntax
 
-    where(:factory, :path_generator) do
-      :project           | ->(project)       { "/#{project.full_path}" }
-      :board             | ->(board)         { "/#{board.project.full_path}/-/boards/#{board.id}" }
-      :group_board       | ->(board)         { "/groups/#{board.group.full_path}/-/boards/#{board.id}" }
-      :commit            | ->(commit)        { "/#{commit.project.full_path}/-/commit/#{commit.id}" }
-      :issue             | ->(issue)         { "/#{issue.project.full_path}/-/issues/#{issue.iid}" }
-      [:issue, :task]    | ->(issue)         { "/#{issue.project.full_path}/-/work_items/#{issue.iid}" }
-      [:work_item, :task]     | ->(work_item)    { "/#{work_item.project.full_path}/-/work_items/#{work_item.iid}" }
-      [:work_item, :issue]    | ->(work_item)    { "/#{work_item.project.full_path}/-/issues/#{work_item.iid}" }
-      [:work_item, :incident] | ->(work_item)    { "/#{work_item.project.full_path}/-/issues/#{work_item.iid}" }
-      :merge_request     | ->(merge_request) { "/#{merge_request.project.full_path}/-/merge_requests/#{merge_request.iid}" }
-      :project_milestone | ->(milestone)     { "/#{milestone.project.full_path}/-/milestones/#{milestone.iid}" }
-      :project_snippet   | ->(snippet)       { "/#{snippet.project.full_path}/-/snippets/#{snippet.id}" }
-      :project_wiki      | ->(wiki)          { "/#{wiki.container.full_path}/-/wikis/home" }
-      :release           | ->(release)       { "/#{release.project.full_path}/-/releases/#{release.tag}" }
-      :organization      | ->(organization)  { "/o/#{organization.path}" }
-      :ci_build          | ->(build)         { "/#{build.project.full_path}/-/jobs/#{build.id}" }
-      :ci_pipeline       | ->(pipeline)      { "/#{pipeline.project.full_path}/-/pipelines/#{pipeline.id}" }
-      :design            | ->(design)        { "/#{design.project.full_path}/-/design_management/designs/#{design.id}/raw_image" }
+    context 'when work_item_planning_view is disabled' do
+      where(:factory, :path_generator) do
+        :project           | ->(project)       { "/#{project.full_path}" }
+        :board             | ->(board)         { "/#{board.project.full_path}/-/boards/#{board.id}" }
+        :group_board       | ->(board)         { "/groups/#{board.group.full_path}/-/boards/#{board.id}" }
+        :commit            | ->(commit)        { "/#{commit.project.full_path}/-/commit/#{commit.id}" }
 
-      [:issue, :group_level]     | ->(issue)     { "/groups/#{issue.namespace.full_path}/-/work_items/#{issue.iid}" }
-      [:work_item, :group_level] | ->(work_item) { "/groups/#{work_item.namespace.full_path}/-/work_items/#{work_item.iid}" }
+        # always show as issues
+        [:work_item, :incident] | ->(work_item) { "/#{work_item.project.full_path}/-/issues/#{work_item.iid}" }
 
-      :group             | ->(group)         { "/groups/#{group.full_path}" }
-      :group_milestone   | ->(milestone)     { "/groups/#{milestone.group.full_path}/-/milestones/#{milestone.iid}" }
+        # always show as work items
+        [:issue, :task]            | ->(issue)     { "/#{issue.project.full_path}/-/work_items/#{issue.iid}" }
+        [:issue, :group_level]     | ->(issue)     { "/groups/#{issue.namespace.full_path}/-/work_items/#{issue.iid}" }
+        [:work_item, :group_level] | ->(work_item) { "/groups/#{work_item.namespace.full_path}/-/work_items/#{work_item.iid}" }
+        [:work_item, :task]        | ->(work_item) { "/#{work_item.project.full_path}/-/work_items/#{work_item.iid}" }
 
-      :user              | ->(user)          { "/#{user.full_path}" }
-      :personal_snippet  | ->(snippet)       { "/-/snippets/#{snippet.id}" }
-      :wiki_page         | ->(wiki_page)     { "#{wiki_page.wiki.wiki_base_path}/#{wiki_page.slug}" }
+        :issue                     | ->(issue)     { "/#{issue.project.full_path}/-/issues/#{issue.iid}" }
+        [:work_item, :issue]       | ->(work_item) { "/#{work_item.project.full_path}/-/issues/#{work_item.iid}" }
+        :note_on_issue             | ->(note)      { "/#{note.project.full_path}/-/issues/#{note.noteable.iid}#note_#{note.id}" }
+        :discussion_note_on_issue  | ->(note)      { "/#{note.project.full_path}/-/issues/#{note.noteable.iid}#note_#{note.id}" }
 
-      :note_on_commit                      | ->(note) { "/#{note.project.full_path}/-/commit/#{note.commit_id}#note_#{note.id}" }
-      :diff_note_on_commit                 | ->(note) { "/#{note.project.full_path}/-/commit/#{note.commit_id}#note_#{note.id}" }
-      :discussion_note_on_commit           | ->(note) { "/#{note.project.full_path}/-/commit/#{note.commit_id}#note_#{note.id}" }
-      :legacy_diff_note_on_commit          | ->(note) { "/#{note.project.full_path}/-/commit/#{note.commit_id}#note_#{note.id}" }
+        :merge_request     | ->(merge_request) { "/#{merge_request.project.full_path}/-/merge_requests/#{merge_request.iid}" }
+        :project_milestone | ->(milestone)     { "/#{milestone.project.full_path}/-/milestones/#{milestone.iid}" }
+        :project_snippet   | ->(snippet)       { "/#{snippet.project.full_path}/-/snippets/#{snippet.id}" }
+        :project_wiki      | ->(wiki)          { "/#{wiki.container.full_path}/-/wikis/home" }
+        :release           | ->(release)       { "/#{release.project.full_path}/-/releases/#{release.tag}" }
+        :organization      | ->(organization)  { "/o/#{organization.path}" }
+        :ci_build          | ->(build)         { "/#{build.project.full_path}/-/jobs/#{build.id}" }
+        :ci_pipeline       | ->(pipeline)      { "/#{pipeline.project.full_path}/-/pipelines/#{pipeline.id}" }
+        :design            | ->(design)        { "/#{design.project.full_path}/-/design_management/designs/#{design.id}/raw_image" }
 
-      :note_on_issue                       | ->(note) { "/#{note.project.full_path}/-/issues/#{note.noteable.iid}#note_#{note.id}" }
-      :discussion_note_on_issue            | ->(note) { "/#{note.project.full_path}/-/issues/#{note.noteable.iid}#note_#{note.id}" }
+        :group             | ->(group)         { "/groups/#{group.full_path}" }
+        :group_milestone   | ->(milestone)     { "/groups/#{milestone.group.full_path}/-/milestones/#{milestone.iid}" }
 
-      :note_on_merge_request               | ->(note) { "/#{note.project.full_path}/-/merge_requests/#{note.noteable.iid}#note_#{note.id}" }
-      :diff_note_on_merge_request          | ->(note) { "/#{note.project.full_path}/-/merge_requests/#{note.noteable.iid}#note_#{note.id}" }
-      :discussion_note_on_merge_request    | ->(note) { "/#{note.project.full_path}/-/merge_requests/#{note.noteable.iid}#note_#{note.id}" }
-      :legacy_diff_note_on_merge_request   | ->(note) { "/#{note.project.full_path}/-/merge_requests/#{note.noteable.iid}#note_#{note.id}" }
+        :user              | ->(user)          { "/#{user.full_path}" }
+        :personal_snippet  | ->(snippet)       { "/-/snippets/#{snippet.id}" }
+        :wiki_page         | ->(wiki_page)     { "#{wiki_page.wiki.wiki_base_path}/#{wiki_page.slug}" }
 
-      :note_on_project_snippet             | ->(note) { "/#{note.project.full_path}/-/snippets/#{note.noteable_id}#note_#{note.id}" }
-      :discussion_note_on_project_snippet  | ->(note) { "/#{note.project.full_path}/-/snippets/#{note.noteable_id}#note_#{note.id}" }
-      :discussion_note_on_personal_snippet | ->(note) { "/-/snippets/#{note.noteable_id}#note_#{note.id}" }
-      :note_on_personal_snippet            | ->(note) { "/-/snippets/#{note.noteable_id}#note_#{note.id}" }
-      :package                             | ->(package) { "/#{package.project.full_path}/-/packages/#{package.id}" }
-      :user_namespace                      | ->(user_namespace) { "/#{user_namespace.owner.full_path}" }
-      :project_namespace                   | ->(project_namespace) { "/#{project_namespace.project.full_path}" }
-    end
+        :note_on_commit                      | ->(note) { "/#{note.project.full_path}/-/commit/#{note.commit_id}#note_#{note.id}" }
+        :diff_note_on_commit                 | ->(note) { "/#{note.project.full_path}/-/commit/#{note.commit_id}#note_#{note.id}" }
+        :discussion_note_on_commit           | ->(note) { "/#{note.project.full_path}/-/commit/#{note.commit_id}#note_#{note.id}" }
+        :legacy_diff_note_on_commit          | ->(note) { "/#{note.project.full_path}/-/commit/#{note.commit_id}#note_#{note.id}" }
 
-    with_them do
-      let(:object) { build_stubbed(*Array(factory)) }
-      let(:path) { path_generator.call(object) }
+        :note_on_merge_request               | ->(note) { "/#{note.project.full_path}/-/merge_requests/#{note.noteable.iid}#note_#{note.id}" }
+        :diff_note_on_merge_request          | ->(note) { "/#{note.project.full_path}/-/merge_requests/#{note.noteable.iid}#note_#{note.id}" }
+        :discussion_note_on_merge_request    | ->(note) { "/#{note.project.full_path}/-/merge_requests/#{note.noteable.iid}#note_#{note.id}" }
+        :legacy_diff_note_on_merge_request   | ->(note) { "/#{note.project.full_path}/-/merge_requests/#{note.noteable.iid}#note_#{note.id}" }
 
-      it 'returns the full URL' do
-        expect(subject.build(object)).to eq("#{Gitlab.config.gitlab.url}#{path}")
+        :note_on_project_snippet             | ->(note) { "/#{note.project.full_path}/-/snippets/#{note.noteable_id}#note_#{note.id}" }
+        :discussion_note_on_project_snippet  | ->(note) { "/#{note.project.full_path}/-/snippets/#{note.noteable_id}#note_#{note.id}" }
+        :discussion_note_on_personal_snippet | ->(note) { "/-/snippets/#{note.noteable_id}#note_#{note.id}" }
+        :note_on_personal_snippet            | ->(note) { "/-/snippets/#{note.noteable_id}#note_#{note.id}" }
+        :package                             | ->(package) { "/#{package.project.full_path}/-/packages/#{package.id}" }
+        :user_namespace                      | ->(user_namespace) { "/#{user_namespace.owner.full_path}" }
+        :project_namespace                   | ->(project_namespace) { "/#{project_namespace.project.full_path}" }
       end
 
-      it 'returns only the path if only_path is given' do
-        expect(subject.build(object, only_path: true)).to eq(path)
+      with_them do
+        let(:object) { build_stubbed(*Array(factory)) }
+        let(:path) { path_generator.call(object) }
+
+        before do
+          stub_feature_flags(work_item_planning_view: false)
+        end
+
+        it 'returns the full URL' do
+          expect(subject.build(object)).to eq("#{Gitlab.config.gitlab.url}#{path}")
+        end
+
+        it 'returns only the path if only_path is given' do
+          expect(subject.build(object, only_path: true)).to eq(path)
+        end
+      end
+    end
+
+    context 'when work_item_planning_view is enabled', feature_category: :team_planning do
+      where(:factory, :path_generator) do
+        # always show as issues
+        [:work_item, :incident] | ->(work_item) { "/#{work_item.project.full_path}/-/issues/#{work_item.iid}" }
+
+        # always show as work items
+        [:issue, :task]                   | ->(issue)     { "/#{issue.project.full_path}/-/work_items/#{issue.iid}" }
+        [:issue, :group_level]            | ->(issue)     { "/groups/#{issue.namespace.full_path}/-/work_items/#{issue.iid}" }
+        [:work_item, :group_level]        | ->(work_item) { "/groups/#{work_item.namespace.full_path}/-/work_items/#{work_item.iid}" }
+        [:work_item, :task]               | ->(work_item) { "/#{work_item.project.full_path}/-/work_items/#{work_item.iid}" }
+
+        :issue                            | ->(issue)     { "/#{issue.project.full_path}/-/work_items/#{issue.iid}" }
+        [:work_item, :issue]              | ->(work_item) { "/#{work_item.project.full_path}/-/work_items/#{work_item.iid}" }
+        :note_on_issue                    | ->(note)      { "/#{note.project.full_path}/-/work_items/#{note.noteable.iid}#note_#{note.id}" }
+        :discussion_note_on_issue         | ->(note)      { "/#{note.project.full_path}/-/work_items/#{note.noteable.iid}#note_#{note.id}" }
+      end
+
+      with_them do
+        let(:object) { build_stubbed(*Array(factory)) }
+        let(:path) { path_generator.call(object) }
+
+        before do
+          stub_feature_flags(work_item_planning_view: true)
+        end
+
+        it 'returns the full URL' do
+          expect(subject.build(object)).to eq("#{Gitlab.config.gitlab.url}#{path}")
+        end
+
+        it 'returns only the path if only_path is given' do
+          expect(subject.build(object, only_path: true)).to eq(path)
+        end
       end
     end
 

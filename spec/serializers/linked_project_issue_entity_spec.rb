@@ -2,14 +2,13 @@
 
 require 'spec_helper'
 
-RSpec.describe LinkedProjectIssueEntity do
+RSpec.describe LinkedProjectIssueEntity, feature_category: :team_planning do
   include Gitlab::Routing.url_helpers
 
   let_it_be(:user) { create(:user) }
   let_it_be(:issue_link) { create(:issue_link) }
 
   let(:request) { double('request') }
-  let(:issue_type) { :task }
   let(:related_issue) { issue_link.source.related_issues(user).first }
   let(:entity) { described_class.new(related_issue, request: request, current_user: user) }
 
@@ -40,17 +39,39 @@ RSpec.describe LinkedProjectIssueEntity do
   end
 
   describe 'path' do
-    it 'returns an issue path' do
-      expect(serialized_entity).to include(path: project_issue_path(related_issue.project, related_issue.iid))
+    context 'when consolidated list is disabled' do
+      before do
+        stub_feature_flags(work_item_planning_view: false)
+      end
+
+      it 'returns an issue path' do
+        expect(serialized_entity[:path]).to eq(project_issue_path(related_issue.project, related_issue.iid))
+      end
+
+      context 'when related issue is a task' do
+        let_it_be(:issue_link) { create(:issue_link, target: create(:issue, :task)) }
+
+        it 'returns a work items path using iid' do
+          expect(serialized_entity[:path]).to eq(project_work_item_path(related_issue.project, related_issue.iid))
+        end
+      end
     end
 
-    context 'when related issue is a task' do
-      let_it_be(:issue_link) { create(:issue_link, target: create(:issue, :task)) }
+    context 'when consolidated list is enabled' do
+      before do
+        stub_feature_flags(work_item_planning_view: true)
+      end
 
-      it 'returns a work items path using iid' do
-        expect(serialized_entity).to include(
-          path: project_work_item_path(related_issue.project, related_issue.iid)
-        )
+      it 'returns an issue path' do
+        expect(serialized_entity[:path]).to eq(project_work_item_path(related_issue.project, related_issue.iid))
+      end
+
+      context 'when related issue is a task' do
+        let_it_be(:issue_link) { create(:issue_link, target: create(:issue, :task)) }
+
+        it 'returns a work items path using iid' do
+          expect(serialized_entity[:path]).to eq(project_work_item_path(related_issue.project, related_issue.iid))
+        end
       end
     end
   end
