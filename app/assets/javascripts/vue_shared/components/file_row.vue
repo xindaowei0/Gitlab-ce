@@ -122,6 +122,11 @@ export default {
         this.toggleTreeOpen(this.file.path);
       }
 
+      if (this.file.submodule) {
+        this.$emit('clickSubmodule', this.file.webUrl);
+        return;
+      }
+
       if (this.$router && !this.hasUrlAtCurrentRoute()) this.$router.push(this.fileRouterUrl);
 
       if (this.isBlob) this.$emit('clickFile', this.file);

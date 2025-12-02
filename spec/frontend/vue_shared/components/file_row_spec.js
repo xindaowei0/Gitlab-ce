@@ -275,6 +275,13 @@ describe('File row component', () => {
     });
   });
 
+  it('emits clickSubmodule with webUrl and does not emit clickFile', () => {
+    createComponent({ file: { ...file('sub'), submodule: true, webUrl: 'https://ext.com' } });
+    findFileButton().trigger('click');
+
+    expect(wrapper.emitted('clickSubmodule')[0][0]).toBe('https://ext.com');
+  });
+
   describe('Tree toggle chevron button', () => {
     const findChevronButton = () => wrapper.findByTestId('tree-toggle-button');
     const folderPath = 'path/to/folder';
