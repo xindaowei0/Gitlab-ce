@@ -2,29 +2,29 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Status::Build::Scheduled, feature_category: :continuous_integration do
-  let_it_be(:project, freeze: true) { create(:project, :stubbed_repository) }
-  let_it_be(:user, freeze: true) { create(:user) }
+RSpec.describe Gitlab::Ci::Status::Build::Scheduled do
+  let_it_be(:user) { create(:user) }
+  let_it_be(:project) { create(:project, :stubbed_repository) }
 
   let(:build) { create(:ci_build, :scheduled, project: project) }
-  let(:core_status) { Gitlab::Ci::Status::Core.new(build, user) }
+  let(:status) { Gitlab::Ci::Status::Core.new(build, user) }
 
-  subject(:status) { described_class.new(core_status) }
+  subject { described_class.new(status) }
 
   describe '#illustration' do
-    it { expect(status.illustration).to include(:image, :size, :title) }
+    it { expect(subject.illustration).to include(:image, :size, :title) }
   end
 
   describe '#status_tooltip' do
     let(:build) { create(:ci_build, scheduled_at: 1.minute.since, project: project) }
 
     it 'has a placeholder for the remaining time' do
-      expect(status.status_tooltip).to include('%{remainingTime}')
+      expect(subject.status_tooltip).to include('%{remainingTime}')
     end
   end
 
   describe '.matches?' do
-    subject(:matches?) { described_class.matches?(build, user) }
+    subject { described_class.matches?(build, user) }
 
     context 'when build is scheduled and scheduled_at is present' do
       let(:build) { create(:ci_build, :expired_scheduled, project: project) }

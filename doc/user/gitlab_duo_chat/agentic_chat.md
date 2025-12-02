@@ -150,7 +150,7 @@ Turn on GitLab Duo Chat:
 <!-- markdownlint-disable MD044 -->
 1. In VS Code, go to **Settings** > **Settings**.
 1. Search for `agent platform`.
-1. Under **GitLab** > **Duo Agent Platform: Enabled**, select the
+1. Under **Gitlab › Duo Agent Platform: Enabled**, select the
    **Enable GitLab Duo Agent Platform** checkbox.
 <!-- markdownlint-enable MD044 -->
 
@@ -306,19 +306,11 @@ Individual conversations expire and are automatically deleted after 30 days of i
 {{< history >}}
 
 - Custom rules [added](https://gitlab.com/gitlab-org/gitlab/-/issues/550743) in GitLab 18.2.
-- User-level custom rules [added](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/merge_requests/2452) in GitLab 18.7.
 
 {{< /history >}}
 
-Use custom rules to specify instructions for GitLab Duo Chat to follow for every conversation in
-your IDE.
-
-You can create custom rules at two levels:
-
-- User-level rules: Apply to all of your projects and workspaces.
-- Workspace-level rules: Apply only to a specific project or workspace.
-
-If both user-level and workspace-level rules exist, GitLab Duo Chat applies both to conversations.
+In your IDE, if you have specific instructions that you want
+GitLab Duo Chat to follow in every conversation, you can create custom rules.
 
 Prerequisites:
 
@@ -332,44 +324,17 @@ Conversations that existed before you created any custom rules do not follow tho
 
 {{< /alert >}}
 
-#### Create user-level custom rules
-
-User-level custom rules apply to all of your projects and workspaces.
-
-1. Create a custom rules file in your user configuration directory:
-   - If you have set the `GLAB_CONFIG_DIR` environment variable, create the file at: `$GLAB_CONFIG_DIR/chat-rules.md`
-   - Otherwise, create the file in your platform's default configuration directory:
-     - macOS: `~/Library/Application Support/glab-cli/chat-rules.md`
-     - Linux: `~/.config/glab-cli/chat-rules.md`
-     - Windows: `%LOCALAPPDATA%\glab-cli\chat-rules.md`
-1. Add custom rules to the file. For example:
-
-   ```markdown
-   - Don't put comments in the generated code
-   - Be brief in your explanations
-   - Always use single quotes for JavaScript strings
-   ```
-
-1. Save the file.
-1. To apply the new custom rules, start a new GitLab Duo conversation.
-
-   You must do this every time you change the custom rules.
-
-#### Create workspace-level custom rules
-
-Workspace-level custom rules apply only to a specific project or workspace.
-
 1. In your IDE workspace, create a custom rules file: `.gitlab/duo/chat-rules.md`.
-1. Add custom rules to the file. For example:
+1. Enter the custom rules into the file. For example:
 
    ```markdown
-   - Don't put comments in the generated code
-   - Be brief in your explanations
-   - Always use single quotes for JavaScript strings
+   - don't put comments in the generated code
+   - be brief in your explanations
+   - always use single quotes for JavaScript strings
    ```
 
 1. Save the file.
-1. To apply the new custom rules, start a new GitLab Duo conversation.
+1. To have GitLab Duo Chat follow the new custom rules, start a new conversation.
 
    You must do this every time you change the custom rules.
 
@@ -377,8 +342,7 @@ For more information, see the [Custom rules in GitLab Duo Agentic Chat blog](htt
 
 #### Update custom rules
 
-To update your custom rules, edit and save the custom rules file. Then, start a new GitLab Duo
-conversation to apply the updated rules.
+To update your custom rules, edit and save the custom rules file.
 
 You cannot use Chat to edit your custom rules file directly.
 
@@ -398,19 +362,20 @@ To manage who must approve any changes to custom rules, use [Code Owners](../pro
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19251) in GitLab 18.4 as a [beta](../../policy/development_stages_support.md#beta) feature with a [flag](../../administration/feature_flags/_index.md) called `ai_user_model_switching`. Disabled by default.
 - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/560319) in GitLab 18.4.
 - [Available on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/19344) in GitLab 18.6.
-- [Added](https://gitlab.com/groups/gitlab-org/-/epics/19345) to VS Code and JetBrains IDEs in GitLab 18.6.
-- Feature flag `ai_user_model_switching` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214042) in GitLab 18.7.
 
 {{< /history >}}
 
-When you use Chat in the GitLab UI, VS Code, or a JetBrains IDE, you can select
-the model to use for conversations.
+{{< alert type="flag" >}}
 
-If you open a previous chat from the chat history and continue that conversation,
-Chat uses the model that you previously selected.
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
-If you select a new model when in an existing conversation, Chat creates a new
-conversation.
+{{< /alert >}}
+
+When you use Chat in the GitLab UI, you can select the model to use for conversations. If you open a previous chat from the chat history and continue the conversation,
+Chat uses the currently selected model.
+
+Model selection in the IDE is not supported.
 
 Prerequisites:
 
@@ -426,7 +391,7 @@ Prerequisites:
 {{< tab title="Self-managed" >}}
 
 - The administrator has not selected a model for the instance. If a model has been selected for the instance,
-  you cannot change the model for Chat.
+you cannot change the model for Chat.
 - Your instance must be connected to the GitLab AI gateway.
 
 {{< /tab >}}
@@ -435,16 +400,8 @@ Prerequisites:
 
 To select a model:
 
-- In the GitLab UI:
-  1. Under the chat text box, ensure that the **Agentic mode (Beta)** toggle
-     is turned on.
-  1. Select a model from the dropdown list.
-
-- In your IDE:
-  1. On the left sidebar, select **GitLab Duo Agent Platform (Beta)**
-     ({{< icon name="duo-agentic-chat" >}}).
-  1. Select the **Chat** tab.
-  1. Select a model from the dropdown list.
+1. Under the chat text box, turn on the **Agentic mode (Beta)** toggle.
+1. Select a model from the dropdown list.
 
 ### Select an agent
 
@@ -479,25 +436,6 @@ After you create a conversation with an agent:
 - If you use the chat history to go back to the same conversation, it uses the same agent.
 - If you go back to a conversation and the associated agent is no longer available,
   you cannot continue that conversation.
-
-## Prompt caching
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/577544) in GitLab 18.7.
-
-{{< /history >}}
-
-Prompt caching is enabled by default to improve GitLab Duo Chat (Agentic) latency.
-When prompt caching is enabled, chat prompt data is temporarily stored in memory by the model
-vendor (Anthropic or VertexAI). Prompt caching significantly improves latency by avoiding the
-re-processing of cached prompt and input data.
-
-### Turn off prompt caching
-
-You can [turn off prompt caching](../project/repository/code_suggestions/_index.md#turn-off-prompt-caching)
-for top-level groups in the GitLab Duo settings.
-This also turns off prompt caching for Code Suggestions.
 
 ## GitLab Duo Chat capabilities
 

@@ -154,7 +154,9 @@ describe('IssuableListRoot component', () => {
     createComponent({ issuablesLoading: true });
 
     expect(findResourceListsLoadingStateList().exists()).toBe(true);
-    expect(findResourceListsLoadingStateList().props('listLength')).toBe(10);
+    expect(findResourceListsLoadingStateList().props('listLength')).toBe(
+      mockIssuableListProps.issuables.length,
+    );
   });
 
   describe('manual ordering', () => {
