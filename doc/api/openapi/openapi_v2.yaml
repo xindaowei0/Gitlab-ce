@@ -40650,6 +40650,21 @@ paths:
       tags:
       - runners
       operationId: postApiV4RunnersResetAuthenticationToken
+  "/api/v4/runners/router/discovery":
+    get:
+      description: Discover Job Router information
+      produces:
+      - application/json
+      responses:
+        '200':
+          description: OK
+        '403':
+          description: Forbidden
+        '501':
+          description: Not Implemented
+      tags:
+      - runners
+      operationId: getApiV4RunnersRouterDiscovery
   "/api/v4/runners/all":
     get:
       summary: List all runners

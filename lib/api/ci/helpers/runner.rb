@@ -8,7 +8,8 @@ module API
 
         prepend_mod_with('API::Ci::Helpers::Runner') # rubocop: disable Cop/InjectEnterpriseEditionModule
 
-        JOB_TOKEN_HEADER = 'HTTP_JOB_TOKEN'
+        RUNNER_TOKEN_HEADER = 'Runner-Token'
+        JOB_TOKEN_HEADER = 'Job-Token'
         JOB_TOKEN_PARAM = :token
         LEGACY_SYSTEM_XID = '<legacy>'
 
@@ -21,6 +22,11 @@ module API
 
           runner_details = get_runner_details_from_request
           current_runner_manager&.heartbeat(runner_details)
+        end
+
+        def authenticate_runner_from_header!
+          track_runner_authentication
+          forbidden! unless current_runner_from_header
         end
 
         def get_runner_details_from_request
@@ -53,6 +59,16 @@ module API
           end
         end
 
+        def current_runner_from_header
+          token = headers[RUNNER_TOKEN_HEADER]
+
+          load_balancer_stick_request(::Ci::Runner, :runner, token) if token
+
+          strong_memoize(:current_runner_from_header) do
+            ::Ci::Runner.find_by_token(token.to_s)
+          end
+        end
+
         def current_runner_manager
           strong_memoize(:current_runner_manager) do
             system_xid = params.fetch(:system_id, LEGACY_SYSTEM_XID)
@@ -61,8 +77,10 @@ module API
         end
 
         def track_runner_authentication
-          if current_runner
-            metrics.increment_runner_authentication_success_counter(runner_type: current_runner.runner_type)
+          runner = current_runner || current_runner_from_header
+
+          if runner
+            metrics.increment_runner_authentication_success_counter(runner_type: runner.runner_type)
           else
             metrics.increment_runner_authentication_failure_counter
           end
@@ -142,7 +160,7 @@ module API
         # the token that belongs to downstream jobs that depend on the job that owns
         # the artifacts.
         def job_token
-          @job_token ||= (params[JOB_TOKEN_PARAM] || env[JOB_TOKEN_HEADER]).to_s
+          @job_token ||= (params[JOB_TOKEN_PARAM] || headers[JOB_TOKEN_HEADER]).to_s
         end
 
         def job_from_token

@@ -140,6 +140,33 @@ module API
 
           present current_runner.token_with_expiration, with: Entities::Ci::ResetTokenResult
         end
+
+        resource :router do
+          helpers ::API::Helpers::RateLimiter
+
+          before do
+            authenticate_runner_from_header!
+            Gitlab::ApplicationContext.push(runner: current_runner_from_header)
+          end
+
+          desc 'Discover Job Router information' do
+            success Entities::Ci::JobRouter::DiscoveryInformation
+            http_codes [
+              [200, 'OK'],
+              [403, 'Forbidden'],
+              [501, 'Not Implemented']
+            ]
+          end
+          get '/discovery', urgency: :low, feature_category: :runner_core do
+            unless Gitlab::Kas.enabled?
+              render_api_error!('Job Router is not available. Please contact your administrator.', 501)
+            end
+
+            present({
+              server_url: Gitlab::Kas.external_url
+            }, with: Entities::Ci::JobRouter::DiscoveryInformation)
+          end
+        end
       end
 
       resource :jobs do
