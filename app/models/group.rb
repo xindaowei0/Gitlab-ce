@@ -162,6 +162,7 @@ class Group < Namespace
   end
 
   scope :with_integrations, -> { joins(:integrations) }
+  scope :with_observability_group_o11y_setting, -> { preload(:observability_group_o11y_setting) }
 
   has_one :harbor_integration, class_name: 'Integrations::Harbor'
   has_one :jira_integration, class_name: 'Integrations::Jira'
