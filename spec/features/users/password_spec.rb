@@ -2,12 +2,16 @@
 
 require 'spec_helper'
 
-RSpec.describe 'User password', feature_category: :system_access do
+RSpec.describe 'User password', :with_current_organization, feature_category: :system_access do
   include EmailHelpers
 
   describe 'send password reset' do
     context 'when recaptcha is enabled' do
       before do
+        stub_env(
+          RECAPTCHA_SITE_KEY: '6Lc6BAAAAAAAAChqRbQZcn_yyyyyyyyyyyyyyyyy',
+          RECAPTCHA_SECRET_KEY: '6Lc6BAAAAAAAAKN3DRm6VA_xxxxxxxxxxxxxxxxx'
+        )
         stub_application_setting(recaptcha_enabled: true)
         allow(Gitlab::Recaptcha).to receive(:load_configurations!)
         visit new_user_password_path

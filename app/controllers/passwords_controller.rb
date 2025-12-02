@@ -25,6 +25,7 @@ class PasswordsController < Devise::PasswordsController
 
     unless reset_password_token.nil?
       user = User.where(
+        organization: Current.organization,
         reset_password_token: reset_password_token
       ).first_or_initialize
 
@@ -36,20 +37,68 @@ class PasswordsController < Devise::PasswordsController
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
+  # take from Devise passwords_controller, modified to include GitLab update hooks
+  # and to use organization_id as part of the query to find the resource
+  # https://github.com/heartcombo/devise/blob/95618806c4c27de38296dd84bfa73bfe2b27bffe/app/controllers/devise/passwords_controller.rb#L33
   def update
-    super do |resource|
-      if resource.valid?
-        resource.password_automatically_set = false
-        resource.password_expires_at = nil
-        resource.save(validate: false) if resource.changed?
+    self.resource = reset_password_by_token(resource_params)
+
+    gitlab_password_updated_hooks(resource)
+
+    if resource.errors.empty?
+      resource.unlock_access! if unlockable?(resource)
+
+      if resource_class.sign_in_after_reset_password
+        flash_message = resource.active_for_authentication? ? :updated : :updated_not_active
+        set_flash_message!(:notice, flash_message)
+        resource.after_database_authentication
+        sign_in(resource_name, resource)
       else
-        log_audit_reset_failure(@user)
-        track_weak_password_error(@user, self.class.name, 'create')
+        set_flash_message!(:notice, :updated_not_active)
       end
+
+      respond_with resource, location: after_resetting_password_path_for(resource)
+    else
+      set_minimum_password_length
+      respond_with resource
     end
   end
 
   protected
+
+  # taken from Devise recoverable module and modified to use organization_id in the query
+  # https://github.com/heartcombo/devise/blob/95618806c4c27de38296dd84bfa73bfe2b27bffe/lib/devise/models/recoverable.rb#L134
+  def reset_password_by_token(attributes = {})
+    original_token       = attributes[:reset_password_token]
+    reset_password_token = Devise.token_generator.digest(self, :reset_password_token, original_token)
+
+    recoverable = User.find_or_initialize_with_errors(
+      [:organization_id, :reset_password_token],
+      { organization_id: ::Current.organization.id, reset_password_token: reset_password_token }
+    )
+
+    if recoverable.persisted?
+      if recoverable.reset_password_period_valid?
+        recoverable.reset_password(attributes[:password], attributes[:password_confirmation])
+      else
+        recoverable.errors.add(:reset_password_token, :expired)
+      end
+    end
+
+    recoverable.reset_password_token = original_token if recoverable.reset_password_token.present?
+    recoverable
+  end
+
+  def gitlab_password_updated_hooks(resource)
+    if resource.valid?
+      resource.password_automatically_set = false
+      resource.password_expires_at = nil
+      resource.save(validate: false) if resource.changed?
+    else
+      log_audit_reset_failure(resource)
+      track_weak_password_error(resource, self.class.name, 'create')
+    end
+  end
 
   # overriden in EE
   def log_audit_reset_failure(_user); end
