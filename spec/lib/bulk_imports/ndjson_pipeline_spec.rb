@@ -16,7 +16,8 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
       import_type: ::Import::SOURCE_DIRECT_TRANSFER,
       namespace: group,
       source_user_identifier: 101,
-      source_hostname: bulk_import.configuration.url
+      source_hostname: bulk_import.configuration.url,
+      placeholder_user: create(:user, :import_user)
     )
   end
 
@@ -25,7 +26,8 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
       import_type: ::Import::SOURCE_DIRECT_TRANSFER,
       namespace: group,
       source_user_identifier: 102,
-      source_hostname: bulk_import.configuration.url
+      source_hostname: bulk_import.configuration.url,
+      placeholder_user: create(:user, :import_user)
     )
   end
 
@@ -425,6 +427,8 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
       end
 
       it 'pushes a placeholder reference for the persisted objects' do
+        expect(Import::DirectReassignService).to receive(:supported?).at_least(:once).and_call_original
+
         merge_request = build(:merge_request,
           source_project: project,
           target_project: project,
@@ -500,6 +504,31 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
 
       context 'when source user is mapped to a real user' do
         it 'does not push a placeholder reference' do
+          merge_request = build(:merge_request,
+            source_project: project,
+            target_project: project,
+            author: source_user_reassigned.mapped_user,
+            updated_by: source_user_reassigned.mapped_user
+          )
+
+          original_users_map = {}.compare_by_identity
+          original_users_map[merge_request] = {
+            'author_id' => source_user_reassigned.source_user_identifier,
+            'updated_by_id' => source_user_reassigned.source_user_identifier
+          }
+
+          expect(::Import::PlaceholderReferences::PushService).not_to receive(:from_record)
+
+          subject.load(nil, [merge_request, original_users_map])
+        end
+      end
+
+      context 'when direct reassignment is supported' do
+        before do
+          allow(Import::DirectReassignService).to receive(:supported?).and_return(true)
+        end
+
+        it 'does not push any placeholder references' do
           merge_request = build(:merge_request,
             source_project: project,
             target_project: project,
