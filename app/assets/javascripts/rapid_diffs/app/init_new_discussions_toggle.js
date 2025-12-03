@@ -10,10 +10,7 @@ export function initNewDiscussionToggle(appElement) {
   let lastFocusedElement;
 
   function isValidTarget(element) {
-    return (
-      element.closest('[data-hunk-lines]') &&
-      !element.closest('[data-change="meta"], [data-expanded]')
-    );
+    return element.closest('[data-hunk-lines]') && !element.closest('[data-change="meta"]');
   }
 
   function moveTo(target) {

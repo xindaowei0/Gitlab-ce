@@ -3,7 +3,6 @@
 module Profiles
   class PasskeysController < Profiles::ApplicationController
     include AuthenticatesWithTwoFactor
-    include Authn::WebauthnInstrumentation
 
     before_action :check_passkeys_available!
     skip_before_action :check_two_factor_requirement
@@ -16,13 +15,6 @@ module Profiles
     helper_method :current_password_required?
 
     def new
-      track_passkey_internal_event(
-        event_name: 'register_passkey',
-        status: 0,
-        entry_point: passkey_instrumentation_params[:entry_point],
-        user: current_user
-      )
-
       setup_passkey_registration_page
     end
 
@@ -34,22 +26,10 @@ module Profiles
       ).execute
 
       if result.success?
-        track_passkey_internal_event(
-          event_name: 'register_passkey',
-          status: 1,
-          user: current_user
-        )
-
         session.delete(:challenge)
 
         redirect_to profile_two_factor_auth_path, status: :found, notice: result.message
       else
-        track_passkey_internal_event(
-          event_name: 'register_passkey',
-          status: 2,
-          user: current_user
-        )
-
         redirect_to profile_two_factor_auth_path, status: :found, alert: result.message
       end
     end
@@ -143,10 +123,6 @@ module Profiles
 
     def validate_password_params
       params.permit(:current_password, :action)
-    end
-
-    def passkey_instrumentation_params
-      params.permit(:entry_point)
     end
   end
 end

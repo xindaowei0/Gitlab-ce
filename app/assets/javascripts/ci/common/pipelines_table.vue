@@ -143,8 +143,7 @@ export default {
       return pipeline?.failed_builds_count || 0;
     },
     getDownstreamPipelines(pipeline) {
-      const downstream = pipeline.triggered || pipeline?.downstream?.nodes;
-
+      const downstream = pipeline.triggered;
       return keepLatestDownstreamPipelines(downstream);
     },
     getProjectPath(item) {

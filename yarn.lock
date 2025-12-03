@@ -1389,10 +1389,10 @@
     core-js "^3.29.1"
     mitt "^3.0.1"
 
-"@gitlab/duo-ui@^15.0.3":
-  version "15.0.3"
-  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-15.0.3.tgz#c56361b4ec420d39c2f27e865495c9d0d2f54fe2"
-  integrity sha512-ks9alRxR1NU4cJns6i9ensgzHO6sdglvPTVBRWhOyMwgGgTbknb/QwN1XVjTY2+TBBWFV1uj6ssa5C7WTZRsGA==
+"@gitlab/duo-ui@^15.0.1":
+  version "15.0.1"
+  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-15.0.1.tgz#58259a338c1d0e27c9a23c0495c95073511b57ca"
+  integrity sha512-rRI+K8HT/t6MYWN54fW2e4/Am38b+Lgb6uqmF8dhCtXhtGrG8Kxw3UmBOd/q20+fO8OSh2/BIIvEWITbk4sI1Q==
   dependencies:
     "@floating-ui/dom" "1.7.4"
     diff "^8.0.2"
@@ -1455,10 +1455,10 @@
     stylelint-declaration-strict-value "1.10.4"
     stylelint-scss "6.0.0"
 
-"@gitlab/svgs@3.151.0":
-  version "3.151.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.151.0.tgz#61f6b3b132273b7dd39572f27924c82b6569e73c"
-  integrity sha512-GrOaRaYfBAcMhuQfGvvMoxR1piDZqyFbEwA3YtohrzXsYICDDXkwO0X4qk1yRDgDRRafs+Om+TWp5m2ZHWKEAw==
+"@gitlab/svgs@3.150.0":
+  version "3.150.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.150.0.tgz#52370e0bdd3b6652ed8bb96a9c9c81315b4718c8"
+  integrity sha512-gjkFo1CjhXZO4uml6Q3LBzx9IrAXCOHLK4iHgBjth3RarywX5qYBAxPxgRewtiQiEzXS14W1+1Zu8wzrcu1xAQ==
 
 "@gitlab/ui@126.0.1":
   version "126.0.1"
@@ -7444,19 +7444,19 @@ eslint-config-prettier@^9.1.0:
   resolved "https://registry.yarnpkg.com/eslint-config-prettier/-/eslint-config-prettier-9.1.0.tgz#31af3d94578645966c082fcb71a5846d3c94867f"
   integrity sha512-NSWl5BFQWEPi1j4TjVNItzYV7dZXZ+wP6I6ZhrBGpChQhZRUaElihE9uRRkcbRnNb76UMKDF3r+WTmNcGPKsqw==
 
-eslint-formatter-codeclimate@^2.0.0:
-  version "2.0.0"
-  resolved "https://registry.yarnpkg.com/eslint-formatter-codeclimate/-/eslint-formatter-codeclimate-2.0.0.tgz#6bedfbce6b48ef744b14db8e64e45a8f93b8663e"
-  integrity sha512-Xg/5QWF5o/BijQvZzOFojzxQkWoKQIZatGSEx9pfOkdrcx8ovh+J1N+IvwK210jrj8+yRvFGDJLWV8oEQP3T6A==
+eslint-formatter-codeclimate@^1.0.0:
+  version "1.0.2"
+  resolved "https://registry.yarnpkg.com/eslint-formatter-codeclimate/-/eslint-formatter-codeclimate-1.0.2.tgz#f1096624e766ee8121f0e39e80c5f9a8cc706fa2"
+  integrity sha512-9ygAJag38O/oITwzPnvNXz8vuke6JuX1qeSbch+2m5ZQT/1exCyHkrymfJZpR5GZuYd17Khb1SOAsehSMV/W0Q==
   dependencies:
     codeclimate-types "^0.3.0"
 
-eslint-formatter-gitlab@^7.0.0:
-  version "7.0.0"
-  resolved "https://registry.yarnpkg.com/eslint-formatter-gitlab/-/eslint-formatter-gitlab-7.0.0.tgz#6178816af01cb9d67bbd6e3874cb73e5ac852b65"
-  integrity sha512-bs0cKMCDjvDw0gBLK/jXC0HEJDi9lt48c3HXuMPDj7dC9QblB81dXiNymrrtBs3u+RGANtQugMR5Vbd66Q3YwA==
+eslint-formatter-gitlab@^6.0.1:
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/eslint-formatter-gitlab/-/eslint-formatter-gitlab-6.0.1.tgz#766c842e76ebbe39d6f707b1471e1c2d545c9267"
+  integrity sha512-GjAdu74EPUQMQjldx4wu/P0CgTY7nk9uJ4q2ZW6TkXH+rK9LR2q3dV+cWTaQKMaCcosn+XU8nJOE8QQe8czHZA==
   dependencies:
-    eslint-formatter-codeclimate "^2.0.0"
+    eslint-formatter-codeclimate "^1.0.0"
     yaml "^2.0.0"
 
 eslint-import-resolver-jest@3.0.2:

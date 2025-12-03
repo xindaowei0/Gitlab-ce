@@ -147,7 +147,7 @@ stages:
     expire_in: 7d
     when: always
   rules:
-    - if: '$COVERBAND_ENABLED == "true"'
+    - if: '$COVERBAND_ENABLED == "true" && $EXPORT_COVERAGE == "true"'
 
 .process-frontend-coverage:
   extends:
@@ -164,13 +164,15 @@ stages:
   script:
     - echo "Processing E2E Istanbul coverage..."
     - yarn node scripts/frontend/merge_e2e_coverage.js
+    - echo "Collecting E2E frontend test mappings..."
+    - cp qa/tmp/js-coverage-by-example-*.json coverage-e2e-frontend/ 2>/dev/null || echo "No E2E test mapping files found"
   artifacts:
     paths:
       - coverage-e2e-frontend/
     expire_in: 7d
     when: always
   rules:
-    - if: '$BABEL_ENV == "istanbul"'
+    - if: '$BABEL_ENV == "istanbul" && $EXPORT_COVERAGE == "true"'
 
 .notify-slack:
   extends:

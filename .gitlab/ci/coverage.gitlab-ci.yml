@@ -16,39 +16,6 @@
     # Note: GLCI_CLICKHOUSE_METRICS_PASSWORD is read directly from the environment
     # by the test-coverage script and is not passed via CLI for security reasons
 
-test-coverage:export-rspec:
-  extends:
-    - .coverage-export-base
-    - .rails:rules:coverage-export-rspec-only
-  needs:
-    - job: rspec:coverage
-    - job: update-tests-metadata
-  script:
-    - echo "Exporting RSpec coverage to ClickHouse..."
-    - bundle exec test-coverage
-        --test-reports 'rspec/rspec-*.json'
-        --coverage-report 'coverage/lcov/gitlab.lcov'
-        --test-map 'crystalball/packed-mapping.json.gz'
-        --clickhouse-url "${CLICKHOUSE_URL}"
-        --clickhouse-database "${CLICKHOUSE_DATABASE}"
-        --clickhouse-username "${CLICKHOUSE_USERNAME}"
-
-test-coverage:export-jest:
-  extends:
-    - .coverage-export-base
-    - .rails:rules:coverage-export
-  needs:
-    - job: coverage-frontend
-  script:
-    - echo "Exporting Jest coverage to ClickHouse..."
-    - bundle exec test-coverage
-        --test-reports 'jest-reports/**/*.json'
-        --coverage-report 'coverage-frontend/lcov.info'
-        --test-map 'jest-test-mapping/jest-source-to-test.json'
-        --clickhouse-url "${CLICKHOUSE_URL}"
-        --clickhouse-database "${CLICKHOUSE_DATABASE}"
-        --clickhouse-username "${CLICKHOUSE_USERNAME}"
-
 test-coverage:export-rspec-and-e2e:
   extends:
     - .coverage-export-base
@@ -98,13 +65,25 @@ test-coverage:export-jest-and-e2e:
     - |
       echo "Merging Jest + E2E coverage..."
       node scripts/frontend/merge_coverage_frontend.js
-    - echo "Exporting merged Jest + E2E coverage to ClickHouse..."
-    - bundle exec test-coverage
-        --test-reports 'jest-reports/**/*.json'
-        --coverage-report 'coverage-frontend/lcov.info'
-        --test-map 'jest-test-mapping/jest-source-to-test.json'
-        --clickhouse-url "${CLICKHOUSE_URL}"
-        --clickhouse-database "${CLICKHOUSE_DATABASE}"
+    - |
+      echo "Merging E2E test mappings with Jest mappings..."
+      node scripts/frontend/merge_e2e_frontend_test_mapping.js || echo "Warning: E2E test mapping merge failed"
+
+      if [ -f "jest-test-mapping/merged-source-to-test.json" ]; then
+        TEST_MAP_FILE="jest-test-mapping/merged-source-to-test.json"
+        echo "Using merged test mapping: $TEST_MAP_FILE"
+      else
+        TEST_MAP_FILE="jest-test-mapping/jest-source-to-test.json"
+        echo "Using original Jest mapping: $TEST_MAP_FILE"
+      fi
+
+      echo "Exporting merged Jest + E2E coverage to ClickHouse..."
+      bundle exec test-coverage \
+        --test-reports 'jest-reports/**/*.json' \
+        --coverage-report 'coverage-frontend/lcov.info' \
+        --test-map "${TEST_MAP_FILE}" \
+        --clickhouse-url "${CLICKHOUSE_URL}" \
+        --clickhouse-database "${CLICKHOUSE_DATABASE}" \
         --clickhouse-username "${CLICKHOUSE_USERNAME}"
   artifacts:
     paths:
