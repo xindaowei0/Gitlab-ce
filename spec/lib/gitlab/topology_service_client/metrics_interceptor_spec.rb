@@ -682,7 +682,7 @@ RSpec.describe Gitlab::TopologyServiceClient::MetricsInterceptor, feature_catego
         allow(metrics).to receive(:observe_request_size)
         allow(metrics).to receive(:observe_response_size)
 
-        interceptor.request_response(request: request, method: method) { response }
+        interceptor.request_response(request: request, call: call, method: method, metadata: metadata) { response }
 
         expect(metrics).not_to have_received(:observe_request_size)
         expect(metrics).not_to have_received(:observe_response_size)

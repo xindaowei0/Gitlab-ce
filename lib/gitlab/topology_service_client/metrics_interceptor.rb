@@ -11,18 +11,18 @@ module Gitlab
       end
 
       # Intercept unary request-response RPC calls
-      def request_response(request:, method:)
+      def request_response(request:, call:, method:, metadata:)
         service_name, method_name = extract_service_and_method(method)
         request_size = estimate_message_size(request)
 
         with_metrics_recording(service: service_name, method: method_name, request_size: request_size) do
-          response = yield
+          response = yield(request, call, metadata)
           { response: response, response_size: estimate_message_size(response) }
         end
       end
 
       # Intercept client streaming RPC calls
-      def client_streaming(requests:, method:)
+      def client_streaming(requests:, call:, method:, metadata:)
         service_name, method_name = extract_service_and_method(method)
         request_size = 0
 
@@ -34,13 +34,13 @@ module Gitlab
               yielder.yield request
             end
           end
-          response = yield(requests_enum)
+          response = yield(requests_enum, call, metadata)
           { response: response, response_size: estimate_message_size(response), request_size: request_size }
         end
       end
 
       # Intercept server streaming RPC calls
-      def server_streaming(request:, method:)
+      def server_streaming(request:, call:, method:, metadata:)
         start_time = monotonic_time
         service_name, method_name = extract_service_and_method(method)
         request_size = estimate_message_size(request)
@@ -48,7 +48,7 @@ module Gitlab
 
         begin
           # Call the next handler
-          responses_enum = yield
+          responses_enum = yield(request, call, metadata)
 
           # Return enumerator that wraps responses and tracks metrics
           Enumerator.new do |yielder|
@@ -93,7 +93,7 @@ module Gitlab
       end
 
       # Intercept bidirectional streaming RPC calls
-      def bidi_streamer(requests:, method:)
+      def bidi_streamer(requests:, call:, method:, metadata:)
         start_time = monotonic_time
         service_name, method_name = extract_service_and_method(method)
         request_size = { total: 0 } # Use hash to track size by reference
@@ -109,7 +109,7 @@ module Gitlab
           end
 
           # Call the next handler
-          responses_enum = yield(requests_enum)
+          responses_enum = yield(requests_enum, call, metadata)
 
           # Return enumerator that wraps responses and tracks metrics
           Enumerator.new do |yielder|
