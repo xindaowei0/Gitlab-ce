@@ -2,7 +2,6 @@
 
 # requires the following let variables
 # 1. definition_name - name value from an existing YAML definition file (e.g. :create_issue)
-# 2. definition - hash representing the definition loaded from YAML file
 RSpec.shared_examples 'loadable yaml permission or permission group' do
   describe '.all' do
     it 'loads all definitions' do
@@ -61,10 +60,20 @@ RSpec.shared_examples 'loadable yaml permission or permission group' do
   end
 
   describe 'instance methods' do
-    let(:available_for_tokens) { true }
+    let(:source_file) { 'config/authz/permissions/a_resource/do_action.yml' }
+    let(:name) { 'do_action_a_resource' }
+    let(:boundaries) { %w[project] }
+    let(:definition) do
+      {
+        name: name,
+        description: 'Test permission description',
+        feature_category: 'feature_category',
+        boundaries: boundaries
+      }
+    end
 
     subject(:instance) do
-      described_class.new(definition.merge({ available_for_tokens: available_for_tokens }), 'definition.yml')
+      described_class.new(definition, source_file)
     end
 
     describe '#name' do
@@ -79,15 +88,33 @@ RSpec.shared_examples 'loadable yaml permission or permission group' do
       end
     end
 
-    describe '#available_for_tokens?' do
-      subject { instance.available_for_tokens? }
+    describe '#resource' do
+      subject { instance.resource }
 
-      it { is_expected.to be(true) }
+      it { is_expected.to eq('a_resource') }
+    end
 
-      context 'when available_for_tokens is not defined' do
-        let(:available_for_tokens) { nil }
+    describe '#feature_category' do
+      specify do
+        expect(instance.feature_category).to eq(definition[:feature_category])
+      end
+    end
 
-        it { is_expected.to be(false) }
+    describe '#boundaries' do
+      subject { instance.boundaries }
+
+      it { is_expected.to eq(boundaries) }
+
+      context 'when boundaries are not defined' do
+        let(:boundaries) { nil }
+
+        it { is_expected.to eq([]) }
+      end
+    end
+
+    describe '#source_file' do
+      specify do
+        expect(instance.source_file).to eq(source_file)
       end
     end
   end

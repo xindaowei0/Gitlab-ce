@@ -1112,9 +1112,6 @@ msgstr ""
 msgid "%{label_name} was removed"
 msgstr ""
 
-msgid "%{label}:"
-msgstr ""
-
 msgid "%{lessThan} 1 hour"
 msgstr ""
 
@@ -2565,16 +2562,22 @@ msgstr ""
 msgid "AICatalog|Are you sure you want to delete flow %{name}?"
 msgstr ""
 
+msgid "AICatalog|Are you sure you want to disable agent %{name}? The agent and any associated flows and triggers will no longer work in this project."
+msgstr ""
+
+msgid "AICatalog|Are you sure you want to disable agent %{name}? The agent and any associated flows, triggers, and service accounts will no longer work in this project."
+msgstr ""
+
 msgid "AICatalog|Are you sure you want to disable agent %{name}? The agent will also be disabled from any projects in this group."
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to disable agent %{name}? The agent will no longer work in this project."
+msgid "AICatalog|Are you sure you want to disable flow %{name}?"
+msgstr ""
+
+msgid "AICatalog|Are you sure you want to disable flow %{name}? The flow and associated triggers and service account will no longer work in this project."
 msgstr ""
 
 msgid "AICatalog|Are you sure you want to disable flow %{name}? The flow will also be disabled from any projects in this group."
-msgstr ""
-
-msgid "AICatalog|Are you sure you want to disable flow %{name}? The flow, its service account, and any associated triggers will no longer work in this project."
 msgstr ""
 
 msgid "AICatalog|Basic information"
@@ -10203,9 +10206,6 @@ msgstr ""
 msgid "Auto-cancel redundant pipelines"
 msgstr ""
 
-msgid "Auto-dismissed by the vulnerability management policy named '%{policy_name}' as the vulnerability matched the policy criteria in pipeline %{pipeline_link}."
-msgstr ""
-
 msgid "Auto-resolved by the vulnerability management policy named '%{policy_name}' as the vulnerability was no longer detected in pipeline %{pipeline_link}."
 msgstr ""
 
@@ -10621,6 +10621,9 @@ msgid "BetaBadge|Are subject to the GitLab Testing Agreement."
 msgstr ""
 
 msgid "BetaBadge|Are supported on a commercially-reasonable effort basis."
+msgstr ""
+
+msgid "BetaBadge|Beta"
 msgstr ""
 
 msgid "BetaBadge|Beta features:"
@@ -12033,9 +12036,6 @@ msgstr ""
 msgid "BranchRules|Set the default behavior of this option in merge requests. Changes to this are also applied to existing merge requests. %{linkStart}What is squashing?%{linkEnd}"
 msgstr ""
 
-msgid "BranchRules|Setting blocked by security policy"
-msgstr ""
-
 msgid "BranchRules|Setting inherited"
 msgstr ""
 
@@ -12070,12 +12070,6 @@ msgid "BranchRules|Target branch"
 msgstr ""
 
 msgid "BranchRules|This branch rule is inherited from the group Protected branches settings."
-msgstr ""
-
-msgid "BranchRules|This setting is blocked by a security policy. To make changes, go to the %{linkStart}security policies%{linkEnd}. %{learnMoreStart}Learn more.%{learnMoreEnd}"
-msgstr ""
-
-msgid "BranchRules|This setting is blocked by a security policy. To make changes, go to the security policies. Learn more."
 msgstr ""
 
 msgid "BranchRules|This setting is configured for the group. To make changes, contact a user with required %{linkStart}permissions%{linkEnd}."
@@ -15908,15 +15902,6 @@ msgid "CodeOwners|Show all"
 msgstr ""
 
 msgid "CodeOwner|Pattern"
-msgstr ""
-
-msgid "CodeReviewRequestsByRoleChart|Requests by authors"
-msgstr ""
-
-msgid "CodeReviewRequestsByRoleChart|Requests by non-authors"
-msgstr ""
-
-msgid "CodeReviewRequestsByRoleChart|Tracks users who initiated GitLab Duo Code Review. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "CodeSuggestionsAcceptanceByLanguageChart|Acceptance rate"
@@ -21630,9 +21615,6 @@ msgstr ""
 msgid "DastProfiles|%{linkStart}Headers may appear in vulnerability reports%{linkEnd}."
 msgstr ""
 
-msgid "DastProfiles|(Deprecated) A list of modules and their intended logging level for use in the console log."
-msgstr ""
-
 msgid "DastProfiles|(Experimental) Set to a comma-separated list of wildcard URL patterns with at least one `*`. To reduce scan time, the scanner groups and analyzes only one matched URL per pattern."
 msgstr ""
 
@@ -21649,6 +21631,9 @@ msgid "DastProfiles|A comma-separated list of selectors representing elements to
 msgstr ""
 
 msgid "DastProfiles|A cookie name and value to be added to every request."
+msgstr ""
+
+msgid "DastProfiles|A list of modules and their intended logging level for use in the console log."
 msgstr ""
 
 msgid "DastProfiles|A list of modules and their intended logging level for use in the file log."
@@ -23408,18 +23393,6 @@ msgid "DependencyProxy|To store docker images in Dependency Proxy cache, pull an
 msgstr ""
 
 msgid "DependencyProxy|Username of the external registry."
-msgstr ""
-
-msgid "DependencyScanning|Maximum number of SBOM uploads allowed per hour for Dependency Scanning. Set to 0 to disable rate limiting."
-msgstr ""
-
-msgid "DependencyScanning|Maximum number of scan result downloads allowed per hour for Dependency Scanning. Set to 0 to disable rate limiting."
-msgstr ""
-
-msgid "DependencyScanning|SBOM Scan API download rate limit"
-msgstr ""
-
-msgid "DependencyScanning|SBOM Scan API upload rate limit"
 msgstr ""
 
 msgid "Depends on %d merge request being merged"
@@ -25246,9 +25219,6 @@ msgstr ""
 msgid "DuoAgentPlatform|Session ID"
 msgstr ""
 
-msgid "DuoAgentPlatform|Session information"
-msgstr ""
-
 msgid "DuoAgentPlatform|Session triggered"
 msgstr ""
 
@@ -25271,9 +25241,6 @@ msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
 msgstr ""
 
 msgid "DuoAgenticChat|The agent associated with this conversation is no longer available. You can view the conversation history but cannot send new messages."
-msgstr ""
-
-msgid "DuoAgenticChat|This chat was deleted."
 msgstr ""
 
 msgid "DuoAgentsPlatform|AI Catalog"
@@ -40132,9 +40099,6 @@ msgstr ""
 msgid "Manage configuration"
 msgstr ""
 
-msgid "Manage dependency scanning behavior for all projects in your GitLab instance"
-msgstr ""
-
 msgid "Manage deployments"
 msgstr ""
 
@@ -46096,12 +46060,6 @@ msgstr ""
 msgid "OfflineTransfer|Export failed. You do not have permission to export the following resources or they do not exist: %{paths}"
 msgstr ""
 
-msgid "OfflineTransfer|Object storage request responded with status %{status}"
-msgstr ""
-
-msgid "OfflineTransfer|Unable to access object storage bucket."
-msgstr ""
-
 msgid "Oh no!"
 msgstr ""
 
@@ -46909,6 +46867,9 @@ msgstr ""
 msgid "Organization|Internal - The organization can be accessed by any signed in user except external users."
 msgstr ""
 
+msgid "Organization|Learn more about visibility levels"
+msgstr ""
+
 msgid "Organization|Manage"
 msgstr ""
 
@@ -47049,6 +47010,9 @@ msgid "Organization|Update your organization name, description, and avatar. %{li
 msgstr ""
 
 msgid "Organization|View all"
+msgstr ""
+
+msgid "Organization|Who can see this organization?"
 msgstr ""
 
 msgid "Organization|You can now start using your new organization."
@@ -54695,7 +54659,7 @@ msgstr ""
 msgid "RapidDiffs|View controls"
 msgstr ""
 
-msgid "RapidDiffs|View file at %{codeStart}%{commit}%{codeEnd}"
+msgid "RapidDiffs|View file at %{commitId}"
 msgstr ""
 
 msgid "Rate Limits"
@@ -54711,9 +54675,6 @@ msgid "Rate limit period (in seconds)"
 msgstr ""
 
 msgid "Rate limits can help reduce request volume (like from crawlers or abusive bots)."
-msgstr ""
-
-msgid "Rate limits for specific Users API endpoints."
 msgstr ""
 
 msgid "Rate the review"
@@ -71670,9 +71631,6 @@ msgstr ""
 msgid "UsageBilling|Credit amount"
 msgstr ""
 
-msgid "UsageBilling|Credits"
-msgstr ""
-
 msgid "UsageBilling|Credits used after all included user credits and monthly commitment pool have been exhausted. Learn about %{linkStart}GitLab Credit pricing%{linkEnd}."
 msgstr ""
 
@@ -71689,9 +71647,6 @@ msgid "UsageBilling|GitLab Credits - On Demand"
 msgstr ""
 
 msgid "UsageBilling|GitLab Credits dashboard"
-msgstr ""
-
-msgid "UsageBilling|GitLab Credits usage"
 msgstr ""
 
 msgid "UsageBilling|Included credits"
@@ -71718,19 +71673,10 @@ msgstr ""
 msgid "UsageBilling|Monthly Waiver credits used this period"
 msgstr ""
 
-msgid "UsageBilling|Monthly commitment"
-msgstr ""
-
 msgid "UsageBilling|Monthly commitments offer significant discounts off list price. Share GitLab Credits across your namespace for flexibility and predictable monthly costs. Learn more about %{linkStart}GitLab Credit pricing%{linkEnd}."
 msgstr ""
 
-msgid "UsageBilling|Monthly waiver"
-msgstr ""
-
 msgid "UsageBilling|No user data available"
-msgstr ""
-
-msgid "UsageBilling|On-demand"
 msgstr ""
 
 msgid "UsageBilling|Purchase monthly commitment"
@@ -71754,13 +71700,7 @@ msgstr ""
 msgid "UsageBilling|Usage Billing is disabled"
 msgstr ""
 
-msgid "UsageBilling|Usage by user"
-msgstr ""
-
 msgid "UsageBilling|Usage period:"
-msgstr ""
-
-msgid "UsageBilling|Usage trends"
 msgstr ""
 
 msgid "UsageBilling|Used this month"

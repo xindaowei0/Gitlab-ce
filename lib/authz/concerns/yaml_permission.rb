@@ -20,11 +20,6 @@ module Authz
           all.key?(name.to_sym)
         end
 
-        def available_for_tokens
-          all.values.select(&:available_for_tokens?)
-        end
-        strong_memoize_attr :available_for_tokens
-
         private
 
         def load_all
@@ -65,8 +60,27 @@ module Authz
         definition[:description]
       end
 
-      def available_for_tokens?
-        definition[:available_for_tokens] || false
+      def action
+        File.basename(file_path_parts[0], '.yml')
+      end
+
+      def resource
+        file_path_parts[1]
+      end
+
+      def feature_category
+        definition[:feature_category]
+      end
+
+      def boundaries
+        definition[:boundaries] || []
+      end
+
+      def file_path_parts
+        source_file # 'path/to/app/#{BASE_PATH}/**/resource/action.yml'
+          .split(self.class::BASE_PATH) # [..., '**/resource/action.yml']
+          .last                         # '**/resource/action.yml'
+          .split('/').reverse           # ['action.yml', 'resource', ...]
       end
     end
   end

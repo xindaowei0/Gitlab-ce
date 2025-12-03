@@ -577,6 +577,50 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
   end
 
+  describe '.non_archived' do
+    let_it_be(:group) { create(:group) }
+    let_it_be(:archived_group) { create(:group, :archived) }
+    let_it_be(:subgroup) { create(:group, parent: archived_group) }
+
+    let_it_be(:non_archived_project) { create(:project, group: group) }
+    let_it_be(:archived_project) { create(:project, :archived, group: group) }
+    let_it_be(:project_in_archived_group) { create(:project, group: archived_group) }
+    let_it_be(:project_in_subgroup_of_archived_group) { create(:project, group: subgroup) }
+
+    let_it_be(:issue_in_non_archived_project) { create(:issue, project: non_archived_project) }
+    let_it_be(:issue_in_archived_project) { create(:issue, project: archived_project) }
+    let_it_be(:issue_in_archived_group) { create(:issue, project: project_in_archived_group) }
+    let_it_be(:issue_in_subgroup_of_archived_group) { create(:issue, project: project_in_subgroup_of_archived_group) }
+    let_it_be(:group_level_issue) { create(:issue, :group_level, namespace: group) }
+    let_it_be(:group_level_issue_in_archived_group) { create(:issue, :group_level, namespace: archived_group) }
+
+    subject { described_class.non_archived }
+
+    it 'returns issues from non-archived projects' do
+      is_expected.to include(issue_in_non_archived_project)
+    end
+
+    it 'returns group-level issues from non-archived groups' do
+      is_expected.to include(group_level_issue)
+    end
+
+    it 'does not return issues from archived projects' do
+      is_expected.not_to include(issue_in_archived_project)
+    end
+
+    it 'does not return issues from projects in archived groups' do
+      is_expected.not_to include(issue_in_archived_group)
+    end
+
+    it 'does not return issues from projects in subgroups of archived groups' do
+      is_expected.not_to include(issue_in_subgroup_of_archived_group)
+    end
+
+    it 'does not return group-level issues from archived groups' do
+      is_expected.not_to include(group_level_issue_in_archived_group)
+    end
+  end
+
   describe '#sort' do
     let(:project) { reusable_project }
 
@@ -1198,23 +1242,27 @@ RSpec.describe Issue, feature_category: :team_planning do
   end
 
   describe '#participants' do
-    context 'with public project' do
-      it_behaves_like 'issuable participants' do
-        let_it_be(:issuable_parent) { create(:project, :public) }
-        let(:author) { create(:user, developer_of: issuable_parent) }
-        let(:issuable) { create(:issue, project: issuable_parent, author: author) }
+    it_behaves_like 'issuable participants' do
+      let_it_be(:issuable_parent) { create(:project, :public) }
+      let_it_be_with_refind(:issuable) { create(:issue, project: issuable_parent) }
 
-        let(:params) { { noteable: issuable, project: issuable_parent } }
-      end
+      let(:params) { { noteable: issuable, project: issuable_parent } }
     end
 
-    context 'with private project' do
-      it_behaves_like 'issuable participants' do
-        let_it_be(:issuable_parent) { create(:project, :private) }
-        let(:author) { create(:user, developer_of: issuable_parent) }
-        let(:issuable) { create(:issue, project: issuable_parent, author: author) }
+    context 'using a private project' do
+      it 'does not include mentioned users that do not have access to the project' do
+        project = create(:project)
+        issue = create(:issue, project: project)
+        user = create(:user)
 
-        let(:params) { { noteable: issuable, project: issuable_parent } }
+        create(
+          :note_on_issue,
+          noteable: issue,
+          project: project,
+          note: user.to_reference
+        )
+
+        expect(issue.participants).not_to include(user)
       end
     end
   end

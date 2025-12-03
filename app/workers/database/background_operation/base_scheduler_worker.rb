@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Database # rubocop:disable Gitlab/BoundedContexts -- This is the best place for this module
+module Database # rubocop:disable Gitlab/BoundedContexts -- Database Framework
   module BackgroundOperation
     class BaseSchedulerWorker
       include ApplicationWorker
@@ -11,8 +11,10 @@ module Database # rubocop:disable Gitlab/BoundedContexts -- This is the best pla
       data_consistency :sticky
       feature_category :database
 
-      def self.scheduler_feature_flag_enabled?
-        Feature.enabled?(:schedule_background_operations, type: :ops) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- Global FF
+      MAX_RUNNING_OPERATIONS = 2
+
+      def self.schedule_feature_flag_name
+        # TODO; Add a FF in https://gitlab.com/gitlab-org/gitlab/-/issues/577666
       end
 
       def perform
@@ -28,17 +30,21 @@ module Database # rubocop:disable Gitlab/BoundedContexts -- This is the best pla
       private
 
       def queueable_workers
-        self.class.worker_class.schedulable_workers(self.class.orchestrator_class.max_running_jobs).to_a
+        # Orchestrator worker will be created in https://gitlab.com/gitlab-org/gitlab/-/issues/578058
+        # Which will get `MAX_RUNNING_OPERATIONS` from ApplicationSettings, similar to BBM.
+
+        self.class.worker_class.schedulable_workers(MAX_RUNNING_OPERATIONS).to_a
       end
 
       def queue_workers_for_execution(workers)
-        return unless workers.present?
+        # Orchestrator worker will be created in https://gitlab.com/gitlab-org/gitlab/-/issues/578058
+        # Which will uncomment below lines
 
-        jobs_arguments = workers.map do |worker|
-          [worker.class.name, worker.partition, worker.id, tracking_database.to_s]
-        end
+        # return unless workers.present?
 
-        self.class.orchestrator_class.perform_with_capacity(jobs_arguments)
+        # jobs_arguments = workers.map { |worker| [tracking_database.to_s, worker.id] }
+
+        # orchestrator_worker_class.perform_with_capacity(jobs_arguments)
       end
     end
   end
