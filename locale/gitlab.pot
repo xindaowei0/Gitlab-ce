@@ -15910,15 +15910,6 @@ msgstr ""
 msgid "CodeOwner|Pattern"
 msgstr ""
 
-msgid "CodeReviewRequestsByRoleChart|Requests by authors"
-msgstr ""
-
-msgid "CodeReviewRequestsByRoleChart|Requests by non-authors"
-msgstr ""
-
-msgid "CodeReviewRequestsByRoleChart|Tracks users who initiated GitLab Duo Code Review. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "CodeSuggestionsAcceptanceByLanguageChart|Acceptance rate"
 msgstr ""
 
@@ -23408,18 +23399,6 @@ msgid "DependencyProxy|To store docker images in Dependency Proxy cache, pull an
 msgstr ""
 
 msgid "DependencyProxy|Username of the external registry."
-msgstr ""
-
-msgid "DependencyScanning|Maximum number of SBOM uploads allowed per hour for Dependency Scanning. Set to 0 to disable rate limiting."
-msgstr ""
-
-msgid "DependencyScanning|Maximum number of scan result downloads allowed per hour for Dependency Scanning. Set to 0 to disable rate limiting."
-msgstr ""
-
-msgid "DependencyScanning|SBOM Scan API download rate limit"
-msgstr ""
-
-msgid "DependencyScanning|SBOM Scan API upload rate limit"
 msgstr ""
 
 msgid "Depends on %d merge request being merged"
@@ -40132,9 +40111,6 @@ msgstr ""
 msgid "Manage configuration"
 msgstr ""
 
-msgid "Manage dependency scanning behavior for all projects in your GitLab instance"
-msgstr ""
-
 msgid "Manage deployments"
 msgstr ""
 
@@ -46094,12 +46070,6 @@ msgid "OfflineTransfer|Export failed. Entity types and full paths must be provid
 msgstr ""
 
 msgid "OfflineTransfer|Export failed. You do not have permission to export the following resources or they do not exist: %{paths}"
-msgstr ""
-
-msgid "OfflineTransfer|Object storage request responded with status %{status}"
-msgstr ""
-
-msgid "OfflineTransfer|Unable to access object storage bucket."
 msgstr ""
 
 msgid "Oh no!"

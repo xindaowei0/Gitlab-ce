@@ -2055,7 +2055,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     context 'when ancestor is archived' do
       before do
-        ancestor.namespace_settings.update!(archived: true)
+        ancestor.archive
       end
 
       it 'returns correct data' do
@@ -2086,7 +2086,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     context 'when ancestor is archived' do
       before do
-        group.namespace_settings.update!(archived: true)
+        group.archive
       end
 
       it { is_expected.to be(true) }
