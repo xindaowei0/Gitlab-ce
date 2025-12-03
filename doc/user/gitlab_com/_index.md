@@ -3,7 +3,7 @@ stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab.com settings
-description: Configuration for the GitLab.com instance.
+description: Instance configurations.
 ---
 
 {{< details >}}
@@ -282,7 +282,7 @@ GitLab.com uses settings to limit importing data into GitLab.
 
 ### Default import sources
 
-The [import sources](../import/_index.md) (migration tools) that are available to you by default depend on
+The [import sources](../project/import/_index.md) (migration tools) that are available to you by default depend on
 which GitLab you use:
 
 - GitLab.com: All available import sources are enabled by default.

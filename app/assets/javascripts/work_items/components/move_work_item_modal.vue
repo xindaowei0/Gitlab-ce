@@ -251,7 +251,7 @@ export default {
     </gl-collapsible-listbox>
     <p
       v-if="selectedProjectId"
-      class="gl-mt-2 gl-text-subtle"
+      class="gl-mt-2 gl-text-secondary"
       data-testid="selected-project-namespace"
     >
       {{ namespaceFullPathText }}

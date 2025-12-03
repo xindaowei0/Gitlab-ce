@@ -9,7 +9,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   # the table name to remove this once a decision has been made.
   let(:allowed_to_be_missing_sharding_key) do
     [
-      'ai_settings', # https://gitlab.com/gitlab-org/gitlab/-/issues/531356
       'web_hook_logs_daily', # temporary copy of web_hook_logs
       'uploads_9ba88c4165', # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
       'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
@@ -23,7 +22,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   # DO NOT ADD new tables to this list. New tables must have a `sharding_key_issue_url`.
   let(:allowed_to_be_missing_sharding_key_issue_url) do
     %w[
-      cluster_platforms_kubernetes
+      bulk_import_batch_trackers
       cluster_providers_aws
       cluster_providers_gcp
       clusters_kubernetes_namespaces
@@ -45,6 +44,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   let(:allowed_to_be_missing_not_null) do
     [
       'member_roles.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444161
+      'abuse_trust_scores.user_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/553436
       *uploads_and_partitions,
       'security_scans.project_id', # NOT NULL constraint NOT VALID
       'keys.organization_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/577246
