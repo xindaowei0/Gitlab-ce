@@ -296,10 +296,8 @@ export const rawIssue = {
   weight: null,
   blocked: false,
   blockedByCount: 0,
-  blockingCount: 0,
   iteration: null,
   healthStatus: null,
-  status: null,
   type: 'ISSUE',
   linkedWorkItems: {
     __typename: 'LinkedWorkItemTypeConnection',
@@ -350,11 +348,9 @@ export const mockIssue = {
   milestone: null,
   weight: null,
   blocked: false,
-  blockedByCount: 1,
-  blockingCount: 0,
+  blockedByCount: 0,
   iteration: null,
   healthStatus: null,
-  status: null,
   type: 'ISSUE',
   __typename: 'Issue',
   linkedWorkItems: {
@@ -546,7 +542,6 @@ export const mockList = {
   maxIssueCount: 0,
   maxIssueWeight: 0,
   limitMetric: 'issue_count',
-  status: null,
   metadata: {
     epicsCount: 1,
   },
@@ -595,33 +590,6 @@ export const mockLabelList = {
   issuesCount: 0,
   maxIssueCount: 0,
   maxIssueWeight: 0,
-  status: null,
-  limitMetric: 'issue_count',
-  __typename: 'BoardList',
-};
-
-export const mockStatusList = {
-  id: 'gid://gitlab/List/5',
-  title: 'In Progress',
-  position: 0,
-  listType: 'status',
-  collapsed: false,
-  label: null,
-  assignee: null,
-  milestone: null,
-  iteration: null,
-  loading: false,
-  issuesCount: 0,
-  maxIssueCount: 0,
-  maxIssueWeight: 0,
-  status: {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/2',
-    name: 'In progress',
-    iconName: 'status-running',
-    color: '#1f75cb',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
   limitMetric: 'issue_count',
   __typename: 'BoardList',
 };
@@ -639,7 +607,6 @@ export const mockMilestoneList = {
     title: 'Backlog',
   },
   loading: false,
-  status: null,
   issuesCount: 0,
 };
 
@@ -913,14 +880,14 @@ export const mockTokens = (fetchLabels, isSignedIn) => [
     isProject: false,
   },
   {
-    icon: 'work-item-issue',
+    icon: 'issues',
     title: TOKEN_TITLE_TYPE,
     type: TOKEN_TYPE_TYPE,
     token: GlFilteredSearchToken,
     unique: true,
     options: [
-      { icon: 'work-item-issue', value: 'ISSUE', title: 'Issue' },
-      { icon: 'work-item-incident', value: 'INCIDENT', title: 'Incident' },
+      { icon: 'issue-type-issue', value: 'ISSUE', title: 'Issue' },
+      { icon: 'issue-type-incident', value: 'INCIDENT', title: 'Incident' },
     ],
   },
   {
@@ -1030,6 +997,28 @@ export const epicBoardListQueryResponse = (totalWeight = 5) => ({
     },
   },
 });
+
+export const updateIssueTitleResponse = {
+  data: {
+    updateIssuableTitle: {
+      issue: {
+        id: 'gid://gitlab/Issue/436',
+        title: 'Issue 1 edit',
+      },
+    },
+  },
+};
+
+export const updateEpicTitleResponse = {
+  data: {
+    updateIssuableTitle: {
+      epic: {
+        id: 'gid://gitlab/Epic/426',
+        title: 'Epic 1 edit',
+      },
+    },
+  },
+};
 
 export const createBoardListResponse = {
   data: {

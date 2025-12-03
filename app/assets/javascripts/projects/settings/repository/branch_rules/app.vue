@@ -6,7 +6,7 @@ import { InternalEvents } from '~/tracking';
 import branchRulesQuery from 'ee_else_ce/projects/settings/repository/branch_rules/graphql/queries/branch_rules.query.graphql';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { expandSection } from '~/settings_panels';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement } from '~/lib/utils/common_utils';
 import { visitUrl } from '~/lib/utils/url_utility';
 import {
   BRANCH_RULE_DETAILS_LABEL,
@@ -53,8 +53,6 @@ export default {
     branchRulesPath: { default: '' },
     showStatusChecks: { default: false },
     showApprovers: { default: false },
-    canAdminGroupProtectedBranches: { default: false },
-    groupSettingsRepositoryPath: { default: '' },
   },
   data() {
     return {
@@ -78,6 +76,39 @@ export default {
       }
 
       return items;
+    },
+    createRuleItems() {
+      return this.isWildcardAvailable ? [this.wildcardItem] : this.filteredOpenBranches;
+    },
+    filteredOpenBranches() {
+      const openBranches = window.gon.open_branches.map((item) => ({
+        text: item.text,
+        value: item.text,
+      }));
+      return openBranches.filter((item) => item.text.includes(this.searchQuery));
+    },
+    wildcardItem() {
+      return { text: this.$options.i18n.createWildcard, value: this.searchQuery };
+    },
+    isWildcardAvailable() {
+      return this.searchQuery.includes('*');
+    },
+    createRuleText() {
+      return this.branchRuleName || this.$options.i18n.branchNamePlaceholder;
+    },
+    primaryProps() {
+      return {
+        text: this.$options.i18n.createProtectedBranch,
+        attributes: {
+          variant: 'confirm',
+          disabled: !this.branchRuleName,
+        },
+      };
+    },
+    cancelProps() {
+      return {
+        text: this.$options.i18n.createBranchRule,
+      };
     },
   },
   methods: {
@@ -175,7 +206,7 @@ export default {
         :id="$options.modalId"
         :ref="$options.modalId"
         :title="$options.i18n.createBranchRule"
-        :action-primary-text="$options.i18n.createBranchRule"
+        :action-primary-text="$options.i18n.createProtectedBranch"
         @primary="addBranchRule({ name: $event })"
       />
       <gl-modal

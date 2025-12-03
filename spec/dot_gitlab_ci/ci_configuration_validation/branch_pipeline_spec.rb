@@ -45,15 +45,6 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
         end
 
         it_behaves_like 'default branch pipeline'
-
-        it 'runs dependency cache update jobs' do
-          expect(jobs).to include(
-            'cache:ruby-gems',
-            'cache:ruby-gems-ubi',
-            'cache:node-modules',
-            'cache:node-modules-production'
-          )
-        end
       end
 
       context 'with scheduled maintenance' do
@@ -153,6 +144,13 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
           it_behaves_like 'default branch pipeline'
         end
 
+        context 'with scheduled master pipeline' do
+          let(:ci_pipeline_source) { 'schedule' }
+          let(:expected_job_name) { 'update-ruby-gems-coverage-cache-push' }
+
+          it_behaves_like 'default branch pipeline'
+        end
+
         context 'with auto-deploy branch pipeilne' do
           let(:ci_commit_branch)  { '17-3-auto-deploy-2024080508' }
           let(:expected_job_name) { 'build-qa-image' }
@@ -187,6 +185,15 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
         context 'with scheduled master pipeline' do
           let(:ci_pipeline_source) { 'schedule' }
           let(:expected_job_name) { 'db:backup_and_restore single-db' }
+
+          it_behaves_like 'default branch pipeline'
+        end
+
+        # required for building an up-to-date version of GitLab
+        # see https://gitlab.com/gitlab-com/gl-infra/production/-/issues/18926
+        context 'with build-assets-image' do
+          let(:ci_commit_branch) { master_branch }
+          let(:expected_job_name) { 'build-assets-image' }
 
           it_behaves_like 'default branch pipeline'
         end

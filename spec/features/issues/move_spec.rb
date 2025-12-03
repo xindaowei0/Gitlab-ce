@@ -2,8 +2,10 @@
 
 require 'spec_helper'
 
-RSpec.describe 'issue move to another project', :js, feature_category: :team_planning do
-  include ListboxHelpers
+RSpec.describe 'issue move to another project', feature_category: :team_planning do
+  # Ensure support bot user is created so creation doesn't count towards query limit
+  # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
+  let_it_be(:support_bot) { Users::Internal.support_bot }
 
   let(:user) { create(:user) }
   let(:old_project) { create(:project, :repository) }
@@ -25,9 +27,7 @@ RSpec.describe 'issue move to another project', :js, feature_category: :team_pla
     end
 
     it 'moving issue to another project not allowed' do
-      click_button 'More actions', match: :first
-
-      expect(page).not_to have_button 'Move'
+      expect(page).to have_no_selector('.js-issuable-move-block')
     end
   end
 
@@ -45,12 +45,11 @@ RSpec.describe 'issue move to another project', :js, feature_category: :team_pla
       visit issue_path(issue)
     end
 
-    it 'moving issue to another project' do
-      click_button 'More actions', match: :first
-      click_button 'Move'
-      click_button 'Select project'
-      send_keys :down, :enter
-      click_button 'Move'
+    it 'moving issue to another project', :js do
+      click_button _('Move issue')
+      wait_for_requests
+      all('.gl-new-dropdown-item')[0].click
+      click_button _('Move')
 
       expect(page).to have_content("Text with #{cross_reference}#{mr.to_reference}")
       expect(page).to have_content("moved from #{cross_reference}#{issue.to_reference}")
@@ -58,19 +57,36 @@ RSpec.describe 'issue move to another project', :js, feature_category: :team_pla
       expect(page).to have_current_path(%r{#{project_path(new_project)}})
     end
 
-    it 'searching project dropdown' do
+    it 'searching project dropdown', :js do
       new_project_search.add_reporter(user)
 
-      click_button 'More actions', match: :first
-      click_button 'Move'
-      click_button 'Select project'
+      click_button _('Move issue')
+      wait_for_requests
 
-      expect_listbox_item(new_project.name)
+      page.within '.js-issuable-move-block' do
+        fill_in(_('Search project'), with: new_project_search.name)
 
-      send_keys new_project_search.name
+        expect(page).to have_content(new_project_search.name)
+        expect(page).not_to have_content(new_project.name)
+      end
+    end
 
-      expect_listbox_item(new_project_search.name)
-      expect_no_listbox_item(new_project.name)
+    context 'user does not have permission to move the issue to a project', :js do
+      let!(:private_project) { create(:project, :private) }
+      let(:another_project) { create(:project) }
+
+      before do
+        another_project.add_guest(user)
+      end
+
+      it 'browsing projects in projects select' do
+        click_button _('Move issue')
+        wait_for_requests
+
+        page.within '.js-issuable-move-block' do
+          expect(page).to have_content new_project.full_name
+        end
+      end
     end
 
     context 'issue has been already moved' do
@@ -79,22 +95,19 @@ RSpec.describe 'issue move to another project', :js, feature_category: :team_pla
         create(:issue, project: old_project, author: user, moved_to: new_issue)
       end
 
-      it 'there is no option to move the already-moved issue' do
-        click_button 'More actions', match: :first
-
-        expect(page).not_to have_button('Move')
+      it 'user wants to move issue that has already been moved' do
+        expect(page).to have_no_selector('#move_to_project_id')
       end
     end
   end
 
-  context 'service desk issue moved to a project with service desk disabled', :saas do
+  context 'service desk issue moved to a project with service desk disabled', :saas, :js do
     let(:project_title) { 'service desk disabled project' }
     let(:warning_selector) { '.js-alert-moved-from-service-desk-warning' }
     let(:namespace) { create(:namespace) }
     let(:regular_project) { create(:project, title: project_title, service_desk_enabled: false) }
     let(:service_desk_project) { build(:project, :private, namespace: namespace, service_desk_enabled: true) }
-    let(:support_bot) { Users::Internal.for_organization(service_desk_project.organization_id).support_bot }
-    let(:service_desk_issue) { create(:issue, project: service_desk_project, author: support_bot) }
+    let(:service_desk_issue) { create(:issue, project: service_desk_project, author: ::Users::Internal.support_bot) }
 
     before do
       allow(Gitlab::Email::IncomingEmail).to receive(:enabled?).and_return(true)

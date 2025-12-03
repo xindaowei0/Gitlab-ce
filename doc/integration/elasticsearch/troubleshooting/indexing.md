@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Foundations
 group: Global Search
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting Elasticsearch indexing and searching
@@ -34,7 +34,7 @@ You can check for errors during project indexing.
 Errors might occur on:
 
 - The GitLab instance: if you cannot fix them yourself, contact GitLab Support for guidance.
-- The Elasticsearch instance: [if the error is not listed](../../elasticsearch/troubleshooting/_index.md), contact your Elasticsearch administrator.
+- The Elasticsearch instance: [if the error is not listed](../../advanced_search/elasticsearch_troubleshooting.md), contact your Elasticsearch administrator.
 
 If indexing does not return errors, check the status of indexed projects with the following Rake tasks:
 
@@ -62,12 +62,6 @@ have to [reindex](../../advanced_search/elasticsearch.md#zero-downtime-reindexin
 
 ## No search results after indexing all repositories
 
-{{< alert type="note" >}}
-
-Don't use these instructions for scenarios that only index a [subset of namespaces](../../advanced_search/elasticsearch.md#limit-the-amount-of-namespace-and-project-data-to-index).
-
-{{< /alert >}}
-
 Make sure you [indexed all the database data](../../advanced_search/elasticsearch.md#enable-advanced-search).
 
 If there aren't any results (hits) in the UI search, check if you are seeing the same results via the rails console (`sudo gitlab-rails console`):
@@ -91,6 +85,12 @@ If the results:
 - Sync up, check that you are using [supported syntax](../../../user/search/advanced_search.md#syntax). Advanced search does not support [exact substring matching](https://gitlab.com/gitlab-org/gitlab/-/issues/325234).
 - Do not match up, this indicates a problem with the documents generated from the project. It is best to [reindex that project](../../advanced_search/elasticsearch.md#indexing-a-range-of-projects-or-a-specific-project).
 
+{{< alert type="note" >}}
+
+The above instructions are not to be used for scenarios that only index a [subset of namespaces](../../advanced_search/elasticsearch.md#limit-the-amount-of-namespace-and-project-data-to-index).
+
+{{< /alert >}}
+
 See [Elasticsearch Index Scopes](../../advanced_search/elasticsearch.md#advanced-search-index-scopes) for more information on searching for specific types of data.
 
 ## No search results after switching Elasticsearch servers
@@ -99,7 +99,7 @@ To reindex the database, repositories, and wikis, [index the instance](../../adv
 
 ## Indexing fails with `error: elastic: Error 429 (Too Many Requests)`
 
-If `Search::Elastic::CommitIndexerWorker` Sidekiq workers are failing with this error during indexing, it usually means that Elasticsearch is unable to keep up with the concurrency of indexing request. To address change the following settings:
+If `ElasticCommitIndexerWorker` Sidekiq workers are failing with this error during indexing, it usually means that Elasticsearch is unable to keep up with the concurrency of indexing request. To address change the following settings:
 
 - To decrease the indexing throughput you can decrease `Bulk request concurrency` (see [Advanced search settings](../../advanced_search/elasticsearch.md#advanced-search-configuration)). This is set to `10` by default, but you change it to as low as 1 to reduce the number of concurrent indexing operations.
 - If changing `Bulk request concurrency` didn't help, you can use the [routing rules](../../../administration/sidekiq/processing_specific_job_classes.md#routing-rules) option to [limit indexing jobs only to specific Sidekiq nodes](../../advanced_search/elasticsearch.md#index-large-instances-with-dedicated-sidekiq-nodes-or-processes), which should reduce the number of indexing requests.
@@ -168,35 +168,6 @@ This error occurs when a query has more clauses than defined in the `indices.que
 
 To resolve this issue, increase the value or upgrade Elasticsearch 8.1 or later. Increasing the value may lead to performance degradation.
 
-## Error: `disk usage exceeded flood-stage watermark, index has read-only-allow-delete block`
-
-This error occurs when your Elasticsearch cluster has
-at least one node that is critically low on disk space.
-A cluster that exceeds the default watermark threshold of 95%
-enforces a read-only block that prevents all further write operations.
-This block might cause new index operations to fail and result in outdated search results.
-
-You can check if the cluster is in read-only mode with the following Rake task:
-
-```shell
-sudo gitlab-rake gitlab:elastic:info
-```
-
-Look for output that indicates that `blocks.write` or `blocks.read_only_allow_delete` is `true`.
-
-To check disk usage on your Elasticsearch cluster, run the following command:
-
-```shell
-curl --request GET '<your_ES_cluster>:9200/_cat/allocation?v&pretty'
-```
-
-To resolve this issue, increase your disk volume on full nodes.
-You can estimate cluster size with the following Rake task:
-
-```shell
-sudo gitlab-rake gitlab:elastic:estimate_cluster_size
-```
-
 ## Last resort to recreate an index
 
 There may be cases where somehow data never got indexed and it's not in the
@@ -208,10 +179,10 @@ As a last resort, you can recreate the index from scratch. For small GitLab inst
 recreating the index can be a quick way to resolve some issues. For large GitLab
 installations, however, this method might take a very long time. Your index
 does not show correct search results until the indexing is complete. You might
-want to clear the **Search with advanced search** checkbox
+want to clear the **Search with Elasticsearch enabled** checkbox
 while the indexing is running.
 
-If you are sure you've read the previous caveats and want to proceed, then you
+If you are sure you've read the above caveats and want to proceed, then you
 should run the following Rake task to recreate the entire index from scratch.
 
 {{< tabs >}}
@@ -309,9 +280,9 @@ These settings limit indexing to 2000 documents per minute.
 
 To adjust worker settings:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Search**.
-1. Expand **Advanced search**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Search**.
+1. Expand **Advanced Search**.
 1. Select the **Requeue indexing workers** checkbox.
 1. In the **Number of shards for non-code indexing** text box, enter a value higher than `2`.
 1. Select **Save changes**.

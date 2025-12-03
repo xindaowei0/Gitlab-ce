@@ -4,13 +4,7 @@ import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
 import { createAlert } from '~/alert';
-import {
-  getCookie,
-  isMetaClick,
-  NO_SCROLL_TO_HASH_CLASS,
-  parseBoolean,
-} from '~/lib/utils/common_utils';
-import { getScrollingElement, scrollTo, scrollToElement } from '~/lib/utils/scroll_utils';
+import { getCookie, isMetaClick, parseBoolean, scrollToElement } from '~/lib/utils/common_utils';
 import { parseUrlPathname, visitUrl } from '~/lib/utils/url_utility';
 import createEventHub from '~/helpers/event_hub_factory';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
@@ -81,10 +75,10 @@ let { location } = window;
 
 function scrollToContainer(container) {
   if (location.hash) {
-    const el = document.querySelector(`${container} ${location.hash}:not(.match)`);
+    const $el = $(`${container} ${location.hash}:not(.match)`);
 
-    if (el) {
-      scrollToElement(el);
+    if ($el.length) {
+      scrollToElement($el[0]);
     }
   }
 }
@@ -111,9 +105,6 @@ function mountPipelines() {
       mergeRequestId: mrWidgetData ? mrWidgetData.iid : null,
       sourceProjectFullPath: mrWidgetData?.source_project_full_path || '',
       useFailedJobsWidget: true,
-      mergeRequestPath: mrWidgetData?.merge_request_path
-        ? `${gon.gitlab_url}${mrWidgetData.merge_request_path}`
-        : null,
     },
     render(createElement) {
       return createElement('merge-request-pipelines-table', {
@@ -182,7 +173,7 @@ export function toggleLoader(state) {
 }
 
 export function getActionFromHref(pathName) {
-  let action = pathName.match(/\/(\d+|new)\/(commits|diffs|pipelines|reports).*$/);
+  let action = pathName.match(/\/(\d+)\/(commits|diffs|pipelines|reports).*$/);
 
   if (action) {
     action = action.at(-1).replace(/(^\/|\.html)/g, '');
@@ -213,6 +204,7 @@ export default class MergeRequestTabs {
       this.mergeRequestTabPanes && this.mergeRequestTabPanes.querySelectorAll
         ? this.mergeRequestTabPanes.querySelectorAll('.tab-pane')
         : null;
+    this.navbar = document.querySelector('.navbar-gitlab');
     this.peek = document.getElementById('js-peek');
     this.sidebar = document.querySelector('.js-right-sidebar');
     this.pageLayout = document.querySelector('.layout-page');
@@ -250,19 +242,8 @@ export default class MergeRequestTabs {
 
   bindEvents() {
     $('.merge-request-tabs a[data-toggle="tabvue"]').on('click', this.clickTab);
-    let prevHref = window.location.href;
     window.addEventListener('popstate', (event) => {
-      const [prevPath] = prevHref.split('#');
-      const [newPath, newHash] = window.location.href.split('#');
-
-      prevHref = window.location.href;
-
-      if (prevPath === newPath && newHash) {
-        const target = document.getElementById(newHash);
-        if (target && target.classList.contains(NO_SCROLL_TO_HASH_CLASS)) return;
-      }
       if (event?.state?.skipScrolling) return;
-
       const action = getActionFromHref(window.location.pathname);
 
       this.tabShown(action, location.href);
@@ -279,7 +260,7 @@ export default class MergeRequestTabs {
 
   storeScroll() {
     if (this.currentTab) {
-      this.scrollPositions[this.currentTab] = getScrollingElement().scrollTop;
+      this.scrollPositions[this.currentTab] = document.documentElement.scrollTop;
     }
   }
   recallScroll(action) {
@@ -287,7 +268,7 @@ export default class MergeRequestTabs {
     if (storedPosition == null) return;
 
     setTimeout(() => {
-      scrollTo({
+      window.scrollTo({
         top: storedPosition > 0 ? storedPosition : 0,
         left: 0,
         behavior: 'auto',
@@ -356,7 +337,6 @@ export default class MergeRequestTabs {
       }
 
       this.expandSidebar?.forEach((el) => el.classList.toggle('!gl-hidden', action !== 'show'));
-      this.rapidDiffsApp?.hide?.();
 
       if (action === 'commits') {
         if (!this.commitsLoaded) {
@@ -370,14 +350,7 @@ export default class MergeRequestTabs {
         this.resetViewContainer();
         this.mergeRequestPipelinesTable = destroyPipelines(this.mergeRequestPipelinesTable);
       } else if (this.isDiffAction(action)) {
-        if (this.createRapidDiffsApp) {
-          if (!this.rapidDiffsApp) {
-            this.rapidDiffsApp = this.createRapidDiffsApp();
-            this.rapidDiffsApp.init();
-          } else {
-            this.rapidDiffsApp.show();
-          }
-        } else if (!isInVueNoteablePage()) {
+        if (!isInVueNoteablePage()) {
           /*
             for pages where we have not yet converted to the new vue
             implementation we load the diff tab content the old way,
@@ -428,15 +401,14 @@ export default class MergeRequestTabs {
         // 51px is the height of the navbar buttons, e.g. `Discussion | Commits | Changes`
         const scrollDestination = tabContentTop - mainContentTop - 51;
 
-        if (shouldScroll) {
-          scrollTo({
+        // scrollBehavior is only available in browsers that support scrollToOptions
+        if ('scrollBehavior' in document.documentElement.style && shouldScroll) {
+          window.scrollTo({
             top: scrollDestination,
             behavior: 'smooth',
           });
         } else {
-          scrollTo({
-            top: scrollDestination,
-          });
+          window.scrollTo(0, scrollDestination);
         }
       }
     }
@@ -560,12 +532,20 @@ export default class MergeRequestTabs {
 
   // Initialize the Changes tab
   async startDiffs(options = {}) {
-    this.loadDiff(options);
+    if (this.createRapidDiffsApp) {
+      if (!this.rapidDiffsApp) {
+        this.rapidDiffsApp = this.createRapidDiffsApp();
+        this.rapidDiffsApp.reloadDiffs();
+        this.rapidDiffsApp.init();
+      }
+    } else {
+      this.loadDiff(options);
+    }
   }
   // load the legacy diff tab content from the backend
   loadDiff({ endpoint, strip = true }) {
     if (this.diffsLoaded) {
-      getScrollingElement().dispatchEvent(new CustomEvent('scroll'));
+      document.dispatchEvent(new CustomEvent('scroll'));
       return;
     }
 
@@ -615,11 +595,9 @@ export default class MergeRequestTabs {
   }
 
   expandViewContainer() {
-    if (this.contentWrapper.classList.contains('container-limited')) {
-      this.contentWrapper.classList.remove('container-limited');
-      this.contentWrapper.classList.remove('rd-page-container');
-      this.contentWrapper.classList.add('diffs-container-limited');
-    }
+    this.contentWrapper.classList.remove('container-limited');
+    this.contentWrapper.classList.remove('rd-page-container');
+    this.contentWrapper.classList.add('diffs-container-limited');
   }
 
   resetViewContainer() {

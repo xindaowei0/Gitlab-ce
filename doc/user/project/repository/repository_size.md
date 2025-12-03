@@ -2,7 +2,7 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Understand repository size calculation, limits, and methods to reduce Git repository storage.
+description: To remove unwanted large files from a Git repository and reduce its storage size, use the filter-repo command.
 title: Repository size
 ---
 
@@ -18,7 +18,7 @@ It can differ slightly from one instance to another due to compression, housekee
 
 ## Size calculation
 
-The project overview page shows the size of all files in the repository, including repository files,
+The **Project overview** page shows the size of all files in the repository, including repository files,
 artifacts, and LFS. This size is updated every 15 minutes.
 
 The size of a repository is determined by computing the accumulated size of all files in the repository.
@@ -32,52 +32,6 @@ for GitLab Self-Managed. For GitLab SaaS, size limits are [pre-defined](../../gi
 
 When a project reaches its size limit, certain operations like pushing, creating merge requests,
 and uploading LFS objects are restricted.
-
-## Before you rewrite Git history
-
-Before you rewrite the Git history and remove data from a repository, you must take into account the information in the following sections.
-
-### Local clones must be changed
-
-Everyone who has a clone of the repository must either:
-
-- Delete their local copy and clone a new copy of the repository.
-- Fetch all remote changes and ensure all ongoing work is rebased on top of that.
-
-When not done properly, users pushing local changes can revive files that were supposed to be deleted.
-
-### Running pipelines can cause cleanup to fail
-
-When there are still pipelines running during a cleanup, they can interact with the repository and can cause the cleanup to not work properly.
-
-### Garbage collection grace period
-
-GitLab runs Git garbage collection with a grace period of 30 minutes. This
-process cleans up objects that are both:
-
-- Not reachable from any reference.
-- At least 30 minutes old.
-
-If the data you wanted to remove is reachable from any commit or is less than
-30 minutes old, Git garbage collection will not remove it.
-
-As a result, you must wait at least 30 minutes before selecting **Prune unreachable objects** after running housekeeping.
-
-### History cannot be rewritten on forked project
-
-The builtin methods cannot be used on repositories that are forked. The way
-GitLab objects are stored across forks makes it impossible for Git to garbage
-collect objects that are shared between forks.
-
-### Workaround: Archive the project
-
-If you [archive](../working_with_projects.md#archive-a-project) before doing the
-cleanup, the repository will be read-only. This will ensure no one will make
-changes while the cleanup is in progress.
-
-Archiving a repository will also remove the fork relation. This would allow you
-the clean up data. But if the data was pulled up into a fork, cleanup would need
-to happen there as well.
 
 ## Methods to reduce repository size
 
@@ -100,7 +54,7 @@ the potential impact on users.
 
 You can [purge files with `git filter-repo`](../../../topics/git/repository.md#purge-files-from-repository-history)
 to remove large files from Git history. Do not use this method to remove sensitive data like passwords or keys.
-Instead use [remove blobs](#remove-blobs) or [redact text](#redact-text-from-repository).
+Instead use [Remove blobs](#remove-blobs).
 
 This process:
 
@@ -142,12 +96,12 @@ details to become unavailable.
 Prerequisites:
 
 - The list of objects to remove. Use the [`git filter-repo`](https://github.com/newren/git-filter-repo)
-  to produce a list of objects in a`commit-map` file.
+to produce a list of objects in a`commit-map` file.
 
 To clean up a repository:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Go to **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Go to **Settings > Repository**.
 1. Expand **Repository maintenance**.
 1. Upload the list of objects to remove. For example, the `commit-map` file in the `filter-repo` directory.
 
@@ -163,18 +117,11 @@ To clean up a repository:
 
 GitLab sends an email notification with the recalculated repository size after the cleanup completes.
 
-## Remove data from a repository
-
-To remove sensitive or confidential data from a repository, use one of these methods:
-
-- To remove the files completely, [remove blobs](#remove-blobs).
-- To keep the files, but replace confidential text with the replacement text `***REMOVED***`, [redact text](#redact-text-from-repository).
-
 ### Remove blobs
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450701) in GitLab 17.1 [with a flag](../../../administration/feature_flags/_index.md) named `rewrite_history_ui`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450701) in GitLab 17.1 [with a flag](../../../administration/feature_flags.md) named `rewrite_history_ui`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.2.
 - [Enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.3.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/472018) in GitLab 17.9. Feature flag `rewrite_history_ui` removed.
@@ -198,8 +145,7 @@ This process:
 
 {{< alert type="note" >}}
 
-You can also replace strings with the replacement string `***REMOVED***`. For more information, see
-[redact text from repository](#redact-text-from-repository).
+To replace strings with `***REMOVED***`, see [Redact information](../../../topics/git/undo.md#redact-information).
 
 {{< /alert >}}
 
@@ -211,38 +157,21 @@ Prerequisites:
   - A fork of a public upstream project.
   - A public upstream project with downstream forks.
 
-{{< alert type="note" >}}
-
-To ensure successful blob removal, consider temporarily restricting repository access during the
-process. New commits pushed during blob removal can cause the operation to fail.
-
-{{< /alert >}}
-
 To remove blobs from your repository:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Repository maintenance**.
 1. Select **Remove blobs**.
 1. Enter a list of blob IDs to remove, each ID on its own line.
 1. Select **Remove blobs**.
 1. On the confirmation dialog, enter your project path.
 1. Select **Yes, remove blobs**.
-1. On the left sidebar, select **Settings** > **General**.
+1. On the left sidebar, select **Settings > General**.
 1. Expand the section labeled **Advanced**.
 1. Select **Run housekeeping**. Wait at least 30 minutes for the operation to complete.
-1. In the same **Settings** > **General** > **Advanced** section, select **Prune unreachable objects**.
+1. In the same **Settings > General > Advanced** section, select **Prune unreachable objects**.
    This operation takes approximately 5-10 minutes to complete.
-
-{{< alert type="note" >}}
-
-If the project containing the sensitive information has been forked, the housekeeping task might
-succeed without completing this process. Housekeeping must maintain the integrity of the
-[special object pool repository](../../../administration/housekeeping.md#object-pool-repositories),
-which contains the forked data.
-For help, contact GitLab Support.
-
-{{< /alert >}}
 
 #### Get a list of object IDs
 
@@ -275,85 +204,7 @@ To get a list of blobs at a given commit or branch sorted by size:
 
    The third column in the output is the object ID of the blob. For example: `8150ee86f923548d376459b29afecbe8495514e9`.
 
-### Redact text from repository
-
-{{< history >}}
-
-- Introduced in GitLab 17.1 [with a flag](../../../administration/feature_flags/_index.md) named `rewrite_history_ui`. Disabled by default. GitLab team members can view more information in this confidential issue: `https://gitlab.com/gitlab-org/gitlab/-/issues/450701`.
-- Enabled on GitLab.com in confidential issue `https://gitlab.com/gitlab-org/gitlab/-/issues/462999` in GitLab 17.2.
-- Enabled on GitLab Self-Managed and GitLab Dedicated in confidential issue `https://gitlab.com/gitlab-org/gitlab/-/issues/462999` in GitLab 17.3.
-- Generally available in confidential issue `https://gitlab.com/gitlab-org/gitlab/-/issues/472018` in GitLab 17.9. Feature flag `rewrite_history_ui` removed.
-
-{{< /history >}}
-
-Permanently delete sensitive or confidential information that was accidentally committed, ensuring
-it's no longer accessible in your repository's history.
-Replaces a list of strings with `***REMOVED***`.
-
-{{< alert type="warning" >}}
-
-This action is irreversible. After rewriting history and running housekeeping, the changes are permanent.
-
-{{< /alert >}}
-
-While redacting files in GitLab removes exposed secrets, it also:
-
-- Rewrites Git history. Historical tags and branches based on the old commit history might not function correctly.
-- Is destructive. Existing local clones are incompatible with the updated repository and must be re-cloned.
-- Updates commit hashes because the redaction updates their content.
-- Drops commit signatures during the rewrite process.
-- Breaks features that depend on commit hashes, including:
-  - Open merge requests. Open merge requests might fail to merge, and require a manual rebase.
-  - Links to previous commits, which results in 404 errors.
-- Might break pipelines that reference old commit SHAs and require reconfiguration.
-
-For better repository integrity, you should instead:
-
-- Revoke or rotate exposed secrets.
-- Implement [the secret detection capabilities of GitLab](../../application_security/secret_detection/_index.md).
-
-This approach:
-
-- Proactively prevents future secret leaks.
-- Maintains Git history while ensuring security compliance.
-
-For more information, see [secret push protection](../../application_security/secret_detection/secret_push_protection/_index.md).
-
-Alternatively, to completely delete specific files from a repository, see
-[Remove blobs](#remove-blobs).
-
-Prerequisites:
-
-- You must have the Owner role for the project.
-
-To redact text from your repository:
-
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
-1. Expand **Repository maintenance**.
-1. Select **Redact text**.
-1. On the drawer, enter the text to redact. Regexes and glob patterns are accepted.
-1. Select **Redact matching strings**.
-1. On the confirmation dialog, enter your project path.
-1. Select **Yes, redact matching strings**.
-1. On the left sidebar, select **Settings** > **General**.
-1. Expand **Advanced**.
-1. Select **Run housekeeping**. Wait at least 30 minutes for the operation to complete.
-1. In the same **Settings** > **General** > **Advanced** section, select **Prune unreachable objects**.
-   This operation takes approximately 5-10 minutes to complete.
-
-{{< alert type="note" >}}
-
-If the project containing the sensitive information has been forked, the housekeeping task might fail to
-complete this redaction process to maintain the integrity of the special object pool repository
-[which contains the forked data](../../../administration/housekeeping.md#object-pool-repositories).
-For help, contact GitLab Support.
-
-{{< /alert >}}
-
 ## Troubleshooting
-
-These sections have solutions for issues you might encounter.
 
 ### Incorrect repository statistics shown in the GUI
 
@@ -372,7 +223,7 @@ exported `.tar.gz` or local repository:
 
    ```ruby
    p.repository.expire_all_method_caches
-   UpdateProjectStatisticsWorker.perform_async(p.id, ["commit_count","repository_size","storage_size","lfs_objects_size","container_registry_size"])
+   UpdateProjectStatisticsWorker.perform_async(p.id, ["commit_count","repository_size","storage_size","lfs_objects_size"])
    ```
 
 1. To check the total artifact storage space:
@@ -396,31 +247,6 @@ If you've completed a repository cleanup process but the storage usage remains u
 - These objects are not included in exports but still occupy file system space.
 - After two weeks, these objects are automatically pruned, which updates storage usage statistics.
 - To expedite this process, ask an administrator to run the ['Prune Unreachable Objects' housekeeping task](../../../administration/housekeeping.md).
-
-### Blobs are not removed
-
-When blobs are successfully removed, GitLab adds an entry in the project audit logs and sends an
-email notification to the person who initiated the action.
-
-If the blob removal fails, GitLab sends an email notification to the initiator with the subject
-`<project_name> | Project history rewrite failure`. The email body contains the full error message.
-
-Possible errors and solutions:
-
-- `validating object ID: invalid object ID`:
-
-  The object ID list contains a syntax error or an incorrect object ID. To resolve this:
-
-    1. Regenerate the [object IDs list](#get-a-list-of-object-ids).
-    1. Re-run the [blob removal steps](#remove-blobs).
-
-- `source repository checksum altered`:
-
-  This occurs when someone pushes a commit during the blob removal process. To resolve this:
-
-    1. Temporarily block all pushes to the repository.
-    1. Re-run the [blob removal steps](#remove-blobs).
-    1. Re-enable pushes after the process completes successfully.
 
 ### Repository size limit reached
 

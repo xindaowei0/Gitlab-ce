@@ -11,7 +11,6 @@ import JobGroupDropdown from './job_group_dropdown.vue';
 import JobItem from './job_item.vue';
 
 export default {
-  name: 'StageColumnComponent',
   components: {
     ActionComponent,
     JobGroupDropdown,
@@ -53,6 +52,11 @@ export default {
       required: false,
       default: false,
     },
+    jobHovered: {
+      type: String,
+      required: false,
+      default: '',
+    },
     pipelineExpanded: {
       type: Object,
       required: false,
@@ -73,9 +77,20 @@ export default {
       required: true,
     },
   },
-  jobClasses: ['gl-w-full', 'gl-p-3', 'gl-border-0', '!gl-rounded-base', 'pipeline-job-action'],
+  jobClasses: [
+    'gl-p-3',
+    'gl-border-0',
+    '!gl-rounded-base',
+    'hover:gl-bg-strong',
+    'dark:hover:gl-bg-gray-200',
+    'focus:gl-bg-strong',
+    'dark:focus:gl-bg-gray-200',
+    'hover:gl-text-strong',
+    'focus:gl-text-strong',
+  ],
   data() {
     return {
+      showConfirmationModal: false,
       shouldTriggerActionClick: false,
     };
   },
@@ -94,6 +109,11 @@ export default {
     },
     withConfirmationModal() {
       return this.action.confirmationMessage !== null;
+    },
+    confirmationTitle() {
+      return sprintf(this.$options.i18n.confirmationModal.title, {
+        stageName: this.name,
+      });
     },
     nonFailedJobs() {
       return this.groups.filter((group) => group.status?.group !== FAILED_STATUS);
@@ -129,6 +149,9 @@ export default {
       }
 
       return group.size === 1 && firstJobDefined;
+    },
+    showActionConfirmationModal() {
+      this.showConfirmationModal = true;
     },
     executePendingAction() {
       this.shouldTriggerActionClick = true;
@@ -217,6 +240,7 @@ export default {
             <job-item
               v-else-if="singleJobExists(group)"
               :job="group.jobs[0]"
+              :job-hovered="jobHovered"
               :skip-retry-modal="skipRetryModal"
               :source-job-hovered="sourceJobHovered"
               :pipeline-expanded="pipelineExpanded"
@@ -234,7 +258,7 @@ export default {
       <div
         v-if="nonFailedJobs.length > 0"
         class="gl-px-2"
-        :class="{ 'gl-border-t gl-pt-2': failedJobs.length > 0 }"
+        :class="{ 'gl-border-t': failedJobs.length > 0 }"
       >
         <div
           v-for="group in nonFailedJobs"
@@ -259,6 +283,7 @@ export default {
           <job-item
             v-else-if="singleJobExists(group)"
             :job="group.jobs[0]"
+            :job-hovered="jobHovered"
             :skip-retry-modal="skipRetryModal"
             :source-job-hovered="sourceJobHovered"
             :pipeline-expanded="pipelineExpanded"

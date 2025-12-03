@@ -4,7 +4,6 @@ import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.grap
 import updateNewWorkItemMutation from '~/work_items/graphql/update_new_work_item.mutation.graphql';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import {
-  CREATION_CONTEXT_LIST_ROUTE,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_LABELS,
   WIDGET_TYPE_DESCRIPTION,
@@ -26,9 +25,8 @@ describe('work items graphql resolvers', () => {
         mutation: updateNewWorkItemMutation,
         variables: {
           input: {
+            workItemType: 'issue',
             fullPath,
-            context: CREATION_CONTEXT_LIST_ROUTE,
-            workItemType: 'Issue',
             ...input,
           },
         },
@@ -57,7 +55,7 @@ describe('work items graphql resolvers', () => {
       mockApollo.clients.defaultClient.cache.writeQuery({
         query: workItemByIidQuery,
         variables: { fullPath: fullPathWithId, iid },
-        data: createWorkItemQueryResponse().data,
+        data: createWorkItemQueryResponse.data,
       });
       mockApolloClient = mockApollo.clients.defaultClient;
     });
@@ -154,16 +152,11 @@ describe('work items graphql resolvers', () => {
             id: 'gid://gitlab/WorkItem/1259',
             iid: '56',
             title: 'PARENT',
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             webUrl: 'http://127.0.0.1:3000/groups/flightjs/-/epics/56',
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/8',
               name: 'Epic',
-              iconName: 'work-item-epic',
+              iconName: 'issue-type-epic',
               __typename: 'WorkItemType',
             },
             __typename: 'WorkItem',
@@ -177,16 +170,11 @@ describe('work items graphql resolvers', () => {
             id: 'gid://gitlab/WorkItem/1259',
             iid: '56',
             title: 'PARENT',
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             webUrl: 'http://127.0.0.1:3000/groups/flightjs/-/epics/56',
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/8',
               name: 'Epic',
-              iconName: 'work-item-epic',
+              iconName: 'issue-type-epic',
               __typename: 'WorkItemType',
             },
             __typename: 'WorkItem',
@@ -203,8 +191,7 @@ describe('work items graphql resolvers', () => {
     });
 
     it('updates the local storage with every mutation', async () => {
-      const typeSpecificAutosaveKey = `autosave/new-fullPath-list-route-issue-draft`;
-      const sharedWidgetsAutosaveKey = 'autosave/new-fullPath-list-route-widgets-draft';
+      const AUTO_SAVE_KEY = `autosave/new-fullPath-issue-draft`;
 
       await mutate({ title: 'Title' });
 
@@ -220,26 +207,7 @@ describe('work items graphql resolvers', () => {
         },
       };
 
-      const widgets = {};
-      for (const widget of queryResult.widgets || []) {
-        if (widget.type) {
-          widgets[widget.type] = widget;
-        }
-      }
-      widgets.TITLE = queryResult.title;
-      widgets.TYPE = queryResult.workItemType;
-
-      expect(localStorage.setItem).toHaveBeenCalledTimes(2);
-      expect(localStorage.setItem).toHaveBeenNthCalledWith(
-        1,
-        typeSpecificAutosaveKey,
-        JSON.stringify(object),
-      );
-      expect(localStorage.setItem).toHaveBeenNthCalledWith(
-        2,
-        sharedWidgetsAutosaveKey,
-        JSON.stringify(widgets),
-      );
+      expect(localStorage.setItem).toHaveBeenLastCalledWith(AUTO_SAVE_KEY, JSON.stringify(object));
     });
   });
 });

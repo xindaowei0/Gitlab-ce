@@ -1,7 +1,7 @@
 ---
 stage: GitLab Dedicated
 group: Environment Automation
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Enabling features for GitLab Dedicated
 ---
 
@@ -11,11 +11,11 @@ GitLab Dedicated is running the n-1 GitLab version to provide sufficient run-up 
 
 GitLab Dedicated instances are automatically upgraded during scheduled maintenance windows throughout the week.
 
-The [release rollout schedule](../administration/dedicated/releases.md#release-rollout-schedule) for GitLab Dedicated outlines when instances are expected to be upgraded to a new release.
+The [release rollout schedule](../administration/dedicated/maintenance.md#release-rollout-schedule) for GitLab Dedicated outlines when instances are expected to be upgraded to a new release.
 
 ## Feature flags
 
-[Feature flags support the development and rollout of new or experimental features](https://handbook.gitlab.com/handbook/product-development/how-we-work/product-development-flow/feature-flag-lifecycle/#when-to-use-feature-flags) on GitLab.com. Feature flags are not tools for managing configuration.
+[Feature flags support the development and rollout of new or experimental features](https://handbook.gitlab.com/handbook/product-development-flow/feature-flag-lifecycle/#when-to-use-feature-flags) on GitLab.com. Feature flags are not tools for managing configuration.
 
 Due to the high risk of enabling experimental features on GitLab Dedicated, and the additional workload needed to manage these on a per-instance basis, feature flags are not supported on GitLab Dedicated.
 

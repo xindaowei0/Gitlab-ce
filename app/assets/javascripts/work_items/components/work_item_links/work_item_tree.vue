@@ -3,11 +3,16 @@ import { GlAlert } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import { findWidget } from '~/issues/list/utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import {
   FORM_TYPES,
+  NAME_TO_ENUM_MAP,
+  WORK_ITEMS_TYPE_MAP,
+  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
+  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
+  WORK_ITEM_TYPE_ENUM_EPIC,
   CHILD_ITEMS_ANCHOR,
   WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
   WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
@@ -15,10 +20,6 @@ import {
   WIDGET_TYPE_HIERARCHY,
   INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
   DETAIL_VIEW_QUERY_PARAM_NAME,
-  NAME_TO_TEXT_LOWERCASE_MAP,
-  NAME_TO_TEXT_MAP,
-  WORK_ITEM_TREE_COLLAPSE_TRACKING_ACTION_COLLAPSED,
-  WORK_ITEM_TREE_COLLAPSE_TRACKING_ACTION_EXPANDED,
 } from '../../constants';
 import {
   findHierarchyWidget,
@@ -26,7 +27,6 @@ import {
   saveToggleToLocalStorage,
   getToggleFromLocalStorage,
   getItems,
-  trackCrudCollapse,
 } from '../../utils';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import namespaceWorkItemTypesQuery from '../../graphql/namespace_work_item_types.query.graphql';
@@ -40,6 +40,9 @@ import WorkItemRolledUpData from './work_item_rolled_up_data.vue';
 import WorkItemRolledUpCount from './work_item_rolled_up_count.vue';
 
 export default {
+  FORM_TYPES,
+  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
+  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   components: {
     GlAlert,
     WorkItemActionsSplitButton,
@@ -52,7 +55,6 @@ export default {
     WorkItemRolledUpCount,
     WorkItemToggleClosedItems,
   },
-  mixins: [glFeatureFlagsMixin()],
   inject: ['hasSubepicsFeature'],
   provide() {
     return {
@@ -127,11 +129,6 @@ export default {
       required: false,
       default: () => ({}),
     },
-    contextualViewEnabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -195,7 +192,7 @@ export default {
   },
   computed: {
     workItemHierarchy() {
-      return findHierarchyWidget(this.workItem);
+      return findWidget(WIDGET_TYPE_HIERARCHY, this.workItem);
     },
     rolledUpCountsByType() {
       return this.workItemHierarchy?.rolledUpCountsByType || [];
@@ -209,17 +206,25 @@ export default {
     addItemsActions() {
       let childTypes = this.allowedChildTypes;
       // To remove EPICS actions when subepics are not available
-      if (this.workItemType === WORK_ITEM_TYPE_NAME_EPIC && !this.hasSubepicsFeature) {
-        childTypes = childTypes.filter((type) => type.name !== WORK_ITEM_TYPE_NAME_EPIC);
+      if (
+        NAME_TO_ENUM_MAP[this.workItemType] === WORK_ITEM_TYPE_ENUM_EPIC &&
+        !this.hasSubepicsFeature
+      ) {
+        childTypes = childTypes.filter((type) => {
+          return NAME_TO_ENUM_MAP[type.name] !== WORK_ITEM_TYPE_ENUM_EPIC;
+        });
       }
 
       const reorderedChildTypes = childTypes.slice().sort((a, b) => a.id.localeCompare(b.id));
       return reorderedChildTypes.map((type) => {
+        const enumType = NAME_TO_ENUM_MAP[type.name];
         const depthLimitByType =
-          this.depthLimitReachedByType?.find((item) => item.workItemType?.name === type.name) || {};
+          this.depthLimitReachedByType?.find(
+            (item) => NAME_TO_ENUM_MAP[item.workItemType?.name] === enumType,
+          ) || {};
 
         return {
-          name: NAME_TO_TEXT_MAP[type.name],
+          name: WORK_ITEMS_TYPE_MAP[enumType].name,
           atDepthLimit: depthLimitByType.depthLimitReached,
           items: this.genericActionItems(type.name).map((item) => ({
             text: item.title,
@@ -257,6 +262,12 @@ export default {
     workItemNamespaceName() {
       return this.workItem?.namespace?.fullName;
     },
+    shouldRolledUpWeightBeVisible() {
+      return this.showRolledUpWeight && this.rolledUpWeight !== null;
+    },
+    showTaskWeight() {
+      return this.workItemType !== WORK_ITEM_TYPE_NAME_EPIC;
+    },
     allowedChildrenByType() {
       return this.workItemTypes.reduce((acc, type) => {
         const definition = type.widgetDefinitions?.find(
@@ -289,9 +300,6 @@ export default {
         '!gl-px-3 gl-pb-3 gl-pt-2': !this.hasAllChildItemsHidden,
       };
     },
-    shouldShowTreeWidget() {
-      return this.children.length > 0 || this.canUpdateChildren;
-    },
   },
   watch: {
     'workItem.id': {
@@ -314,16 +322,17 @@ export default {
     this.showClosed = getToggleFromLocalStorage(this.showClosedLocalStorageKey);
   },
   methods: {
-    genericActionItems(workItemType) {
-      const workItemName = NAME_TO_TEXT_LOWERCASE_MAP[workItemType];
+    genericActionItems(workItem) {
+      const enumType = NAME_TO_ENUM_MAP[workItem];
+      const workItemName = WORK_ITEMS_TYPE_MAP[enumType].name.toLowerCase();
       return [
         {
           title: sprintf(s__('WorkItem|New %{workItemName}'), { workItemName }),
-          action: () => this.showAddForm(FORM_TYPES.create, workItemType),
+          action: () => this.showAddForm(FORM_TYPES.create, enumType),
         },
         {
           title: sprintf(s__('WorkItem|Existing %{workItemName}'), { workItemName }),
-          action: () => this.showAddForm(FORM_TYPES.add, workItemType),
+          action: () => this.showAddForm(FORM_TYPES.add, enumType),
         },
       ];
     },
@@ -385,13 +394,6 @@ export default {
         }
       }
     },
-    handleCrudCollapsed(collapsed) {
-      trackCrudCollapse(
-        collapsed
-          ? WORK_ITEM_TREE_COLLAPSE_TRACKING_ACTION_COLLAPSED
-          : WORK_ITEM_TREE_COLLAPSE_TRACKING_ACTION_EXPANDED,
-      );
-    },
   },
   i18n: {
     noChildItemsOpen: s__('WorkItem|No child items are currently open.'),
@@ -401,7 +403,6 @@ export default {
 
 <template>
   <crud-component
-    v-if="shouldShowTreeWidget"
     ref="workItemTree"
     :title="s__('WorkItem|Child items')"
     :anchor-id="widgetName"
@@ -409,19 +410,19 @@ export default {
     is-collapsible
     persist-collapsed-state
     data-testid="work-item-tree"
-    @click-collapsed="handleCrudCollapsed(true)"
-    @click-expanded="handleCrudCollapsed(false)"
   >
     <template #count>
       <work-item-rolled-up-count
         v-if="!isLoadingChildren"
-        class="gl-ml-2 @sm/panel:gl-ml-0"
+        class="gl-ml-2 sm:gl-ml-0"
         :rolled-up-counts-by-type="rolledUpCountsByType"
       />
       <work-item-rolled-up-data
         v-if="!isLoadingChildren"
-        class="gl-hidden @sm/panel:gl-flex"
+        class="gl-hidden sm:gl-flex"
+        :work-item-id="workItemId"
         :work-item-iid="workItemIid"
+        :work-item-type="workItemType"
         :full-path="fullPath"
       />
     </template>
@@ -429,8 +430,10 @@ export default {
     <template #description>
       <work-item-rolled-up-data
         v-if="!isLoadingChildren"
-        class="gl-mt-2 @sm/panel:gl-hidden"
+        class="gl-mt-2 sm:gl-hidden"
+        :work-item-id="workItemId"
         :work-item-iid="workItemIid"
+        :work-item-type="workItemType"
         :full-path="fullPath"
       />
     </template>
@@ -457,6 +460,7 @@ export default {
         :full-name="workItemNamespaceName"
         :is-group="isGroup"
         :issuable-gid="workItemId"
+        :work-item-iid="workItemIid"
         :form-type="formType"
         :parent-work-item-type="parentWorkItemType"
         :children-type="childType"
@@ -490,18 +494,18 @@ export default {
           :parent="workItem"
           :can-update="canUpdateChildren"
           :full-path="fullPath"
-          :is-group="isGroup"
           :work-item-id="workItemId"
+          :work-item-iid="workItemIid"
           :work-item-type="workItemType"
           :show-labels="showLabels"
           :show-closed="showClosed"
           :disable-content="disableContent"
+          :show-task-weight="showTaskWeight"
           :has-indirect-children="hasIndirectChildren"
           :allowed-children-by-type="allowedChildrenByType"
           :dragged-item-type="draggedItemType"
           :active-child-item-id="activeChildItemId"
           :parent-id="workItemId"
-          :contextual-view-enabled="contextualViewEnabled"
           @drag="draggedItemType = $event"
           @drop="draggedItemType = null"
           @error="error = $event"
@@ -511,6 +515,7 @@ export default {
           v-if="hasNextPage"
           data-testid="work-item-load-more"
           :class="{ '!gl-pl-5': hasIndirectChildren }"
+          :show-task-weight="showTaskWeight"
           :fetch-next-page-in-progress="fetchNextPageInProgress"
           @fetch-next-page="fetchNextPage"
         />

@@ -6,7 +6,7 @@ import {
   WrapperArray as VTUWrapperArray,
   ErrorWrapper as VTUErrorWrapper,
 } from '@vue/test-utils';
-import Vue, { defineComponent } from 'vue';
+import Vue from 'vue';
 import { extendedWrapper, shallowMountExtended, mountExtended } from './vue_test_utils_helper';
 
 jest.mock('@testing-library/dom', () => ({
@@ -172,6 +172,7 @@ describe('Vue test utils helpers', () => {
         it('returns a VTU wrapper', () => {
           const result = wrapper[findMethod](text, options);
 
+          expect(vtu.createWrapper).toHaveBeenCalledWith(mockDiv, wrapper.options);
           expect(result).toBeInstanceOf(VTUWrapper);
           expect(result.vm).toBeUndefined();
         });
@@ -186,6 +187,7 @@ describe('Vue test utils helpers', () => {
         it('returns the first element as a VTU wrapper', () => {
           const result = wrapper[findMethod](text, options);
 
+          expect(vtu.createWrapper).toHaveBeenCalledWith(mockDiv, wrapper.options);
           expect(result).toBeInstanceOf(VTUWrapper);
           expect(result.vm).toBeUndefined();
         });
@@ -252,10 +254,10 @@ describe('Vue test utils helpers', () => {
       });
 
       describe.each`
-        case                       | mockResult
-        ${'HTMLElements'}          | ${mockElements}
-        ${'Vue instance elements'} | ${mockVms}
-      `('when $case are found', ({ mockResult }) => {
+        case                       | mockResult      | isVueInstance
+        ${'HTMLElements'}          | ${mockElements} | ${false}
+        ${'Vue instance elements'} | ${mockVms}      | ${true}
+      `('when $case are found', ({ mockResult, isVueInstance }) => {
         beforeEach(() => {
           jest.spyOn(testingLibrary, expectedQuery).mockImplementation(() => mockResult);
         });
@@ -264,14 +266,15 @@ describe('Vue test utils helpers', () => {
           const result = wrapper[findMethod](text, options);
 
           expect(result).toBeInstanceOf(VTUWrapperArray);
-
           expect(
             result.wrappers.every(
               (resultWrapper) =>
-                resultWrapper instanceof VTUWrapper && resultWrapper.options === wrapper.options,
+                resultWrapper instanceof VTUWrapper &&
+                resultWrapper.vm instanceof Vue === isVueInstance &&
+                resultWrapper.options === wrapper.options,
             ),
           ).toBe(true);
-          expect(result).toHaveLength(3);
+          expect(result.length).toBe(3);
         });
       });
 
@@ -284,7 +287,7 @@ describe('Vue test utils helpers', () => {
           const result = wrapper[findMethod](text, options);
 
           expect(result).toBeInstanceOf(VTUWrapperArray);
-          expect(result).toHaveLength(0);
+          expect(result.length).toBe(0);
         });
       });
     });
@@ -292,14 +295,12 @@ describe('Vue test utils helpers', () => {
 
   describe('mount extended functions', () => {
     // eslint-disable-next-line vue/one-component-per-file
-    const FakeChildComponent = defineComponent({
-      name: 'FakeChildComponent',
+    const FakeChildComponent = Vue.component('FakeChildComponent', {
       template: '<div>Bar <div data-testid="fake-id"/></div>',
     });
 
     // eslint-disable-next-line vue/one-component-per-file
-    const FakeComponent = defineComponent({
-      name: 'FakeComponent',
+    const FakeComponent = Vue.component('FakeComponent', {
       components: {
         FakeChildComponent,
       },
@@ -310,7 +311,7 @@ describe('Vue test utils helpers', () => {
       it('mounts component and provides extended queries', () => {
         const wrapper = mountExtended(FakeComponent);
         expect(wrapper.text()).toBe('Foo Bar');
-        expect(wrapper.findAllByTestId('fake-id')).toHaveLength(2);
+        expect(wrapper.findAllByTestId('fake-id').length).toBe(2);
       });
     });
 
@@ -318,7 +319,7 @@ describe('Vue test utils helpers', () => {
       it('shallow mounts component and provides extended queries', () => {
         const wrapper = shallowMountExtended(FakeComponent);
         expect(wrapper.text()).toBe('Foo');
-        expect(wrapper.findAllByTestId('fake-id')).toHaveLength(1);
+        expect(wrapper.findAllByTestId('fake-id').length).toBe(1);
       });
     });
   });

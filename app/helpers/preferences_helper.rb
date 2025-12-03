@@ -10,13 +10,7 @@ module PreferencesHelper
   end
 
   def dashboard_value
-    # For homepage rollout with flipped mapping, show the effective preference
-    # that matches what they actually see, not the raw database value
-    if current_user.should_use_flipped_dashboard_mapping_for_rollout?
-      current_user.effective_dashboard_for_routing
-    else
-      current_user.dashboard
-    end
+    current_user.dashboard
   end
 
   # Returns an Array usable by a select field for more user-friendly option text
@@ -26,29 +20,13 @@ module PreferencesHelper
     validate_dashboard_choices!(dashboards)
     dashboards -= excluded_dashboard_choices
 
-    dashboards -= ['homepage'] unless Feature.enabled?(:personal_homepage, current_user)
-
-    # Move homepage to first position if it's available
-    # For homepage rollout with flipped mapping, homepage becomes their default (value 0)
-    dashboards.unshift('homepage') if dashboards.delete('homepage')
-
     dashboards.map do |key|
       {
         # Use `fetch` so `KeyError` gets raised when a key is missing
-        text: localized_dashboard_choices_for_user.fetch(key),
+        text: localized_dashboard_choices.fetch(key),
         value: key
       }
     end
-  end
-
-  # Maps `dashboard` values to more user-friendly option text for current user
-  def localized_dashboard_choices_for_user
-    return localized_dashboard_choices unless current_user.should_use_flipped_dashboard_mapping_for_rollout?
-
-    localized_dashboard_choices.dup.tap do |choices|
-      choices[:projects] = _("Your Contributed Projects")
-      choices[:homepage] = _("Personal homepage (default)")
-    end.freeze
   end
 
   # Maps `dashboard` values to more user-friendly option text
@@ -64,11 +42,8 @@ module PreferencesHelper
       groups: _("Your Groups"),
       todos: _("Your To-Do List"),
       issues: _("Assigned issues"),
-      merge_requests: _("Merge request homepage"),
-      operations: _("Operations Dashboard"),
-      homepage: _("Personal homepage"),
-      assigned_merge_requests: _("Assigned merge requests"),
-      review_merge_requests: _("Merge request reviews")
+      merge_requests: _("Assigned merge requests"),
+      operations: _("Operations Dashboard")
     }.compact.with_indifferent_access.freeze
   end
 
@@ -105,10 +80,6 @@ module PreferencesHelper
     @user_color_mode ||= Gitlab::ColorModes.for_user(current_user).css_class
   end
 
-  def user_application_light_mode?
-    user_application_color_mode == 'gl-light'
-  end
-
   def user_application_dark_mode?
     user_application_color_mode == 'gl-dark'
   end
@@ -123,14 +94,6 @@ module PreferencesHelper
 
   def user_color_scheme
     Gitlab::ColorSchemes.for_user(current_user).css_class
-  end
-
-  def user_light_color_scheme
-    Gitlab::ColorSchemes.light_for_user(current_user).css_class
-  end
-
-  def user_dark_color_scheme
-    Gitlab::ColorSchemes.dark_for_user(current_user).css_class
   end
 
   def user_tab_width
@@ -200,7 +163,7 @@ module PreferencesHelper
   private
 
   def extensions_marketplace_view
-    return unless WebIde::ExtensionMarketplace.feature_enabled_from_application_settings?
+    return unless WebIde::ExtensionMarketplace.feature_enabled?(user: current_user)
 
     build_extensions_marketplace_view(
       title: s_("Preferences|Web IDE"),
@@ -223,7 +186,7 @@ module PreferencesHelper
   end
 
   def gitpod_url_placeholder
-    Gitlab::CurrentSettings.gitpod_url.presence || 'https://app.ona.com/'
+    Gitlab::CurrentSettings.gitpod_url.presence || 'https://gitpod.io/'
   end
 
   # Ensure that anyone adding new options updates `localized_dashboard_choices` too

@@ -78,7 +78,7 @@ export default {
       namespace: {
         id: this.namespaceId ? this.namespaceId : this.userNamespaceId,
         fullPath: this.namespaceFullPath ? this.namespaceFullPath : this.userNamespaceFullPath,
-        isPersonal: this.namespaceId ? this.userNamespaceId === this.namespaceId : true,
+        isPersonal: this.namespaceId === '',
       },
       selectedProjectType: OPTIONS.blank.value,
       currentStep: 1,
@@ -161,7 +161,7 @@ export default {
       setLocationHash();
     },
     onNext() {
-      if (this.currentStep === 2 && this.namespace.id === '') {
+      if (this.namespace.id === '') {
         this.showValidation = true;
         return;
       }
@@ -178,10 +178,9 @@ export default {
         this.currentStep = 1;
       }
     },
-    onSelectNamespace({ id, fullPath, visibility }) {
+    onSelectNamespace({ id, fullPath }) {
       this.namespace.id = id;
       this.namespace.fullPath = fullPath;
-      this.namespace.visibility = visibility;
       this.showValidation = false;
     },
   },
@@ -297,6 +296,6 @@ export default {
       @next="onNext"
     />
 
-    <import-by-url-form v-if="currentStep === 3" :namespace="namespace" @back="onBack" />
+    <import-by-url-form v-if="currentStep === 3" @back="onBack" />
   </div>
 </template>

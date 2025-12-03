@@ -16,7 +16,7 @@ class IssuableBaseService < ::BaseContainerService
     @callbacks = available_callbacks.filter_map do |callback_class|
       callback_params = params.slice(*callback_class::ALLOWED_PARAMS)
 
-      next if callback_params.empty? && !execute_without_params(callback_class)
+      next if callback_params.empty?
 
       callback_class.new(issuable: issuable, current_user: current_user, params: callback_params)
     end
@@ -31,29 +31,10 @@ class IssuableBaseService < ::BaseContainerService
     end
   end
 
-  # Helper method, that is being used when we initialize the callbacks,
-  # to dynamically determine if a callback class can be executed without params
-  def execute_without_params(callback_class)
-    # We should update execute without params only during creation.
-    # During update the services are not build to run without params.
-    return false unless create_service?
-
-    callback_class.execute_without_params?
-  end
-
-  # Method to determine if this is a create service for a WorkItem or Issue
-  def create_service?
-    class_name = self.class.name
-
-    class_name.include?('WorkItems::CreateService') || class_name.include?('Issues::CreateService')
-  end
-
   def self.constructor_container_arg(value)
     # TODO: Dynamically determining the type of a constructor arg based on the class is an antipattern,
-    # but the root cause is that epic services had inheritance issues where inheritance may not be the
-    # appropriate pattern. Epic services like WorkItems::LegacyEpics::UpdateService need to use `group:`
-    # as the container arg while other issuable services use `container:` or `project:`.
-    # See more details in WorkItems::LegacyEpics::UpdateService comments.
+    # but the root cause is that Epics::BaseService has some issues that inheritance may not be the
+    # appropriate pattern. See more details in comments at the top of Epics::BaseService#initialize.
     # Follow on issue to address this:
     # https://gitlab.com/gitlab-org/gitlab/-/issues/328438
 
@@ -197,7 +178,7 @@ class IssuableBaseService < ::BaseContainerService
   end
 
   def quick_action_options
-    { scope_validator: params[:scope_validator] }
+    {}
   end
 
   def create(issuable, skip_system_notes: false)
@@ -207,7 +188,7 @@ class IssuableBaseService < ::BaseContainerService
     handle_quick_actions(issuable)
     filter_params(issuable)
 
-    immediately_close = params.delete(:state_event) == 'close'
+    params.delete(:state_event)
 
     if issuable.respond_to?(:assignee_ids)
       params[:assignee_ids] = process_assignee_ids(params, extra_assignee_ids: issuable.assignee_ids.to_a)
@@ -235,13 +216,12 @@ class IssuableBaseService < ::BaseContainerService
 
       after_create(issuable)
       set_crm_contacts(issuable, add_crm_contact_emails)
-      execute_triggers(issuable)
+      execute_triggers
       execute_hooks(issuable)
-      invalidate_cache_counts(issuable, users: issuable.assignees) unless issuable.allows_reviewers?
 
-      issuable.invalidate_project_counter_caches
-
-      change_state(issuable, 'close') if immediately_close
+      users_to_invalidate = issuable.allows_reviewers? ? issuable.assignees | issuable.reviewers : issuable.assignees
+      invalidate_cache_counts(issuable, users: users_to_invalidate)
+      issuable.update_project_counter_caches
     end
 
     issuable
@@ -252,11 +232,11 @@ class IssuableBaseService < ::BaseContainerService
     author_id = params.delete(:author_id)
 
     if author
-      issuable.author = Gitlab::Auth::Identity.invert_composite_identity(author)
+      issuable.author = author
     elsif author_id
       issuable.author_id = author_id
     else
-      issuable.author ||= Gitlab::Auth::Identity.invert_composite_identity(current_user)
+      issuable.author ||= current_user
     end
   end
 
@@ -283,11 +263,7 @@ class IssuableBaseService < ::BaseContainerService
     handle_label_changes(issuable, old_associations[:labels])
   end
 
-  def execute_triggers(_issuable, _old_associations = {})
-    # This is overridden in EE
-  end
-
-  def execute_flow_triggers(_issuable, _users, _event_type)
+  def execute_triggers
     # This is overridden in EE
   end
 
@@ -357,8 +333,8 @@ class IssuableBaseService < ::BaseContainerService
           old_associations: old_associations
         )
 
-        execute_triggers(issuable, old_associations)
-        issuable.invalidate_project_counter_caches if update_project_counters
+        execute_triggers
+        issuable.update_project_counter_caches if update_project_counters
       end
     end
 
@@ -460,7 +436,7 @@ class IssuableBaseService < ::BaseContainerService
   end
 
   def change_additional_attributes(issuable)
-    change_state(issuable, params.delete(:state_event))
+    change_state(issuable)
     change_subscription(issuable)
     change_todo(issuable)
     toggle_award(issuable)
@@ -469,8 +445,8 @@ class IssuableBaseService < ::BaseContainerService
     assign_requested_crm_contacts(issuable)
   end
 
-  def change_state(issuable, state_event)
-    case state_event
+  def change_state(issuable)
+    case params.delete(:state_event)
     when 'reopen'
       service_class = reopen_service
     when 'close'
@@ -497,7 +473,7 @@ class IssuableBaseService < ::BaseContainerService
     when 'add'
       todo_service.mark_todo(issuable, current_user)
     when 'done'
-      todo = TodosFinder.new(users: current_user).find_by(target: issuable)
+      todo = TodosFinder.new(current_user).find_by(target: issuable)
       todo_service.resolve_todo(todo, current_user) if todo
     end
   end
@@ -545,12 +521,7 @@ class IssuableBaseService < ::BaseContainerService
     associations[:total_time_spent] = issuable.total_time_spent if issuable.respond_to?(:total_time_spent)
     associations[:time_change] = issuable.time_change if issuable.respond_to?(:time_change)
     associations[:description] = issuable.description
-
-    if issuable.allows_reviewers?
-      associations[:reviewers] = issuable.reviewers.to_a
-      associations[:reviewers_hook_attrs] = issuable.reviewers_hook_attrs
-    end
-
+    associations[:reviewers] = issuable.reviewers.to_a if issuable.allows_reviewers?
     associations[:severity] = issuable.severity if issuable.supports_severity?
     associations[:target_branch] = issuable.target_branch if issuable.is_a?(MergeRequest)
 
@@ -639,11 +610,11 @@ class IssuableBaseService < ::BaseContainerService
   end
 
   def allowed_create_params(params)
-    params.except(:observability_links, :scope_validator)
+    params.except(:observability_links)
   end
 
   def allowed_update_params(params)
-    params.except(:scope_validator)
+    params
   end
 
   def update_issuable_sla(issuable)

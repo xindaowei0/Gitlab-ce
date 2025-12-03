@@ -2,69 +2,83 @@
 stage: AI-powered
 group: AI Framework
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use AI-native features throughout your development lifecycle.
+description: AI-powered features and functionality.
 title: Get started with GitLab Duo
 ---
 
-GitLab Duo is an AI-native assistant that helps you throughout your planning, development, and security workflow.
-GitLab Duo includes:
+GitLab Duo is your AI-powered assistant. It can help you write, review, and edit code,
+along with a variety of other tasks throughout your GitLab workflow.
+It can help you troubleshoot your pipeline, write tests, address vulnerabilities, and more.
 
-- The Agent Platform, which you use to build and run autonomous AI assistants.
-- Classic features like Code Suggestions and Code Explanation, which help you write, review, and edit code.
+## Step 1: Ensure you have a subscription
 
-## Step 1: Ensure you have access to GitLab Duo
+Your organization has purchased a GitLab Duo add-on subscription: either GitLab Duo Pro or Duo Enterprise.
+Each subscription includes a set of AI-powered features to help improve your workflow.
 
-GitLab Duo requires setup by your administrator, group, or project owner.
+After your organization purchases a subscription, an administrator must assign seats to users.
+You likely received an email that notified you of your seat.
 
-If you have issues accessing GitLab Duo features, your administrators
-can check the health of the installation.
+The AI-powered features you have access to use language models to help streamline
+your workflow:
+
+- If you're on GitLab.com, you use default GitLab AI vendor models.
+- If you're on GitLab Self-Managed, your administrator can either:
+  - [Use default GitLab AI vendor models](../gitlab_duo/setup.md).
+  - Self-host the AI gateway and language models with
+    [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md)
+    and choose from among supported models.
+
+If you have issues accessing GitLab Duo features, ask your administrator.
+They can check the health of the installation.
 
 For more information, see:
 
-- [Turn on GitLab Duo](../gitlab_duo/turn_on_off.md).
-- [GitLab Duo Agent Platform prerequisites](../duo_agent_platform/_index.md#prerequisites).
-- [Health check details](../../administration/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo).
+- [Assign seats to users](../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
+- [Features included in Duo Pro and Duo Enterprise](https://about.gitlab.com/gitlab-duo/#pricing).
+- [List of GitLab Duo features and their language models](../gitlab_duo/_index.md).
+- [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md).
+- [GitLab Duo features supported by GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md#supported-gitlab-duo-features).
+- [Health check details](../gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo).
 
 ## Step 2: Try GitLab Duo Chat in the UI
 
-To get started, try using Chat in the GitLab UI.
+Confirm that Chat is available in the GitLab UI.
 
-Go to a project and in the upper-right corner, select the button for **GitLab Duo Chat**.
+Go to a project and in the upper-right corner, a button named **Ask Duo Chat** should be displayed.
 If this button is available, it means everything is configured properly.
-Try asking Chat a question about a specific issue or merge request, or about GitLab in general.
-
-If you have access to the GitLab Duo Agent Platform, Chat includes agentic capabilities.
-Use it to autonomously perform actions, search multiple sources, and create or edit files.
+Try asking Chat a question or type `/` to see a list of slash commands.
 
 For more information, see:
 
-- [GitLab Duo Chat (Agentic)](../gitlab_duo_chat/agentic_chat.md).
-- [GitLab Duo Chat (Classic)](../gitlab_duo_chat/_index.md).
+- [GitLab Duo Chat](../gitlab_duo_chat/_index.md).
 
 ## Step 3: Try other GitLab Duo features
 
-GitLab Duo is available throughout your workflow. From planning sprints to
-troubleshooting CI/CD pipelines, from writing test cases to resolving security threats,
-GitLab Duo can help you in a variety of ways.
+GitLab Duo is available in all stages of your workflow. From troubleshooting
+CI/CD pipelines to writing test cases and resolving security threats, GitLab Duo can help you
+in a variety of ways.
 
-With the GitLab Duo Agent Platform, you can build and deploy AI-powered
-assistants to autonomously perform tasks.
+If you want to test a feature, you can go to one of your failed CI/CD jobs and at the bottom
+of the page, select **Troubleshoot**.
 
-The features you have access to might differ, depending on your subscription.
+Or, in an issue that has a lot of comments, in the **Activity** section, select **View summary**.
+GitLab Duo summarizes the contents of the issue.
 
 For more information, see:
 
-- [A decision tree, to help you decide which GitLab Duo features match your workflow](../gitlab_duo/_index.md).
-- [The complete list of GitLab Duo features](../gitlab_duo/feature_summary.md).
-- [The GitLab Duo Agent Platform](../duo_agent_platform/_index.md).
-- [How to turn on GitLab Duo features that are still in development](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
+- [The complete list of GitLab Duo features](../gitlab_duo/_index.md).
+- [Turn on GitLab Duo features that are still in development](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
 
 ## Step 4: Prepare to use GitLab Duo in your IDE
 
-Now try GitLab Duo features in your IDE. In VS Code and other editors, you can use
-features like GitLab Duo Chat, the software development flow, and Code Suggestions.
+To use GitLab Duo, including Code Suggestions, in your IDE:
 
-To get started, install an extension and authenticate with GitLab.
+- Install an extension in your local IDE.
+- Authenticate with GitLab from the IDE. You can use either OAuth or a personal access token.
+
+Then you can confirm that GitLab Duo is available in your IDE and test some of the features.
+
+Alternately, you can use the Web IDE, which is included in the GitLab UI and already fully configured.
 
 For more information, see:
 
@@ -74,15 +88,17 @@ For more information, see:
 - [Set up the extension for Neovim](../../editor_extensions/neovim/setup.md).
 - [Use the Web IDE](../project/web_ide/_index.md).
 
-## Step 5: Start using IDE features
+## Step 5: Confirm that Code Suggestions is on in your IDE
 
-Finally, test GitLab Duo in your IDE.
+Finally, go to the settings for the extension and confirm that Code Suggestions is enabled,
+as well as the languages you want suggestions for.
+
+You should also confirm that Chat is enabled.
+
+Then test Code Suggestions and Chat in your IDE.
 
 - Code Suggestions recommends code as you type.
 - Chat is available to ask questions about your code or anything else you need.
-- The software development flow performs tasks on your behalf.
-
-You can choose the development languages you want suggestions for.
 
 For more information, see:
 

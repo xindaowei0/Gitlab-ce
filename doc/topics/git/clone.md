@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Learn how to clone Git repositories from a GitLab server using different protocols (SSH or HTTPS) and various IDEs.
 title: Clone a Git repository to your local computer
 ---
 
@@ -25,7 +24,7 @@ Cloning a repository:
 Clone with SSH when you want to authenticate only one time.
 
 1. Authenticate with GitLab by following the instructions in the [SSH documentation](../../user/ssh.md).
-1. On the left sidebar, select **Search or go to** and find the project you want to clone. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find the project you want to clone.
 1. On the project's overview page, in the upper-right corner, select **Code**, then copy the URL for **Clone with SSH**.
 1. Open a terminal and go to the directory where you want to clone the files.
    Git automatically creates a folder with the repository name and downloads the files there.
@@ -47,7 +46,7 @@ Clone with HTTPS when you want to authenticate each time you perform an operatio
 [OAuth credential helpers](../../user/profile/account/two_factor_authentication.md#oauth-credential-helpers) can decrease
 the number of times you must manually authenticate, making HTTPS a seamless experience.
 
-1. On the left sidebar, select **Search or go to** and find the project you want to clone. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find the project you want to clone.
 1. On the project's overview page, in the upper-right corner, select **Code**, then copy the URL for **Clone with HTTPS**.
 1. Open a terminal and go to the directory where you want to clone the files.
 1. Run the following command. Git automatically creates a folder with the repository name and downloads the files there.
@@ -115,13 +114,7 @@ prompted to open Xcode.
 
 All projects can be cloned into Visual Studio Code from the GitLab user interface, but you
 can also install the [GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/_index.md) to clone from
-Visual Studio Code.
-
-Prerequisites:
-
-- [Visual Studio Code](https://code.visualstudio.com/) must be installed on your local machine.
-  Other versions of VS Code, like VS Code Insiders and VSCodium, are not supported.
-- [Configure your browser for IDE protocols](#configure-browsers-for-ide-protocols).
+Visual Studio Code:
 
 - From the GitLab interface:
   1. Go to the project's overview page.
@@ -131,7 +124,7 @@ Prerequisites:
 
      After Visual Studio Code clones your project, it opens the folder.
 - From Visual Studio Code, with the [extension](../../editor_extensions/visual_studio_code/_index.md) installed, use the
-  extension's [`Git: Clone` command](../../editor_extensions/visual_studio_code/remote_urls.md#clone-a-git-project).
+  extension's [`Git: Clone` command](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#clone-gitlab-projects).
 
 ## Clone and open in IntelliJ IDEA
 
@@ -140,45 +133,13 @@ from the GitLab user interface.
 
 Prerequisites:
 
-- [IntelliJ IDEA](https://www.jetbrains.com/idea/) must be installed on your local machine.
-- [Configure your browser for IDE protocols](#configure-browsers-for-ide-protocols).
+- The [JetBrains Toolbox App](https://www.jetbrains.com/toolbox-app/) must be also be installed.
 
 To do this:
 
 1. Go to the project's overview page.
 1. In the upper-right corner, select **Code**.
 1. Under **Open in your IDE**, select **IntelliJ IDEA (SSH)** or **IntelliJ IDEA (HTTPS)**.
-
-## Configure browsers for IDE protocols
-
-To ensure that the **Open in IDE** feature is working, you must configure your browsers to handle
-custom application protocols, such as `vscode://` or `jetbrains://`.
-
-### Firefox
-
-Firefox handles custom protocols automatically if the required application is installed on your system.
-When you first select a custom protocol link, a dialog opens and requests if you want
-to open the application. Select **Open link** to allow Firefox to open the application.
-
-If you don't want to be prompted again, select the checkbox to remember your choice.
-
-If the prompt dialog does not open, you need to manually configure Firefox:
-
-1. Open Firefox.
-1. In the upper right, select the **Open application menu** ({{< icon name="hamburger" >}}).
-1. Search for or go to the **Applications** section.
-1. Find and select your desired application in the list. For example, `vscode` or `jetbrains`.
-1. Select Visual Studio Code or IntelliJ IDEA from the dropdown list, or select **Use other...** to locate the executable.
-
-If your preferred IDE is not listed, you are prompted to choose an application the first time you select the corresponding link.
-
-### Chrome
-
-Chrome handles custom protocols automatically if the required application is installed on your system.
-When you first select a custom protocol link in Chrome, a dialog opens and requests if you want
-to open the application. Select **Open** to allow Chrome to open the application.
-
-If you don't want to be prompted again, select the checkbox to remember your choice.
 
 ## Reduce clone size
 
@@ -326,7 +287,7 @@ For more details, see the Git documentation for
    # server. WARNING: this step may be very slow!
    git clone --sparse --filter=sparse:oid=master:shiny-app/.gitfilterspec <url>
 
-   # Optional: Check for missing objects that have not been fetched
+   # Optional: observe there are missing objects that we have not fetched
    git rev-list --all --quiet --objects --missing=print | wc -l
    ```
 
@@ -373,7 +334,7 @@ remove filtering:
    - Its corresponding `pack-<SHA1>.idx` file.
    - A `pack-<SHA1>.promisor` file.
 
-1. Delete the `.promisor` file. The previous step should have left only one
+1. Delete the `.promisor` file. The above step should have left only one
    `pack-<SHA1>.promisor` file, which should be empty and should be deleted.
 
 1. Remove partial clone configuration. The partial clone-related configuration

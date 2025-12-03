@@ -1,8 +1,8 @@
+import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { nextTick } from 'vue';
 import mockDeploymentFixture from 'test_fixtures/graphql/deployments/graphql/queries/deployment.query.graphql.json';
 import mockEnvironmentFixture from 'test_fixtures/graphql/deployments/graphql/queries/environment.query.graphql.json';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
 import ShowMore from '~/vue_shared/components/show_more.vue';
 import DeploymentAside from '~/deployments/components/deployment_aside.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
@@ -21,8 +21,6 @@ const {
 } = mockEnvironmentFixture;
 const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
-jest.mock('~/panel_breakpoint_instance');
-
 describe('~/deployments/components/deployment_aside.vue', () => {
   let wrapper;
 
@@ -33,7 +31,6 @@ describe('~/deployments/components/deployment_aside.vue', () => {
   const findTriggererItem = () => wrapper.findByTestId('deployment-triggerer-item');
   const findPipelineSection = () => wrapper.findByTestId('deployment-pipeline');
   const findPipelineLink = () => wrapper.findByTestId('deployment-pipeline-link');
-  const findJobLink = () => wrapper.findByTestId('deployment-job');
 
   const createComponent = ({ propsData = {} } = {}) => {
     wrapper = mountExtended(DeploymentAside, {
@@ -45,10 +42,6 @@ describe('~/deployments/components/deployment_aside.vue', () => {
       },
     });
   };
-
-  beforeEach(() => {
-    PanelBreakpointInstance.isDesktop.mockReturnValue(true);
-  });
 
   describe('loading', () => {
     it('hides everything', () => {
@@ -119,30 +112,6 @@ describe('~/deployments/components/deployment_aside.vue', () => {
     });
   });
 
-  describe('link to the job page', () => {
-    it('displays a link when webPath is available', () => {
-      createComponent();
-
-      expect(findJobLink().attributes('href')).toBe(deployment.job.webPath);
-      expect(findJobLink().text()).toBe(deployment.job.name);
-    });
-
-    it('displays job name without a link when webPath is not available', () => {
-      const deploymentWithNoJobPath = {
-        ...deployment,
-        job: {
-          ...deployment.job,
-          webPath: null,
-        },
-      };
-
-      createComponent({ propsData: { deployment: deploymentWithNoJobPath } });
-
-      expect(findJobLink().attributes('href')).toBeUndefined();
-      expect(findJobLink().text()).toBe(deploymentWithNoJobPath.job.name);
-    });
-  });
-
   describe('without optional properties', () => {
     beforeEach(() => {
       createComponent({
@@ -185,16 +154,17 @@ describe('~/deployments/components/deployment_aside.vue', () => {
       createComponent();
     });
 
-    it('does not exist on desktop', () => {
+    it('is exist', () => {
       const button = findSidebarToggleButton();
 
-      expect(button.exists()).toBe(false);
+      expect(button.exists()).toBe(true);
+      expect(button.classes()).toContain('lg:gl-hidden');
     });
 
     describe('on mobile', () => {
       describe('when the sidebar is collapsed', () => {
         beforeEach(() => {
-          jest.spyOn(PanelBreakpointInstance, 'isDesktop').mockReturnValue(false);
+          jest.spyOn(bp, 'isDesktop').mockReturnValue(false);
 
           createComponent();
         });
@@ -227,7 +197,7 @@ describe('~/deployments/components/deployment_aside.vue', () => {
         let button;
 
         beforeEach(async () => {
-          jest.spyOn(PanelBreakpointInstance, 'isDesktop').mockReturnValue(false);
+          jest.spyOn(bp, 'isDesktop').mockReturnValue(false);
 
           createComponent();
 
@@ -274,7 +244,7 @@ describe('~/deployments/components/deployment_aside.vue', () => {
       let button;
 
       beforeEach(async () => {
-        jest.spyOn(PanelBreakpointInstance, 'isDesktop').mockReturnValue(false);
+        jest.spyOn(bp, 'isDesktop').mockReturnValue(false);
 
         createComponent();
 
@@ -336,7 +306,7 @@ describe('~/deployments/components/deployment_aside.vue', () => {
 
     describe('on mobile', () => {
       beforeEach(() => {
-        jest.spyOn(PanelBreakpointInstance, 'isDesktop').mockReturnValue(false);
+        jest.spyOn(bp, 'isDesktop').mockReturnValue(false);
       });
 
       it('hides the sidebar items by default', () => {
@@ -379,7 +349,7 @@ describe('~/deployments/components/deployment_aside.vue', () => {
 
     describe('on mobile', () => {
       it('has correct CSS classes', async () => {
-        jest.spyOn(PanelBreakpointInstance, 'isDesktop').mockReturnValue(false);
+        jest.spyOn(bp, 'isDesktop').mockReturnValue(false);
 
         createComponent();
 
@@ -412,7 +382,7 @@ describe('~/deployments/components/deployment_aside.vue', () => {
 
     describe('on mobile', () => {
       it('has correct CSS classes', async () => {
-        jest.spyOn(PanelBreakpointInstance, 'isDesktop').mockReturnValue(false);
+        jest.spyOn(bp, 'isDesktop').mockReturnValue(false);
 
         createComponent();
 
@@ -431,12 +401,8 @@ describe('~/deployments/components/deployment_aside.vue', () => {
   });
 
   describe('on window resize after transition from mobile to desktop', () => {
-    let triggerResize;
     beforeEach(() => {
-      PanelBreakpointInstance.addResizeListener.mockImplementation((callback) => {
-        triggerResize = callback;
-      });
-      jest.spyOn(PanelBreakpointInstance, 'isDesktop').mockReturnValue(false);
+      jest.spyOn(bp, 'isDesktop').mockReturnValue(false);
 
       createComponent();
     });
@@ -446,8 +412,8 @@ describe('~/deployments/components/deployment_aside.vue', () => {
 
       expect(sidebarItems.exists()).toBe(false);
 
-      jest.spyOn(PanelBreakpointInstance, 'isDesktop').mockReturnValue(true);
-      triggerResize();
+      jest.spyOn(bp, 'isDesktop').mockReturnValue(true);
+      window.dispatchEvent(new Event('resize'));
       await nextTick();
 
       sidebarItems = findSidebarItems();

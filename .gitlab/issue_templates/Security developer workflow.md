@@ -3,7 +3,7 @@
 
 Create this issue under https://gitlab.com/gitlab-org/security/gitlab
 
-Set the title to: `Title of the original issue`
+Set the title to: `Description of the original issue`
 -->
 
 ## Prior to starting the security work
@@ -31,10 +31,10 @@ After your merge request has been approved according to our [approval guidelines
 - [ ] Once the MR is ready to be merged, create MRs targeting the latest 3 stable branches.
   - The 3 stable branches correspond to the versions in the title of the [Security Tracking Issue].
   - At this point, it might be easy to squash the commits from the MR into one
-  - You can use the script `scripts/backport_fix_to_stable_branch` instead of the following steps, to help you cherry-picking. See the [backport fix to stable branch documentation]
+  - You can use the script `bin/secpick` instead of the following steps, to help you cherry-picking. See the [secpick documentation]
 - [ ] Create each MR targeting the stable branch `X-Y-stable`, using the [Security merge request template].
   - Every merge request will have its own set of to-dos, so make sure to complete those.
-- [ ]  On the `Development` section, ensure that **ONLY** `4` merge requests matching these conditions:
+- [ ]  On the `Related merge requests` section, ensure that **ONLY** `4` merge requests matching these conditions:
   - From the security namespace (`gitlab-org/security`)
   - Status is not `Closed`
   - (Other MRs not matching these above conditions are acceptable)
@@ -47,7 +47,6 @@ After your merge request has been approved according to our [approval guidelines
 - [ ]  **IMPORTANT**: When this issue is ready for release (Default branch MR and backports are approved and ready to be merged), apply the ~"security-target" label.
   - The `gitlab-release-tools-bot` evaluates and links issues with the label to the active [Security Tracking Issue]. If the bot finds the issue is not ready to be included in the patch release, it will leave a comment on the issue explaining what needs to be done.
   - This issue will only be included in a patch release if it is successfully linked to the [Security Tracking Issue].
-  - Refer to the ["Release Information" dashboard](https://dashboards.gitlab.net/d/delivery-release_info/delivery3a-release-information?orgId=1) for information about the next patch release, including the targeted versions, expected release date, and current status.
 
 ## Documentation and final details
 
@@ -85,7 +84,7 @@ After your merge request has been approved according to our [approval guidelines
 | Thanks                              |            |                                                           |
 
 [security process for engineers]: https://gitlab.com/gitlab-org/release/docs/blob/master/general/security/engineer.md
-[backport fix to stable branch documentation]: https://gitlab.com/gitlab-org/release/docs/-/blob/master/general/security/utilities/backport_fix_to_stable_branch.md
+[secpick documentation]: https://gitlab.com/gitlab-org/release/docs/-/blob/master/general/security/utilities/secpick_script.md
 [security merge request template]: https://gitlab.com/gitlab-org/security/gitlab/blob/master/.gitlab/merge_request_templates/Security%20Fix.md
 [approval guidelines]: https://docs.gitlab.com/development/code_review/#approval-guidelines
 [issue as linked]: https://docs.gitlab.com/user/project/issues/related_issues/#add-a-linked-issue

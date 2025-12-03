@@ -39,9 +39,7 @@ deploy:
     name: production
     url: https://prod.example.com
     kubernetes:
-      agent: path/to/agent/project:agent-name
-      dashboard:
-        namespace: production
+      namespace: production
 ```
 
 This demonstrates the concept of hidden / expanding complexity: if users need

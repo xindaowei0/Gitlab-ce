@@ -3,21 +3,14 @@
 module Environments
   # This class creates an environment record for a pipeline job.
   class CreateForJobService
-    include Gitlab::InternalEventsTracking
-
     def execute(job)
       return unless job.is_a?(::Ci::Processable) && job.has_environment_keyword?
 
       environment = to_resource(job)
 
       if environment.persisted?
-        job.run_after_commit do
-          job.link_to_environment(environment)
-        end
-
         job.persisted_environment = environment
-
-        track_environment_usage(job, environment)
+        job.assign_attributes(metadata_attributes: { expanded_environment_name: environment.name })
       else
         job.assign_attributes(status: :failed, failure_reason: :environment_creation_failure)
       end
@@ -33,11 +26,11 @@ module Environments
                        .safe_find_or_create_by(name: job.expanded_environment_name) do |environment|
         # Initialize the attributes at creation
         environment.auto_stop_in = expanded_auto_stop_in(job)
-        environment.tier = job.expanded_deployment_tier
+        environment.tier = job.environment_tier_from_options
         environment.merge_request = job.pipeline.merge_request
       end
 
-      if environment.cluster_agent.nil?
+      if resource_management_feature_enabled?(job) && environment.cluster_agent.nil?
         authorization = matching_authorization(job)
         if authorization && authorization.agent.resource_management_enabled?
           environment.update(cluster_agent: authorization.agent)
@@ -84,17 +77,8 @@ module Environments
       ExpandVariables.expand(cluster_agent_path(job), -> { job.simple_variables.sort_and_expand_all })
     end
 
-    def track_environment_usage(job, environment)
-      track_internal_event(
-        'create_job_with_environment',
-        user: job.user,
-        project: job.project,
-        additional_properties: {
-          label: job.environment_action,
-          value: environment.id,
-          property: environment.tier
-        }
-      )
+    def resource_management_feature_enabled?(job)
+      ::Feature.enabled?(:gitlab_managed_cluster_resources, job.project)
     end
   end
 end

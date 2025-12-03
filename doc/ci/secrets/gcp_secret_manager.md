@@ -43,7 +43,7 @@ To use GitLab with GCP Secret Manager, you must:
 GCP IAM WIF must be configured to recognize ID tokens issued by GitLab and assign an appropriate principal to them.
 The principal is used to authorize access to the Secret Manager resources:
 
-1. In GCP Console, go to **IAM & Admin** > **Workload Identity Federation**.
+1. In GCP Console, go to **IAM & Admin > Workload Identity Federation**.
 1. Select **CREATE POOL** and create a new identity pool with a unique name, for example `gitlab-pool`.
 1. Select **ADD PROVIDER** to add a new OIDC Provider to the Identity Pool with a unique name, for example `gitlab-provider`.
    1. Set **Issuer (URL)** to the GitLab URL, for example `https://gitlab.com`.
@@ -51,7 +51,7 @@ The principal is used to authorize access to the Secret Manager resources:
 1. Under **Attribute Mapping**, create the following mappings, where:
 
    - `attribute.X` is the name of the attribute to include as a claim in the Google token.
-   - `assertion.X` is the value to extract from the [GitLab claim](../cloud_services/_index.md#id-token-authentication-for-cloud-services).
+   - `assertion.X` is the value to extract from the [GitLab claim](../cloud_services/_index.md#how-it-works).
 
    | Attribute (on Google)         | Assertion (from GitLab) |
    |-------------------------------|-------------------------|
@@ -62,7 +62,7 @@ The principal is used to authorize access to the Secret Manager resources:
 
 After setting up WIF, you must grant the WIF principal access to the secrets in Secret Manager.
 
-1. In GCP Console, go to **Security** > **Secret Manager**.
+1. In GCP Console, go to **Security > Secret Manager**.
 1. Select the name of the secret you wish to grant access to, to view the secret's details.
 1. From the **PERMISSIONS** tab, select **GRANT ACCESS** to grant access to the principal set created through the WIF provider.
    The external identity format is:
@@ -75,9 +75,9 @@ After setting up WIF, you must grant the WIF principal access to the secrets in 
 
    - `PROJECT_NUMBER`: Your Google Cloud project number (not ID) which can be found in the
      [Project's dashboard](https://console.cloud.google.com/home/dashboard).
-   - `POOL_ID`: The ID (not name) of the workload identity pool created in the first section,
+   - `POOL_ID`: The ID (not name) of the Workload Identity Pool created in the first section,
      for example `gitlab-pool`.
-   - `GITLAB_PROJECT_ID`: The GitLab project ID found on the [project overview page](../../user/project/working_with_projects.md#find-the-project-id).
+   - `GITLAB_PROJECT_ID`: The GitLab project ID found on the [project overview page](../../user/project/working_with_projects.md#access-a-project-by-using-the-project-id).
 
 1. Assign the role **Secret Manager Secret Accessor**.
 
@@ -126,7 +126,7 @@ then you can access the secret with:
 
 ```yaml
 job_using_gcp_sm:
-  # ... as previously configured ...
+  # ... configured as above ...
   secrets:
     DATABASE_PASSWORD:
       gcp_secret_manager:

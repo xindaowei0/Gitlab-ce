@@ -3,7 +3,6 @@ stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Labels
-description: Project labels, group labels, nested scopes, and filtering.
 ---
 
 {{< details >}}
@@ -25,19 +24,17 @@ Labels:
 
 ## Types of labels
 
-Use three types of labels in GitLab:
+You can use two types of labels in GitLab:
 
 - **Project labels** can be assigned to issues and merge requests in that project only.
 - **Group labels** can be assigned to issues, merge requests, and [epics](../group/epics/_index.md)
   in any project in the selected group or its subgroups.
-- **Instance labels** [are created](../../administration/labels.md) by instance
-  administrators and are copied to all new projects.
 
 ## Assign and unassign labels
 
 {{< history >}}
 
-- Real-time updates in the sidebar [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/241538) in GitLab 14.10 with a [feature flag](../../administration/feature_flags/_index.md) named `realtime_labels`, disabled by default.
+- Real-time updates in the sidebar [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/241538) in GitLab 14.10 with a [feature flag](../../administration/feature_flags.md) named `realtime_labels`, disabled by default.
 - Real-time updates in the sidebar [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/357370#note_991987201) in GitLab 15.1.
 - Real-time updates in the sidebar [enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/357370) in GitLab 15.5.
 - Real-time updates in the sidebar [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/103199) in GitLab 15.6. Feature flag `realtime_labels` removed.
@@ -77,8 +74,8 @@ You can also assign and unassign labels with [quick actions](quick_actions.md):
 
 To view the **project's labels**:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 
 Or:
 
@@ -94,8 +91,8 @@ project or group path where it was created.
 
 To view the **group's labels**:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Labels**.
 
 Or:
 
@@ -122,8 +119,8 @@ Prerequisites:
 
 To create a project label:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 1. Select **New label**.
 1. In the **Title** field, enter a short, descriptive name for the label. You
    can also use this field to create [scoped, mutually exclusive labels](#scoped-labels).
@@ -162,8 +159,8 @@ To do so:
 
 To create a group label:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Labels**.
 1. Select **New label**.
 1. In the **Title** field, enter a short, descriptive name for the label. You
    can also use this field to create [scoped, mutually exclusive labels](#scoped-labels).
@@ -221,8 +218,8 @@ Prerequisites:
 
 To edit a **project** label:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 1. Next to the label you want to edit, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and then select **Edit**.
 1. Select **Save changes**.
 
@@ -230,8 +227,8 @@ To edit a **project** label:
 
 To edit a **group** label:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Labels**.
 1. Next to the label you want to edit, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and then select **Edit**.
 1. Select **Save changes**.
 
@@ -258,92 +255,22 @@ Prerequisites:
 
 To delete a **project** label:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 1. Next to the **Subscribe** button, select ({{< icon name="ellipsis_v" >}}), and then select **Delete**.
 
 ### Delete a group label
 
 To delete a **group** label:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Labels**.
 1. Either:
 
    - Next to the **Subscribe** button, select ({{< icon name="ellipsis_v" >}}).
    - Next to the label you want to edit, select **Edit** ({{< icon name="pencil" >}}).
 
 1. Select **Delete**.
-
-## Archived labels
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/4233) in GitLab 18.3 [with a flag](../../administration/feature_flags/_index.md) named `labels_archive`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
-
-You can archive labels that are no longer actively used but need to be preserved
-for historical perspective and search purposes.
-
-For example, you might archive
-release labels like `Q4-25` after a release is complete, keeping them available
-for searches while removing them from the label selection dropdown list.
-
-When you archive a label:
-
-- The label is hidden from the label selection dropdown list in issues, merge requests, and epics.
-- The label remains visible on existing issues, merge requests, and epics where it was previously assigned.
-- You can still search for the label and view historical data.
-- The label appears in a separate **Archived** tab on the **Labels** page.
-
-### Archive a label
-
-Prerequisites:
-
-- You must have at least the Planner role for the project or group.
-
-To archive a label:
-
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
-1. Next to the label you want to archive, select **Edit** ({{< icon name="pencil" >}}).
-1. Select the **Archived** checkbox.
-1. Select **Save changes**.
-
-The label is archived and [deprioritized](#set-label-priority).
-
-### View archived labels
-
-To view archived labels:
-
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
-1. Go to the labels page for your project or group.
-1. Select the **Archived** tab.
-
-### Unarchive a label
-
-Prerequisites:
-
-- You must have at least the Planner role for the project or group.
-
-To unarchive a label:
-
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
-1. Select the **Archived** tab.
-1. Next to the label you want to unarchive, select **Edit** ({{< icon name="pencil" >}}).
-1. Clear the **Archived** checkbox.
-1. Select Save changes.
 
 ## Promote a project label to a group label
 
@@ -373,8 +300,8 @@ Prerequisites:
 
 To promote a project label to a group label:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 1. Next to the **Subscribe** button, select the three dots ({{< icon name="ellipsis_v" >}}) and
    select **Promote to group label**.
 
@@ -436,8 +363,8 @@ Prerequisites:
 
 To add the default labels to the project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 1. Select **Generate a default set of labels**.
 
 The following labels are created:
@@ -494,7 +421,7 @@ Filtering by scoped labels not available on the issues or merge requests dashboa
 
 ### Scoped labels examples
 
-**Example 1**. Updating issue priority:
+**Example 1.** Updating issue priority:
 
 1. You decide that an issue is of low priority, and assign it the `priority::low` label.
 1. After more review, you realize the issue's priority is higher increased, and you assign it the
@@ -502,7 +429,7 @@ Filtering by scoped labels not available on the issues or merge requests dashboa
 1. Because an issue shouldn't have two priority labels at the same time, GitLab removes the
    `priority::low` label.
 
-**Example 2**. You want a custom field in issues to track the operating system platform
+**Example 2.** You want a custom field in issues to track the operating system platform
 that your features target, where each issue should only target one platform.
 
 You create three labels:
@@ -514,7 +441,7 @@ You create three labels:
 If you assign any of these labels to an issue automatically removes any other existing label that
 starts with `platform::`.
 
-**Example 3**. You can use scoped labels to represent the workflow states of your teams.
+**Example 3.** You can use scoped labels to represent the workflow states of your teams.
 
 Suppose you have the following labels:
 
@@ -596,8 +523,8 @@ Prerequisites:
 
 To prioritize a label:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 1. Next to a label you want to prioritize, select the star ({{< icon name="star-o" >}}).
 
 ![Labels prioritized](img/labels_prioritized_v13_5.png)
@@ -622,7 +549,7 @@ To learn what happens when you sort by priority or label priority, see
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/408676) in GitLab 16.3 [with a flag](../../administration/feature_flags/_index.md) named `enforce_locked_labels_on_merge`. This feature is [beta](../../policy/development_stages_support.md). Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/408676) in GitLab 16.3 [with a flag](../../administration/feature_flags.md) named `enforce_locked_labels_on_merge`. This feature is [beta](../../policy/development_stages_support.md). Disabled by default.
 - Minimum role to lock labels [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
 
 {{< /history >}}
@@ -652,15 +579,15 @@ After you set a label as locked, nobody can undo it or delete the label.
 
 To set a label to get locked on merge:
 
-1. On the left sidebar, select **Search or go to** and find your group or project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your group or project.
+1. Select **Manage > Labels**.
 1. Next to the label you want to edit, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and then select **Edit**.
 1. Select the **Lock label after a merge request is merged** checkbox.
 1. Select **Save changes**.
 
 ## Related topics
 
-- Tutorials:
-  - [Set up a single project for issue triage](../../tutorials/issue_triage/_index.md)
-  - [Set up issue boards for team hand-off](../../tutorials/boards_for_teams/_index.md)
-- [Labels administration](../../administration/labels.md)
+Practice working with labels in the following tutorials:
+
+- [Set up a single project for issue triage](../../tutorials/issue_triage/_index.md)
+- [Set up issue boards for team hand-off](../../tutorials/boards_for_teams/_index.md)

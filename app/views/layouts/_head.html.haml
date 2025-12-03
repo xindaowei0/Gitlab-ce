@@ -33,28 +33,25 @@
     %meta{ name: 'color-scheme', content: 'dark light' }
     = universal_stylesheet_link_tag "application_dark"
     = yield :page_specific_styles
+    = universal_stylesheet_link_tag "application_utilities_dark"
   - elsif user_application_system_mode?
     %meta{ name: 'color-scheme', content: 'light dark' }
     = universal_stylesheet_link_tag "application", media: "(prefers-color-scheme: light)"
     = universal_stylesheet_link_tag "application_dark", media: "(prefers-color-scheme: dark)"
     = yield :page_specific_styles
+    = universal_stylesheet_link_tag "application_utilities", media: "(prefers-color-scheme: light)"
+    = universal_stylesheet_link_tag "application_utilities_dark", media: "(prefers-color-scheme: dark)"
   - else
     = universal_stylesheet_link_tag "application"
     = yield :page_specific_styles
-  - if project_studio_enabled?
-    = universal_stylesheet_link_tag 'tailwind_cqs'
-  - else
-    = universal_stylesheet_link_tag 'tailwind'
+    = universal_stylesheet_link_tag 'application_utilities'
+  = universal_stylesheet_link_tag 'tailwind'
   = universal_stylesheet_link_tag "disable_animations", media: "all" if Rails.env.test? || Gitlab.config.gitlab['disable_animations']
   = universal_stylesheet_link_tag "test_environment", media: "all" if Rails.env.test?
 
   = universal_stylesheet_link_tag "fonts"
 
-  - if user_application_system_mode?
-    = universal_stylesheet_link_tag "highlight/themes/#{user_light_color_scheme}", media: "(prefers-color-scheme: light)"
-    = universal_stylesheet_link_tag "highlight/themes/#{user_dark_color_scheme}", media: "(prefers-color-scheme: dark)"
-  - else
-    = universal_stylesheet_link_tag "highlight/themes/#{user_color_scheme}"
+  = universal_stylesheet_link_tag "highlight/themes/#{user_color_scheme}"
 
   = universal_stylesheet_link_tag 'performance_bar' if performance_bar_enabled?
 
@@ -68,13 +65,10 @@
 
   = webpack_bundle_tag 'super_sidebar'
 
-  - if ENV['BABEL_ENV'] == 'istanbul'
-    = webpack_bundle_tag 'coverage_persistence'
-
   - if vite_enabled?
     = render 'layouts/vite_main'
   - else
-    = webpack_controller_bundle_tags(@js_action_name)
+    = webpack_controller_bundle_tags
 
   = yield :page_specific_javascripts
 

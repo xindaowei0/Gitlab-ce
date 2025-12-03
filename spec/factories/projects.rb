@@ -2,23 +2,6 @@
 
 require_relative '../support/helpers/test_env'
 
-module FactoryHelpers
-  def self.build_project_namespace(project, evaluator)
-    project_namespace_hash = {
-      name: evaluator.name,
-      path: evaluator.path,
-      parent: evaluator.namespace,
-      organization: evaluator.organization,
-      shared_runners_enabled: evaluator.shared_runners_enabled,
-      visibility_level: evaluator.visibility_level
-    }
-
-    project_namespace_hash[:id] = evaluator.project_namespace_id.presence
-
-    project.build_project_namespace(project_namespace_hash)
-  end
-end
-
 FactoryBot.define do
   # Project without repository
   #
@@ -39,12 +22,11 @@ FactoryBot.define do
       if @overrides[:organization]
         association(:namespace, organization: @overrides[:organization])
       else
-        # rubocop:disable RSpec/FactoryBot/InlineAssociation -- Fit current code structure
-        association(:namespace, organization: create(:common_organization))
-        # rubocop:enable RSpec/FactoryBot/InlineAssociation
+        association(:namespace)
       end
     end
 
+    organization { namespace&.organization }
     creator { group ? association(:user) : namespace&.owner }
 
     transient do
@@ -85,6 +67,7 @@ FactoryBot.define do
       import_last_error { nil }
       forward_deployment_enabled { nil }
       forward_deployment_rollback_allowed { nil }
+      restrict_user_defined_variables { nil }
       ci_outbound_job_token_scope_enabled { nil }
       ci_inbound_job_token_scope_enabled { nil }
       runners_token { nil }
@@ -103,9 +86,6 @@ FactoryBot.define do
     end
 
     after(:build) do |project, evaluator|
-      project.organization ||= project.namespace&.organization
-      project.organization ||= create(:common_organization)
-
       # Builds and MRs can't have higher visibility level than repository access level.
       builds_access_level = [evaluator.builds_access_level, evaluator.repository_access_level].min
       merge_requests_access_level = [evaluator.merge_requests_access_level, evaluator.repository_access_level].min
@@ -127,37 +107,21 @@ FactoryBot.define do
         security_and_compliance_access_level: evaluator.security_and_compliance_access_level
       }
 
-      project_ci_cd_settings_hash = {}
-
-      ci_cd_settings_attribute_mapping = {
-        group_runners_enabled: nil,
-        merge_pipelines_enabled: nil,
-        merge_trains_enabled: nil,
-        keep_latest_artifact: nil,
-        restrict_user_defined_variables: nil,
-        ci_outbound_job_token_scope_enabled: :job_token_scope_enabled,
-        ci_inbound_job_token_scope_enabled: :inbound_job_token_scope_enabled,
-        runner_token_expiration_interval: nil,
-        runner_token_expiration_interval_human_readable: nil,
-        ci_delete_pipelines_in_seconds: :delete_pipelines_in_seconds
+      project_namespace_hash = {
+        name: evaluator.name,
+        path: evaluator.path,
+        parent: evaluator.namespace,
+        organization: evaluator.organization,
+        shared_runners_enabled: evaluator.shared_runners_enabled,
+        visibility_level: evaluator.visibility_level
       }
 
-      ci_cd_settings_attribute_mapping.each do |project_attr, ci_cd_settings_attr|
-        value = evaluator.public_send(project_attr)
-        ci_cd_settings_attr ||= project_attr
+      project_namespace_hash[:id] = evaluator.project_namespace_id.presence
 
-        project_ci_cd_settings_hash[ci_cd_settings_attr] = value unless value.nil?
-      end
-
-      FactoryHelpers.build_project_namespace(project, evaluator)
+      project.build_project_namespace(project_namespace_hash)
       project.build_project_feature(project_feature_hash)
-      project.build_ci_cd_settings(project_ci_cd_settings_hash)
 
       project.set_runners_token(evaluator.runners_token) if evaluator.runners_token.present?
-    end
-
-    after(:stub) do |project, evaluator|
-      FactoryHelpers.build_project_namespace(project, evaluator)
     end
 
     to_create do |project|
@@ -178,6 +142,19 @@ FactoryBot.define do
           AuthorizedProjectUpdate::ProjectRecalculateService.new(project).execute
         end
       end
+
+      # assign the delegated `#ci_cd_settings` attributes after create
+      project.group_runners_enabled = evaluator.group_runners_enabled unless evaluator.group_runners_enabled.nil?
+      project.merge_pipelines_enabled = evaluator.merge_pipelines_enabled unless evaluator.merge_pipelines_enabled.nil?
+      project.merge_trains_enabled = evaluator.merge_trains_enabled unless evaluator.merge_trains_enabled.nil?
+      project.keep_latest_artifact = evaluator.keep_latest_artifact unless evaluator.keep_latest_artifact.nil?
+      project.restrict_user_defined_variables = evaluator.restrict_user_defined_variables unless evaluator.restrict_user_defined_variables.nil?
+      project.ci_outbound_job_token_scope_enabled = evaluator.ci_outbound_job_token_scope_enabled unless evaluator.ci_outbound_job_token_scope_enabled.nil?
+      project.ci_inbound_job_token_scope_enabled = evaluator.ci_inbound_job_token_scope_enabled unless evaluator.ci_inbound_job_token_scope_enabled.nil?
+      project.runner_token_expiration_interval = evaluator.runner_token_expiration_interval unless evaluator.runner_token_expiration_interval.nil?
+      project.runner_token_expiration_interval_human_readable = evaluator.runner_token_expiration_interval_human_readable unless evaluator.runner_token_expiration_interval_human_readable.nil?
+      project.ci_delete_pipelines_in_seconds = evaluator.ci_delete_pipelines_in_seconds unless evaluator.ci_delete_pipelines_in_seconds.nil?
+      project.ci_cd_settings.save!
 
       if evaluator.import_status
         import_state = project.import_state || project.build_import_state
@@ -237,12 +214,6 @@ FactoryBot.define do
       import_type { :bitbucket_server }
     end
 
-    trait :github_import do
-      import_started
-      import_url { 'https://github.com' }
-      import_type { :github }
-    end
-
     trait :jira_dvcs_server do
       before(:create) do |project|
         create(:project_feature_usage, :dvcs_server, project: project)
@@ -251,11 +222,6 @@ FactoryBot.define do
 
     trait :archived do
       archived { true }
-    end
-
-    trait :aimed_for_deletion do
-      marked_for_deletion_at { Date.yesterday }
-      deleting_user { creator }
     end
 
     trait :not_aimed_for_deletion do
@@ -332,8 +298,6 @@ FactoryBot.define do
             branch_name: project.default_branch || 'master'
           )
         end
-
-        project.track_project_repository
       end
     end
 
@@ -524,6 +488,12 @@ FactoryBot.define do
       end
     end
 
+    trait :stubbed_commit_count do
+      after(:build) do |project|
+        stub_method(project.repository, :commit_count) { 2 }
+      end
+    end
+
     trait :stubbed_branch_count do
       after(:build) do |project|
         stub_method(project.repository, :branch_count) { 2 }
@@ -683,12 +653,8 @@ FactoryBot.define do
     end
   end
 
-  trait :in_user_namespace do
-    namespace { association :user_namespace }
-  end
-
   trait :in_group do
-    namespace { association :group, organization: organization }
+    namespace factory: :group
   end
 
   trait :in_subgroup do
@@ -710,9 +676,8 @@ FactoryBot.define do
   end
 
   trait :import_user_mapping_enabled do
-    after(:build) do |project|
-      project.import_data ||= project.build_import_data
-      project.import_data.merge_data({ user_contribution_mapping_enabled: true })
+    import_data_attributes do
+      { data: { user_contribution_mapping_enabled: true } }
     end
   end
 end

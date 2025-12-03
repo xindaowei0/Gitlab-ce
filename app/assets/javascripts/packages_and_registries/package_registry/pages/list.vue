@@ -13,6 +13,7 @@ import {
   DELETE_PACKAGE_SUCCESS_MESSAGE,
   EMPTY_LIST_HELP_URL,
   PACKAGE_ERROR_STATUS,
+  PACKAGE_HELP_URL,
 } from '~/packages_and_registries/package_registry/constants';
 import getPackagesQuery from '~/packages_and_registries/package_registry/graphql/queries/get_packages.query.graphql';
 import getGroupPackageSettings from '~/packages_and_registries/package_registry/graphql/queries/get_group_package_settings.query.graphql';
@@ -30,7 +31,7 @@ import {
 import PageSizeSelector from '~/vue_shared/components/page_size_selector.vue';
 import { getStorageValue, saveStorageValue } from '~/lib/utils/local_storage';
 import { mergeUrlParams, updateHistory } from '~/lib/utils/url_utility';
-import { smoothScrollTop } from '~/lib/utils/scroll_utils';
+import { smoothScrollTop } from '~/behaviors/smooth_scroll';
 
 const PAGE_SIZE_KEY = 'packages_page_size';
 
@@ -75,9 +76,6 @@ export default {
       },
       skip() {
         return !this.sort;
-      },
-      error(error) {
-        Sentry.captureException(error);
       },
     },
     groupSettings: {
@@ -233,13 +231,14 @@ export default {
   },
   links: {
     EMPTY_LIST_HELP_URL,
+    PACKAGE_HELP_URL,
   },
 };
 </script>
 
 <template>
   <div>
-    <package-title :count="packagesCount" :is-loading="isLoading">
+    <package-title :help-url="$options.links.PACKAGE_HELP_URL" :count="packagesCount">
       <template v-if="settingsPath" #settings-link>
         <gl-button
           v-gl-tooltip="$options.i18n.settingsText"
@@ -298,7 +297,7 @@ export default {
       <page-size-selector
         v-if="packagesCount"
         :value="pageSize"
-        class="gl-relative gl-right-5 @md/panel:gl-absolute"
+        class="gl-relative gl-right-0 md:gl-absolute"
         @input="handlePageSizeChange"
       />
     </div>

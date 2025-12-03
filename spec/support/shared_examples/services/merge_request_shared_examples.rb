@@ -52,10 +52,7 @@ RSpec.shared_examples 'merge request reviewers cache counters invalidator' do
   end
 
   it 'invalidates counter cache for reviewers' do
-    reviewers = merge_request.reviewers.to_a
-    allow(merge_request).to receive(:reviewers).and_return(reviewers)
-
-    expect(reviewers).to all(receive(:invalidate_merge_request_cache_counts))
+    expect(merge_request.reviewers).to all(receive(:invalidate_merge_request_cache_counts))
 
     described_class.new(project: project, current_user: user).execute(merge_request)
   end
@@ -149,27 +146,4 @@ RSpec.shared_examples 'with an existing branch but no open MR' do |count|
   end
 
   it_behaves_like 'when coupled with the `create` push option', count
-end
-
-RSpec.shared_examples 'it does not publish the AutoMerge::TitleDescriptionUpdateEvent' do
-  it 'does not publish a AutoMerge::TitleDescriptionUpdateEvent' do
-    expect do
-      update_merge_request(update_params)
-    end.to not_publish_event(MergeRequests::AutoMerge::TitleDescriptionUpdateEvent)
-  end
-end
-
-RSpec.shared_examples 'it publishes the AutoMerge::TitleDescriptionUpdateEvent once' do
-  it 'publishes a AutoMerge::TitleDescriptionUpdateEvent' do
-    expect(::MergeRequests::AutoMerge::TitleDescriptionUpdateEvent).to receive(:new).once.and_call_original
-
-    expected_data = {
-      current_user_id: user.id,
-      merge_request_id: merge_request.id
-    }
-
-    expect do
-      update_merge_request(update_params)
-    end.to publish_event(MergeRequests::AutoMerge::TitleDescriptionUpdateEvent).with(expected_data)
-  end
 end

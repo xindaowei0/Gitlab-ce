@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Verify', :requires_admin, feature_category: :continuous_integration do
+  RSpec.describe 'Verify', :runner, :requires_admin, product_group: :pipeline_execution do
     describe 'Pipeline configuration access keyword' do
       let(:executor) { "qa-runner-#{Faker::Alphanumeric.alphanumeric(number: 8)}" }
       let(:project) { create(:project, name: 'project-with-artifacts', initialize_with_readme: true) }
@@ -31,18 +31,8 @@ module QA
           create_mr
         end
 
-        before do
-          # Ensure clean browser state
-          if defined?(Capybara.current_session) && Capybara.current_session.driver.browser
-            Capybara.current_session.reset!
-            Support::WaitForRequests.wait_for_requests
-          end
-        end
-
         it "verifies artifact access for developer user with #{access_level} access", testcase: member_testcase do
-          Support::Retrier.retry_on_exception(max_attempts: 3, sleep_interval: 2) do
-            Flow::Login.sign_in(as: developer_user)
-          end
+          Flow::Login.sign_in(as: developer_user)
 
           merge_request.visit!
 
@@ -52,9 +42,6 @@ module QA
             end
 
             if developer_access
-              Support::Waiter.wait_until(max_duration: 30) do
-                show.has_artifacts_dropdown?
-              end
               expect(show).to have_artifacts_dropdown
             else
               expect(show).to have_no_artifacts_dropdown
@@ -63,9 +50,7 @@ module QA
         end
 
         it "verifies artifact access for non-member user with #{access_level} access", testcase: non_member_testcase do
-          Support::Retrier.retry_on_exception(max_attempts: 3, sleep_interval: 2) do
-            Flow::Login.sign_in(as: non_member_user)
-          end
+          Flow::Login.sign_in(as: non_member_user)
 
           merge_request.visit!
 
@@ -75,9 +60,6 @@ module QA
             end
 
             if non_member_access
-              Support::Waiter.wait_until(max_duration: 30) do
-                show.has_artifacts_dropdown?
-              end
               expect(show).to have_artifacts_dropdown
             else
               expect(show).to have_no_artifacts_dropdown

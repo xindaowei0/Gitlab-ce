@@ -46,32 +46,10 @@ class NotificationService
     @async ||= Async.new(self)
   end
 
-  def enabled_two_factor(user, type, options = {})
+  def disabled_two_factor(user)
     return unless user.can?(:receive_notifications)
 
-    case type
-    when :passkey
-      mailer.enabled_two_factor_webauthn_email(user, options[:device_name], :passkey).deliver_later
-    when :webauthn
-      mailer.enabled_two_factor_webauthn_email(user, options[:device_name]).deliver_later
-    else
-      mailer.enabled_two_factor_otp_email(user).deliver_later
-    end
-  end
-
-  def disabled_two_factor(user, type = :two_factor, options = {})
-    return unless user.can?(:receive_notifications)
-
-    case type
-    when :passkey
-      mailer.disabled_two_factor_webauthn_email(user, options[:device_name], :passkey).deliver_later
-    when :webauthn
-      mailer.disabled_two_factor_webauthn_email(user, options[:device_name]).deliver_later
-    when :otp
-      mailer.disabled_two_factor_otp_email(user).deliver_later
-    else
-      mailer.disabled_two_factor_email(user).deliver_later
-    end
+    mailer.disabled_two_factor_email(user).deliver_later
   end
 
   # Always notify user about ssh key added
@@ -143,23 +121,6 @@ class NotificationService
     return unless user.can?(:receive_notifications)
 
     mailer.access_token_revoked_email(user, token_name, source).deliver_later
-  end
-
-  # Notify the user when one of their personal access tokens is rotated
-  def access_token_rotated(user, token_name)
-    return unless user.can?(:receive_notifications)
-
-    mailer.access_token_rotated_email(user, token_name).deliver_later
-  end
-
-  # Notify the owner of the deploy token, when it is about to expire
-  def deploy_token_about_to_expire(user, token_name, project, params = {})
-    return unless user.can?(:receive_notifications)
-    return unless project.team.owner?(user) || project.team.maintainer?(user)
-
-    log_info("Notifying user about expiring deploy tokens", user)
-
-    mailer.deploy_token_about_to_expire_email(user, token_name, project, params).deliver_later
   end
 
   # Notify the user when at least one of their ssh key has expired today
@@ -476,6 +437,38 @@ class NotificationService
     send_service_desk_notification(note)
   end
 
+  def send_new_note_notifications(note)
+    notify_method = "note_#{note.noteable_ability_name}_email".to_sym
+
+    recipients = NotificationRecipients::BuildService.build_new_note_recipients(note)
+    recipients.each do |recipient|
+      mailer.send(notify_method, recipient.user.id, note.id, recipient.reason).deliver_later
+    end
+  end
+
+  def send_service_desk_notification(note)
+    return unless note.noteable_type == 'Issue'
+    return if note.confidential
+    return unless note.project && ::ServiceDesk.enabled?(note.project)
+
+    issue = note.noteable
+    recipients = issue.issue_email_participants
+
+    return unless recipients.any?
+
+    # Only populated if note is from external participant
+    note_external_author = note.note_metadata&.email_participant&.downcase
+
+    recipients.each do |recipient|
+      # Don't send Service Desk notification if the recipient is the author of the note.
+      # We store emails as-is but compare downcased versions.
+      next if recipient.email.downcase == note_external_author
+
+      mailer.service_desk_new_note_email(issue.id, note.id, recipient).deliver_later
+      Gitlab::Metrics::BackgroundTransaction.current&.add_event(:service_desk_new_note_email)
+    end
+  end
+
   # Notify users when a new release is created
   def send_new_release_notifications(release)
     unless release.author&.can_trigger_notifications?
@@ -529,6 +522,19 @@ class NotificationService
     mailer.member_access_granted_email(member.real_source_type, member.id).deliver_later
   end
 
+  def updated_member_expiration(member)
+    return true unless member.source.is_a?(Group)
+    return true unless member.notifiable?(:mention)
+
+    mailer.member_expiration_date_updated_email(member.real_source_type, member.id).deliver_later
+  end
+
+  def member_about_to_expire(member)
+    return true unless member.notifiable?(:mention)
+
+    mailer.member_about_to_expire_email(member.real_source_type, member.id).deliver_later
+  end
+
   def project_was_moved(project, old_path_with_namespace)
     recipients = project_moved_recipients(project)
     recipients = notifiable_users(recipients, :custom, custom_action: :moved_project, project: project)
@@ -574,18 +580,13 @@ class NotificationService
     mailer.project_was_not_exported_email(current_user, project, errors).deliver_later
   end
 
-  def email_template_name(status)
-    "pipeline_#{status}_email"
-  end
-
   def pipeline_finished(pipeline, ref_status: nil, recipients: nil)
     # Must always check project configuration since recipients could be a list of emails
     # from the PipelinesEmailService integration.
     return if pipeline.project.emails_disabled?
 
-    # If changing the next line don't forget to do the same in EE section
     status = pipeline_notification_status(ref_status, pipeline)
-    email_template = email_template_name(status)
+    email_template = "pipeline_#{status}_email"
 
     return unless mailer.respond_to?(email_template)
 
@@ -599,12 +600,6 @@ class NotificationService
 
     recipients.each do |recipient|
       mailer.public_send(email_template, pipeline, recipient).deliver_later
-    end
-  end
-
-  def pipeline_schedule_owner_unavailable(schedule)
-    schedule.project.owners_and_maintainers.each do |recipient|
-      mailer.pipeline_schedule_owner_unavailable_email(schedule, recipient).deliver_later
     end
   end
 
@@ -899,38 +894,6 @@ class NotificationService
   end
 
   private
-
-  def send_new_note_notifications(note)
-    notify_method = :"note_#{note.noteable_ability_name}_email"
-
-    recipients = NotificationRecipients::BuildService.build_new_note_recipients(note)
-    recipients.each do |recipient|
-      mailer.send(notify_method, recipient.user.id, note.id, recipient.reason).deliver_later
-    end
-  end
-
-  def send_service_desk_notification(note)
-    return unless note.noteable_type == 'Issue'
-    return if note.confidential
-    return unless note.project && ::ServiceDesk.enabled?(note.project)
-
-    issue = note.noteable
-    recipients = issue.issue_email_participants
-
-    return unless recipients.any?
-
-    # Only populated if note is from external participant
-    note_external_author = note.note_metadata&.email_participant&.downcase
-
-    recipients.each do |recipient|
-      # Don't send Service Desk notification if the recipient is the author of the note.
-      # We store emails as-is but compare downcased versions.
-      next if recipient.email.downcase == note_external_author
-
-      mailer.service_desk_new_note_email(issue.id, note.id, recipient).deliver_later
-      Gitlab::Metrics::BackgroundTransaction.current&.add_event(:service_desk_new_note_email)
-    end
-  end
 
   def owners_without_invites(project)
     recipients = project.members.active_without_invites_and_requests.owners

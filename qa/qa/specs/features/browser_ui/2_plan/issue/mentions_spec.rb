@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Plan', :smoke, feature_category: :team_planning do
+  RSpec.describe 'Plan', :smoke, product_group: :project_management do
     describe 'mention' do
       let(:user) { Runtime::User::Store.additional_test_user }
 
@@ -30,8 +30,8 @@ module QA
         end
 
         if Runtime::Env.personal_access_tokens_disabled?
-          Resource::WorkItem.fabricate_via_browser_ui! do |work_item|
-            work_item.project = project
+          Resource::Issue.fabricate_via_browser_ui! do |issue|
+            issue.project = project
           end.visit!
         else
           create(:issue, project: project).visit!
@@ -40,7 +40,10 @@ module QA
 
       it 'mentions another user in an issue',
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347988' do
-        Page::Project::WorkItem::Show.perform do |show|
+        work_item_enabled = Page::Project::Issue::Show.perform(&:work_item_enabled?)
+        page_type = work_item_enabled ? Page::Project::WorkItem::Show : Page::Project::Issue::Show
+
+        page_type.perform do |show|
           at_username = "@#{user.username}"
 
           show.select_all_activities_filter

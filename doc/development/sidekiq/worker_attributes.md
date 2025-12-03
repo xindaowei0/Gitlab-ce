@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Sidekiq worker attributes
 ---
 
@@ -107,7 +107,7 @@ shard_consumption = shard_rps * shard_duration_avg
 
 If we expect an increase of **less than 5%**, then no further action is needed.
 
-Otherwise, ping `@gitlab-com/gl-infra/data-access/durability` on the merge request and ask
+Otherwise, ping `@gitlab-org/scalability` on the merge request and ask
 for a review.
 
 ## Jobs with External Dependencies
@@ -258,7 +258,7 @@ they prefer read replicas and wait for replicas to catch up:
 | **Data consistency**  | **Description**  | **Guideline** |
 |--------------|-----------------------------|----------|
 | `:always`    | The job is required to use the primary database for all queries. (Deprecated) | **Deprecated** Only needed for jobs that encounter edge cases around primary stickiness. |
-| `:sticky`    | The job prefers replicas, but switches to the primary for writes or when encountering replication lag. | This is the preferred option. It should be used for jobs that require to be executed as fast as possible. Replicas are guaranteed to be caught up to the point at which the job was enqueued in Sidekiq. |
+| `:sticky`    | The job prefers replicas, but switches to the primary for writes or when encountering replication lag. (Default) | This is the default option. It should be used for jobs that require to be executed as fast as possible. Replicas are guaranteed to be caught up to the point at which the job was enqueued in Sidekiq. |
 | `:delayed`   | The job prefers replicas, but switches to the primary for writes. When encountering replication lag before the job starts, the job is retried once. If the replica is still not up to date on the next retry, it switches to the primary. | It should be used for jobs where delaying execution further typically does not matter, such as cache expiration or web hooks execution. It should not be used for jobs where retry is disabled, such as cron jobs. |
 
 In all cases workers read either from a replica that is fully caught up,
@@ -388,7 +388,7 @@ end
 
 {{< alert type="warning" >}}
 
-In case you want to remove the middleware for a worker, set the strategy to `:deprecated` to disable it and wait until
+In case you want to remove the middleware for a worker, please set the strategy to `:deprecated` to disable it and wait until
 a required stop before removing it completely. That ensures that all paused jobs are resumed correctly.
 
 {{< /alert >}}
@@ -398,15 +398,6 @@ a required stop before removing it completely. That ensures that all paused jobs
 With the `concurrency_limit` property, you can limit the worker's concurrency. It will put the jobs that are over this limit in
 a separate `LIST` and re-enqueued when it falls under the limit. `ConcurrencyLimit::ResumeWorker` is a cron
 worker that checks if any throttled jobs should be re-enqueued.
-
-{{< alert type="note" >}}
-
-The `ops` feature flag `concurrency_limit_eager_resume_processing` can be enabled to increase the jobs resumption
-throughput of `ConcurrencyLimit::ResumeWorker`. However, this comes with a risk whereby resumed jobs could surpass
-the concurrency limit when the Sidekiq queue is also backlogged.
-See [issue 579350](https://gitlab.com/gitlab-org/gitlab/-/issues/579350) for more details.
-
-{{< /alert >}}
 
 The first job that crosses the defined concurrency limit initiates the throttling process for all other jobs of this class.
 Until this happens, jobs are scheduled and executed as usual.
@@ -451,41 +442,6 @@ class LimitedWorker
   # ...
 end
 ```
-
-### Default Concurrency Limit
-
-On GitLab.com, we have applied a [default concurrency limit for all workers](https://gitlab.com/gitlab-com/gl-infra/tenant-scale/tenant-services/team/-/issues/215)
-calculated based on the Sidekiq shard's capacity (`threads * maxReplicas * maxPercentage`).
-
-- `threads`: Number of `concurrency` configured for the shard. [Example for `catchall` shard](https://gitlab.com/gitlab-com/gl-infra/k8s-workloads/gitlab-com/-/blob/d322295ee8c4aa1681d92695678af232c4135cfb/releases/gitlab/values/gprd.yaml.gotmpl#L706).
-- `maxReplicas`: Number of max replicas configured for the shard. [Example for `catchall` shard](https://gitlab.com/gitlab-com/gl-infra/k8s-workloads/gitlab-com/-/blob/d322295ee8c4aa1681d92695678af232c4135cfb/releases/gitlab/values/gprd.yaml.gotmpl#L709-710).
-- `maxPercentage`: A percentage based on the worker's urgency. The [configuration](https://gitlab.com/gitlab-org/gitlab/blob/69deb38d99685f72d7e8494fe503d80b93b650ed/app/workers/concerns/worker_attributes.rb#L44-48).
-
-{{< alert type="note" >}}
-
-This only applies if the static `concurrency_limit` attribute has not been set.
-
-{{< /alert >}}
-
-To override the default `maxPercentage`, you can define the `max_concurrency_limit_percentage` attribute:
-
-```ruby
-class LimitedWorker
-  include ApplicationWorker
-
-  max_concurrency_limit_percentage 0.5 # This will use 50% of the shard's maximum capacity.
-
-  # ...
-end
-```
-
-{{< alert type="warning" >}}
-
-Setting `max_concurrency_limit_percentage` only sets the concurrency limit for GitLab.com.
-The default concurrency limit on Dedicated and self-managed instances is currently not supported.
-This work is tracked in [this issue](https://gitlab.com/gitlab-com/gl-infra/tenant-scale/tenant-services/team/-/issues/237).
-
-{{< /alert >}}
 
 ## Skip execution of workers in Geo secondary
 

@@ -66,23 +66,6 @@ RSpec.describe MergeRequests::CloseService, feature_category: :code_review_workf
       end
     end
 
-    context 'when the merge request is merged concurrently in another process' do
-      it 'does not close the merge request' do
-        stale_instance = MergeRequest.find(merge_request.id)
-        fresh_instance = MergeRequest.find(merge_request.id)
-
-        fresh_instance.mark_as_merged!
-
-        result = service.execute(stale_instance)
-
-        expect(result).to eq(stale_instance)
-        expect(result).to be_merged
-        expect(result).not_to be_closed
-
-        expect(merge_request.reload).to be_merged
-      end
-    end
-
     it 'updates metrics' do
       metrics = merge_request.metrics
       metrics_service = double(MergeRequestMetricsService)
@@ -158,34 +141,6 @@ RSpec.describe MergeRequests::CloseService, feature_category: :code_review_workf
         expect(GraphqlTriggers).not_to receive(:merge_request_merge_status_updated)
 
         execute
-      end
-    end
-
-    describe 'handling authorization' do
-      let(:service_with_skip) do
-        described_class.new(
-          project: project,
-          current_user: user,
-          params: { skip_authorization: true }
-        )
-      end
-
-      let(:service_without_skip) { described_class.new(project: project, current_user: guest) }
-
-      context 'when authorization is skipped' do
-        it 'closes MR' do
-          result = service_with_skip.execute(merge_request)
-
-          expect(result).to be_closed
-        end
-      end
-
-      context 'when authorization is not skipped' do
-        it 'does not close MR' do
-          result = service_without_skip.execute(merge_request)
-
-          expect(result).to be_open
-        end
       end
     end
   end

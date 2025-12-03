@@ -40,7 +40,6 @@ tree:
       - design_versions:
         - actions:
           - :design # Duplicate export of issues.designs in order to link the record to both Issue and Action
-      - :work_item_description
       - :issue_assignees
       - :zoom_meetings
       - :sentry_issue
@@ -75,9 +74,6 @@ tree:
         - merge_request_diff_commits:
           - :commit_author
           - :committer
-          - merge_request_commits_metadata:
-            - :commit_author
-            - :committer
         - :merge_request_diff_files
       - events:
         - :push_event_payload
@@ -162,27 +158,8 @@ included_attributes:
     - :updated_at
   ci_cd_settings:
     - :group_runners_enabled
-    - :merge_pipelines_enabled
-    - :default_git_depth
-    - :forward_deployment_enabled
-    - :merge_trains_enabled
-    - :auto_rollback_enabled
-    - :keep_latest_artifact
-    - :job_token_scope_enabled
     - :runner_token_expiration_interval
-    - :separated_caches
-    - :allow_fork_pipelines_to_run_in_parent_project
-    - :inbound_job_token_scope_enabled
-    - :forward_deployment_rollback_allowed
-    - :merge_trains_skip_train_allowed
-    - :restrict_pipeline_cancellation_role
-    - :pipeline_variables_minimum_override_role
-    - :push_repository_for_job_token_allowed
-    - :id_token_sub_claim_components
-    - :delete_pipelines_in_seconds
-    - :allow_composite_identities_to_run_pipelines
-    - :display_pipeline_variables
-    - :resource_group_default_process_mode
+    - :default_git_depth
   project_badges:
     - :created_at
     - :image_url
@@ -446,11 +423,6 @@ included_attributes:
     - :files_count
     - :sorted
     - :diff_type
-  merge_request_commits_metadata:
-    - :sha
-    - :message
-    - :authored_date
-    - :committed_date
   merge_request_diff_commits:
     - :author_name
     - :author_email
@@ -575,6 +547,7 @@ included_attributes:
     - :coverage
     - :commit_id
     - :name
+    - :options
     - :allow_failure
     - :stage_idx
     - :tag
@@ -586,6 +559,7 @@ included_attributes:
     - :erased_at
     - :artifacts_expire_at
     - :environment
+    - :yaml_variables
     - :queued_at
     - :lock_version
     - :coverage_regex
@@ -645,7 +619,6 @@ included_attributes:
     - :created_at
     - :sha
     - :author_id
-    - :namespace_id
   issue_assignees:
     - :user_id
   merge_request_assignees:
@@ -686,6 +659,7 @@ included_attributes:
     - :last_edited_by_id
     - :discussion_locked
     - :health_status
+    - :external_key
     - :issue_type
   group_members:
     - :access_level
@@ -777,8 +751,6 @@ included_attributes:
     - :squash_option
     - :merge_commit_template
     - :squash_commit_template
-    - :max_artifacts_size
-    - :enabled_foundational_flows
   resource_milestone_events:
     - :user_id
     - :action
@@ -793,10 +765,6 @@ included_attributes:
     - :close_auto_resolve_prometheus_alert
   work_item_type:
     - :base_type
-  work_item_description:
-    - :description
-    - :last_edited_at
-    - :last_edited_by_id
   note_diff_file:
     - :new_file
     - :renamed_file
@@ -867,6 +835,7 @@ excluded_attributes:
     - :mirror_last_successful_update_at
     - :emails_disabled
     - :max_pages_size
+    - :max_artifacts_size
     - :marked_for_deletion_at
     - :marked_for_deletion_by_user_id
     - :compliance_framework_settings
@@ -909,14 +878,8 @@ excluded_attributes:
     - :merge_request_diff_id
     - :commit_author_id
     - :committer_id
-    - :merge_request_commits_metadata_id
   merge_request_diff_commit_user:
     - :id
-  merge_request_commits_metadata:
-    - :id
-    - :commit_author_id
-    - :committer_id
-    - :project_id
   merge_request_diff_detail:
     - :merge_request_diff_id
     - :verification_retry_at
@@ -943,7 +906,6 @@ excluded_attributes:
     - :work_item_type_id
     - :email_message_id
     - :incident_management_issuable_escalation_status
-    - :external_key
   merge_request: &merge_request_excluded_definition
     - :milestone_id
     - :sprint_id
@@ -956,8 +918,6 @@ excluded_attributes:
   merge_requests: *merge_request_excluded_definition
   award_emoji:
     - :awardable_id
-    - :namespace_id
-    - :organization_id
   statuses: &statuses_excluded_definition
     - :trace
     - :token
@@ -970,6 +930,7 @@ excluded_attributes:
     - :artifacts_size
     - :commands
     - :runner_id
+    - :trigger_request_id
     - :erased_by_id
     - :auto_canceled_by_id
     - :stage_id
@@ -979,8 +940,6 @@ excluded_attributes:
     - :processed
     - :id_convert_to_bigint
     - :stage_id_convert_to_bigint
-    - :options
-    - :yaml_variables
   builds: *statuses_excluded_definition
   generic_commit_statuses: *statuses_excluded_definition
   bridges: *statuses_excluded_definition
@@ -993,11 +952,11 @@ excluded_attributes:
     - :group_id
   resource_label_events:
     - :reference
+    - :reference_html
     - :epic_id
     - :issue_id
     - :merge_request_id
     - :label_id
-    - :namespace_id
   runners:
     - :token
     - :token_encrypted
@@ -1022,12 +981,10 @@ excluded_attributes:
     - :noteable_id
     - :review_id
     - :namespace_id
-    - :organization_id
   commit_notes:
     - :noteable_id
     - :review_id
     - :namespace_id
-    - :organization_id
   label_links:
     - :label_id
     - :target_id
@@ -1091,9 +1048,6 @@ excluded_attributes:
     - :label_id
     - :milestone_id
     - :iteration_id
-    - :system_defined_status_identifier
-    - :custom_status_id
-
   epic:
     - :start_date_sourcing_milestone_id
     - :due_date_sourcing_milestone_id
@@ -1103,7 +1057,6 @@ excluded_attributes:
     - :due_date_sourcing_epic_id
     - :issue_id
     - :work_item_parent_link_id
-    - :external_key
   epic_issue:
     - :epic_id
     - :issue_id
@@ -1162,13 +1115,6 @@ excluded_attributes:
     - :description_html
     - :icon_name
     - :namespace_id
-    - :updated_at
-  current_status:
-    - :id
-    - :namespace_id
-    - :work_item_id
-    - :system_defined_status_id
-    - :custom_status_id
     - :updated_at
   note_diff_file:
     - :id
@@ -1247,10 +1193,6 @@ export_reorders:
   project:
     issues:
       column: :relative_position
-      direction: :asc
-      nulls_position: :nulls_last
-    merge_requests:
-      column: :created_at
       direction: :asc
       nulls_position: :nulls_last
 
@@ -1375,6 +1317,7 @@ ee:
       - :report_type
       - :findings
     findings:
+      - :project_fingerprint
       - :project_id
       - :location_fingerprint
       - :primary_identifier_fingerprint
@@ -1399,6 +1342,7 @@ ee:
     primary_identifier: *identifiers_definition
     vulnerability_finding:
       - :uuid
+      - :project_fingerprint
       - :project_id
       - :location_fingerprint
       - :name
@@ -1419,7 +1363,6 @@ ee:
   excluded_attributes:
     project:
       - :vulnerability_hooks_integrations
-      - :ready_active_context_code_repository
     approval_rules:
       - :created_at
       - :updated_at

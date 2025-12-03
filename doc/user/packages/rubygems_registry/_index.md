@@ -15,7 +15,7 @@ title: Ruby gems in the package registry
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/52147) in GitLab 13.9 [with a flag](../../../administration/feature_flags/_index.md) named `rubygem_packages`. Disabled by default. This feature is an [experiment](../../../policy/development_stages_support.md).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/52147) in GitLab 13.9 [with a flag](../../../administration/feature_flags.md) named `rubygem_packages`. Disabled by default. This feature is an [experiment](../../../policy/development_stages_support.md).
 
 {{< /history >}}
 
@@ -62,7 +62,7 @@ To authenticate with an access token:
 In this example:
 
 - `<token>` must be the token value of either your personal access token or deploy token.
-- `<project_id>` is displayed on the [project overview page](../../project/working_with_projects.md#find-the-project-id).
+- `<project_id>` is displayed on the [project overview page](../../project/working_with_projects.md#access-a-project-by-using-the-project-id).
 
 {{< /tab >}}
 
@@ -135,28 +135,14 @@ It can take up to 10 minutes before GitLab processes and displays your gem.
 You can push a gem if a package of the same name and version already exists.
 Both are visible and accessible in the UI.
 
-## Delete a Ruby gem
-
-Prerequisites:
-
-- You must have at least the Maintainer role.
-
-Before you delete a package, make sure you understand
-the [associated security risks](../package_registry/supported_functionality.md#deleting-packages).
-
-To delete a package, you can either:
-
-- [Use the UI](../package_registry/reduce_package_registry_storage.md#delete-a-package).
-- [Use the API](../../../api/packages.md#delete-a-project-package).
-
 ## Download gems
 
 You can't install Ruby gems from the GitLab package registry. However, you can download gem files for local use.
 
 To do this:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Deploy** > **Package registry**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Package registry**.
 1. Select the package name and version.
 1. Under **Assets**, select the Ruby gem you want to download.
 

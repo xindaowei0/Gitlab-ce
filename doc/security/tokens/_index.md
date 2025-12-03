@@ -3,7 +3,6 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab token overview
-description: Understand different authentication tokens and their security implications.
 ---
 
 {{< details >}}
@@ -22,28 +21,20 @@ To keep your tokens secure:
 
 - Treat tokens like passwords and keep them secure.
 - When creating a scoped token, use the most limited scope possible to reduce the impact of an accidentally leaked token.
-  - If separate processes require different scopes (for example, `read` and `write`), consider using separate tokens for each scope.
-    If one token leaks, it provides less access than a single token with a wide scope like full API access.
-- When creating a token:
-  - Choose a name that describes the token. For example, `GITLAB_API_TOKEN-application1` or `GITLAB_READ_API_TOKEN-application2`.
-  - Avoid generic names like `GITLAB_API_TOKEN`, `API_TOKEN` or `default`.
-  - Consider setting a token that expires when your task is complete.
-    For example, if you need to perform a one-time import, set the token to expire after a few hours.
-  - Add a description that provides further context including any relevant URLs.
-- Pass tokens with headers instead of URLs:
-  - Use `PRIVATE-TOKEN` for personal, project, and group access tokens.
-  - Use `JOB-TOKEN` for job tokens.
-- If you have a demo environment, revoke all tokens after recording videos or publishing blog posts about your projects.
+  - If separate processes require different scopes (for example, `read` and `write`), consider using separate tokens, one for each scope. If one token leaks, it gives reduced access than a single token with a wide scope like full API access.
+- When creating a token, consider setting a token that expires when your task is complete. For example, if you need to perform a one-time import, set the token to expire after a few hours.
+- If you set up a demo environment to showcase a project you have been working on, and you record a video or write a blog post describing that project, make sure you don't accidentally leak a secret.
+  After the demo is finished, revoke all the secrets created during the demo.
+- Adding tokens to URLs can be a security risk. Instead, pass the token with a header like [`Private-Token`](../../api/rest/authentication.md#personalprojectgroup-access-tokens).
+  - When cloning or adding a remote with a token in the URL, Git writes the URL to its `.git/config` file in plaintext.
+  - URLs are often logged by proxies and application servers, which could leak those credentials to system administrators.
 - You can store tokens using [Git credential storage](https://git-scm.com/book/en/v2/Git-Tools-Credential-Storage).
 - Review all active access tokens of all types on a regular basis and revoke any you don't need.
 
 Do not:
 
-- Add tokens to URLs:
-  - When cloning or adding a remote with a token in the URL, Git writes the URL to its `.git/config` file in plaintext.
-  - URLs are often logged by proxies and application servers, which could leak those credentials to system administrators.
-- Store tokens in plaintext in your projects.
-  - If the token is an external secret for GitLab CI/CD, review how to [use external secrets in CI/CD](../../ci/secrets/_index.md).
+- Store tokens in plaintext in your projects. If the token is an external secret for GitLab CI/CD,
+  review how to [use external secrets in CI/CD](../../ci/secrets/_index.md) recommendations.
 - Include tokens when pasting code, console commands, or log outputs into an issue, MR description, comment, or any other free text inputs.
 - Log credentials in the console logs or artifacts. Consider [protecting](../../ci/variables/_index.md#protect-a-cicd-variable) and
   [masking](../../ci/variables/_index.md#mask-a-cicd-variable) your credentials.
@@ -59,7 +50,7 @@ If access to other resources is required from a CI/CD job, use one of the follow
 
 Additional recommendations for [CI/CD variable security](../../ci/variables/_index.md#cicd-variable-security) include:
 
-- Use [secrets storage](../../ci/pipeline_security/_index.md#secrets-storage) for any credentials.
+- Use [secrets storage](../../ci/pipelines/pipeline_security.md#secrets-storage) for any credentials.
 - CI/CD variable containing sensitive information should be [protected](../../ci/variables/_index.md#protect-a-cicd-variable),
   [masked](../../ci/variables/_index.md#mask-a-cicd-variable), and [hidden](../../ci/variables/_index.md#hide-a-cicd-variable).
 
@@ -202,16 +193,17 @@ could use the runner authentication token to
 
 You can use the runners API to [rotate or revoke a runner authentication token](../../api/runners.md#reset-runners-authentication-token-by-using-the-current-token).
 
-## Runner registration tokens (legacy)
+## Runner registration tokens (deprecated)
 
 {{< alert type="warning" >}}
 
-The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
-and is not recommended.
+The option to pass runner registration tokens and support for certain configuration arguments are
+[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and is planned for removal in GitLab 20.0.
 Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
 to generate an authentication token to register runners. This process provides full
 traceability of runner ownership and enhances your runner fleet's security.
-GitLab has implemented a new [GitLab Runner token architecture](../../ci/runners/new_creation_workflow.md), which introduces
+This change is a breaking change. GitLab has implemented a new
+[GitLab Runner token architecture](../../ci/runners/new_creation_workflow.md), which introduces
 a new method for registering runners and eliminates the
 runner registration token.
 
@@ -235,9 +227,7 @@ the duration of a job. It gives a CI/CD job access to a limited number of API en
 API authentication uses the job token by using the authorization of the user triggering the job.
 
 The job token is secured by its short lifetime and limited scope. This token could be leaked if
-multiple jobs run on the same machine (for example, with the [shell runner](https://docs.gitlab.com/runner/security/#usage-of-shell-executor)).
-You can use the [project allowlist](../../ci/jobs/ci_job_token.md#add-a-group-or-project-to-the-job-token-allowlist) to further limit what the job token can access.
-
+multiple jobs run on the same machine (for example, with the [shell runner](https://docs.gitlab.com/runner/security/#usage-of-shell-executor)). You can use the [project allow list](../../ci/jobs/ci_job_token.md#add-a-group-or-project-to-the-job-token-allowlist) to further limit what the job token can access.
 On Docker Machine runners, you should configure
 [`MaxBuilds=1`](https://docs.gitlab.com/runner/configuration/advanced-configuration.html#the-runnersmachine-section)
 to ensure runner machines run only one build
@@ -306,8 +296,8 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. Under **Feed token**, select the **Disable feed token** checkbox, then select **Save changes**.
 
@@ -321,45 +311,24 @@ You cannot use this token to access any other data. Anyone who has
 your token can create issues and merge requests as if they were
 you. If you think your token has leaked, reset the token immediately.
 
-### Workspace token
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194097) in GitLab 18.2.
-
-{{< /history >}}
-
-Each [workspace](../../user/workspace/_index.md) has an internal, automatically managed token that
-does not expire. It allows HTTP and SSH communication with a workspace. It exists whenever a workspace
-is requested to be in the **running** state, and is automatically injected and used by the workspace.
-
-Starting a stopped workspace creates a new workspace token.
-Restarting a running workspace deletes the existing token and creates a new token.
-
-You cannot directly view or manage this internal token. You cannot use this token to access any other data.
-
-To revoke a workspace token,
-[**stop** or **terminate** the workspace](../../user/workspace/_index.md#manage-workspaces-from-a-project).
-The token is deleted immediately.
-
 ## Available scopes
 
 This table shows default scopes per token. For some tokens, you can limit scopes further when you create the token.
 
-| Token name                  | API access              | Registry access         | Repository access |
-|-----------------------------|-------------------------|-------------------------|-------------------|
-| Personal access token       | {{< yes >}}             | {{< yes >}}             | {{< yes >}}       |
-| OAuth 2.0 token             | {{< yes >}}             | {{< no >}}              | {{< yes >}}       |
-| Impersonation token         | {{< yes >}}             | {{< yes >}}             | {{< yes >}}       |
-| Project access token        | {{< yes >}}<sup>1</sup> | {{< yes >}}<sup>1</sup> | {{< yes >}}<sup>1</sup> |
-| Group access token          | {{< yes >}}<sup>2</sup> | {{< yes >}}<sup>2</sup> | {{< yes >}}<sup>2</sup> |
-| Deploy token                | {{< no >}}              | {{< yes >}}             | {{< yes >}}       |
-| Deploy key                  | {{< no >}}              | {{< no >}}              | {{< yes >}}       |
-| Runner registration token   | {{< no >}}              | {{< no >}}              | Limited<sup>3</sup> |
-| Runner authentication token | {{< no >}}              | {{< no >}}              | Limited<sup>3</sup> |
-| Job token                   | Limited<sup>4</sup>     | {{< no >}}              | {{< yes >}}       |
+| Token name                  | API access                         | Registry access                    | Repository access |
+|-----------------------------|------------------------------------|------------------------------------|-------------------|
+| Personal access token       | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes |
+| OAuth 2.0 token             | {{< icon name="check-circle" >}} Yes             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle" >}} Yes |
+| Impersonation token         | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes |
+| Project access token        | {{< icon name="check-circle" >}} Yes<sup>1</sup> | {{< icon name="check-circle" >}} Yes<sup>1</sup> | {{< icon name="check-circle" >}} Yes<sup>1</sup> |
+| Group access token          | {{< icon name="check-circle" >}} Yes<sup>2</sup> | {{< icon name="check-circle" >}} Yes<sup>2</sup> | {{< icon name="check-circle" >}} Yes<sup>2</sup> |
+| Deploy token                | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes |
+| Deploy key                  | {{< icon name="dotted-circle" >}} No             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle" >}} Yes |
+| Runner registration token   | {{< icon name="dotted-circle" >}} No             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle-dashed" >}} Limited<sup>3</sup> |
+| Runner authentication token | {{< icon name="dotted-circle" >}} No             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle-dashed" >}} Limited<sup>3</sup> |
+| Job token                   | {{< icon name="check-circle-dashed" >}} Limited<sup>4</sup> | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes |
 
-**Footnotes**:
+**Footnotes:**
 
 1. Limited to the one project.
 1. Limited to the one group.
@@ -371,8 +340,6 @@ This table shows default scopes per token. For some tokens, you can limit scopes
 ## Token prefixes
 
 The following table shows the prefixes for each type of token.
-With the exception of Personal Access tokens, these prefixes cannot be configured,
-as they are designed to be standard identifications.
 
 |            Token name             |      Prefix        |
 |-----------------------------------|--------------------|
@@ -388,7 +355,6 @@ as they are designed to be standard identifications.
 | Feed token                        | `glft-`            |
 | Incoming mail token               | `glimt-`           |
 | GitLab agent for Kubernetes token | `glagent-`         |
-| Workspace token                   | `glwt-` (Added in GitLab 18.2) |
 | GitLab session cookies            | `_gitlab_session=` |
 | SCIM Tokens                       | `glsoat-` <br /> &bull; ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435096) in GitLab 16.8 behind a feature flag named `prefix_scim_tokens`. Disabled by default.) <br > &bull; ([Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/435423) in GitLab 16.9. Feature flag `prefix_scim_tokens` removed.) |
 | Feature Flags Client token        | `glffct-`          |

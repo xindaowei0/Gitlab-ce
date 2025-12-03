@@ -27,9 +27,10 @@ import component from '~/packages_and_registries/container_registry/explorer/pag
 import { mockTracking, unmockTracking } from 'helpers/tracking_helper';
 import PersistedPagination from '~/packages_and_registries/shared/components/persisted_pagination.vue';
 import PersistedSearch from '~/packages_and_registries/shared/components/persisted_search.vue';
-import MetadataDatabaseBanner from '~/packages_and_registries/shared/components/container_registry_metadata_database_banner.vue';
+import MetadataDatabaseAlert from '~/packages_and_registries/shared/components/container_registry_metadata_database_alert.vue';
 import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_bar/constants';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
+import { helpPagePath } from '~/helpers/help_page_helper';
 import { createAlert } from '~/alert';
 
 import { $toast } from 'jest/packages_and_registries/shared/mocks';
@@ -65,7 +66,7 @@ describe('List Page', () => {
   const findRegistryHeader = () => wrapper.findComponent(RegistryHeader);
 
   const findDeleteAlert = () => wrapper.findComponent(GlAlert);
-  const findMetadataDatabaseBanner = () => wrapper.findComponent(MetadataDatabaseBanner);
+  const findMetadataDatabaseAlert = () => wrapper.findComponent(MetadataDatabaseAlert);
   const findImageList = () => wrapper.findComponent(ImageList);
   const findPersistedSearch = () => wrapper.findComponent(PersistedSearch);
   const findEmptySearchMessage = () => wrapper.find('[data-testid="emptySearch"]');
@@ -147,6 +148,7 @@ describe('List Page', () => {
     expect(findRegistryHeader().props()).toMatchObject({
       imagesCount: 2,
       metadataLoading: false,
+      helpPagePath: helpPagePath('user/packages/container_registry/_index'),
       hideExpirationPolicyData: false,
       showCleanupPolicyLink: false,
       expirationPolicy: {},
@@ -158,7 +160,7 @@ describe('List Page', () => {
     it('is rendered when metadata database is not enabled', () => {
       mountComponent();
 
-      expect(findMetadataDatabaseBanner().exists()).toBe(true);
+      expect(findMetadataDatabaseAlert().exists()).toBe(true);
     });
 
     it('is not rendered when metadata database is enabled', () => {
@@ -168,7 +170,7 @@ describe('List Page', () => {
         },
       });
 
-      expect(findMetadataDatabaseBanner().exists()).toBe(false);
+      expect(findMetadataDatabaseAlert().exists()).toBe(false);
     });
   });
 
@@ -475,50 +477,6 @@ describe('List Page', () => {
             expect(alert.text().replace(/\s\s+/gm, ' ')).toBe(
               DELETE_IMAGE_ERROR_MESSAGE.replace('%{title}', wrapper.vm.itemToDelete.path),
             );
-          });
-
-          it.each`
-            description              | errors
-            ${'an array'}            | ${['Error 1', 'Error 2', 'Error 3']}
-            ${'an array of objects'} | ${[{ message: 'Error 1' }, { message: 'Error 2' }, { message: 'Error 3' }]}
-          `(
-            'shows an alert with multiple errors when an error is $description',
-            async ({ errors }) => {
-              mountComponent();
-
-              await selectImageForDeletion();
-
-              await findDeleteImage().vm.$emit('error', errors);
-
-              expect(findDeleteAlert().exists()).toBe(true);
-              expect(findDeleteAlert().text()).toMatch(/^Something went wrong while scheduling/);
-              expect(findDeleteAlert().text()).toContain('Error 1');
-              expect(findDeleteAlert().text()).toContain('Error 2');
-              expect(findDeleteAlert().text()).toContain('Error 3');
-            },
-          );
-
-          it('shows an alert with object errors without message property', async () => {
-            const errors = [{ code: 'ERR001', details: 'Some error details' }, { status: 500 }];
-            mountComponent();
-
-            await selectImageForDeletion();
-
-            await findDeleteImage().vm.$emit('error', errors);
-
-            expect(findDeleteAlert().text()).toMatch(/^Something went wrong while scheduling/);
-          });
-
-          it('shows an alert with non-string and non-object errors', async () => {
-            const errors = [123, true, null, undefined];
-            mountComponent();
-
-            await selectImageForDeletion();
-
-            await findDeleteImage().vm.$emit('error', errors);
-
-            expect(findDeleteAlert().text()).toMatch(/^Something went wrong while scheduling/);
-            expect(findDeleteAlert().text()).toMatch(/123.*true.*undefined/s);
           });
         });
       });

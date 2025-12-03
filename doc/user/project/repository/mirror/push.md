@@ -25,8 +25,7 @@ push mirrors only receive changes when:
 - Commits are pushed to the upstream GitLab repository.
 - An administrator [force-updates the mirror](_index.md#force-an-update).
 
-When you push a change to the upstream repository, the push mirror receives it in five minutes, or
-one minute if the setting **Only mirror protected branches** is on.
+When you push a change to the upstream repository, the push mirror receives it in five minutes, or one minute if the setting **Only mirror protected branches** is on.
 
 When a branch is merged into the default branch and deleted in the source project,
 it is deleted from the remote mirror on the next push. Branches with unmerged
@@ -40,8 +39,8 @@ and pulling from, remote mirrors.
 
 To set up push mirroring for an existing project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Mirroring repositories**.
 1. Enter a repository URL.
 1. In the **Mirror direction** dropdown list, select **Push**.
@@ -79,25 +78,15 @@ through the [remote mirrors API](../../../../api/remote_mirrors.md).
 
 ## Set up a push mirror from GitLab to GitHub
 
-When you push commits from GitLab to GitHub, GitHub determines commit attribution based
-on email addresses. If the commit email address matches a verified email on a GitHub
-user account, GitHub attributes the commit to that user. Otherwise, the commit appears
-as unattributed with only the name and email from the commit metadata.
+To configure a mirror from GitLab to GitHub:
 
-Prerequisites:
-
-- A GitHub [fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#fine-grained-personal-access-tokens)
-  with read and write permissions for
-  [repository contents](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens?apiVersion=2022-11-28#repository-permissions-for-contents).
-  If your repository contains a `.github/workflows` directory, you must also grant read
-  and write access for
-  [Workflows](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens?apiVersion=2022-11-28#repository-permissions-for-workflows).
-  For more fine-grained access, configure your token to apply only to the specific
-  repository.
-
-To set up the mirror:
-
-1. For **Git repository URL**, enter the URL with this format:
+1. Create a [GitHub fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#fine-grained-personal-access-tokens)
+   with at least read and write permissions on the [repository contents](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens?apiVersion=2022-11-28#repository-permissions-for-contents). If your
+   repository contains a `.github/workflows` directory, you must also grant
+   read and write access for the [Workflows](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens?apiVersion=2022-11-28#repository-permissions-for-workflows).
+   For a more fine-grained access, you can configure your token to only apply
+   to the specific repository.
+1. Enter a **Git repository URL** with this format, changing the variables as needed:
 
    ```plaintext
    https://github.com/GROUP/PROJECT.git
@@ -105,7 +94,6 @@ To set up the mirror:
 
    - `GROUP`: The group on GitHub.
    - `PROJECT`: The project on GitHub.
-
 1. For **Username**, enter the username of the owner of the personal access token.
 1. For **Password**, enter your GitHub personal access token.
 1. Select **Mirror repository**.
@@ -179,9 +167,9 @@ To set up a mirror from GitLab to AWS CodeCommit:
 
 1. Copy or download the special Git HTTPS user ID and password.
 1. In the AWS CodeCommit console, create a new repository to mirror from your GitLab repository.
-1. Open your new repository, in the upper-right corner, select **Code** > **Clone HTTPS** (not **Clone HTTPS (GRC)**).
+1. Open your new repository, in the upper-right corner, select **Code > Clone HTTPS** (not **Clone HTTPS (GRC)**).
 1. In GitLab, open the repository to be push-mirrored.
-1. Select **Settings** > **Repository**, and then expand **Mirroring repositories**.
+1. Select **Settings > Repository**, and then expand **Mirroring repositories**.
 1. Fill in the **Git repository URL** field using this format, replacing
    `<aws-region>` with your AWS region, and
    `<your_codecommit_repo>` with the name of your repository in CodeCommit:

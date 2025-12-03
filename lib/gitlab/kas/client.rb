@@ -35,11 +35,11 @@ module Gitlab
           .current_server_info
       end
 
-      def get_connected_agentks_by_agent_ids(agent_ids:)
-        request = Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentksByAgentIDsRequest.new(agent_ids: agent_ids)
+      def get_connected_agents_by_agent_ids(agent_ids:)
+        request = Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentsByAgentIDsRequest.new(agent_ids: agent_ids)
 
         stub_for(:agent_tracker)
-         .get_connected_agentks_by_agent_i_ds(request, metadata: metadata)
+         .get_connected_agents_by_agent_i_ds(request, metadata: metadata)
          .agents
          .to_a
       end
@@ -51,10 +51,7 @@ module Gitlab
         )
 
         stub_for(:configuration_project)
-          .list_agent_config_files(request, metadata: metadata(
-            project: ::Feature::Kas.project_actor(project),
-            group: ::Feature::Kas.group_actor(project)
-          ))
+          .list_agent_config_files(request, metadata: metadata)
           .config_files
           .to_a
       end
@@ -70,10 +67,7 @@ module Gitlab
         )
 
         stub_for(:notifications)
-          .git_push_event(request, metadata: metadata(
-            project: ::Feature::Kas.project_actor(project),
-            group: ::Feature::Kas.group_actor(project)
-          ))
+          .git_push_event(request, metadata: metadata)
       end
 
       def send_autoflow_event(project:, type:, id:, data:)
@@ -105,10 +99,7 @@ module Gitlab
         )
 
         stub_for(:autoflow)
-          .cloud_event(request, metadata: metadata(
-            project: ::Feature::Kas.project_actor(project),
-            group: ::Feature::Kas.group_actor(project)
-          ))
+          .cloud_event(request, metadata: metadata)
       end
 
       def get_environment_template(agent:, template_name:)
@@ -123,10 +114,7 @@ module Gitlab
         )
 
         stub_for(:managed_resources)
-          .get_environment_template(request, metadata: metadata(
-            project: ::Feature::Kas.project_actor(project),
-            group: ::Feature::Kas.group_actor(project)
-          ))
+          .get_environment_template(request, metadata: metadata)
           .template
       end
 
@@ -144,10 +132,7 @@ module Gitlab
             data: template.data),
           info: templating_info(environment:, build:))
         stub_for(:managed_resources)
-          .render_environment_template(request, metadata: metadata(
-            project: ::Feature::Kas.project_actor(environment.project),
-            group: ::Feature::Kas.group_actor(environment.project)
-          ))
+          .render_environment_template(request, metadata: metadata)
           .template
       end
 
@@ -158,24 +143,7 @@ module Gitlab
             data: template.data),
           info: templating_info(environment:, build:))
         stub_for(:managed_resources)
-          .ensure_environment(request, metadata: metadata(
-            project: ::Feature::Kas.project_actor(environment.project),
-            group: ::Feature::Kas.group_actor(environment.project)
-          ))
-      end
-
-      def delete_environment(managed_resource:)
-        request = ::Gitlab::Agent::ManagedResources::Rpc::DeleteEnvironmentRequest.new(
-          agent_id: managed_resource.cluster_agent_id,
-          project_id: managed_resource.project_id,
-          environment_slug: managed_resource.environment.slug,
-          objects: managed_resource.tracked_objects
-        )
-
-        stub_for(:managed_resources).delete_environment(request, metadata: metadata(
-          project: ::Feature::Kas.project_actor(managed_resource.project),
-          group: ::Feature::Kas.group_actor(managed_resource.project)
-        ))
+          .ensure_environment(request, metadata: metadata)
       end
 
       private
@@ -211,11 +179,8 @@ module Gitlab
         end
       end
 
-      def metadata(**feature_flag_actors)
-        {
-          'authorization' => "bearer #{token}",
-          **::Feature::Kas.server_feature_flags_for_grpc_request(**feature_flag_actors)
-        }
+      def metadata
+        { 'authorization' => "bearer #{token}" }
       end
 
       def token
@@ -233,11 +198,6 @@ module Gitlab
         agent = environment.cluster_agent
         project = environment.project
         return unless agent && project && build && build.user
-
-        # compatible with Gitlab::Kubernetes::DefaultNamespace
-        suffix = "-#{project.id}-#{environment.slug}"
-        sanitized_project_path = Gitlab::NamespaceSanitizer.sanitize(project.path.downcase).first(63 - suffix.length)
-        legacy_namespace = "#{sanitized_project_path}#{suffix}"
 
         Gitlab::Agent::ManagedResources::TemplatingInfo.new(
           agent: Gitlab::Agent::ManagedResources::Agent.new(
@@ -258,8 +218,7 @@ module Gitlab
             url: project.web_url),
           pipeline: Gitlab::Agent::ManagedResources::Pipeline.new(id: build.pipeline_id),
           job: Gitlab::Agent::ManagedResources::Job.new(id: build.id),
-          user: Gitlab::Agent::ManagedResources::User.new(id: build.user_id, username: build.user.username),
-          legacy_namespace: legacy_namespace
+          user: Gitlab::Agent::ManagedResources::User.new(id: build.user_id, username: build.user.username)
         )
       end
 

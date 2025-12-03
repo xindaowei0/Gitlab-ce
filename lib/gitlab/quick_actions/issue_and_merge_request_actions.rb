@@ -228,7 +228,7 @@ module Gitlab
             current_user.can?(:"admin_#{quick_action_target.to_ability_name}", quick_action_target)
         end
         parse_params do |raw_time_date|
-          Gitlab::QuickActions::SpendTimeAndDateSeparator.new(raw_time_date, current_user.timezone).execute
+          Gitlab::QuickActions::SpendTimeAndDateSeparator.new(raw_time_date).execute
         end
         command :spend, :spent, :spend_time do |time_spent, time_spent_date, category|
           if time_spent
@@ -334,9 +334,18 @@ module Gitlab
           case item
           # WorkItem check should be before Issue, as WorkItem is a subclass of Issue
           when WorkItem
-            item.namespace.owner_entity
+            handle_namespace_type(item.namespace)
           when MergeRequest, Issue
             item.project
+          end
+        end
+
+        def handle_namespace_type(namespace)
+          case namespace
+          when Project, Group
+            namespace
+          when Namespaces::ProjectNamespace
+            namespace.project
           end
         end
 

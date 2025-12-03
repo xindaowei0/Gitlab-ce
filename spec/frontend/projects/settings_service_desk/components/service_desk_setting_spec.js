@@ -1,6 +1,7 @@
 import { GlButton, GlDropdown, GlLoadingIcon, GlToggle, GlAlert } from '@gitlab/ui';
+import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { mountExtended } from 'helpers/vue_test_utils_helper';
+import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import ServiceDeskSetting from '~/projects/settings_service_desk/components/service_desk_setting.vue';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
@@ -28,19 +29,21 @@ describe('ServiceDeskSetting', () => {
     wrapper.findByTestId('add-external-participants-from-cc');
 
   const createComponent = ({ props = {}, provide = {} } = {}) =>
-    mountExtended(ServiceDeskSetting, {
-      propsData: {
-        isEnabled: true,
-        isIssueTrackerEnabled: true,
-        ...props,
-      },
-      provide: {
-        glFeatures: {
-          issueEmailParticipants: true,
+    extendedWrapper(
+      mount(ServiceDeskSetting, {
+        propsData: {
+          isEnabled: true,
+          isIssueTrackerEnabled: true,
+          ...props,
         },
-        ...provide,
-      },
-    });
+        provide: {
+          glFeatures: {
+            issueEmailParticipants: true,
+          },
+          ...provide,
+        },
+      }),
+    );
 
   describe('with issue tracker', () => {
     it('does not show the info notice when enabled', () => {
@@ -237,7 +240,7 @@ describe('ServiceDeskSetting', () => {
       });
 
       it('checks and disables the checkbox', () => {
-        const { element } = findAreTicketsConfidentialByDefaultCheckbox();
+        const { element } = findAreTicketsConfidentialByDefaultCheckbox().find('input');
 
         expect(element.checked).toBe(true);
         expect(element.disabled).toBe(true);
@@ -251,7 +254,9 @@ describe('ServiceDeskSetting', () => {
         });
 
         it('forwards true as initial value to the checkbox', () => {
-          expect(findAreTicketsConfidentialByDefaultCheckbox().element.checked).toBe(true);
+          expect(findAreTicketsConfidentialByDefaultCheckbox().find('input').element.checked).toBe(
+            true,
+          );
         });
 
         it('displays correct help text', () => {
@@ -267,7 +272,9 @@ describe('ServiceDeskSetting', () => {
         });
 
         it('forwards false as initial value to the checkbox', () => {
-          expect(findAreTicketsConfidentialByDefaultCheckbox().element.checked).toBe(false);
+          expect(findAreTicketsConfidentialByDefaultCheckbox().find('input').element.checked).toBe(
+            false,
+          );
         });
 
         it('displays correct help text', () => {
@@ -287,12 +294,16 @@ describe('ServiceDeskSetting', () => {
 
     it('forwards false as initial value to the checkbox', () => {
       wrapper = createComponent({ props: { initialReopenIssueOnExternalParticipantNote: false } });
-      expect(findReopenIssueOnExternalParticipantNoteCheckbox().element.checked).toBe(false);
+      expect(findReopenIssueOnExternalParticipantNoteCheckbox().find('input').element.checked).toBe(
+        false,
+      );
     });
 
     it('forwards true as initial value to the checkbox', () => {
       wrapper = createComponent({ props: { initialReopenIssueOnExternalParticipantNote: true } });
-      expect(findReopenIssueOnExternalParticipantNoteCheckbox().element.checked).toBe(true);
+      expect(findReopenIssueOnExternalParticipantNoteCheckbox().find('input').element.checked).toBe(
+        true,
+      );
     });
   });
 
@@ -304,7 +315,7 @@ describe('ServiceDeskSetting', () => {
 
     it('forwards the initial value to the checkbox', () => {
       wrapper = createComponent({ props: { initialAddExternalParticipantsFromCc: true } });
-      expect(findAddExternalParticipantsFromCcCheckbox().element.checked).toBe(true);
+      expect(findAddExternalParticipantsFromCcCheckbox().find('input').element.checked).toBe(true);
     });
 
     describe('when feature flag issue_email_participants is disabled', () => {

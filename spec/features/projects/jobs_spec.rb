@@ -445,7 +445,8 @@ RSpec.describe 'Jobs', :clean_gitlab_redis_shared_state, feature_category: :grou
     describe 'Variables' do
       let(:trigger) { create(:ci_trigger, project: project) }
       let(:pipeline) { create(:ci_pipeline, trigger: trigger, project: project, sha: project.commit('HEAD').sha) }
-      let(:job) { create(:ci_build, pipeline: pipeline) }
+      let(:trigger_request) { create(:ci_trigger_request, trigger: trigger) }
+      let(:job) { create(:ci_build, pipeline: pipeline, trigger_request: trigger_request) }
 
       context 'when user is a maintainer' do
         shared_examples 'no reveal button variables behavior' do
@@ -457,6 +458,22 @@ RSpec.describe 'Jobs', :clean_gitlab_redis_shared_state, feature_category: :grou
 
             expect(page).to have_selector('[data-testid="trigger-build-key"]', text: 'TRIGGER_KEY_1')
             expect(page).to have_selector('[data-testid="trigger-build-value"]', text: '••••••')
+          end
+        end
+
+        context 'when ff ci_read_trigger_from_ci_pipeline is disabled' do
+          before do
+            stub_feature_flags(ci_read_trigger_from_ci_pipeline: false)
+          end
+
+          context 'when variables are stored in trigger_request' do
+            before do
+              trigger_request.update_attribute(:variables, { 'TRIGGER_KEY_1' => 'TRIGGER_VALUE_1' })
+
+              visit project_job_path(project, job)
+            end
+
+            it_behaves_like 'no reveal button variables behavior'
           end
         end
 
@@ -495,6 +512,22 @@ RSpec.describe 'Jobs', :clean_gitlab_redis_shared_state, feature_category: :grou
           end
         end
 
+        context 'when ff ci_read_trigger_from_ci_pipeline is disabled' do
+          before do
+            stub_feature_flags(ci_read_trigger_from_ci_pipeline: false)
+          end
+
+          context 'when variables are stored in trigger_request' do
+            before do
+              trigger_request.update_attribute(:variables, { 'TRIGGER_KEY_1' => 'TRIGGER_VALUE_1' })
+
+              visit project_job_path(project, job)
+            end
+
+            it_behaves_like 'reveal button variables behavior'
+          end
+        end
+
         context 'when variables are stored in pipeline_variables' do
           before do
             create(:ci_pipeline_variable, pipeline: pipeline, key: 'TRIGGER_KEY_1', value: 'TRIGGER_VALUE_1')
@@ -529,10 +562,9 @@ RSpec.describe 'Jobs', :clean_gitlab_redis_shared_state, feature_category: :grou
         end
 
         context 'when there is a cluster used for the deployment' do
-          let(:cluster) { create(:cluster, :provided_by_user, projects: [environment.project]) }
-          let(:deployment) { create(:deployment, :success, environment: environment) }
-          let!(:deployment_cluster) { create(:deployment_cluster, cluster: cluster, deployment: deployment) }
+          let(:deployment) { create(:deployment, :success, :on_cluster, environment: environment) }
           let(:user_access_level) { :maintainer }
+          let(:cluster) { deployment.cluster }
 
           it 'shows a link to the cluster' do
             expect(page).to have_link cluster.name
@@ -1075,7 +1107,7 @@ RSpec.describe 'Jobs', :clean_gitlab_redis_shared_state, feature_category: :grou
           end
 
           it 'sends the right headers' do
-            requests = inspect_requests do
+            requests = inspect_requests(inject_headers: { 'X-Sendfile-Type' => 'X-Sendfile' }) do
               visit raw_project_job_path(project, job)
             end
 
@@ -1089,7 +1121,7 @@ RSpec.describe 'Jobs', :clean_gitlab_redis_shared_state, feature_category: :grou
           let(:job) { create(:ci_build, :success, :trace_artifact, pipeline: pipeline) }
 
           it 'sends the right headers' do
-            requests = inspect_requests do
+            requests = inspect_requests(inject_headers: { 'X-Sendfile-Type' => 'X-Sendfile' }) do
               visit raw_project_job_path(project, job)
             end
 
@@ -1106,7 +1138,7 @@ RSpec.describe 'Jobs', :clean_gitlab_redis_shared_state, feature_category: :grou
         end
 
         it 'sends the right headers' do
-          requests = inspect_requests do
+          requests = inspect_requests(inject_headers: { 'X-Sendfile-Type' => 'X-Sendfile' }) do
             visit raw_project_job_path(project, job2)
           end
           expect(requests.first.status_code).to eq(404)

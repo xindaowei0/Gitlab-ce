@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"strings"
 	"sync"
 	"time"
@@ -13,7 +12,7 @@ import (
 	"github.com/jpillora/backoff"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
-	redis "github.com/redis/go-redis/v9"
+	"github.com/redis/go-redis/v9"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/log"
 )
@@ -118,13 +117,7 @@ func (kw *KeyWatcher) receivePubSubStream(ctx context.Context, pubsub *redis.Pub
 	for {
 		msg, err := kw.conn.Receive(ctx)
 		if err != nil {
-			// EOF errors can happen if the Redis server terminates an idle connection.
-			// These are expected if the server received no subscriptions during the
-			// Redis TIMEOUT period. The EOF message will have been reported by the
-			// go-redis logger.
-			if err != io.EOF {
-				log.WithError(fmt.Errorf("keywatcher: pubsub receive: %v", err)).Error()
-			}
+			log.WithError(fmt.Errorf("keywatcher: pubsub receive: %v", err)).Error()
 			return nil
 		}
 
@@ -326,6 +319,7 @@ func (kw *KeyWatcher) WatchKey(ctx context.Context, key, value string, timeout t
 
 	select {
 	case <-kw.shutdown:
+		log.WithFields(log.Fields{"key": key}).Info("stopping watch due to shutdown")
 		return WatchKeyStatusNoChange, nil
 	case currentValue := <-notify:
 		if currentValue == "" {

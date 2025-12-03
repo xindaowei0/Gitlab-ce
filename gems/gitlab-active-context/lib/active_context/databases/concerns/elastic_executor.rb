@@ -12,26 +12,29 @@ module ActiveContext
           @raw_client ||= adapter.client.client
         end
 
-        def do_create_collection(name:, number_of_partitions:, fields:, options: {})
+        def do_create_collection(name:, number_of_partitions:, fields:)
           strategy = PartitionStrategy.new(
             name: name,
             number_of_partitions: number_of_partitions
           )
 
+          # Early return if everything exists
           return if collection_exists?(strategy)
 
+          # Create missing partitions
           strategy.each_partition do |partition_name|
-            create_partition(partition_name, fields, options) unless index_exists?(partition_name)
+            create_partition(partition_name, fields) unless index_exists?(partition_name)
           end
 
+          # Create alias if needed
           create_alias(strategy) unless alias_exists?(strategy.collection_name)
         end
 
-        def create_partition(name, fields, options = {})
+        def create_partition(name, fields)
           body = {
             mappings: {
               dynamic: 'strict',
-              properties: mappings(fields, options)
+              properties: mappings(fields)
             },
             settings: settings(fields)
           }
@@ -49,17 +52,11 @@ module ActiveContext
           raw_client.indices.update_aliases(body: { actions: actions })
         end
 
-        def mappings(fields, options = {})
-          field_mappings = build_field_mappings(fields)
-
-          if options.fetch(:include_ref_fields, true)
-            field_mappings.merge!(
-              ref_id: { type: 'keyword' },
-              ref_version: { type: 'long' }
-            )
-          end
-
-          field_mappings
+        def mappings(fields)
+          build_field_mappings(fields).merge(
+            ref_id: { type: 'keyword' },
+            ref_version: { type: 'long' }
+          )
         end
 
         def build_field_mappings(fields)
@@ -67,16 +64,8 @@ module ActiveContext
             mappings[field.name] = case field
                                    when Field::Bigint
                                      { type: 'long' }
-                                   when Field::Integer
-                                     { type: 'integer' }
-                                   when Field::Smallint
-                                     { type: 'short' }
-                                   when Field::Boolean
-                                     { type: 'boolean' }
-                                   when Field::Keyword
+                                   when Field::Prefix
                                      { type: 'keyword' }
-                                   when Field::Text
-                                     { type: 'text' }
                                    when Field::Vector
                                      vector_field_mapping(field)
                                    else
@@ -99,33 +88,6 @@ module ActiveContext
 
         def alias_exists?(name)
           raw_client.indices.exists_alias?(name: name)
-        end
-
-        def do_drop_collection(collection)
-          strategy = PartitionStrategy.new(
-            name: collection.name,
-            number_of_partitions: collection.number_of_partitions
-          )
-
-          return unless collection_exists?(strategy)
-
-          remove_alias(strategy) if alias_exists?(strategy.collection_name)
-
-          strategy.each_partition do |partition_name|
-            remove_index(partition_name) if index_exists?(partition_name)
-          end
-        end
-
-        def remove_alias(strategy)
-          indices = raw_client.indices.get_alias(name: strategy.collection_name)
-
-          indices.each_key do |index|
-            raw_client.indices.delete_alias(index: index, name: strategy.collection_name)
-          end
-        end
-
-        def remove_index(partition_name)
-          raw_client.indices.delete(index: partition_name)
         end
 
         def settings(_)

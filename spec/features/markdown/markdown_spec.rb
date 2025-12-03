@@ -267,6 +267,10 @@ RSpec.describe 'GitLab Markdown', :aggregate_failures, feature_category: :markdo
         expect(doc).to parse_emoji
       end
 
+      aggregate_failures 'TableOfContentsLegacyFilter' do
+        expect(doc).to create_header_links
+      end
+
       aggregate_failures 'TableOfContentsTagFilter' do
         expect(doc).to create_toc
       end
@@ -286,7 +290,6 @@ RSpec.describe 'GitLab Markdown', :aggregate_failures, feature_category: :markdo
         expect(doc).to reference_labels
         expect(doc).to reference_milestones
         expect(doc).to reference_alerts
-        expect(doc).to reference_wiki_pages
       end
 
       aggregate_failures 'TaskListFilter' do
@@ -374,7 +377,7 @@ RSpec.describe 'GitLab Markdown', :aggregate_failures, feature_category: :markdo
 
     it_behaves_like 'all pipelines'
 
-    it 'includes custom filters', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/538412' do
+    it 'includes custom filters' do
       aggregate_failures 'UploadLinkFilter' do
         expect(doc).to parse_upload_links
       end
@@ -385,6 +388,10 @@ RSpec.describe 'GitLab Markdown', :aggregate_failures, feature_category: :markdo
 
       aggregate_failures 'EmojiFilter' do
         expect(doc).to parse_emoji
+      end
+
+      aggregate_failures 'TableOfContentsLegacyFilter' do
+        expect(doc).to create_header_links
       end
 
       aggregate_failures 'TableOfContentsTagFilter' do

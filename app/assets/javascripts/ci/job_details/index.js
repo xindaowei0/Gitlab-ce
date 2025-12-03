@@ -27,13 +27,14 @@ export const initJobDetails = () => {
     artifactHelpUrl,
     deploymentHelpUrl,
     runnerSettingsUrl,
+    subscriptionsMoreMinutesUrl,
     retryOutdatedJobDocsUrl,
     aiRootCauseAnalysisAvailable,
     testReportSummaryUrl,
     pipelineTestReportUrl,
     logViewerPath,
     duoFeaturesEnabled,
-    canSetPipelineVariables,
+    userRole,
   } = el.dataset;
 
   const fullScreenAPIAvailable = document.fullscreenEnabled;
@@ -58,7 +59,7 @@ export const initJobDetails = () => {
       aiRootCauseAnalysisAvailable: parseBoolean(aiRootCauseAnalysisAvailable),
       duoFeaturesEnabled: parseBoolean(duoFeaturesEnabled),
       pipelineTestReportUrl,
-      canSetPipelineVariables: parseBoolean(canSetPipelineVariables),
+      userRole,
     },
     render(h) {
       return h(JobApp, {
@@ -66,6 +67,7 @@ export const initJobDetails = () => {
           artifactHelpUrl,
           deploymentHelpUrl,
           runnerSettingsUrl,
+          subscriptionsMoreMinutesUrl,
           logViewerPath,
         },
       });

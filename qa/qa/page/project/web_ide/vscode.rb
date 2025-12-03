@@ -6,8 +6,6 @@ module QA
     module Project
       module WebIDE
         class VSCode < Page::Base
-          COMMIT_SUCCESS_MESSAGE = 'Your changes have been committed successfully.'
-
           view 'app/views/shared/_broadcast_message.html.haml' do
             element 'broadcast-notification-container'
             element 'close-button'
@@ -102,7 +100,7 @@ module QA
           end
 
           def click_commit_button
-            click_element('div[aria-label^="Commit and push to"]')
+            click_element('div[aria-label="Commit and push to \'main\'"]')
           end
 
           def has_notification_box?
@@ -169,7 +167,7 @@ module QA
             end
           end
 
-          # Used for stability
+          # Used for stability, due to feature_caching of vscode_web_ide
           # @param file_name [string] wait for file to be loaded (optional)
           def wait_for_ide_to_load(file_name = nil)
             page.driver.browser.switch_to.window(page.driver.browser.window_handles.last)
@@ -180,7 +178,7 @@ module QA
               end
             end
 
-            Support::WaitForRequests.wait_for_requests(spinner_wait: 30)
+            Support::WaitForRequests.wait_for_requests(finish_loading_wait: 30)
             Support::Waiter.wait_until(reload_page: page, retry_on_exception: true,
               message: 'Waiting for VSCode file explorer') do
               has_file_explorer?
@@ -203,7 +201,7 @@ module QA
             Support::Waiter.wait_until { !has_text?("Loading GitLab Web IDE...", wait: 1) }
           end
 
-          def commit_and_push_to_existing_branch(file_name, message: COMMIT_SUCCESS_MESSAGE)
+          def commit_and_push_to_existing_branch(file_name, message: 'Success! Your changes have been committed.')
             commit_toggle(file_name)
             push_to_existing_branch(message: message)
             Support::Waiter.wait_until { !has_text?("Loading GitLab Web IDE...", wait: 1) }
@@ -230,7 +228,7 @@ module QA
               message: 'The secret detection scan encountered one or more findings.')
           end
 
-          def push_to_existing_branch(message: COMMIT_SUCCESS_MESSAGE)
+          def push_to_existing_branch(message: 'Success! Your changes have been committed.')
             within_vscode_editor do
               click_continue_with_existing_branch
             end
@@ -245,14 +243,16 @@ module QA
               send_keys(:enter)
             end
 
-            return if commit_shows_message?(COMMIT_SUCCESS_MESSAGE)
+            return if commit_shows_message?('Success! Your changes have been committed.')
 
             raise "failed to push_to_new_branch"
           end
 
           def create_merge_request
             within_vscode_editor do
-              click_monaco_button('Create MR')
+              within_element('.notification-toast-container') do
+                click_monaco_button('Create MR')
+              end
             end
           end
 
@@ -264,19 +264,6 @@ module QA
                 <<~JAVASCRIPT
                 window.__gl_old_remove = HTMLInputElement.prototype.remove;
                 HTMLInputElement.prototype.remove = function(){};
-
-                // When upload is clicked, it opens the native os file picker, which blocks new tabs from opening when clicking on the button to create a new MR
-                window._originalClick = HTMLInputElement.prototype.click;
-
-                // Override click for file inputs only
-                HTMLInputElement.prototype.click = function() {
-                  if (this.type === 'file') {
-                    // Don't call the original click - this prevents the OS native file picker from opening
-                    return;
-                  }
-                  // For non-file inputs, use original click
-                  return window._originalClick.call(this);
-                };
                 JAVASCRIPT
               )
 
@@ -292,10 +279,6 @@ module QA
                 page.execute_script(
                   <<~JAVASCRIPT
                   HTMLInputElement.prototype.remove = window.__gl_old_remove;
-                  if (window._originalClick) {
-                    HTMLInputElement.prototype.click = window._originalClick;
-                    delete window._originalClick;
-                  }
                   JAVASCRIPT
                 )
               end
@@ -384,6 +367,12 @@ module QA
           end
 
           def right_click_file_explorer
+            # NOTE: Web IDE prompts for clipboard permission to open the file explorer context menu
+            # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/177778#note_2295036716
+            # https://gitlab.com/gitlab-org/gitlab-web-ide/-/issues/433
+            page.driver.browser.add_permission("clipboard-read", "granted")
+            page.driver.browser.add_permission("clipboard-write", "granted")
+
             page.find('.explorer-folders-view', visible: true).right_click
           end
 
@@ -432,14 +421,14 @@ module QA
           end
 
           def wait_until_code_suggestions_enabled
-            wait_until(reload: false, max_duration: 30,
+            wait_until(reload: false, max_duration: 30, skip_finished_loading_check_on_refresh: true,
               message: 'Wait for Code Suggestions extension to be enabled') do
               has_code_suggestions_status_without_error?('enabled')
             end
           end
 
           def wait_until_code_suggestion_loaded
-            wait_until(reload: false, max_duration: 30,
+            wait_until(reload: false, max_duration: 30, skip_finished_loading_check_on_refresh: true,
               message: 'Wait for Code Suggestion to finish loading') do
               raise code_suggestions_error if has_code_suggestions_error?
 

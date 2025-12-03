@@ -6,7 +6,6 @@ module Authn
       def self.prefix?(plaintext)
         token_prefixes = [
           ::PersonalAccessToken.token_prefix,
-          Gitlab::CurrentSettings.current_application_settings.personal_access_token_prefix,
           ApplicationSetting.defaults[:personal_access_token_prefix]
         ].uniq.compact.reject(&:empty?)
 
@@ -31,13 +30,6 @@ module Authn
         service = service_by_type
 
         service.execute
-      end
-
-      def resource_name
-        return revocable.class.name if revocable.user.human?
-        return unless resource
-
-        "#{resource.class.name}AccessToken"
       end
 
       private

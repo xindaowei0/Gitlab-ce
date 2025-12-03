@@ -3,7 +3,6 @@ stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Time tracking
-description: Estimates, time spent, and reporting.
 ---
 
 {{< details >}}
@@ -16,16 +15,15 @@ description: Estimates, time spent, and reporting.
 {{< history >}}
 
 - Time tracking for tasks [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438577) in GitLab 17.0.
-- Time tracking for epics [introduced](https://gitlab.com/groups/gitlab-org/-/epics/12396) in GitLab 17.5. [The new look for epics](../group/epics/_index.md#epics-as-work-items) must be enabled.
+- Time tracking for epics [introduced](https://gitlab.com/groups/gitlab-org/-/epics/12396) in GitLab 17.5. [The new look for epics](../group/epics/epic_work_items.md) must be enabled.
 - Minimum role to add, edit, and remove estimate [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
-- Time tracking for epics [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/468310) in GitLab 18.1.
 
 {{< /history >}}
 
 Time tracking helps record and manage time invested in GitLab work items.
 Time tracking:
 
-- Records actual time spent on issues, merge requests, epics, and tasks.
+- Records actual time spent on issues, merge requests, epics [with the new look](../group/epics/epic_work_items.md), and tasks.
 - Estimates total time needed for completion.
 - Provides detailed reports of time entries.
 - Calculates totals using standardized time units.
@@ -33,13 +31,7 @@ Time tracking:
 
 You can see time tracking information in the right sidebar of your work items:
 
-![Time tracking in the sidebar](img/time_tracking_sidebar_v18_3.png)
-
-Enter and remove time tracking data using [quick actions](quick_actions.md) or the user interface.
-Type quick actions on their own lines.
-If you use any quick action more than once in a single comment, only its last occurrence is applied.
-
-## Permissions
+![Time tracking in the sidebar](img/time_tracking_sidebar_v13_12.png)
 
 Different time tracking features are available based on your role:
 
@@ -47,13 +39,17 @@ Different time tracking features are available based on your role:
 - To add and edit time spent, you need at least the Planner role for the project.
 - To delete a time entry, you must be the author or have at least the Maintainer role.
 
+Enter and remove time tracking data using [quick actions](quick_actions.md) or the user interface.
+Type quick actions on their own lines.
+If you use any quick action more than once in a single comment, only its last occurrence is applied.
+
 ## Estimates
 
 The estimate is designed to show the total time needed to complete an item.
 
 You can see the estimated time remaining when you hover over the time tracking information in the right sidebar.
 
-![Estimated time remaining](img/remaining_time_v18_3.png)
+![Estimated time remaining](img/remaining_time_v14_2.png)
 
 ### Add an estimate
 
@@ -144,87 +140,6 @@ enter `/spend 1h 2021-01-31`.
 
 If you type a future date, no time is logged.
 
-#### Using commit messages
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/16543) in GitLab 18.3 with a flag named `commit_time_tracking`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-You can record time spent on issues directly in commit messages. This approach is useful when you want to track time as you work, without updating the issue separately.
-
-To add time spent in a commit message, include an issue reference and a time tracking marker in the format `@<time>` with no spaces between time units.
-
-For example:
-
-```plaintext
-Fix a bug in the login form #123 @1mo2d3h15m
-```
-
-This commit message adds 1 month, 2 days, 3 hours, and 15 minutes of time spent to issue #123.
-
-The time tracking marker must:
-
-- Start with the `@` symbol.
-- Be followed immediately by time units with no spaces between them.
-- Support the following time units: months (`mo`), days (`d`), hours (`h`), minutes (`m`), and seconds (`s`).
-- Use the same [time units](#available-time-units) as regular time tracking.
-
-When you push a commit with time tracking information:
-
-1. GitLab extracts the time spent from the commit message.
-1. The time is added to any issues referenced in the same commit message.
-1. A system note is added to the issue indicating time was added from a commit.
-1. The time tracking entry includes the commit SHA and title as the description.
-
-##### Commit author permissions
-
-Time is added to an issue from a commit message only if the commit author has permission to update the issue:
-
-- The commit author must have at least the Planner role for the project where the issue exists.
-- If the author doesn't have sufficient permissions, the time tracking information in their commit is ignored.
-- Permission checks use the same rules as regular time tracking.
-
-##### Known issues
-
-**Multiple time amounts in one commit**
-
-When a commit message references multiple issues with different time amounts, only the first time amount is applied to all referenced issues.
-
-For example, this commit message:
-
-```plaintext
-Fixes #41 @1h30m and fixes #40 @2h
-```
-
-Adds 1h30m to both issue #41 and issue #40. The second time amount (`@2h`) is ignored.
-
-**Duplicate time entries from commit SHA changes**
-
-When a commit's SHA changes (for example, after rebasing or amending), GitLab treats it as a new commit for time tracking. This can create duplicate time entries if both the original and new commits are referenced in the issue.
-
-To avoid duplicate time entries when commit SHAs might change:
-
-- Add time directly to the issue using the UI or quick actions instead of commit messages.
-- If you must use commit messages for time tracking, add the time only after your branch's history is finalized.
-- Before merging, check the issue's time tracking report to identify and remove any potential duplicates.
-
-### Prevent duplicate time tracking in merge requests
-
-When you merge a merge request containing commits with time tracking information, GitLab prevents duplicate time tracking:
-
-- Time is tracked only once per commit, even if the same commit message appears multiple times in the repository history.
-- GitLab prevents duplicate time tracking by checking if a time entry with the same commit title and ID already exists for an issue.
-- When commits are merged, no additional time is tracked. This prevents double-counting time when feature branches are merged to the default branch.
-
 ### Subtract time spent
 
 Prerequisites:
@@ -266,9 +181,17 @@ To delete all the time spent at once, use the `/remove_time_spent` [quick action
 
 To view a time tracking report of time spent on an item:
 
-- On the right sidebar, next to **Spent**, select the time.
+- For an issue or a merge request:
 
-![Time tracking report](img/time_tracking_report_v18_3.png)
+  1. Go to an issue or a merge request.
+  1. In the right sidebar, select **Time tracking report**.
+
+- For an epic or a task:
+
+  1. Go to an epic or a task.
+  1. In the right sidebar, select the time next to **Spent**.
+
+![Time tracking report](img/time_tracking_report_v15_1.png)
 
 The breakdown of spent time displayed is limited to a maximum of 100 entries.
 
@@ -282,14 +205,14 @@ The breakdown of spent time displayed is limited to a maximum of 100 entries.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/344002) in GitLab 15.11 [with a flag](../../administration/feature_flags/_index.md) named `global_time_tracking_report`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/344002) in GitLab 15.11 [with a flag](../../administration/feature_flags.md) named `global_time_tracking_report`. Disabled by default.
 - Enabled on GitLab.com in GitLab 16.5.
 
 {{< /history >}}
 
 {{< alert type="flag" >}}
 
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags/_index.md) named `global_time_tracking_report`.
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags.md) named `global_time_tracking_report`.
 On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
 This feature is not ready for production use.
 
@@ -335,8 +258,8 @@ The following time units are available:
 On GitLab Self-Managed, you can limit the display of time units to hours.
 To do so:
 
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, select **Search or go to**.
+1. Select **Settings > Preferences**.
 1. Expand **Localization**.
 1. Under **Time tracking**, select the **Limit display of time tracking units to hours** checkbox.
 1. Select **Save changes**.

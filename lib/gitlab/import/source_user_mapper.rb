@@ -67,10 +67,6 @@ module Gitlab
         source_user
       end
 
-      def ghost_user
-        Users::Internal.for_organization(namespace.organization_id).ghost
-      end
-
       private
 
       attr_reader :namespace, :import_type, :source_hostname
@@ -120,7 +116,7 @@ module Gitlab
       end
 
       def create_placeholder_user(import_source_user)
-        return namespace_import_user if namespace.user_namespace? || placeholder_user_limit_exceeded?
+        return namespace_import_user if placeholder_user_limit_exceeded? || namespace.user_namespace?
 
         Gitlab::Import::PlaceholderUserCreator.new(import_source_user).execute
       end

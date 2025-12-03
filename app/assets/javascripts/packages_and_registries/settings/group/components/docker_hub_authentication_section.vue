@@ -24,8 +24,8 @@ export default {
     return {
       updateInProgress: false,
       errorMessage: null,
-      identity: this.formData?.identity ?? '',
-      secret: '',
+      identity: this.formData?.identity ?? null,
+      secret: null,
       secretPlaceholder: this.formData?.identity ? SECRET_PLACEHOLDER : '',
     };
   },
@@ -59,8 +59,8 @@ export default {
           return;
         }
 
-        this.secret = '';
-        this.secretPlaceholder = this.identity ? SECRET_PLACEHOLDER : '';
+        this.secret = null;
+        this.secretPlaceholder = SECRET_PLACEHOLDER;
         this.$emit('success');
       } catch (e) {
         this.errorMessage = e.message;
@@ -91,9 +91,7 @@ export default {
         {{ errorMessage }}
       </gl-alert>
       <gl-form @submit.prevent="handleSubmit">
-        <div
-          class="gl-flex gl-flex-col gl-gap-5 @md/panel:gl-flex-row @md/panel:gl-justify-between"
-        >
+        <div class="gl-flex gl-flex-col gl-gap-5 md:gl-flex-row md:gl-justify-between">
           <gl-form-group
             class="gl-grow gl-basis-0"
             :label="s__('DependencyProxy|Identity')"
@@ -104,7 +102,7 @@ export default {
               )
             "
           >
-            <gl-form-input id="identity" v-model.trim="identity" trim width="xl" />
+            <gl-form-input id="identity" v-model.trim="identity" required trim width="xl" />
           </gl-form-group>
           <gl-form-group
             class="gl-grow gl-basis-0"
@@ -118,7 +116,9 @@ export default {
           >
             <gl-form-input
               id="secret"
-              v-model="secret"
+              v-model.trim="secret"
+              required
+              trim
               width="xl"
               :placeholder="secretPlaceholder"
             />

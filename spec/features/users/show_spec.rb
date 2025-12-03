@@ -36,7 +36,7 @@ RSpec.describe 'User page', feature_category: :user_profile do
 
     context 'work information' do
       it 'shows job title and organization details' do
-        user.update!(user_detail_organization: 'GitLab - work info test', job_title: 'Frontend Engineer')
+        user.update!(organization: 'GitLab - work info test', job_title: 'Frontend Engineer')
 
         subject
 
@@ -44,7 +44,7 @@ RSpec.describe 'User page', feature_category: :user_profile do
       end
 
       it 'shows job title' do
-        user.update!(user_detail_organization: nil, job_title: 'Frontend Engineer - work info test')
+        user.update!(organization: nil, job_title: 'Frontend Engineer - work info test')
 
         subject
 
@@ -52,7 +52,7 @@ RSpec.describe 'User page', feature_category: :user_profile do
       end
 
       it 'shows organization details' do
-        user.update!(user_detail_organization: 'GitLab - work info test', job_title: '')
+        user.update!(organization: 'GitLab - work info test', job_title: '')
 
         subject
 
@@ -113,11 +113,9 @@ RSpec.describe 'User page', feature_category: :user_profile do
       end
 
       context 'when timezone is invalid' do
-        let_it_be(:user) { build(:user, timezone: 'Foo/Bar') }
+        let_it_be(:user) { create(:user, timezone: 'Foo/Bar') }
 
         it 'shows local time using the configured default timezone (UTC in this case)' do
-          user.save!(validate: false)
-
           subject
 
           within local_time_selector do
@@ -210,7 +208,7 @@ RSpec.describe 'User page', feature_category: :user_profile do
       create(
         :user,
         state: :blocked,
-        user_detail_organization: 'GitLab - work info test',
+        organization: 'GitLab - work info test',
         job_title: 'Frontend Engineer',
         pronunciation: 'pruh-nuhn-see-ay-shn',
         bio: 'My personal bio'
@@ -260,7 +258,7 @@ RSpec.describe 'User page', feature_category: :user_profile do
       create(
         :user,
         :unconfirmed,
-        user_detail_organization: 'GitLab - work info test',
+        organization: 'GitLab - work info test',
         job_title: 'Frontend Engineer',
         pronunciation: 'pruh-nuhn-see-ay-shn',
         bio: 'My personal bio'
@@ -337,24 +335,28 @@ RSpec.describe 'User page', feature_category: :user_profile do
   end
 
   context 'signup disabled' do
-    it 'shows the sign in link', :js do
+    it 'shows the sign in link' do
       stub_application_setting(signup_enabled: false)
 
       subject
 
-      expect(page).to have_link('Sign in')
-      expect(page).not_to have_link('Register')
+      within_testid('navbar') do
+        expect(page).to have_link('Sign in')
+        expect(page).not_to have_link('Register')
+      end
     end
   end
 
   context 'signup enabled' do
-    it 'shows the sign in and register link', :js do
+    it 'shows the sign in and register link' do
       stub_application_setting(signup_enabled: true)
 
       subject
 
-      expect(page).to have_link(_('Sign in'), exact: true)
-      expect(page).to have_link(_('Register'), exact: true)
+      within_testid('navbar') do
+        expect(page).to have_link(_('Sign in'), exact: true)
+        expect(page).to have_link(_('Register'), exact: true)
+      end
     end
   end
 
@@ -385,7 +387,7 @@ RSpec.describe 'User page', feature_category: :user_profile do
   end
 
   context 'structured markup' do
-    let_it_be(:user) { create(:user, website_url: 'https://gitlab.com', user_detail_organization: 'GitLab', job_title: 'Frontend Engineer', email: 'public@example.com', public_email: 'public@example.com', location: 'Country', created_at: Time.zone.now, updated_at: Time.zone.now) }
+    let_it_be(:user) { create(:user, website_url: 'https://gitlab.com', organization: 'GitLab', job_title: 'Frontend Engineer', email: 'public@example.com', public_email: 'public@example.com', location: 'Country', created_at: Time.zone.now, updated_at: Time.zone.now) }
 
     it 'shows Person structured markup' do
       subject

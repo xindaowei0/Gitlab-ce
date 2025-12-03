@@ -1,5 +1,5 @@
 <script>
-import { GlTable, GlBadge, GlPagination, GlButton, GlTooltipDirective } from '@gitlab/ui';
+import { GlTable, GlBadge, GlPagination, GlDisclosureDropdown, GlButton } from '@gitlab/ui';
 import { __ } from '~/locale';
 import PodLogsButton from '~/environments/environment_details/components/kubernetes/pod_logs_button.vue';
 import {
@@ -14,10 +14,8 @@ export default {
     GlBadge,
     GlPagination,
     PodLogsButton,
+    GlDisclosureDropdown,
     GlButton,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
   },
   props: {
     items: {
@@ -50,15 +48,10 @@ export default {
         };
       });
     },
-    totalPages() {
-      return Math.ceil(this.items.length / this.pageSize);
-    },
   },
   watch: {
     items() {
-      if (this.currentPage > this.totalPages && this.totalPages > 0) {
-        this.currentPage = this.totalPages;
-      }
+      this.currentPage = 1;
     },
   },
   methods: {
@@ -66,18 +59,22 @@ export default {
       this.selectedItem = item;
       this.$emit('select-item', item);
     },
-    getDeleteAction(item) {
+    getActions(item) {
       const actions = item.actions || [];
-
-      return actions.find((action) => action.name === 'delete-pod') || null;
-    },
-    // eslint-disable-next-line vue/no-unused-properties -- triggered from outside of the component
-    resetPagination() {
-      this.currentPage = 1;
+      return actions.map((action) => {
+        return {
+          text: action.text,
+          extraAttrs: { class: action.class },
+          action: () => {
+            this.$emit(action.name, item);
+          },
+        };
+      });
     },
   },
   i18n: {
     emptyText: __('No results found'),
+    actions: __('Actions'),
   },
   WORKLOAD_STATUS_BADGE_VARIANTS,
 };
@@ -91,50 +88,38 @@ export default {
       :per-page="pageSize"
       :current-page="currentPage"
       :empty-text="$options.i18n.emptyText"
-      primary-key="name"
       show-empty
-      stacked="lg"
+      stacked="md"
     >
       <template #cell(name)="{ item }">
-        <gl-button
-          :title="item.name"
-          class="gl-max-w-full gl-truncate"
-          variant="link"
-          @click="selectItem(item)"
-          >{{ item.name }}</gl-button
-        >
+        <gl-button variant="link" @click="selectItem(item)">{{ item.name }}</gl-button>
       </template>
 
-      <template #cell(status)="{ item: { status, statusText, statusTooltip } }">
-        <gl-badge
-          v-gl-tooltip
-          :variant="$options.WORKLOAD_STATUS_BADGE_VARIANTS[status]"
-          :title="statusTooltip"
-          :tabindex="statusTooltip ? '0' : undefined"
-        >
-          {{ statusText || status }}
-        </gl-badge>
+      <template #cell(status)="{ item: { status } }">
+        <gl-badge :variant="$options.WORKLOAD_STATUS_BADGE_VARIANTS[status]" class="gl-ml-2">{{
+          status
+        }}</gl-badge>
+      </template>
+
+      <template #cell(logs)="{ item: { name, namespace, containers } }">
+        <pod-logs-button
+          v-if="containers"
+          :namespace="namespace"
+          :pod-name="name"
+          :containers="containers"
+        />
       </template>
 
       <template #cell(actions)="{ item }">
-        <div class="gl-flex gl-items-center gl-justify-end gl-gap-4 @lg/panel:gl-justify-between">
-          <pod-logs-button
-            v-if="item.containers"
-            :namespace="item.namespace"
-            :pod-name="item.name"
-            :containers="item.containers"
-          />
-          <gl-button
-            v-if="getDeleteAction(item)"
-            icon="remove"
-            size="small"
-            variant="danger"
-            category="tertiary"
-            data-testid="delete-action-button"
-            :aria-label="getDeleteAction(item).text"
-            @click="$emit(getDeleteAction(item).name, item)"
-          />
-        </div>
+        <gl-disclosure-dropdown
+          v-if="item.actions"
+          :title="$options.i18n.actions"
+          :items="getActions(item)"
+          text-sr-only
+          category="tertiary"
+          no-caret
+          icon="ellipsis_v"
+        />
       </template>
     </gl-table>
 

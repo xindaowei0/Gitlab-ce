@@ -172,7 +172,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     end
 
     shared_examples_for 'projects response without N + 1 queries' do |threshold|
-      let_it_be(:additional_project) { create(:project, :public) }
+      let(:additional_project) { create(:project, :public) }
 
       it 'avoids N + 1 queries', :use_sql_query_cache do
         control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
@@ -269,45 +269,13 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         let(:projects) { user_projects }
       end
 
-      it_behaves_like 'projects response without N + 1 queries', 2 do
+      it_behaves_like 'projects response without N + 1 queries', 0 do
         let(:current_user) { user }
       end
 
       it_behaves_like 'filtering by topic (column topic_list)' do
         let(:project_with_topics) do
           create(:project, :repository, namespace: user.namespace, updated_at: 5.days.ago)
-        end
-      end
-
-      context 'when filtering by active parameter' do
-        let_it_be(:marked_for_deletion_project) do
-          create(:project, marked_for_deletion_on: Date.parse('2024-01-01'), namespace: user.namespace)
-        end
-
-        let_it_be(:archived_project) do
-          create(:project, :archived, namespace: user.namespace)
-        end
-
-        context 'when active is true' do
-          it 'returns only non archived and not marked for deletion projects' do
-            get api(path, user), params: { active: true }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(response).to include_pagination_headers
-            expect(json_response).to be_an Array
-            expect(json_response.map { |p| p['id'] }).not_to include(archived_project.id, marked_for_deletion_project.id)
-          end
-        end
-
-        context 'when active is false' do
-          it 'returns only archived or marked for deletion projects' do
-            get api(path, user), params: { active: false }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(response).to include_pagination_headers
-            expect(json_response).to be_an Array
-            expect(json_response.map { |p| p['id'] }).to contain_exactly(archived_project.id, marked_for_deletion_project.id)
-          end
         end
       end
 
@@ -347,43 +315,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         it_behaves_like 'projects response without N + 1 queries', 1 do
           let(:current_user) { user }
           let(:additional_project) { create(:project, :public, group: create(:group)) }
-        end
-      end
-
-      context 'when projects is in a subgroup' do
-        let_it_be(:group) { create(:group) }
-        let_it_be(:group_member) { create(:group_member, :developer, group: group, user: user) }
-
-        let_it_be(:subgroup) { create(:group, parent: group) }
-        let_it_be(:project) { create(:project, group: subgroup) }
-
-        before do
-          get api(path, user)
-        end
-
-        it_behaves_like 'projects response without N + 1 queries', 1 do
-          let(:current_user) { user }
-          let(:additional_project) { project }
-        end
-
-        it 'returns the correct group access', :aggregate_failures do
-          project_response = json_response.find { |p| p['id'] == project.id }
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(project_response['permissions']['group_access']['access_level'])
-            .to eq(Gitlab::Access::DEVELOPER)
-        end
-
-        context 'when user has multiple group membership' do
-          let_it_be(:subgroup_member) { create(:group_member, :owner, group: subgroup, user: user) }
-
-          it 'returns the highest access level', :aggregate_failures do
-            project_response = json_response.find { |p| p['id'] == project.id }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(project_response['permissions']['group_access']['access_level'])
-              .to eq(Gitlab::Access::OWNER)
-          end
         end
       end
 
@@ -1112,33 +1043,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
     end
 
-    context 'when using the marked_for_deletion_on filter' do
-      let_it_be(:user) { create(:user) }
-      let_it_be(:group) { create(:group, owners: user) }
-      let_it_be(:marked_for_deletion_project) do
-        create(:project, marked_for_deletion_at: Date.parse('2024-01-01'), group: group)
-      end
-
-      it 'returns groups marked for deletion on the specified date' do
-        get api("/projects", user), params: { marked_for_deletion_on: Date.parse('2024-01-01') }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_pagination_headers
-        expect(json_response).to be_an Array
-        expect(json_response.map { |project| project["id"] }).to contain_exactly(marked_for_deletion_project.id)
-        expect(json_response.map { |project| project["marked_for_deletion_on"] }).to contain_exactly(Date.parse('2024-01-01').iso8601)
-      end
-
-      it 'returns all projects when marked_for_deletion_on is not specified' do
-        get api("/projects", user)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_pagination_headers
-        expect(json_response).to be_an Array
-        expect(json_response.map { |project| project["id"] }).to contain_exactly(public_project.id, marked_for_deletion_project.id)
-      end
-    end
-
     context 'filtering by repository_storage' do
       before do
         [project, project3].each { |proj| proj.update_columns(repository_storage: 'nfs-11') }
@@ -1326,9 +1230,17 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
           def request
             get api(path, current_user)
           end
+        end
 
-          def request_with_second_scope
-            get api(path, user2)
+        context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+          before do
+            stub_feature_flags(rate_limit_groups_and_projects_api: false)
+          end
+
+          it_behaves_like 'unthrottled endpoint'
+
+          def request
+            get api(path, current_user)
           end
         end
       end
@@ -1340,35 +1252,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
           def request
             get api(path, current_user)
           end
-
-          def request_with_second_scope
-            get api(path, user2)
-          end
         end
-      end
-    end
-
-    context 'when page offset is within pagination limit' do
-      subject(:request) { get api(path, user), params: { page: 100, per_page: 20 } }
-
-      it 'does not track internal event' do
-        expect { request }.not_to trigger_internal_events('request_projects_api_high_offset')
-      end
-    end
-
-    context 'when page offset exceeds pagination limit' do
-      subject(:request) { get api(path, user), params: { page: 5000, per_page: 20 } }
-
-      it 'tracks internal event' do
-        expect { request }.to trigger_internal_events('request_projects_api_high_offset')
-          .with(
-            user: user,
-            category: 'InternalEventTracking',
-            additional_properties: {
-              label: '20',
-              value: 5000
-            }
-          )
       end
     end
   end
@@ -1380,15 +1264,8 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       it 'does not create new project and respond with 403' do
         allow_any_instance_of(User).to receive(:projects_limit_left).and_return(0)
         expect { post api(path, user2), params: { name: 'foo' } }
-          .not_to change { Project.count }
+          .to change { Project.count }.by(0)
         expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
-
-    it_behaves_like 'restricted visibility level for API', 'project' do
-      let(:endpoint) { path }
-      let(:params_with_public_visibility) do
-        { name: 'test-project', path: 'test-project', visibility: 'public' }
       end
     end
 
@@ -1448,7 +1325,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         merge_requests_enabled: false,
         forking_access_level: 'disabled',
         analytics_access_level: 'disabled',
-        package_registry_access_level: 'disabled',
         wiki_enabled: false,
         resolve_outdated_diff_discussions: false,
         remove_source_branch_after_merge: true,
@@ -1463,7 +1339,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       }).tap do |attrs|
         attrs[:analytics_access_level] = 'disabled'
         attrs[:container_registry_access_level] = 'private'
-        attrs[:package_registry_access_level] = 'disabled'
         attrs[:security_and_compliance_access_level] = 'private'
         attrs[:releases_access_level] = 'disabled'
         attrs[:environments_access_level] = 'disabled'
@@ -1488,7 +1363,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
           has_external_issue_tracker has_external_wiki issues_enabled merge_requests_enabled wiki_enabled storage_version
           container_registry_access_level releases_access_level environments_access_level feature_flags_access_level
           infrastructure_access_level monitor_access_level model_experiments_access_level model_registry_access_level
-          package_registry_access_level namespace
+          namespace
         ].include?(k)
 
         expect(json_response[k.to_s]).to eq(v)
@@ -1501,7 +1376,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       expect(project.project_feature.wiki_access_level).to eq(ProjectFeature::DISABLED)
       expect(project.project_feature.analytics_access_level).to eq(ProjectFeature::DISABLED)
       expect(project.project_feature.container_registry_access_level).to eq(ProjectFeature::PRIVATE)
-      expect(project.project_feature.package_registry_access_level).to eq(ProjectFeature::PRIVATE)
       expect(project.project_feature.security_and_compliance_access_level).to eq(ProjectFeature::PRIVATE)
       expect(project.project_feature.releases_access_level).to eq(ProjectFeature::DISABLED)
       expect(project.project_feature.environments_access_level).to eq(ProjectFeature::DISABLED)
@@ -1554,7 +1428,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
       project = Project.find(json_response['id'])
       expect(project).to be_saved
-      expect(project.import_type).to eq('gitlab_built_in_project_template')
+      expect(project.import_type).to eq('gitlab_project')
     end
 
     it 'returns 400 for an invalid template' do
@@ -1846,6 +1720,29 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
     end
+
+    context 'when a visibility level is restricted' do
+      let(:project_param) { attributes_for(:project, visibility: 'public') }
+
+      before do
+        stub_application_setting(restricted_visibility_levels: [Gitlab::VisibilityLevel::PUBLIC])
+      end
+
+      it 'does not allow a non-admin to use a restricted visibility level' do
+        post api(path, user), params: project_param
+
+        expect(response).to have_gitlab_http_status(:bad_request)
+        expect(json_response['message']['visibility_level'].first).to(
+          match('restricted by your GitLab administrator')
+        )
+      end
+
+      it 'allows an admin to override restricted visibility settings' do
+        post api(path, admin), params: project_param
+
+        expect(json_response['visibility']).to eq('public')
+      end
+    end
   end
 
   describe 'GET /users/:user_id/projects/' do
@@ -1871,9 +1768,17 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       def request
         get api("/users/#{user4.id}/projects/")
       end
+    end
 
-      def request_with_second_scope
-        get api("/users/#{user4.id}/projects/", user2)
+    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+      before do
+        stub_feature_flags(rate_limit_groups_and_projects_api: false)
+      end
+
+      it_behaves_like 'unthrottled endpoint'
+
+      def request
+        get api("/users/#{user4.id}/projects/")
       end
     end
 
@@ -2022,9 +1927,17 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       def request
         get api(path)
       end
+    end
 
-      def request_with_second_scope
-        get api(path, user2)
+    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+      before do
+        stub_feature_flags(rate_limit_groups_and_projects_api: false)
+      end
+
+      it_behaves_like 'unthrottled endpoint'
+
+      def request
+        get api(path)
       end
     end
 
@@ -2053,11 +1966,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     context 'with a private profile' do
       before do
         user3.update!(private_profile: true)
-        user3.reload
-      end
-
-      after do
-        user3.update!(private_profile: false)
         user3.reload
       end
 
@@ -2113,9 +2021,17 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       def request
         get api(path)
       end
+    end
 
-      def request_with_second_scope
-        get api(path, user2)
+    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+      before do
+        stub_feature_flags(rate_limit_groups_and_projects_api: false)
+      end
+
+      it_behaves_like 'unthrottled endpoint'
+
+      def request
+        get api(path)
       end
     end
 
@@ -2134,11 +2050,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     context 'with a private profile' do
       before do
         user3.update!(private_profile: true)
-        user3.reload
-      end
-
-      after do
-        user3.update!(private_profile: false)
         user3.reload
       end
 
@@ -2640,9 +2551,17 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       def request
         get api(path)
       end
+    end
 
-      def request_with_second_scope
-        get api(path, user2)
+    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+      before do
+        stub_feature_flags(rate_limit_groups_and_projects_api: false)
+      end
+
+      it_behaves_like 'unthrottled endpoint'
+
+      def request
+        get api(path)
       end
     end
 
@@ -2822,7 +2741,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['warn_about_potentially_unwanted_characters']).to be_present
         expect(json_response).to have_key('emails_disabled')
         expect(json_response).to have_key('emails_enabled')
-        expect(json_response).to have_key('show_diff_preview_in_email')
       end
 
       it 'exposes all necessary attributes' do
@@ -2882,7 +2800,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['jobs_enabled']).to be_present
         expect(json_response['snippets_enabled']).to be_present
         expect(json_response['snippets_access_level']).to be_present
-        expect(json_response['package_registry_access_level']).to be_present
         expect(json_response['pages_access_level']).to be_present
         expect(json_response['repository_access_level']).to be_present
         expect(json_response['issues_access_level']).to be_present
@@ -2930,7 +2847,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['ci_forward_deployment_rollback_allowed']).to eq(project.ci_forward_deployment_rollback_allowed)
         expect(json_response['ci_allow_fork_pipelines_to_run_in_parent_project']).to eq(project.ci_allow_fork_pipelines_to_run_in_parent_project)
         expect(json_response['ci_separated_caches']).to eq(project.ci_separated_caches)
-        expect(json_response['resource_group_default_process_mode']).to eq(project.resource_group_default_process_mode)
         expect(json_response['merge_method']).to eq(project.merge_method.to_s)
         expect(json_response['squash_option']).to eq(project.squash_option.to_s)
         expect(json_response['readme_url']).to eq(project.readme_url)
@@ -3281,8 +3197,8 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
 
       context 'when project belongs to a user namespace' do
-        let_it_be(:user) { create(:user) }
-        let_it_be(:project) { create(:project, namespace: user.namespace) }
+        let(:user) { create(:user) }
+        let(:project) { create(:project, namespace: user.namespace) }
 
         it 'returns user web_url and avatar_url' do
           get api(path, user)
@@ -3639,18 +3555,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
             expect(json_response['message']).to eq 'Target project cannot be equal to source project'
           end
         end
-
-        context 'when fork target and source project organization are not the same' do
-          let_it_be(:organization) { create(:organization) }
-          let_it_be(:project_fork_target_different_organization) { create(:project, organization: organization) }
-
-          it 'returns an error' do
-            post api("/projects/#{project_fork_target_different_organization.id}/fork/#{project_fork_source.id}", admin, admin_mode: true)
-
-            expect(response).to have_gitlab_http_status(:bad_request)
-            expect(json_response['message']).to eq 'Target project must belong to source project organization'
-          end
-        end
       end
     end
 
@@ -3847,6 +3751,17 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       expect(json_response['error']).to eq 'group_access does not have a valid value'
     end
 
+    it 'returns a 403 when a maintainer tries to create a link with OWNER access' do
+      user = create(:user)
+      project.add_maintainer(user)
+
+      expect do
+        post api(path, user), params: { group_id: group.id, group_access: Gitlab::Access::OWNER }
+      end.to not_change { project.reload.project_group_links.count }
+
+      expect(response).to have_gitlab_http_status(:forbidden)
+    end
+
     it "returns a 409 error when link is not saved" do
       allow(::Projects::GroupLinks::CreateService).to receive_message_chain(:new, :execute)
         .and_return({ status: :error, http_status: 409, message: 'error' })
@@ -3887,10 +3802,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     it_behaves_like 'rate limited endpoint', rate_limit_key: :project_invited_groups_api do
       def request
         get api(path)
-      end
-
-      def request_with_second_scope
-        get api(path, user2)
       end
     end
 
@@ -4107,25 +4018,39 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     let_it_be(:group) { create(:group, owners: user) }
     let_it_be_with_reload(:project) { create(:project, group: group) }
 
-    it 'restores project' do
-      project.update!(archived: true, marked_for_deletion_at: 1.day.ago, deleting_user: user)
+    context 'when the feature is available' do
+      it 'restores project' do
+        project.update!(archived: true, marked_for_deletion_at: 1.day.ago, deleting_user: user)
 
-      post api("/projects/#{project.id}/restore", user)
+        post api("/projects/#{project.id}/restore", user)
 
-      expect(response).to have_gitlab_http_status(:created)
-      expect(json_response['archived']).to be_falsey
-      expect(json_response['marked_for_deletion_at']).to be_falsey
-      expect(json_response['marked_for_deletion_on']).to be_falsey
+        expect(response).to have_gitlab_http_status(:created)
+        expect(json_response['archived']).to be_falsey
+        expect(json_response['marked_for_deletion_at']).to be_falsey
+        expect(json_response['marked_for_deletion_on']).to be_falsey
+      end
+
+      it 'returns error if project is already being deleted' do
+        message = 'Error'
+        expect(::Projects::RestoreService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: message })
+
+        post api("/projects/#{project.id}/restore", user)
+
+        expect(response).to have_gitlab_http_status(:bad_request)
+        expect(json_response["message"]).to eq(message)
+      end
     end
 
-    it 'returns error if project is already being deleted' do
-      message = 'Error'
-      expect(::Projects::RestoreService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: message })
+    context 'when the feature is not available' do
+      before do
+        stub_feature_flags(downtier_delayed_deletion: false)
+      end
 
-      post api("/projects/#{project.id}/restore", user)
+      it 'returns error' do
+        post api("/projects/#{project.id}/restore", user)
 
-      expect(response).to have_gitlab_http_status(:bad_request)
-      expect(json_response["message"]).to eq(message)
+        expect(response).to have_gitlab_http_status(:not_found)
+      end
     end
   end
 
@@ -4293,14 +4218,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(project.reload.packages_enabled).to be false
         expect(json_response['packages_enabled']).to eq(false)
       end
-    end
-
-    it 'sets package_registry_access_level' do
-      put api(path, user), params: { package_registry_access_level: 'public' }
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(json_response['package_registry_access_level']).to eq('public')
-      expect(Project.find_by(path: project[:path]).package_registry_access_level).to eq(ProjectFeature::PUBLIC)
     end
 
     it 'sets container_registry_access_level' do
@@ -4517,16 +4434,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['emails_enabled']).to eq(false)
       end
 
-      it 'updates show_diff_preview_in_email?' do
-        project_param = { show_diff_preview_in_email: false }
-
-        put api("/projects/#{project3.id}", user), params: project_param
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['show_diff_preview_in_email']).to eq(false)
-        expect(project3.reload.show_diff_preview_in_email?).to eq(false)
-      end
-
       it 'updates build_git_strategy' do
         project_param = { build_git_strategy: 'clone' }
 
@@ -4575,6 +4482,11 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
 
         context 'and resrict_user_defined_variables is true' do
+          before do
+            ci_cd_settings.restrict_user_defined_variables = true
+            ci_cd_settings.save!
+          end
+
           context 'and current user is maintainer' do
             let_it_be(:current_user) { user2 }
 
@@ -4583,7 +4495,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
               expect do
                 put api("/projects/#{project3.id}", current_user), params: project_param
-              end.to change { ci_cd_settings.reload.restrict_user_defined_variables? }.from(true).to(false)
+              end.to change { ci_cd_settings.reload.restrict_user_defined_variables }.from(true).to(false)
               .and change { ci_cd_settings.pipeline_variables_minimum_override_role }.from('maintainer').to('developer')
 
               expect(response).to have_gitlab_http_status(:ok)
@@ -4594,61 +4506,69 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
 
-      context 'when ci_pipeline_variables_minimum_override_role is developer' do
+      context 'when ci_pipeline_variables_minimum_override_role is owner' do
         let(:ci_cd_settings) { project3.ci_cd_settings }
 
         before do
           project3.add_maintainer(user2)
-          ci_cd_settings.pipeline_variables_minimum_override_role = 'developer'
+          ci_cd_settings.pipeline_variables_minimum_override_role = 'owner'
           ci_cd_settings.save!
         end
 
-        context 'and current user is maintainer' do
-          let_it_be(:current_user) { user2 }
-
-          it 'accepts to change restrict_user_defined_variables' do
-            project_param = { restrict_user_defined_variables: true }
-
-            put api("/projects/#{project3.id}", current_user), params: project_param
-
-            expect(response).to have_gitlab_http_status(:ok)
+        context 'and resrict_user_defined_variables is false' do
+          before do
+            ci_cd_settings.restrict_user_defined_variables = false
+            ci_cd_settings.save!
           end
 
-          it 'accepts to change ci_pipeline_variables_minimum_override_role' do
-            project_param = { ci_pipeline_variables_minimum_override_role: 'developer' }
+          context 'and current user is maintainer' do
+            let_it_be(:current_user) { user2 }
 
-            put api("/projects/#{project3.id}", current_user), params: project_param
+            it 'accepts to change restrict_user_defined_variables' do
+              project_param = { restrict_user_defined_variables: true }
 
-            expect(response).to have_gitlab_http_status(:ok)
+              put api("/projects/#{project3.id}", current_user), params: project_param
+
+              expect(response).to have_gitlab_http_status(:ok)
+            end
+
+            it 'accepts to change ci_pipeline_variables_minimum_override_role' do
+              project_param = { ci_pipeline_variables_minimum_override_role: 'developer' }
+
+              put api("/projects/#{project3.id}", current_user), params: project_param
+
+              expect(response).to have_gitlab_http_status(:ok)
+            end
           end
-        end
 
-        context 'and current user is owner' do
-          let_it_be(:current_user) { user }
+          context 'and current user is owner' do
+            let_it_be(:current_user) { user }
 
-          it 'successfully changes restrict_user_defined_variables' do
-            project_param = { restrict_user_defined_variables: true }
+            it 'successfully changes restrict_user_defined_variables' do
+              project_param = { restrict_user_defined_variables: true }
 
-            put api("/projects/#{project3.id}", current_user), params: project_param
+              put api("/projects/#{project3.id}", current_user), params: project_param
 
-            expect(response).to have_gitlab_http_status(:ok)
-          end
+              expect(response).to have_gitlab_http_status(:ok)
+            end
 
-          it 'successfully changes ci_pipeline_variables_minimum_override_role' do
-            project_param = { ci_pipeline_variables_minimum_override_role: 'developer' }
+            it 'successfully changes ci_pipeline_variables_minimum_override_role' do
+              project_param = { ci_pipeline_variables_minimum_override_role: 'developer' }
 
-            put api("/projects/#{project3.id}", current_user), params: project_param
+              put api("/projects/#{project3.id}", current_user), params: project_param
 
-            expect(response).to have_gitlab_http_status(:ok)
+              expect(response).to have_gitlab_http_status(:ok)
+            end
           end
         end
       end
 
-      context 'when ci_pipeline_variables_minimum_override_role is set to developer' do
+      context 'when ci_pipeline_variables_minimum_override_role is set to maintainer' do
         before do
           project3.add_maintainer(user2)
           ci_cd_settings = project3.ci_cd_settings
-          ci_cd_settings.pipeline_variables_minimum_override_role = 'developer'
+          ci_cd_settings.pipeline_variables_minimum_override_role = 'maintainer'
+          ci_cd_settings.restrict_user_defined_variables = false
           ci_cd_settings.save!
         end
 
@@ -4664,7 +4584,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
           end
 
           it 'successfully changes ci_pipeline_variables_minimum_override_role' do
-            project_param = { ci_pipeline_variables_minimum_override_role: 'maintainer' }
+            project_param = { ci_pipeline_variables_minimum_override_role: 'developer' }
 
             put api("/projects/#{project3.id}", current_user), params: project_param
 
@@ -4882,21 +4802,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['topics']).to eq(%w[topic2])
       end
 
-      it 'updates the merge_request_title_regex and description' do
-        project3.update!(merge_request_title_regex: nil)
-
-        project_param = { merge_request_title_regex: '/aaa/', merge_request_title_regex_description: 'Description of regex' }
-
-        expect { put api("/projects/#{project3.id}", user), params: project_param }
-          .to change { [project3.reload.merge_request_title_regex, project3.merge_request_title_regex_description] }
-          .from([nil, nil])
-          .to([/aaa/, "Description of regex"])
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['merge_request_title_regex']).to eq("/aaa/")
-        expect(json_response['merge_request_title_regex_description']).to eq("Description of regex")
-      end
-
       it 'updates enforce_auth_checks_on_uploads' do
         project3.update!(enforce_auth_checks_on_uploads: false)
 
@@ -4976,47 +4881,12 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
                           ci_forward_deployment_rollback_allowed: false,
                           ci_allow_fork_pipelines_to_run_in_parent_project: false,
                           ci_separated_caches: false,
-                          resource_group_default_process_mode: 'oldest_first',
                           description: 'new description' }
 
         put api("/projects/#{project3.id}", user4), params: project_param
         expect(response).to have_gitlab_http_status(:ok)
         project_param.each_pair do |k, v|
           expect(json_response[k.to_s]).to eq(v)
-        end
-      end
-
-      context 'when updating resource_group_default_process_mode' do
-        %w[unordered oldest_first newest_first newest_ready_first].each do |mode|
-          it "updates resource_group_default_process_mode to #{mode}" do
-            project_param = { resource_group_default_process_mode: mode }
-
-            put api("/projects/#{project3.id}", user4), params: project_param
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['resource_group_default_process_mode']).to eq(mode)
-            expect(project3.reload.resource_group_default_process_mode).to eq(mode)
-          end
-        end
-
-        it 'returns error for invalid resource_group_default_process_mode' do
-          project_param = { resource_group_default_process_mode: 'invalid_mode' }
-
-          put api("/projects/#{project3.id}", user4), params: project_param
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['error']).to include('resource_group_default_process_mode')
-        end
-
-        it 'does not update resource_group_default_process_mode if not specified' do
-          original_mode = project3.resource_group_default_process_mode
-          project_param = { description: 'updated description' }
-
-          put api("/projects/#{project3.id}", user4), params: project_param
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['resource_group_default_process_mode']).to eq(original_mode)
-          expect(project3.reload.resource_group_default_process_mode).to eq(original_mode)
         end
       end
 
@@ -5298,7 +5168,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
     context 'on an archived project' do
       before do
-        project.update!(archived: true)
+        ::Projects::UpdateService.new(project, user, archived: true).execute
       end
 
       it 'remains archived' do
@@ -5343,19 +5213,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
     end
-
-    context 'when archive service returns an error' do
-      it 'returns the error message' do
-        allow_next_instance_of(::Projects::ArchiveService) do |instance|
-          allow(instance).to receive(:execute).and_return(Projects::ArchiveService::ArchivingFailedError)
-        end
-
-        post api(path, user)
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq('Failed to archive project.')
-      end
-    end
   end
 
   describe 'POST /projects/:id/unarchive' do
@@ -5372,7 +5229,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
     context 'on an archived project' do
       before do
-        project.update!(archived: true)
+        ::Projects::UpdateService.new(project, user, archived: true).execute
       end
 
       it 'unarchives the project' do
@@ -5392,19 +5249,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         post api(path, user3)
 
         expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
-
-    context 'when unarchive service returns an error' do
-      it 'returns the error message' do
-        allow_next_instance_of(::Projects::UnarchiveService) do |instance|
-          allow(instance).to receive(:execute).and_return(Projects::UnarchiveService::UnarchivingFailedError)
-        end
-
-        post api(path, user)
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq('Failed to unarchive project.')
       end
     end
   end
@@ -5579,10 +5423,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
   describe 'DELETE /projects/:id' do
     let(:path) { "/projects/#{project.id}" }
-    let(:admin_mode) { false }
-    let(:params) { {} }
-
-    subject(:api_request) { delete api(path, user, admin_mode: admin_mode), params: params }
 
     it_behaves_like 'DELETE request permissions for admin mode' do
       let(:success_status_code) { :accepted }
@@ -5591,7 +5431,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
     context 'when authenticated as user' do
       it 'removes project' do
-        api_request
+        delete api(path, user)
 
         expect(response).to have_gitlab_http_status(:accepted)
         expect(json_response['message']).to eql('202 Accepted')
@@ -5621,9 +5461,21 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     end
 
     context 'when authenticated as admin' do
+      it 'removes any existing project' do
+        delete api("/projects/#{project.id}", admin, admin_mode: true)
+
+        expect(response).to have_gitlab_http_status(:accepted)
+        expect(json_response['message']).to eql('202 Accepted')
+      end
+
+      it 'does not remove a non existing project' do
+        delete api("/projects/#{non_existing_record_id}", admin, admin_mode: true)
+        expect(response).to have_gitlab_http_status(:not_found)
+      end
+
       it_behaves_like '412 response' do
         let(:success_status) { 202 }
-        subject(:request) { api(path, admin, admin_mode: true) }
+        subject(:request) { api("/projects/#{project.id}", admin, admin_mode: true) }
       end
     end
 
@@ -5631,140 +5483,96 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       it :aggregate_failures do
         expect(::Projects::DestroyService).to receive(:new).with(project, user, {}).and_call_original
 
-        api_request
-
+        delete api(path, user), params: params
         expect(response).to have_gitlab_http_status(:accepted)
       end
     end
 
     shared_examples 'immediately delete project error' do
-      let(:expected_http_status) { :bad_request }
-
       it :aggregate_failures do
         expect(::Projects::DestroyService).not_to receive(:new)
         expect(::Projects::MarkForDeletionService).not_to receive(:new)
 
-        api_request
+        delete api(path, user), params: params
 
-        expect(response).to have_gitlab_http_status(expected_http_status)
+        expect(response).to have_gitlab_http_status(:bad_request)
         expect(Gitlab::Json.parse(response.body)['message']).to eq(error_message)
+      end
+    end
+
+    shared_examples 'marks project for deletion' do
+      it :aggregate_failures do
+        expect(::Projects::MarkForDeletionService).to receive(:new).with(project, user, {}).and_call_original
+
+        delete api(path, user), params: params
+
+        expect(response).to have_gitlab_http_status(:accepted)
+        expect(project.reload.marked_for_deletion?).to be_truthy
       end
     end
 
     context 'for delayed deletion' do
       let_it_be(:group) { create(:group) }
       let_it_be_with_reload(:project) { create(:project, group: group, owners: user) }
+      let(:params) { {} }
 
-      it 'marks the project for deletion' do
-        expect(::Projects::MarkForDeletionService).to receive(:new).with(project, user, {}).and_call_original
-
-        api_request
-
-        expect(response).to have_gitlab_http_status(:accepted)
-        expect(project.reload.self_deletion_scheduled?).to be_truthy
+      before do
+        stub_licensed_features(adjourned_deletion_for_projects_and_groups: false)
       end
 
-      context 'when ancestor is already marked for deletion' do
-        before do
-          create(:group_deletion_schedule, group: group)
-        end
+      context 'when the downtier_delayed_deletion feature flag is enabled' do
+        it_behaves_like 'marks project for deletion'
 
-        it 'do not mark project for delayed deletion but return success', :clean_gitlab_redis_queues do
-          expect(::Projects::DestroyService).not_to receive(:new)
-          expect(::Projects::MarkForDeletionService).not_to receive(:new)
-
-          delete api(path, user), params: params
-
-          expect(response).to have_gitlab_http_status(:accepted)
-          expect(project.marked_for_deletion_on).to be_nil
-          expect(project.deleting_user).to be_nil
-        end
-      end
-
-      it 'returns error if project cannot be marked for deletion' do
-        message = 'Error'
-        expect(::Projects::MarkForDeletionService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: message })
-
-        api_request
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response["message"]).to eq(message)
-      end
-
-      context 'when permanently_remove param is true' do
-        before do
-          params.merge!(permanently_remove: true)
-        end
-
-        describe 'when the :allow_immediate_namespaces_deletion application setting is false' do
+        context 'when permanently_remove param is true' do
           before do
-            stub_application_setting(allow_immediate_namespaces_deletion: false)
+            params.merge!(permanently_remove: true)
           end
 
-          it_behaves_like 'immediately delete project error' do
-            let(:error_message) { '`permanently_remove` option is not permitted on this instance.' }
-          end
-
-          context 'when current user is an admin' do
-            let_it_be(:user) { admin }
-            let(:admin_mode) { true }
-
-            context 'when project is already marked for deletion' do
-              before do
-                project.update!(marked_for_deletion_at: 1.day.ago, deleting_user: admin)
-                params[:full_path] = project.full_path
-                project.add_owner(admin)
-              end
-
-              it_behaves_like 'deletes project immediately'
-
-              context 'when admin_mode is false' do
-                let(:admin_mode) { false }
-
-                it_behaves_like 'immediately delete project error' do
-                  let(:error_message) { '`permanently_remove` option is not permitted on this instance.' }
-                end
-              end
-            end
-          end
-        end
-
-        context 'when project is not marked for deletion' do
-          let(:error_message) { 'Project must be marked for deletion first.' }
-
-          it_behaves_like 'immediately delete project error'
-        end
-
-        context 'when project is already marked for deletion' do
-          before do
-            project.update!(archived: true, marked_for_deletion_at: 1.day.ago, deleting_user: user)
-          end
-
-          context 'with correct project full path' do
+          context 'when project is already marked for deletion' do
             before do
-              params.merge!(full_path: project.full_path)
+              project.update!(archived: true, marked_for_deletion_at: 1.day.ago, deleting_user: user)
             end
 
-            it_behaves_like 'deletes project immediately'
-
-            context 'when the allow_immediate_namespaces_deletion FF is disabled' do
+            context 'with correct project full path' do
               before do
-                stub_feature_flags(allow_immediate_namespaces_deletion: false)
+                params.merge!(full_path: project.full_path)
               end
 
               it_behaves_like 'deletes project immediately'
             end
+
+            context 'with incorrect project full path' do
+              let(:error_message) { '`full_path` is incorrect. You must enter the complete path for the project.' }
+
+              before do
+                params.merge!(full_path: "#{project.full_path}-wrong-path")
+              end
+
+              it_behaves_like 'immediately delete project error'
+            end
           end
 
-          context 'with incorrect project full path' do
-            let(:error_message) { '`full_path` is incorrect. You must enter the complete path for the project.' }
-
-            before do
-              params.merge!(full_path: "#{project.full_path}-wrong-path")
-            end
+          context 'when project is not marked for deletion' do
+            let(:error_message) { 'Project must be marked for deletion first.' }
 
             it_behaves_like 'immediately delete project error'
           end
+        end
+      end
+
+      context 'when the downtier_delayed_deletion feature flag is disabled' do
+        before do
+          stub_feature_flags(downtier_delayed_deletion: false)
+        end
+
+        it_behaves_like 'deletes project immediately'
+
+        context 'when permanently_remove param is true' do
+          before do
+            params.merge!(permanently_remove: true)
+          end
+
+          it_behaves_like 'deletes project immediately'
         end
       end
     end
@@ -6252,19 +6060,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         put api(path, user)
 
         expect(response).to have_gitlab_http_status(:bad_request)
-      end
-
-      context 'when the project is archived' do
-        before do
-          project.update!(archived: true)
-          group.add_owner(user)
-        end
-
-        it 'returns forbidden' do
-          put api(path, user), params: { namespace: group.id }
-
-          expect(response).to have_gitlab_http_status(:forbidden)
-        end
       end
     end
 

@@ -21,30 +21,9 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::Server, feature_cate
     end
   end
 
-  let(:worker_class_without_concurrency_limit) do
-    Class.new do
-      def self.name
-        'TestWithoutConcurrencyLimitWorker'
-      end
-
-      include ApplicationWorker
-
-      def perform(*)
-        self.class.work
-      end
-
-      def self.work; end
-    end
-  end
-
-  let(:worker_klass) { TestConcurrencyLimitWorker }
-
   before do
     Thread.current[:sidekiq_capsule] = Sidekiq::Capsule.new('test', Sidekiq.default_configuration)
     stub_const('TestConcurrencyLimitWorker', worker_class)
-    stub_const('TestWithoutConcurrencyLimitWorker', worker_class_without_concurrency_limit)
-    stub_feature_flags(disable_sidekiq_concurrency_limit_middleware_TestConcurrencyLimitWorker: false)
-    stub_feature_flags(disable_sidekiq_concurrency_limit_middleware_TestWithoutConcurrencyLimitWorker: false)
   end
 
   after do
@@ -58,34 +37,19 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::Server, feature_cate
     end
   end
 
-  shared_examples 'track execution' do
-    it do
-      expect(Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService)
-        .to receive(:track_execution_start)
-      expect(Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService)
-        .to receive(:track_execution_end)
-      expect(Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService)
-        .to receive(:cleanup_stale_trackers)
-
-      worker_klass.perform_async('foo')
-    end
-  end
-
   shared_examples 'skip execution tracking' do
     it do
       expect(Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService)
         .not_to receive(:track_execution_start)
       expect(Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService)
         .not_to receive(:track_execution_end)
-      expect(Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService)
-        .not_to receive(:cleanup_stale_trackers)
 
-      worker_klass.perform_async('foo')
+      TestConcurrencyLimitWorker.perform_async('foo')
     end
   end
 
   describe '#call' do
-    context 'when sidekiq_concurrency_limit_middleware feature flag is disabled' do
+    context 'when feature flag is disabled' do
       before do
         stub_feature_flags(sidekiq_concurrency_limit_middleware: false)
       end
@@ -101,26 +65,10 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::Server, feature_cate
       it_behaves_like 'skip execution tracking'
     end
 
-    context 'when per worker feature flag is enabled' do
-      before do
-        stub_feature_flags(disable_sidekiq_concurrency_limit_middleware_TestConcurrencyLimitWorker: true)
-      end
-
-      it 'executes the job' do
-        expect(TestConcurrencyLimitWorker).to receive(:work)
-        expect(Gitlab::SidekiqLogging::ConcurrencyLimitLogger.instance).not_to receive(:deferred_log)
-        expect(Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService).not_to receive(:add_to_queue!)
-
-        TestConcurrencyLimitWorker.perform_async('foo')
-      end
-
-      it_behaves_like 'track execution'
-    end
-
     context 'when there are jobs in the queue' do
       before do
         allow(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService).to receive(:has_jobs_in_queue?)
-                                                                                           .and_return(true)
+          .and_return(true)
       end
 
       it 'defers the job' do
@@ -172,8 +120,8 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::Server, feature_cate
 
     context 'when sidekiq_workers are stubbed' do
       before do
-        allow(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService).to receive(:over_the_limit?)
-                                                                                           .and_return(over_the_limit)
+        allow(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap).to receive(:over_the_limit?)
+          .and_return(over_the_limit)
       end
 
       context 'when under the limit' do
@@ -187,20 +135,28 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::Server, feature_cate
           TestConcurrencyLimitWorker.perform_async('foo')
         end
 
-        it_behaves_like 'track execution'
+        it 'tracks execution concurrency' do
+          expect(Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService)
+            .to receive(:track_execution_start)
+          expect(Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService).to receive(:track_execution_end)
+
+          TestConcurrencyLimitWorker.perform_async('foo')
+        end
 
         context 'when limit is set to zero' do
           before do
-            allow_next_instance_of(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::Middleware) do |instance|
-              allow(instance).to receive(:limit_for).and_return(0)
-            end
+            allow(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap).to receive(:limit_for).and_return(0)
           end
 
-          it_behaves_like 'track execution'
+          it_behaves_like 'skip execution tracking'
         end
 
         context 'when limit is not defined' do
-          it_behaves_like 'track execution'
+          before do
+            ::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.remove_instance_variable(:@data)
+          end
+
+          it_behaves_like 'skip execution tracking'
         end
       end
 
@@ -214,21 +170,6 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::Server, feature_cate
 
           TestConcurrencyLimitWorker.perform_async('foo')
         end
-      end
-
-      context 'with worker class without concurrency limit' do
-        let(:worker_klass) { TestWithoutConcurrencyLimitWorker }
-        let(:over_the_limit) { false }
-
-        it 'executes the job' do
-          expect(worker_klass).to receive(:work)
-          expect(Gitlab::SidekiqLogging::ConcurrencyLimitLogger.instance).not_to receive(:deferred_log)
-          expect(Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService).not_to receive(:add_to_queue!)
-
-          worker_klass.perform_async('foo')
-        end
-
-        it_behaves_like 'track execution'
       end
     end
   end

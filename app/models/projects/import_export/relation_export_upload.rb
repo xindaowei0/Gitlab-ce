@@ -10,8 +10,7 @@ module Projects
       belongs_to :relation_export,
         class_name: 'Projects::ImportExport::RelationExport',
         foreign_key: :project_relation_export_id,
-        inverse_of: :upload,
-        optional: false
+        inverse_of: :upload
 
       scope :for_project_export_jobs, ->(export_job_ids) do
         joins(:relation_export).where(
@@ -30,7 +29,7 @@ module Projects
       end
 
       def uploads_sharding_key
-        { project_id: project_id }
+        { project_id: relation_export&.project_id }
       end
     end
   end

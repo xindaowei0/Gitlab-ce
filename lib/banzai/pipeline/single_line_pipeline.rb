@@ -2,11 +2,11 @@
 
 module Banzai
   module Pipeline
-    class SingleLinePipeline < BasePipeline
+    class SingleLinePipeline < GfmPipeline
       def self.filters
         @filters ||= FilterArray[
           Filter::HtmlEntityFilter,
-          Filter::MinimumMarkdownSanitizationFilter,
+          Filter::SanitizationFilter,
           Filter::SanitizeLinkFilter,
           Filter::AssetProxyFilter,
           Filter::EmojiFilter,
@@ -28,16 +28,16 @@ module Banzai
           Filter::References::CommitRangeReferenceFilter,
           Filter::References::CommitReferenceFilter,
           Filter::References::AlertReferenceFilter,
-          Filter::References::FeatureFlagReferenceFilter,
-          Filter::References::WikiPageReferenceFilter
+          Filter::References::FeatureFlagReferenceFilter
         ]
       end
 
       def self.transform_context(context)
         context = Filter::AssetProxyFilter.transform_context(context)
-        context[:only_path] = true unless context.key?(:only_path)
 
-        context
+        super(context).merge(
+          no_sourcepos: true
+        )
       end
     end
   end

@@ -19,6 +19,11 @@ export default {
       type: String,
       required: true,
     },
+    disabled: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     formPath: {
       type: String,
       required: true,
@@ -47,14 +52,6 @@ export default {
       type: String,
       required: false,
       default: __('Delete project'),
-    },
-    markedForDeletion: {
-      type: Boolean,
-      required: true,
-    },
-    permanentDeletionDate: {
-      type: String,
-      required: true,
     },
   },
   data() {
@@ -92,15 +89,18 @@ export default {
       :merge-requests-count="mergeRequestsCount"
       :forks-count="forksCount"
       :stars-count="starsCount"
-      :marked-for-deletion="markedForDeletion"
-      :permanent-deletion-date="permanentDeletionDate"
       @primary="submitForm"
-    />
+    >
+      <template #modal-footer>
+        <slot name="modal-footer"></slot>
+      </template>
+    </delete-modal>
 
     <gl-button
       category="primary"
       variant="danger"
       data-testid="delete-button"
+      :disabled="disabled"
       @click="onButtonClick"
       >{{ buttonText }}</gl-button
     >

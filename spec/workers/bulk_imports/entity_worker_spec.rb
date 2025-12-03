@@ -49,23 +49,6 @@ RSpec.describe BulkImports::EntityWorker, feature_category: :importers do
     end
   end
 
-  context 'when entity is not found' do
-    let(:non_existing_entity_id) { non_existing_record_id }
-
-    it 'logs a warning and does not execute any side effects', :aggregate_failures do
-      expect(Sidekiq.logger).to receive(:warn).with(
-        class: described_class.name,
-        entity_id: non_existing_entity_id,
-        message: 'Entity not found'
-      )
-
-      expect(BulkImports::PipelineWorker).not_to receive(:perform_async)
-      expect(described_class).not_to receive(:perform_in)
-
-      worker.perform(non_existing_entity_id)
-    end
-  end
-
   context 'when pipeline workers from a stage are running' do
     before do
       pipeline_tracker.enqueue!
@@ -120,7 +103,8 @@ RSpec.describe BulkImports::EntityWorker, feature_category: :importers do
           .to receive(:perform_async)
           .with(
             Import::SOURCE_DIRECT_TRANSFER,
-            entity.bulk_import_id
+            entity.bulk_import_id,
+            'current_user_id' => entity.bulk_import.user_id
           )
 
         subject
@@ -191,24 +175,6 @@ RSpec.describe BulkImports::EntityWorker, feature_category: :importers do
       described_class.sidekiq_retries_exhausted_block.call({ 'args' => [entity.id] }, exception)
 
       expect(entity.reload.failed?).to eq(true)
-    end
-
-    context 'when entity is not found' do
-      let(:non_existing_entity_id) { non_existing_record_id }
-
-      it 'logs a warning and does not mark any entity as failed' do
-        exception = StandardError.new('Exhausted error!')
-
-        expect(Sidekiq.logger).to receive(:warn).with(
-          class: described_class.name,
-          entity_id: non_existing_entity_id,
-          message: 'Entity not found (failure)'
-        )
-
-        expect(Gitlab::ErrorTracking).not_to receive(:track_exception)
-
-        described_class.sidekiq_retries_exhausted_block.call({ 'args' => [non_existing_entity_id] }, exception)
-      end
     end
   end
 end

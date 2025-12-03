@@ -77,33 +77,27 @@ RSpec.describe 'Merge request > User sees merge widget', :js, feature_category: 
       expect(find('.accept-merge-request')['disabled']).not_to be(true)
     end
 
-    it 'allows me to merge', :sidekiq_inline, quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/9382' do
+    it 'allows me to merge, see cherry-pick modal and load branches list', :sidekiq_might_not_need_inline do
       wait_for_requests
       click_button 'Merge'
 
-      expect(page).to have_content("Merged by #{user.name}", wait: 10.seconds)
-    end
+      wait_for_requests
 
-    context 'when the merge request is already merged' do
-      let(:merge_request) { create(:merge_request, :merged, merge_commit_sha: '7975be0116940bf2ad4321f79d02a55c5f7779aa', source_project: project) }
+      page.refresh
 
-      it 'allows cherry-picking modal and loads branches list', :sidekiq_inline do
-        wait_for_requests
+      click_button 'Cherry-pick'
 
-        click_button 'Cherry-pick'
+      within_testid('modal-commit') do
+        click_button 'master'
+      end
 
-        within_testid('modal-commit') do
-          click_button 'master'
-        end
+      within_testid('modal-commit') do
+        within_testid('base-dropdown-menu') do
+          fill_in 'Search branches', with: ''
 
-        within_testid('modal-commit') do
-          within_testid('base-dropdown-menu') do
-            fill_in 'Search branches', with: ''
+          wait_for_requests
 
-            wait_for_requests
-
-            expect(page).to have_selector('[data-testid="listbox-item-master"]', visible: true)
-          end
+          expect(page).to have_selector('[data-testid="listbox-item-master"]', visible: true)
         end
       end
     end
@@ -392,8 +386,6 @@ RSpec.describe 'Merge request > User sees merge widget', :js, feature_category: 
 
   context 'view merge request where fast-forward merge is not possible' do
     before do
-      stub_feature_flags(rebase_on_merge_automatic: ff_status)
-
       project.update!(merge_requests_ff_only_enabled: true)
 
       merge_request.update!(
@@ -404,28 +396,13 @@ RSpec.describe 'Merge request > User sees merge widget', :js, feature_category: 
       visit project_merge_request_path(project, merge_request)
     end
 
-    let(:ff_status) { true }
-
-    it 'there is no error' do
+    it 'shows information about the merge error' do
       # Wait for the `ci_status` and `merge_check` requests
       wait_for_requests
 
       click_button 'Expand merge checks'
 
-      expect(page).not_to have_content('Merge request must be rebased, because a fast-forward merge is not possible.')
-    end
-
-    context 'when ff is off' do
-      let(:ff_status) { false }
-
-      it 'shows information about the merge error' do
-        # Wait for the `ci_status` and `merge_check` requests
-        wait_for_requests
-
-        click_button 'Expand merge checks'
-
-        expect(page).to have_content('Merge request must be rebased, because a fast-forward merge is not possible.')
-      end
+      expect(page).to have_content('Merge request must be rebased, because a fast-forward merge is not possible.')
     end
   end
 

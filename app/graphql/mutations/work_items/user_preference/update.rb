@@ -16,7 +16,6 @@ module Mutations
           type: GraphQL::Types::ID,
           required: true,
           description: 'Full path of the namespace on which the preference is set.'
-
         argument :work_item_type_id,
           type: ::Types::GlobalIDType[::WorkItems::Type],
           required: false,
@@ -27,11 +26,6 @@ module Mutations
           description: 'Sort order for work item lists.',
           required: false,
           default_value: :created_asc
-
-        argument :display_settings,
-          type: GraphQL::Types::JSON,
-          description: 'Display settings for the work item lists.',
-          required: false
 
         field :user_preferences,
           type: ::Types::WorkItems::UserPreference,

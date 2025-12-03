@@ -6,7 +6,6 @@ RSpec.describe ActiveContext::BulkProcessQueue do
   let(:redis) { instance_double(Redis) }
   let(:bulk_processor) { instance_double('ActiveContext::BulkProcessor') }
   let(:logger) { instance_double('Logger', info: nil, error: nil) }
-  let(:preprocess_result) { { successful: references, failed: [] } }
 
   subject(:bulk_process_queue) { described_class.new(queue, shard) }
 
@@ -14,8 +13,6 @@ RSpec.describe ActiveContext::BulkProcessQueue do
     allow(ActiveContext::Redis).to receive(:with_redis).and_yield(redis)
     allow(ActiveContext::BulkProcessor).to receive(:new).and_return(bulk_processor)
     allow(ActiveContext::Config).to receive(:logger).and_return(logger)
-    allow(ActiveContext::RetryQueue).to receive(:push)
-    allow(ActiveContext::DeadQueue).to receive(:push)
     allow(bulk_processor).to receive(:process)
     allow(bulk_processor).to receive(:flush).and_return([])
   end
@@ -32,7 +29,7 @@ RSpec.describe ActiveContext::BulkProcessQueue do
       allow(bulk_process_queue).to receive(:deserialize_all).and_return(references)
       allow(redis).to receive(:zremrangebyscore)
       allow(references).to receive(:group_by).and_return({ reference_class => references })
-      allow(reference_class).to receive(:preprocess_references).and_return(preprocess_result)
+      allow(reference_class).to receive(:preprocess_references).and_return(references)
     end
 
     it 'processes specs and flushes the bulk processor' do
@@ -54,36 +51,19 @@ RSpec.describe ActiveContext::BulkProcessQueue do
 
     context 'when there are failures' do
       let(:failures) { ['failed_spec'] }
-      let(:preprocess_result) { { successful: references, failed: ['preprocess_failed_ref'] } }
 
       before do
         allow(bulk_processor).to receive(:flush).and_return(failures)
       end
 
-      it 'adds failures to the retry queue' do
-        combined_failures = ['preprocess_failed_ref'] + failures
-        expect(ActiveContext).to receive(:track!).with(combined_failures, queue: ActiveContext::RetryQueue)
+      it 're-enqueues failures' do
+        expect(ActiveContext).to receive(:track!).with(failures, queue: queue)
 
         bulk_process_queue.process(redis)
       end
 
       it 'returns the correct count of processed specs and failures' do
-        expect(bulk_process_queue.process(redis)).to eq([2, 2])
-      end
-
-      context 'when the queue is RetryQueue' do
-        let(:queue) { ActiveContext::RetryQueue }
-
-        it 'adds failures to the dead queue' do
-          combined_failures = ['preprocess_failed_ref'] + failures
-          expect(ActiveContext).to receive(:track!).with(combined_failures, queue: ActiveContext::DeadQueue)
-
-          bulk_process_queue.process(redis)
-        end
-
-        it 'returns the correct count of processed specs and failures' do
-          expect(bulk_process_queue.process(redis)).to eq([2, 2])
-        end
+        expect(bulk_process_queue.process(redis)).to eq([2, 1])
       end
     end
 

@@ -15,6 +15,7 @@ RSpec.describe Gitlab::Database::Migrations::TestBatchedBackgroundRunner, :freez
     batch_size: Gitlab::Database::Migrations::BatchedBackgroundMigrationHelpers::BATCH_SIZE,
     sub_batch_size: Gitlab::Database::Migrations::BatchedBackgroundMigrationHelpers::SUB_BATCH_SIZE
   )
+
     batch_max_value = define_batchable_model(batch_table_name, connection: connection).maximum(batch_column_name)
 
     Gitlab::Database::SharedModel.using_connection(connection) do
@@ -32,7 +33,7 @@ RSpec.describe Gitlab::Database::Migrations::TestBatchedBackgroundRunner, :freez
         status_event: :execute,
         max_batch_size: nil,
         gitlab_schema: gitlab_schema,
-        pause_ms: 100
+        pause_ms: 0
       )
     end
   end
@@ -59,7 +60,7 @@ RSpec.describe Gitlab::Database::Migrations::TestBatchedBackgroundRunner, :freez
         batch_class_name: batching_strategy,
         batch_size: batch_size,
         sub_batch_size: sub_batch_size,
-        pause_ms: 100,
+        pause_ms: 0,
         interval: 5.minutes,
         status_event: :execute
       )

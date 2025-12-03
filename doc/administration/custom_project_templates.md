@@ -2,47 +2,47 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 description: Configure project templates and make them available to all projects on your GitLab instance.
-title: Custom project templates for your instance
+title: Custom instance-level project templates
 ---
 
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
-To speed up the creation of projects on your instance, configure a group that contains template
-projects. Users can then create
-[new projects based on your templates](../user/project/_index.md#create-a-project-from-a-custom-template) that include the common tooling and configuration you specify.
+As an administrator, you can configure a group that contains projects available for
+use as the source of project templates on your instance. You can then
+[create a new project](../user/project/_index.md#create-a-project-from-a-custom-template),
+that starts from the template project's contents.
 
-To learn more about what data is copied from template projects, see
-[what is copied from the templates](../user/group/custom_project_templates.md#what-is-copied-from-the-templates).
+To learn more about what is copied from the template project, see
+[What is copied from the templates](../user/group/custom_project_templates.md#what-is-copied-from-the-templates).
+
+## Select a group to manage template projects
 
 Before you make template projects available to your instance, select a group
 to manage the templates. To prevent any unexpected changes to templates, create a new
 group for this purpose, rather than reusing an existing group. If you reuse an
-existing group created for a different purpose, users with the Maintainer role
-might edit the template projects without understanding the side effects.
-
-## Select a group to manage template projects
+existing group already in use for development work, users with the Maintainer role
+might modify the template projects without understanding the side effects.
 
 To select the group to manage the project templates for your instance:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Templates**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Templates**.
 1. Expand **Custom project templates**.
 1. Select a group to use.
 1. Select **Save changes**.
 
-After you configure the group as a source for project templates, new projects added to this group
-become available as templates.
+After the group is configured as a source for project templates, any new projects
+subsequently added to this group are available for use as templates.
 
 ## Configure a project for use as a template
 
-After you create a group to manage the template projects, configure the
+After you create a group to manage the templates for your instance, configure the
 visibility and feature availability of each template project.
 
 Prerequisites:

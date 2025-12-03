@@ -25,11 +25,11 @@ import MergedState from '~/vue_merge_request_widget/components/states/mr_widget_
 import WidgetContainer from '~/vue_merge_request_widget/components/widget/app.vue';
 import WidgetSuggestPipeline from '~/vue_merge_request_widget/components/mr_widget_suggest_pipeline.vue';
 import MrWidgetAlertMessage from '~/vue_merge_request_widget/components/mr_widget_alert_message.vue';
-import getStateQuery from 'ee_else_ce/vue_merge_request_widget/queries/get_state.query.graphql';
+import getStateQuery from '~/vue_merge_request_widget/queries/get_state.query.graphql';
 import getStateSubscription from '~/vue_merge_request_widget/queries/get_state.subscription.graphql';
 import readyToMergeSubscription from '~/vue_merge_request_widget/queries/states/ready_to_merge.subscription.graphql';
 import securityReportMergeRequestDownloadPathsQuery from '~/vue_merge_request_widget/widgets/security_reports/graphql/security_report_merge_request_download_paths.query.graphql';
-import readyToMergeQuery from '~/vue_merge_request_widget/queries/states/ready_to_merge.query.graphql';
+import readyToMergeQuery from 'ee_else_ce/vue_merge_request_widget/queries/states/ready_to_merge.query.graphql';
 import approvalsQuery from 'ee_else_ce/vue_merge_request_widget/components/approvals/queries/approvals.query.graphql';
 import approvedBySubscription from 'ee_else_ce/vue_merge_request_widget/components/approvals/queries/approvals.subscription.graphql';
 import userPermissionsQuery from '~/vue_merge_request_widget/queries/permissions.query.graphql';
@@ -38,7 +38,6 @@ import mergeChecksQuery from '~/vue_merge_request_widget/queries/merge_checks.qu
 import mergeChecksSubscription from '~/vue_merge_request_widget/queries/merge_checks.subscription.graphql';
 import userPermissionsReviewerQuery from '~/merge_requests/components/reviewers/queries/user_permissions.query.graphql';
 import MRWidgetStore from 'ee_else_ce/vue_merge_request_widget/stores/mr_widget_store';
-import missingBranchQuery from '~/vue_merge_request_widget/queries/states/missing_branch.query.graphql';
 
 import { faviconDataUrl, overlayDataUrl } from '../lib/utils/mock_data';
 import mockData, { mockDeployment, mockMergePipeline, mockPostMergeDeployments } from './mock_data';
@@ -80,11 +79,9 @@ describe('MrWidgetOptions', () => {
       data: {
         project: {
           ...getStateQueryResponse.data.project,
-          mergeTrains: null,
           mergeRequest: {
             ...getStateQueryResponse.data.project.mergeRequest,
             mergeError: mrData.mergeError || null,
-            mergeTrainCar: null,
             detailedMergeStatus:
               mrData.detailedMergeStatus ||
               getStateQueryResponse.data.project.mergeRequest.detailedMergeStatus,
@@ -110,10 +107,7 @@ describe('MrWidgetOptions', () => {
           data: {
             project: {
               id: 1,
-              mergeRequest: {
-                id: 1,
-                userPermissions: { adminMergeRequest: false, canMerge: true },
-              },
+              mergeRequest: { id: 1, userPermissions: { adminMergeRequest: false } },
             },
           },
         }),
@@ -130,20 +124,6 @@ describe('MrWidgetOptions', () => {
             project: {
               id: 1,
               mergeRequest: { id: 1, userPermissions: { canMerge: true }, mergeabilityChecks: [] },
-            },
-          },
-        }),
-      ],
-      [
-        missingBranchQuery,
-        jest.fn().mockResolvedValue({
-          data: {
-            project: {
-              id: 1,
-              mergeRequest: {
-                id: 1,
-                sourceBranchExists: false,
-              },
             },
           },
         }),
@@ -321,7 +301,6 @@ describe('MrWidgetOptions', () => {
           wrapper.vm.mr = {
             ...wrapper.vm.mr,
             setGraphqlData: jest.fn(),
-            setGraphqlSubscriptionData: jest.fn(),
             mergePipelinesEnabled: true,
           };
 
@@ -374,7 +353,7 @@ describe('MrWidgetOptions', () => {
           await waitForPromises();
           eventHub.$emit('MRWidgetUpdateRequested', callback);
           await waitForPromises();
-          expect(callback).toHaveBeenCalled();
+          expect(callback).toHaveBeenCalledWith(expect.objectContaining(updatedMrData));
         });
 
         it('notifies the user of the pipeline status', async () => {
@@ -587,7 +566,7 @@ describe('MrWidgetOptions', () => {
       });
 
       describe('Apollo query', () => {
-        const interval = 5000;
+        const interval = 5;
         const data = 'foo';
         const mockCheckStatus = jest.fn().mockResolvedValue({ data });
         const mockSetGraphqlData = jest.fn();
@@ -616,35 +595,20 @@ describe('MrWidgetOptions', () => {
 
           describe('normal polling behavior', () => {
             it('responds to the GraphQL query finishing', () => {
-              delete queryResponse.data.project.mergeTrains;
-              delete queryResponse.data.project.mergeRequest.mergeTrainCar;
-              delete queryResponse.data.project.mergeRequest.detailedMergeStatus;
-              delete queryResponse.data.project.mergeRequest.commitCount;
-
-              expect(mockSetGraphqlData).toHaveBeenCalledWith(
-                expect.objectContaining({
-                  ...queryResponse.data.project,
-                  mergeRequest: expect.objectContaining({
-                    ...queryResponse.data.project.mergeRequest,
-                  }),
-                }),
-              );
+              expect(mockSetGraphqlData).toHaveBeenCalledWith(queryResponse.data.project);
+              expect(mockCheckStatus).toHaveBeenCalled();
+              expect(mockSetData).toHaveBeenCalledWith(data, undefined);
               expect(stateQueryHandler).toHaveBeenCalledTimes(1);
             });
           });
 
           describe('external event control', () => {
             describe('enablePolling', () => {
-              it('enables the Apollo query polling using the event hub', async () => {
+              it('enables the Apollo query polling using the event hub', () => {
                 eventHub.$emit('EnablePolling');
 
                 expect(stateQueryHandler).toHaveBeenCalled();
-                jest.advanceTimersByTime(interval * STATE_QUERY_POLLING_INTERVAL_BACKOFF + 100);
-
-                await waitForPromises();
-
-                expect(mockCheckStatus).toHaveBeenCalled();
-                expect(mockSetData).toHaveBeenCalledWith(data, undefined);
+                jest.advanceTimersByTime(interval * STATE_QUERY_POLLING_INTERVAL_BACKOFF);
                 expect(stateQueryHandler).toHaveBeenCalledTimes(2);
               });
             });
@@ -862,34 +826,27 @@ describe('MrWidgetOptions', () => {
       });
 
       it('removes the Preparing widget when the MR indicates it has been prepared', async () => {
-        const stateSubscriptions = [];
-        const stateSubscriptionHandler = () => {
-          const sub = createMockApolloSubscription();
-          stateSubscriptions.push(sub);
-          return sub;
-        };
+        const stateSubscription = createMockApolloSubscription();
 
         await createComponent({
           updatedMrData: { state: 'opened', detailedMergeStatus: 'PREPARING' },
           options: {},
           data: {},
-          stateSubscriptionHandler,
+          stateSubscriptionHandler: () => stateSubscription,
         });
 
         expect(wrapper.html()).toContain('mr-widget-preparing-stub');
 
-        stateSubscriptions.forEach((stateSubscription) => {
-          stateSubscription.next({
-            data: {
-              mergeRequestMergeStatusUpdated: {
-                detailedMergeStatus: 'MERGEABLE',
-              },
+        stateSubscription.next({
+          data: {
+            mergeRequestMergeStatusUpdated: {
+              preparedAt: 'non-null value',
             },
-          });
+          },
         });
 
         // Wait for batched DOM updates
-        await waitForPromises();
+        await nextTick();
 
         expect(wrapper.html()).not.toContain('mr-widget-preparing-stub');
       });

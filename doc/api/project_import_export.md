@@ -1,9 +1,8 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Project import and export API
-description: "Import and export projects with the REST API."
 ---
 
 {{< details >}}
@@ -13,19 +12,23 @@ description: "Import and export projects with the REST API."
 
 {{< /details >}}
 
-Use this API to [migrate a project](../user/project/settings/import_export.md).
-If you first migrate the parent group structure with the [group import and export API](group_import_export.md),
-you can preserve group-level relationships, such as connections between project issues and group epics.
+Use the project import and export API to import and export projects using file transfers.
 
-After using this API, you might want to use the [project-level CI/CD variables API](project_level_variables.md) to preserve the CI/CD variables for the project.
+Before using the project import and export API, you might want to use the
+[group import and export API](group_import_export.md).
+
+After using the project import and export API, you might want to use the
+[Project-level CI/CD variables API](project_level_variables.md).
 
 You must still migrate your [Container Registry](../user/packages/container_registry/_index.md)
 over a series of Docker pulls and pushes. Re-run any CI/CD pipelines to retrieve any build artifacts.
 
-Prerequisites:
+## Prerequisites
 
-- For project exports, see [export a project and its data](../user/project/settings/import_export.md#export-a-project-and-its-data).
-- For project imports, see [import a project and its data](../user/project/settings/import_export.md#import-a-project-and-its-data).
+For prerequisites for project import and export API, see:
+
+- Prerequisites for [project export](../user/project/settings/import_export.md#export-a-project-and-its-data).
+- Prerequisites for [project import](../user/project/settings/import_export.md#import-a-project-and-its-data).
 
 ## Schedule an export
 
@@ -56,20 +59,19 @@ Because of a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/430277)
 POST /projects/:id/export
 ```
 
-| Attribute             | Type              | Required | Description |
-|-----------------------|-------------------|----------|-------------|
-| `id`                  | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `upload[url]`         | string            | Yes      | The URL to upload the project. |
-| `description`         | string            | No       | Overrides the project description. |
-| `upload`              | hash              | No       | Hash that contains the information to upload the exported project to a web server. |
-| `upload[http_method]` | string            | No       | The HTTP method to upload the exported project. Only `PUT` and `POST` methods allowed. Default is `PUT`. |
+| Attribute | Type           | Required | Description                              |
+| --------- | -------------- | -------- | ---------------------------------------- |
+| `id`                  | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `upload[url]`         | string | yes      | The URL to upload the project. |
+| `description`         | string | no | Overrides the project description. |
+| `upload`              | hash | no | Hash that contains the information to upload the exported project to a web server. |
+| `upload[http_method]` | string | no      | The HTTP method to upload the exported project. Only `PUT` and `POST` methods allowed. Default is `PUT`. |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/export" \
-  --data "upload[http_method]=PUT" \
-  --data-urlencode "upload[url]=https://example-bucket.s3.eu-west-3.amazonaws.com/backup?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=<your_access_token>%2F20180312%2Feu-west-3%2Fs3%2Faws4_request&X-Amz-Date=20180312T110328Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=8413facb20ff33a49a147a0b4abcff4c8487cc33ee1f7e450c46e8f695569dbd"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+    "https://gitlab.example.com/api/v4/projects/1/export" \
+    --data "upload[http_method]=PUT" \
+    --data-urlencode "upload[url]=https://example-bucket.s3.eu-west-3.amazonaws.com/backup?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=<your_access_token>%2F20180312%2Feu-west-3%2Fs3%2Faws4_request&X-Amz-Date=20180312T110328Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=8413facb20ff33a49a147a0b4abcff4c8487cc33ee1f7e450c46e8f695569dbd"
 ```
 
 ```json
@@ -86,19 +88,18 @@ Get the status of export.
 GET /projects/:id/export
 ```
 
-| Attribute | Type              | Required | Description |
-|-----------|-------------------|----------|-------------|
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| Attribute | Type           | Required | Description                              |
+| --------- | -------------- | -------- | ---------------------------------------- |
+| `id`      | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/export"
+curl --header "PRIVATE-TOKEN: <your_access_token>" \
+  "https://gitlab.example.com/api/v4/projects/1/export"
 ```
 
 Status can be one of:
 
-- `none`: No exports queued, started, finished, or being regenerated.
+- `none`: No exports _queued_, _started_, _finished_, or _being regenerated_.
 - `queued`: The request for export is received, and is in the queue to be processed.
 - `started`: The export process has started and is in progress. It includes:
   - The process of exporting.
@@ -138,14 +139,11 @@ GET /projects/:id/export/download
 
 | Attribute | Type              | Required | Description                              |
 | --------- | ----------------- | -------- | ---------------------------------------- |
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --remote-header-name \
-  --remote-name \
-  --url "https://gitlab.example.com/api/v4/projects/5/export/download"
+curl --header "PRIVATE-TOKEN: <your_access_token>" --remote-header-name \
+     --remote-name "https://gitlab.example.com/api/v4/projects/5/export/download"
 ```
 
 ```shell
@@ -157,8 +155,7 @@ ls *export.tar.gz
 
 {{< history >}}
 
-- Requirement for Maintainer role instead of Developer role introduced in GitLab 16.0.
-- `namespace_id` and `namespace_path` attributes [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/511053) in GitLab 18.7.
+- Requirement for Maintainer role instead of Developer role introduced in GitLab 16.0 and backported to GitLab 15.11.1 and GitLab 15.10.5.
 
 {{< /history >}}
 
@@ -166,16 +163,14 @@ ls *export.tar.gz
 POST /projects/import
 ```
 
-| Attribute         | Type              | Required | Description |
-|-------------------|-------------------|----------|-------------|
-| `file`            | string            | Yes      | The file to be uploaded. |
-| `path`            | string            | Yes      | Name and path for new project. |
-| `name`            | string            | No       | The name of the project to be imported. Defaults to the path of the project if not provided. |
-| `namespace`       | integer or string | No       | (Deprecated) The ID or path of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. Use `namespace_id` or `namespace_path` instead. |
-| `namespace_id`    | integer           | No       | The ID of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. |
-| `namespace_path`  | string            | No       | The path of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. |
-| `override_params` | hash              | No       | Supports all fields defined in the [Project API](projects.md). |
-| `overwrite`       | boolean           | No       | If there is a project with the same path the import overwrites it. Defaults to `false`. |
+| Attribute   | Type           | Required | Description                              |
+| ----------- | -------------- | -------- | ---------------------------------------- |
+| `file`      | string | yes | The file to be uploaded. |
+| `path`      | string | yes | Name and path for new project. |
+| `name`      | string | no | The name of the project to be imported. Defaults to the path of the project if not provided. |
+| `namespace` | integer or string | no | The ID or path of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group to import to. |
+| `override_params` | Hash | no | Supports all fields defined in the [Project API](projects.md). |
+| `overwrite` | boolean | no | If there is a project with the same path the import overwrites it. Defaults to `false`. |
 
 The override parameters passed take precedence over all values defined inside the export file.
 
@@ -185,11 +180,8 @@ The `file=` parameter must point to a file on your file system and be preceded
 by `@`. For example:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --form "path=api-project" \
-  --form "file=@/path/to/file" \
-  --url "https://gitlab.example.com/api/v4/projects/import"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" --form "path=api-project" \
+     --form "file=@/path/to/file" "https://gitlab.example.com/api/v4/projects/import"
 ```
 
 cURL doesn't support posting a file from a remote server. This example imports a project
@@ -202,7 +194,7 @@ url =  'https://gitlab.example.com/api/v4/projects/import'
 files = { "file": open("project_export.tar.gz", "rb") }
 data = {
     "path": "example-project",
-    "namespace_path": "example-group"
+    "namespace": "example-group"
 }
 headers = {
     'Private-Token': "<your_access_token>"
@@ -241,15 +233,9 @@ As an administrator, you can modify the maximum import file size. To do so, use 
 
 {{< /details >}}
 
-{{< history >}}
-
-- `namespace_id` and `namespace_path` attributes [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/511053) in GitLab 18.7.
-
-{{< /history >}}
-
 {{< alert type="flag" >}}
 
-On GitLab Self-Managed, by default this feature is available. To hide the feature, an administrator can [disable the feature flag](../administration/feature_flags/_index.md) named `import_project_from_remote_file`.
+On GitLab Self-Managed, by default this feature is available. To hide the feature, an administrator can [disable the feature flag](../administration/feature_flags.md) named `import_project_from_remote_file`.
 On GitLab.com and GitLab Dedicated, this feature is available.
 
 {{< /alert >}}
@@ -260,14 +246,12 @@ POST /projects/remote-import
 
 | Attribute         | Type              | Required | Description                              |
 | ----------------- | ----------------- | -------- | ---------------------------------------- |
-| `path`            | string            | Yes      | Name and path for the new project. |
-| `url`             | string            | Yes      | URL for the file to import. |
-| `name`            | string            | No       | The name of the project to import. If not provided, defaults to the path of the project. |
-| `namespace`       | integer or string | No       | (Deprecated) The ID or path of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. Use `namespace_id` or `namespace_path` instead. |
-| `namespace_id`    | integer           | No       | The ID of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. |
-| `namespace_path`  | string            | No       | The path of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. |
-| `overwrite`       | boolean           | No       | Whether to overwrite a project with the same path when importing. Defaults to `false`. |
-| `override_params` | hash              | No       | Supports all fields defined in the [Project API](projects.md). |
+| `path`            | string            | yes      | Name and path for the new project. |
+| `url`             | string            | yes      | URL for the file to import. |
+| `name`            | string            | no       | The name of the project to import. If not provided, defaults to the path of the project. |
+| `namespace`       | integer or string | no       | The ID or path of the namespace to import the project to. Defaults to the current user's namespace. |
+| `overwrite`       | boolean           | no       | Whether to overwrite a project with the same path when importing. Defaults to `false`. |
+| `override_params` | Hash              | no       | Supports all fields defined in the [Project API](projects.md). |
 
 The passed override parameters take precedence over all values defined in the export file.
 
@@ -302,7 +286,7 @@ The `Content-Type` header must be `application/gzip`.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/425798) as a [beta](../policy/development_stages_support.md#beta) in GitLab 16.11 [with a flag](../administration/feature_flags/_index.md) named `single_relation_import`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/425798) as a [beta](../policy/development_stages_support.md#beta) in GitLab 16.11 [with a flag](../administration/feature_flags.md) named `single_relation_import`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/455889) in GitLab 17.1. Feature flag `single_relation_import` removed.
 
 {{< /history >}}
@@ -323,9 +307,9 @@ POST /projects/import-relation
 
 | Attribute  | Type   | Required | Description                                                                                                    |
 |------------|--------|----------|----------------------------------------------------------------------------------------------------------------|
-| `file`     | string | Yes      | The file to be uploaded.                                                                                       |
-| `path`     | string | Yes      | Name and path for new project.                                                                                 |
-| `relation` | string | Yes      | The name of the relation to import. Must be one of `issues`, `milestones`, `ci_pipelines` or `merge_requests`. |
+| `file`     | string | yes      | The file to be uploaded.                                                                                       |
+| `path`     | string | yes      | Name and path for new project.                                                                                 |
+| `relation` | string | yes      | The name of the relation to import. Must be one of `issues`, `milestones`, `ci_pipelines` or `merge_requests`. |
 
 To upload a file from your file system, use the `--form` option, which causes
 cURL to post data using the header `Content-Type: multipart/form-data`.
@@ -333,12 +317,11 @@ The `file=` parameter must point to a file on your file system and be preceded
 by `@`. For example:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --form "path=api-project" \
-  --form "file=@/path/to/file" \
-  --form "relation=issues" \
-  --url "https://gitlab.example.com/api/v4/projects/import-relation"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form "path=api-project" \
+     --form "file=@/path/to/file" \
+     --form "relation=issues" \
+     "https://gitlab.example.com/api/v4/projects/import-relation"
 ```
 
 ```json
@@ -368,12 +351,11 @@ GET /projects/:id/relation-imports
 
 | Attribute | Type               | Required | Description                                                                          |
 | --------- |--------------------| -------- |--------------------------------------------------------------------------------------|
-| `id`      | integer or string  | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer or string  | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/18/relation-imports"
+curl --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/projects/18/relation-imports"
 ```
 
 ```json
@@ -401,7 +383,6 @@ Status can be one of:
 {{< history >}}
 
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/350571) in GitLab 15.11. Feature flag `import_project_from_remote_file_s3` removed.
-- `namespace_id` and `namespace_path` attributes [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/511053) in GitLab 18.7.
 
 {{< /history >}}
 
@@ -409,18 +390,16 @@ Status can be one of:
 POST /projects/remote-import-s3
 ```
 
-| Attribute           | Type              | Required | Description |
-| ------------------- | ----------------- | -------- | ----------- |
-| `access_key_id`     | string            | Yes      | [AWS S3 access key ID](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html). |
-| `bucket_name`       | string            | Yes      | [AWS S3 bucket name](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html) where the file is stored. |
-| `file_key`          | string            | Yes      | [AWS S3 file key](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingObjects.html) to identify the file. |
-| `path`              | string            | Yes      | The full path of the new project. |
-| `region`            | string            | Yes      | [AWS S3 region name](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html#Regions) where the file is stored. |
-| `secret_access_key` | string            | Yes      | [AWS S3 secret access key](https://docs.aws.amazon.com/IAM/latest/UserGuide/security-creds.html#access-keys-and-secret-access-keys). |
-| `name`              | string            | No       | The name of the project to import. If not provided, defaults to the path of the project. |
-| `namespace`         | integer or string | No       | (Deprecated) The ID or path of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. Use `namespace_id` or `namespace_path` instead. |
-| `namespace_id`      | integer           | No       | The ID of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. |
-| `namespace_path`    | string            | No       | The path of the namespace to import the project to. Defaults to the current user's namespace.<br/><br/> Requires at least the Maintainer role on the destination group. |
+| Attribute           | Type           | Required | Description                              |
+| ------------------- | -------------- | -------- | ---------------------------------------- |
+| `access_key_id`     | string         | yes      | [AWS S3 access key ID](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html). |
+| `bucket_name`       | string         | yes      | [AWS S3 bucket name](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html) where the file is stored. |
+| `file_key`          | string         | yes      | [AWS S3 file key](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingObjects.html) to identify the file. |
+| `path`              | string         | yes      | The full path of the new project. |
+| `region`            | string         | yes      | [AWS S3 region name](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html#Regions) where the file is stored. |
+| `secret_access_key` | string         | yes      | [AWS S3 secret access key](https://docs.aws.amazon.com/IAM/latest/UserGuide/security-creds.html#access-keys-and-secret-access-keys). |
+| `name`              | string         | no       | The name of the project to import. If not provided, defaults to the path of the project. |
+| `namespace`         | integer or string | no       | The ID or path of the namespace to import the project to. Defaults to the current user's namespace. |
 
 The passed override parameters take precedence over all values defined in the export file.
 
@@ -452,7 +431,7 @@ url =  'https://gitlab.example.com/api/v4/projects/import'
 files = {'file': ('file.tar.gz', BytesIO(s3_file.content))}
 data = {
     "path": "example-project",
-    "namespace_path": "example-group"
+    "namespace": "example-group"
 }
 headers = {
     'Private-Token': "<your_access_token>"
@@ -487,12 +466,11 @@ GET /projects/:id/import
 
 | Attribute | Type           | Required | Description                              |
 | --------- | -------------- | -------- | ---------------------------------------- |
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/import"
+curl --header "PRIVATE-TOKEN: <your_access_token>" \
+  "https://gitlab.example.com/api/v4/projects/1/import"
 ```
 
 Status can be one of:

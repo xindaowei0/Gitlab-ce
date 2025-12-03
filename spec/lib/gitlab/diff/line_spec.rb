@@ -152,38 +152,14 @@ RSpec.describe Gitlab::Diff::Line do
     end
   end
 
-  describe '#expanded?' do
-    subject { line.expanded? }
-
-    it { is_expected.to be_falsey }
-
-    context 'when expanded is true' do
-      before do
-        line.expanded = true
-      end
-
-      it { is_expected.to be_truthy }
-    end
-
-    context 'when expanded is false' do
-      before do
-        line.expanded = false
-      end
-
-      it { is_expected.to be_falsey }
-    end
-  end
-
   describe '#id' do
-    let(:file_hash) { '1234567890' }
-
-    subject(:id) { line.id(file_hash) }
-
     context 'when meta line' do
-      it { is_expected.to be_nil }
+      it 'returns nil' do
+        expect(line.id('', :old)).to be_nil
+      end
     end
 
-    context 'with added line' do
+    context 'when changed line' do
       let(:line) do
         described_class.new(
           '<input>',
@@ -197,41 +173,15 @@ RSpec.describe Gitlab::Diff::Line do
         )
       end
 
-      it { is_expected.to eq("line_#{file_hash[0..8]}_A#{line.new_pos}") }
-    end
+      let(:file_hash) { 'foo' }
 
-    context 'with unchanged line' do
-      let(:line) do
-        described_class.new(
-          '<input>',
-          nil,
-          1,
-          10,
-          11,
-          parent_file: double(:file),
-          line_code: double(:line_code),
-          rich_text: rich_text
-        )
+      it 'returns the correct old side ID' do
+        expect(line.id(file_hash, :old)).to eq("line_#{file_hash}_L#{line.old_pos}")
       end
 
-      it { is_expected.to eq("line_#{file_hash[0..8]}_#{line.old_pos}") }
-    end
-
-    context 'with removed line' do
-      let(:line) do
-        described_class.new(
-          '<input>',
-          'old',
-          1,
-          10,
-          11,
-          parent_file: double(:file),
-          line_code: double(:line_code),
-          rich_text: rich_text
-        )
+      it 'returns the correct new side ID' do
+        expect(line.id(file_hash, :new)).to eq("line_#{file_hash}_R#{line.new_pos}")
       end
-
-      it { is_expected.to eq("line_#{file_hash[0..8]}_#{line.old_pos}") }
     end
   end
 end

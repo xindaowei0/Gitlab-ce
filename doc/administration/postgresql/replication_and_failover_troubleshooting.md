@@ -129,8 +129,8 @@ This may be required if your Patroni cluster is in an unknown or bad state and n
 +-------------------------------------+--------------+---------+---------+----+-----------+
 ```
 
-Before deleting the Patroni state in Consul,
-[try to resolve the `gitlab-ctl` errors](#errors-running-gitlab-ctl) on the Patroni nodes.
+**Before deleting the Patroni state in Consul**,
+[try and resolve the `gitlab-ctl` errors](#errors-running-gitlab-ctl) on the Patroni nodes.
 
 This process results in a reinitialized Patroni cluster when
 the first Patroni node starts.
@@ -142,7 +142,7 @@ To reset the Patroni state in Consul:
    - Look on the PgBouncer nodes in `/var/opt/gitlab/consul/databases.ini`,
      which contains the hostname of the current leader.
    - Look in the Patroni logs `/var/log/gitlab/patroni/current` (or the older rotated and
-     compressed logs `/var/log/gitlab/patroni/@40000*`) on all database nodes to see
+     compressed logs `/var/log/gitlab/patroni/@40000*`) on **all** database nodes to see
      which server was most recently identified as the leader by the cluster:
 
      ```plaintext
@@ -197,34 +197,6 @@ To fix the problem, ensure the loopback interface is included in the CIDR addres
 
 1. [Reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 1. Check that [all the replicas are synchronized](replication_and_failover.md#check-replication-status)
-
-## Patroni members showing as pending restart
-
-The output of `gitlab-ctl patroni members` might show Patroni members on a secondary site with a status of pending restart:
-
-```shell
-secondary-site:postgresql-1> gitlab-ctl patroni members
-+ Cluster: postgresql-ha ------------------------------------------------------------------+
-| Member         | Host      | Role           | State   | TL | Lag in MB | Pending restart |
-+----------------+-----------+----------------+---------+----+-----------+-----------------+
-| patroni-1 | 10.20.0.1 | Replica        | running | 27 |         0 | *               |
-| patroni-2 | 10.20.0.2 | Replica        | running | 27 |         5 | *               |
-| patroni-3 | 10.20.0.3 | Standby Leader | running | 27 |           | *               |
-+----------------+-----------+----------------+---------+----+-----------+----------
-```
-
-The pending restart status means that those nodes are waiting for a restart to apply some configuration changes.
-
-To know what those pending restart settings are, execute the following in the instance you need to verify:
-
-```shell
-sudo gitlab-psql -c "select name, setting,  short_desc, sourcefile, sourceline  from pg_settings where pending_restart"
-```
-
-To apply the pending configuration changes, restart the affected nodes:
-
-1. For replica nodes, run `sudo gitlab-ctl restart patroni`.
-1. For the leader node, consider performing a failover first or run `sudo gitlab-ctl reload patroni` to avoid downtime.
 
 ## Error: requested start point is ahead of the Write Ahead Log (WAL) flush position
 
@@ -306,14 +278,10 @@ the current state of PostgreSQL on this node is discarded:
    sudo rm -rf data
    ```
 
-   {{< alert type="warning" >}}
-
-   Take care with this step to avoid data loss.
+   **Take care with this step to avoid data loss**.
    This step can be also achieved by renaming `data/`:
    make sure there's enough free disk for a new copy of the primary database,
    and remove the extra directory when the replica is fixed.
-
-   {{< /alert >}}
 
 1. With PostgreSQL not running, the nodes file now gets created successfully:
 
@@ -346,13 +314,13 @@ the current state of PostgreSQL on this node is discarded:
    sudo gitlab-ctl patroni reinitialize-replica
    ```
 
-If this procedure doesn't work and if the cluster is unable to elect a leader,
+If this procedure doesn't work **and** if the cluster is unable to elect a leader,
 [there is a another fix](#reset-the-patroni-state-in-consul) which should only be
 used as a last resort.
 
 ## PostgreSQL major version upgrade fails on a Patroni replica
 
-A Patroni replica can get stuck in a loop during `gitlab-ctl pg-upgrade`, and
+A Patroni **replica** can get stuck in a loop during `gitlab-ctl pg-upgrade`, and
 the upgrade fails.
 
 An example set of symptoms is as follows:
@@ -387,7 +355,7 @@ An example set of symptoms is as follows:
    ERROR: Error when fetching backup: pg_basebackup exited with code=1
    ```
 
-This workaround applies when the Patroni cluster is in the following state:
+**Important**: This workaround applies when the Patroni cluster is in the following state:
 
 - The [leader has been successfully upgraded to the new major version](replication_and_failover.md#upgrading-postgresql-major-version-in-a-patroni-cluster).
 - The step to upgrade PostgreSQL on replicas is failing.
@@ -494,14 +462,6 @@ when the leader was upgraded:
    ```
 
 Repeat this procedure on the other replica if required.
-
-## PostgreSQL replicas stuck in loop while being created
-
-If PostgreSQL replicas appear to migrate but then restart in a loop, check the
-`/opt/gitlab-data/postgresql/` folder permissions on your replicas and primary server.
-
-You can also see this error message in the logs:
-`could not get COPY data stream: ERROR: could not open file "<file>" Permission denied`.
 
 ## Issues with other components
 

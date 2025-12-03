@@ -37,15 +37,17 @@ module Security
     end
 
     def sorted_source_reports
-      source_reports.sort { |a, b| a.scanner_order_to(b) }
+      source_reports.sort { |a, b| a.primary_scanner_order_to(b) }
     end
 
     def copy_scans_to_target(source_report)
-      target_report.scan = source_report.scan
+      # no need for de-duping: it's done by Report internally
+      source_report.scans.values.each { |scan| target_report.add_scan(scan) }
     end
 
     def copy_scanners_to_target(source_report)
-      target_report.scanner = source_report.scanner
+      # no need for de-duping: it's done by Report internally
+      source_report.scanners.values.each { |scanner| target_report.add_scanner(scanner) }
     end
 
     def copy_identifiers_to_target(source_report)

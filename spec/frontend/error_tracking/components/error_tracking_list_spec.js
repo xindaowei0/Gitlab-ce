@@ -3,7 +3,7 @@ import {
   GlLoadingIcon,
   GlForm,
   GlFormInput,
-  GlKeysetPagination,
+  GlPagination,
   GlDropdown,
   GlDropdownItem,
 } from '@gitlab/ui';
@@ -12,7 +12,6 @@ import Vue, { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import stubChildren from 'helpers/stub_children';
-import waitForPromises from 'helpers/wait_for_promises';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import ErrorTrackingActions from '~/error_tracking/components/error_tracking_actions.vue';
 import ErrorTrackingList from '~/error_tracking/components/error_tracking_list.vue';
@@ -34,12 +33,13 @@ describe('ErrorTrackingList', () => {
   const findStatusFilterDropdown = () => dropdownsArray().at(1).findComponent(GlDropdown);
   const findSortDropdown = () => dropdownsArray().at(2).findComponent(GlDropdown);
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
-  const findPagination = () => wrapper.findComponent(GlKeysetPagination);
+  const findPagination = () => wrapper.findComponent(GlPagination);
   const findErrorActions = () => wrapper.findComponent(ErrorTrackingActions);
   const findIntegratedDisabledAlert = () => wrapper.findByTestId('integrated-disabled-alert');
 
   function mountComponent({
     errorTrackingEnabled = true,
+    userCanEnableErrorTracking = true,
     showIntegratedTrackingDisabledAlert = false,
     integratedErrorTrackingEnabled = false,
     listPath = '/error_tracking',
@@ -54,6 +54,7 @@ describe('ErrorTrackingList', () => {
           listPath,
           projectPath: 'project/test',
           enableErrorTrackingLink: '/link',
+          userCanEnableErrorTracking,
           errorTrackingEnabled,
           integratedErrorTrackingEnabled,
           showIntegratedTrackingDisabledAlert,
@@ -61,7 +62,6 @@ describe('ErrorTrackingList', () => {
         },
         stubs: {
           ...stubChildren(ErrorTrackingList),
-          GlTable: false,
           ...stubs,
         },
       }),
@@ -72,6 +72,9 @@ describe('ErrorTrackingList', () => {
     actions = {
       startPolling: jest.fn(),
       restartPolling: jest.fn().mockName('restartPolling'),
+      addRecentSearch: jest.fn(),
+      loadRecentSearches: jest.fn(),
+      setIndexPath: jest.fn(),
       clearRecentSearches: jest.fn(),
       setEndpoint: jest.fn(),
       searchByQuery: jest.fn(),
@@ -126,6 +129,7 @@ describe('ErrorTrackingList', () => {
       store.state.list.errors = errorsList;
       mountComponent({
         stubs: {
+          GlTable: false,
           GlLink: false,
         },
       });
@@ -138,7 +142,7 @@ describe('ErrorTrackingList', () => {
     });
 
     it('shows list of errors in a table', () => {
-      expect(findErrorListRows()).toHaveLength(store.state.list.errors.length);
+      expect(findErrorListRows().length).toEqual(store.state.list.errors.length);
     });
 
     it('shows user count', () => {
@@ -153,6 +157,7 @@ describe('ErrorTrackingList', () => {
         mountComponent({
           listPath: url,
           stubs: {
+            GlTable: false,
             GlLink: false,
           },
         });
@@ -187,6 +192,7 @@ describe('ErrorTrackingList', () => {
         store.state.list.errors = errorsList.map((e) => ({ ...e, frequency: undefined }));
         mountComponent({
           stubs: {
+            GlTable: false,
             GlLink: false,
           },
         });
@@ -235,6 +241,7 @@ describe('ErrorTrackingList', () => {
 
       mountComponent({
         stubs: {
+          GlTable: false,
           GlDropdown: false,
           GlDropdownItem: false,
         },
@@ -243,7 +250,7 @@ describe('ErrorTrackingList', () => {
 
     it('shows empty table', () => {
       expect(findLoadingIcon().exists()).toBe(false);
-      expect(findErrorListRows()).toHaveLength(1);
+      expect(findErrorListRows().length).toEqual(1);
       expect(findSortDropdown().exists()).toBe(true);
     });
 
@@ -266,7 +273,7 @@ describe('ErrorTrackingList', () => {
       expect(wrapper.findComponent(GlEmptyState).exists()).toBe(true);
       expect(findLoadingIcon().exists()).toBe(false);
       expect(findErrorListTable().exists()).toBe(false);
-      expect(dropdownsArray()).toHaveLength(0);
+      expect(dropdownsArray().length).toBe(0);
     });
   });
 
@@ -300,6 +307,7 @@ describe('ErrorTrackingList', () => {
 
       mountComponent({
         stubs: {
+          GlTable: false,
           GlLink: false,
         },
       });
@@ -329,6 +337,7 @@ describe('ErrorTrackingList', () => {
 
       mountComponent({
         stubs: {
+          GlTable: false,
           GlLink: false,
         },
       });
@@ -351,7 +360,7 @@ describe('ErrorTrackingList', () => {
     });
   });
 
-  describe('when the resolve button is clicked with non numeric error id', () => {
+  describe('when the resolve button is clicked with non numberic error id', () => {
     beforeEach(() => {
       store.state.list.loading = false;
       store.state.list.errors = [
@@ -369,6 +378,7 @@ describe('ErrorTrackingList', () => {
 
       mountComponent({
         stubs: {
+          GlTable: false,
           GlLink: false,
         },
       });
@@ -391,6 +401,7 @@ describe('ErrorTrackingList', () => {
     beforeEach(() => {
       mountComponent({
         errorTrackingEnabled: false,
+        userCanEnableErrorTracking: false,
         stubs: {
           GlLink: false,
           GlEmptyState: false,
@@ -433,7 +444,7 @@ describe('ErrorTrackingList', () => {
 
       await nextTick();
       const dropdownItems = wrapper.findAll('[data-testid="recent-searches-dropdown"] li');
-      expect(dropdownItems).toHaveLength(3);
+      expect(dropdownItems.length).toBe(3);
       expect(dropdownItems.at(0).text()).toBe('great');
       expect(dropdownItems.at(1).text()).toBe('search');
     });
@@ -487,8 +498,8 @@ describe('ErrorTrackingList', () => {
       });
 
       it('disables Prev button in the pagination', () => {
-        expect(findPagination().props('hasPreviousPage')).toBe(false);
-        expect(findPagination().props('hasNextPage')).toBe(true);
+        expect(findPagination().props('prevPage')).toBe(null);
+        expect(findPagination().props('nextPage')).not.toBe(null);
       });
     });
     describe('and next cursor is not available', () => {
@@ -499,23 +510,30 @@ describe('ErrorTrackingList', () => {
       });
 
       it('disables Next button in the pagination', () => {
-        expect(findPagination().props('hasPreviousPage')).toBe(true);
-        expect(findPagination().props('hasNextPage')).toBe(false);
+        expect(findPagination().props('prevPage')).not.toBe(null);
+        expect(findPagination().props('nextPage')).toBe(null);
       });
     });
     describe('and the user is not on the first page', () => {
       describe('and the previous button is clicked', () => {
+        const currentPage = 2;
+
         beforeEach(() => {
           store.state.list.loading = false;
           mountComponent({
             stubs: {
-              GlKeysetPagination: false,
+              GlTable: false,
+              GlPagination: false,
             },
           });
+          findPagination().vm.$emit('input', currentPage);
         });
 
         it('fetches the previous page of results', () => {
-          findPagination().vm.$emit('prev');
+          expect(
+            wrapper.find('[data-testid="gl-pagination-prev"]').attributes('aria-disabled'),
+          ).toBe(undefined);
+          findPagination().vm.$emit('input', currentPage - 1);
           expect(actions.fetchPaginatedResults).toHaveBeenCalled();
           expect(actions.fetchPaginatedResults).toHaveBeenLastCalledWith(
             expect.anything(),
@@ -531,7 +549,9 @@ describe('ErrorTrackingList', () => {
         });
 
         it('fetches the next page of results', () => {
-          findPagination().vm.$emit('next');
+          window.scrollTo = jest.fn();
+          findPagination().vm.$emit('input', 2);
+          expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
           expect(actions.fetchPaginatedResults).toHaveBeenCalled();
           expect(actions.fetchPaginatedResults).toHaveBeenLastCalledWith(
             expect.anything(),
@@ -555,6 +575,7 @@ describe('ErrorTrackingList', () => {
       beforeEach(() => {
         mountComponent({
           stubs: {
+            GlTable: false,
             GlLink: false,
           },
           integratedErrorTrackingEnabled: integrated,
@@ -581,9 +602,9 @@ describe('ErrorTrackingList', () => {
           errorId: 1,
           status,
         });
-        await waitForPromises();
+        await nextTick();
 
-        expect(trackEventSpy).toHaveBeenLastCalledWith(
+        expect(trackEventSpy).toHaveBeenCalledWith(
           'update_ignored_status',
           {
             variant: integrated ? 'integrated' : 'external',

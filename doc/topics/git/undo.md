@@ -271,9 +271,6 @@ want to undo. This process preserves the history and provides a clear timeline a
 ```mermaid
 %%{init: { "fontFamily": "GitLab Sans" }}%%
 flowchart LR
-   accTitle: Git revert operation workflow diagram
-   accDescr: Shows commits A, B, C in sequence, then commit -B that reverses B's changes, followed by D. Commit B remains in history.
-
    REMOTE["REMOTE"] --> A(A)
    A --> B(B)
    B --> C(C)
@@ -417,7 +414,7 @@ it's no longer accessible in your repository's history. This process replaces a 
 Alternatively, to completely delete specific files from a repository, see
 [Remove blobs](../../user/project/repository/repository_size.md#remove-blobs).
 
-To redact text from your repository, see [Redact text from repository](../../user/project/repository/repository_size.md#redact-text-from-repository).
+To redact text from your repository, see [Redact text from repository](../../user/project/merge_requests/revert_changes.md#redact-text-from-repository).
 
 ### Remove information from commits
 
@@ -572,7 +569,7 @@ To completely remove all traces of the file, past and present, from your reposit
 git commit -am "bug introduced"
 git revert HEAD
 # New commit created reverting changes
-# Next, reapply the reverted commit
+# Now we want to re apply the reverted commit
 git log # take hash from the revert commit
 git revert <rev commit hash>
 # reverted commit is back (new commit created again)

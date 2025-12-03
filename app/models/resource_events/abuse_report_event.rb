@@ -6,12 +6,10 @@ module ResourceEvents
 
     belongs_to :abuse_report, optional: false
     belongs_to :user
-    belongs_to :organization, class_name: 'Organizations::Organization'
 
     validates :action, presence: true
-    validates :organization_id, presence: true, on: :create
 
-    enum :action, {
+    enum action: {
       ban_user: 1,
       block_user: 2,
       delete_user: 3,
@@ -23,7 +21,7 @@ module ResourceEvents
       trust_user_and_close_report: 9
     }
 
-    enum :reason, {
+    enum reason: {
       spam: 1,
       offensive: 2,
       phishing: 3,

@@ -172,9 +172,11 @@ module BulkInsertSafe
           returns
         end
 
+      composite_primary_key = ::Gitlab.next_rails? && composite_primary_key?
+
       # Handle insertions for tables with a composite primary key
       primary_keys = connection.schema_cache.primary_keys(table_name)
-      unique_by = primary_keys if unique_by.blank? && (composite_primary_key? || primary_key != primary_keys)
+      unique_by = primary_keys if unique_by.blank? && (composite_primary_key || primary_key != primary_keys)
 
       transaction do
         items.each_slice(batch_size).flat_map do |item_batch|
@@ -182,7 +184,8 @@ module BulkInsertSafe
 
           ActiveRecord::InsertAll
               .new(
-                insert_all_proxy_class.all, connection, attributes,
+                insert_all_proxy_class,
+                attributes,
                 on_duplicate: on_duplicate,
                 returning: returning,
                 unique_by: unique_by

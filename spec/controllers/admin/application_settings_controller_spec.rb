@@ -322,7 +322,7 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
       let(:application_settings) { ApplicationSetting.current }
 
       context 'with valid prefix' do
-        let(:prefix) { 'instanceprefix' }
+        let(:prefix) { 'instance-prefix-' }
 
         it 'updates instance_token_prefix setting' do
           put :update, params: { application_setting: { instance_token_prefix: prefix } }
@@ -339,7 +339,6 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
             this-prefix-is-longer-than-20-characters
             @
             :
-            -
           ]
         end
 
@@ -428,14 +427,6 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
           expect(application_setting.max_terraform_state_size_bytes).to eq(123)
         end
       end
-
-      context 'terraform_state_encryption_enabled' do
-        it 'updates the terraform_state_encryption_enabled setting' do
-          put :update, params: { application_setting: { terraform_state_encryption_enabled: false } }
-
-          expect(response).to redirect_to(general_admin_application_settings_path)
-        end
-      end
     end
 
     context 'pipeline creation rate limiting' do
@@ -446,13 +437,6 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
 
         expect(response).to redirect_to(general_admin_application_settings_path)
         expect(application_settings.reload.pipeline_limit_per_project_user_sha).to eq(25)
-      end
-
-      it 'updates pipeline_limit_per_user setting' do
-        put :update, params: { application_setting: { pipeline_limit_per_user: 25 } }
-
-        expect(response).to redirect_to(general_admin_application_settings_path)
-        expect(application_settings.reload.pipeline_limit_per_user).to eq(25)
       end
     end
 
@@ -486,18 +470,6 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
 
         expect(response).to redirect_to(general_admin_application_settings_path)
         expect(application_settings.reload.deletion_adjourned_period).to eq(6)
-      end
-    end
-
-    context 'for project and group access tokens settings' do
-      let(:application_settings) { ApplicationSetting.current }
-
-      it 'updates inactive_resource_access_tokens_delete_after_days setting' do
-        expect do
-          put :update, params: { application_setting: { inactive_resource_access_tokens_delete_after_days: 42 } }
-        end.to change { application_settings.reload.inactive_resource_access_tokens_delete_after_days }.from(30).to(42)
-
-        expect(response).to redirect_to(general_admin_application_settings_path)
       end
     end
   end
@@ -535,33 +507,6 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
       subject
 
       expect(response).to redirect_to(general_admin_application_settings_path)
-    end
-  end
-
-  describe 'PUT #reset_vscode_extension_marketplace_extension_host_domain', feature_category: :editor_extensions do
-    before do
-      Gitlab::CurrentSettings.update!(
-        vscode_extension_marketplace_extension_host_domain: 'custom-cdn.example.com'
-      )
-      sign_in(admin)
-    end
-
-    subject { put :reset_vscode_extension_marketplace_extension_host_domain }
-
-    it 'resets vscode_extension_marketplace_extension_host_domain' do
-      expect(ApplicationSetting.current.vscode_extension_marketplace_extension_host_domain)
-        .not_to eq(::WebIde::ExtensionMarketplace::DEFAULT_EXTENSION_HOST_DOMAIN)
-
-      subject
-
-      expect(ApplicationSetting.current.vscode_extension_marketplace_extension_host_domain)
-        .to eq(::WebIde::ExtensionMarketplace::DEFAULT_EXTENSION_HOST_DOMAIN)
-    end
-
-    it 'redirects the user to application settings page' do
-      subject
-
-      expect(response).to redirect_to(general_admin_application_settings_path(anchor: 'js-web-ide-settings'))
     end
   end
 

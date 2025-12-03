@@ -85,16 +85,9 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
           users_api_limit_followers users_api_limit_following users_api_limit_status users_api_limit_ssh_keys
           users_api_limit_ssh_key users_api_limit_gpg_keys users_api_limit_gpg_key
           group_shared_groups_api_limit
-          group_archive_unarchive_api_limit
           group_invited_groups_api_limit
           project_invited_groups_api_limit
-          project_members_api_limit
           create_organization_api_limit
-          top_level_group_creation_enabled
-          runner_jobs_request_api_limit
-          runner_jobs_patch_trace_api_limit
-          runner_jobs_endpoints_api_limit
-          pipeline_limit_per_user
         ])
     end
 
@@ -105,8 +98,6 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
         global_search_issues_enabled
         global_search_merge_requests_enabled
         global_search_block_anonymous_searches_enabled
-        anonymous_searches_allowed
-        default_search_scope
       ]
       expect(helper.visible_attributes).to include(*expected_fields)
     end
@@ -150,10 +141,6 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
       it 'does not contain :deactivate_dormant_users_period' do
         expect(helper.visible_attributes).not_to include(:deactivate_dormant_users_period)
       end
-    end
-
-    it 'contains :inactive_resource_access_tokens_delete_after_days' do
-      expect(helper.visible_attributes).to include(:inactive_resource_access_tokens_delete_after_days)
     end
   end
 
@@ -412,12 +399,11 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
     it 'returns correctly checked checkboxes' do
       helper.gitlab_ui_form_for(application_setting, url: search_admin_application_settings_path) do |form|
         result = helper.global_search_settings_checkboxes(form)
-        expect(result[0]).to have_checked_field('Allow unauthenticated users to use search', with: 1)
-        expect(result[1]).to have_checked_field('Restrict global search to authenticated users only', with: 1)
-        expect(result[2]).to have_checked_field('Show issues in global search results', with: 1)
-        expect(result[3]).not_to have_checked_field('Show merge requests in global search results', with: 1)
-        expect(result[4]).to have_checked_field('Show snippets in global search results', with: 1)
-        expect(result[5]).not_to have_checked_field('Show users in global search results', with: 1)
+        expect(result[0]).to have_checked_field('Enable blocking of anonymous global search requests', with: 1)
+        expect(result[1]).to have_checked_field('Enable issues tab in global search results', with: 1)
+        expect(result[2]).not_to have_checked_field('Enable merge requests tab in global search results', with: 1)
+        expect(result[3]).to have_checked_field('Enable snippet tab in global search results', with: 1)
+        expect(result[4]).not_to have_checked_field('Enable users tab in global search results', with: 1)
       end
     end
   end
@@ -490,21 +476,33 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
     let(:vscode_extension_marketplace) { { "enabled" => false } }
 
     before do
+      stub_feature_flags(vscode_extension_marketplace_settings: feature_flag)
+
       application_setting.vscode_extension_marketplace = vscode_extension_marketplace
       helper.instance_variable_set(:@application_setting, application_setting)
     end
 
-    it 'returns hash of view properties' do
-      expect(helper.vscode_extension_marketplace_settings_view).to match({
-        title: _('VS Code Extension Marketplace'),
-        description: _('Enable VS Code Extension Marketplace and configure the extensions registry for Web IDE.'),
-        view_model: {
-          initialSettings: vscode_extension_marketplace,
-          presets: [
-            hash_including("key" => "open_vsx")
-          ]
-        }
-      })
+    context 'with flag on' do
+      it 'returns hash of view properties' do
+        expect(helper.vscode_extension_marketplace_settings_view).to match({
+          title: _('VS Code Extension Marketplace'),
+          description: _('Enable VS Code Extension Marketplace and configure the extensions registry for Web IDE.'),
+          view_model: {
+            initialSettings: vscode_extension_marketplace,
+            presets: [
+              hash_including("key" => "open_vsx")
+            ]
+          }
+        })
+      end
+    end
+
+    context 'with flag off' do
+      let(:feature_flag) { false }
+
+      it 'returns nil' do
+        expect(helper.vscode_extension_marketplace_settings_view).to be_nil
+      end
     end
   end
 end

@@ -37,7 +37,6 @@ export const i18n = {
     ),
   },
   eventNames: {
-    approver: s__("NotificationEvent|Merge request you're eligible to approve is created"),
     change_reviewer_merge_request: s__('NotificationEvent|Merge request reviewers are changed'),
     close_issue: s__('NotificationEvent|Issue is closed'),
     close_merge_request: s__('NotificationEvent|Merge request is closed'),
@@ -45,7 +44,6 @@ export const i18n = {
     fixed_pipeline: s__('NotificationEvent|Pipeline is fixed'),
     issue_due: s__('NotificationEvent|Issue is due tomorrow'),
     merge_merge_request: s__('NotificationEvent|Merge request is merged'),
-    merge_when_pipeline_succeeds: s__('NotificationEvent|Merge request is set to auto-merge'),
     moved_project: s__('NotificationEvent|Project is moved'),
     new_epic: s__('NotificationEvent|Epic is created'),
     new_issue: s__('NotificationEvent|Issue is created'),
@@ -57,11 +55,7 @@ export const i18n = {
     reassign_merge_request: s__('NotificationEvent|Merge request is reassigned'),
     reopen_issue: s__('NotificationEvent|Issue is reopened'),
     reopen_merge_request: s__('NotificationEvent|Merge request is reopened'),
-    service_account_failed_pipeline: s__('NotificationEvent|Pipeline by Service Account fails'),
-    service_account_fixed_pipeline: s__('NotificationEvent|Pipeline by Service Account is fixed'),
-    service_account_success_pipeline: s__(
-      'NotificationEvent|Pipeline by Service Account is successful',
-    ),
     success_pipeline: s__('NotificationEvent|Pipeline is successful'),
+    approver: s__('NotificationEvent|You are added as an approver on a merge request'),
   },
 };

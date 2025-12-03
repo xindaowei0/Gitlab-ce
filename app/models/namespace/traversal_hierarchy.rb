@@ -115,7 +115,7 @@ class Namespace
         Gitlab::ObjectHierarchy
           .new(Namespace.where(id: namespace))
           .base_and_ancestors
-          .without_order
+          .reorder(nil)
           .find_top_level
       end
 

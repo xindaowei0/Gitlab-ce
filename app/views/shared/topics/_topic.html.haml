@@ -1,7 +1,7 @@
 - max_topic_title_length = 30
 - detail_page_link = topic_explore_projects_cleaned_path(topic_name: topic.name)
 
-%li.gl-items-center{ class: '!gl-flex' }
+%li.topic-row.gl-py-3.gl-items-center{ class: '!gl-flex !gl-px-5' }
   = render Pajamas::AvatarComponent.new(topic, size: 32, alt: '')
 
   .gl-min-w-0.gl-grow.gl-ml-3
@@ -15,7 +15,7 @@
       .gl-text-sm.md.gl-truncate{ class: '*:!gl-text-subtle *:!gl-m-0' }
         = first_line_in_markdown(topic, :description, 200)
 
-  .stats.gl-text-subtle.gl-shrink-0.gl-hidden{ class: "@sm/panel:gl-flex" }
+  .stats.gl-text-subtle.gl-shrink-0.gl-hidden.sm:gl-flex
     %span.has-tooltip{ title: n_('%d project', '%d projects', topic.total_projects_count) % topic.total_projects_count }
       = sprite_icon('chart', css_class: 'gl-align-text-bottom')
       = number_with_delimiter(topic.total_projects_count)

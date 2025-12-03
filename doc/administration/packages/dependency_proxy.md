@@ -3,7 +3,6 @@ stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Dependency Proxy administration
-description: Administrator's guide to managing a GitLab dependency proxy for frequently-accessed upstream artifacts, including container images and packages.
 ---
 
 {{< details >}}
@@ -20,13 +19,10 @@ description: Administrator's guide to managing a GitLab dependency proxy for fre
 
 {{< /history >}}
 
-You can use GitLab as a dependency proxy for frequently-accessed upstream artifacts, including container images and packages.
+GitLab can be used as a dependency proxy for your frequently-accessed upstream images.
 
-This is the administration documentation. To learn how to use the
-dependency proxies, see:
-
-- The [dependency proxy for container images](../../user/packages/dependency_proxy/_index.md) user guide
-- The [virtual registry](../../user/packages/virtual_registry/_index.md) user guide
+This is the administration documentation. If you want to learn how to use the
+dependency proxies, see the [user guide](../../user/packages/dependency_proxy/_index.md).
 
 The GitLab Dependency Proxy:
 

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::ImportExport::MembersMapper, feature_category: :importers do
+RSpec.describe Gitlab::ImportExport::MembersMapper do
   describe 'map members' do
     shared_examples 'imports exported members' do
       let(:user) { create(:admin) }
@@ -117,7 +117,7 @@ RSpec.describe Gitlab::ImportExport::MembersMapper, feature_category: :importers
         members_mapper.map
       end
 
-      context 'when logging' do
+      context 'logging' do
         let(:logger) { ::Import::Framework::Logger.build }
 
         before do
@@ -170,16 +170,14 @@ RSpec.describe Gitlab::ImportExport::MembersMapper, feature_category: :importers
           end
 
           it 'logs member addition failure' do
-            expect(logger).to receive(:info)
-              .with(hash_including(message: a_string_including('Access level is not included in the list')))
-              .once
+            expect(logger).to receive(:info).with(hash_including(message: a_string_including('Access level is not included in the list'))).once
 
             members_mapper.map
           end
         end
       end
 
-      context 'when user is not an admin' do
+      context 'user is not an admin' do
         let(:user) { create(:user) }
 
         it 'does not map a member' do
@@ -191,7 +189,7 @@ RSpec.describe Gitlab::ImportExport::MembersMapper, feature_category: :importers
         end
       end
 
-      context 'when a user has a matching email' do
+      context 'chooses the one with an email' do
         let(:user3) { create(:user, username: 'test') }
 
         it 'maps the member that has a matching email' do
@@ -250,7 +248,7 @@ RSpec.describe Gitlab::ImportExport::MembersMapper, feature_category: :importers
           expect(member_class.find_by_user_id(user2.id).access_level).to eq(ProjectMember::MAINTAINER)
         end
 
-        context 'when importer same as group member' do
+        context 'importer same as group member' do
           let(:user2) { create(:admin) }
           let(:group) { create(:group) }
           let(:importable) { create(:project, :public, name: 'searchable_project', namespace: group) }
@@ -274,7 +272,7 @@ RSpec.describe Gitlab::ImportExport::MembersMapper, feature_category: :importers
           end
         end
 
-        context 'when importing group members' do
+        context 'importing group members' do
           let(:group) { create(:group) }
           let(:importable) { create(:project, namespace: group) }
           let(:members_mapper) do
@@ -295,30 +293,13 @@ RSpec.describe Gitlab::ImportExport::MembersMapper, feature_category: :importers
           end
         end
 
-        context 'when not using the default member' do
-          let(:members_mapper) do
-            described_class.new(
-              exported_members: exported_members, user: user2, importable: importable, default_member: false
-            )
-          end
-
-          before do
-            importable.add_members([user, user2], GroupMember::MAINTAINER)
-          end
-
-          it 'does not destroy existing members on initialization' do
-            expect { members_mapper }.not_to change { importable.reload.members.count }
-          end
-        end
-
         context 'when importer mapping fails' do
           let(:exception_message) { 'Something went wrong' }
 
           it 'includes importer specific error message' do
             expect(member_class).to receive(:create!).and_raise(StandardError.new(exception_message))
 
-            expect { members_mapper.map }
-              .to raise_error(StandardError, "Error adding importer user to Project members. #{exception_message}")
+            expect { members_mapper.map }.to raise_error(StandardError, "Error adding importer user to Project members. #{exception_message}")
           end
         end
       end

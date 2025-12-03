@@ -66,11 +66,6 @@ module Import
         state status_name, value: value
       end
 
-      before_transition any => :pending_reassignment do |source_user|
-        source_user.reassign_to_user = nil
-        source_user.reassigned_by_user = nil
-      end
-
       before_transition awaiting_approval: any do |source_user|
         source_user.reassignment_token = nil
       end
@@ -83,20 +78,12 @@ module Import
         transition REASSIGNABLE_STATUSES => :awaiting_approval
       end
 
-      event :reassign_without_confirmation do
-        transition REASSIGNABLE_STATUSES => :reassignment_in_progress, if: :bypass_placeholder_confirmation_allowed?
-      end
-
       event :cancel_reassignment do
         transition CANCELABLE_STATUSES => :pending_reassignment
       end
 
       event :keep_as_placeholder do
         transition REASSIGNABLE_STATUSES => :keep_as_placeholder
-      end
-
-      event :undo_keep_as_placeholder do
-        transition keep_as_placeholder: :pending_reassignment
       end
 
       event :accept do
@@ -125,13 +112,6 @@ module Import
           namespace_id: namespace.id,
           source_hostname: source_hostname,
           import_type: import_type
-        )
-      end
-
-      def find_by_namespace_and_token(namespace_id:, reassignment_token:)
-        find_by(
-          namespace_id: namespace_id,
-          reassignment_token: reassignment_token
         )
       end
 
@@ -191,22 +171,5 @@ module Import
 
       errors.add(:source_hostname, :invalid, message: 'must contain scheme and host, and not path')
     end
-
-    private
-
-    # Overridden in EE
-    def bypass_placeholder_confirmation_allowed?
-      admin_bypass_placeholder_confirmation_allowed? || project_bot_reassignment?
-    end
-
-    def admin_bypass_placeholder_confirmation_allowed?
-      Import::UserMapping::AdminBypassAuthorizer.new(reassigned_by_user).allowed?
-    end
-
-    def project_bot_reassignment?
-      Import::UserMapping::ProjectBotBypassAuthorizer.new(namespace, reassign_to_user, reassigned_by_user).allowed?
-    end
   end
 end
-
-Import::SourceUser.prepend_mod

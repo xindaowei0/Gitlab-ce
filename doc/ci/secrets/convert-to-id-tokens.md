@@ -48,7 +48,7 @@ To follow along, you must have:
 - A Vault server that you are already using.
 - CI/CD jobs retrieving secrets from Vault with `CI_JOB_JWT`.
 
-In the following examples, replace:
+In the examples below, replace:
 
 - `vault.example.com` with the URL of your Vault server.
 - `gitlab.example.com` with the URL of your GitLab instance.
@@ -172,8 +172,8 @@ $ vault write auth/jwt/role/myproject-staging - <<EOF
 EOF
 ```
 
-You do not need to alter any existing role configurations except for the `bound_claims` section.
-Make sure to add the `iss` configuration as shown previously, to ensure Vault accepts
+You do not need to alter any existing role configurations except for the `bound_claims` section
+Make sure to add the `iss` configuration as shown above to ensure Vault accepts
 the prefixed and non-prefixed `iss` claim for this role.
 
 You must apply this change to all JWT roles used for the GitLab integration before moving on to the next step.
@@ -192,7 +192,7 @@ $ vault write auth/jwt/config \
 ```
 
 Setting the `bound_issuer` directive to an empty string removes the issuer validation on the auth method level.
-However, because this validation is now at the role level, the configuration is still secure.
+However, as we have moved this validation to the role level, this configuration is still secure.
 
 ## Update your CI/CD Jobs
 
@@ -239,7 +239,7 @@ job:
 Both `VAULT_SERVER_URL` and `VAULT_AUTH_PATH` can be [defined as project or group CI/CD variables](../variables/_index.md#define-a-cicd-variable-in-the-ui),
 if preferred.
 
-[`secrets:file`](../yaml/_index.md#secretsfile) is set to `false` because ID tokens place secrets in a file by default and it needs to work as a regular variable instead to match the old behavior.
+We use [`secrets:file:false`](../yaml/_index.md#secretsfile) because ID tokens place secrets in a file by default, but we need it to work as a regular variable to match the old behavior.
 
 ### KV Secrets Engine v2
 

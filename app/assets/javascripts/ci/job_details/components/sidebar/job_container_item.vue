@@ -5,7 +5,6 @@ import { sprintf } from '~/locale';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 
 export default {
-  name: 'JobContainerItem',
   components: {
     CiIcon,
     GlIcon,
@@ -53,12 +52,12 @@ export default {
 </script>
 
 <template>
-  <div class="build-job gl-relative gl-px-2" :class="classes">
+  <div class="build-job gl-relative" :class="classes">
     <gl-link
       v-gl-tooltip.left.viewport
       :href="job.status.details_path"
       :title="tooltipText"
-      class="gl-mb-1 gl-flex gl-items-center gl-py-2 gl-pl-7"
+      class="gl-flex gl-items-center gl-py-3 gl-pl-7"
       :data-testid="dataTestId"
     >
       <gl-icon
@@ -68,11 +67,11 @@ export default {
         class="icon-arrow-right gl-absolute gl-block"
       />
 
-      <ci-icon tabindex="-1" :status="job.status" :show-tooltip="false" class="gl-mr-3" />
+      <ci-icon :status="job.status" :show-tooltip="false" class="gl-mr-3" />
 
       <span class="gl-w-full gl-truncate">{{ jobName }}</span>
 
-      <gl-icon v-if="job.retried" name="retry" class="gl-mx-2" />
+      <gl-icon v-if="job.retried" name="retry" class="gl-mr-4" />
     </gl-link>
   </div>
 </template>

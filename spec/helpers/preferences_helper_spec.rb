@@ -2,12 +2,11 @@
 
 require 'spec_helper'
 
-RSpec.describe PreferencesHelper, feature_category: :settings do
+RSpec.describe PreferencesHelper, feature_category: :shared do
   let_it_be(:user) { build(:user) }
 
   before do
     allow(helper).to receive(:current_user).and_return(user)
-    stub_feature_flags(personal_homepage: true)
   end
 
   describe '#dashboard_value' do
@@ -15,24 +14,6 @@ RSpec.describe PreferencesHelper, feature_category: :settings do
       allow(user).to receive(:dashboard).and_return('your_activity')
 
       expect(helper.dashboard_value).to eq('your_activity')
-    end
-
-    context 'with flipped dashboard mapping for rollout' do
-      before do
-        allow(user).to receive(:should_use_flipped_dashboard_mapping_for_rollout?).and_return(true)
-        allow(user).to receive(:effective_dashboard_for_routing).and_return('homepage')
-      end
-
-      it 'returns effective dashboard value when flipped mapping is enabled' do
-        expect(helper.dashboard_value).to eq('homepage')
-      end
-
-      it 'returns raw dashboard value when flipped mapping is disabled' do
-        allow(user).to receive(:should_use_flipped_dashboard_mapping_for_rollout?).and_return(false)
-        allow(user).to receive(:dashboard).and_return('projects')
-
-        expect(helper.dashboard_value).to eq('projects')
-      end
     end
   end
 
@@ -55,8 +36,7 @@ RSpec.describe PreferencesHelper, feature_category: :settings do
 
     it 'returns expected options' do
       expect(helper.dashboard_choices).to match_array [
-        { text: "Personal homepage (default)", value: 'homepage' },
-        { text: "Your Contributed Projects", value: 'projects' },
+        { text: "Your Contributed Projects (default)", value: 'projects' },
         { text: "Starred Projects", value: 'stars' },
         { text: "Member Projects", value: 'member_projects' },
         { text: "Your Activity", value: 'your_activity' },
@@ -66,55 +46,8 @@ RSpec.describe PreferencesHelper, feature_category: :settings do
         { text: "Your Groups", value: 'groups' },
         { text: "Your To-Do List", value: 'todos' },
         { text: "Assigned issues", value: 'issues' },
-        { text: "Merge request homepage", value: 'merge_requests' },
-        { text: "Assigned merge requests", value: 'assigned_merge_requests' },
-        { text: "Merge request reviews", value: 'review_merge_requests' }
+        { text: "Assigned merge requests", value: 'merge_requests' }
       ]
-    end
-
-    context 'with flipped dashboard mapping for rollout' do
-      before do
-        allow(user).to receive(:should_use_flipped_dashboard_mapping_for_rollout?).and_return(true)
-      end
-
-      it 'uses localized_dashboard_choices_for_user for text labels' do
-        choices = helper.dashboard_choices
-        homepage_choice = choices.find { |choice| choice[:value] == 'homepage' }
-        projects_choice = choices.find { |choice| choice[:value] == 'projects' }
-
-        expect(homepage_choice[:text]).to eq('Personal homepage (default)')
-        expect(projects_choice[:text]).to eq('Your Contributed Projects')
-      end
-    end
-  end
-
-  describe '#localized_dashboard_choices_for_user' do
-    context 'when flipped dashboard mapping is disabled' do
-      before do
-        allow(user).to receive(:should_use_flipped_dashboard_mapping_for_rollout?).and_return(false)
-      end
-
-      it 'returns standard localized dashboard choices' do
-        expect(helper.localized_dashboard_choices_for_user).to eq(helper.localized_dashboard_choices)
-      end
-    end
-
-    context 'when flipped dashboard mapping is enabled' do
-      before do
-        allow(user).to receive(:should_use_flipped_dashboard_mapping_for_rollout?).and_return(true)
-      end
-
-      it 'returns modified choices with flipped labels' do
-        choices = helper.localized_dashboard_choices_for_user
-
-        expect(choices[:projects]).to eq('Your Contributed Projects')
-        expect(choices[:homepage]).to eq('Personal homepage (default)')
-        expect(choices[:stars]).to eq('Starred Projects') # unchanged
-      end
-
-      it 'returns a frozen hash' do
-        expect(helper.localized_dashboard_choices_for_user).to be_frozen
-      end
     end
   end
 
@@ -173,7 +106,7 @@ RSpec.describe PreferencesHelper, feature_category: :settings do
 
         allow(Gitlab.config.gitlab).to receive(:default_theme).and_return(1)
 
-        expect(helper.user_application_theme).to eq 'ui-neutral'
+        expect(helper.user_application_theme).to eq 'ui-indigo'
       end
     end
 
@@ -186,52 +119,16 @@ RSpec.describe PreferencesHelper, feature_category: :settings do
     end
   end
 
-  describe '#user_application_light_mode?' do
-    context 'with a user' do
-      it "returns true if user's selected light mode" do
-        stub_user(color_mode_id: Gitlab::ColorModes::APPLICATION_LIGHT)
-
-        expect(helper.user_application_light_mode?).to eq true
-      end
-
-      it "returns false if user's selected dark mode" do
-        stub_user(color_mode_id: Gitlab::ColorModes::APPLICATION_DARK)
-
-        expect(helper.user_application_light_mode?).to eq false
-      end
-
-      it "returns false if user's selected auto mode" do
-        stub_user(color_mode_id: Gitlab::ColorModes::APPLICATION_SYSTEM)
-
-        expect(helper.user_application_light_mode?).to eq false
-      end
-    end
-
-    context 'without a user' do
-      it 'returns false' do
-        stub_user
-
-        expect(helper.user_application_light_mode?).to eq false
-      end
-    end
-  end
-
   describe '#user_application_dark_mode?' do
     context 'with a user' do
       it "returns true if user's selected dark mode" do
-        stub_user(color_mode_id: Gitlab::ColorModes::APPLICATION_DARK)
+        stub_user(color_mode_id: 2)
 
         expect(helper.user_application_dark_mode?).to eq true
       end
 
       it "returns false if user's selected light mode" do
-        stub_user(color_mode_id: Gitlab::ColorModes::APPLICATION_LIGHT)
-
-        expect(helper.user_application_dark_mode?).to eq false
-      end
-
-      it "returns false if user's selected auto mode" do
-        stub_user(color_mode_id: Gitlab::ColorModes::APPLICATION_SYSTEM)
+        stub_user(color_mode_id: 1)
 
         expect(helper.user_application_dark_mode?).to eq false
       end
@@ -242,36 +139,6 @@ RSpec.describe PreferencesHelper, feature_category: :settings do
         stub_user
 
         expect(helper.user_application_dark_mode?).to eq false
-      end
-    end
-  end
-
-  describe '#user_application_system_mode?' do
-    context 'with a user' do
-      it "returns true if user's selected auto mode" do
-        stub_user(color_mode_id: Gitlab::ColorModes::APPLICATION_SYSTEM)
-
-        expect(helper.user_application_system_mode?).to eq true
-      end
-
-      it "returns false if user's selected light mode" do
-        stub_user(color_mode_id: Gitlab::ColorModes::APPLICATION_LIGHT)
-
-        expect(helper.user_application_system_mode?).to eq false
-      end
-
-      it "returns false if user's selected dark mode" do
-        stub_user(color_mode_id: Gitlab::ColorModes::APPLICATION_DARK)
-
-        expect(helper.user_application_system_mode?).to eq false
-      end
-    end
-
-    context 'without a user' do
-      it 'returns true' do
-        stub_user
-
-        expect(helper.user_application_system_mode?).to eq true
       end
     end
   end
@@ -280,18 +147,14 @@ RSpec.describe PreferencesHelper, feature_category: :settings do
     context 'with a user' do
       it "returns user's scheme's css_class" do
         allow(helper).to receive(:current_user)
-          .and_return(double(color_scheme_id: 3, color_mode_id: Gitlab::ColorModes::APPLICATION_LIGHT))
+          .and_return(double(color_scheme_id: 3))
 
         expect(helper.user_color_scheme).to eq 'solarized-light'
       end
 
       it 'returns the default when id is invalid' do
         allow(helper).to receive(:current_user)
-          .and_return(double(color_scheme_id: Gitlab::ColorSchemes.count + 5,
-            color_mode_id: Gitlab::ColorModes::APPLICATION_LIGHT))
-
-        expect(helper.user_color_scheme)
-          .to eq Gitlab::ColorSchemes.default.css_class
+          .and_return(double(color_scheme_id: Gitlab::ColorSchemes.count + 5))
       end
     end
 
@@ -406,6 +269,11 @@ RSpec.describe PreferencesHelper, feature_category: :settings do
       context 'when Web IDE Extension Marketplace feature is enabled' do
         before do
           allow(::WebIde::ExtensionMarketplace).to receive(:feature_enabled_from_application_settings?)
+            .with(user: user)
+            .and_return(true)
+
+          allow(::WebIde::ExtensionMarketplace).to receive(:feature_enabled?)
+            .with(user: user)
             .and_return(true)
         end
 
@@ -426,21 +294,21 @@ RSpec.describe PreferencesHelper, feature_category: :settings do
       end
     end
 
-    context 'when Ona is enabled' do
+    context 'when Gitpod is enabled' do
       let(:gitpod_enabled) { true }
 
-      it 'includes Ona integration' do
+      it 'includes Gitpod integration' do
         expect(helper.integration_views).to include(
           a_hash_including({ name: 'gitpod', message_url: gitpod_url })
         )
       end
 
-      context 'when Ona url is not set' do
+      context 'when Gitpod url is not set' do
         let(:gitpod_url) { '' }
 
-        it 'includes Ona integration with default url' do
+        it 'includes Gitpod integration with default url' do
           expect(helper.integration_views).to include(
-            a_hash_including({ name: 'gitpod', message_url: 'https://app.ona.com/' })
+            a_hash_including({ name: 'gitpod', message_url: 'https://gitpod.io/' })
           )
         end
       end

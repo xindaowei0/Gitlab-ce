@@ -6,7 +6,6 @@ require 'gitlab/utils/all'
 
 require_relative '../lib/gitlab_edition'
 require_relative '../config/initializers/0_inject_enterprise_edition_module'
-require_relative '../spec/support/helpers/test_metrics_helper'
 
 require_relative '../config/bundler_setup'
 Bundler.require(:default)
@@ -14,7 +13,6 @@ Bundler.require(:default)
 require 'securerandom'
 require 'pathname'
 require 'rainbow/refinement'
-require 'active_support'
 require 'active_support/core_ext/hash'
 require 'active_support/core_ext/object/blank'
 require 'active_support/core_ext/module/delegation'
@@ -104,3 +102,23 @@ end
 # see: https://github.com/octokit/octokit.rb/issues/1701
 Warning.ignore(/To use multipart middleware with Faraday v2\.0/)
 require "octokit"
+
+# TODO: Temporary monkeypatch for broadcast logging
+# Remove once activesupport is upgraded to 7.1
+module Gitlab
+  module QA
+    class TestLogger
+      # Combined logger instance
+      #
+      # @param [<Symbol, String>] level
+      # @param [String] source
+      # @return [ActiveSupport::Logger]
+      def self.logger(level: :info, source: 'Gitlab QA', path: 'tmp')
+        console_log = console_logger(level: level, source: source)
+        file_log = file_logger(source: source, path: path)
+
+        console_log.extend(ActiveSupport::Logger.broadcast(file_log))
+      end
+    end
+  end
+end

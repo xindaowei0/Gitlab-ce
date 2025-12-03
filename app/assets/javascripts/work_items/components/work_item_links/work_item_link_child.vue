@@ -1,12 +1,13 @@
 <script>
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
-import WorkItemLinkChildContents from 'ee_else_ce/work_items/components/shared/work_item_link_child_contents.vue';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
+import { STATE_OPEN, WORK_ITEM_TYPE_NAME_TASK } from '../../constants';
 import { findHierarchyWidget, getDefaultHierarchyChildrenCount, getItems } from '../../utils';
 import toggleHierarchyTreeChildMutation from '../../graphql/client/toggle_hierarchy_tree_child.mutation.graphql';
 import isExpandedHierarchyTreeChildQuery from '../../graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
+import WorkItemLinkChildContents from '../shared/work_item_link_child_contents.vue';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
 
 export default {
@@ -24,11 +25,6 @@ export default {
     canUpdate: {
       type: Boolean,
       required: true,
-    },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
     issuableGid: {
       type: String,
@@ -73,6 +69,11 @@ export default {
       required: false,
       default: null,
     },
+    showTaskWeight: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     allowedChildrenByType: {
       type: Object,
       required: false,
@@ -87,11 +88,6 @@ export default {
       type: String,
       required: false,
       default: '',
-    },
-    contextualViewEnabled: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -183,8 +179,23 @@ export default {
     endCursor() {
       return this.pageInfo?.endCursor || '';
     },
+    isItemOpen() {
+      return this.childItem.state === STATE_OPEN;
+    },
     childItemType() {
       return this.childItem.workItemType.name;
+    },
+    iconClass() {
+      if (this.childItemType === WORK_ITEM_TYPE_NAME_TASK) {
+        return this.isItemOpen ? 'gl-fill-icon-success' : 'gl-fill-icon-info';
+      }
+      return '';
+    },
+    stateTimestamp() {
+      return this.isItemOpen ? this.childItem.createdAt : this.childItem.closedAt;
+    },
+    stateTimestampTypeText() {
+      return this.isItemOpen ? __('Created') : __('Closed');
     },
     chevronType() {
       return this.isExpanded ? 'chevron-down' : 'chevron-right';
@@ -197,6 +208,9 @@ export default {
         '!gl-ml-0': this.hasChildren || (!this.hasIndirectChildren && this.isTopLevel),
         'gl-bg-blue-50 hover:gl-bg-blue-50 gl-border-default': this.isActive,
       };
+    },
+    shouldShowWeight() {
+      return this.childItemType === WORK_ITEM_TYPE_NAME_TASK ? this.showTaskWeight : true;
     },
     allowedChildTypes() {
       return this.allowedChildrenByType?.[this.childItemType] || [];
@@ -255,7 +269,7 @@ export default {
 </script>
 
 <template>
-  <li class="tree-item !gl-mx-0 !gl-px-0 !gl-py-2">
+  <li class="tree-item !gl-px-0 !gl-py-2">
     <div class="gl-flex gl-items-start">
       <div v-if="hasIndirectChildren" class="gl-mr-4 gl-h-7 gl-w-5">
         <gl-button
@@ -283,12 +297,15 @@ export default {
         <work-item-link-child-contents
           :child-item="childItem"
           :can-update="canUpdate"
-          :is-group="isGroup"
           :class="childItemClass"
+          :parent-work-item-id="issuableGid"
+          :work-item-type="workItemType"
           :show-labels="showLabels"
+          :show-closed="showClosed"
           :work-item-full-path="workItemFullPath"
-          :contextual-view-enabled="contextualViewEnabled"
-          @click="$emit('toggleDrawer', $event)"
+          :show-weight="shouldShowWeight"
+          :is-active="isActive"
+          @click="$emit('click', $event)"
           @removeChild="$emit('removeChild', childItem)"
         />
       </div>
@@ -297,8 +314,8 @@ export default {
       <work-item-children-wrapper
         v-if="isExpanded || showChildrenDropzone"
         :can-update="canUpdate"
-        :is-group="isGroup"
         :work-item-id="issuableGid"
+        :work-item-iid="childItem.iid"
         :work-item-type="workItemType"
         :children="displayableChildren"
         :parent="childItem"
@@ -306,17 +323,17 @@ export default {
         :show-closed="showClosed"
         :full-path="workItemFullPath"
         :is-top-level="false"
+        :show-task-weight="showTaskWeight"
         :has-indirect-children="hasIndirectChildren"
         :dragged-item-type="draggedItemType"
         :allowed-children-by-type="allowedChildrenByType"
         :active-child-item-id="activeChildItemId"
         :parent-id="parentId"
-        :contextual-view-enabled="contextualViewEnabled"
         @drag="$emit('drag', $event)"
         @drop="$emit('drop')"
         @removeChild="$emit('removeChild', childItem)"
         @error="$emit('error', $event)"
-        @click="$emit('toggleDrawer', $event)"
+        @click="$emit('click', $event)"
       />
       <work-item-children-load-more
         v-if="hasNextPage && isExpanded"

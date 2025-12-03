@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Praefect Rake tasks
@@ -13,7 +13,7 @@ title: Praefect Rake tasks
 {{< /details >}}
 
 Rake tasks are available for projects that have been created on Praefect storage. See the
-[Praefect documentation](../gitaly/praefect/_index.md) for information on configuring Praefect.
+[Praefect documentation](../gitaly/praefect.md) for information on configuring Praefect.
 
 ## Replica checksums
 

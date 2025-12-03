@@ -45,7 +45,7 @@ Prerequisites:
   error (`Validation failed: Version is invalid`) occurs when you publish.
 - A valid `composer.json` file at the project root directory.
 - The Packages feature is enabled in a GitLab repository.
-- The project ID, which is displayed on the [project overview page](../../project/working_with_projects.md#find-the-project-id).
+- The project ID, which is displayed on the [project overview page](../../project/working_with_projects.md#access-a-project-by-using-the-project-id).
 - One of the following token types:
   - A [personal access token](../../profile/personal_access_tokens.md) with the scope set to `api`.
   - A [deploy token](../../project/deploy_tokens/_index.md)
@@ -81,7 +81,7 @@ To publish the package with a deploy token:
   - `<tag>` is the Git tag name of the version you want to publish.
     To publish a branch, use `branch=<branch>` instead of `tag=<tag>`.
 
-You can view the published package by going to **Deploy** > **Package registry** and
+You can view the published package by going to **Deploy > Package registry** and
 selecting the **Composer** tab.
 
 ## Publish a Composer package by using CI/CD
@@ -104,7 +104,7 @@ You can publish a Composer package to the package registry as part of your CI/CD
 
 1. Run the pipeline.
 
-To view the published package, go to **Deploy** > **Package registry** and select the **Composer** tab.
+To view the published package, go to **Deploy > Package registry** and select the **Composer** tab.
 
 ### Use a CI/CD template
 
@@ -348,7 +348,7 @@ You can install from source by pulling the Git repository directly. To do so, ei
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119739) in GitLab 16.4 [with a flag](../../../administration/feature_flags/_index.md) named `composer_use_ssh_source_urls`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119739) in GitLab 16.4 [with a flag](../../../administration/feature_flags.md) named `composer_use_ssh_source_urls`. Disabled by default.
 - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/329246) GitLab 16.5.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/135467) in GitLab 16.6. Feature flag `composer_use_ssh_source_urls` removed.
 
@@ -371,20 +371,6 @@ used to access them:
 - A group deploy token has access to all packages published to projects in that group or its
   subgroups.
 - A project deploy token only has access to packages published to that particular project.
-
-## Delete a Composer package
-
-Prerequisites:
-
-- You must have at least the Maintainer role.
-
-Before you delete a package, make sure you understand
-the [associated security risks](../package_registry/supported_functionality.md#deleting-packages).
-
-To delete a package, you can either:
-
-- [Use the UI](../package_registry/reduce_package_registry_storage.md#delete-a-package).
-- [Use the API](../../../api/packages.md#delete-a-project-package).
 
 ## Troubleshooting
 

@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Routing
 ---
 
@@ -78,26 +78,6 @@ gitlab-org/gitlab/-/settings/repository
 gitlab-org/serverless/runtimes/-/settings/repository
 ```
 
-## Organization routes
-
-Organization-scoped routes use the `/o/:organization_path/*path` pattern. These routes are created by redrawing all existing routes within an organization scope in `config/routes.rb`.
-
-Examples:
-
-```plaintext
-/o/my-org/projects
-/o/my-org/groups
-/o/my-org/-/settings
-```
-
-All routes are redrawn under the `/o/:organization_path` prefix using a scope block in `config/routes.rb`. For example, `/o/my-org/projects` routes to the same controller as `/projects`, with organization context preserved throughout the request.
-
-This approach creates organization-scoped versions of all routes without requiring separate controller or route definitions.
-
-**Note:** Some routes are not yet organization-scoped, including Devise OmniAuth callbacks (which cannot be scoped under a dynamic segment) and API routes.
-
-For more details on organization routing implementation, see the [Organization development documentation](organization/_index.md#organization-routing).
-
 ## Changing existing routes
 
 Don't change a URL to an existing page, unless it's necessary. If you must make a change,
@@ -105,14 +85,14 @@ make it unnoticeable for users, because we don't want them to receive `404 Not F
 if we can avoid it. This table describes the minimum required in different
 cases:
 
-| URL description                       | Example        | What to do |
-|---------------------------------------|----------------|------------|
-| Can be used in scripts and automation | `snippet#raw`  | Support both an old and new URL for one major release. Then, support a redirect from an old URL to a new URL for another major release. |
-| Likely to be saved or shared          | `issue#show`   | Add a redirect from an old URL to a new URL until the next major release. |
-| Limited use, unlikely to be shared    | `admin#labels` | No extra steps required. |
+| URL description | Example  | What to do  |
+|---|---|---|
+| Can be used in scripts and automation | `snippet#raw` | Support both an old and new URL for one major release. Then, support a redirect from an old URL to a new URL for another major release. |
+| Likely to be saved or shared | `issue#show` | Add a redirect from an old URL to a new URL until the next major release. |
+| Limited use, unlikely to be shared | `admin#labels` | No extra steps required. |
 
 In all cases, an old route should only be removed once traffic to it has
-dropped sufficiently (for instance, according to logs or BigQuery). Otherwise, more
+dropped sufficiently (e.g., according to logs or BigQuery). Otherwise, more
 effort may be required to inform users about its deprecation before it can be
 considered again for removal.
 

@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Install an offline GitLab Self-Managed instance
 ---
@@ -30,7 +30,7 @@ For a video walkthrough of this process, see [Offline GitLab Installation: Downl
 
 ### Download the GitLab package
 
-You should [download the GitLab package](../../update/package/_index.md#upgrade-with-a-downloaded-package) and relevant dependencies using a server of the same operating system type that has access to the Internet.
+You should [manually download the GitLab package](../../update/package/_index.md#by-using-a-downloaded-package) and relevant dependencies using a server of the same operating system type that has access to the Internet.
 
 If your offline environment has no local network access, you must manually transport the relevant package through physical media, such as a USB drive.
 
@@ -63,13 +63,13 @@ sudo cd /path/to/mount
 sudo dpkg -i <package_name>.deb
 ```
 
-[Use the relevant commands for your operating system to install the package](../../update/package/_index.md#upgrade-with-a-downloaded-package) but make sure to specify an `http`
-URL for the `EXTERNAL_URL` installation step. Once installed, you can manually
-configure the SSL yourself.
+[Use the relevant commands for your operating system to install the package](../../update/package/_index.md#by-using-a-downloaded-package) but make sure to specify an `http`
+URL for the `EXTERNAL_URL` installation step. Once installed, we can manually
+configure the SSL ourselves.
 
-You should set up a domain for IP resolution rather than bind to the server's IP address.
-A domain provides a stable target for the certificate's Common Name (CN) and simplifies the long-term
-resolution.
+It is strongly recommended to set up a domain for IP resolution rather than bind
+to the server's IP address. This better ensures a stable target for our certs' CN
+and makes long-term resolution simpler.
 
 The following example for Ubuntu specifies the `EXTERNAL_URL` using HTTP and installs the GitLab package:
 
@@ -148,7 +148,7 @@ sudo cp /etc/gitlab/ssl/my-host.internal.crt /etc/gitlab-runner/certs/ca.crt
 
 ## Enabling GitLab Runner
 
-[Following a similar process to the steps for installing our GitLab Runner as a Docker service](https://docs.gitlab.com/runner/install/docker.html#install-the-docker-image-and-start-the-container), you must first register your runner:
+[Following a similar process to the steps for installing our GitLab Runner as a Docker service](https://docs.gitlab.com/runner/install/docker.html#install-the-docker-image-and-start-the-container), we must first register our runner:
 
 ```shell
 $ sudo docker run --rm -it -v /etc/gitlab-runner:/etc/gitlab-runner gitlab/gitlab-runner register
@@ -173,14 +173,14 @@ ruby:2.6
 Runner registered successfully. Feel free to start it, but if it's running already the config should be automatically reloaded!
 ```
 
-Next, you must add some additional configuration to your runner.
+Now we must add some additional configuration to our runner:
 
 Make the following changes to `/etc/gitlab-runner/config.toml`:
 
 - Add Docker socket to volumes `volumes = ["/var/run/docker.sock:/var/run/docker.sock", "/cache"]`
 - Add `pull_policy = "if-not-present"` to the executor configuration
 
-Now you can start your runner:
+Now we can start our runner:
 
 ```shell
 sudo docker run -d --restart always --name gitlab-runner -v /etc/gitlab-runner:/etc/gitlab-runner -v /var/run/docker.sock:/var/run/docker.sock gitlab/gitlab-runner:latest
@@ -220,12 +220,12 @@ For more information, see [Enable or disable service ping](../../administration/
 
 Runner version management retrieves the latest runner versions from GitLab to
 [determine which runners in your environment are out of date](../../ci/runners/runners_scope.md#determine-which-runners-need-to-be-upgraded).
-You must [disable runner version management](../../administration/settings/continuous_integration.md#control-runner-version-management)
+You must [disable runner version management](../../administration/settings/continuous_integration.md#disable-runner-version-management)
 for offline environments.
 
 ### Configure NTP
 
-Gitaly Cluster (Praefect) assumes `pool.ntp.org` is accessible. If `pool.ntp.org` is not accessible, [customize the time server setting](../../administration/gitaly/praefect/configure.md#customize-time-server-setting) on the Gitaly
+In GitLab 15.4 and 15.5, Gitaly Cluster assumes `pool.ntp.org` is accessible. If `pool.ntp.org` is not accessible, [customize the time server setting](../../administration/gitaly/praefect.md#customize-time-server-setting) on the Gitaly
 and Praefect servers so they can use an accessible NTP server.
 
 On offline instances, the [GitLab Geo check Rake task](../../administration/geo/replication/troubleshooting/common.md#can-geo-detect-the-current-site-correctly)
@@ -235,7 +235,7 @@ always fails because it uses `pool.ntp.org`. This error can be ignored but you c
 ## Enabling the Package Metadata Database
 
 Enabling the Package Metadata Database is required to enable
-[continuous vulnerability scanning](../../user/application_security/continuous_vulnerability_scanning/_index.md)
+[Continuous Vulnerability Scanning](../../user/application_security/continuous_vulnerability_scanning/_index.md)
 and [license scanning of CycloneDX files](../../user/compliance/license_scanning_of_cyclonedx_files/_index.md).
 This process requires the use of License and/or Advisory Data under what is collectively called the Package Metadata Database, which is licensed under the [EE License](https://storage.googleapis.com/prod-export-license-bucket-1a6c642fc4de57d4/LICENSE).
 Note the following in relation to use of the Package Metadata Database:
@@ -244,10 +244,10 @@ Note the following in relation to use of the Package Metadata Database:
 - The Package Metadata Database may contain links to third-party websites or resources. We provide these links only as a convenience and are not responsible for any third-party data, content, products, or services from those websites or resources or links displayed on such websites.
 - The Package Metadata Database is based in part on information made available by third parties, and GitLab is not responsible for the accuracy or completeness of content made available.
 
-Package metadata is stored in the following Google Cloud Provider (GCP) buckets which are maintained and owned by GitLab:
+Package metadata is stored in the following Google Cloud Provider (GCP) buckets:
 
-- License Scanning - `prod-export-license-bucket-1a6c642fc4de57d4`
-- Dependency Scanning - `prod-export-advisory-bucket-1a6c642fc4de57d4`
+- License Scanning - prod-export-license-bucket-1a6c642fc4de57d4
+- Dependency Scanning - prod-export-advisory-bucket-1a6c642fc4de57d4
 
 ### Using the gsutil tool to download the package metadata exports
 
@@ -275,8 +275,9 @@ Package metadata is stored in the following Google Cloud Provider (GCP) buckets 
 
    ```shell
    # To download the package metadata exports, an outbound connection to Google Cloud Storage bucket must be allowed.
+   # Skip v1 objects using -y "^v1\/" to only download v2 objects. v1 data is no longer used and deprecated since 16.3.
    mkdir -p "$GITLAB_RAILS_ROOT_DIR/vendor/package_metadata/$DATA_DIR"
-   gsutil -m rsync -r -d gs://$PKG_METADATA_BUCKET "$GITLAB_RAILS_ROOT_DIR/vendor/package_metadata/$DATA_DIR"
+   gsutil -m rsync -r -d -y "^v1\/" gs://$PKG_METADATA_BUCKET "$GITLAB_RAILS_ROOT_DIR/vendor/package_metadata/$DATA_DIR"
 
    # Alternatively, if the GitLab instance is not allowed to connect to the Google Cloud Storage bucket, the package metadata
    # exports can be downloaded using a machine with the allowed access, and then copied to the root of the GitLab Rails directory.
@@ -309,17 +310,18 @@ PKG_METADATA_BUCKET="prod-export-$DATA_TYPE-bucket-1a6c642fc4de57d4"
 PKG_METADATA_DOWNLOADS_OUTPUT_FILE="/tmp/package_metadata_${DATA_TYPE}_object_links.tsv"
 
 # Download the contents of the bucket
+# Filter results using `prefix=v2` to only download v2 objects. v1 data is no longer used and deprecated since 16.3.
 # The script downloads all the objects and creates files with a maximum 1000 objects per file in JSON format.
 
 MAX_RESULTS=1000
 TEMP_FILE="out.json"
 
-curl --silent --show-error --request GET "https://storage.googleapis.com/storage/v1/b/$PKG_METADATA_BUCKET/o?maxResults=$MAX_RESULTS" >"$TEMP_FILE"
+curl --silent --show-error --request GET "https://storage.googleapis.com/storage/v1/b/$PKG_METADATA_BUCKET/o?maxResults=$MAX_RESULTS&prefix=v2%2f" >"$TEMP_FILE"
 NEXT_PAGE_TOKEN="$(jq -r '.nextPageToken' $TEMP_FILE)"
 jq -r '.items[] | [.name, .mediaLink] | @tsv' "$TEMP_FILE" >"$PKG_METADATA_DOWNLOADS_OUTPUT_FILE"
 
 while [ "$NEXT_PAGE_TOKEN" != "null" ]; do
-  curl --silent --show-error --request GET "https://storage.googleapis.com/storage/v1/b/$PKG_METADATA_BUCKET/o?maxResults=$MAX_RESULTS&pageToken=$NEXT_PAGE_TOKEN" >"$TEMP_FILE"
+  curl --silent --show-error --request GET "https://storage.googleapis.com/storage/v1/b/$PKG_METADATA_BUCKET/o?maxResults=$MAX_RESULTS&pageToken=$NEXT_PAGE_TOKEN&prefix=v2%2f" >"$TEMP_FILE"
   NEXT_PAGE_TOKEN="$(jq -r '.nextPageToken' $TEMP_FILE)"
   jq -r '.items[] | [.name, .mediaLink] | @tsv' "$TEMP_FILE" >>"$PKG_METADATA_DOWNLOADS_OUTPUT_FILE"
   #use for API rate-limiting
@@ -397,7 +399,7 @@ If license or advisory data is missing from the dependency list or MR pages, one
 
 `package_metadata` synchronization is triggered by using cron jobs ([advisory sync](https://gitlab.com/gitlab-org/gitlab/-/blob/16-3-stable-ee/config/initializers/1_settings.rb#L864-866) and [license sync](https://gitlab.com/gitlab-org/gitlab/-/blob/16-3-stable-ee/config/initializers/1_settings.rb#L855-857)) and imports only the package registry types enabled in [admin settings](../../administration/settings/security_and_compliance.md#choose-package-registry-metadata-to-sync).
 
-The file structure in `vendor/package_metadata` must coincide with the package registry type enabled previously. For example, to sync `maven` license or advisory data, the package metadata directory under the Rails directory must have the following structure:
+The file structure in `vendor/package_metadata` must coincide with the package registry type enabled above. For example, to sync `maven` license or advisory data, the package metadata directory under the Rails directory must have the following structure:
 
 - For licenses:`$GITLAB_RAILS_ROOT_DIR/vendor/package_metadata/licenses/v2/maven/**/*.ndjson`.
 - For advisories:`$GITLAB_RAILS_ROOT_DIR/vendor/package_metadata/advisories/v2/maven/**/*.ndjson`.

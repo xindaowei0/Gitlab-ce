@@ -28,8 +28,8 @@ RSpec.describe ContainerRegistry::Protection::CreateTagRuleService, '#execute', 
             be_a(ContainerRegistry::Protection::TagRule)
             .and(have_attributes(
               tag_name_pattern: params[:tag_name_pattern],
-              minimum_access_level_for_push: params[:minimum_access_level_for_push]&.to_s,
-              minimum_access_level_for_delete: params[:minimum_access_level_for_delete]&.to_s
+              minimum_access_level_for_push: params[:minimum_access_level_for_push].to_s,
+              minimum_access_level_for_delete: params[:minimum_access_level_for_delete].to_s
             ))
           }
         )
@@ -75,14 +75,14 @@ RSpec.describe ContainerRegistry::Protection::CreateTagRuleService, '#execute', 
 
   it_behaves_like 'a successful service response'
 
-  context 'with invalid params', unless: Gitlab.ee? do
+  context 'with invalid params' do
     using RSpec::Parameterized::TableSyntax
 
     where(:params_invalid, :message_expected) do
       { tag_name_pattern: '' }      | ["Tag name pattern can't be blank"]
       { tag_name_pattern: '*' }     | ["Tag name pattern not valid RE2 syntax: no argument for repetition operator: *"]
-      { minimum_access_level_for_delete: nil }  | ['Access levels should both be present']
-      { minimum_access_level_for_push: nil }    | ['Access levels should both be present']
+      { minimum_access_level_for_delete: nil }  | ['Access levels should either both be present or both be nil']
+      { minimum_access_level_for_push: nil }    | ['Access levels should either both be present or both be nil']
       { minimum_access_level_for_delete: 1000 } | "'1000' is not a valid minimum_access_level_for_delete"
       { minimum_access_level_for_push: 1000 }   | "'1000' is not a valid minimum_access_level_for_push"
     end
@@ -91,6 +91,8 @@ RSpec.describe ContainerRegistry::Protection::CreateTagRuleService, '#execute', 
       let(:params) { super().merge(params_invalid) }
 
       it_behaves_like 'an erroneous service response', message: params[:message_expected]
+
+      it { is_expected.to have_attributes message: message_expected }
     end
   end
 
@@ -144,37 +146,6 @@ RSpec.describe ContainerRegistry::Protection::CreateTagRuleService, '#execute', 
       message: 'Maximum number of protection rules have been reached.'
   end
 
-  describe 'user roles' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:user_role, :success) do
-      :owner      | true
-      :maintainer | true
-      :developer  | false
-      :reporter   | false
-      :guest      | false
-    end
-
-    with_them do
-      before do
-        project.send(:"add_#{user_role}", current_user)
-      end
-
-      if params[:success]
-        it_behaves_like 'a successful service response'
-      else
-        it_behaves_like 'an erroneous service response',
-          message: 'Unauthorized to create a protection rule for container image tags'
-      end
-    end
-
-    context 'when the current user is an admin', :enable_admin_mode do
-      let(:current_user) { build_stubbed(:admin) }
-
-      it_behaves_like 'a successful service response'
-    end
-  end
-
   context 'when the GitLab API is not supported' do
     before do
       stub_gitlab_api_client_to_support_gitlab_api(supported: false)
@@ -182,35 +153,5 @@ RSpec.describe ContainerRegistry::Protection::CreateTagRuleService, '#execute', 
 
     it_behaves_like 'an erroneous service response',
       message: 'GitLab container registry API not supported'
-  end
-
-  context 'when tracking internal events' do
-    it 'tracks the create_container_registry_protected_tag_rule event for mutable rules' do
-      expect { service_execute }
-        .to trigger_internal_events('create_container_registry_protected_tag_rule')
-        .with(
-          project: project,
-          namespace: project.namespace,
-          user: current_user,
-          additional_properties: { rule_type: 'mutable' }
-        )
-        .once
-    end
-
-    context 'when rule creation fails' do
-      before do
-        allow_next_instance_of(ContainerRegistry::Protection::TagRule) do |instance|
-          allow(instance).to receive_messages(
-            save: false,
-            persisted?: false,
-            errors: instance_double(ActiveModel::Errors, full_messages: ['Validation error'])
-          )
-        end
-      end
-
-      it 'does not track the event' do
-        expect { service_execute }.not_to trigger_internal_events('create_container_registry_protected_tag_rule')
-      end
-    end
   end
 end

@@ -36,8 +36,6 @@ module DraftNotes
         merge_request_activity_counter.track_create_review_note_action(user: current_user)
       end
 
-      draft_note.keep_around_commits if draft_note.on_diff?
-
       after_execute
 
       draft_note
@@ -65,7 +63,10 @@ module DraftNotes
     end
 
     def can_resolve_discussion?
-      discussion&.can_resolve?(current_user)
+      note = discussion&.notes&.first
+      return false unless note
+
+      current_user && Ability.allowed?(current_user, :resolve_note, note)
     end
   end
 end

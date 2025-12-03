@@ -14,6 +14,7 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert } from '~/alert';
 import { s__ } from '~/locale';
 import Tracking from '~/tracking';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   DEFAULT_PAGE_SIZE,
   INSTRUMENT_TAB_LABELS,
@@ -48,12 +49,11 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [Tracking.mixin()],
+  mixins: [Tracking.mixin(), glFeatureFlagMixin()],
   provide() {
     return {
       currentTab: computed(() => this.currentTab),
       currentTime: computed(() => this.currentTime),
-      currentUserId: computed(() => this.currentUserId),
     };
   },
   data() {
@@ -426,7 +426,7 @@ export default {
               v-for="todo in todos"
               :key="todo.id"
               :todo="todo"
-              selectable
+              :current-user-id="currentUserId"
               :selected="selectedIds.includes(todo.id)"
               @change="handleItemChanged"
               @select-change="handleSelectionChanged"

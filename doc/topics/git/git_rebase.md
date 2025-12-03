@@ -250,7 +250,7 @@ Prerequisites:
    remote branch:
 
    ```shell
-   git push origin my-feature-branch --force-with-lease
+    git push origin my-feature-branch --force-with-lease
    ```
 
 ## Force push to a remote branch
@@ -267,7 +267,7 @@ you can't force push unless you:
 - Unprotect it.
 - Allow force pushes.
 
-For more information, see [Allow force push on a protected branch](../../user/project/repository/branches/protected.md#allow-force-push).
+For more information, see [Allow force push on a protected branch](../../user/project/repository/branches/protected.md#allow-force-push-on-a-protected-branch).
 
 ## Restore your backed up branch
 
@@ -288,13 +288,7 @@ If a rebase or force push fails, restore your branch from its backup:
 ## Approving after rebase
 
 If you rebase a branch, you've added commits. If your project is configured to
-[prevent approvals by users who add commits](../../user/project/merge_requests/approvals/settings.md#prevent-approvals-by-users-who-add-commits),
-you can't approve a merge request you've rebased. In addition, users who were previously committers,
-and could not previously approve, might now be able to approve the changes.
-
-Additionally, users who approved and then performed a rebase might still show as having approved
-the merge request. However, the user's approval does not count toward the required approvals for
-the merge request.
+[prevent approvals by users who add commits](../../user/project/merge_requests/approvals/settings.md#prevent-approvals-by-users-who-add-commits), you can't approve a merge request you've rebased.
 
 ## Related topics
 

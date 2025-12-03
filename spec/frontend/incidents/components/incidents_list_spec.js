@@ -18,7 +18,6 @@ import { visitUrl, joinPaths, mergeUrlParams } from '~/lib/utils/url_utility';
 import SeverityToken from '~/sidebar/components/severity/severity.vue';
 import Tracking from '~/tracking';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
-import { WORK_ITEM_TYPE_ENUM_INCIDENT } from '~/work_items/constants';
 import mockIncidents from '../mocks/incidents.json';
 
 jest.mock('~/lib/utils/url_utility', () => ({
@@ -48,12 +47,12 @@ describe('Incidents List', () => {
   const findTableRows = () => wrapper.findAll('table tbody tr');
   const findLoader = () => wrapper.findComponent(GlLoadingIcon);
   const findTimeAgo = () => wrapper.findAllComponents(TimeAgoTooltip);
-  const findAssignees = () => wrapper.findAllByTestId('incident-assignees');
-  const findCreateIncidentBtn = () => wrapper.findByTestId('create-incident-button');
-  const findClosedIcon = () => wrapper.findAllByTestId('incident-closed');
+  const findAssignees = () => wrapper.findAll('[data-testid="incident-assignees"]');
+  const findCreateIncidentBtn = () => wrapper.find('[data-testid="create-incident-button"]');
+  const findClosedIcon = () => wrapper.findAll("[data-testid='incident-closed']");
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findSeverity = () => wrapper.findAllComponents(SeverityToken);
-  const findEscalationStatus = () => wrapper.findAllByTestId('incident-escalation-status');
+  const findEscalationStatus = () => wrapper.findAll('[data-testid="incident-escalation-status"]');
   const findIncidentLink = () => wrapper.findByTestId('incident-link');
 
   function mountComponent({ data = {}, loading = false, provide = {} } = {}) {
@@ -154,11 +153,11 @@ describe('Incidents List', () => {
     });
 
     it('renders rows based on provided data', () => {
-      expect(findTableRows()).toHaveLength(mockIncidents.length);
+      expect(findTableRows().length).toBe(mockIncidents.length);
     });
 
     it('renders a createdAt with timeAgo component per row', () => {
-      expect(findTimeAgo()).toHaveLength(mockIncidents.length);
+      expect(findTimeAgo().length).toBe(mockIncidents.length);
     });
 
     it('renders a link to the incident as the incident title', () => {
@@ -186,14 +185,14 @@ describe('Incidents List', () => {
       });
 
       it('renders a closed icon for closed incidents', () => {
-        expect(findClosedIcon()).toHaveLength(
+        expect(findClosedIcon().length).toBe(
           mockIncidents.filter(({ state }) => state === 'closed').length,
         );
       });
     });
 
     it('renders severity per row', () => {
-      expect(findSeverity()).toHaveLength(mockIncidents.length);
+      expect(findSeverity().length).toBe(mockIncidents.length);
     });
 
     describe('Escalation status', () => {
@@ -201,7 +200,7 @@ describe('Incidents List', () => {
         const statuses = findEscalationStatus().wrappers;
         const expectedStatuses = ['Triggered', 'Acknowledged', 'Resolved', I18N.noEscalationStatus];
 
-        expect(statuses).toHaveLength(mockIncidents.length);
+        expect(statuses.length).toBe(mockIncidents.length);
         statuses.forEach((status, index) => {
           expect(status.text()).toEqual(expectedStatuses[index]);
           expect(status.classes('gl-truncate')).toBe(true);
@@ -229,7 +228,7 @@ describe('Incidents List', () => {
       expect(findCreateIncidentBtn().exists()).toBe(true);
       findCreateIncidentBtn().trigger('click');
       expect(mergeUrlParams).toHaveBeenCalledWith(
-        { issuable_template: incidentTemplateName, type: WORK_ITEM_TYPE_ENUM_INCIDENT },
+        { issuable_template: incidentTemplateName, 'issue[issue_type]': incidentType },
         newIssuePath,
       );
     });
@@ -237,6 +236,7 @@ describe('Incidents List', () => {
     it('shows the button linking to new incidents page with work items view', () => {
       mountComponent({
         data: { incidents: { list: mockIncidents }, incidentsCount: {} },
+        provide: { glFeatures: { workItemViewForIssues: true } },
         loading: false,
       });
 

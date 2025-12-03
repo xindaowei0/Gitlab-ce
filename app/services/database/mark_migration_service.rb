@@ -23,13 +23,10 @@ module Database
     attr_reader :connection, :version
 
     def migration
-      @migration ||= migration_context
+      @migration ||= connection
+        .migration_context
         .migrations
         .find { |migration| migration.version == version }
-    end
-
-    def migration_context
-      connection.pool.migration_context
     end
 
     def all_versions

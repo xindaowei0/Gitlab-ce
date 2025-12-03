@@ -41,9 +41,7 @@ module Markup
     end
 
     def asciidoc_unsafe
-      context[:pipeline] = :ascii_doc
-
-      Banzai.render(text, context)
+      Gitlab::Asciidoc.render(text, context)
     end
 
     def plain_unsafe

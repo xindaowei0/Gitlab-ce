@@ -14,23 +14,6 @@ title: Job artifact troubleshooting for administrators
 
 When administering job artifacts, you might encounter the following issues.
 
-## Job artifacts can have wrong filenames
-
-Before GitLab 18.6, migrating from remote to local storage could lead to artifacts being copied with incorrect filenames.
-
-For example:
-
-- Artifacts should look similar to: `path/to/artifacts/2025_10_15/922/485/artifacts.zip`.
-- Artifacts with incorrect file names look similar to: `path/to/artifacts/2025_10_15/922/485/4f8681af93715b90c913e507f24b05cc6ca6e` (with no `.zip` extension).
-
-If this happened to your GitLab instance, run:
-
-```shell
-gitlab-rake gitlab:artifacts:fix_artifact_filepath
-```
-
-This task checks for artifacts in local storage that have an incorrect filename and renames them to the expected file name.
-
 ## Job artifacts using too much disk space
 
 Job artifacts can fill up your disk space quicker than expected. Some possible
@@ -41,12 +24,12 @@ reasons are:
 - Job logs are larger than expected, and have accumulated over time.
 - The file system might run out of inodes because
   [empty directories are left behind by artifact housekeeping](https://gitlab.com/gitlab-org/gitlab/-/issues/17465).
-  [The Rake task for orphaned artifact files](../raketasks/cleanup.md#remove-orphan-artifact-files)
+  [The Rake task for _orphaned_ artifact files](../raketasks/cleanup.md#remove-orphan-artifact-files)
   removes these.
 - Artifact files might be left on disk and not deleted by housekeeping. Run the
-  [Rake task for orphaned artifact files](../raketasks/cleanup.md#remove-orphan-artifact-files)
-  to remove these. This script should always find work to do because it also removes empty directories (see the previous reason).
-- Artifacts with `unknown` status might not be processed by automatic cleanup. You can [check for these artifacts](#check-for-artifacts-with-unknown-status) and clean them up to reclaim disk space.
+  [Rake task for _orphaned_ artifact files](../raketasks/cleanup.md#remove-orphan-artifact-files)
+  to remove these. This script should always find work to do, as it also removes empty directories (see above).
+- [Artifact housekeeping was changed significantly](#housekeeping-disabled-in-gitlab-150-to-152), and you might need to enable a feature flag to use the updated system.
 - The [keep latest artifacts from most recent success jobs](../../ci/jobs/job_artifacts.md#keep-artifacts-from-most-recent-successful-jobs)
   feature is enabled.
 
@@ -59,13 +42,41 @@ space, and in some cases, manually delete job artifacts to reclaim disk space.
 Artifacts housekeeping is the process that identifies which artifacts are expired
 and can be deleted.
 
-#### Check for artifacts with `unknown` status
+#### Housekeeping disabled in GitLab 15.0 to 15.2
 
-Some artifacts have a status of `unknown` because the housekeeping system cannot
-determine their correct lock status. These artifacts are not processed by automatic
-cleanup even after they expire, and can contribute to excessive disk space usage.
+Artifact housekeeping was significantly improved in GitLab 15.0, introduced behind [feature flags](../feature_flags.md) disabled by default. The flags were enabled by default [in GitLab 15.3](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/92931).
 
-To check if your instance has artifacts with `unknown` status:
+If artifacts housekeeping does not seem to be working in GitLab 15.0 to GitLab 15.2, you should check if the feature flags are enabled.
+
+To check if the feature flags are enabled:
+
+1. Start a [Rails console](../operations/rails_console.md#starting-a-rails-console-session).
+
+1. Check if the feature flags are enabled.
+
+   ```ruby
+   Feature.enabled?(:ci_detect_wrongly_expired_artifacts)
+   Feature.enabled?(:ci_update_unlocked_job_artifacts)
+   Feature.enabled?(:ci_job_artifacts_backlog_work)
+   ```
+
+1. If any of the feature flags are disabled, enable them:
+
+   ```ruby
+   Feature.enable(:ci_detect_wrongly_expired_artifacts)
+   Feature.enable(:ci_update_unlocked_job_artifacts)
+   Feature.enable(:ci_job_artifacts_backlog_work)
+   ```
+
+These changes include switching artifacts from `unlocked` to `locked` if
+they [should be retained](../../ci/jobs/job_artifacts.md#keep-artifacts-from-most-recent-successful-jobs).
+
+#### Artifacts with `unknown` status
+
+Artifacts created before housekeeping was updated have a status of `unknown`. After they expire,
+these artifacts are not processed by the new housekeeping.
+
+You can check the database to confirm if your instance has artifacts with the `unknown` status:
 
 1. Start a database console:
 
@@ -118,8 +129,8 @@ To check if your instance has artifacts with `unknown` status:
    group by expire_at, file_type, locked having count(*) > 1;
    ```
 
-If records are returned with locked status `2`, these are `unknown` artifacts.
-For example:
+If records are returned, then there are artifacts which the housekeeping job
+is unable to process. For example:
 
 ```plaintext
            expire_at           | file_type | locked | count
@@ -131,28 +142,46 @@ For example:
  2021-06-21 22:00:00+00        |        12 |      2 |    163
 ```
 
-If you have `unknown` artifacts, you can [set shorter expiration times](#clean-up-unknown-artifacts) or manually remove them to reclaim disk space.
+Artifacts with locked status `2` are `unknown`. Check
+[issue #346261](https://gitlab.com/gitlab-org/gitlab/-/issues/346261#note_1028871458)
+for more details.
 
 #### Clean up `unknown` artifacts
 
-To clean up `unknown` artifacts, you can set shorter expiration times,
-which allows the automatic cleanup process to handle them:
+The Sidekiq worker that processes all `unknown` artifacts is enabled by default in
+GitLab 15.3 and later. It analyzes the artifacts returned by the above database query and
+determines which should be `locked` or `unlocked`. Artifacts are then deleted
+by that worker if needed.
+
+The worker can be enabled on GitLab Self-Managed:
 
 1. Start a [Rails console](../operations/rails_console.md#starting-a-rails-console-session).
-1. Set the expiration to the current time for `unknown` artifacts:
+
+1. Check if the feature is enabled.
 
    ```ruby
-   # This marks unknown artifacts for immediate cleanup
-   Ci::JobArtifact.where(locked: 2).update_all(artifacts_expire_at: Time.current)
+   Feature.enabled?(:ci_job_artifacts_backlog_work)
    ```
 
-The automatic housekeeping process will then clean up these artifacts during its next run.
+1. Enable the feature, if needed:
+
+   ```ruby
+   Feature.enable(:ci_job_artifacts_backlog_work)
+   ```
+
+The worker processes 10,000 `unknown` artifacts every seven minutes, or roughly two million
+in 24 hours.
+
+There is a related `ci_job_artifacts_backlog_large_loop_limit` feature flag
+which causes the worker to process `unknown` artifacts
+[in batches that are five times larger](https://gitlab.com/gitlab-org/gitlab/-/issues/356319).
+This flag is not recommended for use.
 
 #### `@final` artifacts not deleted from object store
 
 In GitLab 16.1 and later, artifacts are uploaded directly to their final storage location in the `@final` directory, rather than using a temporary location first.
 
-An issue in GitLab 16.1 and 16.2 causes [artifacts to not be deleted from object storage](https://gitlab.com/gitlab-org/gitlab/-/issues/419920) when they expire.
+An issue in GitLab 16.1 and 16.2 causes [artifacts to not be deleted from object storage](https://gitlab.com/gitlab-org/gitlab/-/issues/419920) when they expire. 
 The cleanup process for expired artifacts does not remove artifacts from the `@final` directory. This issue is fixed in GitLab 16.3 and later.
 
 Administrators of GitLab instances that ran GitLab 16.1 or 16.2 for some time could see an increase
@@ -401,6 +430,19 @@ builds_with_artifacts.where("finished_at < ?", 1.year.ago).each_batch do |batch|
 end
 ```
 
+In [GitLab 15.3 and earlier](https://gitlab.com/gitlab-org/gitlab/-/issues/372537), use the following instead:
+
+```ruby
+project = Project.find_by_full_path('path/to/project')
+builds_with_artifacts =  project.builds.with_downloadable_artifacts
+builds_with_artifacts.where("finished_at < ?", 1.year.ago).each_batch do |batch|
+  batch.each do |build|
+    build.artifacts_expire_at = Time.current
+    build.erase_erasable_artifacts!
+  end
+end
+```
+
 #### Delete old artifacts instance wide
 
 This step also erases artifacts that users have [chosen to keep](../../ci/jobs/job_artifacts.md#with-an-expiry):
@@ -413,6 +455,18 @@ builds_with_artifacts.where("finished_at < ?", 1.year.ago).each_batch do |batch|
   end
 
   batch.update_all(artifacts_expire_at: Time.current)
+end
+```
+
+In [GitLab 15.3 and earlier](https://gitlab.com/gitlab-org/gitlab/-/issues/372537), use the following instead:
+
+```ruby
+builds_with_artifacts =  Ci::Build.with_downloadable_artifacts
+builds_with_artifacts.where("finished_at < ?", 1.year.ago).each_batch do |batch|
+  batch.each do |build|
+    build.artifacts_expire_at = Time.current
+    build.erase_erasable_artifacts!
+  end
 end
 ```
 
@@ -454,6 +508,9 @@ builds.where("finished_at < ?", 1.year.ago).each_batch do |batch|
   end
 end
 ```
+
+In [GitLab 15.3 and earlier](https://gitlab.com/gitlab-org/gitlab/-/issues/369132), replace
+`Ci::BuildEraseService.new(build, admin_user).execute` with `build.erase(erased_by: admin_user)`.
 
 `1.year.ago` is a Rails [`ActiveSupport::Duration`](https://api.rubyonrails.org/classes/ActiveSupport/Duration.html) method.
 Start with a long duration to reduce the risk of accidentally deleting artifacts that are still in use.
@@ -504,8 +561,8 @@ Ci::DeletedObject.where("pick_up_at < ?", Time.current)
 
 # Delete the artifacts from disk
 while Ci::DeletedObject.where("pick_up_at < ?", Time.current).count > 0
-  Ci::DeleteObjectsService.new.execute
-  sleep(10)
+  Ci::DeleteObjectsService.new.execute 
+  sleep(10) 
 end
 
 # Get the count of artifacts marked for deletion (should now be zero)
@@ -540,7 +597,7 @@ user = User.find(1)
 project.ci_pipelines.where("finished_at < ?", 1.year.ago).each_batch do |batch|
   batch.each do |pipeline|
     puts "Erasing pipeline #{pipeline.id}"
-    Ci::DestroyPipelineService.new(pipeline.project, user).execute(pipeline)
+    ::Ci::DestroyPipelineService.new(pipeline.project, user).execute(pipeline)
   end
 end
 ```
@@ -552,7 +609,7 @@ user = User.find(1)
 Ci::Pipeline.where("finished_at < ?", 1.year.ago).each_batch do |batch|
   batch.each do |pipeline|
     puts "Erasing pipeline #{pipeline.id} for project #{pipeline.project_id}"
-    Ci::DestroyPipelineService.new(pipeline.project, user).execute(pipeline)
+    ::Ci::DestroyPipelineService.new(pipeline.project, user).execute(pipeline)
   end
 end
 ```
@@ -586,7 +643,7 @@ WARNING: Uploading artifacts as "archive" to coordinator... POST https://gitlab.
 FATAL: invalid argument
 ```
 
-If a job artifact fails to upload due to the previous error when using consolidated object storage, make sure you are [using separate buckets](../object_storage.md#use-separate-buckets) for each data type.
+If a job artifact fails to upload with the above error when using consolidated object storage, make sure you are [using separate buckets](../object_storage.md#use-separate-buckets) for each data type.
 
 ## Job artifacts fail to upload with `FATAL: invalid argument` when using Windows mount
 
@@ -647,11 +704,7 @@ giving runners direct access to object storage.
 The request flow looks like:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
-    accTitle: Direct artifact download flow
-    accDescr: Runner authenticates, gets redirected to object storage, and downloads artifacts directly.
-
     autonumber
     participant C as Runner
     participant O as Object Storage
@@ -728,11 +781,7 @@ request to `/api/v4/jobs/:id/artifacts` returns the binary data
 directly.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
-    accTitle: Proxied artifact download flow
-    accDescr: Runner authenticates, GitLab fetches from object storage, and streams artifacts back.
-
     autonumber
     participant C as Runner
     participant O as Object Storage
@@ -767,6 +816,6 @@ Uploading artifacts as "archive" to coordinator... too large archive <job-id> re
 
 You might need to:
 
-- Increase the [maximum artifacts size](../settings/continuous_integration.md#set-maximum-artifacts-size).
+- Increase the [maximum artifacts size](../settings/continuous_integration.md#maximum-artifacts-size).
 - If you are using NGINX as a proxy server, increase the file upload size limit which is limited to 1 MB by default.
   Set a higher value for `client-max-body-size` in the NGINX configuration file.

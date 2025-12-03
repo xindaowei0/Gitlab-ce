@@ -67,7 +67,7 @@ end
 # good
 module Types
   module Domain
-    # rubocop:disable Graphql/AuthorizeTypes -- already authorized in parent entity
+    # rubocop:disable Graphql/AuthorizeTypes -- already authroized in parent entity
     class SomeType < BaseObject
       if condition # rubocop:todo Style/GuardClause -- Cleanup via https://gitlab.com/gitlab-org/gitlab/-/issues/1234567890
         # more logic...
@@ -193,11 +193,3 @@ This allows you to reveal existing RuboCop exceptions during your daily work cyc
 Define `Include`s and permanent `Exclude`s in `.rubocop.yml` instead of `.rubocop_todo/**/*.yml`.
 
 {{< /alert >}}
-
-## RuboCop documentation
-
-When creating internal RuboCop rules, these should include RDoc style docs.
-
-These docs are used to generate a static site using Hugo, and are published to <https://gitlab-org.gitlab.io/gitlab/rubocop-docs/>.
-
-The site includes all the internal cops from the `gitlab` and `gitlab-styles` projects, along with "good" and "bad" examples.

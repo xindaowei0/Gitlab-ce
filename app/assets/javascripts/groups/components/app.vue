@@ -1,9 +1,9 @@
 <script>
 import { GlLoadingIcon, GlModal } from '@gitlab/ui';
+import EmptyResult from '~/vue_shared/components/empty_result.vue';
 import { createAlert } from '~/alert';
 import { HTTP_STATUS_FORBIDDEN } from '~/lib/utils/http_status';
 import { mergeUrlParams, getParameterByName } from '~/lib/utils/url_utility';
-import { scrollTo } from '~/lib/utils/scroll_utils';
 import { __, s__, sprintf } from '~/locale';
 
 import { COMMON_STR } from '../constants';
@@ -15,6 +15,7 @@ export default {
     GroupsComponent,
     GlModal,
     GlLoadingIcon,
+    EmptyResult,
   },
   props: {
     action: {
@@ -52,12 +53,11 @@ export default {
         text: __('Cancel'),
       };
     },
-    groupLeaveConfirmationTitle() {
+    groupLeaveConfirmationMessage() {
       if (!this.targetGroup) {
         return '';
       }
-
-      return sprintf(s__('GroupsTree|Are you sure you want to leave "%{fullName}"?'), {
+      return sprintf(s__('GroupsTree|Are you sure you want to leave the "%{fullName}" group?'), {
         fullName: this.targetGroup.fullName,
       });
     },
@@ -107,7 +107,7 @@ export default {
         })
         .catch(() => {
           this.isLoading = false;
-          scrollTo({ top: 0, behavior: 'smooth' }, this.$el);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
 
           createAlert({ message: COMMON_STR.FAILURE });
         });
@@ -150,7 +150,7 @@ export default {
         updatePagination: true,
       }).then((res) => {
         this.isLoading = false;
-        scrollTo({ top: 0, behavior: 'smooth' }, this.$el);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
 
         const currentPath = mergeUrlParams({ page }, window.location.href);
         window.history.replaceState(
@@ -195,7 +195,7 @@ export default {
       this.service
         .leaveGroup(this.targetGroup.leavePath)
         .then((res) => {
-          scrollTo({ top: 0, behavior: 'smooth' }, this.$el);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
           this.store.removeGroup(this.targetGroup, this.targetParentGroup);
           this.$toast.show(res.data.notice);
         })
@@ -214,7 +214,11 @@ export default {
     updateGroups(groups, fromSearch) {
       this.fromSearch = fromSearch;
 
-      this.store.setGroups(groups);
+      if (fromSearch) {
+        this.store.setSearchedGroups(groups);
+      } else {
+        this.store.setGroups(groups);
+      }
     },
   },
 };
@@ -226,33 +230,23 @@ export default {
       v-if="isLoading"
       :label="s__('GroupsTree|Loading groups')"
       size="lg"
-      class="loading-animation gl-mt-5"
+      class="loading-animation prepend-top-20"
     />
     <template v-else>
       <groups-component v-if="hasGroups" :groups="groups" :page-info="pageInfo" :action="action" />
+      <empty-result v-else-if="fromSearch" data-testid="search-empty-state" />
       <slot v-else name="empty-state"></slot>
     </template>
     <gl-modal
       modal-id="leave-group-modal"
       :visible="isModalVisible"
-      :title="groupLeaveConfirmationTitle"
+      :title="__('Are you sure?')"
       :action-primary="primaryProps"
       :action-cancel="cancelProps"
       @primary="leaveGroup"
       @hide="hideModal"
     >
-      <p>{{ s__('GroupsTree|When you leave this group:') }}</p>
-      <ul>
-        <li>{{ s__('GroupsTree|You lose access to all projects within this group') }}</li>
-        <li>
-          {{
-            s__(
-              'GroupsTree|Your assigned issues and merge requests remain, but you cannot view or modify them',
-            )
-          }}
-        </li>
-        <li>{{ s__('GroupsTree|You need an invitation to rejoin') }}</li>
-      </ul>
+      {{ groupLeaveConfirmationMessage }}
     </gl-modal>
   </div>
 </template>

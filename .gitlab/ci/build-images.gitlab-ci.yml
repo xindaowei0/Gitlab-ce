@@ -40,21 +40,40 @@ retag-gdk-image:
 build-gdk-image:
   extends:
     - .base-image-build-buildx
-    - .assets-compile-cache-pull
-    - .qa:rules:e2e:test-on-gdk
+    - .build-images:rules:build-gdk-image
   tags:
     - $GITLAB_LARGE_RUNNER_OPTIONAL
   stage: build-images
   needs:
-    - job: cache:assets-hash
+    - job: gdk:compile-test-assets
     - job: retag-gdk-image
       optional: true
-    - job: e2e-test-pipeline-generate
-      artifacts: true
   script:
-    - |
-      if grep -q "^no-op:" "${CI_PROJECT_DIR}/qa/tmp/test-on-gdk-pipeline.yml" 2>/dev/null; then
-        echo "Skipping GDK image build - no-op pipeline detected"
-        exit 0
-      fi
-    - scripts/build_gdk_image
+    - run_with_custom_exit_code scripts/build_gdk_image
+
+# NOTE: release-tools verifies the presence on this job for a commit that is
+# candidate to an auto-deploy package. This job name can't be changed without
+# changing the code in release-tools.
+# TODO: assets image is built in compile-production-assets job, update release-tools to not depend on this job
+build-assets-image:
+  extends:
+    - .base-image-build-buildx
+    - .build-images:rules:build-assets-image
+  stage: build-images
+  needs: ["compile-production-assets"]
+  variables:
+    GLCI_BUILD_ASSETS_IMAGE: "true"
+    ARCH: linux/amd64,linux/arm64
+  script:
+    - scripts/build_assets_image
+  artifacts:
+    expire_in: 7 days
+    paths:
+      - cached-assets-hash.txt
+
+build-assets-image as-if-foss:
+  extends:
+    - build-assets-image
+    - .as-if-foss
+    - .qa:rules:test-on-omnibus-ce:follow-up
+  needs: ["compile-production-assets as-if-foss"]

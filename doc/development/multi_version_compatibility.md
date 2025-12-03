@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Backwards compatibility across updates
 ---
 
@@ -22,13 +22,13 @@ For example when [changing arguments](sidekiq/compatibility_across_updates.md#ch
 
 Is it ok if these jobs don't get executed for several hours because [Sidekiq nodes are not yet updated](sidekiq/compatibility_across_updates.md#adding-new-workers)?
 
-### When modifying JavaScript/Vue
+### When modifying JavaScript
 
-If the Rails code changes (Rails controller, REST API or GraphQL API) were merged and released in the previous monthly release, JavaScript can make a request to that Rails code without issues.
+Is it ok when a browser has the new JavaScript code, but the Rails code is running the previous monthly release on:
 
-If the Rails code changes (Rails controller, REST API or GraphQL API) have not yet been released, JavaScript can make a request to that Rails code but it needs to be behind a default disabled feature flag or able to fail gracefully. For example if you add a GraphQL query in 18.3 you need to wait until 18.4 to use that query on the frontend without a feature flag.
-
-When adding GraphQL fields to an existing query you can use the [`@gl_introduced` directive](api_graphql_styleguide.md#mitigation) to fail gracefully. When adding fields to REST APIs you can fail gracefully by falling back to the old field if the new field doesn't exist in the response.
+- the REST API?
+- the GraphQL API?
+- internal APIs in controllers?
 
 ### When adding a pre-deployment migration
 
@@ -51,7 +51,7 @@ Is it ok that some nodes have the new Rails version, but some nodes have the old
 Backward compatibility problems during updates are often very subtle. This is why it is worth
 familiarizing yourself with:
 
-- [Upgrade instructions](../update/_index.md)
+- [Update instructions](../update/_index.md)
 - [Reference architectures](../administration/reference_architectures/_index.md)
 - [GitLab.com's architecture](https://handbook.gitlab.com/handbook/engineering/infrastructure/production/architecture/)
 - [GitLab.com's upgrade pipeline](https://gitlab.com/gitlab-org/release/docs/blob/master/general/deploy/gitlab-com-deployer.md#upgrade-pipeline-default)
@@ -73,27 +73,6 @@ In this example, you can imagine that we are updating by one monthly release. Bu
 | Background migrations finish | 🚢 | 🚢 | 🚢 | 🚢 | |
 
 This example is not exhaustive. GitLab can be deployed in many different ways. Even each update step is not atomic. For example, with rolling deploys, nodes within a group are temporarily on different versions. You should assume that a lot of time passes between update steps. This is often true on GitLab.com.
-
-## GitLab Next
-
-GitLab.com runs a [canary stage](https://handbook.gitlab.com/handbook/engineering/infrastructure/environments/canary-stage) that runs the next version that is going to be deployed to production. This means that we
-run multiple versions of GitLab for an extended period of time.
-
-We route a small percentage of traffic to canary to test out the next version. Users can also opt-in to GitLab next by [setting a cookie](https://next.gitlab.com/). We also route paths starting with `gitlab-org` or `gitlab-com` to canary and this often exposes a lot of multi-version compatibility issues that last until the version in canary is deployed to production which can take several hours.
-
-The problem occurs because API requests do not start with the same path prefix, so these API requests made from newer canary frontend code end up on the older main nodes.
-
-Here's an example of how it could happen with a GraphQL request:
-
-```mermaid
-sequenceDiagram
-    Client browser->>Canary node: GET /gitlab-org/gitlab/-/issues/1
-    Canary node-->>Client browser: HTML page with canary JS
-    Client browser->>Main node: POST /api/graphql with query including newFieldAddedInCanary
-    Main node-->>Client browser: Returns error due to unrecognized field
-```
-
-Users can work around the problem by setting the canary cookie so that both requests end up on the canary nodes. But we cannot rely on this workaround so we need our code to be backwards-compatible.
 
 ## How long must code be backwards-compatible?
 
@@ -252,7 +231,7 @@ If we look at this schema from a database point of view, we can see two deployme
 And these deployments align perfectly with application changes.
 
 1. At the beginning we have `Version N` on `Schema A`.
-1. Then we have a long transition period with both `Version N` and `Version N+1` on `Schema B`.
+1. Then we have a _long_ transition period with both `Version N` and `Version N+1` on `Schema B`.
 1. When we only have `Version N+1` on `Schema B` the schema changes again.
 1. Finally we have `Version N+1` on `Schema C`.
 

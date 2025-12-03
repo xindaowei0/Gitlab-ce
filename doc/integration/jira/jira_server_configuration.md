@@ -1,6 +1,6 @@
 ---
-stage: Plan
-group: Project Management
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 'Tutorial: Create Jira credentials'
 ---
@@ -8,7 +8,7 @@ title: 'Tutorial: Create Jira credentials'
 This tutorial shows you how to create Jira credentials. You can use your new Jira credentials to
 configure the [Jira issues integration](configure.md) in GitLab for Jira Data Center or Jira Server.
 
-To create Jira credentials, follow these steps:
+To create Jira credentials, here's what we're going to do:
 
 1. [Create a Jira user](#create-a-jira-user).
 1. [Create a Jira group for the user](#create-a-jira-group-for-the-user).

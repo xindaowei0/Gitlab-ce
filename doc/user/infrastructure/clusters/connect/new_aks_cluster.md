@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Create an Azure AKS cluster
 ---
@@ -10,13 +10,13 @@ You can create a cluster on Azure Kubernetes Service (AKS) through
 Kubernetes Terraform providers to create AKS clusters. You connect the clusters to GitLab
 by using the GitLab agent for Kubernetes.
 
-**Before you begin**:
+**Before you begin:**
 
 - A Microsoft Azure account, with a set of configured
   [security credentials](https://learn.microsoft.com/en-us/cli/azure/authenticate-azure-cli).
 - [A runner](https://docs.gitlab.com/runner/install/) you can use to run the GitLab CI/CD pipeline.
 
-**Steps**:
+**Steps:**
 
 1. [Import the example project](#import-the-example-project).
 1. [Register the agent for Kubernetes](#register-the-agent).
@@ -33,7 +33,7 @@ Start by [importing the example project by URL](../../../project/import/repo_by_
 
 To import the project:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Import project**.
 1. Select **Repository by URL**.
 1. For the **Git repository URL**, enter `https://gitlab.com/gitlab-org/ci-cd/deploy-stage/environments-group/examples/gitlab-terraform-aks.git`.
@@ -48,7 +48,7 @@ This project provides you with:
 
 To create a GitLab agent for Kubernetes:
 
-1. On the left sidebar, select **Operate** > **Kubernetes clusters**.
+1. On the left sidebar, select **Operate > Kubernetes clusters**.
 1. Select **Connect a cluster (agent)**.
 1. From the **Select an agent** dropdown list, select `aks-agent` and select **Register an agent**.
 1. GitLab generates a registration token for the agent. Securely store this secret token, as you will need it later.
@@ -58,9 +58,9 @@ To create a GitLab agent for Kubernetes:
 
 Use CI/CD environment variables to configure your project.
 
-**Required configuration**:
+**Required configuration:**
 
-1. On the left sidebar, select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Settings > CI/CD**.
 1. Expand **Variables**.
 1. Set the variable `ARM_CLIENT_ID` to your Azure client ID.
 1. Set the variable `ARM_CLIENT_SECRET` to your Azure client secret.
@@ -68,7 +68,7 @@ Use CI/CD environment variables to configure your project.
 1. Set the variable `TF_VAR_agent_token` to the agent token displayed in the previous task.
 1. Set the variable `TF_VAR_kas_address` to the agent server address displayed in the previous task.
 
-**Optional configuration**:
+**Optional configuration:**
 
 The file [`variables.tf`](https://gitlab.com/gitlab-org/ci-cd/deploy-stage/environments-group/examples/gitlab-terraform-aks/-/blob/main/variables.tf)
 contains other variables that you can override according to your needs:
@@ -78,7 +78,7 @@ contains other variables that you can override according to your needs:
 - `TF_VAR_kubernetes_version`: Set the version of Kubernetes.
 - `TF_VAR_create_resource_group`: Allow to enable or disable the creation of a new resource group. (Default set to true).
 - `TF_VAR_resource_group_name`: Set the name of resource group.
-- `TF_VAR_agent_namespace`: Set the Kubernetes namespace for the GitLab agent for Kubernetes.
+- `TF_VAR_agent_namespace`: Set the Kubernetes namespace for the GitLab agent.
 
 See the [Azure Terraform provider](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs) and the [Kubernetes Terraform provider](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs) documentation for further resource options.
 
@@ -86,20 +86,20 @@ See the [Azure Terraform provider](https://registry.terraform.io/providers/hashi
 
 After configuring your project, manually trigger the provisioning of your cluster. In GitLab:
 
-1. On the left sidebar, select **Build** > **Pipelines**.
+1. On the left sidebar, select **Build > Pipelines**.
 1. Next to **Play** ({{< icon name="play" >}}), select the dropdown list icon ({{< icon name="chevron-lg-down" >}}).
 1. Select **Deploy** to manually trigger the deployment job.
 
 When the pipeline finishes successfully, you can view the new cluster:
 
-- In Azure: From the [Azure portal](https://portal.azure.com/#home), select **Kubernetes services** > **View**.
-- In GitLab: On the left sidebar, select **Operate** > **Kubernetes clusters**.
+- In Azure: From the [Azure portal](https://portal.azure.com/#home), select **Kubernetes services > View**.
+- In GitLab: On the left sidebar, select **Operate > Kubernetes clusters**.
 
 ## Use your cluster
 
 After you provision the cluster, it is connected to GitLab and is ready for deployments. To check the connection:
 
-1. On the left sidebar, select **Operate** > **Kubernetes clusters**.
+1. On the left sidebar, select **Operate > Kubernetes clusters**.
 1. In the list, view the **Connection status** column.
 
 For more information about the capabilities of the connection, see [the GitLab agent for Kubernetes documentation](../_index.md).
@@ -127,5 +127,5 @@ To remove all resources:
      needs: []
    ```
 
-1. On the left sidebar, select **Build** > **Pipelines** and select the most recent pipeline.
+1. On the left sidebar, select **Build > Pipelines** and select the most recent pipeline.
 1. For the `destroy` job, select **Play** ({{< icon name="play" >}}).

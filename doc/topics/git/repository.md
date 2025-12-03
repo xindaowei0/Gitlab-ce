@@ -46,7 +46,7 @@ Purging files is a destructive operation. Before proceeding, ensure you have a b
 To purge files from a GitLab repository:
 
 1. [Export the project](../../user/project/settings/import_export.md#export-a-project-and-its-data) that contains
-   a copy of your repository, and download it.
+a copy of your repository, and download it.
 
    - For large projects, you can use the [Project relations export API](../../api/project_relations_export.md).
 
@@ -78,16 +78,16 @@ To purge files from a GitLab repository:
 
    - `git filter-repo`:
 
-     ```shell
-     git filter-repo --analyze
-     head filter-repo/analysis/*-{all,deleted}-sizes.txt
-     ```
+      ```shell
+      git filter-repo --analyze
+      head filter-repo/analysis/*-{all,deleted}-sizes.txt
+      ```
 
    - `git-sizer`:
 
-     ```shell
-     git-sizer
-     ```
+      ```shell
+      git-sizer
+      ```
 
 1. Purge the history of your repository using one of the following `git filter-repo` options:
 
@@ -127,7 +127,7 @@ To purge files from a GitLab repository:
    ```
 
    For more information about references, see
-   Git references used by Gitaly.
+   [Git references used by Gitaly](../../development/gitaly.md#git-references-used-by-gitaly).
 
    {{< alert type="note" >}}
 

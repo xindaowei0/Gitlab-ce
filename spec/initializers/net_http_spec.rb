@@ -6,11 +6,9 @@ require 'webrick'
 RSpec.describe 'Net::Http patch', :request_store, feature_category: :integrations do
   let(:two_mega_bytes_body) { "A" * 2 * 1024 * 1024 }
 
-  let_it_be(:server_port) { 4567 }
-
   let_it_be(:server_thread) do
     Thread.new do
-      server = WEBrick::HTTPServer.new(Port: server_port, Logger: WEBrick::Log.new("/dev/null"), AccessLog: [])
+      server = WEBrick::HTTPServer.new(Port: 4567, Logger: WEBrick::Log.new("/dev/null"), AccessLog: [])
 
       server.mount_proc '/no-encoding' do |_req, res|
         res.status = 200
@@ -27,30 +25,6 @@ RSpec.describe 'Net::Http patch', :request_store, feature_category: :integration
         res.body = gzip_compress(two_mega_bytes_body)
       end
 
-      server.mount_proc '/continue' do |_req, res|
-        res.status = 100
-        res['Content-Type'] = 'text/plain'
-        res.body = 'Continue'
-      end
-
-      server.mount_proc '/switching-protocols' do |_req, res|
-        res.status = 101
-        res['Content-Type'] = 'text/plain'
-        res.body = 'Switching Protocols'
-      end
-
-      server.mount_proc '/processing' do |_req, res|
-        res.status = 102
-        res['Content-Type'] = 'text/plain'
-        res.body = 'Processing'
-      end
-
-      server.mount_proc '/early_hints' do |_req, res|
-        res.status = 103
-        res['Content-Type'] = 'text/plain'
-        res.body = 'Early Hints'
-      end
-
       trap("INT") { server.shutdown }
 
       server.start
@@ -65,22 +39,8 @@ RSpec.describe 'Net::Http patch', :request_store, feature_category: :integration
     buffer.string
   end
 
-  def wait_for_server(port, timeout: 5)
-    Timeout.timeout(timeout) do
-      loop do
-        TCPSocket.new('localhost', port).close
-        break
-      rescue Errno::ECONNREFUSED, Errno::EADDRNOTAVAIL
-        sleep 0.5
-      end
-    end
-  rescue Timeout::Error
-    raise "Server on port #{port} failed to start within #{timeout} seconds"
-  end
-
   before_all do
     WebMock.disable!
-    wait_for_server(server_port)
   end
 
   after(:all) do
@@ -95,7 +55,7 @@ RSpec.describe 'Net::Http patch', :request_store, feature_category: :integration
         .with(message: 'Net::HTTP - Response size too large', size: an_instance_of(Integer), caller: anything)
 
       expect do
-        Net::HTTP.get_response(URI("http://localhost:#{server_port}/#{path}"))
+        Net::HTTP.get_response(URI("http://localhost:4567/#{path}"))
       end.to raise_error Gitlab::HTTP::MaxDecompressionSizeError
     end
   end
@@ -104,7 +64,7 @@ RSpec.describe 'Net::Http patch', :request_store, feature_category: :integration
     it 'does not raise error' do
       expect(Gitlab::AppJsonLogger).not_to receive(:error)
 
-      body = Net::HTTP.get_response(URI("http://localhost:#{server_port}/#{path}")).body
+      body = Net::HTTP.get_response(URI("http://localhost:4567/#{path}")).body
 
       expect(body).to eq(two_mega_bytes_body)
     end
@@ -153,49 +113,6 @@ RSpec.describe 'Net::Http patch', :request_store, feature_category: :integration
 
     include_examples 'does not raise error' do
       let(:path) { 'gzip' }
-    end
-  end
-
-  describe 'HTTPInformation monkey patch with HTTP requests' do
-    it 'raises InvalidResponseError when server returns 100 Continue' do
-      expect do
-        Net::HTTP.get_response(URI("http://localhost:4567/continue"))
-      end.to raise_error(Gitlab::HTTP::InvalidResponseError, 'Invalid server response: 1xx responses not supported')
-    end
-
-    it 'raises InvalidResponseError when server returns 101 Switching Protocols' do
-      expect do
-        Net::HTTP.get_response(URI("http://localhost:4567/switching-protocols"))
-      end.to raise_error(Gitlab::HTTP::InvalidResponseError, 'Invalid server response: 1xx responses not supported')
-    end
-
-    it 'raises InvalidResponseError when server returns 102 Processing' do
-      expect do
-        Net::HTTP.get_response(URI("http://localhost:4567/processing"))
-      end.to raise_error(Gitlab::HTTP::InvalidResponseError, 'Invalid server response: 1xx responses not supported')
-    end
-
-    it 'raises InvalidResponseError when server returns 103 Early Hints' do
-      expect do
-        Net::HTTP.get_response(URI("http://localhost:4567/early_hints"))
-      end.to raise_error(Gitlab::HTTP::InvalidResponseError, 'Invalid server response: 1xx responses not supported')
-    end
-
-    # Test with different HTTP methods
-    it 'raises InvalidResponseError on POST request returning 1xx' do
-      expect do
-        uri = URI("http://localhost:4567/continue")
-        Net::HTTP.post(uri, 'test data')
-      end.to raise_error(Gitlab::HTTP::InvalidResponseError, 'Invalid server response: 1xx responses not supported')
-    end
-
-    it 'raises InvalidResponseError with custom HTTP instance' do
-      expect do
-        http = Net::HTTP.new('localhost', 4567)
-        http.start do |connection|
-          connection.get('/continue')
-        end
-      end.to raise_error(Gitlab::HTTP::InvalidResponseError, 'Invalid server response: 1xx responses not supported')
     end
   end
 end

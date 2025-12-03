@@ -5,14 +5,6 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Configure GitLab as an OAuth 2.0 authentication identity provider
 ---
 
-{{< history >}}
-
-- Group SAML SSO support for OAuth applications [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/461212) in GitLab 18.2 [with a flag](../administration/feature_flags/_index.md) named `ff_oauth_redirect_to_sso_login`. Disabled by default.
-- Group SAML SSO support for OAuth applications [enabled on GitLab.com, GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/200682) in GitLab 18.3.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/561778) in GitLab 18.5. Feature flag `ff_oauth_redirect_to_sso_login` removed.
-
-{{< /history >}}
-
 [OAuth 2.0](https://oauth.net/2/) provides secure delegated server resource
 access to client applications on behalf of a resource owner. OAuth 2 allows
 authorization servers to issue access tokens to third-party clients with the approval
@@ -32,10 +24,9 @@ You can use a non-SSL URL instead, but you should use an SSL URL.
 After adding an OAuth 2 application to an instance, you can use OAuth 2 to:
 
 - Enable users to sign in to your application with their GitLab.com account.
-- Enable users to sign in to your application using [SAML SSO](../user/group/saml_sso/_index.md)
-  when SAML is configured for the associated group.
 - Set up GitLab.com for authentication to your GitLab instance. For more information,
   see [integrating your server with GitLab.com](gitlab.md).
+
 - After an application is created, external services can manage access tokens using the
   [OAuth 2 API](../api/oauth2.md).
 
@@ -43,7 +34,7 @@ After adding an OAuth 2 application to an instance, you can use OAuth 2 to:
 
 To create a new application for your user:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Applications**.
 1. Select **Add new application**.
@@ -61,7 +52,7 @@ To create a new application for your user:
 To create a new application for a group:
 
 1. Go to the desired group.
-1. On the left sidebar, select **Settings** > **Applications**.
+1. On the left sidebar, select **Settings > Applications**.
 1. Enter a **Name** and **Redirect URI**.
 1. Select OAuth 2 scopes as defined in [Authorized Applications](#view-all-authorized-applications).
 1. In the **Redirect URI**, enter the URL where users are sent after they authorize with GitLab.
@@ -82,54 +73,47 @@ To create a new application for a group:
 
 To create an application for your GitLab instance:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Applications**.
 1. Select **New application**.
 
-When creating application in the **Admin** area, mark it as **trusted**.
+When creating application in the **Admin area** , mark it as **trusted**.
 The user authorization step is automatically skipped for this application.
 
 ## View all authorized applications
 
 {{< history >}}
 
-- `k8s_proxy` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/422408) in GitLab 16.4 [with a flag](../administration/feature_flags/_index.md) named `k8s_proxy_pat`. Enabled by default.
+- `k8s_proxy` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/422408) in GitLab 16.4 [with a flag](../administration/feature_flags.md) named `k8s_proxy_pat`. Enabled by default.
 - Feature flag `k8s_proxy_pat` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131518) in GitLab 16.5.
 
 {{< /history >}}
 
 To see all the application you've authorized with your GitLab credentials:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile** and then select **Applications**.
 1. See the **Authorized applications** section.
 
 The GitLab OAuth 2 applications support scopes, which allow application to perform
 different actions. See the following table for all available scopes.
 
-| Scope                    | Description |
-|--------------------------|-------------|
-| `api`                    | Grants complete read/write access to the API, including all groups and projects, the container registry, the dependency proxy, and the package registry. |
-| `read_api`               | Grants read access to the API, including all groups and projects, the container registry, and the package registry. |
-| `read_user`              | Grants read-only access to the authenticated user's profile through the `/user` API endpoint, which includes username, public email, and full name. Also grants access to read-only API endpoints under `/users`. |
-| `create_runner`          | Grants create access to the runners. |
-| `manage_runner`          | Grants access to manage the runners. |
-| `k8s_proxy`              | Grants permission to perform Kubernetes API calls using the agent for Kubernetes. |
-| `read_repository`        | Grants read-only access to repositories on private projects using Git-over-HTTP or the Repository Files API. |
-| `write_repository`       | Grants read-write access to repositories on private projects using Git-over-HTTP (not using the API). |
-| `read_registry`          | Grants read-only access to container registry images on private projects. |
-| `write_registry`         | Grants write access to container registry images on private projects. You need both read and write access to push images. |
-| `read_virtual_registry`  | Grants read-only access to container images through the dependency proxy in private projects and virtual registries. |
-| `write_virtual_registry` | Grants read, write, and delete access to container images through the dependency proxy in private projects. |
-| `read_observability`     | Grants read-only access to GitLab Observability. |
-| `write_observability`    | Grants write access to GitLab Observability. |
-| `ai_features`            | Grants access to GitLab Duo related API endpoints. |
-| `sudo`                   | Grants permission to perform API actions as any user in the system, when authenticated as an administrator user. |
-| `admin_mode`             | Grants permission to perform API actions as an administrator, when Admin Mode is enabled. |
-| `read_service_ping`      | Grants access to download Service Ping payloads through the API when authenticated as an administrator user. |
-| `openid`                 | Grants permission to authenticate with GitLab using [OpenID Connect](openid_connect_provider.md). Also gives read-only access to the user's profile and group memberships. |
-| `profile`                | Grants read-only access to the user's profile data using [OpenID Connect](openid_connect_provider.md). |
-| `email`                  | Grants read-only access to the user's primary email address using [OpenID Connect](openid_connect_provider.md). |
+| Scope              | Description |
+|--------------------| ----------- |
+| `api`              | Grants complete read/write access to the API, including all groups and projects, the container registry, the dependency proxy, and the package registry. |
+| `read_user`        | Grants read-only access to the authenticated user's profile through the /user API endpoint, which includes username, public email, and full name. Also grants access to read-only API endpoints under /users. |
+| `read_api`         | Grants read access to the API, including all groups and projects, the container registry, and the package registry. |
+| `read_repository`  | Grants read-only access to repositories on private projects using Git-over-HTTP or the Repository Files API. |
+| `write_repository` | Grants read-write access to repositories on private projects using Git-over-HTTP (not using the API). |
+| `read_registry`    | Grants read-only access to container registry images on private projects. |
+| `write_registry`   | Grants read-only access to container registry images on private projects. |
+| `sudo`             | Grants permission to perform API actions as any user in the system, when authenticated as an administrator user. |
+| `openid`           | Grants permission to authenticate with GitLab using [OpenID Connect](openid_connect_provider.md). Also gives read-only access to the user's profile and group memberships. |
+| `profile`          | Grants read-only access to the user's profile data using [OpenID Connect](openid_connect_provider.md). |
+| `email`            | Grants read-only access to the user's primary email address using [OpenID Connect](openid_connect_provider.md). |
+| `create_runner`    | Grants permission to create runners. |
+| `manage_runner`    | Grants permission to manage runners. |
+| `k8s_proxy`        | Grants permission to perform Kubernetes API calls using the agent for Kubernetes. |
 
 At any time you can revoke any access by selecting **Revoke**.
 
@@ -168,7 +152,7 @@ application are also deleted.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/374588) in GitLab 15.4 [with a flag](../administration/feature_flags/_index.md) named `hash_oauth_secrets`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/374588) in GitLab 15.4 [with a flag](../administration/feature_flags.md) named `hash_oauth_secrets`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/374588) in GitLab 15.8.
 - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/374588) in GitLab 15.9.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/113892) in GitLab 15.10. Feature flag `hash_oauth_secrets` removed.

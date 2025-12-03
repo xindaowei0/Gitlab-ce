@@ -1,7 +1,7 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Geo (development)
 ---
 
@@ -10,7 +10,7 @@ designated as a **primary** site and can be run with multiple
 **secondary** sites. Geo orchestrates quite a few components that can be seen on
 the diagram below and are described in more detail in this document.
 
-![Geo Architecture Diagram](img/geo_architecture_v13_8.png)
+![Geo Architecture Diagram](../administration/geo/replication/img/geo_architecture_v13_8.png)
 
 ## Replication layer
 
@@ -77,12 +77,12 @@ the state of every repository in the [tracking database](#tracking-database).
 
 There are a few ways a repository gets replicated by the:
 
-- [Repository Registry Sync worker](#repository-registry-sync-worker).
+- [Repository Sync worker](#repository-sync-worker).
 - [Geo Log Cursor](#geo-log-cursor-daemon).
 
-#### Project Repository Registry
+#### Project Registry
 
-The `Geo::ProjectRepositoryRegistry` class defines the model used to track the
+The `Geo::ProjectRegistry` class defines the model used to track the
 state of repository replication. For each project in the main
 database, one record in the tracking database is kept.
 
@@ -97,17 +97,17 @@ It records the following about repositories:
 
 It also stores these attributes for project wikis in dedicated columns.
 
-#### Repository Registry Sync worker
+#### Repository Sync worker
 
-The `Geo::RepositoryRegistrySyncWorker` class runs periodically in the
-background and it searches the `Geo::ProjectRepositoryRegistry` model for
+The `Geo::RepositorySyncWorker` class runs periodically in the
+background and it searches the `Geo::ProjectRegistry` model for
 projects that need updating. Those projects can be:
 
 - Unsynced: Projects that have never been synced on the **secondary**
   site and so do not exist yet.
 - Updated recently: Projects that have a `last_repository_updated_at`
   timestamp that is more recent than the `last_repository_successful_sync_at`
-  timestamp in the `Geo::ProjectRepositoryRegistry` model.
+  timestamp in the `Geo::ProjectRegistry` model.
 - Manual: The administrator can manually flag a repository to resync in the
   [Geo **Admin** area](../administration/geo_sites.md).
 
@@ -450,8 +450,6 @@ By default, Geo does not replicate objects that are stored in object storage. De
 - Use their cloud provider's built-in services to replicate object storage across Geo sites.
 - Configure secondary Geo sites to access the same object storage endpoint as the primary site.
 
-Read more about [Object Storage replication tests](geo/geo_validation_tests.md#object-storage-replication-tests).
-
 ## Verification
 
 ### Verification states
@@ -657,9 +655,9 @@ on, check out our [self-service framework](geo/framework.md).
 
 ## Geo development workflow
 
-### `GET:Geo` pipeline
+### GET:Geo pipeline
 
-After triggering a successful [`e2e:test-on-omnibus-ee`](testing_guide/end_to_end/_index.md#using-the-test-on-omnibus-job) pipeline, you can manually trigger a job named `GET:Geo`:
+After triggering a successful [e2e:test-on-omnibus-ee](testing_guide/end_to_end/_index.md#using-the-test-on-omnibus-job) pipeline, you can manually trigger a job named `GET:Geo`:
 
 1. In the [GitLab project](https://gitlab.com/gitlab-org/gitlab), select the **Pipelines** tab of a merge request.
 1. Select the `Stage: qa` stage on the latest pipeline to expand and list all the related jobs.

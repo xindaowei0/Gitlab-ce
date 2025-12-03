@@ -8,7 +8,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
   let_it_be_with_reload(:project) { create(:project, :repository) }
   let_it_be_with_refind(:project_with_repo) { create(:project, :repository) }
-  let_it_be_with_reload(:user) { create(:user) }
+  let_it_be(:user) { create(:user) }
 
   before do
     allow(helper).to receive(:current_user).and_return(user)
@@ -414,6 +414,32 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
+  describe '#show_projects' do
+    let(:projects) do
+      Project.all
+    end
+
+    it 'returns true when there are projects' do
+      expect(helper.show_projects?(projects, {})).to eq(true)
+    end
+
+    it 'returns true when there are no projects but a name is given' do
+      expect(helper.show_projects?(Project.none, name: 'foo')).to eq(true)
+    end
+
+    it 'returns true when there are no projects but personal is present' do
+      expect(helper.show_projects?(Project.none, personal: 'true')).to eq(true)
+    end
+
+    it 'returns false when there are no projects and there is no name' do
+      expect(helper.show_projects?(Project.none, {})).to eq(false)
+    end
+
+    it 'returns true when there are no projects but archived param is "only"' do
+      expect(helper.show_projects?(Project.none, archived: 'only')).to eq(true)
+    end
+  end
+
   describe '#push_to_create_project_command' do
     let(:user) { build_stubbed(:user, username: 'john') }
 
@@ -709,6 +735,37 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
+  describe '#can_admin_project_member?' do
+    context 'when user is project owner' do
+      let(:user) { project.owner }
+
+      it 'returns true for owner of project' do
+        expect(helper.can_admin_project_member?(project)).to eq true
+      end
+    end
+
+    context 'when user is not a project owner' do
+      using RSpec::Parameterized::TableSyntax
+
+      where(:user_project_role, :can_admin) do
+        :maintainer | true
+        :developer | false
+        :reporter | false
+        :guest | false
+      end
+
+      with_them do
+        before do
+          project.add_role(user, user_project_role)
+        end
+
+        it 'resolves if the user can import members' do
+          expect(helper.can_admin_project_member?(project)).to eq can_admin
+        end
+      end
+    end
+  end
+
   describe '#project_license_name(project)', :request_store do
     let_it_be(:repository) { project.repository }
 
@@ -850,16 +907,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
             it { is_expected.to be_falsey }
           end
-
-          context 'when user has dismissed the callout' do
-            before do
-              allow(user).to receive(:dismissed_callout_for_project?)
-                .with(feature_name: :lfs_misconfiguration_banner, project: project)
-                .and_return(true)
-            end
-
-            it { is_expected.to be_falsey }
-          end
         end
       end
 
@@ -915,17 +962,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
         subject
       end
-    end
-  end
-
-  describe '#remove_project_message' do
-    subject(:message) { helper.remove_project_message }
-
-    specify do
-      deletion_date = helper.permanent_deletion_date_formatted(Date.current)
-
-      expect(message).to eq "Deleting a project places it into a read-only state until #{deletion_date}, " \
-        "at which point the project will be permanently deleted. Are you ABSOLUTELY sure?"
     end
   end
 
@@ -1104,7 +1140,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     subject { helper.fork_button_data_attributes(project) }
 
-    where(:has_user, :project_already_forked, :has_groups_allowing_project_creation, :expected) do
+    where(:has_user, :project_already_forked, :has_forkable_groups, :expected) do
       false | false | false | nil
       true  | false | false | data_attributes_without_user_fork_url
       true  | false | true  | data_attributes_without_user_fork_url
@@ -1121,7 +1157,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         allow(user).to receive(:can?).with(:fork_project, project).and_return(true)
         allow(user).to receive(:can?).with(:create_projects, anything).and_return(true)
         allow(user).to receive(:already_forked?).with(project).and_return(project_already_forked)
-        allow(user).to receive(:has_groups_allowing_project_creation?).and_return(has_groups_allowing_project_creation)
+        allow(user).to receive(:has_forkable_groups?).and_return(has_forkable_groups)
 
         allow(project).to receive(:forks_count).and_return(4)
         allow(project).to receive(:full_path).and_return(project_path)
@@ -1256,26 +1292,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
       it { is_expected.to include(expected) }
     end
-
-    context "when project is not marked for deletion" do
-      before do
-        allow(project).to receive(:self_deletion_scheduled?).and_return(false)
-      end
-
-      subject { helper.home_panel_data_attributes }
-
-      it { is_expected.to include({ is_project_marked_for_deletion: "false" }) }
-    end
-
-    context "when project is marked for deletion" do
-      before do
-        allow(project).to receive(:self_deletion_scheduled?).and_return(true)
-      end
-
-      subject { helper.home_panel_data_attributes }
-
-      it { is_expected.to include({ is_project_marked_for_deletion: "true" }) }
-    end
   end
 
   shared_examples 'configure import method modal' do
@@ -1304,79 +1320,42 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     it_behaves_like 'configure import method modal'
   end
 
-  describe "#archiving_available?" do
-    subject(:archiving_available?) { helper.archiving_available?(project) }
+  describe "#show_archived_project_banner?" do
+    shared_examples 'does not show the banner' do |pass_project: true|
+      it do
+        expect(project.archived?).to be(false)
+        expect(helper.show_archived_project_banner?(pass_project ? project : nil)).to be(false)
+      end
+    end
 
-    context 'with nil project' do
-      let_it_be(:project) { nil }
-
-      it { is_expected.to be(false) }
+    context 'with no project' do
+      it_behaves_like 'does not show the banner', pass_project: false
     end
 
     context 'with unsaved project' do
       let_it_be(:project) { build(:project) }
 
-      it { is_expected.to be(false) }
+      it_behaves_like 'does not show the banner'
     end
 
-    shared_context 'with current user :archive_project permission' do |can_manage|
-      before do
-        allow(helper)
-          .to receive(:can?)
-          .with(user, :archive_project, project)
-          .and_return(can_manage)
-      end
-    end
-
-    context 'with an active project' do
-      context 'when current user cannot manage archiving' do
-        include_context 'with current user :archive_project permission', false
-
-        it { is_expected.to be(false) }
+    context 'with the setting enabled' do
+      context 'with an active project' do
+        it_behaves_like 'does not show the banner'
       end
 
-      context 'when current user can manage archiving' do
-        include_context 'with current user :archive_project permission', true
+      context 'with an inactive project' do
+        before do
+          project.archived = true
+          project.save!
+        end
 
-        it { is_expected.to be(true) }
-      end
-    end
-
-    context 'with an archived project' do
-      before do
-        project.archived = true
-        project.save!
-      end
-
-      context 'when current user cannot manage archiving' do
-        include_context 'with current user :archive_project permission', false
-
-        it { is_expected.to be(false) }
-      end
-
-      context 'when current user can manage archiving' do
-        include_context 'with current user :archive_project permission', true
-
-        it { is_expected.to be(true) }
-      end
-    end
-
-    context 'with a project marked for deletion' do
-      before do
-        project.marked_for_deletion_at = Time.current
-        project.save!
-      end
-
-      context 'when current user cannot manage archiving' do
-        include_context 'with current user :archive_project permission', false
-
-        it { is_expected.to be(false) }
-      end
-
-      context 'when current user can manage archiving' do
-        include_context 'with current user :archive_project permission', true
-
-        it { is_expected.to be(false) }
+        it 'shows the banner' do
+          expect(project.present?).to be(true)
+          expect(project.saved?).to be(true)
+          expect(project.archived?).to be(true)
+          expect(helper.show_archived_project_banner?(project)).to be(true)
+          expect(helper.show_inactive_project_deletion_banner?(project)).to be(false)
+        end
       end
     end
   end
@@ -1423,6 +1402,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         end
 
         it 'shows the banner' do
+          expect(helper.show_archived_project_banner?(project)).to be(false)
           expect(helper.show_inactive_project_deletion_banner?(project)).to be(true)
         end
       end
@@ -1430,13 +1410,13 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   end
 
   describe '#inactive_project_deletion_date' do
-    let(:tracker) { instance_double(::Gitlab::DormantProjectsDeletionWarningTracker) }
+    let(:tracker) { instance_double(::Gitlab::InactiveProjectsDeletionWarningTracker) }
 
     before do
       stub_application_setting(inactive_projects_delete_after_months: 2)
       stub_application_setting(inactive_projects_send_warning_email_after_months: 1)
 
-      allow(::Gitlab::DormantProjectsDeletionWarningTracker).to receive(:new).with(project.id).and_return(tracker)
+      allow(::Gitlab::InactiveProjectsDeletionWarningTracker).to receive(:new).with(project.id).and_return(tracker)
       allow(tracker).to receive(:scheduled_deletion_date).and_return('2022-03-01')
     end
 
@@ -1888,7 +1868,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     it { is_expected.to be_falsey }
 
     context 'when beyond identity is disabled for a project' do
-      let_it_be(:integration) { create(:beyond_identity_integration, :instance, active: false) }
+      let_it_be(:integration) { create(:beyond_identity_integration, active: false) }
 
       before do
         allow(project).to receive(:beyond_identity_integration).and_return(integration)
@@ -1898,7 +1878,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
 
     context 'when a GPG key failed external validation and one GPC key is externally validated' do
-      let_it_be(:integration) { create(:beyond_identity_integration, :instance) }
+      let_it_be(:integration) { create(:beyond_identity_integration) }
 
       before do
         allow(project).to receive(:beyond_identity_integration).and_return(integration)
@@ -1910,7 +1890,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
 
     context 'when there are no GPG keys externally validated' do
-      let_it_be(:integration) { create(:beyond_identity_integration, :instance) }
+      let_it_be(:integration) { create(:beyond_identity_integration) }
 
       before do
         allow(project).to receive(:beyond_identity_integration).and_return(integration)
@@ -1922,7 +1902,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
 
     context 'when GPG keys are missing' do
-      let_it_be(:integration) { create(:beyond_identity_integration, :instance) }
+      let_it_be(:integration) { create(:beyond_identity_integration) }
 
       before do
         allow(project).to receive(:beyond_identity_integration).and_return(integration)
@@ -1949,8 +1929,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       expect(Gitlab::Json.parse(helper.dashboard_projects_app_data)).to eq(
         {
           'initial_sort' => 'created_desc',
-          'programming_languages' => ProgrammingLanguage.most_popular,
-          'base_path' => '/'
+          'programming_languages' => ProgrammingLanguage.most_popular
         }
       )
     end
@@ -1987,6 +1966,184 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
+  describe '#scheduled_for_deletion?' do
+    context 'when project is NOT scheduled for deletion' do
+      it { expect(helper.scheduled_for_deletion?(project)).to be false }
+    end
+
+    context 'when project is scheduled for deletion' do
+      let_it_be(:archived_project) { create(:project, :archived, marked_for_deletion_at: 10.minutes.ago) }
+
+      it { expect(helper.scheduled_for_deletion?(archived_project)).to be true }
+    end
+  end
+
+  describe '#delete_delayed_message' do
+    subject(:message) { helper.delete_delayed_message(project) }
+
+    before do
+      allow(project).to receive(:adjourned_deletion_configured?)
+        .and_return(feature_available)
+    end
+
+    context 'when project has delayed deletion feature' do
+      let(:feature_available) { true }
+
+      specify do
+        deletion_adjourned_period = ::Gitlab::CurrentSettings.deletion_adjourned_period
+        deletion_date = helper.permanent_deletion_date_formatted(Date.current)
+
+        expect(message).to eq "This action will place this project, " \
+          "including all its resources, in a pending deletion state for #{deletion_adjourned_period} days, " \
+          "and delete it permanently on <strong>#{deletion_date}</strong>."
+      end
+    end
+
+    context 'when project does not have delayed deletion feature' do
+      let(:feature_available) { false }
+
+      specify do
+        expect(message).to eq "This action will permanently delete this project, including all its resources."
+      end
+    end
+  end
+
+  describe '#delete_immediately_message' do
+    subject(:message) { helper.delete_immediately_message(project) }
+
+    before do
+      allow(project).to receive(:adjourned_deletion?).and_return(allowed)
+      allow(project).to receive(:adjourned_deletion_configured?).and_return(allowed)
+      allow(project).to receive(:marked_for_deletion_on).and_return(marked_for_deletion)
+    end
+
+    describe 'when adjourned deletion is not available' do
+      let(:allowed) { false }
+      let(:marked_for_deletion) { nil }
+
+      it 'returns permanent deletion message' do
+        expect(message).to eq "This action will permanently delete this project, including all its resources."
+      end
+    end
+
+    describe 'when adjourned deletion is available and project is already marked for deletion' do
+      let(:allowed) { true }
+      let(:marked_for_deletion) { Date.parse('2024-01-01') }
+
+      it 'returns the delete permanently override message' do
+        deletion_date = helper.permanent_deletion_date_formatted(project.marked_for_deletion_on)
+
+        expect(message).to eq "This project is scheduled for deletion on <strong>#{deletion_date}</strong>. " \
+          "This action will permanently delete this project, including all its resources, " \
+          "<strong>immediately</strong>. This action cannot be undone."
+      end
+    end
+
+    describe 'when adjourned deletion is available and project is not marked for deletion' do
+      let(:allowed) { true }
+      let(:marked_for_deletion) { nil }
+
+      it 'returns the delete delete delayed message' do
+        deletion_adjourned_period = ::Gitlab::CurrentSettings.deletion_adjourned_period
+        deletion_date = helper.permanent_deletion_date_formatted(Date.current)
+
+        expect(message).to eq "This action will place this project, " \
+          "including all its resources, in a pending deletion state for #{deletion_adjourned_period} days, " \
+          "and delete it permanently on <strong>#{deletion_date}</strong>."
+      end
+    end
+  end
+
+  describe '#project_delete_delayed_button_data', time_travel_to: '2025-02-02' do
+    let(:base_button_data) do
+      {
+        restore_help_path: help_page_path('user/project/working_with_projects.md', anchor: 'restore-a-project'),
+        delayed_deletion_date: '2025-02-09',
+        form_path: project_path(project),
+        confirm_phrase: project.path_with_namespace,
+        name_with_namespace: project.name_with_namespace,
+        is_fork: 'false',
+        is_security_policy_project: "false",
+        issues_count: '0',
+        merge_requests_count: '0',
+        forks_count: '0',
+        stars_count: '0'
+      }
+    end
+
+    before do
+      stub_application_setting(deletion_adjourned_period: 7)
+    end
+
+    describe 'with default button text' do
+      subject(:data) { helper.project_delete_delayed_button_data(project) }
+
+      it 'returns expected hash' do
+        expect(data).to match(base_button_data.merge(button_text: 'Delete project'))
+      end
+    end
+
+    describe 'with custom button text' do
+      subject(:data) { helper.project_delete_delayed_button_data(project, 'Delete project immediately') }
+
+      it 'returns expected hash' do
+        expect(data).to match(base_button_data.merge(button_text: 'Delete project immediately'))
+      end
+    end
+
+    describe 'when it is a security policy project' do
+      subject(:data) { helper.project_delete_delayed_button_data(project, is_security_policy_project: true) }
+
+      it 'returns expected hash' do
+        expect(data).to match({
+          button_text: 'Delete project',
+          restore_help_path: help_page_path('user/project/working_with_projects.md', anchor: 'restore-a-project'),
+          delayed_deletion_date: '2025-02-09',
+          form_path: project_path(project),
+          confirm_phrase: project.path_with_namespace,
+          name_with_namespace: project.name_with_namespace,
+          is_fork: 'false',
+          is_security_policy_project: "true",
+          issues_count: '0',
+          merge_requests_count: '0',
+          forks_count: '0',
+          stars_count: '0'
+        })
+      end
+    end
+  end
+
+  describe '#project_delete_immediately_button_data' do
+    let(:base_button_data) do
+      {
+        form_path: project_path(project, permanently_delete: true),
+        confirm_phrase: project.path_with_namespace,
+        name_with_namespace: project.name_with_namespace,
+        is_fork: 'false',
+        issues_count: '0',
+        merge_requests_count: '0',
+        forks_count: '0',
+        stars_count: '0'
+      }
+    end
+
+    describe 'with default button text' do
+      subject { helper.project_delete_immediately_button_data(project) }
+
+      it 'returns expected hash' do
+        expect(subject).to match(base_button_data.merge(button_text: 'Delete project'))
+      end
+    end
+
+    describe 'with custom button text' do
+      subject { helper.project_delete_immediately_button_data(project, 'Delete project immediately') }
+
+      it 'returns expected hash' do
+        expect(subject).to match(base_button_data.merge(button_text: 'Delete project immediately'))
+      end
+    end
+  end
+
   describe '#project_pages_domain_choices' do
     subject { helper.project_pages_domain_choices }
 
@@ -2016,91 +2173,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         domain_options = pages_domains.map { |domain| [domain.url, domain.url] }
 
         expect(subject).to eq(options_for_select(blank_option + domain_options + gitlab_default_option))
-      end
-    end
-  end
-
-  describe '#project_archive_settings_app_data' do
-    let_it_be(:project) { create(:project) }
-
-    subject { helper.project_archive_settings_app_data(project) }
-
-    it 'returns correct data' do
-      is_expected.to match({
-        resource_type: 'project',
-        resource_id: project.id,
-        resource_path: including(project.full_path),
-        help_path: '/help/user/project/working_with_projects.md#archive-a-project'
-      })
-    end
-  end
-
-  describe '#project_unarchive_settings_app_data' do
-    let_it_be_with_reload(:ancestor) { create(:group) }
-    let_it_be(:project) { create(:project, group: ancestor) }
-
-    subject { helper.project_unarchive_settings_app_data(project) }
-
-    context 'when ancestor is not archived' do
-      it 'returns correct data' do
-        is_expected.to match({
-          resource_type: 'project',
-          resource_id: project.id,
-          resource_path: including(project.full_path),
-          ancestors_archived: 'false',
-          help_path: '/help/user/project/working_with_projects.md#unarchive-a-project'
-        })
-      end
-    end
-
-    context 'when ancestor is archived' do
-      before do
-        ancestor.namespace_settings.update!(archived: true)
-      end
-
-      it 'returns correct data' do
-        is_expected.to match({
-          resource_type: 'project',
-          resource_id: project.id,
-          resource_path: including(project.full_path),
-          ancestors_archived: 'true',
-          help_path: '/help/user/project/working_with_projects.md#unarchive-a-project'
-        })
-      end
-    end
-  end
-
-  describe '#show_archived_badge?' do
-    let_it_be_with_reload(:group) { create(:group) }
-    let_it_be_with_reload(:project) { create(:project, group: group) }
-
-    subject { helper.show_archived_badge?(project) }
-
-    context 'when project is archived' do
-      before do
-        project.update!(archived: true)
-      end
-
-      it { is_expected.to be(true) }
-    end
-
-    context 'when ancestor is archived' do
-      before do
-        group.namespace_settings.update!(archived: true)
-      end
-
-      it { is_expected.to be(true) }
-    end
-
-    context 'when project and ancestor is not archived' do
-      it { is_expected.to be(false) }
-
-      context 'when `archive_group` flag is disabled' do
-        before do
-          stub_feature_flags(archive_group: false)
-        end
-
-        it { is_expected.to be(false) }
       end
     end
   end

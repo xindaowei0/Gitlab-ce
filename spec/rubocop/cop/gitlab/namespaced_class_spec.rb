@@ -24,11 +24,11 @@ RSpec.describe RuboCop::Cop::Gitlab::NamespacedClass, feature_category: :shared 
     end
 
     it 'flags a compact class definition without additional namespace' do
-      expect_offense(<<~RUBY, namespace: namespace)
+      expect_offense(<<~SOURCE, namespace: namespace)
         class %{namespace}::MyClass
               ^{namespace}^^^^^^^^^ #{described_class::MSG}
         end
-      RUBY
+      SOURCE
     end
 
     it 'flags a class definition with inheritance without additional namespace' do
@@ -80,12 +80,12 @@ RSpec.describe RuboCop::Cop::Gitlab::NamespacedClass, feature_category: :shared 
     end
 
     it 'does not flag the class definition nested inside compact namespace' do
-      expect_no_offenses(<<~RUBY)
+      expect_no_offenses(<<~SOURCE)
         module #{namespace}::TopLevelModule
           class MyClass
           end
         end
-      RUBY
+      SOURCE
     end
 
     it 'does not flag a compact namespaced class definition' do
@@ -96,10 +96,10 @@ RSpec.describe RuboCop::Cop::Gitlab::NamespacedClass, feature_category: :shared 
     end
 
     it 'does not flag a truly compact namespaced class definition' do
-      expect_no_offenses(<<~RUBY)
-        class #{namespace}::MyModule::MyClass < ApplicationRecord
+      expect_no_offenses(<<~SOURCE, namespace: namespace)
+        class %{namespace}::MyModule::MyClass < ApplicationRecord
         end
-      RUBY
+      SOURCE
     end
   end
 

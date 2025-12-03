@@ -28,25 +28,6 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
 
       expect(response.body).to include("action=\"#{user_registration_path}\"")
     end
-
-    context 'when signup_enabled? is false' do
-      before do
-        stub_application_setting(signup_enabled: false)
-      end
-
-      it 'redirects to sign in page' do
-        expect(new).to redirect_to(new_user_session_path)
-      end
-
-      it 'shows an alert message' do
-        new
-        expect(flash[:alert]).to eq('Sign-ups are currently disabled. Please contact a GitLab administrator if you need an account.')
-      end
-
-      it 'does not render the signup form' do
-        expect(new).not_to render_template(:new)
-      end
-    end
   end
 
   describe '#create' do
@@ -54,11 +35,11 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
       allow(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).and_return(false)
     end
 
-    let(:base_user_params) do
+    let_it_be(:base_user_params) do
       { first_name: 'first', last_name: 'last', username: 'new_username', email: 'new@user.com', password: User.random_password }
     end
 
-    let(:user_params) { { user: base_user_params } }
+    let_it_be(:user_params) { { user: base_user_params } }
 
     let(:session_params) { {} }
 
@@ -210,7 +191,7 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
 
         context 'when registration is triggered from an accepted invite' do
           context 'when it is part from the initial invite email', :snowplow do
-            let_it_be_with_reload(:member) { create(:project_member, :invited) }
+            let_it_be(:member) { create(:project_member, :invited, invite_email: user_params.dig(:user, :email)) }
 
             let(:originating_member_id) { member.id }
             let(:session_params) do
@@ -218,10 +199,6 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
                 invite_email: user_params.dig(:user, :email),
                 originating_member_id: originating_member_id
               }
-            end
-
-            before do
-              member.update!(invite_email: user_params.dup.dig(:user, :email))
             end
 
             context 'when member exists from the session key value' do
@@ -344,7 +321,6 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
 
           expect { subject }.not_to change(User, :count)
           expect(response).to redirect_to(new_user_session_path)
-          expect(flash[:alert]).to eq(_('Sign-ups are currently disabled. Please contact a GitLab administrator if you need an account.'))
         end
       end
     end
@@ -542,7 +518,7 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
 
     context 'when the password is weak' do
       render_views
-      let(:new_user_params) { { new_user: base_user_params.merge({ password: "password" }) } }
+      let_it_be(:new_user_params) { { new_user: base_user_params.merge({ password: "password" }) } }
 
       subject(:post_create) { post(:create, params: new_user_params) }
 
@@ -633,87 +609,6 @@ RSpec.describe RegistrationsController, :with_current_organization, feature_cate
         end
 
         it_behaves_like 'a user without present first name or last name'
-      end
-    end
-
-    describe 'registration timing tracking' do
-      let(:base_user_params) do
-        { first_name: 'first', last_name: 'last', username: 'new_username', email: 'new@user.com', password: User.random_password }
-      end
-
-      let(:user_params) { { user: base_user_params } }
-
-      context 'when a user is registered successfully' do
-        it 'logs registration metrics with durations' do
-          expect(Gitlab::AppJsonLogger).to receive(:info).with(
-            hash_including(
-              event: 'user_registration_duration',
-              total_duration_s: a_kind_of(Float),
-              set_resource_fields_duration_s: a_kind_of(Float),
-              devise_create_user_duration_s: a_kind_of(Float),
-              after_successful_create_hook_duration_s: a_kind_of(Float)
-            )
-          )
-
-          post :create, params: user_params
-        end
-      end
-
-      context 'when registration fails' do
-        let(:invalid_user_params) { { user: base_user_params.merge(username: '') } }
-
-        it 'logs registration metrics even when registration fails' do
-          expect(Gitlab::AppJsonLogger).to receive(:info).with(
-            hash_including(
-              event: 'user_registration_duration',
-              total_duration_s: a_kind_of(Float)
-            )
-          )
-
-          post :create, params: invalid_user_params
-        end
-      end
-
-      context 'when user is not invited' do
-        it 'tracks user creation with signup label' do
-          post :create, params: user_params
-
-          expect_snowplow_event(
-            category: 'RegistrationsController',
-            action: 'create_user',
-            label: 'signup',
-            user: User.find_by(email: base_user_params[:email])
-          )
-        end
-      end
-
-      context 'when a timing operation fails' do
-        it 'logs warning if timing measurement fails but continues registration' do
-          allow(controller).to receive(:current_monotonic_time).and_return(nil)
-          expect(Gitlab::AppJsonLogger).to receive(:warn).with(/Timing instrumentation failed/).at_least(:once)
-          expect(Gitlab::AppJsonLogger).to receive(:warn).with(/Error logging registration metrics/)
-          expect do
-            post :create, params: user_params
-          end.to change { User.count }.by(1)
-        end
-      end
-    end
-
-    context 'when organization is specified' do
-      let(:first_organization) { current_organization }
-      let_it_be(:other_organization) { create(:organization, path: 'other') }
-
-      before do
-        allow(Current).to receive(:organization).and_return(other_organization)
-      end
-
-      it 'creates user in first organization' do
-        subject
-
-        user = User.find_by(email: base_user_params[:email])
-
-        expect(user.organizations).to eq([first_organization])
-        expect(user.organization).to eq(first_organization)
       end
     end
   end

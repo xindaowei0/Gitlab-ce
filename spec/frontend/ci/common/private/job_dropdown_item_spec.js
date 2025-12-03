@@ -1,4 +1,3 @@
-import { GlDisclosureDropdownItem } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import JobActionButton from '~/ci/common/private/job_action_button.vue';
@@ -33,7 +32,6 @@ describe('JobDropdownItem', () => {
 
   const findJobNameComponent = () => wrapper.findComponent(JobNameComponent);
   const findJobActionButton = () => wrapper.findComponent(JobActionButton);
-  const findDropdownItem = () => wrapper.findComponent(GlDisclosureDropdownItem);
 
   describe.each([
     ['has detailedStatus', mockJobDetailedStatus],
@@ -105,71 +103,5 @@ describe('JobDropdownItem', () => {
         expect(wrapper.classes().includes('ci-job-item-failed')).toBe(shouldHaveFailedClass);
       },
     );
-  });
-
-  describe('details path', () => {
-    it('should use detailed status details path by default', () => {
-      createComponent({ props: { job: mockJobDetailedStatus } });
-
-      expect(findDropdownItem().props('item').href).toBe(detailedStatus.detailsPath);
-    });
-
-    it('should use deployment details path for manual bridge jobs', () => {
-      const bridgeJob = {
-        ...mockJobInfo,
-        detailedStatus: {
-          ...detailedStatus,
-          detailsPath: '',
-          deploymentDetailsPath: 'path/to/deployment',
-        },
-      };
-      createComponent({ props: { job: bridgeJob } });
-
-      expect(findDropdownItem().props('item').href).toBe('path/to/deployment');
-    });
-
-    it('should not render a link if the details path and deployment details path are missing', () => {
-      const noLinkJob = {
-        ...mockJobInfo,
-        detailedStatus: {
-          ...detailedStatus,
-          detailsPath: '',
-          deploymentDetailsPath: '',
-        },
-      };
-      createComponent({ props: { job: noLinkJob } });
-
-      expect(findDropdownItem().props('item').href).toBe('');
-    });
-  });
-
-  describe('unauthorized manual action', () => {
-    describe('when user is not authorized to run manual job', () => {
-      const unauthorizedJob = {
-        ...mockJobInfo,
-        detailedStatus: {
-          ...detailedStatus,
-          action: null,
-          group: 'manual',
-          label: 'manual play action (not allowed)',
-        },
-      };
-
-      beforeEach(() => {
-        createComponent({ props: { job: unauthorizedJob } });
-      });
-
-      it('renders a disabled job action button', () => {
-        expect(findJobActionButton().props('disabled')).toBe(true);
-      });
-
-      it('provides the correct data for jobAction', () => {
-        expect(findJobActionButton().props('jobAction')).toEqual({
-          title: 'You are not authorized to run this manual job',
-          icon: 'play',
-          confirmationMessage: null,
-        });
-      });
-    });
   });
 });

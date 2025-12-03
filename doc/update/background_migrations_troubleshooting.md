@@ -2,8 +2,7 @@
 stage: Data Access
 group: Database Frameworks
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting background migrations
-description: Solutions for problems with background migrations.
+title: Troubleshooting
 ---
 
 {{< details >}}
@@ -46,7 +45,7 @@ To resolve this error:
 To roll back and follow the required upgrade path:
 
 1. [Roll back and restore the previously installed version](../administration/backup_restore/_index.md).
-1. Update to either 14.0.5 or 14.1 before updating to 14.2+.
+1. Update to either 14.0.5 or 14.1 **before** updating to 14.2+.
 1. [Check the status](background_migrations.md#check-the-status-of-batched-background-migrations) of the batched
    background migrations and make sure they are all marked as finished before attempting to upgrade again. If any remain
    marked as active, [manually finish them](background_migrations.md#finish-a-failed-migration-manually).
@@ -88,6 +87,112 @@ version and wait for the batched background migrations to finish.
    - Wait until it is finished.
    - [Manually finish it](background_migrations.md#finish-a-failed-migration-manually).
 1. Re-run migrations for your installation so the remaining post-deployment migrations finish.
+
+## Background migrations remain in the Sidekiq queue
+
+{{< alert type="warning" >}}
+
+The following operations can disrupt your GitLab performance. They run Sidekiq jobs that perform various database or file updates.
+
+{{< /alert >}}
+
+Run the following check. If the check returns non-zero and the count does not decrease over time, follow the rest of the steps in this section.
+
+```shell
+# For Linux package installations:
+sudo gitlab-rails runner -e production 'puts Gitlab::BackgroundMigration.remaining'
+
+# For self-compiled installations:
+cd /home/git/gitlab
+sudo -u git -H bundle exec rails runner -e production 'puts Gitlab::BackgroundMigration.remaining'
+```
+
+It is safe to re-execute the following commands, especially if you have 1000+ pending jobs which would likely overflow your runtime memory.
+
+{{< tabs >}}
+
+{{< tab title="Linux package (Omnibus)" >}}
+
+```shell
+# Start the rails console
+sudo gitlab-rails c
+
+# Execute the following in the rails console
+scheduled_queue = Sidekiq::ScheduledSet.new
+pending_job_classes = scheduled_queue.select { |job| job["class"] == "BackgroundMigrationWorker" }.map { |job| job["args"].first }.uniq
+pending_job_classes.each { |job_class| Gitlab::BackgroundMigration.steal(job_class) }
+```
+
+{{< /tab >}}
+
+{{< tab title="Self-compiled (source)" >}}
+
+```shell
+# Start the rails console
+sudo -u git -H bundle exec rails RAILS_ENV=production
+
+# Execute the following in the rails console
+scheduled_queue = Sidekiq::ScheduledSet.new
+pending_job_classes = scheduled_queue.select { |job| job["class"] == "BackgroundMigrationWorker" }.map { |job| job["args"].first }.uniq
+pending_job_classes.each { |job_class| Gitlab::BackgroundMigration.steal(job_class) }
+```
+
+{{< /tab >}}
+
+{{< /tabs >}}
+
+## Background migrations stuck in 'pending' state
+
+For background migrations stuck in pending, run the following check. If
+it returns non-zero and the count does not decrease over time, follow the rest
+of the steps in this section.
+
+```shell
+# For Linux package installations:
+sudo gitlab-rails runner -e production 'puts Gitlab::Database::BackgroundMigrationJob.pending.count'
+
+# For self-compiled installations:
+cd /home/git/gitlab
+sudo -u git -H bundle exec rails runner -e production 'puts Gitlab::Database::BackgroundMigrationJob.pending.count'
+```
+
+It is safe to re-attempt these migrations to clear them out from a pending status:
+
+{{< tabs >}}
+
+{{< tab title="Linux package (Omnibus)" >}}
+
+```shell
+# Start the rails console
+sudo gitlab-rails c
+
+# Execute the following in the rails console
+Gitlab::Database::BackgroundMigrationJob.pending.find_each do |job|
+  puts "Running pending job '#{job.class_name}' with arguments #{job.arguments}"
+  result = Gitlab::BackgroundMigration.perform(job.class_name, job.arguments)
+  puts "Result: #{result}"
+end
+```
+
+{{< /tab >}}
+
+{{< tab title="Self-compiled (source)" >}}
+
+```shell
+# Start the rails console
+sudo -u git -H bundle exec rails RAILS_ENV=production
+
+# Execute the following in the rails console
+Gitlab::Database::BackgroundMigrationJob.pending.find_each do |job|
+  puts "Running pending job '#{job.class_name}' with arguments #{job.arguments}"
+  result = Gitlab::BackgroundMigration.perform(job.class_name, job.arguments)
+  puts "Result: #{result}"
+end
+```
+
+{{< /tab >}}
+
+{{< /tabs >}}
 
 ## Advanced search migrations are stuck
 

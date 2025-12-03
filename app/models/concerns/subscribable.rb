@@ -4,7 +4,7 @@
 #
 # Users can subscribe to these models.
 #
-# Used by Issue, MergeRequest, Label, WikiPage::Meta
+# Used by Issue, MergeRequest, Label
 #
 
 module Subscribable
@@ -17,21 +17,20 @@ module Subscribable
     scope :explicitly_unsubscribed, ->(user) { joins(:subscriptions).where(subscriptions: { user_id: user.id, subscribed: false }) }
   end
 
-  def subscribed?(user, project = nil, cache_enforced: true)
+  def subscribed?(user, project = nil)
     return false unless user
 
-    if (subscription = lazy_subscription(user, project, cache_enforced: cache_enforced)&.itself)
+    if (subscription = lazy_subscription(user, project)&.itself)
       subscription.subscribed
     else
       subscribed_without_subscriptions?(user, project)
     end
   end
 
-  def lazy_subscription(user, project = nil, cache_enforced: true)
+  def lazy_subscription(user, project = nil)
     return unless user
 
-    BatchLoader.for(id: id, subscribable_type: subscribable_type, project_id: project&.id)
-               .batch(cache: cache_enforced) do |items, loader|
+    BatchLoader.for(id: id, subscribable_type: subscribable_type, project_id: project&.id).batch do |items, loader|
       values = items.each_with_object({ ids: Set.new, subscribable_types: Set.new, project_ids: Set.new }) do |item, result|
         result[:ids] << item[:id]
         result[:subscribable_types] << item[:subscribable_type]
@@ -107,7 +106,7 @@ module Subscribable
         other_subscriptions.where(project: nil)
       end
 
-    Subscription.id_in(other_subscriptions).update_all(subscribed: false)
+    other_subscriptions.update_all(subscribed: false)
   end
 
   def find_or_initialize_subscription(user, project)

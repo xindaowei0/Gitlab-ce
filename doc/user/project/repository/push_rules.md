@@ -2,7 +2,7 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use push rules to control the content and format of Git commits your repository accepts. Set standards for commit messages, and block secrets or credentials from being added accidentally.
+description: Use push rules to control the content and format of Git commits your repository will accept. Set standards for commit messages, and block secrets or credentials from being added accidentally.
 title: Push rules
 ---
 
@@ -29,7 +29,6 @@ can and can't be pushed to your repository. While GitLab offers
 - Enforcing [branch name rules](branches/_index.md#name-your-branch).
 - Evaluating the details of files.
 - Preventing Git tag removal.
-- Requiring signed commits.
 
 GitLab uses [RE2 syntax](https://github.com/google/re2/wiki/Syntax) for regular expressions
 in push rules. You can test them at the [regex101 regex tester](https://regex101.com/).
@@ -37,45 +36,13 @@ Each regular expression is limited to 511 characters.
 
 For custom push rules use [server hooks](../../../administration/server_hooks.md).
 
-{{< alert type="note" >}}
-
-Push rules are bypassed during fork synchronization.
-When you [update your fork](forking_workflow.md#update-your-fork) from its upstream project, changes
-are applied directly without validation against the fork's push rules.
-
-{{< /alert >}}
-
-Push rules work as templates, not inherited settings:
-
-- Global push rules serve as a template for new projects. When you create global push rules,
-  they are copied to all projects created after that point.
-- Project push rules are independent copies. After a project is created, its push rules do not
-  automatically update when you change global or group rules.
-- Deleting project push rules removes all push rule controls from the project.
-  The project does not revert to using global or group rules.
-
-To apply updated global push rules to existing projects, you must [override the global push rules](#override-global-push-rules-per-project)
-for each project individually.
-
-{{< alert type="note" >}}
-
-If you delete push rules from a project, the project has no push rules at all.
-The project does not automatically inherit rules from the group or instance.
-To restore push rules, you must configure them again for the project.
-
-{{< /alert >}}
-
 ## Enable global push rules
 
-You can create push rules that serve as a template for all new projects.
-You can override these rules in individual projects or [groups](../../group/access_and_permissions.md#group-push-rules).
-
-When you configure global push rules:
-
-- All projects created after you configure global push rules inherit a copy of this configuration.
-- Existing projects are not affected. To update these projects manually, see
-  [override global push rules per project](#override-global-push-rules-per-project).
-- Changes to global push rules do not update projects that already have push rules configured.
+You can create push rules for all new projects to inherit, but they can be overridden
+in a project or [group](../../group/access_and_permissions.md#group-push-rules).
+All projects created after you configure global push rules inherit this
+configuration. However, each existing project must be updated manually, using the
+process described in [Override global push rules per project](#override-global-push-rules-per-project).
 
 Prerequisites:
 
@@ -83,7 +50,7 @@ Prerequisites:
 
 To create global push rules:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Push rules**.
 1. Expand **Push rules**.
 1. Set the rule you want.
@@ -91,19 +58,15 @@ To create global push rules:
 
 ## Override global push rules per project
 
-Project push rules are independent of global push rules.
-When you set push rules for a project, those rules replace any previously configured rules for that project.
+The push rule of an individual project overrides the global push rule.
+To override global push rules for a specific project, or to update the rules
+for an existing project to match new global push rules:
 
-To set push rules for a project:
-
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Push rules**.
 1. Set the rule you want.
 1. Select **Save push rules**.
-
-For a project to match new global push rules, you must configure the project's push rules to match
-the global settings. Projects do not automatically inherit changes to global push rules.
 
 ## Verify users
 
@@ -115,9 +78,8 @@ These push rules apply only to commits and not [tags](tags/_index.md).
 
 {{< /alert >}}
 
-- **Reject unverified users**: The committer email must match one of the user's [verified email addresses](../../profile/_index.md#add-emails-to-your-user-profile) or [private commit email address](../../profile/_index.md#use-an-automatically-generated-private-commit-email).
-- **Reject inconsistent user name**: The commit author name must match the user's GitLab account name.
-- **Check whether the commit author is a GitLab user**: Both the commit author and committer email addresses must match a GitLab user's [verified email addresses](../../profile/_index.md#add-emails-to-your-user-profile).
+- **Reject unverified users**: Users must have a [confirmed email address](../../../security/user_email_confirmation.md).
+- **Check whether the commit author is a GitLab user**: The commit author and committer must have an email address that's been verified by GitLab.
 - **Commit author's email**: Both the author and committer email addresses must match the regular expression.
   To allow any email address, leave empty.
 
@@ -127,7 +89,7 @@ you must add the generated email suffix so that bot tokens can commit and push c
 
 ## Validate commit messages
 
-Use these rules for your commit messages:
+Use these rules for your commit messages.
 
 - **Require expression in commit messages**: Messages must match the
   expression. To allow any commit message, leave empty.
@@ -154,6 +116,19 @@ Use these rules for your commit messages:
 - **Reject expression in commit messages**: Commit messages must not match
   the expression. To allow any commit message, leave empty.
   Uses multiline mode, which can be disabled by using `(?-m)`.
+
+## Reject commits that aren't signed-off
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/98810) in GitLab 15.5.
+
+{{< /history >}}
+
+Commits signed with the [Developer Certificate of Origin](https://developercertificate.org/) (DCO)
+certify the contributor wrote, or has the right to submit, the code contributed in that commit.
+You can require all commits to your project to comply with the DCO. This push rule requires a
+`Signed-off-by:` trailer in every commit message, and rejects any commits that lack it.
 
 ## Validate branch names
 
@@ -189,9 +164,10 @@ Some validation examples:
 Use these rules to prevent unintended consequences.
 
 - **Reject unsigned commits**: Commit [must be signed](signed_commits/_index.md). This rule
-  can block some legitimate commits [created in the Web IDE](#reject-unsigned-commits-and-the-web-ide),
-  and allow [unsigned commits created by GitLab to appear in commit history](#require-signed-commits).
+  can block some legitimate commits [created in the Web IDE](#reject-unsigned-commits-push-rule-disables-web-ide),
+  and allow [unsigned commits created in the GitLab UI](#unsigned-commits-created-in-the-gitlab-ui).
 - **Do not allow users to remove Git tags with `git push`**: Users cannot use `git push` to remove Git tags.
+  Users can still delete tags in the UI.
 
 ## Validate files
 
@@ -297,7 +273,7 @@ The regular expression can:
 - Exclude specific file types by extension.
 - Combine multiple expressions to exclude several patterns.
 
-### Regular expression examples
+#### Regular expression examples
 
 These examples use common regex string boundary patterns:
 
@@ -306,7 +282,7 @@ These examples use common regex string boundary patterns:
 - `\.`: Matches a literal period character. The backslash escapes the period.
 - `\/`: Matches a literal forward slash. The backslash escapes the forward slash.
 
-#### Prevent specific file types
+##### Prevent specific file types
 
 - To prevent pushing `.exe` files to any location in the repository:
 
@@ -314,7 +290,7 @@ These examples use common regex string boundary patterns:
   \.exe$
   ```
 
-#### Prevent specific files
+##### Prevent specific files
 
 - To prevent pushing a specific configuration file:
 
@@ -336,7 +312,7 @@ These examples use common regex string boundary patterns:
   (^|\/)install\.exe$
   ```
 
-#### Combine patterns
+##### Combine patterns
 
 You can combine multiple patterns into one expression. This example combines all the previous expressions:
 
@@ -344,80 +320,39 @@ You can combine multiple patterns into one expression. This example combines all
 (\.exe|^config\.yml|^directory-name\/config\.yml|(^|\/)install\.exe)$
 ```
 
-## Require signed commits
-
-[Signed commits](signed_commits/_index.md) are digital signatures used to verify the authenticity
-and integrity of Git commits. Use the **Reject unsigned commits** push rule to enforce signed commits
-for external contributors while allowing GitLab-created commits to remain unsigned.
-
-When you enable the **Reject unsigned commits** push rule:
-
-- Commits pushed from outside GitLab (with `git push`) must contain a valid cryptographic signature.
-  Unsigned commits are rejected.
-- Commits created through the GitLab UI or API are allowed even without signatures.
-  These commits can come from the Web IDE, merge request actions, and API operations.
-
-{{< alert type="warning" >}}
-
-Because commits created in GitLab are exempt from this rule, unsigned commits can still appear
-in your commit history even when the rule is enabled. The rule only validates commits pushed
-from external Git clients.
-
-For more information, see [issue 5361](https://gitlab.com/gitlab-org/gitaly/-/issues/5361).
-
-{{< /alert >}}
-
-The signature must be created with a supported signing method:
-
-- GPG
-- SSH
-- X.509
-
-Commits with invalid or corrupt signatures are rejected.
-
-### Enable the rule
-
-To enable the **Reject unsigned commits** push rule:
-
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
-1. Expand **Push rules**.
-1. Select **Reject unsigned commits**.
-1. Select **Save push rules**.
-
-### Reject unsigned commits and the Web IDE
-
-If a project has the **Reject unsigned commits** push rule, users cannot create commits through
-the GitLab Web IDE by default.
-
-To allow committing through the Web IDE in a project with this push rule, a GitLab administrator
-must disable the feature flag `reject_unsigned_commits_by_gitlab`:
-
-```ruby
-Feature.disable(:reject_unsigned_commits_by_gitlab)
-```
-
-When this feature flag is disabled, commits created in the Web IDE are allowed without signatures.
-For more information, see [enable or disable the feature](../../../administration/feature_flags/_index.md#enable-or-disable-the-feature).
-
-## Reject commits that aren't DCO certified
-
-Commits signed with the [Developer Certificate of Origin](https://developercertificate.org/) (DCO)
-certify the contributor wrote, or has the right to submit, the code contributed in that commit.
-You can require all commits to your project to comply with the DCO. This push rule requires a
-`Signed-off-by:` trailer in every commit message, and rejects any commits that lack it.
-
 ## Related topics
 
-- [Protect your repository](protect.md)
 - [Git server hooks](../../../administration/server_hooks.md) (previously called server hooks), to create complex custom push rules
-- [Signed commits](signed_commits/_index.md)
+- [Signing commits with GPG](signed_commits/gpg.md)
+- [Signing commits with SSH](signed_commits/ssh.md)
+- [Signing commits with X.509](signed_commits/x509.md)
 - [Protected branches](branches/protected.md)
 - [Secret detection](../../application_security/secret_detection/_index.md)
 
 ## Troubleshooting
 
-### Bulk update push rules for all projects
+### Reject unsigned commits push rule disables Web IDE
+
+If a project has the **Reject unsigned commits** push rule, the user cannot
+create commits through the GitLab Web IDE.
+
+To allow committing through the Web IDE on a project with this push rule, a GitLab administrator
+must disable the feature flag `reject_unsigned_commits_by_gitlab` [with a flag](../../../administration/feature_flags.md).
+
+```ruby
+Feature.disable(:reject_unsigned_commits_by_gitlab)
+```
+
+### Unsigned commits created in the GitLab UI
+
+The **Reject unsigned commits** push rule ignores commits that are authenticated
+and created by GitLab (either through the UI or API). When this push rule is
+enabled, unsigned commits may still appear in the commit history if a commit was
+created in GitLab itself. As expected, commits created outside GitLab and
+pushed to the repository are rejected. For more information about this issue,
+read [issue #19185](https://gitlab.com/gitlab-org/gitlab/-/issues/19185).
+
+### Bulk update push rules for _all_ projects
 
 To update the push rules to be the same for all projects,
 use the [Rails console](../../../administration/operations/rails_console.md#starting-a-rails-console-session),

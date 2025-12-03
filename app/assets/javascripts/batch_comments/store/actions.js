@@ -1,10 +1,10 @@
-import { isEmpty, chunk } from 'lodash';
+import { isEmpty } from 'lodash';
 import { createAlert } from '~/alert';
+import { scrollToElement } from '~/lib/utils/common_utils';
 import { __ } from '~/locale';
 import { FILE_DIFF_POSITION_TYPE } from '~/diffs/constants';
-import diffsEventHub from '~/diffs/event_hub';
 import { updateNoteErrorMessage } from '~/notes/utils';
-import { CHANGES_TAB, SHOW_TAB } from '../constants';
+import { CHANGES_TAB, DISCUSSION_TAB, SHOW_TAB } from '../constants';
 import service from '../services/drafts_service';
 import * as types from '../stores/modules/batch_comments/mutation_types';
 
@@ -77,6 +77,15 @@ export function fetchDrafts() {
     );
 }
 
+export function publishSingleDraft(draftId) {
+  this[types.REQUEST_PUBLISH_DRAFT](draftId);
+
+  service
+    .publishDraft(this.getNotesData.draftsPublishPath, draftId)
+    .then(() => this[types.RECEIVE_PUBLISH_DRAFT_SUCCESS](draftId))
+    .catch(() => this[types.RECEIVE_PUBLISH_DRAFT_ERROR](draftId));
+}
+
 export function publishReview(noteData = {}) {
   this[types.REQUEST_PUBLISH_REVIEW]();
 
@@ -88,34 +97,6 @@ export function publishReview(noteData = {}) {
 
       throw e.response;
     });
-}
-
-export async function publishReviewInBatches(noteData = {}, batchSize = 20) {
-  this[types.REQUEST_PUBLISH_REVIEW]();
-
-  const chunks = chunk(this.drafts, batchSize);
-  const { note, reviewer_state, approve, approval_password, ...draftNotesData } = noteData;
-
-  const chunksLen = chunks.length - 1;
-  for (const [i, draftNoteChunk] of chunks.entries()) {
-    const ids = draftNoteChunk.map((d) => d.id);
-
-    // The publish calls need to happen in the specified order
-    // so that the order of the notes when created matches the order of the draft notes.
-    // eslint-disable-next-line no-await-in-loop
-    await service
-      .publish(
-        this.getNotesData.draftsPublishPath,
-        i === chunksLen ? { ids, ...noteData } : { ids, ...draftNotesData },
-      )
-      .then(() => {
-        this.drafts = this.drafts.filter((d) => !draftNoteChunk.find((draft) => draft.id === d.id));
-
-        if (i === chunksLen) {
-          this[types.RECEIVE_PUBLISH_REVIEW_SUCCESS]();
-        }
-      });
-  }
 }
 
 export function updateDraft({
@@ -154,8 +135,11 @@ export function updateDraft({
 export function scrollToDraft(draft) {
   const discussion =
     draft.discussion_id && this.tryStore('legacyNotes').getDiscussion(draft.discussion_id);
-  const tab = draft.file_hash || discussion?.diff_discussion ? CHANGES_TAB : SHOW_TAB;
-  const draftID = `draft_${draft.id}`;
+  const tab =
+    draft.file_hash || (discussion && discussion.diff_discussion) ? CHANGES_TAB : SHOW_TAB;
+  const tabEl = tab === CHANGES_TAB ? CHANGES_TAB : DISCUSSION_TAB;
+  const draftID = `note_${draft.id}`;
+  const el = document.querySelector(`#${tabEl} #${draftID}`);
 
   window.location.hash = draftID;
 
@@ -173,8 +157,8 @@ export function scrollToDraft(draft) {
     this.tryStore('legacyNotes').expandDiscussion({ discussionId: discussion.id });
   }
 
-  if (draft.file_hash) {
-    diffsEventHub.$emit('scrollToFileHash', draft.file_hash);
+  if (el) {
+    setTimeout(() => scrollToElement(el.closest('.draft-note-component')));
   }
 }
 

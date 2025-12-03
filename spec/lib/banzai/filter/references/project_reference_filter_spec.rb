@@ -14,10 +14,10 @@ RSpec.describe Banzai::Filter::References::ProjectReferenceFilter, feature_categ
   end
 
   let(:project) { create(:project, :public) }
+  subject { project }
+
   let(:subject_name) { "project" }
   let(:reference) { get_reference(project) }
-
-  subject { project }
 
   it_behaves_like 'user reference or project reference'
 
@@ -132,9 +132,5 @@ RSpec.describe Banzai::Filter::References::ProjectReferenceFilter, feature_categ
   it_behaves_like 'limits the number of filtered items' do
     let(:text) { "#{reference} #{reference} #{reference}" }
     let(:ends_with) { "</a> #{CGI.escapeHTML(reference)}" }
-  end
-
-  it_behaves_like 'ReferenceFilter#references_in' do
-    let(:filter_instance) { described_class.new(nil, { project: nil }) }
   end
 end

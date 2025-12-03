@@ -1,9 +1,8 @@
 import { nextTick } from 'vue';
-import { GlButton, GlIcon, GlBadge, GlAnimatedChevronLgDownUpIcon } from '@gitlab/ui';
+import { GlButton, GlIcon } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
-import { parseBoolean } from '~/lib/utils/common_utils';
 
 describe('CRUD Component', () => {
   useLocalStorageSpy();
@@ -19,7 +18,7 @@ describe('CRUD Component', () => {
       scopedSlots: {
         ...slots,
       },
-      stubs: { GlButton, GlIcon, GlBadge },
+      stubs: { GlButton, GlIcon },
     });
   };
 
@@ -30,13 +29,12 @@ describe('CRUD Component', () => {
   const findFormToggle = () => wrapper.findByTestId('crud-form-toggle');
   const findActions = () => wrapper.findByTestId('crud-actions');
   const findForm = () => wrapper.findByTestId('crud-form');
-  const findSkeletonLoader = () => wrapper.findByTestId('crud-loading');
+  const findLoadingIcon = () => wrapper.findByTestId('crud-loading');
   const findEmpty = () => wrapper.findByTestId('crud-empty');
   const findBody = () => wrapper.findByTestId('crud-body');
   const findFooter = () => wrapper.findByTestId('crud-footer');
   const findPagination = () => wrapper.findByTestId('crud-pagination');
   const findCollapseToggle = () => wrapper.findByTestId('crud-collapse-toggle');
-  const findChevronIcon = () => wrapper.findComponent(GlAnimatedChevronLgDownUpIcon);
 
   afterEach(() => {
     localStorage.clear();
@@ -113,23 +111,21 @@ describe('CRUD Component', () => {
   it("doesn't render content while loading", () => {
     createComponent({ isLoading: true }, { default: '<p>Body slot</p>' });
 
-    expect(findSkeletonLoader().exists()).toBe(true);
-    expect(findCount().exists()).toBe(false);
-    expect(findIcon().exists()).toBe(false);
+    expect(findLoadingIcon().exists()).toBe(true);
     expect(findBody().text()).toBe('');
   });
 
   it('renders `empty` slot', () => {
     createComponent({}, { empty: '<span>Empty message</span>' });
 
-    expect(findSkeletonLoader().exists()).toBe(false);
+    expect(findLoadingIcon().exists()).toBe(false);
     expect(findEmpty().text()).toBe('Empty message');
   });
 
   it('renders `body` slot', () => {
     createComponent({}, { default: '<p>Body slot</p>' });
 
-    expect(findSkeletonLoader().exists()).toBe(false);
+    expect(findLoadingIcon().exists()).toBe(false);
     expect(findBody().text()).toBe('Body slot');
   });
 
@@ -146,7 +142,7 @@ describe('CRUD Component', () => {
   });
 
   describe('with persistCollapsedState=true', () => {
-    describe('when the localStorage key is undefined', () => {
+    describe('when the localStorage key is false or undefined', () => {
       beforeEach(() => {
         createComponent(
           {
@@ -170,11 +166,6 @@ describe('CRUD Component', () => {
         expect(localStorage.setItem).toHaveBeenCalledWith('crud-collapse-test-anchor', true);
         expect(findBody().exists()).toBe(false);
       });
-
-      it('does not emit an event on mounted when no local storage key is set', () => {
-        expect(wrapper.emitted('collapsed')).toBeUndefined();
-        expect(wrapper.emitted('expanded')).toBeUndefined();
-      });
     });
 
     describe('when the localStorage key is true', () => {
@@ -195,37 +186,12 @@ describe('CRUD Component', () => {
         expect(findBody().exists()).toBe(false);
       });
 
-      it('emits an event on mounted', () => {
-        expect(wrapper.emitted('collapsed').at(0)).toEqual([]);
-        expect(wrapper.emitted('expanded')).toBeUndefined();
-      });
-
       it('toggles the collapsible area and sets the localStorage key to false', async () => {
         findCollapseToggle().vm.$emit('click');
         await nextTick();
 
         expect(localStorage.setItem).toHaveBeenCalledWith('crud-collapse-test-anchor', false);
         expect(findBody().text()).toBe('Body slot');
-      });
-    });
-
-    describe('when the localStorage key is false', () => {
-      beforeEach(() => {
-        localStorage.setItem('crud-collapse-test-anchor', 'false');
-        createComponent(
-          {
-            isCollapsible: true,
-            persistCollapsedState: true,
-            anchorId: 'test-anchor',
-            toggleText: 'Form action toggle',
-          },
-          { default: '<p>Body slot</p>' },
-        );
-      });
-
-      it('emits an event on mounted', () => {
-        expect(wrapper.emitted('collapsed')).toBeUndefined();
-        expect(wrapper.emitted('expanded').at(0)).toEqual([]);
       });
     });
   });
@@ -235,10 +201,6 @@ describe('CRUD Component', () => {
       createComponent({ isCollapsible: true }, { default: '<p>Body slot</p>' });
 
       expect(findCollapseToggle().exists()).toBe(true);
-      // Vue compat doesn't know about component props if it extends other component
-      expect(
-        findChevronIcon().props('isOn') ?? parseBoolean(findChevronIcon().attributes('is-on')),
-      ).toBe(true);
     });
 
     it('click on toggle hides content', async () => {
@@ -249,10 +211,6 @@ describe('CRUD Component', () => {
       await findCollapseToggle().vm.$emit('click');
 
       expect(findBody().exists()).toBe(false);
-      // Vue compat doesn't know about component props if it extends other component
-      expect(
-        findChevronIcon().props('isOn') ?? parseBoolean(findChevronIcon().attributes('is-on')),
-      ).toBe(false);
     });
 
     it('`collapsed` hides content by default', () => {
@@ -269,75 +227,12 @@ describe('CRUD Component', () => {
       expect(wrapper.emitted('expanded')).toStrictEqual([[]]);
     });
 
-    it('emits `click-expanded` when clicked on a collapsed toggle, allowing for click tracking', async () => {
-      createComponent({ isCollapsible: true, collapsed: true }, { default: '<p>Body slot</p>' });
-
-      await findCollapseToggle().vm.$emit('click');
-
-      expect(wrapper.emitted('click-expanded')).toStrictEqual([[]]);
-    });
-
     it('emits `collapsed` when clicked on an expanded toggle', async () => {
       createComponent({ isCollapsible: true }, { default: '<p>Body slot</p>' });
 
       await findCollapseToggle().vm.$emit('click');
 
       expect(wrapper.emitted('collapsed')).toStrictEqual([[]]);
-    });
-
-    it('emits `click-collapsed` when clicked on an expanded toggle, allowing for click tracking', async () => {
-      createComponent({ isCollapsible: true }, { default: '<p>Body slot</p>' });
-
-      await findCollapseToggle().vm.$emit('click');
-
-      expect(wrapper.emitted('click-collapsed')).toStrictEqual([[]]);
-    });
-  });
-
-  describe('keepAliveCollapsedContent', () => {
-    it('removes content from DOM when collapsed and keepAliveCollapsedContent is false', async () => {
-      createComponent(
-        { isCollapsible: true, keepAliveCollapsedContent: false },
-        { default: '<p>Body slot</p>' },
-      );
-
-      await findCollapseToggle().vm.$emit('click');
-
-      expect(findBody().exists()).toBe(false);
-    });
-
-    it('keeps content in DOM when collapsed and keepAliveCollapsedContent is true', async () => {
-      createComponent(
-        { isCollapsible: true, keepAliveCollapsedContent: true },
-        { default: '<p>Body slot</p>' },
-      );
-
-      await findCollapseToggle().vm.$emit('click');
-
-      expect(findBody().exists()).toBe(true);
-      expect(findBody().isVisible()).toBe(false);
-    });
-
-    it('keeps content in DOM when initially collapsed with keepAliveCollapsedContent is true', () => {
-      createComponent(
-        { isCollapsible: true, collapsed: true, keepAliveCollapsedContent: true },
-        { default: '<p>Body slot</p>' },
-      );
-
-      expect(findBody().exists()).toBe(true);
-      expect(findBody().isVisible()).toBe(false);
-    });
-
-    it('shows content when expanded with keepAliveCollapsedContent is true', async () => {
-      createComponent(
-        { isCollapsible: true, collapsed: true, keepAliveCollapsedContent: true },
-        { default: '<p>Body slot</p>' },
-      );
-
-      await findCollapseToggle().vm.$emit('click');
-
-      expect(findBody().exists()).toBe(true);
-      expect(findBody().isVisible()).toBe(true);
     });
   });
 
@@ -360,32 +255,6 @@ describe('CRUD Component', () => {
       expect(actionsSlot).toHaveBeenCalledWith(
         expect.objectContaining({ showForm: wrapper.vm.showForm }),
       );
-    });
-  });
-
-  describe('showZeroCount prop', () => {
-    it('displays "0" when count is falsy and showZeroCount is true', () => {
-      createComponent({ showZeroCount: true, count: null });
-
-      expect(findCount().text()).toBe('0');
-    });
-
-    it('does not display count when count is falsy and showZeroCount is false', () => {
-      createComponent({ showZeroCount: false, count: null });
-
-      expect(findCount().exists()).toBe(false);
-    });
-
-    it('displays "0" as string when count is 0 and showZeroCount is true', () => {
-      createComponent({ showZeroCount: true, count: 0 });
-
-      expect(findCount().text()).toBe('0');
-    });
-
-    it('displays regular count when count exists regardless of showZeroCount', () => {
-      createComponent({ showZeroCount: true, count: 5 });
-
-      expect(findCount().text()).toBe('5');
     });
   });
 });

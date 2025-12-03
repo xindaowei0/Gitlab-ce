@@ -6,7 +6,7 @@ RSpec.describe Feature, :clean_gitlab_redis_feature_flag, stub_feature_flags: fa
   include StubVersion
 
   # Pick a long-lasting real feature flag to test that we can check feature flags in the load balancer
-  let(:load_balancer_test_feature_flag) { :skip_require_email_verification }
+  let(:load_balancer_test_feature_flag) { :require_email_verification }
 
   def wrap_all_methods_with_flag_check(lb, flag)
     lb.methods(false).each do |meth|
@@ -513,21 +513,6 @@ RSpec.describe Feature, :clean_gitlab_redis_feature_flag, stub_feature_flags: fa
           expect { described_class.enabled?(:enabled_feature_flag, actor) }
             .to raise_error(/needs to include `FeatureGate` or implement `flipper_id`/)
         end
-      end
-    end
-
-    context 'when actor is an unsupported ActiveRecord model' do
-      let(:actor) do
-        Class.new(ActiveRecord::Base) do
-          def self.name
-            'MergeRequest'
-          end
-        end.new
-      end
-
-      it 'raises an exception' do
-        expect { described_class.enabled?(:enabled_feature_flag, actor) }
-          .to raise_error(/is not a valid feature flag actor but was used for feature flag/)
       end
     end
 

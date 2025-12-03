@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 class Projects::RunnerProjectsController < Projects::ApplicationController
-  before_action :authorize_admin_runners!
+  before_action :authorize_admin_runner!
 
   layout 'project_settings'
 
-  feature_category :runner_core
+  feature_category :runner
   urgency :low
 
   def create
@@ -29,12 +29,10 @@ class Projects::RunnerProjectsController < Projects::ApplicationController
 
   def destroy
     runner_project = project.runner_projects.find(params[:id])
-    path = project_runners_path(project)
 
-    service_response = ::Ci::Runners::UnassignRunnerService.new(runner_project, current_user).execute
+    ::Ci::Runners::UnassignRunnerService.new(runner_project, current_user).execute
 
-    return redirect_to path, alert: service_response.message, status: :found if service_response.error?
-
-    redirect_to path, status: :found, flash: { success: s_('Runners|Runner unassigned from project.') }
+    flash[:success] = s_('Runners|Runner unassigned from project.')
+    redirect_to project_runners_path(project), status: :found
   end
 end

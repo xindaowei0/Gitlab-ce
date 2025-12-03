@@ -9,7 +9,7 @@ import {
   GlTooltipDirective,
   GlTruncate,
 } from '@gitlab/ui';
-import { s__, n__, sprintf } from '~/locale';
+import { s__, n__ } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { formatDate, getTimeago } from '~/lib/utils/datetime_utility';
 import { toNounSeriesText } from '~/lib/utils/grammar';
@@ -23,11 +23,8 @@ import CiVerificationBadge from '../shared/ci_verification_badge.vue';
 import ProjectVisibilityIcon from '../shared/project_visibility_icon.vue';
 
 export default {
-  name: 'CiResourcesListItem',
   i18n: {
     components: s__('CiCatalog|Components:'),
-    lastRelease: s__('CiCatalog|Released %{date}'),
-    lastReleaseMissing: s__('CiCatalog|No release available'),
     releasedMessage: s__('CiCatalog|Released %{timeAgo} by %{author}'),
     unreleased: s__('CiCatalog|Unreleased'),
   },
@@ -106,14 +103,6 @@ export default {
     isVerified() {
       return this.resource?.verificationLevel !== VERIFICATION_LEVEL_UNVERIFIED;
     },
-    lastReleaseText() {
-      if (this.latestVersion?.createdAt) {
-        const date = formatDate(this.latestVersion.createdAt);
-        return sprintf(this.$options.i18n.lastRelease, { date });
-      }
-
-      return this.$options.i18n.lastReleaseMissing;
-    },
     latestVersion() {
       return this.resource?.versions?.nodes[0] || [];
     },
@@ -137,7 +126,7 @@ export default {
     },
     usageText() {
       return s__(
-        'CiCatalog|The number of projects that used a component from this catalog resource in their pipelines in the last 30 days.',
+        'CiCatalog|The number of projects that used a component from this project in a pipeline, by using "include:component", in the last 30 days.',
       );
     },
     webPath() {
@@ -148,9 +137,6 @@ export default {
     },
     truncatedDescription() {
       return truncate(this.resource.description, this.$options.descriptionTruncateWidth);
-    },
-    isArchived() {
-      return Boolean(this.resource.archived);
     },
   },
   methods: {
@@ -205,26 +191,8 @@ export default {
           <b> {{ resource.name }}</b>
         </gl-link>
         <project-visibility-icon v-if="isPrivate" />
-        <div class="gl-flex gl-grow @md/panel:gl-justify-between">
-          <div class="gl-flex gl-items-center">
-            <gl-badge
-              v-gl-tooltip.top
-              class="gl-h-5 gl-self-center"
-              variant="info"
-              :href="hasReleasedVersion ? latestVersion.path : undefined"
-              :title="hasReleasedVersion ? lastReleaseText : undefined"
-            >
-              {{ name }}
-            </gl-badge>
-            <gl-badge
-              v-if="isArchived"
-              data-testid="archive-badge"
-              class="gl-ml-2 gl-h-5 gl-self-center"
-              variant="info"
-            >
-              {{ __('Archived') }}
-            </gl-badge>
-          </div>
+        <div class="gl-flex gl-grow md:gl-justify-between">
+          <gl-badge class="gl-h-5 gl-self-center" variant="info">{{ name }}</gl-badge>
           <div class="gl-ml-3 gl-flex gl-items-center">
             <div v-gl-tooltip.top class="gl-mr-3 gl-flex gl-items-center" :title="usageText">
               <gl-icon name="chart" :size="16" />
@@ -247,11 +215,11 @@ export default {
           </div>
         </div>
       </div>
-      <div class="gl-flex gl-flex-col gl-justify-between gl-gap-2 gl-text-sm @md/panel:gl-flex-row">
+      <div class="gl-flex gl-flex-col gl-justify-between gl-gap-2 gl-text-sm md:gl-flex-row">
         <div class="gl-flex gl-basis-2/3 gl-flex-col">
           <markdown
             v-if="resource.description"
-            class="gl-hidden @md/panel:gl-block"
+            class="gl-hidden md:gl-block"
             :markdown="truncatedDescription"
           />
           <div

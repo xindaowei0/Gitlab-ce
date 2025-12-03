@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::Utils::TraversalIdCompactor, feature_category: :secrets_management do
   let(:traversal_ids) do
@@ -26,8 +26,8 @@ RSpec.describe Gitlab::Utils::TraversalIdCompactor, feature_category: :secrets_m
 
       expect(result).to eq([
         [1, 2],
-        [1, 6],
         [9, 10, 11],
+        [1, 6],
         [1, 21]
       ])
     end
@@ -57,9 +57,9 @@ RSpec.describe Gitlab::Utils::TraversalIdCompactor, feature_category: :secrets_m
       result = compactor.compact(traversal_ids, 3)
 
       expect(result).to eq([
-        [1],
+        [6, 7],
         [5, 6],
-        [6, 7]
+        [1]
       ])
     end
 

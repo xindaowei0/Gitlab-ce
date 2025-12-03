@@ -7,7 +7,6 @@ module Gitlab
   # See CheckRateLimit concern for usage.
   module ApplicationRateLimiter
     InvalidKeyError = Class.new(StandardError)
-    InvalidScopeError = Class.new(StandardError)
 
     LIMIT_USAGE_BUCKET = [0.25, 0.5, 0.75, 1].freeze
 
@@ -16,105 +15,94 @@ module Gitlab
       # Application rate limits
       #
       # Threshold value can be either an Integer or a Proc
-      # in order to not evaluate its value every time this method is called
+      # in order to not evaluate it's value every time this method is called
       # and only do that when it's needed.
       def rate_limits # rubocop:disable Metrics/AbcSize
         {
-          ai_action: { threshold: -> { application_settings.ai_action_api_rate_limit }, interval: 8.hours },
-          auto_rollback_deployment: { threshold: 1, interval: 3.minutes },
           autocomplete_users: { threshold: -> { application_settings.autocomplete_users_limit }, interval: 1.minute },
           autocomplete_users_unauthenticated: { threshold: -> { application_settings.autocomplete_users_unauthenticated_limit }, interval: 1.minute },
-          bulk_delete_todos: { threshold: 6, interval: 1.minute },
-          bulk_import: { threshold: 6, interval: 1.minute },
-          ci_job_processed_subscription: { threshold: 50, interval: 1.minute },
-          ci_pipeline_statuses_subscription: { threshold: 50, interval: 1.minute },
-          code_suggestions_api_endpoint: { threshold: -> { application_settings.code_suggestions_api_rate_limit }, interval: 1.minute },
-          create_organization_api: { threshold: -> { application_settings.create_organization_api_limit }, interval: 1.minute },
-          delete_all_todos: { threshold: 1, interval: 5.minutes },
-          downstream_pipeline_trigger: {
-            threshold: -> { application_settings.downstream_pipeline_trigger_limit_per_project_user_sha }, interval: 1.minute
-          },
-          email_verification: { threshold: 10, interval: 10.minutes },
-          email_verification_code_send: { threshold: 10, interval: 1.hour },
-          expanded_diff_files: { threshold: 6, interval: 1.minute },
-          fetch_google_ip_list: { threshold: 10, interval: 1.minute },
           github_import: { threshold: 6, interval: 1.minute },
-          fogbugz_import: { threshold: 1, interval: 1.minute },
-          gitea_import: { threshold: 6, interval: 1.minute },
-          gitlab_shell_operation: { threshold: application_settings.gitlab_shell_operation_limit, interval: 1.minute },
-          glql: { threshold: 1, interval: 15.minutes },
-          group_api: { threshold: -> { application_settings.group_api_limit }, interval: 1.minute },
-          group_archive_unarchive_api: { threshold: -> { application_settings.group_archive_unarchive_api_limit }, interval: 1.minute },
-          group_download_export: { threshold: -> { application_settings.group_download_export_limit }, interval: 1.minute },
-          group_export: { threshold: -> { application_settings.group_export_limit }, interval: 1.minute },
-          group_import: { threshold: -> { application_settings.group_import_limit }, interval: 1.minute },
-          group_invited_groups_api: { threshold: -> { application_settings.group_invited_groups_api_limit }, interval: 1.minute },
-          group_projects_api: { threshold: -> { application_settings.group_projects_api_limit }, interval: 1.minute },
-          group_shared_groups_api: { threshold: -> { application_settings.group_shared_groups_api_limit }, interval: 1.minute },
-          groups_api: { threshold: -> { application_settings.groups_api_limit }, interval: 1.minute },
-          import_source_user_notification: { threshold: 1, interval: 8.hours },
           issues_create: { threshold: -> { application_settings.issues_create_limit }, interval: 1.minute },
-          jobs_index: { threshold: -> { application_settings.project_jobs_api_rate_limit }, interval: 1.minute },
           large_blob_download: { threshold: 5, interval: 1.minute },
-          members_delete: { threshold: -> { application_settings.members_delete_limit }, interval: 1.minute },
-          namespace_exists: { threshold: 20, interval: 1.minute },
           notes_create: { threshold: -> { application_settings.notes_create_limit }, interval: 1.minute },
-          notification_emails: { threshold: 1000, interval: 1.day },
-          oauth_dynamic_registration: { threshold: 5, interval: 1.hour },
-          permanent_email_failure: { threshold: 5, interval: 1.day },
-          phone_verification_send_code: { threshold: 5, interval: 1.day },
-          phone_verification_verify_code: { threshold: 5, interval: 1.day },
-          pipelines_create: { threshold: -> { application_settings.pipeline_limit_per_project_user_sha }, interval: 1.minute },
-          pipelines_created_per_user: { threshold: -> { application_settings.pipeline_limit_per_user }, interval: 1.minute },
-          play_pipeline_schedule: { threshold: 1, interval: 1.minute },
-          profile_add_new_email: { threshold: 5, interval: 1.minute },
-          profile_resend_email_confirmation: { threshold: 5, interval: 1.minute },
-          profile_update_username: { threshold: 10, interval: 1.minute },
-          project_api: { threshold: -> { application_settings.project_api_limit }, interval: 1.minute },
-          project_members_api: { threshold: -> { application_settings.project_members_api_limit }, interval: 1.minute },
-          project_download_export: { threshold: -> { application_settings.project_download_export_limit }, interval: 1.minute },
           project_export: { threshold: -> { application_settings.project_export_limit }, interval: 1.minute },
-          project_fork_sync: { threshold: 10, interval: 30.minutes },
-          project_generate_new_export: { threshold: -> { application_settings.project_export_limit }, interval: 1.minute },
-          project_import: { threshold: -> { application_settings.project_import_limit }, interval: 1.minute },
-          project_invited_groups_api: { threshold: -> { application_settings.project_invited_groups_api_limit }, interval: 1.minute },
+          project_download_export: { threshold: -> { application_settings.project_download_export_limit }, interval: 1.minute },
           project_repositories_archive: { threshold: 5, interval: 1.minute },
           project_repositories_changelog: { threshold: 5, interval: 1.minute },
           project_repositories_health: { threshold: 5, interval: 1.hour },
-          project_testing_integration: { threshold: 5, interval: 1.minute },
+          project_generate_new_export: { threshold: -> { application_settings.project_export_limit }, interval: 1.minute },
+          project_import: { threshold: -> { application_settings.project_import_limit }, interval: 1.minute },
+          play_pipeline_schedule: { threshold: 1, interval: 1.minute },
+          raw_blob: { threshold: -> { application_settings.raw_blob_request_limit }, interval: 1.minute },
+          group_export: { threshold: -> { application_settings.group_export_limit }, interval: 1.minute },
+          group_download_export: { threshold: -> { application_settings.group_download_export_limit }, interval: 1.minute },
+          group_import: { threshold: -> { application_settings.group_import_limit }, interval: 1.minute },
+          group_api: { threshold: -> { application_settings.group_api_limit }, interval: 1.minute },
+          group_invited_groups_api: { threshold: -> { application_settings.group_invited_groups_api_limit }, interval: 1.minute },
+          group_shared_groups_api: { threshold: -> { application_settings.group_shared_groups_api_limit }, interval: 1.minute },
+          group_projects_api: { threshold: -> { application_settings.group_projects_api_limit }, interval: 1.minute },
+          groups_api: { threshold: -> { application_settings.groups_api_limit }, interval: 1.minute },
+          project_api: { threshold: -> { application_settings.project_api_limit }, interval: 1.minute },
+          create_organization_api: { threshold: -> { application_settings.create_organization_api_limit }, interval: 1.minute },
+          project_invited_groups_api: { threshold: -> { application_settings.project_invited_groups_api_limit }, interval: 1.minute },
           projects_api: { threshold: -> { application_settings.projects_api_limit }, interval: 10.minutes },
+          user_contributed_projects_api: { threshold: -> { application_settings.user_contributed_projects_api_limit }, interval: 1.minute },
+          user_projects_api: { threshold: -> { application_settings.user_projects_api_limit }, interval: 1.minute },
+          user_starred_projects_api: { threshold: -> { application_settings.user_starred_projects_api_limit }, interval: 1.minute },
+          members_delete: { threshold: -> { application_settings.members_delete_limit }, interval: 1.minute },
+          profile_add_new_email: { threshold: 5, interval: 1.minute },
+          web_hook_calls: { interval: 1.minute },
+          web_hook_calls_mid: { interval: 1.minute },
+          web_hook_calls_low: { interval: 1.minute },
+          web_hook_test: { threshold: 5, interval: 1.minute },
+          web_hook_event_resend: { threshold: 5, interval: 1.minute },
+          users_get_by_id: { threshold: -> { application_settings.users_get_by_id_limit }, interval: 10.minutes },
+          username_exists: { threshold: 20, interval: 1.minute },
+          user_followers: { threshold: -> { application_settings.users_api_limit_followers }, interval: 1.minute },
+          user_following: { threshold: -> { application_settings.users_api_limit_following }, interval: 1.minute },
+          user_status: { threshold: -> { application_settings.users_api_limit_status }, interval: 1.minute },
+          user_ssh_keys: { threshold: -> { application_settings.users_api_limit_ssh_keys }, interval: 1.minute },
+          user_ssh_key: { threshold: -> { application_settings.users_api_limit_ssh_key }, interval: 1.minute },
+          user_gpg_keys: { threshold: -> { application_settings.users_api_limit_gpg_keys }, interval: 1.minute },
+          user_gpg_key: { threshold: -> { application_settings.users_api_limit_gpg_key }, interval: 1.minute },
+          user_sign_up: { threshold: 20, interval: 1.minute },
+          user_sign_in: { threshold: 5, interval: 10.minutes },
+          profile_resend_email_confirmation: { threshold: 5, interval: 1.minute },
+          profile_update_username: { threshold: 10, interval: 1.minute },
+          update_environment_canary_ingress: { threshold: 1, interval: 1.minute },
+          auto_rollback_deployment: { threshold: 1, interval: 3.minutes },
+          search_rate_limit: { threshold: -> { application_settings.search_rate_limit }, interval: 1.minute },
+          search_rate_limit_unauthenticated: { threshold: -> { application_settings.search_rate_limit_unauthenticated }, interval: 1.minute },
+          gitlab_shell_operation: { threshold: application_settings.gitlab_shell_operation_limit, interval: 1.minute },
+          pipelines_create: { threshold: -> { application_settings.pipeline_limit_per_project_user_sha }, interval: 1.minute },
+          temporary_email_failure: { threshold: 300, interval: 1.day },
+          permanent_email_failure: { threshold: 5, interval: 1.day },
+          notification_emails: { threshold: 1000, interval: 1.day },
+          project_testing_integration: { threshold: 5, interval: 1.minute },
+          email_verification: { threshold: 10, interval: 10.minutes },
+          email_verification_code_send: { threshold: 10, interval: 1.hour },
+          phone_verification_send_code: { threshold: 5, interval: 1.day },
+          phone_verification_verify_code: { threshold: 5, interval: 1.day },
+          namespace_exists: { threshold: 20, interval: 1.minute },
+          update_namespace_name: { threshold: -> { application_settings.update_namespace_name_rate_limit }, interval: 1.hour },
+          fetch_google_ip_list: { threshold: 10, interval: 1.minute },
+          project_fork_sync: { threshold: 10, interval: 30.minutes },
+          ai_action: { threshold: -> { application_settings.ai_action_api_rate_limit }, interval: 8.hours },
+          code_suggestions_api_endpoint: { threshold: -> { application_settings.code_suggestions_api_rate_limit }, interval: 1.minute },
+          vertex_embeddings_api: { threshold: 450, interval: 1.minute },
+          jobs_index: { threshold: -> { application_settings.project_jobs_api_rate_limit }, interval: 1.minute },
+          bulk_import: { threshold: 6, interval: 1.minute },
+          fogbugz_import: { threshold: 1, interval: 1.minute },
+          import_source_user_notification: { threshold: 1, interval: 8.hours },
           projects_api_rate_limit_unauthenticated: {
             threshold: -> { application_settings.projects_api_rate_limit_unauthenticated }, interval: 10.minutes
           },
-          raw_blob: { threshold: -> { application_settings.raw_blob_request_limit }, interval: 1.minute },
-          runner_jobs_request_api: { threshold: -> { application_settings.runner_jobs_request_api_limit }, interval: 1.minute },
-          runner_jobs_patch_trace_api: { threshold: -> { application_settings.runner_jobs_patch_trace_api_limit }, interval: 1.minute },
-          runner_jobs_api: { threshold: -> { application_settings.runner_jobs_endpoints_api_limit }, interval: 1.minute },
-          search_rate_limit: { threshold: -> { application_settings.search_rate_limit }, interval: 1.minute },
-          search_rate_limit_unauthenticated: { threshold: -> { application_settings.search_rate_limit_unauthenticated }, interval: 1.minute },
-          temporary_email_failure: { threshold: 300, interval: 1.day },
-          update_environment_canary_ingress: { threshold: 1, interval: 1.minute },
-          update_namespace_name: { threshold: -> { application_settings.update_namespace_name_rate_limit }, interval: 1.hour },
-          user_contributed_projects_api: { threshold: -> { application_settings.user_contributed_projects_api_limit }, interval: 1.minute },
-          user_followers: { threshold: -> { application_settings.users_api_limit_followers }, interval: 1.minute },
-          user_following: { threshold: -> { application_settings.users_api_limit_following }, interval: 1.minute },
-          user_gpg_key: { threshold: -> { application_settings.users_api_limit_gpg_key }, interval: 1.minute },
-          user_gpg_keys: { threshold: -> { application_settings.users_api_limit_gpg_keys }, interval: 1.minute },
-          user_projects_api: { threshold: -> { application_settings.user_projects_api_limit }, interval: 1.minute },
-          user_sign_in: { threshold: 5, interval: 10.minutes },
-          user_sign_up: { threshold: 20, interval: 1.minute },
-          user_ssh_key: { threshold: -> { application_settings.users_api_limit_ssh_key }, interval: 1.minute },
-          user_ssh_keys: { threshold: -> { application_settings.users_api_limit_ssh_keys }, interval: 1.minute },
-          user_starred_projects_api: { threshold: -> { application_settings.user_starred_projects_api_limit }, interval: 1.minute },
-          user_status: { threshold: -> { application_settings.users_api_limit_status }, interval: 1.minute },
-          username_exists: { threshold: 20, interval: 1.minute },
-          users_get_by_id: { threshold: -> { application_settings.users_get_by_id_limit }, interval: 10.minutes },
-          vertex_embeddings_api: { threshold: 450, interval: 1.minute },
-          web_hook_calls: { interval: 1.minute },
-          web_hook_calls_low: { interval: 1.minute },
-          web_hook_calls_mid: { interval: 1.minute },
-          web_hook_event_resend: { threshold: 5, interval: 1.minute },
-          web_hook_test: { threshold: 5, interval: 1.minute }
+          downstream_pipeline_trigger: {
+            threshold: -> { application_settings.downstream_pipeline_trigger_limit_per_project_user_sha }, interval: 1.minute
+          },
+          expanded_diff_files: { threshold: 6, interval: 1.minute },
+          glql: { threshold: 1, interval: 15.minutes },
+          bulk_delete_todos: { threshold: 6, interval: 1.minute }
         }.freeze
       end
 
@@ -140,9 +128,7 @@ module Gitlab
       #
       # @return [Boolean] Whether or not a request should be throttled
       def throttled?(key, scope:, resource: nil, threshold: nil, interval: nil, users_allowlist: nil, peek: false)
-        raise InvalidKeyError, key unless rate_limits[key]
-
-        validate_scope!(key, scope)
+        raise InvalidKeyError unless rate_limits[key]
 
         strategy = resource.present? ? IncrementPerActionedResource.new(resource.id) : IncrementPerAction.new
 
@@ -164,8 +150,6 @@ module Gitlab
       #
       # @return [Boolean] Whether or not a request should be throttled
       def resource_usage_throttled?(key, scope:, resource_key:, threshold:, interval:, peek: false)
-        validate_scope!(key, scope)
-
         strategy = IncrementResourceUsagePerAction.new(resource_key)
 
         _throttled?(key, scope: scope, strategy: strategy, threshold: threshold, interval: interval, peek: peek)
@@ -252,24 +236,13 @@ module Gitlab
         }
 
         if current_user
-          request_information.merge!(
+          request_information.merge!({
             user_id: current_user.id,
             username: current_user.username
-          )
+          })
         end
 
         logger.error(request_information)
-      end
-
-      # Returns the interval value for a given rate limit key
-      #
-      # @param key [Symbol] Key attribute registered in `.rate_limits`
-      # @return [Integer, nil] The interval value in seconds, or nil if not configured
-      def interval(key)
-        value = rate_limit_value_by_key(key, :interval)
-        raise InvalidKeyError if value.nil?
-
-        rate_limit_value(value)
       end
 
       private
@@ -302,8 +275,6 @@ module Gitlab
                   strategy.increment(cache_key, expiry)
                 end
 
-        return false if value.nil?
-
         report_metrics(key, value, threshold_value, peek)
 
         value > threshold_value
@@ -311,6 +282,12 @@ module Gitlab
 
       def threshold(key)
         value = rate_limit_value_by_key(key, :threshold)
+
+        rate_limit_value(value)
+      end
+
+      def interval(key)
+        value = rate_limit_value_by_key(key, :interval)
 
         rate_limit_value(value)
       end
@@ -379,17 +356,6 @@ module Gitlab
         ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
       end
       strong_memoize_attr :initialize_filtered_params
-
-      def validate_scope!(key, scope, logger = Gitlab::AuthLogger)
-        return if scope
-
-        logger.warn(
-          message: 'Application_Rate_Limiter_Request_Without_Scope',
-          env: :"#{key}_request_limit"
-        )
-
-        raise InvalidScopeError, 'scope cannot be nil. Use :global for global rate limits.'
-      end
     end
   end
 end

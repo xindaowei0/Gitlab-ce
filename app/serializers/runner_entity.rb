@@ -5,7 +5,7 @@ class RunnerEntity < Grape::Entity
 
   expose :id, :description, :short_sha
 
-  expose :edit_path do |runner|
+  expose :edit_path, if: ->(*) { can_edit_runner? } do |runner|
     edit_project_runner_path(project, runner)
   end
 
@@ -23,6 +23,10 @@ class RunnerEntity < Grape::Entity
 
   def current_user
     request.current_user
+  end
+
+  def can_edit_runner?
+    can?(current_user, :update_runner, runner) && runner.project_type?
   end
 
   # can_admin_all_resources? is used here because the

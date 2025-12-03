@@ -25,11 +25,9 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   after_action :verify_known_sign_in
 
   protect_from_forgery except: [:failure] + AuthHelper.saml_providers, with: :exception, prepend: true
+  before_action :log_saml_response, only: [:saml]
 
   feature_category :system_access
-
-  # To be used in ee version for raising error on user signup if user is from restricted country
-  SignUpFromRestrictedCountyError = Class.new(StandardError)
 
   def handle_omniauth
     if ::AuthHelper.saml_providers.include?(oauth['provider'].to_sym)
@@ -86,7 +84,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   def saml
-    log_saml_response
     omniauth_flow(Gitlab::Auth::Saml)
   rescue Gitlab::Auth::Saml::IdentityLinker::UnverifiedRequest
     redirect_unverified_saml_initiation
@@ -132,7 +129,9 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   def omniauth_login_counter
-    Gitlab::Auth::OAuth::BeforeRequestPhaseOauthLoginCounterIncrement.counter
+    @counter ||= Gitlab::Metrics.counter(
+      :gitlab_omniauth_login_total,
+      'Counter of OmniAuth login attempts')
   end
 
   def log_failed_login(user, provider)
@@ -230,7 +229,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   # Overridden in EE
   def build_auth_user_params
-    { organization_id: Current.organization.id }
+    { organization_id: Current.organization&.id }
   end
 
   # Overridden in EE
@@ -238,7 +237,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def sign_in_user_flow(auth_user_class)
     auth_user = build_auth_user(auth_user_class)
-    new_user = allowed_new_user?(auth_user)
+    new_user = auth_user.new?
     @user = auth_user.find_and_update!
 
     if auth_user.valid_sign_in?
@@ -284,20 +283,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     handle_disabled_provider
   rescue Gitlab::Auth::OAuth::User::SignupDisabledError
     handle_signup_error
-  rescue SignUpFromRestrictedCountyError
-    handle_signup_from_restricted_country_error
-  end
-
-  def handle_signup_from_restricted_country_error
-    sign_up_message = "Sign up with Jihu"
-    jihu_url = ActionController::Base.helpers.link_to _(sign_up_message), "https://about.gitlab.com/pricing/faq-jihu/",
-      class: 'gl-link'
-    message = safe_format(_('It looks like you are visiting GitLab from Mainland China, Macau, or Hong Kong.' \
-      'We advise you to %{jihu_url} before continuing.'), jihu_url: jihu_url)
-
-    flash[:alert] = sanitize(message)
-
-    redirect_to new_user_session_path
   end
 
   def handle_signup_error
@@ -393,7 +378,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
       target: user,
       message: "Signed in with #{provider.upcase} authentication",
       authentication_event: true,
-      organization: Current.organization,
       authentication_provider: provider,
       additional_details: {
         with: provider
@@ -427,21 +411,10 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   def handle_step_up_auth
-    handle_step_up_auth_for_admin_mode if Feature.enabled?(:omniauth_step_up_auth_for_admin_mode, current_user)
-    handle_step_up_auth_for_namespace if Feature.enabled?(:omniauth_step_up_auth_for_namespace, current_user)
-  end
+    return if Feature.disabled?(:omniauth_step_up_auth_for_admin_mode, current_user)
 
-  def handle_step_up_auth_for_admin_mode
-    handle_step_up_auth_for(::Gitlab::Auth::Oidc::StepUpAuthentication::SCOPE_ADMIN_MODE)
-  end
-
-  def handle_step_up_auth_for_namespace
-    handle_step_up_auth_for(::Gitlab::Auth::Oidc::StepUpAuthentication::SCOPE_NAMESPACE)
-  end
-
-  def handle_step_up_auth_for(scope)
     step_up_auth_flow =
-      ::Gitlab::Auth::Oidc::StepUpAuthentication.build_flow(session: session, provider: oauth.provider, scope: scope)
+      ::Gitlab::Auth::Oidc::StepUpAuthentication.build_flow(session: session, provider: oauth.provider)
 
     return unless step_up_auth_flow.enabled_by_config?
     return unless step_up_auth_flow.requested?
@@ -481,8 +454,8 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     Users::RespondToTermsService.new(user, terms).execute(accepted: true)
   end
 
-  def perform_registration_tasks(user, _provider)
-    store_location_for(:user, after_sign_up_path(user))
+  def perform_registration_tasks(_user, _provider)
+    store_location_for(:user, after_sign_up_path)
   end
 
   def onboarding_status_presenter
@@ -499,11 +472,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   # overridden in specific EE class
   def enqueue_after_sign_in_workers(_user, _auth_user)
     true
-  end
-
-  # overridden in specific EE class
-  def allowed_new_user?(auth_user)
-    auth_user.new?
   end
 
   def store_idp_two_factor_status(bypass_2fa)

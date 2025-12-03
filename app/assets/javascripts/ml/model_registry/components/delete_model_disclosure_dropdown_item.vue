@@ -24,6 +24,7 @@ export default {
   },
   data() {
     return {
+      isDeleteModalVisible: false,
       modal: {
         id: 'ml-models-delete-modal',
         deleteConfirmation: this.deleteConfirmationText,

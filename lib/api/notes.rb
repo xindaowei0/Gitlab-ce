@@ -4,7 +4,6 @@ module API
   class Notes < ::API::Base
     include PaginationParams
     include APIGuard
-
     helpers ::API::Helpers::NotesHelpers
 
     before { authenticate! }
@@ -15,24 +14,18 @@ module API
 
     urgency :low, [
       '/projects/:id/merge_requests/:noteable_id/notes',
-      '/projects/:id/merge_requests/:noteable_id/notes/:note_id',
-      '/projects/:id/issues/:noteable_id/notes',
-      '/projects/:id/issues/:noteable_id/notes/:note_id',
-      '/groups/:id/epics/:noteable_id/notes',
-      '/groups/:id/epics/:noteable_id/notes/:note_id'
+      '/projects/:id/merge_requests/:noteable_id/notes/:note_id'
     ]
 
-    Helpers::NotesHelpers.noteable_types.each do |noteable_type|
-      parent_type = noteable_type.parent_type
-      noteables_str = noteable_type.noteables_str
-      feature_category = noteable_type.feature_category
-      noteable_class = noteable_type.noteable_class
+    Helpers::NotesHelpers.feature_category_per_noteable_type.each do |noteable_type, feature_category|
+      parent_type = noteable_type.parent_class.to_s.underscore
+      noteables_str = noteable_type.to_s.underscore.pluralize
 
       params do
         requires :id, type: String, desc: "The ID of a #{parent_type}"
       end
       resource parent_type.pluralize.to_sym, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
-        desc "Get a list of #{noteable_type.human_name} notes" do
+        desc "Get a list of #{noteable_type.to_s.downcase} notes" do
           success Entities::Note
         end
         params do
@@ -45,18 +38,9 @@ module API
             desc: 'The type of notables which are returned.'
           use :pagination
         end
-
-        policy = Helpers::NotesHelpers.job_token_policy_for(noteable_type, 'GET')
-
-        if policy
-          route_setting :authentication, job_token_allowed: true
-          route_setting :authorization, job_token_policies: policy,
-            allow_public_access_for_enabled_project_features: [:repository, :merge_requests]
-        end
-
         # rubocop: disable CodeReuse/ActiveRecord
         get ":id/#{noteables_str}/:noteable_id/notes", feature_category: feature_category do
-          noteable = find_noteable(noteable_class, params[:noteable_id], parent_type)
+          noteable = find_noteable(noteable_type, params[:noteable_id])
 
           # We exclude notes that are cross-references and that cannot be viewed
           # by the current user. By doing this exclusion at this level and not
@@ -76,27 +60,19 @@ module API
         end
         # rubocop: enable CodeReuse/ActiveRecord
 
-        desc "Get a single #{noteable_type.human_name} note" do
+        desc "Get a single #{noteable_type.to_s.downcase} note" do
           success Entities::Note
         end
         params do
           requires :note_id, type: Integer, desc: 'The ID of a note'
           requires :noteable_id, type: Integer, desc: 'The ID of the noteable'
         end
-        policy = Helpers::NotesHelpers.job_token_policy_for(noteable_type, 'GET')
-
-        if policy
-          route_setting :authentication, job_token_allowed: true
-          route_setting :authorization, job_token_policies: policy,
-            allow_public_access_for_enabled_project_features: [:repository, :merge_requests]
-        end
-
         get ":id/#{noteables_str}/:noteable_id/notes/:note_id", feature_category: feature_category do
-          noteable = find_noteable(noteable_class, params[:noteable_id], parent_type)
+          noteable = find_noteable(noteable_type, params[:noteable_id])
           get_note(noteable, params[:note_id])
         end
 
-        desc "Create a new #{noteable_type.human_name} note" do
+        desc "Create a new #{noteable_type.to_s.downcase} note" do
           success Entities::Note
         end
         params do
@@ -111,30 +87,25 @@ module API
           allowlist =
             Gitlab::CurrentSettings.current_application_settings.notes_create_limit_allowlist
           check_rate_limit! :notes_create, scope: current_user, users_allowlist: allowlist
-          noteable = find_noteable(noteable_class, params[:noteable_id], parent_type)
-          validator = ::Gitlab::Auth::ScopeValidator.new(current_user, Gitlab::Auth::RequestAuthenticator.new(request))
+          noteable = find_noteable(noteable_type, params[:noteable_id])
+
           opts = {
             note: params[:body],
-            noteable_type: noteable.class.name,
+            noteable_type: noteables_str.classify,
             noteable_id: noteable.id,
             internal: params[:internal] || params[:confidential],
             created_at: params[:created_at],
-            merge_request_diff_head_sha: params[:merge_request_diff_head_sha],
-            scope_validator: validator
+            merge_request_diff_head_sha: params[:merge_request_diff_head_sha]
           }
 
-          begin
-            note = create_note(noteable, opts)
+          note = create_note(noteable, opts)
 
-            process_note_creation_result(note) do
-              present note, with: Entities.const_get(note.class.name, false)
-            end
-          rescue QuickActions::InterpretService::QuickActionsNotAllowedError => error
-            forbidden!(error.message)
+          process_note_creation_result(note) do
+            present note, with: Entities.const_get(note.class.name, false)
           end
         end
 
-        desc "Update an existing #{noteable_type.human_name} note" do
+        desc "Update an existing #{noteable_type.to_s.downcase} note" do
           success Entities::Note
         end
         params do
@@ -144,12 +115,12 @@ module API
           optional :confidential, type: Boolean, desc: '[Deprecated in 14.10] No longer allowed to update confidentiality of notes'
         end
         put ":id/#{noteables_str}/:noteable_id/notes/:note_id", feature_category: feature_category do
-          noteable = find_noteable(noteable_class, params[:noteable_id], parent_type)
+          noteable = find_noteable(noteable_type, params[:noteable_id])
 
           update_note(noteable, params[:note_id])
         end
 
-        desc "Delete a #{noteable_type.human_name} note" do
+        desc "Delete a #{noteable_type.to_s.downcase} note" do
           success Entities::Note
         end
         params do
@@ -157,7 +128,7 @@ module API
           requires :note_id, type: Integer, desc: 'The ID of a note'
         end
         delete ":id/#{noteables_str}/:noteable_id/notes/:note_id" do
-          noteable = find_noteable(noteable_class, params[:noteable_id], parent_type)
+          noteable = find_noteable(noteable_type, params[:noteable_id])
 
           delete_note(noteable, params[:note_id])
         end

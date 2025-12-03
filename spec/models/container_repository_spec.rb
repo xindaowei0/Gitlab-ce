@@ -14,8 +14,6 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
     create(:container_repository, name: 'my_image', project: project)
   end
 
-  let_it_be(:manifest_body) { Gitlab::Json.dump(tags: ['test_tag']) }
-
   before do
     stub_container_registry_config(
       enabled: true, api_url: 'http://registry.gitlab', host_port: 'registry.gitlab'
@@ -25,7 +23,7 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
       .with(headers: { 'Accept' => ContainerRegistry::Client::ACCEPTED_TYPES.join(', ') })
       .to_return(
         status: 200,
-        body: manifest_body,
+        body: Gitlab::Json.dump(tags: ['test_tag']),
         headers: { 'Content-Type' => 'application/json' })
   end
 
@@ -591,50 +589,23 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
   end
 
   describe '#has_tags?' do
-    subject { repository.has_tags? }
-
-    context 'when the Gitlab API is supported' do
+    context 'when there are no tags' do
       before do
-        stub_container_registry_gitlab_api_support(supported: true)
+        allow(repository).to receive(:tags).and_return([])
       end
 
-      context 'when the Gitlab API returns tags' do
-        include_context 'with the container registry GitLab API returning tags'
-
-        before do
-          allow(repository).to receive(:tags_page).with(page_size: 1).and_call_original
-          allow(repository.gitlab_api_client).to receive(:tags).and_return(response_body)
-        end
-
-        it { is_expected.to be(true) }
-      end
-
-      context 'when the Gitlab API does not return any tags' do
-        before do
-          allow(repository.gitlab_api_client).to receive(:tags).and_return({ pagination: {}, response_body: {} })
-        end
-
-        it { is_expected.to be(false) }
+      it 'does not have tags' do
+        expect(repository).not_to have_tags
       end
     end
 
-    context 'when the Gitlab API is not supported' do
+    context 'when there are tags' do
       before do
-        stub_container_registry_gitlab_api_support(supported: false)
+        allow(repository).to receive(:tags).and_return([ContainerRegistry::Tag.new(repository, 'tag1')])
       end
 
-      it { is_expected.to be(true) }
-
-      context 'when the manifest is not present' do
-        let_it_be(:manifest_body) { {}.to_json }
-
-        it { is_expected.to be(false) }
-      end
-
-      context 'when there are no tags in the manifest' do
-        let_it_be(:manifest_body) { Gitlab::Json.dump(tags: []) }
-
-        it { is_expected.to be(false) }
+      it 'have tags' do
+        expect(repository).to have_tags
       end
     end
   end
@@ -651,7 +622,7 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
 
     context 'when there are no tags' do
       before do
-        allow(repository).to receive(:has_tags?).and_return(false)
+        allow(repository).to receive(:tags).and_return([])
       end
 
       it 'does nothing' do
@@ -668,7 +639,7 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
         allow(tag1).to receive(:digest).and_return('123')
         allow(tag2).to receive(:digest).and_return('234')
 
-        allow(repository).to receive_messages(has_tags?: true, tags: [tag1, tag2])
+        allow(repository).to receive(:tags).and_return([tag1, tag2])
       end
 
       context 'when action succeeds' do
@@ -741,6 +712,22 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
       it 'returns a full location of the repository' do
         expect(repository.location)
           .to eq 'registry.gitlab:5000/group/test/my_image'
+      end
+    end
+  end
+
+  describe '#root_repository?' do
+    context 'when repository is a root repository' do
+      let(:repository) { create(:container_repository, :root) }
+
+      it 'returns true' do
+        expect(repository).to be_root_repository
+      end
+    end
+
+    context 'when repository is not a root repository' do
+      it 'returns false' do
+        expect(repository).not_to be_root_repository
       end
     end
   end
@@ -1067,8 +1054,12 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
       described_class.build_root_repository(project)
     end
 
-    it 'assigns correct attributes' do
-      expect(repository).to have_attributes(project: project, name: '')
+    it 'fabricates a root repository object' do
+      expect(repository).to be_root_repository
+    end
+
+    it 'assignes it to the correct project' do
+      expect(repository.project).to eq project
     end
 
     it 'does not persist it' do
@@ -1266,18 +1257,66 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
     end
   end
 
-  describe '#protected_from_delete_by_tag_rules?' do
-    let_it_be_with_refind(:project) { create(:project, path: 'test') }
-    let_it_be(:current_user) { create(:user) }
+  describe '#has_protected_tag_rules_for_delete?' do
+    let_it_be(:user) { create(:user) }
+    let(:has_tags) { true }
 
-    subject { repository.protected_from_delete_by_tag_rules?(current_user) }
+    subject { repository.has_protected_tag_rules_for_delete?(user) }
 
-    it_behaves_like 'checking mutable tag rules on a container repository'
+    before do
+      allow(repository).to receive(:has_tags?).and_return(has_tags)
+    end
+
+    context 'when the project does not have tag protection rules' do
+      it { is_expected.to be_falsey }
+    end
 
     context 'when the user is nil' do
-      let(:current_user) { nil }
+      let(:user) { nil }
 
       it { is_expected.to be_truthy }
+    end
+
+    context 'when the project has tag protection rules' do
+      let_it_be(:project) { create(:project, path: 'test') }
+
+      before_all do
+        create(
+          :container_registry_protection_tag_rule,
+          project: project,
+          minimum_access_level_for_delete: Gitlab::Access::OWNER
+        )
+      end
+
+      context 'for admin' do
+        before do
+          allow(user).to receive(:can_admin_all_resources?).and_return(true)
+        end
+
+        it { is_expected.to be_falsey }
+      end
+
+      context 'when user has lower access level' do
+        before_all do
+          project.add_maintainer(user)
+        end
+
+        it { is_expected.to be_truthy }
+
+        context 'when the container repository does not have tags' do
+          let(:has_tags) { false }
+
+          it { is_expected.to be_falsey }
+        end
+      end
+
+      context 'when user has the same or higher access level' do
+        before_all do
+          project.add_owner(user)
+        end
+
+        it { is_expected.to be_falsey }
+      end
     end
   end
 end

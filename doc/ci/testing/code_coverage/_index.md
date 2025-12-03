@@ -57,12 +57,7 @@ Test the regex patterns carefully. Tool output formats can change over time, and
 
 <!-- vale gitlab_base.Spelling = NO -->
 <!-- markdownlint-disable MD056 -->
-<!--
-Verify regex patterns carefully, especially patterns containing the pipe (`|`) character.
-To use `|` in the text of a table cell (not as cell delimiters), you must escape it with a backslash (`\|`).
-Verify all tables render as expected both in GitLab and on docs.gitlab.com.
-See: https://docs.gitlab.com/user/markdown/#tables
--->
+<!-- Verify regex patterns on docs.gitlab.com as escape characters render differently than in `.md` files rendered via GitLab code browser -->
 
 {{< tabs >}}
 
@@ -71,7 +66,7 @@ See: https://docs.gitlab.com/user/markdown/#tables
 | Tool       | Language | Command        | Regex pattern |
 |------------|----------|----------------|---------------|
 | pytest-cov | Python   | `pytest --cov` | `/TOTAL.*? (100(?:\.0+)?\%\|[1-9]?\d(?:\.\d+)?\%)$/` |
-| Simplecov-html  | Ruby     | `rspec spec`   | `/Line\sCoverage:\s\d+\.\d+%/` |
+| Simplecov  | Ruby     | `rspec spec`   | `/\(\d+.\d+\%\) covered/` |
 
 {{< /tab >}}
 
@@ -95,12 +90,11 @@ See: https://docs.gitlab.com/user/markdown/#tables
 
 {{< tab title="Node.js" >}}
 
-| Tool      | Command                                    | Regex pattern |
-|-----------|--------------------------------------------|---------------|
-| tap       | `tap --coverage-report=text-summary`       | `/^Statements\s*:\s*([^%]+)/` |
-| nyc       | `nyc npm test`                             | `/All files[^\|]*\\|[^\|]*\s+([\d\.]+)/` |
-| jest      | `jest --ci --coverage`                     | `/All files[^\|]*\\|[^\|]*\s+([\d\.]+)/` |
-| node:test | `node --experimental-test-coverage --test` | `/all files[^\|]*\\|[^\|]*\s+([\d\.]+)/` |
+| Tool | Command                              | Regex pattern |
+|------|--------------------------------------|---------------|
+| tap  | `tap --coverage-report=text-summary` | `/^Statements\s*:\s*([^%]+)/` |
+| nyc  | `nyc npm test`                       | `/All files[^\|]*\|[^\|]*\s+([\d\.]+)/` |
+| jest | `jest --ci --coverage`               | `/All files[^\|]*\|[^\|]*\s+([\d\.]+)/` |
 
 {{< /tab >}}
 
@@ -128,7 +122,7 @@ See: https://docs.gitlab.com/user/markdown/#tables
 |-----------|------------|---------|---------------|
 | OpenCover | .NET       | None    | `/(Visited Points).*\((.*)\)/` |
 | dotnet test ([MSBuild](https://github.com/coverlet-coverage/coverlet/blob/master/Documentation/MSBuildIntegration.md)) | .NET | `dotnet test` | `/Total\s*\\|*\s(\d+(?:\.\d+)?)/` |
-| Pester    | PowerShell | None    | `/Covered (\d{1,3}(\.\|,)?\d{0,2}%)/` |
+| Pester    | PowerShell | None    | `/Covered (\d+\.\d+%)/` |
 
 {{< /tab >}}
 
@@ -190,13 +184,23 @@ For language-specific configuration details see:
 - [Cobertura coverage report](cobertura.md)
 - [JaCoCo coverage report](jacoco.md)
 
-### Coverage reports for child pipelines
+### Coverage reports from child pipelines
 
-Coverage reports for child pipelines appear in merge request diff annotations.
-However, parent pipelines cannot access these coverage reports for use in their own jobs.
+{{< history >}}
 
-Support for parent pipelines to fetch coverage reports for child pipelines is proposed in
-[issue 285100](https://gitlab.com/gitlab-org/gitlab/-/issues/285100).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363301) in GitLab 15.1 [with a flag](../../../administration/feature_flags.md) named `ci_child_pipeline_coverage_reports`. Disabled by default.
+- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/363557) and feature flag `ci_child_pipeline_coverage_reports` removed in GitLab 15.2.
+
+{{< /history >}}
+
+Coverage reports generated in child pipelines are included in the parent pipeline's coverage report. For example:
+
+```yaml
+child_test_pipeline:
+  trigger:
+    include:
+      - local: path/to/child_pipeline_with_coverage.yml
+```
 
 ## Add a coverage check approval rule
 
@@ -214,7 +218,7 @@ Prerequisites:
 
 To add a `Coverage-Check` approval rule:
 
-1. Go to your project and select **Settings** > **Merge requests**.
+1. Go to your project and select **Settings > Merge requests**.
 1. Under **Merge request approvals**, do one of the following:
    - Next to the `Coverage-Check` approval rule, select **Enable**.
    - For manual setup, select **Add approval rule**, then enter `Coverage-Check` as the **Rule name**.
@@ -223,19 +227,13 @@ To add a `Coverage-Check` approval rule:
 1. Select the **Users** or **Groups** to provide approval.
 1. Select **Save changes**.
 
-{{< alert type="note" >}}
-
-The `Coverage-Check` approval rule requires approval when the merge base pipeline contains no coverage data, even if the merge request improves overall coverage.
-
-{{< /alert >}}
-
 ## View coverage results
 
 After a pipeline runs successfully, you can view code coverage results in:
 
 - Merge request widget: See the coverage percentage and changes compared to the target branch.
 
-  ![Merge request widget showing code coverage percentage](img/pipelines_test_coverage_mr_widget_v17_3.png)
+  ![Merge request widget showing code coverage percentage](../img/pipelines_test_coverage_mr_widget_v17_3.png)
 
 - Merge request diff: Review which lines are covered by tests. Available with Cobertura and JaCoCo reports.
 - Pipeline jobs: Monitor coverage results for individual jobs.
@@ -248,8 +246,8 @@ You can track the evolution of code coverage for your project or group over time
 
 To view the code coverage history for a project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Analyze** > **Repository analytics**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Analyze > Repository analytics**.
 1. From the dropdown list, select the job you want to view historical data for.
 1. Optional. To view a CSV file of the data, select **Download raw data (.csv)**.
 
@@ -263,8 +261,8 @@ To view the code coverage history for a project:
 
 To view the code coverage history for all projects in a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Analyze** > **Repository analytics**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Analyze > Repository analytics**.
 1. Optional. To view a CSV file of the data, select **Download historic test coverage data (.csv)**.
 
 ## Display coverage badges

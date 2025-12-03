@@ -3,34 +3,11 @@
 require 'spec_helper'
 
 RSpec.shared_examples_for 'services security ci configuration create service' do |skip_w_params|
-  include RepoHelpers
-
   let_it_be(:project) { create(:project, :repository) }
   let_it_be(:user) { create(:user) }
 
   describe '#execute' do
     let(:params) { {} }
-
-    shared_examples_for 'it does track the snowplow event' do
-      specify do
-        subject
-
-        expect_snowplow_event(**snowplow_event)
-      end
-    end
-
-    shared_examples_for 'returns the path to create a new merge request' do
-      around do |example|
-        create_and_delete_files(project, { '.gitlab-ci.yml' => yaml }) do
-          example.run
-        end
-      end
-
-      specify do
-        expect(result.status).to eq(:success)
-        expect(result.payload[:success_path]).to match(/#{Gitlab::Routing.url_helpers.project_new_merge_request_url(project, {})}(.*)description(.*)source_branch/)
-      end
-    end
 
     context 'user does not belong to project' do
       it 'returns an error status' do
@@ -50,45 +27,10 @@ RSpec.shared_examples_for 'services security ci configuration create service' do
         project.add_developer(user)
       end
 
-      it_behaves_like 'it does track the snowplow event'
+      it 'does track the snowplow event' do
+        subject
 
-      context 'when existing ci config contains anchors/aliases' do
-        let(:params) { {} }
-        let(:yaml) do
-          <<-YAML
-          image: python:latest
-
-          cache: &global_cache
-            key: 'common-cache'
-            paths:
-              - .cache/pip
-              - venv/
-
-          test:
-            cache:
-              <<: *global_cache
-              key: 'custom-cache'
-            script:
-              - python setup.py test
-              - pip install tox flake8  # you can also use tox
-              - tox -e py36,flake8
-          YAML
-        end
-
-        it_behaves_like 'returns the path to create a new merge request'
-      end
-
-      context 'when existing ci config contains the `!reference` tag' do
-        let(:params) { {} }
-        let(:yaml) do
-          <<-YAML
-          test:
-            script:
-              - !reference [.setup, script]
-          YAML
-        end
-
-        it_behaves_like 'returns the path to create a new merge request'
+        expect_snowplow_event(**snowplow_event)
       end
 
       it 'raises exception if the user does not have permission to create a new branch' do
@@ -142,16 +84,54 @@ RSpec.shared_examples_for 'services security ci configuration create service' do
           project.ci_config_path = 'non-default/.gitlab-ci.yml'
         end
 
-        it_behaves_like 'it does track the snowplow event'
+        it 'does track the snowplow event' do
+          subject
+
+          expect_snowplow_event(**snowplow_event)
+        end
       end
 
-      context 'when parsing existing ci config gives a Gitlab::Config::Loader::FormatError' do
+      context 'when existing ci config contains anchors/aliases' do
+        let(:params) { {} }
+        let(:unsupported_yaml) do
+          <<-YAML
+          image: python:latest
+
+          cache: &global_cache
+            key: 'common-cache'
+            paths:
+              - .cache/pip
+              - venv/
+
+          test:
+            cache:
+              <<: *global_cache
+              key: 'custom-cache'
+            script:
+              - python setup.py test
+              - pip install tox flake8  # you can also use tox
+              - tox -e py36,flake8
+          YAML
+        end
+
+        it 'returns a ServiceResponse error' do
+          expect(project).to receive(:ci_config_for).and_return(unsupported_yaml)
+
+          expect(result).to be_kind_of(ServiceResponse)
+          expect(result.status).to eq(:error)
+          expect(result.message).to eq(
+            _(".gitlab-ci.yml with aliases/anchors is not supported. Please change the CI configuration manually.")
+          )
+        end
+      end
+
+      context 'when parsing existing ci config gives a Psych error' do
         let(:params) { {} }
         let(:invalid_yaml) do
           <<-YAML
           image: python:latest
 
-          test: @@@invalid
+          test:
             script:
               - python setup.py test
               - pip install tox flake8  # you can also use tox
@@ -161,31 +141,7 @@ RSpec.shared_examples_for 'services security ci configuration create service' do
 
         it 'returns a ServiceResponse error' do
           expect(project).to receive(:ci_config_for).and_return(invalid_yaml)
-
-          expect(result).to be_kind_of(ServiceResponse)
-          expect(result.status).to eq(:error)
-          expect(result.message).to match(/merge request creation failed/)
-        end
-      end
-
-      context 'when loading existing ci config gives a ::Gitlab::Ci::Config::Yaml::LoadError' do
-        let(:params) { {} }
-        let(:yaml) do
-          <<-YAML
-          image: python:latest
-
-          test:
-            script:
-              - python setup.py test
-          YAML
-        end
-
-        before do
-          allow(Gitlab::Ci::Config::Yaml).to receive(:load!).and_raise(::Gitlab::Ci::Config::Yaml::LoadError)
-        end
-
-        it 'returns a ServiceResponse error' do
-          expect(project).to receive(:ci_config_for).and_return(yaml)
+          expect(YAML).to receive(:safe_load).and_raise(Psych::Exception)
 
           expect(result).to be_kind_of(ServiceResponse)
           expect(result.status).to eq(:error)
@@ -205,7 +161,7 @@ RSpec.shared_examples_for 'services security ci configuration create service' do
       end
 
       context 'when the project is empty' do
-        let(:params) { {} }
+        let(:params) { nil }
         let_it_be(:project) { create(:project_empty_repo) }
 
         it 'returns a ServiceResponse error' do

@@ -215,7 +215,6 @@ RSpec.describe JsonSchemaValidator, feature_category: :shared do
           config[:run] = 'C'
           allow(job).to receive(:read_attribute_for_validation).and_return({ run: config[:run] })
           allow(JSONSchemer).to receive(:schema).and_return(JSONSchemer.schema(schema))
-          allow(File).to receive(:exist?).with(anything).and_return(true)
           allow(File).to receive(:read).with(anything).and_return(schema.to_json)
         end
 
@@ -224,30 +223,6 @@ RSpec.describe JsonSchemaValidator, feature_category: :shared do
 
           expect(job.errors).not_to be_empty
           expect("#{job.errors.first.attribute} #{job.errors.first.type}").to eq("run should use only one of: step, script")
-        end
-      end
-    end
-
-    context 'when size_limit is specified' do
-      let(:validator) { described_class.new(attributes: [:data], filename: "build_report_result_data", size_limit: 10.kilobytes) }
-
-      context 'when data exceeds size limit' do
-        it 'returns size error message' do
-          build_report_result.data = { large_field: 'x' * 15000 }
-
-          subject
-
-          expect(build_report_result.errors.size).to eq(1)
-          expect(build_report_result.errors.full_messages.first).to include("is too large")
-          expect(build_report_result.errors.full_messages.first).to include("10 KiB")
-        end
-      end
-
-      context 'when data is within size limit' do
-        it 'validates schema normally' do
-          subject
-
-          expect(build_report_result.errors).to be_empty
         end
       end
     end

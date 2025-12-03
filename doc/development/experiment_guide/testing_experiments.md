@@ -1,7 +1,7 @@
 ---
 stage: Growth
 group: Acquisition
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Testing experiments
 ---
 
@@ -16,14 +16,15 @@ it "tests experiments nicely", :experiment do
 end
 ```
 
-### Stub helper
+### Stub helpers
 
-You can stub experiments using `stub_experiments`, which is available without the `:experiment` type.
-Pass it a hash using experiment names as the keys, and the variants you want each to resolve to, as the values:
+You can stub experiments using `stub_experiments`. Pass it a hash using experiment
+names as the keys, and the variants you want each to resolve to, as the values:
 
 ```ruby
 # Ensures the experiments named `:example` & `:example2` are both "enabled" and
-# that each will resolve to the given variant (`:my_variant` and `:control`).
+# that each will resolve to the given variant (`:my_variant` and `:control`
+# respectively).
 stub_experiments(example: :my_variant, example2: :control)
 
 experiment(:example) do |e|

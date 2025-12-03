@@ -80,7 +80,7 @@ module IssuesHelper
 
   def show_new_issue_link?(project)
     return false unless project
-    return false if project.self_or_ancestors_archived?
+    return false if project.archived?
 
     # We want to show the link to users that are not signed in, that way they
     # get directed to the sign-in/sign-up flow and afterwards to the new issue page.
@@ -145,19 +145,8 @@ module IssuesHelper
       is_signed_in: current_user.present?.to_s,
       rss_path: url_for(safe_params.merge(rss_url_options)),
       sign_in_path: new_user_session_path,
-      wi: work_items_data(namespace, current_user),
-      has_subepics_feature: has_subepics_feature?(namespace).to_s
+      wi: work_items_data(namespace, current_user)
     }
-  end
-
-  def has_subepics_feature?(namespace)
-    if namespace.is_a?(Group)
-      return namespace.licensed_feature_available?(:subepics)
-    elsif namespace.respond_to?(:group) && namespace.group
-      return namespace.group.licensed_feature_available?(:subepics)
-    end
-
-    false
   end
 
   def has_issue_date_filter_feature?(namespace, current_user)
@@ -192,8 +181,20 @@ module IssuesHelper
       quick_actions_help_path: help_page_path('user/project/quick_actions.md'),
       releases_path: project_releases_path(project, format: :json),
       reset_path: new_issuable_address_project_path(project, issuable_type: 'issue'),
-      project_namespace_full_path: project.namespace.full_path,
       show_new_issue_link: show_new_issue_link?(project).to_s,
+      time_tracking_limit_to_hours: Gitlab::CurrentSettings.time_tracking_limit_to_hours.to_s
+    )
+  end
+
+  def group_issues_list_data(group, current_user)
+    common_issues_list_data(group, current_user).merge(
+      can_create_projects: can?(current_user, :create_projects, group).to_s,
+      can_read_crm_contact: can?(current_user, :read_crm_contact, group.crm_group).to_s,
+      can_read_crm_organization: can?(current_user, :read_crm_organization, group.crm_group).to_s,
+      group_id: group.id,
+      has_any_issues: @has_issues.to_s,
+      has_any_projects: @has_projects.to_s,
+      new_project_path: new_project_path(namespace_id: group.id),
       time_tracking_limit_to_hours: Gitlab::CurrentSettings.time_tracking_limit_to_hours.to_s
     )
   end

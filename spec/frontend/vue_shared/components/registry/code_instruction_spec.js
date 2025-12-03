@@ -1,6 +1,6 @@
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMount } from '@vue/test-utils';
 import { mockTracking, unmockTracking } from 'helpers/tracking_helper';
-import SimpleCopyButton from '~/vue_shared/components/simple_copy_button.vue';
+import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import CodeInstruction from '~/vue_shared/components/registry/code_instruction.vue';
 
 jest.mock('lodash/uniqueId', () => (prefix) => (prefix ? `${prefix}1` : 1));
@@ -14,7 +14,7 @@ describe('Package code instruction', () => {
   };
 
   function createComponent(props = {}) {
-    wrapper = shallowMountExtended(CodeInstruction, {
+    wrapper = shallowMount(CodeInstruction, {
       propsData: {
         ...defaultProps,
         ...props,
@@ -22,10 +22,9 @@ describe('Package code instruction', () => {
     });
   }
 
-  const findCopyButton = () => wrapper.findComponent(SimpleCopyButton);
-  const findLabel = () => wrapper.find('label');
-  const findInputElement = () => wrapper.findByTestId('instruction-input');
-  const findMultilineInstruction = () => wrapper.findByTestId('multiline-instruction');
+  const findCopyButton = () => wrapper.findComponent(ClipboardButton);
+  const findInputElement = () => wrapper.find('[data-testid="instruction-input"]');
+  const findMultilineInstruction = () => wrapper.find('[data-testid="multiline-instruction"]');
 
   describe('single line', () => {
     beforeEach(() =>
@@ -34,23 +33,8 @@ describe('Package code instruction', () => {
       }),
     );
 
-    it('to render label with value', () => {
-      expect(findLabel().text()).toBe('foo_label');
-      expect(findLabel().attributes('for')).toBe('instruction-input_1');
-    });
-
-    it('to render input with value', () => {
-      expect(findInputElement().element.value).toBe('npm i @my-package');
-
-      expect(findInputElement().attributes('id')).toBe('instruction-input_1');
-      expect(findInputElement().attributes('readonly')).toBeDefined();
-    });
-
-    it('to render modal copy button', () => {
-      expect(findCopyButton().props()).toMatchObject({
-        text: 'npm i @my-package',
-        title: 'Copy npm install command',
-      });
+    it('to match the default snapshot', () => {
+      expect(wrapper.element).toMatchSnapshot();
     });
   });
 

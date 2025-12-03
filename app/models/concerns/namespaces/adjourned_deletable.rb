@@ -1,55 +1,37 @@
 # frozen_string_literal: true
 
-# A module for deletable models. It provides methods to describe the deletion status of a model.
-# Support for delayed deletion is provided.
-#
-# The #self_deletion_in_progress? method needs to be defined.
-# The #ancestors_scheduled_for_deletion method can be overriden.
 module Namespaces
   module AdjournedDeletable
     extend ActiveSupport::Concern
 
-    # Models need to define this method, usually based on the value of a database attribute
-    def self_deletion_in_progress?
-      raise NotImplementedError
+    def adjourned_deletion?
+      return false unless Feature.enabled?(:downtier_delayed_deletion, :instance, type: :wip)
+
+      adjourned_deletion_configured?
     end
 
-    # Returns an array of the record's ancestors that are scheduled for deletion.
-    # This method can be overriden.
-    def ancestors_scheduled_for_deletion
-      []
-    end
-    private :ancestors_scheduled_for_deletion
+    def adjourned_deletion_configured?
+      return false unless Feature.enabled?(:downtier_delayed_deletion, :instance, type: :wip)
+      return false if try(:personal?)
 
-    # Returns the date when the scheduled deletion was created.
-    def self_deletion_scheduled_deletion_created_on
-      marked_for_deletion_on if respond_to?(:marked_for_deletion_on)
+      deletion_adjourned_period > 0
     end
 
-    # Returns true if the record is scheduled for deletion.
-    def self_deletion_scheduled?
-      self_deletion_scheduled_deletion_created_on.present?
+    def marked_for_deletion?
+      return false unless Feature.enabled?(:downtier_delayed_deletion, :instance, type: :wip)
+
+      marked_for_deletion_on.present?
     end
 
-    def ancestor_scheduled_for_deletion?
-      ancestors_scheduled_for_deletion.any?
+    def self_or_ancestor_marked_for_deletion
+      return unless Feature.enabled?(:downtier_delayed_deletion, :instance, type: :wip)
+      return self if marked_for_deletion?
+
+      ancestors(hierarchy_order: :asc).joins(:deletion_schedule).first
     end
 
-    # Returns the first record that's scheduled for deletion in self's ancestors chain (including itself).
-    def first_scheduled_for_deletion_in_hierarchy_chain
-      return self if self_deletion_scheduled?
-
-      ancestors_scheduled_for_deletion.first
-    end
-
-    # Returns true if the record or any of its ancestors is scheduled for deletion.
-    def scheduled_for_deletion_in_hierarchy_chain?
-      first_scheduled_for_deletion_in_hierarchy_chain.present?
-    end
-
-    # Returns true if the record or any of its ancestors is being deleted or scheduled for deletion.
-    def deletion_in_progress_or_scheduled_in_hierarchy_chain?
-      self_deletion_in_progress? || scheduled_for_deletion_in_hierarchy_chain?
+    def permanent_deletion_date(date)
+      date + deletion_adjourned_period.days
     end
 
     def deletion_adjourned_period

@@ -35,40 +35,35 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
 
   let_it_be(:pipeline5) { create(:ci_pipeline, :pending, project: project1, ref: 'feature/b') }
 
-  let_it_be(:pipeline_with_name) { create(:ci_pipeline, :success, name: 'name', finished_at: 1.week.ago) }
-
   before_all do
     create_sync_events(*Ci::Pipeline.finished.order(id: :desc))
-
-    # Ensure NamespaceMirrors are created
-    Namespace.all.flat_map(&:sync_events).each { |event| ::Ci::NamespaceMirror.sync!(event) }
   end
 
   context 'when all pipelines fit in a single batch' do
     it 'processes the pipelines' do
       expect(ClickHouse::Client).to receive(:insert_csv).once.and_call_original
 
-      expect { execute }.to change { ci_finished_pipelines_row_count }.by(5)
-      expect(execute).to have_attributes(
+      expect { execute }.to change { ci_finished_pipelines_row_count }.by(4)
+      expect(execute).to have_attributes({
         payload: {
           reached_end_of_table: true,
-          records_inserted: 5,
+          records_inserted: 4,
           worker_index: 0, total_workers: 1
         }
-      )
+      })
 
       records = ci_finished_pipelines
-      expect(records.count).to eq 5
-      expect(records).to contain_exactly_pipelines(pipeline1, pipeline2, pipeline3, pipeline4, pipeline_with_name)
+      expect(records.count).to eq 4
+      expect(records).to contain_exactly_pipelines(pipeline1, pipeline2, pipeline3, pipeline4)
     end
 
     it 'processes only pipelines from Ci::FinishedPipelineChSyncEvent' do
-      pipeline = create(:ci_pipeline, :failed, project: project2, finished_at: 1.minute.ago)
+      pipeline = create(:ci_pipeline, :failed, finished_at: 1.minute.ago)
 
-      expect { execute }.to change { ci_finished_pipelines_row_count }.by(5)
-      expect(execute).to have_attributes(
-        payload: a_hash_including(reached_end_of_table: true, records_inserted: 5)
-      )
+      expect { execute }.to change { ci_finished_pipelines_row_count }.by(4)
+      expect(execute).to have_attributes({
+        payload: a_hash_including(reached_end_of_table: true, records_inserted: 4)
+      })
 
       create_sync_events(pipeline)
       expect { service.execute }.to change { ci_finished_pipelines_row_count }.by(1)
@@ -81,46 +76,8 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
           .tap(&:save!)
 
         expect { execute }
-          .to change { ci_finished_pipelines_row_count }.by(5)
+          .to change { ci_finished_pipelines_row_count }.by(4)
           .and change { sync_event.reload.processed }.to(true)
-      end
-    end
-
-    context 'when one of the finished pipelines has invalid attributes' do
-      let_it_be(:group2) { create(:group) }
-      let_it_be(:project3) { create(:project, group: group2) }
-
-      # Create a pipeline with a project that has no namespace traversal path
-      # This will cause the pipeline to be considered invalid and be skipped
-      let!(:pipeline_with_invalid_mirror) do
-        create(:ci_pipeline, :failed, project: project3, finished_at: 1.minute.ago)
-      end
-
-      before_all do
-        group2.ci_namespace_mirror.destroy!
-      end
-
-      before do
-        create_sync_events(pipeline_with_invalid_mirror)
-      end
-
-      specify { expect(group2.reload.ci_namespace_mirror).to be_nil }
-
-      it 'skips the invalid pipeline and does not mark the sync event as processed' do
-        expect(Gitlab::AppJsonLogger).to receive(:warn).with(
-          message: 'A problematic pipeline sync event has been encountered',
-          reason: 'Missing namespace traversal path',
-          pipeline_id: pipeline_with_invalid_mirror.id
-        )
-
-        expect { execute }
-          .to change { ci_finished_pipelines_row_count }.by(5)
-          .and change { Ci::FinishedPipelineChSyncEvent.pending.count }.to(1)
-
-        # Verify the invalid pipeline was not inserted
-        records = ci_finished_pipelines
-        expect(records.count).to eq 5
-        expect(records.pluck(:id)).not_to include(pipeline_with_invalid_mirror.id)
       end
     end
   end
@@ -133,26 +90,30 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
     it 'processes the pipelines' do
       expect(ClickHouse::Client).to receive(:insert_csv).once.and_call_original
 
-      expect { execute }.to change { ci_finished_pipelines_row_count }.by(5)
-      expect(execute).to have_attributes(
-        payload: a_hash_including(reached_end_of_table: true, records_inserted: 5)
-      )
+      expect { execute }.to change { ci_finished_pipelines_row_count }.by(4)
+      expect(execute).to have_attributes({
+        payload: a_hash_including(reached_end_of_table: true, records_inserted: 4)
+      })
     end
   end
 
   context 'when multiple CSV uploads are required' do
     before do
       stub_const("#{described_class}::PIPELINES_BATCH_SIZE", 1)
-      stub_const("#{described_class}::PIPELINES_BATCH_COUNT", 3)
+      stub_const("#{described_class}::PIPELINES_BATCH_COUNT", 2)
     end
 
     it 'processes the pipelines' do
+      expect_next_instance_of(Gitlab::Pagination::Keyset::Iterator) do |iterator|
+        expect(iterator).to receive(:each_batch).once.with(of: described_class::PIPELINES_BATCH_SIZE).and_call_original
+      end
+
       expect(ClickHouse::Client).to receive(:insert_csv).twice.and_call_original
 
-      expect { execute }.to change { ci_finished_pipelines_row_count }.by(5)
-      expect(execute).to have_attributes(
-        payload: a_hash_including(reached_end_of_table: true, records_inserted: 5)
-      )
+      expect { execute }.to change { ci_finished_pipelines_row_count }.by(4)
+      expect(execute).to have_attributes({
+        payload: a_hash_including(reached_end_of_table: true, records_inserted: 4)
+      })
     end
 
     context 'with time limit being reached' do
@@ -169,11 +130,11 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
         end
 
         expect { execute }.to change { ci_finished_pipelines_row_count }.by(described_class::PIPELINES_BATCH_SIZE)
-        expect(execute).to have_attributes(
+        expect(execute).to have_attributes({
           payload: a_hash_including(
             reached_end_of_table: false, records_inserted: described_class::PIPELINES_BATCH_SIZE
           )
-        )
+        })
       end
     end
 
@@ -189,48 +150,45 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
 
   context 'with multiple calls to service' do
     it 'processes the pipelines' do
-      expect(Ci::Pipeline).to receive(:id_in).twice.and_call_original
+      expect_next_instances_of(Gitlab::Pagination::Keyset::Iterator, 2) do |iterator|
+        expect(iterator).to receive(:each_batch).once.with(of: described_class::PIPELINES_BATCH_SIZE).and_call_original
+      end
 
-      expect { execute }.to change { ci_finished_pipelines_row_count }.by(5)
-      expect(execute).to have_attributes(
-        payload: a_hash_including(reached_end_of_table: true, records_inserted: 5)
-      )
+      expect { execute }.to change { ci_finished_pipelines_row_count }.by(4)
+      expect(execute).to have_attributes({
+        payload: a_hash_including(reached_end_of_table: true, records_inserted: 4)
+      })
 
-      pipeline6 = create(:ci_pipeline, :failed, project: project2, finished_at: 1.minute.ago)
+      pipeline6 = create(:ci_pipeline, :failed, finished_at: 1.minute.ago)
       create_sync_events(pipeline6)
 
       expect { service.execute }.to change { ci_finished_pipelines_row_count }.by(1)
       records = ci_finished_pipelines
-      expect(records.count).to eq 6
-      expect(records).to contain_exactly_pipelines(
-        pipeline1, pipeline2, pipeline3, pipeline4, pipeline_with_name, pipeline6
-      )
+      expect(records.count).to eq 5
+      expect(records).to contain_exactly_pipelines(pipeline1, pipeline2, pipeline3, pipeline4, pipeline6)
     end
 
     context 'with same updated_at value' do
       it 'processes the pipelines' do
-        expect { service.execute }.to change { ci_finished_pipelines_row_count }.by(5)
+        expect { service.execute }.to change { ci_finished_pipelines_row_count }.by(4)
 
-        pipeline6 = create(:ci_pipeline, :failed, project: project2, finished_at: 1.day.ago, updated_at: 1.second.ago)
-        pipeline7 = create(:ci_pipeline, :failed, project: project1, finished_at: 1.day.ago, updated_at: 1.second.ago)
+        pipeline6 = create(:ci_pipeline, :failed, finished_at: 1.second.ago, updated_at: 1.second.ago)
+        pipeline7 = create(:ci_pipeline, :failed, finished_at: 1.second.ago, updated_at: 1.second.ago)
         create_sync_events(pipeline6, pipeline7)
 
         expect { execute }.to change { ci_finished_pipelines_row_count }.by(2)
 
         records = ci_finished_pipelines
-        expect(records.count).to eq 7
-        expect(records).to contain_exactly_pipelines(
-          pipeline1, pipeline2, pipeline3, pipeline4, pipeline_with_name,
-          pipeline6, pipeline7
-        )
+        expect(records.count).to eq 6
+        expect(records).to contain_exactly_pipelines(pipeline1, pipeline2, pipeline3, pipeline4, pipeline6, pipeline7)
       end
     end
 
     context 'with older finished_at value' do
       it 'does not process the pipeline' do
-        expect { service.execute }.to change { ci_finished_pipelines_row_count }.by(5)
+        expect { service.execute }.to change { ci_finished_pipelines_row_count }.by(4)
 
-        create(:ci_pipeline, :failed, project: project2, finished_at: 2.days.ago)
+        create(:ci_pipeline, :failed, finished_at: 2.days.ago)
 
         expect { service.execute }.not_to change { ci_finished_pipelines_row_count }
       end
@@ -243,12 +201,12 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
     end
 
     it 'skips execution' do
-      is_expected.to have_attributes(
+      is_expected.to have_attributes({
         status: :error,
         message: 'Disabled: ClickHouse database is not configured.',
         reason: :db_not_configured,
         payload: { worker_index: 0, total_workers: 1 }
-      )
+      })
     end
   end
 
@@ -265,61 +223,9 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
       it 'does nothing' do
         expect { execute }.not_to change { ci_finished_pipelines_row_count }
 
-        expect(execute).to have_attributes(
+        expect(execute).to have_attributes({
           status: :error, reason: :skipped, payload: { worker_index: 2, total_workers: 3 }
-        )
-      end
-    end
-  end
-
-  describe 'query selector logic' do
-    context 'with single worker' do
-      let(:service) { described_class.new(worker_index: 0, total_workers: 1) }
-
-      it 'uses simplified query with EachBatch' do
-        # Verify that the simplified query path is used by checking that
-        # Keyset::Iterator is NOT instantiated (used in complex query)
-        expect(Gitlab::Pagination::Keyset::Iterator).not_to receive(:new)
-
-        expect { execute }.to change { ci_finished_pipelines_row_count }.by(5)
-        expect(execute).to have_attributes(
-          payload: a_hash_including(reached_end_of_table: true, records_inserted: 5)
-        )
-      end
-
-      it 'processes pipelines correctly with simplified query' do
-        expect { execute }.to change { ci_finished_pipelines_row_count }.by(5)
-
-        records = ci_finished_pipelines
-        expect(records.count).to eq 5
-        expect(records).to contain_exactly_pipelines(pipeline1, pipeline2, pipeline3, pipeline4, pipeline_with_name)
-      end
-
-      context 'with multiple batches' do
-        before do
-          stub_const("#{described_class}::PIPELINES_BATCH_SIZE", 2)
-        end
-
-        it 'processes all batches with simplified query' do
-          expect(Gitlab::Pagination::Keyset::Iterator).not_to receive(:new)
-
-          expect { execute }.to change { ci_finished_pipelines_row_count }.by(5)
-          expect(execute).to have_attributes(
-            payload: a_hash_including(reached_end_of_table: true, records_inserted: 5)
-          )
-        end
-      end
-    end
-
-    context 'with multiple workers' do
-      let(:service) { described_class.new(worker_index: 0, total_workers: 2) }
-
-      it 'uses keyset iterator query' do
-        # With multiple workers, even with feature flag enabled, it should use the complex query path
-        expect(Gitlab::Pagination::Keyset::Iterator).to receive(:new).and_call_original
-
-        # With multiple workers, only a subset of pipelines will be processed by this worker
-        expect { execute }.to change { ci_finished_pipelines_row_count }
+        })
       end
     end
   end
@@ -358,8 +264,7 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
       status: pipeline.status || '',
       source: pipeline.source || '',
       ref: pipeline.ref || '',
-      date: pipeline.finished_at.beginning_of_month,
-      name: pipeline.name || ''
+      date: pipeline.finished_at.beginning_of_month
     }
   end
 

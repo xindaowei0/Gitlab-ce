@@ -105,7 +105,7 @@ RSpec.describe 'Projects tree', :js, feature_category: :web_ide do
       wait_for_requests
 
       expect(page).not_to have_selector '.js-loading-signature-badge'
-      expect(page).to have_selector '.gl-badge.badge-neutral'
+      expect(page).to have_selector '.gl-badge.badge-muted'
     end
 
     context 'on a directory that has not changed recently' do
@@ -115,7 +115,7 @@ RSpec.describe 'Projects tree', :js, feature_category: :web_ide do
         wait_for_requests
 
         expect(page).not_to have_selector '.js-loading-signature-badge'
-        expect(page).to have_selector '.gl-badge.badge-neutral'
+        expect(page).to have_selector '.gl-badge.badge-muted'
       end
     end
   end
@@ -132,6 +132,40 @@ RSpec.describe 'Projects tree', :js, feature_category: :web_ide do
 
     it 'renders LFS badge on blob item' do
       expect(page).to have_selector('[data-testid="label-lfs"]', text: 'LFS')
+    end
+  end
+
+  context 'web IDE' do
+    before do
+      stub_feature_flags(vscode_web_ide: false)
+    end
+
+    context 'when directory_code_dropdown_updates is enabled' do
+      it 'opens folder in IDE' do
+        stub_feature_flags(directory_code_dropdown_updates: true)
+
+        visit project_tree_path(project, File.join('master', 'bar'))
+        ide_visit_from_link
+
+        wait_for_all_requests
+        find('.ide-file-list')
+        wait_for_requests
+        expect(page).to have_selector('.is-open', text: 'bar')
+      end
+    end
+
+    context 'when directory_code_dropdown_updates is disabled' do
+      it 'opens folder in IDE' do
+        stub_feature_flags(directory_code_dropdown_updates: false)
+
+        visit project_tree_path(project, File.join('master', 'bar'))
+        ide_visit_from_link
+
+        wait_for_all_requests
+        find('.ide-file-list')
+        wait_for_requests
+        expect(page).to have_selector('.is-open', text: 'bar')
+      end
     end
   end
 
@@ -154,7 +188,7 @@ RSpec.describe 'Projects tree', :js, feature_category: :web_ide do
         wait_for_requests
 
         expect(page).not_to have_selector '.js-loading-signature-badge'
-        expect(page).to have_selector '.gl-badge.badge-neutral'
+        expect(page).to have_selector '.gl-badge.badge-muted'
       end
     end
   end

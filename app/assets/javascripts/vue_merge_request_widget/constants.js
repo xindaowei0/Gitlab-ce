@@ -237,7 +237,6 @@ export const DETAILED_MERGE_STATUS = {
   DRAFT_STATUS: 'DRAFT_STATUS',
   BLOCKED_STATUS: 'BLOCKED_STATUS',
   CI_MUST_PASS: 'CI_MUST_PASS',
-  TITLE_REGEX: 'TITLE_REGEX',
   CI_STILL_RUNNING: 'CI_STILL_RUNNING',
   EXTERNAL_STATUS_CHECKS: 'EXTERNAL_STATUS_CHECKS',
 };
@@ -270,18 +269,4 @@ export const PIPELINE_EVENT_TYPE_MAP = {
       "Pipeline|Merge request pipeline runs on the contents of the merge request's source branch, not the target branch.",
     ),
   },
-};
-
-/**
- * Mapping from GraphQL security scan field names to report type enums
- */
-export const SECURITY_SCAN_TO_REPORT_TYPE = {
-  sast: 'SAST',
-  dast: 'DAST',
-  secretDetection: 'SECRET_DETECTION',
-  apiFuzzing: 'API_FUZZING',
-  coverageFuzzing: 'COVERAGE_FUZZING',
-  dependencyScanning: 'DEPENDENCY_SCANNING',
-  containerScanning: 'CONTAINER_SCANNING',
-  clusterImageScanning: 'CLUSTER_IMAGE_SCANNING',
 };

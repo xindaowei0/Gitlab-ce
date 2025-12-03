@@ -9,6 +9,7 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { blobControlsDataMock } from 'ee_else_ce_jest/repository/mock_data';
 
 jest.mock('~/behaviors/shortcuts/shortcuts_toggle');
+jest.mock('~/blob/state');
 
 const relativePermalinkPath =
   'flightjs/Flight/-/blob/46ca9ebd5a43ec240ee8d64e2bb829169dff744e/bower.json';
@@ -45,25 +46,13 @@ describe('BlobRepositoryActionsGroup', () => {
   it('renders correctly', () => {
     expect(findDropdownGroup().exists()).toBe(true);
     expect(findFindFileDropdownItem().exists()).toBe(true);
-    expect(findBlameDropdownItem().props()).toStrictEqual({
-      item: {
-        extraAttrs: {
-          'data-testid': 'blame',
-        },
-        href: 'blame/file.js',
-        text: 'Blame',
-      },
-      variant: null,
-    });
-    expect(findPermalinkLinkDropdown().props()).toStrictEqual({
-      permalinkPath: 'flightjs/Flight/-/blob/46ca9ebd5a43ec240ee8d64e2bb829169dff744e/bower.json',
-      source: 'blob',
-    });
+    expect(findBlameDropdownItem().exists()).toBe(true);
+    expect(findPermalinkLinkDropdown().exists()).toBe(true);
   });
 
   describe('Find file dropdown item', () => {
     it('renders only on mobile layout', () => {
-      expect(findFindFileDropdownItem().classes()).toContain('@sm/panel:gl-hidden');
+      expect(findFindFileDropdownItem().classes()).toContain('sm:gl-hidden');
     });
 
     it('triggers a `focusSearchFile` shortcut when the findFile button is clicked', () => {
@@ -85,7 +74,7 @@ describe('BlobRepositoryActionsGroup', () => {
 
   describe('Blame dropdown item', () => {
     it('renders only on mobile layout', () => {
-      expect(findBlameDropdownItem().classes()).toContain('@sm/panel:gl-hidden');
+      expect(findBlameDropdownItem().classes()).toContain('sm:gl-hidden');
     });
 
     it('does not render for lfs files', () => {

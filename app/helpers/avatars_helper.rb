@@ -3,6 +3,14 @@
 module AvatarsHelper
   DEFAULT_AVATAR_PATH = 'no_avatar.png'
 
+  def group_icon(group, options = {})
+    source_icon(group, options)
+  end
+
+  def topic_icon(topic, options = {})
+    source_icon(topic, options)
+  end
+
   # Takes both user and email and returns the avatar_icon by
   # user (preferred) or email.
   def avatar_icon_for(user = nil, email = nil, size = nil, scale = 2, only_path: true)
@@ -49,7 +57,7 @@ module AvatarsHelper
   end
 
   def author_avatar(commit_or_event, options = {})
-    options[:css_class] ||= "gl-hidden @sm/panel:gl-inline-block"
+    options[:css_class] ||= "gl-hidden sm:gl-inline-block"
 
     if Feature.enabled?(:cached_author_avatar_helper, options.delete(:project))
       Gitlab::AvatarCache.by_email(commit_or_event.author_email, commit_or_event.author_name, options) do

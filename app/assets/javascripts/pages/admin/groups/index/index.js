@@ -1,3 +1,5 @@
-import { initAdminGroups } from '~/admin/groups/index/index';
+import initConfirmDanger from '~/init_confirm_danger';
+import { initAdminGroupsFilteredSearchAndSort } from '~/admin/groups/index';
 
-initAdminGroups();
+initConfirmDanger();
+initAdminGroupsFilteredSearchAndSort();

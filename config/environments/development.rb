@@ -71,7 +71,11 @@ Rails.application.configure do
   # Don't make a mess when bootstrapping a development environment
   config.action_mailer.perform_deliveries = (ENV['BOOTSTRAP'] != '1')
 
-  config.action_mailer.preview_paths = [GitlabEdition.path_glob('app/mailers/previews')]
+  if ::Gitlab.next_rails?
+    config.action_mailer.preview_paths = [GitlabEdition.path_glob('app/mailers/previews')]
+  else
+    config.action_mailer.preview_path = GitlabEdition.path_glob('app/mailers/previews')
+  end
 
   config.eager_load = false
 
@@ -96,6 +100,11 @@ Rails.application.configure do
     config.file_watcher = ActiveSupport::EventedFileUpdateChecker
   end
 
+  # BetterErrors live shell (REPL) on every stack frame
+  BetterErrors::Middleware.allow_ip!("127.0.0.1/0")
+  # Disable REPL due to security concerns.
+  BetterErrors.binding_of_caller_available = false
+
   # Reassign some performance related settings when we profile the app
   if Gitlab::Utils.to_boolean(ENV['RAILS_PROFILE'].to_s)
     warn "Hot-reloading is disabled as you are running with RAILS_PROFILE enabled"
@@ -105,6 +114,8 @@ Rails.application.configure do
     config.active_record.verbose_query_logs = false
     config.action_view.cache_template_loading = true
     config.action_view.annotate_rendered_view_with_filenames = false
+
+    config.middleware.delete BetterErrors::Middleware
   end
 
   config.middleware.insert_before(

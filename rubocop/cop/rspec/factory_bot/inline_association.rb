@@ -6,7 +6,7 @@ module RuboCop
   module Cop
     module RSpec
       module FactoryBot
-        # Encourages the use of inline associations in FactoryBot.
+        # This cop encourages the use of inline associations in FactoryBot.
         # The explicit use of `create` and `build` is discouraged.
         #
         # See https://github.com/thoughtbot/factory_bot/blob/master/GETTING_STARTED.md#inline-definition
@@ -53,7 +53,6 @@ module RuboCop
 
           REPLACEMENT = 'association'
 
-          # @!method create_or_build(node)
           def_node_matcher :create_or_build, <<~PATTERN
             (
               send
@@ -64,7 +63,6 @@ module RuboCop
             )
           PATTERN
 
-          # @!method association_definition(node)
           def_node_matcher :association_definition, <<~PATTERN
             (block
               {
@@ -75,7 +73,6 @@ module RuboCop
             )
           PATTERN
 
-          # @!method chained_call?(node)
           def_node_matcher :chained_call?, <<~PATTERN
             (send _ _)
           PATTERN
@@ -93,7 +90,7 @@ module RuboCop
               receiver = "#{receiver.source}." if receiver
               expression = "#{receiver}#{type}"
               replacement = node.source.sub(expression, REPLACEMENT)
-              corrector.replace(node, replacement)
+              corrector.replace(node.source_range, replacement)
             end
           end
 

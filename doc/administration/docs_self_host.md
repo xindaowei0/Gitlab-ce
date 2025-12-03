@@ -1,9 +1,8 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Host the GitLab product documentation
-description: Host the product documentation yourself.
 ---
 
 {{< details >}}
@@ -25,17 +24,6 @@ pages from within your instance.
 
 {{< /alert >}}
 
-## Container registry URL
-
-The URL to the container image you want depends on the version of the GitLab Docs you need.
-See the following table as a guide for the URL to use in the following sections.
-
-| GitLab version | Container registry                                                                           | Container image URL |
-|:---------------|:---------------------------------------------------------------------------------------------|:--------------------|
-| 17.8 and later | <https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/container_registry/8244403> | `registry.gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/archives:<version>` |
-| 15.5 - 17.7    | <https://gitlab.com/gitlab-org/gitlab-docs/container_registry/3631228>                       | `registry.gitlab.com/gitlab-org/gitlab-docs/archives:<version>` |
-| 10.3 - 15.4    | <https://gitlab.com/gitlab-org/gitlab-docs/container_registry/631635>                        | `registry.gitlab.com/gitlab-org/gitlab-docs:<version>` |
-
 ## Documentation self-hosting options
 
 To host the GitLab product documentation, you can use:
@@ -55,8 +43,7 @@ In the following example, we expose this on the host under the same port.
 Make sure you either:
 
 - Allow port `4000` in your firewall.
-- Use a different port.
-  In following examples, replace the leftmost `4000` with a different port number.
+- Use a different port. In following examples, replace the leftmost `4000` with a different port number.
 
 To run the GitLab product documentation website in a Docker container:
 
@@ -78,7 +65,7 @@ To run the GitLab product documentation website in a Docker container:
      services:
        gitlab_docs:
          image: registry.gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/archives:17.8
-         hostname: 'docs.gitlab.example.com'
+         hostname: 'https://docs.gitlab.example.com:4000'
          ports:
            - '4000:4000'
      ```
@@ -156,8 +143,8 @@ The `html` directory should be served as is and it has the following structure:
 In this example:
 
 - `17.8/` is the directory where the documentation is hosted.
-- `index.html` is a simple HTML file that redirects to the directory containing the documentation.
-  In this case, `17.8/`.
+- `index.html` is a simple HTML file that redirects to the directory containing the documentation. In this
+  case, `17.8/`.
 
 To extract the HTML files of the documentation site:
 
@@ -203,7 +190,7 @@ documentation URL requests as needed. For example, if your GitLab version is
 
 To test the setting, in GitLab, select a **Learn more** link. For example:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Preferences**.
 1. In the **Syntax highlighting theme** section, select **Learn more**.
 
@@ -244,7 +231,7 @@ To upgrade to a later version [using Docker](#self-host-the-product-documentatio
      services:
        gitlab_docs:
          image: registry.gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/archives:17.8
-         hostname: 'docs.gitlab.example.com'
+         hostname: 'https://docs.gitlab.example.com:4000'
          ports:
            - '4000:4000'
      ```
@@ -298,12 +285,27 @@ GitLab Docs are using.
 
 ### The Docker image is not found
 
-If you get an error that the Docker image is not found, check if you're using
-the [correct registry URL](#container-registry-url).
+If you're using version 15.5 and earlier, you should drop `/archives` from the
+Docker image name.
+
+For example:
+
+```plaintext
+registry.gitlab.com/gitlab-org/gitlab-docs:15.5
+```
+
+If you are using version 17.8 or earlier, Docker images are in the
+`gitlab-docs` project.
+
+For example:
+
+```plaintext
+registry.gitlab.com/gitlab-org/gitlab-docs:17.2
+```
 
 ### Docker-hosted documentation site fails to redirect
 
 When previewing the GitLab documentation in Docker on macOS, you may encounter an issue preventing
 redirection to the documentation, yielding the message `If you are not redirected automatically, click here.`
 
-To escape the redirect, you need to append the version number to the URL, such as `http://127.0.0.1:4000/16.8/`.
+To escape the redirect, you need to append the version number to the URL, such as `http://127.0.0.0.1:4000/16.8/`.

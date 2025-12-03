@@ -1,3 +1,4 @@
+import { nextTick } from 'vue';
 import { GlCollapsibleListbox } from '@gitlab/ui';
 import AxiosMockAdapter from 'axios-mock-adapter';
 import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -47,7 +48,7 @@ describe('RevisionDropdown component', () => {
   });
 
   const findGlListbox = () => wrapper.findComponent(GlCollapsibleListbox);
-  const findGlListboxSearchInput = () => wrapper.findByTestId('listbox-search-input');
+  const findGlListboxSearchInput = () => wrapper.findByTestId('listbox-search-input').find('input');
 
   beforeEach(() => {
     axiosMock.onGet(defaultProps.refsProjectPath).replyOnce(HTTP_STATUS_OK, {
@@ -140,11 +141,7 @@ describe('RevisionDropdown component', () => {
       );
     });
 
-    it.each`
-      keyType            | keyCode
-      ${'regular enter'} | ${'Enter'}
-      ${'numpad enter'}  | ${'NumpadEnter'}
-    `('should handle $keyType key', async ({ keyCode }) => {
+    it('should handle enter key', async () => {
       const mockCommitHash = '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9';
       wrapper = mountExtended(RevisionDropdown, {
         propsData: {
@@ -152,36 +149,18 @@ describe('RevisionDropdown component', () => {
         },
       });
 
+      const mockClose = jest.spyOn(
+        wrapper.vm.$refs.collapsibleDropdown.$refs.baseDropdown,
+        'close',
+      );
+
       findGlListbox().vm.$emit('shown');
-      findGlListbox().find('button').vm.$emit('click');
-
-      expect(findGlListbox().emitted('hidden')).toBeUndefined();
-
       findGlListboxSearchInput().element.value = mockCommitHash;
-      await findGlListboxSearchInput().trigger('keydown', { code: keyCode });
+      await findGlListboxSearchInput().trigger('keydown', { code: 'Enter' });
+      await nextTick();
 
-      expect(findGlListbox().emitted('hidden')).toHaveLength(1);
+      expect(mockClose).toHaveBeenCalled();
       expect(findGlListbox().props('toggleText')).toBe(mockCommitHash);
-    });
-
-    it('should not handle other keys', async () => {
-      const mockCommitHash = '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9';
-      wrapper = mountExtended(RevisionDropdown, {
-        propsData: {
-          ...defaultProps,
-        },
-      });
-
-      findGlListbox().vm.$emit('shown');
-      findGlListbox().find('button').vm.$emit('click');
-
-      expect(findGlListbox().emitted('hidden')).toBeUndefined();
-
-      findGlListboxSearchInput().element.value = mockCommitHash;
-      await findGlListboxSearchInput().trigger('keydown', { code: 'Escape' });
-
-      expect(findGlListbox().emitted('hidden')).toBeUndefined();
-      expect(findGlListbox().props('toggleText')).toBe(defaultProps.paramsBranch);
     });
   });
 
@@ -197,7 +176,7 @@ describe('RevisionDropdown component', () => {
         searchPlaceholder: 'Filter by Git revision',
         searchable: true,
         searching: false,
-        toggleClass: 'compare-dropdown-toggle gl-font-monospace',
+        toggleClass: 'form-control compare-dropdown-toggle gl-min-w-0',
         toggleText: 'Select branch/tag',
       });
     });

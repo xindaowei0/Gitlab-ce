@@ -1,6 +1,5 @@
 import { GlBadge } from '@gitlab/ui';
 import $ from 'jquery';
-import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import '~/lib/utils/jquery_at_who';
 import { escape as lodashEscape, sortBy, template, escapeRegExp, memoize } from 'lodash';
 import * as Emoji from '~/emoji';
@@ -12,12 +11,11 @@ import { isUserBusy } from '~/set_status_modal/utils';
 import SidebarMediator from '~/sidebar/sidebar_mediator';
 import { currentAssignees, linkedItems } from '~/graphql_shared/issuable_client';
 import { state } from '~/sidebar/components/reviewers/sidebar_reviewers.vue';
-import { ISSUABLE_EPIC, NAME_TO_ICON_MAP, WORK_ITEM_TYPE_NAME_EPIC } from '~/work_items/constants';
-import { InternalEvents } from '~/tracking';
 import {
-  prioritizeCommandsWithFrequent,
-  recordFrequentCommandUsage,
-} from '~/editor/quick_action_suggestions';
+  ISSUABLE_EPIC,
+  WORK_ITEMS_TYPE_MAP,
+  WORK_ITEM_TYPE_ENUM_EPIC,
+} from '~/work_items/constants';
 import AjaxCache from './lib/utils/ajax_cache';
 import { spriteIcon } from './lib/utils/common_utils';
 import { newDate } from './lib/utils/datetime_utility';
@@ -26,8 +24,6 @@ import { renderVueComponentForLegacyJS } from './render_vue_component_for_legacy
 
 const USERS_ALIAS = 'users';
 const ISSUES_ALIAS = 'issues';
-const ISSUES_ALTERNATIVE_ALIAS = 'issuesalternative';
-const WORK_ITEMS_ALIAS = 'workitems';
 const MILESTONES_ALIAS = 'milestones';
 const MERGEREQUESTS_ALIAS = 'mergerequests';
 const LABELS_ALIAS = 'labels';
@@ -57,10 +53,6 @@ const busyBadge = memoize(
       s__('UserProfile|Busy'),
     ).outerHTML,
 );
-
-// Re-export for existing imports elsewhere
-export { sortCommandsAlphaSafe } from '~/editor/quick_action_suggestions';
-// Frequent quick actions prioritization is imported from shared module
 
 /**
  * Escapes user input before we pass it to at.js, which
@@ -177,11 +169,8 @@ export const defaultAutocompleteConfig = {
   emojis: true,
   members: true,
   issues: true,
-  issuesAlternative: true,
-  workItems: true,
   mergeRequests: true,
   epics: true,
-  epicsAlternative: true,
   iterations: true,
   milestones: true,
   labels: true,
@@ -189,21 +178,21 @@ export const defaultAutocompleteConfig = {
   vulnerabilities: true,
   contacts: true,
   wikis: true,
-  statuses: true,
 };
 
 class GfmAutoComplete {
   constructor(dataSources = {}) {
     // Ensure that all possible work item paths are included
-    const page = document.body.dataset.page || '';
+    const { page } = document.body.dataset;
     this.isWorkItemsView =
-      page.includes('groups:work_items') ||
-      page.includes('projects:work_items') ||
-      page.includes('groups:issues') ||
-      page.includes('projects:issues') ||
-      page.includes('groups:epics') ||
-      page.includes('issues:show') ||
-      page.includes('epics:show');
+      (gon.current_user_use_work_items_view || gon.features?.workItemViewForIssues) &&
+      (page.includes('groups:work_items') ||
+        page.includes('projects:work_items') ||
+        page.includes('groups:issues') ||
+        page.includes('projects:issues') ||
+        page.includes('groups:epics') ||
+        page.includes('issues:show') ||
+        page.includes('epics:show'));
 
     this.dataSources = dataSources;
     this.cachedData = {};
@@ -239,8 +228,6 @@ class GfmAutoComplete {
     if (this.enableMap.emojis) this.setupEmoji($input);
     if (this.enableMap.members) this.setupMembers($input);
     if (this.enableMap.issues) this.setupIssues($input);
-    if (this.enableMap.issuesAlternative) this.setupIssuesAlternative($input);
-    if (this.enableMap.workItems) this.setupWorkItem($input);
     if (this.enableMap.milestones) this.setupMilestones($input);
     if (this.enableMap.mergeRequests) this.setupMergeRequests($input);
     if (this.enableMap.labels) this.setupLabels($input);
@@ -294,10 +281,6 @@ class GfmAutoComplete {
         // eslint-disable-next-line no-template-curly-in-string
         let tpl = '/${name} ';
         let referencePrefix = null;
-        // Record usage from actual selected item
-        if (typeof value?.name === 'string' && value.name.length > 0) {
-          recordFrequentCommandUsage(value.name);
-        }
         if (value.params.length > 0) {
           const regexp = /^\[[a-z]+:/;
           const match = regexp.exec(value.params);
@@ -311,7 +294,7 @@ class GfmAutoComplete {
             tpl += '<%- referencePrefix %>';
           } else {
             [[referencePrefix]] = value.params;
-            if (/^[@%~"]/.test(referencePrefix)) {
+            if (/^[@%~]/.test(referencePrefix)) {
               tpl += '<%- referencePrefix %>';
             } else if (/^[*]/.test(referencePrefix)) {
               // EE-ONLY
@@ -320,25 +303,11 @@ class GfmAutoComplete {
             }
           }
         }
-
-        // We're post-processing template output to replace `&quot` back to `"`
-        // as that is needed for `/status "` (EE-only) to be inserted correctly.
-        return template(tpl, { interpolate: /<%=([\s\S]+?)%>/g })({ referencePrefix }).replace(
-          /&quot;/g,
-          '"',
-        );
+        return template(tpl, { interpolate: /<%=([\s\S]+?)%>/g })({ referencePrefix });
       },
       suffix: '',
       callbacks: {
         ...this.getDefaultCallbacks(),
-        sorter(query, items, searchKey) {
-          if (!query) {
-            const prioritized = prioritizeCommandsWithFrequent(items);
-            return $.fn.atwho.default.callbacks.sorter(query, prioritized, searchKey);
-          }
-
-          return $.fn.atwho.default.callbacks.sorter(query, items, searchKey);
-        },
         beforeSave(commands) {
           if (GfmAutoComplete.isLoading(commands)) return commands;
           return $.map(commands, (c) => {
@@ -367,34 +336,6 @@ class GfmAutoComplete {
         },
       },
     });
-
-    // Also record manual typing of quick actions (e.g., user types '/cc ' without selecting)
-    // Detect at end of current line when a command token is completed with a space
-    const frequentCommandsHandler = (e) => {
-      const el = e.currentTarget;
-      if (!el || typeof el.selectionStart !== 'number') return;
-
-      // Only act on space key to avoid multiple increments while typing
-      const isSpaceKey = e.key === ' ' || e.key === ' ' || e.keyCode === 32;
-      if (!isSpaceKey) return;
-      try {
-        const uptoCursor = el.value.slice(0, el.selectionStart);
-        const currentLine = uptoCursor.split('\n').pop();
-        // Only record immediately after completing a command token followed by a space at end of line
-        const match = currentLine.match(/^\/([A-Za-z_]+)\s$/);
-        if (match) {
-          const name = match[1];
-          const commands = this.cachedData['/'];
-          if (Array.isArray(commands) && commands.some((c) => c?.name === name)) {
-            recordFrequentCommandUsage(name);
-          }
-        }
-      } catch {
-        // noop
-      }
-    };
-    $input.off('keyup.frequentCommands', frequentCommandsHandler);
-    $input.on('keyup.frequentCommands', frequentCommandsHandler);
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -476,6 +417,7 @@ class GfmAutoComplete {
       ASSIGN_REVIEWER: '/assign_reviewer',
       UNASSIGN_REVIEWER: '/unassign_reviewer',
       REASSIGN: '/reassign',
+      CC: '/cc',
       REQUEST_REVIEW: '/request_review',
     };
     let assignees = [];
@@ -515,7 +457,7 @@ class GfmAutoComplete {
         matcher(flag, subtext) {
           const subtextNodes = subtext.split(/\n+/g).pop().split(GfmAutoComplete.regexSubtext);
 
-          // Check if @ is followed by '/assign', '/reassign' or '/unassign' commands.
+          // Check if @ is followed by '/assign', '/reassign', '/unassign' or '/cc' commands.
           command = subtextNodes.find((node) => {
             if (Object.values(MEMBER_COMMAND).includes(node)) {
               return node;
@@ -672,80 +614,6 @@ class GfmAutoComplete {
     showAndHideHelper($input, ISSUES_ALIAS);
   }
 
-  setupIssuesAlternative($input) {
-    $input.atwho({
-      at: '[issue:',
-      alias: ISSUES_ALTERNATIVE_ALIAS,
-      delay: DEFAULT_DEBOUNCE_AND_THROTTLE_MS,
-      searchKey: 'search',
-      displayTpl(value) {
-        let tmpl = GfmAutoComplete.Loading.template;
-        if (value.title != null) {
-          tmpl = GfmAutoComplete.Issues.templateFunction(value);
-        }
-        return tmpl;
-      },
-      data: GfmAutoComplete.defaultLoadingData,
-      insertTpl: GfmAutoComplete.Issues.alternativeReferenceInsertTemplateFunction,
-      skipSpecialCharacterTest: true,
-      callbacks: {
-        ...this.getDefaultCallbacks(),
-        beforeSave(issues) {
-          return $.map(issues, (i) => {
-            if (i.title == null) {
-              return i;
-            }
-            return {
-              id: i.iid,
-              title: i.title,
-              reference: i.reference,
-              search: `${i.iid} ${i.title}`,
-              iconName: i.icon_name,
-            };
-          });
-        },
-      },
-    });
-    showAndHideHelper($input, ISSUES_ALTERNATIVE_ALIAS);
-  }
-
-  setupWorkItem($input) {
-    $input.atwho({
-      at: '[work_item:',
-      alias: WORK_ITEMS_ALIAS,
-      delay: DEFAULT_DEBOUNCE_AND_THROTTLE_MS,
-      searchKey: 'search',
-      displayTpl(value) {
-        let tmpl = GfmAutoComplete.Loading.template;
-        if (value.title != null) {
-          tmpl = GfmAutoComplete.Issues.templateFunction(value);
-        }
-        return tmpl;
-      },
-      data: GfmAutoComplete.defaultLoadingData,
-      insertTpl: GfmAutoComplete.Issues.alternativeReferenceInsertTemplateFunction,
-      skipSpecialCharacterTest: true,
-      callbacks: {
-        ...this.getDefaultCallbacks(),
-        beforeSave(workItems) {
-          return $.map(workItems, (w) => {
-            if (w.title == null) {
-              return w;
-            }
-            return {
-              id: w.iid,
-              title: w.title,
-              reference: w.reference,
-              search: `${w.iid} ${w.title}`,
-              iconName: w.icon_name,
-            };
-          });
-        },
-      },
-    });
-    showAndHideHelper($input, WORK_ITEMS_ALIAS);
-  }
-
   setupMilestones($input) {
     $input.atwho({
       at: '%',
@@ -866,7 +734,7 @@ class GfmAutoComplete {
       },
       // eslint-disable-next-line no-template-curly-in-string
       insertTpl: '${atwho-at}${title}',
-      limit: 100,
+      limit: 20,
       callbacks: {
         ...this.getDefaultCallbacks(),
         beforeSave(merges) {
@@ -933,20 +801,6 @@ class GfmAutoComplete {
           }
 
           return data;
-        },
-        sorter(query, items) {
-          this.setting.highlightFirst =
-            this.setting.alwaysHighlightFirst || query.trim().length > 0;
-          if (GfmAutoComplete.isLoading(items)) {
-            this.setting.highlightFirst = false;
-            return items;
-          }
-
-          if (query.trim()) {
-            return fuzzaldrinPlus.filter(items, query, { key: 'title' });
-          }
-
-          return items;
         },
       },
     });
@@ -1154,14 +1008,6 @@ class GfmAutoComplete {
             .replace(/(_+)(\b)/g, '\\$1$2'); // or end of words
         }
 
-        // Record frequent quick action usage
-        if (at === '/' && typeof value === 'string') {
-          const match = value.match(/^\/([A-Za-z_]+)/);
-          if (match) {
-            recordFrequentCommandUsage(match[1]);
-          }
-        }
-
         return `${at}${withoutAt}`;
       },
       matcher(flag, subtext) {
@@ -1181,10 +1027,6 @@ class GfmAutoComplete {
 
     this.isLoadingData[at] = true;
     const dataSource = this.dataSources[GfmAutoComplete.atTypeMap[at]];
-
-    if (GfmAutoComplete.atTypeMap[at] === 'wikis') {
-      InternalEvents.trackEvent('trigger_autocomplete_for_wiki_links');
-    }
 
     if (GfmAutoComplete.isTypeWithBackendFiltering(at)) {
       if (this.cachedData[at]?.[search]) {
@@ -1324,11 +1166,8 @@ GfmAutoComplete.atTypeMap = {
   ':': 'emojis',
   '@': 'members',
   '#': 'issues',
-  '[issue:': 'issues',
-  '[work_item:': 'issues',
   '!': 'mergeRequests',
   '&': 'epics',
-  '[epic:': 'epics',
   '*iteration:': 'iterations',
   '~': 'labels',
   '%': 'milestones',
@@ -1343,15 +1182,6 @@ GfmAutoComplete.typesWithBackendFiltering = ['vulnerabilities', 'members', 'issu
 
 GfmAutoComplete.isTypeWithBackendFiltering = (type) =>
   GfmAutoComplete.typesWithBackendFiltering.includes(GfmAutoComplete.atTypeMap[type]);
-
-GfmAutoComplete.enableGFMTypeMap = {
-  epicsAlternative: 'epics',
-  issuesAlternative: 'issues',
-  workItems: 'issues',
-};
-
-export const getEnableGFMType = (enableGFM) =>
-  GfmAutoComplete.enableGFMTypeMap[enableGFM] ?? enableGFM;
 
 // Emoji
 GfmAutoComplete.glEmojiTag = null;
@@ -1427,13 +1257,9 @@ GfmAutoComplete.Issues = {
     // eslint-disable-next-line no-template-curly-in-string
     return value.reference || '${atwho-at}${id}';
   },
-  alternativeReferenceInsertTemplateFunction(value) {
-    // eslint-disable-next-line no-template-curly-in-string
-    return value.reference || '#${id}';
-  },
   templateFunction({ id, title, reference, iconName }) {
     const mappedIconName =
-      iconName === ISSUABLE_EPIC ? NAME_TO_ICON_MAP[WORK_ITEM_TYPE_NAME_EPIC] : iconName;
+      iconName === ISSUABLE_EPIC ? WORK_ITEMS_TYPE_MAP[WORK_ITEM_TYPE_ENUM_EPIC].icon : iconName;
     const icon = mappedIconName
       ? spriteIcon(mappedIconName, 'gl-fill-icon-subtle s16 gl-mr-2')
       : '';
@@ -1471,7 +1297,7 @@ const loadingSpinner = loadingIconForLegacyJS({
 }).outerHTML;
 
 GfmAutoComplete.Loading = {
-  template: `<li style="pointer-events: none;">${loadingSpinner}Loading…</li>`,
+  template: `<li style="pointer-events: none;">${loadingSpinner}Loading...</li>`,
 };
 
 export default GfmAutoComplete;

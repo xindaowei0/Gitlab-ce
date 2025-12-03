@@ -53,7 +53,7 @@ describe('AdminUserAvatar component', () => {
     });
 
     it("renders the user's avatar image", () => {
-      expect(findAvatar().props('src')).toBe(user.avatarUrl);
+      expect(findAvatar().attributes('src')).toBe(user.avatarUrl);
     });
 
     it('renders a user note icon', () => {
@@ -72,7 +72,6 @@ describe('AdminUserAvatar component', () => {
       findAllBadges().wrappers.forEach((badge, idx) => {
         expect(badge.text()).toBe(user.badges[idx].text);
         expect(badge.props('variant')).toBe(user.badges[idx].variant);
-        expect(badge.props('icon')).toBe(user.badges[idx].icon || null);
       });
     });
 

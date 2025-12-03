@@ -3,7 +3,6 @@ stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Dependency proxy for container images
-description: To reduce data transfer from upstream container images, configure the GitLab Dependency Proxy for your container images.
 ---
 
 {{< details >}}
@@ -46,8 +45,8 @@ For a list of planned additions, view the
 
 To enable or turn off the dependency proxy for a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Packages and registries**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Packages and registries**.
 1. Expand the **Dependency Proxy** section.
 1. To enable the proxy, turn on **Enable Proxy**. To turn it off, turn the toggle off.
 
@@ -59,8 +58,8 @@ for the entire GitLab instance.
 
 To view the dependency proxy for container images:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Operate** > **Dependency Proxy**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Operate > Dependency Proxy**.
 
 The dependency proxy is not available for projects.
 
@@ -79,7 +78,6 @@ Prerequisites:
 - [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/276777) the feature flag `dependency_proxy_for_private_groups` in GitLab 15.0.
 - Support for group access tokens [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362991) in GitLab 16.3.
 - Deploy token scopes `read_virtual_registry` and `write_virtual_registry` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/336800) in GitLab 17.11 with a flag named `dependency_proxy_read_write_scopes`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/517249) in GitLab 18.0. Feature flag `dependency_proxy_read_write_scopes` removed.
 
 {{< /history >}}
 
@@ -104,7 +102,6 @@ echo "$CONTAINER_REGISTRY_PASSWORD" | docker login gitlab.example.com --username
 You can authenticate using:
 
 - Your GitLab username and password.
-- The [GitLab CLI](https://docs.gitlab.com/cli/).
 - A [personal access token](../../profile/personal_access_tokens.md).
 - A [group deploy token](../../project/deploy_tokens/_index.md).
 - A [group access token](../../group/settings/group_access_tokens.md) for the group.
@@ -116,11 +113,6 @@ The token should have the scope set to one of the following:
 - `write_registry`: Grants both read and write access to the container registry.
 - `read_virtual_registry`: Grants read-only access (pull) to container images through the dependency proxy.
 - `write_virtual_registry`: Grants read (pull), write (push), and delete access to container images through the dependency proxy.
-
-When authenticating with the dependency proxy for container images:
-
-- Tokens with the `read_virtual_registry` scope must also include the `read_registry` scope.
-- Tokens with the `write_virtual_registry` scope must also include the `write_registry` scope.
 
 Users accessing the dependency proxy for container images with a personal access token or username and password must
 have at least the Guest role for the group they pull images from.
@@ -196,7 +188,7 @@ services:
   - docker:20.10.16-dind
 
 build:
-  image: docker:20.10.16-cli
+  image: docker:20.10.16
   before_script:
     - echo "$CI_DEPENDENCY_PROXY_PASSWORD" | docker login $CI_DEPENDENCY_PROXY_SERVER -u $CI_DEPENDENCY_PROXY_USER --password-stdin
   script:
@@ -228,8 +220,8 @@ To authenticate with Docker Hub, you can use:
 
 To set Docker Hub credentials for the dependency proxy for a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Packages and registries**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Packages and registries**.
 1. Expand the **Dependency Proxy** section.
 1. Turn on **Enable Proxy**.
 1. Under **Docker Hub authentication**, enter your credentials:
@@ -286,8 +278,8 @@ If authentication is successful, you'll see activity in your [Docker Hub Usage d
 
 To store a Docker image in dependency proxy storage:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Operate** > **Dependency Proxy**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Operate > Dependency Proxy**.
 1. Copy the **Dependency Proxy image prefix**.
 1. Use one of these commands. In these examples, the image is `alpine:latest`.
 1. You can also pull images by digest to specify exactly which version of an image to pull.
@@ -407,7 +399,7 @@ hub_docker_quota_check:
 
 ## Troubleshooting
 
-### Authentication error: `HTTP Basic: Access Denied`
+### Authentication error: "HTTP Basic: Access Denied"
 
 If you receive an `HTTP Basic: Access denied` error when authenticating against the dependency proxy, refer to the [two-factor authentication troubleshooting guide](../../profile/account/two_factor_authentication_troubleshooting.md).
 

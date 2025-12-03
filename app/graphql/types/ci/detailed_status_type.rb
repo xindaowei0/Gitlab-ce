@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 module Types
   module Ci
     # rubocop: disable Graphql/AuthorizeTypes
@@ -12,8 +11,6 @@ module Types
         null: true,
         calls_gitaly: true,
         description: 'Action information for the status. This includes method, button title, icon, path, and title.'
-      field :deployment_details_path, GraphQL::Types::String, null: true,
-        description: 'Path of the deployment details for the status.'
       field :details_path, GraphQL::Types::String, null: true,
         description: 'Path of the details for the status.'
       field :favicon, GraphQL::Types::String, null: true,
@@ -54,10 +51,6 @@ module Types
 
       def id(parent:)
         "#{object.id}-#{parent.id}"
-      end
-
-      def favicon
-        Gitlab::Favicon.ci_status_overlay(object.favicon)
       end
 
       def action

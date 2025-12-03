@@ -19,6 +19,9 @@ describe('Blob Header Default Actions', () => {
     wrapper = shallowMountExtended(BlobHeaderActions, {
       provide: {
         blobHash,
+        glFeatures: {
+          blobOverflowMenu: false,
+        },
         ...provided,
       },
       propsData: {
@@ -38,14 +41,13 @@ describe('Blob Header Default Actions', () => {
     const findCopyButton = () => wrapper.findByTestId('copy-contents-button');
     const findViewRawButton = () => wrapper.findByTestId('viewRawButton');
     const findDownloadButton = () => wrapper.findByTestId('download-button');
-    const findOpenNewWindowButton = () => wrapper.findByTestId('open-new-window-button');
 
     it('gl-button-group component', () => {
       expect(findButtonGroup().exists()).toBe(true);
     });
 
     it('exactly 3 buttons with predefined actions', () => {
-      expect(buttons).toHaveLength(3);
+      expect(buttons.length).toBe(3);
       [BTN_COPY_CONTENTS_TITLE, BTN_RAW_TITLE, BTN_DOWNLOAD_TITLE].forEach((title, i) => {
         expect(buttons.at(i).attributes('title')).toBe(title);
       });
@@ -99,31 +101,6 @@ describe('Blob Header Default Actions', () => {
 
       expect(wrapper.emitted('copy')).toHaveLength(1);
     });
-
-    it('renders "Open in new window" button with inline=true in URL for PDF files', () => {
-      const pdfPath = '/namespace/project/-/raw/main/sample.pdf';
-      createComponent(
-        { rawPath: pdfPath },
-        { fileType: 'application/pdf', blobHash: 'abc123', canDownloadCode: true },
-      );
-
-      const button = findOpenNewWindowButton();
-      expect(button.exists()).toBe(true);
-      expect(button.attributes('href')).toEqual(
-        'http://test.host/namespace/project/-/raw/main/sample.pdf?inline=true',
-      );
-    });
-
-    it('does not render button for any non-PDF files', () => {
-      const nonPdfFiles = ['file.txt', 'file.docx', 'image.jpg', 'archive.zip'];
-      nonPdfFiles.forEach((path) => {
-        createComponent(
-          { rawPath: `/namespace/project/-/raw/main/${path}` },
-          { fileType: 'text/plain', blobHash: 'abc123', canDownloadCode: true },
-        );
-        expect(findOpenNewWindowButton().exists()).toBe(false);
-      });
-    });
   });
 
   describe('view on environment button', () => {
@@ -159,12 +136,12 @@ describe('Blob Header Default Actions', () => {
     });
   });
 
-  describe('default actions layout', () => {
+  describe('when blob_overflow_menu is enabled', () => {
     it('hides default actions for mobile layout', () => {
-      createComponent();
+      createComponent({}, { glFeatures: { blobOverflowMenu: true } });
 
       expect(wrapper.findComponent(GlButtonGroup).attributes('class')).toBe(
-        'gl-hidden @sm/panel:gl-inline-flex',
+        'gl-hidden sm:gl-inline-flex',
       );
     });
   });

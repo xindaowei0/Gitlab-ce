@@ -7,6 +7,8 @@
 
 %h1.gl-sr-only= @breadcrumb_title
 
+#js-docker-hub-rate-limits-alert
+
 - if can?(current_user, :admin_pipeline, @project)
   = render ::Layouts::SettingsBlockComponent.new(_("General pipelines"),
     id: 'js-general-pipeline-settings',
@@ -32,15 +34,17 @@
 - if can?(current_user, :admin_protected_environments, @project)
   = render_if_exists 'projects/settings/ci_cd/protected_environments', expanded: expanded
 
-- if can?(current_user, :admin_runners, @project)
+- if can?(current_user, :admin_runner, @project)
+  - expand_runners = expanded || params[:expand_runners]
   = render ::Layouts::SettingsBlockComponent.new(_('Runners'),
     id: 'js-runners-settings',
-    testid: 'runners-settings-content') do |c|
+    testid: 'runners-settings-content',
+    expanded: expand_runners) do |c|
     - c.with_description do
       = _("Runners are processes that pick up and execute CI/CD jobs for GitLab.")
       = link_to s_('What is GitLab Runner?'), 'https://docs.gitlab.com/runner/', target: '_blank', rel: 'noopener noreferrer'
     - c.with_body do
-      #js-project-runners-settings{ data: project_runners_settings_data(@project) }
+      = render 'projects/runners/settings'
 
 - if can?(current_user, :admin_pipeline, @project)
   - if Gitlab::CurrentSettings.current_application_settings.keep_latest_artifact?
@@ -51,6 +55,8 @@
         = _("A job artifact is an archive of files and directories saved by a job when it finishes.")
       - c.with_body do
         #js-artifacts-settings-app{ data: { full_path: @project.full_path, help_page_path: help_page_path('ci/jobs/job_artifacts.md', anchor: 'keep-artifacts-from-most-recent-successful-jobs') } }
+
+= render_if_exists 'projects/settings/ci_cd/secrets', expanded: expanded
 
 - if can?(current_user, :admin_cicd_variables, @project)
   = render ::Layouts::SettingsBlockComponent.new(_('Variables'),
@@ -92,10 +98,8 @@
   = render ::Layouts::SettingsBlockComponent.new(_('Job token permissions'),
     id: 'js-token-access',
     expanded: expanded) do |c|
-    - zones_link_url = help_page_path('ci/jobs/ci_job_token.md', anchor: 'gitlab-cicd-job-token-security')
-    - zones_link = link_to('', zones_link_url, target: '_blank', rel: 'noopener noreferrer')
     - c.with_description do
-      = safe_format(_("Control which groups and projects can use CI/CD job tokens to authenticate with this project. Learn more about %{link_start}job token security%{link_end}."), tag_pair(zones_link, :link_start, :link_end))
+      = _("Control which projects can use CI/CD job tokens to authenticate with this project.")
     - c.with_body do
       = render 'ci/token_access/index'
 

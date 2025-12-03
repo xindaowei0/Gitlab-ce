@@ -3,7 +3,7 @@ name: gitlab_base.SubstitutionWarning
 description: |
   Checks for misused terms or common shorthand that should not be used at GitLab, but can't be flagged as errors. Substitutions.yml also exists.
 extends: substitution
-message: "Use '%s' instead of '%s'."
+message: "Use '%s' instead of '%s' when possible."
 link: https://docs.gitlab.com/development/documentation/styleguide/word_list/
 vocab: false
 level: warning
@@ -22,19 +22,15 @@ swap:
   case sensitive: "case-sensitive"
   case insensitive: "case-insensitive"
   cherry pick: "cherry-pick"
-  cmd: Command
   code base: "codebase"
   config: "configuration"
   confirmation box: "confirmation dialog"
   confirmation dialog box: "confirmation dialog"
-  ctrl: Control
-  del: Delete
   deselect: "clear"
   deselected: "cleared"
   dialog box: "dialog"
   distro: "distribution"
   docs: "documentation"
-  (?<!GitLab )(?<!Cisco )(?<!Fix (pipeline )?with )(?<!Generate MR with )Duo: "GitLab Duo"
   e-mail: "email"
   emojis: "emoji"
   ex: "for example"
@@ -49,8 +45,6 @@ swap:
   log-in: "sign in"
   logged in user: "authenticated user"
   logged-in user: "authenticated user"
-  lower case: "lowercase"
-  lower-case: "lowercase"
   machine-learning: "machine learning"
   modal dialog: "dialog"
   modal window: "dialog"
@@ -67,26 +61,19 @@ swap:
   once the: "after the"
   once you: "after you"
   open telemetry: "OpenTelemetry"
-  open ldap: "OpenLDAP"
   pack file: packfile
   pack files: packfiles
   pop-up window: "dialog"
   pop-up: "dialog"
   popup: "dialog"
-  primary node: "primary site"
   re-index: "reindex"
   repo: "repository"
   root group: "top-level group"
-  secondary node: "secondary site"
   signed in user: "authenticated user"
   signed-in user: "authenticated user"
   since: "because' or 'after"
   source (?:install|installation): self-compiled installation
   source (?:installs|installations): self-compiled installations
-  sub directories: "subdirectories"
-  sub-directories: "subdirectories"
-  sub directory: "subdirectory"
-  sub-directory: "subdirectory"
   sub group: "subgroup"
   sub-group: "subgroup"
   sub-groups: "subgroups"

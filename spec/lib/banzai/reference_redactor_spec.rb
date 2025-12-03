@@ -35,17 +35,13 @@ RSpec.describe Banzai::ReferenceRedactor, feature_category: :markdown do
       end
 
       context 'when data-original attribute provided' do
-        RSpec.shared_examples 'substitutes original content back in as-is' do |original_content|
-          it 'replaces redacted reference with original content' do
-            doc = Nokogiri::HTML.fragment("<a class='gfm' href='https://www.gitlab.com' data-reference-type='issue'>bar</a>")
-            doc.css('a')[0]["data-original"] = original_content
-            redactor.redact([doc])
-            expect(doc.to_html).to eq(original_content)
-          end
-        end
+        let(:original_content) { '&lt;script&gt;alert(1);&lt;/script&gt;' }
 
-        it_behaves_like 'substitutes original content back in as-is', '&lt;script&gt;alert(1);&lt;/script&gt;'
-        it_behaves_like 'substitutes original content back in as-is', '<code>foo</code>'
+        it 'replaces redacted reference with original content' do
+          doc = Nokogiri::HTML.fragment("<a class='gfm' href='https://www.gitlab.com' data-reference-type='issue' data-original='#{original_content}'>bar</a>")
+          redactor.redact([doc])
+          expect(doc.to_html).to eq(original_content)
+        end
 
         it 'does not replace redacted reference with original content if href is given' do
           html = "<a href='https://www.gitlab.com' data-link-reference='true' class='gfm' data-reference-type='issue' data-reference-type='issue' data-original='Marge'>Marge</a>"
@@ -72,8 +68,7 @@ RSpec.describe Banzai::ReferenceRedactor, feature_category: :markdown do
       end
 
       it 'redacts an issue attached' do
-        doc = Nokogiri::HTML.fragment("<a class='gfm' href='https://www.gitlab.com' data-reference-type='issue'>foo</a>")
-        doc.css('a').first["data-issue"] = issue.id
+        doc = Nokogiri::HTML.fragment("<a class='gfm' href='https://www.gitlab.com' data-reference-type='issue' data-issue='#{issue.id}'>foo</a>")
 
         redactor.redact([doc])
 
@@ -81,9 +76,7 @@ RSpec.describe Banzai::ReferenceRedactor, feature_category: :markdown do
       end
 
       it 'redacts an external issue' do
-        doc = Nokogiri::HTML.fragment("<a class='gfm' href='https://www.gitlab.com' data-reference-type='issue'>foo</a>")
-        doc.css('a').first["data-external-issue"] = issue.id
-        doc.css('a').first["data-project"] = project.id
+        doc = Nokogiri::HTML.fragment("<a class='gfm' href='https://www.gitlab.com' data-reference-type='issue' data-external-issue='#{issue.id}' data-project='#{project.id}'>foo</a>")
 
         redactor.redact([doc])
 
@@ -162,15 +155,16 @@ RSpec.describe Banzai::ReferenceRedactor, feature_category: :markdown do
       expect(result['title']).to eq(issue.title)
     end
 
-    it 'redacts cross project reference' do
+    it 'removes info from a cross project reference' do
       issue = create(:issue, project: other_project)
       link = create_link(issue)
       doc = Nokogiri::HTML.fragment(link)
 
       redactor.redact([doc])
+      result = doc.css('a').last
 
-      expect(doc.css('a')).to be_empty
-      expect(doc.to_html).to eq(issue.to_reference)
+      expect(result['class']).not_to include('has-tooltip')
+      expect(result['title']).to be_empty
     end
   end
 

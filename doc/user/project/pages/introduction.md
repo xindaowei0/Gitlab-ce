@@ -69,24 +69,13 @@ If the case of `404.html`, there are different scenarios. For example:
 You can configure redirects for your site using a `_redirects` file. For more information, see
 [Create redirects for GitLab Pages](redirects.md).
 
-## Delete a Pages site
+## Remove your pages
 
-Permanently delete all Pages deployments for a project.
+To remove your pages:
 
-{{< alert type="note" >}}
-
-The change cannot be undone.
-
-{{< /alert >}}
-
-To delete your pages:
-
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Deploy** > **Pages**.
-1. Select **Delete pages**.
-
-Your Pages site is no longer deployed.
-To deploy this Pages site again, run a new pipeline.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Pages**.
+1. Select **Remove pages**.
 
 ## Subdomains of subdomains
 
@@ -148,7 +137,7 @@ See this document for a [step-by-step guide](getting_started/pages_from_scratch.
 
 ### `.gitlab-ci.yml` for a repository with code
 
-Remember that GitLab Pages are by default branch/tag independent, and their
+Remember that GitLab Pages are by default branch/tag agnostic and their
 deployment relies solely on what you specify in `.gitlab-ci.yml`. You can limit
 the `pages` job with [`rules:if`](../../../ci/yaml/_index.md#rulesif),
 whenever a new commit is pushed to a branch used specifically for your
@@ -256,8 +245,8 @@ public/
 Pages supports reaching each of these files through several different URLs. In
 particular, it always looks for an `index.html` file if the URL only
 specifies the directory. If the URL references a file that doesn't exist, but
-adding `.html` to the URL leads to a file that does exist, it's served
-instead. Here are some examples of what happens given the previous Pages site:
+adding `.html` to the URL leads to a file that *does* exist, it's served
+instead. Here are some examples of what happens given the above Pages site:
 
 | URL path             | HTTP response |
 | -------------------- | ------------- |
@@ -310,7 +299,7 @@ To use variables in the `pages.publish` field, see [`pages.publish`](../../../ci
 
 Pages uses artifacts to store the files of your site, so the value from
 `pages.publish` is automatically appended to [`artifacts:paths`](../../../ci/yaml/_index.md#artifactspaths).
-The previous example is equivalent to:
+The above example is equivalent to:
 
 ```yaml
 create-pages:
@@ -340,7 +329,7 @@ The top-level `publish` keyword was [deprecated](https://gitlab.com/gitlab-org/g
 You can regenerate the unique domain for your GitLab Pages site.
 
 After the domain is regenerated, the previous URL is no longer active.
-If anyone tries to access the old URL, they receive a `404` error.
+If anyone tries to access the old URL, they'll receive a `404` error.
 
 Prerequisites
 
@@ -349,7 +338,7 @@ Prerequisites
 
 To regenerate a unique domain for your GitLab Pages site:
 
-1. On the left sidebar, select  **Deploy** > **Pages**.
+1. On the left sidebar, select  **Deploy > Pages**.
 1. Next to **Access pages**, press **Regenerate unique domain**.
 1. GitLab generates a new unique domain for your Pages site.
 
@@ -413,11 +402,3 @@ However, in the Pages session, only the most recent `state` value is stored for 
 As a result, after submitting credentials, one of the tabs returns a `401 Unauthorized` error.
 
 To resolve the `401` error, refresh the page.
-
-### Failing `pages:deploy` job
-
-To deploy with GitLab Pages, the root content directory must contain a non-empty `index.html` file,
-or the `pages:deploy` job fails.
-
-The content directory is `public/` by default, or a directory specified with the
-`pages.publish` keyword in your `.gitlab-ci.yml` file.

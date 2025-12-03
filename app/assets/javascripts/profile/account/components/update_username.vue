@@ -87,13 +87,10 @@ Please update your Git repository remotes as soon as possible.`),
           this.isRequestPending = false;
         })
         .catch((error) => {
-          const errorMessage =
-            error?.response?.data?.message ||
-            s__('Profiles|An error occurred while updating your username, please try again.');
-
           createAlert({
-            message: errorMessage,
-            renderMessageHTML: true,
+            message:
+              error?.response?.data?.message ||
+              s__('Profiles|An error occurred while updating your username, please try again.'),
           });
           this.isRequestPending = false;
           throw error;

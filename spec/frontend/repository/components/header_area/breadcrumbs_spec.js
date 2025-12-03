@@ -51,7 +51,6 @@ describe('Repository breadcrumbs component', () => {
     extraProps = {},
     mockRoute = {},
     glFeatures = { directoryCodeDropdownUpdates: false },
-    projectRootPath = TEST_PROJECT_PATH,
   } = {}) => {
     const apolloProvider = createApolloProvider([[permissionsQuery, permissionsQuerySpy]]);
 
@@ -65,7 +64,7 @@ describe('Repository breadcrumbs component', () => {
     wrapper = shallowMount(Breadcrumbs, {
       apolloProvider,
       provide: {
-        projectRootPath,
+        projectRootPath: TEST_PROJECT_PATH,
         isBlobView: extraProps.isBlobView,
         glFeatures,
       },
@@ -161,26 +160,7 @@ describe('Repository breadcrumbs component', () => {
             path: '/',
             text: '',
             to: '/-/tree',
-          },
-        ],
-      });
-    });
-
-    it('renders the correct breadcrumbs for an instance with relative URL', () => {
-      factory({
-        glFeatures: {
-          directoryCodeDropdownUpdates: true,
-        },
-        projectRootPath: 'repo/test-project/path',
-      });
-
-      expect(findGLBreadcrumb().exists()).toBe(true);
-      expect(findGLBreadcrumb().props()).toMatchObject({
-        items: [
-          {
-            path: '/',
-            text: '',
-            to: '/-/tree',
+            href: '/test-project/path/-/tree',
           },
         ],
       });
@@ -199,7 +179,7 @@ describe('Repository breadcrumbs component', () => {
           directoryCodeDropdownUpdates: true,
         },
       });
-      expect(findGLBreadcrumb().props('items')).toHaveLength(linkCount);
+      expect(findGLBreadcrumb().props('items').length).toEqual(linkCount);
     });
 
     it.each`
@@ -238,10 +218,9 @@ describe('Repository breadcrumbs component', () => {
               directoryCodeDropdownUpdates: true,
             },
           });
-          expect(findGLBreadcrumb().props('showClipboardButton')).toBe(expected);
+          expect(findClipboardButton().exists()).toBe(expected);
           if (expected) {
-            expect(findGLBreadcrumb().props('pathToCopy')).toBe(currentPath);
-            expect(findGLBreadcrumb().props('clipboardTooltipText')).toBe('Copy file path');
+            expect(findClipboardButton().vm.text).toBe(currentPath);
           }
         },
       );
@@ -258,7 +237,7 @@ describe('Repository breadcrumbs component', () => {
     `('renders $linkCount links for path $path', ({ path, linkCount }) => {
       factory({ currentPath: path });
 
-      expect(findRouterLinks()).toHaveLength(linkCount);
+      expect(findRouterLinks().length).toEqual(linkCount);
     });
 
     it.each`
@@ -276,10 +255,6 @@ describe('Repository breadcrumbs component', () => {
             name: routeName,
           },
         });
-
-        expect(findRouterLinks().at(0).attributes('to')).toEqual('/-/tree');
-        expect(findRouterLinks().at(1).attributes('to')).toEqual('/-/tree/app');
-        expect(findRouterLinks().at(2).attributes('to')).toEqual('/-/tree/app/assets');
         expect(findRouterLinks().at(3).attributes('to')).toEqual(linkTo);
       },
     );
@@ -368,6 +343,29 @@ describe('Repository breadcrumbs component', () => {
       expect(findDropdown().exists()).toBe(true);
     });
 
+    describe('copy-to-clipboard icon button', () => {
+      it.each`
+        description                                  | flagValue | currentPath        | expected
+        ${'does not render button '}                 | ${false}  | ${'/path/to/file'} | ${false}
+        ${'does not render button '}                 | ${true}   | ${''}              | ${false}
+        ${'renders button that copies current path'} | ${true}   | ${'/path/to/file'} | ${true}
+      `(
+        'when flag is $flagValue and currentPath is "$currentPath", $description',
+        ({ flagValue, currentPath, expected }) => {
+          factory({
+            currentPath,
+            glFeatures: {
+              directoryCodeDropdownUpdates: flagValue,
+            },
+          });
+          expect(findClipboardButton().exists()).toBe(expected);
+          if (expected) {
+            expect(findClipboardButton().vm.text).toBe(currentPath);
+          }
+        },
+      );
+    });
+
     describe('renders the upload blob modal', () => {
       beforeEach(() => {
         factory({
@@ -396,7 +394,6 @@ describe('Repository breadcrumbs component', () => {
           path: '',
           replacePath: null,
           targetBranch: '',
-          uploadPath: null,
         });
       });
     });

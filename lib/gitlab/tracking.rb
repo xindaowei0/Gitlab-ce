@@ -8,8 +8,8 @@ module Gitlab
     class << self
       delegate :flush, to: :tracker
 
-      def frontend_connect_directly_to_snowplow_collector?
-        Gitlab::CurrentSettings.snowplow_enabled? && !Gitlab::CurrentSettings.snowplow_collector_hostname.blank?
+      def enabled?
+        tracker.enabled?
       end
 
       def micro_verification_enabled?
@@ -23,7 +23,8 @@ module Gitlab
 
         contexts = [
           Tracking::StandardContext.new(
-            namespace: namespace,
+            namespace_id: namespace&.id,
+            plan_name: namespace&.actual_plan_name,
             project_id: project_id,
             user: user,
             **extra).to_context, *context
@@ -32,8 +33,8 @@ module Gitlab
         track_struct_event(tracker, category, action, label: label, property: property, value: value, contexts: contexts)
       end
 
-      def frontend_client_options(group)
-        tracker.frontend_client_options(group)
+      def options(group)
+        tracker.options(group)
       end
 
       def collector_hostname
@@ -55,26 +56,8 @@ module Gitlab
       private
 
       def track_struct_event(destination, category, action, label:, property:, value:, contexts:)
-        log_experiment = Feature.enabled?(:track_struct_event_logger, Feature.current_request) &&
-          contexts.to_s.include?('experiment')
-
-        if log_experiment
-          # rubocop:disable GitlabSecurity/PublicSend -- Used for debugging
-          emitters = destination.send(:tracker).instance_variable_get(:@emitters)
-          emitter = emitters.first
-          Gitlab::AppLogger.info(
-            "[EXPERIMENT_DEBUG] called track_struct_event with: category - #{category}, action - #{action}, label - #{label}, property - #{property}, value - #{value}, tracker info:  class - #{destination.class}, " \
-              "emitters count: #{emitters.count}, emitter class: #{emitter.class}, buffer size: #{emitter.instance_variable_get(:@buffer_size)}, buffer: #{emitter.instance_variable_get(:@buffer)}, queue size: #{emitter.instance_variable_get(:@queue)&.size}"
-          )
-          # rubocop:enable GitlabSecurity/PublicSend
-        end
-
-        result = destination
+        destination
           .event(category, action, label: label, property: property, value: value, context: contexts)
-
-        Gitlab::AppLogger.info('[EXPERIMENT_DEBUG] successfully send event') if log_experiment
-
-        result
       rescue StandardError => error
         Gitlab::ErrorTracking.track_and_raise_for_dev_exception(error, snowplow_category: category, snowplow_action: action)
       end

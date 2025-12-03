@@ -43,7 +43,7 @@ GitLab supports the following work item types:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11918) in GitLab 18.7 [with a flag](../../administration/feature_flags/_index.md) named `work_item_planning_view`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/513092) in GitLab 17.10 [with a flag](../../administration/feature_flags.md) named `work_item_planning_view`. Disabled by default.
 
 {{< /history >}}
 
@@ -60,20 +60,20 @@ This view helps you understand the full scope of work, and prioritize effectivel
 
 When you enable this feature, it:
 
-- Removes **Plan** > **Issues** and **Plan** > **Epics** from the left sidebar in groups and projects.
-- Adds **Plan** > **Work items** to the left sidebar.
+- Removes **Plan > Issues** and **Plan > Epics** from the left sidebar in groups and projects.
+- Adds **Plan > Work items** to the left sidebar.
 - Pins **Work items** on the left sidebar for projects and groups, if you had previously pinned
-  **Plan** > **Issues** or **Plan** > **Epics**.
+  **Plan > Issues** or **Plan > Epics**.
 
 Prerequisites:
 
-- In the Free tier, your administrator must enable the [flag](../../administration/feature_flags/_index.md) named `namespace_level_work_items`.
-- In the Premium and Ultimate tiers, your administrator must enable the [flag](../../administration/feature_flags/_index.md) named `work_item_epics`.
+- In the Free tier, your administrator must enable the [flag](../../administration/feature_flags.md) named `namespace_level_work_items`.
+- In the Premium and Ultimate tiers, your administrator must enable the [flag](../../administration/feature_flags.md) named `work_item_epics`.
 
 To view work items for a project or group:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Work items**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Plan > Work items**.
 
 ### Filter work items
 
@@ -84,12 +84,6 @@ On the **Work items** page, you can use filters to narrow down the list:
 1. Press <kbd>Enter</kbd> or select the search icon {{< icon name="search" >}}.
 
 #### Available filters
-
-{{< history >}}
-
-- Filtering by description [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/536876) in GitLab 18.3.
-
-{{< /history >}}
 
 <!-- When the feature flag work_item_planning_view is removed, move more information from
 managing_issues.md#filter-the-list-of-issues here -->
@@ -102,26 +96,11 @@ These filters are available for work items:
   - Operators: `is`, `is not one of`, `is one of`
 - Confidential
   - Values: `Yes`, `No`
-- Contact
-  - Operators: `is`
-- Status
-  - Operators: `is`
-- Health status
-  - Operators: `is`, `is not`
-- Iteration
-  - Operators: `is`, `is not`
 - Label
   - Operators: `is`, `is not one of`, `is one of`
 - Milestone
   - Operators: `is`, `is not`
 - My reaction
-  - Operators: `is`, `is not`
-- Organisation
-  - Operators: `is`
-- Parent
-  - Operators: `is`, `is not`
-  - Values: Any `Issue`, `Epic`, `Objective`
-- Release
   - Operators: `is`, `is not`
 - Search within
   - Operators: `Titles`, `Descriptions`
@@ -129,20 +108,11 @@ These filters are available for work items:
   - Values: `Any`, `Open`, `Closed`
 - Type
   - Values: `Issue`, `Incident`, `Task`, `Epic`, `Objective`, `Key Result`, `Test case`
-- Weight
-  - Operators: `is`, `is not`
 
 To access filters you've used recently, on the left side of the filter bar, select the
 **Recent searches** ({{< icon name="history" >}}) dropdown list.
 
 ### Sort work items
-
-{{< history >}}
-
-- Sorting by status [introduced](https://gitlab.com/groups/gitlab-org/-/epics/18638) in GitLab 18.5 [with a flag](../../administration/feature_flags/_index.md) named `work_item_status_mvc2`. Enabled by default.
-- Sorting by status [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/576610) in GitLab 18.6. Feature flag `work_item_status_mvc2` removed.
-
-{{< /history >}}
 
 <!-- When the feature flag work_item_planning_view is removed, move information from
 sorting_issue_lists.md to this page and redirect here -->
@@ -154,7 +124,6 @@ Sort the list of work items by the following:
 - Start date
 - Due date
 - Title
-- Status
 
 To change the sorting criteria:
 
@@ -167,18 +136,6 @@ To toggle the sorting order between ascending and descending:
 
 For more information about sorting logic, see
 [Sorting and ordering issue lists](../project/issues/sorting_issue_lists.md).
-
-## Work item Markdown reference
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352861) in GitLab 18.1 [with a flag](../../administration/feature_flags/_index.md) named `extensible_reference_filters`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197052) in GitLab 18.2. Feature flag `extensible_reference_filters` removed.
-
-{{< /history >}}
-
-You can reference work items in GitLab Flavored Markdown fields with `[work_item:123]`.
-For more information, see [GitLab-specific references](../markdown.md#gitlab-specific-references).
 
 ## Related topics
 

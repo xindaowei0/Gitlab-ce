@@ -2,14 +2,13 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 title: Email
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -24,7 +23,7 @@ The logo in the header of some emails can be customized, see the [logo customiza
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -34,8 +33,8 @@ address in the body of the email instead.
 
 To include the author's email address in the email body:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
 1. Expand **Email**.
 1. Select the **Include author name in email notification email body** checkbox.
 1. Select **Save changes**.
@@ -45,7 +44,7 @@ To include the author's email address in the email body:
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -53,8 +52,8 @@ GitLab can send email in multipart format (HTML and plain text) or plain text on
 
 To enable multipart email:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
 1. Expand **Email**.
 1. Select **Enable multipart email**.
 1. Select **Save changes**.
@@ -64,7 +63,7 @@ To enable multipart email:
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -73,8 +72,8 @@ This configuration option sets the email hostname for [private commit emails](..
 
 To change the hostname used in private commit emails:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
 1. Expand **Email**.
 1. Enter the desired hostname in the **Custom hostname (for private commit emails)** field.
 1. Select **Save changes**.
@@ -92,7 +91,7 @@ recognized by GitLab. This can directly conflict with certain [Push rules](../..
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -101,8 +100,8 @@ can be used for legal, auditing, or compliance reasons, for example.
 
 To add additional text to emails:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
 1. Expand **Email**.
 1. Enter your text in the **Additional text** field.
 1. Select **Save changes**.
@@ -113,17 +112,24 @@ GitLab sends email notifications to users when their account has been deactivate
 
 To disable these notifications:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
 1. Expand **Email**.
 1. Clear the **Enable user deactivation emails** checkbox.
 1. Select **Save changes**.
 
 ### Custom additional text in deactivation emails
 
+{{< details >}}
+
+- Tier: Free, Premium, Ultimate
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
+
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/355964) in GitLab 15.9 [with a flag](../feature_flags/_index.md) named `deactivation_email_additional_text`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/355964) in GitLab 15.9 [with a flag](../feature_flags.md) named `deactivation_email_additional_text`. Disabled by default.
 - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/111882) in GitLab 15.9.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/392761) in GitLab 16.5. Feature flag `deactivation_email_additional_text` removed.
 
@@ -135,17 +141,24 @@ setting.
 
 To add additional text to deactivation emails:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
 1. Expand **Email**.
 1. Enter your text in the **Additional text for deactivation email** field.
 1. Select **Save changes**.
 
 ## Group and project access token expiry emails to inherited members
 
+{{< details >}}
+
+- Tier: Free, Premium, Ultimate
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
+
 {{< history >}}
 
-- Notifications to inherited group members [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463016) in GitLab 17.7 [with a flag](../feature_flags/_index.md) named `pat_expiry_inherited_members_notification`. Disabled by default.
+- Notifications to inherited group members [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463016) in GitLab 17.7 [with a flag](../feature_flags.md) named `pat_expiry_inherited_members_notification`. Disabled by default.
 - Feature flag `pat_expiry_inherited_members_notification` [enabled by default in GitLab 17.10](https://gitlab.com/gitlab-org/gitlab/-/issues/393772).
 - Feature flag `pat_expiry_inherited_members_notification` removed in GitLab `17.11`
 
@@ -158,8 +171,8 @@ In GitLab 17.7 and later, the following inherited group and project members can 
 
 To enable token expiration emails to inherited group and project members:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
 1. Expand **Email**.
 1. Under **Expiry notification emails about group and project access tokens should be sent to:**, select **All direct and inherited members of the group or project**.
 1. Select the **Enforce this setting for all groups on this instance** checkbox.
@@ -169,3 +182,15 @@ For more information on token expiration emails, see:
 
 - For groups, the [group access token expiry emails documentation](../../user/group/settings/group_access_tokens.md#group-access-token-expiry-emails).
 - For projects, the [project access token expiry emails documentation](../../user/project/settings/project_access_tokens.md#project-access-token-expiry-emails).
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

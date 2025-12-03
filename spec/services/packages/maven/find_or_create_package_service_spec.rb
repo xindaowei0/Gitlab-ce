@@ -48,7 +48,7 @@ RSpec.describe Packages::Maven::FindOrCreatePackageService, feature_category: :p
     end
 
     shared_examples 'returning an error' do |with_message: ''|
-      it { expect { subject }.not_to change { ::Packages::PackageFile.for_projects(project).count } }
+      it { expect { subject }.not_to change { project.package_files.count } }
 
       it_behaves_like 'returning an error service response', message: with_message do
         it { expect(subject.payload).to be_empty }
@@ -266,10 +266,9 @@ RSpec.describe Packages::Maven::FindOrCreatePackageService, feature_category: :p
       let(:params) { super().merge(path: '/') }
 
       it_behaves_like 'returning an error',
-        with_message: "Validation failed: Name can't be blank, " \
+        with_message: "Validation failed: Name can't be blank, Name is invalid, " \
                       "Maven metadatum app group can't be blank, Maven metadatum app group is invalid, " \
-                      "Maven metadatum app name can't be blank, Maven metadatum app name is invalid, " \
-                      "Name is invalid"
+                      "Maven metadatum app name can't be blank, Maven metadatum app name is invalid"
     end
 
     context 'with parallel execution' do

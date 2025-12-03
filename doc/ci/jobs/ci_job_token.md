@@ -37,27 +37,21 @@ CI/CD job tokens can access the following resources:
 
 | Resource                                                                                              | Notes |
 | ----------------------------------------------------------------------------------------------------- | ----- |
-| [Branches API](../../api/branches.md)                                                                 | Can access the `GET /projects/:id/repository/branches` endpoint. |
-| [Commits API](../../api/commits.md)                                                                   | Can access the `GET /projects/:id/repository/commits/:sha` and `GET /projects/:id/repository/commits/:sha/merge_requests` endpoints. |
 | [Container registry](../../user/packages/container_registry/build_and_push_images.md#use-gitlab-cicd) | Used as the `$CI_REGISTRY_PASSWORD` [predefined variable](../variables/predefined_variables.md) to authenticate with the container registry associated with the job's project. |
 | [Package registry](../../user/packages/package_registry/_index.md#to-build-packages)                  | Used to authenticate with the registry. |
 | [Terraform module registry](../../user/packages/terraform_module_registry/_index.md)                  | Used to authenticate with the registry. |
-| [Secure files](../secure_files/_index.md#use-secure-files-in-cicd-jobs)                               | Used by the [`glab securefile`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/securefile) command to use secure files in jobs. |
+| [Secure files](../secure_files/_index.md#use-secure-files-in-cicd-jobs)                               | Used by the [`download-secure-files`](https://gitlab.com/gitlab-org/incubation-engineering/mobile-devops/download-secure-files) tool to use secure files in jobs. |
 | [Container registry API](../../api/container_registry.md)                                             | Can authenticate only with the container registry associated with the job's project. |
 | [Deployments API](../../api/deployments.md)                                                           | Can access all endpoints in this API. |
 | [Environments API](../../api/environments.md)                                                         | Can access all endpoints in this API. |
-| [Files API](../../api/repository_files.md)                                                            | Can access the `GET /projects/:id/repository/files/:file_path/raw` endpoint. |
 | [Jobs API](../../api/jobs.md#get-job-tokens-job)                                                      | Can access only the `GET /job` endpoint. |
-| [Job artifacts API](../../api/job_artifacts.md)                                                       | Can access download endpoints only. |
-| [Merge requests API](../../api/merge_requests.md)                                                     | Can access the `GET /projects/:id/merge_requests` and `GET /projects/:id/merge_requests/:merge_request_iid` endpoints. |
-| [Notes API](../../api/notes.md)                                                                       | Can access the `GET /projects/:id/merge_requests/:merge_request_iid/notes` and `GET /projects/:id/merge_requests/:merge_request_iid/notes/:note_id` endpoints. |
+| [Job artifacts API](../../api/job_artifacts.md)                                                       | Can access all endpoints in this API. |
 | [Packages API](../../api/packages.md)                                                                 | Can access all endpoints in this API. |
 | [Pipeline trigger tokens API](../../api/pipeline_triggers.md#trigger-a-pipeline-with-a-token)         | Can access only the `POST /projects/:id/trigger/pipeline` endpoint. |
 | [Pipelines API](../../api/pipelines.md#update-pipeline-metadata)                                      | Can access only the `PUT /projects/:id/pipelines/:pipeline_id/metadata` endpoint. |
 | [Release links API](../../api/releases/links.md)                                                      | Can access all endpoints in this API. |
 | [Releases API](../../api/releases/_index.md)                                                          | Can access all endpoints in this API. |
-| [Repositories API](../../api/repositories.md#generate-changelog-data)                                 | Can access only the `GET /projects/:id/repository/changelog` endpoint of public repositories. |
-| [Tags API](../../api/tags.md)                                                                         | Can access the `GET /projects/:id/repository/tags` endpoint. |
+| [Repositories API](../../api/repositories.md#generate-changelog-data)                                 | Can access only the `GET /projects/:id/repository/changelog` endpoint. |
 
 An open [proposal](https://gitlab.com/groups/gitlab-org/-/epics/3559) exists to make permissions
 more granular.
@@ -95,18 +89,18 @@ project's pipeline:
 If your project is public or internal, some publicly accessible resources can be accessed
 with a job token from any project. These resources can also be [limited to only projects on the allowlist](#limit-job-token-scope-for-public-or-internal-projects).
 
-GitLab Self-Managed administrators can [override and enforce this setting](../../administration/settings/continuous_integration.md#access-job-token-permission-settings).
+GitLab Self-Managed administrators can [override and enforce this setting](../../administration/settings/continuous_integration.md#job-token-permissions).
 When the setting is enforced, the CI/CD job token is always restricted to the project's allowlist.
 
 ### Add a group or project to the job token allowlist
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/346298/) in GitLab 15.9. [Deployed behind the `:inbound_ci_scoped_job_token` feature flag](../../administration/feature_flags/_index.md), enabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/346298/) in GitLab 15.9. [Deployed behind the `:inbound_ci_scoped_job_token` feature flag](../../user/feature_flags.md), enabled by default.
 - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/346298/) in GitLab 15.10.
-- **Allow access to this project with a CI_JOB_TOKEN** setting [renamed to **Limit access to this project**](https://gitlab.com/gitlab-org/gitlab/-/issues/411406) in GitLab 16.3.
+- **Allow access to this project with a CI_JOB_TOKEN** setting [renamed to **Limit access _to_ this project**](https://gitlab.com/gitlab-org/gitlab/-/issues/411406) in GitLab 16.3.
 - Adding groups to the job token allowlist [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415519) in GitLab 17.0.
-- **Token Access** section renamed to **Job token permissions**, and [**Limit access to this project** setting renamed to **Authorized groups and projects**](https://gitlab.com/gitlab-org/gitlab/-/issues/415519) in GitLab 17.2.
+- **Token Access** section renamed to **Job token permissions**, and [**Limit access _to_ this project** setting renamed to **Authorized groups and projects**](https://gitlab.com/gitlab-org/gitlab/-/issues/415519) in GitLab 17.2.
 - **Add project** option [renamed to **Add**](https://gitlab.com/gitlab-org/gitlab/-/issues/470880/) in GitLab 17.6.
 
 {{< /history >}}
@@ -131,9 +125,12 @@ Prerequisites:
 
 To add a group or project to the allowlist:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
 1. Expand **Job token permissions**.
+1. Ensure the **Authorized groups and projects** toggle is enabled. Enabled by default in new projects.
+   It is a [security risk to disable this feature](#allow-any-project-to-access-your-project),
+   so project maintainers or owners should keep this setting enabled at all times.
 1. Select **Add group or project**.
 1. Input the path to the group or project to add to the allowlist, and select **Add**.
 
@@ -167,7 +164,7 @@ it [compacts the allowlist](#allowlist-compaction) to stay under the 200 entry l
 To auto-populate the allowlist through the UI:
 
 1. On the left sidebar, select **Search or go** to and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **Job token permissions**.
 1. Select **Add** and choose **All projects in authentication log** from the dropdown list.
 1. A dialog asks you to confirm the action, select **Add entries**.
@@ -246,7 +243,7 @@ The compaction algorithm:
    ```plaintext
    group1/group2/group3
    group1/group2/group4
-   group1/group5/group6
+   group1/group2/group6
    ```
 
 1. If the allowlist is over the 200 entry limit, the algorithm compacts again:
@@ -269,7 +266,6 @@ This process is performed until the number of allowlist entries is 200 or fewer.
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/405369) in GitLab 16.6.
-- Access to the repository [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439158) in GitLab 17.0.
 
 {{< /history >}}
 
@@ -279,7 +275,6 @@ Projects not in the allowlist can use a job token to authenticate with public or
 - Access the container registry.
 - Access the package registry.
 - Access releases, deployments, and environments.
-- Access the repository.
 
 You can limit access to these actions to only the projects on the allowlist by setting
 each feature to be only visible to project members.
@@ -290,8 +285,8 @@ Prerequisites:
 
 To set a feature to be only visible to project members:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
 1. Set the visibility to **Only project members** for the features you want to restrict access to.
    - The ability to fetch artifacts is controlled by the CI/CD visibility setting.
@@ -299,16 +294,10 @@ To set a feature to be only visible to project members:
 
 ### Allow any project to access your project
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
 {{< history >}}
 
-- **Allow access to this project with a CI_JOB_TOKEN** setting [renamed to **Limit access to this project**](https://gitlab.com/gitlab-org/gitlab/-/issues/411406) in GitLab 16.3.
-- **Token Access** section renamed to **Job token permissions**, and [**Limit access to this project** setting renamed to **Authorized groups and projects**](https://gitlab.com/gitlab-org/gitlab/-/issues/415519) in GitLab 17.2.
+- **Allow access to this project with a CI_JOB_TOKEN** setting [renamed to **Limit access _to_ this project**](https://gitlab.com/gitlab-org/gitlab/-/issues/411406) in GitLab 16.3.
+- **Token Access** section renamed to **Job token permissions**, and [**Limit access _to_ this project** setting renamed to **Authorized groups and projects**](https://gitlab.com/gitlab-org/gitlab/-/issues/415519) in GitLab 17.2.
 
 {{< /history >}}
 
@@ -320,62 +309,56 @@ your maintainers, the job token could be used in an attempt to access your proje
 
 {{< /alert >}}
 
-If you disable the CI/CD job token allowlist, jobs from any project can access your project
-with a job token. The user that triggers the pipeline must have permission to access your project.
+If you disable the **Limit access _to_ this project** setting, the allowlist is ignored.
+Jobs from any project could access your project with a job token if the user that
+triggers the pipeline has permission to access your project.
+
 You should only disable this setting for testing or a similar reason,
 and you should enable it again as soon as possible.
-
-This option is only available on GitLab Self-Managed or GitLab Dedicated instances with the
-[**Enable and enforce job token allowlist for all projects** setting](../../administration/settings/continuous_integration.md#enforce-job-token-allowlist)
-disabled.
 
 Prerequisites:
 
 - You must have at least the Maintainer role for the project.
 
-To disable the job token allowlist:
+To disable the job token scope allowlist:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
 1. Expand **Job token permissions**.
-1. Under **Authorized groups and projects**, select **All groups and projects**.
-1. Recommended. When finished testing, select **This project and any groups and projects in the allowlist** to re-enable the job token allowlist.
+1. Toggle **Authorized groups and projects** to disabled.
+   Enabled by default in new projects.
 
-You can also modify this setting with the [GraphQL](../../api/graphql/reference/_index.md#mutationprojectcicdsettingsupdate)
-(`inboundJobTokenScopeEnabled`) or [REST](../../api/project_job_token_scopes.md#patch-a-projects-cicd-job-token-access-settings) API.
+You can also enable and disable the setting with the [GraphQL](../../api/graphql/reference/_index.md#mutationprojectcicdsettingsupdate) (`inboundJobTokenScopeEnabled`) and [REST](../../api/project_job_token_scopes.md#patch-a-projects-cicd-job-token-access-settings) API.
 
 ### Allow Git push requests to your project repository
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/389060) in GitLab 17.2. [with a flag](../../administration/feature_flags/_index.md) named `allow_push_repository_for_job_token`. Disabled by default.
-- **Token Access** section renamed to **Job token permissions**, and [**Limit access to this project** setting renamed to **Authorized groups and projects**](https://gitlab.com/gitlab-org/gitlab/-/issues/415519) in GitLab 17.2.
-
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/468320) in GitLab 18.3
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/468320) in GitLab 18.4. Feature flag `allow_push_repository_for_job_token` removed.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/389060) in GitLab 17.2. [with a flag](../../administration/feature_flags.md) named `allow_push_repository_for_job_token`. Disabled by default.
+- **Token Access** section renamed to **Job token permissions**, and [**Limit access _to_ this project** setting renamed to **Authorized groups and projects**](https://gitlab.com/gitlab-org/gitlab/-/issues/415519) in GitLab 17.2.
 
 {{< /history >}}
 
-You can configure your project to allow Git push requests that are authenticated with a CI/CD job
-token. This setting is turned off by default.
+{{< alert type="flag" >}}
 
-When you turn on this setting, only job tokens generated by CI/CD jobs that run in the project
-pipelines can push to the project. Job tokens from other
-[projects or groups in the allowlist](#add-a-group-or-project-to-the-job-token-allowlist) cannot
-push to your project.
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
-When you use a job token to push to the project, no CI pipelines are triggered. The job token has
-the same access permissions as the user who started the job.
-
-If you use the tool semantic-release, with **Allow Git push requests to the repository** setting enabled, the tool gives precedence to `CI_JOB_TOKEN` embedded over a GitLab personal access token, if one is configured. There is an [open issue](https://github.com/semantic-release/gitlab/issues/891) that tracks resolution for this edge case.
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
-Do not enable this setting on projects configured as [pull mirrors](../../user/project/repository/mirror/pull.md),
-especially if [pipelines are triggered for mirror updates](../../user/project/repository/mirror/pull.md#trigger-pipelines-for-mirror-updates).
-The upstream repository owner could attempt to use the `CI_JOB_TOKEN` to push commits to the mirrored project.
+Pushing to the project repository by authenticating with a CI/CD job token is still in development
+and not yet optimized for performance. If you enable this feature for testing, you must
+thoroughly test and implement validation measures to prevent infinite loops of "push" pipelines
+triggering more pipelines.
 
 {{< /alert >}}
+
+You can allow Git push requests to your project repository that are authenticated
+with a CI/CD job token. When enabled, access is allowed only for the tokens generated
+in CI/CD jobs that run in pipelines in your project. This permission is disabled by default.
 
 Prerequisites:
 
@@ -383,53 +366,95 @@ Prerequisites:
 
 To grant permission to job tokens generated in your project to push to the project's repository:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
 1. Expand **Job token permissions**.
 1. In the **Permissions** section, select **Allow Git push requests to the repository**.
 
-You can also control this setting with the `ci_push_repository_for_job_token_allowed` parameter in
-the [projects API](../../api/projects.md#edit-a-project).
+The job token has the same access permissions as the user that started the job.
+Job tokens from other [projects or groups in the allowlist](#add-a-group-or-project-to-the-job-token-allowlist)
+cannot push to the repository in your project.
+
+You can also control this setting with the [`ci_push_repository_for_job_token_allowed`](../../api/projects.md#edit-a-project)
+parameter in the `projects` REST API endpoint.
 
 ## Fine-grained permissions for job tokens
 
-You can use fine-grained permissions to explicitly allow access to a limited set of REST API endpoints.
+Fine-grained permissions for job tokens are an [experiment](../../policy/development_stages_support.md#experiment). For information on this feature and the available resources, see [fine-grained permissions for CI/CD job tokens](fine_grained_permissions.md). Feedback is welcome on this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/519575).
 
-For more information, see [fine-grained permissions for CI/CD job tokens](fine_grained_permissions.md).
+## Use a job token
 
-## Git repository cloning
+### To `git clone` a private project's repository
 
 You can use the job token to authenticate and clone a repository from a private project
-in a CI/CD job. Use `gitlab-ci-token` as the user, and the value of the job token as the password.
-
-For example:
+in a CI/CD job. Use `gitlab-ci-token` as the user, and the value of the job token as the password. For example:
 
 ```shell
 git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.example.com/<namespace>/<project>
 ```
 
-You can use this job token to clone a repository even if the HTTPS protocol is
-[disabled by group, project, or instance settings](../../administration/settings/visibility_and_access_controls.md#configure-enabled-git-access-protocols).
+You can use this job token to clone a repository even if the HTTPS protocol is [disabled by group, project, or instance settings](../../administration/settings/visibility_and_access_controls.md#configure-enabled-git-access-protocols). You cannot use a job token to push to a repository, but [issue 389060](https://gitlab.com/gitlab-org/gitlab/-/issues/389060)
+proposes to change this behavior.
 
-## REST API authentication
+### To authenticate a REST API request
 
-You can use a job token to authenticate requests for specific
-REST API endpoints using these methods:
-
-- Header: `--header "JOB-TOKEN: $CI_JOB_TOKEN"` (recommended)
-- Form: `--form "token=$CI_JOB_TOKEN"`
-- Data: `--data "job_token=$CI_JOB_TOKEN"`
-- Query string in URL: `?job_token=$CI_JOB_TOKEN` (not recommended)
-
-For example, using the recommended header method:
+You can use a job token to authenticate requests for allowed REST API endpoints. For example:
 
 ```shell
-curl --verbose --request POST --header "JOB-TOKEN: $CI_JOB_TOKEN" --form ref=master "https://gitlab.com/api/v4/projects/1234/trigger/pipeline"
+curl --verbose --request POST --form "token=$CI_JOB_TOKEN" --form ref=master "https://gitlab.com/api/v4/projects/1234/trigger/pipeline"
 ```
 
-For token security guidance, see [security considerations](../../security/tokens/_index.md#security-considerations).
+Additionally, there are multiple valid methods for passing the job token in the request:
 
-You cannot use job tokens to authenticate GraphQL requests.
+- `--form "token=$CI_JOB_TOKEN"`
+- `--header "JOB-TOKEN: $CI_JOB_TOKEN"`
+- `--data "job_token=$CI_JOB_TOKEN"`
+
+## Limit your project's job token access (deprecated)
+
+{{< alert type="note" >}}
+
+The [**Limit access _from_ this project**](#configure-the-job-token-scope-deprecated)
+setting is disabled by default for all new projects and is [scheduled for removal](https://gitlab.com/gitlab-org/gitlab/-/issues/383084)
+in GitLab 17.0. Project maintainers or owners should configure the [**Limit access _to_ this project**](#add-a-group-or-project-to-the-job-token-allowlist)
+setting instead.
+
+{{< /alert >}}
+
+Control your project's job token scope by creating an allowlist of projects which
+can be accessed by your project's job token.
+
+By default, the allowlist includes your current project.
+Other projects can be added and removed by maintainers with access to both projects.
+
+With the setting disabled, all projects are considered in the allowlist and the job token is
+limited only by the user's access permissions.
+
+For example, when the setting is enabled, jobs in a pipeline in project `A` have
+a `CI_JOB_TOKEN` scope limited to project `A`. If the job needs to use the token
+to make an API request to project `B`, then `B` must be added to the allowlist for `A`.
+
+### Configure the job token scope (deprecated)
+
+{{< history >}}
+
+- **Limit CI_JOB_TOKEN access** setting [renamed to **Limit access _from_ this project**](https://gitlab.com/gitlab-org/gitlab/-/issues/411406) in GitLab 16.3.
+- **Token Access** setting [renamed to **Job token permissions**](https://gitlab.com/gitlab-org/gitlab/-/issues/415519) in GitLab 17.2.
+
+{{< /history >}}
+
+Prerequisites:
+
+- You must not have more than 200 projects added to the token's scope.
+
+To configure the job token scope:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
+1. Expand **Job token permissions**.
+1. Toggle **Limit access _from_ this project** to enabled.
+1. Optional. Add existing projects to the token's access scope. The user adding a
+   project must have the Maintainer role in both projects.
 
 ## Job token authentication log
 
@@ -442,11 +467,11 @@ You cannot use job tokens to authenticate GraphQL requests.
 You can track which other projects use a CI/CD job token to authenticate with your project
 in an authentication log. To check the log:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
 1. Expand **Job token permissions**. The **Authentication log** section displays the
    list of other projects that accessed your project by authenticating with a job token.
-1. Optional. Select **Download CSV** to download the full authentication log, in CSV format.
+1. Optional. Select **Download CSV** to download the full authentication log in CSV format.
 
 The authentication log displays a maximum of 100 authentication events. If the number of events
 is more than 100, download the CSV file to view the log.
@@ -461,12 +486,12 @@ New authentications to a project can take up to 5 minutes to appear in the authe
 
 {{< /history >}}
 
-Beginning in GitLab 19.0, CI/CD job tokens use the JWT standard by default. Projects can continue to use the legacy format by configuring the top-level group for their project. This setting is only available until the GitLab 20.0 release.
+Beginning in GitLab 18.0, CI/CD job tokens use the JWT standard by default. All new projects created after February 21, 2025 on GitLab.com or from 17.10 on GitLab Self-Managed use this standard. Existing projects can continue to use the legacy format by configuring the top-level group for their project. This setting is only available until the GitLab 19.0 release.
 
 To use the legacy format for your CI/CD tokens:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > CI/CD**.
 1. Expand **General pipelines**.
 1. Turn off **Enable JWT format for CI/CD job tokens**.
 

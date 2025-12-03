@@ -5,13 +5,13 @@ import {
   GlTruncate,
   GlSearchBoxByType,
 } from '@gitlab/ui';
+import { mount, shallowMount } from '@vue/test-utils';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { mockTracking, unmockTracking } from 'helpers/tracking_helper';
 import { stubComponent } from 'helpers/stub_component';
-import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import eventHub from '~/projects/new/event_hub';
 import NewProjectUrlSelect from '~/projects/new/components/new_project_url_select.vue';
@@ -51,9 +51,6 @@ describe('NewProjectUrlSelect component', () => {
       namespace: {
         id: 'gid://gitlab/Namespace/1',
         fullPath: 'root',
-        name: 'Root',
-        visibility: 'private',
-        webUrl: 'http://127.0.0.1:3000/root',
       },
     },
   };
@@ -79,7 +76,7 @@ describe('NewProjectUrlSelect component', () => {
     search = '',
     queryResponse = data,
     provide = defaultProvide,
-    mountFn = shallowMountExtended,
+    mountFn = shallowMount,
   } = {}) => {
     mockQueryResponse = jest.fn().mockResolvedValue({ data: queryResponse });
     const requestHandlers = [[searchQuery, mockQueryResponse]];
@@ -105,19 +102,15 @@ describe('NewProjectUrlSelect component', () => {
   const findButtonLabel = () => wrapper.findComponent(GlButton);
   const findDropdown = () => wrapper.findComponent(GlCollapsibleListbox);
   const findSelectedPath = () => wrapper.findComponent(GlTruncate);
-  const findHiddenNamespaceInput = () => wrapper.findByTestId(defaultProvide.inputName);
+  const findHiddenNamespaceInput = () => wrapper.find(`[name="${defaultProvide.inputName}`);
   const findAllListboxItems = () => wrapper.findAllComponents(GlListboxItem);
   const findToggleButton = () => findDropdown().findComponent(GlButton);
 
   const findHiddenSelectedNamespaceInput = () =>
     wrapper.find('[name="project[selected_namespace_id]"]');
 
-  const clickGroupNamespaceDropdownItem = async () => {
+  const clickDropdownItem = async () => {
     await findAllListboxItems().at(0).trigger('click');
-  };
-
-  const clickUserNamespaceDropdownItem = async () => {
-    await findAllListboxItems().at(3).trigger('click');
   };
 
   const showDropdown = async () => {
@@ -136,7 +129,7 @@ describe('NewProjectUrlSelect component', () => {
 
   describe('when namespaceId is provided', () => {
     beforeEach(() => {
-      wrapper = mountComponent({ mountFn: mountExtended });
+      wrapper = mountComponent({ mountFn: mount });
     });
 
     it('renders a dropdown with the given namespace full path as the text', () => {
@@ -166,7 +159,7 @@ describe('NewProjectUrlSelect component', () => {
     };
 
     beforeEach(() => {
-      wrapper = mountComponent({ provide, mountFn: mountExtended });
+      wrapper = mountComponent({ provide, mountFn: mount });
     });
 
     it("renders a dropdown with the user's namespace full path as the text", () => {
@@ -184,12 +177,12 @@ describe('NewProjectUrlSelect component', () => {
     });
 
     it('renders a hidden input with the selected namespace id', () => {
-      expect(Boolean(findHiddenSelectedNamespaceInput().attributes('value'))).toBe(false);
+      expect(findHiddenSelectedNamespaceInput().attributes('value')).toBe(undefined);
     });
   });
 
   it('renders expected dropdown items', async () => {
-    wrapper = mountComponent({ mountFn: mountExtended });
+    wrapper = mountComponent({ mountFn: mount });
 
     await showDropdown();
 
@@ -208,7 +201,7 @@ describe('NewProjectUrlSelect component', () => {
 
   it('does not render users section when user namespace id is not provided', async () => {
     wrapper = mountComponent({
-      mountFn: mountExtended,
+      mountFn: mount,
       provide: { ...defaultProvide, userNamespaceId: null },
     });
 
@@ -225,7 +218,7 @@ describe('NewProjectUrlSelect component', () => {
   describe('query fetching', () => {
     describe('on component mount', () => {
       it('does not fetch query', () => {
-        wrapper = mountComponent({ mountFn: mountExtended });
+        wrapper = mountComponent({ mountFn: mount });
 
         expect(mockQueryResponse).not.toHaveBeenCalled();
       });
@@ -233,7 +226,7 @@ describe('NewProjectUrlSelect component', () => {
 
     describe('on dropdown shown', () => {
       it('fetches query', async () => {
-        wrapper = mountComponent({ mountFn: mountExtended });
+        wrapper = mountComponent({ mountFn: mount });
 
         await showDropdown();
 
@@ -246,7 +239,7 @@ describe('NewProjectUrlSelect component', () => {
     const { fullPath, id } = data.currentUser.groups.nodes[1];
 
     beforeEach(async () => {
-      wrapper = mountComponent({ mountFn: mountExtended });
+      wrapper = mountComponent({ mountFn: mount });
 
       // Show dropdown to fetch projects
       await showDropdown();
@@ -285,21 +278,21 @@ describe('NewProjectUrlSelect component', () => {
       },
     };
 
-    wrapper = mountComponent({ search: 'no matches', queryResponse, mountFn: mountExtended });
+    wrapper = mountComponent({ search: 'no matches', queryResponse, mountFn: mount });
     await waitForPromises();
 
     expect(wrapper.find('[data-testid="listbox-no-results-text"]').text()).toBe('No matches found');
   });
 
-  it('emits `update-visibility` event to update the visibility radio options for a group namespace', async () => {
-    wrapper = mountComponent({ mountFn: mountExtended });
+  it('emits `update-visibility` event to update the visibility radio options', async () => {
+    wrapper = mountComponent({ mountFn: mount });
 
     const spy = jest.spyOn(eventHub, '$emit');
 
     // Show dropdown to fetch projects
     await showDropdown();
 
-    await clickGroupNamespaceDropdownItem();
+    await clickDropdownItem();
 
     const namespace = data.currentUser.groups.nodes[0];
 
@@ -311,48 +304,16 @@ describe('NewProjectUrlSelect component', () => {
     });
   });
 
-  it('updates hidden input with selected group namespace', async () => {
-    wrapper = mountComponent({ mountFn: mountExtended });
+  it('updates hidden input with selected namespace', async () => {
+    wrapper = mountComponent({ mountFn: mount });
 
     // Show dropdown to fetch projects
     await showDropdown();
 
-    await clickGroupNamespaceDropdownItem();
+    await clickDropdownItem();
 
     expect(findHiddenNamespaceInput().attributes('value')).toBe(
       getIdFromGraphQLId(data.currentUser.groups.nodes[0].id).toString(),
-    );
-  });
-
-  it('emits `update-visibility` event to update the visibility radio options for a user namespace', async () => {
-    wrapper = mountComponent({ mountFn: mountExtended });
-
-    const spy = jest.spyOn(eventHub, '$emit');
-
-    // Show dropdown to fetch projects
-    await showDropdown();
-
-    await clickUserNamespaceDropdownItem();
-
-    const { namespace } = data.currentUser;
-
-    expect(spy).toHaveBeenCalledWith('update-visibility', {
-      name: namespace.name,
-      visibility: namespace.visibility,
-      showPath: namespace.webUrl,
-    });
-  });
-
-  it('updates hidden input with selected user namespace', async () => {
-    wrapper = mountComponent({ mountFn: mountExtended });
-
-    // Show dropdown to fetch projects
-    await showDropdown();
-
-    await clickUserNamespaceDropdownItem();
-
-    expect(findHiddenNamespaceInput().attributes('value')).toBe(
-      getIdFromGraphQLId(data.currentUser.namespace.id).toString(),
     );
   });
 

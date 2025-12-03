@@ -13,7 +13,7 @@ import IssuableAssignees from '~/issuable/components/issue_assignees.vue';
 
 import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
 import { mockBlockedByLinkedItem as mockLinkedItems } from 'jest/work_items/mock_data';
-import { mockIssuable, mockDraftIssuable, mockRegularLabel } from '../mock_data';
+import { mockIssuable, mockRegularLabel } from '../mock_data';
 
 const createComponent = ({
   hasScopedLabelsFeature = false,
@@ -25,8 +25,6 @@ const createComponent = ({
   isActive = false,
   preventRedirect = false,
   fullPath = 'gitlab-org/issuable-project-path',
-  hiddenMetadataKeys = [],
-  provide = {},
 } = {}) =>
   shallowMount(IssuableItem, {
     propsData: {
@@ -39,7 +37,6 @@ const createComponent = ({
       isActive,
       preventRedirect,
       fullPath,
-      hiddenMetadataKeys,
     },
     slots,
     stubs: {
@@ -51,7 +48,6 @@ const createComponent = ({
         queries: { childItemLinkedItems: { loading: false } },
       },
     },
-    provide,
   });
 
 const MOCK_GITLAB_URL = TEST_HOST;
@@ -79,8 +75,6 @@ describe('IssuableItem', () => {
   const findStatusEl = () => wrapper.findByTestId('issuable-status');
   const findRelationshipIcons = () => wrapper.findComponent(WorkItemRelationshipIcons);
   const findIssuableTitleLink = () => wrapper.findByTestId('issuable-title-link');
-  const findIssuableCardLinkOverlay = () => wrapper.findByTestId('issuable-card-link-overlay');
-  const findDraftStatusBadge = () => wrapper.findByTestId('issuable-draft-status-badge');
 
   describe('computed', () => {
     describe('author', () => {
@@ -378,10 +372,10 @@ describe('IssuableItem', () => {
 
       expect(confidentialEl.exists()).toBe(true);
       expect(confidentialEl.props('name')).toBe('eye-slash');
-
-      const confidentialContainer = wrapper.findByTestId('confidential-icon-container');
-
-      expect(confidentialContainer.attributes('title')).toBe('Confidential');
+      expect(confidentialEl.attributes()).toMatchObject({
+        title: 'Confidential',
+        arialabel: 'Confidential',
+      });
     });
 
     it('renders spam icon when issuable is hidden', () => {
@@ -390,13 +384,10 @@ describe('IssuableItem', () => {
       const hiddenIcon = wrapper.findComponent(GlIcon);
 
       expect(hiddenIcon.props('name')).toBe('spam');
-
-      const hiddenContainer = wrapper.findByTestId('hidden-icon-container');
-
-      expect(hiddenContainer.attributes('title')).toBe(
-        'This issue is hidden because its author has been banned.',
-      );
-      expect(hiddenContainer.attributes('aria-label')).toBe('Hidden');
+      expect(hiddenIcon.attributes()).toMatchObject({
+        title: 'This issue is hidden because its author has been banned.',
+        arialabel: 'Hidden',
+      });
     });
 
     it('renders task status', () => {
@@ -583,10 +574,9 @@ describe('IssuableItem', () => {
         });
         const statusEl = findStatusEl();
         const statusBadge = statusEl.findComponent(GlBadge);
-        const statusBadgeWrapper = statusEl.find('button');
 
         expect(statusBadge.exists()).toBe(true);
-        expect(statusBadgeWrapper.attributes('title')).toBe('January 1, 2000 at 12:00:00 AM GMT');
+        expect(statusBadge.attributes('title')).toBe('January 1, 2000 at 12:00:00 AM GMT');
       });
 
       it('does not render a tooltip if the issuable doesn\t have a mergedAt value', () => {
@@ -603,10 +593,9 @@ describe('IssuableItem', () => {
         });
         const statusEl = findStatusEl();
         const statusBadge = statusEl.findComponent(GlBadge);
-        const statusBadgeWrapper = statusEl.find('button');
 
         expect(statusBadge.exists()).toBe(true);
-        expect(statusBadgeWrapper.attributes('title')).toBe('');
+        expect(statusBadge.attributes('title')).toBe('');
       });
 
       it('renders issuable status without badge if open', () => {
@@ -725,82 +714,6 @@ describe('IssuableItem', () => {
         `listItem-${'gitlab-org/test-project-path'}/${getIdFromGraphQLId(mockIssuable.id)}`,
       );
     });
-
-    describe('when passed hiddenMetadataKeys', () => {
-      describe('labels visibility with hiddenMetadataKeys', () => {
-        it('shows labels when not in hiddenMetadataKeys', () => {
-          wrapper = createComponent({
-            hiddenMetadataKeys: [],
-          });
-
-          const labelsEl = wrapper.findAllComponents(GlLabel);
-          expect(labelsEl).toHaveLength(mockLabels.length);
-        });
-
-        it('hides labels when "labels" is in hiddenMetadataKeys', () => {
-          wrapper = createComponent({
-            hiddenMetadataKeys: ['labels'],
-          });
-
-          const labelsEl = wrapper.findAllComponents(GlLabel);
-          expect(labelsEl).toHaveLength(0);
-        });
-      });
-
-      describe('assignees visibility with hiddenMetadataKeys', () => {
-        it('shows assignees when not in hiddenMetadataKeys', () => {
-          wrapper = createComponent({
-            hiddenMetadataKeys: [],
-          });
-
-          const assigneesEl = wrapper.findComponent(IssuableAssignees);
-          expect(assigneesEl.exists()).toBe(true);
-        });
-
-        it('hides assignees when "assignee" is in hiddenMetadataKeys', () => {
-          wrapper = createComponent({
-            hiddenMetadataKeys: ['assignee'],
-          });
-
-          const assigneesEl = wrapper.findComponent(IssuableAssignees);
-          expect(assigneesEl.exists()).toBe(false);
-        });
-      });
-
-      describe('blocking relationships visibility with hiddenMetadataKeys', () => {
-        it('shows relationship icons when not in hiddenMetadataKeys and conditions are met', async () => {
-          const issuableWithLinkedItems = {
-            ...mockIssuable,
-            widgets: [mockLinkedItems],
-            isOpen: true,
-            hasBlockingRelationships: true,
-          };
-          wrapper = createComponent({
-            issuable: issuableWithLinkedItems,
-            hiddenMetadataKeys: [],
-          });
-          await waitForPromises();
-
-          expect(findRelationshipIcons().exists()).toBe(true);
-        });
-
-        it('hides relationship icons when "blocked" is in hiddenMetadataKeys', async () => {
-          const issuableWithLinkedItems = {
-            ...mockIssuable,
-            widgets: [mockLinkedItems],
-            isOpen: true,
-            hasBlockingRelationships: true,
-          };
-          wrapper = createComponent({
-            issuable: issuableWithLinkedItems,
-            hiddenMetadataKeys: ['blocked'],
-          });
-          await waitForPromises();
-
-          expect(findRelationshipIcons().exists()).toBe(false);
-        });
-      });
-    });
   });
 
   describe('when preventing redirect on clicking the link', () => {
@@ -808,8 +721,7 @@ describe('IssuableItem', () => {
       window.open = jest.fn();
     });
     it('emits an event on row click', async () => {
-      const { id, iid, webUrl, type: workItemType, namespace } = mockIssuable;
-      const { fullPath } = namespace;
+      const { id, iid, webUrl, type: workItemType } = mockIssuable;
 
       wrapper = createComponent({
         preventRedirect: true,
@@ -818,9 +730,7 @@ describe('IssuableItem', () => {
 
       await findIssuableItemWrapper().trigger('click');
 
-      expect(wrapper.emitted('select-issuable')).toEqual([
-        [{ id, iid, webUrl, workItemType, fullPath }],
-      ]);
+      expect(wrapper.emitted('select-issuable')).toEqual([[{ id, iid, webUrl, workItemType }]]);
     });
 
     it('includes fullPath in emitted event for work items', async () => {
@@ -863,26 +773,6 @@ describe('IssuableItem', () => {
       });
 
       expect(findIssuablePrefetchTrigger().exists()).toBe(true);
-    });
-
-    it('keeps card without link overlay when redirection is allowed and checkbox is hidden', () => {
-      wrapper = createComponent({
-        preventRedirect: false,
-        showCheckbox: false,
-      });
-
-      expect(findIssuableCardLinkOverlay().exists()).toBe(false);
-    });
-
-    it('wraps card with anchor element pointing to issuable URL when redirect is prevented and checkbox is hidden', () => {
-      wrapper = createComponent({
-        preventRedirect: true,
-        showCheckbox: false,
-      });
-
-      expect(findIssuableCardLinkOverlay().exists()).toBe(true);
-      expect(findIssuableCardLinkOverlay().element.tagName).toBe('A');
-      expect(findIssuableCardLinkOverlay().attributes('href')).toBe(mockIssuable.webUrl);
     });
   });
 
@@ -951,25 +841,6 @@ describe('IssuableItem', () => {
           expect(visitUrl).toHaveBeenCalledWith(item.webUrl);
         });
       });
-    });
-  });
-
-  it('renders draft status for draft merge requests', () => {
-    // Note: this is gated by the `showMergeRequestStatusDraft` feature flag currently
-    wrapper = createComponent({
-      issuable: mockDraftIssuable,
-      provide: {
-        glFeatures: {
-          showMergeRequestStatusDraft: true,
-        },
-      },
-    });
-
-    expect(findDraftStatusBadge().exists()).toBe(true);
-    expect(findDraftStatusBadge().props()).toMatchObject({
-      state: 'opened',
-      isDraft: true,
-      issuableType: 'merge_request',
     });
   });
 });

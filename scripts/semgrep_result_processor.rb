@@ -15,22 +15,9 @@ class SemgrepResultProcessor
   UNIQUE_COMMENT_RULES_IDS = %w[builds.sast-custom-rules.appsec-pings.glappsec_ci-job-token builds.sast-custom-rules.secure-coding-guidelines.ruby.glappsec_insecure-regex].freeze
   APPSEC_HANDLE = "@gitlab-com/gl-security/appsec"
 
-  LABEL_INSTRUCTION = 'Apply the ~"appsec-sast-ping::resolved" label after reviewing.'
-
-  MESSAGE_SCG_PING_APPSEC =
-    "#{APPSEC_HANDLE} please review this finding, which is a potential " \
-      'violation of [GitLab\'s secure coding guidelines]' \
-      '(https://docs.gitlab.com/development/secure_coding_guidelines/). ' \
-      "#{LABEL_INSTRUCTION}".freeze
-
-  MESSAGE_S1_PING_APPSEC =
-    "#{APPSEC_HANDLE} please review this finding. This MR potentially " \
-      'reintroduces code from a past S1 issue. ' \
-      "#{LABEL_INSTRUCTION}".freeze
-
-  MESSAGE_PING_APPSEC =
-    "#{APPSEC_HANDLE} please review this finding. " \
-      "#{LABEL_INSTRUCTION}".freeze
+  MESSAGE_SCG_PING_APPSEC = "#{APPSEC_HANDLE} please review this finding, which is a potential violation of [GitLab's secure coding guidelines](https://docs.gitlab.com/development/secure_coding_guidelines/).".freeze
+  MESSAGE_S1_PING_APPSEC = "#{APPSEC_HANDLE} please review this finding. This MR potentially reintroduces code from a past S1 issue.".freeze
+  MESSAGE_PING_APPSEC = "#{APPSEC_HANDLE} please review this finding.".freeze
 
   MESSAGE_FOOTER = <<~FOOTER
 
@@ -209,7 +196,7 @@ class SemgrepResultProcessor
     request = Net::HTTP::Put.new(uri)
     request["PRIVATE-TOKEN"] = ENV['CUSTOM_SAST_RULES_BOT_PAT']
     request.set_form_data(
-      "add_labels" => "appsec-sast-ping::unresolved,AppSecWorkType::TriageRotation,Application Security Team"
+      "add_labels" => "appsec-sast-ping::unresolved"
     )
 
     response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == 'https') do |http|

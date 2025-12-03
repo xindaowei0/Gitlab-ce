@@ -12,9 +12,8 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
   let(:partitioned_table_name) { :_test_gitlab_main_my_model_example_table }
 
   context 'creating partitions (mocked)' do
-    subject(:sync_partitions) { manager.sync_partitions }
+    subject(:sync_partitions) { described_class.new(model).sync_partitions }
 
-    let(:manager) { described_class.new(model) }
     let(:model) { double(partitioning_strategy: partitioning_strategy, table_name: table, connection: connection) }
     let(:connection) { ActiveRecord::Base.connection }
     let(:table) { partitioned_table_name }
@@ -24,16 +23,8 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
 
     let(:partitions) do
       [
-        instance_double(Gitlab::Database::Partitioning::TimePartition,
-          table: 'bar',
-          partition_name: 'foo',
-          to_create_sql: "CREATE TABLE _partition_1",
-          to_attach_sql: "ALTER TABLE foo ATTACH PARTITION _partition_1"),
-        instance_double(Gitlab::Database::Partitioning::TimePartition,
-          table: 'bar',
-          partition_name: 'foo2',
-          to_create_sql: "CREATE TABLE _partition_2",
-          to_attach_sql: "ALTER TABLE foo2 ATTACH PARTITION _partition_2")
+        instance_double(Gitlab::Database::Partitioning::TimePartition, table: 'bar', partition_name: 'foo', to_sql: "SELECT 1"),
+        instance_double(Gitlab::Database::Partitioning::TimePartition, table: 'bar', partition_name: 'foo2', to_sql: "SELECT 2")
       ]
     end
 
@@ -49,25 +40,25 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
         stub_exclusive_lease(described_class::MANAGEMENT_LEASE_KEY % table, timeout: described_class::LEASE_TIMEOUT)
       end
 
-      it 'creates and attaches the partition in 2 steps', :aggregate_failures do
-        expect(connection).not_to receive(:execute).with("LOCK TABLE \"#{table}\" IN ACCESS EXCLUSIVE MODE")
-        expect(manager).to receive(:create_partition_tables).with(partitions)
-        expect(manager).to receive(:attach_partition_tables).with(partitions)
+      it 'creates the partition' do
+        expect(connection).to receive(:execute).with("LOCK TABLE \"#{table}\" IN ACCESS EXCLUSIVE MODE")
+        expect(connection).to receive(:execute).with(partitions.first.to_sql)
+        expect(connection).to receive(:execute).with(partitions.second.to_sql)
 
         sync_partitions
       end
 
       context 'with explicitly provided connection' do
         let(:connection) { Ci::ApplicationRecord.connection }
-        let(:manager) { described_class.new(model, connection: connection) }
 
-        it 'uses the explicitly provided connection when any', :aggregate_failures do
+        it 'uses the explicitly provided connection when any' do
           skip_if_multiple_databases_not_setup(:ci)
 
-          expect(manager).to receive(:create_partition_tables).with(partitions)
-          expect(manager).to receive(:attach_partition_tables).with(partitions)
+          expect(connection).to receive(:execute).with("LOCK TABLE \"#{table}\" IN ACCESS EXCLUSIVE MODE")
+          expect(connection).to receive(:execute).with(partitions.first.to_sql)
+          expect(connection).to receive(:execute).with(partitions.second.to_sql)
 
-          sync_partitions
+          described_class.new(model, connection: connection).sync_partitions
         end
       end
 
@@ -235,13 +226,6 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
       double(extra_partitions: extra_partitions, missing_partitions: [], after_adding_partitions: nil, analyze_interval: nil)
     end
 
-    let(:extra_partitions) do
-      [
-        instance_double(Gitlab::Database::Partitioning::TimePartition, table: table, partition_name: 'foo1', to_detach_sql: 'SELECT 1'),
-        instance_double(Gitlab::Database::Partitioning::TimePartition, table: table, partition_name: 'foo2', to_detach_sql: 'SELECT 2')
-      ]
-    end
-
     before do
       create_partitioned_table(connection, table)
 
@@ -250,6 +234,13 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
       expect(partitioning_strategy).to receive(:validate_and_fix)
 
       stub_exclusive_lease(described_class::MANAGEMENT_LEASE_KEY % table, timeout: described_class::LEASE_TIMEOUT)
+    end
+
+    let(:extra_partitions) do
+      [
+        instance_double(Gitlab::Database::Partitioning::TimePartition, table: table, partition_name: 'foo1', to_detach_sql: 'SELECT 1'),
+        instance_double(Gitlab::Database::Partitioning::TimePartition, table: table, partition_name: 'foo2', to_detach_sql: 'SELECT 2')
+      ]
     end
 
     it 'detaches each extra partition' do
@@ -314,8 +305,7 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
 
       # Also create all future partitions so that the sync is only trying to detach old partitions
       my_model.partitioning_strategy.missing_partitions.each do |p|
-        connection.execute p.to_create_sql
-        connection.execute p.to_attach_sql
+        connection.execute p.to_sql
       end
     end
 

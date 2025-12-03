@@ -77,8 +77,7 @@ describe('GlobalSearchStatusBar', () => {
       });
 
       it('renders the status bar', () => {
-        expect(wrapper.text()).toContain('Showing 3000 code results for test.');
-        expect(wrapper.text()).toContain('Showing 1–20 out of 1074 files');
+        expect(wrapper.text()).toContain('Showing 3000 code results for test');
       });
     });
 
@@ -96,12 +95,10 @@ describe('GlobalSearchStatusBar', () => {
       });
 
       it('renders the status bar', () => {
-        expect(wrapper.text()).toContain('Showing 1 code result for test.');
-        expect(wrapper.text()).toContain('Showing file 1 from 1');
+        expect(wrapper.text()).toContain('Showing 1 code result for test');
       });
     });
   });
-
   describe('group status message', () => {
     describe('multiple results', () => {
       beforeEach(() => {
@@ -120,9 +117,8 @@ describe('GlobalSearchStatusBar', () => {
 
       it('renders the status bar', () => {
         expect(wrapper.text()).toContain(
-          'Showing 3000 code results for test in group Group Full Name.',
+          'Showing 3000 code results for test in group Group Full Name',
         );
-        expect(wrapper.text()).toContain('Showing 1–20 out of 1074 files');
       });
 
       it('renders link with proper url', () => {
@@ -152,10 +148,7 @@ describe('GlobalSearchStatusBar', () => {
       });
 
       it('renders the status bar', () => {
-        expect(wrapper.text()).toContain(
-          'Showing 1 code result for test in group Group Full Name.',
-        );
-        expect(wrapper.text()).toContain('Showing file 1 from 1');
+        expect(wrapper.text()).toContain('Showing 1 code result for test in group Group Full Name');
       });
 
       it('renders link with proper url', () => {
@@ -182,9 +175,8 @@ describe('GlobalSearchStatusBar', () => {
 
       it('renders the status bar', () => {
         expect(wrapper.text()).toContain(
-          'Showing 3000 code results for test in  of Project with Namespace.',
+          'Showing 3000 code results for test in  of Project with Namespace',
         );
-        expect(wrapper.text()).toContain('Showing 1–20 out of 1074 files');
       });
 
       it('renders link with proper url', () => {
@@ -218,9 +210,8 @@ describe('GlobalSearchStatusBar', () => {
 
       it('renders the status bar', () => {
         expect(wrapper.text()).toContain(
-          'Showing 1 code result for test in  of Project with Namespace.',
+          'Showing 1 code result for test in  of Project with Namespace',
         );
-        expect(wrapper.text()).toContain('Showing file 1 from 1');
       });
 
       it('renders link with proper url', () => {
@@ -255,16 +246,7 @@ describe('GlobalSearchStatusBar', () => {
     });
 
     it('does not render the status bar', () => {
-      expect(wrapper.text()).toContain('Showing 0 code results for test in group Group Full Name.');
-      expect(wrapper.text()).toContain('Showing 1–0 out of 0 files');
-    });
-  });
-
-  describe('Filters toggle button', () => {
-    it('is shown only on small screens', () => {
-      createComponent();
-
-      expect(wrapper.find('#js-open-mobile-filters').classes()).toContain('@md/panel:gl-hidden');
+      expect(wrapper.text()).toBe('Showing 0 code results for test in group Group Full Name');
     });
   });
 });

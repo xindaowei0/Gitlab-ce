@@ -109,6 +109,7 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
         create(:cluster, :management_project)
         create(:integrations_slack, project: project)
         create(:slack_slash_commands_integration, project: project)
+        create(:prometheus_integration, project: project)
       end
 
       expect(described_class.usage_activity_by_stage_configure({})).to include(
@@ -227,6 +228,7 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
           'ldap' => 4,
           'standard' => 0,
           'two-factor' => 0,
+          'two-factor-via-u2f-device' => 0,
           "two-factor-via-webauthn-device" => 0
         }
       )
@@ -240,6 +242,7 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
           'ldap' => 2,
           'standard' => 0,
           'two-factor' => 0,
+          'two-factor-via-u2f-device' => 0,
           "two-factor-via-webauthn-device" => 0
         }
       )
@@ -293,8 +296,9 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
     it 'includes accurate usage_activity_by_stage data' do
       for_defined_days_back do
         user = create(:user, dashboard: 'operations')
+        cluster = create(:cluster, user: user)
         project = create(:project, creator: user)
-        create(:cluster, user: user)
+        create(:clusters_integrations_prometheus, cluster: cluster)
         create(:project_error_tracking_setting)
         create(:incident)
         create(:incident, alert_management_alert: create(:alert_management_alert))
@@ -304,6 +308,7 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
 
       expect(described_class.usage_activity_by_stage_monitor({})).to include(
         clusters: 2,
+        clusters_integrations_prometheus: 2,
         operations_dashboard_default_dashboard: 2,
         projects_with_error_tracking_enabled: 2,
         projects_with_incidents: 4,
@@ -314,6 +319,7 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
       data_28_days = described_class.usage_activity_by_stage_monitor(described_class.monthly_time_range_db_params)
       expect(data_28_days).to include(
         clusters: 1,
+        clusters_integrations_prometheus: 1,
         operations_dashboard_default_dashboard: 1,
         projects_with_error_tracking_enabled: 1,
         projects_with_incidents: 2,
@@ -325,14 +331,12 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
   end
 
   describe 'usage_activity_by_stage_plan' do
-    let(:support_bot) { create(:support_bot) }
-
     it 'includes accurate usage_activity_by_stage data' do
       for_defined_days_back do
         user = create(:user)
         project = create(:project, creator: user)
         issue = create(:issue, project: project, author: user)
-        create(:issue, project: project, author: support_bot)
+        create(:issue, project: project, author: Users::Internal.support_bot)
         create(:note, project: project, noteable: issue, author: user)
         create(:todo, project: project, target: issue, author: user)
         create(:jira_integration, active: true, project: create(:project, :jira_dvcs_server, creator: user))
@@ -363,7 +367,7 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
         user = create(:user)
         project = create(:project, creator: user)
         create(:issue, project: project, author: user)
-        create(:issue, project: project, author: support_bot)
+        create(:issue, project: project, author: Users::Internal.support_bot)
       end
 
       expect(described_class.usage_activity_by_stage_plan({})).to include(issues: 3)
@@ -408,7 +412,7 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
         create(:ci_pipeline, :auto_devops_source, user: user)
         create(:ci_pipeline, :repository_source, user: user)
         create(:ci_pipeline_schedule, owner: user)
-        create(:ci_trigger, owner: user, project: create(:project, maintainers: [user]))
+        create(:ci_trigger, owner: user)
       end
 
       expect(described_class.usage_activity_by_stage_verify({})).to include(
@@ -480,6 +484,7 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
       expect(count_data[:clusters_platforms_eks]).to eq(1)
       expect(count_data[:clusters_platforms_gke]).to eq(1)
       expect(count_data[:clusters_platforms_user]).to eq(1)
+      expect(count_data[:clusters_integrations_prometheus]).to eq(1)
       expect(count_data[:clusters_management_project]).to eq(1)
       expect(count_data[:kubernetes_agents]).to eq(2)
       expect(count_data[:kubernetes_agents_with_token]).to eq(1)
@@ -644,10 +649,9 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
     subject { described_class.send(:service_desk_counts) }
 
     let(:project) { create(:project, :service_desk_enabled) }
-    let(:support_bot) { Users::Internal.for_organization(project.organization_id).support_bot }
 
     it 'gathers Service Desk data' do
-      create_list(:issue, 2, :confidential, author: support_bot, project: project)
+      create_list(:issue, 2, :confidential, author: Users::Internal.support_bot, project: project)
 
       expect(subject).to eq(service_desk_enabled_projects: 1, service_desk_issues: 2)
     end

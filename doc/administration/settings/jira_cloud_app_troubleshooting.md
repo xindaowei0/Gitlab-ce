@@ -1,6 +1,6 @@
 ---
-stage: Plan
-group: Project Management
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting GitLab for Jira Cloud app administration
 ---
@@ -22,7 +22,7 @@ You might get the following message prompting you to sign in to GitLab.com
 when you're already signed in:
 
 ```plaintext
-Sign in or sign up before continuing.
+You need to sign in or sign up before continuing.
 ```
 
 The GitLab for Jira Cloud app uses an iframe to add groups on the
@@ -52,8 +52,8 @@ To resolve this issue, disable the **Jira Connect Proxy URL** setting.
 
 - In GitLab 15.8 and later:
 
-  1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-  1. On the left sidebar, select **Settings** > **General**.
+  1. On the left sidebar, at the bottom, select **Admin**.
+  1. On the left sidebar, select **Settings > General**.
   1. Expand **GitLab for Jira App**.
   1. Clear the **Jira Connect Proxy URL** text box.
   1. Select **Save changes**.
@@ -95,19 +95,9 @@ Depending on how you installed the app, you might want to check the following:
 
   <!-- markdownlint-disable MD044 -->
 
-  1. In Jira, select the horizontal ellipsis ({{< icon name="ellipsis_h" >}}) beside **Apps** and select **Manage your apps**.
-
-  1. Navigate to the app using one of these methods:
-
-     **For instances with centralized app management:**
-
-     1. If you see "App management has moved to Administration", select **Take me there**. Otherwise follow the **For instances with legacy app management** instructions below.
-     1. In the **Installed apps** tab, locate the **GitLab for Jira (gitlab.com)** app, select the horizontal ellipsis ({{< icon name="ellipsis_h" >}}) and then select **Get started**.
-
-     **For instances with legacy app management:**
-
-     1. Locate the **GitLab for Jira (gitlab.com)** app, select the chevron ({{< icon name="chevron-right" >}}) and then select **Get started**.
-
+  1. In Jira, on the top bar, select **Apps > Manage your apps**.
+  1. Expand **GitLab for Jira (gitlab.com)**.
+  1. Select **Get started**.
   1. Select **Change GitLab version**.
   1. Select **GitLab.com (SaaS)**, then select **Save**.
   1. Select **Change GitLab version** again.
@@ -187,7 +177,7 @@ To resolve this issue, set the reverse proxy FQDN as an
 ### Debugging Jira Connect Proxy issues
 
 If you set **Jira Connect Proxy URL** to `https://gitlab.com` when you
-[set up your instance](jira_cloud_app.md#set-up-your-instance-for-atlassian-marketplace-installation), you can:
+[set up your instance](jira_cloud_app.md#set-up-your-instance), you can:
 
 - Inspect the network traffic in your browser's development tools.
 - Reproduce the `Failed to update the GitLab instance` error for more information.
@@ -247,7 +237,7 @@ For the second log, you might have one of the following scenarios:
   - `json.message` is `Proxy lifecycle event received error response` or similar.
   - `json.jira_status_code` and `json.jira_body` might contain the response received from the GitLab Self-Managed instance or a proxy in front of the instance.
   - If `json.jira_status_code` is `401 Unauthorized` and `json.jira_body` is `(empty)`:
-    - [**Jira Connect Proxy URL**](jira_cloud_app.md#set-up-your-instance-for-atlassian-marketplace-installation) might not be set to `https://gitlab.com`.
+    - [**Jira Connect Proxy URL**](jira_cloud_app.md#set-up-your-instance) might not be set to `https://gitlab.com`.
     - The GitLab Self-Managed instance might be blocking outgoing connections. Ensure that your
       GitLab Self-Managed instance can connect to both `connect-install-keys.atlassian.com`
       and `gitlab.com`.
@@ -271,9 +261,6 @@ For the second log, you might have one of the following scenarios:
         "uri":"/-/jira_connect/events/installed"
       }
       ```
-
-  - If `json.jira_status_code` is `404 Not Found` and `json.jira_body` contains the HTML of a typical GitLab 404 page, confirm that the
-    [integration allowlist](project_integration_management.md#integration-allowlist) on the self-managed instance allows the GitLab for Jira Cloud app.
 
 - Scenario 2:
   - `json.exception.class` and `json.exception.message` are present.
@@ -333,7 +320,7 @@ To resolve this issue:
    ```
 
 1. If you [installed the app from the official Atlassian Marketplace listing](jira_cloud_app.md#install-the-gitlab-for-jira-cloud-app-from-the-atlassian-marketplace),
-   ensure [**Jira Connect Proxy URL**](jira_cloud_app.md#set-up-your-instance-for-atlassian-marketplace-installation) is set to `https://gitlab.com` with no trailing slash.
+   ensure [**Jira Connect Proxy URL**](jira_cloud_app.md#set-up-your-instance) is set to `https://gitlab.com` with no trailing slash.
 
 ## Error: `Missing required parameter: client_id`
 

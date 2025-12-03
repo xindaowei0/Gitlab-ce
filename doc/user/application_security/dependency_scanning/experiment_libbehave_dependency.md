@@ -3,7 +3,6 @@ stage: Application Security Testing
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Analyze dependency for behaviors
-description: Libbehave scans new dependencies added in merge requests for risky behaviors and assigns each behavior a risk score. Results are shown in the job output, merge request comments, and job artifacts.
 ---
 
 {{< details >}}
@@ -82,7 +81,7 @@ The following languages and package managers are supported by Libbehave:
   - Reads `**/specifications/**/*.gemspec` files
   - Reads `**/*.gemspec` files
 
-The previous files are analyzed for new dependencies only if the files have been modified in the source branch.
+The above files are analyzed for new dependencies only if the files have been modified in the source branch.
 
 ## Configuration
 
@@ -105,7 +104,7 @@ include:
       stage: test
 ```
 
-The previous configuration enables the Libbehave CI component for the test stage. This will create a new job called `libbehave-experiment`.
+The above configuration enables the Libbehave CI component for the test stage. This will create a new job called `libbehave-experiment`.
 
 ### Configuring MR comments
 
@@ -127,7 +126,7 @@ To configure MR comments for Libbehave:
 
 ```yaml
 include:
-  - component: gitlab.com/security-products/experiments/libbehave/libbehave@v0.1.0
+  - component: $CI_SERVER_FQDN/security-products/experiments/libbehave/libbehave@v0.1.0
     inputs:
       stage: test
 ```
@@ -161,10 +160,10 @@ The following flags are available, but are untested and should be left at their 
 | `BEHAVE_EXCLUDE_LANG`  | `-exclude-lang`  | `""`          | Exclude a language, one of: `csharp`, `go`, `java`, `js`, `php`, `python`, or `ruby`, separated by ',', includes all others not specified. |
 | `BEHAVE_EXCLUDE_FILES` | `-exclude-`      | `""`          | Exclude files or paths by regular expressions, individual regular expressions are separated by ','. |
 
-Because all variables have not been tested, you may find some that work and others that do not.
-If you need one that does not work,
+As we have not tested all variables you may find some will work and others will not.
+If one does not work and you need it, we suggest
 [submitting a feature request](https://gitlab.com/gitlab-org/gitlab/-/issues/new?issuable_template=Feature%20proposal%20-%20detailed&issue[title]=Docs%20feedback%20-%20feature%20proposal:%20Write%20your%20title)
-or contributing to the code to enable it to be used.
+or [contributing to the code](../../../development/_index.md) to enable it to be used.
 
 ## Dependency detection and analysis
 
@@ -190,12 +189,16 @@ Each language has its own known issues.
 All package files such as `Gemfile.lock` and `requirements.txt` must provide explicit versions.
 Version ranges are not supported.
 
+<!-- markdownlint-disable MD003 -->
+<!-- markdownlint-disable MD020 -->
 #### C\#
+<!-- markdownlint-disable MD020 -->
+<!-- markdownlint-enable MD003 -->
 
 - Property or variable replacement in `.props` or `.csproj` files do not account for nested project files.
   It replaces any variable that matches a global set of extracted variables and their values.
 - Decompiles downloaded dependencies, so source to line translation may not be 1:1.
-- Libbehave decompiles all .NET versions that exist in a NuGet package. This may be optimized in the future.
+- Libbehave decompiles _all_ .NET versions that exist in a NuGet package. This may be optimized in the future.
   - For example, some dependencies will package multiple DLLs in a single archive targeting
     different framework versions (example: net20/Some.dll, net45/Some.dll).
 
@@ -291,10 +294,10 @@ If the Libbehave job is not run, ensure your project is configured to run
 ### MR comment is not being added
 
 This is usually due to the `BEHAVE_TOKEN` not being set. Ensure the access token has Guest level
-access and the **Protect variable** option is unchecked in the **Settings** > **CI/CD** variables
+access and the **Protect variable** option is unchecked in the **Settings > CI/CD** variables
 settings.
 
-#### Error: `{401 Permission Denied}`
+#### I'm getting error "{401 Permission Denied}"
 
 This is usually due to the `BEHAVE_TOKEN` not containing the correct value. Ensure the access token
 has Guest level access.

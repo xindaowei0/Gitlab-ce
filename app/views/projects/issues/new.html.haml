@@ -6,17 +6,26 @@
 - add_work_items_stylesheet
 - add_page_specific_style 'page_bundles/design_management'
 - page_title _("New Issue")
+- if Feature.disabled?(:work_items_view_preference, current_user) || !current_user&.user_preference&.use_work_items_view
+  - add_to_breadcrumbs _("Issues"), project_issues_path(@project)
+  - breadcrumb_title _("New issue")
 
-.new-issue-params.hidden
-  .params-title
+- if @merge_request_to_resolve_discussions_of
+  .follow_up_work_item_details.hidden
+    %span.permission
+      = @merge_request_to_resolve_discussions_of.discussions_can_be_resolved_by?(current_user)
+    %span.note-link
+      = link_to_discussions_to_resolve(@merge_request_to_resolve_discussions_of, @discussion_to_resolve)
+
+.follow_up_work_item.hidden
+  %span.follow-up-title
     = @issue.title
-  .params-description
+  .follow-up-description
     = @issue.description
-  .params-issue-type
-    = @issue.issue_type
-  .params-add-related-issue
-    = @add_related_issue&.id
-  .params-discussion-to-resolve
-    = @merge_request_to_resolve_discussions_of ? link_to_discussions_to_resolve(@merge_request_to_resolve_discussions_of, @discussion_to_resolve) : nil
 
-#js-work-items{ data: work_item_views_only_data(@project, current_user) }
+- if Feature.enabled?(:work_item_view_for_issues, @project.group) || (Feature.enabled?(:work_items_view_preference, current_user) && current_user&.user_preference&.use_work_items_view)
+  #js-work-items{ data: work_items_data(@project, current_user) }
+- else
+  .page-title-holder
+    %h1.page-title.gl-text-size-h-display= _("New Issue")
+  = render "form"

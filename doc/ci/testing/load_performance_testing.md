@@ -2,7 +2,6 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Measure how code changes affect application performance using k6 load tests to assess response times and throughput under load.
 title: Load Performance Testing
 ---
 
@@ -36,7 +35,7 @@ First, define a job in your `.gitlab-ci.yml` file that generates the
 GitLab checks this report, compares key load performance metrics
 between the source and target branches, and then shows the information in a merge request widget:
 
-![A merge request displays performance metrics with degraded TTFB values.](img/load_performance_testing_v13_2.png)
+![Load Performance Widget](img/load_performance_testing_v13_2.png)
 
 Next, you need to configure the test environment and write the k6 test.
 
@@ -70,7 +69,8 @@ Configuring your Load Performance Testing job can be broken down into several di
 The first thing you need to do is determine the [type of load test](https://grafana.com/load-testing/types-of-load-testing/)
 you want to run, and how you want it to run (for example, the number of users, throughput, and so on).
 
-Refer to the [k6 docs](https://k6.io/docs/), especially the [k6 testing guides](https://k6.io/docs/testing-guides) for guidance.
+Refer to the [k6 docs](https://k6.io/docs/), especially the [k6 testing guides](https://k6.io/docs/testing-guides),
+for guidance on the above and more.
 
 ### Test Environment setup
 
@@ -81,7 +81,7 @@ for high loads. You should ensure it's able to handle the
 It's also typically required to have representative test data in the target environment
 for the load performance test to use.
 
-You should not run these tests against a production environment. Instead, run tests in a [pre-production environment](https://k6.io/our-beliefs#load-test-in-a-pre-production-environment).
+We strongly recommend [not running these tests against a production environment](https://k6.io/our-beliefs#load-test-in-a-pre-production-environment).
 
 ### Write the load performance test
 
@@ -125,7 +125,7 @@ An example configuration workflow:
        K6_TEST_FILE: <PATH TO K6 TEST FILE IN PROJECT>
    ```
 
-The previous example creates a `load_performance` job in your CI/CD pipeline that runs
+The above example creates a `load_performance` job in your CI/CD pipeline that runs
 the k6 test.
 
 {{< alert type="note" >}}
@@ -160,12 +160,12 @@ If [GitLab Pages](../../user/project/pages/_index.md) is enabled, you can view t
 
 ### Load Performance testing in review apps
 
-The previous CI/CD YAML configuration example works for testing against static environments,
+The CI/CD YAML configuration example above works for testing against static environments,
 but it can be extended to work with [review apps](../review_apps/_index.md) or
 [dynamic environments](../environments/_index.md) with a few extra steps.
 
 The best approach is to capture the dynamic URL in a [`.env` file](https://docs.docker.com/compose/environment-variables/env-file/)
-as a job artifact to be shared, then use the custom CI/CD variable named `K6_DOCKER_OPTIONS`
+as a job artifact to be shared, then use a custom CI/CD variable we've provided named `K6_DOCKER_OPTIONS`
 to configure the k6 Docker container to use the file. With this, k6 can then use any
 environment variables from the `.env` file in scripts using standard JavaScript,
 such as: ``http.get(`${__ENV.ENVIRONMENT_URL}`)``.

@@ -10,7 +10,7 @@ module Ci
 
     ignore_column :pipeline_source, remove_with: '17.9', remove_after: '2025-01-15'
 
-    enum :source, {
+    enum source: {
       scan_execution_policy: 1001,
       pipeline_execution_policy: 1002
     }.merge(::Enums::Ci::Pipeline.sources)
@@ -19,8 +19,7 @@ module Ci
     partitionable scope: :build, partitioned: true
 
     belongs_to :build, ->(build_name) { in_partition(build_name) },
-      class_name: 'Ci::Processable', partition_foreign_key: :partition_id,
-      foreign_key: :build_id,
+      class_name: 'Ci::Build', partition_foreign_key: :partition_id,
       inverse_of: :build_source
 
     validates :build, presence: true

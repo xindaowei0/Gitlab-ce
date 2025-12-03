@@ -24,16 +24,17 @@ RSpec.describe GenerateAsIfFossEnv, feature_category: :tooling do # rubocop:disa
     let(:jobs) do
       [
         'rspec fast_spec_helper',
-        'rspec unit pg16 praefect 1/5',
-        'rspec unit pg16 single-db 2/5',
-        'rspec unit pg16 single-db-ci-connection 3/5',
-        'rspec unit pg16 single-redis 4/5',
-        'rspec unit pg16 5/5',
-        'rspec integration pg16',
-        'rspec system pg16',
-        'rspec migration pg16',
-        'rspec background_migration pg16',
+        'rspec unit pg14 praefect 1/5',
+        'rspec unit pg14 single-db 2/5',
+        'rspec unit pg14 single-db-ci-connection 3/5',
+        'rspec unit pg14 single-redis 4/5',
+        'rspec unit pg14 5/5',
+        'rspec integration pg14',
+        'rspec system pg14',
+        'rspec migration pg14',
+        'rspec background_migration pg14',
         'rspec-all frontend_fixture',
+        'build-assets-image',
         'build-qa-image',
         'compile-production-assets',
         'compile-storybook',
@@ -102,10 +103,12 @@ RSpec.describe GenerateAsIfFossEnv, feature_category: :tooling do # rubocop:disa
         ENABLE_RSPEC_MIGRATION: 'true',
         ENABLE_RSPEC_BACKGROUND_MIGRATION: 'true',
         ENABLE_RSPEC_FRONTEND_FIXTURE: 'true',
+        ENABLE_BUILD_ASSETS_IMAGE: 'true',
         ENABLE_BUILD_QA_IMAGE: 'true',
         ENABLE_COMPILE_PRODUCTION_ASSETS: 'true',
         ENABLE_COMPILE_STORYBOOK: 'true',
         ENABLE_COMPILE_TEST_ASSETS: 'true',
+        ENABLE_CACHE_ASSETS: 'true',
         ENABLE_DETECT_TESTS: 'true',
         ENABLE_ESLINT: 'true',
         ENABLE_GENERATE_APOLLO_GRAPHQL_SCHEMA: 'true',
@@ -169,10 +172,12 @@ RSpec.describe GenerateAsIfFossEnv, feature_category: :tooling do # rubocop:disa
         ENABLE_RSPEC_MIGRATION=true
         ENABLE_RSPEC_BACKGROUND_MIGRATION=true
         ENABLE_RSPEC_FRONTEND_FIXTURE=true
+        ENABLE_BUILD_ASSETS_IMAGE=true
         ENABLE_BUILD_QA_IMAGE=true
         ENABLE_COMPILE_PRODUCTION_ASSETS=true
         ENABLE_COMPILE_STORYBOOK=true
         ENABLE_COMPILE_TEST_ASSETS=true
+        ENABLE_CACHE_ASSETS=true
         ENABLE_DETECT_TESTS=true
         ENABLE_ESLINT=true
         ENABLE_GENERATE_APOLLO_GRAPHQL_SCHEMA=true

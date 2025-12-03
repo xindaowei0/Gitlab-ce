@@ -1,7 +1,7 @@
 ---
 stage: AI-powered
 group: AI Framework
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Evaluation runner
 ---
 
@@ -29,11 +29,11 @@ flowchart LR
     CI["CI/CD pipelines"]
     subgraph GDKS["Remote GDKs"]
         subgraph GDKM["GDK-master"]
-          bl1["GitLab Duo features on master branch"]
+          bl1["Duo features on master branch"]
           fi1["fixtures (Issue,MR,etc)"]
         end
         subgraph GDKF["GDK-feature"]
-          bl2["GitLab Duo features on feature branch"]
+          bl2["Duo features on feature branch"]
           fi2["fixtures (Issue,MR,etc)"]
         end
     end

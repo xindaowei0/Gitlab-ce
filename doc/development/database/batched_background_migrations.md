@@ -25,7 +25,7 @@ The batched background migrations framework has ChatOps support. Using ChatOps, 
 
 ## When to use batched background migrations
 
-Use a batched background migration when you migrate data in tables containing
+Use a batched background migration when you migrate _data_ in tables containing
 so many rows that the process would exceed
 [the time limits in our guidelines](../migration_style_guide.md#how-long-a-migration-should-take)
 if performed using a regular Rails migration.
@@ -193,7 +193,7 @@ The whole batched background migration is marked as `failed`
 the migration as `failed`) if any of the following is true:
 
 - There are no more jobs to consume, and there are failed jobs.
-- More than [half of the jobs failed after the background migration was started](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/gitlab/database/background_migration/batched_migration.rb#L160).
+- More than [half of the jobs failed since the background migration was started](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/gitlab/database/background_migration/batched_migration.rb#L160).
 
 ### Throttling batched migrations
 
@@ -203,27 +203,13 @@ These database indicators are checked to throttle a migration. Upon receiving a
 stop signal, the migration is paused for a set time (10 minutes):
 
 - WAL queue pending archival crossing the threshold.
-- Active autovacuum on the tables on which the migration works on (enabled by default as of GitLab 18.0).
+- Active autovacuum on the tables on which the migration works on.
 - Patroni apdex SLI dropping below the SLO.
 - WAL rate crossing the threshold.
 
 There is an ongoing effort to add more indicators to further enhance the
 database health check framework. For more details, see
 [epic 7594](https://gitlab.com/groups/gitlab-org/-/epics/7594).
-
-#### How to disable/enable autovacuum indicator on tables
-
-As of GitLab 18.0, this health indicator is enabled by default. To disable it, run the following command on the rails console:
-
-```ruby
-Feature.disable(:batched_migrations_health_status_autovacuum)
-```
-
-Alternatively, if you want to enable it again, run the following command in rails console:
-
-```ruby
-Feature.enable(:batched_migrations_health_status_autovacuum)
-```
 
 ### Isolation
 
@@ -291,26 +277,20 @@ turn can be handled by defining foreign keys with cascading deletes.
 ### Finalize a batched background migration
 
 Finalizing a batched background migration is done by calling
-`ensure_batched_background_migration_is_finished`, but only if the migration was added
-in or before the last required stop. This ensures a smooth upgrade process for
-GitLab Self-Managed instances.
+`ensure_batched_background_migration_is_finished`, after at-least, one required stop from queuing it.
+This ensures a smooth upgrade process for GitLab Self-Managed instances.
 
 It is important to finalize all batched background migrations when it is safe
 to do so. Leaving around old batched background migration is a form of
 technical debt that needs to be maintained in tests and in application
-behavior.
-
-{{< alert type="note" >}}
-
-You cannot depend on any batched background migration being completed until after it is finalized.
-
-{{< /alert >}}
+behavior. It is important to note that you cannot depend on any batched
+background migration being completed until after it is finalized.
 
 We recommend that batched background migrations are finalized after all of the
 following conditions are met:
 
 - The batched background migration is completed on GitLab.com
-- The batched background migration was added in or before the last [required stop](required_stops.md). For example if 17.8 is a required stop and the migration was added in 17.7, the [finalizing migration can be added in 17.9](required_stops.md#long-running-migrations-being-finalized).
+- The batched background migration was added in or before the last [required stop](required_stops.md). For example if 17.8 is a required stop and the migration was added in 17.7, the finalizing migration can be added in 17.9.
 
 The `ensure_batched_background_migration_is_finished` call must exactly match
 the migration that was used to enqueue it. Pay careful attention to:
@@ -318,14 +298,16 @@ the migration that was used to enqueue it. Pay careful attention to:
 - The job arguments: Needs to exactly match or it will not find the queued migration
 - The `gitlab_schema`: Needs to exactly match or it will not find the queued
   migration. Even if the `gitlab_schema` of the table has changed from
-  `gitlab_main` to `gitlab_main_org` in the meantime you must finalize it
+  `gitlab_main` to `gitlab_main_cell` in the meantime you must finalize it
   with `gitlab_main` if that's what was used when queueing the batched
   background migration.
 
 When finalizing a batched background migration you also need to update the
 `finalized_by` in the corresponding `db/docs/batched_background_migrations`
 file. The value should be the timestamp/version of the migration you added to
-finalize it.
+finalize it. The [schema version of the RSpec tests](../testing_guide/testing_migrations_guide.md#testing-a-non-activerecordmigration-class)
+associated with the migration should also be set to this version to avoid having the tests fail due
+to future schema changes.
 
 See the below [Examples](#examples) for specific details on what the actual
 migration code should be.
@@ -351,7 +333,7 @@ Here is an example scenario:
 - In 17.4 the migration may be finalized, provided that it's completed in GitLab.com.
 - In 17.6 the code related to the migration may be deleted.
 
-Batched background migration code is routinely deleted when [migrations are squashed](migration_squashing.md).
+Batched background migration code is routinely deleted when migrations are squashed.
 
 ### Re-queue batched background migrations
 
@@ -379,7 +361,7 @@ To requeue a batched background migration, you must:
 
 #### Example
 
-**Original Migration**:
+**Original Migration:**
 
 ```ruby
 # frozen_string_literal: true
@@ -401,7 +383,7 @@ class QueueResolveVulnerabilitiesForRemovedAnalyzers < Gitlab::Database::Migrati
 end
 ```
 
-**Requeued migration**:
+**Requeued migration:**
 
 ```ruby
 # frozen_string_literal: true
@@ -409,7 +391,7 @@ end
 class RequeueResolveVulnerabilitiesForRemovedAnalyzers < Gitlab::Database::Migration[2.2]
   milestone '17.4'
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   MIGRATION = "ResolveVulnerabilitiesForRemovedAnalyzers"
   BATCH_SIZE = 10_000
@@ -434,7 +416,7 @@ class RequeueResolveVulnerabilitiesForRemovedAnalyzers < Gitlab::Database::Migra
 end
 ```
 
-**Batched migration dictionary**:
+**Batched migration dictionary:**
 
 The `milestone` and `queued_migration_version` should be the ones of requeued migration (in this example: RequeueResolveVulnerabilitiesForRemovedAnalyzers).
 
@@ -477,7 +459,7 @@ end
 class CleanupBackfillNamespaceType < Gitlab::Database::Migration[2.1]
   MIGRATION = "MyMigrationClass"
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   def up
     delete_batched_background_migration(MIGRATION, :vulnerabilities, :id, [])
@@ -532,135 +514,98 @@ class CopyColumnUsingBackgroundMigrationJob < BatchedMigrationJob
 end
 ```
 
-### Perform migration for a subset of the table
+### Use filters
 
 By default, when creating background jobs to perform the migration, batched background migrations
 iterate over the full specified table. This iteration is done using the
-[`PrimaryKeyBatchingStrategy`](https://gitlab.com/gitlab-org/gitlab/-/blob/c9dabd1f4b8058eece6d8cb4af95e9560da9a2ee/lib/gitlab/database/migrations/batched_background_migration_helpers.rb#L17).
-If the table has 1000 records and the batch size is 100, the work is batched into 10 jobs.
-
-Migrating a subset of the table can be done with or without the `scope_to` block.
-
-#### Apply selection using `scope_to`
-
-BBM provides an option to define the `scope_to` block. it adds an additional qualifier to the query that determines
-the minimum and maximum range for each batch.
-
-By default, the batching range is determined using the primary key index, which is highly efficient.
-However, using `scope_to` means the query must consider only rows matching the given condition, potentially impacting performance.
-
-It should be used only when the scoped conditions are indexed, and the batching query is not filtering out any rows.
-
-{{< alert type="warning" >}}
-
-A strong indicator of the proper index: the query plan should have an index-only scan without any additional filters.
-
-{{< /alert >}}
-
-To err on the side of caution, the `Database/AvoidScopeTo` cop is employed to prevent using `scope_to`. After you confirm that
-the selection query is performant (with a proper index), disable the cop and specify the index definition which
-covers the scope:
+[`PrimaryKeyBatchingStrategy`](https://gitlab.com/gitlab-org/gitlab/-/blob/c9dabd1f4b8058eece6d8cb4af95e9560da9a2ee/lib/gitlab/database/migrations/batched_background_migration_helpers.rb#L17). If the table has 1000 records
+and the batch size is 100, the work is batched into 10 jobs. For illustrative purposes,
+`EachBatch` is used like this:
 
 ```ruby
-module Gitlab
-  module BackgroundMigration
-    class ExpireOAuthTokens < ::Gitlab::BackgroundMigration::BatchedMigrationJob
-      # rubocop:disable Database/AvoidScopeTo -- supporting index: index_oauth_access_tokens_on_id_where_expires_in_null ON oauth_access_tokens USING btree (id) WHERE (expires_in IS NULL)
-      scope_to ->(relation) { relation.where(expires_in: nil) }
-      operation_name :update_all
-
-      def perform
-        each_sub_batch do |sub_batch|
-          sub_batch.update_all(expires_in: 2.hours)
-        end
-      end
-      # rubocop:enable Database/AvoidScopeTo
-    end
-  end
+# PrimaryKeyBatchingStrategy
+Namespace.each_batch(of: 100) do |relation|
+  relation.where(type: nil).update_all(type: 'User') # this happens in each background job
 end
 ```
 
-#### Apply selection without `scope_to`
+#### Using a composite or partial index to iterate a subset of the table
 
-In this approach, the selection is pushed down on to each sub-batch. This follows the default BBM way of iterating over the entire table.
-It doesn't need an additional index, as the batching relies only on the primary key.
+When applying additional filters, it is important to ensure they are properly
+[covered by an index](iterating_tables_in_batches.md#example-2-iteration-with-filters)
+to optimize `EachBatch` performance.
+In the below examples we need an index on `(type, id)` or `id WHERE type IS NULL`
+to support the filters. See
+the [`EachBatch` documentation](iterating_tables_in_batches.md) for more information.
+
+If you have a suitable index and you want to iterate only a subset of the table
+you can apply a `where` clause before the `each_batch` like:
 
 ```ruby
-module Gitlab
-  module BackgroundMigration
-    class ExpireOAuthTokens < ::Gitlab::BackgroundMigration::BatchedMigrationJob
-      operation_name :update_all
-
-      def perform
-        each_sub_batch do |sub_batch|
-          sub_batch
-            .where(expires_in: nil)
-            .update_all(expires_in: 2.hours)
-        end
-      end
-    end
-  end
+# Works well if there is an index like either of:
+#  - `id WHERE type IS NULL`
+#  - `(type, id)`
+# Does not work well otherwise.
+Namespace.where(type: nil).each_batch(of: 100) do |relation|
+  relation.update_all(type: 'User')
 end
 ```
 
-### Configure tables to check for vacuum
+An advantage of this approach is that you get consistent batch sizes. But it is
+only suitable where there is an index that matches the `where` clauses as well
+as the batching strategy.
 
-By default, batched background migrations are paused when autovacuum is running on the table being iterated over (the table specified in `queue_batched_background_migration`). However, background migrations don't always write to the table they iterate on. In these cases, it doesn't make sense to pause the migration due to vacuum activity on the iteration table.
+`BatchedMigrationJob` provides a `scope_to` helper method to apply additional filters and achieve this:
 
-Use the `tables_to_check_for_vacuum` class method to explicitly specify which tables should be checked for vacuum activity. When vacuum is detected on any of the specified tables, the migration is paused.
+1. Create a new migration job class that inherits from `BatchedMigrationJob` and defines the additional filter:
 
-#### When to use this feature
+   ```ruby
+   class BackfillNamespaceType < BatchedMigrationJob
 
-Use `tables_to_check_for_vacuum` when:
+     # Works well if there is an index like either of:
+     #  - `id WHERE type IS NULL`
+     #  - `(type, id)`
+     # Does not work well otherwise.
+     scope_to ->(relation) { relation.where(type: nil) }
+     operation_name :update_all
+     feature_category :source_code_management
 
-- Your migration iterates over one table but writes to different tables.
-- You want to avoid unnecessary pauses caused by vacuum on tables that aren't being modified.
-- You need to monitor vacuum activity on multiple specific tables.
+     def perform
+       each_sub_batch do |sub_batch|
+         sub_batch.update_all(type: 'User')
+       end
+     end
+   end
+   ```
 
-#### Example
+   {{< alert type="note" >}}
 
-Consider a migration that iterates over `merge_request_diff_files` but writes to a partitioned table `merge_request_diff_files_99208b8fac`:
+   For EE migrations that define `scope_to`, ensure the module extends `ActiveSupport::Concern`.
+   Otherwise, records are processed without taking the scope into consideration.
 
-```ruby
-module Gitlab
-  module BackgroundMigration
-    class BackfillMergeRequestFileDiffsPartitionedTable < BackfillPartitionedTable
-      operation_name :backfill
-      feature_category :source_code_management
+   {{< /alert >}}
 
-      cursor :merge_request_diff_id, :relative_order
+1. In the post-deployment migration, enqueue the batched background migration:
 
-      # Specify the actual table being written to
-      tables_to_check_for_vacuum :merge_request_diff_files_99208b8fac
+   ```ruby
+   class BackfillNamespaceType < Gitlab::Database::Migration[2.1]
+     MIGRATION = 'BackfillNamespaceType'
 
-      def perform
-        # Migration logic that writes to merge_request_diff_files_99208b8fac
-        # but iterates over merge_request_diff_files
-      end
-    end
-  end
-end
-```
+     restrict_gitlab_migration gitlab_schema: :gitlab_main
 
-In this example:
+     def up
+       queue_batched_background_migration(
+         MIGRATION,
+         :namespaces,
+         :id
+       )
+     end
 
-- The migration iterates over `merge_request_diff_files` (specified in `queue_batched_background_migration`).
-- The migration writes to `merge_request_diff_files_99208b8fac`.
-- By using `tables_to_check_for_vacuum :merge_request_diff_files_99208b8fac`, the migration is paused only when vacuum runs on the partitioned table, not on the iteration table.
-
-#### Specifying multiple tables
-
-You can specify multiple tables to monitor:
-
-```ruby
-tables_to_check_for_vacuum :table_one, :table_two, :table_three
-```
-
-The migration is paused if vacuum is running on any of the specified tables.
-
-#### Default behavior
-
-If `tables_to_check_for_vacuum` is not specified, the migration defaults to checking vacuum activity on the table being iterated over (the table specified in `queue_batched_background_migration`).
+     def down
+       delete_batched_background_migration(MIGRATION, :namespaces, :id, [])
+     end
+   end
+   ```
 
 ### Access data for multiple databases
 
@@ -728,7 +673,7 @@ class ProjectsWithIssuesMigration < Gitlab::Database::Migration[2.1]
   MIGRATION = 'BatchProjectsWithIssues'
   BATCH_SIZE = 5000
   SUB_BATCH_SIZE = 500
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   disable_ddl_transaction!
   def up
@@ -771,7 +716,7 @@ end
 
 {{< alert type="note" >}}
 
-[Additional filters](#perform-migration-for-a-subset-of-the-table) defined with `scope_to` are ignored by `LooseIndexScanBatchingStrategy` and `distinct_each_batch`.
+[Additional filters](#use-filters) defined with `scope_to` are ignored by `LooseIndexScanBatchingStrategy` and `distinct_each_batch`.
 
 {{< /alert >}}
 
@@ -871,7 +816,7 @@ def up
       batch_table: <table name>,
       batch_column: <batching column>,
       sub_batch_size: <sub batch size>,
-      pause_ms: <milliseconds between batches>,
+      pause_ms: <miliseconds between batches>,
       job_arguments: <job arguments if any>,
       connection: connection
     )
@@ -886,7 +831,7 @@ end
 
 #### Apply a workaround for our migration helpers (optional)
 
-If your batched background migration touches tables from a schema other than the one you specified by using `restrict_gitlab_migration` helper (example: the scheduling migration has `restrict_gitlab_migration gitlab_schema: :gitlab_main_org` but the background job uses tables from the `:gitlab_ci` schema) then the migration will fail. To prevent that from happening you must to monkey patch database helpers so they don't fail the testing pipeline job:
+If your batched background migration touches tables from a schema other than the one you specified by using `restrict_gitlab_migration` helper (example: the scheduling migration has `restrict_gitlab_migration gitlab_schema: :gitlab_main` but the background job uses tables from the `:gitlab_ci` schema) then the migration will fail. To prevent that from happening you must to monkey patch database helpers so they don't fail the testing pipeline job:
 
 1. Add the schema names to [`RestrictGitlabSchema`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/database/migration_helpers/restrict_gitlab_schema.rb#L57)
 
@@ -936,7 +881,7 @@ the previously enqueued BBM to handle any duplicate records.
 
 The following process has been configured to make dependencies more evident while writing a migration.
 
-- Version of the migration that queued the BBM is stored in `batched_background_migrations` table and in BBM dictionary file.
+- Version of the migration that queued the BBM is stored in _batched_background_migrations_ table and in BBM dictionary file.
 - `DEPENDENT_BATCHED_BACKGROUND_MIGRATIONS` constant is added (commented by default) in each migration file.
   To establish the dependency, add `queued_migration_version` of the dependent BBMs. If not, remove
   the commented line.
@@ -951,7 +896,7 @@ Example:
 class QueueBackfillRoutesNamespaceId < Gitlab::Database::Migration[2.1]
   MIGRATION = 'BackfillRouteNamespaceId'
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main
   ...
   ...
 
@@ -1004,9 +949,6 @@ This command supports the following options:
   - `--staging`: Uses the `staging` environment.
   - `--staging_ref`: Uses the `staging_ref` environment.
   - `--production` : Uses the `production` environment (default).
-- Filter by job class
-  - `--job-class-name JOB_CLASS_NAME`: Only list jobs for the given job class.
-  - This is the `migration_job_name` in the YAML definition of the background migration.
 
 Output example:
 
@@ -1042,22 +984,16 @@ Output example:
 
 `Progress` represents the percentage of the background migration that has been completed.
 
-{{< alert type="note" >}}
-
-Progress percentage may not be reported correctly if the migration employs a cursor.
-
-{{< /alert >}}
-
 Definitions of the batched background migration states:
 
-- **Active**: Either:
+- **Active:** Either:
   - Ready to be picked by the runner.
   - Running batched jobs.
-- **Finalizing**: Running batched jobs.
-- **Failed**: Failed batched background migration.
-- **Finished**: All jobs were executed successfully and the batched background migration is complete.
-- **Paused**: Not visible to the runner.
-- **Finalized**: Batched migration was verified with
+- **Finalizing:** Running batched jobs.
+- **Failed:** Failed batched background migration.
+- **Finished:** All jobs were executed successfully and the batched background migration is complete.
+- **Paused:** Not visible to the runner.
+- **Finalized:** Batched migration was verified with
   [`ensure_batched_background_migration_is_finished`](#finalize-a-batched-background-migration) and is complete.
 
 ### Pause a batched background migration
@@ -1118,17 +1054,19 @@ You can resume only `active` batched background migrations
 
 ### Enable or disable background migrations
 
-In extremely limited circumstances, a GitLab administrator can disable the [feature flag](../../administration/feature_flags/_index.md):
+In extremely limited circumstances, a GitLab administrator can disable either or
+both of these [feature flags](../../administration/feature_flags.md):
 
+- `execute_background_migrations`
 - `execute_batched_migrations_on_schedule`
 
-This flag is enabled by default. Disable it only as a last resort
+These flags are enabled by default. Disable them only as a last resort
 to limit database operations in special circumstances, like database host maintenance.
 
 {{< alert type="warning" >}}
 
-Do not disable this flag unless you fully understand the ramifications. If you disable
-the `execute_batched_migrations_on_schedule` feature flag,
+Do not disable either of these flags unless you fully understand the ramifications. If you disable
+the `execute_background_migrations` or `execute_batched_migrations_on_schedule` feature flag,
 GitLab upgrades might fail and data loss might occur.
 
 {{< /alert >}}
@@ -1256,7 +1194,7 @@ for more details.
    This can be achieve in different ways, depending on the scenario.
 
    - Generate an `UPDATE` query, and use `FROM` to join the tables
-   that provide the necessary values
+   that provide the necessary values 
    ([example](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184051)).
    - Generate an `UPDATE` query, and use `FROM(VALUES( ...))` to
    pass values calculated beforehand
@@ -1375,7 +1313,7 @@ background migration.
      BATCH_SIZE = 1000
      SUB_BATCH_SIZE = 100
 
-     restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+     restrict_gitlab_migration gitlab_schema: :gitlab_main
 
      def up
        queue_batched_background_migration(
@@ -1410,7 +1348,7 @@ background migration.
    When queuing a batched background migration, you need to restrict
    the schema to the database where you make the actual changes.
    In this case, we are updating `routes` records, so we set
-   `restrict_gitlab_migration gitlab_schema: :gitlab_main_org`. If, however,
+   `restrict_gitlab_migration gitlab_schema: :gitlab_main`. If, however,
    you need to perform a CI data migration, you would set
    `restrict_gitlab_migration gitlab_schema: :gitlab_ci`.
 
@@ -1425,13 +1363,14 @@ background migration.
 
    ```ruby
    class FinalizeBackfillRouteNamespaceId < Gitlab::Database::Migration[2.1]
+     MIGRATION = 'BackfillRouteNamespaceId'
      disable_ddl_transaction!
 
-     restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+     restrict_gitlab_migration gitlab_schema: :gitlab_main
 
      def up
        ensure_batched_background_migration_is_finished(
-         job_class_name: 'BackfillRouteNamespaceId',
+         job_class_name: MIGRATION,
          table_name: :routes,
          column_name: :id,
          job_arguments: [],

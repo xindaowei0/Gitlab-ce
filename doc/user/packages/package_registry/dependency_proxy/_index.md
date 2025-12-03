@@ -15,7 +15,7 @@ title: Dependency proxy for packages
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/3610) in GitLab 16.6 [with a flag](../../../../administration/feature_flags/_index.md) named `packages_dependency_proxy_maven`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/3610) in GitLab 16.6 [with a flag](../../../../administration/feature_flags.md) named `packages_dependency_proxy_maven`. Disabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/415218) in GitLab 16.8. Feature flag `packages_dependency_proxy_maven` removed.
 
 {{< /history >}}
@@ -26,11 +26,13 @@ The dependency proxy is in [beta](../../../../policy/development_stages_support.
 
 {{< /alert >}}
 
-The GitLab dependency proxy is a local proxy server that downloads and stores copies of packages.
+The GitLab dependency proxy for packages is a local proxy for frequently pulled packages.
+It is implemented as a pull-through cache that works at the project level.
 
-The first time you request a package, GitLab fetches it from the upstream package registry and saves a copy in your project. When you request the same package again, GitLab serves the saved copy in the project's package registry.
-
-This approach reduces the number of downloads from external sources and makes package builds faster.
+Packages are pulled from the upstream package registry and automatically published to the
+project's package registry. Subsequent identical requests are fulfilled with the project's
+package registry. You can use the dependency proxy for packages to reduce unnecessary traffic
+to the upstream registry.
 
 ## Enable the dependency proxy
 
@@ -42,7 +44,7 @@ and that users who pull from the cache have the necessary authentication:
    - The [`dependency_proxy` feature](../../../../administration/packages/dependency_proxy.md#turn-on-the-dependency-proxy). Enabled by default.
 1. In the project settings, if the [`package` feature](../_index.md#turn-off-the-package-registry)
    is disabled, enable it. It is enabled by default.
-1. [Add an authentication method](#configure-a-client). The dependency proxy supports the same [authentication methods](../supported_functionality.md#authenticate-with-the-registry) as the package registry:
+1. [Add an authentication method](#configure-a-client). The dependency proxy supports the same [authentication methods](../_index.md#authenticate-with-the-registry) as the package registry:
    - [Personal access token](../../../profile/personal_access_tokens.md)
    - [Project deploy token](../../../project/deploy_tokens/_index.md)
    - [Group deploy token](../../../project/deploy_tokens/_index.md)
@@ -69,11 +71,11 @@ For Maven packages:
 
 | Package registry                                                                                                                      | Advanced caching supported? |
 |---------------------------------------------------------------------------------------------------------------------------------------|-----------------------------|
-| [GitLab](../../maven_repository/_index.md)                                                                                            | {{< yes >}} |
-| [Maven Central](https://mvnrepository.com/repos/central)                                                                              | {{< yes >}} |
-| [Artifactory](https://jfrog.com/integration/maven-repository/)                                                                        | {{< yes >}} |
-| [Sonatype Nexus](https://help.sonatype.com/en/maven-repositories.html)                                                                | {{< yes >}} |
-| [GitHub Packages](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-apache-maven-registry) | {{< no >}} |
+| [GitLab](../../maven_repository/_index.md)                                                                                            | {{< icon name="check-circle" >}} Yes |
+| [Maven Central](https://mvnrepository.com/repos/central)                                                                              | {{< icon name="check-circle" >}} Yes |
+| [Artifactory](https://jfrog.com/integration/maven-repository/)                                                                        | {{< icon name="check-circle" >}} Yes |
+| [Sonatype Nexus](https://help.sonatype.com/en/maven-repositories.html)                                                                | {{< icon name="check-circle" >}} Yes |
+| [GitHub Packages](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-apache-maven-registry) | {{< icon name="dotted-circle" >}} No |
 
 ### Permissions
 
@@ -88,16 +90,16 @@ Whether both steps are executed depends on user permissions.
 The dependency proxy uses the [same permissions as the package registry](../_index.md#package-registry-visibility-permissions).
 
 | Project visibility | Minimum [role](../../../permissions.md#roles) | Can read package files? | Can write package files? | Behavior |
-|--------------------|-----------------------------------------------|-------------------------|--------------------------|----------|
-| Public             | Anonymous                                     | {{< no >}}              | {{< no >}}               | Request rejected. |
-| Public             | Guest                                         | {{< yes >}}             | {{< no >}}               | Package file returned from either the cache or the remote registry. |
-| Public             | Developer                                     | {{< yes >}}             | {{< yes >}}              | Package file returned from either the cache or the remote registry. The file is published to the cache. |
-| Internal           | Anonymous                                     | {{< no >}}              | {{< no >}}               | Request rejected |
-| Internal           | Guest                                         | {{< yes >}}             | {{< no >}}               | Package file returned from either the cache or the remote registry. |
-| Internal           | Developer                                     | {{< yes >}}             | {{< yes >}}              | Package file returned from either the cache or the remote registry. The file is published to the cache. |
-| Private            | Anonymous                                     | {{< no >}}              | {{< no >}}               | Request rejected |
-| Private            | Reporter                                      | {{< yes >}}             | {{< no >}}               | Package file returned from either the cache or the remote registry. |
-| Private            | Developer                                     | {{< yes >}}             | {{< yes >}}              | Package file returned from either the cache or the remote registry. The file is published to the cache. |
+|--------------------|-------------------------------------------------------|-------------------------|--------------------------|----------|
+| Public             | Anonymous                                             | {{< icon name="dotted-circle" >}} No  | {{< icon name="dotted-circle" >}} No   | Request rejected. |
+| Public             | Guest                                                 | {{< icon name="check-circle" >}} Yes  | {{< icon name="dotted-circle" >}} No   | Package file returned from either the cache or the remote registry. |
+| Public             | Developer                                             | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes   | Package file returned from either the cache or the remote registry. The file is published to the cache. |
+| Internal           | Anonymous                                             | {{< icon name="dotted-circle" >}} No  | {{< icon name="dotted-circle" >}} No   | Request rejected |
+| Internal           | Guest                                                 | {{< icon name="check-circle" >}} Yes  | {{< icon name="dotted-circle" >}} No   | Package file returned from either the cache or the remote registry. |
+| Internal           | Developer                                             | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes   | Package file returned from either the cache or the remote registry. The file is published to the cache. |
+| Private            | Anonymous                                             | {{< icon name="dotted-circle" >}} No  | {{< icon name="dotted-circle" >}} No   | Request rejected |
+| Private            | Reporter                                              | {{< icon name="check-circle" >}} Yes  | {{< icon name="dotted-circle" >}} No   | Package file returned from either the cache or the remote registry. |
+| Private           | Developer                                             | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes   | Package file returned from either the cache or the remote registry. The file is published to the cache. |
 
 At a minimum, any user who can use the dependency proxy can also use the project's package registry.
 
@@ -231,8 +233,8 @@ The dependency proxy must be configured with:
 
 To set those parameters:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Packages and registries**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Packages and registries**.
 1. Expand **Package registry**.
 1. Under **Dependency Proxy**, complete the form for your package format:
 

@@ -2,9 +2,12 @@ import VueApollo from 'vue-apollo';
 import { GlIcon, GlLink, GlSprintf } from '@gitlab/ui';
 import Vue from 'vue';
 import { escape } from 'lodash';
+import { sprintf } from '~/locale';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
-import ValidationSegment from '~/ci/pipeline_editor/components/header/validation_segment.vue';
+import ValidationSegment, {
+  i18n,
+} from '~/ci/pipeline_editor/components/header/validation_segment.vue';
 import getAppStatus from '~/ci/pipeline_editor/graphql/queries/client/app_status.query.graphql';
 import {
   CI_CONFIG_STATUS_INVALID,
@@ -15,7 +18,7 @@ import {
   EDITOR_APP_STATUS_VALID,
 } from '~/ci/pipeline_editor/constants';
 import {
-  mockMergedConfig,
+  mergeUnwrappedCiConfig,
   mockCiTroubleshootingPath,
   mockCiYml,
   mockYmlHelpPagePath,
@@ -46,7 +49,7 @@ describe('Validation segment component', () => {
         ciTroubleshootingPath: mockCiTroubleshootingPath,
       },
       propsData: {
-        ciConfig: mockMergedConfig(),
+        ciConfig: mergeUnwrappedCiConfig(),
         ciFileContent: mockCiYml,
         ...props,
       },
@@ -58,13 +61,13 @@ describe('Validation segment component', () => {
 
   const findIcon = () => wrapper.findComponent(GlIcon);
   const findHelpLink = () => wrapper.findComponent(GlLink);
-  const findValidationMsg = () => wrapper.findByTestId('validation-message');
+  const findValidationMsg = () => wrapper.findComponent(GlSprintf);
   const findValidationSegment = () => wrapper.findByTestId('validation-segment');
 
   it('shows the loading state', () => {
     createComponent({ appStatus: EDITOR_APP_STATUS_LOADING });
 
-    expect(wrapper.text()).toBe('Validating GitLab CI configuration…');
+    expect(wrapper.text()).toBe(i18n.loading);
   });
 
   describe('when config is empty', () => {
@@ -81,9 +84,7 @@ describe('Validation segment component', () => {
     });
 
     it('shows a message for empty state', () => {
-      expect(findValidationMsg().text()).toBe(
-        "We'll continuously validate your pipeline configuration. The validation results will appear here.",
-      );
+      expect(findValidationSegment().text()).toBe(i18n.empty);
     });
   });
 
@@ -97,13 +98,14 @@ describe('Validation segment component', () => {
     });
 
     it('shows a message for valid state', () => {
-      expect(findValidationMsg().text()).toMatchInterpolatedText(
-        'Pipeline syntax is correct. Learn more',
+      expect(findValidationSegment().text()).toBe(
+        sprintf(i18n.valid, { linkStart: '', linkEnd: '' }),
       );
     });
 
     it('shows the learn more link', () => {
-      expect(findHelpLink().text()).toBe('Learn more');
+      expect(findValidationMsg().exists()).toBe(true);
+      expect(findValidationMsg().text()).toBe('Learn more');
       expect(findHelpLink().attributes('href')).toBe(mockYmlHelpPagePath);
     });
   });
@@ -120,13 +122,14 @@ describe('Validation segment component', () => {
     });
 
     it('shows a message for invalid state', () => {
-      expect(findValidationMsg().text()).toMatchInterpolatedText(
-        'This GitLab CI configuration is invalid. Learn more',
+      expect(findValidationSegment().text()).toBe(
+        sprintf(i18n.invalid, { linkStart: '', linkEnd: '' }),
       );
     });
 
     it('shows the learn more link', () => {
-      expect(findHelpLink().text()).toBe('Learn more');
+      expect(findValidationMsg().exists()).toBe(true);
+      expect(findValidationMsg().text()).toBe('Learn more');
       expect(findHelpLink().attributes('href')).toBe(mockYmlHelpPagePath);
     });
 
@@ -137,7 +140,7 @@ describe('Validation segment component', () => {
       beforeEach(() => {
         createComponent({
           props: {
-            ciConfig: mockMergedConfig({
+            ciConfig: mergeUnwrappedCiConfig({
               status: CI_CONFIG_STATUS_INVALID,
               errors: [firstError, secondError],
             }),
@@ -146,18 +149,15 @@ describe('Validation segment component', () => {
       });
 
       it('shows the learn more link', () => {
-        expect(findHelpLink().text()).toBe('Learn more');
+        expect(findValidationMsg().exists()).toBe(true);
+        expect(findValidationMsg().text()).toBe('Learn more');
         expect(findHelpLink().attributes('href')).toBe(mockYmlHelpPagePath);
       });
 
-      it('shows an invalid state with the first error', () => {
-        expect(findValidationMsg().text()).toMatchInterpolatedText(
-          `This GitLab CI configuration is invalid: ${firstError}. Learn more`,
+      it('shows an invalid state with an error', () => {
+        expect(findValidationSegment().text()).toBe(
+          sprintf(i18n.invalidWithReason, { reason: firstError, linkStart: '', linkEnd: '' }),
         );
-      });
-
-      it("doesn't show the second error", () => {
-        expect(findValidationMsg().text()).not.toContain(secondError);
       });
     });
 
@@ -167,7 +167,7 @@ describe('Validation segment component', () => {
       beforeEach(() => {
         createComponent({
           props: {
-            ciConfig: mockMergedConfig({
+            ciConfig: mergeUnwrappedCiConfig({
               status: CI_CONFIG_STATUS_INVALID,
               errors: [evilError],
             }),
@@ -192,8 +192,8 @@ describe('Validation segment component', () => {
     });
 
     it('show a message that the service is unavailable', () => {
-      expect(findValidationMsg().text()).toMatchInterpolatedText(
-        'Unable to validate CI/CD configuration. See the GitLab CI/CD troubleshooting guide for more details.',
+      expect(findValidationSegment().text()).toBe(
+        sprintf(i18n.unavailableValidation, { linkStart: '', linkEnd: '' }),
       );
     });
 
@@ -202,7 +202,7 @@ describe('Validation segment component', () => {
     });
 
     it('shows the link to ci troubleshooting', () => {
-      expect(findHelpLink().text()).toBe('GitLab CI/CD troubleshooting guide');
+      expect(findValidationMsg().exists()).toBe(true);
       expect(findHelpLink().attributes('href')).toBe(mockCiTroubleshootingPath);
     });
   });

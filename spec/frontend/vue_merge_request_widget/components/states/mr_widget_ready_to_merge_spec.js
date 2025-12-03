@@ -8,7 +8,7 @@ import axios from '~/lib/utils/axios_utils';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import createMockApollo from 'helpers/mock_apollo_helper';
-import readyToMergeQuery from '~/vue_merge_request_widget/queries/states/ready_to_merge.query.graphql';
+import readyToMergeQuery from 'ee_else_ce/vue_merge_request_widget/queries/states/ready_to_merge.query.graphql';
 import simplePoll from '~/lib/utils/simple_poll';
 import CommitEdit from '~/vue_merge_request_widget/components/states/commit_edit.vue';
 import CommitMessageDropdown from '~/vue_merge_request_widget/components/states/commit_message_dropdown.vue';
@@ -62,6 +62,7 @@ const createTestMr = (customConfig) => {
     translateStateToMachine: () => this.transitionStateMachine(),
     state: 'readyToMerge',
     canMerge: true,
+    mergeable: true,
     userPermissions: {
       removeSourceBranch: true,
       canMerge: true,
@@ -241,7 +242,7 @@ describe('ReadyToMerge', () => {
       createComponent({
         mr: {
           availableAutoMergeStrategies: [MWCP_MERGE_STRATEGY],
-          isMergeAllowed: true,
+          mergeable: true,
           headPipeline: { active: false },
           onlyAllowMergeIfPipelineSucceeds: false,
         },
@@ -254,7 +255,7 @@ describe('ReadyToMerge', () => {
       createComponent({
         mr: {
           availableAutoMergeStrategies: [],
-          isMergeAllowed: true,
+          mergeable: true,
           headPipeline: { active: true },
           onlyAllowMergeIfPipelineSucceeds: false,
         },
@@ -267,7 +268,7 @@ describe('ReadyToMerge', () => {
       createComponent({
         mr: {
           availableAutoMergeStrategies: [MWCP_MERGE_STRATEGY],
-          isMergeAllowed: false,
+          mergeable: false,
           headPipeline: { active: true },
           onlyAllowMergeIfPipelineSucceeds: false,
         },
@@ -530,13 +531,13 @@ describe('ReadyToMerge', () => {
 
       await triggerEditCommitInput();
 
-      expect(wrapper.findByTestId('edit_commit_message').exists()).toBe(true);
+      expect(wrapper.findComponent('[data-testid="edit_commit_message"]').exists()).toBe(true);
 
       findMergeButton().vm.$emit('click');
 
       await waitForPromises();
 
-      expect(wrapper.findByTestId('edit_commit_message').exists()).toBe(false);
+      expect(wrapper.findComponent('[data-testid="edit_commit_message"]').exists()).toBe(false);
     });
   });
 
@@ -623,7 +624,7 @@ describe('ReadyToMerge', () => {
       it('should be disabled in the rendered output', () => {
         createComponent({
           mr: {
-            isMergeAllowed: true,
+            mergeable: true,
             userPermissions: {
               removeSourceBranch: false,
               canMerge: true,
@@ -638,12 +639,12 @@ describe('ReadyToMerge', () => {
     describe('when user can merge and can delete branch', () => {
       beforeEach(() => {
         createComponent({
-          mr: { canRemoveSourceBranch: true, isMergeAllowed: true },
+          mr: { canRemoveSourceBranch: true, mergeable: true },
         });
       });
 
       it('isRemoveSourceBranchButtonDisabled should be false', () => {
-        expect(findDeleteSourceBranchCheckbox().props('disabled')).toBe(false);
+        expect(findDeleteSourceBranchCheckbox().props('disabled')).toBe(undefined);
       });
     });
   });
@@ -652,7 +653,7 @@ describe('ReadyToMerge', () => {
     describe('squash checkbox', () => {
       it('should be rendered when squash before merge is enabled and there is more than 1 commit', () => {
         createComponent({
-          mr: { commitsCount: 2, enableSquashBeforeMerge: true, isMergeAllowed: true },
+          mr: { commitsCount: 2, enableSquashBeforeMerge: true, mergeable: true },
         });
 
         expect(findCheckboxElement().exists()).toBe(true);
@@ -1087,6 +1088,42 @@ describe('ReadyToMerge', () => {
           expect(findRebaseButton().exists()).toBe(false);
         });
       });
+    });
+  });
+
+  describe('only allow merge if pipeline succeeds', () => {
+    beforeEach(() => {
+      const response = JSON.parse(JSON.stringify(readyToMergeResponse));
+      response.data.project.onlyAllowMergeIfPipelineSucceeds = true;
+      response.data.project.mergeRequest.headPipeline = {
+        id: 1,
+        active: true,
+        status: '',
+        path: '',
+      };
+
+      readyToMergeResponseSpy = jest.fn().mockResolvedValueOnce(response);
+    });
+
+    it('hides merge immediately dropdown when subscription returns', async () => {
+      createComponent({ mr: { id: 1 } });
+
+      await waitForPromises();
+
+      expect(findMergeImmediatelyDropdown().exists()).toBe(false);
+
+      mockedSubscription.next({
+        data: {
+          mergeRequestMergeStatusUpdated: {
+            ...readyToMergeResponse.data.project.mergeRequest,
+            headPipeline: { id: 1, active: true, status: '', path: '' },
+          },
+        },
+      });
+
+      await waitForPromises();
+
+      expect(findMergeImmediatelyDropdown().exists()).toBe(false);
     });
   });
 

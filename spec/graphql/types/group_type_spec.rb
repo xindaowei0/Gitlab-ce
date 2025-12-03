@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projects do
   include GraphqlHelpers
-  using RSpec::Parameterized::TableSyntax
 
   it 'implements the Types::Namespaces::GroupInterface' do
     expect(described_class.interfaces).to include(::Types::Namespaces::GroupInterface)
@@ -18,10 +17,9 @@ RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projec
 
   it 'has the expected fields' do
     expected_fields = %w[
-      id name path full_name full_path description description_html visibility archived
-      is_self_archived lfs_enabled request_access_enabled projects root_storage_statistics
-      web_url web_path edit_path admin_show_path admin_edit_path avatar_url
-      share_with_group_lock project_creation_level
+      id name path full_name full_path description description_html visibility
+      lfs_enabled request_access_enabled projects root_storage_statistics
+      web_url avatar_url share_with_group_lock project_creation_level
       descendant_groups_count group_members_count projects_count
       subgroup_creation_level require_two_factor_authentication
       two_factor_grace_period auto_devops_enabled emails_disabled emails_enabled
@@ -36,7 +34,7 @@ RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projec
       recent_issue_boards ci_variables releases environment_scopes work_items autocomplete_users
       lock_math_rendering_limits_enabled math_rendering_limits_enabled created_at updated_at
       organization_edit_path is_linked_to_subscription cluster_agents marked_for_deletion_on
-      permanent_deletion_date
+      is_adjourned_deletion_enabled permanent_deletion_date
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -103,7 +101,7 @@ RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projec
 
   it_behaves_like 'a GraphQL type with labels' do
     let(:labels_resolver_arguments) do
-      [:search_term, :includeAncestorGroups, :includeDescendantGroups, :onlyGroupLabels, :searchIn, :title, :archived]
+      [:search_term, :includeAncestorGroups, :includeDescendantGroups, :onlyGroupLabels, :searchIn, :title]
     end
   end
 
@@ -142,45 +140,6 @@ RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projec
       create_list(:milestone, 2, group: subgroup)
 
       expect { clean_state_query }.not_to exceed_all_query_limit(control)
-    end
-  end
-
-  describe 'archived' do
-    let_it_be_with_reload(:parent_group) { create(:group) }
-    let_it_be_with_reload(:group) { create(:group, parent: parent_group) }
-
-    let(:group_full_path) { group.full_path }
-    let(:query) do
-      %(
-        query {
-          group(fullPath: "#{group_full_path}") {
-            archived
-          }
-        }
-      )
-    end
-
-    subject(:group_archived_result) do
-      result = GitlabSchema.execute(query).as_json
-      result.dig('data', 'group', 'archived')
-    end
-
-    where(:group_archived, :parent_archived, :expected_result) do
-      false | false | false
-      false | true  | true
-      true  | false | true
-      true  | true  | true
-    end
-
-    with_them do
-      before do
-        parent_group.update!(archived: parent_archived)
-        group.update!(archived: group_archived)
-      end
-
-      it 'returns expected archived result' do
-        expect(group_archived_result).to eq(expected_result)
-      end
     end
   end
 
@@ -333,307 +292,86 @@ RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projec
     end
   end
 
-  describe 'group adjourned deletion fields' do
+  describe 'group adjourned deletion fields', feature_category: :groups_and_projects do
     let_it_be(:user) { create(:user) }
-    let_it_be(:group) { create(:group, developers: user) }
-    let_it_be(:marked_for_deletion_on) { Time.new(2025, 5, 25) }
     let_it_be(:pending_delete_group) do
-      create(:group_with_deletion_schedule, marked_for_deletion_on: marked_for_deletion_on, developers: user)
+      create(:group_with_deletion_schedule, marked_for_deletion_on: Time.current, developers: user)
     end
 
-    let_it_be(:parent_pending_delete_group) { create(:group, parent: pending_delete_group) }
-
-    let(:group_full_path) { pending_delete_group.full_path }
-    let(:query) do
+    let_it_be(:query) do
       %(
         query {
-          group(fullPath: "#{group_full_path}") {
-            markedForDeletion
+          group(fullPath: "#{pending_delete_group.full_path}") {
             markedForDeletionOn
+            isAdjournedDeletionEnabled
             permanentDeletionDate
-            isSelfDeletionScheduled
           }
         }
       )
     end
 
-    before do
-      stub_application_setting(deletion_adjourned_period: 7)
-    end
-
     subject(:group_data) do
       result = GitlabSchema.execute(query, context: { current_user: user }).as_json
       {
-        marked_for_deletion: result.dig('data', 'group', 'markedForDeletion'),
         marked_for_deletion_on: result.dig('data', 'group', 'markedForDeletionOn'),
-        permanent_deletion_date: result.dig('data', 'group', 'permanentDeletionDate'),
-        is_self_deletion_scheduled: result.dig('data', 'group', 'isSelfDeletionScheduled')
+        is_adjourned_deletion_enabled: result.dig('data', 'group', 'isAdjournedDeletionEnabled'),
+        permanent_deletion_date: result.dig('data', 'group', 'permanentDeletionDate')
       }
     end
 
-    context 'when group is scheduled for deletion' do
-      it 'marked_for_deletion returns true' do
-        expect(group_data[:marked_for_deletion]).to be true
-      end
-
-      it 'is_self_deletion_scheduled returns true' do
-        expect(group_data[:is_self_deletion_scheduled]).to be true
-      end
-
-      it 'marked_for_deletion_on returns correct date' do
-        expect(Time.zone.parse(group_data[:marked_for_deletion_on]))
-          .to eq(pending_delete_group.marked_for_deletion_on.iso8601)
-      end
-
-      it 'returns date group will be permanently deleted for permanent_deletion_date' do
-        expect(group_data[:permanent_deletion_date])
-          .to eq(
-            ::Gitlab::CurrentSettings.deletion_adjourned_period.days.since(marked_for_deletion_on).strftime('%F')
-          )
-      end
-    end
-
-    context 'when parent is scheduled for deletion' do
-      let(:group_full_path) { parent_pending_delete_group.full_path }
-
-      it 'marked_for_deletion returns true' do
-        expect(group_data[:marked_for_deletion]).to be true
-      end
-
-      it 'is_self_deletion_scheduled returns false' do
-        expect(group_data[:is_self_deletion_scheduled]).to be false
+    context 'with adjourned deletion disabled' do
+      before do
+        allow_next_found_instance_of(Group) do |group|
+          allow(group).to receive_messages(adjourned_deletion?: false, adjourned_deletion_configured?: false)
+        end
       end
 
       it 'marked_for_deletion_on returns nil' do
         expect(group_data[:marked_for_deletion_on]).to be_nil
       end
 
-      it 'returns date group will be permanently deleted for permanent_deletion_date' do
-        expect(group_data[:permanent_deletion_date])
-          .to eq(
-            ::Gitlab::CurrentSettings.deletion_adjourned_period.days.since(Date.current).strftime('%F')
-          )
+      it 'is_adjourned_deletion_enabled returns false' do
+        expect(group_data[:is_adjourned_deletion_enabled]).to be false
+      end
+
+      it 'permanent_deletion_date returns nil' do
+        expect(group_data[:permanent_deletion_date]).to be_nil
       end
     end
 
-    context 'when group is not scheduled for deletion' do
-      let(:group_full_path) { group.full_path }
+    context 'with adjourned deletion enabled' do
+      before do
+        allow_next_found_instance_of(Group) do |group|
+          allow(group).to receive_messages(adjourned_deletion?: true, adjourned_deletion_configured?: true)
+        end
+      end
 
-      it 'returns theoretical date group will be permanently deleted for permanent_deletion_date' do
+      it 'marked_for_deletion_on returns correct date' do
+        marked_for_deletion_on_time = Time.zone.parse(group_data[:marked_for_deletion_on])
+
+        expect(marked_for_deletion_on_time).to eq(pending_delete_group.marked_for_deletion_on.iso8601)
+      end
+
+      it 'is_adjourned_deletion_enabled returns true' do
+        expect(group_data[:is_adjourned_deletion_enabled]).to be true
+      end
+
+      it 'permanent_deletion_date returns correct date', :freeze_time do
         expect(group_data[:permanent_deletion_date])
           .to eq(::Gitlab::CurrentSettings.deletion_adjourned_period.days.since(Date.current).strftime('%F'))
       end
     end
 
-    describe 'N+1 queries' do
-      let(:single_group_query) do
-        %(query {
-          groups(markedForDeletionOn: "2025-05-25", first: 1) {
-            nodes {
-              markedForDeletion
-              markedForDeletionOn
-              permanentDeletionDate
-            }
-          }
-        })
-      end
-
-      let_it_be(:pending_delete_group2) do
-        create(:group_with_deletion_schedule, marked_for_deletion_on: marked_for_deletion_on, developers: user)
-      end
-
-      let_it_be(:parent_pending_delete_group2) { create(:group, parent: pending_delete_group2) }
-
-      let(:multiple_groups_query) do
-        %(query {
-          groups(markedForDeletionOn: "2025-05-25") {
-            nodes {
-              markedForDeletion
-              markedForDeletionOn
-              permanentDeletionDate
-            }
-          }
-        })
-      end
-
+    context 'with adjourned deletion enabled globally' do
       before do
-        Current.organization = user.organization
-      end
-
-      it 'avoids N+1 queries' do
-        control = ActiveRecord::QueryRecorder.new(skip_cached: false, query_recorder_debug: true) do
-          GitlabSchema.execute(single_group_query, context: { current_user: user })
+        allow_next_found_instance_of(Group) do |group|
+          allow(group).to receive_messages(adjourned_deletion?: false, adjourned_deletion_configured?: true)
         end
-
-        expect do
-          GitlabSchema.execute(multiple_groups_query, context: { current_user: user })
-        end.not_to exceed_all_query_limit(control)
       end
-    end
-  end
 
-  describe 'group deletion in progress field' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group) { create(:group, developers: user) }
-    let_it_be(:group_being_deleted) do
-      create(:group, deleted_at: Time.now, developers: user)
-    end
-
-    let(:group_full_path) { group_being_deleted.full_path }
-    let(:query) do
-      %(
-        query {
-          group(fullPath: "#{group_full_path}") {
-            isSelfDeletionInProgress
-          }
-        }
-      )
-    end
-
-    subject(:group_data) do
-      result = GitlabSchema.execute(query, context: { current_user: user }).as_json
-      {
-        is_self_deletion_in_progress: result.dig('data', 'group', 'isSelfDeletionInProgress')
-      }
-    end
-
-    context 'when group is being deleted' do
-      it 'returns true' do
-        expect(group_data[:is_self_deletion_in_progress]).to be true
-      end
-    end
-
-    context 'when group is not being deleted' do
-      let(:group_full_path) { group.full_path }
-
-      it 'returns false' do
-        expect(group_data[:is_self_deletion_in_progress]).to be false
-      end
-    end
-  end
-
-  describe 'web_path' do
-    let_it_be(:current_user) { create(:user) }
-    let_it_be(:group) { create(:group, :public) }
-
-    let(:query) do
-      %(
-        query {
-          group(fullPath: "#{group.full_path}") {
-            webPath
-          }
-        }
-      )
-    end
-
-    subject(:web_path) do
-      GitlabSchema
-        .execute(query, context: { current_user: current_user })
-        .as_json
-        .dig('data', 'group', 'webPath')
-    end
-
-    it 'returns web_path field' do
-      expect(web_path).to eq("/groups/#{group.full_path}")
-    end
-  end
-
-  describe 'edit_path' do
-    let_it_be(:current_user) { create(:user) }
-    let_it_be(:group) { create(:group, :public) }
-
-    let(:query) do
-      %(
-        query {
-          group(fullPath: "#{group.full_path}") {
-            editPath
-          }
-        }
-      )
-    end
-
-    subject(:edit_path) do
-      GitlabSchema
-        .execute(query, context: { current_user: current_user })
-        .as_json
-        .dig('data', 'group', 'editPath')
-    end
-
-    it 'returns edit_path field' do
-      expect(edit_path).to eq("/groups/#{group.full_path}/-/edit")
-    end
-  end
-
-  describe 'admin_show_path' do
-    let_it_be(:group) { create(:group, :public) }
-
-    let(:query) do
-      %(
-        query {
-          group(fullPath: "#{group.full_path}") {
-            adminShowPath
-          }
-        }
-      )
-    end
-
-    subject(:admin_show_path) do
-      GitlabSchema
-        .execute(query, context: { current_user: current_user })
-        .as_json
-        .dig('data', 'group', 'adminShowPath')
-    end
-
-    context 'when current user is an admin', :enable_admin_mode do
-      let_it_be(:current_user) { create(:user, :admin) }
-
-      it 'returns admin_show_path field' do
-        expect(admin_show_path).to eq("/admin/groups/#{group.full_path}")
-      end
-    end
-
-    context 'when current user is not an admin' do
-      let_it_be(:current_user) { create(:user) }
-
-      it 'returns admin_show_path field as null' do
-        expect(admin_show_path).to be_nil
-      end
-    end
-  end
-
-  describe 'admin_edit_path' do
-    let_it_be(:group) { create(:group, :public) }
-
-    let(:query) do
-      %(
-        query {
-          group(fullPath: "#{group.full_path}") {
-            adminEditPath
-          }
-        }
-      )
-    end
-
-    subject(:admin_edit_path) do
-      GitlabSchema
-        .execute(query, context: { current_user: current_user })
-        .as_json
-        .dig('data', 'group', 'adminEditPath')
-    end
-
-    context 'when current user is an admin', :enable_admin_mode do
-      let_it_be(:current_user) { create(:user, :admin) }
-
-      it 'returns admin_edit_path field' do
-        expect(admin_edit_path).to eq("/admin/groups/#{group.full_path}/edit")
-      end
-    end
-
-    context 'when current user is not an admin' do
-      let_it_be(:current_user) { create(:user) }
-
-      it 'returns admin_edit_path field as null' do
-        expect(admin_edit_path).to be_nil
+      it 'permanent_deletion_date returns correct date', :freeze_time do
+        expect(group_data[:permanent_deletion_date])
+          .to eq(::Gitlab::CurrentSettings.deletion_adjourned_period.days.since(Date.current).strftime('%F'))
       end
     end
   end

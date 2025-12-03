@@ -42,9 +42,7 @@ gitlab:
       monitoring:
          # Monitoring IP allowlist
          ipWhitelist:
-         # Defaults
-         - 0.0.0.0/0
-         - ::/0
+         - 0.0.0.0/0 # Default
 ```
 
 {{< /tab >}}

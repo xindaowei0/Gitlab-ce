@@ -12,7 +12,7 @@ title: Troubleshooting GitLab Pages administration
 
 {{< /details >}}
 
-When administering GitLab Pages, you might encounter the following issues.
+This page contains a list of issues you might encounter when administering GitLab Pages.
 
 ## How to see GitLab Pages logs
 
@@ -30,7 +30,7 @@ For more information, see [Getting the correlation ID from your logs](../logs/tr
 
 The following sequence diagram illustrates how GitLab Pages requests are served.
 For more information on how a GitLab Pages site is deployed and serves static content from Object Storage,
-see the GitLab Pages Architecture documentation.
+see [GitLab Pages Architecture](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cloud_native_gitlab_pages/#new-gitlab-pages-architecture).
 
 ```mermaid
 %%{init: { "fontFamily": "GitLab Sans" }}%%
@@ -175,7 +175,7 @@ sequenceDiagram
    deactivate PagesService
 ```
 
-## Error: `unsupported protocol scheme \"\""`
+## `unsupported protocol scheme \"\""`
 
 If you see the following error:
 
@@ -303,7 +303,7 @@ in all of your GitLab Pages instances.
 
 ## Intermittent 502 errors when using an AWS Network Load Balancer and GitLab Pages
 
-Connections time out when using a Network Load Balancer with client IP preservation enabled and [the request is looped back to the source server](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-troubleshooting.html#loopback-timeout).
+Connections will time out when using a Network Load Balancer with client IP preservation enabled and [the request is looped back to the source server](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-troubleshooting.html#loopback-timeout).
 This can happen to GitLab instances with multiple servers
 running both the core GitLab application and GitLab Pages. This can also happen when a single
 container is running both the core GitLab application and GitLab Pages.
@@ -317,17 +317,17 @@ container.
 
 ## 500 error with `securecookie: failed to generate random iv` and `Failed to save the session`
 
-This problem most likely results from an out-dated operating system.
+This problem most likely results from an [out-dated operating system](../package_information/supported_os.md#os-versions-that-are-no-longer-supported).
 The [Pages daemon uses the `securecookie` library](https://gitlab.com/search?group_id=9970&project_id=734943&repository_ref=master&scope=blobs&search=securecookie&snippets=false) to get random strings via [`crypto/rand` in Go](https://pkg.go.dev/crypto/rand#pkg-variables).
 This requires the `getrandom` system call or `/dev/urandom` to be available on the host OS.
-Upgrading to an [officially supported operating system](../../install/package/_index.md#supported-platforms) is recommended.
+Upgrading to an [officially supported operating system](https://about.gitlab.com/install/) is recommended.
 
 ## The requested scope is invalid, malformed, or unknown
 
 This problem comes from the permissions of the GitLab Pages OAuth application. To fix it:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Applications** > **GitLab Pages**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Applications > GitLab Pages**.
 1. Edit the application.
 1. Under **Scopes**, ensure that the `api` scope is selected.
 1. Save your changes.
@@ -339,7 +339,7 @@ this setting needs to be configured on the main GitLab server.
 
 If the wildcard DNS [prerequisite](_index.md#prerequisites) can't be met, you can still use GitLab Pages in a limited fashion:
 
-1. [Move](../../user/project/working_with_projects.md#transfer-a-project)
+1. [Move](../../user/project/settings/migrate_projects.md#transfer-a-project-to-another-namespace)
    all projects you need to use Pages with into a single group namespace, for example `pages`.
 1. Configure a [DNS entry](_index.md#dns-configuration) without the `*.`-wildcard, for example `pages.example.io`.
 1. Configure `pages_external_url http://example.io/` in your `gitlab.rb` file.
@@ -369,7 +369,7 @@ You may see this error if `pages_external_url` was updated at some point of time
 
 1. Check the [System OAuth application](../../integration/oauth_provider.md#create-an-instance-wide-application):
 
-   1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin**.
    1. Select **Applications** and then **Add new application**.
    1. Ensure the **Callback URL/Redirect URI** is using the protocol (HTTP or HTTPS) that
       `pages_external_url` is configured to use.
@@ -414,7 +414,7 @@ In that case, it's highly recommended you to configure
 Alternatively, you can mount the GitLab Pages shared directory to the same path on
 both servers.
 
-## GitLab Pages deploy job fails with error `is not a recognized provider`
+## GitLab Pages deploy job fails with error "is not a recognized provider"
 
 If the **pages** job succeeds but the **deploy** job gives the error "is not a recognized provider":
 
@@ -439,40 +439,6 @@ If you get a `404 Page Not Found` response from GitLab Pages:
 1. Check the current project's pipeline to confirm the job `pages:deploy` is being run.
 
 Without the `pages:deploy` job, the updates to your GitLab Pages site are never published.
-
-If you're using a separate Pages server with `namespace_in_path` enabled, see
-[404 error when UI shows incorrect URL](#404-error-page-not-found-when-pages-ui-shows-incorrect-url).
-
-## 404 error: Page not found when Pages UI shows incorrect URL
-
-If you configured and enabled `namespace_in_path` on a [separate GitLab Pages server](_index.md#running-gitlab-pages-on-a-separate-server)
-you might get a `404 Page not found` error.
-
-This error occurs when the `namespace_in_path` setting is misconfigured or missing on the GitLab Pages
-server or main GitLab server.
-
-The [global setting](_index.md#global-settings) `namespace_in_path` determines the URL structure for
-GitLab Pages sites. Both the GitLab server and the GitLab Pages server must have identical values for this setting.
-
-To resolve this error:
-
-1. Open the `/etc/gitlab/gitlab.rb` file:
-
-   1. Verify your GitLab server configuration is:
-
-      ```ruby
-      gitlab_pages['namespace_in_path'] = true
-      ```
-
-   1. Ensure your GitLab Pages server configuration is the same:
-
-      ```ruby
-         gitlab_pages['namespace_in_path'] = true
-      ```
-
-1. Save the file.
-1. [Reconfigure GitLab](../restart_gitlab.md) on both servers for the
-   changes to take effect.
 
 ## 503 error `Client authentication failed due to unknown client`
 

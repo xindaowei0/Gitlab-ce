@@ -60,14 +60,14 @@ module GraphqlHelpers
     end
   end
 
-  # DEPRECATED:
-  #   This method of testing is too coupled to gem internals
-  #   making upgrades painful, and bypasses much of the validation of the framework.
+  # Run this resolver exactly as it would be called in the framework. This
+  # includes all authorization hooks, all argument processing and all result
+  # wrapping.
+  # see: GraphqlHelpers#resolve_field
   #
-  #   Use full integration tests instead.
-  #
-  #   See https://gitlab.com/gitlab-org/gitlab/-/issues/363121
-  #
+  # TODO: this is too coupled to gem internals, making upgrades incredibly
+  #       painful, and bypasses much of the validation of the framework.
+  #       See https://gitlab.com/gitlab-org/gitlab/-/issues/363121
   # rubocop: disable Metrics/ParameterLists -- This was disabled to add `field_opts`, needed for :calls_gitaly
   def resolve(
     resolver_class, # [Class[<= BaseResolver]] The resolver at test.
@@ -87,8 +87,7 @@ module GraphqlHelpers
       resolver_class: resolver_class,
       owner: resolver_parent,
       name: 'field_value',
-      calls_gitaly: field_opts[:calls_gitaly],
-      **(field_opts[:connection_extension] ? { connection_extension: field_opts[:connection_extension] } : {})
+      calls_gitaly: field_opts[:calls_gitaly]
     )
 
     # All mutations accept a single `:input` argument. Wrap arguments here.
@@ -210,10 +209,6 @@ module GraphqlHelpers
     prepared_args = nil
     query.arguments_cache.dataload_for(GraphqlHelpers.deep_fieldnamerize(arguments), field, parent) do |kwarg_arguments|
       prepared_args = kwarg_arguments
-    end
-
-    if prepared_args.respond_to?(:merge_extras)
-      prepared_args = prepared_args.merge_extras(extras.reject { |k, v| v == :not_given })
     end
 
     prepared_args.respond_to?(:keyword_arguments) ? prepared_args.keyword_arguments : prepared_args
@@ -471,10 +466,6 @@ module GraphqlHelpers
     FIELDS
   end
 
-  DEFAULT_EXCLUSIONS = [
-    'aiCatalogItems' # FieldCallCount limit
-  ].freeze
-
   def all_graphql_fields_for(class_name, max_depth: 3, excluded: [])
     # pulling _all_ fields can generate a _huge_ query (like complexity 180,000),
     # and significantly increase spec runtime. so limit the depth by default
@@ -489,8 +480,6 @@ module GraphqlHelpers
 
     type = class_name.respond_to?(:kind) ? class_name : GitlabSchema.types[class_name.to_s]
     raise "#{class_name} is not a known type in the GitlabSchema" unless type
-
-    excluded += DEFAULT_EXCLUSIONS
 
     # We can't guess arguments, so skip fields that require them
     skip = ->(name, field) { excluded.include?(name) || required_arguments?(field) }
@@ -913,12 +902,6 @@ module GraphqlHelpers
     double(selected?: false, selects?: false, selections: []).tap do |selection|
       allow(selection).to receive(:selection).and_return(selection)
     end
-  end
-
-  def calculate_query_complexity(query_string)
-    query = GraphQL::Query.new(GitlabSchema, query_string)
-    analyzer = GraphQL::Analysis::AST::QueryComplexity
-    GraphQL::Analysis::AST.analyze_query(query, [analyzer]).first
   end
 
   private

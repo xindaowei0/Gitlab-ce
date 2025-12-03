@@ -10,7 +10,7 @@ module Gitlab
 
       attr_reader :marker_ranges
       attr_writer :text, :rich_text
-      attr_accessor :index, :old_pos, :new_pos, :line_code, :type, :embedded_image, :expanded
+      attr_accessor :index, :old_pos, :new_pos, :line_code, :type, :embedded_image
 
       def initialize(text, type, index, old_pos, new_pos, parent_file: nil, line_code: nil, rich_text: nil)
         @text = text
@@ -111,10 +111,6 @@ module Gitlab
         !removed?
       end
 
-      def expanded?
-        expanded || false
-      end
-
       def rich_text
         @parent_file.try(:highlight_lines!) if @parent_file && !@rich_text
 
@@ -140,14 +136,12 @@ module Gitlab
         rich_text ? rich_text[1..] : text(prefix: false)
       end
 
-      def id(file_hash)
+      def id(file_hash, side)
         return if meta?
 
-        hash = file_hash[0..8]
-
-        return "line_#{hash}_A#{new_pos}" if added?
-
-        "line_#{hash}_#{old_pos}"
+        prefix = side == :old ? "L" : "R"
+        position = side == :old ? old_pos : new_pos
+        "line_#{file_hash}_#{prefix}#{position}"
       end
 
       def legacy_id(file_path)

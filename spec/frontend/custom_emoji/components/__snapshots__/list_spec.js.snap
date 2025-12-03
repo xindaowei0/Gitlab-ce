@@ -5,47 +5,46 @@ exports[`Custom emoji settings list component renders table of custom emoji 1`] 
   <div
     class="gl-tabs tabs"
   >
-    <div
-      class="gl-tabs-wrapper"
-    >
-      <div
-        class="gl-actions-tabs-start"
-        data-testid="actions-tabs-start"
-        role="toolbar"
-      >
-        <a
-          class="btn btn-confirm btn-md gl-button"
-          data-testid="action-primary"
-          href="/new"
-        >
-          <span
-            class="gl-button-text"
-          >
-            New custom emoji
-          </span>
-        </a>
-      </div>
+    <div>
       <ul
         class="gl-tabs-nav nav"
         role="tablist"
-      />
-      <div
-        class="gl-actions-tabs-end"
-        data-testid="actions-tabs-end"
-        role="toolbar"
       >
-        <a
-          class="btn btn-confirm btn-md gl-button"
-          data-testid="action-primary"
-          href="/new"
+        <div
+          class="gl-actions-tabs-start"
+          data-testid="actions-tabs-start"
         >
-          <span
-            class="gl-button-text"
+          <a
+            class="btn btn-confirm btn-md gl-button"
+            data-testid="action-primary"
+            href="/new"
+            to="/new"
           >
-            New custom emoji
-          </span>
-        </a>
-      </div>
+            <span
+              class="gl-button-text"
+            >
+              New custom emoji
+            </span>
+          </a>
+        </div>
+        <div
+          class="gl-actions-tabs-end"
+          data-testid="actions-tabs-end"
+        >
+          <a
+            class="btn btn-confirm btn-md gl-button"
+            data-testid="action-primary"
+            href="/new"
+            to="/new"
+          >
+            <span
+              class="gl-button-text"
+            >
+              New custom emoji
+            </span>
+          </a>
+        </div>
+      </ul>
     </div>
     <div
       class="gl-pt-0 gl-tab-content tab-content"

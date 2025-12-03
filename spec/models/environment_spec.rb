@@ -25,7 +25,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
 
   it { is_expected.to have_many(:deployments) }
   it { is_expected.to have_many(:alert_management_alerts) }
-  it { is_expected.to have_many(:managed_resources) }
   it { is_expected.to have_one(:upcoming_deployment) }
   it { is_expected.to have_one(:latest_opened_most_severe_alert) }
 
@@ -964,7 +963,18 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
         end
       end
 
-      context 'when there are more than one stop action for the environment' do
+      context 'when there are more then one stop action for the environment' do
+        let(:pipeline) { create(:ci_pipeline, project: project) }
+        let(:job_a) { create(factory_type, :success, pipeline: pipeline, **factory_options) }
+        let(:job_b) { create(factory_type, :success, pipeline: pipeline, **factory_options) }
+
+        let!(:close_actions) do
+          [
+            create(factory_type, :manual, pipeline: pipeline, name: 'close_app_a', **factory_options),
+            create(factory_type, :manual, pipeline: pipeline, name: 'close_app_b', **factory_options)
+          ]
+        end
+
         before do
           project.add_developer(user)
 
@@ -981,17 +991,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
             on_stop: 'close_app_b')
         end
 
-        let(:pipeline) { create(:ci_pipeline, project: project) }
-        let(:job_a) { create(factory_type, :success, pipeline: pipeline, **factory_options) }
-        let(:job_b) { create(factory_type, :success, pipeline: pipeline, **factory_options) }
-
-        let!(:close_actions) do
-          [
-            create(factory_type, :manual, pipeline: pipeline, name: 'close_app_a', **factory_options),
-            create(factory_type, :manual, pipeline: pipeline, name: 'close_app_b', **factory_options)
-          ]
-        end
-
         it 'returns the same actions' do
           actions = subject
 
@@ -1005,7 +1004,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
           let(:scoped_user) { create(:user) }
           let(:user_a) { user }
           let(:user_b) { user }
-          let(:options) { { scoped_user_id: scoped_user.id } }
 
           before do
             project.add_maintainer(user_a)
@@ -1013,9 +1011,9 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
             project.add_maintainer(scoped_user)
 
             job = close_actions.first
-            job.update!(user: user_a)
+            job.update!(user: user_a, options: job.options.merge(scoped_user_id: scoped_user.id))
             job = close_actions.last
-            job.update!(user: user_b)
+            job.update!(user: user_b, options: job.options.merge(scoped_user_id: scoped_user.id))
           end
 
           it 'ensures composite identity is present when checking permissions to run the actions' do
@@ -1090,12 +1088,12 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
 
     it_behaves_like 'stop with playing a teardown job' do
       let(:factory_type) { :ci_build }
-      let(:factory_options) { { user: user, options: try(:options) }.compact }
+      let(:factory_options) { { user: user } }
     end
 
     it_behaves_like 'stop with playing a teardown job' do
       let(:factory_type) { :ci_bridge }
-      let(:factory_options) { { user: user, downstream: project, options: try(:options) }.compact }
+      let(:factory_options) { { user: user, downstream: project } }
     end
   end
 
@@ -1671,6 +1669,94 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     end
   end
 
+  describe '#has_metrics?' do
+    subject { environment.has_metrics? }
+
+    context 'when the environment is available' do
+      context 'with a deployment service' do
+        let_it_be(:project) { create(:project, :with_prometheus_integration, :repository) }
+
+        context 'and a deployment' do
+          let!(:deployment) { create(:deployment, environment: environment) }
+
+          it { is_expected.to be_truthy }
+        end
+
+        context 'and no deployments' do
+          it { is_expected.to be_truthy }
+        end
+
+        context 'and the prometheus adapter is not configured' do
+          before do
+            allow(environment.prometheus_adapter).to receive(:configured?).and_return(false)
+          end
+
+          it { is_expected.to be_falsy }
+        end
+      end
+
+      context 'without a monitoring service' do
+        it { is_expected.to be_falsy }
+      end
+
+      context 'when sample metrics are enabled' do
+        before do
+          stub_env('USE_SAMPLE_METRICS', 'true')
+        end
+
+        context 'with no prometheus adapter configured' do
+          before do
+            allow(environment.prometheus_adapter).to receive(:configured?).and_return(false)
+          end
+
+          it { is_expected.to be_truthy }
+        end
+      end
+    end
+
+    describe '#has_sample_metrics?' do
+      subject { environment.has_metrics? }
+
+      let(:project) { create(:project) }
+
+      context 'when sample metrics are enabled' do
+        before do
+          stub_env('USE_SAMPLE_METRICS', 'true')
+        end
+
+        context 'with no prometheus adapter configured' do
+          before do
+            allow(environment.prometheus_adapter).to receive(:configured?).and_return(false)
+          end
+
+          it { is_expected.to be_truthy }
+        end
+
+        context 'with the environment stopped' do
+          before do
+            environment.stop
+          end
+
+          it { is_expected.to be_falsy }
+        end
+      end
+
+      context 'when sample metrics are not enabled' do
+        it { is_expected.to be_falsy }
+      end
+    end
+
+    context 'when the environment is unavailable' do
+      let_it_be(:project) { create(:project, :with_prometheus_integration) }
+
+      before do
+        environment.stop
+      end
+
+      it { is_expected.to be_falsy }
+    end
+  end
+
   describe '#has_running_deployments?' do
     subject { environment.has_running_deployments? }
 
@@ -1684,6 +1770,49 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
       it 'return true' do
         is_expected.to eq(true)
       end
+    end
+  end
+
+  describe '#additional_metrics' do
+    let_it_be(:project) { create(:project, :with_prometheus_integration) }
+    let(:metric_params) { [] }
+
+    subject { environment.additional_metrics(*metric_params) }
+
+    context 'when the environment has additional metrics' do
+      before do
+        allow(environment).to receive(:has_metrics?).and_return(true)
+      end
+
+      it 'returns the additional metrics from the deployment service' do
+        expect(environment.prometheus_adapter)
+          .to receive(:query)
+          .with(:additional_metrics_environment, environment)
+          .and_return(:fake_metrics)
+
+        is_expected.to eq(:fake_metrics)
+      end
+
+      context 'when time window arguments are provided' do
+        let(:metric_params) { [1552642245.067, Time.current] }
+
+        it 'queries with the expected parameters' do
+          expect(environment.prometheus_adapter)
+            .to receive(:query)
+            .with(:additional_metrics_environment, environment, *metric_params.map(&:to_f))
+            .and_return(:fake_metrics)
+
+          is_expected.to eq(:fake_metrics)
+        end
+      end
+    end
+
+    context 'when the environment does not have metrics' do
+      before do
+        allow(environment).to receive(:has_metrics?).and_return(false)
+      end
+
+      it { is_expected.to be_nil }
     end
   end
 

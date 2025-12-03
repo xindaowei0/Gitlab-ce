@@ -5,12 +5,11 @@ import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 import initMrPage from 'helpers/init_vue_mr_page_helper';
 import { stubPerformanceWebAPI } from 'helpers/performance';
 import setWindowLocation from 'helpers/set_window_location_helper';
-import { scrollTo } from '~/lib/utils/scroll_utils';
 import axios from '~/lib/utils/axios_utils';
 import MergeRequestTabs, { getActionFromHref } from '~/merge_request_tabs';
 import Diff from '~/diff';
+import '~/lib/utils/common_utils';
 import { visitUrl } from '~/lib/utils/url_utility';
-import { NO_SCROLL_TO_HASH_CLASS } from '~/lib/utils/common_utils';
 
 jest.mock('~/lib/utils/webpack', () => ({
   resetServiceWorkersPublicPath: jest.fn(),
@@ -19,12 +18,6 @@ jest.mock('~/lib/utils/webpack', () => ({
 jest.mock('~/lib/utils/url_utility', () => ({
   ...jest.requireActual('~/lib/utils/url_utility'),
   visitUrl: jest.fn(),
-}));
-
-jest.mock('~/lib/utils/scroll_utils', () => ({
-  ...jest.requireActual('~/lib/utils/scroll_utils'),
-  scrollTo: jest.fn(),
-  scrollToElement: jest.fn(),
 }));
 
 describe('MergeRequestTabs', () => {
@@ -55,7 +48,7 @@ describe('MergeRequestTabs', () => {
   });
 
   afterEach(() => {
-    resetHTMLFixture();
+    document.body.innerHTML = '';
   });
 
   describe('clickTab', () => {
@@ -118,6 +111,10 @@ describe('MergeRequestTabs', () => {
           },
         },
       };
+    });
+
+    afterEach(() => {
+      resetHTMLFixture();
     });
 
     describe('meta click', () => {
@@ -379,18 +376,27 @@ describe('MergeRequestTabs', () => {
       $.fn.renderGFM = jest.fn();
       jest.spyOn(mainContent, 'getBoundingClientRect').mockReturnValue({ top: 10 });
       jest.spyOn(tabContent, 'getBoundingClientRect').mockReturnValue({ top: 100 });
+      jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
       jest.spyOn(document, 'querySelector').mockImplementation((selector) => {
         return selector === '.content-wrapper' ? mainContent : tabContent;
       });
       testContext.class.currentAction = 'commits';
     });
 
-    it('calls scrollTo', () => {
+    it('calls window scrollTo with options if document has scrollBehavior', () => {
+      document.documentElement.style.scrollBehavior = '';
+
+      testContext.class.tabShown('commits', 'foobar');
+
+      expect(window.scrollTo.mock.calls[0][0]).toEqual({ top: 39, behavior: 'smooth' });
+    });
+
+    it('calls window scrollTo with two args if document does not have scrollBehavior', () => {
       jest.spyOn(document.documentElement, 'style', 'get').mockReturnValue({});
 
       testContext.class.tabShown('commits', 'foobar');
 
-      expect(scrollTo.mock.calls[0]).toEqual([{ top: 39, behavior: 'smooth' }]);
+      expect(window.scrollTo.mock.calls[0]).toEqual([0, 39]);
     });
 
     it.each`
@@ -421,6 +427,7 @@ describe('MergeRequestTabs', () => {
       const SCROLL_TOP = 100;
 
       beforeEach(() => {
+        jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
         testContext.class.mergeRequestTabs = document.createElement('div');
         testContext.class.mergeRequestTabPanes = document.createElement('div');
         testContext.class.currentTab = 'tab';
@@ -432,7 +439,7 @@ describe('MergeRequestTabs', () => {
 
         jest.advanceTimersByTime(250);
 
-        expect(scrollTo.mock.calls[0][0]).toEqual({
+        expect(window.scrollTo.mock.calls[0][0]).toEqual({
           top: SCROLL_TOP,
           left: 0,
           behavior: 'auto',
@@ -444,7 +451,7 @@ describe('MergeRequestTabs', () => {
 
         jest.advanceTimersByTime(250);
 
-        expect(scrollTo).not.toHaveBeenCalled();
+        expect(window.scrollTo).not.toHaveBeenCalled();
       });
     });
 
@@ -452,18 +459,15 @@ describe('MergeRequestTabs', () => {
       describe('Rapid Diffs', () => {
         let createRapidDiffsApp;
         let init;
-        let hide;
-        let show;
+        let reloadDiffs;
 
         beforeEach(() => {
           setWindowLocation('https://example.com?rapid_diffs=true');
+          reloadDiffs = jest.fn();
           init = jest.fn();
-          hide = jest.fn();
-          show = jest.fn();
           createRapidDiffsApp = jest.fn(() => ({
             init,
-            hide,
-            show,
+            reloadDiffs,
           }));
         });
 
@@ -475,6 +479,7 @@ describe('MergeRequestTabs', () => {
           testContext.class.tabShown('diffs', 'not-a-vue-page');
           expect(createRapidDiffsApp).toHaveBeenCalledTimes(1);
           expect(init).toHaveBeenCalledTimes(1);
+          expect(reloadDiffs).toHaveBeenCalledTimes(1);
         });
 
         it('creates a single Rapid Diffs app instance', () => {
@@ -487,27 +492,7 @@ describe('MergeRequestTabs', () => {
           testContext.class.tabShown('diffs', 'not-a-vue-page');
           expect(createRapidDiffsApp).toHaveBeenCalledTimes(1);
           expect(init).toHaveBeenCalledTimes(1);
-        });
-
-        it('hides Rapid Diffs', () => {
-          testContext.class = new MergeRequestTabs({
-            stubLocation,
-            createRapidDiffsApp,
-          });
-          testContext.class.tabShown('diffs', 'not-a-vue-page');
-          testContext.class.tabShown('new', 'not-a-vue-page');
-          expect(hide).toHaveBeenCalledTimes(1);
-        });
-
-        it('shows Rapid Diffs', () => {
-          testContext.class = new MergeRequestTabs({
-            stubLocation,
-            createRapidDiffsApp,
-          });
-          testContext.class.tabShown('diffs', 'not-a-vue-page');
-          testContext.class.tabShown('new', 'not-a-vue-page');
-          testContext.class.tabShown('diffs', 'not-a-vue-page');
-          expect(show).toHaveBeenCalledTimes(1);
+          expect(reloadDiffs).toHaveBeenCalledTimes(1);
         });
       });
     });
@@ -589,26 +574,11 @@ describe('MergeRequestTabs', () => {
       ${'/user/diffs/-/merge_requests/1/pipelines'}          | ${'pipelines'}
       ${'/user/pipelines/-/merge_requests/1/commits'}        | ${'commits'}
       ${'/user/pipelines/1/-/merge_requests/1/diffs'}        | ${'diffs'}
-      ${'/user/gitlab/-/merge_requests/new/diffs'}           | ${'diffs'}
       ${'/user/pipelines/-/merge_requests/1'}                | ${'show'}
       ${'/user/pipelines/-/merge_requests/1/reports'}        | ${'reports'}
       ${'/group/reports/project/-/merge_requests/1/reports'} | ${'reports'}
     `('returns $action for $location', ({ pathName, action }) => {
       expect(getActionFromHref(pathName)).toBe(action);
     });
-  });
-
-  it('does not scroll to targets with no scroll class', () => {
-    setHTMLFixture(htmlMergeRequestsWithTaskList);
-    const target = document.createElement('div');
-    target.id = 'target';
-    target.classList.add(NO_SCROLL_TO_HASH_CLASS);
-    document.body.appendChild(target);
-    testContext.class.currentAction = 'show';
-    window.location.hash = 'target';
-
-    // popstate event handlers are not triggered in the same task
-    jest.runAllTimers();
-    expect(scrollTo).not.toHaveBeenCalled();
   });
 });

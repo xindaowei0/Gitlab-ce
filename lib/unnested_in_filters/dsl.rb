@@ -48,8 +48,7 @@ module UnnestedInFilters
       end
 
       def use_unnested_filters!
-        assert_modifiable!
-
+        assert_mutability!
         @values[:unnested_filters] = true
 
         self

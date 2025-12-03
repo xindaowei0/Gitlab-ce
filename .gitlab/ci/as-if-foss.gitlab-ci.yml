@@ -34,7 +34,7 @@ prepare-as-if-foss-branch:
     - git add -A
     # --allow-empty accounts for the edge case where FOSS matchess EE repository
     # and a merge request only contains EE related changes.
-    - git commit -m 'Update from merge request [skip secret push protection]' --allow-empty  # TODO: Mark which SHA we add
+    - git commit -m 'Update from merge request' --allow-empty  # TODO: Mark which SHA we add
     - git push -f "${FOSS_REPOSITORY}" "${AS_IF_FOSS_BRANCH}"
 
 prepare-as-if-foss-env:
@@ -69,16 +69,12 @@ start-as-if-foss:
     # make sure default values are inherited, otherwise these will be interpreted literally in the downstream pipeline
     variables:
       - GITLAB_LARGE_RUNNER_OPTIONAL
-      - GLCI_MEDIUM_RUNNER_REQUIRED
       - GLCI_PRODUCTION_ASSETS_RUNNER_OPTIONAL
-      - GLCI_PUSH_RAILS_TEST_FAILURE_ISSUES_TO_GCS
-      - GLCI_EXPORT_TEST_METRICS
   variables:
     START_AS_IF_FOSS: $START_AS_IF_FOSS
     RUBY_VERSION: $RUBY_VERSION
     # Use same runner tags as in the parent project
     GITLAB_LARGE_RUNNER_OPTIONAL: $GITLAB_LARGE_RUNNER_OPTIONAL
-    GLCI_MEDIUM_RUNNER_REQUIRED: $GLCI_MEDIUM_RUNNER_REQUIRED
     GLCI_PRODUCTION_ASSETS_RUNNER_OPTIONAL: $GLCI_PRODUCTION_ASSETS_RUNNER_OPTIONAL
     # Variables for `detect-tests` to work in FOSS
     FIND_CHANGES_MERGE_REQUEST_PROJECT_PATH: $FIND_CHANGES_MERGE_REQUEST_PROJECT_PATH
@@ -96,10 +92,12 @@ start-as-if-foss:
     ENABLE_RSPEC_MIGRATION: $ENABLE_RSPEC_MIGRATION
     ENABLE_RSPEC_BACKGROUND_MIGRATION: $ENABLE_RSPEC_BACKGROUND_MIGRATION
     ENABLE_RSPEC_FRONTEND_FIXTURE: $ENABLE_RSPEC_FRONTEND_FIXTURE
+    ENABLE_BUILD_ASSETS_IMAGE: $ENABLE_BUILD_ASSETS_IMAGE
     ENABLE_BUILD_QA_IMAGE: $ENABLE_BUILD_QA_IMAGE
     ENABLE_COMPILE_PRODUCTION_ASSETS: $ENABLE_COMPILE_PRODUCTION_ASSETS
     ENABLE_COMPILE_STORYBOOK: $ENABLE_COMPILE_STORYBOOK
     ENABLE_COMPILE_TEST_ASSETS: $ENABLE_COMPILE_TEST_ASSETS
+    ENABLE_CACHE_ASSETS: $ENABLE_CACHE_ASSETS
     ENABLE_DETECT_TESTS: $ENABLE_DETECT_TESTS
     ENABLE_ESLINT: $ENABLE_ESLINT
     ENABLE_GENERATE_APOLLO_GRAPHQL_SCHEMA: $ENABLE_GENERATE_APOLLO_GRAPHQL_SCHEMA
@@ -122,7 +120,7 @@ start-as-if-foss:
 
 delete-as-if-foss-branch:
   extends:
-    - .as-if-foss:rules:start-as-if-foss
+    - .as-if-foss:rules:start-as-if-foss:allow-failure:manual
     - .as-if-foss-variables
   image:
     name: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}alpine/git
@@ -136,8 +134,6 @@ delete-as-if-foss-branch:
     action: stop
   variables:
     GIT_STRATEGY: "none"
-  when: manual
-  allow_failure: true
   script:
     - |
       git init
@@ -149,7 +145,7 @@ delete-as-if-foss-branch:
 # https://docs.gitlab.com/ee/ci/environments/#delete-an-environment
 delete-as-if-foss-environment:
   extends:
-    - .as-if-foss:rules:start-as-if-foss
+    - .as-if-foss:rules:start-as-if-foss:allow-failure
   image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}alpine:latest
   stage: prepare
   needs:
@@ -164,4 +160,3 @@ delete-as-if-foss-environment:
     - |
       ENV_ID=$(curl --silent --fail --request GET --header "Private-Token: ${PROJECT_TOKEN_FOR_CI_SCRIPTS_API_USAGE}" "${ENVIRONMENT_API_URL}?name=${ESCAPED_ENVIRONMENT_NAME}" | jq '.[0].id')
       curl --silent --request DELETE --header "Private-Token: $PROJECT_TOKEN_FOR_CI_SCRIPTS_API_USAGE" "${ENVIRONMENT_API_URL}/${ENV_ID}"
-  allow_failure: true

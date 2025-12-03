@@ -3,7 +3,7 @@ import { GlLink, GlModal, GlSprintf, GlButton } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__, __ } from '~/locale';
 import { isGid, getIdFromGraphQLId } from '~/graphql_shared/utils';
-import SimpleCopyButton from '~/vue_shared/components/simple_copy_button.vue';
+import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
 import CodeBlockHighlighted from '~/vue_shared/components/code_block_highlighted.vue';
 import { CONNECT_MODAL_ID } from '../constants';
 
@@ -16,7 +16,7 @@ export default {
     configuredText: s__(
       'ClusterAgents|You can connect to your cluster from the command line. Configure %{linkStart}kubectl%{linkEnd} command-line access by running the following command:',
     ),
-    learnMoreText: s__('ClusterAgents|Learn more about user access'),
+    learMoreText: s__('ClusterAgents|Learn more about user access.'),
     buttonClose: __('Close'),
   },
   learnMoreDocsLink: helpPagePath('user/clusters/agent/user_access'),
@@ -27,7 +27,7 @@ export default {
     GlModal,
     GlSprintf,
     GlButton,
-    SimpleCopyButton,
+    ModalCopyButton,
     CodeBlockHighlighted,
   },
   props: {
@@ -130,12 +130,11 @@ export default {
         class="gl-border gl-mb-0 gl-mr-3 gl-w-full gl-px-3 gl-py-2"
         :code="command"
       />
-      <simple-copy-button :text="command" category="tertiary" />
+      <modal-copy-button :text="command" :modal-id="$options.modalId" category="tertiary" />
     </p>
 
     <p>
-      <gl-link :href="$options.learnMoreDocsLink">{{ $options.i18n.learnMoreText }}</gl-link
-      >.
+      <gl-link :href="$options.learnMoreDocsLink"> {{ $options.i18n.learMoreText }} </gl-link>
     </p>
 
     <template #modal-footer>

@@ -2,8 +2,9 @@ import { GlLink, GlModal, GlSprintf, GlButton } from '@gitlab/ui';
 import { nextTick } from 'vue';
 import { shallowMount } from '@vue/test-utils';
 import ConnectToAgentModal from '~/clusters_list/components/connect_to_agent_modal.vue';
-import SimpleCopyButton from '~/vue_shared/components/simple_copy_button.vue';
+import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
 import CodeBlockHighlighted from '~/vue_shared/components/code_block_highlighted.vue';
+import { CONNECT_MODAL_ID } from '~/clusters_list/constants';
 import { stubComponent } from 'helpers/stub_component';
 
 const agentId = '123';
@@ -28,7 +29,7 @@ describe('ConnectToAgentModal', () => {
   let wrapper;
 
   const findModal = () => wrapper.findComponent(GlModal);
-  const findSimpleCopyButton = () => wrapper.findComponent(SimpleCopyButton);
+  const findModalCopyButton = () => wrapper.findComponent(ModalCopyButton);
   const findCodeBlock = () => wrapper.findComponent(CodeBlockHighlighted);
   const findDocsLink = () => wrapper.findComponent(GlLink);
   const findCloseButton = () => wrapper.findComponent(GlButton);
@@ -62,7 +63,7 @@ describe('ConnectToAgentModal', () => {
 
     it('renders link to the docs', () => {
       expect(findDocsLink().attributes('href')).toBe('/help/user/clusters/agent/user_access');
-      expect(findDocsLink().text()).toBe('Learn more about user access');
+      expect(findDocsLink().text()).toBe('Learn more about user access.');
     });
 
     it('renders close button', () => {
@@ -99,8 +100,9 @@ describe('ConnectToAgentModal', () => {
     });
 
     it('renders copy button with the correct props', () => {
-      expect(findSimpleCopyButton().props()).toMatchObject({
+      expect(findModalCopyButton().props()).toMatchObject({
         text: glabCommand,
+        modalId: CONNECT_MODAL_ID,
       });
     });
   });
@@ -124,8 +126,9 @@ describe('ConnectToAgentModal', () => {
     });
 
     it('renders copy button with the correct props', () => {
-      expect(findSimpleCopyButton().props()).toMatchObject({
+      expect(findModalCopyButton().props()).toMatchObject({
         text: glabCommandSelfManaged,
+        modalId: CONNECT_MODAL_ID,
       });
     });
   });
@@ -159,8 +162,9 @@ describe('ConnectToAgentModal', () => {
     });
 
     it('renders copy button with the correct props', () => {
-      expect(findSimpleCopyButton().props()).toMatchObject({
+      expect(findModalCopyButton().props()).toMatchObject({
         text: yamlCommand,
+        modalId: CONNECT_MODAL_ID,
       });
     });
   });

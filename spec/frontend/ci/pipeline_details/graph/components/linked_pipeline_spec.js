@@ -26,14 +26,12 @@ describe('Linked pipeline', () => {
     type: DOWNSTREAM,
     expanded: false,
     isLoading: false,
-    userPermissions: { updatePipeline: true },
   };
 
   const upstreamProps = {
     ...downstreamProps,
     columnTitle: 'Upstream',
     type: UPSTREAM,
-    userPermissions: { updatePipeline: false },
   };
 
   const findButton = () => wrapper.findComponent(GlButton);
@@ -78,7 +76,6 @@ describe('Linked pipeline', () => {
       type: DOWNSTREAM,
       expanded: false,
       isLoading: false,
-      userPermissions: { updatePipeline: true },
     };
 
     beforeEach(() => {
@@ -108,7 +105,7 @@ describe('Linked pipeline', () => {
     });
 
     it('should display multi-project label when pipeline project id is not the same as triggered pipeline project id', () => {
-      expect(findPipelineLabel().text()).toBe('multi-project');
+      expect(findPipelineLabel().text()).toBe('Multi-project');
     });
   });
 
@@ -118,7 +115,7 @@ describe('Linked pipeline', () => {
     });
 
     it('should display parent label when pipeline project id is the same as triggered_by pipeline project id', () => {
-      expect(findPipelineLabel().text()).toBe('parent');
+      expect(findPipelineLabel().exists()).toBe(true);
     });
 
     it('upstream pipeline should contain the correct link', () => {
@@ -153,7 +150,7 @@ describe('Linked pipeline', () => {
         expect(findPipelineLink().attributes('href')).toBe(downstreamProps.pipeline.path);
       });
 
-      it('applies the !gl-flex-row css class to the card', () => {
+      it('applies the flex-row css class to the card', () => {
         expect(findLinkedPipeline().classes()).toContain('gl-flex-row');
         expect(findLinkedPipeline().classes()).not.toContain('gl-flex-row-reverse');
       });
@@ -364,11 +361,11 @@ describe('Linked pipeline', () => {
         beforeEach(() => {
           const pipelineWithTwoActions = {
             ...downstreamProps,
-            userPermissions: { updatePipeline: false },
             pipeline: {
               ...mockPipeline,
               cancelable: true,
               retryable: true,
+              userPermissions: { updatePipeline: false },
             },
           };
 
@@ -385,20 +382,17 @@ describe('Linked pipeline', () => {
 
   describe('expand button', () => {
     it.each`
-      pipelineType       | chevronPosition       | buttonBorderClasses                                    | expanded
-      ${downstreamProps} | ${'chevron-lg-right'} | ${['!gl-rounded-r-lg']}                                | ${false}
-      ${downstreamProps} | ${'chevron-lg-left'}  | ${['!gl-rounded-tr-lg', '@sm/panel:!gl-rounded-r-lg']} | ${true}
-      ${upstreamProps}   | ${'chevron-lg-left'}  | ${['!gl-rounded-l-lg']}                                | ${false}
-      ${upstreamProps}   | ${'chevron-lg-right'} | ${['!gl-rounded-tl-lg', '@sm/panel:!gl-rounded-l-lg']} | ${true}
+      pipelineType       | chevronPosition       | buttonBorderClasses | expanded
+      ${downstreamProps} | ${'chevron-lg-right'} | ${'!gl-border-l-0'} | ${false}
+      ${downstreamProps} | ${'chevron-lg-left'}  | ${'!gl-border-l-0'} | ${true}
+      ${upstreamProps}   | ${'chevron-lg-left'}  | ${'!gl-border-r-0'} | ${false}
+      ${upstreamProps}   | ${'chevron-lg-right'} | ${'!gl-border-r-0'} | ${true}
     `(
       '$pipelineType.columnTitle pipeline button icon should be $chevronPosition with $buttonBorderClasses if expanded state is $expanded',
       ({ pipelineType, chevronPosition, buttonBorderClasses, expanded }) => {
         createComponent({ propsData: { ...pipelineType, expanded } });
         expect(findExpandButton().props('icon')).toBe(chevronPosition);
-
-        expect(findExpandButton().classes()).toContain('!gl-rounded-none');
-        expect(findExpandButton().classes()).toContain('!gl-border-0');
-        expect(findExpandButton().classes()).toEqual(expect.arrayContaining(buttonBorderClasses));
+        expect(findExpandButton().classes()).toContain(buttonBorderClasses);
       },
     );
 
@@ -435,7 +429,6 @@ describe('Linked pipeline', () => {
       type: DOWNSTREAM,
       expanded: false,
       isLoading: true,
-      userPermissions: { updatePipeline: true },
     };
 
     beforeEach(() => {
@@ -454,7 +447,6 @@ describe('Linked pipeline', () => {
       type: DOWNSTREAM,
       expanded: false,
       isLoading: false,
-      userPermissions: { updatePipeline: true },
     };
 
     beforeEach(() => {

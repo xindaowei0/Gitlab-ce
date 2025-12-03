@@ -3,7 +3,6 @@ stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 'Tutorial: Use GitLab to facilitate Scrum'
-description: Sprints, backlog, user stories, and scrum lifecycle.
 ---
 
 {{< details >}}
@@ -103,7 +102,7 @@ It will contain your boards, features (epics), story (issue) roll up, and labels
 
 To create a group:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**.
 1. Select **Create group**.
 1. In the **Group name** text box, enter the name of the group. For a list of words that cannot be used as group names, see
    [reserved names](../../user/reserved_names.md).
@@ -123,7 +122,7 @@ Your project will contain the stories that roll up to your parent group.
 
 To create a blank project:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Create blank project**.
 1. Enter the project details:
    - In the **Project name** field, enter the name of your project. See the
@@ -151,8 +150,8 @@ the previous one is removed.
 
 To create each label:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Labels**.
 1. Select **New label**.
 1. In the **Title** field, enter the name of the label. Start with `priority::now`.
 1. Optional. Select a color by selecting from the available colors, or enter a hex color value for
@@ -161,11 +160,11 @@ To create each label:
 
 Repeat these steps to create all the labels you'll need:
 
-- **Priority**: You will use these on an epic board to facilitate feature-level release prioritization.
+- **Priority:** You will use these on an epic board to facilitate feature-level release prioritization.
   - `priority::now`
   - `priority::next`
   - `priority::later`
-- **Status**: You will use these labels on an issue board to understand a story's current step in the
+- **Status:** You will use these labels on an issue board to understand a story's current step in the
   overall development lifecycle.
   - `status::triage`
   - `status::refine`
@@ -174,7 +173,7 @@ Repeat these steps to create all the labels you'll need:
   - `status::in review`
   - `status::acceptance`
   - `status::done`
-- **Type**: You will use these labels to represent the different types of work typically pulled into a single iteration:
+- **Type:** You will use these labels to represent the different types of work typically pulled into a single iteration:
   - `type::story`
   - `type::bug`
   - `type::maintenance`
@@ -193,8 +192,8 @@ Prerequisites:
 
 To create an iteration cadence:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Iterations**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Iterations**.
 1. Select **New iteration cadence**.
 1. Enter the title and description of the iteration cadence.
 1. Make sure the **Enable automatic scheduling** checkbox is selected.
@@ -306,8 +305,8 @@ The next step is to create an epic board that you will use to develop and mainta
 
 To create a new epic board:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Epic boards**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Epic boards**.
 1. In the upper-left corner, select the dropdown list with the current board name.
 1. Select **Create new board**.
 1. Enter the new board's title: `Release Planning`.
@@ -327,11 +326,11 @@ You'll use these lists to facilitate moving features through your board from lef
 
 Use each list in your release planning board to represent the following time horizons:
 
-- **Open**: Features that are not yet ready for prioritization.
-- **Later**: Features that will be prioritized into a later release.
-- **Next**: Features tentatively planned for the next release.
-- **Now**: Features prioritized for your current release.
-- **Closed**: Features that have been completed or canceled.
+- **Open:** Features that are not yet ready for prioritization.
+- **Later:** Features that will be prioritized into a later release.
+- **Next:** Features tentatively planned for the next release.
+- **Now:** Features prioritized for your current release.
+- **Closed:** Features that have been completed or canceled.
 
 ### Create your first epic
 
@@ -372,12 +371,12 @@ Let's break that down into stories.
 
 To create your first stories:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Epic boards**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Epic boards**.
 1. In the upper-left corner, make sure the dropdown list with the current board name shows **Release Planning**.
    If not, from the dropdown list, select that board.
 1. Open an epic by clicking the title of the epic card.
-1. In the **Child issues and epics** section, select **Add** > **Add a new issue**.
+1. In the **Child issues and epics** section, select **Add > Add a new issue**.
 1. Enter the following title for the issue:
 
    ```plaintext
@@ -404,8 +403,8 @@ Next, set up an issue board to serve as your canonical location for managing and
 In your group, create a new issue board titled **Backlog**.
 You will use this board to sequence and schedule your stories into upcoming sprints (iterations):
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issue boards**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Issue boards**.
 1. In the upper-left corner, select the dropdown list with the current board name.
 1. Select **Create new board**.
 1. Enter the new board's title: `Backlog`.
@@ -427,13 +426,13 @@ Mark them for refinement:
 
 1. [Select each issue's card](../../user/project/issue_board.md#edit-an-issue) in the board and apply the `status::refine` label:
    1. In the **Labels** section of the sidebar, select **Edit**.
-   1. From the **Select labels** list, select the `status::refine` label.
-   1. Select any area outside the label section.
+   1. From the **Assign labels** list, select the `status::refine` label.
+   1. Select **X** next to **Assign labels** or select any area outside the label section.
 1. Drag the three stories into the desired upcoming sprint to assign the stories to the corresponding sprint timebox.
 
 By this point in the tutorial, your **Backlog** board should look like this:
 
-![A backlog board with user stories distributed across iteration columns.](img/issue_board_demo_v16_10.png)
+![Example issue board](img/issue_board_demo_v16_10.png)
 
 In practice, you will use this board to sequence many stories into upcoming iterations.
 When your backlog grows, and you have dozens of stories spanning multiple features, it can be helpful
@@ -461,8 +460,8 @@ While discussing each issue:
   apply the `status::ready` label to the issue:
 
   1. In the **Labels** section of the sidebar, select **Edit**.
-  1. From the **Select labels** list, select the `status::ready` label.
-  1. Select any area outside the label section.
+  1. From the **Assign labels** list, select the `status::ready` label.
+  1. Select **X** next to **Assign labels** or select any area outside the label section.
 
 After you've cycled through all the issues in the upcoming iteration, you're done with sprint planning!
 
@@ -479,11 +478,11 @@ the current sprint.
 Provide all team members the appropriate time to contribute and collaborate.
 
 1. Open the **Backlog** issue board:
-   1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-   1. Select **Plan** > **Issue boards**.
+   1. On the left sidebar, select **Search or go to** and find your group.
+   1. Select **Plan > Issue boards**.
    1. In the upper-left corner, select the dropdown list with the current board name.
    1. Select **Backlog**.
-1. In the list for the upcoming sprint, select **Create new issue** ({{< icon name="plus" >}}).
+1. In the list for the upcoming sprint, select **Create new issue** ({{< icon name="plus-square" >}}).
 1. Enter the issue's title: `Release Planning`.
 1. Select **Create issue**.
 1. Open the issue and create a discussion thread for each story assigned to the upcoming sprint.
@@ -502,7 +501,7 @@ Provide all team members the appropriate time to contribute and collaborate.
 
    For example:
 
-   ![Three discussion threads for sprint planning stories with checklist items.](img/story_threads_v16_10.png)
+   ![Example threads for planned stories](img/story_threads_v16_10.png)
 
 1. After every story has a thread, edit the issue description and [mention each team member](../../user/discussions/_index.md#mentions).
    Mentioning team members automatically creates a to-do item for them in their respective [to-do lists](../../user/todos.md).
@@ -531,8 +530,8 @@ Teams can also use iteration analytics for additional visibility through burndow
 
 In your group, create a new issue board titled **Current Sprint**:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issue boards**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Issue boards**.
 1. In the upper-left corner, select the dropdown list with the current board name.
 1. Select **Create new board**.
 1. Enter the new board's title: `Current Sprint`.
@@ -569,6 +568,6 @@ Iteration reports provide progress metrics and burndown and burnup charts.
 
 To view your iteration report:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Iterations** and select an iteration cadence.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Iterations** and select an iteration cadence.
 1. Select an iteration.

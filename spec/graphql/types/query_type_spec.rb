@@ -16,14 +16,10 @@ RSpec.describe GitlabSchema.types['Query'], feature_category: :shared do
   end
 
   describe 'current_user field' do
-    subject(:field) { described_class.fields['currentUser'] }
+    subject { described_class.fields['currentUser'] }
 
     it 'returns current user' do
       is_expected.to have_graphql_type(Types::CurrentUserType)
-    end
-
-    it 'includes :ai_workflows scope' do
-      expect(field.instance_variable_get(:@scopes)).to include(:ai_workflows)
     end
   end
 
@@ -250,27 +246,11 @@ RSpec.describe GitlabSchema.types['Query'], feature_category: :shared do
           weight
           weightWildcardId
           customField
-          status
         ]
       end
 
       is_expected.to have_graphql_arguments(*expected_fields)
       is_expected.to have_graphql_type(Types::IssueType.connection_type)
-    end
-  end
-
-  describe '.authorization_scopes' do
-    it 'includes :ai_workflows' do
-      expect(described_class.authorization_scopes).to include(:ai_workflows)
-    end
-  end
-
-  describe 'fields with :ai_workflows scope' do
-    %w[namespace project].each do |field_name|
-      it "includes :ai_workflows scope for the #{field_name} field" do
-        field = described_class.fields[field_name]
-        expect(field.instance_variable_get(:@scopes)).to include(:ai_workflows)
-      end
     end
   end
 end

@@ -7,20 +7,14 @@ $grid-size: 8px;
 $right-sidebar-collapsed-width: 62px;
 $right-sidebar-width: 290px;
 $right-sidebar-inner-width: 250px;
-$wiki-sidebar-inner-width: 220px;
 $sidebar-breakpoint: 1024px;
 $default-transition-duration: 0.15s;
 $toggle-sidebar-height: 48px;
-$super-sidebar-width: 15rem;
+$super-sidebar-width: 16rem;
 $super-sidebar-z-index: 600;
 $super-sidebar-skip-to-z-index: 601;
 $super-sidebar-overlay-z-index: 599;
 $top-bar-z-index: 210;
-$settings-sticky-header-height: 3rem;
-$settings-sticky-header-z-index: 98;
-$settings-sticky-footer-height: 3rem;
-$settings-sticky-footer-z-index: #{$settings-sticky-header-z-index + 1};
-$paneled-layout-ultra-wide-breakpoint: 2560px;
 
 /**
   🚨 Do not use this spacing scale — it is deprecated and being removed. 🚨
@@ -62,7 +56,7 @@ $spacing-scale: (
   5: #{4 * $grid-size}
 );
 
-/* Will be moved to @gitlab/ui by https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/issues/2792 */
+/* Will be moved to @gitlab/ui by https://gitlab.com/gitlab-org/gitlab-ui/-/issues/1709 */
 $gl-spacing-scale-48: 48 * $grid-size;
 $gl-spacing-scale-75: 75 * $grid-size;
 /* End gitlab-ui#1709 */
@@ -128,21 +122,17 @@ $browser-scrollbar-size: 10px;
 /*
  * Misc
  */
-$header-height: calc(3rem + 1px); //= 48px + 1px border
-$content-wrapper-padding: 56px;
+$header-height: 48px;
+$content-wrapper-padding: 100px;
 $header-zindex: 1000;
 $zindex-dropdown-menu: 300;
 $ide-statusbar-height: 25px;
 $limited-layout-width: 1006px;
 $fixed-layout-width: 1296px;
-$wiki-content-default-width: 768px;
-$wiki-content-max-width: 992px;
 $container-margin: $gl-padding;
 $container-margin-xl: $gl-padding-24;
-$gl-border-radius-base: 0.25rem;
-$gl-border-radius-base-inner: calc(#{$gl-border-radius-base} - 1px);
-$gl-border-radius-lg: 0.5rem;
-$gl-border-radius-lg-inner: calc(#{$gl-border-radius-lg} - 1px);
+$gl-border-radius-base: 4px;
+$gl-border-radius-base-inner: $gl-border-radius-base - 1px;
 $border-radius-small: 2px;
 $border-radius-large: 8px;
 $default-icon-size: 16px;
@@ -154,8 +144,7 @@ $system-header-height: 16px;
 $system-footer-height: $system-header-height;
 $mr-sticky-header-height: 4.5rem;
 $mr-review-bar-height: calc(2rem + 16px);
-$top-bar-height: 3rem; //= 48px
-$work-item-sticky-header-height: 52px;
+$top-bar-height: 48px;
 $home-panel-title-row-height: 48px;
 $home-panel-avatar-mobile-size: 24px;
 $issuable-title-max-width: 350px;
@@ -409,7 +398,7 @@ $mr-tabs-height: 48px;
 /*
 Board Swimlanes
 */
-$board-swimlanes-headers-height: 48px;
+$board-swimlanes-headers-height: 64px;
 
 /*
 Source Editor theme overrides
@@ -424,3 +413,9 @@ $source-editor-hover-dark-text-color: $gl-color-neutral-900;
  - Issue: https://gitlab.com/gitlab-org/design.gitlab.com/issues/242
  */
 $enable-validation-icons: false;
+
+/*
+Enable GitLab UI CSS Feature Flag
+for GlButton migration from box-shadow to border.
+*/
+$feature-button-border: true;

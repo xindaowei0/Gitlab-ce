@@ -1,5 +1,5 @@
 <script>
-import { isEqual, omit, isEmpty } from 'lodash';
+import { isEqual, omit } from 'lodash';
 import {
   GlAlert,
   GlButton,
@@ -78,7 +78,7 @@ export const i18n = {
   modalDeleteMessage: s__('CiVariables|Do you want to delete the variable %{key}?'),
   protectedField: s__('CiVariables|Protect variable'),
   protectedDescription: s__(
-    'CiVariables|Export variable to pipelines running on protected branches and protected tags only.',
+    'CiVariables|Export variable to pipelines running on protected branches and tags only.',
   ),
   maskedValueValidationErrorsTitle: s__('CiVariables|Unable to create masked variable because:'),
   maskedValueMinLengthValidationText: s__(
@@ -117,7 +117,6 @@ export const i18n = {
 const VARIABLE_REFERENCE_REGEX = /\$/;
 
 export default {
-  name: 'CiVariableDrawer',
   DRAWER_Z_INDEX,
   components: {
     CiEnvironmentsDropdown,
@@ -189,7 +188,7 @@ export default {
     return {
       isMutationAlertVisible: false,
       variable: { ...defaultVariableState, ...this.selectedVariable },
-      visibility: VISIBILITY_MASKED,
+      visibility: VISIBILITY_VISIBLE,
       trackedValidationErrorProperty: undefined,
     };
   },
@@ -324,9 +323,6 @@ export default {
       }
       return this.variable;
     },
-    defaultVariableState() {
-      return { ...defaultVariableState, protected: this.isProtectedByDefault };
-    },
   },
   watch: {
     mutationResponse: {
@@ -342,28 +338,11 @@ export default {
       handler(variable) {
         this.trackVariableValidationErrors();
 
-        if (this.isMutationAlertVisible && !isEqual(variable, { ...this.defaultVariableState })) {
+        if (this.isMutationAlertVisible && !isEqual(variable, { ...defaultVariableState })) {
           this.hideMutationAlert();
         }
       },
       deep: true,
-    },
-    selectedVariable: {
-      handler(variable) {
-        if (!isEmpty(variable)) {
-          this.variable = { ...variable };
-
-          // translate masked and hidden flags to visibility options
-          let visibility = VISIBILITY_VISIBLE;
-          if (this.variable.hidden) visibility = VISIBILITY_HIDDEN;
-          else if (this.variable.masked) visibility = VISIBILITY_MASKED;
-
-          this.visibility = visibility;
-        } else {
-          this.resetForm();
-        }
-      },
-      immediate: true,
     },
   },
   beforeMount() {
@@ -375,6 +354,13 @@ export default {
     if (this.isProtectedByDefault && !this.isEditing) {
       this.variable = { ...this.variable, protected: true };
     }
+
+    // translate masked and hidden flags to visibility options
+    let visibility = VISIBILITY_VISIBLE;
+    if (this.variable.hidden) visibility = VISIBILITY_HIDDEN;
+    else if (this.variable.masked) visibility = VISIBILITY_MASKED;
+
+    this.visibility = visibility;
   },
   methods: {
     close() {
@@ -402,9 +388,9 @@ export default {
       this.isMutationAlertVisible = false;
     },
     resetForm() {
-      this.variable = { ...this.defaultVariableState };
+      this.variable = { ...defaultVariableState };
 
-      this.visibility = VISIBILITY_MASKED;
+      this.visibility = VISIBILITY_VISIBLE;
     },
     setEnvironmentScope(scope) {
       this.variable = { ...this.variable, environmentScope: scope };
@@ -483,7 +469,7 @@ export default {
       @close="close"
     >
       <template #title>
-        <h2 class="gl-heading-3 gl-mb-0">{{ modalTitle }}</h2>
+        <h2 class="gl-m-0">{{ modalTitle }}</h2>
       </template>
       <gl-alert
         v-if="isMutationAlertVisible"

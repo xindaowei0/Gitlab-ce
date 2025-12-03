@@ -4,14 +4,13 @@ import { initMrStateLazyLoad } from '~/mr_notes/init';
 import MergeRequest from '../merge_request';
 import { resetServiceWorkersPublicPath } from '../lib/utils/webpack';
 
-export default function initMrNotes(createRapidDiffsApp) {
+export default function initMrNotes() {
   resetServiceWorkersPublicPath();
 
   const mrShowNode = document.querySelector('.merge-request');
   // eslint-disable-next-line no-new
   new MergeRequest({
     action: mrShowNode.dataset.mrAction,
-    createRapidDiffsApp,
   });
 
   initMrStateLazyLoad();

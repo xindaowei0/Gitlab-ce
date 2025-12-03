@@ -20,7 +20,6 @@ class Snippet < ApplicationRecord
   include CreatedAtFilterable
   include EachBatch
   include Import::HasImportSource
-  include Gitlab::EncryptedAttribute
 
   MAX_FILE_COUNT = 10
 
@@ -32,8 +31,10 @@ class Snippet < ApplicationRecord
 
   redact_field :description
 
-  # Alias for Editable module
+  # Aliases to make application_helper#edited_time_ago_with_tooltip helper work properly with snippets.
+  # See https://gitlab.com/gitlab-org/gitlab-foss/merge_requests/10392/diffs#note_28719102
   alias_attribute :last_edited_at, :updated_at
+  alias_attribute :last_edited_by, :updated_by
 
   # If file_name changes, it invalidates content
   alias_method :default_content_html_invalidator, :content_html_invalidated?
@@ -65,8 +66,6 @@ class Snippet < ApplicationRecord
   validates :content, presence: true
   validates :content, bytesize: { maximum: -> { Gitlab::CurrentSettings.snippet_size_limit } }, if: :content_changed?
 
-  validate :validate_belongs_to_project_or_organization
-
   after_create :create_statistics
 
   # Scopes
@@ -82,10 +81,6 @@ class Snippet < ApplicationRecord
   scope :with_repository_storage_moves, -> { joins(:repository_storage_moves) }
   scope :inc_projects_namespace_route, -> { includes(project: [:route, :namespace]) }
 
-  scope :in_organization, ->(organization_id) do
-    where.not(project_id: nil).or(where(project_id: nil, organization_id: organization_id))
-  end
-
   scope :without_created_by_banned_user, -> do
     where_not_exists(Users::BannedUser.where('snippets.author_id = banned_users.user_id'))
   end
@@ -99,7 +94,7 @@ class Snippet < ApplicationRecord
   attr_spammable :description, spam_description: true
 
   attr_encrypted :secret_token,
-    key: :db_key_base_truncated,
+    key: Settings.attr_encrypted_db_key_base_truncated,
     mode: :per_attribute_iv,
     algorithm: 'aes-256-cbc'
 
@@ -297,6 +292,12 @@ class Snippet < ApplicationRecord
     'snippet'
   end
 
+  def valid_secret_token?(token)
+    return false unless token && secret_token
+
+    ActiveSupport::SecurityUtils.secure_compare(token.to_s, secret_token.to_s)
+  end
+
   def as_json(options = {})
     options[:except] = Array.wrap(options[:except])
     options[:except] << :secret_token
@@ -385,15 +386,7 @@ class Snippet < ApplicationRecord
   end
 
   def hidden_due_to_author_ban?
-    author.banned?
-  end
-
-  private
-
-  def validate_belongs_to_project_or_organization
-    return if [project, organization].compact.one?
-
-    errors.add(:base, _('must belong to either a project or an organization'))
+    Feature.enabled?(:hide_snippets_of_banned_users) && author.banned?
   end
 end
 

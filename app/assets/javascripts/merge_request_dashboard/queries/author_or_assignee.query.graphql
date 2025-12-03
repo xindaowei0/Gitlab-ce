@@ -8,8 +8,6 @@ query requestingReviewAuthorOrAssignee(
   $reviewerWildcardId: ReviewerWildcardId
   $mergedAfter: Time
   $not: MergeRequestsResolverNegatedParams
-  $ignoredReviewerUsername: String
-  $draft: Boolean
   $perPage: Int!
   $afterCursor: String
   $sort: MergeRequestSort = UPDATED_DESC
@@ -25,8 +23,6 @@ query requestingReviewAuthorOrAssignee(
       reviewerWildcardId: $reviewerWildcardId
       mergedAfter: $mergedAfter
       not: $not
-      ignoredReviewerUsername: $ignoredReviewerUsername
-      draft: $draft
       or: $or
       first: $perPage
       after: $afterCursor

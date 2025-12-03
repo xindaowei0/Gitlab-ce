@@ -3,7 +3,6 @@ stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Issue boards
-description: Visualization, workflow, Kanban, and prioritization.
 ---
 
 {{< details >}}
@@ -31,7 +30,7 @@ Issue boards:
 - Visualize workload and progress across your entire process.
 
 Your issues appear as cards in vertical lists, organized by their assigned
-[labels](labels.md), [milestones](#milestone-lists), [iterations](#iteration-lists), [assignees](#assignee-lists) or [status](#status-lists).
+[labels](labels.md), [milestones](#milestone-lists), [iterations](#iteration-lists), or [assignees](#assignee-lists).
 
 Add metadata to your issues, then create the corresponding list for your existing issues.
 When you're ready, you can drag your issue cards from one list to another.
@@ -49,9 +48,9 @@ Different issue board features are available in different [GitLab tiers](https:/
 
 | Tier     | Number of project issue boards | Number of [group issue boards](#group-issue-boards) | [Configurable issue boards](#configurable-issue-boards) | [Assignee lists](#assignee-lists) |
 | -------- | ------------------------------ | --------------------------------------------------- | ------------------------------------------------------- | --------------------------------- |
-| Free     | Multiple                       | 1                                                   | {{< no >}}                                  | {{< no >}}            |
-| Premium  | Multiple                       | Multiple                                            | {{< yes >}}                                  | {{< yes >}}            |
-| Ultimate | Multiple                       | Multiple                                            | {{< yes >}}                                  | {{< yes >}}            |
+| Free     | Multiple                       | 1                                                   | {{< icon name="dotted-circle" >}} No                                  | {{< icon name="dotted-circle" >}} No            |
+| Premium  | Multiple                       | Multiple                                            | {{< icon name="check-circle" >}} Yes                                  | {{< icon name="check-circle" >}} Yes            |
+| Ultimate | Multiple                       | Multiple                                            | {{< icon name="check-circle" >}} Yes                                  | {{< icon name="check-circle" >}} Yes            |
 
 Read more about [GitLab Enterprise features for issue boards](#gitlab-enterprise-features-for-issue-boards).
 
@@ -168,7 +167,6 @@ that belong to it. Types of lists include:
 - [**Assignee list**](#assignee-lists): all open issues assigned to a user.
 - [**Milestone list**](#milestone-lists): all open issues for a milestone.
 - [**Iteration list**](#iteration-lists): all open issues for an iteration.
-- [**Status list**](#status-lists): all issues having a status.
 
 A **Card** is a box on a list, and it represents an issue. You can drag cards from one list to
 another to change their label, assignee, or milestone. The information you can see on a
@@ -307,7 +305,9 @@ To add a milestone list:
 1. In the dropdown list, select a milestone.
 1. Select **Add to board**.
 
-To change the milestone of issues, [drag issue cards](#move-issues-and-lists) to and from a milestone list.
+Like the assignee lists, you're able to [drag issues](#move-issues-and-lists)
+to and from a milestone list to manipulate the milestone of the dragged issues.
+As in other list types, select the trash icon to remove a list.
 
 ![Milestone lists](img/issue_board_milestone_lists_v17_1.png)
 
@@ -333,52 +333,10 @@ To add an iteration list:
 1. In the dropdown list, select an iteration.
 1. Select **Add to board**.
 
-To change the iteration of issues, [drag issue cards](#move-issues-and-lists) to and from an iteration list.
+Like the milestone lists, you're able to [drag issues](#move-issues-and-lists)
+to and from a iteration list to manipulate the iteration of the dragged issues.
 
 ![Iteration lists](img/issue_board_iteration_lists_v17_1.png)
-
-### Status lists
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/543862) in GitLab 18.2 [with a flag](../../administration/feature_flags/_index.md) named `work_item_status_feature_flag`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/521286) in GitLab 18.4. Feature flag `work_item_status_feature_flag` removed.
-
-{{< /history >}}
-
-Create lists of issues that have a specific status.
-Status lists help you organize issues by their workflow stage, such as **In progress** or **Done**.
-
-For more information about status, see [Status](../work_items/status.md).
-
-Status lists behave differently from other list types:
-
-- **Status lists**: Can include both open and closed issues, depending on whether the status maps to an open or closed state.
-- **Other lists** (like assignee or milestone): Always show only open issues.
-
-Prerequisites:
-
-- You must have at least the Planner role for the project.
-
-To add a status list:
-
-1. Select **New list**.
-1. Select **Status**.
-1. From the dropdown list, select the status.
-1. Select **Add to board**.
-
-The status list is added to the board and displays issues with that status.
-
-To change the status of issues, [drag issue cards](#move-issues-and-lists) to and from a status list.
-
-![Status list](img/issue_board_status_lists_v18_2.png)
 
 ### Group issues in swimlanes
 
@@ -410,7 +368,7 @@ them to change their position and epic assignment:
 - To reorder an issue, drag it to the new position in a list.
 - To assign an issue to another epic, drag it to the epic's horizontal lane.
 - To remove an issue from an epic, drag it to the **Issues with no epic assigned** lane.
-- To move an issue to another epic and another list, at the same time, drag the issue diagonally.
+- To move an issue to another epic _and_ another list, at the same time, drag the issue diagonally.
 
 ![Drag issues between swimlanes](img/epics_swimlanes_drag_and_drop_v13_6.png)
 
@@ -547,7 +505,11 @@ You can edit the following issue attributes in the right sidebar:
 - [Weight](issues/issue_weight.md)
 - Time tracking
 
-When you select an issue card from the issue board, the [issue opens in a drawer](issues/managing_issues.md#open-issues-in-a-drawer).
+<!-- When issues_list_drawer feature flag is removed, use the info below
+and in issues/managing_issues.md#open-issues-in-a-drawer to update the main topic above -->
+
+If your administrator enabled the [issue drawer](issues/managing_issues.md#open-issues-in-a-drawer),
+when you select an issue card from the issue board, the issue opens in a drawer.
 There, you can edit all the fields, including the description, comments, or related items.
 
 ### Create a new list
@@ -562,15 +524,15 @@ You can create a new list between two existing lists or at the right of an issue
 
 To create a new list between two lists:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issue boards**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issue boards**.
 1. Hover or move keyboard focus between two lists.
 1. Select **New list**.
    The new list panel opens.
 
    ![creating a new list between two lists in an issue board](img/issue_board_add_list_between_lists_v17_6.png)
 
-1. Choose the label, user, milestone, iteration, or status to base the new list on.
+1. Choose the label, user, milestone, or iteration to base the new list on.
 1. Select **Add to board**.
 
 The new list is inserted in the same position on the board as the new list panel.
@@ -647,7 +609,6 @@ You can filter by the following:
 - Release
 - Type (issue/incident)
 - [Weight](issues/issue_weight.md)
-- [Status](../work_items/status.md)
 
 #### Filtering issues in a group board
 
@@ -740,8 +701,6 @@ A few things to remember:
 - Selecting the issue title inside a card takes you to that issue.
 - Selecting a label inside a card quickly filters the entire issue board
   and show only the issues from all lists that have that label.
-- When an issue is moved from a status list to an open list, the default open status is applied.
-  Similarly, when it's moved to a closed list, the default closed status is applied.
 - For performance and visibility reasons, each list shows the first 20 issues
   by default. If you have more than 20 issues, start scrolling down and the next
   20 appear.

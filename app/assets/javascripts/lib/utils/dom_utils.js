@@ -18,14 +18,8 @@ export const addClassIfElementExists = (element, className) => {
 
 export const isInVueNoteablePage = () => isInIssuePage() || isInEpicPage() || isInMRPage();
 
-/**
- * @deprecated Use `isScrolledToBottom` from `~/lib/utils/scroll_utils.js`
- */
 export const canScrollUp = ({ scrollTop }, margin = 0) => scrollTop > margin;
 
-/**
- * @deprecated Use `isScrolledToTop` from `~/lib/utils/scroll_utils.js`
- */
 export const canScrollDown = ({ scrollTop, offsetHeight, scrollHeight }, margin = 0) =>
   scrollTop + offsetHeight < scrollHeight - margin;
 
@@ -73,6 +67,18 @@ export const parseBooleanDataAttributes = ({ dataset }, names) =>
  */
 export const isElementVisible = (element) =>
   Boolean(element.offsetWidth || element.offsetHeight || element.getClientRects().length);
+
+export const getParents = (element) => {
+  const parents = [];
+  let parent = element.parentNode;
+
+  do {
+    parents.push(parent);
+    parent = parent.parentNode;
+  } while (parent);
+
+  return parents;
+};
 
 export const getParentByTagName = (element, tagName) => {
   let parent = element.parentNode;
@@ -170,20 +176,3 @@ export const waitForElement = (selector, timeoutDelay = 5000) =>
       }, timeoutDelay); // disconnect if no element was found
     }
   });
-
-/**
- * Observes element once and destroys the observer
- * Use this to replace synchronous .getBoundingClientRect() calls because it doesn't force a reflow
- * https://toruskit.com/blog/how-to-get-element-bounds-without-reflow
- * https://gist.github.com/paulirish/5d52fb081b3570c81e3a
- *
- * @param {Element} element - the target element
- * @param {Function} callback - function to be executed asynchronously
- */
-export const observeElementOnce = (element, callback) => {
-  const observer = new IntersectionObserver((entries) => {
-    callback(entries);
-    observer.disconnect();
-  });
-  observer.observe(element);
-};

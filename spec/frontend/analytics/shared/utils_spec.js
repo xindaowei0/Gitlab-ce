@@ -2,13 +2,9 @@ import {
   extractFilterQueryParameters,
   extractPaginationQueryParameters,
   filterBySearchTerm,
-  generateAnalyticsDashboardLink,
-  generateAnalyticsDashboardsIndexLink,
-  generateMetricLink,
   generateValueStreamsDashboardLink,
   getDataZoomOption,
   overviewMetricsRequestParams,
-  formatBigInt,
 } from '~/analytics/shared/utils';
 import { objectToQuery } from '~/lib/utils/url_utility';
 
@@ -183,75 +179,6 @@ describe('getDataZoomOption', () => {
   });
 });
 
-describe('generateAnalyticsDashboardsIndexLink', () => {
-  it.each`
-    namespacePath                | isGroup  | result
-    ${'fake-group'}              | ${true}  | ${'/groups/fake-group/-/analytics/dashboards'}
-    ${'fake-group/fake-project'} | ${false} | ${'/fake-group/fake-project/-/analytics/dashboards'}
-  `(
-    'generates the dashboards index link when namespacePath=$namespacePath and isGroup=$isGroup',
-    ({ namespacePath, isGroup, result }) => {
-      expect(generateAnalyticsDashboardsIndexLink({ namespacePath, isGroup })).toBe(result);
-    },
-  );
-
-  describe('with a relative url root set', () => {
-    beforeEach(() => {
-      gon.relative_url_root = '/foobar';
-    });
-
-    afterEach(() => {
-      gon.relative_url_root = '';
-    });
-
-    it.each`
-      namespacePath                | isGroup  | result
-      ${'fake-group'}              | ${true}  | ${'/foobar/groups/fake-group/-/analytics/dashboards'}
-      ${'fake-group/fake-project'} | ${false} | ${'/foobar/fake-group/fake-project/-/analytics/dashboards'}
-    `('includes a relative path if one is set', ({ namespacePath, isGroup, result }) => {
-      expect(generateAnalyticsDashboardsIndexLink({ namespacePath, isGroup })).toBe(result);
-    });
-  });
-});
-
-describe('generateAnalyticsDashboardLink', () => {
-  it.each`
-    namespacePath                | isGroup  | dashboardSlug                | result
-    ${'fake-group'}              | ${true}  | ${'duo_and_sdlc_trends'}     | ${'/groups/fake-group/-/analytics/dashboards/duo_and_sdlc_trends'}
-    ${'fake-group/fake-project'} | ${false} | ${'value_streams_dashboard'} | ${'/fake-group/fake-project/-/analytics/dashboards/value_streams_dashboard'}
-  `(
-    'generates the dashboard link when namespacePath=$namespacePath, isGroup=$isGroup, and dashboardSlug=$dashboardSlug',
-    ({ namespacePath, isGroup, dashboardSlug, result }) => {
-      expect(generateAnalyticsDashboardLink({ namespacePath, isGroup, dashboardSlug })).toBe(
-        result,
-      );
-    },
-  );
-
-  describe('with a relative url root set', () => {
-    beforeEach(() => {
-      gon.relative_url_root = '/foobar';
-    });
-
-    afterEach(() => {
-      gon.relative_url_root = '';
-    });
-
-    it.each`
-      namespacePath                | isGroup  | dashboardSlug                | result
-      ${'fake-group'}              | ${true}  | ${'duo_and_sdlc_trends'}     | ${'/foobar/groups/fake-group/-/analytics/dashboards/duo_and_sdlc_trends'}
-      ${'fake-group/fake-project'} | ${false} | ${'value_streams_dashboard'} | ${'/foobar/fake-group/fake-project/-/analytics/dashboards/value_streams_dashboard'}
-    `(
-      'includes a relative path if one is set',
-      ({ namespacePath, isGroup, dashboardSlug, result }) => {
-        expect(generateAnalyticsDashboardLink({ namespacePath, isGroup, dashboardSlug })).toBe(
-          result,
-        );
-      },
-    );
-  });
-});
-
 describe('generateValueStreamsDashboardLink', () => {
   it.each`
     namespacePath                | isProjectNamespace | result
@@ -259,7 +186,7 @@ describe('generateValueStreamsDashboardLink', () => {
     ${'fake-group'}              | ${false}           | ${'/groups/fake-group/-/analytics/dashboards/value_streams_dashboard'}
     ${'fake-group/fake-project'} | ${true}            | ${'/fake-group/fake-project/-/analytics/dashboards/value_streams_dashboard'}
   `(
-    'generates the dashboard link when namespacePath=$namespacePath and isProjectNamespace=$isProjectNamespace',
+    'generates the dashboard link when namespacePath=namespacePath and isProjectNamespace=$isProjectNamespace',
     ({ namespacePath, isProjectNamespace, result }) => {
       expect(generateValueStreamsDashboardLink(namespacePath, isProjectNamespace)).toBe(result);
     },
@@ -270,10 +197,6 @@ describe('generateValueStreamsDashboardLink', () => {
       gon.relative_url_root = '/foobar';
     });
 
-    afterEach(() => {
-      gon.relative_url_root = '';
-    });
-
     it.each`
       namespacePath                | isProjectNamespace | result
       ${'fake-group'}              | ${false}           | ${'/foobar/groups/fake-group/-/analytics/dashboards/value_streams_dashboard'}
@@ -282,39 +205,6 @@ describe('generateValueStreamsDashboardLink', () => {
       expect(generateValueStreamsDashboardLink(namespacePath, isProjectNamespace)).toBe(result);
     });
   });
-});
-
-describe('generateMetricLink', () => {
-  const groupNamespacePath = 'test';
-  const projectNamespacePath = 'test/project';
-
-  it.each`
-    isProjectNamespace | relativeUrlRoot | namespacePath           | result
-    ${false}           | ${undefined}    | ${groupNamespacePath}   | ${`/groups/${groupNamespacePath}/-/issues_analytics`}
-    ${true}            | ${undefined}    | ${projectNamespacePath} | ${`/${projectNamespacePath}/-/analytics/issues_analytics`}
-    ${false}           | ${'/path'}      | ${groupNamespacePath}   | ${`/path/groups/${groupNamespacePath}/-/issues_analytics`}
-    ${true}            | ${'/path'}      | ${projectNamespacePath} | ${`/path/${projectNamespacePath}/-/analytics/issues_analytics`}
-  `(
-    'generates metric link as expected',
-    ({ isProjectNamespace, relativeUrlRoot, namespacePath, result }) => {
-      gon.relative_url_root = relativeUrlRoot;
-
-      expect(generateMetricLink({ metricId: 'issues', isProjectNamespace, namespacePath })).toBe(
-        result,
-      );
-    },
-  );
-
-  it.each`
-    metricId     | namespacePath
-    ${'issues'}  | ${null}
-    ${undefined} | ${groupNamespacePath}
-  `(
-    'returns an empty string when metricId=$metricId and namespacePath=$namespacePath',
-    ({ metricId, namespacePath }) => {
-      expect(generateMetricLink({ metricId, namespacePath })).toBe('');
-    },
-  );
 });
 
 describe('overviewMetricsRequestParams', () => {
@@ -333,21 +223,5 @@ describe('overviewMetricsRequestParams', () => {
   `('correctly transforms the $requestParam parameter', ({ requestParam, value, expected }) => {
     const result = overviewMetricsRequestParams({ [requestParam]: value });
     expect(result[expected]).toBe(value);
-  });
-});
-
-describe('formatBigInt', () => {
-  const largeNumber = '12345678901234567890'; // Larger than MAX_SAFE_INTEGER
-
-  it.each`
-    input             | output
-    ${'1234'}         | ${'1,234'}
-    ${largeNumber}    | ${'12,345,678,901,234,567,890'}
-    ${'0'}            | ${'0'}
-    ${'not-a-number'} | ${'-'}
-    ${null}           | ${'-'}
-    ${undefined}      | ${'-'}
-  `('formats $input as "$output"', ({ input, output }) => {
-    expect(formatBigInt(input)).toBe(output);
   });
 });

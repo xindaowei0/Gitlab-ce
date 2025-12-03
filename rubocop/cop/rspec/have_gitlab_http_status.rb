@@ -49,7 +49,6 @@ module RuboCop
         REPLACEMENT_RESPONSE_STATUS =
           'expect(response).%{expectation} have_gitlab_http_status(%{arg})'
 
-        # @!method have_http_status?(node)
         def_node_matcher :have_http_status?, <<~PATTERN
           (send nil?
               { :have_http_status :have_gitlab_http_status }
@@ -57,7 +56,6 @@ module RuboCop
           )
         PATTERN
 
-        # @!method response_status_eq?(node)
         def_node_matcher :response_status_eq?, <<~PATTERN
           (send
             (send nil? :expect
@@ -95,7 +93,7 @@ module RuboCop
         def corrector(node)
           ->(corrector) do
             replacement = replace_matcher(node) || replace_response_status(node)
-            corrector.replace(node, replacement) if node.source != replacement
+            corrector.replace(node.source_range, replacement) if node.source_range.source != replacement
           end
         end
 
@@ -142,7 +140,7 @@ module RuboCop
 
         def extract_numeric_code(node)
           arg_node = argument(node)
-          return unless arg_node&.int_type?
+          return unless arg_node&.type == :int
 
           arg_node.children[0]
         end

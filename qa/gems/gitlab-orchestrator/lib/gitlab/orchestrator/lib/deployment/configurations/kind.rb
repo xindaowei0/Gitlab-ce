@@ -20,30 +20,24 @@ module Gitlab
               exit 1
             fi
           SH
-          # @return [String] secret name for OAuth provider
-          OAUTH_SECRET_NAME = "gitlab-oauth-github"
 
-          # Instance of kind deployment configuration
-          #
-          # @param **args [Hash]
-          #   @option args [String] :namespace Namespace used for deployment
-          #   @option args [Boolean] :ci Run for CI environment
-          #   @option args [String] :gitlab_domain Custom gitlab domain
-          #   @option args [String] :admin_password Initial password for admin user
-          #   @option args [String] :admin_token Initial PAT token for admin user
-          #   @option args [Integer] :host_http_port HTTP port for gitlab pages
-          #   @option args [Integer] :host_ssh_port SSH port for gitlab
-          #   @option args [Integer] :host_registry_port Registry port for gitlab
-          #   @option args [String] :resource_preset resource preset name
-          def initialize(**args)
-            super(**args.slice(:namespace, :ci, :gitlab_domain))
+          def initialize(
+            namespace:,
+            ci:,
+            gitlab_domain:,
+            admin_password:,
+            admin_token:,
+            host_http_port:,
+            host_ssh_port:,
+            host_registry_port:
+          )
+            super(namespace: namespace, ci: ci, gitlab_domain: gitlab_domain)
 
-            @admin_password = args[:admin_password]
-            @admin_token = args[:admin_token]
-            @host_http_port = args[:host_http_port]
-            @host_ssh_port = args[:host_ssh_port]
-            @host_registry_port = args[:host_registry_port]
-            @resource_preset = args[:resource_preset]
+            @admin_password = admin_password
+            @admin_token = admin_token
+            @host_http_port = host_http_port
+            @host_ssh_port = host_ssh_port
+            @host_registry_port = host_registry_port
           end
 
           # Run pre-deployment setup
@@ -52,7 +46,6 @@ module Gitlab
           def run_pre_deployment_setup
             create_initial_root_password
             create_pre_receive_hook
-            create_oauth_secret if oauth_enabled?
           end
 
           # Run post-deployment setup
@@ -103,7 +96,7 @@ module Gitlab
                   }
                 }
               }
-            }.deep_merge(ResourcePresets.resource_values(resource_preset))
+            }
           end
 
           # Gitlab url
@@ -115,12 +108,7 @@ module Gitlab
 
           private
 
-          attr_reader :admin_password,
-            :admin_token,
-            :host_http_port,
-            :host_ssh_port,
-            :host_registry_port,
-            :resource_preset
+          attr_reader :admin_password, :admin_token, :host_http_port, :host_ssh_port, :host_registry_port
 
           # Token seed script for root user
           #
@@ -197,37 +185,6 @@ module Gitlab
               }
             }.to_json
             puts kubeclient.patch('svc', 'gitlab-registry', patch_data)
-          end
-
-          # Create OAuth provider secret
-          #
-          # @return [void]
-          def create_oauth_secret
-            app_id = ENV['QA_GITHUB_OAUTH_APP_ID']
-            app_secret = ENV['QA_GITHUB_OAUTH_APP_SECRET']
-
-            if app_id.nil? || app_id.empty? || app_secret.nil? || app_secret.empty?
-              raise "OAuth environment variables QA_GITHUB_OAUTH_APP_ID and QA_GITHUB_OAUTH_APP_SECRET must be set"
-            end
-
-            log("Creating OAuth provider secret", :info)
-
-            provider_config = <<~YAML
-              name: 'github'
-              app_id: '#{ENV['QA_GITHUB_OAUTH_APP_ID']}'
-              app_secret: '#{ENV['QA_GITHUB_OAUTH_APP_SECRET']}'
-            YAML
-
-            secret = Kubectl::Resources::Secret.new(OAUTH_SECRET_NAME, "provider", provider_config)
-            secrets_to_mask = [ENV['QA_GITHUB_OAUTH_APP_ID'], ENV['QA_GITHUB_OAUTH_APP_SECRET']]
-            puts mask_secrets(kubeclient.create_resource(secret), secrets_to_mask)
-          end
-
-          # Check if OAuth is enabled
-          #
-          # @return [Boolean]
-          def oauth_enabled?
-            ENV['QA_RSPEC_TAGS']&.include?('oauth')
           end
         end
       end

@@ -536,14 +536,6 @@ RSpec.shared_examples 'web-hook API endpoints' do |prefix|
   end
 
   describe "PUT #{prefix}/hooks/:hook_id/custom_headers/:key", :aggregate_failures do
-    let(:multiple_line_string) do
-      <<~TEXT
-        This is line one
-        This is line two
-        This is line three
-      TEXT
-    end
-
     it 'sets the custom header' do
       expect do
         put api("#{hook_uri}/custom_headers/abc", user, admin_mode: user.admin?),
@@ -577,58 +569,9 @@ RSpec.shared_examples 'web-hook API endpoints' do |prefix|
       expect(response).to have_gitlab_http_status(:unprocessable_entity)
     end
 
-    it "returns a 422 error when the key has leading whitespace" do
-      put api("#{hook_uri}/custom_headers/%20abcdef", user, admin_mode: user.admin?),
-        params: { value: 'xyz' }
-
-      expect(response).to have_gitlab_http_status(:unprocessable_entity)
-    end
-
-    it "returns a 422 error when the key has trailing whitespace" do
-      put api("#{hook_uri}/custom_headers/abcdef%20", user, admin_mode: user.admin?),
-        params: { value: 'xyz' }
-
-      expect(response).to have_gitlab_http_status(:unprocessable_entity)
-    end
-
     it "returns a 422 error when the value is illegal" do
       put api("#{hook_uri}/custom_headers/abc", user, admin_mode: user.admin?),
         params: { value: '' }
-
-      expect(response).to have_gitlab_http_status(:unprocessable_entity)
-    end
-
-    it "returns a 422 error when the value is more than one line" do
-      put api("#{hook_uri}/custom_headers/abc", user, admin_mode: user.admin?),
-        params: { value: multiple_line_string }
-
-      expect(response).to have_gitlab_http_status(:unprocessable_entity)
-    end
-
-    it "returns a 422 error when the value has leading whitespace" do
-      put api("#{hook_uri}/custom_headers/abc", user, admin_mode: user.admin?),
-        params: { value: ' foo' }
-
-      expect(response).to have_gitlab_http_status(:unprocessable_entity)
-    end
-
-    it "returns a 422 error when the value has trailing whitespace" do
-      put api("#{hook_uri}/custom_headers/abc", user, admin_mode: user.admin?),
-        params: { value: 'foo ' }
-
-      expect(response).to have_gitlab_http_status(:unprocessable_entity)
-    end
-
-    it "returns a 422 error when the value has url encoded invalid characters" do
-      put api("#{hook_uri}/custom_headers/abc", user, admin_mode: user.admin?),
-        params: { value: 'foo %0A foo' }
-
-      expect(response).to have_gitlab_http_status(:unprocessable_entity)
-    end
-
-    it "returns a 422 error when the value has backslash encoded invalid characters" do
-      put api("#{hook_uri}/custom_headers/abc", user, admin_mode: user.admin?),
-        params: { value: 'foo \n foo' }
 
       expect(response).to have_gitlab_http_status(:unprocessable_entity)
     end
@@ -671,16 +614,10 @@ RSpec.shared_examples 'test web-hook endpoint' do
     end
 
     it_behaves_like 'rate limited endpoint', rate_limit_key: :web_hook_test do
-      let_it_be(:user2) { create(:user) }
-
       let(:current_user) { user }
 
       def request
         post api("#{hook_uri}/test/push_events", user), params: {}
-      end
-
-      def request_with_second_scope
-        post api("#{hook_uri}/test/push_events", user2), params: {}
       end
 
       context 'when ops flag is disabled' do
@@ -912,10 +849,6 @@ RSpec.shared_examples 'resend web-hook event endpoint' do
 
     def request
       post api("#{hook_uri}/events/#{log.id}/resend", current_user, admin_mode: current_user.admin?), params: {}
-    end
-
-    def request_with_second_scope
-      post api("#{hook_uri}/events/#{log.id}/resend", user2, admin_mode: user2.admin?), params: {}
     end
 
     context 'when ops flag is disabled' do

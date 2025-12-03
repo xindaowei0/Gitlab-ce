@@ -265,14 +265,11 @@ describe('CE ServiceDeskListApp', () => {
 
   describe('Initial url params', () => {
     describe('search', () => {
-      it('is set from the url params', async () => {
+      it('is set from the url params', () => {
         setWindowLocation(locationSearch);
         wrapper = createComponent();
-        await waitForPromises();
 
-        const { query } = router?.currentRoute || router.history.current;
-
-        expect(query).toMatchObject({ search: 'find issues' });
+        expect(router.history.current.query).toMatchObject({ search: 'find issues' });
       });
     });
 
@@ -711,11 +708,30 @@ describe('CE ServiceDeskListApp', () => {
   });
 
   describe('When providing token for labels', () => {
-    it('passes function to fetchLatestLabels property', async () => {
-      wrapper = createComponent();
+    it('passes function to fetchLatestLabels property if frontend caching is enabled', async () => {
+      wrapper = createComponent({
+        provide: {
+          glFeatures: {
+            frontendCaching: true,
+          },
+        },
+      });
       await waitForPromises();
 
       expect(typeof findLabelsToken().fetchLatestLabels).toBe('function');
+    });
+
+    it('passes null to fetchLatestLabels property if frontend caching is disabled', async () => {
+      wrapper = createComponent({
+        provide: {
+          glFeatures: {
+            frontendCaching: false,
+          },
+        },
+      });
+      await waitForPromises();
+
+      expect(findLabelsToken().fetchLatestLabels).toBe(null);
     });
   });
 });

@@ -3,7 +3,6 @@ stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Flavored Markdown (GLFM)
-description: Formatting, inline HTML, GitLab-specific references, diagrams, and flowcharts.
 ---
 
 {{< details >}}
@@ -41,18 +40,14 @@ to do so. For more information, see the [`gitlab-markup` gem project](https://gi
 
 {{< alert type="note" >}}
 
-This Markdown specification is valid for GitLab only. We do our best to render the Markdown faithfully here,
-however the [GitLab documentation website](https://docs.gitlab.com) and the [GitLab handbook](https://handbook.gitlab.com)
-use a different Markdown renderer.
+As this Markdown specification is **valid for GitLab only**, you should
+[view these styles as they appear on GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md).
 
 {{< /alert >}}
 
-To see exact examples of how GitLab renders any of these examples:
-
-1. Copy the relevant raw Markdown example (not the rendered version of the example).
-1. Paste the Markdown somewhere in GitLab that supports Markdown previews, for example
-   issue or merge request comments or descriptions, or a new Markdown file.
-1. Select **Preview** to view the GitLab-rendered Markdown.
+We do our best to render the Markdown faithfully here, however the
+[GitLab documentation website](https://docs.gitlab.com) and the [GitLab handbook](https://handbook.gitlab.com)
+use a different Markdown processor.
 
 ## Differences with standard Markdown
 
@@ -82,14 +77,13 @@ The following features are not found in standard Markdown:
 - [Front matter](#front-matter)
 - [GitLab-specific references](#gitlab-specific-references)
 - [Includes](#includes)
-- [Placeholders](#placeholders)
 - [Inline diffs](#inline-diff)
 - [Math equations and symbols written in LaTeX](#math-equations)
 - [Strikethrough](#emphasis)
 - [Table of Contents](#table-of-contents)
 - [Tables](#tables)
 - [Task lists](#task-lists)
-- [Wiki-specific Markdown](project/wiki/markdown.md)
+- [Wiki-specific Markdown](#wiki-specific-markdown)
 
 The following features are extended from standard Markdown:
 
@@ -155,6 +149,8 @@ Alt-H2
 
 {{< /history >}}
 
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#heading-ids-and-links).
+
 All Markdown-rendered headings automatically
 get IDs that can be linked to, except in comments.
 
@@ -194,6 +190,8 @@ Would generate the following link IDs:
 
 ## Line breaks
 
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#line-breaks).
+
 A line break is inserted (a new paragraph starts) if the previous text is
 ended with two newlines. For example, when you press <kbd>Enter</kbd> twice in a row. If you only
 use one newline (press <kbd>Enter</kbd> once), the next sentence remains part of the
@@ -211,21 +209,22 @@ so they *do not break* and just follow the previous lines
 in the *same paragraph*.
 ```
 
-When rendered, the example looks similar to:
+Here's a line for us to start with.
 
-> Here's a line for us to start with.
->
-> This longer line is separated from the one above by two newlines, so it is a *separate paragraph*.
->
-> This line is also a separate paragraph, but...
-> These lines are only separated by single newlines,
-> so they *do not break* and just follow the previous lines
-> in the *same paragraph*.
+This longer line is separated from the one above by two newlines, so it is a *separate paragraph*.
+
+This line is also a separate paragraph, but...
+These lines are only separated by single newlines,
+so they *do not break* and just follow the previous lines
+in the *same paragraph*.
 
 ### Newlines
 
+GitLab Flavored Markdown adheres to the Markdown specification for handling
+[paragraphs and line breaks](https://spec.commonmark.org/current/).
+
 A paragraph is one or more consecutive lines of text, separated by one or
-more blank lines (two newlines at the end of the first paragraph), as explained in [line breaks](#line-breaks).
+more blank lines (two newlines at the end of the first paragraph), as [explained above](#line-breaks).
 
 Need more control over line breaks or soft returns? Add a single line break
 by ending a line with a backslash, or two or more spaces. Two newlines in a row create a new
@@ -242,21 +241,9 @@ Another line, this time ending with a backslash.\
 A new line due to the previous backslash.
 ```
 
-When rendered, the example looks similar to:
-
-> First paragraph.
-> Another line in the same paragraph.
-> A third line in the same paragraph, but this time ending with two spaces.<br>
-> A new line directly under the first paragraph.
->
-> Second paragraph.
-> Another line, this time ending with a backslash.\
-> A new line due to the previous backslash.
-
-This syntax adheres to the Markdown specification for handling
-[paragraphs and line breaks](https://spec.commonmark.org/current/).
-
 ## Emphasis
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#emphasis).
 
 You can emphasize text in multiple ways. Use italics, bold, strikethrough,
 or combine these emphasis styles together.
@@ -273,17 +260,21 @@ Combined emphasis with **asterisks and _underscores_**.
 Strikethrough with double tildes. ~~Scratch this.~~
 ```
 
-When rendered, the example looks similar to:
+<!-- markdownlint-disable MD050 -->
 
-> Emphasis, or italics, with *asterisks* or _underscores_.
->
-> Strong emphasis, or bold, with double **asterisks** or **underscores**.
->
-> Combined emphasis with **asterisks and _underscores_**.
->
-> Strikethrough with double tildes. ~~Scratch this.~~
+Emphasis, or italics, with *asterisks* or _underscores_.
+
+Strong emphasis, or bold, with double **asterisks** or __underscores__.
+
+Combined emphasis with **asterisks and _underscores_**.
+
+Strikethrough with double tildes. ~~Scratch this.~~
+
+<!-- markdownlint-enable MD050 -->
 
 ### Mid-word emphasis
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#multiple-underscores-in-words).
 
 Avoid italicizing a portion of a word, especially when you're
 dealing with code and names that often appear with multiple underscores.
@@ -299,17 +290,17 @@ do_this_and_do_that_and_another_thing
 but_emphasis is_desired _here_
 ```
 
-When rendered, the example looks similar to:
-
 <!-- vale gitlab_base.Spelling = NO -->
 
-> perform_complicated_task
->
-> do_this_and_do_that_and_another_thing
->
-> but_emphasis is_desired _here_
+perform_complicated_task
+
+do_this_and_do_that_and_another_thing
+
+but_emphasis is_desired _here_
 
 <!-- vale gitlab_base.Spelling = YES -->
+
+---
 
 If you wish to emphasize only a part of a word, it can still be done with asterisks:
 
@@ -319,13 +310,13 @@ perform*complicated*task
 do*this*and*do*that*and*another thing
 ```
 
-When rendered, the example looks similar to:
+perform*complicated*task
 
-> perform*complicated*task
->
-> do*this*and*do*that*and*another thing
+do*this*and*do*that*and*another thing
 
 ### Inline diff
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#inline-diff).
 
 With inline diff tags, you can display `{+ additions +}` or `[- deletions -]`.
 
@@ -352,7 +343,7 @@ However, you cannot mix the wrapping tags:
 ```
 
 Diff highlighting doesn't work with `` `inline code` ``. If your text includes backticks (`` ` ``), [escape](#escape-characters)
-each backtick with a backslash ` \ `:
+each backtick with a backslash <code>&#92;</code>:
 
 ```markdown
 - {+ Just regular text +}
@@ -364,6 +355,8 @@ each backtick with a backslash ` \ `:
 
 ### Horizontal rule
 
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#horizontal-rule).
+
 Create a horizontal rule by using three or more hyphens, asterisks, or underscores:
 
 ```markdown
@@ -374,11 +367,15 @@ Create a horizontal rule by using three or more hyphens, asterisks, or underscor
 ___
 ```
 
-When rendered, all horizontal rules look similar to:
+---
+
+---
 
 ---
 
 ## Lists
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#lists).
 
 You can create ordered and unordered lists.
 
@@ -402,20 +399,18 @@ Examples:
 ```
 
 <!--
-The "2." and "4." in the previous example are changed to "1." in the following example,
-to match the style standards on docs.gitlab.com.
+The "2." and "4." in the example above are changed to "1." below, to match the style
+standards on docs.gitlab.com.
 See https://docs.gitlab.com/ee/development/documentation/styleguide/#lists
 -->
 
-When rendered, the example looks similar to:
-
-> 1. First ordered list item
-> 1. Another item
->    - Unordered sub-list.
-> 1. Actual numbers don't matter, just that it's a number
->    1. Ordered sub-list
->    1. Next ordered sub-list item
-> 1. And another item.
+1. First ordered list item
+1. Another item
+   - Unordered sub-list.
+1. Actual numbers don't matter, just that it's a number
+   1. Ordered sub-list
+   1. Next ordered sub-list item
+1. And another item.
 
 For an unordered list, add a `-`, `*` or `+`, followed by a space, at the start of
 each line. Don't mix the characters in the same list.
@@ -438,27 +433,25 @@ They can even:
 ```
 
 <!--
-The "*" and "+" in the previous example are changed to "-" in the following example,
-to match the style standards on docs.gitlab.com.
+The "*" and "+" in the example above are changed to "-" below, to match the style
+standards on docs.gitlab.com.
 See https://docs.gitlab.com/ee/development/documentation/styleguide/#lists
 -->
 
-When rendered, the example looks similar to:
+Unordered lists can:
 
-> Unordered lists can:
->
-> - use
-> - minuses
->
-> They can also:
->
-> - use
-> - asterisks
->
-> They can even:
->
-> - use
-> - pluses
+- use
+- minuses
+
+They can also:
+
+- use
+- asterisks
+
+They can even:
+
+- use
+- pluses
 
 ---
 
@@ -475,13 +468,13 @@ Example:
 1. Another item
 ```
 
-When rendered, the example looks similar to:
+1. First ordered list item
 
-> 1. First ordered list item
->
->    Second paragraph of first item.
->
-> 1. Another item
+   Second paragraph of first item.
+
+1. Another item
+
+---
 
 If the first item's paragraph isn't indented with the proper number of spaces,
 the paragraph appears outside the list.
@@ -491,28 +484,22 @@ For example:
 ```markdown
 1. First ordered list item
 
-  (Misaligned paragraph of first item.)
+  (Paragraph of first item.)
 
 1. Another item
 ```
 
-When rendered, the example looks similar to:
+1. First ordered list item
 
-<!-- markdownlint-disable MD027 -->
+  (Paragraph of first item.)
 
-> 1. First ordered list item
->
->   (Misaligned paragraph of first item.)
->
-> 1. Another item
-
-<!-- markdownlint-enable MD027 -->
+1. Another item
 
 ---
 
 Ordered lists that are the first sub-item of an unordered list item must have a preceding blank line if they don't start with `1.`.
 
-For example, with a blank line:
+**Good**
 
 ```markdown
 - Unordered list item
@@ -520,32 +507,17 @@ For example, with a blank line:
   5. First ordered list item
 ```
 
-When rendered, the example looks similar to:
-
-<!-- markdownlint-disable MD029 -->
-
-> - Unordered list item
->
->   5. First ordered list item
-
-<!-- markdownlint-disable MD029 -->
-
-If the blank line is missing, the second list item renders as part of the first one:
+**Bad**
 
 ```markdown
 - Unordered list item
   5. First ordered list item
 ```
-
-When rendered, the example looks similar to:
-
-> - Unordered list item
->   5. First ordered list item
 
 ---
 
 CommonMark ignores blank lines between ordered and unordered list items, and considers them part of a single list. The items are rendered as a
-[loose](https://spec.commonmark.org/0.30/#loose) list. Each list item is enclosed in a paragraph tag and therefore has paragraph spacing and margins.
+_[loose](https://spec.commonmark.org/0.30/#loose)_ list. Each list item is enclosed in a paragraph tag and therefore has paragraph spacing and margins.
 This makes the list look like there is extra spacing between each item.
 
 For example:
@@ -556,13 +528,6 @@ For example:
 
 - A different list
 ```
-
-When rendered, the example looks similar to:
-
-> - First list item
-> - Second list item
->
-> - A different list
 
 CommonMark ignores the blank line and renders this as one list with paragraph spacing.
 
@@ -601,14 +566,15 @@ Fruits
 : orange
 ```
 
-{{< alert type="note" >}}
-
-The rich text editor does not support inserting new description lists. To insert a new description list, use the
-plain text editor. For more information, see [issue 535956](https://gitlab.com/gitlab-org/gitlab/-/issues/535956).
-
-{{< /alert >}}
-
 ### Task lists
+
+{{< history >}}
+
+- Inapplicable checkboxes [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/85982) in GitLab 15.3.
+
+{{< /history >}}
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#task-lists).
 
 You can add task lists anywhere Markdown is supported.
 
@@ -643,77 +609,73 @@ To include task lists in tables, [use HTML list tags or HTML tables](#task-lists
 
 ## Links
 
-You can create links in multiple ways:
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#links).
 
-```markdown
+You can create links two ways: inline-style and reference-style. For example:
+
+<!--
+The following codeblock uses HTML to skip the Vale ReferenceLinks test.
+Do not change it back to a markdown codeblock.
+-->
+
+<pre class="highlight"><code>- This line shows an [inline-style link](https://www.google.com)
+- This line shows a [link to a repository file in the same directory](permissions.md)
+- This line shows a [relative link to a file one directory higher](../_index.md)
+- This line shows a [link that also has title text](https://www.google.com "This link takes you to Google!")
+
+Using heading ID anchors:
+
+- This line links to [a section on a different Markdown page, using a "#" and the heading ID](permissions.md#project-features-permissions)
+- This line links to [a different section on the same page, using a "#" and the heading ID](#heading-ids-and-links)
+
+Using references:
+
+- This line shows a [reference-style link, see below][Arbitrary case-insensitive reference text]
+- You can [use numbers for reference-style link definitions, see below][1]
+- Or leave it empty and use the [link text itself][], see below.
+
+Some text to show that the reference links can follow later.
+
+&#91;arbitrary case-insensitive reference text]: https://www.mozilla.org/en-US/
+&#91;1]: https://slashdot.org
+&#91;link text itself]: https://about.gitlab.com/
+</code></pre>
+
 - This line shows an [inline-style link](https://www.google.com)
 - This line shows a [link to a repository file in the same directory](permissions.md)
 - This line shows a [relative link to a file one directory higher](../_index.md)
 - This line shows a [link that also has title text](https://www.google.com "This link takes you to Google!")
-```
 
-When rendered, the examples look similar to:
+Using heading ID anchors:
 
-> - This line shows an [inline-style link](https://www.google.com)
-> - This line shows a [link to a repository file in the same directory](permissions.md)
-> - This line shows a [relative link to a file one directory higher](../_index.md)
-> - This line shows a [link that also has title text](https://www.google.com "This link takes you to Google!")
+- This line links to [a section on a different Markdown page, using a "#" and the heading ID](permissions.md#project-members-permissions)
+- This line links to [a different section on the same page, using a "#" and the heading ID](#heading-ids-and-links)
 
-{{< alert type="note" >}}
-
-You cannot use relative links to reference project files in a wiki
-page, or a wiki page in a project file. This limitation exists because wikis are always
-in separate Git repositories in GitLab. For example, `[I'm a reference-style link](style)`
-points to `wikis/style` only when the link is inside a wiki Markdown file.
-For more information, see [Wiki-specific Markdown](project/wiki/markdown.md).
-
-{{< /alert >}}
-
-Use heading ID anchors to link to a specific section in a page:
-
-```markdown
-- This line links to [a section on a different Markdown page, using a `#` and the heading ID](permissions.md#project-members-permissions)
-- This line links to [a different section on the same page, using a `#` and the heading ID](#heading-ids-and-links)
-```
-
-When rendered, the examples look similar to:
-
-> - This line links to [a section on a different Markdown page, using a `#` and the heading ID](permissions.md#project-members-permissions)
-> - This line links to [a different section on the same page, using a `#` and the heading ID](#heading-ids-and-links)
-
-Using link references:
-
-<!--
-The following codeblock uses extra spaces to avoid the Vale ReferenceLinks test.
-Do not remove the two-space nesting.
--->
-
-  ```markdown
-  - This line shows a [reference-style link, see below][Arbitrary case-insensitive reference text]
-  - You can [use numbers for reference-style link definitions, see below][1]
-  - Or leave it empty and use the [link text itself][], see below.
-
-  Some text to show that the reference links can follow later.
-
-  [arbitrary case-insensitive reference text]: https://www.mozilla.org/en-US/
-  [1]: https://slashdot.org
-  [link text itself]: https://about.gitlab.com/
-  ```
+Using references:
 
 <!--
 The example below uses in-line links to pass the Vale ReferenceLinks test.
 Do not change to reference style links.
 -->
 
-When rendered, the example look similar to:
+- This line is a [reference-style link, see below](https://www.mozilla.org/en-US/)
+- You can [use numbers for reference-style link definitions, see below](https://slashdot.org)
+- Or leave it empty and use the [link text itself](https://about.gitlab.com/), see below.
 
-> - This line is a [reference-style link, see below](https://www.mozilla.org/en-US/)
-> - You can [use numbers for reference-style link definitions, see below](https://slashdot.org)
-> - Or leave it empty and use the [link text itself](https://about.gitlab.com/), see below.
->
-> Some text to show that the reference links can follow later.
+Some text to show that the reference links can follow later.
+
+{{< alert type="note" >}}
+
+Relative links do not allow the referencing of project files in a wiki
+page, or a wiki page in a project file. The reason: a wiki is always
+in a separate Git repository in GitLab. For example, `[I'm a reference-style link](style)`
+points the link to `wikis/style` only when the link is inside of a wiki Markdown file.
+
+{{< /alert >}}
 
 ### URL auto-linking
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#url-auto-linking).
 
 Almost any URL you put into your text is auto-linked:
 
@@ -726,25 +688,19 @@ Almost any URL you put into your text is auto-linked:
 - http://localhost:3000
 ```
 
-When rendered, the example looks similar to:
-
-> - <https://www.google.com>
-> - <https://www.google.com>
-> - <ftp://ftp.us.debian.org/debian/>
-> - <a href="smb://foo/bar/baz/">smb://foo/bar/baz</a>
-> - <a href="irc://irc.freenode.net">irc://irc.freenode.net</a>
-> - <http://localhost:3000>
+- <https://www.google.com>
+- <https://www.google.com>
+- <ftp://ftp.us.debian.org/debian/>
+- <a href="smb://foo/bar/baz/">smb://foo/bar/baz</a>
+- <a href="irc://irc.freenode.net">irc://irc.freenode.net</a>
+- <http://localhost:3000>
 
 ## GitLab-specific references
 
 {{< history >}}
 
 - Autocomplete for wiki pages [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442229) in GitLab 16.11.
-- Option to reference labels from groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455120) in GitLab 17.1.
-- Option to reference issues, epics, and work items with `[work_item:NUMBER]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352861) in GitLab 18.2.
-- Option to reference issues, epics, and work items with `[work_item:123]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352861) in GitLab 18.1 [with a flag](../administration/feature_flags/_index.md) named `extensible_reference_filters`. Disabled by default.
-- Option to reference issues, epics, and work items with `[work_item:123]` syntax [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197052) in GitLab 18.2. Feature flag `extensible_reference_filters` removed.
-- Option to reference epics with `[epic:123]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352864) in GitLab 18.4.
+- Ability to reference labels from groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455120) in GitLab 17.1.
 
 {{< /history >}}
 
@@ -758,22 +714,24 @@ version to reference other projects from the same namespace.
 
 GitLab Flavored Markdown recognizes the following:
 
+<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
+update the Epic entry to use only the `#` symbol. -->
+
 | References                                                                           | Input                                                 | Cross-project reference                        | Shortcut inside the same namespace |
 |--------------------------------------------------------------------------------------|-------------------------------------------------------|------------------------------------------------|------------------------------------|
 | Specific user                                                                        | `@user_name`                                          |                                                |                                    |
 | Specific group                                                                       | `@group_name`                                         |                                                |                                    |
-| Entire team                                                                          | [`@all`](discussions/_index.md#mentioning-all-members) |                                               |                                    |
+| Entire team                                                                          | [`@all`](discussions/_index.md#mentioning-all-members) |                                                |                                    |
 | Project                                                                              | `namespace/project>`                                  |                                                |                                    |
-| Issue                                                                                | ``#123``, `GL-123`, or `[issue:123]`                  | `namespace/project#123` or `[issue:namespace/project/123]` | `project#123` or `[issue:project/123]` |
-| [Work item](work_items/_index.md)                                                    | `[work_item:123]`                                     | `[work_item:namespace/project/123]`            | `[work_item:project/123]`          |
+| Issue                                                                                | ``#123``                                              | `namespace/project#123`                        | `project#123`                      |
 | Merge request                                                                        | `!123`                                                | `namespace/project!123`                        | `project!123`                      |
 | Snippet                                                                              | `$123`                                                | `namespace/project$123`                        | `project$123`                      |
-| [Epic](group/epics/_index.md)                                                        | `#123`, `&123`, `[work_item:123]`, or `[epic:123]`    | `group1/subgroup#123`, `group1/subgroup&123`, `[work_item:group1/subgroup/123]`, or `[epic:group1/subgroup/123]` |  |
+| [Epic](group/epics/_index.md)                                                        | `&123` or ``#123`` (when [the new look for epics](group/epics/epic_work_items.md) is enabled) | `group1/subgroup&123` or `group1/subgroup#123` | |
 | [Iteration](group/iterations/_index.md)                                              | `*iteration:"iteration title"`                        |                                                |                                    |
 | [Iteration cadence](group/iterations/_index.md) by ID<sup>1</sup>                    | `[cadence:123]`                                       |                                                |                                    |
 | [Iteration cadence](group/iterations/_index.md) by title (one word)<sup>1</sup>      | `[cadence:plan]`                                      |                                                |                                    |
-| [Iteration cadence](group/iterations/_index.md) by title (multiple words)<sup>1</sup> | `[cadence:"plan a"]`                                 |                                                |                                    |
-| [Vulnerability](application_security/vulnerabilities/_index.md)                       | `[vulnerability:123]`                                | `[vulnerability:namespace/project/123]`        | `[vulnerability:project/123]`      |
+| [Iteration cadence](group/iterations/_index.md) by title (multiple words)<sup>1</sup> | `[cadence:"plan a"]`                                  |                                                |                                    |
+| [Vulnerability](application_security/vulnerabilities/_index.md)                       | `[vulnerability:123]`                                 | `[vulnerability:namespace/project/123]`        | `[vulnerability:project/123]`      |
 | Feature flag                                                                         | `[feature_flag:123]`                                  | `[feature_flag:namespace/project/123]`         | `[feature_flag:project/123]`       |
 | Label by ID <sup>2</sup>                                                             | `~123`                                                | `namespace/project~123`                        | `project~123`                      |
 | Label by name (one word) <sup>2</sup>                                                | `~bug`                                                | `namespace/project~bug`                        | `project~bug`                      |
@@ -788,10 +746,10 @@ GitLab Flavored Markdown recognizes the following:
 | Repository file reference (specific line)                                            | `[README](doc/README.md#L13)`                         |                                                |                                    |
 | [Alert](../operations/incident_management/alerts.md)                                 | `^alert#123`                                          | `namespace/project^alert#123`                  | `project^alert#123`                |
 | [Contact](crm/_index.md#contacts)                                                    | `[contact:test@example.com]`                          |                                                |                                    |
-| [Wiki page](project/wiki/_index.md) (if the page slug is the same as the title)      | `[[Home]]` or `[wiki_page:Home]`                      | `[wiki_page:namespace/project:Home]` or `[wiki_page:group1/subgroup:Home]` |        |
-| [Wiki page](project/wiki/_index.md) (if the page slug is different from the title)   | `[[How to use GitLab\|how-to-use-gitlab]]`            |                                                |                                    |
+| [Wiki page](project/wiki/_index.md) (if the page slug is the same as the title)       | `[[Home]]`                                            |                                                |                                    |
+| [Wiki page](project/wiki/_index.md) (if the page slug is different from the title)    | `[[How to use GitLab\|how-to-use-gitlab]]`            |                                                |                                    |
 
-**Footnotes**:
+**Footnotes:**
 
 1. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/384885) in GitLab 16.9.
    Iteration cadence references are always rendered following the format `[cadence:<ID>]`.
@@ -817,12 +775,14 @@ For example:
 {{< history >}}
 
 - Support for work items (tasks, objectives, and key results) [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
-- Support for epics introduced in GitLab 17.7, with the flag named `work_item_epics`, enabled by default.
-- Generally available for epics in GitLab 18.1. Feature flag `work_item_epics` removed.
 
 {{< /history >}}
 
-To include the title in the rendered link of an issue, task, objective, key result, merge request, or epic:
+<!-- When epics as work items are generally available and `work_item_epics` flag is removed,
+refactor the link below and add a history note -->
+
+To include the title in the rendered link of an epic ([using the new look](group/epics/epic_work_items.md)),
+issue, task, objective, key result, merge request, or epic:
 
 - Add a plus (`+`) at the end of the reference.
 
@@ -834,13 +794,16 @@ URL references like `https://gitlab.com/gitlab-org/gitlab/-/issues/1234+` are al
 
 {{< history >}}
 
+- Support for issues and merge requests [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386937) in GitLab 15.10.
 - Support for work items (tasks, objectives, and key results) [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
-- Support for epics introduced in GitLab 17.7, with the flag named `work_item_epics`, enabled by default.
-- Generally available for epics in GitLab 18.1. Feature flag `work_item_epics` removed.
 
 {{< /history >}}
 
-To include an extended summary in the rendered link of an epic, issue, task, objective, key result, or merge request:
+<!-- When epics as work items are generally available and `work_item_epics` flag is removed,
+refactor the link below and add a history note -->
+
+To include an extended summary in the rendered link of an epic ([using the new look](group/epics/epic_work_items.md)),
+issue, task, objective, key result, or merge request:
 
 - Add a `+s` at the end of the reference.
 
@@ -853,13 +816,16 @@ URL references like `https://gitlab.com/gitlab-org/gitlab/-/issues/1234+s` are a
 
 To update the rendered references if the assignee, milestone, or health status changed:
 
-- Refresh the page.
+- Edit the comment or description and save it.
+
+Issue [420807](https://gitlab.com/gitlab-org/gitlab/-/issues/420807) tracks improving how these
+references refresh.
 
 ### Comment preview on hover
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/29663) in GitLab 17.3 [with a flag](../administration/feature_flags/_index.md) named `comment_tooltips`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/29663) in GitLab 17.3 [with a flag](../administration/feature_flags.md) named `comment_tooltips`. Disabled by default.
 - Feature flag removed in GitLab 17.6
 
 {{< /history >}}
@@ -876,6 +842,8 @@ To embed an Observability dashboard URL:
 1. Paste your link in a comment or description. GitLab Flavored Markdown recognizes the URL and displays the source.
 
 ## Tables
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#tables-1).
 
 When creating tables:
 
@@ -895,66 +863,64 @@ Example:
 
 ```markdown
 | header 1 | header 2 | header 3 |
-| ---      | ------   | -------- |
+| ---      | ---      | ---      |
 | cell 1   | cell 2   | cell 3   |
 | cell 4 | cell 5 is longer | cell 6 is much longer than the others, but that's ok. It eventually wraps the text when the cell is too large for the display size. |
 | cell 7   |          | cell 9   |
 ```
 
-When rendered, the example looks similar to:
-
-> | header 1 | header 2 | header 3 |
-> | ---      | ------   | -------- |
-> | cell 1   | cell 2   | cell 3   |
-> | cell 4 | cell 5 is longer | cell 6 is much longer than the others, but that's ok. It eventually wraps the text when the cell is too large for the display size. |
-> | cell 7   |          | cell 9   |
+| header 1 | header 2 | header 3 |
+| ---      | ---      | ---      |
+| cell 1   | cell 2   | cell 3   |
+| cell 4 | cell 5 is longer | cell 6 is much longer than the others, but that's ok. It eventually wraps the text when the cell is too large for the display size. |
+| cell 7   |          | cell 9   |
 
 ### Alignment
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#alignment).
 
 Additionally, you can choose the alignment of text in columns by adding colons (`:`)
 to the sides of the "dash" lines in the second row. This affects every cell in the column:
 
 ```markdown
 | Left Aligned | Centered | Right Aligned |
-| :----------- | :------: | ------------: |
+| :---         | :---:    | ---:          |
 | Cell 1       | Cell 2   | Cell 3        |
 | Cell 4       | Cell 5   | Cell 6        |
 ```
 
-When rendered, the example looks similar to:
-
-> | Left Aligned | Centered | Right Aligned |
-> | :----------- | :------: | ------------: |
-> | Cell 1       | Cell 2   | Cell 3        |
-> | Cell 4       | Cell 5   | Cell 6        |
+| Left Aligned | Centered | Right Aligned |
+| :---         | :---:    | ---:          |
+| Cell 1       | Cell 2   | Cell 3        |
+| Cell 4       | Cell 5   | Cell 6        |
 
 [In GitLab itself](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#tables),
 the headers are always left-aligned in Chrome and Firefox, and centered in Safari.
 
 ### Cells with multiple lines
 
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#cells-with-multiple-lines).
+
 You can use HTML formatting to adjust the rendering of tables. For example, you can
 use `<br>` tags to force a cell to have multiple lines:
 
 ```markdown
-| Name  | Details |
-| ----- | ------- |
+| Name | Details |
+| ---  | ---     |
 | Item1 | This text is on one line |
 | Item2 | This item has:<br>- Multiple items<br>- That we want listed separately |
 ```
 
-When rendered, the example looks similar to:
-
-> | Name  | Details |
-> | ----- | ------- |
-> | Item1 | This text is on one line |
-> | Item2 | This item has:<br>- Multiple items<br>- That we want listed separately |
+| Name | Details |
+| ---  | ---     |
+| Item1 | This text is on one line |
+| Item2 | This item has:<br>- Multiple items<br>- That we want listed separately |
 
 ### Task lists in tables
 
 To add [task lists](#task-lists) with checkboxes, use HTML formatting. Using either:
 
-- **An HTML table with Markdown in the cells**. Tables formatted this way result in fully functioning
+- **An HTML table with Markdown in the cells.** Tables formatted this way result in fully functioning
   task lists.
 
   ```html
@@ -980,7 +946,7 @@ To add [task lists](#task-lists) with checkboxes, use HTML formatting. Using eit
   </table>
   ```
 
-- **A Markdown table with HTML list tags**. These tasks don't save their state when selected.
+- **A Markdown table with HTML list tags.** These tasks don't save their state when selected.
   Tables formatted this way do not render properly on `docs.gitlab.com`.
 
   ```markdown
@@ -1010,7 +976,8 @@ entry and paste the spreadsheet:
 
 {{< history >}}
 
-- Markdown rendering [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/375177) in GitLab 17.9.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86353) in GitLab 15.3.
+- Ability to use Markdown [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/375177) in GitLab 17.9.
 
 {{< /history >}}
 
@@ -1030,10 +997,6 @@ Watch the following video walkthrough of this feature:
 <figure class="video-container">
   <iframe src="https://www.youtube-nocookie.com/embed/12yWKw1AdKY" frameborder="0" allowfullscreen> </iframe>
 </figure>
-
-{{< alert type="note" >}}
-Administrators can enable rendering of iframes in Markdown and configure the allowed iframe `src` hosts at the instance level. You can manage these settings via the [Application settings API](../api/settings.md#available-settings): `iframe_rendering_enabled`, `iframe_rendering_allowlist`, and `iframe_rendering_allowlist_raw`.
-{{< /alert >}}
 
 The `items` attribute is a list of objects representing the data points.
 
@@ -1197,36 +1160,46 @@ in the rendered output.
 
 ### Images
 
-{{< history >}}
+Embed images using inline or reference links.
+To see title text, hover over the image.
 
-- Opening images in an overlay [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/377398) in GitLab 18.6.
-
-{{< /history >}}
-
-Embed images using inline or reference [links](#links) prepended with a `!`. For example:
+<!--
+The following examples use HTML to skip the Vale ReferenceLinks test.
+Do not change it back to a markdown codeblocks.
+-->
 
 <!--
 DO NOT change the name of markdown_logo_v17_11.png. This file is used for a test in
 spec/controllers/help_controller_spec.rb.
 -->
 
-```markdown
-![GitLab logo](img/markdown_logo_v17_11.png "Title Text")
-```
+<!--
+The examples below use an in-line link to pass the Vale ReferenceLinks test.
+Do not change to a reference style link.
+-->
 
-> ![GitLab logo](img/markdown_logo_v17_11.png "Title Text")
+Inline-style:
 
-In image links:
+<!-- markdownlint-disable proper-names -->
 
-- Text in the square brackets (`[ ]`) becomes the image alt text.
-- Text in double quotes after the image link path becomes the title text.
-  To see title text, hover over the image.
+<pre class="highlight"><code>![alt text](img/markdown_logo_v17_11.png "Title Text")
+</code></pre>
 
-To learn about creating accessible alt text, see [Accessible images and videos](#accessible-images-and-videos).
+![alt text](img/markdown_logo_v17_11.png "Title Text")
 
-When an image is selected, it opens in an overlay.
+Reference-style:
+
+<pre class="highlight"><code>![alt text1][logo]
+&#91;logo]: img/markdown_logo_v17_11.png "Title Text"
+</code></pre>
+
+![alt text](img/markdown_logo_v17_11.png "Title Text")
+
+<!-- markdownlint-enable proper-names -->
 
 ### Videos
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#videos).
 
 Image tags that link to files with a video extension are automatically converted to
 a video player. The valid video extensions are `.mp4`, `.m4v`, `.mov`, `.webm`, and `.ogv`:
@@ -1237,11 +1210,18 @@ Here's an example video:
 ![Sample Video](img/markdown_video.mp4)
 ```
 
-This example only works when [rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#videos):
-
-> ![Sample Video](img/markdown_video.mp4)
+![Sample Video](img/markdown_video.mp4)
 
 ### Change image or video dimensions
+
+{{< history >}}
+
+- Support for images [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/28118) in GitLab 15.7.
+- Support for videos [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/17139) in GitLab 15.9.
+
+{{< /history >}}
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#change-the-image-or-video-dimensions).
 
 You can control the width and height of an image or video by following the image with
 an attribute list.
@@ -1250,14 +1230,12 @@ The value must an integer with a unit of either `px` (default) or `%`.
 For example
 
 ```markdown
-![GitLab logo](img/markdown_logo_v17_11.png "Title Text"){width=100 height=100px}
+![alt text](img/markdown_logo_v17_11.png "Title Text"){width=100 height=100px}
 
-![GitLab logo](img/markdown_logo_v17_11.png "Title Text"){width=75%}
+![alt text](img/markdown_logo_v17_11.png "Title Text"){width=75%}
 ```
 
-This example only works when [rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#change-image-or-video-dimensions):
-
-> ![GitLab logo](img/markdown_logo_v17_11.png "Title Text"){width=100 height=100px}
+![alt text](img/markdown_logo_v17_11.png "Title Text"){width=100 height=100px}
 
 You can also use the `img` HTML tag instead of Markdown and set its `height` and
 `width` parameters.
@@ -1268,9 +1246,9 @@ accommodate for retina (and other higher-resolution) displays. For instance,
 a 144ppi image is resized to 50% of its dimensions, whereas a 96ppi image is
 resized to 75% of its dimensions.
 
-When selected, images open in an overlay scaled to either 100% or the largest size that fits in the window.
-
 ### Audio
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#audio).
 
 Similar to videos, link tags for files with an audio extension are automatically converted to
 an audio player. The valid audio extensions are `.mp3`, `.oga`, `.ogg`, `.spx`, and `.wav`:
@@ -1281,11 +1259,11 @@ Here's an example audio clip:
 ![Sample Audio](img/markdown_audio.mp3)
 ```
 
-This example only works when [rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#audio):
-
-> ![Sample Audio](img/markdown_audio.mp3)
+![Sample Audio](img/markdown_audio.mp3)
 
 ## Blockquotes
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#blockquotes).
 
 Use a blockquote to highlight information, such as a side note. It's generated
 by starting the lines of the blockquote with `>`:
@@ -1299,16 +1277,16 @@ Quote break.
 > This very long line is still quoted properly when it wraps. Keep writing to make sure this line is long enough to actually wrap for everyone. You can also *use* **Markdown** in a blockquote.
 ```
 
-When rendered, the example looks similar to:
+> Blockquotes help you emulate reply text.
+> This line is part of the same quote.
 
-> > Blockquotes help you emulate reply text.
-> > This line is part of the same quote.
->
-> Quote break.
->
-> > This very long line is still quoted properly when it wraps. Keep writing to make sure this line is long enough to actually wrap for everyone. You can also *use* **Markdown** in a blockquote.
+Quote break.
+
+> This very long line is still quoted properly when it wraps. Keep writing to make sure this line is long enough to actually wrap for everyone. You can also *use* **Markdown** in a blockquote.
 
 ### Multiline blockquote
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#multiline-blockquote).
 
 Create multi-line blockquotes fenced by `>>>`:
 
@@ -1322,13 +1300,9 @@ you can quote that without having to manually prepend `>` to every line!
 >>>
 ```
 
-> If you paste a message from somewhere else
->
-> that spans multiple lines,
->
-> you can quote that without having to manually prepend `>` to every line!
-
 ## Code spans and blocks
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#code-spans-and-blocks).
 
 Highlight anything that should be viewed as code and not standard text.
 
@@ -1338,22 +1312,39 @@ Inline code is formatted with single backticks `` ` ``:
 Inline `code` has `back-ticks around` it.
 ```
 
-When rendered, the example looks similar to:
+Inline `code` has `back-ticks around` it.
 
-> Inline `code` has `back-ticks around` it.
+---
 
-For a similar effect with a larger code example, you can use a code block.
-To create a code block:
+To achieve a similar effect for a larger code example, you can:
 
-- Fence an entire block of code with triple backticks (```` ``` ````). You can use more than three backticks,
-  as long as both the opening and closing set have the same number.
+- Fence an entire block of code with triple backticks (```` ``` ````).
+  - You can use more than three backticks, as long as both the opening and closing set have the same number.
+    When you create a [multi-line suggestion](project/merge_requests/reviews/suggestions.md)
+    containing a code block, the number of backticks automatically increases.
 - Fence an entire block of code with triple tildes (`~~~`).
 - Indent it four or more spaces.
 
-For example:
-
 ````markdown
-Python code block:
+```python
+def function():
+    #indenting works just fine in the fenced code block
+    s = "Python code"
+    print s
+```
+
+    Using 4 spaces
+    is like using
+    3-backtick fences.
+````
+
+```plaintext
+~~~
+Tildes are OK too.
+~~~
+```
+
+The three examples above render as:
 
 ```python
 def function():
@@ -1362,47 +1353,19 @@ def function():
     print s
 ```
 
-Markdown code block using 4 spaces:
+```plaintext
+Using 4 spaces
+is like using
+3-backtick fences.
+```
 
-    Using 4 spaces
-    is like using
-    3-backtick fences.
-
-JavaScript code block using tildes:
-
-~~~javascript
-var s = "JavaScript syntax highlighting";
-alert(s);
-~~~
-````
-
-The three previous examples render as:
-
-> Python code block:
->
-> ```python
-> def function():
->     #indenting works just fine in the fenced code block
->     s = "Python code"
->     print s
-> ```
->
-> Markdown code block using 4 spaces:
->
-> ```plaintext
-> Using 4 spaces
-> is like using
-> 3-backtick fences.
-> ```
->
-> JavaScript code block using tildes:
->
-> ```javascript
-> var s = "JavaScript syntax highlighting";
-> alert(s);
-> ```
+```plaintext
+Tildes are OK too.
+```
 
 ### Syntax highlighting
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#syntax-highlighting).
 
 GitLab uses the [Rouge Ruby library](https://github.com/rouge-ruby/rouge) for more colorful syntax
 highlighting in code blocks. For a list of supported languages visit the
@@ -1410,25 +1373,59 @@ highlighting in code blocks. For a list of supported languages visit the
 Syntax highlighting is supported only in code blocks, so you can't highlight inline code.
 
 To fence and apply syntax highlighting to a block of code, append the code language
-to the opening code declaration, after the three back-ticks (```` ``` ````) or three tildes (`~~~`).
+to the opening code declaration, three back-ticks (```` ``` ````) or three tildes (`~~~`):
 
-Code blocks that use `plaintext` or have no code language specified have no syntax highlighting:
-
-````plaintext
+````markdown
+```javascript
+var s = "JavaScript syntax highlighting";
+alert(s);
 ```
-No language indicated, so **no** syntax highlighting.
+
+```python
+def function():
+    #indenting works just fine in the fenced code block
+    s = "Python syntax highlighting"
+    print s
+```
+
+```ruby
+require 'redcarpet'
+markdown = Redcarpet.new("Hello World!")
+puts markdown.to_html
+```
+
+```
+No language indicated, so no syntax highlighting.
 s = "No highlighting is shown for this line."
 But let's throw in a <b>tag</b>.
 ```
 ````
 
-When rendered, the example looks similar to:
+The four examples above render as:
 
-> ```plaintext
-> No language indicated, so **no** syntax highlighting.
-> s = "No highlighting is shown for this line."
-> But let's throw in a <b>tag</b>.
-> ```
+```javascript
+var s = "JavaScript syntax highlighting";
+alert(s);
+```
+
+```python
+def function():
+    #indenting works just fine in the fenced code block
+    s = "Python syntax highlighting"
+    print s
+```
+
+```ruby
+require 'redcarpet'
+markdown = Redcarpet.new("Hello World!")
+puts markdown.to_html
+```
+
+```plaintext
+No language indicated, so no syntax highlighting.
+s = "No highlighting is shown for this line."
+But let's throw in a <b>tag</b>.
+```
 
 ## Diagrams and flowcharts
 
@@ -1438,7 +1435,7 @@ You can generate diagrams from text by using:
 - [PlantUML](https://plantuml.com)
 - [Kroki](https://kroki.io) to create a wide variety of diagrams.
 
-In wikis, you can also add and edit diagrams created with the [diagrams.net editor](project/wiki/markdown.md#diagramsnet-editor).
+In wikis, you can also add and edit diagrams created with the [diagrams.net editor](#diagramsnet-editor).
 
 ### Mermaid
 
@@ -1447,6 +1444,8 @@ In wikis, you can also add and edit diagrams created with the [diagrams.net edit
 - Support for Entity Relationship diagrams and mind maps [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/384386) in GitLab 16.0.
 
 {{< /history >}}
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#mermaid).
 
 Visit the [official page](https://mermaidjs.github.io/) for more details. The
 [Mermaid Live Editor](https://mermaid-js.github.io/mermaid-live-editor/) helps you
@@ -1457,11 +1456,7 @@ To generate a diagram or flowchart, write your text inside the `mermaid` block:
 
 ````markdown
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-graph TD
-    accTitle: Basic Mermaid diagram example
-    accDescr: Simple flowchart showing nodes A, B, C, and D with connections between them.
-
+graph TD;
   A-->B;
   A-->C;
   B-->D;
@@ -1469,14 +1464,8 @@ graph TD
 ```
 ````
 
-When rendered, the example looks similar to:
-
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-graph TD
-    accTitle: Basic Mermaid diagram example
-    accDescr: Simple flowchart showing nodes A, B, C, and D with connections between them.
-
+graph TD;
   A-->B;
   A-->C;
   B-->D;
@@ -1487,11 +1476,7 @@ You can also include subgraphs:
 
 ````markdown
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TB
-    accTitle: Mermaid diagram with subgraphs
-    accDescr: Flowchart showing main graph with two subgraphs containing nodes and decision flows.
-
   SubGraph1 --> SubGraph1Flow
 
   subgraph "SubGraph 1 Flow"
@@ -1508,14 +1493,8 @@ graph TB
 ```
 ````
 
-When rendered, the example looks similar to:
-
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TB
-    accTitle: Mermaid diagram with subgraphs rendered
-    accDescr: Flowchart showing main graph with two subgraphs containing nodes and decision flows as rendered.
-
   SubGraph1 --> SubGraph1Flow
 
   subgraph "SubGraph 1 Flow"
@@ -1557,6 +1536,15 @@ For more information, see the [Kroki integration](../administration/integration/
 
 ## Math equations
 
+{{< history >}}
+
+- LaTeX-compatible fencing [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/21757) in GitLab 15.4 [with a flag](../administration/feature_flags.md) named `markdown_dollar_math`. Disabled by default. Enabled on GitLab.com.
+- LaTeX-compatible fencing [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/371180) in GitLab 15.8. Feature flag `markdown_dollar_math` removed.
+
+{{< /history >}}
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#math).
+
 Math written in LaTeX syntax is rendered with [KaTeX](https://github.com/KaTeX/KaTeX).
 _KaTeX only supports a [subset](https://katex.org/docs/supported.html) of LaTeX._
 This syntax also works in AsciiDoc wikis and files using `:stem: latexmath`. For details, see
@@ -1579,7 +1567,7 @@ the language declared as `math` is rendered on a separate line:
 `````markdown
 This math is inline: $`a^2+b^2=c^2`$.
 
-This math is on a separate line using a ` ```math ` block:
+This math is on a separate line using a ```` ```math ```` block:
 
 ```math
 a^2+b^2=c^2
@@ -1594,16 +1582,7 @@ a^2+b^2=c^2
 $$
 `````
 
-When rendered, the example looks like:
-
 ![Example of math in GitLab](img/markdown_math_v17_2.png)
-
-{{< alert type="note" >}}
-
-The rich text editor does not support inserting new math blocks. To insert a new math block, use the
-plain text editor. For more information, see [issue 366527](https://gitlab.com/gitlab-org/gitlab/-/issues/366527).
-
-{{< /alert >}}
 
 ## Table of contents
 
@@ -1641,7 +1620,7 @@ For more information, see [issue 359077](https://gitlab.com/gitlab-org/gitlab/-/
 {{< /alert >}}
 
 ```markdown
-This is an intro sentence to my wiki page.
+This sentence introduces my wiki page.
 
 [[_TOC_]]
 
@@ -1730,9 +1709,11 @@ You should consider the following ramifications:
 
 The alerts render as:
 
-![How Markdown alerts are rendered in GitLab](img/markdown_alerts_v18_3.png)
+![How Markdown alerts are rendered in GitLab](img/markdown_alerts_v17_10.png)
 
 ## Colors
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#colors).
 
 Markdown does not support changing text color.
 
@@ -1759,8 +1740,6 @@ display a color chip next to the color code. For example:
 - `HSLA(540,70%,50%,0.3)`
 ```
 
-This example only works when [rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#colors):
-
 - `#F00`
 - `#F00A`
 - `#FF0000`
@@ -1771,35 +1750,40 @@ This example only works when [rendered in GitLab](https://gitlab.com/gitlab-org/
 - `HSL(540,70%,50%)`
 - `HSLA(540,70%,50%,0.3)`
 
-### Escape color codes
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/359069) in GitLab 18.3.
-
-{{< /history >}}
-
-To display a color code as inline code without generating a color chip, prefix it with a backslash (`` \ ``).
-
-For example:
-
-- `\#FF0000`
-- `\RGB(255,0,0)`
-- `\HSL(0,100%,50%)`
-
-In all cases, the backslash is removed, and no color chip is rendered in the output.
-
-Use when you want to include values like issue numbers in inline code
-without accidentally triggering a color chip.
-
 ## Emoji
 
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#emoji).
+
+Sometimes you want to <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/monkey.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":monkey:" alt=":monkey:">
+around a bit and add some <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/star2.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":star2:" alt=":star2:">
+to your <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/speech_balloon.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":speech_balloon:" alt=":speech_balloon:">.
+Well we have a gift for you:
+
+<img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/zap.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":zap:" alt=":zap:">
 You can use emoji anywhere GitLab Flavored Markdown is supported.
-For example:
+<img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/v.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":v:" alt=":v:">
+
+You can use it to point out a <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/bug.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":bug:" alt=":bug:">
+or warn about <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/speak_no_evil.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":speak_no_evil:" alt=":speak_no_evil:">
+patches. If someone improves your really <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/snail.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":snail:" alt=":snail:">
+code, send them some <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/birthday.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":birthday:" alt=":birthday:">.
+People <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/heart.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":heart:" alt=":heart:">
+you for that.
+
+If you're new to this, don't be <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/fearful.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":fearful:" alt=":fearful:">.
+You can join the emoji <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/family.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":family:" alt=":family:">.
+Just look up one of the supported codes.
+
+Consult the [TanukiEmoji reference](https://gitlab-org.gitlab.io/ruby/gems/tanuki_emoji/) for a list
+of all supported emoji codes. <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/thumbsup.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":thumbsup:" alt=":thumbsup:">
+
+The above paragraphs in raw Markdown:
 
 ```markdown
 Sometimes you want to :monkey: around a bit and add some :star2: to your
-:speech_balloon:. Well we have a gift for you: emoji!
+:speech_balloon:. Well we have a gift for you:
+
+:zap: You can use emoji anywhere GitLab Flavored Markdown is supported. :v:
 
 You can use it to point out a :bug: or warn about :speak_no_evil: patches.
 And if someone improves your really :snail: code, send them some :birthday:.
@@ -1807,28 +1791,10 @@ People :heart: you for that.
 
 If you're new to this, don't be :fearful:. You can join the emoji :family:.
 Just look up one of the supported codes.
-```
-
-When rendered, the example looks similar to:
-
-> Sometimes you want to <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/monkey.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":monkey:" alt=":monkey:">
-> around a bit and add some <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/star2.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":star2:" alt=":star2:">
-> to your <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/speech_balloon.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":speech_balloon:" alt=":speech_balloon:">.
-> Well we have a gift for you: emoji!
->
-> You can use it to point out a <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/bug.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":bug:" alt=":bug:">
-> or warn about <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/speak_no_evil.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":speak_no_evil:" alt=":speak_no_evil:">
-> patches. If someone improves your really <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/snail.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":snail:" alt=":snail:">
-> code, send them some <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/birthday.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":birthday:" alt=":birthday:">.
-> People <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/heart.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":heart:" alt=":heart:">
-> you for that.
->
-> If you're new to this, don't be <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/fearful.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":fearful:" alt=":fearful:">.
-> You can join the emoji <img src="https://gitlab.com/gitlab-org/gitlab/-/raw/master/public/-/emojis/4/family.png" width="20px" height="20px" style="display:inline;margin:0;border:0;padding:0;" title=":family:" alt=":family:">.
-> Just look up one of the supported codes.
 
 Consult the [Emoji Cheat Sheet](https://www.webfx.com/tools/emoji-cheat-sheet/)
-for a list of all supported emoji codes.
+for a list of all supported emoji codes. :thumbsup:
+```
 
 ### Emoji and your operating system
 
@@ -1890,7 +1856,7 @@ The following delimiters are supported:
   ```json
   ;;;
   {
-    "title": "About Front Matter",
+    "title": "About Front Matter"
     "example": {
       "language": "json"
     }
@@ -1993,51 +1959,18 @@ Our script contains:
 ```
 ````
 
-When rendered, the example looks similar to:
+The content renders as:
 
-> Our script contains:
->
-> ```javascript
-> var s = "JavaScript syntax highlighting";
-> alert(s);
-> ```
+Our script contains:
 
-## Placeholders
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/14389) in GitLab 18.2 [with a flag](../administration/feature_flags/_index.md) named `markdown_placeholders`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
-
-Placeholders can be used to display certain types of changeable data, such as a project's title
-or latest tag. They are filled in each time the Markdown is rendered.
-
-The syntax is `%{PLACEHOLDER}`.
-
-| Placeholder               | Example value       | Description |
-|---------------------------|---------------------|-------------|
-| `%{gitlab_server}`        | `gitlab.com`        | Server of a project |
-| `%{gitlab_pages_domain}`  | `pages.gitlab.com`  | Domain hosting GitLab Pages |
-| `%{project_path}`         | `gitlab-org/gitlab` | Path of a project including the parent groups |
-| `%{project_name}`         | `gitlab`            | Name of a project |
-| `%{project_id}`           | `278964`            | Database ID associated with a project |
-| `%{project_namespace}`    | `gitlab-org`        | Project namespace of a project |
-| `%{project_title}`        | `GitLab`            | Title of a project |
-| `%{group_name}`           | `gitlab-org`        | Group of a project |
-| `%{default_branch}`       | `main`              | Default branch name configured for a project's repository |
-| `%{commit_sha}`           | `ad10e011ce65492322037633ebc054efde37b143` | ID of the most recent commit to the default branch of a project's repository |
-| `%{latest_tag}`           | `v17.10.7-ee`       | Latest tag added to the project's repository |
+```javascript
+var s = "JavaScript syntax highlighting";
+alert(s);
+```
 
 ## Escape characters
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#escape-characters).
 
 Markdown reserves the following ASCII characters to format the page:
 
@@ -2054,89 +1987,44 @@ Examples:
 ```plaintext
 \# Not a heading
 
-| Food  | Do you like this food? (circle) |
-|-------|---------------------------------|
-| Pizza | Yes \| No                       |
+| Food            | Do you like this food? (circle) |
+|-----------------|---------------------------------|
+|  Pizza          |  Yes \| No                      |
+
 
 \**Not bold, just italic text placed between some asterisks*\*
 ```
 
-When rendered, the example looks similar to:
+When rendered, the escaped characters look like this:
 
-> \# Not a heading
->
-> | Food  | Do you like this food? (circle) |
-> |-------|---------------------------------|
-> | Pizza | Yes \| No                       |
->
-> \**Not bold, just italic text placed between some asterisks*\*
+---
+
+\# Not a heading
+
+| Food            | Do you like this food? (circle)|
+|-----------------|--------------------------------|
+|  Pizza          |  Yes \| No                     |
+
+\**Not bold, just italic text placed between some asterisks*\*
+
+---
+
+Exceptions:
 
 A backslash doesn't always escape the character that follows it. The backslash appears as regular text in the following cases:
 
 - When the backslash appears before a non-reserved character, such as `A`, `3`, or a space.
 - When the backslash appears inside of these Markdown elements:
-  - Auto-links
-  - Inline HTML, such as `<kbd>`
   - Code blocks
   - Code spans
+  - Auto-links
+  - Inline HTML, such as `<kbd>`
 
 In these instances you might need to use the equivalent HTML entity, such as `&#93;` for `]`.
 
-### Use additional backticks
-
-The previous advice does not apply to code blocks or code spans, where literal contents are always displayed.
-Instead, use additional backticks to nest the code.
-
-If you need to include three backticks in a code block, use a greater number of backticks
-to create the code block:
-
-`````markdown
-To create a code block in Markdown, use three or more matching backticks:
-
-````markdown
-```
-code
-```
-````
-`````
-
-When rendered, the example looks similar to:
-
-> To create a code block in Markdown, use three or more matching backticks:
->
-> ````markdown
-> ```
-> code
-> ```
-> ````
-
-To include one or more backticks in a code span, use a greater number of matching backticks
-to create the code span. If the content begins and ends with a space, those spaces are also
-trimmed:
-
-```markdown
-To create a code span in Markdown, use matching backticks: `` `hello, world` ``
-```
-
-When rendered, the example looks similar to:
-
-> To create a code span in Markdown, use matching backticks: `` `hello, world` ``
-
-### Use backslash with backticks
-
-When the backslash (` \ `) character is at the end of an inline code sample, the backslash
-can escape the last backtick. In this case, add extra spaces around the inline code,
-for example:
-
-```markdown
-Use the backslash ` \ ` character to escape inline code that ends in a ` backslash\ `.
-```
-
-When rendered, the example looks similar to:
-
-> Use the backslash ` \ ` character to escape inline code that ends in a ` backslash\ `.
-
 ## Footnotes
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#footnotes).
 
 Footnotes add a link to a note rendered at the end of a Markdown file.
 
@@ -2146,43 +2034,38 @@ the note content.
 Regardless of the tag names, the relative order of the reference tags determines the rendered
 numbering.
 
-Regardless where you put the note, it's always shown at the bottom of the rendered file.
+Regardless where you put the note, it's always shown at the bottom of the file.
 
-For example:
+<!--
+The following codeblock uses HTML to skip the Vale ReferenceLinks test.
+Do not change it back to a markdown codeblock.
+-->
 
-- Referencing footnotes:
+<pre class="highlight"><code>A footnote reference tag looks like this: [^1]
 
-  ```markdown
-  A footnote reference tag looks like this:[^1]
+This reference tag is a mix of letters and numbers. [^footnote-42]
 
-  This reference tag is a mix of letters and numbers. [^footnote-42]
-  ```
+&#91;^1]: This text is inside a footnote.
 
-- Defining footnotes in a different part of the file:
+&#91;^footnote-42]: This text is another footnote.
+</code></pre>
 
-  ```markdown
-  [^1]: This text is inside a footnote.
-  [^footnote-42]: This text is another footnote.
-  ```
+A footnote reference tag looks like this:[^1]
 
-When rendered, footnotes look similar to:
+This reference tag is a mix of letters and numbers.[^footnote-42]
 
-> A footnote reference tag looks like this:[^1]
->
-> This reference tag is a mix of letters and numbers.[^footnote-42]
->
-> [^1]: This text is inside a footnote.
->
-> [^footnote-42]: This text is another footnote.
+<!--
+Do not delete the single space before the [^1] and [^footnotes] references below.
+These are used to force the Vale ReferenceLinks check to skip these examples.
+-->
 
-{{< alert type="note" >}}
+ [^1]: This text is inside a footnote.
 
-The rich text editor does not support inserting new footnotes. To insert a new footnote, use the
-plain text editor. For more information, see [issue 365265](https://gitlab.com/gitlab-org/gitlab/-/issues/365265).
-
-{{< /alert >}}
+ [^footnote-42]: This text is another footnote.
 
 ## Inline HTML
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#inline-html).
 
 You can also use raw HTML in your Markdown, and it usually works pretty well.
 
@@ -2201,15 +2084,15 @@ class for the list of allowed HTML tags and attributes. In addition to the defau
 </dl>
 ```
 
-When rendered, the example looks similar to:
+<dl>
+  <dt>Definition list</dt>
+  <dd>Is something people use sometimes.</dd>
 
-> <dl>
->   <dt>Definition list</dt>
->   <dd>Is something people use sometimes.</dd>
->
->   <dt>Markdown in HTML</dt>
->   <dd>Does *not* work **very** well. HTML <em>tags</em> do <b>work</b>, in most cases.</dd>
-> </dl>
+  <dt>Markdown in HTML</dt>
+  <dd>Does *not* work **very** well. HTML <em>tags</em> do <b>work</b>, in most cases.</dd>
+</dl>
+
+---
 
 It's still possible to use Markdown inside HTML tags, but only if the lines containing Markdown
 are separated into their own lines:
@@ -2217,6 +2100,10 @@ are separated into their own lines:
 ```html
 <dl>
   <dt>Markdown in HTML</dt>
+  <dd>Does *not* work **very** well. HTML tags work, in most cases.</dd>
+
+  <dt>Markdown in HTML with proper spacing</dt>
+  <dd>
 
   Does *not* work **very** well. HTML tags work, in most cases.
 
@@ -2224,26 +2111,26 @@ are separated into their own lines:
 </dl>
 ```
 
-When rendered, the example looks similar to:
-
 <!--
 The example below uses HTML to force correct rendering on docs.gitlab.com,
 Markdown is fine in GitLab.
 -->
 
-<!-- markdownlint-disable MD027 -->
+<dl>
+  <dt>Markdown in HTML</dt>
+  <dd>Does *not* work **very** well. HTML tags work, in most cases.</dd>
 
-> <dl>
->   <dt>Markdown in HTML</dt>
->
->   Does <em>not</em> work <b>very</b> well. HTML tags work, in most cases.
->
->   </dd>
-> </dl>
+  <dt>Markdown in HTML with proper spacing</dt>
+  <dd>
 
-<!-- markdownlint-enable MD027 -->
+  Does <em>not</em> work <b>very</b> well. HTML tags work, in most cases.
+
+  </dd>
+</dl>
 
 ### Collapsible section
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#details-and-summary).
 
 Content can be collapsed using HTML's [`<details>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/details)
 and [`<summary>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/summary)
@@ -2260,16 +2147,14 @@ These details <em>remain</em> <strong>hidden</strong> until expanded.
 </details>
 ```
 
-When rendered, the example looks similar to:
+<details>
+<summary>Click to expand</summary>
 
-> <details>
-> <summary>Click to expand</summary>
->
-> These details <em>remain</em> <strong>hidden</strong> until expanded.
->
-> <pre><code>PASTE LOGS HERE</code></pre>
->
-> </details>
+These details <em>remain</em> <strong>hidden</strong> until expanded.
+
+<pre><code>PASTE LOGS HERE</code></pre>
+
+</details>
 
 ---
 
@@ -2299,18 +2184,18 @@ The example below uses HTML to force correct rendering on docs.gitlab.com, Markd
 works correctly in GitLab.
 -->
 
-When rendered, the example looks similar to:
+<details>
+<summary>Click to <em>expand.</em></summary>
 
-> <details>
-> <summary>Click to <em>expand.</em></summary>
->
-> These details <em>remain</em> <b>hidden</b> until expanded.
->
-> <pre><code>PASTE LOGS HERE</code></pre>
->
-> </details>
+These details <em>remain</em> <b>hidden</b> until expanded.
+
+<pre><code>PASTE LOGS HERE</code></pre>
+
+</details>
 
 ### Keyboard HTML tag
+
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#keyboard-html-tag).
 
 The `<kbd>` element is used to identify text that represents user keyboard input. Text surrounded by `<kbd>` tags is typically displayed in the browser's default monospace font.
 
@@ -2318,13 +2203,12 @@ The `<kbd>` element is used to identify text that represents user keyboard input
 Press <kbd>Enter</kbd> to go to the next page.
 ```
 
-When rendered, the example looks similar to:
-
-> Press <kbd>Enter</kbd> to go to the next page.
+Press <kbd>Enter</kbd> to go to the next page.
 
 ### Superscripts and subscripts
 
-GitLab Flavored Markdown doesn't support the Redcarpet superscript syntax ( `x^2` ).
+[View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#superscripts-subscripts).
+
 For superscripts and subscripts, use the standard HTML syntax:
 
 ```html
@@ -2334,64 +2218,161 @@ while the equation for the theory of relativity is E = mc<sup>2</sup>.
 
 <!-- vale gitlab_base.Spelling = NO -->
 
-When rendered, the example looks similar to:
-
-> The formula for water is H<sub>2</sub>O
-> while the equation for the theory of relativity is E = mc<sup>2</sup>.
+The formula for water is H<sub>2</sub>O
+while the equation for the theory of relativity is E = mc<sup>2</sup>.
 
 <!-- vale gitlab_base.Spelling = YES -->
 
 GitLab Flavored Markdown doesn't support the Redcarpet superscript syntax ( `x^2` ).
 
-### HTML comments
+## Wiki-specific Markdown
 
-You can use HTML comments in GitLab Flavored Markdown to add notes or explanations that aren't
-visible in the rendered output.
+The following topics show how links inside wikis behave.
 
-Use HTML comments to:
+When linking to wiki pages, you should use the **page slug** rather than the page name.
 
-- Add notes for other contributors.
-- Temporarily hide content without deleting it.
-- Provide context or explanations that shouldn't appear in the final document.
-- Add metadata or processing instructions.
+### Direct page link
 
-When using HTML comments, you should:
+A direct page link includes the slug for a page that points to that page,
+at the base level of the wiki.
 
-- Use them sparingly to avoid cluttering the source.
-- Keep them concise and relevant.
-- Use them for temporary notes rather than permanent documentation.
-- Avoid including sensitive or confidential information. HTML comments are visible to anyone who can view the Markdown source.
+This example links to a `documentation` page at the root of your wiki:
 
-HTML comments use the standard HTML syntax `<!-- comment text -->` and can span single or multiple
-lines:
-
-```html
-<!-- This is a single-line comment -->
-
-<!--
-This is a multi-line comment
-that spans several lines
-and won't be visible in the rendered output
--->
-
-This text is visible.
-<!-- This comment between paragraphs is hidden -->
-This text is also visible.
+```markdown
+[Link to Documentation](documentation)
 ```
 
-When rendered, only the visible text appears:
+### Direct file link
 
-> This text is visible.
->
-> This text is also visible.
+A direct file link points to a file extension for a file, relative to the current page.
 
-#### Comments in code blocks
+If the following example is on a page at `<your_wiki>/documentation/related`,
+it links to `<your_wiki>/documentation/file.md`:
 
-HTML comments inside code blocks are treated as literal text and are displayed:
-
-````markdown
-```html
-<!-- This comment will be visible in the code block -->
-<div>Content</div>
+```markdown
+[Link to File](file.md)
 ```
-````
+
+### Hierarchical link
+
+A hierarchical link can be constructed relative to the current wiki page by using relative paths like `./<page>` or
+`../<page>`.
+
+If this example is on a page at `<your_wiki>/documentation/main`,
+it links to `<your_wiki>/documentation/related`:
+
+```markdown
+[Link to Related Page](related)
+```
+
+If this example is on a page at `<your_wiki>/documentation/related/content`,
+it links to `<your_wiki>/documentation/main`:
+
+```markdown
+[Link to Related Page](../main)
+```
+
+If this example is on a page at `<your_wiki>/documentation/main`,
+it links to `<your_wiki>/documentation/related.md`:
+
+```markdown
+[Link to Related Page](related.md)
+```
+
+If this example is on a page at `<your_wiki>/documentation/related/content`,
+it links to `<your_wiki>/documentation/main.md`:
+
+```markdown
+[Link to Related Page](../main.md)
+```
+
+### Root link
+
+A root link starts with a `/` and is relative to the wiki root.
+
+This example links to `<wiki_root>/documentation`:
+
+```markdown
+[Link to Related Page](/documentation)
+```
+
+This example links to `<wiki_root>/documentation.md`:
+
+```markdown
+[Link to Related Page](/documentation.md)
+```
+
+### diagrams.net editor
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/322174) in GitLab 15.10.
+
+{{< /history >}}
+
+In wikis, you can use the [diagrams.net](https://app.diagrams.net/) editor to create diagrams. You
+can also edit diagrams created with the diagrams.net editor. The diagram editor is available in both
+the plain text editor and the rich text editor.
+
+For more information, see [Diagrams.net](../administration/integration/diagrams_net.md).
+
+#### Plain text editor
+
+To create a diagram in the plain text editor:
+
+1. On the wiki page you want to edit, select **Edit**.
+1. In the text box, make sure you're using the plain text editor
+   (the button on the bottom left says **Switch to rich text editing**).
+1. In the editor's toolbar, select **Insert or edit diagram** ({{< icon name="diagram" >}}).
+1. Create the diagram in the [app.diagrams.net](https://app.diagrams.net/) editor.
+1. Select **Save & exit**.
+
+A Markdown image reference to the diagram is inserted in the wiki content.
+
+To edit a diagram in the plain text editor:
+
+1. On the wiki page you want to edit, select **Edit**.
+1. In the text box, make sure you're using the plain text editor
+   (the button on the bottom left says **Switch to rich text editing**).
+1. Position your cursor in the Markdown image reference that contains the diagram.
+1. Select **Insert or edit diagram** ({{< icon name="diagram" >}}).
+1. Edit the diagram in the [app.diagrams.net](https://app.diagrams.net/) editor.
+1. Select **Save & exit**.
+
+A Markdown image reference to the diagram is inserted in the wiki content,
+replacing the previous diagram.
+
+#### Rich text editor
+
+To create a diagram in the rich text editor:
+
+1. On the wiki page you want to edit, select **Edit**.
+1. In the text box, make sure you're using the rich text editor
+   (the button on the bottom left says **Switch to plain text editing**).
+1. In the editor's toolbar, select **More options** ({{< icon name="plus" >}}).
+1. In the dropdown list, select **Create or edit diagram**.
+1. Create the diagram in the [app.diagrams.net](https://app.diagrams.net/) editor.
+1. Select **Save & exit**.
+
+The diagram as visualized in the diagrams.net editor is inserted in the wiki content.
+
+To edit a diagram in the rich text editor:
+
+1. On the wiki page you want to edit, select **Edit**.
+1. In the text box, make sure you're using the rich text editor
+   (the button on the bottom left says **Switch to plain text editing**).
+1. Select the diagram that you want to edit.
+1. In the floating toolbar, select **Edit diagram** ({{< icon name="diagram" >}}).
+1. Edit the diagram in the [app.diagrams.net](https://app.diagrams.net/) editor.
+1. Select **Save & exit**.
+
+The selected diagram is replaced with an updated version.
+
+## References
+
+- The [GitLab Flavored Markdown development guidelines](../development/gitlab_flavored_markdown/_index.md) is a developer-facing document that describes in detail the various goals, tools, implementations, and terms related to the GLFM specification.
+- This document leveraged heavily from the [Markdown-Cheatsheet](https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet).
+- The original [Markdown Syntax Guide](https://daringfireball.net/projects/markdown/syntax)
+  at Daring Fireball is an excellent resource for a detailed explanation of standard Markdown.
+- You can find the detailed specification for CommonMark in the [CommonMark Spec](https://spec.commonmark.org/current/).
+- The [CommonMark Dingus](https://spec.commonmark.org/dingus/) helps you test CommonMark syntax.

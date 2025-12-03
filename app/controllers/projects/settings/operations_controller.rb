@@ -5,13 +5,12 @@ module Projects
     class OperationsController < Projects::ApplicationController
       layout 'project_settings'
       before_action :authorize_admin_operations!
-      before_action :block_error_tracking_update_if_feature_disabled, only: [:update]
 
       before_action do
         push_frontend_feature_flag(:integrated_error_tracking, project)
       end
 
-      respond_to :json, only: [:reset_pagerduty_token]
+      respond_to :json, only: [:reset_alerting_token, :reset_pagerduty_token]
 
       helper_method :error_tracking_setting
 
@@ -23,6 +22,18 @@ module Projects
 
         track_events(result)
         render_update_response(result)
+      end
+
+      def reset_alerting_token
+        result = ::Projects::Operations::UpdateService
+          .new(project, current_user, alerting_params)
+          .execute
+
+        if result[:status] == :success
+          render json: { token: project.alerting_setting.token }
+        else
+          render json: {}, status: :unprocessable_entity
+        end
       end
 
       def reset_pagerduty_token
@@ -48,6 +59,10 @@ module Projects
             update_params[:incident_management_setting_attributes]
           )
         end
+      end
+
+      def alerting_params
+        { alerting_setting_attributes: { regenerate_token: true } }
       end
 
       def pagerduty_token_params
@@ -99,15 +114,6 @@ module Projects
 
       def update_params
         params.require(:project).permit(permitted_project_params)
-      end
-
-      def block_error_tracking_update_if_feature_disabled
-        head :not_found if Feature.enabled?(:hide_error_tracking_features, project) &&
-          error_tracking_params_present?
-      end
-
-      def error_tracking_params_present?
-        update_params[:error_tracking_setting_attributes].present?
       end
 
       # overridden in EE

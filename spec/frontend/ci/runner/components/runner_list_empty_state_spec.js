@@ -21,6 +21,7 @@ import RunnerListEmptyState from '~/ci/runner/components/runner_list_empty_state
 
 describe('RunnerListEmptyState', () => {
   let wrapper;
+  let glFeatures;
 
   const findEmptySearchResult = () => wrapper.findComponent(EmptyResult);
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
@@ -29,7 +30,7 @@ describe('RunnerListEmptyState', () => {
   const findRunnerInstructionsModal = () => wrapper.findComponent(RunnerInstructionsModal);
 
   const expectTitleToBe = (title) => {
-    expect(findEmptyState().find('h2').text()).toBe(title);
+    expect(findEmptyState().find('h1').text()).toBe(title);
   };
   const expectDescriptionToBe = (sentences) => {
     expect(findEmptyState().find('p').text()).toMatchInterpolatedText(sentences.join(' '));
@@ -47,8 +48,13 @@ describe('RunnerListEmptyState', () => {
         GlEmptyState,
         GlSprintf,
       },
+      provide: { glFeatures },
     });
   };
+
+  beforeEach(() => {
+    glFeatures = null;
+  });
 
   describe('when search is not filtered', () => {
     describe.each`

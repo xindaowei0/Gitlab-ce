@@ -3,7 +3,7 @@ import { parseBoolean } from '~/lib/utils/common_utils';
 import ProfileEditApp from './components/profile_edit_app.vue';
 
 export const initProfileEdit = () => {
-  const mountEl = document.querySelector('.js-user-profile-edit');
+  const mountEl = document.querySelector('.js-user-profile');
 
   if (!mountEl) return false;
 
@@ -17,30 +17,6 @@ export const initProfileEdit = () => {
     currentClearStatusAfter,
     timezones,
     userTimezone,
-    userId,
-    name,
-    email,
-    publicEmail,
-    commitEmail,
-    pronouns,
-    pronunciation,
-    websiteUrl,
-    location,
-    jobTitle,
-    organization,
-    bio,
-    privateProfile,
-    includePrivateContributions,
-    achievementsEnabled,
-    publicEmailOptions,
-    commitEmailOptions,
-    emailHelpText,
-    emailResendConfirmationLink,
-    isEmailReadonly,
-    emailChangeDisabled,
-    managingGroupName,
-    needsPasswordConfirmation,
-    providerLabel,
     ...provides
   } = mountEl.dataset;
 
@@ -49,17 +25,6 @@ export const initProfileEdit = () => {
     name: 'ProfileEditRoot',
     provide: {
       ...provides,
-      name,
-      pronouns,
-      pronunciation,
-      websiteUrl,
-      location,
-      jobTitle,
-      organization,
-      bio,
-      privateProfile: parseBoolean(privateProfile),
-      includePrivateContributions: parseBoolean(includePrivateContributions),
-      achievementsEnabled: parseBoolean(achievementsEnabled),
       currentEmoji,
       currentMessage,
       currentAvailability,
@@ -70,32 +35,6 @@ export const initProfileEdit = () => {
       gravatarLink: JSON.parse(provides.gravatarLink),
       timezones: JSON.parse(timezones),
       userTimezone,
-      publicEmailOptions: publicEmailOptions ? JSON.parse(publicEmailOptions) : [],
-      commitEmailOptions: commitEmailOptions ? JSON.parse(commitEmailOptions) : [],
-      emailResendConfirmationLink: emailResendConfirmationLink || '',
-      emailHelpText: emailHelpText || '',
-      isEmailReadonly: parseBoolean(isEmailReadonly),
-      emailChangeDisabled: parseBoolean(emailChangeDisabled),
-      managingGroupName: managingGroupName || '',
-      needsPasswordConfirmation: parseBoolean(needsPasswordConfirmation),
-      providerLabel: providerLabel || '',
-      userSettings: {
-        id: provides.id,
-        name,
-        email,
-        publicEmail: publicEmail || '',
-        commitEmail: commitEmail || '',
-        pronouns,
-        pronunciation,
-        websiteUrl,
-        location,
-        jobTitle,
-        organization,
-        bio,
-        privateProfile,
-        includePrivateContributions,
-        achievementsEnabled,
-      },
     },
     render(createElement) {
       return createElement(ProfileEditApp, {

@@ -1,7 +1,6 @@
 /* eslint-disable func-names, no-underscore-dangle, no-param-reassign, consistent-return */
 
-import { scrollToElement } from '~/lib/utils/scroll_utils';
-import { updateHash } from '~/blob/state';
+import { scrollToElement } from '~/lib/utils/common_utils';
 
 // LineHighlighter
 //
@@ -175,7 +174,6 @@ LineHighlighter.prototype.setHash = function (firstLineNumber, lastLineNumber) {
     hash = `#L${firstLineNumber}`;
   }
   this._hash = hash;
-  updateHash(hash);
   return this.__setLocationHash__(hash);
 };
 

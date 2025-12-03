@@ -11,6 +11,7 @@ module Ci
     include BatchNullifyDependentAssociations
     include Gitlab::Utils::StrongMemoize
 
+    MAX_INPUTS = 20
     VALID_REF_FORMAT_REGEX = %r{\A(#{Gitlab::Git::TAG_REF_PREFIX}|#{Gitlab::Git::BRANCH_REF_PREFIX})[\S]+}
 
     SORT_ORDERS = {
@@ -33,6 +34,7 @@ module Ci
 
     belongs_to :project
     belongs_to :owner, class_name: 'User'
+    has_one :last_pipeline, -> { order(id: :desc) }, class_name: 'Ci::Pipeline', inverse_of: :pipeline_schedule
     has_many :pipelines, dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
     has_many :variables, class_name: 'Ci::PipelineScheduleVariable'
     has_many :inputs, class_name: 'Ci::PipelineScheduleInput'
@@ -43,10 +45,9 @@ module Ci
     validates :description, presence: true
     validates :variables, nested_attributes_duplicates: true
     validates :inputs, nested_attributes_duplicates: { child_attributes: %i[name] }
-    validates :project, presence: true
 
     validates :inputs, length: {
-      maximum: Ci::Pipeline::INPUTS_LIMIT,
+      maximum: MAX_INPUTS,
       message: ->(*) { _('exceeds the limit of %{count}.') }
     }
 
@@ -57,7 +58,6 @@ module Ci
     scope :preloaded, -> { preload(:owner, project: [:route]) }
     scope :owned_by, ->(user) { where(owner: user) }
     scope :for_project, ->(project_id) { where(project_id: project_id) }
-    scope :with_project_path, -> { includes(project: [:route, { namespace: :route }]) }
 
     accepts_nested_attributes_for :inputs, allow_destroy: true
     accepts_nested_attributes_for :variables, allow_destroy: true
@@ -99,17 +99,6 @@ module Ci
                            .execute(self, fallback_method: method(:calculate_next_run_at))
     end
 
-    # Don't depend on hooks to set the value of `next_run_at` as
-    # allow_next_run_at_update? will interfere with the process.
-    # Explicitly set the value here before each save operation instead.
-    override :schedule_next_run!
-    def schedule_next_run!
-      return if cron_values_changed?
-
-      set_next_run_at
-      super
-    end
-
     def daily_limit
       project.actual_limits.limit_for(:ci_daily_pipeline_schedule_triggers)
     end
@@ -149,29 +138,12 @@ module Ci
       inputs.to_h { |input| [input.name, input.value] }
     end
 
-    def last_pipeline
-      pipelines.last
-    end
-
     private
 
     def ambiguous_ref?
       strong_memoize_with(:ambiguous_ref, ref) do
         project.repository.ambiguous_ref?(ref)
       end
-    end
-
-    def cron_values_changed?
-      cron_changed? || cron_timezone_changed?
-    end
-
-    # This method will block updates to next_run_at on simple record mutations
-    # that don't affect the cron or the cron_timezone.
-    # Operations that explicitly set the next_run_at should
-    # call schedule_next_run!
-    override :allow_next_run_at_update?
-    def allow_next_run_at_update?
-      cron_values_changed?
     end
   end
 end

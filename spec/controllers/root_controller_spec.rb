@@ -3,10 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe RootController, feature_category: :shared do
-  before do
-    stub_feature_flags(personal_homepage: true)
-  end
-
   describe 'GET index' do
     context 'when user is not logged in' do
       it 'redirects to the sign-in page' do
@@ -174,112 +170,25 @@ RSpec.describe RootController, feature_category: :shared do
         end
       end
 
-      context 'who has customized their dashboard setting for merge requests dashboard' do
-        before do
-          user.dashboard = 'merge_requests'
-        end
-
-        it 'redirects to merge requests dashboard' do
-          get :index
-
-          expect(response).to redirect_to merge_requests_dashboard_path
-        end
-      end
-
       context 'who has customized their dashboard setting for assigned merge requests' do
         before do
-          user.dashboard = 'assigned_merge_requests'
+          user.dashboard = 'merge_requests'
         end
 
         it 'redirects to their assigned merge requests' do
           get :index
 
-          expect(response).to redirect_to merge_requests_search_dashboard_path(assignee_username: user.username)
-        end
-      end
-
-      context 'who has customized their dashboard setting for merge request reviews' do
-        before do
-          user.dashboard = 'review_merge_requests'
-        end
-
-        it 'redirects to their merge request reviews' do
-          get :index
-
-          expect(response).to redirect_to merge_requests_search_dashboard_path(reviewer_username: user.username)
-        end
-      end
-
-      context 'who has customized their dashboard setting for personal homepage' do
-        let_it_be(:duo_code_review_bot) { create(:user, :duo_code_review_bot) }
-
-        before do
-          user.dashboard = 'homepage'
-        end
-
-        it 'renders the new homepage' do
-          # With flipped mapping, homepage users actually get routed to projects
-          # So we need to mock the effective_dashboard_for_routing to return homepage
-          allow(user).to receive(:effective_dashboard_for_routing).and_return('homepage')
-
-          get :index
-
-          expect(response).to render_template 'root/index'
-        end
-
-        it 'tracks user_views_homepage event' do
-          # With flipped mapping, homepage users actually get routed to projects
-          # So we need to mock the effective_dashboard_for_routing to return homepage
-          allow(user).to receive(:effective_dashboard_for_routing).and_return('homepage')
-
-          expect { get :index }.to trigger_internal_events('user_views_homepage').with(user: user)
+          expect(response).to redirect_to merge_requests_dashboard_path(assignee_username: user.username)
         end
       end
 
       context 'who uses the default dashboard setting', :aggregate_failures do
-        it 'redirects to the default dashboard' do
-          # With flipped mapping, default users (projects) get routed to homepage
-          # So we need to mock the effective_dashboard_for_routing to return projects
-          allow(user).to receive(:effective_dashboard_for_routing).and_return('projects')
+        render_views
 
+        it 'renders the default dashboard' do
           get :index
 
-          expect(response).to redirect_to dashboard_projects_path
-        end
-      end
-
-      describe 'effective_dashboard_for_routing integration' do
-        it 'calls effective_dashboard_for_routing instead of dashboard directly' do
-          user.dashboard = 'projects'
-          expect(user).to receive(:effective_dashboard_for_routing).and_call_original
-
-          get :index
-        end
-
-        context 'with flipped dashboard mapping' do
-          before do
-            allow(user).to receive(:should_use_flipped_dashboard_mapping_for_rollout?).and_return(true)
-          end
-
-          it 'uses effective dashboard value for projects->homepage flip' do
-            user.dashboard = 'projects'
-            # Mock the effective method to return homepage (simulating the flip)
-            allow(user).to receive(:effective_dashboard_for_routing).and_return('homepage')
-
-            get :index
-
-            expect(response).to render_template 'root/index'
-          end
-
-          it 'uses effective dashboard value for homepage->projects flip' do
-            user.dashboard = 'homepage'
-            # Mock the effective method to return projects (simulating the flip)
-            allow(user).to receive(:effective_dashboard_for_routing).and_return('projects')
-
-            get :index
-
-            expect(response).to redirect_to dashboard_projects_path
-          end
+          expect(response).to render_template 'dashboard/projects/index'
         end
       end
     end

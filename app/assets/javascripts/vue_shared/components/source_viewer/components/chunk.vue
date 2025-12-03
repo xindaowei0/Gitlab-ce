@@ -6,6 +6,7 @@ import { GlIntersectionObserver } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { getPageParamValue, getPageSearchString } from '~/blob/utils';
 import { addInteractionClass } from '~/code_navigation/utils';
+import { updateLineNumber } from '~/blob/state';
 
 /*
  * We only highlight the chunk that is currently visible to the user.
@@ -18,8 +19,6 @@ import { addInteractionClass } from '~/code_navigation/utils';
  * If content is hidden entirely, native find text (⌘ + F) won't work.
  */
 export default {
-  // eslint-disable-next-line @gitlab/require-i18n-strings
-  name: 'Chunk',
   components: {
     GlIntersectionObserver,
   },
@@ -104,6 +103,10 @@ export default {
       this.hasAppeared = true;
       this.$emit('appear');
     },
+    handleOnClick(event) {
+      const { lineNumber } = event.target.dataset;
+      updateLineNumber(lineNumber);
+    },
     calculateLineNumber(index) {
       return this.startingFrom + index + 1;
     },
@@ -143,6 +146,7 @@ export default {
           class="file-line-num gl-select-none !gl-shadow-none"
           :href="`#L${calculateLineNumber(index)}`"
           :data-line-number="calculateLineNumber(index)"
+          @click="handleOnClick"
         >
           {{ calculateLineNumber(index) }}
         </a>

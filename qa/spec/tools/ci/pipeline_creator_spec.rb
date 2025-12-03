@@ -19,13 +19,9 @@ module QA
     let(:tmp_dir) { Dir.mktmpdir }
     let(:project_root) { File.expand_path("../", Runtime::Path.qa_root) }
     let(:cng_pipeline_file) { File.join(tmp_dir, "test-on-cng-pipeline.yml") }
-    let(:performance_pipeline_file) { File.join(tmp_dir, "performance-on-cng-pipeline.yml") }
     let(:generated_cng_yaml) { YAML.load_file(cng_pipeline_file) }
 
-    let(:gitlab_version) { "18.0.0" }
-    let(:ruby_version) { "3.2.5" }
-
-    let(:skip_pipeline) { File.read(File.join(project_root, ".gitlab/ci/overrides/skip.yml")) }
+    let(:skip_pipeline) { File.read(File.join(project_root, ".gitlab/ci/_skip.yml")) }
     let(:noop_reason) { "no-op run, nothing will be executed!" }
     let(:noop_pipeline) do
       <<~YML
@@ -36,31 +32,12 @@ module QA
       YML
     end
 
-    before do
-      stub_env("RUBY_VERSION", ruby_version)
-    end
-
     describe "#create_noop" do
       let(:scenario_examples) { {} }
       let(:noop_reason) { "no-op run, pipeline:skip-e2e label detected" }
 
-      let(:omnibus_noop_pipeline) do
-        <<~YML
-          spec:
-            inputs:
-              pipeline-type:
-                type: string
-                default: external
-          ---
-          #{noop_pipeline}
-        YML
-      end
-
       before do
-        allow(File).to receive(:write)
-          .with(/(test|performance)-on-(gdk|cng|omnibus-nightly)-pipeline.yml/, noop_pipeline)
-        allow(File).to receive(:write)
-          .with(/test-on-omnibus-pipeline.yml/, omnibus_noop_pipeline)
+        allow(File).to receive(:write).with(/test-on-(gdk|cng|omnibus|omnibus-nightly)-pipeline.yml/, noop_pipeline)
       end
 
       it "creates a noop pipeline with skip message" do
@@ -71,39 +48,6 @@ module QA
         )
 
         expect(File).to have_received(:write).with(cng_pipeline_file, noop_pipeline)
-        expect(File).to have_received(:write).with(performance_pipeline_file, noop_pipeline)
-      end
-    end
-
-    describe "#create_non_functional" do
-      let(:perf_pipeline) do
-        {
-          "performance-trigger-job" => {
-            "stage" => "test",
-            "script" => "echo 'test'"
-          }
-        }
-      end
-
-      let(:generated_perf_pipeline_definition) { YAML.load_file(performance_pipeline_file) }
-
-      before do
-        allow(File).to receive(:read).and_call_original
-        allow(File).to receive(:read).with(File.join(project_root, "VERSION")).and_return(gitlab_version)
-        allow(File).to receive(:read)
-          .with(File.join(project_root, ".gitlab/ci/performance-on-cng/main.gitlab-ci.yml"))
-          .and_return(perf_pipeline.to_yaml)
-      end
-
-      it "creates pipeline definitions for non functional test pipelines with base variables added" do
-        pipeline_creator.create_non_functional
-
-        expect(generated_perf_pipeline_definition).to eq(perf_pipeline.merge({
-          "variables" => {
-            "RUBY_VERSION" => ruby_version,
-            "GITLAB_SEMVER_VERSION" => gitlab_version
-          }
-        }))
       end
     end
 
@@ -118,6 +62,8 @@ module QA
       let(:runtime_report) { { example => runtime } }
       let(:example) { "spec_file.rb[1:1]" }
       let(:status) { "passed" }
+      let(:ruby_version) { "3.2.5" }
+      let(:gitlab_version) { "18.0.0" }
       let(:md5_sum) { instance_double(Digest::MD5, hexdigest: "3596609a928fe9877e37ed6e9c4f87fa") }
 
       let(:scenario_examples) do
@@ -159,6 +105,7 @@ module QA
       end
 
       before do
+        stub_env("RUBY_VERSION", ruby_version)
         stub_env("CI_PROJECT_NAMESPACE", "gitlab-org")
 
         allow(Tools::Ci::ScenarioExamples).to receive(:fetch).with(test_files).and_return(scenario_examples)
@@ -179,7 +126,7 @@ module QA
         it "only creates pipeline definitions for pipeline mappings present in scenarios", :aggregate_failures do
           pipeline_creator.create
 
-          (described_class::FUNCTIONAL_E2E_PIPELINE_TYPES - [:test_on_cng]).each do |pipeline_type|
+          (described_class::SUPPORTED_PIPELINES - [:test_on_cng]).each do |pipeline_type|
             expect(File.exist?(File.join(tmp_dir, "#{pipeline_type.to_s.tr('_', '-')}-pipeline.yml"))).to(
               be(false),
               "Expected pipeline file to not be created for #{pipeline_type}"
@@ -301,36 +248,6 @@ module QA
             pipeline_creator.create
 
             expect(generated_cng_yaml).to eq(YAML.safe_load(noop_pipeline))
-          end
-        end
-
-        context "with all jobs having 0 runtime for omnibus pipeline" do
-          let(:noop_reason) { "no-op run, pipeline has no executable tests" }
-
-          let(:omnibus_scenario_class) do
-            Class.new(Scenario::Template) do
-              pipeline_mappings test_on_omnibus: ['instance']
-            end
-          end
-
-          let(:scenario_examples) { { omnibus_scenario_class => [{ id: example, status: "pending" }] } }
-          let(:omnibus_pipeline_file) { File.join(tmp_dir, "test-on-omnibus-pipeline.yml") }
-
-          it "creates noop pipeline with spec inputs for omnibus" do
-            pipeline_creator.create([:test_on_omnibus])
-
-            # Read raw file content to check multi-document YAML
-            omnibus_yaml_content = File.read(omnibus_pipeline_file)
-
-            # Verify spec.inputs section exists
-            expect(omnibus_yaml_content).to include("spec:")
-            expect(omnibus_yaml_content).to include("inputs:")
-            expect(omnibus_yaml_content).to include("pipeline-type:")
-            expect(omnibus_yaml_content).to include("type: string")
-            expect(omnibus_yaml_content).to include("default: external")
-            expect(omnibus_yaml_content).to include("---")
-            expect(omnibus_yaml_content).to include("SKIP_MESSAGE: \"#{noop_reason}\"")
-            expect(omnibus_yaml_content).to include("no-op:")
           end
         end
 

@@ -57,7 +57,7 @@ module Gitlab
               end
             end
 
-            def validate_content_presence!
+            def validate_content!
               if content.nil?
                 errors.push("Project `#{masked_project_name}` file `#{masked_location}` does not exist!")
               elsif content.blank?
@@ -97,9 +97,7 @@ module Gitlab
             end
 
             def project_access_allowed?(user, project)
-              context.logger.instrument(:config_file_project_validate_access_download_code) do
-                Ability.allowed?(user, :download_code, project)
-              end
+              Ability.allowed?(user, :download_code, project)
             end
 
             def sha
@@ -122,7 +120,7 @@ module Gitlab
                     loader.call([blob.commit_id, blob.path], blob.data)
                   end
                 end
-              rescue GRPC::NotFound, GRPC::Internal, GRPC::DeadlineExceeded
+              rescue GRPC::NotFound, GRPC::Internal
                 # no-op
               end
             end

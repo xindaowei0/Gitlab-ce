@@ -1,7 +1,7 @@
 ---
 stage: Application Security Testing
 group: Static Analysis
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Sec section development guidelines
 ---
 
@@ -57,8 +57,8 @@ The results of the scans are exported as JSON reports that must comply with the 
 After the data is available as a Report Artifact it can be processed by the GitLab Rails application to enable our security features, including:
 
 - [Security Dashboards](../../user/application_security/security_dashboard/_index.md), Merge Request widget, Pipeline view, and so on.
-- [Security scan results](../../user/application_security/detect/security_scanning_results.md).
-- [Approval rules](../../user/application_security/policies/merge_request_approval_policies.md).
+- [Security scan results](../../user/application_security/detect/security_scan_results.md).
+- [Approval rules](../../user/application_security/_index.md#security-approvals-in-merge-requests).
 
 Depending on the context, the security reports may be stored either in the database or stay as Report Artifacts for on-demand access.
 
@@ -88,7 +88,7 @@ Because our processing logic relies on generating a delta of two different vulne
 
 ![Screenshot of primary identifier mismatch in MR widget](img/primary_identifier_changed_v15_6.png)
 
-After being [merged](../integrations/secure.md#vulnerability-tracking), the previous vulnerability record's status is changed to **Resolved** and the new vulnerability record's status is set to [**Needs triage**](../../user/application_security/vulnerabilities/_index.md#vulnerability-status-values).
+After being [merged](../integrations/secure.md#tracking-and-merging-vulnerabilities), the previous vulnerability is listed as "remediated" and the introduced as ["detected"](../../user/application_security/vulnerabilities/_index.md#vulnerability-status-values).
 
 ### Guiding principles for ensuring primary identifier stability
 
@@ -154,11 +154,11 @@ The corresponding Semgrep report must contain the `eslint_rule_id`:
 }
 ```
 
-[Tracking of vulnerabilities](../integrations/secure.md#vulnerability-tracking) relies on a combination of the two identifiers
+[Tracking of vulnerabilities](../integrations/secure.md#tracking-and-merging-vulnerabilities) relies on a combination of the two identifiers
 to remap DB records previously generated with the legacy analyzers to those generated with the new `semgrep` ones.
 
 ## Development Setup: Package Metadata Database synchronization
 
 For security scanning and license compliance features that use the Package Metadata Database (PMDB), you need to set up PMDB synchronization in your development environment.
 
-See the [Package Metadata Synchronization guide](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/package_metadata_synchronization/) in the GDK documentation for detailed setup instructions.
+See the [Package Metadata Synchronization guide](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/package_metadata_synchronization.md) in the GDK documentation for detailed setup instructions.

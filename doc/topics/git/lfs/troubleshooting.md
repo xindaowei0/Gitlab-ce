@@ -16,12 +16,12 @@ When working with Git LFS, you might encounter the following issues.
 
 This error can occur for a few reasons, including:
 
-- You don't have permissions to access certain LFS object. Confirm you have
+- **You don't have permissions to access certain LFS object.** Confirm you have
   permission to push to the project, or fetch from the project.
-- The project isn't allowed to access the LFS object. The LFS object you want
+- **The project isn't allowed to access the LFS object.** The LFS object you want
   to push (or fetch) is no longer available to the project. In most cases, the object
   has been removed from the server.
-- The local Git repository is using deprecated version of the Git LFS API. Update
+- **The local Git repository is using deprecated version of the Git LFS API.** Update
   your local copy of Git LFS and try again.
 
 ## Invalid status for `<url>` : 501
@@ -230,7 +230,7 @@ The workaround is to create an empty `.gitattributes` file in the root directory
 
 {{< tab title="In the UI" >}}
 
-1. Select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. Select **Search or go to** and find your project.
 1. Select the plus icon (**+**) and **New file**.
 1. In the **Filename** field, enter `.gitattributes`.
 1. Select **Commit changes**.

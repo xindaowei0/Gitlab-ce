@@ -45,18 +45,10 @@ RSpec.describe 'layouts/application' do
         expect(rendered).to include('data-namespace-id="3"')
       end
     end
-
-    context 'when user has `project studio` feature enabled' do
-      it 'renders the new global topbar' do
-        render
-        expect(rendered).to include('super-topbar')
-      end
-    end
   end
 
   context 'when user is not signed in' do
     before do
-      allow(view).to receive(:project_studio_enabled?).and_return(false)
       allow(view).to receive(:current_user).and_return(nil)
       allow(view).to receive(:current_user_mode).and_return(Gitlab::Auth::CurrentUserMode.new(nil))
     end

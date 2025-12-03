@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 class SentNotificationsController < ApplicationController
-  extend ::Gitlab::Utils::Override
-  include Gitlab::Utils::StrongMemoize
-
   skip_before_action :authenticate_user!
   # Automatic unsubscribe by an email client should happen via a POST request.
   # See https://datatracker.ietf.org/doc/html/rfc8058
@@ -14,35 +11,23 @@ class SentNotificationsController < ApplicationController
   urgency :low
 
   def unsubscribe
-    return render_expired_link unless unsubscribe_prerequisites_met?
+    @sent_notification = SentNotification.for(params[:id])
 
-    @notification_id_from_request = params[:id]
+    return render_404 unless unsubscribe_prerequisites_met?
 
     unsubscribe_and_redirect if current_user || params[:force] || request.post?
   end
 
-  protected
-
-  override :auth_user
-  def auth_user
-    sent_notification&.recipient
-  end
-
   private
 
-  def sent_notification
-    SentNotification.for(params[:id])
-  end
-  strong_memoize_attr :sent_notification
-
   def unsubscribe_prerequisites_met?
-    sent_notification.present? &&
-      sent_notification.unsubscribable? &&
+    @sent_notification.present? &&
+      @sent_notification.unsubscribable? &&
       noteable.present?
   end
 
   def noteable
-    sent_notification.noteable
+    @sent_notification.noteable
   end
 
   def unsubscribe_and_redirect
@@ -65,10 +50,10 @@ class SentNotificationsController < ApplicationController
 
   def unsubscribe_issue_email_participant
     return unless noteable.is_a?(Issue)
-    return unless sent_notification.recipient.support_bot?
+    return unless @sent_notification.recipient_id == Users::Internal.support_bot.id
 
     # Unsubscribe external author for legacy reasons when no issue email participant is set
-    email = sent_notification.issue_email_participant&.email || noteable.external_author
+    email = @sent_notification.issue_email_participant&.email || noteable.external_author
 
     ::IssueEmailParticipants::DestroyService.new(
       target: noteable,
@@ -83,16 +68,14 @@ class SentNotificationsController < ApplicationController
 
   def noteable_path(noteable)
     case noteable
-    when Issue, MergeRequest
-      Gitlab::UrlBuilder.build(noteable, only_path: true)
+    when Issue
+      issue_path(noteable)
+    when MergeRequest
+      merge_request_path(noteable)
     else
       root_path
     end
   end
-
-  def render_expired_link
-    render template: "errors/expired_sent_notification", formats: :html, layout: "errors", status: :not_found
-  end
 end
 
-SentNotificationsController.prepend_mod
+SentNotificationsController.prepend_mod_with('SentNotificationsController')

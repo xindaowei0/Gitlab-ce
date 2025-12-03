@@ -24,10 +24,6 @@ RSpec.describe Ci::CancelPipelineService, :aggregate_failures, feature_category:
 
   shared_examples 'force_execute' do
     context 'when pipeline is not cancelable' do
-      before do
-        pipeline.update!(status: 'success')
-      end
-
       it 'returns an error' do
         expect(response).to be_error
         expect(response.reason).to eq(:pipeline_not_cancelable)
@@ -214,11 +210,11 @@ RSpec.describe Ci::CancelPipelineService, :aggregate_failures, feature_category:
             described_class.new(pipeline: pipeline2, current_user: current_user).force_execute
           end
 
-          extra_update_queries = 7 # transition ... => :canceled, queue pop
+          extra_update_queries = 4 # transition ... => :canceled, queue pop
           extra_generic_commit_status_validation_queries = 2 # name_uniqueness_across_types
 
           expect(control2.count)
-            .to be <= (control1.count + extra_update_queries + extra_generic_commit_status_validation_queries)
+            .to eq(control1.count + extra_update_queries + extra_generic_commit_status_validation_queries)
         end
       end
     end

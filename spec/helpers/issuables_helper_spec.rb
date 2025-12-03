@@ -6,13 +6,6 @@ RSpec.describe IssuablesHelper, feature_category: :team_planning do
   let(:label)  { build_stubbed(:label) }
   let(:label2) { build_stubbed(:label) }
 
-  before do
-    # TODO: When removing the feature flag,
-    # we won't need the tests for the issues listing page, since we'll be using
-    # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
-  end
-
   describe '#users_dropdown_label' do
     let(:user) { build_stubbed(:user) }
     let(:user2) { build_stubbed(:user) }
@@ -105,6 +98,29 @@ RSpec.describe IssuablesHelper, feature_category: :team_planning do
     end
   end
 
+  describe '#assigned_issuables_count', feature_category: :team_planning do
+    context 'when issuable is issues' do
+      let_it_be(:user) { create(:user) }
+      let_it_be(:project) { create(:project, developers: user) }
+
+      subject { helper.assigned_issuables_count(:issues) }
+
+      before do
+        allow(helper).to receive(:current_user).and_return(user)
+      end
+
+      context 'when assigned issues count is over MAX_LIMIT_FOR_ASSIGNEED_ISSUES_COUNT' do
+        before do
+          stub_const('User::MAX_LIMIT_FOR_ASSIGNEED_ISSUES_COUNT', 2)
+        end
+
+        let_it_be(:issues) { create_list(:issue, 3, project: project, assignees: [user]) }
+
+        it { is_expected.to eq 2 }
+      end
+    end
+  end
+
   describe '#issuables_state_counter_text' do
     let_it_be(:user) { create(:user) }
 
@@ -116,13 +132,13 @@ RSpec.describe IssuablesHelper, feature_category: :team_planning do
 
         it 'returns navigation with badges' do
           expect(helper.issuables_state_counter_text(:issues, :opened, true))
-            .to eq('<span>Open</span> <span class="gl-badge badge badge-pill badge-neutral gl-tab-counter-badge gl-hidden @sm/panel:gl-inline-flex"><span class="gl-badge-content">42</span></span>')
+            .to eq('<span>Open</span> <span class="gl-badge badge badge-pill badge-muted gl-tab-counter-badge gl-hidden sm:gl-inline-flex"><span class="gl-badge-content">42</span></span>')
           expect(helper.issuables_state_counter_text(:issues, :closed, true))
-            .to eq('<span>Closed</span> <span class="gl-badge badge badge-pill badge-neutral gl-tab-counter-badge gl-hidden @sm/panel:gl-inline-flex"><span class="gl-badge-content">42</span></span>')
+            .to eq('<span>Closed</span> <span class="gl-badge badge badge-pill badge-muted gl-tab-counter-badge gl-hidden sm:gl-inline-flex"><span class="gl-badge-content">42</span></span>')
           expect(helper.issuables_state_counter_text(:merge_requests, :merged, true))
-            .to eq('<span>Merged</span> <span class="gl-badge badge badge-pill badge-neutral gl-tab-counter-badge gl-hidden @sm/panel:gl-inline-flex"><span class="gl-badge-content">42</span></span>')
+            .to eq('<span>Merged</span> <span class="gl-badge badge badge-pill badge-muted gl-tab-counter-badge gl-hidden sm:gl-inline-flex"><span class="gl-badge-content">42</span></span>')
           expect(helper.issuables_state_counter_text(:merge_requests, :all, true))
-            .to eq('<span>All</span> <span class="gl-badge badge badge-pill badge-neutral gl-tab-counter-badge gl-hidden @sm/panel:gl-inline-flex"><span class="gl-badge-content">42</span></span>')
+            .to eq('<span>All</span> <span class="gl-badge badge badge-pill badge-muted gl-tab-counter-badge gl-hidden sm:gl-inline-flex"><span class="gl-badge-content">42</span></span>')
         end
       end
 
@@ -154,7 +170,7 @@ RSpec.describe IssuablesHelper, feature_category: :team_planning do
 
         it 'returns truncated count' do
           expect(helper.issuables_state_counter_text(:issues, :opened, true))
-            .to eq('<span>Open</span> <span class="gl-badge badge badge-pill badge-neutral gl-tab-counter-badge gl-hidden @sm/panel:gl-inline-flex"><span class="gl-badge-content">1.1k</span></span>')
+            .to eq('<span>Open</span> <span class="gl-badge badge badge-pill badge-muted gl-tab-counter-badge gl-hidden sm:gl-inline-flex"><span class="gl-badge-content">1.1k</span></span>')
         end
       end
     end
@@ -340,13 +356,12 @@ RSpec.describe IssuablesHelper, feature_category: :team_planning do
         it 'returns "Ghost user" for updated by data' do
           edited_issuable = create(:issue, author: user, description: 'issue text', last_edited_by: destroyed_user, created_at: 3.days.ago, updated_at: 1.day.ago, last_edited_at: 2.days.ago)
           @project = edited_issuable.project
-          ghost_user = Users::Internal.for_organization(@project.organization).ghost
 
           expected = {
             updatedAt: edited_issuable.last_edited_at.to_time.iso8601,
             updatedBy: {
-              name: ghost_user.name,
-              path: user_path(ghost_user)
+              name: Users::Internal.ghost.name,
+              path: user_path(Users::Internal.ghost)
             }
           }
 

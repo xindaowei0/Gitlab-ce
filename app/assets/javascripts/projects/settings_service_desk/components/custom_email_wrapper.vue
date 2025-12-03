@@ -1,5 +1,6 @@
 <script>
-import { GlAlert, GlLoadingIcon, GlSprintf, GlLink, GlCard, GlExperimentBadge } from '@gitlab/ui';
+import { GlAlert, GlLoadingIcon, GlSprintf, GlLink, GlCard } from '@gitlab/ui';
+import BetaBadge from '~/vue_shared/components/badges/beta_badge.vue';
 import axios from '~/lib/utils/axios_utils';
 import {
   FEEDBACK_ISSUE_URL,
@@ -18,7 +19,7 @@ import CustomEmail from './custom_email.vue';
 
 export default {
   components: {
-    GlExperimentBadge,
+    BetaBadge,
     GlAlert,
     GlLoadingIcon,
     GlSprintf,
@@ -168,12 +169,12 @@ export default {
 
 <template>
   <div class="row gl-mt-7">
-    <div class="gl-col-md-9">
+    <div class="col-md-9">
       <gl-card>
         <template #header>
-          <div class="gl-flex gl-items-center !gl-justify-between">
+          <div class="justify-content-between gl-flex gl-items-center">
             <h5 class="gl-my-0">{{ $options.I18N_CARD_TITLE }}</h5>
-            <gl-experiment-badge type="beta" />
+            <beta-badge />
           </div>
         </template>
 

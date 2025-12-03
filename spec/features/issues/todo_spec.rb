@@ -15,16 +15,32 @@ RSpec.describe 'Manually create a todo item from issue', :js, feature_category: 
   end
 
   it 'creates todo when clicking button' do
-    click_button 'Add a to-do item'
+    page.within '.issuable-sidebar' do
+      click_button 'Add a to-do item'
+      expect(page).to have_content 'Mark as done'
+    end
 
-    expect(page).to have_button 'Mark as done'
-    expect(page).to have_link 'To-do items'
+    within_testid 'todos-shortcut-button' do
+      expect(page).to have_content '1'
+    end
+
+    visit project_issue_path(project, issue)
+
+    within_testid 'todos-shortcut-button' do
+      expect(page).to have_content '1'
+    end
   end
 
   it 'marks a todo as done' do
-    click_button 'Add a to-do item'
-    click_button 'Mark as done'
+    page.within '.issuable-sidebar' do
+      click_button 'Add a to-do item'
+      click_button 'Mark as done'
+    end
 
-    expect(page).to have_link 'To-do items'
+    expect(page).to have_selector("[data-testid='todos-shortcut-button']", text: '')
+
+    visit project_issue_path(project, issue)
+
+    expect(page).to have_selector("[data-testid='todos-shortcut-button']", text: '')
   end
 end

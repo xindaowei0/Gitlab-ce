@@ -1,5 +1,5 @@
 <script>
-import { GlLink, GlTruncate, GlTooltipDirective } from '@gitlab/ui';
+import { GlTruncate, GlTooltipDirective } from '@gitlab/ui';
 
 import { DATE_TIME_FORMATS, DEFAULT_DATE_TIME_FORMAT } from '~/lib/utils/datetime_utility';
 import timeagoMixin from '../mixins/timeago';
@@ -13,7 +13,6 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   components: {
-    GlLink,
     GlTruncate,
   },
   mixins: [timeagoMixin],
@@ -43,22 +42,10 @@ export default {
       required: false,
       default: false,
     },
-    showDateWhenOverAYear: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
-    href: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   computed: {
     timeAgo() {
-      return this.timeFormatted(this.time, this.dateTimeFormat, {
-        showDateWhenOverAYear: this.showDateWhenOverAYear,
-      });
+      return this.timeFormatted(this.time, this.dateTimeFormat);
     },
     tooltipText() {
       return this.enableTruncation ? undefined : this.tooltipTitle(this.time);
@@ -67,28 +54,10 @@ export default {
 };
 </script>
 <template>
-  <gl-link
-    v-if="href"
-    v-gl-tooltip.viewport="{ placement: tooltipPlacement }"
-    :href="href"
-    :title="tooltipText"
-    :aria-label="tooltipText"
-    @click="$emit('click', $event)"
-  >
-    <time :class="cssClass" :datetime="time"
-      ><slot :time-ago="timeAgo"
-        ><template v-if="enableTruncation"><gl-truncate :text="timeAgo" with-tooltip /></template
-        ><template v-else>{{ timeAgo }}</template></slot
-      ></time
-    >
-  </gl-link>
   <time
-    v-else
     v-gl-tooltip.viewport="{ placement: tooltipPlacement }"
-    tabindex="0"
     :class="cssClass"
     :title="tooltipText"
-    :aria-label="tooltipText"
     :datetime="time"
     ><slot :time-ago="timeAgo"
       ><template v-if="enableTruncation"><gl-truncate :text="timeAgo" with-tooltip /></template

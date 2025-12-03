@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Linux, Helm, Docker, Operator, source, or scripts.
 title: Installation methods
@@ -24,10 +24,10 @@ Use if you want the most mature, scalable method. This version is also used on G
 
 For more information, see:
 
-- [Linux package](package/_index.md)
+- [Linux package](https://docs.gitlab.com/omnibus/installation/)
 - [Reference architectures](../administration/reference_architectures/_index.md)
 - [System requirements](requirements.md)
-- [Supported Linux operating systems](package/_index.md#supported-platforms)
+- [Supported Linux operating systems](../administration/package_information/supported_os.md)
 
 ## Helm chart
 
@@ -65,13 +65,13 @@ Use if you're familiar with Docker.
 
 For more information, see [Docker](docker/_index.md).
 
-## Self-compiled
+## Source
 
 Installs GitLab and its components from scratch.
 
 Use if none of the previous methods are available for your platform. Can use for unsupported systems like \*BSD.
 
-For more information, see [self-compiled installation](self_compiled/_index.md).
+For more information, see [Source](installation.md).
 
 ## GitLab Environment Toolkit (GET)
 
@@ -83,15 +83,21 @@ This installation methods has some [limitations](https://gitlab.com/gitlab-org/g
 
 ## Unsupported Linux distributions and Unix-like operating systems
 
-[Self-compiled installation](self_compiled/_index.md) of GitLab on the following operating systems is possible, but not supported:
-
 - Arch Linux
+- Fedora
 - FreeBSD
 - Gentoo
 - macOS
 
+Installation of GitLab on these operating systems is possible, but not supported.
+
+For more information, see:
+
+- [Installation guides](https://about.gitlab.com/install/)
+- [Supported and unsupported OS versions for Linux package installations](../administration/package_information/supported_os.md#os-versions-that-are-no-longer-supported)
+
 ## Microsoft Windows
 
 GitLab is developed for Linux-based operating systems.
-It does not run on Microsoft Windows, and there are no plans to support it in the near future. For the latest development status, see [issue 22337](https://gitlab.com/gitlab-org/gitlab/-/issues/22337).
+It does **not** run on Microsoft Windows, and we have no plans to support it in the near future. For the latest development status, view this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/22337).
 Consider using a virtual machine to run GitLab.

@@ -3,7 +3,6 @@ stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Issues
-description: Tasks, bug reports, feature requests, and tracking.
 ---
 
 {{< details >}}
@@ -66,6 +65,4 @@ To learn how the GitLab Strategic Marketing department uses GitLab issues with [
 - [Issues API](../../../api/issues.md)
 - [Configure an external issue tracker](../../../integration/external-issue-tracker.md)
 - [Tasks](../../tasks.md)
-- [View count and weight of tasks in an issue](../../tasks.md#view-count-and-weight-of-tasks-in-the-parent-issue)
-- [View progress of an issue with child tasks](../../tasks.md#view-progress-of-the-parent-issue)
 - [External participants](../service_desk/external_participants.md)

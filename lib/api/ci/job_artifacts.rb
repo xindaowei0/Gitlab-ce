@@ -47,9 +47,6 @@ module API
 
           latest_build = user_project.latest_successful_build_for_ref!(params[:job], params[:ref_name])
           authorize_read_job_artifacts!(latest_build)
-
-          not_found! unless latest_build.artifacts_file&.exists?
-
           audit_download(latest_build, latest_build.artifacts_file.filename)
           present_artifacts_file!(latest_build.artifacts_file)
         end
@@ -113,7 +110,7 @@ module API
 
           build = find_build!(params[:job_id])
           authorize_read_job_artifacts!(build)
-          audit_download(build, build.artifacts_file.filename) if build.artifacts_file
+          audit_download(build, build.artifacts_file&.filename) if build.artifacts_file
           present_artifacts_file!(build.artifacts_file)
         end
 
@@ -167,8 +164,10 @@ module API
           requires :job_id, type: Integer, desc: 'The ID of a job'
         end
         post ':id/jobs/:job_id/artifacts/keep' do
+          authorize_update_builds!
+
           build = find_build!(params[:job_id])
-          authorize!(:keep_job_artifacts, build)
+          authorize!(:update_build, build)
           break not_found!(build) unless build.artifacts?
 
           build.keep_artifacts!
@@ -190,9 +189,9 @@ module API
           requires :job_id, type: Integer, desc: 'The ID of a job'
         end
         delete ':id/jobs/:job_id/artifacts' do
-          authorize_delete_job_artifact!
+          authorize_destroy_artifacts!
           build = find_build!(params[:job_id])
-          authorize!(:delete_job_artifact, build)
+          authorize!(:destroy_artifacts, build)
 
           reject_if_build_artifacts_size_refreshing!(build.project)
 
@@ -210,7 +209,7 @@ module API
           ]
         end
         delete ':id/artifacts' do
-          authorize_delete_job_artifact!
+          authorize_destroy_artifacts!
 
           reject_if_build_artifacts_size_refreshing!(user_project)
 

@@ -44,7 +44,7 @@ module Banzai
           return MergeRequest.none unless parent.is_a?(Project)
 
           parent.merge_requests
-            .iid_in(ids.to_a)
+            .where(iid: ids.to_a)
             .includes(target_project: :namespace)
         end
 
@@ -52,7 +52,7 @@ module Banzai
           super
         end
 
-        def data_attributes_for(original, parent, object, **data)
+        def data_attributes_for(text, parent, object, **data)
           super.merge(project_path: parent.full_path, iid: object.iid)
         end
 
@@ -77,31 +77,9 @@ module Banzai
 
         def find_commit_by_sha(object, commit_sha)
           @all_commits ||= {}
-
-          unless @all_commits.key?(object.id)
-            @all_commits[object.id] = if Feature.enabled?(:merge_request_diff_commits_dedup, object.project)
-                                        preloaded_all_commits(object)
-                                      else
-                                        object.all_commits
-                                      end
-          end
+          @all_commits[object.id] ||= object.all_commits
 
           @all_commits[object.id].find { |commit| commit.sha == commit_sha }
-        end
-
-        def preloaded_all_commits(object)
-          commits = object.all_commits
-
-          ActiveRecord::Associations::Preloader.new(
-            records: commits,
-            associations: [
-              :commit_author,
-              :committer,
-              :merge_request_commits_metadata
-            ]
-          ).call
-
-          commits
         end
       end
     end

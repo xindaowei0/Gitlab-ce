@@ -14,15 +14,14 @@ title: Group-level protected branches API
 
 {{< history >}}
 
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110603) in GitLab 15.9 [with a flag](../administration/feature_flags.md) named `group_protected_branches`. Disabled by default.
+- Flag `group_protected_branches` [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/116779) [flag](../administration/feature_flags.md) to `allow_protected_branches_for_group` GitLab 15.11.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/500250) in GitLab 17.6. Feature flag `group_protected_branches` removed.
 
 {{< /history >}}
 
-Use this API to manage [protected branch settings](../user/project/repository/branches/protected.md#in-a-group).
-Use this API to manage [protected branch settings](../user/project/repository/branches/protected.md#in-a-group)
-that are inherited by all projects in a group.
-Group protected branches only support [valid access levels](#valid-access-levels). Individual users
-and groups cannot be specified.
+Use the protected branches API for groups to manage protected branch rules.
+It provides endpoints to list, create, update, and delete protected branch rules that apply to projects belonging to a group.
 
 {{< alert type="warning" >}}
 
@@ -53,7 +52,7 @@ GET /groups/:id/protected_branches
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id` | integer or string | yes | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id` | integer or string | yes | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 | `search` | string | no | Name or part of the name of protected branches to be searched for. |
 
 ```shell
@@ -73,7 +72,7 @@ Example response:
         "id":  1,
         "access_level": 40,
         "user_id": null,
-        "group_id": null,
+        "group_id": 1234,
         "access_level_description": "Maintainers"
       }
     ],
@@ -82,7 +81,7 @@ Example response:
         "id":  1,
         "access_level": 40,
         "user_id": null,
-        "group_id": null,
+        "group_id": 1234,
         "access_level_description": "Maintainers"
       }
     ],
@@ -106,7 +105,7 @@ Example response:
         "id":  1,
         "access_level": 40,
         "user_id": null,
-        "group_id": null,
+        "group_id": 1234,
         "access_level_description": "Maintainers"
       }
     ],
@@ -127,7 +126,7 @@ GET /groups/:id/protected_branches/:name
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id` | integer or string | yes | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id` | integer or string | yes | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 | `name` | string | yes | The name of the branch or wildcard. |
 
 ```shell
@@ -153,10 +152,10 @@ Example response:
   "merge_access_levels": [
     {
       "id":  1,
-      "access_level": 40,
+      "access_level": null,
       "user_id": null,
-      "group_id": null,
-      "access_level_description": "Maintainers"
+      "group_id": 1234,
+      "access_level_description": "Example Merge Group"
     }
   ],
   "allow_force_push":false,
@@ -180,7 +179,7 @@ curl --request POST \
 
 | Attribute                                    | Type | Required | Description |
 | -------------------------------------------- | ---- | -------- | ----------- |
-| `id`                                         | integer or string | yes | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id`                                         | integer or string | yes | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 | `name`                                       | string         | yes | The name of the branch or wildcard. |
 | `allow_force_push`                           | boolean        | no  | Allow all users with push access to force push. Default: `false`. |
 | `allowed_to_merge`                           | array          | no  | Array of access levels allowed to merge, with each described by a hash of the form `{user_id: integer}`, `{group_id: integer}`, or `{access_level: integer}`. |
@@ -229,9 +228,61 @@ Example response:
 }
 ```
 
-### Example with access levels
+### Example with user and group access
 
-Use access levels to configure group protected branches:
+Elements in the `allowed_to_push` / `allowed_to_merge` / `allowed_to_unprotect` array should take the
+form `{user_id: integer}`, `{group_id: integer}`, or `{access_level: integer}`. Each user must have
+access to the project and each group must
+[have this project shared](../user/project/members/sharing_projects_groups.md). These access levels
+allow [more granular control over protected branch access](../user/project/repository/branches/protected.md).
+
+```shell
+curl --request POST \
+  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --url "https://gitlab.example.com/api/v4/groups/5/protected_branches?name=*-stable&allowed_to_push%5B%5D%5Buser_id%5D=1"
+```
+
+Example response:
+
+```json
+{
+  "id": 1,
+  "name": "*-stable",
+  "push_access_levels": [
+    {
+      "id":  1,
+      "access_level": null,
+      "user_id": 1,
+      "group_id": null,
+      "access_level_description": "Administrator"
+    }
+  ],
+  "merge_access_levels": [
+    {
+      "id":  1,
+      "access_level": 40,
+      "user_id": null,
+      "group_id": null,
+      "access_level_description": "Maintainers"
+    }
+  ],
+  "unprotect_access_levels": [
+    {
+      "id":  1,
+      "access_level": 40,
+      "user_id": null,
+      "group_id": null,
+      "access_level_description": "Maintainers"
+    }
+  ],
+  "allow_force_push":false,
+  "code_owner_approval_required": false
+}
+```
+
+### Example with allow to push and allow to merge access
+
+Example request:
 
 ```shell
 curl --request POST \
@@ -310,7 +361,7 @@ curl --request DELETE \
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id` | integer or string | yes | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id` | integer or string | yes | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 | `name` | string | yes | The name of the branch. |
 
 Example response:
@@ -346,7 +397,7 @@ curl --request PATCH \
 
 | Attribute                                    | Type           | Required | Description                                                                                                                          |
 | -------------------------------------------- | ---- | -------- | ----------- |
-| `id`                                         | integer or string | yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group.                       |
+| `id`                                         | integer or string | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths).                       |
 | `name`                                       | string         | yes      | The name of the branch.                                                                                                               |
 | `allow_force_push`                           | boolean        | no       | When enabled, members who can push to this branch can also force push.                                                               |
 | `allowed_to_push`                            | array          | no       | Array of push access levels, with each described by a hash.                                                                          |
@@ -354,10 +405,21 @@ curl --request PATCH \
 | `allowed_to_unprotect`                       | array          | no       | Array of unprotect access levels, with each described by a hash.                                                                     |
 | `code_owner_approval_required`               | boolean        | no       | Prevent pushes to this branch if it matches an item in the [`CODEOWNERS` file](../user/project/codeowners/_index.md). Default: `false`. |
 
-Elements in the `allowed_to_push`, `allowed_to_merge` and `allowed_to_unprotect` arrays should take the form `{access_level: integer}`. Each access level must be a valid value from the [valid access levels](#valid-access-levels).
+Elements in the `allowed_to_push`, `allowed_to_merge` and `allowed_to_unprotect` arrays should:
 
-- To update access levels, you must also pass the `id` of the `access_level` in the respective hash.
-- To delete access levels, you must pass `_destroy` set to `true`. See the following examples.
+- Be one of `user_id`, `group_id`, or `access_level`.
+- Take the form `{user_id: integer}`, `{group_id: integer}`, or `{access_level: integer}`.
+
+To update:
+
+- `user_id`: Ensure the updated user has access to the project. You must also pass the
+  `id` of the `access_level` in the respective hash.
+- `group_id`: Ensure the updated group [has this project shared](../user/project/members/sharing_projects_groups.md).
+  You must also pass the `id` of the `access_level` in the respective hash.
+
+To delete:
+
+- You must pass `_destroy` set to `true`. See the following examples.
 
 ### Example: create a `push_access_level` record
 

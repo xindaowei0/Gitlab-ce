@@ -14,7 +14,7 @@ export class CopyAsGFM {
     $(document).on('copy', '.md, .duo-chat-message', (e) => {
       CopyAsGFM.copyAsGFM(e, CopyAsGFM.transformGFMSelection);
     });
-    $(document).on('copy', 'pre.code.highlight, table.code td.line_content, .code pre', (e) => {
+    $(document).on('copy', 'pre.code.highlight, table.code td.line_content', (e) => {
       CopyAsGFM.copyAsGFM(e, CopyAsGFM.transformCodeSelection);
     });
     $(document).on('paste', '.js-gfm-input', CopyAsGFM.pasteGFM);
@@ -143,8 +143,7 @@ export class CopyAsGFM {
       codeElement = document.createElement('pre');
       codeElement.className = 'code highlight';
 
-      const [firstLine] = lineElements;
-      const lang = firstLine.getAttribute('lang') || firstLine.dataset.lang;
+      const lang = lineElements[0].getAttribute('lang');
       if (lang) {
         codeElement.setAttribute('lang', lang);
       }

@@ -15,8 +15,6 @@ module Capybara
         yield if block
 
         wait_for_requests
-
-        dismiss_welcome_banner_if_present(self) if respond_to?(:dismiss_welcome_banner_if_present)
       end
     end
 
@@ -29,10 +27,10 @@ module Capybara
       include WaitForRequests
 
       module WaitForRequestsAfterClickButton
-        def click_button(locator = nil, max_wait_time: 2 * Capybara.default_max_wait_time, **options)
-          super(locator, **options)
+        def click_button(locator = nil, **options)
+          super
 
-          wait_for_requests(max_wait_time: max_wait_time)
+          wait_for_requests
         end
       end
 

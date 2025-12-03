@@ -3,7 +3,6 @@
 module Clusters
   class KubernetesNamespace < ApplicationRecord
     include Gitlab::Kubernetes
-    include Gitlab::EncryptedAttribute
 
     self.table_name = 'clusters_kubernetes_namespaces'
 
@@ -24,7 +23,7 @@ module Clusters
 
     attr_encrypted :service_account_token,
       mode: :per_attribute_iv,
-      key: :db_key_base_truncated,
+      key: Settings.attr_encrypted_db_key_base_truncated,
       algorithm: 'aes-256-cbc'
 
     scope :has_service_account_token, -> { where.not(encrypted_service_account_token: nil) }

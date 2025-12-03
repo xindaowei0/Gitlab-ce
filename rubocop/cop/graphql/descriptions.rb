@@ -57,27 +57,22 @@ module RuboCop
         MSG_CONTAINS_THIS = "`description` strings should not contain the demonstrative \"this\". "\
           "#{MSG_STYLE_GUIDE_LINK}".freeze
 
-        # @!method graphql_describable?(node)
         def_node_matcher :graphql_describable?, <<~PATTERN
           (send nil? {:field :argument :value} ...)
         PATTERN
 
-        # @!method enum?(node)
         def_node_matcher :enum?, <<~PATTERN
           (send nil? :value ...)
         PATTERN
 
-        # @!method resolver_kwarg(node)
         def_node_matcher :resolver_kwarg, <<~PATTERN
           (... (hash <(pair (sym :resolver) $_) ...>))
         PATTERN
 
-        # @!method description_kwarg(node)
         def_node_matcher :description_kwarg, <<~PATTERN
           (... (hash <(pair (sym :description) $_) ...>))
         PATTERN
 
-        # @!method enum_style_description(node)
         def_node_matcher :enum_style_description, <<~PATTERN
           (send nil? :value _ $str ...)
         PATTERN
@@ -134,7 +129,7 @@ module RuboCop
 
         # Returns true if `description` node is a `:str` (as opposed to a `#copy_field_description` call)
         def string?(description)
-          description.str_type?
+          description.type == :str
         end
 
         # Returns a `Parser::Source::Range` that ends just before the final `String` delimiter.
@@ -149,7 +144,7 @@ module RuboCop
         # Returns a `Parser::Source::Range` of the first `this` encountered
         def locate_this(string)
           target = 'this'
-          range = string.heredoc? ? string.location.heredoc_body : string.source_range
+          range = string.heredoc? ? string.location.heredoc_body : string.location.expression
           index = range.source.index(target)
           range.adjust(begin_pos: index, end_pos: (index + target.length) - range.length)
         end

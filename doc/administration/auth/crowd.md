@@ -17,7 +17,7 @@ this provider also allows Crowd authentication for Git-over-https requests.
 
 ## Configure a new Crowd application
 
-1. On the top menu, select **Applications** > **Add application**.
+1. On the top menu, select **Applications > Add application**.
 1. Go through the **Add application** steps, entering the appropriate details.
 1. When complete, select **Add application**.
 
@@ -28,15 +28,15 @@ this provider also allows Crowd authentication for Git-over-https requests.
    - Linux package installations:
 
      ```shell
-     sudo editor /etc/gitlab/gitlab.rb
+       sudo editor /etc/gitlab/gitlab.rb
      ```
 
    - Self-compiled installations:
 
      ```shell
-     cd /home/git/gitlab
+       cd /home/git/gitlab
 
-     sudo -u git -H editor config/gitlab.yml
+       sudo -u git -H editor config/gitlab.yml
      ```
 
 1. Configure the [common settings](../../integration/omniauth.md#configure-common-settings)
@@ -81,7 +81,7 @@ On the sign in page there should now be a Crowd tab in the sign in form.
 
 ## Troubleshooting
 
-### Error: `could not authorize you from Crowd because invalid credentials`
+### Error: "could not authorize you from Crowd because invalid credentials"
 
 This error sometimes occurs when a user attempts to authenticate with Crowd. The
 Crowd administrator should consult the Crowd log file to know the exact cause of

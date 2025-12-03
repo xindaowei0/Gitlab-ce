@@ -27,17 +27,10 @@ class MergeRequestDiffCommit < ApplicationRecord
   belongs_to :commit_author, class_name: 'MergeRequest::DiffCommitUser'
   belongs_to :committer, class_name: 'MergeRequest::DiffCommitUser'
 
-  belongs_to :merge_request_commits_metadata,
-    ->(diff_commit) { where(project_id: diff_commit.project_id) },
-    class_name: 'MergeRequest::CommitsMetadata',
-    inverse_of: :merge_request_diff_commits
-
   sha_attribute :sha
 
   attribute :trailers, ::Gitlab::Database::Type::IndifferentJsonb.new
   validates :trailers, json_schema: { filename: 'git_trailers' }
-
-  scope :for_merge_request_diff, ->(diff_id) { where(merge_request_diff_id: diff_id) }
 
   # A list of keys of which their values need to be trimmed before they can be
   # inserted into the merge_request_diff_commit_users table.
@@ -46,19 +39,15 @@ class MergeRequestDiffCommit < ApplicationRecord
 
   # Deprecated; use `bulk_insert!` from `BulkInsertSafe` mixin instead.
   # cf. https://gitlab.com/gitlab-org/gitlab/issues/207989 for progress
-  def self.create_bulk(merge_request_diff_id, commits, project, skip_commit_data: false)
-    organization_id = project.organization_id
-    dedup_enabled = Feature.enabled?(:merge_request_diff_commits_dedup, project)
-    partition_enabled = Feature.enabled?(:merge_request_diff_commits_partition, project)
-    commit_hashes, user_triples = prepare_commits_for_bulk_insert(commits, organization_id)
-    users = MergeRequest::DiffCommitUser.bulk_find_or_create(user_triples)
+  def self.create_bulk(merge_request_diff_id, commits, skip_commit_data: false)
+    commit_hashes, user_tuples = prepare_commits_for_bulk_insert(commits)
+    users = MergeRequest::DiffCommitUser.bulk_find_or_create(user_tuples)
 
     rows = commit_hashes.map.with_index do |commit_hash, index|
-      raw_sha = commit_hash.delete(:id)
-      trailers = commit_hash.fetch(:trailers, {})
-
-      author = users[[commit_hash[:author_name], commit_hash[:author_email], organization_id]]
-      committer = users[[commit_hash[:committer_name], commit_hash[:committer_email], organization_id]]
+      sha = commit_hash.delete(:id)
+      author = users[[commit_hash[:author_name], commit_hash[:author_email]]]
+      committer =
+        users[[commit_hash[:committer_name], commit_hash[:committer_email]]]
 
       # These fields are only used to determine the author/committer IDs, we
       # don't store them in the DB.
@@ -75,43 +64,24 @@ class MergeRequestDiffCommit < ApplicationRecord
         committer_id: committer.id,
         merge_request_diff_id: merge_request_diff_id,
         relative_order: index,
-        sha: Gitlab::Database::ShaAttribute.serialize(raw_sha),
+        sha: Gitlab::Database::ShaAttribute.serialize(sha),
         authored_date: Gitlab::Database.sanitize_timestamp(commit_hash[:authored_date]),
         committed_date: Gitlab::Database.sanitize_timestamp(commit_hash[:committed_date]),
-        trailers: Gitlab::Json.dump(trailers)
+        trailers: Gitlab::Json.dump(commit_hash.fetch(:trailers, {}))
       )
 
-      # Need to add `raw_sha` to commit_hash as we will use that when
-      # inserting the `sha` in `merge_request_commits_metadata` table. We
-      # only need to do this when dedup is enabled.
-      commit_hash[:raw_sha] = raw_sha if dedup_enabled
-
-      commit_hash[:project_id] = project.id if partition_enabled
-      commit_hash = commit_hash.merge(message: '') if skip_commit_data
-
-      commit_hash
-    end
-
-    if dedup_enabled
-      commits_metadata_mapping = MergeRequest::CommitsMetadata.bulk_find_or_create(
-        project.id,
-        rows
-      )
-
-      rows.each do |row|
-        row[:merge_request_commits_metadata_id] = commits_metadata_mapping[row[:raw_sha]]
-
-        # At this point, we no longer need the `raw_sha` so we delete it from
-        # the row that will be inserted into `merge_request_diff_commits` table.
-        row.delete(:raw_sha)
+      if skip_commit_data
+        commit_hash.merge(message: '')
+      else
+        commit_hash
       end
     end
 
     ApplicationRecord.legacy_bulk_insert(self.table_name, rows) # rubocop:disable Gitlab/BulkInsert
   end
 
-  def self.prepare_commits_for_bulk_insert(commits, organization_id)
-    user_triples = Set.new
+  def self.prepare_commits_for_bulk_insert(commits)
+    user_tuples = Set.new
     hashes = commits.map do |commit|
       hash = commit.to_hash.except(:parent_ids, :referenced_by)
 
@@ -119,13 +89,13 @@ class MergeRequestDiffCommit < ApplicationRecord
         hash[key] = MergeRequest::DiffCommitUser.prepare(hash[key])
       end
 
-      user_triples << [hash[:author_name], hash[:author_email], organization_id]
-      user_triples << [hash[:committer_name], hash[:committer_email], organization_id]
+      user_tuples << [hash[:author_name], hash[:author_email]]
+      user_tuples << [hash[:committer_name], hash[:committer_email]]
 
       hash
     end
 
-    [hashes, user_triples]
+    [hashes, user_tuples]
   end
 
   def self.oldest_merge_request_id_per_commit(project_id, shas)
@@ -147,27 +117,6 @@ class MergeRequestDiffCommit < ApplicationRecord
       .group(:sha)
   end
 
-  def self.commit_shas_from_metadata(project_id:, limit:)
-    # Until `merge_request_commits_metadata` records are backfilled, SHAs data may be in found in either table
-    metadata_join_sql = <<~SQL.squish
-      LEFT JOIN merge_request_commits_metadata
-      ON merge_request_commits_metadata.id = merge_request_diff_commits.merge_request_commits_metadata_id
-      AND merge_request_commits_metadata.project_id = ?
-    SQL
-
-    # raw SQL in pluck() bypass ActiveRecord's type casting, so encode() is needed to convert bytea to hex
-    shas_sql = Arel.sql("encode(COALESCE(merge_request_commits_metadata.sha, merge_request_diff_commits.sha), 'hex')")
-
-    relation = self.joins(self.sanitize_sql_array([metadata_join_sql, project_id]))
-      .order(:relative_order)
-
-    relation = relation.limit(limit) if limit
-
-    # rubocop:disable Database/AvoidUsingPluckWithoutLimit -- limit may be applied in the caller
-    relation.pluck(shas_sql)
-    # rubocop:enable Database/AvoidUsingPluckWithoutLimit
-  end
-
   def author_name
     commit_author&.name
   end
@@ -185,38 +134,22 @@ class MergeRequestDiffCommit < ApplicationRecord
   end
 
   def message
+    if ::Feature.enabled?(:commit_message_logger, type: :ops) # rubocop:disable Gitlab/FeatureFlagWithoutActor  -- TODO: No actor needed
+      Gitlab::AppLogger.info(
+        event: 'mrdc_message_method',
+        message: "mrdc#message called via #{caller_locations.reject { |line| line.path.include?('/gems/') }.first(4)}"
+      )
+    end
+
     fetch_message
   end
 
   def to_hash
     super(exclude_keys: [:message]).merge({
       'id' => sha,
-      message: fetch_message
+      message: fetch_message,
+      log_message: ::Feature.enabled?(:commit_message_logger, type: :ops) # rubocop:disable Gitlab/FeatureFlagWithoutActor  -- TODO: No actor needed
     })
-  end
-
-  def project_id
-    project.id
-  end
-
-  def authored_date
-    has_commit_metadata? ? merge_request_commits_metadata.authored_date : super
-  end
-
-  def committed_date
-    has_commit_metadata? ? merge_request_commits_metadata.committed_date : super
-  end
-
-  def sha
-    has_commit_metadata? ? merge_request_commits_metadata.sha : super
-  end
-
-  def commit_author
-    has_commit_metadata? ? merge_request_commits_metadata.commit_author : super
-  end
-
-  def committer
-    has_commit_metadata? ? merge_request_commits_metadata.committer : super
   end
 
   private
@@ -225,23 +158,14 @@ class MergeRequestDiffCommit < ApplicationRecord
     if ::Feature.enabled?(:disable_message_attribute_on_mr_diff_commits, project)
       ""
     else
-      has_commit_metadata? ? merge_request_commits_metadata.message : read_attribute("message")
+      read_attribute("message")
     end
   end
 
   # As of %17.10, we still don't have `project_id` on merge_request_diff_commit
   #   records. Until we do, we have to fetch it from merge_request_diff.
-  # Also, it's possible that `merge_request_diff` is `nil` when accessing this method from an object
-  # that has not been persisted.
+  #
   def project
-    @_project ||= merge_request_diff&.project
-  end
-
-  def has_commit_metadata?
-    merge_request_commits_metadata_id.present? && Feature.enabled?(:merge_request_diff_commits_dedup, project)
-  rescue ActiveModel::MissingAttributeError => e
-    Gitlab::ErrorTracking.track_exception(e, self.attributes)
-
-    false
+    @_project ||= merge_request_diff.project
   end
 end

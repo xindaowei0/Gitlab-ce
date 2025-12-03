@@ -86,7 +86,8 @@ module AutoMerge
     end
 
     def skippable_available_for_checks(merge_request)
-      merge_request.skipped_auto_merge_checks(
+      merge_request.skipped_mergeable_checks(
+        auto_merge_requested: true,
         auto_merge_strategy: strategy
       )
     end
@@ -111,7 +112,7 @@ module AutoMerge
       merge_request.auto_merge_enabled = false
       merge_request.merge_user = nil
 
-      merge_request.clear_merge_params(clearable_auto_merge_parameters)
+      merge_request.merge_params&.except!(*clearable_auto_merge_parameters)
 
       merge_request.save!
     end

@@ -3,6 +3,7 @@
 module Boards
   class BaseItemsListService < Boards::BaseService
     include Gitlab::Utils::StrongMemoize
+    include ActiveRecord::ConnectionAdapters::Quoting
 
     def execute
       items = init_collection
@@ -52,11 +53,13 @@ module Boards
     end
 
     # We memoize the query here since the finder methods we use are quite complex. This does not memoize the result of the query.
+    # rubocop: disable CodeReuse/ActiveRecord
     def init_collection
       strong_memoize(:init_collection) do
-        filter(finder.execute).without_order
+        filter(finder.execute).reorder(nil)
       end
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     def filter(items)
       # when grouping board issues by epics (used in board swimlanes)
@@ -105,7 +108,6 @@ module Boards
 
     def set_state
       return if params[:all_lists]
-      return if list&.list_type == 'status'
 
       params[:state] = list && list.closed? ? 'closed' : 'opened'
     end
@@ -145,8 +147,16 @@ module Boards
     # rubocop: enable CodeReuse/ActiveRecord
 
     def labels_filter
-      Issuables::LabelFilter.new(params: {}, parent: parent)
+      Issuables::LabelFilter.new(params: {}, project: project, group: group)
     end
     strong_memoize_attr :labels_filter
+
+    def group
+      parent if parent.is_a?(Group)
+    end
+
+    def project
+      parent if parent.is_a?(Project)
+    end
   end
 end

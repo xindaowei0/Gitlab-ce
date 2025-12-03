@@ -1,35 +1,48 @@
 <script>
-import { GlIcon, GlBadge, GlTooltip } from '@gitlab/ui';
+import { GlIcon, GlBadge, GlTooltipDirective } from '@gitlab/ui';
+import uniqueId from 'lodash/uniqueId';
 
+import { createAlert } from '~/alert';
+import GroupListItemDeleteModal from 'ee_else_ce/vue_shared/components/groups_list/group_list_item_delete_modal.vue';
+import axios from '~/lib/utils/axios_utils';
 import { VISIBILITY_TYPE_ICON, GROUP_VISIBILITY_TYPE } from '~/visibility_level/constants';
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import { __ } from '~/locale';
-import { numberToMetricPrefix, numberToHumanSize, isNumeric } from '~/lib/utils/number_utils';
+import { numberToMetricPrefix } from '~/lib/utils/number_utils';
+import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import {
   TIMESTAMP_TYPES,
   TIMESTAMP_TYPE_CREATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
 import ListItem from '~/vue_shared/components/resource_lists/list_item.vue';
 import ListItemStat from '~/vue_shared/components/resource_lists/list_item_stat.vue';
-import GroupListItemActions from '~/vue_shared/components/groups_list/group_list_item_actions.vue';
-import ListItemInactiveBadge from '~/vue_shared/components/resource_lists/list_item_inactive_badge.vue';
+import {
+  renderDeleteSuccessToast,
+  deleteParams,
+} from 'ee_else_ce/vue_shared/components/groups_list/utils';
+import GroupListItemPreventDeleteModal from './group_list_item_prevent_delete_modal.vue';
 
 export default {
   i18n: {
     subgroups: __('Subgroups'),
     projects: __('Projects'),
     directMembers: __('Direct members'),
+    deleteErrorMessage: __(
+      'An error occurred deleting the group. Please refresh the page to try again.',
+    ),
   },
   components: {
     ListItem,
     ListItemStat,
     GlIcon,
     GlBadge,
-    GlTooltip,
-    GroupListItemActions,
-    ListItemInactiveBadge,
-    GroupsListItemPlanBadge: () =>
-      import('ee_component/vue_shared/components/groups_list/groups_list_item_plan_badge.vue'),
+    GroupListItemPreventDeleteModal,
+    GroupListItemDeleteModal,
+    GroupListItemInactiveBadge: () =>
+      import('ee_component/vue_shared/components/groups_list/group_list_item_inactive_badge.vue'),
+  },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   props: {
     group: {
@@ -54,11 +67,13 @@ export default {
         return TIMESTAMP_TYPES.includes(value);
       },
     },
-    includeMicrodata: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
+  },
+  data() {
+    return {
+      isDeleteModalVisible: false,
+      isDeleteLoading: false,
+      modalId: uniqueId('groups-list-item-modal-id-'),
+    };
   },
   computed: {
     visibility() {
@@ -70,9 +85,6 @@ export default {
     visibilityTooltip() {
       return GROUP_VISIBILITY_TYPE[this.visibility];
     },
-    visibilityTooltipTarget() {
-      return this.$refs?.visibilityIcon?.$el;
-    },
     accessLevel() {
       return this.group.accessLevel?.integerValue;
     },
@@ -80,23 +92,10 @@ export default {
       return ACCESS_LEVEL_LABELS[this.accessLevel];
     },
     shouldShowAccessLevel() {
-      const falsyValues = [undefined, null, ACCESS_LEVEL_NO_ACCESS_INTEGER];
-
-      return !falsyValues.includes(this.accessLevel);
+      return this.accessLevel !== undefined && this.accessLevel !== ACCESS_LEVEL_NO_ACCESS_INTEGER;
     },
     groupIconName() {
       return this.group.parent ? 'subgroup' : 'group';
-    },
-    microdataAttributes() {
-      if (!this.includeMicrodata) return {};
-
-      return {
-        itemprop: 'subOrganization',
-        itemtype: 'https://schema.org/Organization',
-        itemscope: true,
-        avatarAttrs: { itemprop: 'logo', labelLinkAttrs: { itemprop: 'name' } },
-        descriptionAttrs: { itemprop: 'description' },
-      };
     },
     descendantGroupsCount() {
       return numberToMetricPrefix(this.group.descendantGroupsCount);
@@ -107,38 +106,41 @@ export default {
     groupMembersCount() {
       return numberToMetricPrefix(this.group.groupMembersCount);
     },
-    showDescendantGroupsCount() {
-      return isNumeric(this.group.descendantGroupsCount);
+    actions() {
+      return {
+        [ACTION_EDIT]: {
+          href: this.group.editPath,
+        },
+        [ACTION_DELETE]: {
+          action: this.onActionDelete,
+        },
+      };
     },
-    showProjectsCount() {
-      return isNumeric(this.group.projectsCount);
-    },
-    showGroupMembersCount() {
-      return isNumeric(this.group.groupMembersCount);
-    },
-    storageSize() {
-      if (!this.hasStorageSize) {
-        return null;
-      }
-
-      return numberToHumanSize(this.group.projectStatistics?.storageSize || 0);
-    },
-    hasStorageSize() {
-      return Object.hasOwn(this.group, 'projectStatistics');
-    },
-    hasActions() {
-      return this.group.availableActions?.length;
-    },
-    dataTestid() {
-      return `groups-list-item-${this.group.id}`;
+    hasActionDelete() {
+      return this.group.availableActions?.includes(ACTION_DELETE);
     },
   },
   methods: {
-    refetch() {
-      this.$emit('refetch');
+    onActionDelete() {
+      this.isDeleteModalVisible = true;
     },
-    onVisibilityTooltipShown() {
-      this.$emit('hover-visibility', this.visibility);
+    onModalChange(isVisible) {
+      this.isDeleteModalVisible = isVisible;
+    },
+    async onDeleteModalConfirm() {
+      this.isDeleteLoading = true;
+
+      try {
+        await axios.delete(`/${this.group.fullPath}`, {
+          params: deleteParams(this.group),
+        });
+        this.$emit('refetch');
+        renderDeleteSuccessToast(this.group);
+      } catch (error) {
+        createAlert({ message: this.$options.i18n.deleteErrorMessage, error, captureError: true });
+      } finally {
+        this.isDeleteLoading = false;
+      }
     },
   },
 };
@@ -146,62 +148,67 @@ export default {
 
 <template>
   <list-item
-    v-bind="microdataAttributes"
     :resource="group"
     :show-icon="showGroupIcon"
     :icon-name="groupIconName"
+    :actions="actions"
     :list-item-class="listItemClass"
     :timestamp-type="timestampType"
-    :data-testid="dataTestid"
-    @click-avatar="$emit('click-avatar')"
   >
     <template #children-toggle>
       <slot name="children-toggle"></slot>
     </template>
     <template #avatar-meta>
-      <template v-if="visibility">
-        <gl-icon ref="visibilityIcon" :name="visibilityIcon" variant="subtle" />
-        <gl-tooltip :target="() => visibilityTooltipTarget" @shown="onVisibilityTooltipShown">{{
-          visibilityTooltip
-        }}</gl-tooltip>
-      </template>
+      <gl-icon
+        v-if="visibility"
+        v-gl-tooltip="visibilityTooltip"
+        :name="visibilityIcon"
+        variant="subtle"
+      />
       <gl-badge v-if="shouldShowAccessLevel" class="gl-block" data-testid="user-access-role">{{
         accessLevelLabel
       }}</gl-badge>
     </template>
 
     <template #stats>
-      <list-item-inactive-badge :resource="group" />
-      <gl-badge v-if="hasStorageSize" data-testid="storage-size">{{ storageSize }}</gl-badge>
-      <groups-list-item-plan-badge :group="group" />
+      <group-list-item-inactive-badge :group="group" />
       <list-item-stat
-        v-if="showDescendantGroupsCount"
         :tooltip-text="$options.i18n.subgroups"
         icon-name="subgroup"
         :stat="descendantGroupsCount"
         data-testid="subgroups-count"
-        @hover="$emit('hover-stat', 'subgroups-count')"
       />
       <list-item-stat
-        v-if="showProjectsCount"
         :tooltip-text="$options.i18n.projects"
         icon-name="project"
         :stat="projectsCount"
         data-testid="projects-count"
-        @hover="$emit('hover-stat', 'projects-count')"
       />
       <list-item-stat
-        v-if="showGroupMembersCount"
         :tooltip-text="$options.i18n.directMembers"
         icon-name="users"
         :stat="groupMembersCount"
         data-testid="members-count"
-        @hover="$emit('hover-stat', 'members-count')"
       />
     </template>
 
-    <template v-if="hasActions" #actions>
-      <group-list-item-actions :group="group" @refetch="refetch" />
+    <template v-if="hasActionDelete" #footer>
+      <group-list-item-prevent-delete-modal
+        v-if="group.isLinkedToSubscription"
+        :visible="isDeleteModalVisible"
+        :modal-id="modalId"
+        @change="onModalChange"
+      />
+      <group-list-item-delete-modal
+        v-else
+        :visible="isDeleteModalVisible"
+        :modal-id="modalId"
+        :phrase="group.fullName"
+        :confirm-loading="isDeleteLoading"
+        :group="group"
+        @confirm.prevent="onDeleteModalConfirm"
+        @change="onModalChange"
+      />
     </template>
 
     <template #children>

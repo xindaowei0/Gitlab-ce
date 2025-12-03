@@ -17,16 +17,16 @@ module Ci
 
       def execute
         unless current_user.can?(:download_code, project)
-          return error_response(s_('Pipelines|Insufficient permissions to read inputs'))
+          return error_response('insufficient permissions to read inputs')
         end
 
         if !project.repository.branch_or_tag?(ref) || sha.blank?
-          return error_response(s_('Pipelines|The branch or tag does not exist'))
+          return error_response('ref can only be an existing branch or tag')
         end
 
         # The project config may not exist if the project is using a policy.
         # We currently don't support inputs for policies.
-        return success_response(Ci::Inputs::Builder.new([])) unless project_config.exists?
+        return success_response(Ci::PipelineCreation::Inputs::SpecInputs.new([])) unless project_config.exists?
 
         # Since CI Config path is configurable (local, other project, URL) we translate
         # all supported config types into an `include: {...}` statement.
@@ -34,25 +34,19 @@ module Ci
         # but inside the included file.
         if project_config.internal_include_prepended?
           # We need to read the uninterpolated YAML of the included file.
-          yaml_context = ::Gitlab::Ci::Config::Yaml::Context.new
-          yaml_content = ::Gitlab::Ci::Config::Yaml.load!(project_config.content, yaml_context)
+          yaml_content = ::Gitlab::Ci::Config::Yaml.load!(project_config.content)
           yaml_result = yaml_result_of_internal_include(yaml_content)
-          return error_response(s_('Pipelines|Invalid YAML syntax')) unless yaml_result&.valid?
+          return error_response('invalid YAML config') unless yaml_result&.valid?
 
-          # Process header includes to merge external input definitions
-          spec = process_header_includes(yaml_result.spec)
-
-          spec_inputs = Ci::Inputs::Builder.new(spec[:inputs])
+          spec_inputs = Ci::PipelineCreation::Inputs::SpecInputs.new(yaml_result.spec[:inputs])
           return error_response(spec_inputs.errors.join(', ')) if spec_inputs.errors.any?
 
           success_response(spec_inputs)
         else
-          error_response(s_('Pipelines|Inputs not supported for this CI config source'))
+          error_response('inputs not supported for this CI config source')
         end
       rescue ::Gitlab::Ci::Config::Yaml::LoadError => e
         error_response("YAML load error: #{e.message}")
-      rescue ::Gitlab::Ci::Config::External::Header::Processor::IncludeError => e
-        error_response(e.message)
       end
 
       private
@@ -96,14 +90,6 @@ module Ci
         project.commit(ref)&.sha
       end
       strong_memoize_attr :sha
-
-      def process_header_includes(spec)
-        return spec unless Feature.enabled?(:ci_file_inputs, project)
-        return spec unless spec[:include].present?
-
-        processor = ::Gitlab::Ci::Config::External::Header::Processor.new(spec, context)
-        processor.perform
-      end
     end
   end
 end

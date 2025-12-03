@@ -8,17 +8,6 @@
 - Groups::EnvironmentScopesFinder # Reason: There is no need to have anything else besides the simple strucutre with the scope name
 - Security::RelatedPipelinesFinder # Reason: There is no need to have anything else besides the IDs of pipelines
 - Llm::ExtraResourceFinder # Reason: The finder does not deal with DB-backend resource for now.
-- WorkItems::Statuses::Finder # Reason: The finder intentionally returns a single model instance.
-- Sbom::PathFinder # Reason: we need an [[Sbom::Occurrence]]
-- Search::AdvancedFinders::Security::Vulnerability::SearchFinder # Reason: The finder deals with Elasticsearch records and not DB records
-- Search::AdvancedFinders::Security::Vulnerability::IdentifierNamesFinder # Reason: The finder deals with Elasticsearch records and not DB records
-- Search::AdvancedFinders::Security::Vulnerability::CountBySeverityFinder # Reason: The finder deals with Elasticsearch records and not DB records
-- Search::AdvancedFinders::Security::Vulnerability::CountOverTimeFinder # Reason: The finder deals with Elasticsearch records and not DB records
-- Search::AdvancedFinders::Security::Vulnerability::RiskScoresFinder # Reason: The finder deals with Elasticsearch records and not DB records
-- AuditEvents::CombinedAuditEventFinder # Reason: The finder combines result from 4 different tables and also returns cursor to next page
-- Security::AnalyzerGroupStatusFinder # Reason: To give accurate counts, return all analyzer types, even when there is no DB record
-- Ai::ClickHouseUsageEventsFinder # Reason: The finder's data is coming from Clickhouse and not Postgres, no ActiveRelation involved
-- Ai::UsageEventsFinder # Reason: The finder's data is coming from Clickhouse and not Postgres, no ActiveRelation involved
 
 # Temporary excludes (aka TODOs)
 # For example:
@@ -66,7 +55,6 @@
 - Packages::Pypi::PackageFinder
 - Projects::Integrations::Jira::ByIdsFinder
 - Projects::Integrations::Jira::IssuesFinder
-- PushRuleFinder
 - Releases::EvidencePipelineFinder
 - Repositories::BranchNamesFinder
 - Repositories::ChangelogTagFinder
@@ -75,9 +63,7 @@
 - Security::ScanExecutionPoliciesFinder
 - Security::ScanResultPoliciesFinder
 - Security::PipelineExecutionPoliciesFinder
-- Security::PipelineExecutionSchedulePoliciesFinder
 - Security::VulnerabilityManagementPoliciesFinder
-- Security::AllPoliciesFinder
 - Security::SecurityPoliciesFinder
 - Security::SecurityProjectGroupFinder
 - SentryIssueFinder
@@ -89,4 +75,4 @@
 - UserGroupsCounter
 - Ai::FeatureSettings::FeatureSettingFinder
 - Autocomplete::VulnerabilitiesAutocompleteFinder
-- Ai::ModelSelection::Namespaces::FeatureSettingFinder
+- Sbom::DependencyPathsFinder

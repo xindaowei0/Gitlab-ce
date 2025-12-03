@@ -9,22 +9,15 @@ module Gitlab
             include Chain::Helpers
             include ::Gitlab::Utils::StrongMemoize
 
-            RATE_LIMITS = [
-              { key: :pipelines_create, scope: ->(chain) { [chain.project, chain.current_user, chain.command.sha] } },
-              { key: :pipelines_created_per_user, scope: ->(chain) { chain.current_user } }
-            ].freeze
-
             def perform!
               # We exclude child-pipelines from the rate limit because they represent
               # sub-pipelines, as well as execution policy pipelines
               # that would otherwise hit the rate limit due to having the same scope (project, user, sha).
               #
-              return if pipeline.parent_pipeline? || creating_policy_pipeline?
+              return if pipeline.parent_pipeline? || command.pipeline_policy_context&.creating_policy_pipeline?
 
-              throttled_keys = find_throttled_keys
-
-              if throttled_keys.any?
-                create_log_entry(throttled_keys)
+              if rate_limit_throttled?
+                create_log_entry
                 error(throttle_message) if enforce_throttle?
               end
             end
@@ -35,25 +28,21 @@ module Gitlab
 
             private
 
-            def creating_policy_pipeline?
-              command.pipeline_policy_context&.pipeline_execution_context&.creating_policy_pipeline?
+            def rate_limit_throttled?
+              ::Gitlab::ApplicationRateLimiter.throttled?(
+                :pipelines_create, scope: [project, current_user, command.sha]
+              )
             end
 
-            def find_throttled_keys
-              RATE_LIMITS.filter_map do |limit|
-                scope = limit[:scope].call(self)
-                limit[:key] if ::Gitlab::ApplicationRateLimiter.throttled?(limit[:key], scope: scope)
-              end
-            end
-
-            def create_log_entry(throttled_keys)
+            def create_log_entry
               Gitlab::AppJsonLogger.info(
                 class: self.class.name,
                 namespace_id: project.namespace_id,
                 project_id: project.id,
                 commit_sha: command.sha,
+                current_user_id: current_user.id,
                 subscription_plan: project.actual_plan_name,
-                message: "Pipeline rate limit exceeded for #{throttled_keys.to_sentence}",
+                message: 'Activated pipeline creation rate limit',
                 throttled: enforce_throttle?,
                 throttle_override: throttle_override?
               )
@@ -65,13 +54,14 @@ module Gitlab
 
             def enforce_throttle?
               strong_memoize(:enforce_throttle) do
-                !throttle_override?
+                ::Feature.enabled?(:ci_enforce_throttle_pipelines_creation, project) &&
+                  !throttle_override?
               end
             end
 
             def throttle_override?
               strong_memoize(:throttle_override) do
-                ::Feature.enabled?(:ci_enforce_throttle_pipelines_creation_override, project, type: :ops)
+                ::Feature.enabled?(:ci_enforce_throttle_pipelines_creation_override, project)
               end
             end
           end

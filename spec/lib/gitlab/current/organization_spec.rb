@@ -2,118 +2,149 @@
 
 require 'spec_helper'
 
-# rubocop:disable RSpec/MultipleMemoizedHelpers -- Parameterized table necessitates many memoized helpers
-RSpec.describe Gitlab::Current::Organization, feature_category: :organization do
-  using RSpec::Parameterized::TableSyntax
-
+RSpec.describe Gitlab::Current::Organization, feature_category: :cell do
   let_it_be(:other_organization) { create(:organization) }
-  let_it_be(:organization) { create(:organization) }
-  let_it_be(:user_organization) { create(:organization) }
-  let_it_be(:session_organization) { create(:organization) }
-  let_it_be(:header_organization) { create(:organization) }
+  let_it_be(:organization) { create(:organization, name: 'Current Organization') }
   let_it_be(:default_organization) { create(:organization, :default) }
-
   let_it_be(:group) { create(:group, organization: organization) }
-  let_it_be(:user) { create(:user, organization: user_organization, organizations: [default_organization]) }
 
-  let_it_be(:params_with_namespace_id) { { namespace_id: group.full_path } }
-  let_it_be(:params_with_group_id) { { group_id: group.full_path } }
-  let_it_be(:params_with_groups_id) { { controller: 'groups', id: group.full_path } }
-  let_it_be(:params_with_org_path) { { organization_path: other_organization.path } }
-  let_it_be(:params_with_empty_namespace) { { namespace_id: '' } }
-  let_it_be(:params_with_invalid_namespace) { { namespace_id: 'not_found' } }
-  let_it_be(:params_with_empty_org_path) { { organization_path: '' } }
-  let_it_be(:params_with_invalid_org_path) { { organization_path: 'not_found' } }
-  let_it_be(:params_with_invalid_groups_id) { { controller: 'groups', id: 'not_found' } }
-  let_it_be(:params_with_invalid_group_id) { { group_id: 'not_found' } }
-  let_it_be(:empty_params) { {} }
-  let_it_be(:rack_env_with_valid_org) { { 'HTTP_X_GITLAB_ORGANIZATION_ID' => header_organization.id.to_s } }
-  let_it_be(:rack_env_with_invalid_org) { { 'HTTP_X_GITLAB_ORGANIZATION_ID' => non_existing_record_id.to_s } }
-  let_it_be(:rack_env_with_zero) { { 'HTTP_X_GITLAB_ORGANIZATION_ID' => '0' } }
-  let_it_be(:rack_env_with_negative) { { 'HTTP_X_GITLAB_ORGANIZATION_ID' => '-1' } }
-  let_it_be(:rack_env_with_non_numeric) { { 'HTTP_X_GITLAB_ORGANIZATION_ID' => 'abc' } }
-  let_it_be(:empty_rack_env) { {} }
-  let_it_be(:nil_rack_env) { nil }
+  let(:group_path) { group.full_path }
+  let(:controller) { 'some_controller' }
+  let(:action) { 'some_action' }
+  let(:params) do
+    {
+      controller: controller,
+      action: action
+    }
+  end
 
-  describe '#organization' do
-    subject(:current_organization) do
-      described_class.new(params: params, user: user_param, rack_env: rack_env)
+  shared_examples 'operation that derives organization from user' do
+    let_it_be(:user) do
+      create(:user, organization_users: [create(:organization_user, organization: organization)])
     end
 
-    # rubocop:disable Layout/LineLength -- Parameterized table format requires long lines
-    where(:params, :rack_env, :user_param, :expected, :enables_fallback) do
-      # Valid params take precedence over everything
-      ref(:params_with_namespace_id)      | ref(:rack_env_with_valid_org)   | ref(:user) | ref(:organization)         | false
-      ref(:params_with_group_id)          | ref(:rack_env_with_valid_org)   | ref(:user) | ref(:organization)         | false
-      ref(:params_with_groups_id)         | ref(:rack_env_with_valid_org)   | ref(:user) | ref(:organization)         | false
-      ref(:params_with_org_path)          | ref(:rack_env_with_valid_org)   | ref(:user) | ref(:other_organization)   | false
+    subject(:current_organization) { described_class.new(params: params, user: user).organization }
 
-      # Invalid params fall back to headers, then session, then user, then default
-      ref(:params_with_invalid_namespace) | ref(:rack_env_with_valid_org)   | ref(:user) | ref(:header_organization)  | false
-      ref(:params_with_invalid_namespace) | ref(:empty_rack_env)            | ref(:user) | ref(:user_organization)    | false
-      ref(:params_with_invalid_namespace) | ref(:rack_env_with_invalid_org) | ref(:user) | ref(:user_organization)    | false
-      ref(:params_with_invalid_namespace) | ref(:empty_rack_env)            | nil        | ref(:default_organization) | true
-      ref(:params_with_invalid_namespace) | ref(:rack_env_with_invalid_org) | nil        | ref(:default_organization) | true
-
-      # Empty params follow same fallback chain
-      ref(:empty_params)                  | ref(:rack_env_with_valid_org)   | ref(:user) | ref(:header_organization)  | false
-      ref(:empty_params)                  | ref(:empty_rack_env)            | ref(:user) | ref(:user_organization)    | false
-      ref(:empty_params)                  | ref(:rack_env_with_invalid_org) | ref(:user) | ref(:user_organization)    | false
-      ref(:empty_params)                  | ref(:empty_rack_env)            | nil        | ref(:default_organization) | true
-      ref(:empty_params)                  | ref(:nil_rack_env)              | nil        | ref(:default_organization) | true
-
-      # Test header regex validation - invalid formats should fall back to user/default
-      ref(:empty_params)                  | ref(:rack_env_with_zero)        | ref(:user) | ref(:user_organization)    | false
-      ref(:empty_params)                  | ref(:rack_env_with_negative)    | ref(:user) | ref(:user_organization)    | false
-      ref(:empty_params)                  | ref(:rack_env_with_non_numeric) | ref(:user) | ref(:user_organization)    | false
-      ref(:empty_params)                  | ref(:rack_env_with_zero)        | nil        | ref(:default_organization) | true
-
-      # Test other invalid parameter types to ensure consistent fallback behavior
-      ref(:params_with_empty_namespace)   | ref(:empty_rack_env)            | nil        | ref(:default_organization) | true
-      ref(:params_with_invalid_groups_id) | ref(:rack_env_with_valid_org)   | ref(:user) | ref(:header_organization)  | false
-      ref(:params_with_invalid_org_path)  | ref(:rack_env_with_invalid_org) | ref(:user) | ref(:user_organization)    | false
-      ref(:params_with_invalid_group_id)  | ref(:rack_env_with_invalid_org) | nil        | ref(:default_organization) | true
+    it 'returns that organization' do
+      expect(current_organization).to eq(organization)
     end
-    # rubocop:enable Layout/LineLength
+  end
 
-    with_them do
-      it 'correctly sets the current organization' do
-        expect(current_organization.organization).to eq(expected)
+  describe '.organization' do
+    context 'when params result in an organization', :request_store do
+      let(:params) { super().merge(namespace_id: group_path) }
+
+      subject(:current_organization) { described_class.new(params: params).organization }
+
+      it 'returns that organization' do
+        expect(current_organization).to eq(organization)
       end
 
-      it 'sets fallback tracking correctly', :request_store do
-        current_organization.organization
+      it 'does not enable fallback organization tracking', :request_store do
+        current_organization
 
-        expect(Gitlab::Organizations::FallbackOrganizationTracker.enabled?).to eq(enables_fallback)
+        expect(Gitlab::Organizations::FallbackOrganizationTracker.enabled?).to be(false)
       end
     end
 
-    context 'for query optimization' do
-      it 'only executes fallback query when namespace_id is empty' do
-        expect { described_class.new(params: params_with_empty_namespace).organization }
-          .to match_query_count(1) # Only the fallback query
-      end
-
-      it 'only executes fallback query when organization_path is empty' do
-        expect { described_class.new(params: params_with_empty_org_path).organization }
-          .to match_query_count(1)
-      end
+    context 'when only current user result in an organization' do
+      it_behaves_like 'operation that derives organization from user'
     end
 
-    context 'when set_current_organization_from_session is disabled' do
-      let(:params) { empty_params }
-      let(:rack_env) { empty_rack_env }
-      let(:session_param) { session_with_org }
-      let(:user_param) { user }
+    context 'when no organization can be derived' do
+      subject(:current_organization) { described_class.new(params: params).organization }
 
-      before do
-        stub_feature_flags(set_current_organization_from_session: false)
+      it 'falls back to default organization' do
+        expect(current_organization).to eq(default_organization)
       end
 
-      it 'does not load the current organization from session' do
-        expect(current_organization.organization).to eq(user_organization)
+      it 'enables fallback organization tracking', :request_store do
+        current_organization
+
+        expect(Gitlab::Organizations::FallbackOrganizationTracker.enabled?).to be(true)
       end
     end
   end
+
+  describe '.from_params' do
+    subject(:current_organization) { described_class.new(params: params).from_params }
+
+    context 'when params contains namespace_id' do
+      let(:params) { super().merge(namespace_id: group_path) }
+
+      context 'and namespace is found' do
+        it { is_expected.to eq(organization) }
+      end
+
+      context 'and namespace is not found' do
+        let(:group_path) { 'not_found' }
+
+        it { is_expected.to be_nil }
+      end
+
+      context 'and namespace_id is empty string' do
+        let(:params) { super().merge(namespace_id: '') }
+
+        it { is_expected.to be_nil }
+
+        it 'does not execute query' do
+          expect { current_organization }.to match_query_count(0)
+        end
+      end
+    end
+
+    context 'when params contains group_id' do
+      let(:params) { super().merge(group_id: group_path) }
+
+      context 'and namespace is found' do
+        it { is_expected.to eq(organization) }
+      end
+
+      context 'and namespace is not found' do
+        let(:group_path) { 'not_found' }
+
+        it { is_expected.to be_nil }
+      end
+    end
+
+    context 'when params contains id' do
+      let(:params) { super().merge(id: group_path) }
+
+      context 'and controller is groups' do
+        let(:controller) { 'groups' }
+
+        context 'and namespace is found' do
+          it { is_expected.to eq(organization) }
+        end
+
+        context 'and namespace is not found' do
+          let(:group_path) { non_existing_record_id }
+
+          it { is_expected.to be_nil }
+        end
+      end
+
+      context 'and controller is not groups' do
+        it { is_expected.to be_nil }
+      end
+    end
+
+    context 'when params contains organization_path' do
+      context 'and path exists' do
+        let(:params) { super().merge(organization_path: other_organization.path) }
+
+        it { is_expected.to eq(other_organization) }
+      end
+
+      context 'and path does not exists' do
+        let(:params) { super().merge(organization_path: non_existing_record_id) }
+
+        it { is_expected.to be_nil }
+      end
+    end
+  end
+
+  describe '.from_user' do
+    it_behaves_like 'operation that derives organization from user'
+  end
 end
-# rubocop:enable RSpec/MultipleMemoizedHelpers

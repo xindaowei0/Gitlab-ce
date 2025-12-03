@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Plan', feature_category: :team_planning do
+  RSpec.describe 'Plan', product_group: :project_management do
     describe 'Issues list' do
       let(:project) { create(:project, name: 'project-to-test-export-issues-as-csv') }
 
@@ -14,22 +14,19 @@ module QA
         Page::Project::Menu.perform(&:go_to_work_items)
       end
 
-      it 'successfully exports issues list as CSV', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347968',
-        quarantine: {
-          issue: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/work_items/16738',
-          type: :investigating,
-          only: { subdomain: :staging }
-        } do
-        Page::Project::WorkItem::Index.perform do |index|
-          index.click_work_items_list_more_actions_dropdown
+      it 'successfully exports issues list as CSV', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347968' do
+        Page::Project::Issue::Index.perform do |index|
+          if has_element?('issues-list-more-actions-dropdown')
+            index.click_issues_list_more_actions_dropdown
 
-          index.click_export_as_csv_button
+            index.click_export_as_csv_button
 
-          expect(index.export_issues_modal).to have_content('2 issues selected')
+            expect(index.export_issues_modal).to have_content('2 issues selected')
 
-          index.click_export_issues_button
+            index.click_export_issues_button
 
-          expect(index).to have_content(/Your CSV export request has succeeded. The result will be emailed to (\S+)./)
+            expect(index).to have_content(/Your CSV export has started. It will be emailed to (\S+) when complete./)
+          end
         end
       end
     end

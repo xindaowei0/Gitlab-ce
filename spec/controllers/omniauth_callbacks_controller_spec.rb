@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :controller, feature_category: :system_access do
+RSpec.describe OmniauthCallbacksController, type: :controller, feature_category: :system_access do
   include LoginHelpers
 
   shared_examples 'stores value for provider_2FA to session according to saml response' do
@@ -143,8 +143,8 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
 
       post_action
 
-      expect(cookies["hide_broadcast_message_#{message_banner.id}"].to_s).to eq('true')
-      expect(cookies["hide_broadcast_message_#{message_notification.id}"].to_s).to eq('true')
+      expect(cookies["hide_broadcast_message_#{message_banner.id}"]).to be(true)
+      expect(cookies["hide_broadcast_message_#{message_notification.id}"]).to be(true)
       expect(cookies["hide_broadcast_message_#{other_message.id}"]).to be_nil
     end
   end
@@ -163,7 +163,7 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
       Rails.application.env_config['omniauth.auth'] = @original_env_config_omniauth_auth
     end
 
-    context 'when authentication succeeds', :prometheus do
+    context 'when authentication succeeds' do
       let(:extern_uid) { 'my-uid' }
       let(:provider) { :github }
 
@@ -171,10 +171,9 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
         it 'increments Prometheus counter' do
           expect { post(provider) }.to(
             change do
-              Gitlab::Metrics.client
+              Gitlab::Metrics.registry
                             .get(:gitlab_omniauth_login_total)
-                            &.get(omniauth_provider: 'github', status: 'succeeded')
-                            .to_f
+                            .get(omniauth_provider: 'github', status: 'succeeded')
             end.by(1)
           )
         end
@@ -186,7 +185,7 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
         end
       end
 
-      context 'with signed-in user', :prometheus do
+      context 'with signed-in user' do
         before do
           sign_in user
         end
@@ -198,10 +197,9 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
         it 'increments Prometheus counter' do
           expect { post(provider) }.to(
             change do
-              Gitlab::Metrics.client
+              Gitlab::Metrics.registry
                              .get(:gitlab_omniauth_login_total)
-                             &.get(omniauth_provider: 'github', status: 'succeeded')
-                             .to_f
+                             .get(omniauth_provider: 'github', status: 'succeeded')
             end.by(1)
           )
         end
@@ -254,23 +252,6 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
       end
     end
 
-    context 'when the user is trying to sign-in from restricted country' do
-      let(:extern_uid) { 'my-uid' }
-      let(:provider) { :github }
-      let(:error_message) { "It looks like you are visiting GitLab from Mainland China, Macau, or Hong Kong" }
-
-      before do
-        allow(controller).to receive(:allowed_new_user?).and_raise(OmniauthCallbacksController::SignUpFromRestrictedCountyError)
-
-        post provider
-      end
-
-      it 'redirects to root path with message' do
-        expect(response).to redirect_to new_user_session_path
-        expect(flash[:alert]).to include(error_message)
-      end
-    end
-
     context 'when the user is on the last sign in attempt' do
       let(:extern_uid) { 'my-uid' }
 
@@ -305,7 +286,7 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
       end
     end
 
-    context 'when sign in fails', :prometheus do
+    context 'when sign in fails' do
       include RoutesHelpers
 
       let(:extern_uid) { 'my-uid' }
@@ -329,10 +310,9 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
         ForgeryProtection.with_forgery_protection do
           expect { post :failure }.to(
             change do
-              Gitlab::Metrics.client
+              Gitlab::Metrics.registry
                              .get(:gitlab_omniauth_login_total)
-                             &.get(omniauth_provider: 'saml', status: 'failed')
-                             .to_f
+                             .get(omniauth_provider: 'saml', status: 'failed')
             end.by(1)
           )
         end
@@ -840,8 +820,7 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
             step_up_auth: {
               admin_mode: {
                 id_token: {
-                  required: required_id_token_claims,
-                  included: included_id_token_claims
+                  required: required_id_token_claims
                 }
               }
             }
@@ -857,26 +836,15 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
           stub_omniauth_setting(enabled: true, auto_link_user: true, block_auto_created_users: false, providers: [ommiauth_provider_config_with_step_up_auth])
         end
 
-        where(:required_id_token_claims, :included_id_token_claims, :mock_auth_hash_extra_raw_info, :step_up_auth_authenticated) do
-          { claim_1: 'gold' } | nil                          | { claim_1: 'gold' }                         | 'succeeded'
-          { claim_1: 'gold' } | nil                          | { claim_1: 'gold', claim_2: 'mfa' }         | 'succeeded'
-          { claim_1: 'gold' } | nil                          | { claim_1: 'silver' }                       | 'failed'
-          { claim_1: 'gold' } | nil                          | { claim_1: 'silver', claim_2: 'other_amr' } | 'failed'
-          { claim_1: 'gold' } | nil                          | { claim_1: nil }                            | 'failed'
-          { claim_1: 'gold' } | nil                          | { claim_3: 'other_value' }                  | 'failed'
-          { claim_1: 'gold' } | nil                          | {}                                          | 'failed'
-
-          nil                 | { claim_2: %w[mfa fpt] }     | { claim_2: 'mfa', claim_3: 'other_value' }  | 'succeeded'
-          nil                 | { claim_2: %w[mfa fpt] }     | { claim_2: 'fpt' }                          | 'succeeded'
-          nil                 | { claim_2: %w[mfa fpt] }     | { claim_2: 'other_amr' }                    | 'failed'
-
-          { claim_1: 'gold' } | { claim_1: ['gold'] }        | { claim_1: 'gold' }                         | 'succeeded'
-          { claim_1: 'gold' } | { claim_1: %w[gold silver] } | { claim_1: 'gold' }                         | 'succeeded'
-          { claim_1: 'gold' } | { claim_1: %w[gold silver] } | { claim_1: 'silver' }                       | 'failed'
-          { claim_1: 'gold' } | { claim_2: %w[mfa fpt] }     | { claim_1: 'gold', claim_2: 'mfa' }         | 'succeeded'
-          { claim_1: 'gold' } | { claim_2: %w[mfa fpt] }     | { claim_1: 'gold', claim_2: 'other_amr' }   | 'failed'
-          { claim_1: 'gold' } | { claim_2: %w[mfa fpt] }     | { claim_1: 'silver', claim_2: 'mfa' }       | 'failed'
-          { claim_1: 'gold' } | { claim_2: %w[mfa fpt] }     | { claim_1: 'silver', claim_2: 'other_amr' } | 'failed'
+        where(:required_id_token_claims, :mock_auth_hash_extra_raw_info, :step_up_auth_authenticated) do
+          { claim_1: 'gold' } | { claim_1: 'gold' }                         | 'succeeded'
+          { claim_1: 'gold' } | { claim_1: 'gold', claim_2: 'mfa' }         | 'succeeded'
+          { claim_1: 'gold' } | { claim_1: 'gold', claim_2: 'other_amr' }   | 'succeeded'
+          { claim_1: 'gold' } | { claim_1: 'silver' }                       | 'failed'
+          { claim_1: 'gold' } | { claim_1: 'silver', claim_2: 'other_amr' } | 'failed'
+          { claim_1: 'gold' } | { claim_1: nil }                            | 'failed'
+          { claim_1: 'gold' } | { claim_3: 'other_value' }                  | 'failed'
+          { claim_1: 'gold' } | {}                                          | 'failed'
         end
 
         with_them do
@@ -926,167 +894,9 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
         it 'does not add session key "step_up_auth"' do
           get provider
 
-          expect(session).not_to include 'omniauth_step_up_auth'
+          expect(session).not_to include 'step_up_auth'
         end
       end
-
-      context 'for namespace scope' do
-        using RSpec::Parameterized::TableSyntax
-
-        let(:ommiauth_provider_config_with_namespace_step_up_auth) do
-          GitlabSettings::Options.new(
-            name: "openid_connect",
-            step_up_auth: {
-              namespace: {
-                id_token: {
-                  required: required_id_token_claims,
-                  included: included_id_token_claims
-                }
-              }
-            }
-          )
-        end
-
-        before do
-          mock_auth_hash(provider, extern_uid, user.email, additional_info: { extra: { raw_info: mock_auth_hash_extra_raw_info } })
-
-          request.env['omniauth.auth'] = Rails.application.env_config['omniauth.auth']
-          session['omniauth_step_up_auth'] = { 'openid_connect' => { 'namespace' => { 'state' => 'requested' } } }
-
-          stub_omniauth_setting(enabled: true, auto_link_user: true, block_auto_created_users: false, providers: [ommiauth_provider_config_with_namespace_step_up_auth])
-        end
-
-        where(:required_id_token_claims, :included_id_token_claims, :mock_auth_hash_extra_raw_info, :step_up_auth_authenticated) do
-          { claim_1: 'silver' } | nil                          | { claim_1: 'silver' }                       | 'succeeded'
-          { claim_1: 'silver' } | nil                          | { claim_1: 'gold' }                         | 'failed'
-          nil                   | { claim_2: %w[mfa fpt] }     | { claim_2: 'mfa' }                          | 'succeeded'
-          { claim_1: 'silver' } | { claim_2: %w[mfa fpt] }     | { claim_1: 'silver', claim_2: 'mfa' }       | 'succeeded'
-          { claim_1: 'silver' } | { claim_2: %w[mfa fpt] }     | { claim_1: 'silver', claim_2: 'other_amr' } | 'failed'
-        end
-
-        with_them do
-          context 'when user is signed in' do
-            before do
-              sign_in user
-            end
-
-            it 'evaluates step-up authentication conditions for namespace scope' do
-              get provider
-
-              expect(session.to_h.dig('omniauth_step_up_auth', 'openid_connect', 'namespace', 'state'))
-                .to eq step_up_auth_authenticated
-            end
-
-            context 'when feature flag :omniauth_step_up_auth_for_namespace is disabled' do
-              before do
-                stub_feature_flags(omniauth_step_up_auth_for_namespace: false)
-                session.delete 'omniauth_step_up_auth'
-              end
-
-              it 'does not store step-up authentication evaluation result in session' do
-                get provider
-
-                expect(session).not_to include 'omniauth_step_up_auth'
-              end
-            end
-          end
-        end
-      end
-
-      context 'with both admin_mode and namespace scopes configured' do
-        let(:ommiauth_provider_config_with_both_scopes) do
-          GitlabSettings::Options.new(
-            name: "openid_connect",
-            step_up_auth: {
-              admin_mode: {
-                id_token: {
-                  required: { claim_1: 'gold' }
-                }
-              },
-              namespace: {
-                id_token: {
-                  required: { claim_1: 'silver' }
-                }
-              }
-            }
-          )
-        end
-
-        before do
-          mock_auth_hash(provider, extern_uid, user.email, additional_info: { extra: { raw_info: { claim_1: 'gold' } } })
-          request.env['omniauth.auth'] = Rails.application.env_config['omniauth.auth']
-          stub_omniauth_setting(enabled: true, auto_link_user: true, block_auto_created_users: false, providers: [ommiauth_provider_config_with_both_scopes])
-          sign_in user
-        end
-
-        context 'when both scopes are requested' do
-          before do
-            session['omniauth_step_up_auth'] = {
-              'openid_connect' => {
-                'admin_mode' => { 'state' => 'requested' },
-                'namespace' => { 'state' => 'requested' }
-              }
-            }
-          end
-
-          it 'evaluates both admin_mode and namespace scopes' do
-            get provider
-
-            expect(session.to_h.dig('omniauth_step_up_auth', 'openid_connect', 'admin_mode', 'state'))
-              .to eq 'succeeded'
-            expect(session.to_h.dig('omniauth_step_up_auth', 'openid_connect', 'namespace', 'state'))
-              .to eq 'failed' # gold claim doesn't meet silver requirement
-          end
-        end
-
-        context 'when only admin_mode feature flag is enabled' do
-          before do
-            stub_feature_flags(omniauth_step_up_auth_for_namespace: false)
-            session['omniauth_step_up_auth'] = {
-              'openid_connect' => {
-                'admin_mode' => { 'state' => 'requested' },
-                'namespace' => { 'state' => 'requested' }
-              }
-            }
-          end
-
-          it 'only evaluates admin_mode scope' do
-            get provider
-
-            expect(session.to_h.dig('omniauth_step_up_auth', 'openid_connect', 'admin_mode', 'state'))
-              .to eq 'succeeded'
-            expect(session.to_h.dig('omniauth_step_up_auth', 'openid_connect', 'namespace', 'state'))
-              .to eq 'requested' # unchanged
-          end
-        end
-
-        context 'when only namespace feature flag is enabled' do
-          before do
-            stub_feature_flags(omniauth_step_up_auth_for_admin_mode: false)
-            session['omniauth_step_up_auth'] = {
-              'openid_connect' => {
-                'admin_mode' => { 'state' => 'requested' },
-                'namespace' => { 'state' => 'requested' }
-              }
-            }
-          end
-
-          it 'only evaluates namespace scope' do
-            get provider
-
-            expect(session.to_h.dig('omniauth_step_up_auth', 'openid_connect', 'admin_mode', 'state'))
-              .to eq 'requested' # unchanged
-            expect(session.to_h.dig('omniauth_step_up_auth', 'openid_connect', 'namespace', 'state'))
-              .to eq 'failed'
-          end
-        end
-      end
-    end
-
-    it 'does not log saml_response for debugging' do
-      expect(Gitlab::AuthLogger).not_to receive(:info).with(payload_type: 'saml_response', saml_response: anything)
-
-      get provider
     end
   end
 
@@ -1257,21 +1067,9 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
 
         expect(request.env['warden']).to be_authenticated
       end
-
-      it 'logs saml_response for debugging' do
-        expect(Gitlab::AuthLogger).to receive(:info).with(payload_type: 'saml_response', saml_response: anything)
-
-        post :saml_okta, params: { SAMLResponse: mock_saml_response }
-      end
     end
 
     it_behaves_like "stores value for provider_2FA to session according to saml response"
-
-    it 'logs saml_response for debugging' do
-      expect(Gitlab::AuthLogger).to receive(:info).with(payload_type: 'saml_response', saml_response: anything)
-
-      post :saml, params: { SAMLResponse: mock_saml_response }
-    end
   end
 
   describe 'enable admin mode' do

@@ -14,10 +14,8 @@ RSpec.describe 'Issues shortcut', :js, feature_category: :team_planning do
       end
 
       it 'takes user to the new issue page' do
-        send_keys('i')
-
-        expect(page).to have_css('h1', text: 'New issue')
-        expect(page).to have_current_path(new_project_issue_path(project))
+        find('body').native.send_keys('i')
+        expect(page).to have_selector('#new_issue')
       end
     end
 
@@ -31,10 +29,9 @@ RSpec.describe 'Issues shortcut', :js, feature_category: :team_planning do
       end
 
       it 'does not take user to the new issue page' do
-        send_keys('i')
+        find('body').native.send_keys('i')
 
         expect(page).to have_selector("body[data-page='projects:show']")
-        expect(page).not_to have_css('h1', text: 'New issue')
       end
     end
   end

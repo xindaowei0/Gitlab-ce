@@ -1,9 +1,9 @@
 <script>
-import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapGetters } from 'vuex';
 import { createAlert } from '~/alert';
 import { __ } from '~/locale';
 import AwardsList from '~/vue_shared/components/awards_list.vue';
-import { useNotes } from '~/notes/store/legacy_notes';
 
 export default {
   components: {
@@ -16,6 +16,10 @@ export default {
     },
     toggleAwardPath: {
       type: String,
+      required: true,
+    },
+    noteAuthorId: {
+      type: Number,
       required: true,
     },
     noteId: {
@@ -33,10 +37,13 @@ export default {
     },
   },
   computed: {
-    ...mapState(useNotes, ['getUserData']),
+    ...mapGetters(['getUserData']),
+    isAuthoredByMe() {
+      return this.noteAuthorId === this.getUserData.id;
+    },
   },
   methods: {
-    ...mapActions(useNotes, ['toggleAwardRequest']),
+    ...mapActions(['toggleAwardRequest']),
     handleAward(awardName) {
       const data = {
         endpoint: this.toggleAwardPath,

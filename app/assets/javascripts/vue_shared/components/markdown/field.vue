@@ -139,11 +139,6 @@ export default {
       required: false,
       default: false,
     },
-    editorAiActions: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -265,17 +260,13 @@ export default {
         emojis: this.enableAutocomplete,
         members: this.enableAutocomplete,
         issues: this.enableAutocomplete,
-        issuesAlternative: this.enableAutocomplete,
-        workItems: this.enableAutocomplete,
         mergeRequests: this.enableAutocomplete,
         epics: this.enableAutocomplete,
-        epicsAlternative: this.enableAutocomplete,
         milestones: this.enableAutocomplete,
         labels: this.enableAutocomplete,
         snippets: this.enableAutocomplete,
         vulnerabilities: this.enableAutocomplete,
         contacts: this.enableAutocomplete,
-        statuses: this.enableAutocomplete,
       },
       true,
       this.autocompleteDataSources,
@@ -367,11 +358,10 @@ export default {
 <template>
   <div
     ref="gl-form"
-    class="js-vue-markdown-field md-area gfm-form !gl-relative"
+    class="js-vue-markdown-field md-area position-relative gfm-form"
     :data-uploads-path="uploadsPath"
   >
     <markdown-header
-      :editor-ai-actions="editorAiActions"
       :preview-markdown="previewMarkdown"
       :line-content="lineContent"
       :can-suggest="canSuggest"

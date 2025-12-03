@@ -23,16 +23,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :authorized_project_update
-- :name: authorized_project_update:authorized_project_update_enqueue_users_refresh_authorized_projects
-  :worker_name: AuthorizedProjectUpdate::EnqueueUsersRefreshAuthorizedProjectsWorker
-  :feature_category: :permissions
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :authorized_project_update
 - :name: authorized_project_update:authorized_project_update_project_recalculate
   :worker_name: AuthorizedProjectUpdate::ProjectRecalculateWorker
   :feature_category: :permissions
@@ -58,7 +48,7 @@
   :feature_category: :permissions
   :has_external_dependencies: false
   :urgency: :low
-  :resource_boundary: :cpu
+  :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
   :tags: []
@@ -78,7 +68,7 @@
   :feature_category: :permissions
   :has_external_dependencies: false
   :urgency: :low
-  :resource_boundary: :cpu
+  :resource_boundary: :unknown
   :weight: 2
   :idempotent: true
   :tags: []
@@ -103,86 +93,6 @@
   :idempotent: false
   :tags: []
   :queue_namespace: :auto_merge
-- :name: auto_merge:merge_requests_ship_merge_request
-  :worker_name: MergeRequests::ShipMergeRequestWorker
-  :feature_category: :code_review_workflow
-  :has_external_dependencies: false
-  :urgency: :high
-  :resource_boundary: :cpu
-  :weight: 3
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :auto_merge
-- :name: background_operations:database_background_operation_base_orchestrator
-  :worker_name: Database::BackgroundOperation::BaseOrchestratorWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :background_operations
-- :name: background_operations:database_background_operation_ci_orchestrator
-  :worker_name: Database::BackgroundOperation::CiOrchestratorWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :background_operations
-- :name: background_operations:database_background_operation_ci_orchestrator_cell_local
-  :worker_name: Database::BackgroundOperation::CiOrchestratorCellLocalWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :background_operations
-- :name: background_operations:database_background_operation_main_orchestrator
-  :worker_name: Database::BackgroundOperation::MainOrchestratorWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :background_operations
-- :name: background_operations:database_background_operation_main_orchestrator_cell_local
-  :worker_name: Database::BackgroundOperation::MainOrchestratorCellLocalWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :background_operations
-- :name: background_operations:database_background_operation_sec_orchestrator
-  :worker_name: Database::BackgroundOperation::SecOrchestratorWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :background_operations
-- :name: background_operations:database_background_operation_sec_orchestrator_cell_local
-  :worker_name: Database::BackgroundOperation::SecOrchestratorCellLocalWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :background_operations
 - :name: batched_background_migrations:database_batched_background_migration_ci_execution
   :worker_name: Database::BatchedBackgroundMigration::CiExecutionWorker
   :feature_category: :database
@@ -203,28 +113,8 @@
   :idempotent: false
   :tags: []
   :queue_namespace: :batched_background_migrations
-- :name: batched_background_migrations:database_batched_background_migration_sec_execution
-  :worker_name: Database::BatchedBackgroundMigration::SecExecutionWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :batched_background_migrations
 - :name: chaos:chaos_cpu_spin
   :worker_name: Chaos::CpuSpinWorker
-  :feature_category: :not_owned
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 2
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :chaos
-- :name: chaos:chaos_db_sleep
-  :worker_name: Chaos::DbSleepWorker
   :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
@@ -283,16 +173,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cluster_agent
-- :name: cluster_agent:clusters_agents_managed_resources_delete
-  :worker_name: Clusters::Agents::ManagedResources::DeleteWorker
-  :feature_category: :deployment_management
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cluster_agent
 - :name: cluster_agent:clusters_agents_notify_git_push
   :worker_name: Clusters::Agents::NotifyGitPushWorker
   :feature_category: :deployment_management
@@ -319,7 +199,7 @@
   :feature_category: :container_registry
   :has_external_dependencies: false
   :urgency: :low
-  :resource_boundary: :cpu
+  :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
   :tags: []
@@ -340,7 +220,7 @@
   :feature_category: :container_registry
   :has_external_dependencies: false
   :urgency: :low
-  :resource_boundary: :cpu
+  :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
   :tags:
@@ -379,36 +259,6 @@
 - :name: cronjob:analytics_usage_trends_count_job_trigger
   :worker_name: Analytics::UsageTrends::CountJobTriggerWorker
   :feature_category: :devops_reports
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:authn_data_retention_authentication_event_archive
-  :worker_name: Authn::DataRetention::AuthenticationEventArchiveWorker
-  :feature_category: :system_access
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:authn_data_retention_oauth_access_grant_archive
-  :worker_name: Authn::DataRetention::OauthAccessGrantArchiveWorker
-  :feature_category: :system_access
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:authn_data_retention_oauth_access_token_archive
-  :worker_name: Authn::DataRetention::OauthAccessTokenArchiveWorker
-  :feature_category: :system_access
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -489,17 +339,6 @@
 - :name: cronjob:ci_click_house_finished_pipelines_sync_cron
   :worker_name: Ci::ClickHouse::FinishedPipelinesSyncCronWorker
   :feature_category: :fleet_visibility
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags:
-  - :clickhouse
-  :queue_namespace: :cronjob
-- :name: cronjob:ci_delete_expired_trigger_token
-  :worker_name: Ci::DeleteExpiredTriggerTokenWorker
-  :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -617,16 +456,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:ci_timed_out_builds_drop_timed_out
-  :worker_name: Ci::TimedOutBuilds::DropTimedOutWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:ci_update_locked_unknown_artifacts
   :worker_name: Ci::UpdateLockedUnknownArtifactsWorker
   :feature_category: :job_artifacts
@@ -667,86 +496,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:database_background_operation_base_scheduler
-  :worker_name: Database::BackgroundOperation::BaseSchedulerWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:database_background_operation_ci_scheduler
-  :worker_name: Database::BackgroundOperation::CiSchedulerWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:database_background_operation_ci_scheduler_cell_local
-  :worker_name: Database::BackgroundOperation::CiSchedulerCellLocalWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:database_background_operation_cron_enqueue
-  :worker_name: Database::BackgroundOperation::CronEnqueueWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:database_background_operation_main_scheduler
-  :worker_name: Database::BackgroundOperation::MainSchedulerWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:database_background_operation_main_scheduler_cell_local
-  :worker_name: Database::BackgroundOperation::MainSchedulerCellLocalWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:database_background_operation_sec_scheduler
-  :worker_name: Database::BackgroundOperation::SecSchedulerWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:database_background_operation_sec_scheduler_cell_local
-  :worker_name: Database::BackgroundOperation::SecSchedulerCellLocalWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:database_batched_background_migration
   :worker_name: Database::BatchedBackgroundMigrationWorker
   :feature_category: :database
@@ -759,16 +508,6 @@
   :queue_namespace: :cronjob
 - :name: cronjob:database_batched_background_migration_ci_database
   :worker_name: Database::BatchedBackgroundMigration::CiDatabaseWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:database_batched_background_migration_sec_database
-  :worker_name: Database::BatchedBackgroundMigration::SecDatabaseWorker
   :feature_category: :database
   :has_external_dependencies: false
   :urgency: :low
@@ -845,16 +584,6 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: false
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:deploy_tokens_expiring
-  :worker_name: DeployTokens::ExpiringWorker
-  :feature_category: :continuous_delivery
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
 - :name: cronjob:environments_auto_delete_cron
@@ -937,16 +666,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:import_placeholder_user_cleanup
-  :worker_name: Import::PlaceholderUserCleanupWorker
-  :feature_category: :importers
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:import_stuck_project_import_jobs
   :worker_name: Gitlab::Import::StuckProjectImportJobsWorker
   :feature_category: :importers
@@ -987,29 +706,9 @@
   :idempotent: false
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:loose_foreign_keys_ci_pipelines_builds_cleanup_cron
-  :worker_name: LooseForeignKeys::CiPipelinesBuildsCleanupCronWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:loose_foreign_keys_cleanup
   :worker_name: LooseForeignKeys::CleanupWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:loose_foreign_keys_merge_request_diff_commit_cleanup
-  :worker_name: LooseForeignKeys::MergeRequestDiffCommitCleanupWorker
-  :feature_category: :code_review_workflow
+  :feature_category: :cell
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -1279,7 +978,7 @@
   :queue_namespace: :cronjob
 - :name: cronjob:remove_expired_group_links
   :worker_name: RemoveExpiredGroupLinksWorker
-  :feature_category: :user_management
+  :feature_category: :system_access
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -1365,16 +1064,6 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: false
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:scheduling_schedule_within
-  :worker_name: Gitlab::Scheduling::ScheduleWithinWorker
-  :feature_category: :scalability
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
 - :name: cronjob:service_desk_custom_email_verification_cleanup
@@ -2360,16 +2049,6 @@
   :idempotent: false
   :tags: []
   :queue_namespace: :mail_scheduler
-- :name: namespaces:namespaces_unlink_project_forks
-  :worker_name: Namespaces::UnlinkProjectForksWorker
-  :feature_category: :source_code_management
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :namespaces
 - :name: object_pool:object_pool_create
   :worker_name: ObjectPool::CreateWorker
   :feature_category: :gitaly
@@ -2433,17 +2112,6 @@
   :queue_namespace: :package_cleanup
 - :name: package_cleanup:packages_cleanup_package_file
   :worker_name: Packages::CleanupPackageFileWorker
-  :feature_category: :package_registry
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags:
-  - :cronjob_child
-  :queue_namespace: :package_cleanup
-- :name: package_cleanup:packages_helm_cleanup_stale_metadata_cache
-  :worker_name: Packages::Helm::CleanupStaleMetadataCacheWorker
   :feature_category: :package_registry
   :has_external_dependencies: false
   :urgency: :low
@@ -2525,16 +2193,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :package_repositories
-- :name: package_repositories:packages_helm_create_metadata_cache
-  :worker_name: Packages::Helm::CreateMetadataCacheWorker
-  :feature_category: :package_registry
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :package_repositories
 - :name: package_repositories:packages_helm_extraction
   :worker_name: Packages::Helm::ExtractionWorker
   :feature_category: :package_registry
@@ -2577,16 +2235,6 @@
   :queue_namespace: :package_repositories
 - :name: package_repositories:packages_npm_process_package_file
   :worker_name: Packages::Npm::ProcessPackageFileWorker
-  :feature_category: :package_registry
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :package_repositories
-- :name: package_repositories:packages_npm_process_temporary_package_file
-  :worker_name: Packages::Npm::ProcessTemporaryPackageFileWorker
   :feature_category: :package_registry
   :has_external_dependencies: false
   :urgency: :low
@@ -2649,7 +2297,7 @@
   :worker_name: Ci::BuildTraceChunkFlushWorker
   :feature_category: :continuous_integration
   :has_external_dependencies: false
-  :urgency: :high
+  :urgency: :low
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
@@ -2799,7 +2447,7 @@
   :worker_name: Ci::CreateDownstreamPipelineWorker
   :feature_category: :continuous_integration
   :has_external_dependencies: false
-  :urgency: :low
+  :urgency: :high
   :resource_boundary: :cpu
   :weight: 3
   :idempotent: false
@@ -3036,16 +2684,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :terraform
-- :name: todos_destroyer:todos_delete_all_done
-  :worker_name: Todos::DeleteAllDoneWorker
-  :feature_category: :notifications
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :todos_destroyer
 - :name: todos_destroyer:todos_destroyer_confidential_issue
   :worker_name: TodosDestroyer::ConfidentialIssueWorker
   :feature_category: :notifications
@@ -3187,6 +2825,26 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
+- :name: anti_abuse_trust_score
+  :worker_name: AntiAbuse::TrustScoreWorker
+  :feature_category: :instance_resiliency
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace:
+- :name: anti_abuse_trust_score_cleanup
+  :worker_name: AntiAbuse::TrustScoreCleanupWorker
+  :feature_category: :instance_resiliency
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace:
 - :name: approve_blocked_pending_approval_users
   :worker_name: ApproveBlockedPendingApprovalUsersWorker
   :feature_category: :user_profile
@@ -3212,9 +2870,29 @@
   :feature_category: :permissions
   :has_external_dependencies: false
   :urgency: :high
-  :resource_boundary: :cpu
+  :resource_boundary: :unknown
   :weight: 2
   :idempotent: true
+  :tags: []
+  :queue_namespace:
+- :name: background_migration
+  :worker_name: BackgroundMigrationWorker
+  :feature_category: :database
+  :has_external_dependencies: false
+  :urgency: :throttled
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: false
+  :tags: []
+  :queue_namespace:
+- :name: background_migration_ci_database
+  :worker_name: BackgroundMigration::CiDatabaseWorker
+  :feature_category: :database
+  :has_external_dependencies: false
+  :urgency: :throttled
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: false
   :tags: []
   :queue_namespace:
 - :name: batched_git_ref_updates_project_cleanup
@@ -3399,6 +3077,16 @@
   :queue_namespace:
 - :name: bitbucket_server_import_import_pull_request_note
   :worker_name: Gitlab::BitbucketServerImport::ImportPullRequestNoteWorker
+  :feature_category: :importers
+  :has_external_dependencies: true
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: false
+  :tags: []
+  :queue_namespace:
+- :name: bitbucket_server_import_import_pull_request_notes
+  :worker_name: Gitlab::BitbucketServerImport::ImportPullRequestNotesWorker
   :feature_category: :importers
   :has_external_dependencies: true
   :urgency: :low
@@ -3625,8 +3313,7 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
-  :tags:
-  - :clickhouse
+  :tags: []
   :queue_namespace:
 - :name: ci_delete_objects
   :worker_name: Ci::DeleteObjectsWorker
@@ -3710,16 +3397,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: ci_retry_stuck_waiting_job
-  :worker_name: Ci::RetryStuckWaitingJobWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: ci_runners_process_runner_version_update
   :worker_name: Ci::Runners::ProcessRunnerVersionUpdateWorker
   :feature_category: :fleet_visibility
@@ -3730,20 +3407,10 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: ci_safe_disable_pipeline_variables
-  :worker_name: Ci::SafeDisablePipelineVariablesWorker
-  :feature_category: :pipeline_composition
+- :name: ci_runners_update_project_runners_owner
+  :worker_name: Ci::Runners::UpdateProjectRunnersOwnerWorker
+  :feature_category: :runner
   :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: ci_slsa_publish_provenance
-  :worker_name: Ci::Slsa::PublishProvenanceWorker
-  :feature_category: :artifact_security
-  :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
   :weight: 1
@@ -3781,16 +3448,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: ci_workloads_update_workload_status_event
-  :worker_name: Ci::Workloads::UpdateWorkloadStatusEventWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: counters_cleanup_refresh
   :worker_name: Counters::CleanupRefreshWorker
   :feature_category: :not_owned
@@ -3821,29 +3478,9 @@
   :idempotent: false
   :tags: []
   :queue_namespace:
-- :name: database_collation_checker
-  :worker_name: Database::CollationCheckerWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: database_lock_tables
   :worker_name: Database::LockTablesWorker
   :feature_category: :cell
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: database_schema_checker
-  :worker_name: Database::SchemaCheckerWorker
-  :feature_category: :database
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4066,7 +3703,7 @@
   :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
-  :resource_boundary: :cpu
+  :resource_boundary: :unknown
   :weight: 1
   :idempotent: false
   :tags: []
@@ -4083,7 +3720,7 @@
   :queue_namespace:
 - :name: flush_counter_increments
   :worker_name: FlushCounterIncrementsWorker
-  :feature_category: :source_code_management
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4549,7 +4186,7 @@
   :feature_category: :code_review_workflow
   :has_external_dependencies: false
   :urgency: :low
-  :resource_boundary: :cpu
+  :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
   :tags: []
@@ -4562,36 +4199,6 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: merge_requests_process_draft_note_published
-  :worker_name: MergeRequests::ProcessDraftNotePublishedWorker
-  :feature_category: :code_review_workflow
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: merge_requests_refresh_pipeline
-  :worker_name: MergeRequests::Refresh::PipelineWorker
-  :feature_category: :code_review_workflow
-  :has_external_dependencies: false
-  :urgency: :high
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace:
-- :name: merge_requests_refresh_web_hooks
-  :worker_name: MergeRequests::Refresh::WebHooksWorker
-  :feature_category: :code_review_workflow
-  :has_external_dependencies: true
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
   :tags: []
   :queue_namespace:
 - :name: merge_requests_resolve_todos
@@ -4704,26 +4311,6 @@
   :idempotent: false
   :tags: []
   :queue_namespace:
-- :name: observability_create_group_o11y_setting
-  :worker_name: Observability::CreateGroupO11ySettingWorker
-  :feature_category: :observability
-  :has_external_dependencies: true
-  :urgency: :low
-  :resource_boundary: :cpu
-  :weight: 2
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: organizations_groups_transfer
-  :worker_name: Organizations::Groups::TransferWorker
-  :feature_category: :organization
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: pages
   :worker_name: PagesWorker
   :feature_category: :pages
@@ -4834,8 +4421,7 @@
   :resource_boundary: :memory
   :weight: 1
   :idempotent: false
-  :tags:
-  - :import_shared_storage
+  :tags: []
   :queue_namespace:
 - :name: projects_after_import
   :worker_name: Projects::AfterImportWorker
@@ -4925,8 +4511,7 @@
   :resource_boundary: :memory
   :weight: 1
   :idempotent: true
-  :tags:
-  - :import_shared_storage
+  :tags: []
   :queue_namespace:
 - :name: projects_import_export_relation_export
   :worker_name: Projects::ImportExport::RelationExportWorker
@@ -4936,8 +4521,7 @@
   :resource_boundary: :memory
   :weight: 1
   :idempotent: true
-  :tags:
-  - :import_shared_storage
+  :tags: []
   :queue_namespace:
 - :name: projects_import_export_relation_import
   :worker_name: Projects::ImportExport::RelationImportWorker
@@ -5115,7 +4699,7 @@
   :worker_name: Releases::CreateEvidenceWorker
   :feature_category: :release_evidence
   :has_external_dependencies: false
-  :urgency: :throttled
+  :urgency: :low
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: false
@@ -5312,6 +4896,16 @@
   :idempotent: false
   :tags: []
   :queue_namespace:
+- :name: web_hooks_log_destroy
+  :worker_name: WebHooks::LogDestroyWorker
+  :feature_category: :webhooks
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace:
 - :name: web_hooks_log_execution
   :worker_name: WebHooks::LogExecutionWorker
   :feature_category: :webhooks
@@ -5345,36 +4939,6 @@
 - :name: work_items_import_work_items_csv
   :worker_name: WorkItems::ImportWorkItemsCsvWorker
   :feature_category: :team_planning
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: work_items_process_group_transfer_events
-  :worker_name: WorkItems::ProcessGroupTransferEventsWorker
-  :feature_category: :portfolio_management
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: work_items_process_project_transfer_events
-  :worker_name: WorkItems::ProcessProjectTransferEventsWorker
-  :feature_category: :portfolio_management
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: work_items_update_namespace_traversal_ids
-  :worker_name: WorkItems::UpdateNamespaceTraversalIdsWorker
-  :feature_category: :portfolio_management
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown

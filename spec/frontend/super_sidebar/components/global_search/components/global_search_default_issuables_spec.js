@@ -4,11 +4,14 @@ import Vue from 'vue';
 import Vuex from 'vuex';
 import { shallowMount } from '@vue/test-utils';
 import GlobalSearchDefaultIssuables from '~/super_sidebar/components/global_search/components/global_search_default_issuables.vue';
-import SearchResultFocusLayover from '~/super_sidebar/components/global_search/components/global_search_focus_overlay.vue';
+import SearchResultHoverLayover from '~/super_sidebar/components/global_search/components/global_search_hover_overlay.vue';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import {
   EVENT_CLICK_ISSUES_ASSIGNED_TO_ME_IN_COMMAND_PALETTE,
   EVENT_CLICK_ISSUES_I_CREATED_IN_COMMAND_PALETTE,
+  EVENT_CLICK_MERGE_REQUESTS_ASSIGNED_TO_ME_IN_COMMAND_PALETTE,
+  EVENT_CLICK_MERGE_REQUESTS_THAT_IM_A_REVIEWER_IN_COMMAND_PALETTE,
+  EVENT_CLICK_MERGE_REQUESTS_I_CREATED_IN_COMMAND_PALETTE,
 } from '~/super_sidebar/components/global_search/tracking_constants';
 import {
   MOCK_SEARCH_CONTEXT,
@@ -47,7 +50,7 @@ describe('GlobalSearchDefaultPlaces', () => {
 
   const findGroup = () => wrapper.findComponent(GlDisclosureDropdownGroup);
   const findItems = () => wrapper.findAllComponents(GlDisclosureDropdownItem);
-  const findLayover = () => wrapper.findComponent(SearchResultFocusLayover);
+  const findLayover = () => wrapper.findComponent(SearchResultHoverLayover);
 
   describe('given no contextSwitcherLinks', () => {
     beforeEach(() => {
@@ -92,13 +95,43 @@ describe('GlobalSearchDefaultPlaces', () => {
     it('renders the links', () => {
       const itemProps = findItems().wrappers.map((item) => item.props('item'));
 
-      // Update the test expectation to match the new implementation
-      expect(itemProps).toEqual(
-        MOCK_DEFAULT_SEARCH_OPTIONS.map((item) => ({
-          ...item,
-          // Remove the extraAttrs field from the expectation
-        })),
-      );
+      expect(itemProps).toEqual([
+        {
+          extraAttrs: {
+            class: 'show-hover-layover',
+          },
+          text: 'Issues assigned to me',
+          href: '/dashboard/issues/?assignee_username=anyone',
+        },
+        {
+          extraAttrs: {
+            class: 'show-hover-layover',
+          },
+          text: "Issues I've created",
+          href: '/dashboard/issues/?author_username=anyone',
+        },
+        {
+          extraAttrs: {
+            class: 'show-hover-layover',
+          },
+          text: 'Merge requests assigned to me',
+          href: '/dashboard/merge_requests/?assignee_username=anyone',
+        },
+        {
+          extraAttrs: {
+            class: 'show-hover-layover',
+          },
+          text: "Merge requests that I'm a reviewer",
+          href: '/dashboard/merge_requests/?reviewer_username=anyone',
+        },
+        {
+          extraAttrs: {
+            class: 'show-hover-layover',
+          },
+          text: "Merge requests I've created",
+          href: '/dashboard/merge_requests/?author_username=anyone',
+        },
+      ]);
     });
 
     it('renders the layover component', () => {
@@ -145,17 +178,15 @@ describe('GlobalSearchDefaultPlaces', () => {
     const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
     it.each`
-      eventTrigger               | event
-      ${'Issues assigned to me'} | ${EVENT_CLICK_ISSUES_ASSIGNED_TO_ME_IN_COMMAND_PALETTE}
-      ${"Issues I've created"}   | ${EVENT_CLICK_ISSUES_I_CREATED_IN_COMMAND_PALETTE}
+      eventTrigger                            | event
+      ${'Issues assigned to me'}              | ${EVENT_CLICK_ISSUES_ASSIGNED_TO_ME_IN_COMMAND_PALETTE}
+      ${"Issues I've created"}                | ${EVENT_CLICK_ISSUES_I_CREATED_IN_COMMAND_PALETTE}
+      ${'Merge requests assigned to me'}      | ${EVENT_CLICK_MERGE_REQUESTS_ASSIGNED_TO_ME_IN_COMMAND_PALETTE}
+      ${"Merge requests that I'm a reviewer"} | ${EVENT_CLICK_MERGE_REQUESTS_THAT_IM_A_REVIEWER_IN_COMMAND_PALETTE}
+      ${"Merge requests I've created"}        | ${EVENT_CLICK_MERGE_REQUESTS_I_CREATED_IN_COMMAND_PALETTE}
     `('triggers and tracks command dropdown $event', ({ eventTrigger, event }) => {
       const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-      // Update to emit the action event from each dropdown item rather than the group
-      findItems().wrappers.forEach((item) => {
-        if (item.props('item')?.text === eventTrigger) {
-          item.vm.$emit('action', { text: eventTrigger });
-        }
-      });
+      findGroup().vm.$emit('action', { text: eventTrigger });
       expect(trackEventSpy).toHaveBeenCalledWith(event, {}, undefined);
     });
   });

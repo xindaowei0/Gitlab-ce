@@ -2,7 +2,7 @@ import { GlAlert, GlLink, GlSprintf, GlLoadingIcon } from '@gitlab/ui';
 import { EditorContent, Editor } from '@tiptap/vue-2';
 import { nextTick } from 'vue';
 import MockAdapter from 'axios-mock-adapter';
-import axios from '~/lib/utils/axios_utils';
+import axios from 'axios';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { CONTENT_EDITOR_PASTE } from '~/vue_shared/constants';
 import markdownEditorEventHub from '~/vue_shared/components/markdown/eventhub';
@@ -119,12 +119,6 @@ describe('ContentEditor', () => {
     expect(wrapper.findComponent(FormattingToolbar).props().hideAttachmentButton).toBe(true);
   });
 
-  it('does not show the immersive class', () => {
-    createWrapper();
-
-    expect(wrapper.findByTestId('content-editor-container').classes()).not.toContain('immersive');
-  });
-
   describe('when setting initial content', () => {
     it('displays loading indicator', async () => {
       createWrapper();
@@ -237,19 +231,8 @@ describe('ContentEditor', () => {
     it('hides placeholder text', () => {
       expect(wrapper.text()).not.toContain('Enter some text here...');
     });
-
-    it('emits focus event', () => {
-      expect(wrapper.emitted('focus')).toHaveLength(1);
-    });
-
-    it('emits blur event when editorStateObserver emits blur event', async () => {
-      findEditorStateObserver().vm.$emit('blur');
-
-      await nextTick();
-
-      expect(wrapper.emitted('blur')).toHaveLength(1);
-    });
   });
+
   describe('when editorStateObserver emits docUpdate event', () => {
     let markdown;
 
@@ -336,11 +319,5 @@ describe('ContentEditor', () => {
     expect(commands.focus).toHaveBeenCalled();
     expect(commands.pasteContent).toHaveBeenCalledWith('Paste content');
     expect(commands.run).toHaveBeenCalled();
-  });
-
-  it('does show the immersive class when immersive prop is true', () => {
-    createWrapper({ immersive: true });
-
-    expect(wrapper.findByTestId('content-editor-container').classes()).toContain('immersive');
   });
 });

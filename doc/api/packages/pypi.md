@@ -12,7 +12,7 @@ title: PyPI API
 
 {{< /details >}}
 
-Use this API to interact with the [PyPI package manager client](../../user/packages/pypi_repository/_index.md).
+This is the API documentation for [PyPI Packages](../../user/packages/pypi_repository/_index.md).
 
 {{< alert type="warning" >}}
 
@@ -20,6 +20,9 @@ This API is used by the [PyPI package manager client](https://pypi.org/)
 and is generally not meant for manual consumption.
 
 {{< /alert >}}
+
+For instructions on how to upload and install PyPI packages from the GitLab
+package registry, see the [PyPI package registry documentation](../../user/packages/pypi_repository/_index.md).
 
 {{< alert type="note" >}}
 
@@ -32,7 +35,7 @@ for details on which headers and token types are supported. Undocumented authent
 {{< alert type="note" >}}
 
 [Twine 3.4.2](https://twine.readthedocs.io/en/stable/changelog.html?highlight=FIPS#id28) or greater
-is recommended when FIPS mode is enabled.
+is recommended when [FIPS mode](../../development/fips_gitlab.md) is enabled.
 {{< /alert >}}
 
 ## Download a package file from a group
@@ -51,21 +54,25 @@ GET groups/:id/-/packages/pypi/files/:sha256/:file_identifier
 | `file_identifier` | string | yes      | The PyPI package file's name. |
 
 ```shell
-curl --user <username>:<personal_access_token> \
-  --url "https://gitlab.example.com/api/v4/groups/1/-/packages/pypi/files/5y57017232013c8ac80647f4ca153k3726f6cba62d055cd747844ed95b3c65ff/my.pypi.package-0.0.1.tar.gz"
+curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v4/groups/1/-/packages/pypi/files/5y57017232013c8ac80647f4ca153k3726f6cba62d055cd747844ed95b3c65ff/my.pypi.package-0.0.1.tar.gz"
 ```
 
 To write the output to a file:
 
 ```shell
-curl --user <username>:<personal_access_token> \
-  --url "https://gitlab.example.com/api/v4/groups/1/-/packages/pypi/files/5y57017232013c8ac80647f4ca153k3726f6cba62d055cd747844ed95b3c65ff/my.pypi.package-0.0.1.tar.gz" >> my.pypi.package-0.0.1.tar.gz
+curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v4/groups/1/-/packages/pypi/files/5y57017232013c8ac80647f4ca153k3726f6cba62d055cd747844ed95b3c65ff/my.pypi.package-0.0.1.tar.gz" >> my.pypi.package-0.0.1.tar.gz
 ```
 
 This writes the downloaded file to `my.pypi.package-0.0.1.tar.gz` in the current
 directory.
 
 ## Group-level simple API index
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/327595) in GitLab 15.1.
+
+{{< /history >}}
 
 Returns a list of packages in the group as an HTML file:
 
@@ -78,8 +85,7 @@ GET groups/:id/-/packages/pypi/simple
 | `id` | string | yes | The ID or full path of the group. |
 
 ```shell
-curl --user <username>:<personal_access_token> \
-  --url "https://gitlab.example.com/api/v4/groups/1/-/packages/pypi/simple"
+curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v4/groups/1/-/packages/pypi/simple"
 ```
 
 Example response:
@@ -100,8 +106,7 @@ Example response:
 To write the output to a file:
 
 ```shell
-curl --user <username>:<personal_access_token> \
-  --url "https://gitlab.example.com/api/v4/groups/1/-/packages/pypi/simple" >> simple_index.html
+curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v4/groups/1/-/packages/pypi/simple" >> simple_index.html
 ```
 
 This writes the downloaded file to `simple_index.html` in the current directory.
@@ -120,8 +125,7 @@ GET groups/:id/-/packages/pypi/simple/:package_name
 | `package_name` | string | yes      | The name of the package. |
 
 ```shell
-curl --user <username>:<personal_access_token> \
-  --url "https://gitlab.example.com/api/v4/groups/1/-/packages/pypi/simple/my.pypi.package"
+curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v4/groups/1/-/packages/pypi/simple/my.pypi.package"
 ```
 
 Example response:
@@ -142,8 +146,7 @@ Example response:
 To write the output to a file:
 
 ```shell
-curl --user <username>:<personal_access_token> \
-  --url "https://gitlab.example.com/api/v4/groups/1/-/packages/pypi/simple/my.pypi.package" >> simple.html
+curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v4/groups/1/-/packages/pypi/simple/my.pypi.package" >> simple.html
 ```
 
 This writes the downloaded file to `simple.html` in the current directory.
@@ -164,21 +167,25 @@ GET projects/:id/packages/pypi/files/:sha256/:file_identifier
 | `file_identifier` | string | yes | The PyPI package filename. |
 
 ```shell
-curl --user <username>:<personal_access_token> \
-  --url "https://gitlab.example.com/api/v4/projects/1/packages/pypi/files/5y57017232013c8ac80647f4ca153k3726f6cba62d055cd747844ed95b3c65ff/my.pypi.package-0.0.1.tar.gz"
+curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v4/projects/1/packages/pypi/files/5y57017232013c8ac80647f4ca153k3726f6cba62d055cd747844ed95b3c65ff/my.pypi.package-0.0.1.tar.gz"
 ```
 
 To write the output to a file:
 
 ```shell
-curl --user <username>:<personal_access_token> \
-  --url "https://gitlab.example.com/api/v4/projects/1/packages/pypi/files/5y57017232013c8ac80647f4ca153k3726f6cba62d055cd747844ed95b3c65ff/my.pypi.package-0.0.1.tar.gz" >> my.pypi.package-0.0.1.tar.gz
+curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v4/projects/1/packages/pypi/files/5y57017232013c8ac80647f4ca153k3726f6cba62d055cd747844ed95b3c65ff/my.pypi.package-0.0.1.tar.gz" >> my.pypi.package-0.0.1.tar.gz
 ```
 
 This writes the downloaded file to `my.pypi.package-0.0.1.tar.gz` in the current
 directory.
 
 ## Project-level simple API index
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/327595) in GitLab 15.1.
+
+{{< /history >}}
 
 Returns a list of packages in the project as an HTML file:
 
@@ -191,8 +198,7 @@ GET projects/:id/packages/pypi/simple
 | `id` | string | yes | The ID or full path of the project. |
 
 ```shell
-curl --user <username>:<personal_access_token> \
-  --url "https://gitlab.example.com/api/v4/projects/1/packages/pypi/simple"
+curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v4/projects/1/packages/pypi/simple"
 ```
 
 Example response:
@@ -213,8 +219,7 @@ Example response:
 To write the output to a file:
 
 ```shell
-curl --user <username>:<personal_access_token> \
-  --url "https://gitlab.example.com/api/v4/projects/1/packages/pypi/simple" >> simple_index.html
+curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v4/projects/1/packages/pypi/simple" >> simple_index.html
 ```
 
 This writes the downloaded file to `simple_index.html` in the current directory.
@@ -233,8 +238,7 @@ GET projects/:id/packages/pypi/simple/:package_name
 | `package_name` | string | yes | The name of the package. |
 
 ```shell
-curl --user <username>:<personal_access_token> \
-  --url "https://gitlab.example.com/api/v4/projects/1/packages/pypi/simple/my.pypi.package"
+curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v4/projects/1/packages/pypi/simple/my.pypi.package"
 ```
 
 Example response:
@@ -255,8 +259,7 @@ Example response:
 To write the output to a file:
 
 ```shell
-curl --user <username>:<personal_access_token> \
-  --url "https://gitlab.example.com/api/v4/projects/1/packages/pypi/simple/my.pypi.package" >> simple.html
+curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v4/projects/1/packages/pypi/simple/my.pypi.package" >> simple.html
 ```
 
 This writes the downloaded file to `simple.html` in the current directory.
@@ -271,16 +274,14 @@ POST projects/:id/packages/pypi
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`      | string | Yes | The ID or full path of the project. |
-| `requires_python` | string | No | The PyPI required version. |
-| `sha256_digest` | string | No | The SHA256 checksum of the package file. Not required for uploads, but without this attribute, `pip install` fails because package index URLs lack required checksums. |
+| `id`      | string | yes | The ID or full path of the project. |
+| `requires_python` | string | no | The PyPI required version. |
 
 ```shell
 curl --request POST \
      --form 'content=@path/to/my.pypi.package-0.0.1.tar.gz' \
-     --form "sha256_digest=$(shasum -a 256 < path/to/my.pypi.package-0.0.1.tar.gz | cut -d' ' -f1)" \
      --form 'name=my.pypi.package' \
      --form 'version=1.3.7' \
      --user <username>:<personal_access_token> \
-     --url "https://gitlab.example.com/api/v4/projects/1/packages/pypi"
+     "https://gitlab.example.com/api/v4/projects/1/packages/pypi"
 ```

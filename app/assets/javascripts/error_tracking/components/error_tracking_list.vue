@@ -14,7 +14,7 @@ import {
   GlDropdownDivider,
   GlSprintf,
   GlTooltipDirective,
-  GlKeysetPagination,
+  GlPagination,
 } from '@gitlab/ui';
 import { isEmpty } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
@@ -37,8 +37,11 @@ import TimelineChart from './timeline_chart.vue';
 const isValidErrorId = (errorId) => {
   return /^[0-9]+$/.test(errorId);
 };
-export const tableDataClass = 'gl-flex @md/panel:gl-table-cell gl-items-center';
+export const tableDataClass = 'gl-flex md:gl-table-cell gl-items-center';
 export default {
+  FIRST_PAGE: 1,
+  PREV_PAGE: 1,
+  NEXT_PAGE: 2,
   i18n: I18N_ERROR_TRACKING_LIST,
   fields: [
     {
@@ -103,7 +106,7 @@ export default {
     GlForm,
     GlFormInput,
     GlSprintf,
-    GlKeysetPagination,
+    GlPagination,
     TimeAgo,
     ErrorTrackingActions,
     TimelineChart,
@@ -132,6 +135,10 @@ export default {
       type: String,
       required: true,
     },
+    userCanEnableErrorTracking: {
+      type: Boolean,
+      required: true,
+    },
     projectPath: {
       type: String,
       required: true,
@@ -149,6 +156,7 @@ export default {
   data() {
     return {
       errorSearchQuery: '',
+      pageValue: this.$options.FIRST_PAGE,
       isAlertDismissed: false,
     };
   },
@@ -156,19 +164,21 @@ export default {
     ...mapState('list', [
       'errors',
       'loading',
+      'searchQuery',
       'sortField',
       'recentSearches',
       'pagination',
       'statusFilter',
+      'cursor',
     ]),
     paginationRequired() {
       return !isEmpty(this.pagination);
     },
     previousPage() {
-      return this.pagination.previous;
+      return this.pagination.previous ? this.$options.PREV_PAGE : null;
     },
     nextPage() {
-      return this.pagination.next;
+      return this.pagination.next ? this.$options.NEXT_PAGE : null;
     },
     errorTrackingHelpUrl() {
       return helpPagePath('operations/integrated_error_tracking');
@@ -202,7 +212,10 @@ export default {
       'setEndpoint',
       'searchByQuery',
       'sortByField',
+      'addRecentSearch',
       'clearRecentSearches',
+      'loadRecentSearches',
+      'setIndexPath',
       'fetchPaginatedResults',
       'updateStatus',
       'removeIgnoredResolvedErrors',
@@ -224,6 +237,10 @@ export default {
     },
     goToPrevPage() {
       this.fetchPaginatedResults(this.pagination.previous.cursor);
+    },
+    goToPage(page) {
+      window.scrollTo(0, 0);
+      return page === this.$options.PREV_PAGE ? this.goToPrevPage() : this.goToNextPage();
     },
     isCurrentSortField(field) {
       return field === this.sortField;
@@ -302,9 +319,9 @@ export default {
 
       <!-- Search / Filter Bar -->
       <div
-        class="gl-m-0 gl-flex gl-flex-col gl-gap-3 gl-bg-subtle gl-p-5 @md/panel:gl-flex-row @md/panel:gl-items-center"
+        class="gl-m-0 gl-flex gl-flex-col gl-gap-3 gl-bg-subtle gl-p-5 md:gl-flex-row md:gl-items-center"
       >
-        <div class="gl-mb-2 gl-flex gl-grow @md/panel:gl-mb-0">
+        <div class="gl-mb-2 gl-flex gl-grow md:gl-mb-0">
           <div class="gl-border gl-mb-0 gl-flex gl-grow gl-rounded-base gl-bg-default">
             <gl-dropdown
               icon="history"
@@ -403,7 +420,7 @@ export default {
 
       <!-- Results Table -->
       <template v-else>
-        <h4 class="gl-my-5 gl-block @md/panel:!gl-hidden">{{ __('Open errors') }}</h4>
+        <h4 class="gl-my-5 gl-block md:!gl-hidden">{{ __('Open errors') }}</h4>
 
         <gl-table
           :items="errors"
@@ -415,7 +432,7 @@ export default {
         >
           <!-- table head -->
           <template #head(error)>
-            <div class="gl-hidden @md/panel:gl-block">{{ __('Open errors') }}</div>
+            <div class="gl-hidden md:gl-block">{{ __('Open errors') }}</div>
           </template>
           <template #head(events)="data">
             {{ data.label }}
@@ -470,13 +487,14 @@ export default {
             </gl-link>
           </template>
         </gl-table>
-        <gl-keyset-pagination
+        <gl-pagination
           v-show="!loading"
           v-if="paginationRequired"
-          :has-next-page="!!nextPage"
-          :has-previous-page="!!previousPage"
-          @next="goToNextPage"
-          @prev="goToPrevPage"
+          :prev-page="previousPage"
+          :next-page="nextPage"
+          :value="pageValue"
+          align="center"
+          @input="goToPage"
         />
       </template>
     </div>

@@ -11,8 +11,6 @@ import { doesHashExistInUrl } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
 import Translate from '~/vue_shared/translate';
 import Pipelines from '~/ci/pipelines_page/pipelines.vue';
-import PipelinesGraphql from '~/ci/pipelines_page/pipelines_graphql.vue';
-import { DEFAULT_MANUAL_ACTIONS_LIMIT } from '../constants';
 import PipelinesStore from './stores/pipelines_store';
 
 Vue.use(Translate);
@@ -49,8 +47,6 @@ export const initPipelinesIndex = (selector = '#pipelines-list-vue') => {
     identityVerificationPath,
     identityVerificationRequired,
     pipelinesAnalyticsPath,
-    usesExternalConfig,
-    emptyStateIllustrationPath,
   } = el.dataset;
 
   return new Vue({
@@ -62,7 +58,7 @@ export const initPipelinesIndex = (selector = '#pipelines-list-vue') => {
       canCreatePipeline: parseBoolean(canCreatePipeline),
       defaultBranchName,
       fullPath,
-      manualActionsLimit: DEFAULT_MANUAL_ACTIONS_LIMIT,
+      manualActionsLimit: 50,
       pipelineEditorPath,
       pipelineSchedulesPath,
       pipelinesAnalyticsPath,
@@ -71,8 +67,6 @@ export const initPipelinesIndex = (selector = '#pipelines-list-vue') => {
       identityVerificationRequired: parseBoolean(identityVerificationRequired),
       suggestedCiTemplates: JSON.parse(suggestedCiTemplates),
       showJenkinsCiPrompt: parseBoolean(showJenkinsCiPrompt),
-      usesExternalConfig: parseBoolean(usesExternalConfig),
-      emptyStateIllustrationPath,
     },
     data() {
       return {
@@ -95,75 +89,6 @@ export const initPipelinesIndex = (selector = '#pipelines-list-vue') => {
           params: JSON.parse(params),
           resetCachePath,
           store: this.store,
-        },
-      });
-    },
-  });
-};
-
-export const initPipelinesIndexGraphql = (selector = '#pipelines-list-vue') => {
-  const el = document.querySelector(selector);
-
-  if (!el) {
-    return null;
-  }
-
-  const {
-    artifactsEndpoint,
-    artifactsEndpointPlaceholder,
-    fullPath,
-    newPipelinePath,
-    resetCachePath,
-    pipelinesAnalyticsPath,
-    identityVerificationRequired,
-    identityVerificationPath,
-    visibilityPipelineIdType,
-    params,
-    projectId,
-    defaultBranchName,
-    pipelineSchedulesPath,
-    suggestedCiTemplates,
-    canCreatePipeline,
-    showJenkinsCiPrompt,
-    usesExternalConfig,
-    emptyStateIllustrationPath,
-    pipelineEditorPath,
-  } = el.dataset;
-
-  return new Vue({
-    el,
-    apolloProvider,
-    provide: {
-      artifactsEndpoint,
-      artifactsEndpointPlaceholder,
-      fullPath,
-      newPipelinePath,
-      resetCachePath,
-      pipelinesAnalyticsPath,
-      identityVerificationRequired: parseBoolean(identityVerificationRequired),
-      identityVerificationPath,
-      projectId,
-      defaultBranchName,
-      manualActionsLimit: DEFAULT_MANUAL_ACTIONS_LIMIT,
-      pipelineSchedulesPath,
-      suggestedCiTemplates: JSON.parse(suggestedCiTemplates),
-      canCreatePipeline: parseBoolean(canCreatePipeline),
-      showJenkinsCiPrompt: parseBoolean(showJenkinsCiPrompt),
-      usesExternalConfig: parseBoolean(usesExternalConfig),
-      emptyStateIllustrationPath,
-      pipelineEditorPath,
-    },
-    created() {
-      if (doesHashExistInUrl('delete_success')) {
-        this.$toast.show(__('The pipeline has been deleted'));
-        historyReplaceState(buildUrlWithCurrentLocation());
-      }
-    },
-    render(createElement) {
-      return createElement(PipelinesGraphql, {
-        props: {
-          defaultVisibilityPipelineIdType: visibilityPipelineIdType,
-          params: JSON.parse(params),
         },
       });
     },

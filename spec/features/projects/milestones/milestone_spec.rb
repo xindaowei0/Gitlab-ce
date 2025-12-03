@@ -27,22 +27,19 @@ RSpec.describe 'Project milestone', :js, feature_category: :team_planning do
   context 'when project has enabled issues' do
     before do
       visit project_milestone_path(project, milestone)
-
-      if page.has_css?('.milestone-sidebar .js-sidebar-expand', wait: 0)
-        find('.milestone-sidebar .js-sidebar-expand').click
-      end
     end
 
-    it 'shows work items tab' do
+    it 'shows issues tab' do
       within('#content-body') do
-        expect(page).to have_link 'Work items', href: '#tab-issues'
+        expect(page).to have_link 'Issues', href: '#tab-issues'
         expect(page).to have_selector active_tab_selector, count: 1
-        expect(find(active_tab_selector)).to have_content 'Work items'
+        expect(find(active_tab_selector)).to have_content 'Issues'
+        expect(page).to have_text('Unstarted Issues')
       end
     end
 
-    it 'shows Work item stats' do
-      expect(find('.milestone-sidebar')).to have_content 'Work items 0'
+    it 'shows issues stats' do
+      expect(find('.milestone-sidebar')).to have_content 'Issues 0'
     end
 
     it 'shows link to browse and add issues' do
@@ -91,15 +88,15 @@ RSpec.describe 'Project milestone', :js, feature_category: :team_planning do
       visit project_milestone_path(project, milestone)
     end
 
-    it 'does not show any work items under the work items tab' do
+    it 'does not show any issues under the issues tab' do
       within('#content-body') do
-        expect(find(active_tab_selector)).to have_content 'Work items'
+        expect(find(active_tab_selector)).to have_content 'Issues'
         expect(page).not_to have_selector '.issuable-row'
       end
     end
 
-    it 'hides work items stats' do
-      expect(find('.milestone-sidebar')).not_to have_content 'Work items 0'
+    it 'hides issues stats' do
+      expect(find('.milestone-sidebar')).not_to have_content 'Issues 0'
     end
 
     it 'hides new issue button' do
@@ -139,10 +136,6 @@ RSpec.describe 'Project milestone', :js, feature_category: :team_planning do
   context 'when the milestone is not associated with a release' do
     before do
       visit project_milestone_path(project, milestone)
-
-      if page.has_css?('.milestone-sidebar .js-sidebar-expand', wait: 0)
-        find('.milestone-sidebar .js-sidebar-expand').click
-      end
     end
 
     it 'shows "None" in the "Releases" section' do
@@ -169,10 +162,6 @@ RSpec.describe 'Project milestone', :js, feature_category: :team_planning do
       create(:release, project: project, name: 'Version 5', milestones: [milestone])
 
       visit project_milestone_path(project, milestone)
-
-      if page.has_css?('.milestone-sidebar .js-sidebar-expand', wait: 0)
-        find('.milestone-sidebar .js-sidebar-expand').click
-      end
     end
 
     it 'shows "Version 5" in the "Release" section' do
@@ -202,10 +191,6 @@ RSpec.describe 'Project milestone', :js, feature_category: :team_planning do
       end
 
       visit project_milestone_path(project, milestone)
-
-      if page.has_css?('.milestone-sidebar .js-sidebar-expand', wait: 0)
-        find('.milestone-sidebar .js-sidebar-expand').click
-      end
     end
 
     it 'shows a shortened list of releases in the "Releases" section' do

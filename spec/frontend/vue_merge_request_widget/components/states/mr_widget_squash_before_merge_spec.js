@@ -1,6 +1,5 @@
-import { GlFormCheckbox } from '@gitlab/ui';
+import { GlFormCheckbox, GlLink } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
-import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import SquashBeforeMerge from '~/vue_merge_request_widget/components/states/squash_before_merge.vue';
 import { SQUASH_BEFORE_MERGE } from '~/vue_merge_request_widget/i18n';
 
@@ -23,7 +22,7 @@ describe('Squash before merge component', () => {
         value: false,
       });
 
-      expect(findCheckbox().props('checked')).toBe(false);
+      expect(findCheckbox().vm.$attrs.checked).toBe(false);
     });
 
     it('is checked if passed value prop is true', () => {
@@ -31,7 +30,7 @@ describe('Squash before merge component', () => {
         value: true,
       });
 
-      expect(findCheckbox().props('checked')).toBe(true);
+      expect(findCheckbox().vm.$attrs.checked).toBe(true);
     });
 
     it('is disabled if isDisabled prop is true', () => {
@@ -40,7 +39,7 @@ describe('Squash before merge component', () => {
         isDisabled: true,
       });
 
-      expect(findCheckbox().props('disabled')).toBe(true);
+      expect(findCheckbox().vm.$attrs.disabled).toBe(true);
     });
   });
 
@@ -65,51 +64,37 @@ describe('Squash before merge component', () => {
     });
   });
 
-  describe('help popover', () => {
+  describe('about link', () => {
     it('is not rendered if no help path is passed', () => {
       createComponent({
         value: false,
       });
 
-      const helpPopover = wrapper.findComponent(HelpPopover);
+      const aboutLink = wrapper.findComponent(GlLink);
 
-      expect(helpPopover.exists()).toBe(false);
+      expect(aboutLink.exists()).toBe(false);
     });
 
-    it('is rendered if help path is passed', () => {
+    it('is rendered if  help path is passed', () => {
       createComponent({
         value: false,
         helpPath: 'test-path',
       });
 
-      const helpPopover = wrapper.findComponent(HelpPopover);
+      const aboutLink = wrapper.findComponent(GlLink);
 
-      expect(helpPopover.exists()).toBe(true);
+      expect(aboutLink.exists()).toBe(true);
     });
 
-    it('should have correct popover options', () => {
+    it('should have a correct help path if passed', () => {
       createComponent({
         value: false,
         helpPath: 'test-path',
       });
 
-      const helpPopover = wrapper.findComponent(HelpPopover);
+      const aboutLink = wrapper.findComponent(GlLink);
 
-      expect(helpPopover.props('options')).toEqual({
-        container: 'squash-commits-popover',
-        ...SQUASH_BEFORE_MERGE.popoverOptions,
-      });
-    });
-
-    it('should have correct aria-label', () => {
-      createComponent({
-        value: false,
-        helpPath: 'test-path',
-      });
-
-      const helpPopover = wrapper.findComponent(HelpPopover);
-
-      expect(helpPopover.props('ariaLabel')).toBe(SQUASH_BEFORE_MERGE.helpLabel);
+      expect(aboutLink.attributes('href')).toEqual('test-path');
     });
   });
 });

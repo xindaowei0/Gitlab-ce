@@ -26,8 +26,8 @@ module Banzai
           # by the WorkItemReferenceFilter
           return Issue.none if parent.is_a?(Group)
 
-          parent.issues.iid_in(ids.to_a)
-                .includes(:project, :namespace, :work_item_type, :author)
+          parent.issues.where(iid: ids.to_a)
+                .includes(:project, :namespace, :work_item_type)
         end
 
         def object_link_text_extras(issue, matches)
@@ -38,7 +38,7 @@ module Banzai
           super
         end
 
-        def data_attributes_for(original, parent, object, **data)
+        def data_attributes_for(text, parent, object, **data)
           additional_attributes = { iid: object.iid, namespace_path: parent.full_path }
           if parent.is_a?(Namespaces::ProjectNamespace) || parent.is_a?(Project)
             additional_attributes[:project_path] = parent.full_path

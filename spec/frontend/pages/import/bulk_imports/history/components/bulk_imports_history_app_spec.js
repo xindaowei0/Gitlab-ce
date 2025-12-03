@@ -128,7 +128,7 @@ describe('BulkImportsHistoryApp', () => {
       const table = wrapper.findComponent(GlTableLite);
       expect(table.exists()).toBe(true);
       // can't use .props() or .attributes() here
-      expect(table.props('items')).toHaveLength(DUMMY_RESPONSE.length);
+      expect(table.vm.$attrs.items).toHaveLength(DUMMY_RESPONSE.length);
     });
 
     it('changes page when requested by pagination bar', async () => {
@@ -141,7 +141,7 @@ describe('BulkImportsHistoryApp', () => {
       findPaginationBar().vm.$emit('set-page', NEW_PAGE);
       await waitForPromises();
 
-      expect(mock.history.get).toHaveLength(1);
+      expect(mock.history.get.length).toBe(1);
       expect(mock.history.get[0].params).toStrictEqual(expect.objectContaining({ page: NEW_PAGE }));
     });
   });
@@ -159,7 +159,7 @@ describe('BulkImportsHistoryApp', () => {
     });
 
     it('makes a request to bulk_import_history endpoint', () => {
-      expect(mock.history.get).toHaveLength(1);
+      expect(mock.history.get.length).toBe(1);
       expect(mock.history.get[0].url).toBe(`/api/v4/bulk_imports/${mockId}/entities`);
       expect(mock.history.get[0].params).toStrictEqual({
         page: 1,
@@ -178,7 +178,7 @@ describe('BulkImportsHistoryApp', () => {
     findPaginationBar().vm.$emit('set-page-size', NEW_PAGE_SIZE);
     await waitForPromises();
 
-    expect(mock.history.get).toHaveLength(1);
+    expect(mock.history.get.length).toBe(1);
     expect(mock.history.get[0].params).toStrictEqual(
       expect.objectContaining({ per_page: NEW_PAGE_SIZE }),
     );
@@ -196,7 +196,7 @@ describe('BulkImportsHistoryApp', () => {
     findPaginationBar().vm.$emit('set-page-size', NEW_PAGE_SIZE);
     await waitForPromises();
 
-    expect(mock.history.get).toHaveLength(1);
+    expect(mock.history.get.length).toBe(1);
     expect(mock.history.get[0].params).toStrictEqual(
       expect.objectContaining({ per_page: NEW_PAGE_SIZE, page: 1 }),
     );

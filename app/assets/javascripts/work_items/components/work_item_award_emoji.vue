@@ -16,20 +16,11 @@ import { findAwardEmojiWidget } from '../utils';
 
 export default {
   defaultAwards: [EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN],
+  isLoggedIn: isLoggedIn(),
   components: {
     AwardsList,
   },
   props: {
-    workItemArchived: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    workItemDiscussionLocked: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     workItemId: {
       type: String,
       required: true,
@@ -46,14 +37,10 @@ export default {
   },
   data() {
     return {
-      newCustomEmojiPath: '',
       isLoading: false,
     };
   },
   computed: {
-    canAwardEmoji() {
-      return isLoggedIn() && !this.workItemArchived && !this.workItemDiscussionLocked;
-    },
     currentUserId() {
       return window.gon.current_user_id;
     },
@@ -75,9 +62,6 @@ export default {
           name: emoji.user.name,
         },
       }));
-    },
-    customEmojiPath() {
-      return this.newCustomEmojiPath;
     },
     pageInfo() {
       return this.awardEmoji?.pageInfo;
@@ -110,9 +94,7 @@ export default {
         } else {
           this.isLoading = false;
         }
-        if (data?.workspace) {
-          this.newCustomEmojiPath =
-            findAwardEmojiWidget(data.workspace?.workItem)?.newCustomEmojiPath || '';
+        if (data) {
           this.$emit('emoji-updated', data.workspace?.workItem);
         }
       },
@@ -198,10 +180,8 @@ export default {
       const sourceData = cache.readQuery(query);
 
       const newData = produce(sourceData, (draftState) => {
-        const widgetAwardEmoji = findAwardEmojiWidget(draftState.workspace?.workItem);
-        if (widgetAwardEmoji && widgetAwardEmoji.awardEmoji) {
-          widgetAwardEmoji.awardEmoji.nodes = this.getAwardEmojiNodes(name, toggledOn);
-        }
+        const widgetAwardEmoji = findAwardEmojiWidget(draftState.workspace.workItem);
+        widgetAwardEmoji.awardEmoji.nodes = this.getAwardEmojiNodes(name, toggledOn);
       });
 
       cache.writeQuery({ ...query, data: newData });
@@ -261,10 +241,9 @@ export default {
   <div v-if="!isLoading">
     <awards-list
       :awards="awards"
-      :can-award-emoji="canAwardEmoji"
+      :can-award-emoji="$options.isLoggedIn"
       :current-user-id="currentUserId"
       :default-awards="$options.defaultAwards"
-      :custom-emoji-path="customEmojiPath"
       selected-class="selected"
       @award="handleAward"
     />

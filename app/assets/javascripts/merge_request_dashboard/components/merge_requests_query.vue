@@ -1,13 +1,9 @@
 <script>
 import { clamp } from 'lodash';
-import { fetchPolicies } from '~/lib/graphql';
-import { HTTP_STATUS_SERVICE_UNAVAILABLE } from '~/lib/utils/http_status';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { QUERIES } from '../constants';
 import eventHub from '../event_hub';
 
 const PER_PAGE = 20;
-const RETRY_COUNT = 3;
 
 export default {
   apollo: {
@@ -21,32 +17,13 @@ export default {
       variables() {
         return {
           perPage: PER_PAGE,
-          ...this.mergeRequestQueryVariables,
+          ...this.variables,
         };
       },
-      error(error) {
-        if (
-          error.networkError?.statusCode === HTTP_STATUS_SERVICE_UNAVAILABLE &&
-          this.retryCount <= RETRY_COUNT
-        ) {
-          this.retryCount += 1;
-
-          this.$apollo.queries.mergeRequests.refetch();
-        } else {
-          this.error = true;
-          this.loading = false;
-        }
+      error() {
+        this.error = true;
       },
-      result({ data, error }) {
-        if (
-          (this.retryCount === RETRY_COUNT &&
-            error?.networkError?.statusCode === HTTP_STATUS_SERVICE_UNAVAILABLE) ||
-          !error
-        ) {
-          this.loadedCount += 1;
-          this.loading = false;
-        }
-
+      result({ data }) {
         if (this.fromSubscription) {
           this.newMergeRequestIds = data?.currentUser?.mergeRequests?.nodes.reduce(
             (acc, mergeRequest) => {
@@ -61,84 +38,29 @@ export default {
           this.fromSubscription = false;
         } else {
           this.updateCurrentMergeRequestIds();
-
-          if (
-            !data?.currentUser?.mergeRequests?.pageInfo?.hasNextPage &&
-            this.loadedCount === 1 &&
-            window.gon.dot_com
-          ) {
-            const initialMergeRequestsLength = data?.currentUser?.mergeRequests?.nodes?.length;
-
-            this.$nextTick(() => {
-              const countWatcher = this.$watch(
-                'count',
-                () => {
-                  if (this.count !== null) {
-                    if (
-                      initialMergeRequestsLength !== null &&
-                      this.count > initialMergeRequestsLength &&
-                      this.loadedCount === 1
-                    ) {
-                      // eslint-disable-next-line @gitlab/require-i18n-strings
-                      Sentry.captureException(new Error('Count mismatch - possible SAML issue'), {
-                        level: 'debug',
-                        tags: {
-                          samlBannerVisible: Boolean(
-                            document.querySelector('.js-saml-reauth-notice'),
-                          ).toString(),
-                          gitlabTeamMember: [
-                            ...document.querySelectorAll('.js-saml-reauth-notice a'),
-                          ]
-                            .some((el) => el.innerText === 'gitlab-com')
-                            .toString(),
-                        },
-                        extra: {
-                          error,
-                          count: this.count,
-                          mergeRequestsCount: initialMergeRequestsLength,
-                        },
-                      });
-                    }
-
-                    this.$nextTick(() => countWatcher());
-                  }
-                },
-                { immediate: true },
-              );
-            });
-          }
         }
+
+        this.loading = false;
       },
     },
     count: {
+      context: {
+        batchKey: 'MergeRequestListsCounts',
+      },
       query() {
         return QUERIES[this.query].countQuery;
       },
       update(d) {
-        return d.currentUser?.mergeRequests?.count ?? null;
-      },
-      variables() {
-        return this.mergeRequestQueryVariables;
-      },
-      fetchPolicy: fetchPolicies.CACHE_ONLY,
-      skip() {
-        return this.hideCount;
-      },
-    },
-    draftsCount: {
-      fetchPolicy: fetchPolicies.NO_CACHE,
-      query() {
-        return QUERIES[this.query].countQuery;
-      },
-      update: (d) => d.currentUser?.mergeRequests?.count,
-      skip() {
-        return this.variables.draft == null || this.variables.draft === true;
+        return d.currentUser?.mergeRequests?.count;
       },
       variables() {
         return {
           ...this.variables,
-          draft: true,
+          perPage: PER_PAGE,
         };
+      },
+      skip() {
+        return this.hideCount;
       },
     },
   },
@@ -172,23 +94,11 @@ export default {
       currentMergeRequestIds: [],
       newMergeRequestIds: [],
       fromSubscription: false,
-      draftsCount: null,
-      retryCount: 0,
-      loadedCount: 0,
     };
   },
   computed: {
     hasNextPage() {
       return this.mergeRequests?.pageInfo?.hasNextPage;
-    },
-    mergeRequestQueryVariables() {
-      const variables = { ...this.variables };
-
-      if (variables.draft) {
-        delete variables.draft;
-      }
-
-      return variables;
     },
   },
   watch: {
@@ -231,7 +141,7 @@ export default {
 
       await this.$apollo.queries.mergeRequests.fetchMore({
         variables: {
-          ...this.mergeRequestQueryVariables,
+          ...this.variables,
           perPage: PER_PAGE,
           afterCursor: this.mergeRequests?.pageInfo?.endCursor,
         },
@@ -250,13 +160,12 @@ export default {
     return this.$scopedSlots.default({
       mergeRequests: this.mergeRequests?.nodes || [],
       newMergeRequestIds: this.newMergeRequestIds || [],
-      count: this.loadedCount ? this.count : null,
+      count: this.count,
       hasNextPage: this.hasNextPage,
       loadMore: this.loadMore,
       loading: this.loading,
       error: this.error,
       resetNewMergeRequestIds: this.resetNewMergeRequestIds,
-      draftsCount: this.draftsCount,
     });
   },
 };

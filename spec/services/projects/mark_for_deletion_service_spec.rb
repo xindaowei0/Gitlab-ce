@@ -10,87 +10,71 @@ RSpec.describe Projects::MarkForDeletionService, feature_category: :groups_and_p
 
   let(:original_project_path) { project.path }
   let(:original_project_name) { project.name }
+  let(:licensed) { false }
   let(:service) { described_class.new(project, user) }
-  let(:notification_service) { instance_double(NotificationService) }
 
-  subject(:result) { service.execute }
+  subject(:result) { service.execute(licensed: licensed) }
 
-  before do
-    allow(NotificationService).to receive(:new).and_return(notification_service)
-    allow(notification_service).to receive(:project_was_moved).with(any_args)
-    allow(notification_service).to receive(:project_scheduled_for_deletion).with(project)
-  end
-
-  it 'marks project as archived and marked for deletion', :aggregate_failures do
-    expect(Namespaces::ScheduleAggregationWorker).to receive(:perform_async)
-      .with(project.namespace_id).and_call_original
-
-    expect(result).to be_success
-
-    expect(Project.unscoped.all).to include(project)
-    expect(project.reload.archived).to be(false)
-    expect(project.reload).to be_self_deletion_scheduled
-    expect(project.reload.self_deletion_scheduled_deletion_created_on).not_to be_nil
-    expect(project.reload.deleting_user).to eq(user)
-  end
-
-  context 'for a project that has not been marked for deletion' do
-    context 'when a project under the group has a container image' do
-      before do
-        allow(project).to receive(:has_container_registry_tags?).and_return(true)
+  context 'with downtier_delayed_deletion feature flag enabled' do
+    context 'when marking project for deletion' do
+      it 'marks project as archived and marked for deletion', :aggregate_failures do
+        expect(Namespaces::ScheduleAggregationWorker).to receive(:perform_async)
+         .with(project.namespace_id).and_call_original
+        expect(result[:status]).to eq(:success)
+        expect(Project.unscoped.all).to include(project)
+        expect(project.archived).to be(true)
+        expect(project.marked_for_deletion_at).not_to be_nil
+        expect(project.deleting_user).to eq(user)
+        expect(project).not_to be_hidden
       end
 
-      it 'returns error' do
-        expect(result).to be_error
-        expect(result.message).to include('Cannot rename or delete project because it contains container registry tags')
+      it 'renames project name' do
+        expect { result }.to change {
+          project.name
+        }.from(original_project_name).to("#{original_project_name}-deleted-#{project.id}")
+      end
+
+      it 'renames project path' do
+        expect { result }.to change {
+          project.path
+        }.from(original_project_path).to("#{original_project_path}-deleted-#{project.id}")
+      end
+
+      it 'logs the event' do
+        allow(Gitlab::AppLogger).to receive(:info).and_call_original
+        expect(Gitlab::AppLogger).to receive(:info).with(
+          "User #{user.id} marked project #{project.full_path}-deleted-#{project.id} for deletion"
+        )
+
+        result
+      end
+
+      it 'sends project deletion notification' do
+        expect(service).to receive(:send_project_deletion_notification)
+
+        result
       end
     end
 
-    it { is_expected.to be_success }
+    context 'when marking project for deletion once again' do
+      let(:marked_for_deletion_at) { 2.days.ago }
 
-    it 'renames project name' do
-      expect { result }.to change {
-        project.name
-      }.from(original_project_name).to("#{original_project_name}-deletion_scheduled-#{project.id}")
-    end
+      it 'does not change original date', :freeze_time, :aggregate_failures do
+        project.update!(marked_for_deletion_at: marked_for_deletion_at)
 
-    it 'renames project path' do
-      expect { result }.to change {
-        project.path
-      }.from(original_project_path).to("#{original_project_path}-deletion_scheduled-#{project.id}")
-    end
-
-    it 'logs the events' do
-      allow(Gitlab::AppLogger).to receive(:info).and_call_original
-      expect(Gitlab::AppLogger).to receive(:info).with(
-        "User #{user.id} marked project #{project.full_path}-deletion_scheduled-#{project.id} for deletion"
-      )
-
-      result
-    end
-
-    it 'sends notification' do
-      expect(notification_service).to receive(:project_scheduled_for_deletion).with(project)
-
-      result
-    end
-
-    context 'when deletion schedule creation fails' do
-      before do
-        allow_next_instance_of(Projects::UpdateService) do |project_update_service|
-          allow(project_update_service).to receive(:execute)
-            .and_return({ status: :error, message: 'error message' })
-          allow(project).to receive_message_chain(:errors, :full_messages)
-            .and_return(['error message'])
-        end
+        expect(result[:status]).to eq(:success)
+        expect(project.marked_for_deletion_at).to eq(marked_for_deletion_at.to_date)
       end
 
-      it 'returns error' do
-        expect(result).to be_error
-        expect(result.errors).to eq(['error message'])
+      it 'does not send project deletion notification' do
+        project.update!(marked_for_deletion_at: marked_for_deletion_at)
+
+        expect(service).not_to receive(:send_project_deletion_notification)
+
+        result
       end
 
-      it 'does not send notification' do
+      it 'does not send notification email' do
         expect(NotificationService).not_to receive(:new)
 
         result
@@ -98,74 +82,73 @@ RSpec.describe Projects::MarkForDeletionService, feature_category: :groups_and_p
     end
   end
 
-  context 'when project is already marked for deletion' do
-    let(:marked_for_deletion_at) { 2.days.ago }
-
+  context 'with downtier_delayed_deletion feature flag disabled' do
     before do
-      project.update!(marked_for_deletion_at: marked_for_deletion_at)
+      stub_feature_flags(downtier_delayed_deletion: false)
     end
 
-    it 'does not change the attributes associated with delayed deletion' do
-      expect(result).to be_error
-      expect(project).to be_self_deletion_scheduled
-      expect(project.self_deletion_scheduled_deletion_created_on).to eq(marked_for_deletion_at.to_date)
+    it 'returns an error response and does not send notification' do
+      expect(service).not_to receive(:send_project_deletion_notification)
+      expect(result).to eq(status: :error, message: 'Cannot mark project for deletion: feature not supported')
     end
 
-    it 'does not send notification' do
-      # eager-load service to avoid false positive NotificationService.new calls
-      service
+    context 'when the feature is licensed', unless: Gitlab.ee? do
+      let(:licensed) { true }
 
-      expect(NotificationService).not_to receive(:new)
-      expect(result).to be_error
-    end
+      it 'is successful' do
+        expect(result[:status]).to eq(:success)
+      end
 
-    it 'returns error' do
-      expect(result).to be_error
-      expect(result.message).to eq('Project has already been marked for deletion')
-    end
-  end
+      it 'sends project deletion notification' do
+        expect(service).to receive(:send_project_deletion_notification)
 
-  context 'when project ancestor is already marked for deletion' do
-    let(:deletion_date) { 3.days.ago }
-    let(:group_ancestor) do
-      create(:group_with_deletion_schedule, marked_for_deletion_on: deletion_date, deleting_user: user)
-    end
-
-    before do
-      project.update!(namespace: group_ancestor)
-    end
-
-    it 'does not change the attributes associated with delayed deletion' do
-      expect(result).to be_error
-      expect(project).not_to be_self_deletion_scheduled
-      expect(project.self_deletion_scheduled_deletion_created_on).to be_nil
-    end
-
-    it 'does not send notification' do
-      # eager-load service to avoid false positive NotificationService.new calls
-      service
-
-      expect(NotificationService).not_to receive(:new)
-      expect(result).to be_error
-    end
-
-    it 'returns error' do
-      expect(result).to be_error
-      expect(result.message).to eq('Project ancestor has already been marked for deletion')
+        result
+      end
     end
   end
 
-  context 'with a user that cannot admin the project' do
-    let(:project) { build(:project) }
+  describe '#send_project_deletion_notification' do
+    context 'when all conditions are met' do
+      before do
+        allow(project).to receive_messages(adjourned_deletion?: true, marked_for_deletion?: true)
+      end
 
-    it 'does not mark the project for deletion' do
-      expect(result).to be_error
-      expect(project).not_to be_self_deletion_scheduled
+      it 'sends a notification email' do
+        expect_next_instance_of(NotificationService) do |service|
+          expect(service).to receive(:project_scheduled_for_deletion).with(project)
+        end
+
+        execute_send_project_deletion_notification
+      end
     end
 
-    it 'returns error' do
-      expect(result).to be_error
-      expect(result.message).to eq('You are not authorized to perform this action')
+    context 'when adjourned deletion is disabled' do
+      before do
+        allow(project).to receive_messages(adjourned_deletion?: false, marked_for_deletion?: true)
+      end
+
+      it 'does not send a notification email' do
+        expect(NotificationService).not_to receive(:new)
+
+        execute_send_project_deletion_notification
+      end
+    end
+
+    context 'when project is not marked for deletion' do
+      before do
+        allow(project).to receive_messages(adjourned_deletion?: true, marked_for_deletion?: false)
+      end
+
+      it 'does not send a notification email' do
+        expect(NotificationService).not_to receive(:new)
+
+        execute_send_project_deletion_notification
+      end
     end
   end
+end
+
+def execute_send_project_deletion_notification
+  service = described_class.new(project, user)
+  service.send(:send_project_deletion_notification)
 end

@@ -100,7 +100,7 @@ and holds header information about the commit.
   merge_request_diff_id: 28,
   relative_order: 0,
   sha: "bb5206fee213d983da88c47f9cf4cc6caf9c66dc",
-  message: "Feature conflict added\n\nSigned-off-by: Sample User <sample.user@example.com>\n",
+  message: "Feature conflcit added\n\nSigned-off-by: Sample User <sample.user@example.com>\n",
   trailers: {},
   commit_author_id: 19,
   committer_id: 19>
@@ -134,25 +134,6 @@ relationship to the change, such as:
 - Its ordering in the diff.
 - The raw diff output itself.
 
-```ruby
-#<MergeRequestDiffFile:0x00007fd1ef7c9048
-  merge_request_diff_id: 28,
-  relative_order: 0,
-  new_file: true,
-  renamed_file: false,
-  deleted_file: false,
-  too_large: false,
-  a_mode: "0",
-  b_mode: "100644",
-  new_path: "files/ruby/feature.rb",
-  old_path: "files/ruby/feature.rb",
-  diff:
-   "@@ -0,0 +1,4 @@\n+# This file was changed in feature branch\n+# We put different code here to create a merge conflict\n+class Conflict\n+end\n",
-  binary: false,
-  external_diff_offset: nil,
-  external_diff_size: nil>
-```
-
 #### External diff storage
 
 By default, diff data of a `MergeRequestDiffFile` is stored in `diff` column in
@@ -177,16 +158,22 @@ This class provides verification information for Geo replication, but otherwise
 is not used for user-facing diffs.
 
 ```ruby
-#<MergeRequestDiffDetail:0x0000795b4de5d860
+#<MergeRequestDiffFile:0x00007fd1ef7c9048
   merge_request_diff_id: 28,
-  verification_retry_at: Wed, 06 Aug 2022 06:35:52.000000000 UTC +00:00,
-  verified_at: Wed, 06 Aug 2022 06:38:59.000000000 UTC +00:00,
-  verification_retry_count: 1,
-  verification_checksum: e079a831cab27bcda7d81cd9b48296d0c3dd93df,
-  verification_failure: nil,
-  verification_state: 1,
-  verification_started_at: Wed, 06 Aug 2022 06:35:52.000000000 UTC +00:00,
-  project_id: 9>,
+  relative_order: 0,
+  new_file: true,
+  renamed_file: false,
+  deleted_file: false,
+  too_large: false,
+  a_mode: "0",
+  b_mode: "100644",
+  new_path: "files/ruby/feature.rb",
+  old_path: "files/ruby/feature.rb",
+  diff:
+   "@@ -0,0 +1,4 @@\n+# This file was changed in feature branch\n+# We put different code here to make merge conflict\n+class Conflict\n+end\n",
+  binary: false,
+  external_diff_offset: nil,
+  external_diff_size: nil>
 ```
 
 ## Flow
@@ -493,7 +480,7 @@ sequenceDiagram
     break when ETag header is present and is not stale
         .#diffs_batch-->>+Frontend: return 304 HTTP
     end
-    opt Cache highlights and stats when viewing HEAD, latest or specific version
+    opt Cache higlights and stats when viewing HEAD, latest or specific version
         .#diffs_batch->>+Gitlab_Diff_FileCollection_MergeRequestDiffBatch: write_cache()
         Gitlab_Diff_FileCollection_MergeRequestDiffBatch->>+Gitlab_Diff_HighlightCache: write_if_empty()
         Gitlab_Diff_FileCollection_MergeRequestDiffBatch->>+Gitlab_Diff_StatsCache: write_if_empty()

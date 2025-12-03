@@ -2,7 +2,6 @@
 stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Configure projects to suit your organization.
 title: Get started organizing work with projects
 ---
 
@@ -84,7 +83,7 @@ To make projects easier to find:
 
 - Create a consistent and recognizable naming scheme for your projects with reserved project and group names.
 - Add badges to your project's `README` file. Badges can display important information,
-  like build status, project health, test coverage, or version number.
+like build status, project health, test coverage, or version number.
 - Assign project topics. Topics are labels that help you organize and find projects.
 
 For more information, see:
@@ -127,6 +126,6 @@ so its members have access or ownership.
 
 For more information, see:
 
-- [Import and migrate to GitLab](../import/_index.md)
+- [Migrate projects by using file exports](../project/import/_index.md)
 - [Project aliases](../project/working_with_projects.md#project-aliases)
-- [Transfer a project to another namespace](../project/working_with_projects.md#transfer-a-project)
+- [Transfer a project to another namespace](../project/settings/migrate_projects.md)

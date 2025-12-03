@@ -82,6 +82,12 @@ RSpec.describe Keeps::Helpers::PostgresAi, feature_category: :tooling do
     let(:query) do
       <<~SQL
         SELECT
+          identifier,
+          schema_name,
+          table_name,
+          total_size,
+          table_size,
+          index_size,
           size_in_bytes,
           CASE
             WHEN size_in_bytes < 10 * 1024^3 THEN 'small'
@@ -109,17 +115,14 @@ RSpec.describe Keeps::Helpers::PostgresAi, feature_category: :tooling do
     let(:table_name_quoted) { "\"table_name\"" }
     let(:query) { "SELECT EXISTS (SELECT 1 FROM #{table_name_quoted} LIMIT 1)" }
 
-    let(:query_response) { [{ 'exists' => 't' }] }
+    let(:query_response) { double }
 
     subject(:result) { described_class.new.table_has_data?(table_name) }
 
-    context 'when the table contains data from Postgres AI' do
-      it 'return true', :aggregate_failures do
-        expect(pg_client).to receive(:exec_params).with(query).and_return(query_response)
-        expect(pg_client).to receive(:quote_ident).with(table_name).and_return(table_name_quoted)
-
-        expect(result).to be(true)
-      end
+    it 'fetches if the table contains any data from Postgres AI' do
+      expect(pg_client).to receive(:exec_params).with(query).and_return(query_response)
+      expect(pg_client).to receive(:quote_ident).with(table_name).and_return(table_name_quoted)
+      expect(result).to eq(query_response)
     end
 
     context 'when the table does not exist' do

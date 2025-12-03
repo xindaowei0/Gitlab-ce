@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe ::Gitlab::Seeders::Ci::VariablesGroupSeeder, feature_category: :pipeline_composition do
+RSpec.describe ::Gitlab::Seeders::Ci::VariablesGroupSeeder, feature_category: :ci_variables do
   let_it_be(:group) { create(:group) }
 
   let(:seeder) { described_class.new(name: group.name) }
@@ -64,8 +64,9 @@ RSpec.describe ::Gitlab::Seeders::Ci::VariablesGroupSeeder, feature_category: :p
     end
 
     it 'skips seeding when group name is invalid' do
-      expect { invalid_group_name_seeder.seed }
-        .not_to change { group.variables.count }
+      expect { invalid_group_name_seeder.seed }.to change {
+        group.variables.count
+      }.by(0)
     end
 
     it 'skips CI variable creation if CI variable already exists' do

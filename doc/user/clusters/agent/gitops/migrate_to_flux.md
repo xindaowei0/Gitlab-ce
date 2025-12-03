@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Migrate from legacy GitOps to Flux
 ---
@@ -116,7 +116,7 @@ are already declared in the `manifests` directory, there is
 no extra work involved.
 
 For more information about configuring Flux with GitLab, see
-[Tutorial: Set up Flux for GitOps](../getting_started.md).
+[Tutorial: Set up Flux for GitOps](flux_tutorial.md).
 
 ## Troubleshooting
 

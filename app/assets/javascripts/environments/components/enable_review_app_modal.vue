@@ -2,7 +2,7 @@
 import { GlLink, GlModal, GlSprintf, GlIcon, GlPopover } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import SimpleCopyButton from '~/vue_shared/components/simple_copy_button.vue';
+import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
 import { REVIEW_APP_MODAL_I18N as i18n } from '../constants';
 
 export default {
@@ -12,7 +12,7 @@ export default {
     GlSprintf,
     GlIcon,
     GlPopover,
-    SimpleCopyButton,
+    ModalCopyButton,
   },
   model: {
     prop: 'visible',
@@ -100,17 +100,18 @@ export default {
               </gl-sprintf>
             </li>
             <li class="gl-list-none">
-              <div class="gl-flex !gl-items-start">
+              <div class="align-items-start gl-flex">
                 <pre
                   :id="modalInfoCopyId"
                   class="gl-w-full"
                   data-testid="enable-review-app-copy-string"
                   >{{ modalInfoCopyStr }}</pre
                 >
-                <simple-copy-button
+                <modal-copy-button
                   :title="$options.i18n.copyToClipboardText"
-                  class="!gl-border-0"
-                  :text="modalInfoCopyStr"
+                  :modal-id="modalId"
+                  css-classes="border-0"
+                  :target="`#${modalInfoCopyId}`"
                 />
               </div>
             </li>

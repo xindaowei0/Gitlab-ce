@@ -2,11 +2,11 @@
 
 require 'spec_helper'
 
-RSpec.describe GitlabSchema.types['AlertManagementPrometheusIntegration'], feature_category: :incident_management do
+RSpec.describe GitlabSchema.types['AlertManagementPrometheusIntegration'] do
   include GraphqlHelpers
 
   specify { expect(described_class.graphql_name).to eq('AlertManagementPrometheusIntegration') }
-  specify { expect(described_class).to require_graphql_authorizations(:admin_operations) }
+  specify { expect(described_class).to require_graphql_authorizations(:admin_project) }
 
   describe 'resolvers' do
     shared_examples_for 'has field with value' do |field_name|
@@ -17,11 +17,11 @@ RSpec.describe GitlabSchema.types['AlertManagementPrometheusIntegration'], featu
       end
     end
 
-    let_it_be_with_reload(:integration) { create(:alert_management_prometheus_integration, :legacy) }
+    let_it_be_with_reload(:integration) { create(:prometheus_integration) }
     let_it_be(:user) { create(:user, maintainer_of: integration.project) }
 
     it_behaves_like 'has field with value', 'name' do
-      let(:value) { integration.name }
+      let(:value) { integration.title }
     end
 
     it_behaves_like 'has field with value', 'type' do
@@ -29,7 +29,7 @@ RSpec.describe GitlabSchema.types['AlertManagementPrometheusIntegration'], featu
     end
 
     it_behaves_like 'has field with value', 'token' do
-      let(:value) { integration.token }
+      let(:value) { nil }
     end
 
     it_behaves_like 'has field with value', 'url' do
@@ -37,7 +37,33 @@ RSpec.describe GitlabSchema.types['AlertManagementPrometheusIntegration'], featu
     end
 
     it_behaves_like 'has field with value', 'active' do
-      let(:value) { integration.active }
+      let(:value) { integration.manual_configuration? }
+    end
+
+    context 'with alerting setting' do
+      let_it_be(:alerting_setting) { create(:project_alerting_setting, project: integration.project) }
+
+      it_behaves_like 'has field with value', 'token' do
+        let(:value) { alerting_setting.token }
+      end
+    end
+
+    describe 'a group integration' do
+      let_it_be(:group) { create(:group) }
+      let_it_be(:integration) { create(:prometheus_integration, :group, group: group) }
+
+      # Since it is impossible to authorize the parent here, given that the
+      # project is nil, all fields should be redacted:
+
+      described_class.fields.each_key do |field_name|
+        context "field: #{field_name}" do
+          it 'is redacted' do
+            expect do
+              resolve_field(field_name, integration, current_user: user)
+            end.to raise_error(GraphqlHelpers::UnauthorizedObject)
+          end
+        end
+      end
     end
   end
 end

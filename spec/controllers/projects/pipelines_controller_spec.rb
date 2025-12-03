@@ -77,9 +77,9 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
 
         expect(::Gitlab::GitalyClient).to receive(:allow_ref_name_caching).and_call_original
 
-        # ListCommitsByOid, RepositoryExists, HasLocalBranches, ListCommitsByRefNames, ListRefs
+        # ListCommitsByOid, RepositoryExists, HasLocalBranches, ListCommitsByRefNames
         expect { get_pipelines_index_json }
-          .to change { Gitlab::GitalyClient.get_request_count }.by(6)
+          .to change { Gitlab::GitalyClient.get_request_count }.by(4)
       end
     end
 
@@ -724,11 +724,30 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
   describe 'GET #charts' do
     let(:pipeline) { create(:ci_pipeline, project: project) }
 
+    [
+      {
+        chart_param: 'time-to-restore-service',
+        event: 'visit_ci_cd_time_to_restore_service_tab'
+      },
+      {
+        chart_param: 'change-failure-rate',
+        event: 'visit_ci_cd_failure_rate_tab'
+      }
+    ].each do |tab|
+      it 'tracks internal events' do
+        request_params = { namespace_id: project.namespace, project_id: project, id: pipeline.id, chart: tab[:chart_param] }
+
+        expect { get :charts, params: request_params, format: :html }.to trigger_internal_events(tab[:event])
+      end
+    end
+
     using RSpec::Parameterized::TableSyntax
 
     where(:chart, :event, :additional_metrics) do
       ''                        | 'p_analytics_ci_cd_pipelines'               | ['analytics_unique_visits.p_analytics_ci_cd_pipelines']
       'pipelines'               | 'p_analytics_ci_cd_pipelines'               | ['analytics_unique_visits.p_analytics_ci_cd_pipelines']
+      'deployment-frequency'    | 'p_analytics_ci_cd_deployment_frequency'    | []
+      'lead-time'               | 'p_analytics_ci_cd_lead_time'               | []
     end
 
     with_them do
@@ -915,6 +934,28 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
         expect(pipeline.builds.map(&:name)).to contain_exactly(
           'my-job-build 1/2', 'my-job-build 2/2', 'my-job-test', 'my-job-test-2', 'my-job-deploy'
         )
+      end
+
+      context 'when the FF ci_inputs_for_pipelines is disabled' do
+        before do
+          stub_feature_flags(ci_inputs_for_pipelines: false)
+        end
+
+        it 'behaves like the inputs are never passed and returns errors' do
+          expect { post_request }.not_to change { project.ci_pipelines.count }
+
+          expect(response).to have_gitlab_http_status(:bad_request)
+
+          expect(json_response['errors'][0]).to include(
+            '`deploy_strategy` input: required value has not been provided'
+          )
+          expect(json_response['errors'][0]).to include(
+            '`job_stage` input: required value has not been provided'
+          )
+          expect(json_response['errors'][0]).to include(
+            '`test_script` input: required value has not been provided'
+          )
+        end
       end
     end
   end
@@ -1168,32 +1209,22 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
   end
 
   describe 'GET manual_variables' do
-    let(:pipeline) { create(:ci_pipeline, project: project) }
-
-    context 'when authorized and pipeline variables are allowed' do
-      before do
-        project.ci_cd_settings.update!(display_pipeline_variables: true)
-      end
+    context 'when FF ci_show_manual_variables_in_pipeline is enabled' do
+      let(:pipeline) { create(:ci_pipeline, project: project) }
 
       it_behaves_like 'the show page', 'manual_variables'
     end
 
-    context 'when pipeline variables are restricted for the project' do
+    context 'when FF ci_show_manual_variables_in_pipeline is disabled' do
+      let(:pipeline) { create(:ci_pipeline, project: project) }
+
       before do
-        project.ci_cd_settings.update!(display_pipeline_variables: false)
+        stub_feature_flags(ci_show_manual_variables_in_pipeline: false)
       end
 
-      it 'returns a 404' do
-        get :manual_variables, params: { namespace_id: project.namespace, project_id: project, id: pipeline.id }
-        expect(response).to have_gitlab_http_status(:not_found)
-      end
-    end
+      it 'renders 404' do
+        get 'manual_variables', params: { namespace_id: project.namespace, project_id: project, id: pipeline }
 
-    context 'when unauthorized' do
-      it 'returns a 404' do
-        sign_in(build(:user))
-
-        get :manual_variables, params: { namespace_id: project.namespace, project_id: project, id: pipeline.id }
         expect(response).to have_gitlab_http_status(:not_found)
       end
     end

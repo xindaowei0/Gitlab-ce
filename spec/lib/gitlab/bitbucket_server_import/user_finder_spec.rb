@@ -4,13 +4,9 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::BitbucketServerImport::UserFinder, :clean_gitlab_redis_shared_state, feature_category: :importers do
   let_it_be(:user) { create(:user) }
-  let_it_be(:user_namespace) { create(:namespace) }
 
   let_it_be_with_reload(:project) do
-    create(
-      :project, :repository, :bitbucket_server_import, :in_group,
-      :import_user_mapping_enabled
-    )
+    create(:project, :repository, :bitbucket_server_import, :import_user_mapping_enabled)
   end
 
   let(:source_user) { build_stubbed(:import_source_user, :completed) }
@@ -35,18 +31,6 @@ RSpec.describe Gitlab::BitbucketServerImport::UserFinder, :clean_gitlab_redis_sh
         user_finder.author_id(user_representation)
       ).to eq(source_user.mapped_user.id)
     end
-
-    context 'when the project is imported into a personal namespace' do
-      before do
-        project.update!(namespace: user_namespace)
-      end
-
-      it 'returns the user namespace owner id' do
-        author_id = user_finder.author_id(user_representation)
-
-        expect(author_id).to eq(user_namespace.owner_id)
-      end
-    end
   end
 
   describe '#uid' do
@@ -68,18 +52,6 @@ RSpec.describe Gitlab::BitbucketServerImport::UserFinder, :clean_gitlab_redis_sh
       user_id = user_finder.uid(user_representation)
 
       expect(user_id).to be_nil
-    end
-
-    context 'when the project is imported into a personal namespace' do
-      before do
-        project.update!(namespace: user_namespace)
-      end
-
-      it 'returns the user namespace owner id' do
-        user_id = user_finder.uid(user_representation)
-
-        expect(user_id).to eq(user_namespace.owner_id)
-      end
     end
   end
 

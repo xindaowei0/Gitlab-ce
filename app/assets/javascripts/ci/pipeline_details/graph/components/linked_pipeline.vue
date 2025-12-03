@@ -19,7 +19,6 @@ import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import { ACTION_FAILURE, DOWNSTREAM, UPSTREAM } from '../constants';
 
 export default {
-  name: 'LinkedPipeline',
   directives: {
     GlTooltip: GlTooltipDirective,
   },
@@ -33,7 +32,15 @@ export default {
     GlPopover,
     GlSprintf,
   },
+  styles: {
+    flatLeftBorder: ['!gl-rounded-bl-none', '!gl-rounded-tl-none'],
+    flatRightBorder: ['!gl-rounded-br-none', '!gl-rounded-tr-none'],
+  },
   props: {
+    columnTitle: {
+      type: String,
+      required: true,
+    },
     expanded: {
       type: Boolean,
       required: true,
@@ -48,10 +55,6 @@ export default {
     },
     type: {
       type: String,
-      required: true,
-    },
-    userPermissions: {
-      type: Object,
       required: true,
     },
   },
@@ -80,7 +83,13 @@ export default {
           };
         }
       }
+
       return {};
+    },
+    buttonBorderClasses() {
+      return this.isUpstream
+        ? ['!gl-border-r-0', ...this.$options.styles.flatRightBorder]
+        : ['!gl-border-l-0', ...this.$options.styles.flatLeftBorder];
     },
     buttonShadowClass() {
       return this.isExpandBtnFocus ? '' : '!gl-shadow-none';
@@ -88,25 +97,16 @@ export default {
     buttonId() {
       return `js-linked-pipeline-${this.pipeline.id}`;
     },
+    cardClasses() {
+      return this.isDownstream
+        ? this.$options.styles.flatRightBorder
+        : this.$options.styles.flatLeftBorder;
+    },
     expandedIcon() {
       if (this.isUpstream) {
         return this.expanded ? 'chevron-lg-right' : 'chevron-lg-left';
       }
       return this.expanded ? 'chevron-lg-left' : 'chevron-lg-right';
-    },
-    buttonBorderClasses() {
-      // rounded classes in corners are needed to show a correct outlines when the button is focused
-      if (this.expanded) {
-        return {
-          // when expanded in sm viewports show fewer rounded corners
-          '!gl-rounded-tr-lg @sm/panel:!gl-rounded-r-lg': this.isDownstream,
-          '!gl-rounded-tl-lg @sm/panel:!gl-rounded-l-lg': this.isUpstream,
-        };
-      }
-      return {
-        '!gl-rounded-r-lg': this.isDownstream,
-        '!gl-rounded-l-lg': this.isUpstream,
-      };
     },
     expandBtnText() {
       return this.expanded ? __('Collapse jobs') : __('Expand jobs');
@@ -133,7 +133,7 @@ export default {
       return Boolean(this.pipelineName);
     },
     hasUpdatePipelinePermissions() {
-      return Boolean(this.userPermissions?.updatePipeline);
+      return Boolean(this.pipeline?.userPermissions?.updatePipeline);
     },
     hasSourceJob() {
       return Boolean(this.pipeline?.sourceJob?.id);
@@ -155,12 +155,12 @@ export default {
     },
     label() {
       if (this.parentPipeline) {
-        return __('parent');
+        return __('Parent');
       }
       if (this.isChildPipeline) {
-        return __('child');
+        return __('Child');
       }
-      return __('multi-project');
+      return __('Multi-project');
     },
     parentPipeline() {
       return this.isUpstream && !this.isMultiProject;
@@ -262,11 +262,10 @@ export default {
 <template>
   <div
     ref="linkedPipeline"
-    class="gl-border gl-flex gl-h-full gl-w-full gl-rounded-lg gl-bg-section @sm/panel:gl-w-auto"
+    class="linked-pipeline-container !gl-flex gl-h-full gl-w-full sm:gl-w-auto"
     :class="{
       'gl-flex-row-reverse': isUpstream,
       'gl-flex-row': !isUpstream,
-      'gl-rounded-b-none @sm/panel:gl-rounded-b-lg': expanded,
     }"
     data-testid="linked-pipeline-container"
     :aria-expanded="expanded"
@@ -289,11 +288,8 @@ export default {
       </div>
     </gl-popover>
     <div
-      class="gl-border gl-flex gl-w-full gl-flex-col gl-gap-y-2 gl-border-0 gl-border-section gl-p-3"
-      :class="{
-        'gl-border-r-1': isDownstream,
-        'gl-border-l-1': isUpstream,
-      }"
+      class="gl-border gl-flex gl-w-full gl-flex-col gl-gap-y-2 gl-rounded-lg gl-border-l-section gl-bg-section gl-p-3"
+      :class="cardClasses"
     >
       <div class="gl-flex gl-w-26 gl-gap-x-3">
         <ci-icon
@@ -304,10 +300,7 @@ export default {
         />
         <div v-else class="gl-pr-3"><gl-loading-icon size="sm" inline /></div>
         <div class="gl-flex gl-min-w-0 gl-flex-1 gl-flex-col">
-          <span
-            class="gl-whitespace-normal gl-wrap-anywhere"
-            data-testid="downstream-title-content"
-          >
+          <span class="gl-whitespace-normal" data-testid="downstream-title-content">
             {{ downstreamTitle }}
           </span>
           <div class="gl-truncate">
@@ -329,7 +322,7 @@ export default {
             @mouseover="setActionTooltip(true)"
             @mouseout="setActionTooltip(false)"
           >
-            <gl-icon :name="action.icon" :size="12" />
+            <gl-icon :name="action.icon" size="12" />
           </gl-button>
         </div>
       </div>
@@ -351,7 +344,7 @@ export default {
         :id="buttonId"
         v-gl-tooltip
         :title="expandBtnText"
-        class="!gl-rounded-none !gl-border-0 !gl-bg-transparent"
+        class="!gl-border !gl-rounded-lg !gl-bg-section"
         :class="[`js-pipeline-expand-${pipeline.id}`, buttonBorderClasses, buttonShadowClass]"
         :icon="expandedIcon"
         :aria-label="expandBtnText"

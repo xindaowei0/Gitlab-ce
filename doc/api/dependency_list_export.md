@@ -12,22 +12,21 @@ title: Dependency list export API
 
 {{< /details >}}
 
-Use this API to export [dependency lists](../user/application_security/dependency_list/_index.md).
-Every call to this API requires authentication.
+Every call to this endpoint requires authentication.
 
 ## Create a dependency list export
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/333463) in GitLab 16.4 [with a flag](../administration/feature_flags/_index.md) named `merge_sbom_api`. Enabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/333463) in GitLab 16.4 [with a flag](../administration/feature_flags.md) named `merge_sbom_api`. Enabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/425312) in GitLab 16.7. Feature flag `merge_sbom_api` removed.
 
 {{< /history >}}
 
 Create a new CycloneDX JSON export for all the project dependencies detected in a pipeline.
 
-If an authenticated user does not have the [read_dependency](../user/custom_roles/abilities.md#vulnerability-management)
-permission, this request returns a `403 Forbidden` status code.
+If an authenticated user does not have permission to [read_dependency](../user/custom_roles/_index.md#available-permissions),
+this request returns a `403 Forbidden` status code.
 
 SBOM exports can be only accessed by the export's author.
 
@@ -44,10 +43,7 @@ POST /pipelines/:id/dependency_list_exports
 | `send_email`        | boolean           | no         | When set to `true`, sends an email notification to the user who requested the export when the export completes. |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <private_token>" \
-  --url "https://gitlab.example.com/api/v4/pipelines/1/dependency_list_exports" \
-  --data "export_type=sbom"
+curl --request POST --header "PRIVATE-TOKEN: <private_token>" "https://gitlab.example.com/api/v4/pipelines/1/dependency_list_exports" --data "export_type=sbom"
 ```
 
 The created dependency list export is automatically deleted at the time specified in the `expires_at` field.
@@ -75,7 +71,6 @@ Exports can be requested in different file formats. Some formats are only availa
 | ----------- | ----------- | ------------- |
 | `dependency_list` | A standard JSON object that lists the dependencies as key-value pairs. | Projects |
 | `sbom` | A [CycloneDX](https://cyclonedx.org/) 1.4 bill of materials | Pipelines |
-| `cyclonedx_1_6_json` | A [CycloneDX](https://cyclonedx.org/) 1.6 bill of materials | Projects |
 | `json_array` | A flat JSON array that contains component objects. | Groups |
 | `csv` | A comma-separated values (CSV) document. | Projects, Groups |
 
@@ -92,9 +87,7 @@ GET /dependency_list_exports/:id
 | `id` | integer | yes | The ID of the dependency list export. |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <private_token>" \
-  --url "https://gitlab.example.com/api/v4/dependency_list_exports/2"
+curl --header "PRIVATE-TOKEN: <private_token>" "https://gitlab.example.com/api/v4/dependency_list_exports/2"
 ```
 
 The status code is `202 Accepted` when the dependency list export is being generated, and `200 OK` when it's ready.
@@ -123,9 +116,7 @@ GET /dependency_list_exports/:id/download
 | `id` | integer | yes | The ID of the dependency list export. |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <private_token>" \
-  --url "https://gitlab.example.com/api/v4/dependency_list_exports/2/download"
+curl --header "PRIVATE-TOKEN: <private_token>" "https://gitlab.example.com/api/v4/dependency_list_exports/2/download"
 ```
 
 The response is `404 Not Found` if the dependency list export is not finished yet or was not found.

@@ -1,9 +1,8 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Auto DevOps
-description: Automated DevOps, language detection, deployment, and customization.
 ---
 
 {{< details >}}
@@ -35,19 +34,19 @@ For an introduction to Auto DevOps, watch [Auto DevOps](https://youtu.be/0Tc0YYB
 
 Auto DevOps supports development during each of the [DevOps stages](stages.md).
 
-| Stage  | Auto DevOps feature |
-|--------|---------------------|
-| Build  | [Auto Build](stages.md#auto-build) |
-| Build  | [Auto Dependency Scanning](stages.md#auto-dependency-scanning) |
-| Test   | [Auto Test](stages.md#auto-test) |
-| Test   | [Auto Browser Performance Testing](stages.md#auto-browser-performance-testing) |
-| Test   | [Auto Code Intelligence](stages.md#auto-code-intelligence) |
-| Test   | [Auto Code Quality](stages.md#auto-code-quality) |
-| Test   | [Auto container scanning](stages.md#auto-container-scanning) |
+| Stage | Auto DevOps feature |
+|---------|-------------|
+| Build | [Auto Build](stages.md#auto-build) |
+| Build | [Auto Dependency Scanning](stages.md#auto-dependency-scanning) |
+| Test | [Auto Test](stages.md#auto-test) |
+| Test | [Auto Browser Performance Testing](stages.md#auto-browser-performance-testing) |
+| Test | [Auto Code Intelligence](stages.md#auto-code-intelligence) |
+| Test | [Auto Code Quality](stages.md#auto-code-quality) |
+| Test | [Auto Container Scanning](stages.md#auto-container-scanning) |
 | Deploy | [Auto Review Apps](stages.md#auto-review-apps) |
 | Deploy | [Auto Deploy](stages.md#auto-deploy) |
 | Secure | [Auto Dynamic Application Security Testing (DAST)](stages.md#auto-dast) |
-| Secure | [Auto static application security testing (SAST)](stages.md#auto-sast) |
+| Secure | [Auto Static Application Security Testing (SAST)](stages.md#auto-sast) |
 | Secure | [Auto Secret Detection](stages.md#auto-secret-detection) |
 
 ### Comparison to application platforms and PaaS
@@ -80,7 +79,7 @@ If you want to build, test, and deploy your app:
 Auto DevOps runs pipelines automatically only if a [`Dockerfile` or matching buildpack](stages.md#auto-build) exists.
 
 You can enable or disable Auto DevOps for a project or an entire group. Instance administrators
-can also [set Auto DevOps as the default](../../administration/settings/continuous_integration.md#configure-auto-devops-for-all-projects)
+can also [set Auto DevOps as the default](../../administration/settings/continuous_integration.md#auto-devops)
 for all projects in an instance.
 
 Before enabling Auto DevOps, consider [preparing it for deployment](requirements.md).
@@ -91,7 +90,7 @@ If you don't, Auto DevOps can build and test your app, but cannot deploy it.
 To use Auto DevOps for individual projects, you can enable it in a
 project-by-project basis. If you intend to use it for more projects,
 you can enable it for a [group](#per-group) or an
-[instance](../../administration/settings/continuous_integration.md#configure-auto-devops-for-all-projects).
+[instance](../../administration/settings/continuous_integration.md#auto-devops).
 This can save you the time of enabling it in each project.
 
 Prerequisites:
@@ -102,8 +101,8 @@ Prerequisites:
 
 To enable Auto DevOps for a project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
 1. Expand **Auto DevOps**.
 1. Select the **Default to Auto DevOps pipeline** checkbox.
 1. Optional but recommended. Add the [base domain](requirements.md#auto-devops-base-domain).
@@ -131,8 +130,8 @@ Prerequisites:
 
 To enable Auto DevOps for a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > CI/CD**.
 1. Expand **Auto DevOps**.
 1. Select the **Default to Auto DevOps pipeline** checkbox.
 1. Select **Save changes**.
@@ -143,9 +142,9 @@ clear the **Default to Auto DevOps pipeline** checkbox.
 After enabling Auto DevOps for a group, you can trigger the
 Auto DevOps pipeline for any project that belongs to that group:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Make sure the project doesn't contain a `.gitlab-ci.yml` file.
-1. Select **Build** > **Pipelines**.
+1. Select **Build > Pipelines**.
 1. To trigger the Auto DevOps pipeline, select **New pipeline**.
 
 ### Deploy your app to a cloud provider

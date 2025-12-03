@@ -1,7 +1,7 @@
 ---
 stage: Data Access
 group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Database development guidelines
 ---
 
@@ -15,17 +15,12 @@ title: Database development guidelines
 
 - If you're a database reviewer or want to become one, check out our [introduction to reviewing database changes](database_reviewer_guidelines.md).
 
-## Upgrade
-
-- [Timeline for version upgrades](pg_upgrade_timeline.md)
-- [Database upgrade DDL lock](database_upgrade_ddl_lock.md)
-
 ## Tooling
 
 - [Understanding EXPLAIN plans](understanding_explain_plans.md)
 - [explain.depesz.com](https://explain.depesz.com/) or [explain.dalibo.com](https://explain.dalibo.com/) for visualizing the output of `EXPLAIN`
 - [pgFormatter](https://sqlformat.darold.net/) a PostgreSQL SQL syntax beautifier
-- [`db:check-migrations` job](dbcheck-migrations-job.md)
+- [db:check-migrations job](dbcheck-migrations-job.md)
 - [Database migration pipeline](database_migration_pipeline.md)
 
 ## Migrations
@@ -67,8 +62,8 @@ title: Database development guidelines
 ## Best practices
 
 - [Adding database indexes](adding_database_indexes.md)
-- [Adding Foreign key constraints without downtime](foreign_keys.md#avoiding-downtime-and-migration-failures)
-- [Compatibility with Cells](../cells/_index.md)
+- [Adding a foreign key constraint to an existing column](add_foreign_key_to_existing_column.md)
+- [Compatiblity with Cells](../cells/_index.md)
 - [Check for background migrations before upgrading](../../update/background_migrations.md)
 - [Client-side connection-pool](client_side_connection_pool.md)
 - [Constraints naming conventions](constraint_naming_convention.md)
@@ -130,7 +125,6 @@ including the major methods:
 - [Rebuild GitLab features using ClickHouse 1: Activity data](clickhouse/gitlab_activity_data.md)
 - [Rebuild GitLab features using ClickHouse 2: Merge Request analytics](clickhouse/merge_request_analytics.md)
 - [Tiered Storage in ClickHouse](clickhouse/tiered_storage.md)
-- [Reviewer guidelines](clickhouse/reviewer_guidelines.md)
 
 ## Miscellaneous
 
@@ -138,4 +132,3 @@ including the major methods:
 - [Update multiple database objects](setting_multiple_values.md)
 - [Batch iteration in a tree hierarchy proof of concept](poc_tree_iterator.md)
 - [Scalability Patterns](scalability/patterns/_index.md)
-- [Group hierarchy query optimization](group_hierarchy_optimization.md)

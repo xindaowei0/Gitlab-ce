@@ -2,7 +2,6 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-description: Guide to integrating Snyk with GitLab CI/CD for application security, including workflow setup, SARIF scanning, and vulnerability reporting.
 title: GitLab Application Security Workflow Integrated with Snyk
 ---
 
@@ -24,7 +23,7 @@ title: GitLab Application Security Workflow Integrated with Snyk
 
 This is an integration between Snyk and GitLab CI via a GitLab CI/CD Component.
 
-## Snyk workflow
+## How it works
 
 This project has a component that runs the Snyk CLI and outputs the scan report in the SARIF format. It calls a separate component that converts SARIF to the GitLab vulnerability record format using a job based on the semgrep base image.
 

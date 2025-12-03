@@ -2,6 +2,7 @@
 import { GlButton, GlButtonGroup, GlTooltipDirective } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 import { setUrlParams, relativePathToAbsolute, getBaseURL } from '~/lib/utils/url_utility';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   BTN_COPY_CONTENTS_TITLE,
   BTN_DOWNLOAD_TITLE,
@@ -18,15 +19,13 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glFeatureFlagMixin()],
   inject: {
     blobHash: {
       default: '',
     },
     canDownloadCode: {
       default: true,
-    },
-    fileType: {
-      default: '',
     },
   },
   props: {
@@ -72,10 +71,7 @@ export default {
   },
   computed: {
     downloadUrl() {
-      return setUrlParams(
-        { inline: false },
-        { url: relativePathToAbsolute(this.rawPath, getBaseURL()) },
-      );
+      return setUrlParams({ inline: false }, relativePathToAbsolute(this.rawPath, getBaseURL()));
     },
     copyDisabled() {
       return this.activeViewer === RICH_BLOB_VIEWER;
@@ -95,15 +91,6 @@ export default {
         environmentName: this.environmentName,
       });
     },
-    isPdfFile() {
-      return this.fileType?.includes('pdf');
-    },
-    openInNewWindowUrl() {
-      return setUrlParams(
-        { inline: true },
-        { url: relativePathToAbsolute(this.rawPath, getBaseURL()) },
-      );
-    },
   },
   methods: {
     onCopy() {
@@ -119,7 +106,7 @@ export default {
 </script>
 <template>
   <gl-button-group
-    class="gl-hidden @sm/panel:gl-inline-flex"
+    :class="{ 'gl-hidden sm:gl-inline-flex': glFeatures.blobOverflowMenu }"
     data-testid="default-actions-container"
   >
     <gl-button
@@ -156,19 +143,6 @@ export default {
       data-testid="download-button"
       target="_blank"
       icon="download"
-      category="primary"
-      variant="default"
-    />
-    <gl-button
-      v-if="!isEmpty && isPdfFile"
-      v-gl-tooltip.hover
-      :aria-label="s__('BlobViewer|Open in a new window')"
-      :title="s__('BlobViewer|Open in a new window')"
-      :href="openInNewWindowUrl"
-      data-testid="open-new-window-button"
-      target="_blank"
-      rel="noopener noreferrer"
-      icon="external-link"
       category="primary"
       variant="default"
     />

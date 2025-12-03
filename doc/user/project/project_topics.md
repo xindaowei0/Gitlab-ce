@@ -3,14 +3,12 @@ stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Project topics
-description: Project organization, subscribe, and view.
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
 
 {{< /details >}}
 
@@ -20,7 +18,7 @@ You can assign a topic to several projects.
 
 For example, you can create and assign the topics `python` and `hackathon` to all projects that use Python and are intended for Hackathon contributions.
 
-Topics assigned to a project are displayed in the **Project overview** and [**Projects**](working_with_projects.md#view-projects) lists, below the project information description.
+Topics assigned to a project are displayed in the **Project overview** and [**Projects**](working_with_projects.md#view-all-projects-for-the-instance) lists, below the project information description.
 
 {{< alert type="note" >}}
 
@@ -34,7 +32,7 @@ Do not include sensitive information in the name of a topic.
 
 To explore project topics:
 
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to**.
 1. Select **Explore**.
 1. On the left sidebar, select **Topics**. The **Explore topics** page displays a list of all project topics.
 1. Optional. To filter topics by name, in the search box, enter your search criteria.
@@ -78,7 +76,7 @@ To subscribe to a topic:
 
 - From a project:
 
-  1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+  1. On the left sidebar, select **Search or go to** and find your project.
   1. In the **Project overview** page, from the **Topics** list select the topic you want to subscribe to.
   1. In the upper-right corner, select **Subscribe to the new projects feed** ({{< icon name="rss" >}}).
 
@@ -87,16 +85,11 @@ The URL of the result contains a feed token and the list of projects that have t
 
 ## Assign topics to a project
 
-Prerequisites:
-
-- You must have at least the Maintainer role for the project.
-
 To assign topics to a project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **General**.
-1. Expand **Naming, description, topics**.
-1. In the **Project topics** text box, search for a topic. Popular topics are suggested as you type.
+1. In the **Topics** text box, enter the project topics. Popular topics are suggested as you type.
 1. Select **Save changes**.
 
 ## Administer topics

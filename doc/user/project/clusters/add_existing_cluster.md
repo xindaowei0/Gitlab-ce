@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Connect existing clusters through cluster certificates (deprecated)
 ---
@@ -21,7 +21,7 @@ title: Connect existing clusters through cluster certificates (deprecated)
 {{< alert type="warning" >}}
 
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-To connect your cluster to GitLab, use the [GitLab agent for Kubernetes](../../clusters/agent/_index.md)
+To connect your cluster to GitLab, use the [GitLab agent](../../clusters/agent/_index.md)
 instead.
 
 {{< /alert >}}
@@ -81,7 +81,7 @@ To add an existing **GKE** cluster, you need:
 To add a Kubernetes cluster to your project, group, or instance:
 
 1. Go to your:
-   1. Project's {{< icon name="cloud-gear" >}} **Operate** > **Kubernetes clusters** page, for a project-level cluster.
+   1. Project's {{< icon name="cloud-gear" >}} **Operate > Kubernetes clusters** page, for a project-level cluster.
    1. Group's {{< icon name="cloud-gear" >}} **Kubernetes** page, for a group-level cluster.
    1. The **Admin** area's **Kubernetes** page, for an instance-level cluster.
 1. On the **Kubernetes clusters** page, select the **Connect with a certificate** option from the **Actions** dropdown list.
@@ -90,9 +90,9 @@ To add a Kubernetes cluster to your project, group, or instance:
    1. **Environment scope** (required) - The
       [associated environment](multiple_kubernetes_clusters.md#setting-the-environment-scope) to this cluster.
    1. **API URL** (required) -
-      It's the URL that GitLab uses to access the Kubernetes API. Kubernetes exposes several
-      APIs. Use the "base" URL that is common to all of them. For example,
-      `https://kubernetes.example.com` rather than `https://kubernetes.example.com/api/v1`.
+      It's the URL that GitLab uses to access the Kubernetes API. Kubernetes
+      exposes several APIs, we want the "base" URL that is common to all of them.
+      For example, `https://kubernetes.example.com` rather than `https://kubernetes.example.com/api/v1`.
 
       Get the API URL by running this command:
 
@@ -100,7 +100,7 @@ To add a Kubernetes cluster to your project, group, or instance:
       kubectl cluster-info | grep -E 'Kubernetes master|Kubernetes control plane' | awk '/http/ {print $NF}'
       ```
 
-   1. **CA certificate** (required) - A valid Kubernetes certificate is needed to authenticate to the cluster. Use the certificate created by default.
+   1. **CA certificate** (required) - A valid Kubernetes certificate is needed to authenticate to the cluster. We use the certificate created by default.
       1. List the secrets with `kubectl get secrets`, and one should be named similar to
          `default-token-xxxxx`. Copy that token name for use below.
       1. Get the certificate by running this command:
@@ -129,7 +129,7 @@ To add a Kubernetes cluster to your project, group, or instance:
       scoped to a particular `namespace`.
       **The token used should belong to a service account with
       [`cluster-admin`](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#user-facing-roles)
-      privileges**. To create this service account:
+      privileges.** To create this service account:
       1. Create a file called `gitlab-admin-service-account.yaml` with contents:
 
          ```yaml
@@ -226,12 +226,12 @@ After about 10 minutes, your cluster is ready.
 
 When connecting a cluster through GitLab integration, you may specify whether the
 cluster is RBAC-enabled or not. This affects how GitLab interacts with the
-cluster for certain operations. If you did not check the **RBAC-enabled cluster**
+cluster for certain operations. If you did *not* check the **RBAC-enabled cluster**
 checkbox at creation time, GitLab assumes RBAC is disabled for your cluster
 when interacting with it. If so, you must disable RBAC on your cluster for the
 integration to work properly.
 
-![GitLab Kubernetes cluster integration settings for enabling RBAC.](img/rbac_v13_1.png)
+![RBAC](img/rbac_v13_1.png)
 
 {{< alert type="warning" >}}
 

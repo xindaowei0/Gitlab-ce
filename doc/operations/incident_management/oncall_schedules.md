@@ -1,8 +1,7 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Manage on-call schedules and rotations for responders, including creating, editing, and deleting schedules and rotations for incident response.
 title: On-call Schedule Management
 ---
 
@@ -33,8 +32,8 @@ Prerequisites:
 
 To create an on-call schedule:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Monitor** > **On-call Schedules**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Monitor > On-call Schedules**.
 1. Select **Add a schedule**.
 1. Enter the schedule's name and description and select a time zone.
 1. Select **Add schedule**.
@@ -48,8 +47,8 @@ create [rotations](#rotations) for your schedule.
 
 To update a schedule:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Monitor** > **On-call Schedules**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Monitor > On-call Schedules**.
 1. Select **Edit schedule** ({{< icon name="pencil" >}}).
 1. Edit the information.
 1. Select **Save changes**.
@@ -61,8 +60,8 @@ interval (if one is set) to the corresponding times in the new time zone.
 
 To delete a schedule:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Monitor** > **On-call Schedules**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Monitor > On-call Schedules**.
 1. Select **Delete escalation policy** ({{< icon name="remove" >}}).
 1. On the confirmation dialog, select **Delete schedule**.
 
@@ -72,26 +71,26 @@ Add rotations to an existing schedule to put your team members on-call.
 
 To create a rotation:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Monitor** > **On-call Schedules**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Monitor > On-call Schedules**.
 1. Select the **Add a rotation** link.
 1. Enter the following information:
 
-   - **Name**: Your rotation's name.
-   - **Participants**: The people you want in the rotation.
-   - **Rotation length**: The rotation's duration.
-   - **Starts on**: The date and time the rotation begins.
-   - **Enable end date**: With the toggle on, you can select the date and time your rotation
+   - **Name:** Your rotation's name.
+   - **Participants:** The people you want in the rotation.
+   - **Rotation length:** The rotation's duration.
+   - **Starts on:** The date and time the rotation begins.
+   - **Enable end date:** With the toggle on, you can select the date and time your rotation
      ends.
-   - **Restrict to time intervals**: With the toggle on, you can restrict your rotation to the
+   - **Restrict to time intervals:** With the toggle on, you can restrict your rotation to the
      time period you select.
 
 ### Edit a rotation
 
 To edit a rotation:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Monitor** > **On-call Schedules**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Monitor > On-call Schedules**.
 1. In the **Rotations** section, select **Edit rotation** ({{< icon name="pencil" >}}).
 1. Edit the information.
 1. Select **Save changes**.
@@ -100,8 +99,8 @@ To edit a rotation:
 
 To delete a rotation:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Monitor** > **On-call Schedules**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Monitor > On-call Schedules**.
 1. In the **Rotations** section, select **Delete rotation** ({{< icon name="remove" >}}).
 1. On the confirmation dialog, select **Delete rotation**.
 

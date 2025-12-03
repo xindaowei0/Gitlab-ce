@@ -3,6 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe ServicePing::QueriesServicePing, feature_category: :service_ping do
+  before_all do
+    create(:organization, :default)
+  end
+
   describe 'scopes' do
     describe '.for_current_reporting_cycle' do
       subject(:recent_service_ping_reports) { described_class.for_current_reporting_cycle }
@@ -35,7 +39,7 @@ RSpec.describe ServicePing::QueriesServicePing, feature_category: :service_ping 
     describe 'uniqueness validation' do
       let!(:existing_record) { create(:queries_service_ping) }
 
-      it { is_expected.to validate_uniqueness_of(:recorded_at).scoped_to(:organization_id) }
+      it { is_expected.to validate_uniqueness_of(:recorded_at) }
     end
   end
 end

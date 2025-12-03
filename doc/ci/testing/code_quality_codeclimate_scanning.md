@@ -1,11 +1,11 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure CodeClimate-based Code Quality scanning (deprecated)
 ---
 
-<!--- start_remove The following content will be removed on remove_date: '2026-08-15' -->
+<!--- start_remove The following content will be removed on remove_date: '2025-08-15' -->
 
 {{< details >}}
 
@@ -16,7 +16,7 @@ title: Configure CodeClimate-based Code Quality scanning (deprecated)
 
 {{< alert type="warning" >}}
 
-This feature was [deprecated](../../update/deprecations.md#codeclimate-based-code-quality-scanning-will-be-removed) in GitLab 17.3 and is planned for removal in 19.0.
+This feature was [deprecated](../../update/deprecations.md#codeclimate-based-code-quality-scanning-will-be-removed) in GitLab 17.3 and is planned for removal in 18.0.
 [Integrate the results from a supported tool directly](code_quality.md#import-code-quality-results-from-a-cicd-job) instead. This change is a breaking change.
 
 {{< /alert >}}
@@ -174,7 +174,7 @@ Both the JSON and HTML files are output as job artifacts. The HTML file is conta
 
 #### Output in only HTML format
 
-To download the Code Quality report in only HTML format, set `REPORT_FORMAT` to `html`, overriding
+To download the Code Quality report in _only_ HTML format, set `REPORT_FORMAT` to `html`, overriding
 the default definition of the `code_quality` job.
 
 {{< alert type="note" >}}
@@ -347,7 +347,7 @@ Quality because:
 
 This alternative configuration uses socket binding to share the Runner's Docker daemon
 with the job environment. Before implementing this configuration, consider its
-[limitations](../docker/using_docker_build.md#use-docker-socket-binding).
+[limitations](../docker/using_docker_build.md#use-the-docker-executor-with-docker-socket-binding).
 
 To use private runners:
 
@@ -355,7 +355,7 @@ To use private runners:
 
    ```shell
    $ gitlab-runner register --executor "docker" \
-     --docker-image="docker:cli" \
+     --docker-image="docker:latest" \
      --url "https://gitlab.com/" \
      --description "cq-sans-dind" \
      --docker-volumes "/cache"\
@@ -365,7 +365,7 @@ To use private runners:
      --non-interactive
    ```
 
-1. **Optional, but recommended**: Set the builds directory to `/tmp/builds`,
+1. **Optional, but recommended:** Set the builds directory to `/tmp/builds`,
    so job artifacts are periodically purged from the runner host. If you skip
    this step, you must clean up the default builds directory (`/builds`) yourself.
    You can do this by adding the following two flags to `gitlab-runner register`
@@ -387,7 +387,7 @@ To use private runners:
      builds_dir = "/tmp/builds"
      [runners.docker]
        tls_verify = false
-       image = "docker:cli"
+       image = "docker:latest"
        privileged = false
        disable_entrypoint_overwrite = false
        oom_kill_disable = false
@@ -425,7 +425,7 @@ To use a rootless private runner:
 
    ```shell
    $ gitlab-runner register --executor "docker" \
-     --docker-image="docker:cli" \
+     --docker-image="docker:latest" \
      --url "https://gitlab.com/" \
      --description "cq-rootless" \
      --tag-list "cq-rootless" \
@@ -453,7 +453,7 @@ To use a rootless private runner:
      environment = ["DOCKER_HOST=unix:///run/user/<gitlab-runner-user>/docker.sock"]
      [runners.docker]
        tls_verify = false
-       image = "docker:cli"
+       image = "docker:latest"
        privileged = false
        disable_entrypoint_overwrite = false
        oom_kill_disable = false
@@ -489,7 +489,7 @@ To ensure Code Quality jobs can run on a Kubernetes executor:
 
 - If you're using TLS to communicate with the Docker daemon, the executor [must be running in privileged mode](https://docs.gitlab.com/runner/executors/kubernetes/#other-configtoml-settings). Additionally, the certificate directory must be [specified as a volume mount](../docker/using_docker_build.md#docker-in-docker-with-tls-enabled-in-kubernetes).
 - It is possible that the DinD service doesn't start up fully before the Code Quality job starts. This is a limitation documented in
-  [Troubleshooting the Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/troubleshooting.html#docker-cannot-connect-to-the-docker-daemon-at-tcpdocker2375-is-the-docker-daemon-running). To resolve the issue, use `before_script` to wait for the Docker daemon to fully boot up. For an example, see the configuration in the `.gitlab-ci.yml` file described in the following section.
+  [Troubleshooting the Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/troubleshooting.html#docker-cannot-connect-to-the-docker-daemon-at-tcpdocker2375-is-the-docker-daemon-running). To resolve the issue, use `before_script` to wait for the Docker daemon to fully boot up. For an example, see the configuration in the `.gitlab-ci.yml` file below.
 
 #### Kubernetes
 
@@ -529,9 +529,9 @@ name = "docker:20.10.12-dind"
 {{< alert type="note" >}}
 
 If you use the [GitLab Runner Helm Chart](https://docs.gitlab.com/runner/install/kubernetes.html), you can use
-the previous Kubernetes configuration in the [`config` field](https://docs.gitlab.com/runner/install/kubernetes_helm_chart_configuration.html)
-of the `values.yaml` file.
-x
+the above Kubernetes configuration in the [`config` field](https://docs.gitlab.com/runner/install/kubernetes_helm_chart_configuration.html)
+in the `values.yaml` file.
+
 {{< /alert >}}
 
 To ensure that you use the `overlay2` [storage driver](https://docs.docker.com/storage/storagedriver/select-storage-driver/), which offers the best overall performance:
@@ -568,9 +568,9 @@ impact on [performance](https://docs.docker.com/storage/storagedriver/select-sto
 
 {{< /alert >}}
 
-To configure permissions for the Docker daemon:
+To configure permissions for the Docker daemon,
 
-1. Create a `config.toml` file with this configuration template to customize the runner's configuration:
+1. Create a file called `config.toml` with the configuration provided below. This configuration will be used to customized GitLab Runner generated `config.toml`:
 
 ```toml
 [[runners]]

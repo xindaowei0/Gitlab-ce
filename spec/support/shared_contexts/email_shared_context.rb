@@ -197,14 +197,14 @@ RSpec.shared_examples 'note handler shared examples' do |forwardable|
 
   context 'when the service desk' do
     let(:project) { create(:project, :public, service_desk_enabled: true) }
-    let(:support_bot) { ::Users::Internal.for_organization(project.organization_id).support_bot }
+    let(:support_bot) { Users::Internal.support_bot }
     let(:noteable) { create(:issue, project: project, author: support_bot, title: 'service desk issue') }
     let!(:note) { create(:note, project: project, noteable: noteable) }
     let(:email_raw) { with_quick_actions }
 
     let!(:sent_notification) do
       allow(::ServiceDesk).to receive(:enabled?).with(project).and_return(true)
-      SentNotification.record_note(note, support_bot.id, { reply_key: mail_key })
+      SentNotification.record_note(note, support_bot.id, mail_key)
     end
 
     context 'is enabled' do

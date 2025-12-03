@@ -1,7 +1,6 @@
 query getProjectMergeRequestsCount(
   $fullPath: ID!
   $search: String
-  $in: [IssuableSearchableField!]
   $approvedBy: [String!]
   $assigneeUsernames: String
   $assigneeWildcardId: AssigneeWildcardId
@@ -21,17 +20,13 @@ query getProjectMergeRequestsCount(
   $deployedAfter: Time
   $environmentName: String
   $subscribed: SubscriptionStatus
-  $mergedBefore: Time
-  $mergedAfter: Time
   $not: MergeRequestsResolverNegatedParams
-  $or: UnionedMergeRequestFilterInput
 ) {
   namespace: project(fullPath: $fullPath) {
     id
     openedMergeRequests: mergeRequests(
       state: opened
       search: $search
-      in: $in
       approvedBy: $approvedBy
       assigneeUsername: $assigneeUsernames
       assigneeWildcardId: $assigneeWildcardId
@@ -51,17 +46,13 @@ query getProjectMergeRequestsCount(
       deployedAfter: $deployedAfter
       environmentName: $environmentName
       subscribed: $subscribed
-      mergedBefore: $mergedBefore
-      mergedAfter: $mergedAfter
       not: $not
-      or: $or
     ) {
       count
     }
     mergedMergeRequests: mergeRequests(
       state: merged
       search: $search
-      in: $in
       approvedBy: $approvedBy
       assigneeUsername: $assigneeUsernames
       assigneeWildcardId: $assigneeWildcardId
@@ -81,17 +72,13 @@ query getProjectMergeRequestsCount(
       deployedAfter: $deployedAfter
       environmentName: $environmentName
       subscribed: $subscribed
-      mergedBefore: $mergedBefore
-      mergedAfter: $mergedAfter
       not: $not
-      or: $or
     ) {
       count
     }
     closedMergeRequests: mergeRequests(
       state: closed
       search: $search
-      in: $in
       approvedBy: $approvedBy
       assigneeUsername: $assigneeUsernames
       assigneeWildcardId: $assigneeWildcardId
@@ -111,17 +98,13 @@ query getProjectMergeRequestsCount(
       deployedAfter: $deployedAfter
       environmentName: $environmentName
       subscribed: $subscribed
-      mergedBefore: $mergedBefore
-      mergedAfter: $mergedAfter
       not: $not
-      or: $or
     ) {
       count
     }
     allMergeRequests: mergeRequests(
       state: all
       search: $search
-      in: $in
       approvedBy: $approvedBy
       assigneeUsername: $assigneeUsernames
       assigneeWildcardId: $assigneeWildcardId
@@ -141,10 +124,7 @@ query getProjectMergeRequestsCount(
       deployedAfter: $deployedAfter
       environmentName: $environmentName
       subscribed: $subscribed
-      mergedBefore: $mergedBefore
-      mergedAfter: $mergedAfter
       not: $not
-      or: $or
     ) {
       count
     }

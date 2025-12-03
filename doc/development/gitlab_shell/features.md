@@ -1,7 +1,7 @@
 ---
 stage: Create
 group: Source Code
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: GitLab Shell feature list
 ---
 
@@ -39,7 +39,7 @@ It limits the set of commands to predefined Git commands:
 ## Generate new 2FA recovery codes
 
 Enables users to
-[generate new 2FA recovery codes](../../user/profile/account/two_factor_authentication_troubleshooting.md#regenerate-recovery-codes-with-ssh):
+[generate new 2FA recovery codes](../../user/profile/account/two_factor_authentication_troubleshooting.md#generate-new-recovery-codes-using-ssh):
 
 ```shell
 $ ssh git@<hostname> 2fa_recovery_codes

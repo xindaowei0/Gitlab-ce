@@ -35,10 +35,9 @@ import { BRIDGE_KIND, RETRY_ACTION_TITLE, SINGLE_JOB, SKIP_RETRY_MODAL_KEY } fro
  */
 
 export default {
-  name: 'JobItem',
   confirmationModalDocLink: helpPagePath('/ci/pipelines/downstream_pipelines'),
   i18n: {
-    bridgeBadgeText: __('trigger job'),
+    bridgeBadgeText: __('Trigger job'),
     bridgeRetryText: s__(
       'PipelineGraph|Downstream pipeline might not display in the graph while the new downstream pipeline is being created.',
     ),
@@ -89,6 +88,11 @@ export default {
       required: false,
       default: false,
     },
+    jobHovered: {
+      type: String,
+      required: false,
+      default: '',
+    },
     pipelineExpanded: {
       type: Object,
       required: false,
@@ -138,12 +142,12 @@ export default {
     },
     detailsPath() {
       if (this.isLink) {
-        return this.status.detailsPath || this.status.deploymentDetailsPath;
+        return this.status.detailsPath;
       }
       return null;
     },
     hasDetails() {
-      return this.status.hasDetails || this.status.deploymentDetailsPath;
+      return this.status.hasDetails;
     },
     hasRetryAction() {
       return Boolean(this.job?.status?.action?.title === RETRY_ACTION_TITLE);
@@ -217,7 +221,7 @@ export default {
      * @return {Boolean}
      */
     hasAction() {
-      return this.job.status?.action?.path && this.job.status?.action?.icon;
+      return this.job.status && this.job.status.action && this.job.status.action.path;
     },
     hasManualConfirmationMessage() {
       return this.job.status.action.confirmationMessage !== null;
@@ -322,7 +326,7 @@ export default {
 <template>
   <div
     :id="computedJobId"
-    class="ci-job-component gl-pipeline-job-width gl-flex gl-min-w-30 gl-overflow-hidden"
+    class="ci-job-component gl-pipeline-job-width gl-flex gl-justify-between"
     data-testid="ci-job-item"
   >
     <component
@@ -331,7 +335,7 @@ export default {
       :title="tooltipText"
       :href="detailsPath"
       :class="jobClasses"
-      class="gl-w-full !gl-no-underline"
+      class="menu-item gl-w-full gl-rounded-base gl-text-strong hover:gl-bg-strong hover:gl-no-underline focus:gl-bg-strong focus:gl-no-underline active:gl-no-underline dark:hover:gl-bg-gray-200 dark:focus:gl-bg-gray-200"
       data-testid="ci-job-item-content"
       @click="jobItemClick"
       @mouseout="hideTooltips"
@@ -340,7 +344,7 @@ export default {
         <ci-icon :status="job.status" :use-link="false" :show-tooltip="false" />
         <div class="gl-pipeline-job-width gl-flex gl-flex-col gl-pl-3 gl-pr-3">
           <div
-            class="gl-line-clamp-2 gl-pr-6 gl-text-left gl-leading-normal gl-text-default"
+            class="gl-truncate gl-pr-9 gl-text-left gl-leading-normal gl-text-default"
             :title="job.name"
           >
             {{ job.name }}
@@ -348,7 +352,7 @@ export default {
           <div
             v-if="showStageName"
             data-testid="stage-name-in-job"
-            class="gl-truncate gl-pr-6 gl-text-left gl-text-sm gl-leading-normal gl-text-subtle"
+            class="gl-truncate gl-pr-9 gl-text-left gl-text-sm gl-leading-normal gl-text-subtle"
           >
             {{ stageName }}
           </div>

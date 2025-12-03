@@ -1,5 +1,3 @@
-@use "sass:color";
-
 /* https://github.com/richleland/pygments-css/blob/master/monokai.css */
 
 @import '../common';
@@ -16,17 +14,17 @@ $monokai-line-num-color: rgba(255, 255, 255, 0.3);
 $monokai-line-num-color-new: #707565;
 $monokai-line-num-color-old: #7e736f;
 $monokai-line-empty-bg: #49483e;
-$monokai-line-empty-border: color.adjust($monokai-line-empty-bg, $lightness: -15%);
+$monokai-line-empty-border: darken($monokai-line-empty-bg, 15%);
 $monokai-diff-border: #808080;
 $monokai-highlight-bg: #ffe792;
 $monokai-expanded-bg: #3e3e3e;
 $monokai-coverage: #a6e22e;
 $monokai-no-coverage: #fd971f;
 
-$monokai-new-bg: #343b25;
+$monokai-new-bg: rgba(166, 226, 46, 0.1);
 $monokai-new-idiff: rgba(166, 226, 46, 0.15);
 
-$monokai-old-bg: #473832;
+$monokai-old-bg: rgba(254, 147, 140, 0.15);
 $monokai-old-idiff: rgba(254, 147, 140, 0.2);
 
 $monokai-hll: #49483e;
@@ -100,51 +98,7 @@ $monokai-gh: #75715e;
   --diff-deletion-color: #{$monokai-old-bg};
 }
 
-.code.monokai,
-.code.code-syntax-highlight-theme {
-  --code-dark-theme: 1;
-  --code-border-lightness-adjust: 0.1;
-  --diff-expansion-background-color: #{$gl-color-neutral-600};
-
-  --code-background: #{$monokai-bg};
-  --code-empty-background: #{color.adjust($monokai-bg, $lightness: -1.5%)};
-
-  --code-line-number-background-color: #{$monokai-bg};
-  --code-line-number-color: #{$monokai-line-num-color};
-  --code-line-number-hover-background-color: #{$gl-color-purple-800};
-  --code-line-number-hover-border-color: #{$gl-color-purple-700};
-  --code-line-number-hover-color: #{$gl-color-purple-50};
-
-  --code-old-diff-line-number-background-color: #{$monokai-old-bg};
-  --code-old-diff-line-number-color: #{$monokai-line-num-color-old};
-  --code-old-diff-sign-color: #{$monokai-line-num-color-old};
-  --code-old-diff-background-color: #{$monokai-old-bg};
-  --code-old-diff-border-color: #{$monokai-diff-border};
-  --code-old-diff-color: #{$monokai-line-num-color-old};
-  --code-old-inline-diff-background-color: #{$monokai-old-idiff};
-
-  --code-new-diff-line-number-background-color: #{$monokai-new-bg};
-  --code-new-diff-line-number-color: #{$monokai-line-num-color-new};
-  --code-new-diff-sign-color: #{$monokai-line-num-color-new};
-  --code-new-diff-background-color: #{$monokai-new-bg};
-  --code-new-diff-border-color: #{$monokai-diff-border};
-  --code-new-diff-color: #{$monokai-line-num-color-new};
-  --code-new-inline-diff-background-color: #{$monokai-new-idiff};
-
-  --code-meta-diff-background-color: #{$dark-diff-match-color};
-  --code-meta-diff-color: #{$dark-diff-match-bg};
-
-  --code-diff-hunk-header-background-color: #{$dark-diff-match-color};
-  --code-diff-hunk-header-color: #{$dark-diff-match-bg};
-
-  --code-diff-expand-button-background-color: #{$gl-color-neutral-600};
-  --code-diff-expand-button-color: #{$gl-color-neutral-200};
-  --code-diff-expand-button-hover-background-color: #{$gl-color-neutral-300};
-  --code-diff-expand-button-hover-color: #{$gl-color-neutral-0};
-
-  --code-highlighted-line-background-color: #{$gl-color-orange-800};
-  --code-highlighted-line-border-color: #{$gl-color-orange-500};
-
+.code.monokai {
   // Highlight.js theme overrides (https://gitlab.com/gitlab-org/gitlab/-/issues/365167)
   // We should be able to remove the overrides once the upstream issue is fixed (https://github.com/sourcegraph/sourcegraph/issues/23251)
   @include hljs-override('string', $monokai-s);
@@ -221,6 +175,12 @@ $monokai-gh: #75715e;
     &.old-nonewline .line_content,
     &.new-nonewline .line_content {
       @include dark-diff-match-line;
+    }
+
+    &.diff-grid-row {
+      --diff-expansion-background-color: #{$gl-color-neutral-600};
+
+      @include dark-diff-expansion-line;
     }
 
     .diff-td.diff-line-num.hll,
@@ -417,5 +377,3 @@ $monokai-gh: #75715e;
   .gi { color: $monokai-gi; } /* Generic.Inserted & Diff Inserted */
   .gh { color: $monokai-gh; } /* Generic.Heading */
 }
-
-@include merge-conflicts-syntax-highlight-theme('monokai');

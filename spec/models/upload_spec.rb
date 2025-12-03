@@ -22,7 +22,7 @@ RSpec.describe Upload do
         upload = described_class.create!(
           path: __FILE__,
           size: described_class::CHECKSUM_THRESHOLD + 1.kilobyte,
-          model: create(:user),
+          model: build_stubbed(:user),
           uploader: double('ExampleUploader'),
           store: ObjectStorage::Store::LOCAL
         )
@@ -37,7 +37,7 @@ RSpec.describe Upload do
         upload = described_class.new(
           path: __FILE__,
           size: described_class::CHECKSUM_THRESHOLD,
-          model: create(:user),
+          model: build_stubbed(:user),
           uploader: double('ExampleUploader'),
           store: ObjectStorage::Store::LOCAL
         )
@@ -333,28 +333,6 @@ RSpec.describe Upload do
         .with(project.id, [], ['uploads_size'])
 
       subject.destroy!
-    end
-  end
-
-  it_behaves_like 'object storable' do
-    let(:locally_stored) do
-      upload = create(:upload)
-
-      if upload.store == ObjectStorage::Store::REMOTE
-        upload.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::LOCAL)
-      end
-
-      upload
-    end
-
-    let(:remotely_stored) do
-      upload = create(:upload)
-
-      if upload.store == ObjectStorage::Store::LOCAL
-        upload.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::REMOTE)
-      end
-
-      upload
     end
   end
 end

@@ -10,13 +10,7 @@ RSpec.describe Gitlab::GithubImport::AdvanceStageWorker, feature_category: :impo
   end
 
   context 'when there are no remaining jobs' do
-    let_it_be_with_reload(:project) do
-      create(
-        :project, :in_group,
-        :import_user_mapping_enabled,
-        import_status: :started, import_jid: '123'
-      )
-    end
+    let_it_be(:project) { create(:project, :import_user_mapping_enabled, import_status: :started, import_jid: '123') }
 
     subject(:worker) { described_class.new }
 
@@ -30,22 +24,11 @@ RSpec.describe Gitlab::GithubImport::AdvanceStageWorker, feature_category: :impo
     it 'enqueues LoadPlaceholderReferencesWorker to save placeholder references' do
       expect(::Import::LoadPlaceholderReferencesWorker).to receive(:perform_async).with(
         ::Import::SOURCE_GITHUB,
-        project.import_state.id
+        project.import_state.id,
+        { 'current_user_id' => project.creator_id }
       )
 
       worker.perform(project.id, { '123' => 2 }, 'finish')
-    end
-
-    context 'when importing into a personal namespace' do
-      before do
-        project.update!(namespace: create(:namespace))
-      end
-
-      it 'does not enqueue LoadPlaceholderReferencesWorker' do
-        expect(::Import::LoadPlaceholderReferencesWorker).not_to receive(:perform_async)
-
-        worker.perform(project.id, { '123' => 2 }, 'finish')
-      end
     end
 
     context 'when user contribution mapping is disabled' do

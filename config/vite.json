@@ -14,8 +14,8 @@
       "ee/images/*",
       "jh/images/*"
     ],
-    "skipProxy": true,
-    "publicOutputDir": "assets/vite",
+    "port": 3038,
+    "publicOutputDir": "vite-dev",
     "devServerConnectTimeout": 3
   }
 }

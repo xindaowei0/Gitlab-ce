@@ -39,10 +39,10 @@ You must:
 To identify which `401 Unauthorized` requests are failing due to
 expired access tokens, use the following fields in the `api_json.log` file:
 
-| Field name                | Description |
-|---------------------------|-------------|
-| `meta.auth_fail_reason`   | The reason the request was rejected. Possible values: `token_expired`, `token_revoked`, `insufficient_scope`, and `impersonation_disabled`. |
-| `meta.auth_fail_token_id` | A string describing the type and ID of the attempted token. |
+|Field name|Description|
+|----------|-----------|
+|`meta.auth_fail_reason`|The reason the request was rejected. Possible values: `token_expired`, `token_revoked`, `insufficient_scope`, and `impersonation_disabled`.|
+|`meta.auth_fail_token_id`|A string describing the type and ID of the attempted token.|
 
 When a user attempts to use an expired token, the `meta.auth_fail_reason`
 is `token_expired`. The following shows an excerpt from a log
@@ -119,7 +119,7 @@ To use the script:
 {{< tab title="Rails console session" >}}
 
 1. In your terminal window, start a Rails console session with `sudo gitlab-rails console`.
-1. Paste in the entire `extend_expiring_tokens.rb` script from the following section.
+1. Paste in the entire `extend_expiring_tokens.rb` script below.
    If desired, change the `expiring_date` to a different date.
 1. Press <kbd>Enter</kbd>.
 
@@ -128,12 +128,12 @@ To use the script:
 {{< tab title="Rails Runner" >}}
 
 1. In your terminal window, connect to your instance.
-1. Copy the entire `extend_expiring_tokens.rb` script from the following section, and save it as a file on your instance:
+1. Copy this entire `extend_expiring_tokens.rb` script below, and save it as a file on your instance:
    - Name it `extend_expiring_tokens.rb`.
    - If desired, change the `expiring_date` to a different date.
    - The file must be accessible to `git:git`.
 1. Run this command, changing `/path/to/extend_expiring_tokens.rb`
-   to the full path to your `extend_expiring_tokens.rb` file:
+   to the _full_ path to your `extend_expiring_tokens.rb` file:
 
    ```shell
    sudo gitlab-rails runner /path/to/extend_expiring_tokens.rb
@@ -230,8 +230,8 @@ To use it:
 
 1. In your terminal window, connect to your instance.
 1. Start a Rails console session with `sudo gitlab-rails console`.
-1. Depending on your needs, copy either the entire `expired_tokens.rb` from the following section
-   or `expired_tokens_date_range.rb` script from the section after that, and paste it into the console.
+1. Depending on your needs, copy either the entire `expired_tokens.rb`
+   or `expired_tokens_date_range.rb` script below, and paste it into the console.
    Change the `expires_at_date` to the date one year after your instance was upgraded to GitLab 16.0.
 1. Press <kbd>Enter</kbd>.
 
@@ -240,13 +240,13 @@ To use it:
 {{< tab title="Rails Runner" >}}
 
 1. In your terminal window, connect to your instance.
-1. Depending on your needs, copy either the entire `expired_tokens.rb` from the following section
-   or `expired_tokens_date_range.rb` script from the section after that, and save it
+1. Depending on your needs, copy either the entire `expired_tokens.rb`
+   or `expired_tokens_date_range.rb` script below, and save it
    as a file on your instance:
    - Name it `expired_tokens.rb`.
    - Change the `expires_at_date` to the date one year after your instance was upgraded to GitLab 16.0.
    - The file must be accessible to `git:git`.
-1. Run this command, changing the path to the full path to your `expired_tokens.rb` file:
+1. Run this command, changing the path to the _full_ path to your `expired_tokens.rb` file:
 
    ```shell
    sudo gitlab-rails runner /path/to/expired_tokens.rb
@@ -269,7 +269,7 @@ was upgraded to GitLab 16.0.
 expires_at_date = "2024-05-22"
 
 # Check for expiring personal access tokens
-PersonalAccessToken.for_user_types(:human).where(expires_at: expires_at_date).find_each do |token|
+PersonalAccessToken.owner_is_human.where(expires_at: expires_at_date).find_each do |token|
   if token.user.blocked?
     next
     # Hide unusable, blocked PATs from output
@@ -290,7 +290,7 @@ end
 
 {{< alert type="note" >}}
 
-To hide and also remove tokens belonging to blocked users, add `token.destroy!` directly below
+To not only hide, but also remove, tokens belonging to blocked users, add `token.destroy!` directly below
 `if token.user.blocked?`. However, this action does not leave an audit event,
 unlike the [API method](../../api/personal_access_tokens.md#revoke-a-personal-access-token).
 
@@ -306,7 +306,7 @@ the exact date your instance was upgraded to GitLab 16.0. To use it:
 {{< tab title="Rails console session" >}}
 
 1. In your terminal window, start a Rails console session with `sudo gitlab-rails console`.
-1. Paste in the entire `expired_tokens_date_range.rb` script from the next section.
+1. Paste in the entire `tokens_with_no_expiry.rb` script below.
    If desired, change the `date_range` to a different range.
 1. Press <kbd>Enter</kbd>.
 
@@ -315,12 +315,12 @@ the exact date your instance was upgraded to GitLab 16.0. To use it:
 {{< tab title="Rails Runner" >}}
 
 1. In your terminal window, connect to your instance.
-1. Copy the entire `expired_tokens_date_range.rb` script from the next section, and save it as a file on your instance:
+1. Copy this entire `tokens_with_no_expiry.rb` script below, and save it as a file on your instance:
    - Name it `expired_tokens_date_range.rb`.
    - If desired, change the `date_range` to a different range.
    - The file must be accessible to `git:git`.
 1. Run this command, changing `/path/to/expired_tokens_date_range.rb`
-   to the full path to your `expired_tokens_date_range.rb` file:
+   to the _full_ path to your `expired_tokens_date_range.rb` file:
 
    ```shell
    sudo gitlab-rails runner /path/to/expired_tokens_date_range.rb
@@ -342,7 +342,7 @@ For more information, see the [Rails Runner troubleshooting section](../../admin
 date_range = 1.month
 
 # Check for personal access tokens
-PersonalAccessToken.for_user_types(:human).where(expires_at: Date.today .. Date.today + date_range).find_each do |token|
+PersonalAccessToken.owner_is_human.where(expires_at: Date.today .. Date.today + date_range).find_each do |token|
   puts "Expired personal access token ID: #{token.id}, User Email: #{token.user.email}, Name: #{token.name}, Scopes: #{token.scopes}, Last used: #{token.last_used_at}"
 end
 
@@ -388,7 +388,7 @@ To use it:
    - Name it `dates_when_most_of_tokens_expire.rb`.
    - The file must be accessible to `git:git`.
 1. Run this command, changing `/path/to/dates_when_most_of_tokens_expire.rb`
-   to the full path to your `dates_when_most_of_tokens_expire.rb` file:
+   to the _full_ path to your `dates_when_most_of_tokens_expire.rb` file:
 
    ```shell
    sudo gitlab-rails runner /path/to/dates_when_most_of_tokens_expire.rb
@@ -429,7 +429,7 @@ or the [Rails Runner](../../administration/operations/rails_console.md#using-the
 
 1. In your terminal window, connect to your instance.
 1. Start a Rails console session with `sudo gitlab-rails console`.
-1. Paste in the entire `tokens_with_no_expiry.rb` script from the following section.
+1. Paste in the entire `tokens_with_no_expiry.rb` script below.
 1. Press <kbd>Enter</kbd>.
 
 {{< /tab >}}
@@ -437,10 +437,10 @@ or the [Rails Runner](../../administration/operations/rails_console.md#using-the
 {{< tab title="Rails Runner" >}}
 
 1. In your terminal window, connect to your instance.
-1. Copy this entire `tokens_with_no_expiry.rb` script from the following section, and save it as a file on your instance:
+1. Copy this entire `tokens_with_no_expiry.rb` script below, and save it as a file on your instance:
    - Name it `tokens_with_no_expiry.rb`.
    - The file must be accessible to `git:git`.
-1. Run this command, changing the path to the full path to your `tokens_with_no_expiry.rb` file:
+1. Run this command, changing the path to the _full_ path to your `tokens_with_no_expiry.rb` file:
 
    ```shell
    sudo gitlab-rails runner /path/to/tokens_with_no_expiry.rb
@@ -460,7 +460,7 @@ This script finds tokens without a value set for `expires_at`.
    # This script finds tokens which do not have an expires_at value set.
 
    # Check for expiring personal access tokens
-   PersonalAccessToken.for_user_types(:human).where(expires_at: nil).find_each do |token|
+   PersonalAccessToken.owner_is_human.where(expires_at: nil).find_each do |token|
      puts "Expires_at is nil for personal access token ID: #{token.id}, User Email: #{token.user.email}, Name: #{token.name}, Scopes: #{token.scopes}, Last used: #{token.last_used_at}"
    end
 

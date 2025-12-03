@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe 'Merge request > User selects branches for new MR', :js, feature_category: :code_review_workflow do
   include ListboxHelpers
-  include RapidDiffsHelpers
 
   let_it_be(:user) { create(:user) }
   let_it_be(:project) { create(:project, :public, :repository, namespace: user.namespace) }
@@ -23,7 +22,7 @@ RSpec.describe 'Merge request > User selects branches for new MR', :js, feature_
     visit project_merge_requests_path(project)
 
     page.within '.content' do
-      click_link 'Create merge request'
+      click_link 'New merge request'
     end
     expect(page).to have_content('Source branch')
     expect(page).to have_content('Target branch')
@@ -38,7 +37,7 @@ RSpec.describe 'Merge request > User selects branches for new MR', :js, feature_
     visit project_merge_requests_path(project)
 
     page.within '.content' do
-      click_link 'Create merge request'
+      click_link 'New merge request'
     end
 
     expect(page).to have_content('Source branch')
@@ -104,27 +103,20 @@ RSpec.describe 'Merge request > User selects branches for new MR', :js, feature_
     expect(find('.js-source-branch')).to have_content('fix')
   end
 
-  context 'on changes tab' do
-    let_it_be(:params) { { target_branch: 'master', source_branch: 'fix' } }
-    let_it_be(:merge_request) do
-      Gitlab::GitalyClient.allow_n_plus_1_calls do
-        @merge_request = ::MergeRequests::BuildService
-                           .new(project: project, current_user: user, params: params)
-                           .execute
-      end
+  it 'allows to change the diff view' do
+    visit project_new_merge_request_path(project, merge_request: { target_branch: 'master', source_branch: 'fix' })
+
+    click_link 'Changes'
+
+    expect(page).to have_css('a.btn.selected', text: 'Inline')
+    expect(page).not_to have_css('a.btn.selected', text: 'Side-by-side')
+
+    click_link 'Side-by-side'
+
+    within '.merge-request' do
+      expect(page).not_to have_css('a.btn.selected', text: 'Inline')
+      expect(page).to have_css('a.btn.selected', text: 'Side-by-side')
     end
-
-    let_it_be(:diffs) { merge_request.diffs }
-
-    before do
-      visit project_new_merge_request_path(project, merge_request: params)
-
-      click_link 'Changes'
-
-      wait_for_requests
-    end
-
-    it_behaves_like 'Rapid Diffs application'
   end
 
   it 'does not allow non-existing branches' do

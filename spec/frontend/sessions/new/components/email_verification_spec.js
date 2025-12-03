@@ -1,22 +1,23 @@
 import { GlForm, GlFormInput } from '@gitlab/ui';
+import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
-import axios from '~/lib/utils/axios_utils';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert, VARIANT_SUCCESS } from '~/alert';
 import { HTTP_STATUS_NOT_FOUND, HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import EmailVerification from '~/sessions/new/components/email_verification.vue';
 import EmailForm from '~/sessions/new/components/email_form.vue';
+import UpdateEmail from '~/sessions/new/components/update_email.vue';
 import { visitUrl } from '~/lib/utils/url_utility';
 import {
   I18N_EMAIL_EMPTY_CODE,
   I18N_EMAIL_INVALID_CODE,
   I18N_GENERIC_ERROR,
-  I18N_RESEND_CODE,
+  I18N_UPDATE_EMAIL,
+  I18N_RESEND_LINK,
   I18N_EMAIL_RESEND_SUCCESS,
   I18N_SEND_TO_SECONDARY_EMAIL_BUTTON_TEXT,
   I18N_SEND_TO_SECONDARY_EMAIL_GUIDE,
-  I18N_SKIP_FOR_NOW_BUTTON,
 } from '~/sessions/new/constants';
 
 jest.mock('~/alert');
@@ -34,24 +35,25 @@ describe('EmailVerification', () => {
     obfuscatedEmail: 'al**@g*****.com',
     verifyPath: '/users/sign_in',
     resendPath: '/users/resend_verification_code',
-    skipPath: '/users/skip_verification_for_now',
     isOfferEmailReset: true,
   };
 
   const createComponent = ({ props, provide } = { props: {}, provide: {} }) => {
     wrapper = mountExtended(EmailVerification, {
       propsData: { ...defaultPropsData, ...props },
-      provide: { ...provide },
+      provide: { ...provide, updateEmailPath: '/users/update_email' },
     });
   };
 
   const findForm = () => wrapper.findComponent(GlForm);
   const findSecondaryEmailForm = () => wrapper.findComponent(EmailForm);
   const findCodeInput = () => wrapper.findComponent(GlFormInput);
+  const findUpdateEmail = () => wrapper.findComponent(UpdateEmail);
   const findSubmitButton = () => wrapper.find('[type="submit"]');
-  const findResendLink = () => wrapper.findByText(I18N_RESEND_CODE);
+  const findResendLink = () => wrapper.findByText(I18N_RESEND_LINK);
   const findShowSecondaryEmailFormLink = () =>
     wrapper.findByText(I18N_SEND_TO_SECONDARY_EMAIL_BUTTON_TEXT);
+  const findUpdateEmailLink = () => wrapper.findByText(I18N_UPDATE_EMAIL);
   const enterCode = (code) => findCodeInput().setValue(code);
   const submitForm = () => findForm().trigger('submit');
 
@@ -76,7 +78,7 @@ describe('EmailVerification', () => {
 
     it('contains help text describing option to verification code to secondary email and a link to support page', () => {
       expect(wrapper.text()).toMatch(
-        /If you don't have access to the primary email address, you can.*send a code to another address associated with this account.*, or you can try to verify another way./,
+        /If you don't have access to the primary email address, you can.*send a code to another address associated with this account, or you can try to verify another way./,
       );
     });
 
@@ -255,6 +257,46 @@ describe('EmailVerification', () => {
     });
   });
 
+  describe('updating the email', () => {
+    it('contains the link to show the update email form', () => {
+      expect(findUpdateEmailLink().exists()).toBe(true);
+    });
+
+    describe('when the isOfferEmailReset property is set to false', () => {
+      beforeEach(() => {
+        createComponent({ props: { isOfferEmailReset: false } });
+      });
+
+      it('does not contain the link to show the update email form', () => {
+        expect(findUpdateEmailLink().exists()).toBe(false);
+      });
+    });
+
+    it('shows the UpdateEmail component when clicking the link', async () => {
+      expect(findUpdateEmail().exists()).toBe(false);
+
+      await findUpdateEmailLink().trigger('click');
+
+      expect(findUpdateEmail().exists()).toBe(true);
+    });
+
+    describe('when the UpdateEmail component triggers verifyToken', () => {
+      const newEmail = 'new@ema.il';
+
+      beforeEach(async () => {
+        enterCode('123');
+        await findUpdateEmailLink().trigger('click');
+        findUpdateEmail().vm.$emit('verifyToken', newEmail);
+      });
+
+      it('hides the UpdateEmail component, shows the updated email address and resets the form', () => {
+        expect(findUpdateEmail().exists()).toBe(false);
+        expect(wrapper.text()).toContain(newEmail);
+        expect(findCodeInput().element.value).toBe('');
+      });
+    });
+  });
+
   describe('secondary email form', () => {
     beforeEach(() => {
       createComponent();
@@ -268,7 +310,7 @@ describe('EmailVerification', () => {
       expect(findSecondaryEmailForm().exists()).toBe(true);
       expect(findSecondaryEmailForm().props()).toMatchObject({
         formInfo: I18N_SEND_TO_SECONDARY_EMAIL_GUIDE,
-        submitText: I18N_RESEND_CODE,
+        submitText: I18N_RESEND_LINK,
       });
     });
 
@@ -302,88 +344,6 @@ describe('EmailVerification', () => {
 
         expect(findSecondaryEmailForm().exists()).toBe(false);
         expect(findCodeInput().element.value).toBe('');
-      });
-    });
-  });
-
-  describe('skipping verification', () => {
-    const { skipPath, redirectPath } = defaultPropsData;
-
-    beforeEach(() => {
-      createComponent({ props: { skipPath } });
-    });
-
-    const findSkipButton = () => wrapper.findByText(I18N_SKIP_FOR_NOW_BUTTON);
-
-    describe('when skip button is present', () => {
-      it('renders the skip button when skipPath is provided', () => {
-        expect(findSkipButton().exists()).toBe(true);
-      });
-
-      it('does not render the skip button when skipPath is null', () => {
-        createComponent({ props: { skipPath: null } });
-
-        expect(findSkipButton().exists()).toBe(false);
-      });
-
-      describe('when successfully skipping verification', () => {
-        beforeEach(async () => {
-          axiosMock
-            .onPost(skipPath)
-            .reply(HTTP_STATUS_OK, { status: 'success', redirect_path: redirectPath });
-
-          findSkipButton().trigger('click');
-
-          await axios.waitForAll();
-        });
-
-        it('redirects to the returned redirect path', () => {
-          expect(visitUrl).toHaveBeenCalledWith(redirectPath);
-        });
-      });
-
-      describe('error handling', () => {
-        it('shows error message when skip request fails', async () => {
-          const errorMessage = 'User is not permitted to skip email OTP.';
-
-          axiosMock
-            .onPost(skipPath)
-            .reply(HTTP_STATUS_OK, { status: 'failure', message: errorMessage });
-
-          findSkipButton().trigger('click');
-
-          await axios.waitForAll();
-
-          expect(createAlert).toHaveBeenCalledWith({ message: errorMessage });
-        });
-
-        it('shows generic error when response status is undefined', async () => {
-          axiosMock.onPost(skipPath).reply(HTTP_STATUS_OK, { status: undefined });
-
-          findSkipButton().trigger('click');
-
-          await axios.waitForAll();
-
-          expect(createAlert).toHaveBeenCalledWith({
-            message: I18N_GENERIC_ERROR,
-            captureError: true,
-            error: undefined,
-          });
-        });
-
-        it('shows generic error when request fails', async () => {
-          axiosMock.onPost(skipPath).reply(HTTP_STATUS_NOT_FOUND, null);
-
-          findSkipButton().trigger('click');
-
-          await axios.waitForAll();
-
-          expect(createAlert).toHaveBeenCalledWith({
-            message: I18N_GENERIC_ERROR,
-            captureError: true,
-            error: expect.any(Error),
-          });
-        });
       });
     });
   });

@@ -39,10 +39,16 @@ require 'axe-rspec'
 
 require 'gitlab/rspec_flaky'
 
-rspec_profiling_is_configured = ENV['RSPEC_PROFILING_POSTGRES_URL'].present? || ENV['RSPEC_PROFILING']
-branch_can_be_profiled = ENV['CI_COMMIT_REF_NAME'] == 'master' || ENV['CI_COMMIT_REF_NAME']&.include?('rspec-profile')
+rspec_profiling_is_configured =
+  ENV['RSPEC_PROFILING_POSTGRES_URL'].present? ||
+  ENV['RSPEC_PROFILING']
+branch_can_be_profiled =
+  (ENV['CI_COMMIT_REF_NAME'] == 'master' ||
+    ENV['CI_COMMIT_REF_NAME']&.include?('rspec-profile'))
 
-require 'rspec_profiling/rspec' if rspec_profiling_is_configured && (!ENV.key?('CI') || branch_can_be_profiled)
+if rspec_profiling_is_configured && (!ENV.key?('CI') || branch_can_be_profiled)
+  require 'rspec_profiling/rspec'
+end
 
 Rainbow.enabled = false
 
@@ -72,7 +78,12 @@ quality_level = Quality::TestLevel.new
 RSpec.configure do |config|
   config.use_transactional_fixtures = true
   config.use_instantiated_fixtures = false
-  config.fixture_paths = [Rails.root]
+
+  if ::Gitlab.next_rails?
+    config.fixture_paths = [Rails.root]
+  else
+    config.fixture_path = Rails.root
+  end
 
   config.verbose_retry = true
   config.display_try_failure_messages = true
@@ -152,13 +163,6 @@ RSpec.configure do |config|
     metadata[:ci_config_validation] = true
   end
 
-  # Auto-include organization URL helpers for spec types that need organization-scoped paths
-  [:feature, :request, :controller].each do |spec_type|
-    config.define_derived_metadata(type: spec_type) do |metadata|
-      metadata[:with_organization_url_helpers] = true
-    end
-  end
-
   config.include LicenseHelpers
   config.include ActiveJob::TestHelper
   config.include ActiveSupport::Testing::TimeHelpers
@@ -220,17 +224,11 @@ RSpec.configure do |config|
   config.include OrphanFinalArtifactsCleanupHelpers, :orphan_final_artifacts_cleanup
   config.include ClickHouseHelpers, :click_house
   config.include WorkItems::DataSync::AssociationsHelpers
-  config.include StateMachinesRspec::Matchers
-  config.include Ci::JobHelpers
 
   config.include_context 'when rendered has no HTML escapes', type: :view
   config.include_context 'with STI disabled', type: :model
-  # Validate JSONB columns only in EE to avoid false positives in FOSS.
-  config.include_context 'with JSONB validated columns', type: :model if Gitlab.ee?
 
-  include StubCurrentOrganization
   include StubFeatureFlags
-  include ProjectStudioHelpers
   include StubSnowplow
   include StubMember
   include VersionCheckHelpers
@@ -279,29 +277,13 @@ RSpec.configure do |config|
     ::Ci::ApplicationRecord.set_open_transactions_baseline
   end
 
+  config.around do |example|
+    example.run
+  end
+
   config.append_after do
     ApplicationRecord.reset_open_transactions_baseline
     ::Ci::ApplicationRecord.reset_open_transactions_baseline
-  end
-
-  # Cell is disabled on CI but enabled by default with GDK. This is also
-  # fully dependent on the local `config/gitlab.yml` which is not
-  # version controlled and can be changed by developers manually or
-  # via GDK configuration.
-  #
-  # Tests are mostly written with Cell disabled in mind, so here we're
-  # making sure it's disabled consistently for all tests. For tests that
-  # requiring Cell being enabled, we can do so in each individual tests.
-  config.before(:all) do
-    # We're not using `stub_config_cell` here because in before(:all),
-    # we cannot use stubs. We have to use `before(:all)` because
-    # `let_it_be` family uses `before(:all)` underneath, which runs
-    # before `before`, therefore to ensure `let_it_be` see our values,
-    # we have to do it in `before(:all)`.
-    # This is a partial implementation to freeze `gitlab.yml` for tests:
-    # https://gitlab.com/gitlab-com/gl-infra/tenant-scale/cells-infrastructure/team/-/issues/543#note_2866696304
-    # Tests should not rely on developers' own `gitlab.yml`
-    Gitlab.config.cell.enabled = false
   end
 
   config.before do |example|
@@ -310,6 +292,9 @@ RSpec.configure do |config|
       # and we can just enable it using instance wide settings
       # (ie. ApplicationSetting#auto_devops_enabled)
       stub_feature_flags(force_autodevops_on_by_default: false)
+
+      # The survey popover can block the diffs causing specs to fail
+      stub_feature_flags(mr_experience_survey: false)
 
       # Using FortiAuthenticator as OTP provider is disabled by default in
       # tests, until we introduce it in user settings
@@ -328,6 +313,10 @@ RSpec.configure do |config|
       # cause spec failures.
       stub_feature_flags(gitlab_error_tracking: false)
 
+      # Disable this to avoid the Web IDE modals popping up in tests:
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/385453
+      stub_feature_flags(vscode_web_ide: false)
+
       # Disable `main_branch_over_master` as we migrate
       # from `master` to `main` accross our codebase.
       # It's done in order to preserve the concistency in tests
@@ -344,11 +333,18 @@ RSpec.configure do |config|
       stub_feature_flags(disable_anonymous_project_search: false)
       stub_feature_flags(disable_cancel_redundant_pipelines_service: false)
 
+      # Specs should not require email verification by default, this makes the sign-in flow simpler in
+      # most cases. We do test the email verification flow in the appropriate specs.
+      stub_feature_flags(require_email_verification: false)
+
       # Keep-around refs should only be turned off for specific projects/repositories.
       stub_feature_flags(disable_keep_around_refs: false)
 
       # Disable suspending ClickHouse data ingestion workers
       stub_feature_flags(suspend_click_house_data_ingestion: false)
+
+      # Experimental merge request dashboard
+      stub_feature_flags(merge_request_dashboard: false)
 
       # This feature flag allows enabling self-hosted features on Staging Ref: https://gitlab.com/gitlab-org/gitlab/-/issues/497784
       stub_feature_flags(allow_self_hosted_features_for_com: false)
@@ -356,50 +352,17 @@ RSpec.configure do |config|
       # we need the `cleanup_data_source_work_item_data` disabled by default to prevent deletion of some data
       stub_feature_flags(cleanup_data_source_work_item_data: false)
 
-      # Since we are very early in development of this feature, it might cause unexpected behaviors when the flag is enabled
-      # Please see https://gitlab.com/groups/gitlab-org/-/epics/17781 for tracking the progress.
-      stub_feature_flags(repository_file_tree_browser: false)
+      # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
+      # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/523493 for tracking revisiting this.
+      stub_feature_flags(your_work_groups_vue: false)
 
-      # Since we are very early in development of this feature, it might cause unexpected behaviors when the flag is enabled
-      # Please see https://gitlab.com/groups/gitlab-org/-/epics/17482 for tracking the progress.
-      stub_feature_flags(project_commits_refactor: false)
+      # New issue page can cause tests to fail if they link to issue or issue list page
+      # Default false while we make it compatible
+      stub_feature_flags(work_item_view_for_issues: false)
 
       # New approval rules cause tests to fail
       # Default false while we make them compatible
       stub_feature_flags(v2_approval_rules: false)
-
-      # New personal homepage is still a WIP and not functional.
-      stub_feature_flags(personal_homepage: false)
-
-      # Handle dynamic partitions creation
-      stub_feature_flags(disallow_database_ddl_feature_flags: false)
-
-      # Opting out of Organizations is the exception.
-      stub_feature_flags(opt_out_organizations: false)
-
-      # Enabled only when debugging
-      stub_feature_flags(track_struct_event_logger: false)
-
-      # FF is temporary until we add a proper UI setting to enable/disable pipeline running for composite identities.
-      stub_feature_flags(forbid_composite_identities_to_run_pipelines: false)
-
-      # Using the new indexes causes many specs to fail on the group issues list when joining on project in the finder
-      # Default to false, since switching the finders over is still a WIP
-      stub_feature_flags(use_namespace_id_for_issue_and_work_item_finders: false)
-
-      # AutoFlow is disabled by default to prevent timing-dependent test failures.
-      # Enable explicitly in tests that need it.
-      stub_feature_flags(autoflow_enabled: false)
-
-      # Short lived feature flag to enable user-based rollout to internal users before main feature flag
-      # `work_item_planning_view` is rolled out. `work_item_planning_view` is disabled for specific specs, so stubbing
-      # out `work_items_consolidated_list_user` is an easy work around.
-      stub_feature_flags(work_items_consolidated_list_user: false)
-
-      stub_feature_flags(merge_widget_stop_polling: false)
-
-      # This feature has global impact and most tests aren't ready for it yet
-      stub_feature_flags(cells_unique_claims: false)
     else
       unstub_all_feature_flags
     end
@@ -497,14 +460,13 @@ RSpec.configure do |config|
 
   config.around do |example|
     with_sidekiq_server_middleware do |chain|
-      Gitlab::SidekiqMiddleware::Server.configurator(
+      Gitlab::SidekiqMiddleware.server_configurator(
         metrics: false, # The metrics don't go anywhere in tests
         arguments_logger: false, # We're not logging the regular messages for inline jobs
         skip_jobs: false # We're not skipping jobs for inline tests
       ).call(chain)
 
       chain.insert_after ::Gitlab::SidekiqMiddleware::RequestStoreMiddleware, IsolatedRequestStore
-      chain.insert_after ::Gitlab::SidekiqMiddleware::RequestStoreMiddleware, IsolatedCurrent
 
       example.run
     end
@@ -594,39 +556,6 @@ RSpec.configure do |config|
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
     Users::Internal.clear_memoization(:support_bot_id)
   end
-
-  config.before do
-    # Reconfigures the Cloud Connector data loader to use YamlDataLoader as the default
-    # instead of the DatabaseDataLoader. This is because specs should not rely on
-    # database contents. But this can be overridden to use DatabaseDataLoader by explicitly specifying the
-    # data loader class in the context.
-    Gitlab::CloudConnector::Configuration.data_loader_class = Gitlab::CloudConnector::DataModel::YamlDataLoader
-  end
-
-  # Force markdown editor for all feature tests to avoid issues with rich text editor default
-  # Tests can override this by adding :allow_rich_text_editor_for_new_users tag
-  config.before(:each, type: :feature) do
-    # Skip the override if the test specifically wants rich text editor
-    next if RSpec.current_example.metadata[:allow_rich_text_editor_for_new_users]
-
-    # Set default editor preference for new users in tests to not set (value derived from local storage)
-    allow_any_instance_of(UserPreference).to receive(:text_editor_type).and_return(0) # not_set
-  end
-
-  # Labkit::UserExperienceSli hooks
-  config.around do |example|
-    Labkit::UserExperienceSli.configure do |config|
-      # Ignore logs by default in tests
-      config.logger = Labkit::Logging::JsonLogger.new("/dev/null")
-    end
-
-    example.run
-
-    Labkit::UserExperienceSli::Current.reset
-    Labkit::UserExperienceSli.reset_configuration
-  end
-
-  config.backtrace_exclusion_patterns << %r{lib/gitlab/database}
 end
 
 # Disabled because it's causing N+1 queries.
@@ -683,26 +612,28 @@ RedisClient.register(RedisCommands::Instrumentation)
 module UsersInternalAllowExclusiveLease
   extend ActiveSupport::Concern
 
-  def unique_internal(scope, username, email_pattern, &block)
-    # this lets skip transaction checks when Users::Internal bots are created in
-    # let_it_be blocks during test set-up.
-    #
-    # Users::Internal bot creation within examples are still checked since the RSPec.current_scope is :example
-    if ::RSpec.respond_to?(:current_scope) && ::RSpec.current_scope == :before_all
-      Gitlab::ExclusiveLease.skipping_transaction_check { super }
-    else
+  class_methods do
+    def unique_internal(scope, username, email_pattern, &block)
+      # this lets skip transaction checks when Users::Internal bots are created in
+      # let_it_be blocks during test set-up.
+      #
+      # Users::Internal bot creation within examples are still checked since the RSPec.current_scope is :example
+      if ::RSpec.respond_to?(:current_scope) && ::RSpec.current_scope == :before_all
+        Gitlab::ExclusiveLease.skipping_transaction_check { super }
+      else
+        super
+      end
+    end
+
+    # TODO: Until https://gitlab.com/gitlab-org/gitlab/-/issues/442780 is resolved we're creating internal users in the
+    # first organization as a temporary workaround. Many specs lack an organization in the database, causing foreign key
+    # constraint violations when creating internal users. We're not seeding organizations before all specs for
+    # performance.
+    def create_unique_internal(scope, username, email_pattern, &creation_block)
+      Organizations::Organization.first || FactoryBot.create(:organization)
+
       super
     end
-  end
-
-  # TODO: Until https://gitlab.com/groups/gitlab-org/-/epics/18745 is resolved we're creating internal users in the
-  # first organization as a temporary workaround. Many specs lack an organization in the database, causing foreign key
-  # constraint violations when creating internal users. We're not seeding organizations before all specs for
-  # performance.
-  def create_unique_internal(scope, username, email_pattern, &creation_block)
-    FactoryBot.create(:common_organization)
-
-    super
   end
 end
 

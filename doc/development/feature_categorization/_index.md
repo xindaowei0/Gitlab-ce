@@ -1,7 +1,7 @@
 ---
 stage: Enablement
 group: Infrastructure
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Feature Categorization
 ---
 
@@ -37,8 +37,8 @@ to the respective group owning the feature.
 
 ### Tooling feature category
 
-For Developer Experience internal tooling we use `feature_category: :tooling`.
-For example, `knapsack` and `gitlab-crystalball` are both used to run RSpec test
+For Engineering Productivity internal tooling we use `feature_category: :tooling`.
+For example, `knapsack` and `crystalball` are both used to run RSpec test
 suites in CI and they don't belong to any product groups.
 
 ### Test platform feature category
@@ -247,13 +247,8 @@ For example in [`spec/tooling/danger/specs_spec.rb`](https://gitlab.com/gitlab-o
 
 ### Shared feature category
 
-{{< alert type="warning" >}}
-
-The `:shared` feature category is **no longer supported** for tests.
-
-{{< /alert >}}
-
-As part of efforts to [streamline automating flaky and quarantined tests](https://gitlab.com/groups/gitlab-org/quality/-/epics/195), all specs must use a specific feature category. If you are uncertain about the ownership of a spec, please reach out to the [`#g_test_governance`](https://app.slack.com/huddle/T02592416/C064M4S0FU5) team for help. For migrating existing tests with `shared` ownership, please see [this issue](https://gitlab.com/gitlab-org/quality/quality-engineering/team-tasks/-/issues/3997) for details.
+For features that support developers and they are not specific to a product group we use `feature_category: :shared`
+For example [`spec/lib/gitlab/job_waiter_spec.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/spec/lib/gitlab/job_waiter_spec.rb)
 
 ### Admin section
 

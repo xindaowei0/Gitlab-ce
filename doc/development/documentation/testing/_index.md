@@ -15,15 +15,14 @@ Merge requests containing changes to Markdown (`.md`) files run these CI/CD jobs
 - `docs-lint markdown`: Runs several types of tests, including:
   - [Vale](vale.md): Checks documentation content.
   - [markdownlint](markdownlint.md): Checks Markdown structure.
-  - [`lint-docs.sh`](#tests-in-lint-docsh) script: Miscellaneous tests
+  - [`lint-docs.sh`](#tests-in-lint-docsh) script: Miscellaneous tests, including
+    [`mermaidlint`](#mermaid-chart-linting) to check for invalid Mermaid charts.
 - `docs-lint links`: Checks the validity of [relative links](links.md#run-the-relative-link-test-locally) in the documentation suite.
-- `docs-lint mermaid`: Runs [`mermaidlint`](#mermaid-chart-linting) to check for invalid Mermaid charts.
 - `rubocop-docs`: Checks links to documentation [from `.rb` files](links.md#run-rubocop-tests).
 - `eslint-docs`: Checks links to documentation [from `.js` and `.vue` files](links.md#run-eslint-tests).
 - `docs-lint redirects`: Checks for deleted or renamed documentation files without [redirects](../redirects.md).
 - `docs code_quality` and `code_quality cache`: Runs [code quality](../../../ci/testing/code_quality.md)
   to add Vale [warnings and errors into the MR changes tab (diff view)](../../../ci/testing/code_quality.md#merge-request-changes-view).
-- `docs hugo_build`: Runs a partial build of the Hugo website using [test-specific configuration](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/config/test/hugo.yaml?ref_type=heads) to validate [shortcodes](../styleguide/_index.md#shortcodes) and filenames.
 
 A few files are generated from scripts. A CI/CD job fails when either the source code files
 or the documentation files are updated without following the correct process:
@@ -51,7 +50,7 @@ The `docs-lint markdown` job fails if any of these `lint-doc.sh` tests fail:
 - [Filenames and directories must](../site_architecture/folder_structure.md#work-with-directories-and-files):
   - Use `_index.md` instead of `README.md`
   - Use underscores instead of dashes.
-  - Be lowercase.
+  - Be lower case.
 - Image filenames must [specify the version they were added in](../styleguide/_index.md#image-requirements).
 - Mermaid charts must render without errors.
 
@@ -65,7 +64,7 @@ The `docs-lint markdown` job fails if any of these `lint-doc.sh` tests fail:
 
 [Mermaid](https://mermaid.js.org/) builds charts and diagrams from code.
 
-The script (`scripts/lint/check_mermaid.mjs`) runs in the `docs-lint mermaid` job for
+The script (`scripts/lint/check_mermaid.mjs`) runs during `lint-doc.sh` checks on
 all merge requests that contain changes to Markdown files. The script returns an
 error if any Markdown files return a Mermaid syntax error.
 
@@ -85,122 +84,8 @@ pipelines:
 - `check_docs_links` job in the `charts/gitlab` project. For example:
   <https://gitlab.com/gitlab-org/charts/gitlab/-/jobs/7066011619>.
 
-These jobs check links, including anchor links, and report any problems. Any link that requires a network connection is skipped.
-
-## Tests for translated documentation
-
-To ensure quality across all our translated content, we've implemented testing for our documentation in
-multiple languages. These tests mirror those used for the English version, but run on internationalized
-content in the `/doc-locale/` or `/docs-locale/` directories.
-
-### General translation linting
-
-The `docs-i18n-lint markdown` job runs general linting tests on all translated documentation:
-
-- **markdownlint**: Checks Markdown structure and formatting.
-- **Vale**: Runs general documentation style rules using the `gitlab_docs` filter.
-
-This job runs when any files in `/doc-locale/` or `/docs-locale/` are modified and provides baseline quality checks
-for all translated content.
-
-| Project | English Dir | Translation Dir | Linting Jobs |
-| ----- | ----- | ----- | ----- |
-| GitLab | [`/doc`](https://gitlab.com/gitlab-org/gitlab/-/tree/master/doc) | [`/doc-locale`](https://gitlab.com/gitlab-org/gitlab/-/tree/master/doc-locale) | `docs-i18n-lint markdown` <br/> `docs-i18n-lint japanese-vale` |
-| GitLab Runner | [`/docs`](https://gitlab.com/gitlab-org/gitlab-runner/-/tree/main/docs) | [`/docs-locale`](https://gitlab.com/gitlab-org/gitlab-runner/-/tree/main/docs-locale?ref_type=heads) | `docs:lint i18n markdown` |
-| Linux package | [`/doc`](https://gitlab.com/gitlab-org/omnibus-gitlab/-/tree/master/doc) | [`/doc-locale`](https://gitlab.com/gitlab-org/omnibus-gitlab/-/tree/master/doc-locale) | `docs-lint-i18n markdown` <br/> `docs-lint-i18n content` |
-| Charts | [`/doc`](https://gitlab.com/gitlab-org/charts/gitlab/-/tree/master/doc) | [`/doc-locale`](https://gitlab.com/gitlab-org/charts/gitlab/-/tree/master/doc-locale) | `check_docs_i18n_content` <br/> `check_docs_i18n_markdown` |
-| Operator | [`/doc`](https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/tree/master/doc) | [`/doc-locale`](https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/tree/master/doc-locale) | `docs-i18n-lint content` <br/> `docs-i18n-lint markdown` |
-
-### Language-specific translation linting
-
-For languages with specific style requirements, we provide dedicated CI/CD jobs that run
-language-specific Vale rules. Each language has its own job that only runs when files
-in that language are modified.
-
-#### Japanese language support
-
-The `docs-i18n-lint japanese-vale` job runs Japanese-specific Vale linting:
-
-- Script: [`scripts/i18n_lint_language_vale.sh`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/scripts/i18n_lint_language_vale.sh)
-- Configuration: `doc-locale/ja-jp/.vale.ini`
-- Vale filter: `locale_rules`
-- Triggers: Only runs when these files change:
-  - `doc-locale/ja-jp/**/*.md` - Japanese documentation files
-  - `doc-locale/ja-jp/.vale.ini` - Japanese Vale configuration
-  - `scripts/i18n_lint_language_vale.sh` - Universal language linting script
-
-The job uses environment variables to configure the universal script:
-
-```yaml
-variables:
-  LANGUAGE_CODE: "ja-jp"
-  LANGUAGE_NAME: "Japanese"
-```
-
-#### Adding new languages
-
-To add language-specific linting for additional languages:
-
-- Create language-specific Vale configuration at `doc-locale/LANGUAGE_CODE/.vale.ini`
-- Add a new CI job in `.gitlab/ci/docs.gitlab-ci.yml`:
-
-  ```yaml
-  docs-i18n-lint LANGUAGE-vale:
-    extends:
-      - .default-retry
-      - .docs:rules:docs-i18n-lint-LANGUAGE
-      - .docs-markdown-lint-image
-    stage: lint
-    needs: []
-    variables:
-      LANGUAGE_CODE: "LANGUAGE_CODE"     # e.g., "fr-fr", "de-de"
-      LANGUAGE_NAME: "LANGUAGE_NAME"     # e.g., "French", "German"
-    script:
-      - source ./scripts/utils.sh
-      - install_gitlab_gem
-      - scripts/i18n_lint_language_vale.sh
-  ```
-
-- Add triggering rules in `.gitlab/ci/rules.gitlab-ci.yml`:
-
-  ```yaml
-  .docs:rules:docs-i18n-lint-LANGUAGE:
-    rules:
-      - <<: *if-tech-docs-localization
-        changes:
-          - "doc-locale/LANGUAGE_CODE/**/*.md"
-          - "doc-locale/LANGUAGE_CODE/.vale.ini"
-          - "scripts/i18n_lint_language_vale.sh"
-  ```
-
-The universal script approach eliminates code duplication while maintaining language-specific
-customization through environment variables.
-
-## Tests in `docs-i18n-lint links` and other jobs
-
-To check for broken links in translated documentation, merge requests containing changes to
-translated Markdown (`.md`) files run these jobs in their pipelines:
-
-- `docs-i18n-lint links` job in the `gitlab` project. For example: <https://gitlab.com/gitlab-org/gitlab/-/jobs/7065686331>.
-- `docs-i18n-lint links` job in the `omnibus-gitlab` project. For example: <https://gitlab.com/gitlab-org/omnibus-gitlab/-/jobs/7065337075>.
-- `docs-i18n-lint links` job in the `gitlab-operator` project.
-- `docs:lint i18n markdown` job in the `gitlab-runner` project, which includes link checking. For example:
-  <https://gitlab.com/gitlab-org/gitlab-runner/-/jobs/7056674997>.
-- `check_docs_i18n_links` job in the `charts/gitlab` project. For example:
-  <https://gitlab.com/gitlab-org/charts/gitlab/-/jobs/7066011619>.
-
-These jobs check for broken links, including anchor links. Any link that requires a network connection is skipped.
-If broken links are found, they are listed in the job log, but the jobs do not fail the pipeline.
-The jobs must be started manually, except for the `docs:lint i18n markdown` job in the Runner project.
-
-### Path verification of orphaned translation files
-
-The `docs-i18n-lint paths` job fails if translated files in `/doc-locale` have no corresponding English source files. The job runs when:
-
-- Files in `/doc-locale` are modified
-- The path verification script changes
-
-When orphaned translation files are detected, localization team members handle the necessary deletions. English fallback content provides coverage until new translations are available.
+These jobs check links, including anchor links, and report any problems. Any link that requires a network
+connection is skipped.
 
 ## Install documentation linters
 
@@ -210,9 +95,10 @@ integrate them with your code editor. At a minimum, install [markdownlint](markd
 and [Vale](vale.md) to match the checks run in build pipelines. Both tools can
 integrate with your code editor.
 
-## Running documentation tests locally
+## Run documentation tests locally
 
-This has the advantage of:
+Similar to [previewing your changes locally](../review_apps.md), you can also run
+documentation tests on your local computer. This has the advantage of:
 
 - Speeding up the feedback loop. You can know of any problems with the changes in your branch
   without waiting for a CI/CD pipeline to run.
@@ -359,25 +245,15 @@ To update the linting images:
    ([Example job output](https://gitlab.com/gitlab-org/gitlab-docs/-/jobs/2335033884#L334))
 1. Verify that the new image was added to the container registry.
 1. Open merge requests to update each of these configuration files to point to the new image.
-   For jobs that use `markdownlint`, `vale`, or `lychee`:
-   - `gitlab`:
-     - [`.gitlab/ci/docs.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/docs.gitlab-ci.yml),
-       update the `image` in the `.docs-markdown-lint-image:` section.
-     - [`scripts/lint-doc.sh`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/scripts/lint-doc.sh),
-       update the `registry_url` value in the `run_locally_or_in_container()` section.
-   - `gitlab-runner`: [`.gitlab/ci/_common.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab-runner/-/blob/main/.gitlab/ci/_common.gitlab-ci.yml),
-     update the value of the `DOCS_LINT_IMAGE` variable.
-   - `omnibus-gitlab`: [`gitlab-ci-config/variables.yml`](https://gitlab.com/gitlab-org/omnibus-gitlab/-/blob/master/gitlab-ci-config/variables.yml),
-     update the value of the `DOCS_LINT_IMAGE` variable.
-   - `charts/gitlab`: [`.gitlab-ci.yml`](https://gitlab.com/gitlab-org/charts/gitlab/-/blob/master/.gitlab-ci.yml),
-     update the value of the `DOCS_LINT_IMAGE` variable.
-   - `cloud-native/gitlab-operator`: [`.gitlab-ci.yml`](https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/blob/master/.gitlab-ci.yml)
-     update the value of the `DOCS_LINT_IMAGE` variable.
-   - `gitlab-development-kit`: [`.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/.gitlab-ci.yml)
-     update the value of the `DOCS_LINT_IMAGE` variable.
-1. In each merge request:
-   1. Include a small doc update to trigger the job that uses the image.
-   1. Check the relevant job output to confirm the updated image was used for the test.
+   In each merge request, include a small doc update to trigger the job that uses the image.
+   - <https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/docs.gitlab-ci.yml> ([Example MR](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/85177))
+   - <https://gitlab.com/gitlab-org/gitlab-runner/-/blob/main/.gitlab/ci/docs.gitlab-ci.yml> ([Example MR](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/3408))
+   - <https://gitlab.com/gitlab-org/omnibus-gitlab/-/blob/master/gitlab-ci-config/gitlab-com.yml> ([Example MR](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/6037))
+   - <https://gitlab.com/gitlab-org/charts/gitlab/-/blob/master/.gitlab-ci.yml> ([Example MR](https://gitlab.com/gitlab-org/charts/gitlab/-/merge_requests/2511))
+   - <https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/blob/master/.gitlab-ci.yml> ([Example MR](https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/merge_requests/462))
+   - <https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/.gitlab/ci/test.gitlab-ci.yml> ([Example MR](https://gitlab.com/gitlab-org/gitlab-development-kit/-/merge_requests/2417))
+1. In each merge request, check the relevant job output to confirm the updated image was
+   used for the test. ([Example job output](https://gitlab.com/gitlab-org/charts/gitlab/-/jobs/2335470260#L24))
 1. Assign the merge requests to any technical writer to review and merge.
 
 ## Configure pre-push hooks
@@ -436,13 +312,12 @@ in the relevant projects:
 - <https://gitlab.com/gitlab-org/omnibus-gitlab/-/blob/master/gitlab-ci-config/gitlab-com.yml>
 - <https://gitlab.com/gitlab-org/charts/gitlab/-/blob/master/.gitlab-ci.yml>
 - <https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/blob/master/.gitlab-ci.yml>
-- <https://gitlab.com/gitlab-org/cli/-/blob/main/.gitlab-ci.yml>
 
 We also run some documentation tests in these projects:
 
+- GitLab CLI: <https://gitlab.com/gitlab-org/cli/-/blob/main/.gitlab-ci.yml>
 - GitLab Development Kit:
   <https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/.gitlab/ci/test.gitlab-ci.yml>
-- GitLab Docs website: <https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/.gitlab/ci/lint.gitlab-ci.yml>
 - Gitaly: <https://gitlab.com/gitlab-org/gitaly/-/blob/master/.gitlab-ci.yml>
 - GitLab Duo Plugin for JetBrains: <https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/blob/main/.gitlab-ci.yml>
 - GitLab Workflow extension for VS Code: <https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/.gitlab-ci.yml>
@@ -450,5 +325,4 @@ We also run some documentation tests in these projects:
 - GitLab Language Server: <https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/blob/main/.gitlab-ci.yml>
 - GitLab Extension for Visual Studio: <https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension/-/blob/main/.gitlab-ci.yml>
 - AI gateway: <https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/.gitlab/ci/lint.gitlab-ci.yml>
-- Centralized Evaluation Framework: <https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/.gitlab-ci.yml>
-- GitLab Container Registry: <https://gitlab.com/gitlab-org/container-registry/-/blob/master/.gitlab/ci/validate.yml>
+- Prompt Library: <https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/.gitlab-ci.yml>

@@ -1,7 +1,5 @@
 import { GlToggle, GlIcon, GlSprintf, GlLink } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import DisabledByPolicyPopover from '~/projects/settings/branch_rules/components/view/disabled_by_policy_popover.vue';
-import GroupInheritancePopover from '~/projects/settings/branch_rules/components/view/group_inheritance_popover.vue';
 import ProtectionToggle from '~/projects/settings/branch_rules/components/view/protection_toggle.vue';
 
 describe('ProtectionToggle', () => {
@@ -18,9 +16,6 @@ describe('ProtectionToggle', () => {
         GlIcon,
         GlLink,
         GlSprintf,
-        GroupInheritancePopover: {
-          template: '<div>Stubbed GroupInheritancePopover</div>',
-        },
       },
       provide: {
         glFeatures,
@@ -37,8 +32,6 @@ describe('ProtectionToggle', () => {
     });
   };
 
-  const findDisabledByPolicyPopover = () => wrapper.findComponent(DisabledByPolicyPopover);
-  const findGroupInheritancePopover = () => wrapper.findComponent(GroupInheritancePopover);
   const findToggle = () => wrapper.findComponent(GlToggle);
   const findIcon = () => wrapper.findByTestId('force-push-icon');
 
@@ -59,16 +52,6 @@ describe('ProtectionToggle', () => {
       expect(wrapper.findComponent(GlSprintf).exists()).toBe(false);
     });
 
-    it('does not render group inheritance popover', () => {
-      expect(findToggle().props('disabled')).toBe(false);
-      expect(findGroupInheritancePopover().exists()).toBe(false);
-    });
-
-    it('does not render the disabled by policy popover', () => {
-      expect(findToggle().props('disabled')).toBe(false);
-      expect(findDisabledByPolicyPopover().exists()).toBe(false);
-    });
-
     it('renders the toggle description, when protection is on', () => {
       createComponent({
         props: { isProtected: true, description: 'Some description' },
@@ -76,32 +59,6 @@ describe('ProtectionToggle', () => {
       });
 
       expect(wrapper.findComponent(GlSprintf).exists()).toBe(true);
-    });
-
-    describe('when isGroupLevel is true', () => {
-      it('renders group inheritance popover and disabled toggle, when protection is on', () => {
-        createComponent({
-          props: { isProtected: true, isGroupLevel: true },
-          provided: { canAdminProtectedBranches: true },
-        });
-
-        expect(findToggle().props('disabled')).toBe(true);
-        expect(findGroupInheritancePopover().exists()).toBe(true);
-      });
-    });
-
-    describe('when protected by security policies', () => {
-      beforeEach(() => {
-        createComponent({
-          props: { isProtected: true, isProtectedByPolicy: true },
-          provided: { canAdminProtectedBranches: true },
-        });
-      });
-
-      it('renders disabled by policy popover and disabled toggle, when protection is on', () => {
-        expect(findToggle().props('disabled')).toBe(true);
-        expect(findDisabledByPolicyPopover().exists()).toBe(true);
-      });
     });
   });
 

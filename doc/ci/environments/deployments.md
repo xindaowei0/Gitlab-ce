@@ -1,9 +1,8 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Deployments
-description: Deployments, rollbacks, safety, and approvals.
 ---
 
 {{< details >}}
@@ -115,7 +114,7 @@ so that deployed commits are not garbage collected, even if it's not referenced 
 ## Deployment rollback
 
 When you roll back a deployment on a specific commit,
-a new deployment is created. This deployment has its own unique job ID.
+a _new_ deployment is created. This deployment has its own unique job ID.
 It points to the commit you're rolling back to.
 
 For the rollback to succeed, the deployment process must be defined in
@@ -133,8 +132,8 @@ If there is a problem with a deployment, you can retry it or roll it back.
 
 To retry or roll back a deployment:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Operate** > **Environments**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Operate > Environments**.
 1. Select the environment.
 1. To the right of the deployment name:
    - To retry a deployment, select **Re-deploy to environment**.

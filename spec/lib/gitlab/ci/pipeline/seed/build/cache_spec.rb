@@ -2,13 +2,14 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Pipeline::Seed::Build::Cache, feature_category: :pipeline_composition do
+RSpec.describe Gitlab::Ci::Pipeline::Seed::Build::Cache do
   let_it_be(:project) { create(:project, :repository) }
   let_it_be(:head_sha) { project.repository.head_commit.id }
   let_it_be(:pipeline) { create(:ci_pipeline, project: project, sha: head_sha) }
+  let(:index) { 1 }
+  let(:cache_prefix) { index }
 
-  let(:cache_index) { 1 }
-  let(:processor) { described_class.new(pipeline, config, cache_index) }
+  let(:processor) { described_class.new(pipeline, config, cache_prefix) }
 
   describe '#attributes' do
     subject { processor.attributes }
@@ -36,196 +37,121 @@ RSpec.describe Gitlab::Ci::Pipeline::Seed::Build::Cache, feature_category: :pipe
     end
 
     context 'with cache:key:files' do
-      let_it_be(:content_hash) { '9a0a563ac940f27f1599e2e1417d18f90bac7bce' }
-      let_it_be(:directory_hash) { '74bf43fb1090f161bdd4e265802775dbda2f03d1' }
+      shared_examples 'default key' do
+        let(:config) do
+          { key: { files: files } }
+        end
+
+        context 'without a prefix' do
+          it 'uses default key with an index and file names as a prefix' do
+            expected = { key: "#{cache_prefix}-default" }
+
+            is_expected.to include(expected)
+          end
+        end
+      end
+
+      shared_examples 'version and gemfile files' do
+        let(:config) do
+          {
+            key: {
+              files: files
+            },
+            paths: ['vendor/ruby']
+          }
+        end
+
+        context 'without a prefix' do
+          it 'builds a string key with an index and file names as a prefix' do
+            expected = {
+              key: "#{cache_prefix}-703ecc8fef1635427a1f86a8a1a308831c122392",
+              paths: ['vendor/ruby']
+            }
+
+            is_expected.to include(expected)
+          end
+        end
+      end
 
       context 'with existing files' do
-        let(:config) do
-          {
-            key: { files: ['VERSION', 'Gemfile.zip'] },
-            paths: ['vendor/ruby']
-          }
-        end
+        let(:files) { ['VERSION', 'Gemfile.zip'] }
+        let(:cache_prefix) { '1_VERSION_Gemfile' }
 
-        it 'builds cache key from file content hashes' do
-          expect(subject[:key]).to match(/^1-[a-f0-9]+$/)
-          expect(subject[:paths]).to eq(['vendor/ruby'])
-        end
-
-        it 'uses a single batched call with zero size limit for performance' do
-          expect(project.repository).to receive(:blobs_at)
-            .once
-            .with(anything, blob_size_limit: 0)
-            .and_call_original
-
-          subject
-        end
-      end
-
-      context 'when some files do not exist' do
-        let(:config) do
-          {
-            key: { files: ['VERSION', 'non-existent-file.txt'] },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'builds cache key from available file hashes, ignoring missing files' do
-          expect(subject[:key]).to match(/^1-[a-f0-9]+$/)
-        end
-      end
-
-      context 'with no files after filtering' do
-        let(:config) do
-          {
-            key: { files: ['', nil, '  '] },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'falls back to default key' do
-          expect(subject[:key]).to eq('1-default')
-        end
-
-        it 'does not call blobs_at when no valid files exist' do
-          expect(project.repository).not_to receive(:blobs_at)
-
-          subject
-        end
+        it_behaves_like 'version and gemfile files'
       end
 
       context 'with files starting with ./' do
-        let(:config) do
-          {
-            key: { files: ['Gemfile.zip', './VERSION'] },
-            paths: ['vendor/ruby']
-          }
-        end
+        let(:files) { ['Gemfile.zip', './VERSION'] }
+        let(:cache_prefix) { '1_Gemfile_' }
 
-        it 'builds cache key from file content hashes' do
-          expect(subject[:key]).to match(/^1-[a-f0-9]+$/)
-          expect(subject[:paths]).to eq(['vendor/ruby'])
-        end
+        it_behaves_like 'version and gemfile files'
       end
 
-      context 'with only ./ relative paths' do
-        let(:config) do
-          {
-            key: { files: ['./VERSION'], prefix: 'relative' },
-            paths: ['vendor/ruby']
-          }
-        end
+      context 'with no files' do
+        let(:files) { [] }
 
-        it 'falls back to default key as relative paths are not supported' do
-          expect(subject[:key]).to eq('relative-default')
-          expect(subject[:paths]).to eq(['vendor/ruby'])
-        end
+        it_behaves_like 'default key'
       end
 
-      context 'with invalid file patterns' do
-        where(:files, :expected_prefix) do
-          [
-            [[], '1'],
-            [['Gemfile.zip/'], '1_Gemfile'],
-            [['Gemfile.zip\nVERSION'], '1_Gemfile'],
-            [['project-gemfile.lock', ''], '1_project-gemfile_']
-          ]
-        end
+      context 'with files ending with /' do
+        let(:files) { ['Gemfile.zip/'] }
+        let(:cache_prefix) { '1_Gemfile' }
 
-        with_them do
-          let(:config) { { key: { files: files } } }
+        it_behaves_like 'default key'
+      end
 
-          it 'falls back to default key' do
-            expect(subject[:key]).to match(/^1-(?:default|[a-f0-9]+)$/)
-          end
-        end
+      context 'with new line in filenames' do
+        let(:files) { ['Gemfile.zip\nVERSION'] }
+        let(:cache_prefix) { '1_Gemfile' }
+
+        it_behaves_like 'default key'
+      end
+
+      context 'with missing files' do
+        let(:files) { ['project-gemfile.lock', ''] }
+        let(:cache_prefix) { '1_project-gemfile_' }
+
+        it_behaves_like 'default key'
       end
 
       context 'with directories' do
-        where(:directory_pattern, :expected_prefix) do
-          [
-            [['foo/bar'], '1_foo/bar'],
-            [['foo/bar/'], '1_foo/bar/'],
-            [['foo/bar/*'], '1_foo/bar/*']
-          ]
-        end
+        shared_examples 'foo/bar directory key' do
+          let(:config) do
+            {
+              key: {
+                files: files
+              }
+            }
+          end
 
-        with_them do
-          let(:config) { { key: { files: directory_pattern } } }
+          context 'without a prefix' do
+            it 'builds a string key with an index and file names as a prefix' do
+              expected = { key: "#{cache_prefix}-74bf43fb1090f161bdd4e265802775dbda2f03d1" }
 
-          it 'builds cache key from directory commit hash' do
-            expect(subject[:key]).to match(/^1-(?:default|[a-f0-9]+)$/)
+              is_expected.to include(expected)
+            end
           end
         end
-      end
 
-      context 'with wildcard patterns' do
-        let(:config) do
-          {
-            key: { files: ['**/*.rb'], prefix: 'wildcard' },
-            paths: ['vendor/ruby']
-          }
+        context 'with directory' do
+          let(:files) { ['foo/bar'] }
+          let(:cache_prefix) { '1_foo/bar' }
+
+          it_behaves_like 'foo/bar directory key'
         end
 
-        it 'expands wildcard patterns and builds cache key from matched files' do
-          expect(subject[:key]).to match(/^wildcard-[a-f0-9]+$/)
-          expect(subject[:paths]).to eq(['vendor/ruby'])
-        end
-      end
+        context 'with directory ending in slash' do
+          let(:files) { ['foo/bar/'] }
+          let(:cache_prefix) { '1_foo/bar/' }
 
-      context 'with mixed wildcard and non-wildcard patterns' do
-        let(:config) do
-          {
-            key: { files: ['VERSION', '*.gemspec'], prefix: 'mixed' },
-            paths: ['vendor/ruby']
-          }
+          it_behaves_like 'foo/bar directory key'
         end
 
-        it 'expands wildcards and includes non-wildcard files' do
-          expect(subject[:key]).to match(/^mixed-[a-f0-9]+$/)
-          expect(subject[:paths]).to eq(['vendor/ruby'])
-        end
-      end
+        context 'with directories ending in slash star' do
+          let(:files) { ['foo/bar/*'] }
+          let(:cache_prefix) { '1_foo/bar/*' }
 
-      context 'with double-wildcard pattern **/*.md' do
-        let(:config) do
-          {
-            key: { files: ['**/*.md'], prefix: 'md' },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'expands **/ pattern and builds cache key from matched Markdown files' do
-          expect(subject[:key]).to match(/^md-[a-f0-9]+$/)
-          expect(subject[:paths]).to eq(['vendor/ruby'])
-        end
-      end
-
-      context 'with wildcard pattern matching no files' do
-        let(:config) do
-          {
-            key: { files: ['**/nonexistent/*.txt'], prefix: 'empty' },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'falls back to default key when no files match' do
-          expect(subject[:key]).to eq('empty-default')
-          expect(subject[:paths]).to eq(['vendor/ruby'])
-        end
-      end
-
-      context 'with wildcard pattern matching many files' do
-        let(:config) do
-          {
-            key: { files: ['**/*.rb'], prefix: 'many' },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'includes all matched files without artificial limits' do
-          expect(subject[:key]).to match(/^many-[a-f0-9]+$/)
-          expect(subject[:paths]).to eq(['vendor/ruby'])
+          it_behaves_like 'foo/bar directory key'
         end
       end
     end
@@ -263,8 +189,12 @@ RSpec.describe Gitlab::Ci::Pipeline::Seed::Build::Cache, feature_category: :pipe
         end
 
         it 'adds prefix key' do
-          expect(subject[:key]).to match(/^a-prefix-[a-f0-9]+$/)
-          expect(subject[:paths]).to eq(['vendor/ruby'])
+          expected = {
+            key: 'a-prefix-703ecc8fef1635427a1f86a8a1a308831c122392',
+            paths: ['vendor/ruby']
+          }
+
+          is_expected.to include(expected)
         end
       end
 
@@ -290,48 +220,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Seed::Build::Cache, feature_category: :pipe
       end
     end
 
-    context 'with cache:key:files_commits' do
-      let_it_be(:files_hash) { '703ecc8fef1635427a1f86a8a1a308831c122392' }
-
-      context 'with existing files' do
-        let(:config) { { key: { files_commits: ['VERSION', 'Gemfile.zip'] } } }
-
-        it 'builds cache key from file commit hash' do
-          expect(subject[:key]).to match(/^1-[a-f0-9]+$/)
-        end
-      end
-
-      context 'with custom prefix' do
-        let(:config) do
-          {
-            key: { files_commits: ['VERSION', 'Gemfile.zip'], prefix: 'a-prefix' },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'uses custom prefx along with commit hash' do
-          expect(subject[:key]).to match(/^a-prefix-[a-f0-9]+$/)
-          expect(subject[:paths]).to eq(['vendor/ruby'])
-        end
-      end
-
-      context 'with missing files' do
-        let(:config) do
-          {
-            key: { files_commits: ['project-gemfile.lock', ''], prefix: 'a-prefix' },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'falls back to default key' do
-          expect(subject).to include(
-            key: 'a-prefix-default',
-            paths: ['vendor/ruby']
-          )
-        end
-      end
-    end
-
     context 'with cache:fallback_keys' do
       let(:config) do
         {
@@ -341,14 +229,10 @@ RSpec.describe Gitlab::Ci::Pipeline::Seed::Build::Cache, feature_category: :pipe
         }
       end
 
-      it 'includes fallback keys in attributes' do
-        expect(subject[:key]).to eq('ruby-branch-key')
-        expect(subject[:fallback_keys]).to eq(['ruby-default'])
-        expect(subject[:paths]).to eq(['vendor/ruby'])
-      end
+      it { is_expected.to include(config) }
     end
 
-    context 'with all cache options' do
+    context 'with all cache option keys' do
       let(:config) do
         {
           key: 'a-key',
@@ -361,17 +245,18 @@ RSpec.describe Gitlab::Ci::Pipeline::Seed::Build::Cache, feature_category: :pipe
         }
       end
 
-      it 'includes all cache options in attributes' do
-        expect(subject).to include(config)
-      end
+      it { is_expected.to include(config) }
     end
 
-    context 'with unknown cache options' do
-      let(:config) { { key: 'a-key', unknown_key: true } }
-
-      it 'raises ArgumentError for unknown keys' do
-        expect { subject }.to raise_error(ArgumentError, /unknown_key/)
+    context 'with unknown cache option keys' do
+      let(:config) do
+        {
+          key: 'a-key',
+          unknown_key: true
+        }
       end
+
+      it { expect { subject }.to raise_error(ArgumentError, /unknown_key/) }
     end
   end
 end

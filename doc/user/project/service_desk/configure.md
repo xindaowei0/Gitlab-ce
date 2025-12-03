@@ -28,8 +28,8 @@ Prerequisites:
 
 To enable Service Desk in your project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Service Desk**.
 1. Turn on the **Activate Service Desk** toggle.
 1. Optional. Complete the fields.
@@ -84,12 +84,12 @@ content specific to the Service Desk ticket or your GitLab instance.
 
 | Placeholder            | `thank_you.md` and `new_participant` | `new_note.md`          | Description |
 |------------------------|--------------------------------------|------------------------|-------------|
-| `%{ISSUE_ID}`          | {{< yes >}}               | {{< yes >}} | Ticket IID. |
-| `%{ISSUE_PATH}`        | {{< yes >}}               | {{< yes >}} | Project path appended with the ticket IID. |
-| `%{ISSUE_URL}`         | {{< yes >}}               | {{< yes >}} | URL of the ticket. External participants can only view the ticket if the project is public and ticket is not confidential (Service Desk tickets are confidential by default). |
-| `%{ISSUE_DESCRIPTION}` | {{< yes >}}               | {{< yes >}} | Ticket description. If a user has edited the description, it may contain sensitive information that is not intended to be delivered to external participants. Use this placeholder with care and ideally only if you never modify descriptions or your team is aware of the template design. |
-| `%{UNSUBSCRIBE_URL}`   | {{< yes >}}               | {{< yes >}} | Unsubscribe URL. Learn how to [unsubscribe as an external participant](external_participants.md#unsubscribing-from-notification-emails) and [use unsubscribe headers in notification emails from GitLab](../../profile/notifications.md#using-an-email-client-or-other-software). |
-| `%{NOTE_TEXT}`         | {{< no >}}                | {{< yes >}} | The new comment added to the ticket by a user. Take care to include this placeholder in `new_note.md`. Otherwise, the external participants may never see the updates on their Service Desk ticket. |
+| `%{ISSUE_ID}`          | {{< icon name="check-circle" >}} Yes               | {{< icon name="check-circle" >}} Yes | Ticket IID. |
+| `%{ISSUE_PATH}`        | {{< icon name="check-circle" >}} Yes               | {{< icon name="check-circle" >}} Yes | Project path appended with the ticket IID. |
+| `%{ISSUE_URL}`         | {{< icon name="check-circle" >}} Yes               | {{< icon name="check-circle" >}} Yes | URL of the ticket. External participants can only view the ticket if the project is public and ticket is not confidential (Service Desk tickets are confidential by default). |
+| `%{ISSUE_DESCRIPTION}` | {{< icon name="check-circle" >}} Yes               | {{< icon name="check-circle" >}} Yes | Ticket description. If a user has edited the description, it may contain sensitive information that is not intended to be delivered to external participants. Use this placeholder with care and ideally only if you never modify descriptions or your team is aware of the template design. |
+| `%{UNSUBSCRIBE_URL}`   | {{< icon name="check-circle" >}} Yes               | {{< icon name="check-circle" >}} Yes | Unsubscribe URL. Learn how to [unsubscribe as an external participant](external_participants.md#unsubscribing-from-notification-emails) and [use unsubscribe headers in notification emails from GitLab](../../profile/notifications.md#using-an-email-client-or-other-software). |
+| `%{NOTE_TEXT}`         | {{< icon name="dotted-circle" >}} No               | {{< icon name="check-circle" >}} Yes | The new comment added to the ticket by a user. Take care to include this placeholder in `new_note.md`. Otherwise, the external participants may never see the updates on their Service Desk ticket. |
 
 ### Thank you email
 
@@ -157,7 +157,7 @@ For more information, see [System header and footer messages](../../../administr
 
 ## Use a custom template for Service Desk tickets
 
-You can select one [description template](../description_templates.md#create-a-description-template)
+You can select one [description template](../description_templates.md#create-an-issue-template)
 **per project** to be appended to every new Service Desk ticket's description.
 
 You can set description templates at various levels:
@@ -170,19 +170,19 @@ The templates are inherited. For example, in a project, you can also access temp
 
 Prerequisites:
 
-- You must have [created a description template](../description_templates.md#create-a-description-template).
+- You must have [created a description template](../description_templates.md#create-an-issue-template).
 
 To use a custom description template with Service Desk:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Service Desk**.
 1. From the dropdown list **Template to append to all Service Desk issues**, search or select your template.
 
 ## Support Bot user
 
 Behind the scenes, Service Desk works by the special Support Bot user creating issues.
-This user isn't a [billable user](../../../subscriptions/manage_users_and_seats.md#criteria-for-non-billable-users),
+This user isn't a [billable user](../../../subscriptions/self_managed/_index.md#billable-users),
 so it does not count toward the license limit count.
 
 In GitLab 16.0 and earlier, comments generated from Service Desk emails show `GitLab Support Bot`
@@ -197,8 +197,8 @@ this name in the `From` header. The default display name is `GitLab Support Bot`
 
 To edit the custom email display name:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Service Desk**.
 1. Below **Email display name**, enter a new name.
 1. Select **Save changes**.
@@ -211,7 +211,7 @@ To edit the custom email display name:
 
 {{< /history >}}
 
-New tickets are confidential by default, so only project members with at least the Planner role
+New tickets are confidential by default, so only project members with at least the Reporter role
 can view them.
 
 In private and internal projects, you can configure GitLab so that new tickets are not confidential by default, and any project member can view them.
@@ -224,8 +224,8 @@ Prerequisites:
 
 To disable this setting:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Service Desk**.
 1. Clear the **New tickets are confidential by default** checkbox.
 1. Select **Save changes**.
@@ -252,8 +252,8 @@ Prerequisites:
 
 To enable this setting:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Service Desk**.
 1. Select the **Reopen issues on a new note from an external participant** checkbox.
 1. Select **Save changes**.
@@ -268,7 +268,7 @@ To enable this setting:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/329990) in GitLab 16.3 [with a flag](../../../administration/feature_flags/_index.md) named `service_desk_custom_email`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/329990) in GitLab 16.3 [with a flag](../../../administration/feature_flags.md) named `service_desk_custom_email`. Disabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/387003) in GitLab 16.4.
 - Ability to select the SMTP authentication method [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/429680) in GitLab 16.6.
 - [Feature flag `service_desk_custom_email` removed](https://gitlab.com/gitlab-org/gitlab/-/issues/387003) in GitLab 16.7.
@@ -314,8 +314,8 @@ The custom email address you want to use must meet all of the following requirem
 
 Configure and verify a custom email address when you want to send Service Desk emails using your own email address.
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Service Desk** and find the **Configure a custom email address** section.
 1. Note the presented Service Desk address of this project, and with your email provider
    (for example, Gmail), set up email forwarding from the custom email address to the
@@ -356,35 +356,30 @@ When configuring a custom email you might encounter the following issues.
 
 ##### Invalid credentials
 
-You might get an error that states:
+You might get an error that states that invalid credentials were used.
 
-```plaintext
-The given credentials (username and password) were rejected by the SMTP server,
-or you need to explicitly set an authentication method.
-```
+This occurs when the SMTP server returns that the authentication wasn't successful.
 
-This issue occurs when the SMTP server rejects the authentication credentials.
+To troubleshoot this:
 
-To resolve this issue:
+1. Check your SMTP credentials, especially the username and password.
+1. Sometimes GitLab cannot automatically select an authentication method that the SMTP server supports. Either:
+   - Try the available authentication methods (**Plain**, **Login** and **CRAM-MD5**).
+   - Check which authentication methods your SMTP server supports, using the
+     [`swaks` command line tool](https://www.jetmore.org/john/code/swaks/):
 
-1. Verify your username and password are correct.
-1. If GitLab cannot automatically select a supported authentication method, do one of the following:
-   - Test the available authentication methods: **Plain**, **Login**, and **CRAM-MD5**.
-   - Check which authentication methods your SMTP server supports by running this command on the GitLab server:
+     1. Run the following command with your credentials and look for a line that starts with `250-AUTH`:
 
-     ```shell
-          swaks --to user@example.com \
-                --from support@example.com \
-                --auth-user support@example.com \
-                --server smtp@example.com:587 \
-                -tls-optional \
-                --auth-password your-app-password
-     ```
+        ```shell
+        swaks --to user@example.com \
+              --from support@example.com \
+              --auth-user support@example.com \
+              --server smtp@example.com:587 \
+              -tls-optional \
+              --auth-password your-app-password
+        ```
 
-     In the output, find the line that starts with `250-AUTH`,
-     then select one of the supported authentication methods in the custom email setup form.
-
-1. If you're using Microsoft 365 and the error persists, disable conditional access and repeat the previous steps.
+     1. Select one of the supported authentication methods in the custom email setup form.
 
 ##### Incorrect forwarding target
 
@@ -412,16 +407,16 @@ After the custom email address has been verified, administrators can enable or d
 
 To **enable** the custom email address:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Service Desk**.
 1. Turn on the **Enable custom email** toggle.
    Service Desk emails to external participants are sent using the SMTP credentials.
 
 To **disable** the custom email address:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Service Desk**.
 1. Turn off the **Enable custom email** toggle.
    Because you set up email forwarding, emails to your custom email address continue to be processed and
@@ -479,8 +474,8 @@ The following steps require moving between GitLab and Google Workspace.
 
 In GitLab:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**
 1. Expand **Service Desk**.
 1. Note the email address below **Service Desk email address to forward emails to**.
 
@@ -514,8 +509,8 @@ to use with Service Desk.
 
 In GitLab:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**
 1. Expand **Service Desk** and find the custom email settings.
 1. Complete the fields:
    - **Custom email address**: Your custom email address.
@@ -581,7 +576,7 @@ In [Microsoft 365 admin center](https://admin.microsoft.com/Adminportal/Home#/ho
       Set-TransportConfig -AllowLegacyTLSClients $true
       ```
 
-   1. If you want to forward to an external recipient, see this guide on how to enable
+   1. If you want to forward to an external recipient, please see this guide on how to enable
       [external email forwarding](https://learn.microsoft.com/en-gb/defender-office-365/outbound-spam-policies-external-email-forwarding).
       You might also want to [create an outbound anti-spam policy](https://security.microsoft.com/antispam)
       to allow forwarding to external recipients only for users who need it.
@@ -619,8 +614,8 @@ The following steps require moving between GitLab and Microsoft 365 admin center
 
 In GitLab:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**
 1. Expand **Service Desk**.
 1. Note the email address below **Service Desk email address to forward emails to** without the
    sub-address part.
@@ -652,8 +647,8 @@ to use with Service Desk.
 
 In GitLab:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**
 1. Expand **Service Desk** and find the custom email settings.
 1. Complete the fields:
    - **Custom email address**: Your custom email address.
@@ -1148,8 +1143,8 @@ Prerequisites:
 
 - You must have configured a [Service Desk alias email](#configure-service-desk-alias-email).
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Service Desk**.
 1. Below **Email address suffix**, enter the suffix to use.
 1. Select **Save changes**.
@@ -1259,7 +1254,8 @@ or completely separately.
 
       {{< /tabs >}}
 
-   1. If you experience issues with the `webhook` setup, use `sidekiq` to deliver the email payload directly to GitLab Sidekiq using Redis.
+   1. [Deprecated in GitLab 16.0 and planned for removal in 19.0](../../../update/deprecations.md#sidekiq-delivery-method-for-incoming_email-and-service_desk_email-is-deprecated):
+      If you experience issues with the `webhook` setup, use `sidekiq` to deliver the email payload directly to GitLab Sidekiq using Redis.
 
       {{< tabs >}}
 

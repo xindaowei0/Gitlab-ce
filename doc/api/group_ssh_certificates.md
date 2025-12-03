@@ -14,22 +14,17 @@ title: Group SSH certificates API
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/421915) in GitLab 16.4 [with a flag](../administration/feature_flags/_index.md) named `ssh_certificates_rest_endpoints`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/421915) in GitLab 16.4 [with a flag](../user/feature_flags.md) named `ssh_certificates_rest_endpoints`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/424501) in GitLab 16.9.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/424501) in GitLab 17.7. Feature flag `ssh_certificates_rest_endpoints` removed.
 
 {{< /history >}}
 
-Use this API to manage [SSH certificates for groups](../user/group/ssh_certificates.md).
+Use this API to create, read and delete SSH certificates for a group.
 Only top-level groups can store SSH certificates.
+To use this API, you must [authenticate yourself](rest/authentication.md) as user assigned the Owner role.
 
-Prerequisites:
-
-- You must be an Owner for a top-level group.
-
-## List all group SSH certificates
-
-Lists all SSH certificates in a specified group.
+## Get all SSH certificates for a particular group
 
 ```plaintext
 GET /groups/:id/ssh_certificates
@@ -70,9 +65,9 @@ Example response:
 ]
 ```
 
-## Add a group SSH certificate
+## Create SSH Certificate
 
-Add an SSH certificate in a specified group.
+Create a new SSH certificate in the group.
 
 ```plaintext
 POST /groups/:id/ssh_certificates
@@ -105,9 +100,9 @@ Example response:
 }
 ```
 
-## Delete a group SSH certificate
+## Delete group SSH certificate
 
-Delete an SSH certificate from a specified group.
+Delete a SSH certificate from a group.
 
 ```plaintext
 DELETE /groups/:id/ssh_certificate/:id

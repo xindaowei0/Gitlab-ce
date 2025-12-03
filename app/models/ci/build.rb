@@ -13,7 +13,6 @@ module Ci
     include Ci::TrackEnvironmentUsage
     include EachBatch
     include Ci::Taggable
-    include ChronicDurationAttribute
 
     extend ::Gitlab::Utils::Override
 
@@ -48,6 +47,7 @@ module Ci
 
     DEGRADATION_THRESHOLD_VARIABLE_NAME = 'DEGRADATION_THRESHOLD'
     RUNNERS_STATUS_CACHE_EXPIRATION = 1.minute
+    CANCELABLE_STATUSES = (HasStatus::CANCELABLE_STATUSES + ['canceling']).freeze
     DEPLOYMENT_NAMES = %w[deploy release rollout].freeze
 
     TOKEN_PREFIX = 'glcbt-'
@@ -64,6 +64,13 @@ module Ci
     has_many :report_results, class_name: 'Ci::BuildReportResult', foreign_key: :build_id, inverse_of: :build
     has_one :namespace, through: :project
 
+    has_one :build_source,
+      ->(build) { in_partition(build) },
+      class_name: 'Ci::BuildSource',
+      foreign_key: :build_id,
+      inverse_of: :build,
+      partition_foreign_key: :partition_id
+
     # Projects::DestroyService destroys Ci::Pipelines, which use_fast_destroy on :job_artifacts
     # before we delete builds. By doing this, the relation should be empty and not fire any
     # DELETE queries when the Ci::Build is destroyed. The next step is to remove `dependent: :destroy`.
@@ -78,15 +85,7 @@ module Ci
       inverse_of: :job
     # rubocop:enable Cop/ActiveRecordDependent
 
-    has_many :inputs,
-      ->(build) { in_partition(build) },
-      class_name: 'Ci::JobInput',
-      foreign_key: :job_id,
-      partition_foreign_key: :partition_id,
-      inverse_of: :job
-
     has_many :job_variables, class_name: 'Ci::JobVariable', foreign_key: :job_id, inverse_of: :job
-
     has_many :job_annotations,
       ->(build) { in_partition(build) },
       class_name: 'Ci::JobAnnotation',
@@ -132,7 +131,6 @@ module Ci
 
     accepts_nested_attributes_for :runner_session, update_only: true
     accepts_nested_attributes_for :job_variables
-    accepts_nested_attributes_for :inputs
 
     delegate :url, to: :runner_session, prefix: true, allow_nil: true
     delegate :terminal_specification, to: :runner_session, allow_nil: true
@@ -143,30 +141,17 @@ module Ci
     delegate :google_play_integration, to: :project
     delegate :diffblue_cover_integration, to: :project
     delegate :ensure_persistent_ref, to: :pipeline
+    delegate :enable_debug_trace!, to: :metadata
 
     serialize :options # rubocop:disable Cop/ActiveRecordSerialize
-    serialize :yaml_variables, coder: Gitlab::Serializer::Ci::Variables # rubocop:disable Cop/ActiveRecordSerialize
-
-    chronic_duration_attr_reader :timeout_human_readable, :timeout
-
-    enum :timeout_source, {
-      unknown_timeout_source: 1,
-      project_timeout_source: 2,
-      runner_timeout_source: 3,
-      job_timeout_source: 4
-    }
+    serialize :yaml_variables, Gitlab::Serializer::Ci::Variables # rubocop:disable Cop/ActiveRecordSerialize
 
     delegate :name, to: :project, prefix: true
-
-    delegate :set_waiting_for_runner_ack,
-      :heartbeat_runner_ack_wait, :cancel_wait_for_runner_ack, :runner_manager_id_waiting_for_ack,
-      to: :runner_ack_queue
 
     validates :coverage, numericality: true, allow_blank: true
     validates :ref, presence: true
 
-    scope :with_no_runner_assigned, -> { where(runner_id: nil) }
-    scope :with_runner_assigned, -> { where.not(runner_id: nil) }
+    scope :unstarted, -> { where(runner_id: nil) }
     scope :with_any_artifacts, -> { where_exists(Ci::JobArtifact.scoped_build) }
     scope :with_downloadable_artifacts, -> { where_exists(Ci::JobArtifact.scoped_build.downloadable) }
     scope :with_erasable_artifacts, -> { where_exists(Ci::JobArtifact.scoped_build.erasable) }
@@ -175,15 +160,19 @@ module Ci
     scope :with_artifacts, ->(artifact_scope) { with_existing_job_artifacts(artifact_scope).eager_load_job_artifacts }
 
     scope :eager_load_job_artifacts, -> { includes(:job_artifacts) }
-    scope :eager_load_tags, -> { includes(:job_definition, :tags) }
+    scope :eager_load_tags, -> { includes(:tags) }
     scope :eager_load_for_archiving_trace, -> { preload(:project, :pending_state) }
     scope :eager_load_for_api, -> do
       preload(
         :job_artifacts_archive, :ci_stage, :job_artifacts, :runner, :tags, :runner_manager, :metadata,
-        :job_definition,
         pipeline: :project,
-        user: [:user_preference, :user_detail, :followees, :followers]
+        user: [:user_preference, :user_detail, :followees]
       )
+    end
+
+    scope :with_exposed_artifacts, -> do
+      joins(:metadata).merge(Ci::BuildMetadata.with_exposed_artifacts)
+        .includes(:metadata, :job_artifacts_metadata)
     end
 
     scope :with_artifacts_not_expired, -> { with_downloadable_artifacts.where('artifacts_expire_at IS NULL OR artifacts_expire_at > ?', Time.current) }
@@ -202,30 +191,6 @@ module Ci
     end
 
     scope :with_secure_reports_from_config_options, ->(job_types) do
-      where_exists(
-        Ci::JobDefinitionInstance
-          .joins(:job_definition)
-          .scoped_job
-          .where("config -> 'options' -> 'artifacts' -> 'reports' ?| array[:job_types]", job_types: job_types)
-      )
-    end
-
-    scope :timed_out_builds, -> do
-      joins(:runtime_metadata)
-        .where("#{Ci::RunningBuild.table_name}.created_at + INTERVAL \'1 second\' * #{table_name}.timeout <= ?",
-          Time.current)
-        .where(arel_table[:partition_id].eq(Ci::RunningBuild.arel_table[:partition_id]))
-    end
-
-    scope :not_timed_out_builds, -> do
-      joins(:runtime_metadata)
-        .where("#{Ci::RunningBuild.table_name}.created_at + INTERVAL \'1 second\' * #{table_name}.timeout > ?",
-          Time.current)
-        .where(arel_table[:partition_id].eq(Ci::RunningBuild.arel_table[:partition_id]))
-    end
-
-    # TODO: remove this scope with `ci_builds_metadata`
-    scope :with_secure_reports_from_metadata_config_options, ->(job_types) do
       joins(:metadata).where("#{Ci::BuildMetadata.quoted_table_name}.config_options -> 'artifacts' -> 'reports' ?| array[:job_types]", job_types: job_types)
     end
 
@@ -252,10 +217,8 @@ module Ci
 
     scope :with_pipeline_source_type, ->(pipeline_source_type) { joins(:pipeline).where(pipeline: { source: pipeline_source_type }) }
     scope :created_after, ->(time) { where(arel_table[:created_at].gt(time)) }
-    scope :created_before, ->(time) { where(arel_table[:created_at].lt(time)) }
     scope :updated_after, ->(time) { where(arel_table[:updated_at].gt(time)) }
     scope :for_project_ids, ->(project_ids) { where(project_id: project_ids) }
-    scope :with_token_present, -> { where.not(token_encrypted: nil) }
 
     add_authentication_token_field :token,
       encrypted: :required,
@@ -282,11 +245,12 @@ module Ci
       end
 
       def clone_accessors
-        %i[pipeline project ref tag name allow_failure stage_idx when
-          environment coverage_regex description tag_list protected
-          needs_attributes job_variables_attributes resource_group
-          scheduling_type timeout timeout_source debug_trace_enabled
-          ci_stage partition_id execution_config_id inputs_attributes].freeze
+        %i[pipeline project ref tag options name
+          allow_failure stage_idx trigger_request
+          yaml_variables when environment coverage_regex
+          description tag_list protected needs_attributes
+          job_variables_attributes resource_group scheduling_type
+          ci_stage partition_id id_tokens interruptible execution_config_id].freeze
       end
 
       def supported_keyset_orderings
@@ -341,10 +305,6 @@ module Ci
         true
       end
 
-      before_transition pending: :running do |build| # rubocop: disable Style/SymbolProc -- Better readability
-        build.update_timeout_state
-      end
-
       after_transition created: :scheduled do |build|
         build.run_after_commit do
           Ci::BuildScheduleWorker.perform_at(build.scheduled_at, build.id)
@@ -384,6 +344,10 @@ module Ci
       # rubocop:enable CodeReuse/ServiceClass
       #
       after_transition pending: :running do |build|
+        build.ensure_metadata.update_timeout_state
+      end
+
+      after_transition pending: :running do |build|
         build.run_after_commit do
           build.ensure_persistent_ref
 
@@ -422,74 +386,22 @@ module Ci
           end
         end
       end
-
-      before_transition running: [:failed] do |build|
-        if build.failure_reason&.to_sym == :job_execution_timeout
-          # If job was stuck or timed-out, only bill the set timeout.
-          build.finished_at = build.started_at + build.timeout.seconds
-        end
-      end
-
-      after_transition any => any do |build|
-        build.run_after_commit do
-          trigger_job_status_change_subscription
-          trigger_job_processed_subscriptions
-        end
-      end
     end
 
     def self.build_matchers(project)
-      return legacy_build_matchers(project) if Feature.disabled?(:ci_build_uses_job_definition_tag_list, project)
-
-      new_build_matchers(project)
-    end
-
-    def self.new_build_matchers(project)
-      unique_params = [
-        :protected,
-        Arel.sql(tag_names_array_query)
-      ]
-
-      pluck_params = [
-        "array_agg(#{quoted_table_name}.id) as ids",
-        *unique_params
-      ]
-
-      joins(:job_definition).group(*unique_params).pluck(*pluck_params).map do |values|
-        Gitlab::Ci::Matching::BuildMatcher.new(
-          build_ids: values[0],
-          protected: values[1],
-          tag_list: values[2],
-          project: project
-        )
-      end
-    end
-
-    def self.legacy_build_matchers(project)
       unique_params = [
         :protected,
         Arel.sql("(#{arel_tag_names_array.to_sql})")
       ]
 
       group(*unique_params).pluck('array_agg(id)', *unique_params).map do |values|
-        Gitlab::Ci::Matching::BuildMatcher.new(
+        Gitlab::Ci::Matching::BuildMatcher.new({
           build_ids: values[0],
           protected: values[1],
           tag_list: values[2],
           project: project
-        )
+        })
       end
-    end
-
-    def self.tag_names_array_query
-      <<~SQL.squish
-        (
-          SELECT COALESCE(array_agg(tag_name ORDER BY tag_name), '{}')
-            FROM jsonb_array_elements_text(
-              #{Ci::JobDefinition.quoted_table_name}.config->'tag_list'
-            ) AS tag_name
-        )
-      SQL
     end
 
     def self.ids_in_merge_request(merge_request_id)
@@ -498,42 +410,6 @@ module Ci
 
     def self.taggings_join_model
       ::Ci::BuildTag
-    end
-
-    def self.keep_artifacts!
-      update_all(artifacts_expire_at: nil)
-      Ci::JobArtifact.where(job: self.select(:id)).update_all(expire_at: nil)
-    end
-
-    # TODO: remove this method with `ci_builds_metadata`
-    def self.has_any_job_definition?
-      left_joins(:job_definition_instance).limit(1).pick(:job_id).present?
-    end
-
-    def needs_maintainer_role_for_artifact_access?
-      return false if job_artifacts_archive.nil?
-
-      job_artifacts_archive.maintainer_access?
-    end
-
-    def trigger_job_status_change_subscription
-      GraphqlTriggers.ci_job_status_updated(self)
-    end
-
-    def ci_job_processed_rate_limited?
-      Gitlab::ApplicationRateLimiter.throttled?(
-        :ci_job_processed_subscription,
-        scope: project
-      )
-    end
-
-    def trigger_job_processed_subscriptions
-      return unless Feature.enabled?(:ci_job_created_subscription, project)
-
-      return if ci_job_processed_rate_limited?
-
-      GraphqlTriggers.ci_job_processed(self)
-      GraphqlTriggers.ci_job_processed_with_artifacts(self)
     end
 
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
@@ -563,6 +439,12 @@ module Ci
 
     def auto_retry_allowed?
       auto_retry.allowed?
+    end
+
+    def exit_code=(value)
+      return unless value
+
+      ensure_metadata.exit_code = value.to_i.clamp(0, Gitlab::Database::MAX_SMALLINT_VALUE)
     end
 
     def auto_retry_expected?
@@ -606,6 +488,10 @@ module Ci
       super do
         execution_config&.destroy
       end
+    end
+
+    def archived?
+      degenerated? || super
     end
 
     def playable?
@@ -700,7 +586,6 @@ module Ci
       Gitlab::Ci::Variables::Collection.new.tap do |variables|
         break variables unless persisted? && persisted_environment.present?
 
-        variables.append(key: 'CI_ENVIRONMENT_ID', value: persisted_environment.id.to_s)
         variables.append(key: 'CI_ENVIRONMENT_SLUG', value: environment_slug)
 
         # Here we're passing unexpanded environment_url for runner to expand,
@@ -764,6 +649,7 @@ module Ci
         .concat(dependency_proxy_variables)
         .concat(job_jwt_variables)
         .concat(scoped_variables)
+        .concat(job_variables)
         .concat(persisted_environment_variables)
     end
     strong_memoize_attr :base_variables
@@ -855,7 +741,15 @@ module Ci
     end
 
     def ensure_trace_metadata!
-      Ci::BuildTraceMetadata.find_or_upsert_for!(id, partition_id, project_id)
+      Ci::BuildTraceMetadata.find_or_upsert_for!(id, partition_id)
+    end
+
+    def artifacts_expose_as
+      options.dig(:artifacts, :expose_as)
+    end
+
+    def artifacts_paths
+      options.dig(:artifacts, :paths)
     end
 
     def needs_touch?
@@ -869,16 +763,6 @@ module Ci
     def has_tags?
       tag_list.any?
     end
-
-    override :tag_list
-    def tag_list
-      # Check job_definition first to avoid loading project if not needed
-      return super if job_definition.nil?
-      return super if Feature.disabled?(:ci_build_uses_job_definition_tag_list, Project.actor_from_id(project_id))
-
-      job_definition.tag_list
-    end
-    strong_memoize_attr :tag_list
 
     def any_runners_online?
       cache_for_online_runners do
@@ -923,17 +807,17 @@ module Ci
 
     def artifact_access_setting_in_config
       artifacts_public = options.dig(:artifacts, :public)
-      artifacts_access = options.dig(:artifacts, :access)&.to_s
+      artifacts_access = options.dig(:artifacts, :access)
 
-      if artifacts_public.present? && artifacts_access.present?
+      if !artifacts_public.nil? && !artifacts_access.nil?
         raise ArgumentError, 'artifacts:public and artifacts:access are mutually exclusive'
       end
 
-      return :public     if artifacts_public == true || artifacts_access == 'all'
-      return :private    if artifacts_public == false || artifacts_access == 'developer'
-      return :maintainer if artifacts_access == 'maintainer'
-      return :none       if artifacts_access == 'none'
+      return :public if artifacts_public == true || artifacts_access == 'all'
+      return :private if artifacts_public == false || artifacts_access == 'developer'
+      return :none if artifacts_access == 'none'
 
+      # default behaviour
       :public
     end
 
@@ -978,6 +862,11 @@ module Ci
       has_expiring_artifacts? && job_artifacts_archive.present?
     end
 
+    def self.keep_artifacts!
+      update_all(artifacts_expire_at: nil)
+      Ci::JobArtifact.where(job: self.select(:id)).update_all(expire_at: nil)
+    end
+
     def keep_artifacts!
       update(artifacts_expire_at: nil)
       job_artifacts.update_all(expire_at: nil)
@@ -1009,8 +898,28 @@ module Ci
 
     def cache
       cache = Array.wrap(options[:cache])
-      cache = apply_jobs_cache_index(cache)
-      apply_cache_protection_suffix(cache)
+
+      cache.each do |single_cache|
+        single_cache[:fallback_keys] = [] unless single_cache.key?(:fallback_keys)
+      end
+
+      if project.jobs_cache_index
+        cache = cache.map do |single_cache|
+          cache = single_cache.merge(key: "#{single_cache[:key]}-#{project.jobs_cache_index}")
+          fallback = cache.slice(:fallback_keys).transform_values { |keys| keys.map { |key| "#{key}-#{project.jobs_cache_index}" } }
+          cache.merge(fallback.compact)
+        end
+      end
+
+      return cache unless project.ci_separated_caches
+
+      cache.map do |entry|
+        type_suffix = !entry[:unprotect] && pipeline.protected_ref? ? 'protected' : 'non_protected'
+
+        cache = entry.merge(key: "#{entry[:key]}-#{type_suffix}")
+        fallback = cache.slice(:fallback_keys).transform_values { |keys| keys.map { |key| "#{key}-#{type_suffix}" } }
+        cache.merge(fallback.compact)
+      end
     end
 
     def fallback_cache_keys_defined?
@@ -1026,7 +935,7 @@ module Ci
     end
 
     def invalid_dependencies
-      dependencies.invalid
+      dependencies.invalid_local
     end
 
     def valid_dependency?
@@ -1051,7 +960,7 @@ module Ci
     end
 
     def publishes_artifacts_reports?
-      reports_definitions&.any?
+      options&.dig(:artifacts, :reports)&.any?
     end
 
     def supports_artifacts_exclude?
@@ -1183,7 +1092,7 @@ module Ci
 
     def debug_mode?
       # perform the check on both sides in case the runner version is old
-      debug_trace_enabled? ||
+      metadata&.debug_trace_enabled? ||
         Gitlab::Utils.to_boolean(variables['CI_DEBUG_SERVICES']&.value, default: false) ||
         Gitlab::Utils.to_boolean(variables['CI_DEBUG_TRACE']&.value, default: false)
     end
@@ -1231,14 +1140,6 @@ module Ci
       end
     end
 
-    def inputs_attributes
-      strong_memoize(:inputs_attributes) do
-        inputs.map do |input|
-          input.attributes.except('id', 'job_id', 'created_at', 'updated_at')
-        end
-      end
-    end
-
     def allowed_to_fail_with_code?(exit_code)
       options
         .dig(:allow_failure_criteria, :exit_codes)
@@ -1254,6 +1155,17 @@ module Ci
           yield report_artifact.file_type, blob, report_artifact
         end
       end
+    end
+
+    def clone(current_user:, new_job_variables_attributes: [])
+      new_build = super
+
+      if action? && new_job_variables_attributes.any?
+        new_build.job_variables = []
+        new_build.job_variables_attributes = new_job_variables_attributes
+      end
+
+      new_build
     end
 
     def job_artifact_types
@@ -1275,34 +1187,20 @@ module Ci
     end
     strong_memoize_attr :time_in_queue_seconds
 
+    def source
+      build_source&.source || pipeline.source
+    end
+    strong_memoize_attr :source
+
+    # Can be removed in Rails 7.1. Related to: Gitlab.next_rails?
+    def to_partial_path
+      'jobs/job'
+    end
+
     def token
-      return encoded_jwt if user&.composite_identity_enforced? || use_jwt_for_ci_cd_job_token?
+      return encoded_jwt if user&.has_composite_identity? || use_jwt_for_ci_cd_job_token?
 
       super
-    end
-
-    # Returns the current status of the runner acknowledgement wait process for two-phase job acceptance.
-    #
-    # @return [Symbol] One of:
-    #   - `:waiting` - Pending job has been assigned to a runner and is actively waiting for the runner to acknowledge
-    #                  that it has picked up the job. The runner manager ID is present in Redis.
-    #   - `:not_waiting` - Job is not in a waiting state. This occurs when either the job is not in pending
-    #                      status, or the job has not been assigned to a runner yet (no `runner_id``).
-    #   - `:wait_expired` - Job was previously assigned to a runner and was waiting for acknowledgement,
-    #                       but the wait period has expired. The runner manager ID is no longer present in Redis,
-    #                       indicating the runner failed to acknowledge within the expected timeframe.
-    def runner_ack_wait_status
-      return :not_waiting unless pending? && runner_id.present?
-      return :waiting if runner_manager_id_waiting_for_ack.present?
-
-      :wait_expired
-    end
-
-    def uses_protected_cache?
-      return false unless user
-      return false unless project.ci_separated_caches
-
-      project.team.max_member_access(user.id) >= Gitlab::Access::MAINTAINER
     end
 
     protected
@@ -1314,38 +1212,6 @@ module Ci
     end
 
     private
-
-    def apply_jobs_cache_index(cache)
-      return cache unless project.jobs_cache_index
-
-      cache.map do |entry|
-        entry.merge(
-          key: "#{entry[:key]}-#{project.jobs_cache_index}",
-          fallback_keys: (entry[:fallback_keys] || []).map { |key| "#{key}-#{project.jobs_cache_index}" }
-        )
-      end
-    end
-
-    def apply_cache_protection_suffix(cache)
-      return cache unless project.ci_separated_caches
-
-      cache.map do |entry|
-        suffix = cache_suffix_for(entry)
-        entry.merge(
-          key: "#{entry[:key]}-#{suffix}",
-          fallback_keys: (entry[:fallback_keys] || []).map { |key| "#{key}-#{suffix}" }
-        )
-      end
-    end
-
-    def cache_suffix_for(entry)
-      entry[:unprotect] || !uses_protected_cache? ? 'non_protected' : 'protected'
-    end
-
-    def reports_definitions
-      options.dig(:artifacts, :reports)
-    end
-    strong_memoize_attr :reports_definitions
 
     def use_jwt_for_ci_cd_job_token?
       namespace&.root_ancestor&.namespace_settings&.jwt_ci_cd_job_token_enabled?
@@ -1477,16 +1343,18 @@ module Ci
         'create_ci_build',
         project: project,
         user: user,
-        property: name
+        additional_properties: {
+          property: name
+        }
       )
     end
 
-    def prefix_and_partition_for_token
-      ::Ci::Builds::TokenPrefix.encode(self)
+    def partition_id_prefix_in_16_bit_encode
+      "#{partition_id.to_s(16)}_"
     end
 
-    def runner_ack_queue
-      @runner_ack_queue ||= Gitlab::Ci::Build::RunnerAckQueue.new(self)
+    def prefix_and_partition_for_token
+      TOKEN_PREFIX + partition_id_prefix_in_16_bit_encode
     end
   end
 end

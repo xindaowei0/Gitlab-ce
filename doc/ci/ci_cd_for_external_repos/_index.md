@@ -3,7 +3,6 @@ stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab CI/CD for external repositories
-description: GitHub, Bitbucket, external sources, mirroring, and cross-platform.
 ---
 
 {{< details >}}
@@ -28,7 +27,7 @@ snippets disabled. These features
 
 To connect to an external repository:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Run CI/CD for external repository**.
 1. Select **GitHub** or **Repository by URL**.
 1. Complete the fields.
@@ -71,7 +70,7 @@ except-pull-requests:
     - when: on_success
 ```
 
-### Pipeline execution for external pull requests
+### How it works
 
 When a repository is imported from GitHub, GitLab subscribes to webhooks
 for `push` and `pull_request` events. Once a `pull_request` event is received,

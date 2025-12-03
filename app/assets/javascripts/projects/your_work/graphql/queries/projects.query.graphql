@@ -1,8 +1,8 @@
 #import "~/graphql_shared/fragments/page_info.fragment.graphql"
-#import "~/graphql_shared/fragments/project.fragment.graphql"
+#import "ee_else_ce/graphql_shared/fragments/project.fragment.graphql"
 
 query getYourWorkProjects(
-  $active: Boolean = true
+  $archived: ProjectArchived = EXCLUDE
   $membership: Boolean = false
   $personal: Boolean = false
   $first: Int
@@ -15,7 +15,7 @@ query getYourWorkProjects(
   $programmingLanguageName: String
 ) {
   projects(
-    active: $active
+    archived: $archived
     membership: $membership
     personal: $personal
     first: $first
@@ -33,6 +33,5 @@ query getYourWorkProjects(
     pageInfo {
       ...PageInfo
     }
-    count
   }
 }

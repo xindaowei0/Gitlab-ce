@@ -12,31 +12,14 @@ RSpec.describe WebHooks::CreateService, feature_category: :webhooks do
 
     subject(:webhook_created) { described_class.new(current_user) }
 
-    context 'when creating a new project hook' do
+    context 'when creating a new hook' do
       it 'creates a new hook' do
         expect do
           response = webhook_created.execute(hook_params, relation)
 
           expect(response).to be_success
-          expect(response[:hook].organization_id).to be_nil
           expect(response[:async]).to eq(false)
         end.to change { ProjectHook.count }.by(1)
-      end
-
-      context 'when creating a new system hook' do
-        let_it_be(:system_hook_relation) { SystemHook }
-        let(:hook_params) { { url: 'https://example.com/hook' } }
-        let(:organization) { create(:organization) }
-
-        it 'creates a new hook with an organization_id' do
-          expect do
-            response = webhook_created.execute(hook_params, system_hook_relation, organization)
-
-            expect(response).to be_success
-            expect(response[:hook].organization_id).to eq(organization.id)
-            expect(response[:async]).to eq(false)
-          end.to change { SystemHook.count }.by(1)
-        end
       end
     end
 
@@ -60,30 +43,6 @@ RSpec.describe WebHooks::CreateService, feature_category: :webhooks do
 
         expect(response).not_to be_success
         expect(response[:message]).to eq("Invalid branch filter given")
-        expect(response[:http_status]).to eq(422)
-      end
-    end
-
-    context 'when the custom header key is invalid' do
-      let(:invalid_params) { hook_params.merge(custom_headers: { "Content-Length: 3 %0D%0A a " => "GET http://redis:1234/ HTTP/1.1  " }) }
-
-      it 'returns an error response' do
-        response = webhook_created.execute(invalid_params, relation)
-
-        expect(response).not_to be_success
-        expect(response[:message]).to eq("Custom headers must be a valid json schema")
-        expect(response[:http_status]).to eq(422)
-      end
-    end
-
-    context 'when the custom header value is invalid' do
-      let(:invalid_params) { hook_params.merge(custom_headers: { "Content-Length" => "\n  %0D%0A a " }) }
-
-      it 'returns an error response' do
-        response = webhook_created.execute(invalid_params, relation)
-
-        expect(response).not_to be_success
-        expect(response[:message]).to eq("Custom headers must be a valid json schema")
         expect(response[:http_status]).to eq(422)
       end
     end

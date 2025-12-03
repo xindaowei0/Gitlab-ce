@@ -6,7 +6,6 @@ module Banzai
       class DesignReferenceFilter < AbstractReferenceFilter
         class Identifier
           include Comparable
-
           attr_reader :issue_iid, :filename
 
           def initialize(issue_iid:, filename:)
@@ -45,7 +44,7 @@ module Banzai
           return DesignManagement::Design.none unless parent.design_management_enabled?
 
           iids        = identifiers.map(&:issue_iid).to_set
-          issues      = parent.issues.iid_in(iids).includes(:project, :namespace)
+          issues      = parent.issues.where(iid: iids).includes(:project, :namespace)
           id_for_iid  = issues.index_by(&:iid).transform_values(&:id)
           issue_by_id = issues.index_by(&:id)
 
@@ -66,7 +65,7 @@ module Banzai
           Gitlab::Routing.url_helpers.designs_project_issue_path(project, design.issue, path_options)
         end
 
-        def data_attributes_for(_original, _project, design, **_kwargs)
+        def data_attributes_for(_text, _project, design, **_kwargs)
           super.merge(issue: design.issue_id)
         end
 

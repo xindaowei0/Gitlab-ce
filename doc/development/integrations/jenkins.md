@@ -1,7 +1,7 @@
 ---
-stage: Verify
-group: Pipeline Execution
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+stage: Foundations
+group: Import and Integrate
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: How to run Jenkins in development environment (on macOS)
 ---
 
@@ -23,8 +23,8 @@ brew services start jenkins
 GitLab does not allow requests to localhost or the local network by default. When running Jenkins on your local machine, you need to enable local access.
 
 1. Sign in to your GitLab instance as an administrator.
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Network**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Network**.
 1. Expand **Outbound requests**, and select the following checkboxes:
 
    - **Allow requests to the local network from webhooks and integrations**
@@ -36,7 +36,7 @@ Jenkins uses the GitLab API and needs an access token.
 
 1. Sign in to your GitLab instance.
 1. Select your profile picture, then select **Settings**.
-1. Select **Personal access tokens**.
+1. Select **Access tokens**.
 1. Create a new Access Token with the **API** scope enabled. Note the value of the token.
 
 ## Configure Jenkins

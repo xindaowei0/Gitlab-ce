@@ -1,6 +1,6 @@
 ---
 stage: Verify
-group: Runner Core
+group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Provision runners in Google Cloud Compute Engine
 ---
@@ -14,7 +14,7 @@ title: Provision runners in Google Cloud Compute Engine
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438316) in GitLab 16.10 [with a flag](../../administration/feature_flags/_index.md) named `google_cloud_support_feature_flag`. This feature is in [beta](../../policy/development_stages_support.md).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438316) in GitLab 16.10 [with a flag](../../administration/feature_flags.md) named `google_cloud_support_feature_flag`. This feature is in [beta](../../policy/development_stages_support.md).
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150472) in GitLab 17.1. Feature flag `google_cloud_support_feature_flag` removed.
 
 {{< /history >}}
@@ -44,10 +44,10 @@ Prerequisites:
 
 To create a group or project runner and provision it on Google Cloud:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Create a new runner.
-   - To create a new group runner, select **Build** > **Runners** > **New group runner**.
-   - To create a new project runner, select **Settings** > **CI/CD** > **Runners** > **New project runner**.
+   - To create a new group runner, select **Build > Runners > New group runner**.
+   - To create a new project runner, select **Settings > CI/CD > Runners > New project runner**.
 1. In the **Tags** section, in the **Tags** field, enter the job tags to specify jobs the runner can run.
    To use the runner for jobs without tags in addition to the tagged jobs, select **Run untagged**.
 1. Optional. In the **Configuration** section, add runner description and additional configurations.

@@ -12,7 +12,6 @@ module RuboCop
 
         AVAILABLE_METHODS = %i[parse parse! load decode dump generate encode pretty_generate].to_set.freeze
 
-        # @!method json_node?(node)
         def_node_matcher :json_node?, <<~PATTERN
           (send (const {nil? | (const nil? :ActiveSupport)} :JSON) $_ $...)
         PATTERN
@@ -24,7 +23,7 @@ module RuboCop
           add_offense(node) do |corrector|
             replacement = "#{cbased(node)}Gitlab::Json.#{method_name}(#{arg_source})"
 
-            corrector.replace(node, replacement)
+            corrector.replace(node.source_range, replacement)
           end
         end
 
@@ -42,7 +41,7 @@ module RuboCop
         end
 
         def cbased(node)
-          return unless node.source_range.source_buffer.name.include?('/ee/')
+          return unless node.location.expression.source_buffer.name.include?('/ee/')
 
           "::"
         end

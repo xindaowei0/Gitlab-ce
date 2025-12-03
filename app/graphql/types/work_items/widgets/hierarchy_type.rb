@@ -12,22 +12,18 @@ module Types
 
         implements ::Types::WorkItems::WidgetInterface
 
-        def self.authorization_scopes
-          super + [:ai_workflows]
-        end
-
         field :parent, ::Types::WorkItemType,
-          null: true, complexity: 5, scopes: [:api, :read_api, :ai_workflows],
+          null: true, complexity: 5,
           description: 'Parent work item.'
 
         field :children, ::Types::WorkItemType.connection_type,
-          null: true, complexity: 5, scopes: [:api, :read_api, :ai_workflows],
+          null: true, complexity: 5,
           description: 'Child work items.',
           resolver: Resolvers::WorkItems::ChildrenResolver,
           skip_type_authorization: [:read_work_item]
 
         field :ancestors, ::Types::WorkItemType.connection_type,
-          null: true, complexity: 5, scopes: [:api, :read_api, :ai_workflows],
+          null: true, complexity: 5,
           description: 'Ancestors (parents) of the work item.',
           extras: [:lookahead],
           resolver: Resolvers::WorkItems::AncestorsResolver,
@@ -53,7 +49,7 @@ module Types
             links_for_parents = ::WorkItems::ParentLink.for_parents(ids)
                                            .select(:work_item_parent_id)
                                            .group(:work_item_parent_id)
-                                           .without_order
+                                           .reorder(nil)
 
             links_for_parents.each { |link| loader.call(link.work_item_parent_id, true) }
           end

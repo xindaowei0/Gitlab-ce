@@ -6,7 +6,7 @@ class Projects::Ci::LintsController < Projects::ApplicationController
   feature_category :pipeline_composition
 
   respond_to :json, only: [:create]
-  urgency :low, [:show, :create]
+  urgency :low, [:create]
 
   def show; end
 
@@ -16,7 +16,7 @@ class Projects::Ci::LintsController < Projects::ApplicationController
 
     result = Gitlab::Ci::Lint
       .new(project: @project, current_user: current_user)
-      .legacy_validate(content, dry_run: dry_run)
+      .validate(content, dry_run: dry_run)
 
     render json: ::Ci::Lint::ResultSerializer.new.represent(result)
   end

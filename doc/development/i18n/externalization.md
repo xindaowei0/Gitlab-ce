@@ -1,7 +1,7 @@
 ---
-stage: none
-group: Localization
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+stage: Foundations
+group: Import and Integrate
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Internationalization for GitLab
 ---
 
@@ -108,26 +108,6 @@ validates :group_id, uniqueness: { scope: [:project_id], message: -> (object, da
 ```
 
 Messages in the API (`lib/api/` or `app/graphql`) do not need to be externalized.
-
-#### Rails model error messages
-
-When adding error messages in Rails models, avoid adding errors to specific attributes if the error message
-is a complete sentence. Rails automatically humanizes attribute names and prepends them to error messages,
-which creates split sentences that are difficult to translate.
-
-For example, avoid this:
-
-```ruby
-# Bad: Rails prepends "Squash option" to the message
-errors.add(:squash_option, _('cannot be used with wildcard branch rules. Use an exact branch name.'))
-```
-
-Instead, add the error to :base with a complete sentence:
-
-```ruby
-# Good: Complete sentence that translators can work with
-errors.add(:base, _('Squash option cannot be used with wildcard branch rules. Use an exact branch name.'))
-```
 
 ### HAML files
 
@@ -369,7 +349,7 @@ use `%{created_at}` in Ruby but `%{createdAt}` in JavaScript. Make sure to
     ...
     computed: {
       userWelcome() {
-        return sprintf(__('Hello %{username}'), { username: this.user.name });
+        sprintf(__('Hello %{username}'), { username: this.user.name });
       }
     }
     ...
@@ -391,7 +371,7 @@ use `%{created_at}` in Ruby but `%{createdAt}` in JavaScript. Make sure to
 
   If you need to use markup within the translation, use `sprintf` and stop it
   from escaping placeholder values by passing `false` as its third argument.
-  You must escape any interpolated dynamic values yourself, for instance
+  You **must** escape any interpolated dynamic values yourself, for instance
   using `escape` from `lodash`.
 
   ```javascript
@@ -570,25 +550,6 @@ To define the context of use, always add a namespace to UI text in English.
 
 Namespaces should be PascalCase.
 
-When choosing namespaces, prefer granular subcategories over broad categories to provide
-better context.
-Instead of using generic namespaces like `Feature|`, consider more specific subcategories that
-describe the feature area or action context.
-This is especially important for generic-looking strings that could be ambiguous without
-proper context.
-
-For example:
-
-- Use `WorkItemsStatusConfigure|Add to` instead of `WorkItems|Add to`.
-- Use `MergeRequestReviewActions|Approve` instead of `MergeRequest|Approve`.
-- Use `ProjectSettingsGeneral|Delete` instead of `Project|Delete`.
-
-This approach helps translators understand:
-
-- The specific UI context where the string appears.
-- The intended action or purpose.
-- How the string relates to other similar strings in the same feature area.
-
 - In Ruby/HAML:
 
   ```ruby
@@ -731,12 +692,12 @@ This makes use of [`Intl.DateTimeFormat`](https://developer.mozilla.org/en-US/do
 
 - In Ruby/HAML, there are two ways of adding format to dates and times:
 
-  - Using the `l` helper: for example, `l(active_session.created_at, format: :short)`. We have
+  - **Using the `l` helper**: for example, `l(active_session.created_at, format: :short)`. We have
     some predefined formats for [dates](https://gitlab.com/gitlab-org/gitlab/-/blob/4ab54c2233e91f60a80e5b6fa2181e6899fdcc3e/config/locales/en.yml#L54)
     and [times](https://gitlab.com/gitlab-org/gitlab/-/blob/4ab54c2233e91f60a80e5b6fa2181e6899fdcc3e/config/locales/en.yml#L262).
     If you need to add a new format, because other parts of the code could benefit from it, add it
     to the file [`en.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/locales/en.yml).
-  - Using `strftime`: for example, `milestone.start_date.strftime('%b %-d')`. We use `strftime`
+  - **Using `strftime`**: for example, `milestone.start_date.strftime('%b %-d')`. We use `strftime`
     in case none of the formats defined in [`en.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/locales/en.yml)
     match the date/time specifications we need, and if there's no need to add it as a new format
     because it's very particular (for example, it's only used in a single view).
@@ -954,15 +915,15 @@ When text values are used in translatable strings as variables, special care mus
 
 When using variables to add text into translatable strings, several localization challenges can arise:
 
-- Gender agreement: Languages with grammatical gender may require different forms of articles, adjectives or pronouns depending on the gender of the inserted noun. For example, in French, articles, adjectives and some past participles must agree with the noun's gender and position in the sentence.
+- **Gender agreement**: Languages with grammatical gender may require different forms of articles, adjectives or pronouns depending on the gender of the inserted noun. For example, in French, articles, adjectives and some past participles must agree with the noun's gender and position in the sentence.
 
-- Case and declension: In languages with cases (like German), the inserted text may need different forms depending on its grammatical role in the sentence.
+- **Case and declension**: In languages with cases (like German), the inserted text may need different forms depending on its grammatical role in the sentence.
 
-- Word order: Different languages have different word order requirements, and inserted text may need to appear in different positions in the sentence for natural-sounding translations.
+- **Word order**: Different languages have different word order requirements, and inserted text may need to appear in different positions in the sentence for natural-sounding translations.
 
 #### Best practices
 
-1. Avoid adding text as variables when possible:
+1. **Avoid adding text as variables when possible**:
    - Instead of one string with a variable, create unique strings for each case. For example:
 
 ```ruby
@@ -974,7 +935,7 @@ When using variables to add text into translatable strings, several localization
     s_('WorkItem|Adds this incident as related to task')
 ```
 
-1. Use topic-comment structure over sentence-like arrangement:
+1. **Use topic-comment structure over sentence-like arrangement**:
    When variable use cannot be avoided, consider restructuring the message to use a topic-comment arrangement rather than a full sentence:
 
 ```ruby
@@ -985,22 +946,11 @@ When using variables to add text into translatable strings, several localization
    s_('WorkItem|Related items: %{workItemType} → %{relatedWorkItemType}')
 ```
 
-### Combining patterns
-
-You can combine translation helper functions to handle complex scenarios that require
-multiple features like namespacing, pluralization, and parameter substitution.
-
-For example:
-
-```ruby
-   ns_('BulkImport|%{count} placeholder user has been created.', 'BulkImport|%{count} placeholder users have been created.', @success_count)
-```
-
 ## Case transformation in translatable strings
 
 Different languages have different capitalization rules that may not match English. For example, in German all nouns are capitalized regardless of their position in the sentence. Avoid using `downcase` or `toLocaleLowerCase()` on translatable strings. Let translators control text.
 
-- Context-dependent cases:
+- **Context-dependent cases**
 
 While the `toLocaleLowerCase()` method is locale-aware, it cannot handle context-specific capitalization needs. For example:
 

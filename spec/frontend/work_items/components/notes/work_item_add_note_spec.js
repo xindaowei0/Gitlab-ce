@@ -64,12 +64,10 @@ describe('Work item add note', () => {
     isWorkItemConfidential = false,
     parentId = null,
     hideFullscreenMarkdownButton = false,
-    archived = false,
   } = {}) => {
     const workItemResponse = workItemByIidResponseFactory({
       canCreateNote,
       emailParticipantsWidgetPresent,
-      archived,
     });
     workItemResponseHandler = jest.fn().mockResolvedValue(workItemResponse);
 
@@ -298,22 +296,6 @@ describe('Work item add note', () => {
 
         expect(findCommentForm().props('isWorkItemConfidential')).toBe(true);
       });
-
-      it('emits focus event on comment form focus event', async () => {
-        await createComponent({ isEditing: true });
-
-        findCommentForm().vm.$emit('focus');
-
-        expect(wrapper.emitted('focus')).toHaveLength(1);
-      });
-
-      it('emits blur event on comment form blur event', async () => {
-        await createComponent({ isEditing: true });
-
-        findCommentForm().vm.$emit('blur');
-
-        expect(wrapper.emitted('blur')).toHaveLength(1);
-      });
     });
 
     describe('when the work item type is changed to incident', () => {
@@ -379,23 +361,8 @@ describe('Work item add note', () => {
     it('cannot add comment', async () => {
       await createComponent({ isEditing: false, canCreateNote: false });
 
+      expect(findWorkItemLockedComponent().exists()).toBe(true);
       expect(findCommentForm().exists()).toBe(false);
-    });
-
-    describe('when project is not archived', () => {
-      it('shows locked component', async () => {
-        await createComponent({ isEditing: false, canCreateNote: false, archived: false });
-
-        expect(findWorkItemLockedComponent().exists()).toBe(true);
-      });
-    });
-
-    describe('when project is archived', () => {
-      it('does not show locked component', async () => {
-        await createComponent({ isEditing: false, canCreateNote: false, archived: true });
-
-        expect(findWorkItemLockedComponent().exists()).toBe(false);
-      });
     });
   });
 

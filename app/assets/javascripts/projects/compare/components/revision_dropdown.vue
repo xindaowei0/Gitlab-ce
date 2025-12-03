@@ -6,7 +6,7 @@ import axios from '~/lib/utils/axios_utils';
 import { s__ } from '~/locale';
 import { logError } from '~/lib/logger';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { ENTER_KEY, NUMPAD_ENTER_KEY } from '~/lib/utils/keys';
+import { ENTER_KEY } from '~/lib/utils/keys';
 
 const EMPTY_DROPDOWN_TEXT = s__('CompareRevisions|Select branch/tag');
 const SEARCH_DEBOUNCE_MS = 300;
@@ -153,10 +153,11 @@ export default {
       // temporary hacks to support searching for commits on enter
       // more elegant solution comes up in https://gitlab.com/gitlab-org/gitlab/-/issues/525192
       const { code, target } = e;
-      if (code === ENTER_KEY || code === NUMPAD_ENTER_KEY) {
+      if (code === ENTER_KEY) {
         this.setSelectedRevision(target.value);
         const listbox = this.$refs.collapsibleDropdown;
-        listbox.close();
+        const dropdown = listbox.$refs.baseDropdown;
+        dropdown.close();
       }
     },
     onShown() {
@@ -179,9 +180,8 @@ export default {
       ref="collapsibleDropdown"
       block
       searchable
-      class="gl-w-full"
-      toggle-class="compare-dropdown-toggle gl-font-monospace"
-      :selected="selectedRevision"
+      class="gl-w-full gl-font-monospace"
+      toggle-class="form-control compare-dropdown-toggle gl-min-w-0"
       :items="dropdownItems"
       :toggle-text="selectedRevision"
       :header-text="s__('CompareRevisions|Select Git revision')"
@@ -193,12 +193,6 @@ export default {
       @hidden="onHidden"
       @search="searchTerm = $event"
       @select="onClick"
-    >
-      <template #list-item="{ item }">
-        <span class="gl-break-all gl-font-monospace">
-          {{ item.text }}
-        </span>
-      </template>
-    </gl-collapsible-listbox>
+    />
   </div>
 </template>

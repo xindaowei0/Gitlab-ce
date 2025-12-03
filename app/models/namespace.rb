@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Namespace < ApplicationRecord
+  include CacheMarkdownField
   include Sortable
   include Gitlab::VisibilityLevel
   include Routable
@@ -12,21 +13,20 @@ class Namespace < ApplicationRecord
   include Namespaces::Traversal::Recursive
   include Namespaces::Traversal::Linear
   include Namespaces::Traversal::Cached
-  include Namespaces::Traversal::Traversable
-  include Namespaces::AdjournedDeletable
-  include Namespaces::Stateful
-  include Organizations::Isolatable
   include EachBatch
   include BlocksUnsafeSerialization
   include Ci::NamespaceSettings
   include Referable
+  include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
   include SafelyChangeColumnDefault
   include Todoable
 
-  extend Gitlab::Utils::Override
+  ignore_column :unlock_membership_to_ldap, remove_with: '16.7', remove_after: '2023-11-16'
 
-  ignore_columns :description, :description_html, :cached_markdown_version, remove_with: '18.3', remove_after: '2025-07-17'
+  cross_database_ignore_tables %w[routes redirect_routes], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424277'
+
+  ignore_column :emails_disabled, remove_with: '17.0', remove_after: '2024-04-24'
 
   columns_changing_default :organization_id
 
@@ -57,27 +57,23 @@ class Namespace < ApplicationRecord
     uploads_size
   ].freeze
 
+  cache_markdown_field :description, pipeline: :description
+
   has_many :projects, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
-  has_many :non_archived_projects, -> { self_and_ancestors_non_archived }, class_name: 'Project'
+  has_many :non_archived_projects, -> { where.not(archived: true) }, class_name: 'Project'
   has_many :project_statistics
   has_one :namespace_settings, inverse_of: :namespace, class_name: 'NamespaceSetting', autosave: true
-  has_one :namespace_settings_with_ancestors_inherited_settings, -> { with_ancestors_inherited_settings },
-    inverse_of: :namespace, class_name: 'NamespaceSetting', primary_key: :id, foreign_key: :namespace_id
-
   has_one :ci_cd_settings, inverse_of: :namespace, class_name: 'NamespaceCiCdSetting', autosave: true
-  has_one :namespace_details, inverse_of: :namespace, class_name: 'Namespace::Detail', autosave: false
+  has_one :namespace_details, inverse_of: :namespace, class_name: 'Namespace::Detail', autosave: true
   has_one :namespace_statistics
   has_one :namespace_route, foreign_key: :namespace_id, autosave: false, inverse_of: :namespace, class_name: 'Route'
-  has_one :catalog_verified_namespace, class_name: 'Namespaces::VerifiedNamespace', inverse_of: :namespace
-  has_one :isolated_record, class_name: 'Namespaces::NamespaceIsolation', foreign_key: :namespace_id,
-    inverse_of: :namespace, autosave: true
+  has_one :catalog_verified_namespace, class_name: 'Ci::Catalog::VerifiedNamespace', inverse_of: :namespace
 
   has_many :namespace_members, foreign_key: :member_namespace_id, inverse_of: :member_namespace, class_name: 'Member'
 
   has_one :namespace_ldap_settings, inverse_of: :namespace, class_name: 'Namespaces::LdapSetting', autosave: true
 
   has_one :namespace_descendants, class_name: 'Namespaces::Descendants'
-  attribute :description
   accepts_nested_attributes_for :namespace_descendants, allow_destroy: true
 
   has_many :runner_namespaces, inverse_of: :namespace, class_name: 'Ci::RunnerNamespace'
@@ -122,7 +118,6 @@ class Namespace < ApplicationRecord
 
   has_many :bot_user_details, class_name: 'UserDetail', foreign_key: 'bot_namespace_id', inverse_of: :bot_namespace
   has_many :bot_users, through: :bot_user_details, source: :user
-  has_one :placeholder_user_detail, class_name: 'Import::PlaceholderUserDetail'
 
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
   validates :organization, presence: true
@@ -130,6 +125,8 @@ class Namespace < ApplicationRecord
     presence: true,
     length: { maximum: 255 }
   validates :name, uniqueness: { scope: [:type, :parent_id] }, if: -> { parent_id.present? }
+
+  validates :description, length: { maximum: 500 }
 
   validates :path,
     presence: true,
@@ -165,55 +162,61 @@ class Namespace < ApplicationRecord
   validate :changing_shared_runners_enabled_is_allowed, unless: -> { project_namespace? }
   validate :changing_allow_descendants_override_disabled_shared_runners_is_allowed, unless: -> { project_namespace? }
   validate :parent_organization_match
-  validate :no_conflict_with_organization_user_details, if: :path_changed?
 
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :avatar_url, to: :owner, allow_nil: true
-
+  delegate :prevent_sharing_groups_outside_hierarchy, :prevent_sharing_groups_outside_hierarchy=,
+    to: :namespace_settings, allow_nil: true
+  delegate :show_diff_preview_in_email, :show_diff_preview_in_email?, :show_diff_preview_in_email=,
+    to: :namespace_settings
+  delegate :runner_registration_enabled, :runner_registration_enabled?, :runner_registration_enabled=,
+    to: :namespace_settings
+  delegate :emails_enabled, :emails_enabled=,
+    to: :namespace_settings, allow_nil: true
+  delegate :allow_runner_registration_token,
+    :allow_runner_registration_token=,
+    to: :namespace_settings
   delegate :maven_package_requests_forwarding,
     :pypi_package_requests_forwarding,
     :npm_package_requests_forwarding,
     to: :package_settings
-
-  delegate :add_creator, :deleted_at, :deleted_at=, :description, :description=, :description_html,
-    to: :namespace_details, allow_nil: true
-
-  with_options to: :namespace_settings do
-    delegate :runner_registration_enabled, :runner_registration_enabled?, :runner_registration_enabled=
-    delegate :allow_runner_registration_token, :allow_runner_registration_token=
-    delegate :math_rendering_limits_enabled?, :lock_math_rendering_limits_enabled?
-    delegate :resource_access_token_notify_inherited,
-      :resource_access_token_notify_inherited=,
-      :lock_resource_access_token_notify_inherited,
-      :lock_resource_access_token_notify_inherited=,
-      :resource_access_token_notify_inherited?,
-      :resource_access_token_notify_inherited_locked?,
-      :resource_access_token_notify_inherited_locked_by_ancestor?,
-      :resource_access_token_notify_inherited_locked_by_application_setting?
-    delegate :jwt_ci_cd_job_token_enabled?
-
-    with_options allow_nil: true do
-      delegate :show_diff_preview_in_email, :show_diff_preview_in_email?, :show_diff_preview_in_email=
-      delegate :prevent_sharing_groups_outside_hierarchy, :prevent_sharing_groups_outside_hierarchy=
-      delegate :default_branch_protection_defaults
-      delegate :archived, :archived=
-      delegate :math_rendering_limits_enabled, :lock_math_rendering_limits_enabled
-      delegate :emails_enabled, :emails_enabled=
-      delegate :web_based_commit_signing_enabled?, :lock_web_based_commit_signing_enabled?
-      delegate :web_based_commit_signing_enabled, :lock_web_based_commit_signing_enabled
-    end
-  end
+  delegate :default_branch_protection_defaults, to: :namespace_settings, allow_nil: true
+  delegate :math_rendering_limits_enabled,
+    :lock_math_rendering_limits_enabled,
+    to: :namespace_settings, allow_nil: true
+  delegate :math_rendering_limits_enabled?,
+    :lock_math_rendering_limits_enabled?,
+    to: :namespace_settings
+  delegate :add_creator, :deleted_at, :deleted_at=,
+    to: :namespace_details
+  delegate :resource_access_token_notify_inherited,
+    :resource_access_token_notify_inherited=,
+    :lock_resource_access_token_notify_inherited,
+    :lock_resource_access_token_notify_inherited=,
+    :resource_access_token_notify_inherited?,
+    :resource_access_token_notify_inherited_locked?,
+    :resource_access_token_notify_inherited_locked_by_ancestor?,
+    :resource_access_token_notify_inherited_locked_by_application_setting?,
+    to: :namespace_settings
+  delegate :jwt_ci_cd_job_token_enabled?,
+    :job_token_policies_enabled?,
+    to: :namespace_settings
 
   before_create :sync_share_with_group_lock_with_parent
   before_update :sync_share_with_group_lock_with_parent, if: :parent_changed?
   after_update :force_share_with_group_lock_on_descendants, if: -> { saved_change_to_share_with_group_lock? && share_with_group_lock? }
   after_update :expire_first_auto_devops_config_cache, if: -> { saved_change_to_auto_devops_enabled? }
 
-  after_save :save_namespace_details_changes
+  after_save :reload_namespace_details
 
   after_commit :refresh_access_of_projects_invited_groups, on: :update, if: -> { previous_changes.key?('share_with_group_lock') }
 
   after_sync_traversal_ids :schedule_sync_event_worker # custom callback defined in Namespaces::Traversal::Linear
+
+  after_commit :expire_child_caches, on: :update, if: -> {
+    (Feature.enabled?(:cached_route_lookups, self, type: :ops) &&
+      saved_change_to_name?) || saved_change_to_path? || saved_change_to_parent_id?
+  }
 
   scope :without_deleted, -> { joins(:namespace_details).where(namespace_details: { deleted_at: nil }) }
   scope :user_namespaces, -> { where(type: Namespaces::UserNamespace.sti_name) }
@@ -231,14 +234,6 @@ class Namespace < ApplicationRecord
   scope :ordered_by_name, -> { order(:name) }
   scope :top_level, -> { by_parent(nil) }
   scope :with_project_statistics, -> { includes(projects: :statistics) }
-  scope :with_visibility_level_greater_than, ->(level) { where("visibility_level > ?", level) }
-  scope :with_namespace_details, -> { preload(:namespace_details) }
-
-  scope :archived, -> { self_or_ancestors_archived }
-  scope :self_or_ancestors_archived, -> { where(self_or_ancestors_archived_setting_subquery.exists) }
-
-  scope :non_archived, -> { self_and_ancestors_non_archived }
-  scope :self_and_ancestors_non_archived, -> { where.not(self_or_ancestors_archived_setting_subquery.exists) }
 
   scope :with_statistics, -> do
     namespace_statistic_columns = STATISTICS_COLUMNS.map { |column| sum_project_statistics_column(column) }
@@ -250,8 +245,8 @@ class Namespace < ApplicationRecord
       .where(project_statistics[:namespace_id].eq(arel_table[:id]))
       .lateral(subquery.name)
 
-    select(arel_table[Arel.star], subquery[Arel.star])
-      .joins(", #{statistics.to_sql}")
+    model.select(arel_table[Arel.star], subquery[Arel.star])
+         .from([arel.as(arel_table.name), statistics])
   end
 
   scope :with_jira_installation, ->(installation_id) do
@@ -270,7 +265,6 @@ class Namespace < ApplicationRecord
   end
 
   scope :with_shared_runners_enabled, -> { where(shared_runners_enabled: true) }
-  scope :for_owner, ->(owners) { where(owner: owners) }
 
   # Make sure that the name is same as strong_memoize name in root_ancestor
   # method
@@ -366,6 +360,10 @@ class Namespace < ApplicationRecord
       Gitlab::Utils::Uniquify.new.string(path) { |s| limited_to.find_by_path_or_name(s) || ProjectSetting.unique_domain_exists?(s) }
     end
 
+    def clean_name(value)
+      value.scan(Gitlab::Regex.group_name_regex_chars).join(' ')
+    end
+
     def reference_prefix
       User.reference_prefix
     end
@@ -384,50 +382,6 @@ class Namespace < ApplicationRecord
     def username_reserved?(username)
       without_project_namespaces.top_level.find_by_path_or_name(username).present?
     end
-
-    def username_reserved_for_organization?(username, organization, excluding: [])
-      without_project_namespaces
-        .top_level
-        .in_organization(organization)
-        .where.not(id: excluding)
-        .find_by_path_or_name(username)
-        .present?
-    end
-
-    def self_or_ancestors_archived_setting_subquery
-      namespace_setting_reflection = reflect_on_association(:namespace_settings)
-      namespace_setting_table = Arel::Table.new(namespace_setting_reflection.table_name)
-      traversal_ids_ref = "#{arel_table.name}.#{arel_table[:traversal_ids].name}"
-
-      namespace_setting_table
-        .project(1)
-        .where(
-          namespace_setting_table[namespace_setting_reflection.foreign_key]
-            .eq(Arel.sql("ANY (#{traversal_ids_ref})"))
-        )
-        .where(namespace_setting_table[:archived].eq(true))
-    end
-  end
-
-  def archived?
-    !!namespace_settings&.archived?
-  end
-
-  alias_method :self_archived?, :archived?
-
-  def self_or_ancestors_archived?
-    if association(:namespace_settings_with_ancestors_inherited_settings).loaded? &&
-        namespace_settings_with_ancestors_inherited_settings
-      return namespace_settings_with_ancestors_inherited_settings.archived
-    end
-
-    return namespace_settings&.archived.present? if parent_id.nil? # It's a top level, no need to check ancestors. Fixes N+1
-
-    self_and_ancestors(skope: Namespace).archived.exists?
-  end
-
-  def ancestors_archived?
-    ancestors.archived.exists?
   end
 
   def to_reference_base(from = nil, full: false, absolute_path: false)
@@ -649,20 +603,6 @@ class Namespace < ApplicationRecord
     aggregation_schedule.present?
   end
 
-  # To help with polymorphism between Namespaces and Project
-  # both models answers to `owner_entity`, where
-  # -`Namespaces::ProjectNamespace` returns the `#project`
-  # -`Namespaces::UserNamespace` returns the `#owner`
-  def owner_entity
-    self
-  end
-
-  # To help with polymorphism between Namespaces and Project
-  # both models answers to `owner_entity_name`
-  def owner_entity_name
-    self.class.sti_name.underscore.to_sym
-  end
-
   def container_repositories_size_cache_key
     "namespaces:#{id}:container_repositories_size"
   end
@@ -796,9 +736,11 @@ class Namespace < ApplicationRecord
   end
 
   def pages_access_control_trie(namespaces = self_and_descendants)
-    traversal_ids = namespaces.joins(:namespace_settings).where(namespace_settings: { force_pages_access_control: true }).map(&:traversal_ids)
+    strong_memoize_with(:pages_access_control_trie, namespaces) do
+      traversal_ids = namespaces.joins(:namespace_settings).where(namespace_settings: { force_pages_access_control: true }).map(&:traversal_ids)
 
-    Namespaces::Traversal::TrieNode.build(traversal_ids)
+      Namespaces::Traversal::TrieNode.build(traversal_ids)
+    end
   end
 
   def pages_access_control_forced_by_self_or_ancestor?
@@ -823,9 +765,7 @@ class Namespace < ApplicationRecord
     Gitlab::UrlBuilder.build(self, only_path: only_path)
   end
 
-  # Overriding of Namespaces::AdjournedDeletable method
-  override :self_deletion_in_progress?
-  def self_deletion_in_progress?
+  def deleted?
     !!deleted_at
   end
 
@@ -845,38 +785,6 @@ class Namespace < ApplicationRecord
     traversal_ids.join(',')
   end
 
-  def namespace_details
-    super.presence || build_namespace_details
-  end
-
-  def user_role(user)
-    return unless user && !user_namespace?
-
-    user_access = max_member_access_for_user(user)
-    Gitlab::Access.human_access(user_access)
-  end
-
-  def allowed_work_item_types
-    ::WorkItems::TypesFilter.new(container: self).allowed_types
-  end
-  strong_memoize_attr :allowed_work_item_types
-
-  def allowed_work_item_type?(type)
-    type = type.to_s
-
-    unless ::WorkItems::TypesFilter.base_types.include?(type)
-      raise ArgumentError,
-        %("#{type}" is not a valid WorkItems::Type.base_types)
-    end
-
-    allowed_work_item_types.include?(type)
-  end
-
-  def supports_work_items?
-    allowed_work_item_types.present?
-  end
-  strong_memoize_attr :supports_work_items?
-
   private
 
   def parent_organization_match
@@ -884,14 +792,6 @@ class Namespace < ApplicationRecord
     return if parent.organization_id == organization_id
 
     errors.add(:organization_id, _("must match the parent organization's ID"))
-  end
-
-  # route / path global uniqueness is handled by Routeable concern
-  # here we are checking only for conflicts with per-organization username aliases
-  def no_conflict_with_organization_user_details
-    return unless Organizations::OrganizationUserDetail.for_organization(organization).with_usernames(path).any?
-
-    errors.add(:path, _('has already been taken'))
   end
 
   def cross_namespace_reference?(from)
@@ -927,6 +827,16 @@ class Namespace < ApplicationRecord
 
   def certificate_based_clusters_enabled_ff?
     Feature.enabled?(:certificate_based_clusters, type: :ops)
+  end
+
+  def expire_child_caches
+    Namespace.where(id: descendants).each_batch do |namespaces|
+      namespaces.touch_all
+    end
+
+    all_projects.each_batch do |projects|
+      projects.touch_all
+    end
   end
 
   def parent_changed?
@@ -995,14 +905,10 @@ class Namespace < ApplicationRecord
     end
   end
 
-  def save_namespace_details_changes
-    attribute_names_to_sync = Namespace::Detail.attribute_names - ['namespace_id']
-    attributes_to_sync = namespace_details.changes.slice(*attribute_names_to_sync)
-                                          .transform_values { |val| val[1] }
+  def reload_namespace_details
+    return unless !project_namespace? && (previous_changes.keys & %w[description description_html cached_markdown_version]).any? && namespace_details.present?
 
-    self.namespace_details = Namespace::Detail.find_by_namespace_id(id) || build_namespace_details
-    namespace_details.assign_attributes(attributes_to_sync)
-    namespace_details.save!
+    namespace_details.reset
   end
 
   def sync_share_with_group_lock_with_parent

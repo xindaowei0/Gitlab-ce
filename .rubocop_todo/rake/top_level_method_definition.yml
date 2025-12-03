@@ -1,5 +1,6 @@
 ---
 Rake/TopLevelMethodDefinition:
+  Details: grace period
   Exclude:
     - 'ee/lib/tasks/cloud_connector/keys.rake'
     - 'ee/lib/tasks/duo_pro/bulk_user_assignment.rake'
@@ -14,10 +15,11 @@ Rake/TopLevelMethodDefinition:
     - 'lib/tasks/config_lint.rake'
     - 'lib/tasks/gems.rake'
     - 'lib/tasks/gettext.rake'
+    - 'lib/tasks/gitlab/assets.rake'
     - 'lib/tasks/gitlab/background_migrations.rake'
+    - 'lib/tasks/gitlab/backup.rake'
     - 'lib/tasks/gitlab/cleanup.rake'
     - 'lib/tasks/gitlab/click_house/migration.rake'
-    - 'lib/tasks/gitlab/click_house/schema.rake'
     - 'lib/tasks/gitlab/container_registry.rake'
     - 'lib/tasks/gitlab/dast_variables.rake'
     - 'lib/tasks/gitlab/db.rake'
@@ -34,6 +36,7 @@ Rake/TopLevelMethodDefinition:
     - 'lib/tasks/gitlab/setup.rake'
     - 'lib/tasks/gitlab/shell.rake'
     - 'lib/tasks/gitlab/sidekiq.rake'
+    - 'lib/tasks/gitlab/snippets.rake'
     - 'lib/tasks/gitlab/tw/codeowners.rake'
     - 'lib/tasks/gitlab/two_factor.rake'
     - 'lib/tasks/gitlab/update_templates.rake'

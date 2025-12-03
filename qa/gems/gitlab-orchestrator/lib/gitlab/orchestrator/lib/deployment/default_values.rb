@@ -16,7 +16,7 @@ module Gitlab
           # @param [String] domain
           # @return [Hash]
           def common_values(domain)
-            base_config = {
+            {
               global: {
                 hosts: {
                   domain: domain,
@@ -35,31 +35,12 @@ module Gitlab
                   }
                 }
               },
-              postgresql: {
-                metrics: { enabled: false },
-                primary: {
-                  extraEnvVars: [
-                    { name: "POSTGRESQL_MAX_CONNECTIONS", value: "200" }
-                  ]
-                }
-              },
-              gitlab: {
-                "gitlab-exporter": { enabled: false },
-                "gitlab-shell": {
-                  sshDaemon: 'gitlab-sshd',
-                  config: { proxyProtocol: true }
-                }
-              },
+              gitlab: { "gitlab-exporter": { enabled: false } },
               redis: { metrics: { enabled: false } },
               prometheus: { install: false },
-              "gitlab-runner": { install: false },
-              installCertmanager: false
+              certmanager: { install: false },
+              "gitlab-runner": { install: false }
             }
-
-            # Only merge OAuth config if enabled (don't set to nil)
-            base_config[:global][:appConfig][:omniauth] = oauth_config if ENV['QA_RSPEC_TAGS']&.include?('oauth')
-
-            base_config
           end
 
           # Key value pairs for ci specific component version values
@@ -86,9 +67,7 @@ module Gitlab
               "gitlab.webservice.workhorse.image" => "#{IMAGE_REPOSITORY}/gitlab-workhorse-ee",
               "gitlab.webservice.workhorse.tag" => workhorse_version,
               "gitlab.kas.image.repository" => "#{IMAGE_REPOSITORY}/gitlab-kas",
-              "gitlab.kas.image.tag" => with_semver_prefix(kas_version),
-              "gitlab.registry.image.repository" => "#{IMAGE_REPOSITORY}/gitlab-container-registry",
-              "gitlab.registry.image.tag" => registry_version
+              "gitlab.kas.image.tag" => with_semver_prefix(kas_version)
             }
           end
 
@@ -102,20 +81,6 @@ module Gitlab
             return version unless version.match?(/^[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?(-ee)?$/)
 
             "v#{version}"
-          end
-
-          def oauth_config
-            {
-              enabled: true,
-              allowSingleSignOn: ['github'],
-              blockAutoCreatedUsers: false,
-              providers: [
-                {
-                  secret: Gitlab::Orchestrator::Deployment::Configurations::Kind::OAUTH_SECRET_NAME,
-                  key: 'provider'
-                }
-              ]
-            }
           end
         end
       end

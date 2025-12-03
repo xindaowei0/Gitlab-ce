@@ -13,7 +13,7 @@
       = render Pajamas::ButtonComponent.new(href: new_admin_topic_path, variant: 'confirm') do
         = _('New topic')
 
-  .gl-flex.gl-min-w-0.gl-grow
+  .gl-flex.gl-min-w-0.gl-grow.row-content-block
     = form_tag admin_topics_path, method: :get, class: 'gl-w-full' do |f|
       - search = params.fetch(:search, nil)
       .search-field-holder

@@ -215,9 +215,9 @@ module Gitlab
         messages
       end
 
-      def get_tag_signatures(tag_ids, timeout: GitalyClient.fast_timeout)
+      def get_tag_signatures(tag_ids)
         request = Gitaly::GetTagSignaturesRequest.new(repository: @gitaly_repo, tag_revisions: tag_ids)
-        response = gitaly_client_call(@repository.storage, :ref_service, :get_tag_signatures, request, timeout: timeout)
+        response = gitaly_client_call(@repository.storage, :ref_service, :get_tag_signatures, request, timeout: GitalyClient.fast_timeout)
 
         signatures = Hash.new { |h, k| h[k] = [+''.b, +''.b] }
         current_tag_id = nil
@@ -237,15 +237,13 @@ module Gitlab
       end
 
       # peel_tags slows down the request by a factor of 3-4
-      def list_refs(patterns = [Gitlab::Git::BRANCH_REF_PREFIX], pointing_at_oids: [], peel_tags: false, dynamic_timeout: nil, sort_by: nil, pagination_params: nil)
+      def list_refs(patterns = [Gitlab::Git::BRANCH_REF_PREFIX], pointing_at_oids: [], peel_tags: false, dynamic_timeout: nil)
         request = Gitaly::ListRefsRequest.new(
           repository: @gitaly_repo,
-          patterns: patterns.map { |p| encode_binary(p) },
+          patterns: patterns,
           pointing_at_oids: pointing_at_oids,
-          peel_tags: peel_tags,
-          pagination_params: pagination_params
+          peel_tags: peel_tags
         )
-        request.sort_by = Gitlab::GitalyClient::ListRefsSort.new(sort_by).gitaly_sort_by if sort_by
 
         timeout = dynamic_timeout || GitalyClient.fast_timeout
 

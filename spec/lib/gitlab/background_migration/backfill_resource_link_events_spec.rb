@@ -19,7 +19,7 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillResourceLinkEvents, feature_
   let!(:project) { projects.create!(namespace_id: namespace.id, project_namespace_id: namespace.id, organization_id: organization.id) }
   let!(:issue) { issues.create!(iid: 100, project_id: project.id, namespace_id: project.project_namespace_id, work_item_type_id: work_item_issue_type_id) }
   let!(:work_item) { issues.create!(iid: 200, project_id: project.id, namespace_id: project.project_namespace_id, work_item_type_id: work_item_task_type_id) }
-  let!(:user) { users.create!(name: 'user', projects_limit: 10, organization_id: organization.id) }
+  let!(:user) { users.create!(name: 'user', projects_limit: 10) }
 
   # Given a system note generated for a child work item, "Added #100 as parent issue",
   # the migration searches for the parent issue with iid #100 using the child work item's project scope.
@@ -151,7 +151,6 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillResourceLinkEvents, feature_
       context 'when note iid is prefixed' do
         before do
           note = notes.create!(
-            project_id: project.id,
             noteable_type: 'Issue',
             noteable_id: work_item.id,
             author_id: user.id,
@@ -175,7 +174,6 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillResourceLinkEvents, feature_
 
   def create_relate_to_parent_note(parent:, child:, issue_type_name:)
     note = notes.create!(
-      project_id: project.id,
       noteable_type: 'Issue',
       noteable_id: child.id,
       author_id: user.id,
@@ -187,7 +185,6 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillResourceLinkEvents, feature_
 
   def create_unrelate_from_parent_note(parent:, child:, issue_type_name:)
     note = notes.create!(
-      project_id: project.id,
       noteable_type: 'Issue',
       noteable_id: child.id,
       author_id: user.id,

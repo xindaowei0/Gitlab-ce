@@ -12,19 +12,20 @@ RSpec.describe 'Merge request > User sees merge request file tree sidebar', :js,
   let(:sidebar_scroller) { sidebar.find('.vue-recycle-scroller') }
 
   before do
+    stub_feature_flags(improved_review_experience: false)
     sign_in(user)
     visit diffs_project_merge_request_path(project, merge_request)
     wait_for_requests
   end
 
   it 'sees file tree sidebar' do
-    expect(page).to have_selector('[data-testid="file-tree-container"]')
+    expect(page).to have_selector('.file-row[role=button]')
   end
 
   shared_examples 'last entry clickable' do
     specify do
       sidebar_scroller.execute_script('this.scrollBy(0,99999)')
-      button = find_all('[data-testid="file-tree-container"] nav button').last
+      button = find_all('.file-row[role=button]').last
       title = button.find('[data-testid=file-row-name-container]')[:title]
       expect(button.obscured?).to be_falsy
       button.click
@@ -32,16 +33,32 @@ RSpec.describe 'Merge request > User sees merge request file tree sidebar', :js,
     end
   end
 
-  context 'with quarantine', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/512092' do
+  it_behaves_like 'last entry clickable'
+
+  context 'when has started a review' do
+    before do
+      add_diff_line_draft_comment('foo', find('.line_holder', match: :first))
+      # wait for review bar to appear
+      find_by_testid('review_bar_component')
+      # wait for sidebar to adjust
+      sleep(1)
+    end
+
     it_behaves_like 'last entry clickable'
+
+    context 'when scrolled into full view' do
+      before do
+        sidebar.execute_script("this.scrollIntoView({ block: 'end' })")
+      end
+
+      it_behaves_like 'last entry clickable'
+    end
   end
 
   context 'when viewing using file-by-file mode' do
     let(:user) { create(:user, view_diffs_file_by_file: true) }
 
-    context 'with quarantine', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/517688' do
-      it_behaves_like 'last entry clickable'
-    end
+    it_behaves_like 'last entry clickable'
 
     context 'when navigating to the next file' do
       before do

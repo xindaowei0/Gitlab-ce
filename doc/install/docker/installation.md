@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Learn about the prerequisites, strategies, and steps for installing GitLab in a Docker container.
 title: Install GitLab in a Docker container
@@ -18,17 +18,18 @@ To install GitLab in a Docker container, use Docker Compose, Docker Engine, or D
 Prerequisites:
 
 - You must have a working [Docker installation](https://docs.docker.com/engine/install/#server) that is not Docker for Windows.
-  Docker for Windows is not officially supported as the images have known compatibility issues with volume
-  permissions and potentially other unknown issues. If you are trying to run on Docker
-  for Windows, see the [getting help page](https://about.gitlab.com/get-help/). This page
-  contains links to community resources (like IRC or forums) where you can seek help
-  from other users.
+Docker for Windows is not officially supported as the images have known compatibility issues with volume
+permissions and potentially other unknown issues. If you are trying to run on Docker
+for Windows, see the [getting help page](https://about.gitlab.com/get-help/). This page
+contains links to community resources (like IRC or forums) where you can seek help
+from other users.
 - You must have a mail transport agent (MTA), such as Postfix or Sendmail. The GitLab images don't include an MTA. You can
-  install an MTA in a separate container. While you can install an MTA in the same container as GitLab, you might need to
-  reinstall the MTA after every upgrade or restart.
+install an MTA in a separate container. While you can install an MTA in the same container as GitLab, you might need to
+reinstall the MTA after every upgrade or restart.
 - You should not plan to deploy the GitLab Docker image in Kubernetes as it creates a
-  single point of failure. If you want to deploy GitLab in Kubernetes, use the
-  [GitLab Helm Chart](https://docs.gitlab.com/charts/) or [GitLab Operator](https://docs.gitlab.com/operator/) instead.
+single point of failure. If you want to deploy GitLab in Kubernetes, use the
+[GitLab Helm Chart](https://docs.gitlab.com/charts/) or [GitLab Operator](https://docs.gitlab.com/operator/)
+instead.
 - You must have a valid, externally accessible hostname for your Docker installation. Do not use `localhost`.
 
 ## Configure the SSH port
@@ -68,13 +69,6 @@ To change the server's SSH port:
    the new port.
 
 ## Create a directory for the volumes
-
-{{< alert type="warning" >}}
-
-Specific recommendations exist for volumes hosting Gitaly data. NFS-based filesystems can
-cause performance issues and so [EFS is not recommended](../aws/_index.md#elastic-file-system-efs).
-
-{{< /alert >}}
 
 Create a directory for the configuration files, logs,
 and data files. The directory can be in your user's home directory (for example
@@ -221,53 +215,53 @@ install, and upgrade your Docker-based GitLab installation:
 Alternatively, you can install GitLab using Docker Engine.
 
 1. If you've set up the `GITLAB_HOME` variable, adjust the directories to meet your requirements
-   and run the image:
+and run the image:
 
    - If you are not on SELinux, run this command:
 
-     ```shell
-     sudo docker run --detach \
-       --hostname gitlab.example.com \
-       --env GITLAB_OMNIBUS_CONFIG="external_url 'http://gitlab.example.com'" \
-       --publish 443:443 --publish 80:80 --publish 22:22 \
-       --name gitlab \
-       --restart always \
-       --volume $GITLAB_HOME/config:/etc/gitlab \
-       --volume $GITLAB_HOME/logs:/var/log/gitlab \
-       --volume $GITLAB_HOME/data:/var/opt/gitlab \
-       --shm-size 256m \
-       gitlab/gitlab-ee:<version>-ee.0
-     ```
+      ```shell
+      sudo docker run --detach \
+        --hostname gitlab.example.com \
+        --env GITLAB_OMNIBUS_CONFIG="external_url 'http://gitlab.example.com'" \
+        --publish 443:443 --publish 80:80 --publish 22:22 \
+        --name gitlab \
+        --restart always \
+        --volume $GITLAB_HOME/config:/etc/gitlab \
+        --volume $GITLAB_HOME/logs:/var/log/gitlab \
+        --volume $GITLAB_HOME/data:/var/opt/gitlab \
+        --shm-size 256m \
+        gitlab/gitlab-ee:<version>-ee.0
+      ```
 
-     This command downloads and starts a GitLab container, and
-     [publishes ports](https://docs.docker.com/network/#published-ports) needed to
-     access SSH, HTTP and HTTPS. All GitLab data are stored as subdirectories of
-     `$GITLAB_HOME`. The container automatically restarts after a system reboot.
+      This command downloads and starts a GitLab container, and
+      [publishes ports](https://docs.docker.com/network/#published-ports) needed to
+      access SSH, HTTP and HTTPS. All GitLab data are stored as subdirectories of
+      `$GITLAB_HOME`. The container automatically restarts after a system reboot.
 
    - If you are on SELinux, then run this instead:
 
      ```shell
-     sudo docker run --detach \
-       --hostname gitlab.example.com \
-       --env GITLAB_OMNIBUS_CONFIG="external_url 'http://gitlab.example.com'" \
-       --publish 443:443 --publish 80:80 --publish 22:22 \
-       --name gitlab \
-       --restart always \
-       --volume $GITLAB_HOME/config:/etc/gitlab:Z \
-       --volume $GITLAB_HOME/logs:/var/log/gitlab:Z \
-       --volume $GITLAB_HOME/data:/var/opt/gitlab:Z \
-       --shm-size 256m \
-       gitlab/gitlab-ee:<version>-ee.0
-     ```
+      sudo docker run --detach \
+        --hostname gitlab.example.com \
+        --env GITLAB_OMNIBUS_CONFIG="external_url 'http://gitlab.example.com'" \
+        --publish 443:443 --publish 80:80 --publish 22:22 \
+        --name gitlab \
+        --restart always \
+        --volume $GITLAB_HOME/config:/etc/gitlab:Z \
+        --volume $GITLAB_HOME/logs:/var/log/gitlab:Z \
+        --volume $GITLAB_HOME/data:/var/opt/gitlab:Z \
+        --shm-size 256m \
+        gitlab/gitlab-ee:<version>-ee.0
+      ```
 
-     This command ensures that the Docker process has enough permissions to create the configuration
-     files in the mounted volumes.
+      This command ensures that the Docker process has enough permissions to create the configuration
+      files in the mounted volumes.
 
 1. If you're using the [Kerberos integration](../../integration/kerberos.md),
-   you must also publish your Kerberos port (for example, `--publish 8443:8443`).
-   Failing to do so prevents Git operations with Kerberos.
-   The initialization process may take a long time. You can track this
-   process with:
+you must also publish your Kerberos port (for example, `--publish 8443:8443`).
+Failing to do so prevents Git operations with Kerberos.
+The initialization process may take a long time. You can track this
+process with:
 
    ```shell
    sudo docker logs -f gitlab
@@ -277,7 +271,7 @@ Alternatively, you can install GitLab using Docker Engine.
    a while before the Docker container starts to respond to queries.
 
 1. Visit the GitLab URL, and sign in with the username `root`
-   and the password from the following command:
+and the password from the following command:
 
    ```shell
    sudo docker exec -it gitlab grep 'Password:' /etc/gitlab/initial_root_password
@@ -340,7 +334,7 @@ Here's an example that deploys GitLab with four runners as a [stack](https://doc
        file: ./root_password.txt
    ```
 
-   To reduce complexity, the previous example excludes the `network` configuration.
+   To reduce complexity, the example above excludes the `network` configuration.
    You can find more information in the official [Compose file reference](https://docs.docker.com/compose/compose-file/).
 
 1. Create a `gitlab.rb` file:

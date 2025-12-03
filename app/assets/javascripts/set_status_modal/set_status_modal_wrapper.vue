@@ -13,7 +13,6 @@ import SetStatusForm from './set_status_form.vue';
 Vue.use(GlToast);
 
 export default {
-  name: 'SetStatusModalWrapper',
   SET_STATUS_MODAL_ID,
   components: {
     GlModal,
@@ -52,6 +51,7 @@ export default {
   },
   data() {
     return {
+      defaultEmojiTag: '',
       emoji: this.currentEmoji,
       message: this.currentMessage,
       availability: isUserBusy(this.currentAvailability),
@@ -138,7 +138,6 @@ export default {
     :action-primary="$options.actionPrimary"
     :action-secondary="$options.actionSecondary"
     modal-class="set-user-status-modal"
-    visible
     @primary="setStatus"
     @secondary="removeStatus"
   >

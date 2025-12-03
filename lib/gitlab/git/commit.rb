@@ -35,6 +35,8 @@ module Gitlab
       attr_accessor(*SERIALIZE_KEYS)
       attr_reader :repository
 
+      attr_accessor :log_message
+
       def ==(other)
         return false unless other.is_a?(Gitlab::Git::Commit)
 
@@ -358,6 +360,14 @@ module Gitlab
       end
 
       def message
+        if log_message
+          Gitlab::AppLogger.info(
+            event: 'mrdc_message_method_git',
+            message:
+              "mrdc#message called via #{caller_locations.reject { |line| line.path.include?('/gems/') }.first(10)}"
+          )
+        end
+
         encode! @message
       end
 
@@ -460,15 +470,11 @@ module Gitlab
       # Gitaly provides a UNIX timestamp in author.date.seconds, and a timezone
       # offset in author.timezone. If the latter isn't present, assume UTC.
       def init_date_from_gitaly(author)
-        return date_in_utc(author) if author.timezone.blank?
-
-        Time.strptime("#{author.date.seconds} #{author.timezone}", '%s %z')
-      rescue ArgumentError
-        date_in_utc(author)
-      end
-
-      def date_in_utc(author)
-        Time.at(author.date.seconds).utc
+        if author.timezone.present?
+          Time.strptime("#{author.date.seconds} #{author.timezone}", '%s %z')
+        else
+          Time.at(author.date.seconds).utc
+        end
       end
 
       def serialize_keys

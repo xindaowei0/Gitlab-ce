@@ -18,13 +18,6 @@ the same cache don't have to download the files again, so they execute more quic
 To learn how to define the cache in your `.gitlab-ci.yml` file,
 see the [`cache` reference](../yaml/_index.md#cache).
 
-For advanced cache key strategies, you can use:
-
-- [`cache:key:files`](../yaml/_index.md#cachekeyfiles): Generate keys linked to the content of specific files.
-- [`cache:key:files_commits`](../yaml/_index.md#cachekeyfiles_commits): Generate keys linked to the latest commit of specific files.
-
-For more use cases and examples, see [CI/CD caching examples](examples.md).
-
 ## How cache is different from artifacts
 
 Use cache for dependencies, like packages you download from the internet.
@@ -78,7 +71,7 @@ For runners to work with caches efficiently, you must do one of the following:
 
 ## Use multiple caches
 
-You can have a maximum of four caches, per job:
+You can have a maximum of four caches:
 
 ```yaml
 test-job:
@@ -223,6 +216,283 @@ job:
 
 For more information, see [`cache: policy`](../yaml/_index.md#cachepolicy).
 
+## Common use cases for caches
+
+Usually you use caches to avoid downloading content, like dependencies
+or libraries, each time you run a job. Node.js packages,
+PHP packages, Ruby gems, Python libraries, and others can be cached.
+
+For examples, see the [GitLab CI/CD templates](https://gitlab.com/gitlab-org/gitlab/-/tree/master/lib/gitlab/ci/templates).
+
+### Share caches between jobs in the same branch
+
+To have jobs in each branch use the same cache, define a cache with the `key: $CI_COMMIT_REF_SLUG`:
+
+```yaml
+cache:
+  key: $CI_COMMIT_REF_SLUG
+```
+
+This configuration prevents you from accidentally overwriting the cache. However, the
+first pipeline for a merge request is slow. The next time a commit is pushed to the branch, the
+cache is re-used and jobs run faster.
+
+To enable per-job and per-branch caching:
+
+```yaml
+cache:
+  key: "$CI_JOB_NAME-$CI_COMMIT_REF_SLUG"
+```
+
+To enable per-stage and per-branch caching:
+
+```yaml
+cache:
+  key: "$CI_JOB_STAGE-$CI_COMMIT_REF_SLUG"
+```
+
+### Share caches across jobs in different branches
+
+To share a cache across all branches and all jobs, use the same key for everything:
+
+```yaml
+cache:
+  key: one-key-to-rule-them-all
+```
+
+To share a cache between branches, but have a unique cache for each job:
+
+```yaml
+cache:
+  key: $CI_JOB_NAME
+```
+
+### Use a variable to control a job's cache policy
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371480) in GitLab 16.1.
+
+{{< /history >}}
+
+To reduce duplication of jobs where the only difference is the pull policy, you can use a [CI/CD variable](../variables/_index.md).
+
+For example:
+
+```yaml
+conditional-policy:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      variables:
+        POLICY: pull-push
+    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
+      variables:
+        POLICY: pull
+  stage: build
+  cache:
+    key: gems
+    policy: $POLICY
+    paths:
+      - vendor/bundle
+  script:
+    - echo "This job pulls and pushes the cache depending on the branch"
+    - echo "Downloading dependencies..."
+```
+
+In this example, the job's cache policy is:
+
+- `pull-push` for changes to the default branch.
+- `pull` for changes to other branches.
+
+### Cache Node.js dependencies
+
+If your project uses [npm](https://www.npmjs.com/) to install Node.js
+dependencies, the following example defines a default `cache` so that all jobs inherit it.
+By default, npm stores cache data in the home folder (`~/.npm`). However, you
+[can't cache things outside of the project directory](../yaml/_index.md#cachepaths).
+Instead, tell npm to use `./.npm`, and cache it per-branch:
+
+```yaml
+default:
+  image: node:latest
+  cache:  # Cache modules in between jobs
+    key: $CI_COMMIT_REF_SLUG
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+
+test_async:
+  script:
+    - node ./specs/start.js ./specs/async.spec.js
+```
+
+#### Compute the cache key from the lock file
+
+You can use [`cache:key:files`](../yaml/_index.md#cachekeyfiles) to compute the cache
+key from a lock file like `package-lock.json` or `yarn.lock`, and reuse it in many jobs.
+
+```yaml
+default:
+  cache:  # Cache modules using lock file
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+```
+
+If you're using [Yarn](https://yarnpkg.com/), you can use [`yarn-offline-mirror`](https://classic.yarnpkg.com/blog/2016/11/24/offline-mirror/)
+to cache the zipped `node_modules` tarballs. The cache generates more quickly, because
+fewer files have to be compressed:
+
+```yaml
+job:
+  script:
+    - echo 'yarn-offline-mirror ".yarn-cache/"' >> .yarnrc
+    - echo 'yarn-offline-mirror-pruning true' >> .yarnrc
+    - yarn install --frozen-lockfile --no-progress
+  cache:
+    key:
+      files:
+        - yarn.lock
+    paths:
+      - .yarn-cache/
+```
+
+### Cache PHP dependencies
+
+If your project uses [Composer](https://getcomposer.org/) to install
+PHP dependencies, the following example defines a default `cache` so that
+all jobs inherit it. PHP libraries modules are installed in `vendor/` and
+are cached per-branch:
+
+```yaml
+default:
+  image: php:latest
+  cache:  # Cache libraries in between jobs
+    key: $CI_COMMIT_REF_SLUG
+    paths:
+      - vendor/
+  before_script:
+    # Install and run Composer
+    - curl --show-error --silent "https://getcomposer.org/installer" | php
+    - php composer.phar install
+
+test:
+  script:
+    - vendor/bin/phpunit --configuration phpunit.xml --coverage-text --colors=never
+```
+
+### Cache Python dependencies
+
+If your project uses [pip](https://pip.pypa.io/en/stable/) to install
+Python dependencies, the following example defines a default `cache` so that
+all jobs inherit it. pip's cache is defined under `.cache/pip/` and is cached per-branch:
+
+```yaml
+default:
+  image: python:latest
+  cache:                      # Pip's cache doesn't store the python packages
+    paths:                    # https://pip.pypa.io/en/stable/topics/caching/
+      - .cache/pip
+  before_script:
+    - python -V               # Print out python version for debugging
+    - pip install virtualenv
+    - virtualenv venv
+    - source venv/bin/activate
+
+variables:  # Change pip's cache directory to be inside the project directory because we can only cache local items.
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+test:
+  script:
+    - python setup.py test
+    - pip install ruff
+    - ruff --format=gitlab .
+```
+
+### Cache Ruby dependencies
+
+If your project uses [Bundler](https://bundler.io) to install
+gem dependencies, the following example defines a default `cache` so that all
+jobs inherit it. Gems are installed in `vendor/ruby/` and are cached per-branch:
+
+```yaml
+default:
+  image: ruby:latest
+  cache:                                            # Cache gems in between builds
+    key: $CI_COMMIT_REF_SLUG
+    paths:
+      - vendor/ruby
+  before_script:
+    - ruby -v                                       # Print out ruby version for debugging
+    - bundle config set --local path 'vendor/ruby'  # The location to install the specified gems to
+    - bundle install -j $(nproc)                    # Install dependencies into ./vendor/ruby
+
+rspec:
+  script:
+    - rspec spec
+```
+
+If you have jobs that need different gems, use the `prefix`
+keyword in the global `cache` definition. This configuration generates a different
+cache for each job.
+
+For example, a testing job might not need the same gems as a job that deploys to
+production:
+
+```yaml
+default:
+  cache:
+    key:
+      files:
+        - Gemfile.lock
+      prefix: $CI_JOB_NAME
+    paths:
+      - vendor/ruby
+
+test_job:
+  stage: test
+  before_script:
+    - bundle config set --local path 'vendor/ruby'
+    - bundle install --without production
+  script:
+    - bundle exec rspec
+
+deploy_job:
+  stage: production
+  before_script:
+    - bundle config set --local path 'vendor/ruby'   # The location to install the specified gems to
+    - bundle install --without test
+  script:
+    - bundle exec deploy
+```
+
+### Cache Go dependencies
+
+If your project uses [Go Modules](https://go.dev/wiki/Modules) to install
+Go dependencies, the following example defines `cache` in a `go-cache` template, that
+any job can extend. Go modules are installed in `${GOPATH}/pkg/mod/` and
+are cached for all of the `go` projects:
+
+```yaml
+.go-cache:
+  variables:
+    GOPATH: $CI_PROJECT_DIR/.go
+  before_script:
+    - mkdir -p .go
+  cache:
+    paths:
+      - .go/pkg/mod/
+
+test:
+  image: golang:latest
+  extends: .go-cache
+  script:
+    - go test ./... -v -short
+```
+
 ## Availability of the cache
 
 Caching is an optimization, but it isn't guaranteed to always work. You might need
@@ -259,28 +529,13 @@ be overwritten because caches are restored before artifacts.
 
 A suffix is added to the cache key, with the exception of the [global fallback cache key](#global-fallback-key).
 
-As an example, assuming that `cache.key` is set to `$CI_COMMIT_REF_SLUG`, and that you have two branches `main`
+As an example, assuming that `cache.key` is set to `$CI_COMMIT_REF_SLUG`, and that we have two branches `main`
 and `feature`, then the following table represents the resulting cache keys:
 
-| Branch name | Cache key               |
-|-------------|-------------------------|
-| `main`      | `main-protected`        |
+| Branch name | Cache key |
+|-------------|-----------|
+| `main`      | `main-protected` |
 | `feature`   | `feature-non_protected` |
-
-##### Cache suffix with tag triggers
-
-When a pipeline is triggered by a tag (like `$CI_COMMIT_TAG`), the cache suffix (`-protected` or `-non_protected`)
-is determined by the tag's protection status, not the branch where the pipeline executes.
-
-This behavior ensures consistent security boundaries, because the triggering reference determines cache access permissions.
-
-For example, with tags that trigger pipelines on different branches:
-
-| Trigger type                | Tag protection | Branch                  | Cache suffix     |
-|-----------------------------|----------------|-------------------------|------------------|
-| Tag `0.26.1` (unprotected)  | Unprotected    | `main` (protected)      | `-non_protected` |
-| Tag `1.0.0` (protected)     | Protected      | `main` (protected)      | `-protected`     |
-| Tag `dev-123` (unprotected) | Unprotected    | `feature` (unprotected) | `-non_protected` |
 
 ##### Use the same cache for all branches
 
@@ -298,8 +553,8 @@ and should only be disabled in an environment where all users with Developer rol
 
 To use the same cache for all branches:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
 1. Expand **General pipelines**.
 1. Clear the **Use separate caches for protected branches** checkbox.
 1. Select **Save changes**.
@@ -393,8 +648,8 @@ The next time the pipeline runs, the cache is stored in a different location.
 
 You can clear the cache in the GitLab UI:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Pipelines**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Pipelines**.
 1. In the upper-right corner, select **Clear runner caches**.
 
 On the next commit, your CI/CD jobs use a new cache.
@@ -502,6 +757,5 @@ instance.
 To share the cache between concurrent runners, you can either:
 
 - Use the `[runners.docker]` section of the runners' `config.toml` to configure a single mount point on the host that
-  is mapped to `/cache` in each container, such as `volumes = ["/mnt/gitlab-runner/cache-for-all-concurrent-jobs:/cache"]`.
-  This approach prevents the runner from creating unique volume names for concurrent jobs.
+  is mapped to `/cache` in each container, preventing the runner from creating unique volume names.
 - Use a distributed cache.

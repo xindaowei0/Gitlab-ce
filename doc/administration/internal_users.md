@@ -3,15 +3,7 @@ stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Internal users
-description: Enable automated system operations through internal bot users for GitLab functionality.
 ---
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
 
 {{< history >}}
 
@@ -24,7 +16,7 @@ to a regular user.
 
 Internal users:
 
-- Are created automatically by GitLab and do not count towards a license limit. You cannot create internal users manually.
+- Are created programmatically and do not count towards a license limit.
 - Are used when a traditional user account isn't applicable. For example, when generating alerts or automatic review
   feedback.
 - Have reduced access and a very specific purpose. They cannot be used for regular user actions, such as authentication
@@ -44,7 +36,7 @@ Other examples of internal users:
 - [Alert Bot](../operations/incident_management/alerts.md#trigger-actions-from-alerts)
 - [Ghost User](../user/profile/account/delete_account.md#associated-records)
 - [Support Bot](../user/project/service_desk/configure.md#support-bot-user)
-- [Placeholder User](../user/import/mapping.md#placeholder-users) created during imports
+- [Placeholder User](../user/project/import/_index.md#placeholder-users) created during imports
 - Visual Review Bot
 - Resource access tokens, including [project access tokens](../user/project/settings/project_access_tokens.md)
   and [group access tokens](../user/group/settings/group_access_tokens.md), which are
@@ -55,11 +47,11 @@ Other examples of internal users:
 [GitLab Admin Bot](https://gitlab.com/gitlab-org/gitlab/-/blob/1d38cfdbed081f8b3fa14b69dd743440fe85081b/lib/users/internal.rb#L104)
 is an internal user that cannot be accessed or modified by regular users and is responsible for many tasks including:
 
-- Applying [default compliance frameworks](../user/compliance/compliance_frameworks/_index.md#default-compliance-frameworks) to
+- Applying [default compliance frameworks](../user/compliance/compliance_frameworks.md#default-compliance-frameworks) to
   projects.
 - [Automatically deactivating dormant users](moderate_users.md#automatically-deactivate-dormant-users).
 - [Automatically deleting unconfirmed users](moderate_users.md#automatically-delete-unconfirmed-users).
-- [Deleting dormant projects](dormant_project_deletion.md).
+- [Deleting inactive projects](inactive_project_deletion.md).
 - [Locking users](../security/unlock_user.md).
 
 ## GitLab Security Bot
@@ -70,5 +62,5 @@ GitLab Security Bot is an internal user responsible for commenting on merge requ
 ## GitLab Security Policy Bot
 
 GitLab Security Policy Bot is an internal user responsible for triggering scheduled pipelines
-defined in [security policies](../user/application_security/policies/_index.md#gitlab-security-policy-bot-user). This account is
+defined in [security policies](../user/application_security/policies/_index.md). This account is
 created in every project on which a security policy is enforced.

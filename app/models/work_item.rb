@@ -2,13 +2,11 @@
 
 class WorkItem < Issue
   include Gitlab::Utils::StrongMemoize
-  include Gitlab::InternalEventsTracking
-  include Import::HasImportSource
 
   COMMON_QUICK_ACTIONS_COMMANDS = [
-    :title, :reopen, :close, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
+    :title, :reopen, :close, :cc, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
     :subscribe, :unsubscribe, :confidential, :award, :react, :move, :clone, :copy_metadata,
-    :duplicate, :promote_to_incident, :board_move, :convert_to_ticket, :zoom, :remove_zoom
+    :duplicate, :promote_to_incident, :board_move, :convert_to_ticket
   ].freeze
 
   self.table_name = 'issues'
@@ -35,32 +33,16 @@ class WorkItem < Issue
     )
   }
 
-  scope :within_namespace_hierarchy, ->(namespace) do
-    return none if namespace.nil? || namespace.traversal_ids.blank?
-
-    if namespace.traversal_ids.length == 1
-      # For root groups
-      where("namespace_traversal_ids[1] = ?", namespace.id)
-    else
-      # For subgroups
-      ids = namespace.traversal_ids
-      next_ids = ids[0..-2] + [ids[-1] + 1]
-      where(namespace_traversal_ids: ids...next_ids)
-    end
-  end
-
-  scope :within_timeframe, ->(start_date, due_date, with_namespace_cte: false) do
+  scope :within_timeframe, ->(start_date, due_date) do
     date_filtered_issue_ids = ::WorkItems::DatesSource
                                 .select('issue_id')
                                 .where('start_date IS NOT NULL OR due_date IS NOT NULL')
+                                # Require the namespace_ids CTE from by_parent to be present when filtering by timeframe
+                                # for performance reasons.
+                                # see: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181904
+                                .where('namespace_id IN (SELECT id FROM namespace_ids)')
                                 .where('start_date IS NULL OR start_date <= ?', due_date)
                                 .where('due_date IS NULL OR due_date >= ?', start_date)
-
-    # The namespace_ids CTE from by_parent by timeframe helps with performance when querying across multiple namespaces.
-    # see: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181904
-    if with_namespace_cte
-      date_filtered_issue_ids = date_filtered_issue_ids.where('namespace_id IN (SELECT id FROM namespace_ids)')
-    end
 
     joins("INNER JOIN (#{date_filtered_issue_ids.to_sql}) AS filtered_dates ON issues.id = filtered_dates.issue_id")
   end
@@ -69,40 +51,6 @@ class WorkItem < Issue
     joins(work_item_type: :enabled_widget_definitions)
       .merge(::WorkItems::WidgetDefinition.by_enabled_widget_type(type))
   end
-
-  scope :with_group_level_and_project_issues_enabled, ->(include_group_level_items: true) do
-    # All work_items belonging to groups and projects that have the :issues feature enabled
-    scope = left_joins(:project).merge(Project.with_issues_enabled)
-    # Exclude epics (project_id: nil) if include_group_level is false
-    scope = scope.project_level unless include_group_level_items
-    scope
-  end
-
-  scope :with_work_item_parent_ids, ->(parent_ids) {
-    joins("INNER JOIN work_item_parent_links ON work_item_parent_links.work_item_id = issues.id")
-      .where(work_item_parent_links: { work_item_parent_id: parent_ids })
-  }
-
-  scope :no_parent, -> {
-    where_not_exists(WorkItems::ParentLink.where(
-      WorkItems::ParentLink.arel_table[:work_item_id].eq(Issue.arel_table[:id])
-    ))
-  }
-
-  scope :any_parent, -> {
-    where_exists(::WorkItems::ParentLink.where(
-      ::WorkItems::ParentLink.arel_table[:work_item_id].eq(Issue.arel_table[:id])
-    ))
-  }
-
-  scope :not_in_parent_ids, ->(parent_ids) {
-    where_not_exists(
-      WorkItems::ParentLink.where(
-        WorkItems::ParentLink.arel_table[:work_item_id].eq(Issue.arel_table[:id])
-                             .and(WorkItems::ParentLink.arel_table[:work_item_parent_id].in(parent_ids))
-      )
-    )
-  }
 
   class << self
     def find_by_namespace_and_iid!(namespace, iid)
@@ -124,30 +72,13 @@ class WorkItem < Issue
       }xo
     end
 
-    def alternative_reference_prefix_with_postfix
-      '[work_item:'
-    end
-
     def reference_pattern
-      prefix_with_postfix = alternative_reference_prefix_with_postfix
-      if prefix_with_postfix.empty?
-        @reference_pattern ||= %r{
+      @reference_pattern ||= %r{
         (?:
           (#{namespace_reference_pattern})?#{Regexp.escape(reference_prefix)} |
-          #{Regexp.escape(alternative_reference_prefix_without_postfix)}
+          #{Regexp.escape(alternative_reference_prefix)}
         )#{Gitlab::Regex.work_item}
       }x
-      else
-        %r{
-        ((?:
-          (#{namespace_reference_pattern})?#{Regexp.escape(reference_prefix)} |
-          #{alternative_reference_prefix_without_postfix}
-        )#{Gitlab::Regex.work_item}) |
-        ((?:
-          #{Regexp.escape(prefix_with_postfix)}(#{namespace_reference_pattern}/)?
-        )#{Gitlab::Regex.work_item(reference_postfix)})
-      }x
-      end
     end
 
     def link_reference_pattern
@@ -199,19 +130,6 @@ class WorkItem < Issue
         ])
     end
 
-    def linked_items_for(target_ids, preload: nil, link_type: nil)
-      select_query =
-        select('issues.*,
-                issue_links.id AS issue_link_id,
-                issue_links.link_type AS issue_link_type_value,
-                issue_links.target_id AS issue_link_source_id,
-                issue_links.source_id AS issue_link_target_id,
-                issue_links.created_at AS issue_link_created_at,
-                issue_links.updated_at AS issue_link_updated_at')
-
-      ordered_linked_items(select_query, ids: target_ids, link_type: link_type, preload: preload)
-    end
-
     override :related_link_class
     def related_link_class
       WorkItems::RelatedWorkItemLink
@@ -226,63 +144,17 @@ class WorkItem < Issue
     def non_widgets
       [:pending_escalations]
     end
-
-    def ordered_linked_items(select_query, ids: [], link_type: nil, preload: nil)
-      type_condition =
-        if link_type == WorkItems::RelatedWorkItemLink::TYPE_RELATES_TO
-          " AND issue_links.link_type = #{WorkItems::RelatedWorkItemLink.link_types[link_type]}"
-        else
-          ""
-        end
-
-      query_ids = sanitize_sql_array(['?', Array.wrap(ids)])
-
-      select_query
-        .joins("INNER JOIN issue_links ON
-          (issue_links.source_id = issues.id AND issue_links.target_id IN (#{query_ids})#{type_condition})
-          OR
-          (issue_links.target_id = issues.id AND issue_links.source_id IN (#{query_ids})#{type_condition})")
-        .preload(preload)
-        .reorder(linked_items_keyset_order)
-    end
-
-    def find_on_namespaces(ids:, resource_parent:)
-      return none if resource_parent.nil?
-
-      group_namespaces = resource_parent.self_and_descendants.select(:id) if resource_parent.is_a?(Group)
-
-      project_namespaces =
-        if resource_parent.is_a?(Project)
-          Project.id_in(resource_parent)
-        else
-          resource_parent.all_projects
-        end.select('projects.project_namespace_id as id')
-
-      namespaces = Namespace.from_union(
-        [group_namespaces, project_namespaces].compact,
-        remove_duplicates: false
-      )
-
-      Gitlab::SQL::CTE.new(:work_item_ids_cte, id_in(ids))
-        .apply_to(all)
-        .in_namespaces_with_cte(namespaces)
-        .includes(:work_item_type)
-    end
   end
 
   def create_dates_source_from_current_dates
-    create_dates_source(date_source_attributes_from_current_dates)
-  end
-
-  def date_source_attributes_from_current_dates
-    {
+    create_dates_source(
       due_date: due_date,
       start_date: start_date,
       start_date_is_fixed: due_date.present? || start_date.present?,
       due_date_is_fixed: due_date.present? || start_date.present?,
       start_date_fixed: start_date,
       due_date_fixed: due_date
-    }
+    )
   end
 
   def noteable_target_type_name
@@ -382,14 +254,14 @@ class WorkItem < Issue
   def linked_work_items(current_user = nil, authorize: true, preload: nil, link_type: nil)
     return [] if new_record?
 
-    linked_items =
-      self.class.ordered_linked_items(linked_issues_select, ids: id, link_type: link_type, preload: preload)
-
-    return linked_items unless authorize
+    linked_work_items = linked_work_items_query(link_type)
+                          .preload(preload)
+                          .reorder(self.class.linked_items_keyset_order)
+    return linked_work_items unless authorize
 
     cross_project_filter = ->(work_items) { work_items.where(project: project) }
     Ability.work_items_readable_by_user(
-      linked_items,
+      linked_work_items,
       current_user,
       filters: { read_cross_project: cross_project_filter }
     )
@@ -418,9 +290,9 @@ class WorkItem < Issue
   end
 
   def max_depth_reached?(child_type)
-    restriction = ::WorkItems::SystemDefined::HierarchyRestriction.find_by(
-      parent_type_id: work_item_type_id,
-      child_type_id: child_type.id
+    restriction = ::WorkItems::HierarchyRestriction.find_by_parent_type_id_and_child_type_id(
+      work_item_type_id,
+      child_type.id
     )
     return false unless restriction&.maximum_depth
 
@@ -447,14 +319,7 @@ class WorkItem < Issue
   def record_create_action
     super
 
-    track_internal_event(
-      'users_creating_work_items',
-      user: author,
-      project: project,
-      additional_properties: {
-        label: work_item_type.base_type
-      }
-    )
+    Gitlab::UsageDataCounters::WorkItemActivityUniqueCounter.track_work_item_created_action(author: author)
   end
 
   def hierarchy(options = {})
@@ -497,8 +362,8 @@ class WorkItem < Issue
   def validate_child_restrictions(child_links)
     return if child_links.empty?
 
-    child_type_ids = child_links.joins(:work_item).distinct.pluck('issues.work_item_type_id') # rubocop:disable Database/AvoidUsingPluckWithoutLimit -- Limited number of work item types
-    restrictions = ::WorkItems::SystemDefined::HierarchyRestriction.where(
+    child_type_ids = child_links.joins(:work_item).select(self.class.arel_table[:work_item_type_id]).distinct
+    restrictions = ::WorkItems::HierarchyRestriction.where(
       parent_type_id: work_item_type_id,
       child_type_id: child_type_ids
     )
@@ -513,9 +378,9 @@ class WorkItem < Issue
   end
 
   def validate_depth(parent_link, child_links)
-    restriction = ::WorkItems::SystemDefined::HierarchyRestriction.find_by(
-      parent_type_id: work_item_type_id,
-      child_type_id: work_item_type_id
+    restriction = ::WorkItems::HierarchyRestriction.find_by_parent_type_id_and_child_type_id(
+      work_item_type_id,
+      work_item_type_id
     )
     return unless restriction&.maximum_depth
 
@@ -535,8 +400,23 @@ class WorkItem < Issue
     end
   end
 
+  def linked_work_items_query(link_type)
+    type_condition =
+      if link_type == WorkItems::RelatedWorkItemLink::TYPE_RELATES_TO
+        " AND issue_links.link_type = #{WorkItems::RelatedWorkItemLink.link_types[link_type]}"
+      else
+        ""
+      end
+
+    linked_issues_select
+      .joins("INNER JOIN issue_links ON
+         (issue_links.source_id = issues.id AND issue_links.target_id = #{id}#{type_condition})
+         OR
+         (issue_links.target_id = issues.id AND issue_links.source_id = #{id}#{type_condition})")
+  end
+
   def hierarchy_supports_parent?
-    ::WorkItems::SystemDefined::HierarchyRestriction.find_by(child_type_id: work_item_type_id).present?
+    ::WorkItems::HierarchyRestriction.find_by_child_type_id(work_item_type_id).present?
   end
 end
 

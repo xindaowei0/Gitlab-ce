@@ -180,7 +180,7 @@ describe('LeaveModal', () => {
 
     const submitSpy = jest.spyOn(findForm().element, 'submit');
 
-    findModal().vm.$emit('primary');
+    findModal().findByText('Leave').trigger('click');
 
     expect(submitSpy).toHaveBeenCalled();
 

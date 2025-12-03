@@ -4,8 +4,6 @@ import { s__ } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import ProtectionRow from './protection_row.vue';
-import DisabledByPolicyPopover from './disabled_by_policy_popover.vue';
-import GroupInheritancePopover from './group_inheritance_popover.vue';
 
 export const i18n = {
   rolesTitle: s__('BranchRules|Roles'),
@@ -17,14 +15,7 @@ export const i18n = {
 export default {
   name: 'ProtectionDetail',
   i18n,
-  components: {
-    GlLink,
-    GlButton,
-    ProtectionRow,
-    CrudComponent,
-    DisabledByPolicyPopover,
-    GroupInheritancePopover,
-  },
+  components: { GlLink, GlButton, ProtectionRow, CrudComponent },
   mixins: [glFeatureFlagsMixin()],
   props: {
     header: {
@@ -50,11 +41,6 @@ export default {
       type: String,
       required: false,
       default: null,
-    },
-    isProtectedByPolicy: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
     roles: {
       type: Array,
@@ -86,15 +72,9 @@ export default {
       required: false,
       default: false,
     },
-    isGroupLevel: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     emptyStateCopy: {
       type: String,
-      required: false,
-      default: null,
+      required: true,
     },
     helpText: {
       type: String,
@@ -117,9 +97,6 @@ export default {
     },
     hasStatusChecks() {
       return Boolean(this.statusChecks.length);
-    },
-    isEditDisabled() {
-      return this.isGroupLevel || this.isProtectedByPolicy;
     },
     showDivider() {
       return this.hasRoles || this.hasUsers;
@@ -147,23 +124,19 @@ export default {
       <template v-else>{{ helpText }}</template>
     </template>
     <template #actions>
-      <div v-if="glFeatures.editBranchRules && isEditAvailable" class="gl-flex">
-        <gl-button
-          :disabled="isEditDisabled"
-          size="small"
-          data-testid="edit-rule-button"
-          @click="$emit('edit')"
-          >{{ __('Edit') }}
-        </gl-button>
-        <disabled-by-policy-popover v-if="isProtectedByPolicy" />
-        <group-inheritance-popover v-else-if="isGroupLevel" />
-      </div>
+      <gl-button
+        v-if="glFeatures.editBranchRules && isEditAvailable"
+        size="small"
+        data-testid="edit-rule-button"
+        @click="$emit('edit')"
+        >{{ __('Edit') }}
+      </gl-button>
       <gl-link v-else-if="headerLinkHref && headerLinkTitle" :href="headerLinkHref">{{
         headerLinkTitle
       }}</gl-link>
     </template>
     <span
-      v-if="showEmptyState && emptyStateCopy && !$scopedSlots.content"
+      v-if="showEmptyState && !$scopedSlots.content"
       class="gl-text-subtle"
       data-testid="protection-empty-state"
     >

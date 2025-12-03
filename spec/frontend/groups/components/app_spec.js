@@ -4,7 +4,6 @@ import { nextTick } from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
-import { scrollTo } from '~/lib/utils/scroll_utils';
 import appComponent from '~/groups/components/app.vue';
 import eventHub from '~/groups/event_hub';
 import GroupsService from '~/groups/service/groups_service';
@@ -34,7 +33,6 @@ const $toast = {
   show: jest.fn(),
 };
 jest.mock('~/alert');
-jest.mock('~/lib/utils/scroll_utils');
 
 describe('AppComponent', () => {
   let wrapper;
@@ -111,9 +109,10 @@ describe('AppComponent', () => {
       it('should show an alert when request fails', () => {
         mock.onGet('/dashboard/groups.json').reply(HTTP_STATUS_BAD_REQUEST);
 
+        jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
         return vm.fetchGroups({}).then(() => {
           expect(vm.isLoading).toBe(false);
-          expect(scrollTo).toHaveBeenCalledWith({ behavior: 'smooth', top: 0 }, wrapper.element);
+          expect(window.scrollTo).toHaveBeenCalledWith({ behavior: 'smooth', top: 0 });
           expect(createAlert).toHaveBeenCalledWith({
             message: 'An error occurred. Please try again.',
           });
@@ -166,6 +165,7 @@ describe('AppComponent', () => {
       it('without filter should fetch groups for provided page details, update window state, and call setGroups', () => {
         jest.spyOn(urlUtilities, 'mergeUrlParams');
         jest.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+        jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
         jest.spyOn(vm.store, 'setGroups').mockImplementation(() => {});
 
         const fetchPagePromise = vm.fetchPage({
@@ -184,7 +184,7 @@ describe('AppComponent', () => {
 
         return fetchPagePromise.then(() => {
           expect(vm.isLoading).toBe(false);
-          expect(scrollTo).toHaveBeenCalledWith({ behavior: 'smooth', top: 0 }, wrapper.element);
+          expect(window.scrollTo).toHaveBeenCalledWith({ behavior: 'smooth', top: 0 });
           expect(urlUtilities.mergeUrlParams).toHaveBeenCalledWith({ page: 2 }, expect.any(String));
           expect(window.history.replaceState).toHaveBeenCalledWith(
             {
@@ -198,10 +198,11 @@ describe('AppComponent', () => {
         });
       });
 
-      it('with filter should fetch groups for provided page details, update window state, and call setGroups', () => {
+      it('with filter should fetch groups for provided page details, update window state, and call setSearchedGroups', () => {
         jest.spyOn(urlUtilities, 'mergeUrlParams');
         jest.spyOn(window.history, 'replaceState').mockImplementation(() => {});
-        jest.spyOn(vm.store, 'setGroups').mockImplementation(() => {});
+        jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+        jest.spyOn(vm.store, 'setSearchedGroups').mockImplementation(() => {});
 
         const fetchPagePromise = vm.fetchPage({
           page: 2,
@@ -219,7 +220,7 @@ describe('AppComponent', () => {
 
         return fetchPagePromise.then(() => {
           expect(vm.isLoading).toBe(false);
-          expect(scrollTo).toHaveBeenCalledWith({ behavior: 'smooth', top: 0 }, wrapper.element);
+          expect(window.scrollTo).toHaveBeenCalledWith({ behavior: 'smooth', top: 0 });
           expect(urlUtilities.mergeUrlParams).toHaveBeenCalledWith({ page: 2 }, expect.any(String));
           expect(window.history.replaceState).toHaveBeenCalledWith(
             {
@@ -229,7 +230,7 @@ describe('AppComponent', () => {
             expect.any(String),
           );
 
-          expect(vm.store.setGroups).toHaveBeenCalledWith(mockGroups);
+          expect(vm.store.setSearchedGroups).toHaveBeenCalledWith(mockGroups);
         });
       });
     });
@@ -307,12 +308,12 @@ describe('AppComponent', () => {
       it('updates props which show modal confirmation dialog', () => {
         const group = { ...mockParentGroupItem };
 
-        expect(vm.groupLeaveConfirmationTitle).toBe('');
+        expect(vm.groupLeaveConfirmationMessage).toBe('');
         vm.showLeaveGroupModal(group, mockParentGroupItem);
 
         expect(vm.isModalVisible).toBe(true);
-        expect(vm.groupLeaveConfirmationTitle).toBe(
-          `Are you sure you want to leave "${group.fullName}"?`,
+        expect(vm.groupLeaveConfirmationMessage).toBe(
+          `Are you sure you want to leave the "${group.fullName}" group?`,
         );
       });
     });
@@ -334,13 +335,14 @@ describe('AppComponent', () => {
         const notice = `You left the "${childGroupItem.fullName}" group.`;
         jest.spyOn(vm.service, 'leaveGroup').mockResolvedValue({ data: { notice } });
         jest.spyOn(vm.store, 'removeGroup');
+        jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
 
         vm.leaveGroup();
 
         expect(vm.targetGroup.isBeingRemoved).toBe(true);
         expect(vm.service.leaveGroup).toHaveBeenCalledWith(vm.targetGroup.leavePath);
         return waitForPromises().then(() => {
-          expect(scrollTo).toHaveBeenCalledWith({ behavior: 'smooth', top: 0 }, wrapper.element);
+          expect(window.scrollTo).toHaveBeenCalledWith({ behavior: 'smooth', top: 0 });
           expect(vm.store.removeGroup).toHaveBeenCalledWith(vm.targetGroup, vm.targetParentGroup);
           expect($toast.show).toHaveBeenCalledWith(notice);
         });
@@ -398,31 +400,38 @@ describe('AppComponent', () => {
         expect(vm.store.setGroups).toHaveBeenCalledWith(mockGroups);
       });
 
-      it('should call setGroups on store if method was called with fromSearch param', () => {
-        jest.spyOn(vm.store, 'setGroups').mockImplementation(() => {});
+      it('should call setSearchedGroups on store if method was called with fromSearch param', () => {
+        jest.spyOn(vm.store, 'setSearchedGroups').mockImplementation(() => {});
 
         vm.updateGroups(mockGroups, true);
 
-        expect(vm.store.setGroups).toHaveBeenCalledWith(mockGroups);
+        expect(vm.store.setSearchedGroups).toHaveBeenCalledWith(mockGroups);
       });
 
       describe.each`
-        groups        | shouldRenderEmptyState
-        ${[]}         | ${true}
-        ${mockGroups} | ${false}
-      `('when `groups` is $groups', ({ groups, shouldRenderEmptyState }) => {
-        it(`${shouldRenderEmptyState ? 'renders' : 'does not render'} empty state`, async () => {
-          createShallowComponent();
+        groups        | fromSearch | shouldRenderEmptyState | shouldRenderSearchEmptyState
+        ${[]}         | ${false}   | ${true}                | ${false}
+        ${mockGroups} | ${false}   | ${false}               | ${false}
+        ${[]}         | ${true}    | ${false}               | ${true}
+      `(
+        'when `groups` is $groups, and `fromSearch` is $fromSearch',
+        ({ groups, fromSearch, shouldRenderEmptyState, shouldRenderSearchEmptyState }) => {
+          it(`${shouldRenderEmptyState ? 'renders' : 'does not render'} empty state`, async () => {
+            createShallowComponent();
 
-          await waitForPromises();
+            await waitForPromises();
 
-          vm.updateGroups(groups);
+            vm.updateGroups(groups, fromSearch);
 
-          await nextTick();
+            await nextTick();
 
-          expect(wrapper.findByTestId('empty-state').exists()).toBe(shouldRenderEmptyState);
-        });
-      });
+            expect(wrapper.findByTestId('empty-state').exists()).toBe(shouldRenderEmptyState);
+            expect(wrapper.findByTestId('search-empty-state').exists()).toBe(
+              shouldRenderSearchEmptyState,
+            );
+          });
+        },
+      );
     });
   });
 
@@ -517,14 +526,8 @@ describe('AppComponent', () => {
       const findGlModal = wrapper.findComponent(GlModal);
 
       expect(findGlModal.exists()).toBe(true);
-      expect(findGlModal.attributes('title')).toBe('');
+      expect(findGlModal.attributes('title')).toBe('Are you sure?');
       expect(findGlModal.props('actionPrimary').text).toBe('Leave group');
-      expect(findGlModal.text()).toContain('When you leave this group:');
-      expect(findGlModal.text()).toContain('You lose access to all projects within this group');
-      expect(findGlModal.text()).toContain(
-        'Your assigned issues and merge requests remain, but you cannot view or modify them',
-      );
-      expect(findGlModal.text()).toContain('You need an invitation to rejoin');
     });
   });
 });

@@ -1,8 +1,7 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Static status page websites for communicating incident information to users.
 title: Status Page
 ---
 
@@ -50,8 +49,8 @@ Prerequisites:
 
 To provide GitLab with the AWS account information needed to push content to your Status Page:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Monitor**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Monitor**.
 1. Expand **Status page**.
 1. Select the **Active** checkbox.
 1. In the **Status Page URL** box, provide the URL for your external status page.
@@ -66,8 +65,8 @@ To provide GitLab with the AWS account information needed to push content to you
 
 1. Within your AWS account, create two new IAM policies, using the following files
    as examples:
-   - [Create bucket](https://gitlab.com/gitlab-org/status-page/-/blob/master/deploy/etc/s3_create_policy.json).
-   - [Update bucket contents](https://gitlab.com/gitlab-org/status-page/-/blob/master/deploy/etc/s3_update_bucket_policy.json) (Remember replace `S3_BUCKET_NAME` with your bucket name).
+    - [Create bucket](https://gitlab.com/gitlab-org/status-page/-/blob/master/deploy/etc/s3_create_policy.json).
+    - [Update bucket contents](https://gitlab.com/gitlab-org/status-page/-/blob/master/deploy/etc/s3_update_bucket_policy.json) (Remember replace `S3_BUCKET_NAME` with your bucket name).
 1. Create a new AWS access key with the permissions policies created in the first step.
 
 ### Create a status page project
@@ -78,7 +77,7 @@ the necessary CI/CD variables to deploy the Status Page to AWS S3:
 1. Fork the [Status Page](https://gitlab.com/gitlab-org/status-page) project.
    You can do this through [Repository Mirroring](https://gitlab.com/gitlab-org/status-page#repository-mirroring),
    which ensures you get the up-to-date Status Page features.
-1. On the left sidebar, select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Settings > CI/CD**.
 1. Expand **Variables**.
 1. Add the following variables from your Amazon Console:
    - `S3_BUCKET_NAME` - The name of the Amazon S3 bucket.
@@ -89,23 +88,23 @@ the necessary CI/CD variables to deploy the Status Page to AWS S3:
    - `AWS_DEFAULT_REGION` - The AWS region.
    - `AWS_ACCESS_KEY_ID` - The AWS access key ID.
    - `AWS_SECRET_ACCESS_KEY` - The AWS secret.
-1. On the left sidebar, select **Build** > **Pipelines**.
+1. On the left sidebar, select **Build > Pipelines**.
 1. To deploy the Status Page to S3, select **New pipeline**.
 
 {{< alert type="warning" >}}
 
 Consider limiting who can access issues in this project, as any user who can view
-the incident can potentially [publish comments to your GitLab Status Page](#publish-comments-on-incidents).
+the issue can potentially [publish comments to your GitLab Status Page](#publish-comments-on-incidents).
 
 {{< /alert >}}
 
 ### Sync incidents to the Status Page
 
 After creating the CI/CD variables, configure the Project you want to use for
-Incidents:
+Incident issues:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Monitor**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Monitor**.
 1. Expand **Status page**.
 1. Fill in your cloud provider's credentials and make sure to select the **Active** checkbox.
 1. Select **Save changes**.
@@ -139,17 +138,17 @@ graph TB
 
 To publish an incident:
 
-1. Create an incident in the project you enabled the GitLab Status Page settings in.
+1. Create an issue in the project you enabled the GitLab Status Page settings in.
 1. A [project or group owner](../../user/permissions.md) must use the
    `/publish` [quick action](../../user/project/quick_actions.md) to publish the
-   incident to the GitLab Status Page. [Confidential incidents](../../user/project/issues/confidential_issues.md) can't be published.
+   issue to the GitLab Status Page. [Confidential issues](../../user/project/issues/confidential_issues.md) can't be published.
 
-A background worker publishes the incident onto the Status Page using the credentials
+A background worker publishes the issue onto the Status Page using the credentials
 you provided during setup. As part of publication, GitLab:
 
 - Anonymizes user and group mentions with `Incident Responder`.
 - Removes titles of non-public [GitLab references](../../user/markdown.md#gitlab-specific-references).
-- Publishes any files attached to incident descriptions, up to 5000 per incident.
+- Publishes any files attached to incident issue descriptions, up to 5000 per issue.
 
 After publication, you can access the incident's details page by selecting the
 **Published on status page** button displayed under the Incident's title.
@@ -158,11 +157,11 @@ After publication, you can access the incident's details page by selecting the
 
 ### Update an incident
 
-To publish an update to the Incident, update the incident's description.
+To publish an update to the Incident, update the incident issue's description.
 
 {{< alert type="warning" >}}
 
-When referenced incidents are changed (such as title or confidentiality) the incident
+When referenced issues are changed (such as title or confidentiality) the incident
 they were referenced in is not updated.
 
 {{< /alert >}}
@@ -171,25 +170,25 @@ they were referenced in is not updated.
 
 To publish comments to the Status Page Incident:
 
-- Create a comment on the incident.
+- Create a comment on the incident issue.
 - When you're ready to publish the comment, mark the comment for publication by
   adding a microphone [emoji reaction](../../user/emoji_reactions.md)
   reaction (`:microphone:` 🎤) to the comment.
-- Any files attached to the comment (up to 5000 per incident) are also published.
+- Any files attached to the comment (up to 5000 per issue) are also published.
 
 {{< alert type="warning" >}}
 
-Anyone with access to view the incident can add an emoji reaction to a comment, so
+Anyone with access to view the Issue can add an emoji reaction to a comment, so
 consider limiting access to issues to team members only.
 
 {{< /alert >}}
 
 ### Update the incident status
 
-To change the incident status from `open` to `closed`, close the incident
-within GitLab. Closing the incident triggers a background worker to update the
+To change the incident status from `open` to `closed`, close the incident issue
+within GitLab. Closing the issue triggers a background worker to update the
 GitLab Status Page website.
 
 If you
-[make a published incident confidential](../../user/project/issues/confidential_issues.md#make-an-issue-confidential),
+[make a published issue confidential](../../user/project/issues/confidential_issues.md#make-an-issue-confidential),
 GitLab unpublishes it from your GitLab Status Page website.

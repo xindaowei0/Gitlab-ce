@@ -70,7 +70,7 @@
   overflow-y: auto;
   margin-bottom: 0;
 
-  @include gl-container-width-up(sm, panel) {
+  @include media-breakpoint-up(sm) {
     left: $gl-padding;
   }
 
@@ -165,15 +165,6 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .diff-grid-comments.diff-grid-comments-full-width {
-    grid-template-columns: 1fr;
-
-    .diff-td {
-      border-right: 0;
-      border-bottom: 0;
-    }
-  }
-
   .diff-grid-drafts {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -224,7 +215,11 @@
 
 .diff-tr {
   .timeline-discussion-body {
-    padding: 0 0 $gl-padding-4 $gl-padding-32;
+    clear: left;
+
+    .note-body {
+      padding: 0 $gl-padding-8 $gl-padding-8 $gl-padding-32;
+    }
   }
 
   .timeline-entry img.avatar {
@@ -253,25 +248,13 @@
 // to the top at different heights, which is a bad-looking defect
 $diff-file-header-top: 11px;
 
-.diffs.tab-pane .files {
-  @include gl-container-width-up(md, panel) {
-    // ensure consistent page height when selected file is loading
-    // https://gitlab.com/gitlab-org/gitlab/-/issues/426250
-    // also required for file browser to consume all available height
-    min-height: calc(100vh - (#{$calc-application-header-height} + #{$mr-sticky-header-height} + #{$diff-file-header-top} + #{$content-wrapper-padding}));
-  }
-}
-
 .diff-tree-list {
-  --file-row-height: 32px;
-  --file-tree-min-height: 300px;
-  // can't use rems here because they won't compute to pixels when using `getComputedStyle(el).getPropertyValue()`
-  --file-tree-bottom-padding: 16px;
+
   position: sticky;
   top: calc(#{$calc-application-header-height} + #{$mr-sticky-header-height} + #{$diff-file-header-top});
-  // height calc is fully delegated to the file_browser_height.vue component
+  // height calc is fully delegated to the tree_list_height.vue component
   height: 100%;
-  min-height: var(--file-tree-min-height);
+  min-height: 300px;
 
   .drag-handle {
     bottom: 16px;
@@ -290,7 +273,7 @@ $diff-file-header-top: 11px;
 .diff-tree-list-floating .diff-tree-list-floating-wrapper {
   position: fixed;
   background-color: var(--gl-background-color-default);
-  box-shadow: $gl-spacing-scale-4 0 var(--gl-background-color-default);
+  box-shadow: $gl-spacing-scale-4 ($diff-file-header-top * -1) var(--gl-background-color-default);
 }
 
 .diff-tree-list-resizer {
@@ -308,15 +291,13 @@ $diff-file-header-top: 11px;
 }
 
 .tree-list-holder {
+  --file-row-height: 32px;
   height: 100%;
-}
 
-.tree-list-holder .file-row {
-  width: calc(100% - #{$gl-spacing-scale-1} * 2);
-  margin: 0 0 0 $gl-spacing-scale-1;
-  border: 0;
-  min-width: 0;
-  background: transparent;
+  .file-row {
+    margin-left: 0;
+    margin-right: 0;
+  }
 }
 
 .tree-list-gutter {
@@ -329,15 +310,14 @@ $diff-file-header-top: 11px;
   height: var(--file-row-height);
 }
 
-@include gl-container-width-down(lg, panel) {
+@media (max-width: map-get($grid-breakpoints, lg)-1) {
   .diffs .files {
     .diff-tree-list {
-      --tree-list-max-height: calc(var(--file-row-height) * 8);
       position: relative;
       // height is fully handled on the javascript side in narrow view
       min-height: 0;
       height: auto;
-      top: 0 !important;
+      top: 0;
       // !important is required to override inline styles of resizable sidebar
       width: 100% !important;
       // avoid sticky elements overlap header and other elements
@@ -357,7 +337,7 @@ $diff-file-header-top: 11px;
   flex: 1;
   flex-direction: row;
 
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(sm) {
     align-items: initial;
     flex-direction: column;
   }
@@ -405,8 +385,7 @@ $diff-file-header-top: 11px;
   }
 
   &:not(:last-child) {
-    @apply gl-border-b;
-    @apply gl-border-b-section;
+    @apply gl-border-b gl-border-b-section;
   }
 }
 
@@ -467,10 +446,7 @@ $diff-file-header-top: 11px;
 }
 
 .mr-section-container {
-  @apply gl-bg-section;
-  @apply gl-border;
-  @apply gl-border-section;
-  @apply gl-rounded-lg;
+  @apply gl-bg-section gl-border gl-border-section gl-rounded-base;
 
   &:not(:first-child) {
     @apply gl-mt-5;
@@ -486,17 +462,16 @@ $diff-file-header-top: 11px;
     display: block;
   }
 
-  > .mr-widget-section:first-child,
-  > .mr-widget-section:first-child .widget-merge-status {
-    border-top-left-radius: $gl-border-radius-lg-inner;
-    border-top-right-radius: $gl-border-radius-lg-inner;
-  }
-
   > .mr-widget-section {
+    &:first-child {
+      border-top-left-radius: $gl-border-radius-base-inner;
+      border-top-right-radius: $gl-border-radius-base-inner;
+    }
+
     > :last-child,
     .deploy-heading:last-child {
-      border-bottom-left-radius: $gl-border-radius-lg-inner;
-      border-bottom-right-radius: $gl-border-radius-lg-inner;
+      border-bottom-left-radius: $gl-border-radius-base-inner;
+      border-bottom-right-radius: $gl-border-radius-base-inner;
     }
   }
 
@@ -509,14 +484,14 @@ $diff-file-header-top: 11px;
   color: var(--gl-text-color-default);
 
   .commit-message-edit {
-    @apply gl-rounded-base;
+    border-radius: $gl-border-radius-base;
   }
 
   .commits-list {
     > li {
       padding: $gl-padding;
 
-      @include gl-container-width-up(md, panel) {
+      @include media-breakpoint-up(md) {
         margin-left: $gl-spacing-scale-7;
       }
     }
@@ -524,7 +499,7 @@ $diff-file-header-top: 11px;
 
   .mr-commit-dropdown {
     .dropdown-menu {
-      @include gl-container-width-up(md, panel) {
+      @include media-breakpoint-up(md) {
         width: 150%;
       }
     }
@@ -552,7 +527,7 @@ $diff-file-header-top: 11px;
     align-items: center;
     justify-content: space-between;
 
-    @include gl-container-width-down(sm, panel) {
+    @include media-breakpoint-down(xs) {
       flex-wrap: wrap;
     }
 
@@ -652,7 +627,7 @@ $diff-file-header-top: 11px;
       display: inline-block;
     }
 
-    @include gl-container-width-down(sm, panel) {
+    @include media-breakpoint-down(xs) {
       .btn-grouped {
         float: none;
         margin-right: 0;
@@ -671,7 +646,7 @@ $diff-file-header-top: 11px;
     }
 
     &.mr-pipeline-suggest {
-      @apply gl-rounded-base;
+      border-radius: $gl-border-radius-base;
       line-height: 20px;
       border: 1px solid var(--gl-border-color-default);
 
@@ -688,7 +663,7 @@ $diff-file-header-top: 11px;
 }
 
 .mr-widget-body-ready-merge {
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(sm) {
     padding-top: $gl-spacing-scale-3;
     padding-bottom: $gl-spacing-scale-3;
     padding-right: $gl-spacing-scale-3;
@@ -707,9 +682,7 @@ $diff-file-header-top: 11px;
 }
 
 .mr-widget-extension {
-  @apply gl-bg-subtle;
-  @apply gl-border-t;
-  @apply gl-border-t-section;
+  @apply gl-bg-subtle gl-border-t gl-border-t-section;
   container-name: mr-widget-extension;
   container-type: inline-size;
   // Adds a fix for the view app dropdown not showing up
@@ -811,11 +784,10 @@ $diff-file-header-top: 11px;
 }
 
 .merge-request-overview {
-  @include gl-container-width-up(lg, panel) {
-    $mr-overview-gap-width: 2rem;
+  @include media-breakpoint-up(lg) {
     display: grid;
-    grid-template-columns: calc(100% - #{$right-sidebar-width} - #{$mr-overview-gap-width}) auto;
-    column-gap: $mr-overview-gap-width;
+    grid-template-columns: calc(97% - #{$right-sidebar-width}) auto;
+    grid-gap: 3%;
   }
 }
 
@@ -828,10 +800,6 @@ $diff-file-header-top: 11px;
       margin-left: auto;
       margin-right: auto;
       max-width: $fixed-layout-width - ($container-margin-xl * 2);
-
-      .page-with-panels & {
-        max-width: $fixed-layout-width - $container-margin-xl;
-      }
     }
   }
 }
@@ -846,13 +814,31 @@ $diff-file-header-top: 11px;
   }
 }
 
+// stylelint-disable-next-line gitlab/no-gl-class
+.submit-review-dropdown .gl-new-dropdown-panel {
+  max-width: none;
+}
+
+.submit-review-dropdown-form {
+  width: calc(100vw - 20px);
+  max-width: 756px;
+}
+
+.submit-review-dropdown-animated {
+  animation: review-btn-animate 300ms ease-in;
+}
+
 @include keyframes(review-btn-animate) {
-  0%, 100% {
+  0% {
     transform: scale(1);
   }
 
   75% {
     transform: scale(1.2);
+  }
+
+  100% {
+    transform: scale(1);
   }
 }
 
@@ -873,13 +859,19 @@ $diff-file-header-top: 11px;
 }
 
 .mr-ready-merge-related-links a,
-.mr-widget-merge-details a {
+.mr-widget-merge-details a,
+.mr-widget-author {
   text-decoration: underline;
 
   &:hover,
   &:focus {
     text-decoration: none;
   }
+}
+
+.merge-request-sticky-header {
+  z-index: calc($top-bar-z-index - 1);
+  height: $mr-sticky-header-height;
 }
 
 .merge-request-notification-toggle {
@@ -895,19 +887,75 @@ $diff-file-header-top: 11px;
 }
 
 .memory-graph-container {
-  @apply gl-bg-default;
-  @apply gl-border;
+  @apply gl-bg-default gl-border;
 }
 
-.pending-review-item:not(:last-child)::before {
-  @include vertical-line(20px, 10px);
-  height: 100%;
-  @apply gl-bg-strong;
+.review-bar-component {
+  position: fixed;
+  bottom: $calc-application-footer-height;
+  left: 0;
+  z-index: $zindex-dropdown-menu;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--mr-review-bar-height);
+  padding-left: $super-sidebar-width;
+  padding-right: $right-sidebar-collapsed-width;
+  background: var(--gl-background-color-default);
+  border-top: 1px solid var(--gl-border-color-default);
+  @apply gl-transition-padding;
+
+  @media (max-width: map-get($grid-breakpoints, sm)-1) {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .submit-review-dropdown {
+    margin-left: $grid-size;
+
+    .md-header {
+      top: -$gl-spacing-scale-2;
+    }
+  }
 }
 
-.review-comment-icon {
-  min-width: 22px;
-  height: 22px;
+.review-bar-content {
+  max-width: $limited-layout-width;
+  padding: 0 $container-margin;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.review-preview-item-header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 4px;
+
+  > .bold {
+    display: flex;
+    min-width: 0;
+    line-height: 16px;
+  }
+}
+
+.review-preview-item-footer {
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.review-preview-item-content {
+  width: 100%;
+
+  p {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-bottom: 0;
+  }
 }
 
 .commits ol:not(:last-of-type) {
@@ -920,7 +968,7 @@ $diff-file-header-top: 11px;
   }
 
   .state-container-action-buttons {
-    @include gl-container-width-up(md, panel) {
+    @include media-breakpoint-up(md) {
       flex-direction: row-reverse;
     }
   }
@@ -970,8 +1018,4 @@ $diff-file-header-top: 11px;
 
 .merge-request-overview .md-header {
   top: calc(#{$calc-application-header-height} + #{$mr-sticky-header-height});
-}
-
-.merge-request-review-drawer .rte-text-box{
-  line-height: 1.5;
 }

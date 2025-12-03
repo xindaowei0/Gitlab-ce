@@ -1,22 +1,19 @@
 <script>
 import { GlAlert, GlKeysetPagination } from '@gitlab/ui';
 import { __ } from '~/locale';
-import { convertToGraphQLId } from '~/graphql_shared/utils';
-import { TYPENAME_PROJECT } from '~/graphql_shared/constants';
+import { createAlert } from '~/alert';
 import { setUrlParams, updateHistory, queryToObject } from '~/lib/utils/url_utility';
 import { reportToSentry } from '~/ci/utils';
-import { updateJobsNodes } from '~/ci/jobs_page/utils';
 import JobsSkeletonLoader from '~/ci/admin/jobs_table/components/jobs_skeleton_loader.vue';
 import JobsFilteredSearch from '~/ci/common/private/jobs_filtered_search/app.vue';
 import { validateQueryString } from '~/ci/common/private/jobs_filtered_search/utils';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import GetJobs from './graphql/queries/get_jobs.query.graphql';
 import GetJobsCount from './graphql/queries/get_jobs_count.query.graphql';
-import jobProcessedSubscription from './graphql/subscriptions/ci_job_processed.subscription.graphql';
 import JobsTable from './components/jobs_table.vue';
 import JobsTableEmptyState from './components/jobs_table_empty_state.vue';
 import JobsTableTabs from './components/jobs_table_tabs.vue';
-import { DEFAULT_PAGINATION, JOBS_PER_PAGE, BUILD_KIND } from './constants';
+import { RAW_TEXT_WARNING, DEFAULT_PAGINATION, JOBS_PER_PAGE } from './constants';
 
 export default {
   name: 'JobsPageApp',
@@ -37,7 +34,7 @@ export default {
     JobsSkeletonLoader,
   },
   mixins: [glFeatureFlagsMixin()],
-  inject: ['fullPath', 'projectId'],
+  inject: ['fullPath'],
   apollo: {
     jobs: {
       query: GetJobs,
@@ -58,52 +55,6 @@ export default {
       error(error) {
         this.error = this.$options.i18n.jobsFetchErrorMsg;
         reportToSentry(this.$options.name, error);
-      },
-      result({ data }) {
-        if (
-          data?.project?.jobs?.nodes?.length > 0 &&
-          this.jobSubscriptionFeatureFlagEnabled &&
-          !this.isSubscribed
-        ) {
-          // Prevent duplicate subscriptions
-          this.isSubscribed = true;
-          this.$apollo.queries.jobs.subscribeToMore({
-            document: jobProcessedSubscription,
-            variables: {
-              projectId: convertToGraphQLId(TYPENAME_PROJECT, this.projectId),
-            },
-            updateQuery(
-              previousData,
-              {
-                subscriptionData: {
-                  data: { ciJobProcessed },
-                },
-              },
-            ) {
-              if (ciJobProcessed) {
-                const jobs = previousData?.project?.jobs?.nodes || [];
-                const { updatedJobs, processedJobDone } = updateJobsNodes(jobs, ciJobProcessed);
-
-                if (!processedJobDone) {
-                  updatedJobs.unshift(ciJobProcessed);
-                }
-
-                return {
-                  ...previousData,
-                  project: {
-                    ...previousData.project,
-                    jobs: {
-                      ...previousData.project.jobs,
-                      nodes: updatedJobs,
-                    },
-                  },
-                };
-              }
-
-              return previousData;
-            },
-          });
-        }
       },
     },
     jobsCount: {
@@ -133,11 +84,10 @@ export default {
       filterSearchTriggered: false,
       jobsCount: null,
       count: 0,
-      requestData: { kind: BUILD_KIND },
+      requestData: {},
       pagination: {
         ...DEFAULT_PAGINATION,
       },
-      isSubscribed: false,
     };
   },
   computed: {
@@ -148,17 +98,12 @@ export default {
     // Show only when not loading and filtered search has not been triggered
     // So we don't show empty state when results are empty on a filtered search
     showEmptyState() {
-      const queryStringObject = queryToObject(window.location.search);
-      const hasNonDefaultFilters = Object.keys(queryStringObject).some(
-        (key) => key !== 'kind' && queryStringObject[key] !== BUILD_KIND,
-      );
-
       return (
         this.jobs.list.length === 0 &&
         !this.scope &&
         !this.loading &&
         !this.filterSearchTriggered &&
-        !hasNonDefaultFilters
+        !this.validatedQueryString
       );
     },
     showPagination() {
@@ -169,15 +114,8 @@ export default {
     },
     validatedQueryString() {
       const queryStringObject = queryToObject(window.location.search);
-      const validated = validateQueryString(queryStringObject);
 
-      return {
-        kind: BUILD_KIND,
-        ...validated,
-      };
-    },
-    jobSubscriptionFeatureFlagEnabled() {
-      return this.glFeatures.ciJobCreatedSubscription;
+      return validateQueryString(queryStringObject);
     },
   },
   watch: {
@@ -191,24 +129,15 @@ export default {
       }
     },
   },
-  async mounted() {
-    const queryStringObject = queryToObject(window.location.search);
-
-    // Check if kind is missing from the URL and add default
-    if (!queryStringObject?.kind) {
-      const defaultParams = {
-        ...this.validatedQueryString,
-        kind: BUILD_KIND,
-      };
-
-      updateHistory({
-        url: setUrlParams(defaultParams, { url: window.location.href, clearParams: true }),
-      });
-    }
-  },
   methods: {
     resetRequestData() {
-      this.requestData = { statuses: null, sources: null, name: null, kind: BUILD_KIND };
+      if (this.glFeatures.feSearchBuildByName) {
+        this.requestData = { statuses: null, name: null };
+      } else if (this.glFeatures.populateAndUseBuildSourceTable) {
+        this.requestData = { statuses: null, sources: null };
+      } else {
+        this.requestData = { statuses: null, sources: null };
+      }
     },
     resetPagination() {
       this.pagination = {
@@ -219,7 +148,7 @@ export default {
       this.$apollo.queries.jobsCount.refetch(this.requestData);
 
       updateHistory({
-        url: setUrlParams(this.requestData, { url: window.location.href, clearParams: true }),
+        url: setUrlParams(this.requestData, window.location.href, true),
       });
     },
     fetchJobsByStatus(scope) {
@@ -242,19 +171,23 @@ export default {
 
       filters.forEach((filter) => {
         if (!filter.type) {
-          this.requestData.name = filter;
+          if (this.glFeatures.feSearchBuildByName) {
+            this.requestData.name = filter;
+          } else {
+            createAlert({
+              message: RAW_TEXT_WARNING,
+              variant: 'warning',
+            });
+          }
         }
 
         if (filter.type === 'status') {
           this.requestData.statuses = filter.value.data;
         }
 
-        if (filter.type === 'jobs-source') {
+        // Technically, this shouldn't need to check the feature flag because the filter won't be available if the flag is disabled
+        if (this.glFeatures.populateAndUseBuildSourceTable && filter.type === 'jobs-source') {
           this.requestData.sources = filter.value.data;
-        }
-
-        if (filter.type === 'kind') {
-          this.requestData.kind = filter.value.data;
         }
       });
 
@@ -304,7 +237,6 @@ export default {
     <jobs-table-tabs
       :all-jobs-count="count"
       :loading="loading"
-      :filters="requestData"
       class="gl-mt-3"
       @fetchJobsByStatus="fetchJobsByStatus"
     />

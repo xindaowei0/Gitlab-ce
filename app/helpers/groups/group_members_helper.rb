@@ -2,7 +2,6 @@
 
 module Groups::GroupMembersHelper
   include AvatarsHelper
-  include Gitlab::Utils::StrongMemoize
 
   AVATAR_SIZE = 40
 
@@ -31,9 +30,7 @@ module Groups::GroupMembersHelper
       can_approve_access_requests: true, # true for CE, overridden in EE
       placeholder: placeholder_users,
       available_roles: available_group_roles(group),
-      reassignment_csv_path: group_bulk_reassignment_file_path(group),
-      allow_inactive_placeholder_reassignment: allow_admin_bypass?.to_s,
-      allow_bypass_placeholder_confirmation: allow_bypass_placeholder_confirmation(group)
+      reassignment_csv_path: group_bulk_reassignment_file_path(group)
     }
   end
   # rubocop:enable Metrics/ParameterLists
@@ -44,11 +41,6 @@ module Groups::GroupMembersHelper
       strong_start: '<strong>'.html_safe,
       strong_end: '</strong>'.html_safe
     }
-  end
-
-  # Overriden in ee/app/helpers/ee/groups/group_members_helper.rb
-  def allow_group_owner_enterprise_bypass?(group)
-    false
   end
 
   private
@@ -98,19 +90,6 @@ module Groups::GroupMembersHelper
   def available_group_roles(group)
     group.access_level_roles.sort_by { |_, access_level| access_level }.map do |name, access_level|
       { title: name, value: "static-#{access_level}" }
-    end
-  end
-
-  def allow_admin_bypass?
-    Import::UserMapping::AdminBypassAuthorizer.new(current_user).allowed?
-  end
-  strong_memoize_attr :allow_admin_bypass?
-
-  def allow_bypass_placeholder_confirmation(group)
-    if allow_admin_bypass?
-      'admin'
-    elsif allow_group_owner_enterprise_bypass?(group)
-      'group_owner'
     end
   end
 end

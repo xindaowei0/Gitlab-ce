@@ -1,12 +1,12 @@
 <script>
 import { GlAvatar, GlAvatarLink } from '@gitlab/ui';
 import { escape } from 'lodash';
-import { mapActions } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions } from 'vuex';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { truncateSha } from '~/lib/utils/text_utility';
 import { s__, __, sprintf } from '~/locale';
 import { FILE_DIFF_POSITION_TYPE } from '~/diffs/constants';
-import { useNotes } from '~/notes/store/legacy_notes';
 import NoteEditedText from './note_edited_text.vue';
 import NoteHeader from './note_header.vue';
 import ToggleRepliesWidget from './toggle_replies_widget.vue';
@@ -36,11 +36,20 @@ export default {
     firstNote() {
       return this.notes[0];
     },
+    lastNote() {
+      return this.notes[this.notes.length - 1];
+    },
     author() {
       return this.firstNote.author;
     },
     resolvedText() {
       return this.discussion.resolved_by_push ? __('Automatically resolved') : __('Resolved');
+    },
+    lastUpdatedBy() {
+      return this.notes.length > 1 ? this.lastNote.author : null;
+    },
+    lastUpdatedAt() {
+      return this.notes.length > 1 ? this.lastNote.created_at : null;
     },
     headerText() {
       const linkStart = `<a href="${escape(this.discussion.discussion_path)}">`;
@@ -93,7 +102,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions(useNotes, ['toggleDiscussion']),
+    ...mapActions(['toggleDiscussion']),
     toggleDiscussionHandler() {
       this.toggleDiscussion({ discussionId: this.discussion.id });
     },

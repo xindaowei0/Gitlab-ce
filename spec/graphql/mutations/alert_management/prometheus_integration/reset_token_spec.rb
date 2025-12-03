@@ -7,12 +7,11 @@ RSpec.describe Mutations::AlertManagement::PrometheusIntegration::ResetToken, fe
 
   let_it_be(:current_user) { create(:user) }
   let_it_be(:project) { create(:project) }
-  let_it_be_with_reload(:integration) { create(:alert_management_prometheus_integration, :legacy, project: project) }
-  let_it_be_with_reload(:old_integration) { create(:prometheus_integration, project: project) }
+  let_it_be(:integration) { create(:prometheus_integration, project: project) }
 
-  let(:args) { { id: GitlabSchema.id_from_object(old_integration) } }
+  let(:args) { { id: GitlabSchema.id_from_object(integration) } }
 
-  specify { expect(described_class).to require_graphql_authorizations(:admin_operations) }
+  specify { expect(described_class).to require_graphql_authorizations(:admin_project) }
 
   describe '#resolve' do
     subject(:resolve) { mutation_for(project, current_user).resolve(**args) }
@@ -22,10 +21,8 @@ RSpec.describe Mutations::AlertManagement::PrometheusIntegration::ResetToken, fe
         project.add_maintainer(current_user)
       end
 
-      context 'when ::AlertManagement::HttpIntegrations::UpdateService responds with success' do
+      context 'when ::Projects::Operations::UpdateService responds with success' do
         it 'returns the integration with no errors' do
-          expect { resolve }.to change { integration.reload.token }
-
           expect(resolve).to eq(
             integration: integration,
             errors: []
@@ -33,40 +30,18 @@ RSpec.describe Mutations::AlertManagement::PrometheusIntegration::ResetToken, fe
         end
       end
 
-      context 'when ::AlertManagement::HttpIntegrations::UpdateService responds with an error' do
+      context 'when ::Projects::Operations::UpdateService responds with an error' do
         before do
-          allow_any_instance_of(::AlertManagement::HttpIntegrations::UpdateService)
+          allow_any_instance_of(::Projects::Operations::UpdateService)
             .to receive(:execute)
-            .and_return(ServiceResponse.error(payload: { integration: nil }, message: 'An error occurred'))
+            .and_return({ status: :error, message: 'An error occurred' })
         end
 
         it 'returns errors' do
           expect(resolve).to eq(
-            integration: nil,
+            integration: integration,
             errors: ['An error occurred']
           )
-        end
-      end
-
-      context 'when prometheus_integration does not exist' do
-        before do
-          old_integration.destroy!
-        end
-
-        it 'raises an error if the resource is not accessible to the user' do
-          expect(args[:id]).to be_present
-
-          expect { subject }.to raise_error(Gitlab::Graphql::Errors::ResourceNotAvailable)
-        end
-      end
-
-      context 'when prometheus_integration does not have corresponding AlertManagement::HttpIntegration' do
-        before do
-          integration.destroy!
-        end
-
-        it 'raises an error if the resource is not accessible to the user' do
-          expect { subject }.to raise_error(Gitlab::Graphql::Errors::ResourceNotAvailable)
         end
       end
     end

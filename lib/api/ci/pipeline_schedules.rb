@@ -30,14 +30,12 @@ module API
             desc: 'The scope of pipeline schedules',
             documentation: { example: 'active' }
         end
-
         # rubocop: disable CodeReuse/ActiveRecord
-        route_setting :authorization, permissions: :read_pipeline_schedule, boundary_type: :project
         get ':id/pipeline_schedules' do
           authorize! :read_pipeline_schedule, user_project
 
           schedules = ::Ci::PipelineSchedulesFinder.new(user_project).execute(scope: params[:scope])
-            .preload([:owner, :inputs])
+            .preload([:owner, :last_pipeline])
           present paginate(schedules), with: Entities::Ci::PipelineSchedule
         end
         # rubocop: enable CodeReuse/ActiveRecord
@@ -53,8 +51,6 @@ module API
         params do
           requires :pipeline_schedule_id, type: Integer, desc: 'The pipeline schedule id', documentation: { example: 13 }
         end
-
-        route_setting :authorization, permissions: :read_pipeline_schedule, boundary_type: :project
         get ':id/pipeline_schedules/:pipeline_schedule_id' do
           present pipeline_schedule, with: Entities::Ci::PipelineScheduleDetails, user: current_user
         end
@@ -69,36 +65,10 @@ module API
           is_array true
         end
         params do
-          use :pagination
           requires :pipeline_schedule_id, type: Integer, desc: 'The pipeline schedule ID', documentation: { example: 13 }
-          optional :scope, type: String, values: ::Ci::PipelinesFinder::ALLOWED_SCOPES.values,
-            desc: 'The scope of pipelines',
-            documentation: { example: 'pending' }
-          optional :status, type: String, values: ::Ci::HasStatus::AVAILABLE_STATUSES,
-            desc: 'The status of pipelines',
-            documentation: { example: 'pending' }
-          optional :updated_before, type: DateTime, desc: 'Return pipelines updated before the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ',
-            documentation: { example: '2015-12-24T15:51:21.880Z' }
-          optional :updated_after, type: DateTime, desc: 'Return pipelines updated after the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ',
-            documentation: { example: '2015-12-24T15:51:21.880Z' }
-          optional :created_before, type: DateTime, desc: 'Return pipelines created before the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ',
-            documentation: { example: '2015-12-24T15:51:21.880Z' }
-          optional :created_after, type: DateTime, desc: 'Return pipelines created after the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ',
-            documentation: { example: '2015-12-24T15:51:21.880Z' }
-          optional :sort, type: String, values: %w[asc desc], default: 'asc',
-            desc: 'Sort pipelines',
-            documentation: { example: 'desc' }
         end
-
-        route_setting :authorization, permissions: [:read_pipeline_schedule, :read_pipeline], boundary_type: :project
         get ':id/pipeline_schedules/:pipeline_schedule_id/pipelines' do
-          pipelines = ::Ci::PipelinesFinder.new(
-            pipeline_schedule.project,
-            current_user,
-            declared_params.except(:pipeline_schedule_id).merge(pipeline_schedules: [pipeline_schedule])
-          ).execute
-
-          present paginate(pipelines), with: Entities::Ci::PipelineBasic
+          present paginate(pipeline_schedule.pipelines), with: Entities::Ci::PipelineBasic
         end
 
         desc 'Create a new pipeline schedule' do
@@ -116,24 +86,12 @@ module API
           requires :cron, type: String, desc: 'The cron', documentation: { example: '* * * * *' }
           optional :cron_timezone, type: String, default: 'UTC', desc: 'The timezone', documentation: { example: 'Asia/Tokyo' }
           optional :active, type: Boolean, default: true, desc: 'The activation of pipeline schedule', documentation: { example: true }
-          optional :inputs, type: Array, desc: 'Inputs for the pipeline schedule', documentation: { example: [{ name: 'array_input', value: [1, 2] }, { name: 'boolean_input', value: true }] } do
-            requires :name, type: String, desc: 'The name of the input', documentation: { example: 'deploy_strategy' }
-            requires :value, types: [String, Array, Numeric, TrueClass, FalseClass], desc: 'The value of the input', documentation: { example: 'blue-green' }
-          end
         end
-
-        route_setting :authorization, permissions: :create_pipeline_schedule, boundary_type: :project
         post ':id/pipeline_schedules' do
           authorize! :create_pipeline_schedule, user_project
 
-          schedule_params = declared_params(include_missing: false).except(:inputs)
-
-          if params[:inputs]
-            schedule_params[:inputs_attributes] = params[:inputs]
-          end
-
           response = ::Ci::PipelineSchedules::CreateService
-            .new(user_project, current_user, schedule_params)
+            .new(user_project, current_user, declared_params(include_missing: false))
             .execute
 
           pipeline_schedule = response.payload
@@ -161,27 +119,12 @@ module API
           optional :cron, type: String, desc: 'The cron', documentation: { example: '* * * * *' }
           optional :cron_timezone, type: String, desc: 'The timezone', documentation: { example: 'Asia/Tokyo' }
           optional :active, type: Boolean, desc: 'The activation of pipeline schedule', documentation: { example: true }
-          optional :inputs, type: Array, desc: 'Inputs for the pipeline schedule', documentation: { example: [{ name: 'deploy_strategy', value: 'blue-green' }] } do
-            requires :name, type: String, desc: 'The name of the input', documentation: { example: 'deploy_strategy' }
-            optional :destroy, type: Boolean, desc: 'Whether to delete the input', documentation: { example: false, default: false }
-            given destroy: ->(value) { value != true } do
-              requires :value, types: [String, Array, Numeric, TrueClass, FalseClass], desc: 'The value of the input', documentation: { example: 'blue-green' }
-            end
-          end
         end
-
-        route_setting :authorization, permissions: :update_pipeline_schedule, boundary_type: :project
         put ':id/pipeline_schedules/:pipeline_schedule_id' do
           authorize! :update_pipeline_schedule, pipeline_schedule
 
-          schedule_params = declared_params(include_missing: false).except(:inputs)
-
-          if params[:inputs]
-            schedule_params[:inputs_attributes] = params[:inputs]
-          end
-
           response = ::Ci::PipelineSchedules::UpdateService
-            .new(pipeline_schedule, current_user, schedule_params)
+            .new(pipeline_schedule, current_user, declared_params(include_missing: false))
             .execute
 
           if response.success?
@@ -203,8 +146,6 @@ module API
         params do
           requires :pipeline_schedule_id, type: Integer, desc: 'The pipeline schedule id', documentation: { example: 13 }
         end
-
-        route_setting :authorization, permissions: :own_pipeline_schedule, boundary_type: :project
         post ':id/pipeline_schedules/:pipeline_schedule_id/take_ownership' do
           authorize! :admin_pipeline_schedule, pipeline_schedule
 
@@ -230,8 +171,6 @@ module API
         params do
           requires :pipeline_schedule_id, type: Integer, desc: 'The pipeline schedule id', documentation: { example: 13 }
         end
-
-        route_setting :authorization, permissions: :delete_pipeline_schedule, boundary_type: :project
         delete ':id/pipeline_schedules/:pipeline_schedule_id' do
           authorize! :admin_pipeline_schedule, pipeline_schedule
 
@@ -250,8 +189,6 @@ module API
         params do
           requires :pipeline_schedule_id, type: Integer, desc: 'The pipeline schedule id', documentation: { example: 13 }
         end
-
-        route_setting :authorization, permissions: :play_pipeline_schedule, boundary_type: :project
         post ':id/pipeline_schedules/:pipeline_schedule_id/play' do
           authorize! :play_pipeline_schedule, pipeline_schedule
 
@@ -282,8 +219,6 @@ module API
           optional :variable_type, type: String, values: ::Ci::PipelineScheduleVariable.variable_types.keys, desc: 'The type of variable, must be one of env_var or file. Defaults to env_var',
             documentation: { default: 'env_var' }
         end
-
-        route_setting :authorization, permissions: :create_pipeline_schedule_variable, boundary_type: :project
         post ':id/pipeline_schedules/:pipeline_schedule_id/variables' do
           authorize! :set_pipeline_variables, user_project
           authorize! :update_pipeline_schedule, pipeline_schedule
@@ -299,26 +234,6 @@ module API
           else
             render_validation_error!(variable)
           end
-        end
-
-        desc 'Get a single pipeline schedule variable' do
-          success code: 200, model: Entities::Ci::Variable
-          failure [
-            { code: 401, message: 'Unauthorized' },
-            { code: 403, message: 'Forbidden' },
-            { code: 404, message: 'Not found' }
-          ]
-        end
-        params do
-          requires :pipeline_schedule_id, type: Integer, desc: 'The pipeline schedule id', documentation: { example: 13 }
-          requires :key, type: String, desc: 'The key of the variable', documentation: { example: 'NEW_VARIABLE' }
-        end
-
-        route_setting :authorization, permissions: :read_pipeline_schedule_variable, boundary_type: :project
-        get ':id/pipeline_schedules/:pipeline_schedule_id/variables/:key' do
-          authorize! :read_pipeline_schedule_variables, pipeline_schedule
-
-          present pipeline_schedule_variable, with: Entities::Ci::Variable
         end
 
         desc 'Edit a pipeline schedule variable' do
@@ -337,8 +252,6 @@ module API
           optional :variable_type, type: String, values: ::Ci::PipelineScheduleVariable.variable_types.keys, desc: 'The type of variable, must be one of env_var or file',
             documentation: { default: 'env_var' }
         end
-
-        route_setting :authorization, permissions: :update_pipeline_schedule_variable, boundary_type: :project
         put ':id/pipeline_schedules/:pipeline_schedule_id/variables/:key' do
           authorize! :set_pipeline_variables, user_project
           authorize! :update_pipeline_schedule, pipeline_schedule
@@ -366,8 +279,6 @@ module API
           requires :pipeline_schedule_id, type: Integer, desc: 'The pipeline schedule id', documentation: { example: 13 }
           requires :key, type: String, desc: 'The key of the variable', documentation: { example: 'NEW_VARIABLE' }
         end
-
-        route_setting :authorization, permissions: :delete_pipeline_schedule_variable, boundary_type: :project
         delete ':id/pipeline_schedules/:pipeline_schedule_id/variables/:key' do
           authorize! :set_pipeline_variables, user_project
           authorize! :admin_pipeline_schedule, pipeline_schedule
@@ -383,7 +294,7 @@ module API
           @pipeline_schedule ||=
             user_project
               .pipeline_schedules
-              .preload(:owner)
+              .preload(:owner, :last_pipeline)
               .find_by(id: params.delete(:pipeline_schedule_id)).tap do |pipeline_schedule|
                 unless can?(current_user, :read_pipeline_schedule, pipeline_schedule)
                   not_found!('Pipeline Schedule')

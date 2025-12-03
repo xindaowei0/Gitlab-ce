@@ -600,22 +600,19 @@ export function objectToQuery(params = {}) {
  * Sets query params for a given URL
  * It adds new query params, updates existing params with a new value and removes params with value null/undefined
  *
- * @param {Object} params - The query params to be set/updated
- * @param {Object} [options] - Configuration options
- * @param {string} [options.url=window.location.href] - The url to be operated on
- * @param {boolean} [options.clearParams=false] - Indicates whether existing query params should be removed or not
- * @param {boolean} [options.railsArraySyntax=false] - When enabled, changes the array syntax from `keys=` to `keys[]=` according to Rails conventions
- * @param {boolean} [options.decodeParams=false] - Whether to decode the parameters
- * @returns {string} A copy of the original with the updated query params
+ * @param {Object} params The query params to be set/updated
+ * @param {String} url The url to be operated on
+ * @param {Boolean} clearParams Indicates whether existing query params should be removed or not
+ * @param {Boolean} railsArraySyntax When enabled, changes the array syntax from `keys=` to `keys[]=` according to Rails conventions
+ * @returns {String} A copy of the original with the updated query params
  */
 export const setUrlParams = (
-  params = {},
-  {
-    url = window.location.href,
-    clearParams = false,
-    railsArraySyntax = false,
-    decodeParams = false,
-  } = {},
+  params,
+  url = window.location.href,
+  clearParams = false,
+  railsArraySyntax = false,
+  decodeParams = false,
+  // eslint-disable-next-line max-params
 ) => {
   const urlObj = new URL(url);
   const queryString = urlObj.search;
@@ -808,7 +805,7 @@ export function visitUrlWithAlerts(destination, alerts) {
 }
 
 export function refreshCurrentPage() {
-  window.location.reload();
+  visitUrl(window.location.href);
 }
 
 // Adds a ref_type param to the path if refType is available
@@ -833,68 +830,4 @@ export function stripRelativeUrlRootFromPath(path) {
   }
 
   return joinPaths('/', path.substring(relativeUrlRoot.length));
-}
-
-const LINE_RANGE_HASH_REGEX = /^#L(\d+)(?:-(\d+))?$/;
-
-/**
- * Retrieves the line number range from the url hash if it exists.
- *
- * @param {string} [hash=window.location.hash] - The URL hash string to parse. Defaults to the current window's location hash.
- *
- * @returns {{beginning: number, end: number}| null} An object containing the line number range selected,
- *                   otherwise returns null
- */
-export const getLineRangeFromHash = (hash = window.location.hash) => {
-  const match = hash.match(LINE_RANGE_HASH_REGEX);
-  if (!match || !match[1]) return null;
-
-  const beginning = parseInt(match[1], 10);
-  // If there's a second number (end of range), use it; otherwise use the start number
-  const end = match[2] ? parseInt(match[2], 10) : beginning;
-
-  return { beginning, end };
-};
-
-/**
- * Appends the current window's line reference hash to a URL if it exists.
- *
- * @param {string} url - The base URL to which the line reference should be appended
- * @param {string} [hash=window.location.hash] - The hash string to check and potentially append. Defaults to the current window's location hash.
- * @returns {string} The URL with the line reference hash appended if the current window's
- *                   hash matches the line reference pattern (#L<number> or #L<number>-<number>),
- *                   otherwise returns the original URL unchanged
- */
-export function appendLineRangeHashToUrl(url, hash = window.location.hash) {
-  if (LINE_RANGE_HASH_REGEX.test(hash)) {
-    return url + hash;
-  }
-  return url;
-}
-
-/**
- * Performs basic sanity checks on a URL before attempting connection:
- * - is not empty
- * - has no spaces
- * - has http, git or https protocol
- * - has a domain with at least one dot
- *
- * Does not guarantee the URL is fully valid or reachable.
- *
- * @param {String} url that will be checked
- * @returns {Boolean}
- */
-
-export function isReasonableGitUrl(url) {
-  if (!url || typeof url !== 'string') {
-    return false;
-  }
-
-  if (/\s/.test(url)) {
-    return false;
-  }
-
-  const pattern = /^(https?|git):\/\/[a-zA-Z0-9.-]+\.[a-zA-Z0-9.-]+/;
-
-  return pattern.test(url);
 }

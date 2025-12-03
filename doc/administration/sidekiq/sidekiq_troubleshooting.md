@@ -1,6 +1,6 @@
 ---
-stage: Data access
-group: Durability
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting Sidekiq
 ---
@@ -236,7 +236,7 @@ It requires at least the `SYS_PTRACE` capability, otherwise it terminates with a
 
 {{< tabs >}}
 
-{{< tab title="Kubernetes" >}}
+::: TabTitle Kubernetes
 
 ```yaml
 securityContext:
@@ -244,8 +244,6 @@ securityContext:
     add:
       - SYS_PTRACE
 ```
-
-{{< /tab >}}
 
 {{< tab title="Docker" >}}
 
@@ -294,7 +292,7 @@ Run `perf` against the Sidekiq PID:
 sudo perf record -p <sidekiq_pid>
 ```
 
-Let this run for 30-60 seconds and then press <kbd>Control</kbd>-<kbd>C</kbd>. Then view the `perf` report:
+Let this run for 30-60 seconds and then press Ctrl-C. Then view the `perf` report:
 
 ```shell
 $ sudo perf report
@@ -307,7 +305,7 @@ Samples: 348K of event 'cycles', Event count (approx.): 280908431073
   0.10%            ruby  libc-2.12.so        [.] _int_free
 ```
 
-The sample output from the `perf` report shows that 97% of the CPU is
+Above you see sample output from a `perf` report. It shows that 97% of the CPU is
 being spent inside Nokogiri and `xmlXPathNodeSetMergeAndClear`. For something
 this obvious you should then go investigate what job in GitLab would use
 Nokogiri and XPath. Combine with `TTIN` or `gdb` output to show the
@@ -347,7 +345,7 @@ from /opt/gitlab/embedded/service/gem/ruby/2.1.0/gems/nokogiri-1.6.7.2/lib/nokog
 ...
 ```
 
-If you see a suspicious thread, like the Nokogiri one in the example, you may want
+If you see a suspicious thread, like the Nokogiri one above, you may want
 to get more information:
 
 ```plaintext
@@ -383,7 +381,7 @@ exit
 
 ## Sidekiq kill signals
 
-TTIN was described previously as the signal to print backtraces for logging, however
+TTIN was described above as the signal to print backtraces for logging, however
 Sidekiq responds to other signals as well. For example, TSTP and TERM can be used
 to gracefully shut Sidekiq down, see
 [the Sidekiq Signals docs](https://github.com/mperham/sidekiq/wiki/Signals#ttin).
@@ -391,7 +389,7 @@ to gracefully shut Sidekiq down, see
 ## Check for blocking queries
 
 Sometimes the speed at which Sidekiq processes jobs can be so fast that it can
-cause database contention. Check for blocking queries when backtraces documented previously
+cause database contention. Check for blocking queries when backtraces above
 show that many threads are stuck in the database adapter.
 
 The PostgreSQL wiki has details on the query you can run to see blocking
@@ -476,9 +474,9 @@ queue = Sidekiq::Queue.new('<queue name>')
 queue.each { |job| job.delete if <condition>}
 ```
 
-Have a look at the section below for canceling running jobs.
+Have a look at the section below for cancelling running jobs.
 
-In the method documented previously, `<queue-name>` is the name of the queue that contains the jobs you want to delete and `<condition>` decides which jobs get deleted.
+In the method above, `<queue-name>` is the name of the queue that contains the jobs you want to delete and `<condition>` decides which jobs get deleted.
 
 Commonly, `<condition>` references the job arguments, which depend on the type of job in question. To find the arguments for a specific queue, you can have a look at the `perform` function of the related worker file, commonly found at `/app/workers/<queue-name>_worker.rb`.
 
@@ -496,7 +494,7 @@ queue.each { |job| job.delete if job.args[0] == 125 and job.args[4] == 'ref/head
 ```
 
 ```ruby
-# Canceling jobs like: `RepositoryImportWorker.new.perform_async(100)`
+# Cancelling jobs like: `RepositoryImportWorker.new.perform_async(100)`
 id_list = [100]
 
 queue = Sidekiq::Queue.new('repository_import')
@@ -539,11 +537,21 @@ that proper rollback of transactions is implemented.
 Gitlab::SidekiqDaemon::Monitor.cancel_job('job-id')
 ```
 
-This requires the Sidekiq to be run with `SIDEKIQ_MONITOR_WORKER=1`
-environment variable.
+> This requires the Sidekiq to be run with `SIDEKIQ_MONITOR_WORKER=1`
+> environment variable.
 
 To perform of the interrupt we use `Thread.raise` which
-has number of drawbacks, as mentioned in [Why Ruby's Timeout is dangerous (and `Thread.raise` is terrifying)](https://jvns.ca/blog/2015/11/27/why-rubys-timeout-is-dangerous-and-thread-dot-raise-is-terrifying/#timeout-how-it-works-and-why-thread-raise-is-terrifying).
+has number of drawbacks, as mentioned in [Why Ruby's Timeout is dangerous (and Thread.raise is terrifying)](https://jvns.ca/blog/2015/11/27/why-rubys-timeout-is-dangerous-and-thread-dot-raise-is-terrifying/):
+
+> This is where the implications get interesting, and terrifying. This means that an exception can get raised:
+>
+> - during a network request (ok, as long as the surrounding code is prepared to catch Timeout::Error)
+> - during the cleanup for the network request
+> - during a rescue block
+> - while creating an object to save to the database afterwards
+> - in any of your code, regardless of whether it could have possibly raised an exception before
+>
+> Nobody writes code to defend against an exception being raised on literally any line. That's not even possible. So Thread.raise is basically like a sneak attack on your code that could result in almost anything. It would probably be okay if it were pure-functional code that did not modify any state. But this is Ruby, so that's unlikely :)
 
 ## Manually trigger a cron job
 

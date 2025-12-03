@@ -19,6 +19,7 @@ RSpec.describe IssuePolicy, feature_category: :team_planning do
   let_it_be(:owner) { create(:user) }
   let_it_be(:reporter_from_group_link) { create(:user) }
   let_it_be(:non_member) { create(:user) }
+  let(:support_bot) { Users::Internal.support_bot }
   let(:alert_bot) { Users::Internal.alert_bot }
 
   def permissions(user, issue)
@@ -96,11 +97,9 @@ RSpec.describe IssuePolicy, feature_category: :team_planning do
 
   context 'a private project' do
     let_it_be(:project) { create(:project, :private) }
-    let_it_be(:support_bot) { Users::Internal.for_organization(project.organization_id).support_bot }
     let_it_be_with_reload(:group_issue) { create(:issue, :group_level, namespace: group) }
     let_it_be_with_reload(:issue) { create(:issue, project: project, assignees: [assignee], author: author) }
     let_it_be_with_reload(:issue_no_assignee) { create(:issue, project: project) }
-
     let(:new_issue) { build(:issue, project: project, assignees: [assignee], author: author) }
 
     before_all do
@@ -347,9 +346,6 @@ RSpec.describe IssuePolicy, feature_category: :team_planning do
     let_it_be_with_reload(:group_issue) { create(:issue, :group_level, namespace: group) }
     let_it_be_with_reload(:issue_no_assignee) { create(:issue, project: project) }
     let_it_be_with_reload(:issue_locked) { create(:issue, :locked, project: project, author: author, assignees: [assignee]) }
-
-    let_it_be(:support_bot) { Users::Internal.for_organization(project.organization_id).support_bot }
-
     let(:new_issue) { build(:issue, project: project) }
 
     before_all do
@@ -940,37 +936,6 @@ RSpec.describe IssuePolicy, feature_category: :team_planning do
         it_behaves_like 'grants the expected permissions', :admin_issue
         it_behaves_like 'grants the expected permissions', :set_issue_metadata
         it_behaves_like 'grants the expected permissions', :set_confidentiality
-      end
-    end
-  end
-
-  describe 'set_issue_metadata rule for new issues' do
-    context 'when user has set_new_issue_metadata permission' do
-      let(:project) { create(:project, :private) }
-      let(:new_issue) { build(:issue, project: project) }
-
-      before do
-        project.add_guest(guest)
-      end
-
-      it 'allows guest to set metadata on new issues when they have set_new_issue_metadata permission' do
-        # The rule: ~persisted & can?(:set_new_issue_metadata) should enable :set_issue_metadata
-        expect(permissions(guest, new_issue)).to be_allowed(:set_issue_metadata)
-      end
-
-      it 'does not allow guest to set metadata on persisted issues without higher permissions' do
-        persisted_issue = create(:issue, project: project)
-        expect(permissions(guest, persisted_issue)).to be_disallowed(:set_issue_metadata)
-      end
-    end
-
-    context 'when user does not have set_new_issue_metadata permission' do
-      let(:project) { create(:project, :private) }
-      let(:new_issue) { build(:issue, project: project) }
-      let(:non_member) { create(:user) }
-
-      it 'does not allow non-member to set metadata on new issues' do
-        expect(permissions(non_member, new_issue)).to be_disallowed(:set_issue_metadata)
       end
     end
   end

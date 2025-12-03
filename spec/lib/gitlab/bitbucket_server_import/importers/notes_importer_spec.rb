@@ -114,6 +114,55 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::NotesImporter, feature_
   subject(:importer) { described_class.new(project) }
 
   describe '#execute', :clean_gitlab_redis_shared_state do
+    context 'when bitbucket_server_notes_separate_worker is false' do
+      # For performance reasons (using as many `let_it_be` as possible), these `let_it_be` is purposely duplicated
+      # so that we don't need to use a variable for `bitbucket_server_notes_separate_worker`,
+      # which will end up needing to use `let!` for `:pull_request_1` and `:pull_request_2`
+      # this duplication will be removed once `bitbucket_server_notes_separate_worker` has been cleaned up
+      let_it_be(:project) do
+        create(:project, :import_started,
+          import_data_attributes: {
+            data: { 'project_key' => 'key', 'repo_slug' => 'slug', 'bitbucket_server_notes_separate_worker' => false },
+            credentials: { 'base_uri' => 'http://bitbucket.org/', 'user' => 'bitbucket', 'password' => 'password' }
+          }
+        )
+      end
+
+      let_it_be(:pull_request_1) do
+        create(:merge_request, source_project: project, iid: 100, source_branch: 'branch_1')
+      end
+
+      let_it_be(:pull_request_2) do
+        create(:merge_request, source_project: project, iid: 101, source_branch: 'branch_2')
+      end
+
+      it 'schedules a job to import notes for each corresponding merge request', :aggregate_failures do
+        expect(Gitlab::BitbucketServerImport::ImportPullRequestNotesWorker).to receive(:perform_in).twice
+
+        waiter = importer.execute
+
+        expect(waiter).to be_an_instance_of(Gitlab::JobWaiter)
+        expect(waiter.jobs_remaining).to eq(2)
+        expect(Gitlab::Cache::Import::Caching.values_from_set(importer.already_processed_cache_key))
+          .to match_array(%w[100 101])
+      end
+
+      context 'when pull request was already processed' do
+        before do
+          Gitlab::Cache::Import::Caching.set_add(importer.already_processed_cache_key, "100")
+        end
+
+        it 'does not schedule job for processed merge requests', :aggregate_failures do
+          expect(Gitlab::BitbucketServerImport::ImportPullRequestNotesWorker).to receive(:perform_in).once
+
+          waiter = importer.execute
+
+          expect(waiter).to be_an_instance_of(Gitlab::JobWaiter)
+          expect(waiter.jobs_remaining).to eq(2)
+        end
+      end
+    end
+
     context 'when pull request was already processed' do
       before do
         Gitlab::Cache::Import::Caching.set_add(importer.send(:merge_request_processed_cache_key), "100")
@@ -359,60 +408,6 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::NotesImporter, feature_
           .to match_array(%w[comment-5])
         expect(Gitlab::Cache::Import::Caching.values_from_set(importer.send(:merge_request_processed_cache_key)))
           .to match_array(%w[100 101])
-      end
-    end
-
-    describe 'job delay' do
-      let(:activities) { [merge_event, pr_comment, declined_event] }
-
-      before do
-        allow_next_instance_of(BitbucketServer::Client) do |instance|
-          allow(instance).to receive(:activities).with('key', 'slug', 100, page_hash_1).and_return(activities)
-          allow(instance).to receive(:activities).with('key', 'slug', 100, page_hash_2).and_return([])
-          allow(instance).to receive(:activities).with('key', 'slug', 101, page_hash_1).and_return([])
-        end
-      end
-
-      it 'spreads jobs according to the defined concurrent limit' do
-        freeze_time do
-          allow(importer).to receive(:concurrent_import_jobs_limit).and_return(2)
-
-          expect(Gitlab::BitbucketServerImport::ImportPullRequestNoteWorker)
-            .to receive(:perform_in).with(1.0, project.id, anything, anything).ordered
-
-          expect(Gitlab::BitbucketServerImport::ImportPullRequestNoteWorker)
-            .to receive(:perform_in).with(31.0, project.id, anything, anything).ordered
-
-          expect(Gitlab::BitbucketServerImport::ImportPullRequestNoteWorker)
-            .to receive(:perform_in).with(61.0, project.id, anything, anything).ordered
-
-          waiter = importer.execute
-
-          expect(waiter.jobs_remaining).to eq(3)
-        end
-      end
-
-      context 'when Sidekiq worker is resumed after having already processed activities' do
-        before do
-          Gitlab::Cache::Import::Caching.write(importer.job_waiter_remaining_cache_key, 1)
-          importer.send(:mark_as_processed, activities.first)
-        end
-
-        it 'disregards the already enqueued jobs while spreading remaining jobs' do
-          freeze_time do
-            allow(importer).to receive(:concurrent_import_jobs_limit).and_return(2)
-
-            expect(Gitlab::BitbucketServerImport::ImportPullRequestNoteWorker)
-              .to receive(:perform_in).with(1.0, project.id, anything, anything).ordered
-
-            expect(Gitlab::BitbucketServerImport::ImportPullRequestNoteWorker)
-              .to receive(:perform_in).with(31.0, project.id, anything, anything).ordered
-
-            waiter = importer.execute
-
-            expect(waiter.jobs_remaining).to eq(3)
-          end
-        end
       end
     end
   end

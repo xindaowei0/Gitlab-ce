@@ -34,7 +34,7 @@ Prerequisites:
 - You must have permission to add new projects to a [namespace](../../user/namespace/_index.md).
   To verify your permissions:
 
-  1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+  1. On the left sidebar, select **Search or go to** and find your group.
   1. In the upper-right corner, confirm that **New project** is visible.
 
   If you do not have the necessary permission, contact your GitLab administrator.
@@ -59,18 +59,18 @@ To create a project with `git push`:
 
    - With HTTP, run:
 
-     ```shell
-     git push --set-upstream https://gitlab.example.com/namespace/myproject.git master
-     ```
+      ```shell
+      git push --set-upstream https://gitlab.example.com/namespace/myproject.git master
+      ```
 
-     Replace the following values:
+      Replace the following values:
 
-     - `gitlab.example.com` with the machine domain name hosts your Git repository.
-     - `namespace` with your [namespace](../../user/namespace/_index.md) name.
-     - `myproject` with your project name.
-     - If specifying a port, change `00` to your project's required port number.
-     - Optional. To export existing repository tags, append the `--tags` flag to
-       your `git push` command.
+      - `gitlab.example.com` with the machine domain name hosts your Git repository.
+      - `namespace` with your [namespace](../../user/namespace/_index.md) name.
+      - `myproject` with your project name.
+      - If specifying a port, change `00` to your project's required port number.
+      - Optional. To export existing repository tags, append the `--tags` flag to
+        your `git push` command.
 
 1. Optional. Configure the remote:
 

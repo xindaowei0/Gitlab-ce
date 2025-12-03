@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 'Reference architecture: Up to 40 RPS or 2,000 users'
 ---
@@ -17,11 +17,12 @@ This page describes the GitLab reference architecture designed to target a peak 
 For a full list of reference architectures, see
 [Available reference architectures](_index.md#available-reference-architectures).
 
-- **Target Load**: API: 40 RPS, Web: 4 RPS, Git (Pull): 4 RPS, Git (Push): 1 RPS
-- **High Availability**: No. For a highly-available environment, you can
-  follow a modified [3K or 60 RPS reference architecture](3k_users.md#supported-modifications-for-lower-user-counts-ha).
-- **Cloud Native Hybrid**: [Yes](#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative)
-- **Unsure which Reference Architecture to use**? [Go to this guide for more info](_index.md#deciding-which-architecture-to-start-with).
+> - **Target Load:** API: 40 RPS, Web: 4 RPS, Git (Pull): 4 RPS, Git (Push): 1 RPS
+> - **High Availability:** No. For a highly-available environment, you can
+>   follow a modified [3K or 60 RPS reference architecture](3k_users.md#supported-modifications-for-lower-user-counts-ha).
+> - **Cost calculator template:** [See cost calculator templates section](_index.md#cost-calculator-templates)
+> - **Cloud Native Hybrid:** [Yes](#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative)
+> - **Unsure which Reference Architecture to use?** [Go to this guide for more info](_index.md#deciding-which-architecture-to-start-with).
 
 | Service                            | Nodes | Configuration          | GCP example<sup>1</sup> | AWS example<sup>1</sup> | Azure example<sup>1</sup> |
 |------------------------------------|-------|------------------------|-----------------|--------------|----------|
@@ -34,7 +35,7 @@ For a full list of reference architectures, see
 | Monitoring node                    | 1     | 2 vCPU, 1.8 GB memory  | `n1-highcpu-2`  | `c5.large`   | `F2s v2` |
 | Object storage<sup>5</sup>         | -     | -                      | -               | -            | -        |
 
-**Footnotes**:
+**Footnotes:**
 
 <!-- Disable ordered list rule https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md#md029---ordered-list-item-prefix -->
 <!-- markdownlint-disable MD029 -->
@@ -104,7 +105,7 @@ Before proceeding, review the [requirements](_index.md#requirements) for the ref
 
 ## Testing methodology
 
-The 40 RPS / 2k user reference architecture is designed to accommodate most common workflows. GitLab regularly conducts smoke and performance testing against the following endpoint throughput targets:
+The 40 RPS / 2k user reference architecture is designed to accommodate most common workflows. The [GitLab Delivery: Framework](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/gitlab-delivery/framework/) team regularly conducts smoke and performance testing against the following endpoint throughput targets:
 
 | Endpoint Type | Target Throughput |
 | ------------- | ----------------- |
@@ -142,7 +143,7 @@ To set up GitLab and its components to accommodate up to 40 RPS or 2,000 users:
    to handle the load balancing of the GitLab application services nodes.
 1. [Configure PostgreSQL](#configure-postgresql), the database for GitLab.
 1. [Configure Redis](#configure-redis), which stores session data, temporary
-   cache information, and background job queues.
+cache information, and background job queues.
 1. [Configure Gitaly](#configure-gitaly), which provides access to the Git
    repositories.
 1. [Configure Sidekiq](#configure-sidekiq) for background job processing.
@@ -190,7 +191,7 @@ The basic ports to be used are shown in the table below.
   to pass through the `Connection` and `Upgrade` hop-by-hop headers. See the
   [web terminal](../integration/terminal.md) integration guide for
   more details.
-- (*2*): When using HTTPS protocol for port 443, you must add an SSL
+- (*2*): When using HTTPS protocol for port 443, you will need to add an SSL
   certificate to the load balancers. If you wish to terminate SSL at the
   GitLab application server instead, use TCP protocol.
 
@@ -217,7 +218,7 @@ GitLab Pages requires a separate virtual IP address. Configure DNS to point the
 Some organizations have policies against opening SSH port 22. In this case,
 it may be helpful to configure an alternate SSH hostname that allows users
 to use SSH on port 443. An alternate SSH hostname will require a new virtual IP address
-compared to the other GitLab HTTP configuration documented previously.
+compared to the other GitLab HTTP configuration above.
 
 Configure DNS for an alternate SSH hostname such as `altssh.gitlab.example.com`.
 
@@ -234,7 +235,7 @@ There are several different options:
 - [The load balancer terminates SSL without backend SSL](#load-balancer-terminates-ssl-without-backend-ssl)
   and communication is not secure between the load balancer and the application node.
 - [The load balancer terminates SSL with backend SSL](#load-balancer-terminates-ssl-with-backend-ssl)
-  and communication is secure between the load balancer and the application node.
+  and communication is *secure* between the load balancer and the application node.
 
 #### Application node terminates SSL
 
@@ -263,8 +264,8 @@ The load balancers will be responsible for managing SSL certificates that
 end users will see.
 
 Traffic will also be secure between the load balancers and NGINX in this
-scenario. There is no requirement to add configuration for proxied SSL because the
-connection will be secure all the way. However, configuration must be
+scenario. There is no need to add configuration for proxied SSL because the
+connection will be secure all the way. However, configuration will need to be
 added to GitLab to configure SSL certificates. See
 the [HTTPS documentation](https://docs.gitlab.com/omnibus/settings/ssl/)
 for details on managing SSL certificates and configuring NGINX.
@@ -282,31 +283,30 @@ to be used with GitLab.
 
 ### Provide your own PostgreSQL instance
 
-Instead of the Linux package-bundled PostgreSQL, PgBouncer, and Consul service discovery components, you can use a
-[third-party external service for PostgreSQL](../postgresql/external.md).
+You can optionally use a [third party external service for PostgreSQL](../postgresql/external.md).
 
-Use a reputable provider that runs a [supported PostgreSQL version](../../install/requirements.md#postgresql). These services are known to work well:
+A reputable provider or solution should be used for this. [Google Cloud SQL](https://cloud.google.com/sql/docs/postgres/high-availability#normal)
+and [Amazon RDS](https://aws.amazon.com/rds/) are known to work. However, Amazon Aurora is **incompatible** with load balancing enabled by default from
+[14.4.0](https://archives.docs.gitlab.com/17.3/ee/update/versions/gitlab_14_changes/#1440).
 
-- [Google Cloud SQL](https://cloud.google.com/sql/docs/postgres/high-availability#normal).
-- [Amazon RDS](https://aws.amazon.com/rds/).
-
-For more information, including guidance on high availability and database load balancing, see:
-
-- [Recommended cloud providers and services](_index.md#recommended-cloud-providers-and-services).
-- [Best practices for the database services](_index.md#best-practices-for-the-database-services).
+See [Recommended cloud providers and services](_index.md#recommended-cloud-providers-and-services) for more information.
 
 If you use a third party external service:
 
-1. Set up PostgreSQL according to the [database requirements document](../../install/requirements.md#postgresql).
-1. Configure the required [users and databases](../postgresql/external.md).
-1. Configure the GitLab application servers with the appropriate connection details by following [configure GitLab Rails](#configure-gitlab-rails).
+1. The HA Linux package PostgreSQL setup encompasses PostgreSQL, PgBouncer and Consul. All of these components would no longer be required when using a third party external service.
+1. Set up PostgreSQL according to the
+   [database requirements document](../../install/requirements.md#postgresql).
+1. Set up a `gitlab` username with a password of your choice. The `gitlab` user
+   needs privileges to create the `gitlabhq_production` database.
+1. Configure the GitLab application servers with the appropriate details.
+   This step is covered in [Configuring the GitLab Rails application](#configure-gitlab-rails).
 
 ### Standalone PostgreSQL using the Linux package
 
 1. SSH in to the PostgreSQL server.
-1. [Download and install](../../install/package/_index.md#supported-platforms) the Linux
-   package of your choice. Be sure to only add the GitLab package repository and install GitLab
-   for your chosen operating system.
+1. [Download and install](https://about.gitlab.com/install/) the Linux
+   package of your choice. Be sure to follow _only_ installation steps 1 and 2
+   on the page.
 1. Generate a password hash for PostgreSQL. This assumes you will use the default
    username of `gitlab` (recommended). The command will request a password
    and confirmation. Use the value that is output by this command in the next
@@ -394,9 +394,9 @@ The steps below are the minimum necessary to configure a Redis server with
 the Linux package:
 
 1. SSH in to the Redis server.
-1. [Download and install](../../install/package/_index.md#supported-platforms) the Linux
-   package of your choice. Be sure to only add the GitLab package repository and install GitLab
-   for your chosen operating system.
+1. [Download and install](https://about.gitlab.com/install/) the Linux
+   package of your choice. Be sure to follow _only_ installation steps 1 and 2
+   on the page.
 1. Edit `/etc/gitlab/gitlab.rb` and add the contents:
 
    ```ruby
@@ -410,6 +410,10 @@ the Linux package:
    # Set the network addresses that the exporters used for monitoring will listen on
    node_exporter['listen_address'] = '0.0.0.0:9100'
    redis_exporter['listen_address'] = '0.0.0.0:9121'
+   redis_exporter['flags'] = {
+         'redis.addr' => 'redis://0.0.0.0:6379',
+         'redis.password' => 'SECRET_PASSWORD_HERE',
+   }
 
    # Prevent database migrations from running on upgrade automatically
    gitlab_rails['auto_migrate'] = false
@@ -440,13 +444,18 @@ specifically the number of projects and those projects' sizes.
 
 {{< alert type="warning" >}}
 
-Gitaly specifications are based on high percentiles of both usage patterns and repository sizes in good health.
-However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can significantly impact the performance of the environment and further adjustments may be required.
+**Gitaly specifications are based on high percentiles of both usage patterns and repository sizes in good health.**
+**However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can *significantly* impact the performance of the environment and further adjustments may be required.**
 If you believe this applies to you, contact us for additional guidance as required.
 
 {{< /alert >}}
 
-Gitaly has certain [disk requirements](../gitaly/_index.md#disk-requirements) for Gitaly storages.
+Due to Gitaly having notable input and output requirements, we strongly
+recommend that all Gitaly nodes use solid-state drives (SSDs). These SSDs
+should have a throughput of at least 8,000
+input/output operations per second (IOPS) for read operations and 2,000 IOPS
+for write operations. If you're running the environment on a Cloud provider,
+refer to their documentation about how to configure IOPS correctly.
 
 Be sure to note the following items:
 
@@ -454,9 +463,9 @@ Be sure to note the following items:
   [repository storage paths](../repository_storage_paths.md).
 - A Gitaly server can host one or more storage paths.
 - A GitLab server can use one or more Gitaly server nodes.
-- Gitaly addresses must be specified to be correctly resolvable for all
+- Gitaly addresses must be specified to be correctly resolvable for *all*
   Gitaly clients.
-- Gitaly servers must not be exposed to the public internet because network traffic
+- Gitaly servers must not be exposed to the public internet, as network traffic
   on Gitaly is unencrypted by default. The use of a firewall is highly recommended
   to restrict access to the Gitaly server. Another option is to
   [use TLS](#gitaly-tls-support).
@@ -475,10 +484,9 @@ installation has two repository storages: `default` and `storage1`.
 
 To configure the Gitaly server, on the server node you want to use for Gitaly:
 
-1. [Download and install](../../install/package/_index.md#supported-platforms) the Linux package
-   of your choice. Be sure to only add the GitLab
-   package repository and install GitLab for your chosen operating system,
-   but do **not** provide the `EXTERNAL_URL` value.
+1. [Download and install](https://about.gitlab.com/install/) the Linux package
+   of your choice. Be sure to follow _only_ installation steps 1 and 2
+   on the page, and _do not_ provide the `EXTERNAL_URL` value.
 1. Edit the Gitaly server node's `/etc/gitlab/gitlab.rb` file to configure
    storage paths, enable the network listener, and to configure the token:
 
@@ -496,8 +504,17 @@ To configure the Gitaly server, on the server node you want to use for Gitaly:
    -->
 
    ```ruby
-   # https://docs.gitlab.com/omnibus/roles/#gitaly-roles
-   roles(["gitaly_role"])
+   # Avoid running unnecessary services on the Gitaly server
+   postgresql['enable'] = false
+   redis['enable'] = false
+   nginx['enable'] = false
+   puma['enable'] = false
+   sidekiq['enable'] = false
+   gitlab_workhorse['enable'] = false
+   prometheus['enable'] = false
+   alertmanager['enable'] = false
+   gitlab_exporter['enable'] = false
+   gitlab_kas['enable'] = false
 
    # Prevent database migrations from running on upgrade automatically
    gitlab_rails['auto_migrate'] = false
@@ -506,6 +523,9 @@ To configure the Gitaly server, on the server node you want to use for Gitaly:
    # fail. This can be your 'front door' GitLab URL or an internal load
    # balancer.
    gitlab_rails['internal_api_url'] = 'https://gitlab.example.com'
+
+   # Gitaly
+   gitaly['enable'] = true
 
    # Set the network addresses that the exporters used for monitoring will listen on
    node_exporter['listen_address'] = '0.0.0.0:9100'
@@ -655,9 +675,9 @@ To configure the Sidekiq server, on the server node you want to use for Sidekiq:
    telnet <GitLab host> 6379 # Redis
    ```
 
-1. [Download and install](../../install/package/_index.md#supported-platforms) the Linux
-   package of your choice. Be sure to only add the GitLab package repository and install GitLab
-   for your chosen operating system.
+1. [Download and install](https://about.gitlab.com/install/) the Linux
+   package of your choice. Be sure to follow _only_ installation steps 1 and 2
+   on the page.
 1. Create or edit `/etc/gitlab/gitlab.rb` and use the following configuration:
 
    ```ruby
@@ -726,7 +746,7 @@ To configure the Sidekiq server, on the server node you want to use for Sidekiq:
    }
    gitlab_rails['backup_upload_remote_directory'] = "<gcp-backups-state-bucket-name>"
    gitlab_rails['ci_secure_files_object_store_enabled'] = true
-   gitlab_rails['ci_secure_files_object_store_remote_directory'] = "<gcp-ci_secure_files-bucket-name>"
+   gitlab_rails['ci_secure_files_object_store_remote_directory'] = "gcp-ci_secure_files-bucket-name"
 
    gitlab_rails['ci_secure_files_object_store_connection'] = {
       'provider' => 'Google',
@@ -781,9 +801,9 @@ but this is dependent on workload.
 
 On each node perform the following:
 
-1. [Download and install](../../install/package/_index.md#supported-platforms) the Linux
-   package of your choice. Be sure to only add the GitLab package repository and install GitLab
-   for your chosen operating system.
+1. [Download and install](https://about.gitlab.com/install/) the Linux
+   package of your choice. Be sure to follow _only_ installation steps 1 and 2
+   on the page.
 1. Create or edit `/etc/gitlab/gitlab.rb` and use the following configuration.
    To maintain uniformity of links across nodes, the `external_url`
    on the application server should point to the external URL that users will use
@@ -857,7 +877,7 @@ On each node perform the following:
    gitlab_rails['backup_upload_remote_directory'] = "<gcp-backups-state-bucket-name>"
 
    gitlab_rails['ci_secure_files_object_store_enabled'] = true
-   gitlab_rails['ci_secure_files_object_store_remote_directory'] = "<gcp-ci_secure_files-bucket-name>"
+   gitlab_rails['ci_secure_files_object_store_remote_directory'] = "gcp-ci_secure_files-bucket-name"
 
    gitlab_rails['ci_secure_files_object_store_connection'] = {
       'provider' => 'Google',
@@ -956,9 +976,9 @@ The Linux package can be used to configure a standalone Monitoring node
 running [Prometheus](../monitoring/prometheus/_index.md):
 
 1. SSH in to the Monitoring node.
-1. [Download and install](../../install/package/_index.md#supported-platforms) the Linux
-   package of your choice. Be sure to only add the GitLab package repository and install GitLab
-   for your chosen operating system.
+1. [Download and install](https://about.gitlab.com/install/) the Linux
+   package of your choice. Be sure to follow _only_ installation steps 1 and 2
+   on the page.
 1. Edit `/etc/gitlab/gitlab.rb` and add the contents:
 
    ```ruby
@@ -1079,7 +1099,7 @@ in the future.
 
 GitLab Runner returns job logs in chunks which the Linux package caches temporarily on disk in `/var/opt/gitlab/gitlab-ci/builds` by default, even when using consolidated object storage. With default configuration, this directory needs to be shared through NFS on any GitLab Rails and Sidekiq nodes.
 
-While sharing the job logs through NFS is supported, avoid the requirement to use NFS by enabling [incremental logging](../cicd/job_logs.md#incremental-logging) (required when no NFS node has been deployed). Incremental logging uses Redis instead of disk space for temporary caching of job logs.
+While sharing the job logs through NFS is supported, it's recommended to avoid the need to use NFS by enabling [incremental logging](../cicd/job_logs.md#incremental-logging) (required when no NFS node has been deployed). Incremental logging uses Redis instead of disk space for temporary caching of job logs.
 
 ## Configure advanced search
 
@@ -1117,8 +1137,8 @@ The following services are supported:
 - Prometheus
 
 Hybrid installations leverage the benefits of both cloud native and traditional
-compute deployments. With this, stateless components can benefit from cloud native
-workload management benefits while stateful components are deployed in compute VMs
+compute deployments. With this, _stateless_ components can benefit from cloud native
+workload management benefits while _stateful_ components are deployed in compute VMs
 with Linux package installations to benefit from increased permanence.
 
 Refer to the Helm charts [Advanced configuration](https://docs.gitlab.com/charts/advanced/)
@@ -1140,12 +1160,17 @@ The 2,000 reference architecture is not a highly-available setup. To achieve HA,
 you can follow a modified [3K or 60 RPS reference architecture](3k_users.md#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative).
 {{< /alert >}}
 
-For information about Gitaly on Kubernetes availability, limitations, and deployment considerations, see [Gitaly on Kubernetes](../gitaly/kubernetes.md).
+{{< alert type="warning" >}}
+
+**Gitaly Cluster is not supported to be run in Kubernetes**.
+Refer to [epic 6127](https://gitlab.com/groups/gitlab-org/-/epics/6127) for more details.
+
+{{< /alert >}}
 
 ### Cluster topology
 
 The following tables and diagram detail the hybrid environment using the same formats
-as the typical environment documented previously.
+as the typical environment above.
 
 First are the components that run in Kubernetes. These run across several node groups, although you can change
 the overall makeup as desired as long as the minimum CPU and Memory requirements are observed.
@@ -1173,7 +1198,7 @@ services where applicable):
 | Gitaly<sup>5</sup>          | 1     | 4 vCPU, 15 GB memory   | `n1-standard-4` | `m5.xlarge` |
 | Object storage<sup>4</sup>  | -     | -                      | -               | -           |
 
-**Footnotes**:
+**Footnotes:**
 
 <!-- Disable ordered list rule https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md#md029---ordered-list-item-prefix -->
 <!-- markdownlint-disable MD029 -->
@@ -1260,25 +1285,27 @@ Each Sidekiq pod is recommended to be run with the following configuration:
 - 2 GB memory (request)
 - 4 GB memory (limit)
 
-Similar to the standard deployment documented previously, an initial target of 4 Sidekiq workers has been used here.
+Similar to the standard deployment above, an initial target of 4 Sidekiq workers has been used here.
 Additional workers may be required depending on your specific workflow.
 
 For further information on Sidekiq resource usage, see the Charts documentation on [Sidekiq resources](https://docs.gitlab.com/charts/charts/gitlab/sidekiq/#resources).
 
 ### Supporting
 
-The Supporting Node Pool is designed to house all supporting deployments that are not required on the Webservice and Sidekiq pools.
+The Supporting Node Pool is designed to house all supporting deployments that don't need to be
+on the Webservice and Sidekiq pools.
 
 This includes various deployments related to the Cloud Provider's implementation and supporting
 GitLab deployments such as [GitLab Shell](https://docs.gitlab.com/charts/charts/gitlab/gitlab-shell/).
 
-To make any additional deployments such as Container Registry, Pages, or Monitoring, deploy these in the Supporting Node Pool where possible and not in the Webservice or Sidekiq pools. The Supporting Node Pool has been designed
-to accommodate several additional deployments. However, if your deployments don't fit into the
+If you wish to make any additional deployments such as Container Registry, Pages or Monitoring, it's recommended
+to deploy these in this pool where possible and not in the Webservice or Sidekiq pools, as the Supporting pool has been designed
+specifically to accommodate several additional deployments. However, if your deployments don't fit into the
 pool as given, you can increase the node pool accordingly. Conversely, if the pool in your use case is over-provisioned you can reduce accordingly.
 
 ### Example config file
 
-An example for the GitLab Helm Charts for the 40 RPS or 2,000 users reference architecture configuration [can be found in the Charts project](https://gitlab.com/gitlab-org/charts/gitlab/-/blob/master/examples/ref/2k.yaml).
+An example for the GitLab Helm Charts for the above 40 RPS or 2,000 reference architecture configuration [can be found in the Charts project](https://gitlab.com/gitlab-org/charts/gitlab/-/blob/master/examples/ref/2k.yaml).
 
 <div align="right">
   <a type="button" class="btn btn-default" href="#set-up-components">

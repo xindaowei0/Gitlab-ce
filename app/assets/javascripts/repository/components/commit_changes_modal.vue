@@ -16,7 +16,6 @@ import csrf from '~/lib/utils/csrf';
 import { __, s__ } from '~/locale';
 import validation, { initFormField } from '~/vue_shared/directives/validation';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { InternalEvents } from '~/tracking';
 import { COMMIT_MESSAGE_SUBJECT_MAX_LENGTH, COMMIT_MESSAGE_BODY_MAX_LENGTH } from '../constants';
 
 export default {
@@ -71,7 +70,6 @@ export default {
   directives: {
     validation: validation(),
   },
-  mixins: [InternalEvents.mixin()],
   props: {
     modalId: {
       type: String,
@@ -224,8 +222,6 @@ export default {
       window.onbeforeunload = null;
       e.preventDefault(); // Prevent modal from closing
 
-      this.trackEvent('click_commit_changes_in_commit_changes_modal');
-
       if (this.showLfsWarning) {
         await this.handleContinueLfsWarning();
         return;
@@ -243,9 +239,6 @@ export default {
       const formData = new FormData(form);
 
       this.$emit('submit-form', formData);
-    },
-    handleModalClose() {
-      this.$emit('close-commit-changes-modal');
     },
   },
   deleteLfsHelpPath: helpPagePath('topics/git/lfs/_index', {
@@ -265,8 +258,6 @@ export default {
     :action-primary="primaryOptions"
     :action-cancel="cancelOptions"
     @primary="handlePrimaryAction"
-    @cancel="handleModalClose"
-    @close="handleModalClose"
   >
     <slot name="body"></slot>
     <div v-if="showLfsWarning">

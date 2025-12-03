@@ -6,11 +6,11 @@
 - toggle_subscription_path = toggle_subscription_label_path(label, @project) if current_user
 - tooltip_title = label_status_tooltip(label, status) if status
 
-%li.js-label-list-item.gl-list-none.gl-border-b.gl-border-section.last-of-type:gl-border-b-0{ id: label_css_id, data: { id: label.id } }
+%li.js-label-list-item.gl-list-none.gl-border-b.last-of-type:gl-border-b-0{ id: label_css_id, data: { id: label.id } }
   .label-content.gl-pl-5.gl-pr-3.gl-py-4.gl-rounded-base{ class: "#{ 'gl-py-3' if force_priority }" }
     = render "shared/label_row", label: label, force_priority: force_priority
     %ul.label-actions-list
-      - if can?(current_user, :admin_label, @project) && !label.archived
+      - if can?(current_user, :admin_label, @project)
         %li.gl-inline-block.js-toggle-priority.gl-ml-3{ data: { url: remove_priority_project_label_path(@project, label),
           dom_id: dom_id(label), type: label.type } }
           = render Pajamas::ButtonComponent.new(category: :tertiary,
@@ -21,7 +21,7 @@
             size: :small,
             icon: 'star-o',
             button_options: { class: 'add-priority has-tooltip', title: _('Prioritize'), aria_label: _('Prioritize label'), data: { placement: 'bottom' } })
-      - if current_user && !label.archived
+      - if current_user
         %li.gl-inline-block.label-subscription.js-label-subscription.gl-ml-3.gl-mt-1
           - if label.can_subscribe_to_label_in_different_levels?
             = render Pajamas::ButtonComponent.new(size: :small, button_options: { class: "js-unsubscribe-button gl-w-full #{'hidden' if status.unsubscribed?}", data: { url: toggle_subscription_path, toggle: 'tooltip', container: 'body' }, title: tooltip_title }) do
@@ -44,6 +44,14 @@
       - if can?(current_user, :admin_label, label)
         %li.gl-inline-block
           - can_promote = label.project_label? && label.project.group && can?(current_user, :admin_label, label.project.group)
-          - label_data = { label_id: label.id, label_name: label.name, label_color: label.color, label_text_color: label.text_color, subject_name: label.subject_name, edit_path: label.edit_path, destroy_path: label.destroy_path, promote_path: can_promote ? promote_project_label_path(label.project, label) : '', group_name: can_promote ? label.project.group.name : '' }
-          - label_data[:archived] = label.archived.to_s if Feature.enabled?(:labels_archive, label.project)
-          .js-vue-label-actions{ data: label_data }
+          .js-vue-label-actions{ data: {
+            label_id: label.id,
+            label_name: label.name,
+            label_color: label.color,
+            label_text_color: label.text_color,
+            subject_name: label.subject_name,
+            edit_path: label.edit_path,
+            destroy_path: label.destroy_path,
+            promote_path: can_promote ? promote_project_label_path(label.project, label) : '',
+            group_name: can_promote ? label.project.group.name : ''
+          } }

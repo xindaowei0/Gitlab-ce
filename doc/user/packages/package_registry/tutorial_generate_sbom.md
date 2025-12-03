@@ -21,11 +21,12 @@ An organization that's interested in using a software product may require an SBO
 
 If you're familiar with the GitLab package registry, you might wonder what the difference is between an SBOM and a [dependency list](../../application_security/dependency_list/_index.md). The following table highlights the key differences:
 
-| Differences   | Dependency list                                               | SBOM |
-|---------------|---------------------------------------------------------------|------|
-| Scope     | Shows dependencies for individual projects or groups.         | Creates an inventory of all packages published across your group. |
-| Direction | Tracks what your projects depend on (incoming dependencies).  | Tracks what your group publishes (outgoing packages). |
-| Coverage  | Based on package manifests, like `package.json` or `pom.xml`. | Covers actual published artifacts in your package registry. |
+| Differences | Dependency list | SBOM |
+|---|---|---|
+| **Scope** | Shows dependencies for individual projects. | Creates an inventory of all packages published across your group. |
+| **Direction** | Tracks what your projects depend on (incoming dependencies). | Tracks what your group publishes (outgoing packages). |
+| **Coverage** | Based on package manifests, like `package.json` or `pom.xml`. | Covers actual published artifacts in your package registry. |
+| **Format** | GitLab-specific feature. | Generates standard CycloneDX SBOMs that can be used with external tools. |
 
 ## What is CycloneDX?
 
@@ -424,7 +425,7 @@ When the pipeline completes, it generates these files:
 
 To access the generated files:
 
-1. In your project, select **Deploy** > **Package registry**.
+1. In your project, select **Deploy > Package registry**.
 1. Find the package named `sbom`.
 1. Download the SBOM and statistics files.
 
@@ -442,7 +443,6 @@ When working with CycloneDX files, consider using the following tools:
 
 - [OWASP Dependency-Track](https://dependencytrack.org/)
 - [CycloneDX CLI](https://github.com/CycloneDX/cyclonedx-cli)
-- [OWASP CycloneDX Sunshine](https://cyclonedx.github.io/Sunshine/)
 - [SBOM analysis tools](https://cyclonedx.org/tool-center/)
 
 ### Using the statistics file
@@ -484,13 +484,13 @@ If you frequently update your package registry, you should update your SBOM acco
 
 Consider the following recommendations:
 
-- Daily updates: Recommended if you publish packages frequently or need up-to-date reports
-- Weekly updates: Suitable for most teams with moderate package publishing activity
-- Monthly updates: Sufficient for groups with infrequent package updates
+- **Daily updates**: Recommended if you publish packages frequently or need up-to-date reports
+- **Weekly updates**: Suitable for most teams with moderate package publishing activity
+- **Monthly updates**: Sufficient for groups with infrequent package updates
 
 To schedule the pipeline:
 
-1. In your project, go to **Build** > **Pipeline schedules**.
+1. In your project, go to **Build > Pipeline schedules**.
 1. Select **Create a new pipeline schedule** and fill in the form:
    - From the **Cron timezone** dropdown list, select a timezone.
    - Select an **Interval Pattern**, or add a **Custom** pattern using [cron syntax](../../../ci/pipelines/schedules.md).
@@ -528,7 +528,7 @@ If you experience memory issues:
 
 For optimal performance:
 
-- Use runners with at least 2 GB of RAM.
+- Use runners with at least 2GB of RAM.
 - Allow 5-10 minutes per 1,000 packages.
 - Increase the job timeout for groups with many packages.
 

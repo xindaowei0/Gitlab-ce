@@ -5,9 +5,6 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import HelpPopover from '~/vue_shared/components/help_popover.vue';
-
 import {
   I18N_CLEAR_FILTER_PROJECTS,
   I18N_FILTER_PROJECTS,
@@ -17,6 +14,7 @@ import {
 import RunnerProjects from '~/ci/runner/components/runner_projects.vue';
 import RunnerAssignedItem from '~/ci/runner/components/runner_assigned_item.vue';
 import RunnerPagination from '~/ci/runner/components/runner_pagination.vue';
+import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { captureException } from '~/ci/runner/sentry_utils';
 
 import runnerProjectsQuery from '~/ci/runner/graphql/show/runner_projects.query.graphql';
@@ -37,17 +35,15 @@ describe('RunnerProjects', () => {
   let mockRunnerProjectsQuery;
 
   const findCrud = () => wrapper.findComponent(CrudComponent);
-  const findHelpPopover = () => wrapper.findComponent(HelpPopover);
   const findGlSearchBoxByType = () => wrapper.findComponent(GlSearchBoxByType);
   const findRunnerAssignedItems = () => wrapper.findAllComponents(RunnerAssignedItem);
   const findRunnerPagination = () => wrapper.findComponent(RunnerPagination);
 
-  const createComponent = ({ props } = {}) => {
-    wrapper = shallowMountExtended(RunnerProjects, {
+  const createComponent = ({ mountFn = shallowMountExtended } = {}) => {
+    wrapper = mountFn(RunnerProjects, {
       apolloProvider: createMockApollo([[runnerProjectsQuery, mockRunnerProjectsQuery]]),
       propsData: {
         runner: mockRunner,
-        ...props,
       },
       stubs: {
         CrudComponent,
@@ -87,22 +83,6 @@ describe('RunnerProjects', () => {
     });
   });
 
-  it('Shows a help popover', () => {
-    createComponent({
-      props: {
-        showAccessHelp: true,
-      },
-    });
-
-    expect(findHelpPopover().text()).toBe('Projects you have access to');
-  });
-
-  it('Hides help popover by default', () => {
-    createComponent();
-
-    expect(findHelpPopover().exists()).toBe(false);
-  });
-
   describe('When there are projects assigned', () => {
     beforeEach(async () => {
       mockRunnerProjectsQuery.mockResolvedValueOnce(runnerProjectsData);
@@ -117,7 +97,7 @@ describe('RunnerProjects', () => {
     });
 
     it('Shows projects', () => {
-      expect(findRunnerAssignedItems()).toHaveLength(mockProjects.length);
+      expect(findRunnerAssignedItems().length).toBe(mockProjects.length);
     });
 
     it('Shows a project', () => {
@@ -214,7 +194,7 @@ describe('RunnerProjects', () => {
       createComponent();
 
       expect(wrapper.findByText(I18N_NO_PROJECTS_FOUND).exists()).toBe(false);
-      expect(findRunnerAssignedItems()).toHaveLength(0);
+      expect(findRunnerAssignedItems().length).toBe(0);
 
       expect(findGlSearchBoxByType().props('isLoading')).toBe(true);
     });

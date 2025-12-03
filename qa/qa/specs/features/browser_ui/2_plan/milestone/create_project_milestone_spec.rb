@@ -1,12 +1,9 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Plan', :smoke, feature_category: :team_planning, quarantine: {
-    issue: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/1507',
-    type: :flaky
-  } do
+  RSpec.describe 'Plan', :smoke, product_group: :project_management do
     describe 'Project milestone' do
-      include QA::Support::Dates
+      include Support::Dates
 
       let(:title) { 'Project milestone' }
       let(:description) { 'This issue tests out project milestones.' }

@@ -1,9 +1,8 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Log system
-description: Access comprehensive logging and monitoring capabilities.
 ---
 
 {{< details >}}
@@ -27,7 +26,7 @@ The log system:
 
 System log files are typically plain text in a standard log file format.
 
-The log system is similar to [audit events](../compliance/audit_event_reports.md).
+The log system is similar to [audit events](../audit_event_reports.md).
 For more information, see also:
 
 - [Customizing logging on Linux package installations](https://docs.gitlab.com/omnibus/settings/logs.html)
@@ -66,19 +65,18 @@ GITLAB_LOG_LEVEL=info
 For some services, other log levels are in place that are not affected by this setting.
 Some of these services have their own environment variables to override the log level. For example:
 
-| Service                   | Log level | Environment variable |
-|:--------------------------|:----------|:---------------------|
-| GitLab Cleanup            | `INFO`    | `DEBUG`              |
-| GitLab Doctor             | `INFO`    | `VERBOSE`            |
-| GitLab Export             | `INFO`    | `EXPORT_DEBUG`       |
-| GitLab Import             | `INFO`    | `IMPORT_DEBUG`       |
-| GitLab QA Runtime         | `INFO`    | `QA_LOG_LEVEL`       |
-| GitLab Product Usage Data | `INFO`    |                      |
-| Google APIs               | `INFO`    |                      |
-| Rack Timeout              | `ERROR`   |                      |
-| Snowplow Tracker          | `FATAL`   |                      |
-| gRPC Client (Gitaly)      | `WARN`    | `GRPC_LOG_LEVEL`     |
-| LLM                       | `INFO`    | `LLM_DEBUG`          |
+| Service              | Log level | Environment variable |
+|:---------------------|:----------|:---------------------|
+| GitLab Cleanup       | `INFO`    | `DEBUG`              |
+| GitLab Doctor        | `INFO`    | `VERBOSE`            |
+| GitLab Export        | `INFO`    | `EXPORT_DEBUG`       |
+| GitLab Import        | `INFO`    | `IMPORT_DEBUG`       |
+| GitLab QA Runtime    | `INFO`    | `QA_LOG_LEVEL`       |
+| Google APIs          | `INFO`    |                      |
+| Rack Timeout         | `ERROR`   |                      |
+| Snowplow Tracker     | `FATAL`   |                      |
+| gRPC Client (Gitaly) | `WARN`    | `GRPC_LOG_LEVEL`     |
+| LLM                  | `INFO`    | `LLM_DEBUG`          |
 
 ## Log Rotation
 
@@ -101,7 +99,7 @@ except those captured by `runit`.
 | [Alertmanager logs](#alertmanager-logs)         | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [crond logs](#crond-logs)                       | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Gitaly](#gitaly-logs)                          | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes  |
-| [GitLab Exporter for Linux package installations](#gitlab-exporter-logs) | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
+| [GitLab Exporter for Linux package installations](#gitlab-exporter) | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [GitLab Pages logs](#pages-logs)                | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes  |
 | GitLab Rails                                    | {{< icon name="check-circle" >}} Yes  | {{< icon name="dotted-circle" >}} No  |
 | [GitLab Shell logs](#gitlab-shelllog)           | {{< icon name="check-circle" >}} Yes  | {{< icon name="dotted-circle" >}} No  |
@@ -109,7 +107,6 @@ except those captured by `runit`.
 | [LogRotate logs](#logrotate-logs)               | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Mailroom](#mail_room_jsonlog-default)          | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes  |
 | [NGINX](#nginx-logs)                            | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes  |
-| [Patroni logs](#patroni-logs)                   | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [PgBouncer logs](#pgbouncer-logs)               | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [PostgreSQL logs](#postgresql-logs)             | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Praefect logs](#praefect-logs)                 | {{< icon name="dotted-circle" >}} Yes | {{< icon name="check-circle" >}} Yes  |
@@ -117,55 +114,14 @@ except those captured by `runit`.
 | [Puma](#puma-logs)                              | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes  |
 | [Redis logs](#redis-logs)                       | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Registry logs](#registry-logs)                 | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
-| [Sentinel logs](#sentinel-logs)                 | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Workhorse logs](#workhorse-logs)               | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes  |
-
-## Accessing logs on Helm chart installations
-
-On Helm chart installations, GitLab components send logs to `stdout`, which can be accessed by using `kubectl logs`.
-Logs are also available in the pod at `/var/log/gitlab` for the lifetime of the pod.
-
-### Pods with structured logs (subcomponent filtering)
-
-Some pods include a `subcomponent` field that identifies the specific log type:
-
-```shell
-# Webservice pod logs (Rails application)
-kubectl logs -l app=webservice -c webservice | jq 'select(."subcomponent"=="<subcomponent-key>")'
-
-# Sidekiq pod logs (background jobs)
-kubectl logs -l app=sidekiq | jq 'select(."subcomponent"=="<subcomponent-key>")'
-```
-
-The following log sections indicate the appropriate pod and subcomponent key where applicable.
-
-### Other pods
-
-For other GitLab components that don't use structured logs with subcomponents, you can access logs directly.
-
-To find available pod selectors:
-
-```shell
-# List all unique app labels in use
-kubectl get pods -o jsonpath='{range .items[*]}{.metadata.labels.app}{"\n"}{end}' | grep -v '^$' | sort | uniq
-
-# For pods with app labels
-kubectl logs -l app=<pod-selector>
-
-# For specific pods (when app labels aren't available)
-kubectl get pods
-kubectl logs <pod-name>
-```
-
-For more Kubernetes troubleshooting commands, see the [Kubernetes cheat sheet](https://docs.gitlab.com/charts/troubleshooting/kubernetes_cheat_sheet/).
 
 ## `production_json.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/production_json.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/production_json.log` file on self-compiled installations.
-- On the Webservice pods under the `subcomponent="production_json"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/production_json.log` on Linux package installations.
+- `/home/git/gitlab/log/production_json.log` on self-compiled installations.
 
 It contains a structured log for Rails controller requests received from
 GitLab, thanks to [Lograge](https://github.com/roidrage/lograge/).
@@ -322,10 +278,10 @@ If an error occurs, an
 
 ## `production.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/production.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/production.log` file on self-compiled installations.
+- `/var/log/gitlab/gitlab-rails/production.log` on Linux package installations.
+- `/home/git/gitlab/log/production.log` on self-compiled installations.
 
 It contains information about all performed requests. You can see the
 URL and type of request, IP address, and what parts of code were
@@ -358,11 +314,10 @@ The request was processed by `Projects::TreeController`.
 
 ## `api_json.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/api_json.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/api_json.log` file on self-compiled installations.
-- On the Webservice pods under the `subcomponent="api_json"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/api_json.log` on Linux package installations.
+- `/home/git/gitlab/log/api_json.log` on self-compiled installations.
 
 It helps you see requests made directly to the API. For example:
 
@@ -420,10 +375,10 @@ process on Redis or external HTTP, not only the serialization process.
 
 {{< /history >}}
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/application.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/application.log` file on self-compiled installations.
+- `/var/log/gitlab/gitlab-rails/application.log` on Linux package installations.
+- `/home/git/gitlab/log/application.log` on self-compiled installations.
 
 It contains a less structured version of the logs in
 [`application_json.log`](#application_jsonlog), like this example:
@@ -438,11 +393,10 @@ October 07, 2014 11:25: Project "project133" was removed
 
 ## `application_json.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/application_json.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/application_json.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="application_json"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/application_json.log` on Linux package installations.
+- `/home/git/gitlab/log/application_json.log` on self-compiled installations.
 
 It helps you discover events happening in your instance such as user creation
 and project deletion. For example:
@@ -464,11 +418,10 @@ and project deletion. For example:
 
 ## `integrations_json.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/integrations_json.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/integrations_json.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="integrations_json"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/integrations_json.log` on Linux package installations.
+- `/home/git/gitlab/log/integrations_json.log` on self-compiled installations.
 
 It contains information about [integration](../../user/project/integrations/_index.md)
 activities, such as Jira, Asana, and irker services. It uses JSON format,
@@ -504,21 +457,19 @@ like this example:
 
 {{< /history >}}
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/kubernetes.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/kubernetes.log` file on self-compiled installations.
-- On the Sidekiq pods under the `subcomponent="kubernetes"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/kubernetes.log` on Linux package installations.
+- `/home/git/gitlab/log/kubernetes.log` on self-compiled installations.
 
 It logs information related to [certificate-based clusters](../../user/project/clusters/_index.md), such as connectivity errors. Each line contains JSON that can be ingested by services like Elasticsearch and Splunk.
 
 ## `git_json.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/git_json.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/git_json.log` file on self-compiled installations.
-- On the Sidekiq pods under the `subcomponent="git_json"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/git_json.log` on Linux package installations.
+- `/home/git/gitlab/log/git_json.log` on self-compiled installations.
 
 GitLab has to interact with Git repositories, but in some rare cases
 something can go wrong. If this happens, you need to know exactly what
@@ -540,7 +491,7 @@ only. For example:
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
 
@@ -551,11 +502,10 @@ GitLab Premium tracks many more.
 
 {{< /alert >}}
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/audit_json.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/audit_json.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="audit_json"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/audit_json.log` on Linux package installations.
+- `/home/git/gitlab/log/audit_json.log` on self-compiled installations.
 
 Changes to group or project settings and memberships (`target_details`)
 are logged to this file. For example:
@@ -590,10 +540,10 @@ and as follows.
 
 {{< /history >}}
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/sidekiq/current` file on Linux package installations.
-- In the `/home/git/gitlab/log/sidekiq.log` file on self-compiled installations.
+- `/var/log/gitlab/sidekiq/current` on Linux package installations.
+- `/home/git/gitlab/log/sidekiq.log` on self-compiled installations.
 
 GitLab uses background jobs for processing tasks which can take a long
 time. All information about processing these jobs are written to this
@@ -656,18 +606,17 @@ For self-compiled installations, edit the `gitlab.yml` and set the Sidekiq
 
 ### `sidekiq_client.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/sidekiq_client.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/sidekiq_client.log` file on self-compiled installations.
-- On the Webservice pods under the `subcomponent="sidekiq_client"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/sidekiq_client.log` on Linux package installations.
+- `/home/git/gitlab/log/sidekiq_client.log` on self-compiled installations.
 
 This file contains logging information about jobs before Sidekiq starts
 processing them, such as before being enqueued.
 
 This log file follows the same structure as
 [`sidekiq.log`](#sidekiqlog), so it is structured as JSON if
-you've configured this for Sidekiq as mentioned previously.
+you've configured this for Sidekiq as mentioned above.
 
 ## `gitlab-shell.log`
 
@@ -750,57 +699,54 @@ failures received during processing of the responses from GitLab API.
 
 ### `puma_stdout.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/puma/puma_stdout.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/puma_stdout.log` file on self-compiled installations.
+- `/var/log/gitlab/puma/puma_stdout.log` on Linux package installations.
+- `/home/git/gitlab/log/puma_stdout.log` on self-compiled installations.
 
 ### `puma_stderr.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/puma/puma_stderr.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/puma_stderr.log` file on self-compiled installations.
+- `/var/log/gitlab/puma/puma_stderr.log` on Linux package installations.
+- `/home/git/gitlab/log/puma_stderr.log` on self-compiled installations.
 
 ## `repocheck.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/repocheck.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/repocheck.log` file on self-compiled installations.
+- `/var/log/gitlab/gitlab-rails/repocheck.log` on Linux package installations.
+- `/home/git/gitlab/log/repocheck.log` on self-compiled installations.
 
 It logs information whenever a [repository check is run](../repository_checks.md)
 on a project.
 
 ## `importer.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/importer.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/importer.log` file on self-compiled installations.
-- On the Sidekiq pods under the `subcomponent="importer"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/importer.log` on Linux package installations.
+- `/home/git/gitlab/log/importer.log` on self-compiled installations.
 
-This file logs the progress of [project imports and migrations](../../user/import/_index.md).
+This file logs the progress of [project imports and migrations](../../user/project/import/_index.md).
 
 ## `exporter.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/exporter.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/exporter.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="exporter"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/exporter.log` on Linux package installations.
+- `/home/git/gitlab/log/exporter.log` on self-compiled installations.
 
 It logs the progress of the export process.
 
 ## `features_json.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/features_json.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/features_json.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="features_json"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/features_json.log` on Linux package installations.
+- `/home/git/gitlab/log/features_json.log` on self-compiled installations.
 
-The modification events from Feature flags in development of GitLab
+The modification events from [Feature flags in development of GitLab](../../development/feature_flags/_index.md)
 are recorded in this file. For example:
 
 ```json
@@ -824,11 +770,10 @@ are recorded in this file. For example:
 
 {{< /history >}}
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/ci_resource_groups_json.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/ci_resource_group_json.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="ci_resource_groups_json"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/ci_resource_group_json.log` on Linux package installations.
+- `/home/git/gitlab/log/ci_resource_group_json.log` on self-compiled installations.
 
 It contains information about [resource group](../../ci/resource_groups/_index.md) acquisition. For example:
 
@@ -841,10 +786,10 @@ The examples show the `resource_group_id`, `processable_id`, `message`, and `suc
 
 ## `auth.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/auth.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/auth.log` file on self-compiled installations.
+- `/var/log/gitlab/gitlab-rails/auth.log` on Linux package installations.
+- `/home/git/gitlab/log/auth.log` on self-compiled installations.
 
 This log records:
 
@@ -854,11 +799,10 @@ This log records:
 
 ## `auth_json.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/auth_json.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/auth_json.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="auth_json"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/auth_json.log` on Linux package installations.
+- `/home/git/gitlab/log/auth_json.log` on self-compiled installations.
 
 This file contains the JSON version of the logs in `auth.log`, for example:
 
@@ -877,11 +821,10 @@ This file contains the JSON version of the logs in `auth.log`, for example:
 
 ## `graphql_json.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/graphql_json.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/graphql_json.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="graphql_json"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/graphql_json.log` on Linux package installations.
+- `/home/git/gitlab/log/graphql_json.log` on self-compiled installations.
 
 GraphQL queries are recorded in the file. For example:
 
@@ -897,34 +840,27 @@ GraphQL queries are recorded in the file. For example:
 
 {{< /history >}}
 
-This log is located:
-
-- In the `/var/log/gitlab/gitlab-rails/clickhouse.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/clickhouse.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="clickhouse"` key.
-
 The `clickhouse.log` file logs information related to the
 [ClickHouse database client](../../integration/clickhouse.md) in GitLab.
 
 ## `migrations.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/migrations.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/migrations.log` file on self-compiled installations.
+- `/var/log/gitlab/gitlab-rails/migrations.log` on Linux package installations.
+- `/home/git/gitlab/log/migrations.log` on self-compiled installations.
 
 This file logs the progress of [database migrations](../raketasks/maintenance.md#display-status-of-database-migrations).
 
 ## `mail_room_json.log` (default)
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/mailroom/current` file on Linux package installations.
-- In the `/home/git/gitlab/log/mail_room_json.log` file on self-compiled installations.
+- `/var/log/gitlab/mailroom/current` on Linux package installations.
+- `/home/git/gitlab/log/mail_room_json.log` on self-compiled installations.
 
 This structured log file records internal activity in the `mail_room` gem.
-Its name and path are configurable, so the name and path may not match this one
-documented previously.
+Its name and path are configurable, so the name and path may not match the above.
 
 ## `web_hooks.log`
 
@@ -934,11 +870,10 @@ documented previously.
 
 {{< /history >}}
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/web_hooks.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/web_hooks.log` file on self-compiled installations.
-- On the Sidekiq pods under the `subcomponent="web_hooks"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/web_hooks.log` on Linux package installations.
+- `/home/git/gitlab/log/web_hooks.log` on self-compiled installations.
 
 The back-off, disablement, and re-enablement events for Webhook are recorded in this file. For example:
 
@@ -989,12 +924,10 @@ are generated in a location based on your installation method:
 {{< /details >}}
 
 Contains details of GitLab [Database Load Balancing](../postgresql/database_load_balancing.md).
+This file is located at:
 
-This log is located:
-
-- In the `/var/log/gitlab/gitlab-rails/database_load_balancing.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/database_load_balancing.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="database_load_balancing"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/database_load_balancing.log` on Linux package installations.
+- `/home/git/gitlab/log/database_load_balancing.log` on self-compiled installations.
 
 ## `zoekt.log`
 
@@ -1012,12 +945,10 @@ This log is located:
 {{< /history >}}
 
 This file logs information related to [exact code search](../../user/search/exact_code_search.md).
+This file is located at:
 
-This log is located:
-
-- In the `/var/log/gitlab/gitlab-rails/zoekt.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/zoekt.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="zoekt"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/zoekt.log` on Linux package installations.
+- `/home/git/gitlab/log/zoekt.log` on self-compiled installations.
 
 ## `elasticsearch.log`
 
@@ -1029,13 +960,10 @@ This log is located:
 {{< /details >}}
 
 This file logs information related to the Elasticsearch Integration, including
-errors during indexing or searching Elasticsearch.
+errors during indexing or searching Elasticsearch. This file is located at:
 
-This log is located:
-
-- In the `/var/log/gitlab/gitlab-rails/elasticsearch.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/elasticsearch.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="elasticsearch"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/elasticsearch.log` on Linux package installations.
+- `/home/git/gitlab/log/elasticsearch.log` on self-compiled installations.
 
 Each line contains JSON that can be ingested by services like Elasticsearch and Splunk.
 Line breaks have been added to the following example line for clarity:
@@ -1058,13 +986,11 @@ Line breaks have been added to the following example line for clarity:
 
 This file logs the information about exceptions being tracked by
 `Gitlab::ErrorTracking`, which provides a standard and consistent way of
-processing rescued exceptions.
+[processing rescued exceptions](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/development/logging.md#exception-handling).
+This file is located at:
 
-This log is located:
-
-- In the `/var/log/gitlab/gitlab-rails/exceptions_json.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/exceptions_json.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="exceptions_json"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/exceptions_json.log` on Linux package installations.
+- `/home/git/gitlab/log/exceptions_json.log` on self-compiled installations.
 
 Each line contains JSON that can be ingested by Elasticsearch. For example:
 
@@ -1087,11 +1013,10 @@ Each line contains JSON that can be ingested by Elasticsearch. For example:
 
 ## `service_measurement.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/service_measurement.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/service_measurement.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="service_measurement"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/service_measurement.log` on Linux package installations.
+- `/home/git/gitlab/log/service_measurement.log` on self-compiled installations.
 
 It contains only a single structured log with measurements for each service execution.
 It contains measurements such as the number of SQL calls, `execution_time`, `gc_stats`, and `memory usage`.
@@ -1111,11 +1036,15 @@ For example:
 
 {{< /details >}}
 
-This log is located:
+Geo stores structured log messages in a `geo.log` file. For Linux package installations,
+this file is at `/var/log/gitlab/gitlab-rails/geo.log`.
 
-- In the `/var/log/gitlab/gitlab-rails/geo.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/geo.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="geo"` key on Helm chart installations.
+For Helm chart installations, it's stored in the Sidekiq pod, at `/var/log/gitlab/geo.log`.
+It can be read by either directly accessing the file, or by using `kubectl` to fetch the Sidekiq logs, and subsequently filtering the results by `"subcomponent"=="geo"`. The example below uses `jq` to grab only Geo logs:
+
+```shell
+kubectl logs -l app=sidekiq --max-log-requests=50 | jq 'select(."subcomponent"=="geo")'
+```
 
 This file contains information about when Geo attempts to sync repositories
 and files. Each line in the file contains a separate JSON entry that can be
@@ -1131,11 +1060,10 @@ This message shows that Geo detected that a repository update was needed for pro
 
 ## `update_mirror_service_json.log`
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/update_mirror_service_json.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/update_mirror_service_json.log` file on self-compiled installations.
-- On the Sidekiq pods under the `subcomponent="update_mirror_service_json"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/update_mirror_service_json.log` on Linux package installations.
+- `/home/git/gitlab/log/update_mirror_service_json.log` on self-compiled installations.
 
 This file contains information about LFS errors that occurred during project mirroring.
 While we work to move other project mirroring errors into this log, the [general log](#productionlog)
@@ -1169,13 +1097,13 @@ can be used.
 {{< /history >}}
 
 The `llm.log` file logs information related to
-[AI features](../../user/gitlab_duo/_index.md). Logging includes information about AI events.
+[AI features](../../user/ai_features.md). Logging includes information about AI events.
 
 ### LLM input and output logging
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13401) in GitLab 17.2 [with a flag](../feature_flags/_index.md) named `expanded_ai_logging`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13401) in GitLab 17.2 [with a flag](../feature_flags.md) named `expanded_ai_logging`. Disabled by default.
 
 {{< /history >}}
 
@@ -1187,19 +1115,18 @@ This feature is available for testing, but not ready for production use.
 
 {{< /alert >}}
 
-To log the LLM prompt input and response output, enable the `expanded_ai_logging` feature flag. This flag is intended for use on GitLab.com only, and not on GitLab Self-Managed instances.
-
+LLM prompt input and response output can be logged by enabling the `expanded_ai_logging` feature flag.
 This flag is disabled by default and can only be enabled:
 
 - For GitLab.com, when you provide consent through a GitLab [Support Ticket](https://about.gitlab.com/support/portal/).
+- For GitLab Self-Managed, when you enable this feature flag.
 
 By default, the log does not contain LLM prompt input and response output to support [data retention policies](../../user/gitlab_duo/data_usage.md#data-retention) of AI feature data.
 
 The log file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/llm.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/llm.log` file on self-compiled installations.
-- On the Webservice pods under the `subcomponent="llm"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/llm.log` on Linux package installations.
+- `/home/git/gitlab/log/llm.log` on self-compiled installations.
 
 ## `epic_work_item_sync.log`
 
@@ -1218,11 +1145,10 @@ The log file is located at:
 
 The `epic_work_item_sync.log` file logs information related to syncing and migrating epics as work items.
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/epic_work_item_sync.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/epic_work_item_sync.log` file on self-compiled installations.
-- On the Sidekiq and Webservice pods under the `subcomponent="epic_work_item_sync"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/epic_work_item_sync.log` on Linux package installations.
+- `/home/git/gitlab/log/epic_work_item_sync.log` on self-compiled installations.
 
 ## `secret_push_protection.log`
 
@@ -1241,91 +1167,10 @@ This log is located:
 
 The `secret_push_protection.log` file logs information related to [Secret Push Protection](../../user/application_security/secret_detection/secret_push_protection/_index.md) feature.
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/secret_push_protection.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/secret_push_protection.log` file on self-compiled installations.
-- On the Webservice pods under the `subcomponent="secret_push_protection"` key on Helm chart installations.
-
-## `active_context.log`
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/work_items/554925) in GitLab 18.3.
-
-{{< /history >}}
-
-The `active_context.log` file logs information related to embedding pipelines through the
-[`ActiveContext` layer](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/ai_context_abstraction_layer/).
-
-GitLab supports `ActiveContext` code embeddings.
-This pipeline handles embedding generation for project code files.
-For more information, see [architecture design](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/codebase_as_chat_context/code_embeddings/).
-
-This log is located:
-
-- In the `/var/log/gitlab/gitlab-rails/active_context.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/active_context.log` file on self-compiled installations.
-- On the Sidekiq pods under the `subcomponent="activecontext"` key on Helm chart installations.
-
-## `user_experience_slis.log`
-
-This log is located:
-
-- In the `/var/log/gitlab/gitlab-rails/user_experience_slis.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/user_experience_slis.log` file on self-compiled installations.
-- On the Webservice pods under the `subcomponent="user_experience_slis"` key on Helm chart installations.
-
-It contains a JSON structured log for User Experience SLIs that match with its metrics.
-
-Each line contains JSON that can be ingested by services like Elasticsearch.
-
-Example:
-
-```json
-{
-  "checkpoint": "start",
-  "component": "gitlab",
-  "correlation_id": "3823a1550b64417f9c9ed8ee0f48087e",
-  "covered_experience": "create_merge_request",
-  "elapsed_time_s": 0,
-  "environment": "gprd",
-  "feature_category": "code_review_workflow",
-  "logtag": "F",
-  "meta": {
-    "caller_id": "Projects::MergeRequests::CreationsController#create",
-    "client_id": "user/123",
-    "feature_category": "code_review_workflow",
-    "gl_user_id": 123,
-    "organization_id": 456,
-    "project": "project/path/here",
-    "remote_ip": "x.x.x.x",
-    "root_namespace": "project",
-    "subscription_plan": "ultimate",
-    "user": "a_username"
-  },
-  "severity": "INFO",
-  "shard": "default",
-  "stage": "cny",
-  "start_time": "2025-10-31 15:21:40 UTC",
-  "subcomponent": "user_experience_slis",
-  "tag": "web-cny-rails.var.log.containers.gitlab-cny-webservice-web-123-abc_gitlab-cny_webservice-4567890.log",
-  "tier": "sv",
-  "time": "2025-10-31T15:21:40.333Z",
-  "type": "web",
-  "urgency": "async_fast",
-  "urgency_threshold_s": 15
-}
-```
-
-The available fields are documented on the [design document for User Experience SLIs](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/user_experience_slis/#sdk-requirements).
+- `/var/log/gitlab/gitlab-rails/secret_push_protection.log` on Linux package installations.
+- `/home/git/gitlab/log/secret_push_protection.log` on self-compiled installations.
 
 ## Registry logs
 
@@ -1383,54 +1228,6 @@ For example:
 }
 ```
 
-## Product Usage Data log
-
-{{< alert type="note" >}}
-
-We recommend against using the raw logs for analysing feature usage, as the data quality has not yet been certified for accuracy.
-
-The list of events can change in each version based on new features or changes to existing features. Certified in-product adoption reports will be available after the data is ready for analysis.
-
-{{< /alert >}}
-
-This log is located:
-
-- In the `/var/log/gitlab/gitlab-rails/product_usage_data.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/product_usage_data.log` file on self-compiled installations.
-- On the Webservice pods under the `subcomponent="product_usage_data"` key on Helm chart installations.
-
-It contains JSON-formatted logs of product usage events tracked through Snowplow. Each line in the file contains a separate JSON entry that can be ingested by services like Elasticsearch or Splunk. Line breaks were added to examples for legibility:
-
-```json
-{
-  "severity":"INFO",
-  "time":"2025-04-09T13:43:40.254Z",
-  "message":"sending event",
-  "payload":"{
-  \"e\":\"se\",
-  \"se_ca\":\"projects:merge_requests:diffs\",
-  \"se_ac\":\"i_code_review_user_searches_diff\",
-  \"cx\":\"eyJzY2hlbWEiOiJpZ2x1OmNvbS5zbm93cGxvd2FuYWx5dGljcy5zbm93cGxvdy9jb250ZXh0cy9qc29uc2NoZW1hLzEtMC0xIiwiZGF0YSI6W3sic2NoZW1hIjoiaWdsdTpjb20uZ2l0bGFiL2dpdGxhYl9zdGFuZGFyZC9qc29uc2NoZW1hLzEtMS0xIiwiZGF0YSI6eyJlbnZpcm9ubWVudCI6ImRldmVsb3BtZW50Iiwic291cmNlIjoiZ2l0bGFiLXJhaWxzIiwiY29ycmVsYXRpb25faWQiOiJlNDk2NzNjNWI2MGQ5ODc0M2U4YWI0MjZiMTZmMTkxMiIsInBsYW4iOiJkZWZhdWx0IiwiZXh0cmEiOnt9LCJ1c2VyX2lkIjpudWxsLCJnbG9iYWxfdXNlcl9pZCI6bnVsbCwiaXNfZ2l0bGFiX3RlYW1fbWVtYmVyIjpudWxsLCJuYW1lc3BhY2VfaWQiOjMxLCJwcm9qZWN0X2lkIjo2LCJmZWF0dXJlX2VuYWJsZWRfYnlfbmFtZXNwYWNlX2lkcyI6bnVsbCwicmVhbG0iOiJzZWxmLW1hbmFnZWQiLCJpbnN0YW5jZV9pZCI6IjJkMDg1NzBkLWNmZGItNDFmMy1iODllLWM3MTM5YmFjZTI3NSIsImhvc3RfbmFtZSI6ImpsYXJzZW4tLTIwMjIxMjE0LVBWWTY5IiwiaW5zdGFuY2VfdmVyc2lvbiI6IjE3LjExLjAiLCJjb250ZXh0X2dlbmVyYXRlZF9hdCI6IjIwMjUtMDQtMDkgMTM6NDM6NDAgVVRDIn19LHsic2NoZW1hIjoiaWdsdTpjb20uZ2l0bGFiL2dpdGxhYl9zZXJ2aWNlX3BpbmcvanNvbnNjaGVtYS8xLTAtMSIsImRhdGEiOnsiZGF0YV9zb3VyY2UiOiJyZWRpc19obGwiLCJldmVudF9uYW1lIjoiaV9jb2RlX3Jldmlld191c2VyX3NlYXJjaGVzX2RpZmYifX1dfQ==\",
-  \"p\":\"srv\",
-  \"dtm\":\"1744206220253\",
-  \"tna\":\"gl\",
-  \"tv\":\"rb-0.8.0\",
-  \"eid\":\"4f067989-d10d-40b0-9312-ad9d7355be7f\"
-}
-```
-
-To inspect these logs, you can use the [Rake task](../raketasks/_index.md) `product_usage_data:format` which formats the JSON output and decodes base64-encoded context data for better readability:
-
-```shell
-gitlab-rake "product_usage_data:format[log/product_usage_data.log]"
-# or pipe the logs directly
-cat log/product_usage_data.log | gitlab-rake product_usage_data:format
-# or tail the logs in real-time
-tail -f log/product_usage_data.log | gitlab-rake product_usage_data:format
-```
-
-You can disable this log by setting the `GITLAB_DISABLE_PRODUCT_USAGE_EVENT_LOGGING` environment variable to any value.
-
 ## Let's Encrypt logs
 
 For Linux package installations, Let's Encrypt [auto-renew](https://docs.gitlab.com/omnibus/settings/ssl/#renew-the-certificates-automatically) logs are in `/var/log/gitlab/lets-encrypt/`.
@@ -1446,10 +1243,6 @@ For Linux package installations, Mattermost logs are in these locations:
 
 For Linux package installations, Workhorse logs are in `/var/log/gitlab/gitlab-workhorse/current`.
 
-## Patroni logs
-
-For Linux package installations, Patroni logs are in `/var/log/gitlab/patroni/current`.
-
 ## PgBouncer logs
 
 For Linux package installations, PgBouncer logs are in `/var/log/gitlab/pgbouncer/current`.
@@ -1458,8 +1251,6 @@ For Linux package installations, PgBouncer logs are in `/var/log/gitlab/pgbounce
 
 For Linux package installations, PostgreSQL logs are in `/var/log/gitlab/postgresql/current`.
 
-If Patroni is being used, the PostgreSQL logs are stored in the [Patroni logs](#patroni-logs) instead.
-
 ## Prometheus logs
 
 For Linux package installations, Prometheus logs are in `/var/log/gitlab/prometheus/current`.
@@ -1467,10 +1258,6 @@ For Linux package installations, Prometheus logs are in `/var/log/gitlab/prometh
 ## Redis logs
 
 For Linux package installations, Redis logs are in `/var/log/gitlab/redis/current`.
-
-## Sentinel logs
-
-For Linux package installations, Sentinel logs are in `/var/log/gitlab/sentinel/current`.
 
 ## Alertmanager logs
 
@@ -1496,36 +1283,35 @@ For Linux package installations, `logrotate` logs are in `/var/log/gitlab/logrot
 
 For Linux package installations, GitLab Monitor logs are in `/var/log/gitlab/gitlab-monitor/`.
 
-## GitLab Exporter logs
+## GitLab Exporter
 
 For Linux package installations, GitLab Exporter logs are in `/var/log/gitlab/gitlab-exporter/current`.
 
-## GitLab agent server for Kubernetes logs
+## GitLab agent server
 
-For Linux package installations, GitLab agent server for Kubernetes logs are
+For Linux package installations, GitLab agent server logs are
 in `/var/log/gitlab/gitlab-kas/current`.
 
 ## Praefect logs
 
 For Linux package installations, Praefect logs are in `/var/log/gitlab/praefect/`.
 
-GitLab also tracks [Prometheus metrics for Gitaly Cluster (Praefect)](../gitaly/praefect/monitoring.md).
+GitLab also tracks [Prometheus metrics for Praefect](../gitaly/monitoring.md#monitor-gitaly-cluster).
 
 ## Backup log
 
 For Linux package installations, the backup log is located at `/var/log/gitlab/gitlab-rails/backup_json.log`.
 
-On Helm chart installations, the backup log is stored in the Toolbox pod, at `/var/log/gitlab/backup_json.log`.
+For Helm chart installations, the backup log is stored in the Toolbox pod, at `/var/log/gitlab/backup_json.log`.
 
 This log is populated when a [GitLab backup is created](../backup_restore/_index.md). You can use this log to understand how the backup process performed.
 
 ## Performance bar stats
 
-This log is located:
+This file is located at:
 
-- In the `/var/log/gitlab/gitlab-rails/performance_bar_json.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/performance_bar_json.log` file on self-compiled installations.
-- On the Sidekiq pods under the `subcomponent="performance_bar_json"` key on Helm chart installations.
+- `/var/log/gitlab/gitlab-rails/performance_bar_json.log` on Linux package installations.
+- `/home/git/gitlab/log/performance_bar_json.log` on self-compiled installations.
 
 Performance bar statistics (currently only duration of SQL queries) are recorded
 in that file. For example:
@@ -1560,10 +1346,12 @@ sudo gitlab-ctl tail | tee /tmp/<case-ID-and-keywords>.log
 
 Conclude the log gathering with <kbd>Control</kbd> + <kbd>C</kbd>.
 
-### Gathering SOS logs
+### GitLabSOS
 
 If performance degradations or cascading errors occur that can't readily be attributed to one
-of the previously listed GitLab components, [use our SOS scripts](../troubleshooting/diagnostics_tools.md#sos-scripts).
+of the previously listed GitLab components, [GitLabSOS](https://gitlab.com/gitlab-com/support/toolbox/gitlabsos/)
+can provide a broader perspective of the GitLab instance. For more details and instructions
+to run it, read [the GitLabSOS documentation](https://gitlab.com/gitlab-com/support/toolbox/gitlabsos/#gitlabsos).
 
 ### Fast-stats
 

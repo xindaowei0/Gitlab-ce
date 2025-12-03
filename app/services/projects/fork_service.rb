@@ -42,10 +42,6 @@ module Projects
         return ServiceResponse.error(message: _('Target project cannot be equal to source project'), reason: :self_fork)
       end
 
-      if fork_to_project.organization_id != fork_network.organization_id
-        return ServiceResponse.error(message: _('Target project must belong to source project organization'), reason: :fork_organization_mismatch)
-      end
-
       build_fork_network_member(fork_to_project)
 
       if link_fork_network(fork_to_project)
@@ -104,9 +100,7 @@ module Projects
 
       new_params[:mr_default_target_self] = target_mr_default_target_self unless target_mr_default_target_self.nil?
 
-      if !@project.forked? && @project.git_objects_poolable?
-        new_params[:pool_repository] = @project.ensure_pool_repository
-      end
+      new_params.merge!(@project.object_pool_params)
 
       new_params
     end

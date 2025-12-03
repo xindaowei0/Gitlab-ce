@@ -11,9 +11,6 @@ design_management_designs:
 design_management_designs_versions:
   design_management_designs_versions_uniqueness:
   - index_design_management_designs_versions_on_design_id
-duo_workflows_workflows:
-  index_duo_workflows_workflows_project_environment_created_at:
-  - index_duo_workflows_workflows_on_project_id
 error_tracking_errors:
   index_et_errors_on_project_id_and_status_and_id:
   - index_error_tracking_errors_on_project_id
@@ -38,12 +35,19 @@ instance_audit_events_streaming_headers:
 issue_links:
   index_issue_links_on_source_id_and_target_id:
   - index_issue_links_on_source_id
+issues:
+  index_issues_on_author_id_and_id_and_created_at:
+  - index_issues_on_author_id
 list_user_preferences:
   index_list_user_preferences_on_user_id_and_list_id:
   - index_list_user_preferences_on_user_id
 member_tasks:
   index_member_tasks_on_member_id_and_project_id:
   - index_member_tasks_on_member_id
+merge_request_diffs:
+  index_merge_request_diffs_on_project_id_and_id:
+  # Removal issue https://gitlab.com/gitlab-org/gitlab/-/issues/521444
+  - index_merge_request_diffs_on_project_id
 ml_candidate_params:
   index_ml_candidate_params_on_candidate_id_on_name:
   - index_ml_candidate_params_on_candidate_id
@@ -61,6 +65,9 @@ pages_domains:
   - index_pages_domains_on_project_id
   index_pages_domains_on_verified_at_and_enabled_until:
   - index_pages_domains_on_verified_at
+personal_access_tokens:
+  index_pat_on_user_id_and_expires_at:
+  - index_personal_access_tokens_on_user_id
 pm_affected_packages:
   i_affected_packages_unique_for_upsert:
   - index_pm_affected_packages_on_pm_advisory_id
@@ -88,3 +95,6 @@ taggings:
 term_agreements:
   term_agreements_unique_index:
   - index_term_agreements_on_user_id
+work_item_hierarchy_restrictions:
+  index_work_item_hierarchy_restrictions_on_parent_and_child:
+  - index_work_item_hierarchy_restrictions_on_parent_type_id

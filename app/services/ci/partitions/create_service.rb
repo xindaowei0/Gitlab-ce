@@ -10,6 +10,7 @@ module Ci
       end
 
       def execute
+        return unless Feature.enabled?(:ci_create_dynamic_partitions, :instance)
         return unless partition
 
         Ci::Partition.create_next! if should_create_next?
@@ -24,7 +25,10 @@ module Ci
       end
 
       def above_threshold?
-        partition.above_threshold?
+        threshold = Ci::Partition::MAX_PARTITION_SIZE
+        threshold = Ci::Partition::GSTG_PARTITION_SIZE if Gitlab.staging?
+
+        partition.above_threshold?(threshold)
       end
 
       def headroom_available?

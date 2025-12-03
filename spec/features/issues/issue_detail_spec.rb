@@ -9,11 +9,28 @@ RSpec.describe 'Issue Detail', :js, feature_category: :team_planning do
   let(:issue)    { create(:issue, project: project, author: user) }
   let(:incident) { create(:incident, project: project, author: user) }
 
-  before do
-    # TODO: When removing the feature flag,
-    # we won't need the tests for the issues listing page, since we'll be using
-    # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
+  context 'when user displays the issue' do
+    before do
+      visit project_issue_path(project, issue)
+      wait_for_requests
+    end
+
+    it 'shows the issue' do
+      page.within('.issuable-details') do
+        expect(find('h1')).to have_content(issue.title)
+      end
+    end
+  end
+
+  context 'when user displays the issue as an incident' do
+    before do
+      visit project_issue_path(project, incident)
+      wait_for_requests
+    end
+
+    it 'does not show design management' do
+      expect(page).not_to have_selector('.js-design-management')
+    end
   end
 
   context 'when issue description has emojis' do
@@ -25,7 +42,7 @@ RSpec.describe 'Issue Detail', :js, feature_category: :team_planning do
     end
 
     it 'renders gl-emoji tag' do
-      within_testid('work-item-description') do
+      page.within('.description') do
         expect(page).to have_selector('gl-emoji', count: 1)
       end
     end
@@ -63,8 +80,8 @@ RSpec.describe 'Issue Detail', :js, feature_category: :team_planning do
       visit project_issue_path(project, issue)
     end
 
-    it 'encodes the description to prevent xss issues' do
-      within_testid('work-item-description') do
+    it 'encodes the description to prevent xss issues', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/207951' do
+      page.within('.issuable-details .detail-page-description') do
         image = find('img.js-lazy-loaded')
 
         expect(page).to have_selector('img', count: 1)
@@ -82,10 +99,12 @@ RSpec.describe 'Issue Detail', :js, feature_category: :team_planning do
 
       sign_in(user_to_be_deleted)
       visit project_issue_path(project, issue)
+      wait_for_requests
 
       click_button 'Edit title and description'
-      fill_in 'Title', with: 'issue title'
+      fill_in 'issuable-title', with: 'issue title'
       click_button 'Save changes'
+      wait_for_requests
 
       visit_blank_page # Prevent CSRF errors from AJAX requests when we are switching users
       Users::DestroyService.new(user_to_be_deleted).execute(user_to_be_deleted)
@@ -95,8 +114,8 @@ RSpec.describe 'Issue Detail', :js, feature_category: :team_planning do
     end
 
     it 'shows the issue' do
-      within_testid('detail-wrapper') do
-        expect(page).to have_css('h1', text: issue.reload.title)
+      page.within('.issuable-details') do
+        expect(find('h1')).to have_content(issue.reload.title)
       end
     end
   end
@@ -106,6 +125,39 @@ RSpec.describe 'Issue Detail', :js, feature_category: :team_planning do
 
     before_all do
       project.add_reporter(reporter)
+    end
+
+    describe 'when an issue `issue_type` is edited' do
+      before do
+        sign_in(user)
+        visit project_issue_path(project, issue)
+        wait_for_requests
+      end
+
+      context 'by non-member author' do
+        it 'cannot see Incident option' do
+          open_issue_edit_form
+
+          within_testid('issuable-form') do
+            expect(page).to have_content('Issue')
+            expect(page).not_to have_content('Incident')
+          end
+        end
+      end
+
+      context 'by reporter' do
+        let(:user) { reporter }
+
+        it 'routes the user to the incident details page when the `issue_type` is set to incident' do
+          open_issue_edit_form
+
+          within_testid('issuable-form') do
+            update_type_select('Issue', 'Incident')
+
+            expect(page).to have_current_path(incident_project_issues_path(project, issue))
+          end
+        end
+      end
     end
 
     describe 'when an incident `issue_type` is edited' do

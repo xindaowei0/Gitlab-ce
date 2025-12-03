@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.shared_examples Integrations::BaseDataFields do
-  using RSpec::Parameterized::TableSyntax
-
   subject(:model) { described_class.new }
 
   describe 'associations' do
@@ -53,9 +51,7 @@ RSpec.shared_examples Integrations::BaseDataFields do
         'integration_id',
         'created_at',
         'updated_at',
-        'group_id',
-        'project_id',
-        'organization_id'
+        'instance_integration_id'
       )
     end
   end
@@ -64,77 +60,39 @@ RSpec.shared_examples Integrations::BaseDataFields do
     context 'when integration is present' do
       before do
         model.integration = build(:integration)
-        model.organization_id = 1
       end
 
       it { is_expected.to be_valid }
     end
 
-    it 'validates presence correctly' do
-      expect(model.valid?).to eq(false)
-      expect(model.errors.full_messages).to contain_exactly(
-        "Exactly one of project_id, group_id, organization_id must be present",
-        "Integration can't be blank"
-      )
+    context 'when instance integration is present' do
+      before do
+        model.instance_integration = build(:instance_integration)
+      end
+
+      it { is_expected.to be_valid }
     end
 
-    context 'when sharding key is not set' do
-      it 'validates presence correctly' do
+    context 'when both instance and non instance integrations are present' do
+      it 'validates mutual exclusion correctly' do
         model.integration = build(:integration)
+        model.instance_integration = build(:instance_integration)
 
         expect(model.valid?).to eq(false)
         expect(model.errors.full_messages).to contain_exactly(
-          'Exactly one of project_id, group_id, organization_id must be present'
+          'Integration must be blank',
+          'Instance integration must be blank',
+          'one of integration or instance_integration must be present'
         )
       end
     end
 
-    where(:project_id, :group_id, :organization_id, :valid) do
-      1    | nil  | nil | true
-      nil  | 1    | nil | true
-      nil  | nil  | 1   | true
-      nil  | nil  | nil | false
-      1    | 1    | 1   | false
-      nil  | 1    | 1   | false
-      1    | 1    | nil | false
-      1    | nil  | 1   | false
-    end
-
-    with_them do
-      it 'validates data_fields sharding key presence' do
-        model.assign_attributes(
-          project_id: project_id,
-          group_id: group_id,
-          organization_id: organization_id,
-          integration: build(:integration)
+    context 'when both instance and non instance integrations are missing' do
+      it 'validates presence correctly' do
+        expect(model.valid?).to eq(false)
+        expect(model.errors.full_messages).to contain_exactly(
+          'one of integration or instance_integration must be present'
         )
-
-        expect(model.valid?).to eq(valid)
-      end
-    end
-  end
-
-  describe 'set_sharding_key' do
-    context 'when project_id, group_id, or organization_id is already set' do
-      it 'does not set new sharding key' do
-        integration = build(:integration, project_id: 2)
-
-        model.project_id = 1
-        model.integration = integration
-        model.valid?
-
-        expect(model.project_id).to eq(1)
-      end
-    end
-
-    context 'when project_id, group_id, or organization_id are not set' do
-      it 'sets the sharding key based on integration' do
-        integration = build(:integration, project_id: 1)
-
-        model.integration = integration
-        model.valid?
-
-        expect(model.project_id).to eq(1)
       end
     end
   end

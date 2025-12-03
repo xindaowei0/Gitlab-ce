@@ -7,6 +7,7 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
 
   before do
     sign_in(user)
+    stub_feature_flags(downtier_delayed_deletion: false)
   end
 
   matcher :have_namespace_error_message do
@@ -28,10 +29,6 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
         fill_in 'Group name', with: 'test-group'
         find("input[name='group[visibility_level]'][value='#{Gitlab::VisibilityLevel::PUBLIC}']").click
         click_button 'Create group'
-
-        # Waiting for page to load to ensure changes are saved in the backend
-        expect(page).to have_content 'successfully created'
-        wait_for_requests
 
         group = Group.find_by(name: 'test-group')
 
@@ -193,35 +190,6 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
         expect(page).not_to have_content('Now, personalize your GitLab experience')
       end
     end
-
-    context 'with default active instance integration' do
-      it 'creates a new group with default integration' do
-        integration = create(:jira_integration, :instance, active: true)
-
-        expect(integration.active?).to be(true)
-        expect(integration.instance?).to be(true)
-
-        fill_in 'Group name', with: 'with-default-active-integration'
-        find("input[name='group[visibility_level]'][value='#{Gitlab::VisibilityLevel::PUBLIC}']").click
-        click_button 'Create group'
-
-        # Waiting for page to load to ensure changes are saved in the backend
-        expect(page).to have_content("Group with-default-active-integration was successfully created.")
-        wait_for_requests
-
-        group = Group.find_by(name: 'with-default-active-integration')
-
-        visit(group_settings_integrations_path(group))
-
-        within_testid('active-integrations-table') do
-          expect(page).to have_content("Jira issues")
-          expect(page).to have_content("Use Jira as this project's issue tracker.")
-        end
-
-        expect(group.jira_integration).to be_present
-        expect(group.jira_integration.inherit_from_id).to eq(integration.id)
-      end
-    end
   end
 
   describe 'create a nested group', :js do
@@ -360,16 +328,15 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
     end
 
     it 'focuses confirmation field on remove group' do
-      click_button('Delete')
+      click_button('Delete group')
 
       expect(page).to have_selector '#confirm_name_input:focus'
     end
 
-    it 'marks the group for deletion' do
-      expect { remove_with_confirm('Delete', group.path) }.to change {
-        group.reload.self_deletion_scheduled?
-      }.from(false).to(true)
-      expect(page).to have_content "pending deletion"
+    it 'removes group', :sidekiq_might_not_need_inline do
+      expect { remove_with_confirm('Delete group', group.path) }.to change { Group.count }.by(-1)
+      expect(group.members.all.count).to be_zero
+      expect(page).to have_content "is being deleted"
     end
   end
 
@@ -471,18 +438,18 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
     end
 
     context 'when user has subgroup creation permissions but not project creation permissions' do
-      it 'only displays "Create subgroup" button' do
+      it 'only displays "New subgroup" button' do
         visit group_path(group)
 
         within_testid 'group-buttons' do
-          expect(page).to have_link(_('Create subgroup'))
-          expect(page).not_to have_link(_('Create project'))
+          expect(page).to have_link('New subgroup')
+          expect(page).not_to have_link('New project')
         end
       end
     end
 
     context 'when user has project creation permissions but not subgroup creation permissions' do
-      it 'only displays "Create project" button' do
+      it 'only displays "New project" button' do
         group.update!(project_creation_level: Gitlab::Access::MAINTAINER_PROJECT_ACCESS)
         user = create(:user)
 
@@ -492,21 +459,21 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
 
         visit group_path(group)
         within_testid 'group-buttons' do
-          expect(page).to have_link(_('Create project'))
-          expect(page).not_to have_link(_('Create subgroup'))
+          expect(page).to have_link('New project')
+          expect(page).not_to have_link('New subgroup')
         end
       end
     end
 
     context 'when user has project and subgroup creation permissions' do
-      it 'displays "Create subgroup" and "Create project" buttons' do
+      it 'displays "New subgroup" and "New project" buttons' do
         group.update!(project_creation_level: Gitlab::Access::MAINTAINER_PROJECT_ACCESS)
 
         visit group_path(group)
 
         within_testid 'group-buttons' do
-          expect(page).to have_link(_('Create subgroup'))
-          expect(page).to have_link(_('Create project'))
+          expect(page).to have_link('New subgroup')
+          expect(page).to have_link('New project')
         end
       end
     end
@@ -528,19 +495,19 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
           )
         end
 
-        it 'does not display the "Create project" button' do
+        it 'does not display the "New project" button' do
           visit group_path(group)
 
           within_testid 'group-buttons' do
-            expect(page).not_to have_link(_('Create project'))
+            expect(page).not_to have_link('New project')
           end
         end
 
-        it 'does not display the "Create subgroup" button' do
+        it 'does not display the "New subgroup" button' do
           visit group_path(group)
 
           within_testid 'group-buttons' do
-            expect(page).not_to have_link(_('Create subgroup'))
+            expect(page).not_to have_link('New subgroup')
           end
         end
       end

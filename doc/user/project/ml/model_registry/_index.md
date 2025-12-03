@@ -14,7 +14,7 @@ title: Model registry
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9423) in GitLab 16.8 as an [experiment](../../../../policy/development_stages_support.md#experiment) release [with a flag](../../../../administration/feature_flags/_index.md) named `model_registry`. Disabled by default. To enable the feature, an administrator can [enable the feature flag](../../../../administration/feature_flags/_index.md) named `model_registry`.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9423) in GitLab 16.8 as an [experiment](../../../../policy/development_stages_support.md#experiment) release [with a flag](../../../../administration/feature_flags.md) named `model_registry`. Disabled by default. To enable the feature, an administrator can [enable the feature flag](../../../../administration/feature_flags.md) named `model_registry`.
 - [Changed](https://gitlab.com/groups/gitlab-org/-/epics/9423) to beta in GitLab 17.1.
 - [Changed](https://gitlab.com/groups/gitlab-org/-/epics/14998) to general availability in GitLab 17.6.
 
@@ -36,18 +36,18 @@ For more information about model registry features and capabilities, see [epic 9
 
 ## Access the model registry
 
-The model registry is controlled by the package registry setting.
-Before using the model registry, make
+The model registry is controlled by the package registry setting. 
+Before using the model registry, make 
 sure the [package registry is enabled](../../../../administration/packages/_index.md#enable-or-disable-the-package-registry).
 
-To access the model registry, on the left sidebar, select **Deploy** > **Model registry**.
+To access the model registry, on the left sidebar, select **Deploy > Model registry**.
 
 If **Model registry** is not available, ensure that it has been enabled.
 
 To enable the model registry or set the [visibility level](../../../public_access.md) to public or private:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
 1. Under **Model registry**, ensure the toggle is on and select who you want to have access.
    Users must have
@@ -57,7 +57,7 @@ at least the [Reporter role](../../../permissions.md#roles) to modify or delete 
 
 To create a new machine learning model by using the GitLab UI:
 
-1. On the left sidebar, select **Deploy** > **Model registry**.
+1. On the left sidebar, select **Deploy > Model registry**.
 1. On the **Model registry** page, select **Create/Import**.
 1. In the dropdown, select **Create new model**.
 1. Complete the fields:
@@ -84,13 +84,13 @@ The new model version is now available in the model registry.
 
 To delete a model and all its associated versions:
 
-1. On the left sidebar, select **Deploy** > **Model registry**.
+1. On the left sidebar, select **Deploy > Model registry**.
 1. Find the model you want to delete.
 1. In the most right column, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) and **Delete model**.
 
 Alternatively you can delete models from the model details page:
 
-1. On the left sidebar, select **Deploy** > **Model registry**.
+1. On the left sidebar, select **Deploy > Model registry**.
 1. Find the model you want to delete.
 1. Select the model name to view its details.
 1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) and **Delete model**.
@@ -100,7 +100,7 @@ Alternatively you can delete models from the model details page:
 
 To delete a model version:
 
-1. On the left sidebar, select **Deploy** > **Model registry**.
+1. On the left sidebar, select **Deploy > Model registry**.
 1. Find the model with a version you want to delete.
 1. Select the model name to view its details.
 1. Select the **Versions** tab.
@@ -109,7 +109,7 @@ To delete a model version:
 
 Alternatively you can delete models from the model version details page:
 
-1. On the left sidebar, select **Deploy** > **Model registry**.
+1. On the left sidebar, select **Deploy > Model registry**.
 1. Find the model with a version you want to delete.
 1. Select the model name to view its details.
 1. Select the **Versions** tab.
@@ -121,7 +121,7 @@ Alternatively you can delete models from the model version details page:
 
 To add artifacts to a model version:
 
-1. On the left sidebar, select **Deploy** > **Model registry**.
+1. On the left sidebar, select **Deploy > Model registry**.
 1. Find the model.
 1. Select the model name to view its details.
 1. Select the **Versions** tab.
@@ -139,7 +139,7 @@ Because each file has a size limit of 5 GB, you must partition larger models.
 
 To delete artifacts of a version:
 
-1. On the left sidebar, select **Deploy** > **Model registry**.
+1. On the left sidebar, select **Deploy > Model registry**.
 1. Find the model.
 1. Select the model name to view its details.
 1. Select the **Versions** tab.
@@ -177,23 +177,23 @@ The version of a model version in GitLab must follow [Semantic Version specifica
 Using semantic versioning facilitates model deployment, by communicating which
 if a new version can be deployed without changes to the application:
 
-- **Major (integer)**: A change in the major component signifies a breaking change in the model, and that the application
+- **Major (integer):** A change in the major component signifies a breaking change in the model, and that the application
   that consumes the model must be updated to properly use this new version.
   A new algorithm or the addition of a mandatory feature column are examples of breaking
   changes that would require a bump at the major component.
 
-- **Minor (integer)**: A change in the minor component signifies a non-breaking change, and that the
+- **Minor (integer):** A change in the minor component signifies a non-breaking change, and that the
   consumer can safely use the new version without breaking, although the consumer might
   need to be updated to use its new functionality. For example, adding a non-mandatory
   feature column with a default value to the model is a minor bump, because when a value for
   the added column is not passed, inference still works.
 
-- **Patch (integer)**: A change in the patch component means that a new version is out that does not
+- **Patch (integer):** A change in the patch component means that a new version is out that does not
   require any action by the application. For example, a daily retrain of the
   model does not change the feature set or how the application consumes the
   model version. Auto updating to a new patch is a safe update.
 
-- **Prerelease (text)**: Represents a version that is not yet ready for production use.
+- **Prerelease (text):** Represents a version that is not yet ready for production use.
   Used to identify alpha, beta, or release candidate versions of the model.
 
 ### Model version examples

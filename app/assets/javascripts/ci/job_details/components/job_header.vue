@@ -1,128 +1,58 @@
 <script>
-import {
-  GlTooltipDirective,
-  GlButton,
-  GlAvatarLink,
-  GlAvatarLabeled,
-  GlTooltip,
-  GlLoadingIcon,
-} from '@gitlab/ui';
-import { createAlert } from '~/alert';
+import { GlTooltipDirective, GlButton, GlAvatarLink, GlAvatarLabeled, GlTooltip } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import { TYPENAME_CI_BUILD } from '~/graphql_shared/constants';
-import { isGid, getIdFromGraphQLId, convertToGraphQLId } from '~/graphql_shared/utils';
+import { isGid, getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { glEmojiTag } from '~/emoji';
-import { s__ } from '~/locale';
+import { __, sprintf } from '~/locale';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import TimeagoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import getJobQuery from '../graphql/queries/get_job.query.graphql';
-import jobCiStatusUpdatedSubscription from '../graphql/subscriptions/job_ci_status_updated.subscription.graphql';
 
 export default {
-  name: 'JobHeader',
   components: {
     CiIcon,
-    GlAvatarLabeled,
-    GlAvatarLink,
+    TimeagoTooltip,
     GlButton,
-    GlLoadingIcon,
+    GlAvatarLink,
+    GlAvatarLabeled,
     GlTooltip,
     PageHeading,
-    TimeagoTooltip,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
     SafeHtml,
   },
-  mixins: [glFeatureFlagMixin()],
-  inject: {
-    projectPath: {
-      default: '',
-    },
-  },
+  EMOJI_REF: 'EMOJI_REF',
   props: {
-    jobId: {
-      type: Number,
+    status: {
+      type: Object,
+      required: true,
+    },
+    name: {
+      type: String,
+      required: true,
+    },
+    time: {
+      type: String,
       required: true,
     },
     user: {
       type: Object,
       required: true,
     },
-  },
-  apollo: {
-    job: {
-      query: getJobQuery,
-      variables() {
-        return {
-          fullPath: this.projectPath,
-          id: convertToGraphQLId(TYPENAME_CI_BUILD, this.jobId),
-        };
-      },
-      update({ project }) {
-        return project.job;
-      },
-      error(error) {
-        createAlert({
-          message: s__('Job|An error occurred while fetching the job header data.'),
-          captureError: true,
-          error,
-        });
-      },
-      subscribeToMore: {
-        document: jobCiStatusUpdatedSubscription,
-        variables() {
-          return {
-            jobId: convertToGraphQLId(TYPENAME_CI_BUILD, this.jobId),
-          };
-        },
-        skip() {
-          // ensure we have job data before updateQuery is called
-          return !this.jobId || !this.job;
-        },
-        updateQuery(
-          previousData,
-          {
-            subscriptionData: {
-              data: { ciJobStatusUpdated },
-            },
-          },
-        ) {
-          if (ciJobStatusUpdated) {
-            return {
-              project: {
-                ...previousData.project,
-                job: {
-                  ...previousData.project.job,
-                  detailedStatus: ciJobStatusUpdated.detailedStatus,
-                },
-              },
-            };
-          }
-          return previousData;
-        },
-      },
+    shouldRenderTriggeredLabel: {
+      type: Boolean,
+      required: true,
     },
   },
-  data() {
-    return {
-      job: null,
-    };
-  },
+
   computed: {
-    loading() {
-      return this.$apollo.queries.job.loading;
+    userAvatarAltText() {
+      return sprintf(__(`%{username}'s avatar`), { username: this.user.name });
     },
-    detailedStatus() {
-      return this.job?.detailedStatus || {};
-    },
-    shouldRenderTriggeredLabel() {
-      return Boolean(this.job.startedAt);
-    },
-    time() {
-      return this.job.startedAt || this.job.createdAt;
+    userPath() {
+      // GraphQL returns `webPath` and Rest `path`
+      return this.user?.webPath || this.user?.path;
     },
     avatarUrl() {
       // GraphQL returns `avatarUrl` and Rest `avatar_url`
@@ -149,73 +79,69 @@ export default {
       return isGid(this.user?.id) ? getIdFromGraphQLId(this.user?.id) : this.user?.id;
     },
   },
+
   methods: {
     onClickSidebarButton() {
       this.$emit('clickedSidebarButton');
     },
   },
   safeHtmlConfig: { ADD_TAGS: ['gl-emoji'] },
-  EMOJI_REF: 'EMOJI_REF',
 };
 </script>
 
 <template>
-  <gl-loading-icon v-if="loading" class="gl-my-7" size="lg" />
-  <div v-else>
-    <page-heading v-if="job" data-testid="job-header-content">
-      <template #heading>
-        <span data-testid="job-name">{{ job.name }}</span>
+  <page-heading v-if="name" data-testid="job-header-content">
+    <template #heading>
+      <span data-testid="job-name">{{ name }}</span>
+    </template>
+
+    <template #actions>
+      <gl-button
+        :aria-label="__('Toggle sidebar')"
+        category="secondary"
+        class="gl-ml-2 lg:gl-hidden"
+        icon="chevron-double-lg-left"
+        @click="onClickSidebarButton"
+      />
+    </template>
+
+    <template #description>
+      <ci-icon class="gl-mr-1" :status="status" show-status-text />
+      <template v-if="shouldRenderTriggeredLabel">{{ __('Started') }}</template>
+      <template v-else>{{ __('Created') }}</template>
+
+      <timeago-tooltip :time="time" />
+
+      {{ __('by') }}
+
+      <template v-if="user">
+        <gl-avatar-link
+          :data-user-id="userId"
+          :data-username="user.username"
+          :data-name="user.name"
+          :href="webUrl"
+          target="_blank"
+          class="js-user-link gl-mx-2 gl-items-center gl-align-middle"
+        >
+          <gl-avatar-labeled
+            :size="24"
+            :src="avatarUrl"
+            :label="user.name"
+            class="gl-hidden sm:gl-inline-flex"
+          />
+          <strong class="author gl-inline sm:gl-hidden">@{{ user.username }}</strong>
+          <gl-tooltip v-if="message" :target="() => $refs[$options.EMOJI_REF]">
+            {{ message }}
+          </gl-tooltip>
+          <span
+            v-if="statusTooltipHTML"
+            :ref="$options.EMOJI_REF"
+            v-safe-html:[$options.safeHtmlConfig]="statusTooltipHTML"
+            class="gl-ml-2"
+            :data-testid="message"
+          ></span>
+        </gl-avatar-link>
       </template>
-
-      <template #actions>
-        <gl-button
-          :aria-label="__('Toggle sidebar')"
-          category="secondary"
-          class="gl-ml-2 @lg/panel:gl-hidden"
-          icon="chevron-double-lg-left"
-          @click="onClickSidebarButton"
-        />
-      </template>
-
-      <template #description>
-        <ci-icon class="gl-mr-1" :status="detailedStatus" show-status-text />
-        <template v-if="shouldRenderTriggeredLabel">{{ __('Started') }}</template>
-        <template v-else>{{ __('Created') }}</template>
-
-        <timeago-tooltip :time="time" />
-
-        {{ __('by') }}
-
-        <template v-if="user">
-          <gl-avatar-link
-            :data-user-id="userId"
-            :data-username="user.username"
-            :data-name="user.name"
-            :href="webUrl"
-            target="_blank"
-            class="js-user-link @sm/panel:gl-mx-2 @sm/panel:gl-align-middle"
-          >
-            <strong class="@sm/panel:gl-hidden">@{{ user.username }}</strong>
-            <gl-avatar-labeled
-              :size="24"
-              :src="avatarUrl"
-              :label="user.name"
-              class="@max-sm/panel:gl-hidden"
-            />
-
-            <gl-tooltip v-if="message" :target="() => $refs[$options.EMOJI_REF]">
-              {{ message }}
-            </gl-tooltip>
-            <span
-              v-if="statusTooltipHTML"
-              :ref="$options.EMOJI_REF"
-              v-safe-html:[$options.safeHtmlConfig]="statusTooltipHTML"
-              class="gl-ml-2"
-              :data-testid="message"
-            ></span>
-          </gl-avatar-link>
-        </template>
-      </template>
-    </page-heading>
-  </div>
+    </template>
+  </page-heading>
 </template>

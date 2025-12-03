@@ -5,38 +5,12 @@ module API
     module NotesHelpers
       include ::RendersNotes
 
-      NoteableType = Data.define(:noteable_class, :feature_category, :noteables_str, :parent_type, :policy_base) do
-        def initialize(
-          noteable_class:,
-          feature_category:,
-          noteables_str: noteable_class.to_s.underscore.pluralize,
-          parent_type: noteable_class.parent_class.to_s.underscore,
-          policy_base: nil
-        )
-          super
-        end
-
-        def human_name
-          noteable_class.to_s.underscore.tr('_/', ' ')
-        end
-      end
-
-      def self.noteable_types
-        [
-          NoteableType.new(noteable_class: Issue, feature_category: :team_planning),
-          NoteableType.new(
-            noteable_class: MergeRequest,
-            feature_category: :code_review_workflow,
-            policy_base: 'merge_requests'
-          ),
-          NoteableType.new(noteable_class: Snippet, feature_category: :source_code_management),
-          NoteableType.new(
-            noteable_class: WikiPage::Meta,
-            feature_category: :wiki,
-            noteables_str: 'wiki_pages',
-            parent_type: 'project'
-          )
-        ]
+      def self.feature_category_per_noteable_type
+        {
+          Issue => :team_planning,
+          MergeRequest => :code_review_workflow,
+          Snippet => :source_code_management
+        }
       end
 
       def update_note(noteable, note_id)
@@ -99,7 +73,7 @@ module API
       end
 
       def noteable_read_ability_name(noteable)
-        :"read_#{ability_name(noteable)}"
+        "read_#{ability_name(noteable)}".to_sym
       end
 
       def ability_name(noteable)
@@ -110,8 +84,8 @@ module API
         end
       end
 
-      def find_noteable(noteable_type, noteable_id, parent_type = nil)
-        params = finder_params_by_noteable_type_and_id(noteable_type, noteable_id, parent_type)
+      def find_noteable(noteable_type, noteable_id)
+        params = finder_params_by_noteable_type_and_id(noteable_type, noteable_id)
 
         noteable = NotesFinder.new(current_user, params).target
 
@@ -123,7 +97,7 @@ module API
         noteable || not_found!(noteable_type)
       end
 
-      def finder_params_by_noteable_type_and_id(type, id, parent_type)
+      def finder_params_by_noteable_type_and_id(type, id)
         target_type = type.name.underscore
         { target_type: target_type }.tap do |h|
           if %w[issue merge_request].include?(target_type)
@@ -132,19 +106,16 @@ module API
             h[:target_id] = id
           end
 
-          add_parent_to_finder_params(h, type, parent_type)
+          add_parent_to_finder_params(h, type)
         end
       end
 
-      def add_parent_to_finder_params(finder_params, noteable_type, parent_type)
-        finder_params[:project] = user_project if parent_type != 'group'
+      def add_parent_to_finder_params(finder_params, noteable_type)
+        finder_params[:project] = user_project
       end
 
       def noteable_parent(noteable)
-        parent_class ||= noteable.container.class.name if noteable.is_a?(WikiPage::Meta)
-        parent_class ||= noteable.class.parent_class
-
-        public_send("user_#{parent_class.to_s.underscore}") # rubocop:disable GitlabSecurity/PublicSend
+        public_send("user_#{noteable.class.parent_class.to_s.underscore}") # rubocop:disable GitlabSecurity/PublicSend
       end
 
       def create_note(noteable, opts)
@@ -193,16 +164,6 @@ module API
 
       def disable_query_limiting
         Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/211538')
-      end
-
-      def self.job_token_policy_for(noteable_type, http_method)
-        return unless noteable_type&.policy_base
-        return unless http_method.present?
-
-        # Job tokens are restricted to read-only operations
-        raise ArgumentError, "Job tokens only support read operations" unless %w[GET HEAD].include?(http_method)
-
-        :"read_#{noteable_type.policy_base}"
       end
 
       private

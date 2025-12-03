@@ -14,7 +14,7 @@ title: Linked epics API
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352493) in GitLab 14.9 [with a flag](../administration/feature_flags/_index.md) named `related_epics_widget`. Enabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352493) in GitLab 14.9 [with a flag](../administration/feature_flags.md) named `related_epics_widget`. Enabled by default.
 - [Feature flag `related_epics_widget`](https://gitlab.com/gitlab-org/gitlab/-/issues/357089) removed in GitLab 15.0.
 
 {{< /history >}}
@@ -23,8 +23,8 @@ title: Linked epics API
 
 The Epics REST API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/460668) in GitLab 17.0
 and is planned for removal in v5 of the API.
-From GitLab 17.4 to 18.0, if [the new look for epics](../user/group/epics/_index.md#epics-as-work-items) is enabled, and in GitLab 18.1 and later, use the
-Work Items API instead. For more information, see [migrate epic APIs to work items](graphql/epic_work_items_api_migration_guide.md).
+In GitLab 17.4 or later, if [the new look for epics](../user/group/epics/epic_work_items.md) is enabled, use the
+[Work Items API](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/work_items/) instead. For more information, see the [guide how to migrate your existing APIs](graphql/epic_work_items_api_migration_guide.md).
 This change is a breaking change.
 
 {{< /alert >}}
@@ -44,7 +44,7 @@ Supported attributes:
 
 | Attribute  | Type           | Required               | Description                                                               |
 | ---------- | -------------- | ---------------------- | ------------------------------------------------------------------------- |
-| `id`       | integer or string | Yes | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id`       | integer/string | Yes | ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 | `created_after` | string | no | Return related epic links created on or after the given time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`)  |
 | `created_before` | string | no | Return related epic links created on or before the given time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`) |
 | `updated_after` | string | no | Return related epic links updated on or after the given time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`)  |
@@ -53,9 +53,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/:id/related_epic_links"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/:id/related_epic_links"
 ```
 
 Example response:
@@ -168,14 +166,12 @@ Supported attributes:
 | Attribute  | Type           | Required               | Description                                                               |
 | ---------- | -------------- | ---------------------- | ------------------------------------------------------------------------- |
 | `epic_iid` | integer        | Yes | Internal ID of a group's epic                                             |
-| `id`       | integer or string | Yes | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `id`       | integer/string | Yes | ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 
 Example request:
 
 ```shell
-curl --request GET \
- --header "PRIVATE-TOKEN: <your_access_token>" \
- --url "https://gitlab.example.com/api/v4/groups/:id/epics/:epic_iid/related_epics"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/:id/epics/:epic_iid/related_epics"
 ```
 
 Example response:
@@ -252,17 +248,15 @@ Supported attributes:
 | Attribute           | Type           | Required                    | Description                           |
 |---------------------|----------------|-----------------------------|---------------------------------------|
 | `epic_iid`          | integer        | Yes      | Internal ID of a group's epic.        |
-| `id`                | integer or string | Yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `target_epic_iid`   | integer or string | Yes      | Internal ID of a target group's epic. |
-| `target_group_id`   | integer or string | Yes      | ID or [URL-encoded path of the target group](rest/_index.md#namespaced-paths). |
+| `id`                | integer/string | Yes      | ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
+| `target_epic_iid`   | integer/string | Yes      | Internal ID of a target group's epic. |
+| `target_group_id`   | integer/string | Yes      | ID or [URL-encoded path of the target group](rest/_index.md#namespaced-paths). |
 | `link_type`         | string         | No      | Type of the relation (`relates_to`, `blocks`, `is_blocked_by`), defaults to `relates_to`. |
 
 Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/26/epics/1/related_epics?target_group_id=26&target_epic_iid=5"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/26/epics/1/related_epics?target_group_id=26&target_epic_iid=5"
 ```
 
 Example response:
@@ -379,15 +373,13 @@ Supported attributes:
 | Attribute                | Type           | Required                    | Description                           |
 |--------------------------|----------------|-----------------------------|---------------------------------------|
 | `epic_iid`               | integer        | Yes      | Internal ID of a group's epic.        |
-| `id`                     | integer or string | Yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `related_epic_link_id`   | integer or string | Yes      | Internal ID of a related epic link. |
+| `id`                     | integer/string | Yes      | ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
+| `related_epic_link_id`   | integer/string | Yes      | Internal ID of a related epic link. |
 
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/26/epics/1/related_epics/1"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/26/epics/1/related_epics/1"
 ```
 
 Example response:

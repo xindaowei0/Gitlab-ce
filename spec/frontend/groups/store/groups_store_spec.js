@@ -15,9 +15,9 @@ describe('ProjectsStore', () => {
 
       store = new GroupsStore();
 
-      expect(Object.keys(store.state)).toHaveLength(2);
+      expect(Object.keys(store.state).length).toBe(2);
       expect(Array.isArray(store.state.groups)).toBe(true);
-      expect(Object.keys(store.state.pageInfo)).toHaveLength(0);
+      expect(Object.keys(store.state.pageInfo).length).toBe(0);
       expect(store.hideProjects).toBe(false);
 
       store = new GroupsStore({ hideProjects: true });
@@ -31,11 +31,27 @@ describe('ProjectsStore', () => {
       const store = new GroupsStore();
       jest.spyOn(store, 'formatGroupItem');
 
-      store.setGroups(mockGroups, false);
+      store.setGroups(mockGroups);
 
-      expect(store.state.groups).toHaveLength(mockGroups.length);
+      expect(store.state.groups.length).toBe(mockGroups.length);
       expect(store.formatGroupItem).toHaveBeenCalledWith(expect.any(Object));
       expect(Object.keys(store.state.groups[0]).indexOf('fullName')).toBeGreaterThan(-1);
+    });
+  });
+
+  describe('setSearchedGroups', () => {
+    it('should set searched groups to state', () => {
+      const store = new GroupsStore();
+      jest.spyOn(store, 'formatGroupItem');
+
+      store.setSearchedGroups(mockSearchedGroups);
+
+      expect(store.state.groups.length).toBe(mockSearchedGroups.length);
+      expect(store.formatGroupItem).toHaveBeenCalledWith(expect.any(Object));
+      expect(Object.keys(store.state.groups[0]).indexOf('fullName')).toBeGreaterThan(-1);
+      expect(Object.keys(store.state.groups[0].children[0]).indexOf('fullName')).toBeGreaterThan(
+        -1,
+      );
     });
   });
 
@@ -47,7 +63,7 @@ describe('ProjectsStore', () => {
       store.setGroupChildren(mockParentGroupItem, mockRawChildren);
 
       expect(store.formatGroupItem).toHaveBeenCalledWith(expect.any(Object));
-      expect(mockParentGroupItem.children).toHaveLength(1);
+      expect(mockParentGroupItem.children.length).toBe(1);
       expect(Object.keys(mockParentGroupItem.children[0]).indexOf('fullName')).toBeGreaterThan(-1);
       expect(mockParentGroupItem.isOpen).toBe(true);
       expect(mockParentGroupItem.isChildrenLoading).toBe(false);
@@ -80,18 +96,6 @@ describe('ProjectsStore', () => {
       expect(updatedGroupItem.isChildrenLoading).toBe(false);
       expect(updatedGroupItem.isBeingRemoved).toBe(false);
       expect(updatedGroupItem.microdata).toEqual({});
-    });
-
-    it('formats children', () => {
-      const store = new GroupsStore();
-      const updatedGroupItem = store.formatGroupItem(mockSearchedGroups[0]);
-      const [child] = updatedGroupItem.children;
-
-      expect(child.childrenCount).toBe(6);
-      expect(child.hasChildren).toBe(true);
-      expect(child.isChildrenLoading).toBe(false);
-      expect(child.isBeingRemoved).toBe(false);
-      expect(child.microdata).toEqual({});
     });
 
     it('with hideProjects', () => {
@@ -148,7 +152,7 @@ describe('ProjectsStore', () => {
 
       store.removeGroup(childItem, store.state.groups[0]);
 
-      expect(store.state.groups[0].children).toHaveLength(0);
+      expect(store.state.groups[0].children.length).toBe(0);
     });
   });
 });

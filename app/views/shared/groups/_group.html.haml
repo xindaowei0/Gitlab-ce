@@ -9,11 +9,11 @@
       = link_to group.full_name, group, class: 'group-name'
 
       - if access&.nonzero?
-        = render Pajamas::BadgeComponent.new(Gitlab::Access.human_access(access), variant: 'neutral')
+        = render Pajamas::BadgeComponent.new(Gitlab::Access.human_access(access), variant: 'muted')
 
     - if group.description.present?
       .description
-        = markdown_field(group.namespace_details, :description)
+        = markdown_field(group, :description)
 
   .stats.gl-text-subtle.gl-shrink-0
     %span.gl-ml-5.has-tooltip{ title: _('Projects') }

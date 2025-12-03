@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Icons and SVG Illustrations
 ---
 
@@ -101,7 +101,7 @@ by the examples that follow:
 - `size` (optional): either `sm` (default), `md`, `lg`, or `xl`.
 - `css_class` (optional): defaults to nothing, but can be used for utility classes to fine-tune alignment or spacing.
 
-**Example 1**:
+**Example 1:**
 
 The following HAML expression generates a loading icon's markup and
 centers the icon.
@@ -110,7 +110,7 @@ centers the icon.
 = gl_loading_icon
 ```
 
-**Example 2**:
+**Example 2:**
 
 The following HAML expression generates an inline loading icon's markup
 with a custom size. It also appends a margin utility class.
@@ -126,7 +126,7 @@ The [GitLab UI](https://gitlab-org.gitlab.io/gitlab-ui/) components library prov
 [storybook](https://gitlab-org.gitlab.io/gitlab-ui/?path=/story/base-loading-icon--default)
 for more information about its usage.
 
-**Example**:
+**Example:**
 
 The following code snippet demonstrates how to use `GlLoadingIcon` in
 a Vue component.
@@ -165,7 +165,7 @@ Using the class `svg-content` around it ensures nice rendering.
 
 It is discouraged to pass down SVG paths from Rails. Instead of `Rails => Haml => Vue` we can import SVG illustrations directly in `Vue`.
 
-To use an SVG illustration in a template import the SVG from `@gitlab/svgs`. You can find the available SVG paths via the [GitLab SVG Previewer](https://design.gitlab.com/svgs/illustrations).
+To use an SVG illustration in a template import the SVG from `@gitlab/svgs`. You can find the available SVG paths via the [GitLab SVG Previewer](https://gitlab-org.gitlab.io/gitlab-svgs/illustrations).
 
 Below is an example of how to import an SVG illustration and use with the `GlEmptyState` component.
 
@@ -174,7 +174,7 @@ Component:
 ```html
 <script>
 import { GlEmptyState } from '@gitlab/ui';
-// The ?url query string ensures the SVG is imported as a URL instead of an inline SVG
+// The ?url query string ensures the SVG is imported as an URL instead of an inilne SVG
 // This is useful for bundle size and optimized loading
 import mergeTrainsSvgPath from '@gitlab/svgs/dist/illustrations/train-sm.svg?url';
 

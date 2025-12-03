@@ -30,11 +30,12 @@ const deleteIntegrationFromStore = (store, query, { httpIntegrationDestroy }, va
 const addIntegrationToStore = (
   store,
   query,
-  { httpIntegrationCreate },
+  { httpIntegrationCreate, prometheusIntegrationCreate },
   variables,
   // eslint-disable-next-line max-params
 ) => {
-  const integration = httpIntegrationCreate?.integration;
+  const integration =
+    httpIntegrationCreate?.integration || prometheusIntegrationCreate?.integration;
   if (!integration) {
     return;
   }

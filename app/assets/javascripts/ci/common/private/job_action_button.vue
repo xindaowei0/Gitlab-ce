@@ -31,11 +31,6 @@ export default {
       error: i18n.errors.playJob,
       mutation: playJobMutation,
     },
-    stop: {
-      dataName: 'jobPlay',
-      error: i18n.errors.playJob,
-      mutation: playJobMutation,
-    },
     retry: {
       dataName: 'jobRetry',
       error: i18n.errors.retryJob,
@@ -69,11 +64,6 @@ export default {
     jobName: {
       type: String,
       required: true,
-    },
-    disabled: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   emits: ['jobActionExecuted'],
@@ -131,13 +121,13 @@ export default {
       v-gl-tooltip.viewport.left
       :title="jobAction.title"
       :aria-label="jobAction.title"
-      :disabled="isLoading || disabled"
+      :disabled="isLoading"
       size="small"
       class="gl-h-6 gl-w-6 !gl-rounded-full !gl-p-0"
       data-testid="ci-action-button"
       @click.prevent="onActionButtonClick"
     >
-      <gl-loading-icon v-if="isLoading" size="sm" />
+      <gl-loading-icon v-if="isLoading" size="sm" class="gl-m-2" />
       <gl-icon v-else :name="jobAction.icon" :size="12" />
     </gl-button>
     <job-action-modal

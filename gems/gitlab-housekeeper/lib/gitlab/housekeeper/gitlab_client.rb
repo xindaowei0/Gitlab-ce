@@ -22,6 +22,7 @@ module Gitlab
         target_branch:,
         target_project_id:
       )
+
         existing_merge_request = get_existing_merge_request(
           source_project_id: source_project_id,
           source_branch: source_branch,
@@ -96,19 +97,6 @@ module Gitlab
         end
       end
 
-      def closed_merge_request_exists?(source_project_id:, source_branch:, target_branch:, target_project_id:)
-        data = request(:get, "/projects/#{target_project_id}/merge_requests", query: {
-          state: :closed,
-          source_branch: source_branch,
-          target_branch: target_branch,
-          source_project_id: source_project_id
-        })
-
-        return false if data.empty?
-
-        true
-      end
-
       def get_existing_merge_request(source_project_id:, source_branch:, target_branch:, target_project_id:)
         data = request(:get, "/projects/#{target_project_id}/merge_requests", query: {
           state: :opened,
@@ -164,7 +152,7 @@ module Gitlab
         target_project_id:
       )
         request(:post, "/projects/#{source_project_id}/merge_requests", body: {
-          title: change.truncated_title,
+          title: change.title,
           description: change.mr_description,
           labels: Array(change.labels).join(','),
           source_branch: source_branch,

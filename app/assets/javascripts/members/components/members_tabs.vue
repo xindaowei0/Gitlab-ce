@@ -87,7 +87,7 @@ export default {
 <template>
   <gl-tabs
     v-model="selectedTabIndex"
-    content-class="gl-py-0 gl-isolation-auto"
+    content-class="gl-py-0"
     sync-active-tab-with-query-params
     :query-param-name="$options.ACTIVE_TAB_QUERY_PARAM_NAME"
   >
@@ -110,7 +110,7 @@ export default {
       />
       <members-app v-else :namespace="tab.namespace" :tab-query-param-value="tab.queryParamValue" />
     </gl-tab>
-    <template #toolbar-end>
+    <template #tabs-end>
       <gl-button
         v-if="shouldShowExportButton"
         data-event-tracking="click_export_group_members_as_csv"

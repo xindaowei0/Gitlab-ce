@@ -261,17 +261,9 @@ RSpec.describe SessionsController, feature_category: :system_access do
           end
         end
 
-        it 'creates audit event records' do
+        it 'creates an audit log record' do
           expect { post(:create, params: { user: user_params }) }.to change { AuditEvent.count }.by(1)
-          .and change { AuditEvents::UserAuditEvent.count }.by(1)
-
-          audit_event = AuditEvent.last
-          expect(audit_event.details[:with]).to eq('standard')
-          expect(audit_event.details[:event_name]).to eq('authenticated_with_password')
-
-          user_audit_event = AuditEvents::UserAuditEvent.last
-          expect(user_audit_event.event_name).to eq('authenticated_with_password')
-          expect(user_audit_event.details[:with]).to eq('standard')
+          expect(AuditEvent.last.details[:with]).to eq('standard')
         end
 
         it 'creates an authentication event record' do
@@ -313,8 +305,8 @@ RSpec.describe SessionsController, feature_category: :system_access do
 
           post_action
 
-          expect(cookies["hide_broadcast_message_#{message_banner.id}"].to_s).to eq('true')
-          expect(cookies["hide_broadcast_message_#{message_notification.id}"].to_s).to eq('true')
+          expect(cookies["hide_broadcast_message_#{message_banner.id}"]).to be(true)
+          expect(cookies["hide_broadcast_message_#{message_notification.id}"]).to be(true)
           expect(cookies["hide_broadcast_message_#{other_message.id}"]).to be_nil
         end
 
@@ -613,17 +605,9 @@ RSpec.describe SessionsController, feature_category: :system_access do
         end
       end
 
-      it 'creates audit event records' do
+      it "creates an audit log record" do
         expect { authenticate_2fa(login: user.username, otp_attempt: user.current_otp) }.to change { AuditEvent.count }.by(1)
-        .and change { AuditEvents::UserAuditEvent.count }.by(1)
-
-        audit_event = AuditEvent.last
-        expect(audit_event.details[:with]).to eq('two-factor')
-        expect(audit_event.details[:event_name]).to eq('authenticated_with_two_factor')
-
-        user_audit_event = AuditEvents::UserAuditEvent.last
-        expect(user_audit_event.event_name).to eq('authenticated_with_two_factor')
-        expect(user_audit_event.details[:with]).to eq('two-factor')
+        expect(AuditEvent.last.details[:with]).to eq("two-factor")
       end
 
       it "creates an authentication event record" do
@@ -657,12 +641,7 @@ RSpec.describe SessionsController, feature_category: :system_access do
 
       context 'remember_me field' do
         it 'sets a remember_user_token cookie when enabled' do
-          allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-            allow(instance).to receive(:execute).and_return(
-              ServiceResponse.success
-            )
-          end
-
+          allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(true)
           allow(controller).to receive(:find_user).and_return(user)
           expect(controller).to receive(:remember_me).with(user).and_call_original
 
@@ -672,12 +651,7 @@ RSpec.describe SessionsController, feature_category: :system_access do
         end
 
         it 'does nothing when disabled' do
-          allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-            allow(instance).to receive(:execute).and_return(
-              ServiceResponse.success
-            )
-          end
-
+          allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(true)
           allow(controller).to receive(:find_user).and_return(user)
           expect(controller).not_to receive(:remember_me)
 
@@ -687,108 +661,20 @@ RSpec.describe SessionsController, feature_category: :system_access do
         end
       end
 
-      it 'creates audit event records' do
-        allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-          allow(instance).to receive(:execute).and_return(
-            ServiceResponse.success
-          )
-        end
+      it "creates an audit log record" do
+        allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(true)
 
-        expect { authenticate_2fa(login: user.username, device_response: "{}") }.to change { AuditEvent.count }.by(1)
-        .and change { AuditEvents::UserAuditEvent.count }.by(1)
-
-        audit_event = AuditEvent.last
-        expect(audit_event.details[:with]).to eq('two-factor-via-webauthn-device')
-        expect(audit_event.details[:event_name]).to eq('authenticated_with_webauthn')
-
-        user_audit_event = AuditEvents::UserAuditEvent.last
-        expect(user_audit_event.event_name).to eq('authenticated_with_webauthn')
-        expect(user_audit_event.details[:with]).to eq('two-factor-via-webauthn-device')
+        expect { authenticate_2fa(login: user.username, device_response: "{}") }.to(
+          change { AuditEvent.count }.by(1))
+        expect(AuditEvent.last.details[:with]).to eq("two-factor-via-webauthn-device")
       end
 
       it "creates an authentication event record" do
-        allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-          allow(instance).to receive(:execute).and_return(
-            ServiceResponse.success
-          )
-        end
+        allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(true)
 
         expect { authenticate_2fa(login: user.username, device_response: "{}") }.to(
           change { AuthenticationEvent.count }.by(1))
         expect(AuthenticationEvent.last.provider).to eq("two-factor-via-webauthn-device")
-      end
-
-      context 'with passkeys' do
-        let(:user) { create(:user, :two_factor_via_webauthn, :with_passkey) }
-        let(:device_response) { 'test_response' }
-
-        def authenticate_2fa_with_passkeys
-          authenticate_2fa(login: user.username, device_response: device_response)
-        end
-
-        context 'when the :passkeys Feature Flag is enabled' do
-          it 'allows both passkeys & second_factor_authenticators to be used for 2FA' do
-            expect(user).to receive(:get_all_webauthn_credential_ids)
-
-            controller.send(:setup_webauthn_authentication, user)
-          end
-
-          context 'when authenticated with a passkey' do
-            before do
-              allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-                allow(instance).to receive(:execute).and_return(
-                  ServiceResponse.success(
-                    message: _('Successfully authenticated via passkey.'),
-                    payload: user
-                  )
-                )
-              end
-            end
-
-            it 'calls 2 passkey interval events (status: attempt & success)' do
-              expect(controller).to receive(:track_passkey_internal_event).twice
-
-              authenticate_2fa_with_passkeys
-            end
-          end
-
-          context 'when failed to authenticate with a passkey' do
-            before do
-              allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-                allow(instance).to receive(:execute).and_return(
-                  ServiceResponse.error(
-                    message: _('Failed to authenticate via passkey.')
-                  )
-                )
-              end
-            end
-
-            it 'calls 2 passkey interval events (status: attempt & failure)' do
-              expect(controller).to receive(:track_passkey_internal_event).twice
-
-              authenticate_2fa_with_passkeys
-            end
-          end
-        end
-
-        context 'when the :passkeys Feature Flag is disabled' do
-          before do
-            stub_feature_flags(passkeys: false)
-          end
-
-          it 'allows for only second_factor_authenticators to be used for 2FA' do
-            expect(user).not_to receive(:get_all_webauthn_credential_ids)
-            expect(user).to receive(:second_factor_webauthn_registrations)
-
-            controller.send(:setup_webauthn_authentication, user)
-          end
-
-          it 'does not call a passkey interval event' do
-            expect(controller).not_to receive(:track_passkey_internal_event)
-
-            authenticate_2fa_with_passkeys
-          end
-        end
       end
     end
 
@@ -830,30 +716,6 @@ RSpec.describe SessionsController, feature_category: :system_access do
           expect(subject.current_user).to eq nil
         end
       end
-    end
-  end
-
-  describe '#audit_event_name_for_authentication_method' do
-    let(:controller) { described_class.new }
-
-    it 'returns correct event name for standard authentication' do
-      expect(controller.send(:audit_event_name_for_authentication_method, AuthenticationEvent::STANDARD))
-        .to eq('authenticated_with_password')
-    end
-
-    it 'returns correct event name for two-factor authentication' do
-      expect(controller.send(:audit_event_name_for_authentication_method, AuthenticationEvent::TWO_FACTOR))
-        .to eq('authenticated_with_two_factor')
-    end
-
-    it 'returns correct event name for WebAuthn authentication' do
-      expect(controller.send(:audit_event_name_for_authentication_method, AuthenticationEvent::TWO_FACTOR_WEBAUTHN))
-        .to eq('authenticated_with_webauthn')
-    end
-
-    it 'returns correct event name for unknown authentication method' do
-      expect(controller.send(:audit_event_name_for_authentication_method, 'unknown'))
-        .to eq('authenticated_with_password')
     end
   end
 

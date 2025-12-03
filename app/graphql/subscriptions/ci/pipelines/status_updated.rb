@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Subscriptions
+module Subscriptions # rubocop:disable Gitlab/BoundedContexts -- Existing module
   module Ci
     module Pipelines
       class StatusUpdated < ::Subscriptions::BaseSubscription

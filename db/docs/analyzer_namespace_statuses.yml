@@ -12,4 +12,3 @@ milestone: '17.11'
 gitlab_schema: gitlab_sec
 sharding_key:
   namespace_id: namespaces
-table_size: small

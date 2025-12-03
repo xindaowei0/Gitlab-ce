@@ -102,22 +102,14 @@ module Ci
       end
     end
 
+    # Removes the partition_id filter from the query until we get more data in the
+    # second partition.
     def builds_relation
-      # CTE is used to force the query to use index `p_ci_builds_commit_id_status_type_idx`
-      # rubocop: disable CodeReuse/ActiveRecord -- custom CTE query
-      cte = Gitlab::SQL::CTE.new(
-        :cte_builds,
-        # Two things to ensure:
-        #   - query `commit_id`, `status` and `type` to match the columns of `p_ci_builds_commit_id_status_type_idx`
-        #   - `ORDER BY id` should not be included so that the planner never considers using pkey index
-        pipeline.builds.without_statuses([]).select(:id)
-      )
-
-      Ci::Build
-        .with(cte.to_arel)
-        .from('"cte_builds" AS "p_ci_builds"')
-        .unscope(where: :type)
-      # rubocop: enable CodeReuse/ActiveRecord
+      if Feature.enabled?(:disable_ci_partition_pruning, pipeline.project, type: :wip)
+        Ci::Build.in_pipelines(pipeline)
+      else
+        pipeline.builds
+      end
     end
 
     # All the partitionable entities connected to a pipeline

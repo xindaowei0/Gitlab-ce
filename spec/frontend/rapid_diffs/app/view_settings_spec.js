@@ -5,8 +5,10 @@ import { initViewSettings } from '~/rapid_diffs/app/view_settings';
 import { setHTMLFixture } from 'helpers/fixtures';
 import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
 import { useDiffsList } from '~/rapid_diffs/stores/diffs_list';
-import { DiffFile } from '~/rapid_diffs/web_components/diff_file';
-import { COLLAPSE_FILE, EXPAND_FILE } from '~/rapid_diffs/adapter_events';
+import { DiffFile } from '~/rapid_diffs/diff_file';
+import { COLLAPSE_FILE, EXPAND_FILE } from '~/rapid_diffs/events';
+
+const streamUrl = '/stream';
 
 jest.mock('~/diffs/components/diff_app_controls.vue', () => ({
   props: jest.requireActual('~/diffs/components/diff_app_controls.vue').default.props,
@@ -21,8 +23,6 @@ jest.mock('~/diffs/components/diff_app_controls.vue', () => ({
         'data-added-lines': JSON.stringify(this.addedLines),
         'data-removed-lines': JSON.stringify(this.removedLines),
         'data-diffs-count': JSON.stringify(this.diffsCount),
-        'data-file-by-file-supported': JSON.stringify(this.fileByFileSupported),
-        'data-hide-on-narrow-screen': JSON.stringify(this.hideOnNarrowScreen),
       },
     });
   },
@@ -35,21 +35,11 @@ Vue.use(PiniaVuePlugin);
 
 describe('View settings', () => {
   let pinia;
-  let appData;
 
   const getDiffAppControls = () => document.querySelector('[data-diff-app-controls]');
   const getVueInstance = () => getDiffAppControls().getInstance();
 
-  const init = () => {
-    initViewSettings({ pinia, target: document.querySelector('[data-view-settings]'), appData });
-  };
-
   beforeEach(() => {
-    appData = {
-      showWhitespace: true,
-      diffViewType: 'parallel',
-      updateUserEndpoint: '/update-user-endpoint',
-    };
     setHTMLFixture(`
       <div
         data-view-settings
@@ -62,19 +52,20 @@ describe('View settings', () => {
   });
 
   it('sets initial state', () => {
-    init();
+    initViewSettings({ pinia, streamUrl });
     expect(useDiffsView().viewType).toBe('parallel');
     expect(useDiffsView().showWhitespace).toBe(true);
     expect(useDiffsView().updateUserEndpoint).toBe('/update-user-endpoint');
+    expect(useDiffsView().streamUrl).toBe(streamUrl);
   });
 
   it('sets loaded files', () => {
-    init();
+    initViewSettings({ pinia, streamUrl });
     expect(useDiffsList().fillInLoadedFiles).toHaveBeenCalled();
   });
 
   it('renders diff app controls', () => {
-    init();
+    initViewSettings({ pinia, streamUrl });
     expect(getDiffAppControls()).not.toBe(null);
   });
 
@@ -85,7 +76,7 @@ describe('View settings', () => {
       removedLines: 2,
       diffsCount: 3,
     };
-    init();
+    initViewSettings({ pinia, streamUrl });
     const el = getDiffAppControls();
     const getProp = (prop) => JSON.parse(el.dataset[prop]);
     expect(getProp('hasChanges')).toBe(true);
@@ -95,14 +86,12 @@ describe('View settings', () => {
     expect(getProp('addedLines')).toBe(1);
     expect(getProp('removedLines')).toBe(2);
     expect(getProp('diffsCount')).toBe(3);
-    expect(getProp('fileByFileSupported')).toBe(false);
-    expect(getProp('hideOnNarrowScreen')).toBe(false);
   });
 
   it('triggers collapse all files', () => {
     const trigger = jest.fn();
     jest.spyOn(DiffFile, 'getAll').mockReturnValue([{ trigger }]);
-    init();
+    initViewSettings({ pinia, streamUrl });
     getVueInstance().$emit('collapseAllFiles');
     expect(trigger).toHaveBeenCalledWith(COLLAPSE_FILE);
   });
@@ -110,19 +99,19 @@ describe('View settings', () => {
   it('triggers expand all files', () => {
     const trigger = jest.fn();
     jest.spyOn(DiffFile, 'getAll').mockReturnValue([{ trigger }]);
-    init();
+    initViewSettings({ pinia, streamUrl });
     getVueInstance().$emit('expandAllFiles');
     expect(trigger).toHaveBeenCalledWith(EXPAND_FILE);
   });
 
   it('updates view type', async () => {
-    init();
+    initViewSettings({ pinia, streamUrl });
     await getVueInstance().$emit('updateDiffViewType', 'inline');
     expect(useDiffsView().updateViewType).toHaveBeenCalledWith('inline');
   });
 
   it('toggles whitespace', async () => {
-    init();
+    initViewSettings({ pinia, streamUrl });
     await getVueInstance().$emit('toggleWhitespace', false);
     expect(useDiffsView().updateShowWhitespace).toHaveBeenCalledWith(false);
   });

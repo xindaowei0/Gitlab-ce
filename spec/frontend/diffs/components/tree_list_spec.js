@@ -27,7 +27,7 @@ describe('Diffs tree list component', () => {
   const createComponent = ({ hideFileStats = false, ...rest } = {}) => {
     wrapper = shallowMountExtended(TreeList, {
       pinia,
-      propsData: { hideFileStats, rowHeight: 30, ...rest },
+      propsData: { hideFileStats, ...rest },
       stubs: {
         // eslint will fail if we import the real component
         RecycleScroller: stubComponent(
@@ -107,22 +107,6 @@ describe('Diffs tree list component', () => {
         file_path: 'app/index.js',
         file_hash: 'app-index',
       },
-      'unordered.rb': {
-        addedLines: 0,
-        changed: true,
-        deleted: false,
-        fileHash: 'unordered',
-        key: 'unordered.rb',
-        name: 'unordered.rb',
-        path: 'unordered.rb',
-        removedLines: 0,
-        tempFile: true,
-        type: 'blob',
-        parentPath: '/',
-        tree: [],
-        file_path: 'unordered.rb',
-        file_hash: 'unordered',
-      },
       'test.rb': {
         addedLines: 0,
         changed: true,
@@ -159,25 +143,24 @@ describe('Diffs tree list component', () => {
 
     useLegacyDiffs().treeEntries = treeEntries;
     useLegacyDiffs().tree = [
+      treeEntries.LICENSE,
       {
         ...treeEntries.app,
         tree: [treeEntries.javascript, treeEntries['index.js'], treeEntries['test.rb']],
       },
-      treeEntries['unordered.rb'],
-      treeEntries.LICENSE,
     ];
 
     return treeEntries;
   };
 
-  it('renders empty text', () => {
-    createComponent();
-    expect(wrapper.text()).toContain('No files found');
-  });
+  describe('default', () => {
+    beforeEach(() => {
+      createComponent();
+    });
 
-  it('renders title', () => {
-    createComponent();
-    expect(wrapper.find('h2').text()).toContain('Files');
+    it('renders empty text', () => {
+      expect(wrapper.text()).toContain('No files found');
+    });
   });
 
   it('renders file count', () => {
@@ -209,7 +192,7 @@ describe('Diffs tree list component', () => {
         ${'*.js'}       | ${2}
         ${'index.js'}   | ${2}
         ${'app/*.js'}   | ${2}
-        ${'*.js, *.rb'} | ${5}
+        ${'*.js, *.rb'} | ${3}
       `('returns $itemSize item for $extension', async ({ extension, itemSize }) => {
         const input = findDiffTreeSearch();
 
@@ -222,19 +205,7 @@ describe('Diffs tree list component', () => {
     });
 
     it('renders tree', () => {
-      expect(
-        getScroller()
-          .props('items')
-          .map((item) => item.path),
-      ).toStrictEqual([
-        'app',
-        'app/javascript',
-        'app/javascript/file.rb',
-        'app/index.js',
-        'app/test.rb',
-        'unordered.rb',
-        'LICENSE',
-      ]);
+      expect(getScroller().props('items')).toHaveLength(6);
     });
 
     it('re-emits clickFile event', () => {
@@ -248,43 +219,17 @@ describe('Diffs tree list component', () => {
       expect(getFileRow().props('hideFileStats')).toBe(true);
     });
 
-    it('re-emits toggleTreeOpen event as toggleFolder', () => {
+    it('calls toggleTreeOpen when clicking folder', () => {
       getFileRow().vm.$emit('toggleTreeOpen', 'app');
-      expect(wrapper.emitted('toggleFolder')).toStrictEqual([['app']]);
+
+      expect(useLegacyDiffs().toggleTreeOpen).toHaveBeenCalledWith('app');
     });
 
-    describe('when renderTreeList is false', () => {
-      beforeEach(() => {
-        useLegacyDiffs().renderTreeList = false;
-      });
+    it('renders when renderTreeList is false', async () => {
+      useLegacyDiffs().renderTreeList = false;
 
-      it('renders list items', async () => {
-        await nextTick();
-        expect(
-          getScroller()
-            .props('items')
-            .map((item) => item.path),
-        ).toStrictEqual(['app', 'app/index.js', 'app/test.rb', '/', 'unordered.rb', 'LICENSE']);
-      });
-
-      it('renders ungrouped list items', async () => {
-        createComponent({ groupBlobsListItems: false });
-        await nextTick();
-        expect(
-          getScroller()
-            .props('items')
-            .map((item) => item.path),
-        ).toStrictEqual([
-          'app',
-          'app/index.js',
-          '/',
-          'unordered.rb',
-          'app',
-          'app/test.rb',
-          '/',
-          'LICENSE',
-        ]);
-      });
+      await nextTick();
+      expect(getScroller().props('items')).toHaveLength(5);
     });
 
     it('dispatches setTreeOpen with all paths for the current diff file', async () => {
@@ -353,7 +298,6 @@ describe('Diffs tree list component', () => {
       wrapper.vm.$refs.scroller.scrollToItem = jest.fn();
       useLegacyDiffs().currentDiffFileId = '05.txt';
       await nextTick();
-      jest.runAllTimers();
 
       expect(wrapper.vm.currentDiffFileId).toBe('05.txt');
       expect(wrapper.vm.$refs.scroller.scrollToItem).toHaveBeenCalledWith(5);
@@ -451,43 +395,36 @@ describe('Diffs tree list component', () => {
   });
 
   describe('loading state', () => {
-    const getLoadingFile = () => useLegacyDiffs().tree[2];
-    const getRootItems = () =>
-      getScroller()
-        .props('items')
-        .filter((item) => item.type !== 'tree');
-    const findLoadingItem = (loadedFile) =>
-      getRootItems().find((item) => item.type !== 'tree' && item.fileHash !== loadedFile.fileHash);
-    const findLoadedItem = (loadedFile) =>
-      getRootItems().find((item) => item.type !== 'tree' && item.fileHash === loadedFile.fileHash);
+    const getLoadedFiles = (offset = 1) =>
+      useLegacyDiffs()
+        .tree.slice(offset)
+        .reduce((acc, el) => {
+          acc[el.fileHash] = true;
+          return acc;
+        }, {});
 
     beforeEach(() => {
       setupFilesInState();
     });
 
     it('sets loading state for loading files', () => {
-      const loadedFile = getLoadingFile();
-      createComponent({ loadedFiles: { [loadedFile.fileHash]: true } });
-      const loadedItem = findLoadedItem(loadedFile);
-      const loadingItem = findLoadingItem(loadedFile);
-      expect(loadingItem.loading).toBe(true);
-      expect(loadedItem.loading).toBe(false);
+      const loadedFiles = getLoadedFiles();
+      createComponent({ loadedFiles });
+      const [firstItem, secondItem] = getScroller().props('items');
+      expect(firstItem.loading).toBe(true);
+      expect(secondItem.loading).toBe(false);
     });
 
     it('is not focusable', () => {
-      const loadedFile = getLoadingFile();
-      createComponent({ loadedFiles: { [loadedFile.fileHash]: true } });
-      const loadingItemIndex = getScroller().props('items').indexOf(findLoadingItem(loadedFile));
-      expect(
-        wrapper.findAllComponents(DiffFileRow).at(loadingItemIndex).attributes('tabindex'),
-      ).toBe('-1');
+      const loadedFiles = getLoadedFiles();
+      createComponent({ loadedFiles });
+      expect(wrapper.findAllComponents(DiffFileRow).at(0).attributes('tabindex')).toBe('-1');
     });
 
     it('ignores clicks on loading files', () => {
-      const loadedFile = getLoadingFile();
-      createComponent({ loadedFiles: { [loadedFile.fileHash]: true } });
-      const loadingItemIndex = getScroller().props('items').indexOf(findLoadingItem(loadedFile));
-      wrapper.findAllComponents(DiffFileRow).at(loadingItemIndex).vm.$emit('clickFile', {});
+      const loadedFiles = getLoadedFiles();
+      createComponent({ loadedFiles });
+      wrapper.findAllComponents(DiffFileRow).at(0).vm.$emit('clickFile', {});
       expect(wrapper.emitted('clickFile')).toBe(undefined);
     });
   });

@@ -2,12 +2,13 @@
 
 require 'spec_helper'
 
-RSpec.describe "Populate new pipeline CI variables with url params", :js, feature_category: :pipeline_composition do
+RSpec.describe "Populate new pipeline CI variables with url params", :js, feature_category: :ci_variables do
   let(:user) { create(:user) }
   let(:project) { create(:project) }
   let(:page_path) { new_project_pipeline_path(project) }
 
   before do
+    stub_feature_flags(ci_inputs_for_pipelines: false)
     sign_in(user)
     project.add_maintainer(user)
 

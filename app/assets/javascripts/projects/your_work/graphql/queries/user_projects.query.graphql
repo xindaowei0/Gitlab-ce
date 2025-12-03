@@ -1,5 +1,5 @@
 #import "~/graphql_shared/fragments/page_info.fragment.graphql"
-#import "~/graphql_shared/fragments/project.fragment.graphql"
+#import "ee_else_ce/graphql_shared/fragments/project.fragment.graphql"
 
 query getYourWorkUserProjects(
   $contributed: Boolean = false
@@ -16,7 +16,6 @@ query getYourWorkUserProjects(
   currentUser {
     id
     contributedProjects(
-      active: true
       first: $first
       last: $last
       before: $before
@@ -25,7 +24,6 @@ query getYourWorkUserProjects(
       search: $search
       minAccessLevel: $minAccessLevel
       programmingLanguageName: $programmingLanguageName
-      includePersonal: true
     ) @include(if: $contributed) {
       nodes {
         ...Project
@@ -33,10 +31,8 @@ query getYourWorkUserProjects(
       pageInfo {
         ...PageInfo
       }
-      count
     }
     starredProjects(
-      active: true
       first: $first
       last: $last
       before: $before
@@ -52,7 +48,6 @@ query getYourWorkUserProjects(
       pageInfo {
         ...PageInfo
       }
-      count
     }
   }
 }

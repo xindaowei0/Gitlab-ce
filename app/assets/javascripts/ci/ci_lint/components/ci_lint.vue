@@ -1,13 +1,11 @@
 <script>
 import { GlButton, GlFormCheckbox, GlLink, GlAlert } from '@gitlab/ui';
 import CiLintResults from '~/ci/pipeline_editor/components/lint/ci_lint_results.vue';
-import ciLintMutation from '~/ci/pipeline_editor/graphql/mutations/ci_lint.mutation.graphql';
+import lintCiMutation from '~/ci/pipeline_editor/graphql/mutations/client/lint_ci.mutation.graphql';
 import SourceEditor from '~/vue_shared/components/source_editor.vue';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
-import { CI_CONFIG_STATUS_VALID } from '~/ci/pipeline_editor/constants';
 
 export default {
-  name: 'CiLint',
   components: {
     GlButton,
     GlFormCheckbox,
@@ -18,15 +16,15 @@ export default {
     HelpIcon,
   },
   props: {
+    endpoint: {
+      type: String,
+      required: true,
+    },
     lintHelpPagePath: {
       type: String,
       required: true,
     },
     pipelineSimulationHelpPagePath: {
-      type: String,
-      required: true,
-    },
-    projectFullPath: {
       type: String,
       required: true,
     },
@@ -54,25 +52,19 @@ export default {
     async lint() {
       this.loading = true;
       try {
-        const { data } = await this.$apollo.mutate({
-          mutation: ciLintMutation,
-          variables: {
-            projectPath: this.projectFullPath,
-            content: this.content,
-            dryRun: this.dryRun,
+        const {
+          data: {
+            lintCI: { valid, errors, warnings, jobs },
           },
+        } = await this.$apollo.mutate({
+          mutation: lintCiMutation,
+          variables: { endpoint: this.endpoint, content: this.content, dry: this.dryRun },
         });
 
-        const ciConfigData = data?.ciLint?.config || {};
-        const { errors, stages, warnings, status } = ciConfigData;
-
         this.showingResults = true;
-        this.isValid = status === CI_CONFIG_STATUS_VALID;
+        this.isValid = valid;
         this.errors = errors;
         this.warnings = warnings;
-        const jobs = stages.flatMap((stage) =>
-          (stage.groups || []).flatMap((group) => group.jobs || []),
-        );
         this.jobs = jobs;
       } catch (error) {
         this.apiError = error;
@@ -90,7 +82,7 @@ export default {
 
 <template>
   <div class="row">
-    <div class="gl-col-sm-12">
+    <div class="col-sm-12">
       <gl-alert
         v-if="shouldShowError"
         class="gl-mb-3"
@@ -99,14 +91,14 @@ export default {
         >{{ apiError }}</gl-alert
       >
       <div class="file-holder gl-mb-3">
-        <div class="js-file-title file-title gl-clearfix">
+        <div class="js-file-title file-title clearfix">
           {{ __('Contents of .gitlab-ci.yml') }}
         </div>
         <source-editor v-model="content" file-name="*.yml" />
       </div>
     </div>
 
-    <div class="gl-col-sm-12 gl-flex gl-justify-between">
+    <div class="col-sm-12 gl-flex gl-justify-between">
       <div class="gl-flex gl-items-center">
         <gl-button
           class="gl-mr-4"
@@ -127,7 +119,7 @@ export default {
 
     <ci-lint-results
       v-if="showingResults"
-      class="gl-col-sm-12 gl-mt-5"
+      class="col-sm-12 gl-mt-5"
       :is-valid="isValid"
       :jobs="jobs"
       :errors="errors"

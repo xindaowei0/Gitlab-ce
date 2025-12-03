@@ -14,11 +14,11 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
     let(:user) { create(:user) }
 
     before do
+      stub_feature_flags(ci_inputs_for_pipelines: false)
       sign_in(user)
 
       project.add_developer(user)
       project.update!(auto_devops_attributes: { enabled: false })
-      stub_feature_flags(pipelines_page_graphql: false)
     end
 
     describe 'GET /:project/-/pipelines' do
@@ -112,13 +112,13 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
         end
 
         context 'when canceling support is disabled' do
-          it 'indicates that pipeline can be canceled', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/514469' do
+          it 'indicates that pipeline can be canceled' do
             expect(page).to have_selector('.js-pipelines-cancel-button')
             expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Running')
           end
 
           context 'when canceling' do
-            it 'indicates that pipeline was canceled', :sidekiq_inline, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/541901' do
+            it 'indicates that pipelines was canceled', :sidekiq_inline do
               find('.js-pipelines-cancel-button').click
               click_button 'Stop pipeline'
 
@@ -128,7 +128,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
               expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Canceled')
             end
 
-            it 'targets the pipeline the cancel action was invoked on', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/514513' do
+            it 'targets the pipeline the cancel action was invoked on' do
               allow_next_instance_of(Gitlab::EtagCaching::Store) do |instance|
                 allow(instance).to receive(:get).and_return(nil)
               end
@@ -162,7 +162,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
         context 'when canceling support is enabled' do
           include_context 'when canceling support'
 
-          it 'indicates that pipeline can be canceled', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/514542' do
+          it 'indicates that pipeline can be canceled' do
             expect(page).to have_selector('.js-pipelines-cancel-button')
             expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Running')
           end
@@ -174,7 +174,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
               wait_for_requests
             end
 
-            it 'indicates that pipeline is canceling', :sidekiq_inline, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/514463' do
+            it 'indicates that pipeline is canceling', :sidekiq_inline do
               expect(page).not_to have_selector('.js-pipelines-cancel-button')
               expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Canceling')
             end
@@ -230,7 +230,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
 
         shared_examples_for 'detached merge request pipeline' do
           it 'shows pipeline information without pipeline ref', :sidekiq_might_not_need_inline do
-            within_testid('pipeline-url-table-cell') do
+            within '.pipeline-tags' do
               expect(page).to have_content(expected_detached_mr_tag)
 
               expect(page).to have_link(merge_request.iid.to_s, href: project_merge_request_path(project, merge_request))
@@ -270,7 +270,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
 
         shared_examples_for 'Correct merge request pipeline information' do
           it 'does not show detached tag for the pipeline, and shows the link of the merge request, and does not show the ref of the pipeline', :sidekiq_might_not_need_inline do
-            within_testid('pipeline-url-table-cell') do
+            within '.pipeline-tags' do
               expect(page).not_to have_content(expected_detached_mr_tag)
 
               expect(page).to have_link(merge_request.iid.to_s, href: project_merge_request_path(project, merge_request))
@@ -962,9 +962,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
 
   context 'when user is not logged in' do
     before do
-      stub_feature_flags(pipelines_page_graphql: false)
       project.update!(auto_devops_attributes: { enabled: false })
-
       visit project_pipelines_path(project)
     end
 
@@ -980,7 +978,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
       let(:project) { create(:project, :private, :repository) }
 
       it 'redirects the user to sign_in and displays the flash alert' do
-        expect(page).to have_content 'Sign in or sign up before continuing'
+        expect(page).to have_content 'You need to sign in'
         expect(page).to have_current_path("/users/sign_in")
       end
     end

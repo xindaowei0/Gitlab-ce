@@ -11,7 +11,6 @@ import {
   GlTooltipDirective as GlTooltip,
 } from '@gitlab/ui';
 import { getMarkType, getMarkRange } from '@tiptap/core';
-import { joinPaths } from '~/lib/utils/url_utility';
 import Link from '../../extensions/link';
 import EditorStateObserver from '../editor_state_observer.vue';
 import BubbleMenu from './bubble_menu.vue';
@@ -168,12 +167,7 @@ export default {
     },
 
     copyLinkHref() {
-      const fullUrl = this.linkCanonicalSrc.startsWith('http')
-        ? this.linkCanonicalSrc
-        : joinPaths(gon.gitlab_url, this.linkHref);
-
-      // eslint-disable-next-line no-restricted-properties
-      navigator.clipboard.writeText(fullUrl);
+      navigator.clipboard.writeText(this.linkCanonicalSrc);
     },
 
     removeLink() {
@@ -214,7 +208,7 @@ export default {
   >
     <bubble-menu
       data-testid="link-bubble-menu"
-      class="gl-rounded-lg gl-bg-dropdown gl-shadow"
+      class="gl-rounded-base gl-bg-dropdown gl-shadow"
       plugin-key="bubbleMenuLink"
       :should-show="shouldShow"
       :tippy-options="$options.tippyOptions"

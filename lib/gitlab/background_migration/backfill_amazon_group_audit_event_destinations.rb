@@ -5,7 +5,9 @@ module Gitlab
     class BackfillAmazonGroupAuditEventDestinations < BatchedMigrationJob
       feature_category :audit_events
 
-      def perform; end
+      def perform
+        # CE implementation is a no-op
+      end
     end
   end
 end

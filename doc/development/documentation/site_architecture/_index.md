@@ -24,7 +24,6 @@ The documentation source files are in the same repositories as the product code.
 | [Omnibus GitLab](https://gitlab.com/gitlab-org/omnibus-gitlab/) | [`/doc`](https://gitlab.com/gitlab-org/omnibus-gitlab/tree/master/doc) |
 | [Charts](https://gitlab.com/gitlab-org/charts/gitlab) | [`/doc`](https://gitlab.com/gitlab-org/charts/gitlab/tree/master/doc) |
 | [GitLab Operator](https://gitlab.com/gitlab-org/cloud-native/gitlab-operator) | [`/doc`](https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/tree/master/doc) |
-| [GitLab CLI (glab)](https://gitlab.com/gitlab-org/cli/) | [`/docs/source`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source) |
 
 Documentation issues and merge requests are part of their respective repositories and all have the label `Documentation`.
 
@@ -63,25 +62,6 @@ Then you can use one of these approaches:
   For example, the [GitLab Workflow extension for VS Code](../../../editor_extensions/visual_studio_code/_index.md).
   We do not encourage the use of [pages with lists of links](../topic_types/_index.md#pages-and-topics-to-avoid),
   so only use this option if the recommended options are not feasible.
-
-## Documentation in other languages
-
-Translations of GitLab documentation are done through a semi-autonomous process.
-The [English files](#source-files) are the canonical source files, and the translations
-are in language-specific subdirectories under `doc-locale` or similar. For example, Japanese translations
-are in `/doc-locale/ja-jp/`.
-
-| Project         | Path |
-|-----------------|------|
-| GitLab          | [`/doc-locale`](https://gitlab.com/gitlab-org/gitlab/-/tree/master/doc-locale) |
-| GitLab Runner   | [`/docs-locale`](https://gitlab.com/gitlab-org/gitlab-runner/-/tree/main/docs-locale) |
-| Omnibus GitLab  | [`/doc-locale`](https://gitlab.com/gitlab-org/omnibus-gitlab/tree/master/doc-locale) |
-| Charts          | [`/doc-locale`](https://gitlab.com/gitlab-org/charts/gitlab/tree/master/doc-locale) |
-| GitLab Operator | [`/doc-locale`](https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/tree/master/doc-locale) |
-
-Development documentation under `doc/development` or similar is not translated.
-
-You can contribute to the English source files only. The translated files are updated by automation.
 
 ## Monthly release process (versions)
 

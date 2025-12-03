@@ -5,6 +5,9 @@ require 'spec_helper'
 RSpec.describe 'User visits issue boards', :js, feature_category: :portfolio_management do
   using RSpec::Parameterized::TableSyntax
 
+  let_it_be(:group) { create_default(:group, :public) }
+  let_it_be(:project) { create_default(:project, :public, group: group) }
+
   # TODO use 'let' when rspec-parameterized supports it.
   # https://gitlab.com/gitlab-org/gitlab/-/issues/329746
   label_name1 = 'foobar'
@@ -15,9 +18,6 @@ RSpec.describe 'User visits issue boards', :js, feature_category: :portfolio_man
   issue_with_assignee = "issue with assignee"
   issue_with_milestone = "issue with milestone"
   issue_with_all_filters = "issue with all filters"
-
-  let_it_be(:group) { create_default(:group, :public) }
-  let_it_be(:project) { create_default(:project, :public, group: group) }
 
   let_it_be(:label1) { create(:group_label, group: group, name: label_name1) }
   let_it_be(:label2) { create(:group_label, group: group, name: label_name2) }
@@ -50,7 +50,7 @@ RSpec.describe 'User visits issue boards', :js, feature_category: :portfolio_man
       end
 
       it 'displays all issues satisfiying filter params and correctly sets url params' do
-        expect(page).to have_current_path(board_path.gsub('+', '%20'))
+        expect(page).to have_current_path(board_path)
 
         page.assert_selector('[data-testid="board-card"]', count: expected_issues.length)
         expected_issues.each { |issue_title| expect(page).to have_link issue_title }

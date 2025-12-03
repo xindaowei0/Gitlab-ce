@@ -37,18 +37,15 @@ RSpec.shared_examples 'User views a wiki page' do
         click_on('Create page')
       end
 
-      wait_for_requests
-    end
-
-    it 'gives feedback that the page was created' do
       expect(page).to have_content('Wiki page was successfully created.')
     end
 
     it 'shows the history of a page that has a path', :js do
       expect(page).to have_current_path(%r{one/two/three-test})
 
-      more_actions_dropdown.click
+      first(:link, text: 'three').click
 
+      more_actions_dropdown.click
       click_on('Page history')
 
       expect(page).to have_current_path(%r{one/two/three-test})
@@ -60,9 +57,6 @@ RSpec.shared_examples 'User views a wiki page' do
 
     it 'shows an old version of a page', :js do
       expect(page).to have_current_path(%r{one/two/three-test})
-
-      click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
-
       expect(find('.wiki-pages')).to have_content('three')
 
       first(:link, text: 'three').click
@@ -77,7 +71,7 @@ RSpec.shared_examples 'User views a wiki page' do
       fill_in('Content', with: 'Updated Wiki Content')
       click_on('Save changes')
 
-      expect(page).to have_content('Updated Wiki Content')
+      expect(page).to have_content('Wiki page was successfully updated.')
 
       more_actions_dropdown.click
       click_on('Page history')
@@ -95,8 +89,6 @@ RSpec.shared_examples 'User views a wiki page' do
   context 'when a page does not have history' do
     before do
       visit(wiki_page_path(wiki, wiki_page))
-
-      click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
     end
 
     it 'shows all the pages' do
@@ -117,15 +109,12 @@ RSpec.shared_examples 'User views a wiki page' do
       end
     end
 
-    it 'shows the page doesn\'t exist if file does not exist' do
+    it 'shows the creation page if file does not exist' do
       expect(page).to have_link('image', href: "#{wiki.wiki_base_path}/#{path}")
+
       click_on('image')
 
       expect(page).to have_current_path(%r{wikis/#{path}})
-      expect(page).to have_content("This page doesn't exist")
-
-      click_link("Create this page…")
-
       expect(page).to have_content('New page')
     end
   end
@@ -225,7 +214,6 @@ RSpec.shared_examples 'User views a wiki page' do
 
     it 'preserves the special characters' do
       visit(wiki_page_path(wiki, wiki_page))
-      click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
 
       expect(page).to have_css('[data-testid="page-heading"]', text: title)
       expect(page).to have_css('.wiki-pages li', text: title)
@@ -259,14 +247,13 @@ RSpec.shared_examples 'User views a wiki page' do
     end
   end
 
-  context 'when a page has headings', :js do
+  context 'when a page has headings' do
     before do
       wiki_page.update(content: "# Heading 1\n\n## Heading 1.1\n\n### Heading 1.1.1\n\n# Heading 2") # rubocop:disable Rails/SaveBang -- not an ActiveRecord
     end
 
     it 'displays the table of contents for the page' do
       visit(wiki_page_path(wiki, wiki_page))
-      click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
 
       within '.js-wiki-toc' do
         expect(page).to have_content('On this page')

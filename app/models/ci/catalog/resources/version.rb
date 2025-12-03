@@ -54,10 +54,7 @@ module Ci
           def versions_for_catalog_resources(catalog_resources)
             return none if catalog_resources.empty?
 
-            for_catalog_resources(catalog_resources)
-              .with_semver
-              .includes(:components)
-              .order_by_semantic_version_desc
+            for_catalog_resources(catalog_resources).with_semver.order_by_semantic_version_desc
           end
         end
 
@@ -95,7 +92,7 @@ module Ci
         end
 
         # We require the published_by to be the same as the release author because
-        # creating a release and publishing a version must be done in a single session via CLI tools.
+        # creating a release and publishing a version must be done in a single session via release-cli.
         def validate_published_by_is_release_author
           return if published_by == release.author
 

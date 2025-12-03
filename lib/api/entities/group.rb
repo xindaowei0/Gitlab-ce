@@ -12,12 +12,8 @@ module API
       expose :subgroup_creation_level_str, as: :subgroup_creation_level
       expose(:emails_disabled, documentation: { type: 'boolean' }) { |group, options| group.emails_disabled? }
       expose :emails_enabled, documentation: { type: 'boolean' }
-      expose(:show_diff_preview_in_email, documentation: { type: 'boolean' }) do |group, options|
-        group.show_diff_preview_in_email?
-      end
       expose :mentions_disabled
       expose :lfs_enabled?, as: :lfs_enabled
-      expose(:archived, documentation: { type: 'boolean' }) { |group, _options| group.self_or_ancestors_archived? }
       expose :math_rendering_limits_enabled, documentation: { type: 'boolean' }
       expose :lock_math_rendering_limits_enabled, documentation: { type: 'boolean' }
       expose :default_branch_name, as: :default_branch
@@ -49,9 +45,6 @@ module API
           expose :uploads_size
         end
       end
-
-      # It is always enabled since 18.0
-      expose :marked_for_deletion_on
 
       expose :root_storage_statistics, using: Entities::Namespace::RootStorageStatistics,
         if: ->(group, opts) {

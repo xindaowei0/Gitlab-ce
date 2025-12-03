@@ -75,10 +75,6 @@ module Gitlab
         project.import_data&.data&.dig('user_contribution_mapping_enabled') || false
       end
 
-      def map_to_personal_namespace_owner?
-        project.root_ancestor.user_namespace?
-      end
-
       private
 
       attr_reader :project
@@ -95,11 +91,13 @@ module Gitlab
       def user_contribution_mapping_enabled?
         creator_user_actor = User.actor_from_id(project.creator_id)
 
+        return false unless Feature.enabled?(:importer_user_mapping, creator_user_actor)
+
         flag_by_type = case project.import_type&.to_sym
                        when ::Import::SOURCE_GITHUB
                          Feature.enabled?(:github_user_mapping, creator_user_actor)
                        when ::Import::SOURCE_GITEA
-                         true
+                         Feature.enabled?(:gitea_user_mapping, creator_user_actor)
                        end
 
         !!flag_by_type

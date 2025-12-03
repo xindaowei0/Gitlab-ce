@@ -1,7 +1,7 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Analytics Instrumentation
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Internal analytics
 ---
 
@@ -75,7 +75,7 @@ To track user interactions in the browser, Do-Not-Track (DNT) needs to be disabl
 Tableau is a data visualization platform and allows building dashboards and GUI based discovery of events and metrics.
 This method of discovery is most suited for users who are familiar with business intelligence tooling, basic verifications
 and for creating persisted, shareable dashboards and visualizations.
-Access to Tableau requires an [access request](https://handbook.gitlab.com/handbook/security/corporate/end-user-services/access-requests).
+Access to Tableau requires an [access request](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/tableau/#tableau-online-access).
 
 #### Checking events
 
@@ -147,11 +147,8 @@ For GitLab there is an essential difference in analytics setup between GitLab.co
 
 ### Self-Managed and Dedicated
 
-{{< alert type="note" >}}
-Starting with version 18.0, we collect event-level data on both Self-Managed and Dedicated instances, providing more detailed insights into product usage.
-{{< /alert >}}
-
-For Self-Managed and Dedicated instances on versions prior to 18.0, only pre-computed metrics are available. These metrics are computed once per week on a randomly chosen day and forwarded to our [version app](https://version.gitlab.com) via a process called Service Ping. Only the metrics that were instrumented up to the version the instance is running are available. For example, if a metric is instrumented during the development of version 16.9, it will be available on instances running version 16.9 or later, but not on instances running earlier versions such as 16.8.
+For Self-Managed and Dedicated instances only pre-computed metrics are available. These are computed once per week on a randomly chosen day and forwarded to our [version app](https://version.gitlab.com) via a process called Service Ping.
+Only the metrics that were instrumented until the version the instance is running are available. For example, if a metric is instrumented during the development of version 16.9, it will be available on instances running versions equal to or bigger than 16.9 but not on instances running previous versions such as 16.8.
 The received payloads are imported into our Data Warehouse once per day.
 
 ### GitLab.com
@@ -165,7 +162,7 @@ However, at this stage the data is in a raw format that is difficult to query. F
 
 The propagation process takes multiple hours to complete. The following diagram illustrates the availability of events:
 
-![A timeline of event collection and propagation on GitLab.com](img/event_collection_propagation_v17_5.png)
+![A timeline of event collection and propagation on GitLab.com](https://lucid.app/publicSegments/view/17761ac4-85cf-42c2-8f6c-f36192224e6c/image.png)
 
 [Source](https://lucid.app/lucidchart/fec2d72c-89d9-45a0-b40c-1d81ca13f671/edit?page=OCha14OI0mRw)
 
@@ -176,7 +173,7 @@ For GitLab.com this process is started on Monday morning and computes metrics fo
 
 The following diagram illustrates the process:
 
-![A timeline of Service Ping Computation on GitLab.com](img/service_ping_computation_v17_5.png)
+![A timeline of Service Ping Computation on GitLab.com](https://lucid.app/publicSegments/view/4459bc54-2cb0-4376-b247-ebfe1957b56d/image.png)
 
 [Source](https://lucid.app/lucidchart/fec2d72c-89d9-45a0-b40c-1d81ca13f671/edit?page=0_0)
 

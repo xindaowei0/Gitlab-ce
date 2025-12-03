@@ -3,6 +3,7 @@ import VueApollo from 'vue-apollo';
 import { TYPENAME_ISSUE, TYPENAME_MERGE_REQUEST } from '~/graphql_shared/constants';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPE_ISSUE, TYPE_MERGE_REQUEST, WORKSPACE_PROJECT } from '~/issues/constants';
+import { gqlClient } from '~/issues/list/graphql';
 import {
   isInDesignPage,
   isInIncidentPage,
@@ -14,7 +15,6 @@ import { apolloProvider } from '~/graphql_shared/issuable_client';
 import Translate from '~/vue_shared/translate';
 import UserSelect from '~/vue_shared/components/user_select/user_select.vue';
 import SubmitReviewButton from '~/batch_comments/components/submit_review_button.vue';
-import { pinia } from '~/pinia/instance';
 import CollapsedAssigneeList from './components/assignees/collapsed_assignee_list.vue';
 import SidebarAssigneesWidget from './components/assignees/sidebar_assignees_widget.vue';
 import CopyEmailToClipboard from './components/copy/copy_email_to_clipboard.vue';
@@ -23,6 +23,7 @@ import SidebarEscalationStatus from './components/incidents/sidebar_escalation_s
 import LabelsSelectWidget from './components/labels/labels_select_widget/labels_select_root.vue';
 import IssuableLockForm from './components/lock/issuable_lock_form.vue';
 import MilestoneDropdown from './components/milestone/milestone_dropdown.vue';
+import MoveIssuesButton from './components/move/move_issues_button.vue';
 import SidebarParticipantsWidget from './components/participants/sidebar_participants_widget.vue';
 import SidebarReferenceWidget from './components/copy/sidebar_reference_widget.vue';
 import SidebarReviewers from './components/reviewers/sidebar_reviewers.vue';
@@ -38,6 +39,7 @@ import { IssuableAttributeType } from './constants';
 import CrmContacts from './components/crm_contacts/crm_contacts.vue';
 import trackShowInviteMemberLink from './track_invite_members';
 import MoveIssueButton from './components/move/move_issue_button.vue';
+import ConfidentialityDropdown from './components/confidential/confidentiality_dropdown.vue';
 
 Vue.use(Translate);
 Vue.use(VueApollo);
@@ -46,7 +48,9 @@ function getSidebarOptions(sidebarOptEl = document.querySelector('.js-sidebar-op
   return JSON.parse(sidebarOptEl.innerHTML);
 }
 
-function mountSubmitReviewButton() {
+function mountSubmitReviewButton(pinia) {
+  if (!window.gon?.features?.improvedReviewExperience) return;
+
   const el = document.querySelector('#js-submit-review-button');
 
   // eslint-disable-next-line no-new
@@ -54,7 +58,7 @@ function mountSubmitReviewButton() {
     el,
     pinia,
     render(h) {
-      return h(SubmitReviewButton);
+      return h(SubmitReviewButton, { attrs: { class: 'gl-mr-3' } });
     },
   });
 }
@@ -138,7 +142,7 @@ function mountSidebarAssigneesWidget() {
   });
 }
 
-function mountSidebarReviewers(mediator) {
+function mountSidebarReviewers(mediator, pinia) {
   const el = document.querySelector('.js-sidebar-reviewers-root');
 
   if (!el) {
@@ -395,10 +399,10 @@ function mountSidebarReferenceWidget() {
   });
 }
 
-function mountIssuableLockForm() {
+function mountIssuableLockForm(store, pinia) {
   const el = document.querySelector('.js-sidebar-lock-root');
 
-  if (!el) {
+  if (!el || !store) {
     return null;
   }
 
@@ -408,6 +412,7 @@ function mountIssuableLockForm() {
     el,
     name: 'SidebarLockRoot',
     pinia,
+    store,
     provide: {
       fullPath,
     },
@@ -578,6 +583,31 @@ function mountCopyEmailToClipboard() {
   });
 }
 
+export async function mountMoveIssuesButton() {
+  const el = document.querySelector('.js-move-issues');
+
+  if (!el) {
+    return null;
+  }
+
+  Vue.use(VueApollo);
+
+  return new Vue({
+    el,
+    name: 'MoveIssuesRoot',
+    apolloProvider: new VueApollo({
+      defaultClient: await gqlClient(),
+    }),
+    render: (createElement) =>
+      createElement(MoveIssuesButton, {
+        props: {
+          projectFullPath: el.dataset.projectFullPath,
+          projectsFetchPath: el.dataset.projectsFetchPath,
+        },
+      }),
+  });
+}
+
 export function mountStatusDropdown() {
   const el = document.querySelector('.js-status-dropdown');
 
@@ -603,6 +633,20 @@ export function mountSubscriptionsDropdown() {
     el,
     name: 'SubscriptionsDropdownRoot',
     render: (createElement) => createElement(SubscriptionsDropdown),
+  });
+}
+
+export function mountConfidentialityDropdown() {
+  const el = document.querySelector('.js-confidentiality-dropdown');
+
+  if (!el) {
+    return null;
+  }
+
+  return new Vue({
+    el,
+    name: 'ConfidentialityDropdownRoot',
+    render: (createElement) => createElement(ConfidentialityDropdown),
   });
 }
 
@@ -695,16 +739,16 @@ export function mountAssigneesDropdown() {
   });
 }
 
-export function mountSidebar(mediator) {
+export function mountSidebar(mediator, store, pinia) {
   mountSidebarTodoWidget();
   mountSidebarAssigneesWidget();
-  mountSidebarReviewers(mediator);
+  mountSidebarReviewers(mediator, pinia);
   mountSidebarCrmContacts();
   mountSidebarLabelsWidget();
   mountSidebarMilestoneWidget();
   mountSidebarDueDateWidget();
   mountSidebarReferenceWidget();
-  mountIssuableLockForm();
+  mountIssuableLockForm(store, pinia);
   mountSidebarParticipantsWidget();
   mountSidebarSubscriptionsWidget();
   mountCopyEmailToClipboard();
@@ -712,7 +756,7 @@ export function mountSidebar(mediator) {
   mountSidebarSeverityWidget();
   mountSidebarEscalationStatus();
   mountMoveIssueButton();
-  mountSubmitReviewButton();
+  mountSubmitReviewButton(pinia);
 }
 
 export { getSidebarOptions };

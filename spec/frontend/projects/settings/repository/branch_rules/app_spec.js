@@ -30,12 +30,12 @@ import {
 } from '~/projects/settings/repository/branch_rules/constants';
 import { stubComponent, RENDER_ALL_SLOTS_TEMPLATE } from 'helpers/stub_component';
 import { expandSection } from '~/settings_panels';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement } from '~/lib/utils/common_utils';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 
 jest.mock('~/alert');
 jest.mock('~/settings_panels');
-jest.mock('~/lib/utils/scroll_utils');
+jest.mock('~/lib/utils/common_utils');
 
 Vue.use(VueApollo);
 
@@ -97,7 +97,7 @@ describe('Branch rules app', () => {
 
     const { nodes } = branchRulesMockResponse.data.project.branchRules;
 
-    expect(findAllBranchRules()).toHaveLength(nodes.length);
+    expect(findAllBranchRules().length).toBe(nodes.length);
 
     expect(findAllBranchRules().at(0).props()).toEqual(
       expect.objectContaining({
@@ -154,7 +154,7 @@ describe('Branch rules app', () => {
             disabled: true,
             variant: 'confirm',
           },
-          text: 'Create branch rule',
+          text: 'Create protected branch',
         },
       });
     });
@@ -232,7 +232,7 @@ describe('Branch rules app', () => {
         await findAddBranchRuleDropdown().vm.$emit('shown');
         await nextTick();
 
-        expect(findAddBranchRuleDropdown().props('items')).toHaveLength(
+        expect(findAddBranchRuleDropdown().props('items').length).toEqual(
           addBranchRulesItems.length - nodes.length,
         );
       });

@@ -4,16 +4,11 @@ module Gitlab
   module Database
     module BackgroundMigration
       class BatchedMigration < SharedModel
-        include Gitlab::Utils::StrongMemoize
-
         JOB_CLASS_MODULE = 'Gitlab::BackgroundMigration'
         BATCH_CLASS_MODULE = "#{JOB_CLASS_MODULE}::BatchingStrategies"
         MAXIMUM_FAILED_RATIO = 0.5
         MINIMUM_JOBS = 50
         FINISHED_PROGRESS_VALUE = 100
-        MINIMUM_PAUSE_MS = 100
-        DEFAULT_NUMBER_OF_JOBS = 20
-        DEFAULT_EMA_ALPHA = 0.4
 
         self.table_name = :batched_background_migrations
 
@@ -25,7 +20,6 @@ module Gitlab
           class_name: 'Gitlab::Database::BackgroundMigration::BatchedJob',
           foreign_key: :batched_background_migration_id
 
-        validates :pause_ms, numericality: { greater_than_or_equal_to: MINIMUM_PAUSE_MS }
         validates :job_arguments, uniqueness: {
           scope: [:job_class_name, :table_name, :column_name]
         }
@@ -43,7 +37,6 @@ module Gitlab
 
         scope :created_after, ->(time) { where('created_at > ?', time) }
 
-        scope :for_job_class, ->(job_class_name) { where(job_class_name: job_class_name) }
         scope :for_configuration, ->(
           gitlab_schema, job_class_name, table_name, column_name, job_arguments, include_compatible: false
         ) do
@@ -279,26 +272,15 @@ module Gitlab
         end
 
         def optimize!
-          return false unless batch_optimizer.should_optimize?
-
-          new_batch_size = batch_optimizer.optimized_batch_size
-          return false if new_batch_size == batch_size
-
-          update!(batch_size: new_batch_size)
+          BatchOptimizer.new(self).optimize!
         end
 
         def health_context
           @health_context ||= Gitlab::Database::HealthStatus::Context.new(
             self,
             connection,
-            health_context_tables
+            [table_name]
           )
-        end
-
-        def health_context_tables
-          return [table_name] unless job_class.respond_to?(:health_context_tables)
-
-          job_class.health_context_tables.presence || [table_name]
         end
 
         def hold!(until_time: 10.minutes.from_now)
@@ -348,19 +330,6 @@ module Gitlab
 
         def validate_batched_jobs_status
           errors.add(:batched_jobs, 'jobs need to be succeeded') if batched_jobs.except_succeeded.exists?
-        end
-
-        def batch_optimizer
-          time_efficiency = smoothed_time_efficiency(
-            number_of_jobs: DEFAULT_NUMBER_OF_JOBS,
-            alpha: DEFAULT_EMA_ALPHA
-          )
-
-          Gitlab::Database::Batch::Optimizer.new(
-            current_batch_size: batch_size,
-            max_batch_size: max_batch_size,
-            time_efficiency: time_efficiency
-          )
         end
       end
     end

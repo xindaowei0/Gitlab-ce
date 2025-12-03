@@ -3,13 +3,17 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::LegacyGithubImport::CommentFormatter, :clean_gitlab_redis_shared_state, feature_category: :importers do
-  include Import::UserMappingHelper
+  include Import::GiteaHelper
 
-  let_it_be_with_reload(:project) do
-    create(
-      :project, :in_group, :with_import_url,
-      :import_user_mapping_enabled,
-      import_type: ::Import::SOURCE_GITEA
+  let_it_be(:project) do
+    create(:project, :with_import_url, :import_user_mapping_enabled, import_type: ::Import::SOURCE_GITEA)
+  end
+
+  let_it_be(:source_user_mapper) do
+    Gitlab::Import::SourceUserMapper.new(
+      namespace: project.root_ancestor,
+      import_type: project.import_type,
+      source_hostname: 'https://gitea.com'
     )
   end
 
@@ -21,14 +25,6 @@ RSpec.describe Gitlab::LegacyGithubImport::CommentFormatter, :clean_gitlab_redis
       namespace: project.root_ancestor,
       source_hostname: 'https://gitea.com',
       import_type: ::Import::SOURCE_GITEA
-    )
-  end
-
-  let(:source_user_mapper) do
-    Gitlab::Import::SourceUserMapper.new(
-      namespace: project.root_ancestor,
-      import_type: project.import_type,
-      source_hostname: 'https://gitea.com'
     )
   end
 
@@ -73,9 +69,7 @@ RSpec.describe Gitlab::LegacyGithubImport::CommentFormatter, :clean_gitlab_redis
       let(:raw) { base.merge(user: ghost_user) }
 
       it 'sets the note author as the gitlab ghost user' do
-        expect(comment.attributes.fetch(:author_id)).to eq(
-          Users::Internal.for_organization(project.organization).ghost.id
-        )
+        expect(comment.attributes.fetch(:author_id)).to eq(Users::Internal.ghost.id)
       end
     end
 
@@ -140,8 +134,7 @@ RSpec.describe Gitlab::LegacyGithubImport::CommentFormatter, :clean_gitlab_redis
 
     context 'when importing a GitHub project' do
       let_it_be(:project) do
-        create(:project, :in_group, :with_import_url, :import_user_mapping_enabled,
-          import_type: ::Import::SOURCE_GITHUB)
+        create(:project, :with_import_url, :import_user_mapping_enabled, import_type: ::Import::SOURCE_GITHUB)
       end
 
       let_it_be(:source_user_mapper) do
@@ -192,24 +185,11 @@ RSpec.describe Gitlab::LegacyGithubImport::CommentFormatter, :clean_gitlab_redis
       end
     end
 
-    context 'when importing into a personal namespace' do
-      let_it_be(:user_namespace) { create(:namespace) }
-      let(:raw) { base }
-
-      before_all do
-        project.update!(namespace: user_namespace)
-      end
-
-      it 'maps the author to the personal namespace owner' do
-        expect(comment.attributes.fetch(:author_id)).to eq(user_namespace.owner_id)
-      end
-    end
-
     context 'when user contribution mapping is disabled' do
       let(:raw) { base.merge(user: octocat) }
 
       before do
-        project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: false }).save!
+        stub_user_mapping_chain(project, false)
       end
 
       context 'when author is a GitLab user' do
@@ -265,7 +245,7 @@ RSpec.describe Gitlab::LegacyGithubImport::CommentFormatter, :clean_gitlab_redis
   describe '#create!', :aggregate_failures do
     let(:issuable) { create(:issue, project: project) }
     let(:raw) { base }
-    let(:cached_references) { placeholder_user_references(Import::SOURCE_GITEA, project.import_state.id) }
+    let(:store) { project.placeholder_reference_store }
 
     before do
       comment.gitlab_issuable = issuable
@@ -277,10 +257,11 @@ RSpec.describe Gitlab::LegacyGithubImport::CommentFormatter, :clean_gitlab_redis
 
     it 'pushes placeholder references for comments made by existing users in Gitea' do
       comment.create!
+      cached_references = store.get(100).map { |ref| Import::SourceUserPlaceholderReference.from_serialized(ref) }
 
-      expect(cached_references).to match_array([
-        ['Note', an_instance_of(Integer), 'author_id', import_source_user.id]
-      ])
+      expect(cached_references.map(&:model)).to eq(['Note'])
+      expect(cached_references.map(&:source_user_id)).to eq([import_source_user.id])
+      expect(cached_references.map(&:user_reference_column)).to match_array(['author_id'])
     end
 
     context 'when the comment was made by a deleted user in Gitea' do
@@ -288,29 +269,18 @@ RSpec.describe Gitlab::LegacyGithubImport::CommentFormatter, :clean_gitlab_redis
 
       it 'does not push any placeholder references' do
         comment.create!
-        expect(cached_references).to be_empty
-      end
-    end
-
-    context 'when importing into a personal namespace' do
-      before_all do
-        project.update!(namespace: create(:namespace))
-      end
-
-      it 'does not push any placeholder references' do
-        comment.create!
-        expect(cached_references).to be_empty
+        expect(store).to be_empty
       end
     end
 
     context 'when user contribution mapping is disabled' do
       before do
-        project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: false }).save!
+        stub_user_mapping_chain(project, false)
       end
 
       it 'does not push any placeholder references' do
         comment.create!
-        expect(cached_references).to be_empty
+        expect(store).to be_empty
       end
     end
   end

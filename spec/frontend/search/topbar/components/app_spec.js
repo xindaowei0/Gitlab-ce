@@ -1,6 +1,6 @@
 import { GlButton } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
-import Vue from 'vue';
+import Vue, { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import { MOCK_QUERY } from 'jest/search/mock_data';
@@ -9,19 +9,17 @@ import GlobalSearchTopbar from '~/search/topbar/components/app.vue';
 import MarkdownDrawer from '~/vue_shared/components/markdown_drawer/markdown_drawer.vue';
 import SearchTypeIndicator from '~/search/topbar/components/search_type_indicator.vue';
 import GlobalSearchInput from '~/search/topbar/components/global_search_input.vue';
-import * as urlUtils from '~/lib/utils/url_utility';
-import * as storeUtils from '~/search/store/utils';
+import { ENTER_KEY } from '~/lib/utils/keys';
 import {
   SYNTAX_OPTIONS_ADVANCED_DOCUMENT,
   SYNTAX_OPTIONS_ZOEKT_DOCUMENT,
 } from '~/search/topbar/constants';
-import { LS_REGEX_HANDLE } from '~/search/store/constants';
 
 Vue.use(Vuex);
 
 jest.mock('~/search/store/utils', () => ({
+  loadDataFromLS: jest.fn(() => true),
   LS_REGEX_HANDLE: jest.fn(() => 'test'),
-  setDataToLS: jest.fn(),
 }));
 
 describe('GlobalSearchTopbar', () => {
@@ -60,7 +58,7 @@ describe('GlobalSearchTopbar', () => {
   const findSyntaxOptionButton = () => wrapper.findComponent(GlButton);
   const findSyntaxOptionDrawer = () => wrapper.findComponent(MarkdownDrawer);
   const findSearchTypeIndicator = () => wrapper.findComponent(SearchTypeIndicator);
-  const findRegularExpressionToggle = () =>
+  const findRegulareExpressionToggle = () =>
     wrapper.findComponent('[data-testid="reqular-expression-toggle"]');
 
   describe('template', () => {
@@ -179,6 +177,30 @@ describe('GlobalSearchTopbar', () => {
 
   describe('actions', () => {
     describe.each`
+      FF                                    | scope       | searchType    | called
+      ${{ zoektMultimatchFrontend: false }} | ${'blobs'}  | ${'zoekt'}    | ${true}
+      ${{ zoektMultimatchFrontend: false }} | ${'issues'} | ${'advanced'} | ${true}
+      ${{ zoektMultimatchFrontend: false }} | ${'blobs'}  | ${'advanced'} | ${true}
+      ${{ zoektMultimatchFrontend: true }}  | ${'issues'} | ${'advanced'} | ${true}
+      ${{ zoektMultimatchFrontend: true }}  | ${'issues'} | ${'advanced'} | ${true}
+      ${{ zoektMultimatchFrontend: true }}  | ${'blobs'}  | ${'zoekt'}    | ${false}
+    `('hitting enter inside search box', ({ FF, scope, searchType, called }) => {
+      beforeEach(() => {
+        getterSpies.currentScope = jest.fn(() => scope);
+        createComponent({
+          featureFlag: FF,
+          initialState: { searchType },
+        });
+      });
+
+      it(`calls applyQuery ${called ? '' : 'NOT '}`, async () => {
+        await nextTick();
+        findGlSearchBox().vm.$emit('keydown', new KeyboardEvent({ key: ENTER_KEY }));
+        expect(actionSpies.applyQuery).toHaveBeenCalledTimes(called ? 1 : 0);
+      });
+    });
+
+    describe.each`
       search    | reload
       ${''}     | ${0}
       ${'test'} | ${1}
@@ -191,44 +213,64 @@ describe('GlobalSearchTopbar', () => {
       });
 
       it(`calls setQuery and ${!reload ? 'NOT ' : ''}applyQuery if there is a search term`, () => {
-        findRegularExpressionToggle().vm.$emit('click');
+        findRegulareExpressionToggle().vm.$emit('click');
         expect(actionSpies.setQuery).toHaveBeenCalled();
         expect(actionSpies.applyQuery).toHaveBeenCalledTimes(reload);
       });
     });
 
     describe('onCreate', () => {
-      it('calls preloadStoredFrequentItems', () => {
+      beforeEach(() => {
         createComponent();
+      });
 
+      it('calls preloadStoredFrequentItems', () => {
         expect(actionSpies.preloadStoredFrequentItems).toHaveBeenCalled();
       });
-
-      it('sets regexEnabled state to true if `regex=true` is present in query params', () => {
-        jest.spyOn(urlUtils, 'getParameterByName').mockReturnValue('true');
-
-        createComponent({
-          initialState: { query: { search: 'test' }, searchType: 'zoekt' },
-          stubs: { GlobalSearchInput },
-        });
-
-        expect(urlUtils.getParameterByName).toHaveBeenCalledWith('regex');
-        expect(storeUtils.setDataToLS).toHaveBeenCalledWith(LS_REGEX_HANDLE, true);
-        expect(findRegularExpressionToggle().props('selected')).toBe(true);
-      });
-
-      it('regexEnabled state stays false if `regex=true` is not present in query params', () => {
-        jest.spyOn(urlUtils, 'getParameterByName').mockReturnValue(undefined);
-
-        createComponent({
-          initialState: { query: { search: 'test' }, searchType: 'zoekt' },
-          stubs: { GlobalSearchInput },
-        });
-
-        expect(urlUtils.getParameterByName).toHaveBeenCalledWith('regex');
-        expect(storeUtils.setDataToLS).toHaveBeenCalledWith(LS_REGEX_HANDLE, false);
-        expect(findRegularExpressionToggle().props('selected')).toBe(false);
-      });
     });
+  });
+
+  describe('search computed property setter', () => {
+    describe.each`
+      FF                                    | scope       | searchType    | debounced
+      ${{ zoektMultimatchFrontend: true }}  | ${'blobs'}  | ${'zoekt'}    | ${true}
+      ${{ zoektMultimatchFrontend: false }} | ${'blobs'}  | ${'zoekt'}    | ${false}
+      ${{ zoektMultimatchFrontend: true }}  | ${'issues'} | ${'zoekt'}    | ${false}
+      ${{ zoektMultimatchFrontend: true }}  | ${'blobs'}  | ${'advanced'} | ${false}
+    `(
+      'when isMultiMatch is $debounced (FF: $FF, scope: $scope, searchType: $searchType)',
+      ({ FF, scope, searchType, debounced }) => {
+        beforeEach(() => {
+          getterSpies.currentScope = jest.fn(() => scope);
+          actionSpies.setQuery.mockClear();
+
+          createComponent({
+            featureFlag: FF,
+            initialState: { searchType },
+          });
+
+          wrapper.vm.debouncedSetQuery = jest.fn();
+        });
+
+        it(`${debounced ? 'calls debouncedSetQuery' : 'calls setQuery directly'}`, () => {
+          findGlSearchBox().vm.$emit('input', 'new search value');
+
+          if (debounced) {
+            expect(actionSpies.setQuery).not.toHaveBeenCalled();
+          } else {
+            expect(actionSpies.setQuery).toHaveBeenCalled();
+
+            const lastCallArgs = actionSpies.setQuery.mock.calls[0];
+            const payload = lastCallArgs[lastCallArgs.length - 1];
+            expect(payload).toEqual(
+              expect.objectContaining({
+                key: 'search',
+                value: 'new search value',
+              }),
+            );
+          }
+        });
+      },
+    );
   });
 });

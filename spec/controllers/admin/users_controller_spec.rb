@@ -52,19 +52,10 @@ RSpec.describe Admin::UsersController, :with_current_organization, feature_categ
       end
     end
 
-    it 'eager loads required associations' do
+    it 'eager loads authorized projects association' do
       get :index
 
-      expect(assigns(:users).first.association(:trusted_with_spam_attribute)).to be_loaded
-      expect(assigns(:users).first.association(:identities)).to be_loaded
-    end
-
-    it 'avoids N+1 query', :use_sql_query_cache do
-      base_query_count = ActiveRecord::QueryRecorder.new(skip_cached: false) { get :index }
-
-      create_list(:user, 3)
-
-      expect { get :index }.not_to exceed_query_limit(base_query_count)
+      expect(assigns(:users).first.association(:authorized_projects)).to be_loaded
     end
 
     context 'pagination' do
@@ -150,7 +141,7 @@ RSpec.describe Admin::UsersController, :with_current_organization, feature_categ
 
       context "when the user is internal" do
         before do
-          user.update!(user_type: :security_bot)
+          user.update!(user_type: :migration_bot)
         end
 
         it 'sets impersonation_error_text' do
@@ -773,7 +764,7 @@ RSpec.describe Admin::UsersController, :with_current_organization, feature_categ
       end
 
       let_it_be(:organization_users_attributes) do
-        create_list(:organization_user, Users::UpdateService::ORGANIZATION_USERS_LIMIT + 1, :without_common_organization, user: current_user)
+        create_list(:organization_user, Users::UpdateService::ORGANIZATION_USERS_LIMIT + 1, user: current_user)
           .map { |o| o.slice(:id) }
       end
 
@@ -1125,7 +1116,7 @@ RSpec.describe Admin::UsersController, :with_current_organization, feature_categ
 
       context "when the user is internal" do
         before do
-          user.update!(user_type: :security_bot)
+          user.update!(user_type: :migration_bot)
         end
 
         it "shows a notice" do

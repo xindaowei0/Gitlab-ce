@@ -12,8 +12,11 @@ title: Value stream analytics
 
 {{< /details >}}
 
-Value stream analytics calculates the duration of every stage of your software development process.
-You can measure how much time it takes to go from an idea to production by tracking merge request or issue events.
+Value stream analytics measures the time it takes to go from an idea to production by tracking merge request or issue events.
+
+A **value stream** is the entire work process that delivers value to customers. For example,
+the [DevOps lifecycle](https://about.gitlab.com/stages-devops-lifecycle/) is a value stream that starts
+with the "manage" stage and ends with the "protect" stage.
 
 Use value stream analytics to identify:
 
@@ -29,27 +32,57 @@ Value stream analytics helps businesses:
 - Identify and solve inefficiencies.
 - Optimize their workstreams to deliver more value, faster (for example, [reducing merge request review time](https://about.gitlab.com/blog/2025/02/20/how-we-reduced-mr-review-time-with-value-stream-management/)).
 
+Value stream analytics is available for projects and groups.
+
 For a click-through demo, see [the Value Stream Management product tour](https://gitlab.navattic.com/vsm).
 
-Value stream analytics has a hierarchical structure:
+## Feature availability
+
+Value stream analytics offers different features at the project and group level for FOSS and licensed versions.
+
+- On GitLab Free, value stream analytics does not aggregate data. It queries the database directly where the date range filter is applied to the creation date of issues and merge request. You can view value stream analytics with pre-defined default stages.
+- On GitLab Premium, value stream analytics aggregates data and applies the date range filter on the end event. You can also create, edit, and delete value streams.
+
+|Feature|Group level (licensed)|Project level (licensed)|Project level (FOSS)|
+|-|-|-|-|
+|Create custom value streams|Yes|Yes|no, only one value stream (default) is present with the default stages|
+|Create custom stages|Yes|Yes|No|
+|Filtering (for example, by author, label, milestone)|Yes|Yes|Yes|
+|Stage time chart|Yes|Yes|No|
+|Total time chart|Yes|Yes|No|
+|Task by type chart|Yes|No|No|
+|DORA Metrics|Yes|Yes|No|
+|Cycle time and lead time summary (Lifecycle metrics)|Yes|Yes|No|
+|New issues, commits, and deploys (Lifecycle metrics)|Yes, excluding commits|Yes|Yes|
+|Uses aggregated backend|Yes|Yes|No|
+|Date filter behavior|Filters items [finished within the date range](https://gitlab.com/groups/gitlab-org/-/epics/6046)|Filters items by creation date.|Filters items by creation date.|
+|Authorization|At least reporter|At least reporter|Can be public|
+
+{{< alert type="note" >}}
+
+Feature parity of project-level with group-level value stream analytics is achieved by using the new record `ProjectNamespace`. For details about this consolidation initiative, see the [Organization documentation](../../../development/organization/_index.md).
+
+{{< /alert >}}
+
+## How value stream analytics works
+
+Value stream analytics calculates the duration of every stage of your software development process.
+
+Value stream analytics is made of three core objects:
 
 - A **value stream** contains a value stream stage list.
 - Each value stream stage list contains one or more **stages**.
-- Each stage is defined by two **events**: start and end.
+- Each stage has two **events**: start and stop.
 
-## Value streams
+### Value stream stages
 
-A value stream is the entire work process that delivers value to customers.
-Value streams are container objects for stages.
-You can have multiple value streams per group, to focus on different aspects of the DevOps lifecycle.
+A stage represents an event pair (start and end events) with additional metadata, such as the name of the stage. You can configure the stages in the pairing rules defined in the backend.
 
-## Value stream stages
+### Value streams
 
-A stage represents an event pair (start and end events) with additional metadata, such as the name of the stage.
-You can use value stream analytics with the built-in default stages, which you can reorder and hide.
-You can also create and add custom stages that align with your specific development workflows.
+Value streams are container objects for the stages. You can have multiple value streams per group, to focus on different aspects of the DevOps lifecycle.
 
-## Value stream stage events
+### Value stream stage events
 
 {{< history >}}
 
@@ -57,43 +90,38 @@ You can also create and add custom stages that align with your specific developm
 
 {{< /history >}}
 
-Events are the building blocks that define when stages start and end.
-Each event has a start and end time:
+Events are the smallest building blocks of the value stream analytics feature. A stage consists of a start event and an end event.
 
-- Start event time marks when work begins in a stage (for example, when an issue is created).
-- End event time marks when work completes in a stage (for example, when an issue is closed).
-
-GitLab calculates stage duration based on the start and end event times, using this formula:
-Stage duration = End event time - Start event time
-
-Value stream analytics supports the following events:
+The following stage events are available:
 
 - Issue closed
 - Issue created
-- Issue first added to a board
+- Issue first added to board
 - Issue first added to iteration
 - Issue first assigned
-- Issue first associated with a milestone
-- Issue first mentioned in a commit
+- Issue first associated with milestone
+- Issue first mentioned
 - Issue label added
 - Issue label removed
-- Merge request closed
-- Merge request created
-- Merge request first assigned
-- Merge request first committed
-- Merge request first deployed to production
-- Merge request label added
-- Merge request label removed
-- Merge request last approved
-- Merge request last build finished
-- Merge request last build started
-- Merge request merged
-- Merge request reviewer first assigned
+- MR closed
+- MR merged
+- MR created
+- MR first commit time
+- MR first assigned
+- MR first reviewer assigned
+- MR first deployed
+- MR label added
+- MR label removed
+- MR last pipeline duration
+- MR last approved at
 
-You can share your ideas or feedback about stage events in
-[issue 520962](https://gitlab.com/gitlab-org/gitlab/-/issues/520962).
+These events play a key role in the duration calculation, which is calculated by the formula: duration = end event time - start event time.
 
-## Data aggregation
+To learn what start and end events can be paired, see [Validating start and end events](../../../development/value_stream_analytics.md#validating-start-and-end-events).
+
+You can share your ideas or feedback about stage events in [issue 520962](https://gitlab.com/gitlab-org/gitlab/-/issues/520962).
+
+### How value stream analytics aggregates data
 
 {{< details >}}
 
@@ -116,13 +144,13 @@ displays on the value stream analytics page.
 It may take up to 10 minutes to process the data and display results. Data collection may take
 longer than 10 minutes in the following cases:
 
-- If this is the first time you are viewing value stream analytics and have not yet created a value stream.
+- If this is the first time you are viewing value stream analytics and have not yet [created a value stream](#create-a-value-stream-with-gitlab-default-stages).
 - If the group hierarchy has been re-arranged.
 - If there have been bulk updates on issues and merge requests.
 
 To view when the data was most recently updated, in the right corner next to **Edit**, hover over the **Last updated** badge.
 
-## Stage measurement
+### How value stream analytics measures stages
 
 Value stream analytics measures each stage from its start event to its end event.
 Only items that have reached their end event are included in the stage time calculation.
@@ -144,7 +172,7 @@ The following table gives an overview of the pre-defined stages in value stream 
 | Code      | The median time between pushing a first commit (previous stage) and creating a merge request (MR) related to that commit. The key to keep the process tracked is to include the [issue closing pattern](../../project/issues/managing_issues.md#default-closing-pattern) in the description of the merge request. For example, `Closes #xxx`, where `xxx` is the number of the issue related to this merge request. If the closing pattern is not present, then the calculation uses the creation time of the first commit in the merge request as the start time. |
 | Test      | The median time to run the entire pipeline for that project. It's related to the time GitLab CI/CD takes to run every job for the commits pushed to that merge request. It is basically the start->finish time for all pipelines. |
 | Review    | The median time taken to review a merge request that has a closing issue pattern, between its creation and until it's merged. |
-| Staging   | The median time between merging a merge request that has a closing issue pattern until the very first deployment to a [production environment](#production-environment). If there isn't a production environment, this is not tracked. |
+| Staging   | The median time between merging a merge request that has a closing issue pattern until the very first deployment to a [production environment](#how-value-stream-analytics-identifies-the-production-environment). If there isn't a production environment, this is not tracked. |
 
 {{< alert type="note" >}}
 
@@ -152,7 +180,9 @@ Value stream analytics works on timestamp data and aggregates only the final sta
 
 {{< /alert >}}
 
-### Example workflow
+For information about how value stream analytics calculates each stage, see the [Value stream analytics development guide](../../../development/value_stream_analytics.md).
+
+#### Example workflow
 
 This example shows a workflow through all seven stages in one day.
 
@@ -192,11 +222,11 @@ Keep in mind the following observations related to this example:
 - This example illustrates only **one cycle** of the seven stages. The value stream analytics dashboard
   shows the median time for multiple cycles.
 
-### Cumulative label event duration
+#### Cumulative label event duration
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/432576) in GitLab 16.9 [with flags](../../../administration/feature_flags/_index.md) named `enable_vsa_cumulative_label_duration_calculation` and `vsa_duration_from_db`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/432576) in GitLab 16.9 [with flags](../../../administration/feature_flags.md) named `enable_vsa_cumulative_label_duration_calculation` and `vsa_duration_from_db`. Disabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/17476) in GitLab 16.10. Feature flag `vsa_duration_from_db` removed.
 - Feature flag `enable_vsa_cumulative_label_duration_calculation` [removed](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/17478) in GitLab 17.0.
 
@@ -220,7 +250,7 @@ When you upgrade your GitLab version to 16.10 (or to a higher version), existing
 
 {{< /alert >}}
 
-#### Reaggregate data after upgrade
+##### Reaggregate data after upgrade
 
 {{< details >}}
 
@@ -268,7 +298,7 @@ loop do
 end
 ```
 
-## Production environment
+### How value stream analytics identifies the production environment
 
 Value stream analytics identifies [production environments](../../../ci/environments/_index.md#deployment-tier-of-environments) by looking for project
 [environments](../../../ci/yaml/_index.md#environment) with a name matching any of these patterns:
@@ -284,7 +314,7 @@ You can change the name of a project environment in your GitLab CI/CD configurat
 
 {{< history >}}
 
-- Predefined date ranges dropdown list [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/408656/) in GitLab 16.5 [with a flag](../../../administration/feature_flags/_index.md) named `vsa_predefined_date_ranges`. Disabled by default.
+- Predefined date ranges dropdown list [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/408656/) in GitLab 16.5 [with a flag](../../../administration/feature_flags.md) named `vsa_predefined_date_ranges`. Disabled by default.
 - Predefined date ranges dropdown list [enabled on GitLab Self-Managed and GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/433149) in GitLab 16.7.
 - Predefined date ranges dropdown list [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/438051) in GitLab 16.9. Feature flag `vsa_predefined_date_ranges` removed.
 
@@ -293,12 +323,12 @@ You can change the name of a project environment in your GitLab CI/CD configurat
 Prerequisites:
 
 - You must have at least the Reporter role.
-- You must create a custom value stream. Value stream analytics only shows custom value streams created for your group or project.
+- You must create a [custom value stream](#create-a-value-stream). Value stream analytics only shows custom value streams created for your group or project.
 
 To view value stream analytics for your group or project:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Analyze** > **Value stream analytics**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Analyze > Value stream analytics**.
 1. To view metrics for a particular stage, select a stage below the **Filter results** text box.
 1. Optional. Filter the results:
    1. Select the **Filter results** text box.
@@ -348,7 +378,9 @@ The **Overview** page in value stream analytics displays key metrics of the DevS
 Value stream analytics includes the following lifecycle metrics:
 
 - **Lead time**: Median time from when the issue was created to when it was closed.
-- **Cycle time**: Median time between when an issue is first [referenced in the commit message](../../project/issues/crosslinking_issues.md#from-commit-messages) of a merge request and when that referenced issue is closed. You must include `#` followed by the issue number (for example, `#123`) in the commit message, otherwise no data is displayed. Cycle time is typically shorter than lead time because the merge request is created after the first commit.
+- **Cycle time**: Median time from first commit to issue closed. GitLab measures cycle time from the earliest commit of a
+  [linked issue's merge request](../../project/issues/crosslinking_issues.md#from-commit-messages) to when that issue is closed.
+  The cycle time approach underestimates the lead time because merge request creation is always later than commit time.
 - **New issues**: Number of new issues created.
 - **Deploys**: Total number of deployments to production.
 
@@ -388,12 +420,12 @@ If you have a GitLab Premium or Ultimate subscription:
 Prerequisites:
 
 - To view deployment metrics, you must have a
-  [production environment configured](#production-environment).
+  [production environment configured](#how-value-stream-analytics-identifies-the-production-environment).
 
 To view lifecycle metrics:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Analyze** > **Value stream analytics**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Analyze > Value stream analytics**.
    Lifecycle metrics display below the **Filter results** text box.
 1. Optional. Filter the results:
    1. Select the **Filter results** text box.
@@ -406,8 +438,8 @@ To view lifecycle metrics:
 
 To view the [Value Streams Dashboard](../../analytics/value_streams_dashboard.md) and [DORA metrics](../../analytics/dora_metrics.md):
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Analyze** > **Value stream analytics**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Analyze > Value stream analytics**.
 1. Below the **Filter results** text box, in the **Lifecycle metrics** row, select **Value Streams Dashboard / DORA**.
 1. Optional. To open the new page, append this path `/analytics/dashboards/value_streams_dashboard` to the group URL
    (for example, `https://gitlab.com/groups/gitlab-org/-/analytics/dashboards/value_streams_dashboard`).
@@ -418,8 +450,8 @@ Value stream analytics shows the median time spent by issues or merge requests i
 
 To view the median time spent in each stage by a group:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Analyze** > **Value stream analytics**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Analyze > Value stream analytics**.
 1. Optional. Filter the results:
    1. Select the **Filter results** text box.
    1. Select a parameter.
@@ -451,8 +483,8 @@ The chart uses the global page filters to display data based on the selected gro
 
 To view tasks by type:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Analyze** > **Value stream analytics**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Analyze > Value stream analytics**.
 1. Below the **Filter results** text box, select **Overview**. The **Tasks by type** chart displays below the **Total time** chart.
 1. Optional. To filter the tasks by type, select **Settings** ({{< icon name="settings" >}}), then **Issues** or **Merge Requests**.
 1. Optional. To filter the tasks by label, select **Settings** ({{< icon name="settings" >}}), then one or more labels. By default the top group labels (maximum 10) are selected. You can select a maximum of 15 labels.
@@ -468,17 +500,18 @@ To view tasks by type:
 
 {{< history >}}
 
-- **New value stream** [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/381002) from a dialog to a page in GitLab 16.10 [with a flag](../../../administration/feature_flags/_index.md) named `vsa_standalone_settings_page`. Disabled by default.
+- **New value stream** [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/381002) from a dialog to a page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `vsa_standalone_settings_page`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171856) in GitLab 17.7. Feature flag `vsa_standalone_settings_page` removed.
 
 {{< /history >}}
 
-### With default stages
+### Create a value stream with GitLab default stages
 
-To create a value stream with default stages:
+When you create a value stream, you can use GitLab default stages and hide or re-order them. You can also
+create custom stages in addition to those provided in the default template.
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Analyze** > **Value Stream analytics**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Analyze > Value Stream analytics**.
 1. Select **New Value Stream**.
 1. Enter a name for the value stream.
 1. Select **Create from default template**.
@@ -496,12 +529,12 @@ If you have recently upgraded to GitLab Premium, it can take up to 30 minutes fo
 
 {{< /alert >}}
 
-### With custom stages
+### Create a value stream with custom stages
 
-To create a value stream with custom stages:
+When you create a value stream, you can create and add custom stages that align with your own development workflows.
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Analyze** > **Value Stream analytics**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Analyze > Value Stream analytics**.
 1. Select **New value stream**.
 1. For each stage:
    - Enter a name for the stage.
@@ -514,7 +547,7 @@ To create a value stream with custom stages:
 For a video explanation, see [Optimizing merge request review process with Value Stream Analytics](https://www.youtube.com/watch?v=kblpge6xeL8).
 <!-- Video published on 2024-07-29 -->
 
-## Label-based stages for custom value streams
+#### Label-based stages for custom value streams
 
 To measure complex workflows, you can use [scoped labels](../../project/labels.md#scoped-labels). For example, to measure deployment
 time from a staging environment to production, you could use the following labels:
@@ -524,18 +557,18 @@ time from a staging environment to production, you could use the following label
 
 ![Label-based value stream analytics stage](img/vsa_label_based_stage_v14_0.png "Creating a label-based value stream analytics stage")
 
-### Automatic data labeling with webhooks
+##### Automatic data labeling with webhooks
 
 You can automatically add labels by using [GitLab webhook events](../../project/integrations/webhook_events.md),
 so that a label is applied to merge requests or issues when a specific event occurs.
 Then, you can add label-based stages to track your workflow.
 To learn more about the implementation, see the blog post [Applying GitLab Labels Automatically](https://about.gitlab.com/blog/2016/08/19/applying-gitlab-labels-automatically/).
 
-### Example configuration
+#### Example for custom value stream configuration
 
 ![Example configuration](img/object_hierarchy_v14_10.png "Example custom value stream configuration")
 
-In the previous example, two independent value streams are set up for two teams that are using different development workflows in the **Test Group** (top-level namespace).
+In the example above, two independent value streams are set up for two teams that are using different development workflows in the **Test Group** (top-level namespace).
 
 The first value stream uses standard timestamp-based events for defining the stages. The second value stream uses label events.
 
@@ -550,15 +583,15 @@ The first value stream uses standard timestamp-based events for defining the sta
 
 {{< history >}}
 
-- **Edit value stream** [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/381002) from a dialog to a page in GitLab 16.10 [with a flag](../../../administration/feature_flags/_index.md) named `vsa_standalone_settings_page`. Disabled by default.
+- **Edit value stream** [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/381002) from a dialog to a page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `vsa_standalone_settings_page`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171856) in GitLab 17.7. Feature flag `vsa_standalone_settings_page` removed.
 
 {{< /history >}}
 
 After you create a value stream, you can customize it to suit your purposes. To edit a value stream:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Analyze** > **Value stream analytics**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Analyze > Value stream analytics**.
 1. From the value stream dropdown list, select the value stream you want to edit.
 1. Next to the value stream dropdown list, select **Edit**.
 1. Optional:
@@ -581,8 +614,8 @@ After you create a value stream, you can customize it to suit your purposes. To 
 
 To delete a custom value stream:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Analyze** > **Value stream analytics**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Analyze > Value stream analytics**.
 1. From the value stream dropdown list, select the value stream you want to delete, then **Delete (name of value stream)**.
 1. To confirm, select **Delete**.
 
@@ -598,8 +631,8 @@ To delete a custom value stream:
 The **Total time chart** shows the average number of days it takes for development cycles to complete.
 The chart shows data for the last 500 workflow items.
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Analyze** > **Value stream analytics**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Analyze > Value stream analytics**.
 1. Above the **Filter results** box, select a stage:
    - To view a summary of the cycle time for all stages, select **Overview**.
    - To view the cycle time for specific stage, select a stage.
@@ -611,7 +644,7 @@ The chart shows data for the last 500 workflow items.
       - In the **From** field, select a start date.
       - In the **To** field, select an end date.
 
-## Access permissions
+## Access permissions for value stream analytics
 
 Access permissions for value stream analytics depend on the project type.
 
@@ -785,27 +818,47 @@ group(fullPath: "your-group-path") {
 - When invoking the API, you get the current data from the database. Over time, the same metrics might change due to changes in the underlying data in the database. For example, moving or removing a project from the group might affect group-level metrics.
 - Re-requesting the metrics for previous periods and comparing them to the previously collected metrics can show skews in the data, which can help in discovering and explaining changing trends.
 
-## Feature availability
+## Forecast deployment frequency with Value Stream Forecasting
 
-Value stream analytics offers different features at the project and group level for FOSS and licensed versions.
+{{< details >}}
 
-- On GitLab Free, value stream analytics does not aggregate data. It queries the database directly where the date range filter is applied to the creation date of issues and merge request. You can view value stream analytics with pre-defined default stages.
-- On GitLab Premium, value stream analytics aggregates data and applies the date range filter on the end event. You can also create, edit, and delete value streams.
+- Tier: Ultimate
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Experiment
 
-| Feature                                              | Group level (licensed)                                                                        | Project level (licensed)        | Project level (FOSS) |
-|------------------------------------------------------|-----------------------------------------------------------------------------------------------|---------------------------------|----------------------|
-| Create custom value streams                          | Yes                                                                                           | Yes                             | No, only one value stream (default) is present with the default stages |
-| Create custom stages                                 | Yes                                                                                           | Yes                             | No                   |
-| Filtering (for example, by author, label, milestone) | Yes                                                                                           | Yes                             | Yes                  |
-| Stage time chart                                     | Yes                                                                                           | Yes                             | No                   |
-| Total time chart                                     | Yes                                                                                           | Yes                             | No                   |
-| Task by type chart                                   | Yes                                                                                           | No                              | No                   |
-| DORA Metrics                                         | Yes                                                                                           | Yes                             | No                   |
-| Cycle time and lead time summary (Lifecycle metrics) | Yes                                                                                           | Yes                             | No                   |
-| New issues, commits, and deploys (Lifecycle metrics) | Yes, excluding commits                                                                        | Yes                             | Yes                  |
-| Uses aggregated backend                              | Yes                                                                                           | Yes                             | No                   |
-| Date filter behavior                                 | Filters items [finished in the date range](https://gitlab.com/groups/gitlab-org/-/epics/6046) | Filters items by creation date. | Filters items by creation date. |
-| Authorization                                        | At least reporter                                                                             | At least reporter               | Can be public        |
+{{< /details >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10228) in GitLab 16.2 as an [experiment](../../../policy/development_stages_support.md#experiment).
+
+{{< /history >}}
+
+Improve your planning and decision-making by predicting productivity metrics and
+identifying anomalies across your software development lifecycle.
+
+Prerequisites:
+
+- You must belong to at least one group with the [experiment and beta features setting](../../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features) enabled.
+- You must have permission to view the CI/CD analytics.
+
+To view a forecast of deployment frequency in CI/CD Analytics:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Analyze > CI/CD analytics**.
+1. Select the **Deployment frequency** tab.
+1. Turn on the **Show forecast** toggle.
+1. On the confirmation dialog, select **Accept testing terms**.
+
+The forecast is displayed as a dotted line on the chart. Data is forecasted for
+a duration that is half of the selected date range.
+
+For example, if you select a 30-day range, a forecast for the following 15 days
+is displayed.
+
+![Forecast deployment frequency](img/forecast_deployment_frequency_v16_5.png)
+
+Provide feedback on this experimental feature in [issue 416833](https://gitlab.com/gitlab-org/gitlab/-/issues/416833).
 
 ## Troubleshooting
 

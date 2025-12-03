@@ -1,6 +1,6 @@
 ---
-stage: Growth
-group: Engagement
+stage: Foundations
+group: Personal Productivity
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Broadcast messages
 ---
@@ -19,12 +19,6 @@ GitLab can display two types of broadcast messages to users of a GitLab instance
 
 Broadcast messages can be managed using the [broadcast messages API](../api/broadcast_messages.md).
 
-{{< alert type="warning" >}}
-
-Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
-
-{{< /alert >}}
-
 ## Banners
 
 Banners are shown on the top of a page, and optionally in the command line as a Git remote response.
@@ -42,8 +36,6 @@ remote:
 
 If more than one banner is active at one time, they are displayed at the top of the page in order of
 creation. In the command line, only the latest banner is shown.
-
-A banner can only be dismissed if you configure the banner to be dismissable.
 
 ## Notifications
 
@@ -73,16 +65,10 @@ If the user is not signed in, user-related values are empty.
 
 To display messages to users on your GitLab instance, add a broadcast message.
 
-{{< alert type="warning" >}}
-
-Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
-
-{{< /alert >}}
-
 To add a broadcast message:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Messages**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, select **Messages**.
 1. On the right, select **Add new message**.
 1. Add your **Message** text:
    - Message contents can include Markdown, emoji, and the `a` and `br` HTML tags.
@@ -105,10 +91,7 @@ To add a broadcast message:
      group, subgroup, and project pages, but does not display in Git remote responses.
 1. If required, select the **Target roles** to show the broadcast message to.
 1. If required, add a **Target Path** to only show the broadcast message on URLs matching that path.
-   Use the wildcard character `*` to match multiple URLs and specify paths, for example:
-   - `*/-/milestones` for any group or project's **Milestones** index page.
-   - `*/-/milestones/*` for individual milestone pages only.
-   - `*/-/milestones*` for both index and individual milestone pages.
+   Use the wildcard character `*` to match multiple URLs, like `mygroup/myproject*`.
 1. Select a date and time (UTC) for the message to start and end.
 1. Select **Add broadcast message**.
 
@@ -121,7 +104,7 @@ If you must make changes to a broadcast message, you can edit it.
 
 To edit a broadcast message:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Messages**.
 1. From the list of broadcast messages, select the edit button for the message.
 1. After making the required changes, select **Update broadcast message**.
@@ -135,7 +118,7 @@ You can delete a broadcast message while it's active.
 
 To delete a broadcast message:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Messages**.
 1. From the list of broadcast messages, select the delete button for the message.
 

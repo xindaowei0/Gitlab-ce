@@ -13,7 +13,6 @@ export {
   CANCEL_DELETE_PACKAGE_FILE_TRACKING_ACTION,
   DOWNLOAD_PACKAGE_ASSET_TRACKING_ACTION,
   SELECT_PACKAGE_FILE_TRACKING_ACTION,
-  INSTALL_PACKAGE_TRACKING_ACTION,
 } from '~/packages_and_registries/shared/constants';
 
 export const PACKAGE_TYPE_CONAN = 'CONAN';
@@ -169,7 +168,6 @@ export const NPM_PACKAGE_MANAGER = 'npm';
 export const YARN_PACKAGE_MANAGER = 'yarn';
 
 export const PROJECT_PACKAGE_ENDPOINT_TYPE = 'project';
-export const GROUP_PACKAGE_ENDPOINT_TYPE = 'group';
 export const INSTANCE_PACKAGE_ENDPOINT_TYPE = 'instance';
 
 export const GRAPHQL_PAGE_SIZE = 20;
@@ -242,7 +240,7 @@ export const EMPTY_LIST_HELP_URL = helpPagePath('user/packages/package_registry/
 export const PACKAGE_HELP_URL = helpPagePath('user/packages/_index');
 export const NPM_HELP_PATH = helpPagePath('user/packages/npm_registry/_index');
 export const MAVEN_HELP_PATH = helpPagePath('user/packages/maven_repository/_index');
-export const CONAN_HELP_PATH = helpPagePath('user/packages/conan_1_repository/_index');
+export const CONAN_HELP_PATH = helpPagePath('user/packages/conan_repository/_index');
 export const NUGET_HELP_PATH = helpPagePath('user/packages/nuget_repository/_index');
 export const PYPI_HELP_PATH = helpPagePath('user/packages/pypi_repository/_index');
 export const COMPOSER_HELP_PATH = helpPagePath('user/packages/composer_repository/_index');

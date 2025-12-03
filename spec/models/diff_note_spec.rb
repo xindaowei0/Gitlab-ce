@@ -2,16 +2,12 @@
 
 require 'spec_helper'
 
-RSpec.describe DiffNote, feature_category: :code_review_workflow do
+RSpec.describe DiffNote do
   include RepoHelpers
 
   let_it_be(:merge_request) { create(:merge_request) }
   let_it_be(:project) { merge_request.project }
   let_it_be(:commit) { project.commit(sample_commit.id) }
-  let_it_be(:diff_project) { create(:project, :repository) }
-  let_it_be(:diff_mr) do
-    create(:merge_request, source_project: diff_project, target_project: diff_project)
-  end
 
   let_it_be(:path) { "files/ruby/popen.rb" }
 
@@ -114,7 +110,7 @@ RSpec.describe DiffNote, feature_category: :code_review_workflow do
 
     context 'when importing' do
       it "does not check if it's supported" do
-        note = build(:diff_note_on_merge_request, project: project, noteable: merge_request)
+        note = build(:diff_note_on_merge_request, project: project, noteable: nil)
         note.importing = true
         note.valid?
 
@@ -189,6 +185,8 @@ RSpec.describe DiffNote, feature_category: :code_review_workflow do
         )
       end
 
+      subject { build(:diff_note_on_merge_request, project: project, position: position, noteable: merge_request) }
+
       let(:diff_file_from_repository) do
         position.diff_file(project.repository)
       end
@@ -207,8 +205,6 @@ RSpec.describe DiffNote, feature_category: :code_review_workflow do
       let(:diff_line) { diff_file.diff_lines.first }
 
       let(:line_code) { '2f6fcd96b88b36ce98c38da085c795a27d92a3dd_15_14' }
-
-      subject { build(:diff_note_on_merge_request, project: project, position: position, noteable: merge_request) }
 
       before do
         allow(subject.position).to receive(:line_code).and_return('2f6fcd96b88b36ce98c38da085c795a27d92a3dd_15_14')
@@ -238,22 +234,6 @@ RSpec.describe DiffNote, feature_category: :code_review_workflow do
               it 'creates a diff note file' do
                 subject.save!
                 expect(subject.note_diff_file).to be_present
-              end
-
-              context 'with sharding key' do
-                it 'syncs project_id sharding key for `note_diff_file`' do
-                  subject.save!
-                  subject.update_column(:namespace_id, nil)
-
-                  expect(subject.note_diff_file.reload.namespace_id).to eq(project.project_namespace_id)
-                end
-
-                it 'syncs namespace_id sharding key for `note_diff_file`' do
-                  subject.save!
-                  subject.update_column(:project_id, nil)
-
-                  expect(subject.note_diff_file.reload.namespace_id).to eq(subject.namespace_id)
-                end
               end
             end
 
@@ -290,7 +270,6 @@ RSpec.describe DiffNote, feature_category: :code_review_workflow do
               it 'creates a diff note file' do
                 subject.save!
                 expect(subject.reload.note_diff_file).to be_present
-                expect(subject.note_diff_file.namespace_id).to eq(subject.project.project_namespace_id)
               end
             end
           end
@@ -328,7 +307,6 @@ RSpec.describe DiffNote, feature_category: :code_review_workflow do
 
       it 'creates a diff note file' do
         expect(diff_note.reload.note_diff_file).to be_present
-        expect(diff_note.note_diff_file.namespace_id).to eq(project.project_namespace_id)
       end
 
       it 'does not create diff note file if it is a reply' do
@@ -402,14 +380,6 @@ RSpec.describe DiffNote, feature_category: :code_review_workflow do
     context 'when noteable is a Design' do
       it 'does not return a diff file' do
         diff_note = create(:diff_note_on_design)
-
-        expect(diff_note.diff_file).to be_nil
-      end
-    end
-
-    context 'when noteable is nil' do
-      it 'does not return a diff file' do
-        diff_note = build(:diff_note_on_commit, noteable: nil)
 
         expect(diff_note.diff_file).to be_nil
       end
@@ -687,142 +657,6 @@ RSpec.describe DiffNote, feature_category: :code_review_workflow do
 
     it 'returns raw truncated diff lines' do
       expect(diff_note.raw_truncated_diff_lines).to eq("+line 1\n+line 2\n-line 3")
-    end
-  end
-
-  describe '#validate_diff_file_and_line' do
-    let(:modified_file_path) do
-      "bar/branch-test.txt"
-    end
-
-    let(:valid_position) do
-      Gitlab::Diff::Position.new(
-        old_path: modified_file_path,
-        new_path: modified_file_path,
-        old_line: nil,
-        new_line: 1,
-        base_sha: diff_project.repository.commit.parent_id,
-        start_sha: diff_project.repository.commit.parent_id,
-        head_sha: diff_project.repository.commit.id
-      )
-    end
-
-    let(:invalid_line_position) do
-      Gitlab::Diff::Position.new(
-        old_path: modified_file_path,
-        new_path: modified_file_path,
-        old_line: nil,
-        new_line: 9999,
-        base_sha: diff_project.repository.commit.parent_id,
-        start_sha: diff_project.repository.commit.parent_id,
-        head_sha: diff_project.repository.commit.id
-      )
-    end
-
-    let(:diff_note) do
-      build(:diff_note_on_merge_request,
-        project: diff_project,
-        noteable: diff_mr,
-        importing: true,
-        position: valid_position,
-        original_position: valid_position
-      )
-    end
-
-    context 'when diff file exists' do
-      before do
-        diff_file = valid_position.diff_file(diff_project.repository)
-
-        allow(diff_note).to receive(:diff_file).and_return(diff_file)
-      end
-
-      it 'does not add errors when diff line exists' do
-        diff_note.validate_diff_file_and_line
-
-        expect(diff_note.errors).to be_empty
-      end
-
-      it 'adds an error when diff line does not exist' do
-        diff_note.original_position = invalid_line_position
-
-        diff_note.validate_diff_file_and_line
-
-        expect(diff_note.errors[:base]).to include(
-          "Failed to find diff line for: #{modified_file_path}, old_line: #{invalid_line_position.old_line}, "\
-          "new_line: #{invalid_line_position.new_line}"
-        )
-
-        expect(diff_note.errors.details[:base]).to contain_exactly(error: :missing_diff_line)
-      end
-    end
-
-    context 'when diff file does not exist' do
-      before do
-        allow(diff_note).to receive_messages(diff_file: nil, fetch_diff_file: nil)
-      end
-
-      it 'adds an error about the missing file' do
-        diff_note.validate_diff_file_and_line
-
-        expect(diff_note.errors[:base]).to include("Failed to find diff file")
-
-        expect(diff_note.errors.details[:base]).to contain_exactly(error: :missing_diff_file)
-      end
-    end
-  end
-
-  describe '#requires_diff_file_validation_during_import?' do
-    let(:modified_file_path) do
-      "bar/branch-test.txt"
-    end
-
-    let(:position) do
-      Gitlab::Diff::Position.new(
-        old_path: modified_file_path,
-        new_path: modified_file_path,
-        old_line: nil,
-        new_line: 1,
-        base_sha: diff_project.repository.commit.parent_id,
-        start_sha: diff_project.repository.commit.parent_id,
-        head_sha: diff_project.repository.commit.id
-      )
-    end
-
-    let(:diff_note) do
-      build(:diff_note_on_merge_request,
-        project: diff_project,
-        noteable: diff_mr,
-        position: position,
-        original_position: position
-      )
-    end
-
-    before do
-      diff_note.importing = true
-      allow(diff_note).to receive(:should_create_diff_file?).and_return(true)
-    end
-
-    it 'returns true when both importing? and should_create_diff_file? are true' do
-      expect(diff_note.requires_diff_file_validation_during_import?).to be(true)
-    end
-
-    it 'returns false when importing? is false' do
-      diff_note.importing = false
-
-      expect(diff_note.requires_diff_file_validation_during_import?).to be(false)
-    end
-
-    it 'returns false when should_create_diff_file? is false' do
-      allow(diff_note).to receive(:should_create_diff_file?).and_return(false)
-
-      expect(diff_note.requires_diff_file_validation_during_import?).to be(false)
-    end
-
-    it 'returns false when both importing? and should_create_diff_file? are false' do
-      diff_note.importing = false
-      allow(diff_note).to receive(:should_create_diff_file?).and_return(false)
-
-      expect(diff_note.requires_diff_file_validation_during_import?).to be(false)
     end
   end
 end

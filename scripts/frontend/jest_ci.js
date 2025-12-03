@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 
 const { spawnSync } = require('node:child_process');
+const { readFileSync } = require('node:fs');
 const defaultChalk = require('chalk');
 const { program } = require('commander');
-const { getChangedFiles } = require('./find_jest_predictive_tests');
 
 const IS_CI = Boolean(process.env.CI);
 
@@ -22,7 +22,7 @@ function showVue3Help() {
   );
   console.warn(' ');
   console.warn(` - ${chalk.green('Vue 3 testing documentation:')} ${VUE_3_TESTING_DOCS_URL}`);
-  console.warn(` - ${chalk.green('Epic for fixing tests under Vue 3:')} ${VUE_3_TESTING_EPIC}`);
+  console.warn(` - ${chalk.green('Epic for fixing tests under Vue 3:')} w${VUE_3_TESTING_EPIC}`);
 }
 
 function parseArgumentsAndEnvironment() {
@@ -71,11 +71,26 @@ function parseArgumentsAndEnvironment() {
     process.exit(1);
   }
 
-  let changedFiles = [];
+  const changedFiles = [];
   if (options.predictive) {
-    changedFiles = getChangedFiles();
+    const { RSPEC_MATCHING_JS_FILES_PATH, RSPEC_CHANGED_FILES_PATH } = process.env;
 
-    if (!changedFiles || !changedFiles.length) {
+    for (const [name, path] of Object.entries({
+      RSPEC_CHANGED_FILES_PATH,
+      RSPEC_MATCHING_JS_FILES_PATH,
+    })) {
+      try {
+        const contents = readFileSync(path, { encoding: 'UTF-8' });
+        changedFiles.push(...contents.split(/\s+/).filter(Boolean));
+      } catch (error) {
+        console.warn(
+          `Failed to read from path ${path} given by environment variable ${name}`,
+          error,
+        );
+      }
+    }
+
+    if (!changedFiles) {
       console.warn('No changed files detected; will not run Jest.');
       process.exit(0);
     }

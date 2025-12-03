@@ -2,7 +2,6 @@
 import JobContainerItem from './job_container_item.vue';
 
 export default {
-  name: 'JobsContainer',
   components: {
     JobContainerItem,
   },
@@ -25,7 +24,7 @@ export default {
 };
 </script>
 <template>
-  <div class="builds-container">
+  <div class="block builds-container">
     <h2 class="gl-m-0 gl-mb-2 gl-text-base gl-leading-reset">
       {{ __('Related jobs') }}
     </h2>

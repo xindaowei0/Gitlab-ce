@@ -29,6 +29,8 @@ class Note < ApplicationRecord
   include EachBatch
   include Spammable
 
+  ignore_column :attachment, remove_with: '18.1', remove_after: '2025-05-15'
+
   cache_markdown_field :note, pipeline: :note, issuable_reference_expansion_enabled: true
 
   redact_field :note
@@ -62,9 +64,6 @@ class Note < ApplicationRecord
   # Attribute used to determine whether keep_around_commits will be skipped for diff notes.
   attr_accessor :skip_keep_around_commits
 
-  # Attribute used to skip updates of `updated_at` for the noteable when it could impact database health.
-  attr_accessor :skip_touch_noteable
-
   attribute :system, default: false
 
   attr_spammable :note, spam_description: true
@@ -74,7 +73,6 @@ class Note < ApplicationRecord
 
   belongs_to :namespace
   belongs_to :project
-  belongs_to :organization, class_name: 'Organizations::Organization'
   belongs_to :noteable, polymorphic: true # rubocop:disable Cop/PolymorphicAssociations
   belongs_to :review, inverse_of: :notes
 
@@ -99,8 +97,7 @@ class Note < ApplicationRecord
   accepts_nested_attributes_for :note_metadata
 
   validates :project, presence: true, if: :for_project_noteable?
-  validates :namespace, presence: true, unless: :for_personal_snippet?
-  validates :organization, presence: true, if: :for_personal_snippet?
+  validates :namespace, presence: true
 
   validates :noteable_type, presence: true
   validates :noteable_id, presence: true, unless: [:for_commit?, :importing?]
@@ -128,8 +125,7 @@ class Note < ApplicationRecord
   scope :user, -> { where(system: false) }
   scope :not_internal, -> { where(internal: false) }
   scope :common, -> { where(noteable_type: ["", nil]) }
-  scope :order_created_at_id_asc, -> { order_created_asc.with_order_id_asc }
-  scope :order_created_at_id_desc, -> { order_created_desc.with_order_id_desc }
+  scope :fresh, -> { order_created_asc.with_order_id_asc }
   scope :updated_after, ->(time) { where('updated_at > ?', time) }
   scope :with_suggestions, -> { joins(:suggestions) }
   scope :inc_author, -> { includes(:author) }
@@ -173,41 +169,24 @@ class Note < ApplicationRecord
     )
   end
   scope :with_metadata, -> { includes(:system_note_metadata) }
-  scope :with_noteable_type, ->(type) { where(noteable_type: type) }
-  scope :with_noteable_ids, ->(ids) { where(noteable_id: ids) }
-  scope :with_note, ->(note) { where(note: note) }
 
   scope :without_hidden, -> {
-    where_not_exists(Users::BannedUser.where('notes.author_id = banned_users.user_id'))
+    if Feature.enabled?(:hidden_notes)
+      where_not_exists(Users::BannedUser.where('notes.author_id = banned_users.user_id'))
+    else
+      all
+    end
   }
 
   scope :for_note_or_capitalized_note, ->(text) { where(note: [text, text.capitalize]) }
   scope :like_note_or_capitalized_note, ->(text) { where('(note LIKE ? OR note LIKE ?)', text, text.capitalize) }
 
-  scope :distinct_on_noteable_id, -> do
-    table = arel_table
-
-    select(
-      Arel.sql("DISTINCT ON (#{table[:noteable_id].name}) *")
-    )
-  end
-
-  scope :order_by_noteable_latest_first, -> do
-    table = arel_table
-
-    order(
-      table[:noteable_id].asc,
-      table[:created_at].desc,
-      table[:id].desc
-    )
-  end
-
-  before_validation :ensure_namespace_id, :ensure_organization_id, :nullify_blank_type, :nullify_blank_line_code
+  before_validation :ensure_namespace_id, :nullify_blank_type, :nullify_blank_line_code
   # Syncs `confidential` with `internal` as we rename the column.
   # https://gitlab.com/gitlab-org/gitlab/-/issues/367923
   before_create :set_internal_flag
   after_save :keep_around_commit, if: :for_project_noteable?, unless: -> { importing? || skip_keep_around_commits }
-  after_save :touch_noteable, if: :touch_noteable?
+  after_save :touch_noteable, unless: :importing?
   after_commit :notify_after_create, on: :create
   after_commit :notify_after_destroy, on: :destroy
 
@@ -215,7 +194,6 @@ class Note < ApplicationRecord
   after_commit :trigger_note_subscription_update, on: :update
   after_commit :trigger_note_subscription_destroy, on: :destroy
   after_commit :broadcast_noteable_notes_changed, unless: :importing?
-  after_commit :trigger_work_item_updated_subscription, on: :create, if: :system?
 
   def trigger_note_subscription_create
     return unless trigger_note_subscription?
@@ -246,13 +224,6 @@ class Note < ApplicationRecord
     GraphqlTriggers.work_item_note_deleted(noteable.to_work_item_global_id, deleted_note_data)
   end
 
-  def trigger_work_item_updated_subscription
-    return unless trigger_note_subscription?
-    return unless system_note_work_item_reference?
-
-    GraphqlTriggers.work_item_updated(noteable)
-  end
-
   class << self
     extend Gitlab::Utils::Override
 
@@ -270,7 +241,7 @@ class Note < ApplicationRecord
     def grouped_diff_discussions(diff_refs = nil)
       groups = {}
 
-      diff_notes.order_created_at_id_asc.discussions.each do |discussion|
+      diff_notes.fresh.discussions.each do |discussion|
         group_key =
           if discussion.on_image?
             discussion.file_new_path
@@ -375,10 +346,6 @@ class Note < ApplicationRecord
     noteable_type == "Vulnerability"
   end
 
-  def for_compliance_violation?
-    noteable_type == 'ComplianceManagement::Projects::ComplianceViolation'
-  end
-
   def for_project_snippet?
     noteable.is_a?(ProjectSnippet)
   end
@@ -424,7 +391,7 @@ class Note < ApplicationRecord
   # or nil if it is a note on some other object.
   def merge_requests
     if for_commit?
-      project.merge_requests.by_commit_sha(project, commit_id)
+      project.merge_requests.by_commit_sha(commit_id)
     elsif for_merge_request?
       MergeRequest.id_in(noteable_id)
     end
@@ -451,7 +418,6 @@ class Note < ApplicationRecord
     project&.team&.contributor?(self.author_id)
   end
 
-  # overridden in ee
   def human_max_access
     project&.team&.human_max_access(self.author_id)
   end
@@ -513,8 +479,6 @@ class Note < ApplicationRecord
       'security_resource'
     elsif for_wiki_page?
       'wiki_page'
-    elsif for_compliance_violation?
-      'compliance_violations_report'
     else
       noteable_type.demodulize.underscore
     end
@@ -744,21 +708,15 @@ class Note < ApplicationRecord
     true
   end
 
-  private
-
   # Use attributes.keys instead of attribute_names to filter out the fields that are skipped during export:
   #
   # - note_html
   # - cached_markdown_version
-  #
-  # Note: This method is an override of an existing private ActiveRecord method
   def attribute_names_for_serialization
     attributes.keys
   end
 
-  def touch_noteable?
-    !importing? && !skip_touch_noteable
-  end
+  private
 
   def trigger_note_subscription?
     for_issue? && noteable
@@ -784,12 +742,6 @@ class Note < ApplicationRecord
     project.repository.keep_around(self.commit_id, source: "#{noteable_type}/#{self.class.name}")
   end
 
-  def ensure_organization_id
-    return if organization_id.present? && !noteable_changed? && !project_changed?
-
-    self.organization_id = noteable&.organization_id if for_personal_snippet?
-  end
-
   def ensure_namespace_id
     return if namespace_id.present? && !noteable_changed? && !project_changed?
 
@@ -799,6 +751,8 @@ class Note < ApplicationRecord
                           noteable&.namespace_id
                         elsif for_project_noteable?
                           project&.project_namespace_id
+                        elsif for_personal_snippet?
+                          noteable&.author&.namespace&.id
                         end
   end
 
@@ -874,15 +828,11 @@ class Note < ApplicationRecord
   end
 
   def noteable_can_have_confidential_note?
-    for_issuable? || for_wiki_page?
+    for_issuable?
   end
 
   def set_internal_flag
     self.internal = confidential if confidential
-  end
-
-  def system_note_work_item_reference?
-    note.present? && system_note_metadata&.about_relation?
   end
 end
 

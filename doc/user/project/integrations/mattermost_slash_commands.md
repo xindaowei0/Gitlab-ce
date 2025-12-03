@@ -1,9 +1,8 @@
 ---
-stage: Plan
-group: Project Management
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Mattermost slash commands
-description: "Configure Mattermost slash commands to run common GitLab operations from a Mattermost chat environment."
 ---
 
 {{< details >}}
@@ -26,20 +25,20 @@ For a list of available slash commands, see [Slash commands](gitlab_slack_applic
 GitLab provides different ways to configure Mattermost slash commands. For any of these options,
 you must have Mattermost [3.4 or later](https://mattermost.com/blog/category/platform/releases/).
 
-- Linux package installations: Mattermost is bundled with
+- **Linux package installations**: Mattermost is bundled with
   [Linux package](https://docs.gitlab.com/omnibus/). To configure Mattermost for Linux package
   installations, read the [Linux package Mattermost documentation](../../../integration/mattermost/_index.md).
-- If Mattermost is installed on the same server as GitLab: Use the
+- **If Mattermost is installed on the same server as GitLab**, use the
   [automated configuration](#configure-automatically).
-- For all other installations: Use the [manual configuration](#configure-manually).
+- **For all other installations**, use the [manual configuration](#configure-manually).
 
 ## Configure automatically
 
 If Mattermost is installed on the same server as GitLab,
 you can automatically configure Mattermost slash commands:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Integrations**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Integrations**.
 1. Select **Mattermost slash commands**.
 1. Under **Enable integration**, ensure the **Active** checkbox is selected.
 1. Select **Add to Mattermost**, and select **Save changes**.
@@ -74,8 +73,8 @@ To get configuration values from GitLab:
 
 1. In a different browser tab, sign in to
    GitLab as a user with administrator access.
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Integrations**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Integrations**.
 1. Select **Mattermost slash commands**. GitLab displays potential values for Mattermost settings.
 1. Copy the **Request URL** value. All other values are suggestions.
 1. Do not close this browser tab. You need it in a later step.
@@ -92,9 +91,9 @@ To create a slash command in Mattermost:
 1. Provide a **Display Name** and **Description** for your new command.
 1. Provide a **Command Trigger Word** based on your application's configuration:
 
-   - If you intend to only connect one project to your Mattermost team, use
+   - **If you intend to only connect one project to your Mattermost team**, use
      `/gitlab` for your trigger word.
-   - If you intend to connect multiple projects, use a trigger word that relates
+   - **If you intend to connect multiple projects**, use a trigger word that relates
      to your project, such as `/project-name` or `/gitlab-project-name`.
 1. For **Request URL**, [paste the value you copied from GitLab](#get-configuration-values-from-gitlab).
 1. For all other values, you may use the suggestions from GitLab or your

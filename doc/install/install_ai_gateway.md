@@ -1,342 +1,77 @@
 ---
-stage: AI-powered
+stage: AI-Powered
 group: AI Framework
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Gateway between GitLab and large language models.
+description: Set up your self-hosted model GitLab AI gateway
 title: Install the GitLab AI gateway
 ---
 
-The [AI gateway](../administration/gitlab_duo/gateway.md)
-is a combination of two services that give access to AI-native GitLab Duo features:
+The [AI gateway](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/ai_gateway/) is a standalone service that gives access to AI-powered GitLab Duo features.
 
-- AI Gateway service
-- [GitLab Duo Agent Platform service](../user/duo_agent_platform/_index.md)
+## Install using Docker
 
-## Install by using Docker
+Prerequisites:
+
+- Install a Docker container engine, such as [Docker](https://docs.docker.com/engine/install/#server).
+- Use a valid hostname accessible within your network. Do not use `localhost`.
 
 The GitLab AI gateway Docker image contains all necessary code and dependencies
 in a single container.
 
-Prerequisites:
+The Docker image for the AI gateway is around 340 MB (compressed) for the `linux/amd64` architecture and requires a minimum of 512 MB of RAM to operate. A GPU is not needed for the GitLab AI gateway. To ensure better performance, especially under heavy usage, consider allocating more disk space, memory, and resources than the minimum requirements. Higher RAM and disk capacity can enhance the AI gateway's efficiency during peak loads.
 
-- Install a Docker container engine, like [Docker](https://docs.docker.com/engine/install/#server).
-- Use a valid hostname that is accessible in your network. Do not use `localhost`.
-- Ensure you have approximately 340 MB (compressed) for the `linux/amd64` architecture and
-  a minimum of 512 MB of RAM.
-- Ensure the container has access to at least two CPUs for
-  the `ai_gateway` and `duo-workflow-service` services.
-- Generate a JWT signing key for GitLab Duo Agent Platform functionality:
+### Find the AI Gateway Release
 
-  ```shell
-  openssl genrsa -out duo_workflow_jwt.key 2048
-  ```
+Find the GitLab official Docker image at:
 
-  {{< alert type="warning" >}}
-  Keep the `duo_workflow_jwt.key` file secure and do not share it publicly. This key is used for signing JWT tokens and must be treated as a sensitive credential.
-  {{< /alert >}}
-
-To ensure better performance, especially under heavy usage, consider allocating
-more disk space, memory, and resources than the minimum requirements.
-Higher RAM and disk capacity can enhance the AI gateway's efficiency during peak loads.
-
-A GPU is not needed for the GitLab AI gateway.
-
-### Find the AI gateway image
-
-The GitLab official Docker image is available:
-
-- In the container registry:
-  - [Stable](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/container_registry/3809284?orderBy=PUBLISHED_AT&search%5B%5D=self-hosted)
+- AI Gateway Docker image on Container Registry:
+  - [Stable](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/container_registry/3809284)
   - [Nightly](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/container_registry/8086262)
-- On DockerHub:
+- AI Gateway Docker image on DockerHub:
   - [Stable](https://hub.docker.com/r/gitlab/model-gateway/tags)
   - [Nightly](https://hub.docker.com/r/gitlab/model-gateway-self-hosted/tags)
+- [Release process for self-hosted AI Gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/release.md).
 
-[View the release process for the self-hosted AI gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/release.md).
-
-If your GitLab version is `vX.Y.*-ee`, use the AI gateway Docker image with the latest `self-hosted-vX.Y.*-ee` tag. For example, if GitLab is on version `v18.2.1-ee`, and the AI gateway Docker image has:
-
-- Versions `self-hosted-v18.2.0-ee`, `self-hosted-v18.2.1-ee`, and `self-hosted-v18.2.2-ee`, use `self-hosted-v18.2.2-ee`.
-- Versions `self-hosted-v18.2.0-ee` and `self-hosted-v18.2.1-ee`, use `self-hosted-v18.2.1-ee`.
-- Only one version, `self-hosted-v18.2.0-ee`, use `self-hosted-v18.2.0-ee`.
-
-Newer features are available from nightly builds, but backwards compatibility is not guaranteed.
+Use the image tag that corresponds to your GitLab version. For example, if your GitLab version is `v17.9.0`, use the `self-hosted-17.9.0-ee` tag. It is critical to ensure that the image version matches your GitLab version to avoid compatibility issues. Nightly builds are available to have access to newer features, but backwards compatibility is not guaranteed.
 
 {{< alert type="note" >}}
 
-Using the nightly version is **not recommended** because it can cause incompatibility if your GitLab version is behind or ahead of the AI gateway release. Always use an explicit version tag.
+Using the `:latest` tag is **not recommended** as it can cause incompatibility if your GitLab version lags behind or jumps ahead of the AI Gateway release. Always use an explicit version tag.
 
 {{< /alert >}}
 
-### Start a container from the image
+### Start a Container from the Image
 
-1. Run the following command to start the container:
+1. Run the following command, replacing `<your_gitlab_instance>` and `<your_gitlab_domain>` with your GitLab instance's URL and domain:
 
    ```shell
-   docker run -d -p 5052:5052 -p 50052:50052 \
+   docker run -d -p 5052:5052 \
     -e AIGW_GITLAB_URL=<your_gitlab_instance> \
     -e AIGW_GITLAB_API_URL=https://<your_gitlab_domain>/api/v4/ \
-    -e DUO_WORKFLOW_SELF_SIGNED_JWT__SIGNING_KEY="$(cat duo_workflow_jwt.key)" \
-    registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:<ai-gateway-tag>
+    registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:<ai-gateway-tag> \
    ```
 
-   Replace the following placeholders:
-
-   - `<your_gitlab_instance>`: Your GitLab instance URL (for example, `https://gitlab.example.com`).
-   - `<your_gitlab_domain>`: Your domain (for example, `gitlab.example.com`).
-   - `<ai-gateway-tag>`: Version matching your GitLab instance. If your GitLab version is `vX.Y.0`, use `self-hosted-vX.Y.0-ee`.
-
+   Replace `<ai-gateway-tag>` with the version that matches your GitLab instance. For example, if your GitLab version is `v17.9.0`, use `self-hosted-v17.9.0-ee`.
    From the container host, accessing `http://localhost:5052` should return `{"error":"No authorization header presented"}`.
 
-1. Ensure that ports `5052` and `50052` are forwarded to the container from the host.
-1. For GitLab instances that use an offline license, in the AIGW container,
-   set `-e DUO_WORKFLOW_AUTH__OIDC_CUSTOMER_PORTAL_URL=` (empty string).
-   This configuration:
-   - Forces the GitLab Duo Workflow Service to authenticate
-     exclusively against the local GitLab instance.
-   - Eliminates the 20-second delay caused by unreachable CustomersDot calls.
-1. Configure the [AI gateway URL](../administration/gitlab_duo_self_hosted/configure_duo_features.md#configure-access-to-the-local-ai-gateway) and the [GitLab Duo Agent Platform service URL](../administration/gitlab_duo_self_hosted/configure_duo_features.md#configure-access-to-the-gitlab-duo-agent-platform).
-1. Configure the `DUO_AGENT_PLATFORM_SERVICE_SECURE` environment variable based on your model setup:
-   - If you are using a self-hosted model without TLS, set the `DUO_AGENT_PLATFORM_SERVICE_SECURE` environment variable to `false` in your GitLab instance:
+1. Ensure that port `5052` is forwarded to the container from the host and configure the AI gateway URL through the [Rails console](../administration/operations/rails_console.md):
 
-     - For Linux package installations: In `gitlab_rails['env']`, set `'DUO_AGENT_PLATFORM_SERVICE_SECURE' => false`.
-     - For self-compiled installations: In `/etc/default/gitlab`, set `export DUO_AGENT_PLATFORM_SERVICE_SECURE=false`.
-
-   - If you are using a [GitLab AI vendor model](../administration/gitlab_duo_self_hosted/supported_models_and_hardware_requirements.md#gitlab-ai-vendor-models), do not set the `DUO_AGENT_PLATFORM_SERVICE_SECURE` environment variable.
-
-## Set up Docker with NGINX and SSL
-
-{{< alert type="note" >}}
-
-This method of deploying NGINX or Caddy as a reverse proxy is a temporary workaround to support SSL
-until [issue 455854](https://gitlab.com/gitlab-org/gitlab/-/issues/455854)
-is implemented.
-
-{{< /alert >}}
-
-To use SSL for an AI gateway instance, use:
-
-- Docker
-- NGINX as a reverse proxy
-- Let's Encrypt for SSL certificates
-
-NGINX manages the secure connection with external clients. It decrypts incoming HTTPS requests before
-it passes them to the AI gateway.
-
-Prerequisites:
-
-- Docker and Docker Compose installed
-- Registered and configured domain name
-
-### Create configuration files
-
-Start by creating the following files in your working directory.
-
-1. `nginx.conf`:
-
-   ```nginx
-   user  nginx;
-   worker_processes  auto;
-   error_log  /var/log/nginx/error.log warn;
-   pid        /var/run/nginx.pid;
-   events {
-       worker_connections  1024;
-   }
-   http {
-       include       /etc/nginx/mime.types;
-       default_type  application/octet-stream;
-       log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
-                         '$status $body_bytes_sent "$http_referer" '
-                         '"$http_user_agent" "$http_x_forwarded_for"';
-       access_log  /var/log/nginx/access.log  main;
-       sendfile        on;
-       keepalive_timeout  65;
-       include /etc/nginx/conf.d/*.conf;
-   }
+   ```ruby
+   Ai::Setting.instance.update!(ai_gateway_url: 'http://ai-gateway-host.example.com:5052')
    ```
 
-1. `default.conf`:
+   You should configure the URL this way because the URL is stored in the database, and you can then manage it through the Admin area. Although the `AI_GATEWAY_URL` environment variable is still supported for legacy reasons, using the database setting is preferred for better configuration management.
 
-   ```nginx
-   # nginx/conf.d/default.conf
-   server {
-       listen 80;
-       server_name _;
+If you encounter issues loading the PEM file, resulting in errors like `JWKError`, you may need to resolve an SSL certificate error.
 
-       # Forward all requests to the AI gateway
-       location / {
-           proxy_pass http://gitlab-ai-gateway:5052;
-           proxy_read_timeout 300s;
-           proxy_connect_timeout 75s;
-           proxy_buffering off;
-       }
-   }
+To fix this, set the appropriate certificate bundle path in the Docker container by using the following environment variables:
 
-   server {
-       listen 443 ssl;
-       server_name _;
+- `SSL_CERT_FILE=/path/to/ca-bundle.pem`
+- `REQUESTS_CA_BUNDLE=/path/to/ca-bundle.pem`
 
-       # SSL configuration
-       ssl_certificate /etc/nginx/ssl/server.crt;
-       ssl_certificate_key /etc/nginx/ssl/server.key;
+Replace `/path/to/ca-bundle.pem` with the actual path to your certificate bundle.
 
-       # Configuration for self-signed certificates
-       ssl_verify_client off;
-       ssl_protocols TLSv1.2 TLSv1.3;
-       ssl_ciphers HIGH:!aNULL:!MD5;
-       ssl_prefer_server_ciphers on;
-       ssl_session_cache shared:SSL:10m;
-       ssl_session_timeout 10m;
-
-       # Proxy headers
-       proxy_set_header Host $host;
-       proxy_set_header X-Real-IP $remote_addr;
-       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-       proxy_set_header X-Forwarded-Proto $scheme;
-
-       # WebSocket support (if needed)
-       proxy_http_version 1.1;
-       proxy_set_header Upgrade $http_upgrade;
-       proxy_set_header Connection "upgrade";
-
-       # Forward all requests to the AI gateway
-       location / {
-           proxy_pass http://gitlab-ai-gateway:5052;
-           proxy_read_timeout 300s;
-           proxy_connect_timeout 75s;
-           proxy_buffering off;
-       }
-   }
-   ```
-
-1. `grpc-nginx.conf`:
-
-```nginx
-# Configuration for Duo Agent Platform with TLS
-events {
-    worker_connections 1024;
-}
-
-http {
-    log_format main '$remote_addr - $remote_user [$time_local] "$request" '
-                    '$status $body_bytes_sent "$http_referer" '
-                    '"$http_user_agent" "$http_x_forwarded_for"';
-
-    access_log /var/log/nginx/access.log main;
-    error_log /var/log/nginx/error.log debug;
-
-    upstream grpcservers {
-        server gitlab-ai-gateway:50052;
-    }
-
-    server {
-        listen 8443 ssl;
-        http2 on;
-
-        ssl_certificate /etc/nginx/ssl/server.crt;
-        ssl_certificate_key /etc/nginx/ssl/server.key;
-
-        ssl_protocols TLSv1.2 TLSv1.3;
-        ssl_ciphers HIGH:!aNULL:!MD5;
-        ssl_prefer_server_ciphers on;
-
-        location / {
-            grpc_pass grpc://grpcservers;
-            grpc_set_header Host $host;
-        }
-    }
-}
-```
-
-### Set up SSL certificate by using Let's Encrypt
-
-To set up an SSL certificate:
-
-- For Docker-based NGINX servers, Certbot
-  [provides an automated way to implement Let's Encrypt certificates](https://phoenixnap.com/kb/letsencrypt-docker).
-- Alternatively, you can use the [Certbot manual installation](https://eff-certbot.readthedocs.io/en/stable/using.html#manual).
-
-### Create an environment file
-
-Create a `.env` file to store the JWT signing key:
-
-```shell
-echo "DUO_WORKFLOW_SELF_SIGNED_JWT__SIGNING_KEY=\"$(cat duo_workflow_jwt.key)\"" > .env
-```
-
-### Create a Docker Compose file
-
-Now create a `docker-compose.yaml` file.
-
-```yaml
-version: '3.8'
-
-services:
-  nginx-proxy:
-    image: nginx:alpine
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - /path/to/nginx.conf:/etc/nginx/nginx.conf:ro
-      - /path/to/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - /path/to/fullchain.pem:/etc/nginx/ssl/server.crt:ro
-      - /path/to/privkey.pem:/etc/nginx/ssl/server.key:ro
-    networks:
-      - proxy-network
-    depends_on:
-      - gitlab-ai-gateway
-
-grpc-proxy:
-    image: nginx:alpine
-    ports:
-      - "8443:8443"
-    volumes:
-      - /path/to/grpc-nginx.conf:/etc/nginx/nginx.conf:ro
-      - /path/to/fullchain.pem:/etc/nginx/ssl/server.crt:ro
-      - /path/to/privkey.pem:/etc/nginx/ssl/server.key:ro
-    networks:
-      - proxy-network
-    depends_on:
-      - gitlab-ai-gateway
-    restart: always
-
-  gitlab-ai-gateway:
-    image: registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:<ai-gateway-tag>
-    expose:
-      - "5052"
-    environment:
-      - AIGW_GITLAB_URL=<your_gitlab_instance>
-      - AIGW_GITLAB_API_URL=https://<your_gitlab_domain>/api/v4/
-    env_file:
-      - .env
-    networks:
-      - proxy-network
-    restart: always
-
-networks:
-  proxy-network:
-    driver: bridge
-```
-
-### Deploy and validate
-
-To deploy and validate the solution:
-
-1. Start the `nginx` and `AIGW` containers and verify that they're running:
-
-   ```shell
-   docker-compose up
-   docker ps
-   ```
-
-1. Configure your [GitLab instance to access the AI gateway](../administration/gitlab_duo_self_hosted/configure_duo_features.md#configure-access-to-the-local-ai-gateway).
-
-1. Configure your GitLab instance to access the URL for the [GitLab Duo Agent Platform service](../administration/gitlab_duo_self_hosted/configure_duo_features.md#configure-access-to-the-gitlab-duo-agent-platform).
-
-1. Perform the health check and confirm that the AI gateway and Agent Platform are both accessible.
-
-## Install by using Helm chart
+## Install using the AI gateway Helm chart
 
 Prerequisites:
 
@@ -383,9 +118,9 @@ https://gitlab.com/api/v4/projects/gitlab-org%2fcharts%2fai-gateway-helm-chart/p
 
    helm upgrade --install ai-gateway \
      ai-gateway/ai-gateway \
-     --version 0.5.0 \
+     --version 0.2.0 \
      --namespace=ai-gateway \
-     --set="image.tag=<ai-gateway-image-version>" \
+     --set="image.tag=<ai-gateway-image>" \
      --set="gitlab.url=https://<your_gitlab_domain>" \
      --set="gitlab.apiUrl=https://<your_gitlab_domain>/api/v4/" \
      --set "ingress.enabled=true" \
@@ -395,12 +130,8 @@ https://gitlab.com/api/v4/projects/gitlab-org%2fcharts%2fai-gateway-helm-chart/p
      --set "ingress.tls[0].secretName=ai-gateway-tls" \
      --set "ingress.tls[0].hosts[0]=<your_gateway_domain>" \
      --set="ingress.className=nginx" \
-     --set "extraEnvironmentVariables[0].name=DUO_WORKFLOW_SELF_SIGNED_JWT__SIGNING_KEY" \
-     --set "extraEnvironmentVariables[0].value=$(cat duo_workflow_jwt.key)" \
      --timeout=300s --wait --wait-for-jobs
    ```
-
-You can find the list of AI gateway versions that can be used as `image.tag` in the [container registry](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/container_registry/3809284?orderBy=PUBLISHED_AT&search%5B%5D=self-hosted).
 
 This step can take will take a few seconds in order for all resources to be allocated
 and the AI gateway to start.
@@ -420,96 +151,6 @@ kubectl wait pod \
 ```
 
 When your pods are up and running, you can set up your IP ingresses and DNS records.
-
-## Connect to a GitLab instance or model endpoint with a self-signed SSL certificate
-
-If your GitLab instance or model endpoint is configured with a self-signed certificate, you must add your root certificate authority (CA) certificate to the AI gateway's certificate bundle.
-
-To do this, you can either:
-
-- Pass the root CA certificate to the AI gateway, so authentication succeeds.
-- Add the root CA certificate to the AI gateway container's CA bundle.
-
-### Pass the root CA certificate to the AI gateway
-
-To pass the root CA certificate to the AI gateway and make sure that authentication succeeds, set the `REQUESTS_CA_BUNDLE` environment variable. Because GitLab uses [Certifi](https://pypi.org/project/certifi/) for the base trusted CA list, you configure a custom CA bundle as follows:
-
-1. Download the Certifi `cacert.pem` file:
-
-   ```shell
-   curl "https://raw.githubusercontent.com/certifi/python-certifi/2024.07.04/certifi/cacert.pem" --output cacert.pem
-   ```
-
-1. Append your self-signed root CA certificate to the file. For example, if you used `mkcert` to create your certificate:
-
-   ```shell
-   cat "$(mkcert -CAROOT)/rootCA.pem" >> path/to/your/cacert.pem
-   ```
-
-1. Set `REQUESTS_CA_BUNDLE` to the path of your `cacert.pem` file. For example, in GDK, add the following to your `$GDK_ROOT/env.runit`:
-
-   ```shell
-   export REQUESTS_CA_BUNDLE=/path/to/your/cacert.pem
-   ```
-
-### Add the root CA certificate to the AI gateway container’s CA bundle
-
-To allow the AI Gateway to trust a GitLab Self-Managed instance's certificate that is signed by a custom CA, add the root CA certificate to the AI gateway container’s CA bundle.
-
-This method does not allow for changes made to the root CA bundle in later versions of the chart.
-
-To do this for a Helm chart deployment of the AI gateway:
-
-1. Append the custom root CA certificate to a local file:
-
-   ```shell
-   cat customCA-root.crt >> ca-certificates.crt
-   ```
-
-1. Copy the `/etc/ssl/certs/ca-certificates.crt` bundle file from the AI gateway container to the local file:
-
-   ```shell
-   kubectl cp -n gitlab ai-gateway-55d697ff9d-j9pc6:/etc/ssl/certs/ca-certificates.crt ca-certificates.crt.
-   ```
-
-1. Create a new secret from the local file:
-
-   ```shell
-   kubectl create secret generic ca-certificates -n gitlab --from-file=cacertificates.crt=ca-certificates.crt
-   ```
-
-1. Use the secret in the chat `values.yml` to define a `volume` and `volumeMount`. This creates the `/tmp/ca-certificates.crt` file in the container:
-
-   ```shell
-   volumes:
-     - name: cacerts
-       secret:
-         secretName: ca-certificates
-         optional: false
-
-   volumeMounts:
-     - name: cacerts
-       mountPath: "/tmp"
-       readOnly: true
-   ```
-
-1. Set the `REQUESTS_CA_BUNDLE` and `SSL_CERT_FILE` environment variables to point to the mounted file:
-
-   ```shell
-   extraEnvironmentVariables:
-     - name: REQUESTS_CA_BUNDLE
-       value: /tmp/ca-certificates.crt
-     - name: SSL_CERT_FILE
-       value: /tmp/ca-certificates.crt
-   ```
-
-1. Redeploy the chart.
-
-[Issue 3](https://gitlab.com/gitlab-org/charts/ai-gateway-helm-chart/-/issues/3) exists to support this natively in the Helm chart.
-
-#### For a Docker deployment
-
-For a Docker deployment, use the same method. The only difference is that, to mount the local file in the container, use `--volume /root/ca-certificates.crt:/tmp/ca-certificates.crt`.
 
 ## Upgrade the AI gateway Docker image
 
@@ -536,9 +177,9 @@ To upgrade the AI gateway, download the newest Docker image tag.
 For information on alternative ways to install the AI gateway, see
 [issue 463773](https://gitlab.com/gitlab-org/gitlab/-/issues/463773).
 
-## Health check and debugging
+## Health Check and Debugging
 
-To debug issues with your GitLab Duo Self-Hosted installation, run the following command:
+To debug issues with your self-hosted Duo installation, run the following command:
 
 ```shell
 sudo gitlab-rake gitlab:duo:verify_self_hosted_setup
@@ -547,83 +188,83 @@ sudo gitlab-rake gitlab:duo:verify_self_hosted_setup
 Ensure that:
 
 - The AI gateway URL is correctly configured (through `Ai::Setting.instance.ai_gateway_url`).
-- GitLab Duo access has been explicitly enabled for the root user through `/admin/code_suggestions`.
+- Duo access has been explicitly enabled for the root user through `/admin/code_suggestions`.
 
 If access issues persist, check that authentication is correctly configured, and that the health check passes.
 
 In case of persistent issues, the error message may suggest bypassing authentication with `AIGW_AUTH__BYPASS_EXTERNAL=true`, but only do this for troubleshooting.
 
-You can also run a [health check](../administration/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo) by going to **Admin** > **GitLab Duo**.
+You can also run a [health check](../user/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo) by going to **Admin > GitLab Duo**.
 
 These tests are performed for offline environments:
 
 | Test | Description |
 |-----------------|-------------|
-| Network | Tests whether: <br>- The AI gateway URL has been properly configured in the database through the `ai_settings` table.<br> - Your instance can connect to the configured URL.<br><br>If your instance cannot connect to the URL, ensure that your firewall or proxy server settings [allow connection](../administration/gitlab_duo/setup.md). Although the environment variable `AI_GATEWAY_URL` is still supported for legacy compatibility, configuring the URL through the database is recommended for better manageability. |
+| Network | Tests whether: <br>- The AI gateway URL has been properly configured in the database through the `ai_settings` table.<br> - Your instance can connect to the configured URL.<br><br>If your instance cannot connect to the URL, ensure that your firewall or proxy server settings [allow connection](../user/gitlab_duo/setup.md). Although the environment variable `AI_GATEWAY_URL` is still supported for legacy compatibility, configuring the URL through the database is recommended for better manageability. |
 | License | Tests whether your license has the ability to access Code Suggestions feature. |
 | System exchange | Tests whether Code Suggestions can be used in your instance. If the system exchange assessment fails, users might not be able to use GitLab Duo features. |
 
-## Does the AI gateway need to autoscale?
+## Does the AIGW need to autoscale?
 
-Autoscaling is not mandatory but is recommended for environments with variable workloads, high concurrency requirements, or unpredictable usage patterns. In the GitLab production environment:
+Autoscaling is not mandatory but is recommended for environments with variable workloads, high concurrency requirements, or unpredictable usage patterns. In GitLab’s production environment:
 
-- Baseline setup: A single AI gateway instance with 2 CPU cores and 8 GB RAM can handle approximately 40 concurrent requests.
-- Scaling guidelines: For larger setups, such as an AWS t3.2xlarge instance (8 vCPUs, 32 GB RAM), the gateway can handle up to 160 concurrent requests, equivalent to 4x the baseline setup.
-- Request throughput: GitLab.com's observed usage suggests that 7 RPS (requests per second) per 1000 active users is a reasonable metric for planning.
-- Autoscaling options: Use Kubernetes Horizontal Pod Autoscalers (HPA) or similar mechanisms to dynamically adjust the number of instances based on metrics like CPU, memory utilization, or request latency thresholds.
+- Baseline Setup: A single AI Gateway instance with 2 CPU cores and 8 GB RAM can handle approximately 40 concurrent requests.
+- Scaling Guidelines: For larger setups, such as an AWS t3.2xlarge instance (8 vCPUs, 32 GB RAM), the gateway can handle up to 160 concurrent requests, equivalent to 4x the baseline setup.
+- Request Throughput: GitLab.com’s observed usage suggests that 7 RPS (requests per second) per 1000 active users is a reasonable metric for planning.
+- Autoscaling Options: Use Kubernetes Horizontal Pod Autoscalers (HPA) or similar mechanisms to dynamically adjust the number of instances based on metrics like CPU, memory utilization, or request latency thresholds.
 
-## Configuration examples by deployment size
+## Configuration Examples by Deployment Size
 
-- Small deployment:
+- Small Deployment:
   - Single instance with 2 vCPUs and 8 GB RAM.
   - Handles up to 40 concurrent requests.
   - Teams or organizations with up to 50 users and predictable workloads.
   - Fixed instances may suffice; autoscaling can be disabled for cost efficiency.
-- Medium deployment:
+- Medium Deployment:
   - Single AWS t3.2xlarge instance with 8 vCPUs and 32 GB RAM.
   - Handles up to 160 concurrent requests.
   - Organizations with 50-200 users and moderate concurrency requirements.
   - Implement Kubernetes HPA with thresholds for 50% CPU utilization or request latency above 500ms.
-- Large deployment:
+- Large Deployment:
   - Cluster of multiple AWS t3.2xlarge instances or equivalent.
   - Each instance handles 160 concurrent requests, scaling to thousands of users with multiple instances.
   - Enterprises with over 200 users and variable, high-concurrency workloads.
   - Use HPA to scale pods based on real-time demand, combined with node autoscaling for cluster-wide resource adjustments.
 
-## What specs does the AI gateway container have access to, and how does resource allocation affect performance?
+## What specs does the AIGW container have access to, and how does resource allocation affect performance?
 
-The AI gateway operates effectively under the following resource allocations:
+The AI Gateway operates effectively under the following resource allocations:
 
 - 2 CPU cores and 8 GB of RAM per container.
-- Containers typically utilize about 7.39% CPU and proportionate memory in the GitLab production environment, leaving room for growth or handling burst activity.
+- Containers typically utilize about 7.39% CPU and proportionate memory in GitLab’s production environment, leaving room for growth or handling burst activity.
 
-## Mitigation strategies for resource contention
+## Mitigation Strategies for Resource Contention
 
-- Use Kubernetes resource requests and limits to ensure AI gateway containers receive guaranteed CPU and memory allocations. For example:
+- Use Kubernetes resource requests and limits to ensure AIGW containers receive guaranteed CPU and memory allocations. For example:
 
-  ```yaml
-  resources:
-    requests:
-      memory: "16Gi"
-      cpu: "4"
-    limits:
-      memory: "32Gi"
-      cpu: "8"
-  ```
+```yaml
+resources:
+  requests:
+    memory: "16Gi"
+    cpu: "4"
+  limits:
+    memory: "32Gi"
+    cpu: "8"
+```
 
 - Implement tools like Prometheus and Grafana to track resource utilization (CPU, memory, latency) and detect bottlenecks early.
-- Dedicate nodes or instances exclusively to the AI gateway to prevent resource competition with other services.
+- Dedicate nodes or instances exclusively to the AI Gateway to prevent resource competition with other services.
 
-## Scaling strategies
+## Scaling Strategies
 
 - Use Kubernetes HPA to scale pods based on real-time metrics like:
   - Average CPU utilization exceeding 50%.
   - Request latency consistently above 500ms.
   - Enable node autoscaling to scale infrastructure resources dynamically as pods increase.
 
-## Scaling recommendations
+## Scaling Recommendations
 
-| Deployment size | Instance type      | Resources             | Capacity (concurrent requests) | Scaling recommendations                     |
+| Deployment Size | Instance Type      | Resources             | Capacity (Concurrent Requests) | Scaling Recommendations                     |
 |------------------|--------------------|------------------------|---------------------------------|---------------------------------------------|
 | Small            | 2 vCPUs, 8 GB RAM | Single instance        | 40                              | Fixed deployment; no autoscaling.           |
 | Medium           | AWS t3.2xlarge    | Single instance     | 160                             | HPA based on CPU or latency thresholds.     |
@@ -641,7 +282,7 @@ You can deploy a single AI gateway to support multiple GitLab instances, or depl
 
 The AI gateway is available in multiple regions globally to ensure optimal performance for users regardless of location, through:
 
-- Improved response times for GitLab Duo features.
+- Improved response times for Duo features.
 - Reduced latency for geographically distributed users.
 - Data sovereignty requirements compliance.
 
@@ -649,41 +290,11 @@ You should locate your AI gateway in the same geographic region as your GitLab i
 
 ## Troubleshooting
 
-When working with the AI gateway, you might encounter the following issues.
+### OpenShift Permission Issues
 
-### OpenShift permission issues
+When deploying the AI gateway on OpenShift, you might encounter permission errors due to OpenShift's security model.
 
-When deploying the AI gateway on OpenShift, you might encounter permission errors due to the OpenShift security model.
-
-#### Read-only filesystem at `/tmp`
-
-The AI gateway needs to write to `/tmp`. However, based on the OpenShift environment, which is security-restricted,
-`/tmp` might be read-only.
-
-To resolve this issue, create a new `EmptyDir` volume and mount it at `/tmp`.
-You can do this in either of the following ways:
-
-- From the command line:
-
-  ```shell
-  oc set volume <object_type>/<name> --add --name=tmpVol --type=emptyDir --mountPoint=/tmp
-  ```
-
-- Added to your `values.yaml`:
-
-  ```yaml
-  volumes:
-  - name: tmp-volume
-    emptyDir: {}
-
-  volumeMounts:
-  - name: tmp-volume
-    mountPath: "/tmp"
-  ```
-
-#### HuggingFace models
-
-By default, the AI gateway uses `/home/aigateway/.hf` for caching HuggingFace models, which may not be writable in OpenShift's
+By default, the AI Gateway uses `/home/aigateway/.hf` for caching HuggingFace models, which may not be writable in OpenShift's
 security-restricted environment. This can result in permission errors like:
 
 ```shell
@@ -709,24 +320,13 @@ You can configure this in either of the following ways:
   --set "extraEnvironmentVariables[0].value=/var/tmp/huggingface"  # Use any writable directory
   ```
 
-This configuration ensures the AI gateway can properly cache HuggingFace models while respecting the OpenShift security constraints. The exact directory you choose may depend on your specific OpenShift configuration and security policies.
+This configuration ensures the AI Gateway can properly cache HuggingFace models while respecting OpenShift's security constraints. The exact directory you choose may depend on your specific OpenShift configuration and security policies.
 
 ### Self-signed certificate error
 
 A `[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain` error is logged by the AI gateway
-when the AI gateway tries to connect to a GitLab instance or model endpoint using either a certificate signed by a custom certificate authority (CA), or a self-signed certificate.
+when the gateway tries to connect to a GitLab instance using either a certificate signed by a custom certificate authority (CA), or a self-signed certificate:
 
-To resolve this, see [Connect to a GitLab instance or model endpoint with a self-signed SSL certificate](#connect-to-a-gitlab-instance-or-model-endpoint-with-a-self-signed-ssl-certificate).
+- The use of custom CA certificates in the Helm chart configuration when deploying the AI gateway is not supported. For more information, see [issue 3](https://gitlab.com/gitlab-org/charts/ai-gateway-helm-chart/-/issues/3). Use the [workaround](https://gitlab.com/gitlab-org/charts/ai-gateway-helm-chart/-/issues/3#workaround) detailed in this issue.
 
-### SSL certificate errors when loading PEM files
-
-If you get an error that says `JWKError` while loading the PEM file into the Docker container,
-you might need to resolve an SSL certificate error.
-
-To fix this issue, use the following environment variables to set the appropriate
-certificate bundle path in the Docker container:
-
-- `SSL_CERT_FILE=/path/to/ca-bundle.pem`
-- `REQUESTS_CA_BUNDLE=/path/to/ca-bundle.pem`
-
-Replace `/path/to/ca-bundle.pem` with the path to your certificate bundle.
+- The use of a self-signed certificate by the GitLab instance is not supported. For more information, see [issue 799](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/issues/799).

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_category: :runner_core do
+RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_category: :runner do
   include StubGitlabCalls
   include ::TokenAuthenticatableMatchers
 
@@ -25,7 +25,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     it { is_expected.to have_many(:runner_namespaces).inverse_of(:runner) }
     it { is_expected.to have_many(:groups).through(:runner_namespaces) }
     it { is_expected.to have_one(:owner_runner_namespace).class_name('Ci::RunnerNamespace') }
-    it { is_expected.to have_one(:owner_runner_project).class_name('Ci::RunnerProject') }
 
     it { is_expected.to have_many(:taggings).class_name('Ci::RunnerTagging').inverse_of(:runner) }
     it { is_expected.to have_many(:tags).class_name('Ci::Tag') }
@@ -33,16 +32,14 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
   it_behaves_like 'having unique enum values'
 
-  describe 'loose foreign keys' do
-    it_behaves_like 'it has loose foreign keys' do
-      let(:factory_name) { :ci_runner }
-    end
+  it_behaves_like 'it has loose foreign keys' do
+    let(:factory_name) { :ci_runner }
+  end
 
-    context 'with loose foreign key on users.id' do
-      it_behaves_like 'cleanup by a loose foreign key' do
-        let!(:parent) { create(:user) }
-        let!(:model) { create(:ci_runner, creator: parent) }
-      end
+  context 'loose foreign key on ci_runners.creator_id' do
+    it_behaves_like 'cleanup by a loose foreign key' do
+      let!(:parent) { create(:user) }
+      let!(:model) { create(:ci_runner, creator: parent) }
     end
   end
 
@@ -61,41 +58,11 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
   end
 
   describe '#owner_runner_namespace' do
-    let!(:runner) { build(:ci_runner, :group, groups: [group]) }
+    it 'considers the first group' do
+      runner = create(:ci_runner, :group, groups: [group])
 
-    subject { runner.owner_runner_namespace }
-
-    context 'when not persisted' do
-      it { is_expected.to be_nil }
-    end
-
-    context 'when persisted' do
-      before do
-        runner.save!
-      end
-
-      it 'returns the first runner_namespace association' do
-        is_expected.to have_attributes(runner_id: runner.id, namespace_id: runner.groups.first.id)
-      end
-    end
-  end
-
-  describe '#owner_runner_project' do
-    let!(:runner) { build(:ci_runner, :project, projects: [project, other_project]) }
-
-    subject { runner.owner_runner_project }
-
-    context 'when not persisted' do
-      it { is_expected.to be_nil }
-    end
-
-    context 'when persisted' do
-      before do
-        runner.save!
-      end
-
-      it 'returns the first runner_project' do
-        is_expected.to have_attributes(runner_id: runner.id, project_id: runner.projects.first.id)
+      with_cross_joins_prevented do
+        expect(runner.owner_runner_namespace.namespace_id).to eq(runner.groups.first.id)
       end
     end
   end
@@ -114,7 +81,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     let(:tag_name) { 'tag123' }
 
     context 'on save' do
-      let(:runner) { build(:ci_runner, :group, groups: [group]) }
+      let(:runner) { create(:ci_runner, :group, groups: [group]) }
 
       before do
         runner.tag_list = [tag_name]
@@ -158,19 +125,19 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     it { is_expected.to validate_presence_of(:access_level) }
     it { is_expected.to validate_presence_of(:runner_type) }
     it { is_expected.to validate_presence_of(:registration_type) }
-    it { is_expected.to validate_presence_of(:organization_id).on([:create, :update]) }
+    it { is_expected.to validate_presence_of(:sharding_key_id) }
 
     context 'when runner is instance type' do
       let(:runner) { build(:ci_runner, :instance_type) }
 
       it { expect(runner).to be_valid }
 
-      context 'when organization_id is present' do
-        let(:runner) { build(:ci_runner, :instance_type, organization_id: non_existing_record_id) }
+      context 'when sharding_key_id is present' do
+        let(:runner) { build(:ci_runner, :instance_type, sharding_key_id: non_existing_record_id) }
 
         it 'is invalid' do
           expect(runner).to be_invalid
-          expect(runner.errors.full_messages).to contain_exactly('Runner cannot have organization_id assigned')
+          expect(runner.errors.full_messages).to contain_exactly('Runner cannot have sharding_key_id assigned')
         end
       end
     end
@@ -196,10 +163,10 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
 
     describe '#exactly_one_group' do
-      let(:runner) { build(:ci_runner, :group, groups: [group]) }
+      let(:runner) { create(:ci_runner, :group, groups: [group]) }
 
       it 'disallows assigning group if already assigned to a group' do
-        runner.runner_namespaces << build(:ci_runner_namespace, runner: runner)
+        runner.runner_namespaces << create(:ci_runner_namespace, runner: runner)
 
         expect(runner).not_to be_valid
         expect(runner.errors.full_messages).to include('Runner needs to be assigned to exactly one group')
@@ -277,23 +244,27 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       let_it_be(:default_plan) { create(:default_plan) }
 
       context 'when runner is instance type' do
-        let(:runner) { build(:ci_runner, :instance) }
+        let(:runner) { create(:ci_runner, :instance) }
 
         it 'allows assign allowed_plans' do
           runner.allowed_plan_ids = [default_plan.id]
 
           expect(runner).to be_valid
+          puts runner.errors.full_messages
         end
       end
 
       context 'when runner is not an instance type' do
-        let(:runner) { build(:ci_runner, :group, groups: [group]) }
+        let(:runner) { create(:ci_runner, :group, groups: [group]) }
+
+        subject { runner.allowed_plan_ids = [default_plan.id] }
 
         it 'allows assign allowed_plans' do
           runner.allowed_plan_ids = [default_plan.id]
 
           expect(runner).not_to be_valid
           expect(runner.errors.full_messages).to include('Runner cannot have allowed plans assigned')
+          puts runner.errors.full_messages
         end
       end
     end
@@ -334,20 +305,16 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     subject(:owner) { runner.owner }
 
     context 'when runner does not have creator_id' do
-      let(:runner) { build(:ci_runner, :instance) }
+      let_it_be(:runner) { create(:ci_runner, :instance) }
 
       it { is_expected.to be_nil }
     end
 
     context 'when runner has creator' do
-      let(:creator) { create(:user) }
-      let!(:runner) { build(:ci_runner, creator: creator) }
+      let_it_be(:creator) { create(:user) }
+      let_it_be(:runner) { create(:ci_runner, creator: creator) }
 
       it { is_expected.to eq creator }
-
-      it 'memoizes the result' do
-        expect(ActiveRecord::QueryRecorder.new { 2.times { owner } }.count).to eq(1)
-      end
     end
   end
 
@@ -358,6 +325,143 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
     it 'returns only shared runners' do
       expect(described_class.instance_type).to contain_exactly(shared_runner)
+    end
+  end
+
+  describe '.belonging_to_project' do
+    it 'returns the project runner' do
+      # own
+      own_project = create(:project)
+      own_runner = create(:ci_runner, :project, projects: [own_project])
+
+      # other
+      create(:ci_runner, :project, projects: [other_project])
+
+      expect(described_class.belonging_to_project(own_project.id)).to eq [own_runner]
+    end
+  end
+
+  shared_examples '.belonging_to_parent_groups_of_project' do
+    let_it_be(:group1) { create(:group) }
+    let_it_be(:project1) { create(:project, group: group1) }
+    let_it_be(:runner1) { create(:ci_runner, :group, groups: [group1]) }
+
+    let_it_be(:group2) { create(:group) }
+    let_it_be(:project2) { create(:project, group: group2) }
+    let_it_be(:runner2) { create(:ci_runner, :group, groups: [group2]) }
+
+    let(:project_id) { project1.id }
+
+    subject(:result) { described_class.belonging_to_parent_groups_of_project(project_id) }
+
+    it 'returns the group runner' do
+      expect(result).to contain_exactly(runner1)
+    end
+
+    context 'with a parent group with a runner', :sidekiq_inline do
+      before do
+        group1.update!(parent: group2)
+      end
+
+      it 'returns the group runner from the group and the parent group' do
+        expect(result).to contain_exactly(runner1, runner2)
+      end
+    end
+
+    context 'with multiple project ids' do
+      let(:project_id) { [project1.id, project2.id] }
+
+      it 'raises ArgumentError' do
+        expect { result }.to raise_error(ArgumentError)
+      end
+    end
+  end
+
+  it_behaves_like '.belonging_to_parent_groups_of_project'
+
+  context 'with instance runners sharing enabled' do
+    # group specific
+    let_it_be(:group) { create(:group, shared_runners_enabled: true) }
+    let_it_be(:project) { create(:project, group: group, shared_runners_enabled: true) }
+    let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
+
+    # project specific
+    let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project]) }
+
+    # globally shared
+    let_it_be(:shared_runner) { create(:ci_runner, :instance) }
+
+    describe '.owned_or_instance_wide' do
+      subject { described_class.owned_or_instance_wide(project.id) }
+
+      it 'returns a shared, project and group runner' do
+        is_expected.to contain_exactly(group_runner, project_runner, shared_runner)
+      end
+    end
+
+    describe '.group_or_instance_wide' do
+      subject { described_class.group_or_instance_wide(group) }
+
+      before do
+        # Ensure the project runner is instantiated
+        project_runner
+      end
+
+      it 'returns a globally shared and a group runner' do
+        is_expected.to contain_exactly(group_runner, shared_runner)
+      end
+    end
+  end
+
+  context 'with instance runners sharing disabled' do
+    # group specific
+    let_it_be(:group) { create(:group, shared_runners_enabled: false) }
+    let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
+
+    let(:group_runners_enabled) { true }
+    let(:project) { create(:project, group: group, shared_runners_enabled: false) }
+
+    # project specific
+    let(:project_runner) { create(:ci_runner, :project, projects: [project]) }
+
+    # globally shared
+    let_it_be(:shared_runner) { create(:ci_runner, :instance) }
+
+    before do
+      project.update!(group_runners_enabled: group_runners_enabled)
+    end
+
+    describe '.owned_or_instance_wide' do
+      subject { described_class.owned_or_instance_wide(project.id) }
+
+      context 'with group runners disabled' do
+        let(:group_runners_enabled) { false }
+
+        it 'returns only the project runner' do
+          is_expected.to contain_exactly(project_runner)
+        end
+      end
+
+      context 'with group runners enabled' do
+        let(:group_runners_enabled) { true }
+
+        it 'returns a project runner and a group runner' do
+          is_expected.to contain_exactly(group_runner, project_runner)
+        end
+      end
+    end
+
+    describe '.group_or_instance_wide' do
+      subject { described_class.group_or_instance_wide(group) }
+
+      before do
+        # Ensure the project runner is instantiated
+        project_runner
+      end
+
+      it 'returns a group runner' do
+        is_expected.to contain_exactly(group_runner)
+      end
     end
   end
 
@@ -398,7 +502,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
 
     context 'without matching project' do
-      let(:project) { other_project }
+      let_it_be(:project) { create(:project) }
 
       it { is_expected.to be_falsey }
     end
@@ -493,7 +597,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
   end
 
   describe '.recent', :freeze_time do
-    subject { described_class.recent.ids }
+    subject { described_class.recent }
 
     let!(:runner1) { create(:ci_runner, :unregistered, :created_within_stale_deadline) }
     let!(:runner2) { create(:ci_runner, :unregistered, :stale) }
@@ -501,7 +605,89 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     let!(:runner4) { create(:ci_runner, :stale, :contacted_within_stale_deadline) }
     let!(:runner5) { create(:ci_runner, :stale) }
 
-    it { is_expected.to contain_exactly(runner1.id, runner3.id, runner4.id) }
+    it { is_expected.to contain_exactly(runner1, runner3, runner4) }
+  end
+
+  describe '.active' do
+    subject { described_class.active(active_value) }
+
+    let_it_be(:runner1) { create(:ci_runner, :instance, :paused) }
+    let_it_be(:runner2) { create(:ci_runner, :instance) }
+
+    context 'with active_value set to false' do
+      let(:active_value) { false }
+
+      it 'returns paused runners' do
+        is_expected.to contain_exactly(runner1)
+      end
+    end
+
+    context 'with active_value set to true' do
+      let(:active_value) { true }
+
+      it 'returns active runners' do
+        is_expected.to contain_exactly(runner2)
+      end
+    end
+  end
+
+  describe '.paused' do
+    subject(:paused) { described_class.paused }
+
+    let!(:runner1) { create(:ci_runner, :instance, :paused) }
+    let!(:runner2) { create(:ci_runner, :instance) }
+
+    it 'returns paused runners' do
+      expect(described_class).to receive(:active).with(false).and_call_original
+
+      expect(paused).to contain_exactly(runner1)
+    end
+  end
+
+  describe '.with_creator_id' do
+    let_it_be(:admin) { create(:admin) }
+    let_it_be(:user2) { create(:user) }
+
+    let_it_be(:user_runner1) { create(:ci_runner, creator: user2) }
+    let_it_be(:admin_runner1) { create(:ci_runner, creator: admin) }
+    let_it_be(:admin_runner2) { create(:ci_runner, creator: admin) }
+    let_it_be(:runner_without_creator) { create(:ci_runner, creator: nil) }
+
+    subject { described_class.with_creator_id(admin.id.to_s) }
+
+    it { is_expected.to contain_exactly(admin_runner1, admin_runner2) }
+  end
+
+  describe '.created_by_admins' do
+    let_it_be(:admin) { create(:admin) }
+    let_it_be(:user2) { create(:user) }
+    let_it_be(:admin_runner) { create(:ci_runner, creator: admin) }
+    let_it_be(:other_runner) { create(:ci_runner, creator: user2) }
+    let_it_be(:project_runner) { create(:ci_runner, :project, :without_projects, creator: admin) }
+
+    subject { described_class.created_by_admins }
+
+    it { is_expected.to contain_exactly(admin_runner, project_runner) }
+  end
+
+  describe '.with_version_prefix' do
+    subject { described_class.with_version_prefix('15.11.') }
+
+    let_it_be(:runner1) { create(:ci_runner) }
+    let_it_be(:runner2) { create(:ci_runner) }
+    let_it_be(:runner3) { create(:ci_runner) }
+
+    before_all do
+      create(:ci_runner_machine, runner: runner1, version: '15.11.0')
+      create(:ci_runner_machine, runner: runner2, version: '15.9.0')
+      create(:ci_runner_machine, runner: runner3, version: '15.9.0')
+      # Add another runner_machine to runner3 to ensure edge case is handled (searching multiple machines in a single runner)
+      create(:ci_runner_machine, runner: runner3, version: '15.11.5')
+    end
+
+    it 'returns runners containing runner managers with versions starting with 15.11.' do
+      is_expected.to contain_exactly(runner1, runner3)
+    end
   end
 
   describe '#stale?', :clean_gitlab_redis_cache, :freeze_time do
@@ -578,7 +764,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
 
     context 'with cache value' do
-      let_it_be_with_refind(:runner) { create(:ci_runner, :stale) }
+      let(:runner) { create(:ci_runner, :stale) }
 
       before do
         stub_redis_runner_contacted_at(cached_contacted_at.to_s)
@@ -606,13 +792,39 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
   end
 
+  describe '.with_executing_builds' do
+    subject(:scope) { described_class.with_executing_builds }
+
+    let_it_be(:runners_by_status) do
+      Ci::HasStatus::AVAILABLE_STATUSES.index_with { |_status| create(:ci_runner) }
+    end
+
+    let_it_be(:busy_runners) do
+      Ci::HasStatus::EXECUTING_STATUSES.map { |status| runners_by_status[status] }
+    end
+
+    context 'with no builds running' do
+      it { is_expected.to be_empty }
+    end
+
+    context 'with builds' do
+      before_all do
+        pipeline = create(:ci_pipeline, :running)
+
+        Ci::HasStatus::AVAILABLE_STATUSES.each do |status|
+          create(:ci_build, status, runner: runners_by_status[status], pipeline: pipeline)
+        end
+      end
+
+      it { is_expected.to match_array(busy_runners) }
+    end
+  end
+
   describe '#matches_build?' do
     using RSpec::Parameterized::TableSyntax
 
     let_it_be(:pipeline) { create(:ci_pipeline) }
     let_it_be_with_refind(:build) { create(:ci_build, pipeline: pipeline) }
-    let_it_be(:build_with_aa_tag) { create(:ci_build, pipeline: pipeline, tag_list: ['aa']) }
-    let_it_be(:build_with_bb_tag) { create(:ci_build, pipeline: pipeline, tag_list: ['bb']) }
     let_it_be(:runner_project) { build.project }
     let_it_be_with_refind(:runner) { create(:ci_runner, :project, projects: [runner_project]) }
 
@@ -629,12 +841,10 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     context 'when runner does not have tags' do
       it { is_expected.to be_truthy }
 
-      context 'and build has tags' do
-        let(:build) { build_with_aa_tag }
+      it 'cannot handle build with tags' do
+        build.tag_list = ['aa']
 
-        it 'cannot handle build with tags' do
-          is_expected.to be_falsey
-        end
+        is_expected.to be_falsey
       end
     end
 
@@ -642,20 +852,16 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       let(:tag_list) { %w[bb cc] }
 
       shared_examples 'tagged build picker' do
-        context 'and build has tags' do
-          let(:build) { build_with_bb_tag }
+        it 'can handle build with matching tags' do
+          build.tag_list = ['bb']
 
-          it 'can handle build with matching tags' do
-            is_expected.to be_truthy
-          end
+          is_expected.to be_truthy
         end
 
-        context 'and build has non-matching tags' do
-          let(:build) { build_with_aa_tag }
+        it 'cannot handle build without matching tags' do
+          build.tag_list = ['aa']
 
-          it 'cannot handle build' do
-            is_expected.to be_falsey
-          end
+          is_expected.to be_falsey
         end
       end
 
@@ -675,14 +881,12 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
 
     context 'when runner is shared' do
-      let_it_be_with_refind(:runner) { create(:ci_runner, :instance) }
+      let(:runner) { create(:ci_runner, :instance) }
 
       it { is_expected.to be_truthy }
 
       context 'when runner is locked' do
-        before do
-          runner.update!(locked: true)
-        end
+        let(:runner) { create(:ci_runner, :instance, locked: true) }
 
         it { is_expected.to be_truthy }
       end
@@ -769,7 +973,10 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
       with_them do
         let(:tag_list) { runner_tags }
-        let!(:build) { create(:ci_build, pipeline: pipeline, tag_list: build_tags) }
+
+        before do
+          build.tag_list = build_tags
+        end
 
         it { is_expected.to eq(result) }
       end
@@ -890,19 +1097,24 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
   end
 
   describe '#ensure_runner_queue_value' do
-    let_it_be_with_refind(:runner) { create(:ci_runner) }
-    let!(:last_update) { runner.ensure_runner_queue_value }
+    let(:runner) { create(:ci_runner) }
 
     it 'sets a new last_update value when it is called the first time' do
+      last_update = runner.ensure_runner_queue_value
+
       expect(value_in_queues).to eq(last_update)
     end
 
     it 'does not change if it is not expired and called again' do
+      last_update = runner.ensure_runner_queue_value
+
       expect(runner.ensure_runner_queue_value).to eq(last_update)
       expect(value_in_queues).to eq(last_update)
     end
 
     context 'updates runner queue after changing editable value' do
+      let!(:last_update) { runner.ensure_runner_queue_value }
+
       before do
         Ci::Runners::UpdateRunnerService.new(nil, runner).execute(description: 'new runner')
       end
@@ -913,6 +1125,8 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
 
     context 'does not update runner value after save' do
+      let!(:last_update) { runner.ensure_runner_queue_value }
+
       before do
         runner.touch
       end
@@ -953,12 +1167,12 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
           expect(runner).to be_invalid
 
           expect_redis_update(contacted_at: Time.current)
-          expect_db_update
+          expect { heartbeat }.to change { runner.reload.read_attribute(:contacted_at) }
         end
 
         it 'only updates contacted at in redis cache and database' do
           expect_redis_update(contacted_at: Time.current)
-          expect_db_update
+          expect { heartbeat }.to change { runner.reload.read_attribute(:contacted_at) }
         end
       end
     end
@@ -972,7 +1186,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       end
     end
 
-    def expect_db_update
+    def does_db_update
       expect { heartbeat }.to change { runner.reload.read_attribute(:contacted_at) }
     end
   end
@@ -995,11 +1209,36 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
   end
 
+  describe '.assignable_for' do
+    let_it_be(:project) { create(:project) }
+    let_it_be(:group) { create(:group) }
+    let_it_be(:another_project) { create(:project) }
+    let_it_be(:unlocked_project_runner) { create(:ci_runner, :project, projects: [project]) }
+    let_it_be(:locked_project_runner) { create(:ci_runner, :project, locked: true, projects: [project]) }
+    let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
+    let_it_be(:instance_runner) { create(:ci_runner, :instance) }
+
+    context 'with already assigned project' do
+      subject { described_class.assignable_for(project) }
+
+      it { is_expected.to be_empty }
+    end
+
+    context 'with a different project' do
+      subject { described_class.assignable_for(another_project) }
+
+      it { is_expected.to include(unlocked_project_runner) }
+      it { is_expected.not_to include(group_runner) }
+      it { is_expected.not_to include(locked_project_runner) }
+      it { is_expected.not_to include(instance_runner) }
+    end
+  end
+
   describe 'Project-related queries' do
     let_it_be(:projects) { create_list(:project, 2, group: group) }
 
     describe '#owner' do
-      let!(:project_runner) { create(:ci_runner, :project, projects: associated_projects) }
+      let(:project_runner) { create(:ci_runner, :project, projects: associated_projects) }
 
       subject(:owner) { project_runner.owner }
 
@@ -1007,13 +1246,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         let(:associated_projects) { projects }
 
         it { is_expected.to eq projects.first }
-
-        it 'memoizes the result' do
-          # loads runner_projects and project
-          expect(ActiveRecord::QueryRecorder
-                    .new { 4.times { owner } }
-                    .count).to eq(2)
-        end
       end
 
       context 'with project2 as first project associated with runner' do
@@ -1035,15 +1267,26 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
         it { is_expected.to eq owner_project }
 
-        context 'when corresponding runner project is deleted' do
+        context 'and owner project is deleted' do
           before do
-            project_runner.runner_projects.where(project_id: owner_project.id).delete_all
-            project_runner.reload.clear_memoization(:owner)
+            owner_project.destroy!
           end
 
-          it { is_expected.to eq other_project }
+          it { is_expected.to eq owner_project }
+
+          it "changes when corresponding runner project is deleted" do
+            project_runner.runner_projects.where(project_id: owner_project.id).delete_all
+            project_runner.reload.clear_memoization(:owner)
+
+            expect(project_runner.owner).to eq other_project
+          end
 
           context 'and projects are associated in different order' do
+            before do
+              project_runner.runner_projects.where(project_id: owner_project.id).delete_all
+              project_runner.reload.clear_memoization(:owner)
+            end
+
             let(:associated_projects) { [owner_project, projects.last, other_project] }
 
             it 'is not sensitive to project ID order' do
@@ -1052,62 +1295,55 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
           end
         end
       end
-
-      context 'when not persisted' do
-        let!(:project_runner) { build(:ci_runner, :project, projects: [project]) }
-
-        it 'returns the project from in-memory runner_projects collection' do
-          expect(project_runner).not_to receive(:owner_runner_project)
-          expect(project_runner).to receive(:runner_projects).and_call_original
-
-          expect(owner).to eq(project)
-        end
-      end
     end
 
     describe '#belongs_to_one_project?' do
-      let(:runner) { build(:ci_runner, :project, projects: projects) }
+      it "returns false if there are two projects runner is assigned to" do
+        runner = create(:ci_runner, :project, projects: projects)
 
-      subject { runner.belongs_to_one_project? }
-
-      context "if there are two projects runner is assigned to" do
-        it { is_expected.to be_falsey }
+        expect(runner.belongs_to_one_project?).to be_falsey
       end
 
-      context 'if there is only one project runner is assigned to' do
-        let(:projects) { [project] }
+      it 'returns true if there is only one project runner is assigned to' do
+        runner = create(:ci_runner, :project, projects: projects.take(1))
 
-        it { is_expected.to be_truthy }
+        expect(runner.belongs_to_one_project?).to be_truthy
       end
     end
 
     describe '#belongs_to_more_than_one_project?' do
-      subject { runner.belongs_to_more_than_one_project? }
-
       context 'project runner' do
-        let(:runner) { build(:ci_runner, :project, projects: projects) }
-
         context 'two projects assigned to runner' do
-          it { is_expected.to be_truthy }
+          let(:runner) { create(:ci_runner, :project, projects: projects) }
+
+          it 'returns true' do
+            expect(runner.belongs_to_more_than_one_project?).to be_truthy
+          end
         end
 
         context 'one project assigned to runner' do
-          let(:projects) { [project] }
+          let(:runner) { create(:ci_runner, :project, projects: projects.take(1)) }
 
-          it { is_expected.to be_falsey }
+          it 'returns false' do
+            expect(runner.belongs_to_more_than_one_project?).to be_falsey
+          end
         end
       end
 
       context 'group runner' do
-        let(:runner) { build(:ci_runner, :group, groups: [group]) }
+        let(:runner) { create(:ci_runner, :group, groups: [group]) }
 
-        it { is_expected.to be_falsey }
+        it 'returns false' do
+          expect(runner.belongs_to_more_than_one_project?).to be_falsey
+        end
       end
 
       context 'shared runner' do
-        let(:runner) { build(:ci_runner, :instance) }
+        let(:runner) { create(:ci_runner, :instance) }
 
-        it { is_expected.to be_falsey }
+        it 'returns false' do
+          expect(runner.belongs_to_more_than_one_project?).to be_falsey
+        end
       end
     end
   end
@@ -1210,7 +1446,9 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
 
     context 'runner cannot pick the build' do
-      let(:build) { FactoryBot.build(:ci_build, tag_list: [:docker]) }
+      before do
+        build.tag_list = [:docker]
+      end
 
       it 'does not call #tick_runner_queue' do
         expect(runner).not_to receive(:tick_runner_queue)
@@ -1225,9 +1463,44 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
     subject(:destroy!) { runner.destroy! }
 
-    it 'does not have projects and can be destroyed' do
+    it 'does not have projects' do
       expect(runner.runner_projects).to be_empty
+    end
+
+    it 'can be destroyed' do
       expect { destroy! }.to change { described_class.count }.by(-1)
+    end
+  end
+
+  describe '.order_by' do
+    let_it_be(:runner1) { create(:ci_runner, created_at: 1.year.ago, contacted_at: 1.year.ago) }
+    let_it_be(:runner2) { create(:ci_runner, created_at: 1.month.ago, contacted_at: 1.month.ago) }
+
+    before do
+      runner1.update!(token_expires_at: 1.year.from_now)
+    end
+
+    it 'supports ordering by the contact date' do
+      runners = described_class.order_by('contacted_asc')
+
+      expect(runners).to eq([runner1, runner2])
+    end
+
+    it 'supports ordering by the creation date' do
+      runners = described_class.order_by('created_asc')
+
+      expect(runners).to eq([runner2, runner1])
+    end
+
+    it 'supports ordering by the token expiration' do
+      runner3 = create(:ci_runner)
+      runner3.update!(token_expires_at: 1.month.from_now)
+
+      runners = described_class.order_by('token_expires_at_asc')
+      expect(runners).to eq([runner3, runner1, runner2])
+
+      runners = described_class.order_by('token_expires_at_desc')
+      expect(runners).to eq([runner2, runner1, runner3])
     end
   end
 
@@ -1364,7 +1637,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
   describe '#uncached_contacted_at' do
     let(:contacted_at_stored) { 1.hour.ago.change(usec: 0) }
-    let(:runner) { build(:ci_runner, contacted_at: contacted_at_stored) }
+    let(:runner) { create(:ci_runner, contacted_at: contacted_at_stored) }
 
     subject { runner.uncached_contacted_at }
 
@@ -1527,34 +1800,24 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
       context 'with runner assigned to group' do
         let(:owner_group) { create(:group) }
-        let!(:runner) { create(:ci_runner, :group, groups: [owner_group]) }
+        let(:runner) { create(:ci_runner, :group, groups: [owner_group]) }
 
         it { is_expected.to eq owner_group }
 
-        context 'and owner group and runner_namespaces are deleted' do
+        context 'and owner group is deleted' do
           before do
             owner_group.destroy!
-            runner.runner_namespaces.where(namespace_id: group.id).delete_all
-            runner.clear_memoization(:owner)
           end
 
-          it { is_expected.to be_nil }
-        end
+          it { is_expected.to eq owner_group }
 
-        it 'memoizes the result' do
-          # loads runner_namespaces & namespace
-          expect(ActiveRecord::QueryRecorder.new { 4.times { owner } }.count).to eq(2)
-        end
-      end
+          it "becomes nil when corresponding runner namespace is deleted" do
+            runner.runner_namespaces.where(namespace_id: group.id).delete_all
+            runner.clear_memoization(:owner)
+            runner.reload
 
-      context 'when not persisted' do
-        let!(:runner) { build(:ci_runner, :group, groups: [group]) }
-
-        it 'returns the group from in-memory runner_namespaces collection' do
-          expect(runner).not_to receive(:owner_runner_namespace)
-          expect(runner).to receive(:runner_namespaces).and_call_original
-
-          expect(owner).to eq(group)
+            is_expected.to be_nil
+          end
         end
       end
 
@@ -1577,25 +1840,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       it { is_expected.to match(/[0-9a-zA-Z_-]{8}/) }
       it { is_expected.not_to start_with(described_class::REGISTRATION_RUNNER_TOKEN_PREFIX) }
       it { is_expected.not_to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
-    end
-
-    context 'with custom instance prefix' do
-      let_it_be(:runner) { create(:ci_runner, registration_type: :authenticated_user) }
-      let_it_be(:instance_prefix) { 'instanceprefix' }
-
-      before do
-        stub_application_setting(instance_token_prefix: instance_prefix)
-        runner.reset_token!
-      end
-
-      specify { expect(runner.token).to start_with(instance_prefix) }
-
-      it 'starts with the token itself instead of the instance prefix' do
-        token_without_prefixes = runner.token.delete_prefix("#{instance_prefix}-")
-                                             .delete_prefix(described_class::CREATED_RUNNER_TOKEN_PREFIX)
-
-        expect(subject).to start_with(token_without_prefixes[0...described_class::RUNNER_SHORT_SHA_LENGTH])
-      end
     end
 
     context 'when legacy token' do
@@ -1645,35 +1889,10 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
     include_context 'with token authenticatable routable token context'
 
-    shared_examples 'an encrypted routable token for resource' do |prefix|
-      let(:resource_payload) do
-        case resource
-        when Group
-          { g: resource.id.to_s(36), o: resource.organization_id.to_s(36) }
-        when Project
-          { p: resource.id.to_s(36), o: resource.organization_id.to_s(36) }
-        else
-          {}
-        end
-      end
-
-      let(:routing_payload) do
-        {
-          c: 1,
-          o: creator.organization_id.to_s(36),
-          u: creator.id.to_s(36),
-          t: described_class.runner_types[runner_type].to_s(36),
-          **resource_payload
-        }.sort.to_h
-      end
-
-      let(:expected_routing_payload) do
-        routing_payload.map { |pairs| pairs.join(':') }.join("\n")
-      end
-
-      it_behaves_like 'an encrypted routable token' do
+    shared_examples 'an encrypted non-routable token' do |prefix|
+      it_behaves_like 'an encrypted token' do
         let(:expected_token) { token }
-        let(:expected_random_bytes) { random_bytes }
+        let(:expected_token_payload) { devise_token }
         let(:expected_token_prefix) { prefix }
         let(:expected_encrypted_token) { token_owner_record.token_encrypted }
       end
@@ -1682,27 +1901,21 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     shared_examples 'an instance runner encrypted token' do |prefix|
       let(:runner_type) { :instance_type }
 
-      it_behaves_like 'an encrypted routable token for resource', prefix do
-        let(:resource) { nil }
-      end
+      it_behaves_like 'an encrypted non-routable token', prefix
     end
 
     shared_examples 'a group runner encrypted token' do |prefix|
       let(:runner_type) { :group_type }
-      let(:attrs) { { groups: [group], organization_id: group.organization_id } }
+      let(:attrs) { { groups: [group], sharding_key_id: group.id } }
 
-      it_behaves_like 'an encrypted routable token for resource', prefix do
-        let(:resource) { group }
-      end
+      it_behaves_like 'an encrypted non-routable token', prefix
     end
 
     shared_examples 'a project runner encrypted token' do |prefix|
       let(:runner_type) { :project_type }
-      let(:attrs) { { projects: [project], organization_id: project.organization_id } }
+      let(:attrs) { { projects: [project], sharding_key_id: project.id } }
 
-      it_behaves_like 'an encrypted routable token for resource', prefix do
-        let(:resource) { project }
-      end
+      it_behaves_like 'an encrypted non-routable token', prefix
     end
 
     context 'when runner is registered' do
@@ -1919,40 +2132,72 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
   end
 
-  describe '#ensure_manager' do
-    subject(:ensure_manager) { runner.ensure_manager(system_xid) }
+  describe '.with_upgrade_status' do
+    subject(:scope) { described_class.with_upgrade_status(upgrade_status) }
 
-    let(:system_xid) { 'r_system_id' }
+    let_it_be(:runner_14_0_0) { create(:ci_runner) }
+    let_it_be(:runner_14_1_0_and_14_0_0) { create(:ci_runner) }
+    let_it_be(:runner_14_1_0) { create(:ci_runner) }
+    let_it_be(:runner_14_1_1) { create(:ci_runner) }
 
-    context 'with instance runner' do
-      let_it_be_with_refind(:runner) { create(:ci_runner) }
+    before_all do
+      create(:ci_runner_machine, runner: runner_14_1_0_and_14_0_0, version: '14.0.0')
+      create(:ci_runner_machine, runner: runner_14_1_0_and_14_0_0, version: '14.1.0')
+      create(:ci_runner_machine, runner: runner_14_0_0, version: '14.0.0')
+      create(:ci_runner_machine, runner: runner_14_1_0, version: '14.1.0')
+      create(:ci_runner_machine, runner: runner_14_1_1, version: '14.1.1')
 
-      it 'populates nil organization_id' do
-        expect { ensure_manager }
-          .to change { runner.runner_managers.with_system_xid(system_xid).pluck(:organization_id) }
-            .from([]).to([nil])
+      create(:ci_runner_version, version: '14.0.0', status: :available)
+      create(:ci_runner_version, version: '14.1.0', status: :recommended)
+      create(:ci_runner_version, version: '14.1.1', status: :unavailable)
+    end
+
+    context ':unavailable' do
+      let(:upgrade_status) { :unavailable }
+
+      it 'returns runners with runner managers whose version is assigned :unavailable' do
+        is_expected.to contain_exactly(runner_14_1_1)
       end
     end
 
-    shared_examples 'group or project runner initializing organization_id' do
-      it 'populates organization_id from runner' do
-        expect { ensure_manager }
-          .to change { runner.runner_managers.with_system_xid(system_xid).pluck(:organization_id) }
-            .from([]).to([runner.organization_id])
+    context ':available' do
+      let(:upgrade_status) { :available }
+
+      it 'returns runners with runner managers whose version is assigned :available' do
+        is_expected.to contain_exactly(runner_14_0_0, runner_14_1_0_and_14_0_0)
       end
     end
 
-    context 'with group runner' do
-      let_it_be_with_refind(:runner) { create(:ci_runner, :group, groups: [group]) }
+    context ':recommended' do
+      let(:upgrade_status) { :recommended }
 
-      it_behaves_like 'group or project runner initializing organization_id'
+      it 'returns runners with runner managers whose version is assigned :recommended' do
+        is_expected.to contain_exactly(runner_14_1_0_and_14_0_0, runner_14_1_0)
+      end
     end
 
-    context 'with project runner' do
-      let_it_be_with_refind(:runner) { create(:ci_runner, :project, projects: [project]) }
+    describe 'composed with other scopes' do
+      subject { described_class.active(false).with_upgrade_status(:available) }
 
-      it_behaves_like 'group or project runner initializing organization_id'
+      before do
+        create(:ci_runner_machine, runner: paused_runner_14_0_0, version: '14.0.0')
+      end
+
+      let(:paused_runner_14_0_0) { create(:ci_runner, :paused) }
+
+      it 'returns runner matching the composed scope' do
+        is_expected.to contain_exactly(paused_runner_14_0_0)
+      end
     end
+  end
+
+  describe '.with_creator' do
+    subject { described_class.with_creator }
+
+    let!(:user) { create(:admin) }
+    let!(:runner) { create(:ci_runner, creator: user) }
+
+    it { is_expected.to contain_exactly(runner) }
   end
 
   describe '#ensure_token' do
@@ -2104,7 +2349,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
   end
 
   describe '#dedicated_gitlab_hosted?' do
-    let(:runner) { build_stubbed(:ci_runner) }
+    let(:runner) { create(:ci_runner) }
 
     subject(:is_hosted) { runner.dedicated_gitlab_hosted? }
 
@@ -2133,42 +2378,61 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
   end
 
+  describe 'status scopes', :freeze_time do
+    before_all do
+      freeze_time # Freeze time before `let_it_be` runs, so that runner statuses are frozen during execution
+    end
+
+    after :all do
+      unfreeze_time
+    end
+
+    let_it_be(:online_runner) { create(:ci_runner, :instance, :almost_offline) }
+    let_it_be(:offline_runner) { create(:ci_runner, :instance, :offline) }
+    let_it_be(:never_contacted_runner) { create(:ci_runner, :instance, :unregistered) }
+
+    describe '.online' do
+      subject(:runners) { described_class.online }
+
+      it 'returns online runners' do
+        expect(runners).to contain_exactly(online_runner)
+      end
+    end
+
+    describe '.offline' do
+      subject(:runners) { described_class.offline }
+
+      it 'returns offline runners' do
+        expect(runners).to contain_exactly(offline_runner)
+      end
+    end
+
+    describe '.never_contacted' do
+      subject(:runners) { described_class.never_contacted }
+
+      it 'returns never contacted runners' do
+        expect(runners).to contain_exactly(never_contacted_runner)
+      end
+    end
+
+    describe '.stale' do
+      subject { described_class.stale }
+
+      let!(:stale_runner1) { create(:ci_runner, :unregistered, :stale) }
+      let!(:stale_runner2) { create(:ci_runner, :stale) }
+
+      it 'returns stale runners' do
+        is_expected.to contain_exactly(stale_runner1, stale_runner2)
+      end
+    end
+
+    include_examples 'runner with status scope'
+  end
+
   describe '.available_statuses' do
     subject { described_class.available_statuses }
 
     it { is_expected.to eq(%w[active paused online offline never_contacted stale]) }
-  end
-
-  describe '.created_runner_prefix' do
-    subject { described_class.created_runner_prefix }
-
-    context 'without custom instance wide prefix' do
-      it 'returns the default prefix' do
-        expect(subject).to eq(described_class::CREATED_RUNNER_TOKEN_PREFIX)
-      end
-    end
-
-    context 'with custom instance wide prefix' do
-      let_it_be(:instance_prefix) { 'instanceprefix' }
-
-      before do
-        stub_application_setting(instance_token_prefix: instance_prefix)
-      end
-
-      it 'returns the custom instance prefix and the default prefix' do
-        expect(subject).to eq("#{instance_prefix}-#{described_class::CREATED_RUNNER_TOKEN_PREFIX}")
-      end
-
-      context 'with feature flag custom_prefix_for_all_token_types disabled' do
-        before do
-          stub_feature_flags(custom_prefix_for_all_token_types: false)
-        end
-
-        it 'returns the default prefix' do
-          expect(subject).to eq(described_class::CREATED_RUNNER_TOKEN_PREFIX)
-        end
-      end
-    end
   end
 
   describe '.online_contact_time_deadline', :freeze_time do
@@ -2183,533 +2447,74 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     it { is_expected.to eq(7.days.ago) }
   end
 
-  describe '.encode' do
-    let(:token_string) { 'test_token_123' }
+  describe '.with_runner_type' do
+    subject { described_class.with_runner_type(runner_type) }
 
-    it 'encodes the provided token' do
-      expect(Authn::TokenField::EncryptionHelper).to receive(:encrypt_token)
-        .with(token_string)
-        .and_return('fake_encrypted_token')
+    let_it_be(:instance_runner) { create(:ci_runner, :instance) }
+    let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
+    let_it_be(:project_runner) { create(:ci_runner, :project, :without_projects) }
 
-      encoded_token = described_class.encode(token_string)
+    context 'with instance_type' do
+      let(:runner_type) { 'instance_type' }
 
-      expect(encoded_token).to eq('fake_encrypted_token')
+      it { is_expected.to contain_exactly(instance_runner) }
+    end
+
+    context 'with group_type' do
+      let(:runner_type) { 'group_type' }
+
+      it { is_expected.to contain_exactly(group_runner) }
+    end
+
+    context 'with project_type' do
+      let(:runner_type) { 'project_type' }
+
+      it { is_expected.to contain_exactly(project_runner) }
+    end
+
+    context 'with invalid runner type' do
+      let(:runner_type) { 'invalid runner type' }
+
+      it { is_expected.to contain_exactly(instance_runner, group_runner, project_runner) }
     end
   end
 
-  describe 'scopes' do
-    context 'for order_contacted_at scope' do
-      let_it_be(:runner_contacted_yesterday) { create(:ci_runner, contacted_at: 1.day.ago) }
-      let_it_be(:runner_contacted_today) { create(:ci_runner, contacted_at: Time.current) }
-      let_it_be(:runner_contacted_week_ago) { create(:ci_runner, contacted_at: 1.week.ago) }
-      let_it_be(:runner_never_contacted) { create_list(:ci_runner, 2, contacted_at: nil) }
+  describe '.with_sharding_key' do
+    subject(:scope) { described_class.with_runner_type(runner_type).with_sharding_key(sharding_key_id) }
 
-      describe '.order_contacted_at_asc' do
-        subject { described_class.order_contacted_at_asc }
+    let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
+    let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project, other_project]) }
 
-        it 'orders runners by contacted_at in ascending order with nulls first' do
-          is_expected.to eq([
-            *runner_never_contacted,
-            runner_contacted_week_ago,
-            runner_contacted_yesterday,
-            runner_contacted_today
-          ])
-        end
-      end
+    context 'with group_type' do
+      let(:runner_type) { 'group_type' }
 
-      describe '.order_contacted_at_desc' do
-        subject { described_class.order_contacted_at_desc }
-
-        it 'orders runners by contacted_at in descending order with nulls last' do
-          is_expected.to eq([
-            runner_contacted_today,
-            runner_contacted_yesterday,
-            runner_contacted_week_ago,
-            *runner_never_contacted
-          ])
-        end
-      end
-    end
-
-    describe '.belonging_to_project' do
-      it 'returns the project runner' do
-        own_runner = create(:ci_runner, :project, projects: [project])
-
-        # other
-        create(:ci_runner, :project, projects: [other_project])
-
-        expect(described_class.belonging_to_project(project.id)).to contain_exactly own_runner
-      end
-    end
-
-    describe '.belonging_to_parent_groups_of_project' do
-      let_it_be(:group1) { create(:group) }
-      let_it_be(:project1) { create(:project, group: group1) }
-      let_it_be(:runner1) { create(:ci_runner, :group, groups: [group1]) }
-
-      let_it_be(:group2) { create(:group) }
-      let_it_be(:project2) { create(:project, group: group2) }
-      let_it_be(:runner2) { create(:ci_runner, :group, groups: [group2]) }
-
-      let(:project_id) { project1.id }
-
-      subject(:result) { described_class.belonging_to_parent_groups_of_project(project_id) }
-
-      it 'returns the group runner' do
-        expect(result).to contain_exactly(runner1)
-      end
-
-      context 'with a parent group with a runner', :sidekiq_inline do
-        before do
-          group1.update!(parent: group2)
-        end
-
-        it 'returns the group runner from the group and the parent group' do
-          expect(result).to contain_exactly(runner1, runner2)
-        end
-      end
-
-      context 'with multiple project ids' do
-        let(:project_id) { [project1.id, project2.id] }
-
-        it 'raises ArgumentError' do
-          expect { result }.to raise_error(ArgumentError)
-        end
-      end
-    end
-
-    context 'with instance runners sharing enabled' do
-      # group specific
-      let_it_be(:group) { create(:group, shared_runners_enabled: true) }
-      let_it_be(:project) { create(:project, group: group, shared_runners_enabled: true) }
-      let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
-
-      # project specific
-      let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project]) }
-
-      # globally shared
-      let_it_be(:shared_runner) { create(:ci_runner, :instance) }
-
-      describe '.owned_or_instance_wide' do
-        subject { described_class.owned_or_instance_wide(project.id) }
-
-        it 'returns a shared, project and group runner' do
-          is_expected.to contain_exactly(group_runner, project_runner, shared_runner)
-        end
-      end
-
-      describe '.group_or_instance_wide' do
-        subject { described_class.group_or_instance_wide(group) }
-
-        before do
-          # Ensure the project runner is instantiated
-          project_runner
-        end
-
-        it 'returns a globally shared and a group runner' do
-          is_expected.to contain_exactly(group_runner, shared_runner)
-        end
-      end
-    end
-
-    context 'with instance runners sharing disabled' do
-      # group specific
-      let_it_be(:group) { create(:group, shared_runners_enabled: false) }
-      let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
-
-      let(:group_runners_enabled) { true }
-      let_it_be(:project) { create(:project, group: group, shared_runners_enabled: false) }
-
-      # project specific
-      let(:project_runner) { create(:ci_runner, :project, projects: [project]) }
-
-      # globally shared
-      let_it_be(:shared_runner) { create(:ci_runner, :instance) }
-
-      before do
-        project.update!(group_runners_enabled: group_runners_enabled)
-      end
-
-      describe '.owned_or_instance_wide' do
-        subject { described_class.owned_or_instance_wide(project.id) }
-
-        context 'with group runners disabled' do
-          let(:group_runners_enabled) { false }
-
-          it 'returns only the project runner' do
-            is_expected.to contain_exactly(project_runner)
-          end
-        end
-
-        context 'with group runners enabled' do
-          let(:group_runners_enabled) { true }
-
-          it 'returns a project runner and a group runner' do
-            is_expected.to contain_exactly(group_runner, project_runner)
-          end
-        end
-      end
-
-      describe '.group_or_instance_wide' do
-        subject { described_class.group_or_instance_wide(group) }
-
-        before do
-          # Ensure the project runner is instantiated
-          project_runner
-        end
-
-        it 'returns a group runner' do
-          is_expected.to contain_exactly(group_runner)
-        end
-      end
-    end
-
-    describe '.active' do
-      subject { described_class.active(active_value) }
-
-      let_it_be(:runner1) { create(:ci_runner, :instance, :paused) }
-      let_it_be(:runner2) { create(:ci_runner, :instance) }
-
-      context 'with active_value set to false' do
-        let(:active_value) { false }
-
-        it 'returns paused runners' do
-          is_expected.to contain_exactly(runner1)
-        end
-      end
-
-      context 'with active_value set to true' do
-        let(:active_value) { true }
-
-        it 'returns active runners' do
-          is_expected.to contain_exactly(runner2)
-        end
-      end
-    end
-
-    describe '.paused' do
-      subject(:paused) { described_class.paused }
-
-      let!(:runner1) { create(:ci_runner, :instance, :paused) }
-      let!(:runner2) { create(:ci_runner, :instance) }
-
-      it 'returns paused runners' do
-        expect(described_class).to receive(:active).with(false).and_call_original
-
-        expect(paused).to contain_exactly(runner1)
-      end
-    end
-
-    describe '.with_creator_id' do
-      let_it_be(:admin) { create(:admin) }
-      let_it_be(:user2) { create(:user) }
-
-      let_it_be(:user_runner1) { create(:ci_runner, creator: user2) }
-      let_it_be(:admin_runner1) { create(:ci_runner, creator: admin) }
-      let_it_be(:admin_runner2) { create(:ci_runner, creator: admin) }
-      let_it_be(:runner_without_creator) { create(:ci_runner, creator: nil) }
-
-      subject { described_class.with_creator_id(admin.id.to_s) }
-
-      it { is_expected.to contain_exactly(admin_runner1, admin_runner2) }
-    end
-
-    describe '.created_by_admins' do
-      let_it_be(:admin) { create(:admin) }
-      let_it_be(:user2) { create(:user) }
-      let_it_be(:admin_runner) { create(:ci_runner, creator: admin) }
-      let_it_be(:other_runner) { create(:ci_runner, creator: user2) }
-      let_it_be(:project_runner) { create(:ci_runner, :project, :without_projects, creator: admin) }
-
-      subject { described_class.created_by_admins }
-
-      it { is_expected.to contain_exactly(admin_runner, project_runner) }
-    end
-
-    describe '.with_version_prefix' do
-      subject { described_class.with_version_prefix('15.11.') }
-
-      let_it_be(:runner1) { create(:ci_runner) }
-      let_it_be(:runner2) { create(:ci_runner) }
-      let_it_be(:runner3) { create(:ci_runner) }
-
-      before_all do
-        create(:ci_runner_machine, runner: runner1, version: '15.11.0')
-        create(:ci_runner_machine, runner: runner2, version: '15.9.0')
-        create(:ci_runner_machine, runner: runner3, version: '15.9.0')
-        # Add another runner_machine to runner3 to ensure edge case is handled (searching multiple machines in a single runner)
-        create(:ci_runner_machine, runner: runner3, version: '15.11.5')
-      end
-
-      it 'returns runners containing runner managers with versions starting with 15.11.' do
-        is_expected.to contain_exactly(runner1, runner3)
-      end
-    end
-
-    describe '.with_executing_builds' do
-      subject(:scope) { described_class.with_executing_builds }
-
-      let_it_be(:runners_by_status) do
-        Ci::HasStatus::AVAILABLE_STATUSES.index_with { |_status| create(:ci_runner) }
-      end
-
-      let_it_be(:busy_runners) do
-        Ci::HasStatus::EXECUTING_STATUSES.map { |status| runners_by_status[status] }
-      end
-
-      context 'with no builds running' do
-        it { is_expected.to be_empty }
-      end
-
-      context 'with builds' do
-        before_all do
-          pipeline = create(:ci_pipeline, :running)
-
-          Ci::HasStatus::AVAILABLE_STATUSES.each do |status|
-            create(:ci_build, status, runner: runners_by_status[status], pipeline: pipeline)
-          end
-        end
-
-        it { is_expected.to match_array(busy_runners) }
-      end
-    end
-
-    describe '.assignable_for' do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:another_project) { other_project }
-      let_it_be(:unlocked_project_runner) { create(:ci_runner, :project, projects: [project]) }
-      let_it_be(:locked_project_runner) { create(:ci_runner, :project, locked: true, projects: [project]) }
-      let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
-      let_it_be(:instance_runner) { create(:ci_runner, :instance) }
-
-      context 'with already assigned project' do
-        subject { described_class.assignable_for(project) }
-
-        it { is_expected.to be_empty }
-      end
-
-      context 'with a different project' do
-        subject { described_class.assignable_for(another_project) }
-
-        it { is_expected.to include(unlocked_project_runner) }
-        it { is_expected.not_to include(group_runner) }
-        it { is_expected.not_to include(locked_project_runner) }
-        it { is_expected.not_to include(instance_runner) }
-      end
-
-      context 'with different organization' do
-        let_it_be(:other_org) { create(:organization) }
-        let_it_be(:other_org_group) { create(:group, organization: other_org) }
-        let_it_be(:other_org_project) { create(:project, organization: other_org, group: other_org_group) }
-        let_it_be(:other_org_runner) { create(:ci_runner, :project, projects: [other_org_project]) }
-
-        subject { described_class.assignable_for(other_project) }
-
-        it { is_expected.to include(unlocked_project_runner) }
-        it { is_expected.not_to include(other_org_runner) }
-      end
-    end
-
-    describe '.order_by' do
-      let_it_be(:runner1) { create(:ci_runner, created_at: 1.year.ago, contacted_at: 1.year.ago) }
-      let_it_be(:runner2) { create(:ci_runner, created_at: 1.month.ago, contacted_at: 1.month.ago) }
-
-      before do
-        runner1.update!(token_expires_at: 1.year.from_now)
-      end
-
-      it 'supports ordering by the contact date' do
-        runners = described_class.order_by('contacted_asc')
-
-        expect(runners).to eq([runner1, runner2])
-      end
-
-      it 'supports ordering by the creation date' do
-        runners = described_class.order_by('created_asc')
-
-        expect(runners).to eq([runner2, runner1])
-      end
-
-      it 'supports ordering by the token expiration' do
-        runner3 = create(:ci_runner)
-        runner3.update!(token_expires_at: 1.month.from_now)
-
-        runners = described_class.order_by('token_expires_at_asc')
-        expect(runners).to eq([runner3, runner1, runner2])
-
-        runners = described_class.order_by('token_expires_at_desc')
-        expect(runners).to eq([runner2, runner1, runner3])
-      end
-    end
-
-    describe '.with_upgrade_status' do
-      subject(:scope) { described_class.with_upgrade_status(upgrade_status) }
-
-      let_it_be(:runner_14_0_0) { create(:ci_runner) }
-      let_it_be(:runner_14_1_0_and_14_0_0) { create(:ci_runner) }
-      let_it_be(:runner_14_1_0) { create(:ci_runner) }
-      let_it_be(:runner_14_1_1) { create(:ci_runner) }
-
-      before_all do
-        create(:ci_runner_machine, runner: runner_14_1_0_and_14_0_0, version: '14.0.0')
-        create(:ci_runner_machine, runner: runner_14_1_0_and_14_0_0, version: '14.1.0')
-        create(:ci_runner_machine, runner: runner_14_0_0, version: '14.0.0')
-        create(:ci_runner_machine, runner: runner_14_1_0, version: '14.1.0')
-        create(:ci_runner_machine, runner: runner_14_1_1, version: '14.1.1')
-
-        create(:ci_runner_version, version: '14.0.0', status: :available)
-        create(:ci_runner_version, version: '14.1.0', status: :recommended)
-        create(:ci_runner_version, version: '14.1.1', status: :unavailable)
-      end
-
-      context ':unavailable' do
-        let(:upgrade_status) { :unavailable }
-
-        it 'returns runners with runner managers whose version is assigned :unavailable' do
-          is_expected.to contain_exactly(runner_14_1_1)
-        end
-      end
-
-      context ':available' do
-        let(:upgrade_status) { :available }
-
-        it 'returns runners with runner managers whose version is assigned :available' do
-          is_expected.to contain_exactly(runner_14_0_0, runner_14_1_0_and_14_0_0)
-        end
-      end
-
-      context ':recommended' do
-        let(:upgrade_status) { :recommended }
-
-        it 'returns runners with runner managers whose version is assigned :recommended' do
-          is_expected.to contain_exactly(runner_14_1_0_and_14_0_0, runner_14_1_0)
-        end
-      end
-
-      describe 'composed with other scopes' do
-        subject { described_class.active(false).with_upgrade_status(:available) }
-
-        before do
-          create(:ci_runner_machine, runner: paused_runner_14_0_0, version: '14.0.0')
-        end
-
-        let(:paused_runner_14_0_0) { create(:ci_runner, :paused) }
-
-        it 'returns runner matching the composed scope' do
-          is_expected.to contain_exactly(paused_runner_14_0_0)
-        end
-      end
-    end
-
-    describe '.with_creator' do
-      subject { described_class.with_creator }
-
-      let!(:user) { create(:admin) }
-      let!(:runner) { create(:ci_runner, creator: user) }
-
-      it { is_expected.to contain_exactly(runner) }
-    end
-
-    describe 'status scopes', :freeze_time do
-      before_all do
-        freeze_time # Freeze time before `let_it_be` runs, so that runner statuses are frozen during execution
-      end
-
-      after :all do
-        unfreeze_time
-      end
-
-      let_it_be(:online_runner) { create(:ci_runner, :instance, :almost_offline) }
-      let_it_be(:offline_runner) { create(:ci_runner, :instance, :offline) }
-      let_it_be(:never_contacted_runner) { create(:ci_runner, :instance, :unregistered) }
-
-      describe '.online' do
-        subject(:runners) { described_class.online }
-
-        it 'returns online runners' do
-          expect(runners).to contain_exactly(online_runner)
-        end
-      end
-
-      describe '.offline' do
-        subject(:runners) { described_class.offline }
-
-        it 'returns offline runners' do
-          expect(runners).to contain_exactly(offline_runner)
-        end
-      end
-
-      describe '.never_contacted' do
-        subject(:runners) { described_class.never_contacted }
-
-        it 'returns never contacted runners' do
-          expect(runners).to contain_exactly(never_contacted_runner)
-        end
-      end
-
-      describe '.stale' do
-        subject { described_class.stale }
-
-        let!(:stale_runner1) { create(:ci_runner, :unregistered, :stale) }
-        let!(:stale_runner2) { create(:ci_runner, :stale) }
-
-        it 'returns stale runners' do
-          is_expected.to contain_exactly(stale_runner1, stale_runner2)
-        end
-      end
-
-      include_examples 'runner with status scope'
-    end
-
-    describe '.with_runner_type' do
-      subject { described_class.with_runner_type(runner_type) }
-
-      let_it_be(:instance_runner) { create(:ci_runner, :instance) }
-      let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
-      let_it_be(:project_runner) { create(:ci_runner, :project, :without_projects) }
-
-      context 'with instance_type' do
-        let(:runner_type) { 'instance_type' }
-
-        it { is_expected.to contain_exactly(instance_runner) }
-      end
-
-      context 'with group_type' do
-        let(:runner_type) { 'group_type' }
+      context 'when sharding_key_id exists' do
+        let(:sharding_key_id) { group.id }
 
         it { is_expected.to contain_exactly(group_runner) }
       end
 
-      context 'with project_type' do
-        let(:runner_type) { 'project_type' }
+      context 'when sharding_key_id does not exist' do
+        let(:sharding_key_id) { non_existing_record_id }
+
+        it { is_expected.to eq [] }
+      end
+    end
+
+    context 'with project_type' do
+      let(:runner_type) { 'project_type' }
+
+      context 'when sharding_key_id exists' do
+        let(:sharding_key_id) { project.id }
 
         it { is_expected.to contain_exactly(project_runner) }
       end
 
-      context 'with invalid runner type' do
-        let(:runner_type) { 'invalid runner type' }
+      context 'when sharding_key_id does not exist' do
+        let(:sharding_key_id) { non_existing_record_id }
 
-        it { is_expected.to contain_exactly(instance_runner, group_runner, project_runner) }
+        it { is_expected.to eq [] }
       end
-    end
-  end
-
-  describe '#tagging_tag_ids' do
-    subject(:tagging_tag_ids) { runner.tagging_tag_ids }
-
-    context 'when runner has tags' do
-      let(:runner) { create(:ci_runner, :instance, tag_list: %w[ruby postgres docker]) }
-
-      it 'returns tag_ids from taggings' do
-        is_expected.to eq(runner.taggings.pluck(:tag_id))
-        expect(tagging_tag_ids.size).to eq(3)
-      end
-    end
-
-    context 'when runner has no tags' do
-      let(:runner) { create(:ci_runner, :instance) }
-
-      it { is_expected.to eq([]) }
     end
   end
 end

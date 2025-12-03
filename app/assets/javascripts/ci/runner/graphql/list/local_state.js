@@ -49,7 +49,7 @@ export const createLocalState = () => {
   const localMutations = {
     setRunnerChecked({ runner, isChecked }) {
       const { id, userPermissions } = runner;
-      if (userPermissions?.deleteRunner || userPermissions?.updateRunner) {
+      if (userPermissions?.deleteRunner) {
         checkedRunnerIdsVar({
           ...checkedRunnerIdsVar(),
           [id]: isChecked,
@@ -58,9 +58,7 @@ export const createLocalState = () => {
     },
     setRunnersChecked({ runners, isChecked }) {
       const newVal = runners
-        .filter(
-          ({ userPermissions }) => userPermissions?.deleteRunner || userPermissions?.updateRunner,
-        )
+        .filter(({ userPermissions }) => userPermissions?.deleteRunner)
         .reduce((acc, { id }) => ({ ...acc, [id]: isChecked }), checkedRunnerIdsVar());
       checkedRunnerIdsVar(newVal);
     },

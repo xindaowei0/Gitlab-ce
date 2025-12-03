@@ -3,7 +3,6 @@ stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting application security
-description: How to troubleshoot GitLab application security features, including how to get more detailed logging.
 ---
 
 {{< details >}}
@@ -45,7 +44,7 @@ variables:
   SECURE_LOG_LEVEL: "debug"
 ```
 
-This indicates to all GitLab analyzers that they are to output all messages. For more details,
+This indicates to all GitLab analyzers that they are to output **all** messages. For more details,
 see [logging level](#logging-level).
 
 <!-- NOTE: The below subsection(`### Secure job failing with exit code 1`) documentation URL is referred in the [/gitlab-org/security-products/analyzers/command](https://gitlab.com/gitlab-org/security-products/analyzers/command/-/blob/main/command.go#L19) repository. If this section/subsection changes, ensure to update the corresponding URL in the mentioned repository.
@@ -77,11 +76,15 @@ target branch and the source branch is not the most recent commit on the target 
 
 To fix this issue, rebase or merge to incorporate the changes from the target branch.
 
+![Incorporate target branch changes](img/outdated_report_branch_v12_9.png)
+
 ### Target branch security report is out of date
 
 This can happen for many reasons, including failed jobs or new advisories. When the merge request
 shows that a security report is out of date, you must run a new pipeline on the target branch.
 Select **new pipeline** to run a new pipeline.
+
+![Run a new pipeline](img/outdated_report_pipeline_v12_9.png)
 
 ## Getting warning messages `… report.json: no matching files`
 
@@ -106,13 +109,13 @@ like [`SAST.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/l
 the following error may occur, depending on your GitLab CI/CD configuration:
 
 ```plaintext
-Unable to run pipeline
+Unable to create pipeline
 
     jobs:sast config key may not be used with `rules`: only/except
 ```
 
 This error appears when the included job's `rules` configuration has been [overridden](sast/_index.md#overriding-sast-jobs)
-with [the deprecated `only` or `except` syntax.](../../ci/yaml/deprecated_keywords.md#only--except)
+with [the deprecated `only` or `except` syntax.](../../ci/yaml/_index.md#only--except)
 To fix this issue, you must either:
 
 - [Transition your `only/except` syntax to `rules`](#transitioning-your-onlyexcept-syntax-to-rules).
@@ -123,7 +126,7 @@ For more information, see [Overriding SAST jobs](sast/_index.md#overriding-sast-
 ### Transitioning your `only/except` syntax to `rules`
 
 When overriding the template to control job execution, previous instances of
-[`only` or `except`](../../ci/yaml/deprecated_keywords.md#only--except) are no longer compatible
+[`only` or `except`](../../ci/yaml/_index.md#only--except) are no longer compatible
 and must be transitioned to [the `rules` syntax](../../ci/yaml/_index.md#rules).
 
 If your override is aimed at limiting jobs to only run on `main`, the previous syntax
@@ -141,7 +144,7 @@ spotbugs-sast:
       - merge_requests
 ```
 
-To transition the previous configuration to the new `rules` syntax, the override
+To transition the above configuration to the new `rules` syntax, the override
 would be written as follows:
 
 ```yaml
@@ -184,9 +187,9 @@ For more information, see [`rules`](../../ci/yaml/_index.md#rules).
 
 ### Pin your templates to the deprecated versions
 
-To ensure the latest support, migrate to [`rules`](../../ci/yaml/_index.md#rules).
+To ensure the latest support, we **strongly** recommend that you migrate to [`rules`](../../ci/yaml/_index.md#rules).
 
-If you're unable to immediately update your CI/CD configuration, there are several workarounds that
+If you're unable to immediately update your CI configuration, there are several workarounds that
 involve pinning to the previous template versions, for example:
 
   ```yaml
@@ -194,7 +197,7 @@ involve pinning to the previous template versions, for example:
     remote: 'https://gitlab.com/gitlab-org/gitlab/-/raw/12-10-stable-ee/lib/gitlab/ci/templates/Security/SAST.gitlab-ci.yml'
   ```
 
-In addition, a dedicated project containing the versioned legacy templates is available.
+Additionally, we provide a dedicated project containing the versioned legacy templates.
 This can be used for offline setups or for anyone wishing to use [Auto DevOps](../../topics/autodevops/_index.md).
 
 Instructions are available in the [legacy template project](https://gitlab.com/gitlab-org/auto-devops-v12-10).
@@ -204,7 +207,7 @@ Instructions are available in the [legacy template project](https://gitlab.com/g
 In these circumstances, that the job succeeds is the default behavior. The job's status indicates
 success or failure of the analyzer itself. Analyzer results are displayed in the
 [job logs](../../ci/jobs/job_logs.md#expand-and-collapse-job-log-sections),
-[merge request widget](detect/security_scanning_results.md), or
+[merge request widget](detect/security_scan_results.md#merge-request), or
 [security dashboard](security_dashboard/_index.md).
 
 ## Error: job `is used for configuration only, and its script should not be executed`
@@ -221,11 +224,11 @@ There [is an issue open to improve extendability](https://gitlab.com/gitlab-org/
 You can upvote the issue to help with prioritization, and
 [contributions are welcomed](https://about.gitlab.com/community/contribute/).
 
-## Empty vulnerability report, dependency list pages
+## Empty vulnerability report, Dependency List pages
 
 If the pipeline has manual steps with a job that has the `allow_failure: false` option, and this job is not finished,
 GitLab can't populate listed pages with the data from security reports.
-In this case, [the vulnerability report](vulnerability_report/_index.md) and [the dependency list](dependency_list/_index.md)
+In this case, [the vulnerability report](vulnerability_report/_index.md) and [the Dependency List](dependency_list/_index.md)
 pages are empty.
 These security pages can be populated by running the jobs from the manual step of the pipeline.
 

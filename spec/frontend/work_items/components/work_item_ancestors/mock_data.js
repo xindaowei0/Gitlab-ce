@@ -1,53 +1,53 @@
 export const mockDisclosureHierarchyItems = [
   {
     title: 'First',
-    icon: 'work-item-epic',
+    icon: 'epic',
     href: '#',
   },
   {
     title: 'Second',
-    icon: 'work-item-epic',
+    icon: 'epic',
     href: '#',
   },
   {
     title: 'Third',
-    icon: 'work-item-epic',
+    icon: 'epic',
     href: '#',
   },
   {
     title: 'Fourth',
-    icon: 'work-item-epic',
+    icon: 'epic',
     href: '#',
   },
   {
     title: 'Fifth',
-    icon: 'work-item-issue',
+    icon: 'issues',
     href: '#',
   },
   {
     title: 'Sixth',
-    icon: 'work-item-issue',
+    icon: 'issues',
     href: '#',
   },
   {
     title: 'Seventh',
-    icon: 'work-item-issue',
+    icon: 'issues',
     href: '#',
   },
   {
     title: 'Eighth',
-    icon: 'work-item-task',
+    icon: 'issue-type-task',
     href: '#',
     disabled: true,
   },
   {
     title: 'Ninth',
-    icon: 'work-item-task',
+    icon: 'issue-type-task',
     href: '#',
   },
   {
     title: 'Tenth',
-    icon: 'work-item-task',
+    icon: 'issue-type-task',
     href: '#',
   },
 ];
@@ -75,16 +75,11 @@ export const workItemAncestorsQueryResponse = {
             iid: '5',
             title: 'Test parent',
             confidential: false,
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             webUrl: '/gitlab-org/gitlab-test/-/work_items/5',
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/2',
               name: 'Issue',
-              iconName: 'work-item-issue',
+              iconName: 'issue-type-issue',
             },
           },
           ancestors: {
@@ -102,7 +97,7 @@ export const workItemAncestorsQueryResponse = {
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/2',
                   name: 'Issue',
-                  iconName: 'work-item-issue',
+                  iconName: 'issue-type-issue',
                 },
                 widgets: [
                   {
@@ -158,16 +153,11 @@ export const workItemMultipleInaccessibleAncestorsQueryResponse = {
             iid: '5',
             title: 'Test parent',
             confidential: false,
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             webUrl: '/gitlab-org/gitlab-test/-/work_items/5',
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/2',
               name: 'Issue',
-              iconName: 'work-item-issue',
+              iconName: 'issue-type-issue',
             },
           },
           ancestors: {
@@ -185,7 +175,7 @@ export const workItemMultipleInaccessibleAncestorsQueryResponse = {
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/2',
                   name: 'Issue',
-                  iconName: 'work-item-issue',
+                  iconName: 'issue-type-issue',
                 },
                 widgets: [
                   {
@@ -211,7 +201,7 @@ export const workItemMultipleInaccessibleAncestorsQueryResponse = {
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/2',
                   name: 'Issue',
-                  iconName: 'work-item-issue',
+                  iconName: 'issue-type-issue',
                 },
                 widgets: [
                   {
@@ -240,7 +230,7 @@ export const workItemThreeAncestorsQueryResponse = {
         __typename: 'WorkItemType',
         id: 'gid://gitlab/WorkItems::Type/5',
         name: 'Task',
-        iconName: 'work-item-task',
+        iconName: 'issue-type-task',
       },
       widgets: [
         {
@@ -252,16 +242,11 @@ export const workItemThreeAncestorsQueryResponse = {
             iid: '5',
             title: 'Test parent',
             confidential: false,
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              fullPath: 'test-project-path',
-              __typename: 'Namespace',
-            },
             webUrl: '/gitlab-org/gitlab-test/-/work_items/5',
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/2',
               name: 'Issue',
-              iconName: 'work-item-issue',
+              iconName: 'issue-type-issue',
             },
           },
           ancestors: {
@@ -279,7 +264,7 @@ export const workItemThreeAncestorsQueryResponse = {
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/2',
                   name: 'Issue',
-                  iconName: 'work-item-issue',
+                  iconName: 'issue-type-issue',
                 },
                 widgets: [
                   {
@@ -303,7 +288,7 @@ export const workItemThreeAncestorsQueryResponse = {
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/2',
                   name: 'Issue',
-                  iconName: 'work-item-issue',
+                  iconName: 'issue-type-issue',
                 },
                 widgets: [
                   {
@@ -327,7 +312,7 @@ export const workItemThreeAncestorsQueryResponse = {
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/2',
                   name: 'Epic',
-                  iconName: 'work-item-epic',
+                  iconName: 'issue-type-epic',
                 },
                 widgets: [
                   {
@@ -356,7 +341,7 @@ export const workItemEmptyAncestorsQueryResponse = {
         __typename: 'WorkItemType',
         id: 'gid://gitlab/WorkItems::Type/5',
         name: 'Task',
-        iconName: 'work-item-task',
+        iconName: 'issue-type-task',
       },
       widgets: [
         {

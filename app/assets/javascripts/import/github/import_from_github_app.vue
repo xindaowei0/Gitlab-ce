@@ -76,7 +76,6 @@ export default {
       autocomplete="off"
       :value="namespaceId"
     />
-    <input v-if="isCiCdOnly" id="ci_cd_only" type="hidden" name="ci_cd_only" value="true" />
     <multi-step-form-template
       :title="s__('ProjectsNew|Authenticate with GitHub')"
       :current-step="3"
@@ -95,7 +94,7 @@ export default {
           </gl-button>
           <div class="gl-my-6 gl-flex gl-items-center gl-gap-4">
             <div class="gl-border-t gl-w-full"></div>
-            <div class="gl-text-default">{{ __('or') }}</div>
+            <div class="gl-text-primary">{{ __('or') }}</div>
             <div class="gl-border-t gl-w-full"></div>
           </div>
         </template>

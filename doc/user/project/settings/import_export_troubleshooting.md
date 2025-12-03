@@ -1,9 +1,8 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting file export project migrations
-description: "Troubleshooting file export project migrations. Covers common errors, performance issues, and solutions."
 ---
 
 {{< details >}}
@@ -153,13 +152,13 @@ Rather than attempting to push all changes at once, this workaround:
    # ASSUMPTIONS:
    # - The GitLab location is "origin"
    # - The default branch is "main"
-   # - This will attempt to push in chunks of 500 MB (dividing the total size by 500 MB).
+   # - This will attempt to push in chunks of 500MB (dividing the total size by 500MB).
    #   Decrease this size to push in smaller chunks if you still receive timeouts.
 
    git gc
    SIZE=$(git count-objects -v 2> /dev/null | grep size-pack | awk '{print $2}')
 
-   # Be conservative and try to push 2 GB at a time
+   # Be conservative and try to push 2GB at a time
    # (given this assumes each commit is the same size - which is wrong)
    BATCHES=$(($SIZE / 500000))
    TOTAL_COMMITS=$(git rev-list --count HEAD)
@@ -298,9 +297,7 @@ However, this error does not occur due to disk shortage, so memory shortage is t
 
 If you get this error:
 
-- When you export a file, GitLab retries the export until the
-  maximum number of retries is reached and then marks the export as failed.
-  For GitLab.com, try the export during the weekend when less load exists on the instance.
+- When you export a file, GitLab retries the export until the maximum number of retries is reached and marks the export as failed.
 - When you import a file, you must retry the import yourself. GitLab does not retry the import automatically.
 
 ## Troubleshooting performance issues
@@ -373,15 +370,12 @@ Marked stuck import jobs as failed. JIDs: xyz
 
 ### Problems and solutions
 
-[Slow JSON](https://gitlab.com/gitlab-org/gitlab/-/issues/25251) loading/dumping models from the database:
-
-- [split the worker](https://gitlab.com/gitlab-org/gitlab/-/issues/25252)
-- Batch export
-- Optimize SQL
-- Move away from `ActiveRecord` callbacks (difficult)
-
-High memory usage (see also some [analysis](https://gitlab.com/gitlab-org/gitlab/-/issues/18857)):
-
-- DB Commit sweet spot that uses less memory
-- [Netflix Fast JSON API](https://github.com/Netflix/fast_jsonapi) may help
-- Batch reading/writing to disk and any SQL
+| Problem | Possible solutions |
+| -------- | -------- |
+| [Slow JSON](https://gitlab.com/gitlab-org/gitlab/-/issues/25251) loading/dumping models from the database | [split the worker](https://gitlab.com/gitlab-org/gitlab/-/issues/25252) |
+| | Batch export |
+| | Optimize SQL |
+| | Move away from `ActiveRecord` callbacks (difficult) |
+| High memory usage (see also some [analysis](https://gitlab.com/gitlab-org/gitlab/-/issues/18857)) | DB Commit sweet spot that uses less memory |
+| | [Netflix Fast JSON API](https://github.com/Netflix/fast_jsonapi) may help |
+| | Batch reading/writing to disk and any SQL |

@@ -67,9 +67,9 @@ flowchart LR
     A[Commit] --> B[Commit] --> C[Commit] --> D[Commit]
     end
     subgraph My branch
-    B --1#46; Create my branch--> E(Commit)
-    E --2#46; Add my commit--> F(Commit)
-    F --3#46; Merge my branch to default--> D
+    B --1. Create my branch--> E(Commit)
+    E --2. Add my commit--> F(Commit)
+    F --3. Merge my branch to default--> D
     end
 ```
 
@@ -90,7 +90,7 @@ Here's an overview of what we're going to do:
 
 To start, create a sample project in GitLab.
 
-1. In GitLab, on the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. In GitLab, on the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. For **Project name**, enter `My sample project`. The project slug is generated for you.
    This slug is the URL you can use to access the project after it's created.
 1. Ensure **Initialize repository with a README** is selected.

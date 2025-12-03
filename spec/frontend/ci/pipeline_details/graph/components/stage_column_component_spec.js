@@ -80,7 +80,7 @@ describe('stage column component', () => {
     });
 
     it('should render the provided groups', () => {
-      expect(findAllStageColumnGroups()).toHaveLength(mockGroups.length);
+      expect(findAllStageColumnGroups().length).toBe(mockGroups.length);
     });
 
     it('should emit updateMeasurements event on mount', () => {
@@ -138,9 +138,9 @@ describe('stage column component', () => {
     });
 
     it('shows failed jobs grouped', () => {
-      expect(findAllStageColumnFailedGroups()).toHaveLength(1);
+      expect(findAllStageColumnFailedGroups().length).toBe(1);
       expect(findAllStageColumnFailedTitle().text()).toEqual('Failed jobs');
-      expect(findAllStageColumnGroups()).toHaveLength(1);
+      expect(findAllStageColumnGroups().length).toBe(1);
     });
   });
 
@@ -360,6 +360,7 @@ describe('stage column component', () => {
                   name: 'build job',
                   kind: 'BUILD',
                   needs: [],
+                  previousStageJobsOrNeeds: [],
                   status: {
                     icon: 'status_success',
                     tooltip: 'passed',
@@ -383,6 +384,7 @@ describe('stage column component', () => {
                   name: 'build job [eu-region]',
                   kind: 'BUILD',
                   needs: [],
+                  previousStageJobsOrNeeds: [],
                   status: {
                     icon: 'status_success',
                     tooltip: 'passed',

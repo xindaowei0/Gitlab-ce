@@ -67,10 +67,6 @@ RSpec.describe Pajamas::BadgeComponent, type: :component do
     describe "icon_only" do
       let(:options) { { icon: :tanuki, icon_only: true } }
 
-      it "does not show the text" do
-        expect(page).not_to have_text text
-      end
-
       it "adds the text as ARIA label" do
         expect(page).to have_css ".gl-badge[aria-label='#{text}'][role='img']"
       end
@@ -85,7 +81,7 @@ RSpec.describe Pajamas::BadgeComponent, type: :component do
     end
 
     describe "variant" do
-      where(:variant) { [:neutral, :info, :success, :warning, :danger] }
+      where(:variant) { [:muted, :neutral, :info, :success, :warning, :danger] }
 
       with_them do
         let(:options) { { variant: variant } }
@@ -99,7 +95,7 @@ RSpec.describe Pajamas::BadgeComponent, type: :component do
         let(:options) { { variant: :foo } }
 
         it "adds the default variant class" do
-          expect(page).to have_css ".gl-badge.badge-neutral"
+          expect(page).to have_css ".gl-badge.badge-muted"
         end
       end
     end

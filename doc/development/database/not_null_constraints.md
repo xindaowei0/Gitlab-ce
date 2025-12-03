@@ -1,24 +1,18 @@
 ---
 stage: Data Access
 group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: '`NOT NULL` constraints'
 ---
 
 All attributes that should not have `NULL` as a value, should be defined as `NOT NULL`
 columns in the database.
 
-Depending on the application logic, `NOT NULL` columns should either have a [presence validation defined in their Model](#add-validation-to-the-model-next-release)
-or have a default value as part of their database definition.
+Depending on the application logic, `NOT NULL` columns should either have a `presence: true`
+validation defined in their Model or have a default value as part of their database definition.
 As an example, the latter can be true for boolean attributes that should always have a non-`NULL`
 value, but have a well defined default value that the application does not need to enforce each
 time (for example, `active=true`).
-
-For foreign key columns that are part of a `belongs_to` association, prefer using `optional: false`
-on the association instead of a separate `presence: true` validation. This approach is more
-semantically correct and leverages Rails' built-in association validation. Note that GitLab has
-[config.active_record.belongs_to_required_by_default = false](https://gitlab.com/gitlab-org/gitlab/blob/bb49c1beceb3615bcff8993085e5f2b89c844599/config/application.rb#L259-259)
-in `config/application.rb`, so `belongs_to` associations are optional by default and must be explicitly marked as required.
 
 ## Create a new table with `NOT NULL` columns
 
@@ -166,7 +160,7 @@ end
 
 #### Check if all records are fixed (next release)
 
-Use postgres.ai to [create a thin clone](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/data-access/database-framework/doc/gitlab-com-database/#use-postgresai-to-work-with-a-thin-clone-of-the-database-includes-direct-psql-access-to-the-thin-clone)
+Use postgres.ai to [create a thin clone](https://handbook.gitlab.com/handbook/engineering/infrastructure/core-platform/data_stores/database/doc/gitlab-com-database/#use-postgresai-to-work-with-a-thin-clone-of-the-database-includes-direct-psql-access-to-the-thin-clone)
 of the production database and check if all records on GitLab.com have the attribute set.
 If not go back to [Prevent new invalid records](#prevent-new-invalid-records-current-release) step and figure out where
 in the code the attribute is explicitly set to `nil`. Fix the code path then reschedule the migration to fix the existing
@@ -179,25 +173,6 @@ If the migration was done using a background migration then [finalize the migrat
 #### Add validation to the model (next release)
 
 Add a validation for the attribute to the model to prevent records with `nil` attribute as now all existing and new records should be valid.
-
-For foreign key columns that are part of a `belongs_to` association, prefer using `optional: false`:
-
-```ruby
-class Epic < ApplicationRecord
-  belongs_to :group, optional: false
-end
-```
-
-This is preferred over:
-
-```ruby
-class Epic < ApplicationRecord
-  belongs_to :group
-  validates :group, presence: true
-end
-```
-
-For regular attributes:
 
 ```ruby
 class Epic < ApplicationRecord
@@ -245,7 +220,7 @@ scheduled after the background migration has completed, which could be several r
      # db/post_migrate/
      class QueueBackfillMergeRequestDiffsProjectId < Gitlab::Database::Migration[2.2]
        milestone '16.7'
-       restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+       restrict_gitlab_migration gitlab_schema: :gitlab_main
 
        MIGRATION = 'BackfillMergeRequestDiffsProjectId'
        DELAY_INTERVAL = 2.minutes
@@ -274,7 +249,7 @@ scheduled after the background migration has completed, which could be several r
      class FinalizeMergeRequestDiffsProjectIdBackfill < Gitlab::Database::Migration[2.2]
        disable_ddl_transaction!
        milestone '16.10'
-       restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+       restrict_gitlab_migration gitlab_schema: :gitlab_main
 
        MIGRATION = 'BackfillMergeRequestDiffsProjectId'
 
@@ -377,20 +352,20 @@ scheduled after the background migration has completed, which could be several r
    Run the command `\d+ table_name` and ensure that `NOT VALID` has been removed from the check constraint definition.
    - Add the migration to validate the `NOT NULL` constraint:
 
-     ```ruby
-     # db/post_migrate/
-     class ValidateMergeRequestDiffsProjectIdNullConstraint < Gitlab::Database::Migration[2.2]
-       milestone '16.10'
+      ```ruby
+      # db/post_migrate/
+      class ValidateMergeRequestDiffsProjectIdNullConstraint < Gitlab::Database::Migration[2.2]
+        milestone '16.10'
 
-       def up
-         validate_not_null_constraint :merge_request_diffs, :project_id
-       end
+        def up
+          validate_not_null_constraint :merge_request_diffs, :project_id
+        end
 
-       def down
-         # no-op
-       end
-     end
-     ```
+        def down
+          # no-op
+        end
+      end
+      ```
 
 For these cases, consult the database team early in the update cycle. The `NOT NULL`
 constraint may not be required or other options could exist that do not affect really large
@@ -476,7 +451,7 @@ allowed.
 
 ### Dropping a `NOT NULL` constraint with a check constraint on the column
 
-First, verify there's a constraint in place on the column. You can do this in several ways:
+First, please verify there's a constraint in place on the column. You can do this in several ways:
 
 - Query the [`Gitlab::Database::PostgresConstraint`](https://gitlab.com/gitlab-org/gitlab/-/blob/71892a3c97f52ddcef819dd210ab32864e90c85c/lib/gitlab/database/postgres_constraint.rb) view in rails console
 - Use `psql` to check the table itself: `\d+ table_name`
@@ -493,7 +468,7 @@ CREATE TABLE labels (
 
 {{< alert type="note" >}}
 
-The milestone number is just an example. Use the correct version.
+The milestone number is just an example. Please use the correct version.
 
 {{< /alert >}}
 
@@ -560,7 +535,7 @@ CREATE TABLE labels (
 
 {{< alert type="note" >}}
 
-The milestone number is just an example. Use the correct version.
+The milestone number is just an example. Please use the correct version.
 
 {{< /alert >}}
 

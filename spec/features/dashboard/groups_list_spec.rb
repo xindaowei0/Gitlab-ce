@@ -3,121 +3,55 @@
 require 'spec_helper'
 
 RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_projects do
-  include ListboxHelpers
-
-  let_it_be(:user) { create(:user) }
-  let_it_be(:current_organization) { user.organization }
-
-  let_it_be(:group) { create(:group, owners: [user]) }
-  let_it_be(:nested_group) { create(:group, :nested, owners: [user]) }
-  let_it_be(:another_group) { create(:group) }
+  let(:user) { create(:user) }
+  let(:group) { create(:group) }
+  let(:nested_group) { create(:group, :nested) }
+  let(:another_group) { create(:group) }
 
   def click_group_caret(group)
-    within_testid("groups-list-item-#{group.id}") do
-      find_by_testid('nested-groups-project-list-item-toggle-button').click
+    within("#group-#{group.id}") do
+      find_by_testid('group-item-toggle-button').click
     end
     wait_for_requests
   end
 
   def click_options_menu(group)
-    within_testid("groups-list-item-#{group.id}") do
-      find_by_testid('groups-list-item-actions').click
-    end
-  end
-
-  def select_tab(tab)
-    find('a[role="tab"]', text: tab).click
-    wait_for_requests
+    page.find("[data-testid='group-#{group.id}-dropdown-button'").click
   end
 
   it_behaves_like 'a "Your work" page with sidebar and breadcrumbs', :dashboard_groups_path, :groups
 
-  it 'pushes `archive_group` feature flag' do
-    stub_feature_flags(archive_group: true)
+  it 'shows groups user is member of' do
+    group.add_owner(user)
+    nested_group.add_owner(user)
+    expect(another_group).to be_persisted
 
     sign_in(user)
     visit dashboard_groups_path
+    wait_for_requests
 
-    expect(page).to have_pushed_frontend_feature_flags(archiveGroup: true)
+    expect(page).to have_content(group.name)
+
+    expect(page).not_to have_content(another_group.name)
   end
 
-  context 'when `Member` tab is selected' do
-    before do
-      expect(another_group).to be_persisted
+  it 'shows subgroups the user is member of' do
+    group.add_owner(user)
+    nested_group.add_owner(user)
 
-      sign_in(user)
-      visit dashboard_groups_path
-      wait_for_requests
-    end
+    sign_in(user)
+    visit dashboard_groups_path
+    wait_for_requests
 
-    it 'shows groups user is member of' do
-      expect(page).to have_content(group.name)
-      expect(page).not_to have_content(another_group.name, exact: true)
-    end
-
-    it 'shows subgroups the user is member of' do
-      expect(page).to have_content(nested_group.parent.name)
-      click_group_caret(nested_group.parent)
-      expect(page).to have_content(nested_group.name)
-    end
-
-    context 'when expanding group' do
-      let_it_be(:subgroup) { create(:group, parent: group) }
-      let_it_be(:inactive_subgroup) { create(:group, :archived, parent: group) }
-
-      before do
-        search(group.name)
-        wait_for_requests
-      end
-
-      it 'only shows active subgroups' do
-        expect(page).not_to have_content(subgroup.name)
-        expect(page).not_to have_content(inactive_subgroup.name)
-
-        click_group_caret(group)
-
-        expect(page).to have_content(group.name)
-        expect(page).to have_content(subgroup.name)
-        expect(page).not_to have_content(inactive_subgroup.name)
-      end
-    end
-  end
-
-  context 'when `Inactive` tab is selected' do
-    let_it_be(:inactive_group) { create(:group, :archived, owners: [user]) }
-
-    before do
-      sign_in(user)
-      visit dashboard_groups_path
-
-      select_tab('Inactive')
-    end
-
-    it 'shows inactive group' do
-      expect(page).to have_content(inactive_group.name)
-      expect(page).not_to have_content(group.name)
-    end
-
-    context 'when expanding group' do
-      let_it_be(:subgroup) { create(:group, parent: inactive_group) }
-
-      before do
-        search(inactive_group.name)
-        wait_for_requests
-      end
-
-      it 'shows subgroups' do
-        expect(page).not_to have_content(subgroup.name)
-
-        click_group_caret(inactive_group)
-
-        expect(page).to have_content(subgroup.name)
-      end
-    end
+    expect(page).to have_content(nested_group.parent.name)
+    click_group_caret(nested_group.parent)
+    expect(page).to have_content(nested_group.name)
   end
 
   context 'when filtering groups' do
     before do
+      group.add_owner(user)
+      nested_group.add_owner(user)
       expect(another_group).to be_persisted
 
       sign_in(user)
@@ -148,7 +82,7 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
       expect(page).to have_content(group.name)
       expect(page).to have_content(nested_group.parent.name)
       expect(page).not_to have_content(another_group.name)
-      within find_by_testid('nested-groups-projects-list') do
+      within find_by_testid('groups-list-tree-container') do
         expect(find_all('li').length).to eq 2
       end
     end
@@ -158,82 +92,52 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
     let!(:subgroup) { create(:group, :public, parent: group) }
 
     before do
+      group.add_owner(user)
+      subgroup.add_owner(user)
+
       sign_in(user)
 
       visit dashboard_groups_path
     end
 
     it 'shows subgroups inside of its parent group' do
-      expect(has_testid?("groups-list-item-#{group.id}")).to be true
+      expect(page).to have_selector("#group-#{group.id}")
       click_group_caret(group)
-      expect(page).to have_selector(
-        "[data-testid=\"groups-list-item-#{group.id}\"] [data-testid=\"groups-list-item-#{subgroup.id}\"]"
-      )
+      expect(page).to have_selector("#group-#{group.id} #group-#{subgroup.id}")
     end
 
     it 'can toggle parent group' do
       # expand
       click_group_caret(group)
 
-      expect(page).to have_selector(
-        "[data-testid=\"groups-list-item-#{group.id}\"] [data-testid=\"groups-list-item-#{subgroup.id}\"]"
-      )
+      expect(page).to have_selector("#group-#{group.id} #group-#{subgroup.id}")
 
       # collapse
       click_group_caret(group)
 
-      expect(page).not_to have_selector(
-        "[data-testid=\"groups-list-item-#{group.id}\"] [data-testid=\"groups-list-item-#{subgroup.id}\"]"
-      )
-    end
-
-    context 'when user has no access to root group but has access to subgroup' do
-      let!(:root_group) { create(:group, :private) }
-      let!(:accessible_subgroup) { create(:group, :private, parent: root_group) }
-
-      before do
-        accessible_subgroup.add_owner(user)
-        sign_in(user)
-        visit dashboard_groups_path
-      end
-
-      it 'shows caret button for root group and displays accessible subgroup when expanded' do
-        expect(has_testid?("groups-list-item-#{root_group.id}")).to be true
-        within_testid("groups-list-item-#{root_group.id}") do
-          expect(page).to have_testid('nested-groups-project-list-item-toggle-button')
-        end
-
-        click_group_caret(root_group)
-        expect(page).to have_selector("[data-testid=\"groups-list-item-#{accessible_subgroup.id}\"]")
-      end
+      expect(page).not_to have_selector("#group-#{group.id} #group-#{subgroup.id}")
     end
   end
 
   context 'group actions dropdown' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group) { create(:group, owners: [user]) }
-
-    let_it_be(:subgroup) { create(:group, :public, parent: group) }
-    let_it_be(:subgroup_owner) { create(:group_member, :owner, group: subgroup, user: create(:user)).user }
+    let!(:subgroup) { create(:group, :public, parent: group) }
 
     context 'user with subgroup ownership' do
       before do
-        sign_in(subgroup_owner)
+        subgroup.add_owner(user)
+        sign_in(user)
 
         visit dashboard_groups_path
       end
 
       it 'cannot remove parent group' do
-        click_options_menu(group)
-
-        within_testid("groups-list-item-#{group.id}") do
-          expect(page).not_to have_button('Delete')
-        end
+        expect(page).not_to have_selector("[data-testid='group-#{group.id}-dropdown-button'")
       end
     end
 
     context 'user with parent group ownership' do
       before do
+        group.add_owner(user)
         sign_in(user)
 
         visit dashboard_groups_path
@@ -242,57 +146,48 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
       it 'can remove parent group' do
         click_options_menu(group)
 
-        within_testid("groups-list-item-#{group.id}") do
-          expect(page).to have_button('Delete')
-        end
+        expect(page).to have_selector("[data-testid='remove-group-#{group.id}-btn']")
       end
 
       it 'can remove subgroups' do
         click_group_caret(group)
         click_options_menu(subgroup)
 
-        within_testid("groups-list-item-#{subgroup.id}") do
-          expect(page).to have_button('Delete')
-        end
+        expect(page).to have_selector("[data-testid='remove-group-#{subgroup.id}-btn']")
       end
     end
 
     context 'user is a maintainer' do
-      let_it_be(:maintainer) { create(:group_member, :maintainer, group: group, user: create(:user)).user }
-
       before do
-        sign_in(maintainer)
+        group.add_maintainer(user)
+        sign_in(user)
 
         visit dashboard_groups_path
         click_options_menu(group)
       end
 
       it 'cannot remove the group' do
-        within_testid("groups-list-item-#{group.id}") do
-          expect(page).not_to have_button('Delete')
-        end
+        expect(page).not_to have_selector("[data-testid='remove-group-#{group.id}-btn']")
       end
 
       it 'cannot edit the group' do
-        within_testid("groups-list-item-#{group.id}") do
-          expect(page).not_to have_link('Edit')
-        end
+        expect(page).not_to have_selector("[data-testid='edit-group-#{group.id}-btn']")
       end
 
       it 'can leave the group' do
-        within_testid("groups-list-item-#{group.id}") do
-          expect(page).to have_button('Leave group')
-        end
+        expect(page).to have_selector("[data-testid='leave-group-#{group.id}-btn']")
       end
     end
   end
 
   context 'when using pagination' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group)  { create(:group, created_at: 5.days.ago, owners: [user]) }
-    let_it_be(:group2) { create(:group, created_at: 2.days.ago, owners: [user]) }
+    let(:group)  { create(:group, created_at: 5.days.ago) }
+    let(:group2) { create(:group, created_at: 2.days.ago) }
 
     before do
+      group.add_owner(user)
+      group2.add_owner(user)
+
       allow(Kaminari.config).to receive(:default_per_page).and_return(1)
 
       sign_in(user)
@@ -305,9 +200,9 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
 
       # Check first page
       expect(page).to have_content(group2.full_name)
-      expect(has_testid?("groups-list-item-#{group2.id}")).to be true
+      expect(page).to have_selector("#group-#{group2.id}")
       expect(page).not_to have_content(group.full_name)
-      expect(has_testid?("groups-list-item-#{group.id}")).to be false
+      expect(page).not_to have_selector("#group-#{group.id}")
 
       # Go to next page
       find_by_testid('gl-pagination-next').click
@@ -316,14 +211,14 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
 
       # Check second page
       expect(page).to have_content(group.full_name)
-      expect(has_testid?("groups-list-item-#{group.id}")).to be true
+      expect(page).to have_selector("#group-#{group.id}")
       expect(page).not_to have_content(group2.full_name)
-      expect(has_testid?("groups-list-item-#{group2.id}")).to be false
+      expect(page).not_to have_selector("#group-#{group2.id}")
     end
   end
 
   context 'when signed in as admin' do
-    let_it_be(:admin) { create(:admin) }
+    let(:admin) { create(:admin) }
 
     it 'shows only groups admin is member of' do
       group.add_owner(admin)
@@ -346,8 +241,6 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
   end
 
   context 'when there are no groups to display' do
-    let_it_be(:user) { create(:user) }
-
     before do
       sign_in(user)
       visit dashboard_groups_path

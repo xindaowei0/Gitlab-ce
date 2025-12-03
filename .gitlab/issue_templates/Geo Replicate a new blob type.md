@@ -146,8 +146,7 @@ The Geo primary site needs to checksum every replicable so secondaries can verif
     VERIFICATION_STATE_INDEX_NAME = "index_cool_widget_states_on_verification_state"
     PENDING_VERIFICATION_INDEX_NAME = "index_cool_widget_states_pending_verification"
     FAILED_VERIFICATION_INDEX_NAME = "index_cool_widget_states_failed_verification"
-    NEEDS_VERIFICATION_INDEX_NAME = "index_cool_widget_states_needs_verification_id"
-    VERIFICATION_STARTED_INDEX_NAME = "index_cool_widget_states_on_verification_started"
+    NEEDS_VERIFICATION_INDEX_NAME = "index_cool_widget_states_needs_verification"
 
     def up
       create_table :cool_widget_states do |t|
@@ -172,11 +171,8 @@ The Geo primary site needs to checksum every replicable so secondaries can verif
           where: "(verification_state = 3)",
           order: { verification_retry_at: 'ASC NULLS FIRST' },
           name: FAILED_VERIFICATION_INDEX_NAME
-        t.index [:cool_widget_id, :verification_started_at],
-          where: "(verification_state = 1)",
-          name: VERIFICATION_STARTED_INDEX_NAME
-        t.index :cool_widget_id,
-          where: "((verification_state = 0) OR (verification_state = 3))",
+        t.index :verification_state,
+          where: "(verification_state = 0 OR verification_state = 3)",
           name: NEEDS_VERIFICATION_INDEX_NAME
       end
     end
@@ -247,6 +243,21 @@ That's all of the required database changes.
 
     has_one :cool_widget_state, autosave: false, inverse_of: :cool_widget, class_name: 'Geo::CoolWidgetState'
 
+    # Override the `all` default if not all records can be replicated. For an
+    # example of an existing Model that needs to do this, see
+    # `EE::MergeRequestDiff`.
+    # scope :available_replicables, -> { all }
+
+    scope :available_verifiables, -> { joins(:cool_widget_state) }
+
+    scope :checksummed, -> {
+      joins(:cool_widget_state).where.not(cool_widget_states: { verification_checksum: nil })
+    }
+
+    scope :not_checksummed, -> {
+      joins(:cool_widget_state).where(cool_widget_states: { verification_checksum: nil })
+    }
+
     scope :with_verification_state, ->(state) {
       joins(:cool_widget_state)
         .where(cool_widget_states: { verification_state: verification_state_value(state) })
@@ -309,16 +320,13 @@ That's all of the required database changes.
 - [ ] Add the following shared examples to `ee/spec/models/ee/cool_widget_spec.rb`:
 
   ```ruby
-    include_examples 'a verifiable model for verification state' do
+    include_examples 'a verifiable model with a separate table for verification state' do
       let(:verifiable_model_record) { build(:cool_widget) } # add extra params if needed to make sure the record is in `Geo::ReplicableModel.verifiables` scope
       let(:unverifiable_model_record) { build(:cool_widget) } # add extra params if needed to make sure the record is NOT included in `Geo::ReplicableModel.verifiables` scope
     end
   ```
 
 - [ ] Create `ee/app/replicators/geo/cool_widget_replicator.rb`. Implement the `#carrierwave_uploader` method which should return a `CarrierWave::Uploader`, and implement the class method `.model` to return the `CoolWidget` class:
-  - Implement the `replicable_title` and `replicable_title_plural` methods to
-    return the human-readable singular and pluralized title of the replicable,
-    which will be displayed in the UI and Rails console
 
   ```ruby
   # frozen_string_literal: true
@@ -330,16 +338,6 @@ That's all of the required database changes.
 
       def self.model
         ::CoolWidget
-      end
-
-      # @return [String] human-readable title.
-      def self.replicable_title
-        s_('Geo|Cool Widget')
-      end
-
-      # @return [String] pluralized human-readable title.
-      def self.replicable_title_plural
-        s_('Geo|Cool Widgets')
       end
 
       def carrierwave_uploader
@@ -398,15 +396,10 @@ That's all of the required database changes.
       include ::Geo::ReplicableRegistry
       include ::Geo::VerifiableRegistry
 
+      MODEL_CLASS = ::CoolWidget
+      MODEL_FOREIGN_KEY = :cool_widget_id
+
       belongs_to :cool_widget, class_name: 'CoolWidget'
-
-      def self.model_class
-        ::CoolWidget
-      end
-
-      def self.model_foreign_key
-        :cool_widget_id
-      end
     end
   end
   ```

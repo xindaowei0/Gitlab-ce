@@ -44,13 +44,15 @@ module Labels
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
+    # rubocop: disable CodeReuse/ActiveRecord
     def label_ids_for_merge(group_label)
       LabelsFinder
         .new(current_user, title: group_label.title, group_id: project.group.id)
         .execute(skip_authorization: true)
-        .id_not_in(group_label)
+        .where.not(id: group_label)
         .select(:id, :project_id, :group_id, :type) # Can't use pluck() to avoid object-creation because of the batching
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     # rubocop: disable CodeReuse/ActiveRecord
     def update_issuables(group_label, label_ids)

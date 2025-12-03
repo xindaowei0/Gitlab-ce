@@ -14,6 +14,7 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
 
   before do
     project.update!(ci_pipeline_variables_minimum_override_role: :developer)
+    stub_feature_flags(ci_inputs_for_pipelines: false)
   end
 
   context 'logged in as the pipeline schedule owner' do
@@ -31,7 +32,7 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
       it 'edits the pipeline' do
         find_by_testid('edit-pipeline-schedule-btn').click
 
-        expect(page).to have_content(s_('PipelineSchedules|Edit scheduled pipeline'))
+        expect(page).to have_content(s_('PipelineSchedules|Edit Scheduled Pipeline'))
         expect(page).to have_button(s_('PipelineSchedules|Save changes'))
       end
 
@@ -135,11 +136,14 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
           expect(page).to have_content('Schedule a new pipeline')
         end
 
-        it 'changes ownership of the pipeline', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/541745' do
+        it 'changes ownership of the pipeline' do
           find_by_testid('take-ownership-pipeline-schedule-btn').click
 
-          send_keys [:tab, :enter]
-          wait_for_requests
+          page.within('#pipeline-take-ownership-modal') do
+            click_button s_('PipelineSchedules|Take ownership')
+
+            wait_for_requests
+          end
 
           within_testid('pipeline-schedule-table-row') do
             expect(page).not_to have_content('No owner')
@@ -147,17 +151,14 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
           end
         end
 
-        it 'deletes the pipeline schedule' do
-          row_text = find_by_testid('pipeline-schedule-table-row').text
-
+        it 'deletes the pipeline' do
           within_testid('pipeline-schedule-table-row') do
-            find_by_testid('delete-pipeline-schedule-btn').click
+            click_button s_('PipelineSchedules|Delete scheduled pipeline')
           end
 
           accept_gl_confirm(button_text: s_('PipelineSchedules|Delete scheduled pipeline'))
-          wait_for_requests
 
-          expect(page).not_to have_css('[data-testid="pipeline-schedule-table-row"]', text: row_text, wait: 10)
+          expect(page).not_to have_css('[data-testid="pipeline-schedule-table-row"]')
         end
       end
 
@@ -213,7 +214,7 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
         fill_in 'schedule-description', with: 'my fancy description'
         create_pipeline_schedule
 
-        expect(page).to have_content("Schedule a new pipeline")
+        expect(page).to have_content("Cron timezone can't be blank")
       end
     end
 
@@ -222,10 +223,10 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
         visit_pipelines_schedules
         click_link 'New schedule'
         fill_in_schedule_form
-        all('[data-testid="pipeline-form-ci-variable-key-field"]')[0].set('AAA')
-        all('[data-testid="pipeline-form-ci-variable-value-field"]')[0].set('AAA123')
-        all('[data-testid="pipeline-form-ci-variable-key-field"]')[1].set('BBB')
-        all('[data-testid="pipeline-form-ci-variable-value-field"]')[1].set('BBB123')
+        all('[data-testid="pipeline-form-ci-variable-key"]')[0].set('AAA')
+        all('[data-testid="pipeline-form-ci-variable-value"]')[0].set('AAA123')
+        all('[data-testid="pipeline-form-ci-variable-key"]')[1].set('BBB')
+        all('[data-testid="pipeline-form-ci-variable-value"]')[1].set('BBB123')
         create_pipeline_schedule
       end
 
@@ -234,8 +235,8 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
           .click
 
         expected_keys = [
-          all("[data-testid='pipeline-form-ci-variable-key-field']")[0].value,
-          all("[data-testid='pipeline-form-ci-variable-key-field']")[1].value
+          all("[data-testid='pipeline-form-ci-variable-key']")[0].value,
+          all("[data-testid='pipeline-form-ci-variable-key']")[1].value
         ]
         expect(expected_keys).to include('AAA', 'BBB')
       end
@@ -250,20 +251,20 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
         visit_pipelines_schedules
         first('[data-testid="edit-pipeline-schedule-btn"]').click
         click_button _('Reveal values')
-        first('[data-testid="pipeline-form-ci-variable-key-field"]').set('foo')
-        first('[data-testid="pipeline-form-ci-variable-value-field"]').set('bar')
+        first('[data-testid="pipeline-form-ci-variable-key"]').set('foo')
+        first('[data-testid="pipeline-form-ci-variable-value"]').set('bar')
         save_pipeline_schedule
       end
 
       it 'user sees the updated variable' do
         first('[data-testid="edit-pipeline-schedule-btn"]').click
 
-        expect(first('[data-testid="pipeline-form-ci-variable-key-field"]').value).to eq('foo')
-        expect(first('[data-testid="pipeline-form-ci-variable-value-field"]').value).to eq('')
+        expect(first('[data-testid="pipeline-form-ci-variable-key"]').value).to eq('foo')
+        expect(first('[data-testid="pipeline-form-ci-variable-value"]').value).to eq('')
 
         click_button _('Reveal values')
 
-        expect(first('[data-testid="pipeline-form-ci-variable-value-field"]').value).to eq('bar')
+        expect(first('[data-testid="pipeline-form-ci-variable-value"]').value).to eq('bar')
       end
     end
 
@@ -275,15 +276,15 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
 
         visit_pipelines_schedules
         first('[data-testid="edit-pipeline-schedule-btn"]').click
-        find_by_testid('remove-ci-variable-button-desktop').click
+        find_by_testid('remove-ci-variable-row').click
         save_pipeline_schedule
       end
 
       it 'user does not see the removed variable in edit window' do
         first('[data-testid="edit-pipeline-schedule-btn"]').click
 
-        expect(first('[data-testid="pipeline-form-ci-variable-key-field"]').value).to eq('')
-        expect(first('[data-testid="pipeline-form-ci-variable-value-field"]').value).to eq('')
+        expect(first('[data-testid="pipeline-form-ci-variable-key"]').value).to eq('')
+        expect(first('[data-testid="pipeline-form-ci-variable-value"]').value).to eq('')
       end
     end
 
@@ -307,44 +308,47 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
     end
   end
 
-  shared_examples 'user without project access' do
+  shared_examples 'when not logged in' do
     describe 'GET /projects/pipeline_schedules' do
-      it 'does not show create schedule button' do
-        visit_pipelines_schedules
+      describe 'the view' do
+        it 'does not show create schedule button' do
+          visit_pipelines_schedules
 
-        expect(page).not_to have_link('New schedule')
-      end
-
-      context 'when project is public' do
-        let_it_be(:public_project) { create(:project, :repository, :public, public_builds: true) }
-
-        it 'shows Pipelines Schedules page' do
-          visit project_pipeline_schedules_path(public_project, scope: scope)
-          expect(page).to have_selector(:css, '[data-testid="empty-state-new-schedule-button"]')
+          expect(page).not_to have_link('New schedule')
         end
 
-        context 'when public pipelines are disabled' do
-          before do
-            public_project.update!(public_builds: false)
+        context 'when project is public' do
+          let_it_be(:project) { create(:project, :repository, :public, public_builds: true) }
+
+          it 'shows Pipelines Schedules page' do
+            visit_pipelines_schedules
+
+            expect(page).to have_selector(:css, '[data-testid="new-schedule-button"]')
           end
 
-          it 'shows Not Found page' do
-            visit project_pipeline_schedules_path(public_project, scope: scope)
-            expect(page).to have_content('Page not found')
+          context 'when public pipelines are disabled' do
+            before do
+              project.update!(public_builds: false)
+              visit_pipelines_schedules
+            end
+
+            it 'shows Not Found page' do
+              expect(page).to have_content('Page not found')
+            end
           end
         end
       end
     end
   end
 
-  it_behaves_like 'user without project access'
+  it_behaves_like 'when not logged in'
 
   context 'logged in as non-member' do
     before do
       gitlab_sign_in(user)
     end
 
-    it_behaves_like 'user without project access'
+    it_behaves_like 'when not logged in'
   end
 
   def visit_new_pipeline_schedule

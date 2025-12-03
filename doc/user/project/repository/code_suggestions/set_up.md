@@ -1,33 +1,19 @@
 ---
-stage: AI-powered
+stage: Create
 group: Code Creation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Set up Code Suggestions.
 title: Set up Code Suggestions
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- Changed to include GitLab Duo Core in GitLab 18.0.
-
-{{< /history >}}
-
-You can use GitLab Duo Code Suggestions in several different IDEs.
+You can use Code Suggestions in several different IDEs.
 To set up Code Suggestions, follow the instructions for your IDE.
 
 ## Prerequisites
 
 To use Code Suggestions, you need:
 
-- If you have GitLab Duo Core, [IDE features turned on](../../../gitlab_duo/turn_on_off.md#turn-gitlab-duo-core-on-or-off).
+- A GitLab Duo add-on subscription and an assigned seat.
 - To confirm that Code Suggestions [supports your preferred language](supported_extensions.md#supported-languages-by-ide).
   Different IDEs support different languages.
 
@@ -45,23 +31,22 @@ Follow these steps for your IDE:
 - [Visual Studio](../../../../editor_extensions/visual_studio/setup.md)
 - [GitLab Duo plugin for JetBrains IDEs](../../../../editor_extensions/jetbrains_ide/setup.md)
 - [`gitlab.vim` plugin for Neovim](../../../../editor_extensions/neovim/setup.md)
-- [GitLab for Eclipse](../../../../editor_extensions/eclipse/setup.md)
 
 ## Turn on Code Suggestions
 
-Code Suggestions is turned on [if you meet the prerequisites](#prerequisites).
-To confirm, open your IDE and verify if Code Suggestions works.
+If you are assigned a seat, GitLab Duo AI-powered features are turned on by default.
+However, you can confirm that Code Suggestions is turned on.
 
 ### VS Code
 
 To verify that Code Suggestions is turned on in VS Code:
 
-1. In VS Code, go to **Settings** > **Extensions** > **GitLab Workflow**.
+1. In VS Code, go to **Settings > Extensions > GitLab Workflow**.
 1. Select **Manage** ({{< icon name="settings" >}}).
-1. Ensure that **GitLab** > **Duo Code Suggestions: Enabled** is selected.
-1. Optional. For **GitLab** > **Duo Code Suggestions: Enabled Supported Languages**,
+1. Ensure that **GitLab › Duo Code Suggestions: Enabled** is selected.
+1. Optional. For **GitLab › Duo Code Suggestions: Enabled Supported Languages**,
    select the languages you want to suggest or generate code for.
-1. Optional. For **GitLab** > **Duo Code Suggestions: Additional Languages**, add other languages you'd like to use.
+1. Optional. For **GitLab › Duo Code Suggestions: Additional Languages**, add other languages you'd like to use.
 
 ### Visual Studio
 
@@ -69,7 +54,7 @@ To verify that Code Suggestions is turned on in Visual Studio:
 
 1. In Visual Studio, on the bottom status bar, point to the GitLab icon.
 1. When Code Suggestions is enabled, the icon tooltip shows `GitLab code suggestions are enabled.`
-1. If Code Suggestions are not enabled, on the top bar select **Extensions** > **GitLab** > **Toggle Code Suggestions** to enable it.
+1. If Code Suggestions are not enabled, on the top bar select **Extensions > GitLab > Toggle Code Suggestions** to enable it.
 
 ### JetBrains IDEs
 
@@ -110,24 +95,9 @@ If your IDE detects a non-trusted SSL certificate:
 To review certificates you've already accepted:
 
 1. In your IDE, on the top bar, select your IDE name, then select **Settings**.
-1. On the left sidebar, select **Tools** > **Server Certificates**.
+1. On the left sidebar, select **Tools > Server Certificates**.
 1. Select [**Server Certificates**](https://www.jetbrains.com/help/idea/settings-tools-server-certificates.html).
 1. Select a certificate to view it.
-
-### Eclipse
-
-{{< alert type="note" >}}
-
-To enable GitLab Duo Code Suggestions, open an Eclipse project. If you open a single file, Code Suggestions is disabled for all file types.
-
-{{< /alert >}}
-
-To verify that Code Suggestions is turned on in Eclipse:
-
-1. In Eclipse, open your GitLab project.
-1. In the Eclipse bottom toolbar, select the GitLab icon.
-
-**Code Suggestions** displays as "Enabled".
 
 ### Neovim
 
@@ -144,14 +114,14 @@ Code Suggestions provides a LSP (Language Server Protocol) server, to support th
 All editor extensions from GitLab, except Neovim, add an icon to your IDE's status bar.
 For example, in Visual Studio:
 
-![The status bar in Visual Studio.](img/visual_studio_status_bar_v17_4.png)
+![The status bar in Visual Studio.](../../../../editor_extensions/img/visual_studio_status_bar_v17_4.png)
 
 | Icon | Status | Meaning |
 | :--- | :----- | :------ |
 | {{< icon name="tanuki-ai" >}} | **Ready** | You've configured and enabled GitLab Duo, and you're using a language that supports Code Suggestions. |
 | {{< icon name="tanuki-ai-off" >}} | **Not configured** | You haven't entered a personal access token, or you're using a language that Code Suggestions doesn't support. |
-| ![The status icon for fetching Code Suggestions.](img/code_suggestions_loading_v17_4.svg) | **Loading suggestion** | GitLab Duo is fetching Code Suggestions for you. |
-| ![The status icon for a Code Suggestions error.](img/code_suggestions_error_v17_4.svg) | **Error** | GitLab Duo has encountered an error. |
+| ![The status icon for fetching Code Suggestions.](../../../../editor_extensions/img/code_suggestions_loading_v17_4.svg) | **Loading suggestion** | GitLab Duo is fetching Code Suggestions for you. |
+| ![The status icon for a Code Suggestions error.](../../../../editor_extensions/img/code_suggestions_error_v17_4.svg) | **Error** | GitLab Duo has encountered an error. |
 
 ## Turn off Code Suggestions
 
@@ -167,8 +137,8 @@ You cannot turn off code generation and code completion separately.
 
 To turn off Code Suggestions in VS Code:
 
-1. Go to **Code** > **Settings** > **Extensions**.
-1. Select **Manage** ({{< icon name="settings" >}}) > **Settings**.
+1. Go to **Code > Settings > Extensions**.
+1. Select **Manage** ({{< icon name="settings" >}}) **> Settings**.
 1. Clear the **GitLab Duo Code Suggestions** checkbox.
 
 Instead, you can [set `gitlab.duoCodeSuggestions.enabled` to `false` in the VS Code `settings.json` file](../../../../editor_extensions/visual_studio_code/settings.md#extension-settings).
@@ -192,19 +162,6 @@ regardless of which JetBrains IDE you use.
 
 For more information, see the [JetBrains product documentation](https://www.jetbrains.com/help/).
 
-### Eclipse
-
-To disable Eclipse Code Suggestions for a project:
-
-1. In the Eclipse bottom toolbar, select the GitLab icon.
-1. Select **Disable Code Suggestions** to disable Code Suggestions for the current project.
-
-To disable Eclipse Code Suggestions for a specific language:
-
-1. In the Eclipse bottom toolbar, select the GitLab icon.
-1. Select **Show Settings**.
-1. Scroll down to the **Code Suggestions Enabled Languages** section and clear the checkbox for the language you wish to disable.
-
 ### Neovim
 
 1. Go to the [Neovim `defaults.lua` settings file](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/blob/main/lua/gitlab/config/defaults.lua).
@@ -218,4 +175,4 @@ To disable Eclipse Code Suggestions for a specific language:
 
 ### Turn off GitLab Duo
 
-Alternatively, you can [turn off GitLab Duo](../../../gitlab_duo/turn_on_off.md) (which includes Code Suggestions) completely for a group, project, or instance.
+Alternatively, you can [turn off GitLab Duo](../../../gitlab_duo/turn_on_off.md#turn-off-gitlab-duo-features) (which includes Code Suggestions) completely for a group, project, or instance.

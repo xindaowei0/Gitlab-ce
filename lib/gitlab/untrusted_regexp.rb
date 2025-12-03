@@ -18,7 +18,7 @@ module Gitlab
 
     # recreate Ruby's \R metacharacter
     # https://ruby-doc.org/3.2.2/Regexp.html#class-Regexp-label-Character+Classes
-    BACKSLASH_R = '(\n|\v|\f|\r\n|\r|\x{0085}|\x{2028}|\x{2029})'
+    BACKSLASH_R = '(\n|\v|\f|\r|\x{0085}|\x{2028}|\x{2029}|\r\n)'
 
     delegate :===, :source, to: :regexp
 
@@ -40,8 +40,6 @@ module Gitlab
     # There is no built-in replace with block support (like `gsub`).  We can accomplish
     # the same thing by parsing and rebuilding the string with the substitutions.
     def replace_gsub(text, limit: 0)
-      return enum_for(:replace_gsub, text, limit:) unless block_given?
-
       new_text = +''
       remainder = text
       count = 0
@@ -76,10 +74,8 @@ module Gitlab
       scan_regexp.match(text)
     end
 
-    def match?(text, allow_empty_string: false)
-      return false if text.nil?
-
-      (allow_empty_string || text.present?) && scan(text).present?
+    def match?(text)
+      text.present? && scan(text).present?
     end
 
     def replace(text, rewrite)

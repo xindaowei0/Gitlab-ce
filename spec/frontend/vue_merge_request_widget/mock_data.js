@@ -378,7 +378,7 @@ export default {
   secret_detection_comparison_path: '/secret_detection_comparison_path',
   gitpod_enabled: true,
   show_gitpod_button: true,
-  gitpod_url: 'http://ona.localhost',
+  gitpod_url: 'http://gitpod.localhost',
   user_preferences_gitpod_path: '/-/profile/preferences#user_gitpod_enabled',
   user_profile_enable_gitpod_path: '/-/user_settings/profile?user%5Bgitpod_enabled%5D=true',
 };
@@ -431,7 +431,6 @@ export const mockStore = {
   targetProjectFullPath: '/group2/project2',
   sourceBranch: 'source-branch',
   sourceBranchLink: 'source-branch-link',
-  mergeRequestPath: '/gitlab-org/gitlab/-/merge_requests/1',
   deployments: [
     {
       id: 0,
@@ -593,6 +592,8 @@ export const mockPostMergeDeployments = [
     name: 'review/diplo',
     url: '/root/acets-review-apps/environments/15',
     stop_url: '/root/acets-review-apps/environments/15/stop',
+    metrics_url: '/root/acets-review-apps/environments/15/deployments/1/metrics',
+    metrics_monitoring_url: '/root/acets-review-apps/environments/15/metrics',
     external_url: 'http://diplo.',
     external_url_formatted: 'diplo.',
     deployed_at: '2017-03-22T22:44:42.258Z',
@@ -620,6 +621,8 @@ export const mockDeployment = {
   name: 'review/diplo',
   url: '/root/acets-review-apps/environments/15',
   stop_url: '/root/acets-review-apps/environments/15/stop',
+  metrics_url: '/root/acets-review-apps/environments/15/deployments/1/metrics',
+  metrics_monitoring_url: '/root/acets-review-apps/environments/15/metrics',
   external_url: 'http://diplo.',
   external_url_formatted: 'diplo.',
   deployed_at: '2017-03-22T22:44:42.258Z',

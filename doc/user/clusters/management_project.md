@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Cluster management project (deprecated)
 ---
@@ -21,14 +21,14 @@ title: Cluster management project (deprecated)
 {{< alert type="warning" >}}
 
 The cluster management project was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-To manage cluster applications, use the [GitLab agent for Kubernetes](agent/_index.md)
+To manage cluster applications, use the [GitLab agent](agent/_index.md)
 with the [Cluster Management Project Template](management_project_template.md).
 
 {{< /alert >}}
 
 {{< alert type="flag" >}}
 
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags/_index.md) named `certificate_based_clusters`.
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags.md) named `certificate_based_clusters`.
 
 {{< /alert >}}
 
@@ -72,11 +72,11 @@ To associate a cluster management project with your cluster:
 
 1. Go to the appropriate configuration page. For a:
    - [Project-level cluster](../project/clusters/_index.md), go to your project's
-     **Operate** > **Kubernetes clusters** page.
+     **Operate > Kubernetes clusters** page.
    - [Group-level cluster](../group/clusters/_index.md), go to your group's **Kubernetes**
      page.
    - [Instance-level cluster](../instance/clusters/_index.md):
-     1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+     1. On the left sidebar, at the bottom, select **Admin**.
      1. Select **Kubernetes**.
 1. Expand **Advanced settings**.
 1. From the **Cluster management project** dropdown list, select the cluster management project
@@ -103,7 +103,7 @@ project.
 
 Each scope can only be used by a single cluster for a management project.
 
-For example, the following Kubernetes clusters are associated
+For example, let's say the following Kubernetes clusters are associated
 to a management project:
 
 | Cluster     | Environment scope |

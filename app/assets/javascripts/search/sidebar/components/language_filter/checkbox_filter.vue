@@ -1,4 +1,5 @@
 <script>
+import Vue from 'vue';
 import { GlFormCheckboxGroup, GlFormCheckbox } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapGetters } from 'vuex';
@@ -43,9 +44,8 @@ export default {
       async set(value) {
         this.setQuery({ key: this.queryParam, value });
 
-        this.$nextTick(() => {
-          this.trackSelectCheckbox();
-        });
+        await Vue.nextTick();
+        this.trackSelectCheckbox();
       },
     },
     labelCountClasses() {

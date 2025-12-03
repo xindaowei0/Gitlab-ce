@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Plan', feature_category: :portfolio_management do
+  RSpec.describe 'Plan', product_group: :product_planning do
     describe 'Design Management' do
       let(:first_design) { Resource::Design.fabricate! }
 
@@ -29,7 +29,7 @@ module QA
       ) do
         third_design.issue.visit!
 
-        Page::Project::WorkItem::Show.perform do |issue|
+        Page::Project::Issue::Show.perform do |issue|
           issue.select_design(third_design.filename)
 
           issue.archive_selected_designs
@@ -39,7 +39,7 @@ module QA
           expect(issue).to have_design(second_design.filename)
         end
 
-        Page::Project::WorkItem::Show.perform do |issue|
+        Page::Project::Issue::Show.perform do |issue|
           issue.select_design(second_design.filename)
           issue.select_design(first_design.filename)
 

@@ -2,7 +2,6 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-description: Configure GitLab Secret Detection with centralized custom rulesets to automatically detect PII and plaintext passwords across all projects in a top-level group.
 title: Secret Detection
 ---
 
@@ -86,7 +85,7 @@ To set the access and authentication, follow these steps:
 1. Create a group variable: Copy the token value and store safely. Add a group variable under `Settings` menu option called `SECRET_DETECTION_GROUP_TOKEN` as the key with the token value.
 1. Obtain the group token bot user: In the same group, navigate to `manage` menu option to select `member` and look up corresponding bot user for the group access token `Secrete Detection Group Token`, copy the value representing the bot user for the group in the format of `@group_[group_id]_bot_[random_number]`
 
-![Secret detection group token bot](img/secret_detection_group_token_bot_v17_9.png)
+![Security Dashboard](img/secret_detection_group_token_bot_v17_9.png)
 
 ## Implementation Guide
 
@@ -94,12 +93,10 @@ This guide covers the steps to configure the policy to run secret detection for 
 
 ### Configure Secret Detection Policy
 
-To run secret detection automatically in the pipeline as the enforced global policy,
-set up the policy at the highest level (in this case, for the top-level group).
-To create the new secret detection policy:
+To run secret detection automatically in the pipeline as the enforced global policy, set up the policy at the highest level, in this case the top group level. Follow the steps outlined below to create the new secret detection policy.
 
-1. Create the policy: In the same group `Secret Detection`, navigate to that group's **Secure** > **Policies** page.
-1. Select **New policy**.
+1. Create the policy: In the same group `Secret Detection`, navigate to that group's **Secure > Policies** page.
+1. Click on **New policy**.
 1. Select **Scan execution policy**.
 1. Configure the policy: Give the policy name `Secret Detection Policy` and enter a description and select `Secret Detection` scan
 1. Set the **Policy scope** by selecting either "All projects in this group" (and optionally set exceptions) or "Specific projects" (and select the projects from the dropdown).
@@ -107,7 +104,7 @@ To create the new secret detection policy:
 1. Under the **Conditions** section, you can optionally change "Triggers:" to "Schedules:" if you want to run the scan on a schedule instead of at every commit.
 1. Setup access to the custom ruleset: add CI variables with the value of the bot user, group variable and the URL of the custom ruleset project.
 
-   The custom ruleset is hosted in a different project and considered as the remote ruleset, so the `SECRET_DETECTION_RULESET_GIT_REFERENCE` must be used.
+   Since the custom ruleset is hosted in a different project and considered as the remote ruleset, the `SECRET_DETECTION_RULESET_GIT_REFERENCE` must be used.
 
    ```yaml
    variables:
@@ -155,13 +152,13 @@ Once the policy is running. all the projects associated with the global policy w
 ![Security Dashboard](img/secret_detection_job_v17_9.png)
 
 Secrets will be detected and surfaced. If there is a merge request, the net new secrets will be displayed in the MR widget. If it is the default branch merged, they will be shown in the security vulnerability report as following:
-![Secret detection password vulnerability results](img/secret_detection_pwd_vuln_v17_9.png)
+![Security Dashboard](img/secret_detection_pwd_vuln_v17_9.png)
 
-The following is an example password in clear text:
-![Secret detection password findings](img/secret_detection_pwd_v17_9.png)
+An example password in clear is shown below:
+![Security Dashboard](img/secret_detection_pwd_v17_9.png)
 
 ## Troubleshooting
 
 ### Policy not applying
 
-Ensure the security policy project you modified is correctly linked to your group. See [Link to a security policy project](../../user/application_security/policies/enforcement/security_policy_projects.md#link-to-a-security-policy-project) for more.
+Ensure the security policy project you modified is correctly linked to your group. See [Link to a security policy project](../../user/application_security/policies/_index.md#link-to-a-security-policy-project) for more.

@@ -18,6 +18,8 @@ module Ci
       belongs_to :project
       has_many :components, class_name: 'Ci::Catalog::Resources::Component', foreign_key: :catalog_resource_id,
         inverse_of: :catalog_resource
+      has_many :component_usages, class_name: 'Ci::Catalog::Resources::Components::Usage',
+        foreign_key: :catalog_resource_id, inverse_of: :catalog_resource
       has_many :versions, class_name: 'Ci::Catalog::Resources::Version', foreign_key: :catalog_resource_id,
         inverse_of: :catalog_resource
       has_many :sync_events, class_name: 'Ci::Catalog::Resources::SyncEvent', foreign_key: :catalog_resource_id,
@@ -25,7 +27,7 @@ module Ci
       has_many :component_last_usages, class_name: 'Ci::Catalog::Resources::Components::LastUsage',
         foreign_key: :catalog_resource_id, inverse_of: :catalog_resource
 
-      enum :verification_level, ::Namespaces::VerifiedNamespace::VERIFICATION_LEVELS
+      enum verification_level: VerifiedNamespace::VERIFICATION_LEVELS
 
       scope :for_projects, ->(project_ids) { where(project_id: project_ids) }
 
@@ -65,7 +67,7 @@ module Ci
 
       delegate :avatar_path, :star_count, :full_path, to: :project
 
-      enum :state, { unpublished: 0, published: 1 }
+      enum state: { unpublished: 0, published: 1 }
 
       before_create :sync_with_project
 
@@ -91,10 +93,6 @@ module Ci
           # There may be orphaned records since this table does not enforce FKs
           event.catalog_resource&.sync_with_project!
         end
-      end
-
-      def archived
-        project.self_or_ancestors_archived?
       end
 
       def to_param

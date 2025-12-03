@@ -47,8 +47,6 @@ module LoginHelpers
     gitlab_sign_in_with(user, **kwargs)
 
     @current_user = user
-
-    dismiss_welcome_banner_if_present(page)
   end
 
   def gitlab_sign_in_via(provider, user, uid, saml_response = nil)
@@ -57,18 +55,14 @@ module LoginHelpers
     click_button Gitlab::Auth::OAuth::Provider.label_for(provider)
   end
 
-  def gitlab_enable_admin_mode_sign_in_via(provider, user, uid, saml_response: nil, additional_info: {})
-    response_object = saml_xml(saml_response) if saml_response.present?
-    mock_auth_hash(provider, uid, user.email, response_object: response_object, additional_info: additional_info)
-
+  def gitlab_enable_admin_mode_sign_in_via(provider, user, uid, saml_response = nil)
+    mock_auth_hash_with_saml_xml(provider, uid, user.email, saml_response)
     visit new_admin_session_path
     click_button Gitlab::Auth::OAuth::Provider.label_for(provider)
   end
 
   # Requires Javascript driver.
   def gitlab_sign_out(user = @current_user)
-    dismiss_welcome_banner_if_present(page)
-
     if has_testid?('super-sidebar')
       click_on "#{user.name} user’s menu"
     else
@@ -149,12 +143,7 @@ module LoginHelpers
   end
 
   def fake_successful_webauthn_authentication
-    allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-      allow(instance).to receive(:execute).and_return(
-        ServiceResponse.success
-      )
-    end
-
+    allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(true)
     FakeWebauthnDevice.new(page, nil).fake_webauthn_authentication
   end
 

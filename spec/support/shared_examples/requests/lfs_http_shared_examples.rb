@@ -82,7 +82,8 @@ RSpec.shared_examples 'LFS http requests' do
   let(:authorization) { authorize_user }
   let(:headers) do
     {
-      'Authorization' => authorization
+      'Authorization' => authorization,
+      'X-Sendfile-Type' => 'X-Sendfile'
     }
   end
 
@@ -181,7 +182,6 @@ RSpec.shared_examples 'LFS http requests' do
   context 'with download permission' do
     before do
       authorize_download
-      project.lfs_objects << lfs_object if defined?(project) && project
     end
 
     describe 'download request' do

@@ -1,17 +1,16 @@
-import { GlEmptyState, GlAlert, GlFormCheckbox } from '@gitlab/ui';
+import { GlEmptyState, GlLoadingIcon, GlAlert, GlFormCheckbox } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 
 import VueApollo, { ApolloMutation } from 'vue-apollo';
 import VueRouter from 'vue-router';
+import { GlBreakpointInstance as breakpointInstance } from '@gitlab/ui/dist/utils';
 import VueDraggable from 'vuedraggable';
 import createMockApollo from 'helpers/mock_apollo_helper';
-import { describeSkipVue3, SkipReason } from 'helpers/vue3_conditional';
 import waitForPromises from 'helpers/wait_for_promises';
 import { mockTracking, unmockTracking } from 'helpers/tracking_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import permissionsQuery from 'shared_queries/design_management/design_permissions.query.graphql';
 import getDesignListQuery from 'shared_queries/design_management/get_design_list.query.graphql';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
 import DeleteButton from '~/design_management/components/delete_button.vue';
 import DesignDestroyer from '~/design_management/components/design_destroyer.vue';
 import Design from '~/design_management/components/list/item.vue';
@@ -95,13 +94,7 @@ const designToMove = {
   imageV432x230: 'image-2',
 };
 
-const skipReason = new SkipReason({
-  name: 'Design management index page',
-  reason: 'Feature is deprecated',
-  issue: 'https://gitlab.com/groups/gitlab-org/-/epics/18652',
-});
-
-describeSkipVue3(skipReason, () => {
+describe('Design management index page', () => {
   const registerPath = '/users/sign_up?redirect_to_referer=yes';
   const signInPath = '/users/sign_in?redirect_to_referer=yes';
   let mutate;
@@ -125,7 +118,7 @@ describeSkipVue3(skipReason, () => {
   const findDesignUploadButton = () => wrapper.findByTestId('design-upload-button');
   const findDesignToolbarWrapper = () => wrapper.findByTestId('design-toolbar-wrapper');
   const findDesignUpdateAlert = () => wrapper.findByTestId('design-update-alert');
-  const findCrudComponent = () => wrapper.findComponent(CrudComponent);
+  const findLoadinIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findAlert = () => wrapper.findComponent(GlAlert);
 
   async function moveDesigns(localWrapper) {
@@ -218,14 +211,14 @@ describeSkipVue3(skipReason, () => {
   }
 
   describe('designs', () => {
-    it('sets loading prop', () => {
+    it('renders loading icon', () => {
       createComponent({ loading: true });
-      expect(findCrudComponent().props('isLoading')).toBe(true);
+      expect(findLoadinIcon().exists()).toBe(true);
     });
 
     it('renders a toolbar with buttons when there are designs', () => {
       createComponent({ allVersions: [mockVersion] });
-      expect(findCrudComponent().props('isLoading')).toBe(false);
+      expect(findLoadinIcon().exists()).toBe(false);
       expect(findToolbar().exists()).toBe(true);
     });
 
@@ -233,7 +226,7 @@ describeSkipVue3(skipReason, () => {
       createComponent({ allVersions: [mockVersion] });
 
       expect(findDesignsWrapper().exists()).toBe(true);
-      expect(findDesigns()).toHaveLength(3);
+      expect(findDesigns().length).toBe(3);
       expect(findDesignToolbarWrapper().exists()).toBe(true);
       expect(findDesignUploadButton().exists()).toBe(true);
     });
@@ -247,8 +240,8 @@ describeSkipVue3(skipReason, () => {
       createComponent({ designs: mockDesigns, allVersions: [mockVersion] });
       expect(findDropzoneWrapper().classes()).toEqual([
         'gl-flex-col',
-        'gl-col-md-6',
-        'gl-col-lg-3',
+        'col-md-6',
+        'col-lg-3',
         'gl-mt-5',
       ]);
     });
@@ -269,7 +262,7 @@ describeSkipVue3(skipReason, () => {
     });
 
     it('has correct classes applied to dropzone wrapper', () => {
-      expect(findDropzoneWrapper().classes()).toEqual(['gl-col-12']);
+      expect(findDropzoneWrapper().classes()).toEqual(['col-12']);
     });
 
     it('does not render a toolbar with buttons', async () => {
@@ -793,7 +786,7 @@ describeSkipVue3(skipReason, () => {
     `(
       'sets draggable disabled value to $reorderDisabled when breakpoint is $breakpoint',
       async ({ breakpoint, reorderDisabled }) => {
-        jest.spyOn(PanelBreakpointInstance, 'getBreakpointSize').mockReturnValue(breakpoint);
+        jest.spyOn(breakpointInstance, 'getBreakpointSize').mockReturnValue(breakpoint);
 
         createComponentWithApollo({});
         await waitForPromises();

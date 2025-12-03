@@ -62,8 +62,6 @@ class SearchController < ApplicationController
       current_user: current_user
     ).fabricate!
 
-    @scope = @search_service_presenter.scope
-    @search_type = search_type
     return unless search_term_valid? && search_type_valid?
 
     return if check_single_commit_result?
@@ -72,6 +70,8 @@ class SearchController < ApplicationController
     @sort = params[:sort] || default_sort
 
     @search_level = @search_service_presenter.level
+    @search_type = search_type
+    @scope = @search_service_presenter.scope
 
     # separate following lines to method that is conditionally triggered when not zoekt multi-result search
     haml_search_results unless multi_match?(scope: @scope, search_type: search_type)
@@ -120,11 +120,7 @@ class SearchController < ApplicationController
   end
 
   def autocomplete
-    term = params[:term]
-    if term.blank?
-      render json: Gitlab::Json.dump([])
-      return
-    end
+    term = params.require(:term)
 
     @project = search_service.project
     @ref = params[:project_ref] if params[:project_ref].present?
@@ -149,7 +145,7 @@ class SearchController < ApplicationController
       return true
     end
 
-    return true unless ::Gitlab::CurrentSettings.anonymous_searches_allowed?
+    return true if ::Feature.disabled?(:allow_anonymous_searches, type: :ops)
 
     false
   end
@@ -219,9 +215,8 @@ class SearchController < ApplicationController
   end
 
   def search_type_valid?
-    return true if params[:search_type].nil?
-
     search_type_errors = search_service.search_type_errors
+
     if search_type_errors
       flash[:alert] = search_type_errors
       return false
@@ -283,11 +278,12 @@ class SearchController < ApplicationController
     {}.tap do |metadata|
       metadata['meta.search.group_id'] = params[:group_id]
       metadata['meta.search.project_id'] = params[:project_id]
-      metadata['meta.search.scope'] = search_service.scope
+      metadata['meta.search.scope'] = params[:scope] || @scope
       metadata['meta.search.page'] = params[:page] || '1'
       metadata['meta.search.filters.confidential'] = filter_params[:confidential]
       metadata['meta.search.filters.state'] = filter_params[:state]
       metadata['meta.search.force_search_results'] = params[:force_search_results]
+      metadata['meta.search.project_ids'] = params[:project_ids]
       metadata['meta.search.filters.language'] = filter_params[:language]
       metadata['meta.search.type'] = @search_type if @search_type.present?
       metadata['meta.search.level'] = @search_level if @search_level.present?
@@ -337,14 +333,14 @@ class SearchController < ApplicationController
   end
 
   def settings_for_project(project_id)
-    project = Project.find_by_id(project_id)
+    project = Project.find_by(id: project_id) # rubocop: disable CodeReuse/ActiveRecord -- Using `find` would raise 404s
     return [] unless project && current_user.can?(:admin_project, project)
 
     Search::ProjectSettings.new(project).all
   end
 
   def settings_for_group(group_id)
-    group = Group.find_by_id(group_id)
+    group = Group.find_by(id: group_id) # rubocop: disable CodeReuse/ActiveRecord -- Using `find` would raise 404s
     return [] unless group && current_user.can?(:admin_group, group)
 
     Search::GroupSettings.new(group).all

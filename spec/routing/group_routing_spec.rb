@@ -6,15 +6,11 @@ RSpec.shared_examples 'groups routing' do
   let(:group_path) { 'projects.abc123' }
   let!(:group) { create(:group, path: group_path) }
 
-  specify "to #show" do
+  it "to #show" do
     expect(get("/groups/#{group_path}")).to route_to('groups#show', id: group_path)
     expect(get("/groups/#{group_path}/-/shared")).to route_to('groups#show', id: group_path)
     expect(get("/groups/#{group_path}/-/shared_groups")).to route_to('groups#show', id: group_path)
     expect(get("/groups/#{group_path}/-/inactive")).to route_to('groups#show', id: group_path)
-  end
-
-  specify "to #destroy" do
-    expect(delete("/groups/#{group_path}")).to route_to('groups#destroy', id: group_path)
   end
 
   it "also supports nested groups" do
@@ -26,31 +22,31 @@ RSpec.shared_examples 'groups routing' do
     expect(get("/#{group_path}")).to route_to('groups#show', id: group_path)
   end
 
-  specify "to #details" do
+  it "to #details" do
     expect(get("/groups/#{group_path}/-/details")).to route_to('groups#details', id: group_path)
   end
 
-  specify "to #activity" do
+  it "to #activity" do
     expect(get("/groups/#{group_path}/-/activity")).to route_to('groups#activity', id: group_path)
   end
 
-  specify "to #issues" do
+  it "to #issues" do
     expect(get("/groups/#{group_path}/-/issues")).to route_to('groups#issues', id: group_path)
   end
 
-  specify "to #members" do
+  it "to #members" do
     expect(get("/groups/#{group_path}/-/group_members")).to route_to('groups/group_members#index', group_id: group_path)
   end
 
-  specify "to #labels" do
+  it "to #labels" do
     expect(get("/groups/#{group_path}/-/labels")).to route_to('groups/labels#index', group_id: group_path)
   end
 
-  specify "to #milestones" do
+  it "to #milestones" do
     expect(get("/groups/#{group_path}/-/milestones")).to route_to('groups/milestones#index', group_id: group_path)
   end
 
-  specify "to #runner_setup_scripts" do
+  it "to #runner_setup_scripts" do
     expect(get("/groups/#{group_path}/-/settings/ci_cd/runner_setup_scripts")).to route_to('groups/settings/ci_cd#runner_setup_scripts', group_id: group_path)
   end
 
@@ -86,18 +82,6 @@ RSpec.describe "Groups", "routing", feature_category: :groups_and_projects do
   context 'complex group path with dot' do
     include_examples 'groups routing' do
       let(:group_path) { 'complex.group-namegit' }
-    end
-  end
-
-  context 'with path ending with .html' do
-    include_examples 'groups routing' do
-      let(:group_path) { 'group.html' }
-    end
-  end
-
-  context 'with path ending with .json' do
-    include_examples 'groups routing' do
-      let(:group_path) { 'group.json' }
     end
   end
 
@@ -174,7 +158,7 @@ RSpec.describe "Groups", "routing", feature_category: :groups_and_projects do
   end
 
   describe Groups::RedirectController, 'routing' do
-    specify 'to #redirect_from_id' do
+    it 'to #redirect_from_id' do
       expect(get('/-/g/1')).to route_to('groups/redirect#redirect_from_id', id: '1')
     end
   end

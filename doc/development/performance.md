@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Performance Guidelines
 ---
 
@@ -24,10 +24,11 @@ This document describes various guidelines to ensure good and consistent perform
 - Frontend:
   - [Performance guidelines and monitoring](fe_guide/performance.md)
   - [Browser performance testing guidelines](../ci/testing/browser_performance_testing.md)
-  - [`gdk measure` and `gdk measure-workflow`](https://gitlab-org.gitlab.io/gitlab-development-kit/gdk_commands/#measure-performance)
-- E2E:
+  - [`gdk measure` and `gdk measure-workflow`](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/gdk_commands.md#measure-performance)
+- QA:
   - [Load performance testing](../ci/testing/load_performance_testing.md)
   - [GitLab Performance Tool project](https://gitlab.com/gitlab-org/quality/performance)
+  - [Review apps performance metrics](testing_guide/review_apps.md#performance-metrics)
 - Monitoring & Overview:
   - [GitLab performance monitoring](../administration/monitoring/performance/_index.md)
   - [Development department performance indicators](https://handbook.gitlab.com/handbook/engineering/development/performance-indicators/)
@@ -49,7 +50,7 @@ The process of solving performance problems is roughly as follows:
    timings, etc) to the issue mentioned in step 1.
 1. Solve the problem.
 1. Create a merge request, assign the "Performance" label and follow the [performance review process](merge_request_concepts/performance.md).
-1. Once a change has been deployed make sure to again measure for at least 24
+1. Once a change has been deployed make sure to _again_ measure for at least 24
    hours to see if your changes have any impact on the production environment.
 1. Repeat until you're done.
 
@@ -71,7 +72,7 @@ GitLab provides built-in tools to help improve performance and availability:
 - [Profiling](profiling.md).
 - [Distributed Tracing](distributed_tracing.md)
 - [GitLab Performance Monitoring](../administration/monitoring/performance/_index.md).
-- [QueryRecorder](database/query_recorder.md) for preventing `N+1` regressions.
+- [QueryRecoder](database/query_recorder.md) for preventing `N+1` regressions.
 - [Chaos endpoints](chaos_endpoints.md) for testing failure scenarios. Intended mainly for testing availability.
 - [Service measurement](service_measurement.md) for measuring and logging service execution.
 
@@ -136,7 +137,7 @@ In short:
   confirm your findings.
 - X being N times faster than Y is meaningless if you don't know what impact it
   has on your production environment.
-- A production environment is the only benchmark that always tells the truth
+- A production environment is the _only_ benchmark that always tells the truth
   (unless your performance monitoring systems are not set up correctly).
 - If you must write a benchmark use the benchmark-ips Gem instead of Ruby's
   `Benchmark` module.
@@ -148,7 +149,7 @@ you to see where time is spent in a process. The
 [Stackprof](https://github.com/tmm1/stackprof) gem is included in GitLab,
 allowing you to profile which code is running on CPU in detail.
 
-Profiling an application *alters its performance*.
+It's important to note that profiling an application *alters its performance*.
 Different profiling strategies have different overheads. Stackprof is a sampling
 profiler. It samples stack traces from running threads at a configurable
 frequency (for example, 100 hz, that is 100 stacks per second). This type of profiling
@@ -410,7 +411,7 @@ This patch is available by default for
 [CNG](https://gitlab.com/gitlab-org/build/CNG/-/merge_requests/591),
 [GitLab CI](https://gitlab.com/gitlab-org/gitlab-build-images/-/merge_requests/355),
 [GCK](https://gitlab.com/gitlab-org/gitlab-compose-kit/-/merge_requests/149)
-and can additionally be enabled for [GDK](https://gitlab-org.gitlab.io/gitlab-development-kit/advanced/#apply-custom-patches-for-ruby).
+and can additionally be enabled for [GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/advanced.md#apply-custom-patches-for-ruby).
 
 This patch provides the following metrics that make it easier to understand efficiency of memory use for a given code path:
 
@@ -706,7 +707,7 @@ end
 ```
 
 Depending on the size of the String and how frequently it would be allocated
-(before the `.freeze` call was added), this may make things faster, but
+(before the `.freeze` call was added), this _may_ make things faster, but
 this isn't guaranteed.
 
 Freezing strings saves memory, as every allocated string uses at least one `RVALUE_SIZE` bytes (40
@@ -920,7 +921,7 @@ production environments.
 
 ### Moving Allocations to Constants
 
-Storing an object as a constant so you only allocate it once may improve
+Storing an object as a constant so you only allocate it once _may_ improve
 performance, but this is not guaranteed. Looking up constants has an
 impact on runtime performance, and as such, using a constant instead of
 referencing an object directly may even slow code down. For example:

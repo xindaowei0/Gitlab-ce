@@ -3,14 +3,14 @@
 exports[`Repository last commit component renders commit widget 1`] = `
 <div>
   <commit-info-stub
-    class="@sm/panel:gl-flex gl-hidden"
+    class="gl-hidden sm:gl-flex"
     commit="[object Object]"
   >
     <div
       class="commit-actions gl-flex gl-gap-3 gl-items-start gl-my-2"
     >
       <div
-        class="gl-flex gl-h-7 gl-items-center"
+        class="gl-flex gl-h-7 gl-items-center gl-ml-5"
       >
         <ci-icon-stub
           class="gl-mr-2"
@@ -20,7 +20,7 @@ exports[`Repository last commit component renders commit widget 1`] = `
         />
       </div>
       <gl-button-group-stub
-        class="gl-flex gl-items-center js-commit-sha-group"
+        class="gl-flex gl-items-center gl-ml-4 js-commit-sha-group"
       >
         <gl-button-stub
           buttontextclasses=""
@@ -30,8 +30,6 @@ exports[`Repository last commit component renders commit widget 1`] = `
           icon=""
           label="true"
           size="medium"
-          tag="button"
-          type="button"
           variant="default"
         >
           12345678
@@ -39,7 +37,6 @@ exports[`Repository last commit component renders commit widget 1`] = `
         <clipboard-button-stub
           category="secondary"
           class="dark:!gl-border-l-section input-group-text"
-          icon="copy-to-clipboard"
           size="medium"
           text="123456789"
           title="Copy commit SHA"
@@ -55,8 +52,6 @@ exports[`Repository last commit component renders commit widget 1`] = `
         href="/history"
         icon=""
         size="medium"
-        tag="button"
-        type="button"
         variant="default"
       >
         History
@@ -64,7 +59,7 @@ exports[`Repository last commit component renders commit widget 1`] = `
     </div>
   </commit-info-stub>
   <collapsible-commit-info-stub
-    class="!gl-border-t-0 @sm/panel:gl-hidden gl-block"
+    class="!gl-border-t-0 gl-block sm:gl-hidden"
     commit="[object Object]"
     historyurl="/history"
   />

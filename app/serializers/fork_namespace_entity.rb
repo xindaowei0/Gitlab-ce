@@ -30,10 +30,6 @@ class ForkNamespaceEntity < Grape::Entity
     markdown_description(namespace)
   end
 
-  # Deprecated in favor of :self_deletion_scheduled
-  expose :self_deletion_scheduled?, as: :marked_for_deletion
-  expose :self_deletion_scheduled?, as: :self_deletion_scheduled
-
   private
 
   def membership(user, object, memberships)
@@ -43,6 +39,8 @@ class ForkNamespaceEntity < Grape::Entity
   end
 
   def markdown_description(namespace)
-    markdown_field(namespace.namespace_details, :description)
+    markdown_field(namespace, :description)
   end
 end
+
+ForkNamespaceEntity.prepend_mod_with('ForkNamespaceEntity')

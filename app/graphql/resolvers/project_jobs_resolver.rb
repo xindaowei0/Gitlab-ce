@@ -26,26 +26,20 @@ module Resolvers
     argument :sources, [::Types::Ci::JobSourceEnum],
       required: false,
       experiment: { milestone: '17.7' },
-      description: "Filter jobs by source."
-
-    argument :kind, ::Types::Ci::JobKindEnum,
-      required: false,
-      description: 'Filter jobs by kind.'
+      description: "Filter jobs by source. Ignored if " \
+        "'populate_and_use_build_source_table' feature flag is disabled."
 
     alias_method :project, :object
 
     def resolve_with_lookahead(**args)
-      @kind = args[:kind]
-      @with_artifacts = args[:with_artifacts]
-
-      filter_by_name = args[:name].to_s.present?
-      filter_by_sources = args[:sources].present?
+      filter_by_name = Feature.enabled?(:populate_and_use_build_names_table, project) && args[:name].to_s.present?
+      filter_by_sources = Feature.enabled?(:populate_and_use_build_source_table, project) && args[:sources].present?
 
       jobs = ::Ci::JobsFinder.new(
         current_user: current_user, project: project, params: {
           scope: args[:statuses], with_artifacts: args[:with_artifacts],
           skip_ordering: filter_by_sources
-        }, type: args[:kind] || ::Ci::Build
+        }
       ).execute
 
       # These job filters are currently exclusive with each other
@@ -70,20 +64,13 @@ module Resolvers
 
     private
 
-    def should_preload_artifacts?
-      @with_artifacts || @kind == ::Ci::Build
-    end
-
     def preloads
-      base_preloads = {
+      {
         previous_stage_jobs_or_needs: [:needs, :pipeline],
+        artifacts: [:job_artifacts],
         pipeline: [:user],
         build_source: [:source]
       }
-
-      base_preloads[:artifacts] = [:job_artifacts] if should_preload_artifacts?
-
-      base_preloads
     end
   end
 end

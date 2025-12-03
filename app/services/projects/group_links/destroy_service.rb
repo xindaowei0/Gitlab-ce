@@ -6,8 +6,12 @@ module Projects
       def execute(group_link, skip_authorization: false)
         return not_found! unless group_link
 
-        unless skip_authorization || allowed_to_destroy_link?(group_link)
-          return ServiceResponse.error(message: 'Forbidden', reason: :forbidden)
+        unless skip_authorization
+          return not_found! unless allowed_to_manage_destroy?(group_link)
+
+          unless allowed_to_destroy_link?(group_link)
+            return ServiceResponse.error(message: 'Forbidden', reason: :forbidden)
+          end
         end
 
         if group_link.project.private?
@@ -23,7 +27,9 @@ module Projects
         # Until we compare the inconsistency rates of the new specialized worker and
         # the old approach, we still run AuthorizedProjectsWorker
         # but with some delay and lower urgency as a safety net.
-        AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker.perform_async(link.group.id)
+        link.group.refresh_members_authorized_projects(
+          priority: UserProjectAccessChangedService::LOW_PRIORITY
+        )
 
         ServiceResponse.success(payload: { link: link })
       end
@@ -34,9 +40,12 @@ module Projects
         ServiceResponse.error(message: 'Not found', reason: :not_found)
       end
 
+      def allowed_to_manage_destroy?(group_link)
+        current_user.can?(:manage_destroy, group_link)
+      end
+
       def allowed_to_destroy_link?(group_link)
-        Ability.allowed?(current_user, :delete_group_link, group_link) ||
-          Ability.allowed?(current_user, :delete_group_link, group_link.group)
+        current_user.can?(:destroy_project_group_link, group_link)
       end
 
       def refresh_project_authorizations_asynchronously(project)

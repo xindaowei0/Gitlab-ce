@@ -1,15 +1,13 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Tooling
 ---
 
 ## ESLint
 
 We use ESLint to encapsulate and enforce frontend code standards. Our configuration may be found in the [`gitlab-eslint-config`](https://gitlab.com/gitlab-org/gitlab-eslint-config) project.
-
-You can set the environment variable `REVEAL_ESLINT_TODO` to `1` in your environment (and your IDE's) to see pending eslint todo's that were excluded by `.eslint_todo/*.mjs`. This allows you to reveal existing `eslint` exceptions to fix them along your daily work.
 
 ### Yarn Script
 
@@ -97,14 +95,14 @@ new Foo();
 When enabling a new ESLint rule that uncovers many offenses across the codebase, it might be easier
 to generate a todo file to temporarily ignore those offenses. This approach has some pros and cons:
 
-**Pros**:
+**Pros:**
 
 - A single source of truth for all the files that violate a specific rule. This can make it easier
   to track the work necessary to pay the incurred technical debt.
 - A smaller changeset when initially enabling the rule as you don't need to modify every offending
   file.
 
-**Cons**:
+**Cons:**
 
 - Disabling the rule for entire files means that more offenses of the same type can be introduced in
   those files.

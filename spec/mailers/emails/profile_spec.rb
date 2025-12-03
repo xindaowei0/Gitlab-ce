@@ -36,7 +36,7 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
     it 'includes a link for user to set password' do
       params = "reset_password_token=#{token}"
       is_expected.to have_body_text(
-        %r{http://#{Gitlab.config.gitlab.host}(:\d+)?/o/#{new_user.organization.path}/users/password/edit\?#{params}}
+        %r{http://#{Gitlab.config.gitlab.host}(:\d+)?/users/password/edit\?#{params}}
       )
     end
 
@@ -172,56 +172,6 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
 
       it { is_expected.to have_subject(/^Your personal access tokens will expire in 42 days or less$/i) }
       it { is_expected.to have_body_text('42') }
-    end
-  end
-
-  describe 'deploy token is about to expire' do
-    let_it_be(:user) { create(:user) }
-    let_it_be_with_refind(:project) { create(:project) }
-
-    let(:token_name) { 'my-token' }
-
-    subject(:mail) do
-      Notify.deploy_token_about_to_expire_email(user, token_name, project)
-    end
-
-    it { is_expected.to deliver_to(user) }
-
-    it 'has subject containing deploy token expiry notice' do
-      expect(mail.subject).to include("Your deploy token will expire in 7 days or less")
-    end
-
-    it { is_expected.to have_body_text(/#{project_settings_repository_path(project)}/) }
-    it { is_expected.to have_body_text(/#{token_name}/) }
-    it { is_expected.to have_body_text(/#{project.full_path}/) }
-    it { is_expected.to have_body_text(/You are receiving this email because you are/) }
-
-    context 'when user is project owner' do
-      before_all do
-        project.add_owner(user)
-      end
-
-      it { is_expected.to have_body_text(/you are an Owner of the project/) }
-    end
-
-    context 'when user is project maintainer' do
-      before_all do
-        project.add_maintainer(user)
-      end
-
-      it { is_expected.to have_body_text(/you are a Maintainer of the project/) }
-    end
-
-    context 'when passed days_to_expire parameter' do
-      subject(:mail) do
-        Notify.deploy_token_about_to_expire_email(user, token_name, project, days_to_expire: 30)
-      end
-
-      it 'has subject containing deploy token expiry notice' do
-        expect(mail.subject).to include("#{project.name} | Your deploy token will expire in 30 days or less")
-      end
-
-      it { is_expected.to have_body_text('30') }
     end
   end
 
@@ -426,57 +376,6 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
     end
   end
 
-  describe 'user personal access token has been rotated' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:token) { create(:personal_access_token, user: user) }
-
-    context 'when valid' do
-      subject { Notify.access_token_rotated_email(user, token.name) }
-
-      it_behaves_like 'an email sent from GitLab'
-      it_behaves_like 'it should not have Gmail Actions links'
-      it_behaves_like 'a user cannot unsubscribe through footer link'
-
-      it 'is sent to the user' do
-        is_expected.to deliver_to user.email
-      end
-
-      it 'has the correct subject' do
-        is_expected.to have_subject(/^Your personal access token has been rotated$/i)
-      end
-
-      it 'provides the names of the token' do
-        is_expected.to have_body_text(/#{token.name}/)
-      end
-
-      it 'includes a link to personal access tokens page' do
-        is_expected.to have_body_text(/#{user_settings_personal_access_tokens_path}/)
-      end
-
-      it 'includes the email reason' do
-        is_expected.to have_body_text %r{You're receiving this email because of your account on <a .*>localhost</a>}
-      end
-    end
-
-    context 'when invalid' do
-      context 'when user does not exist' do
-        it do
-          expect { Notify.access_token_rotated_email(nil, token.name) }.not_to change { ActionMailer::Base.deliveries.count }
-        end
-      end
-
-      context 'when user is not active' do
-        before do
-          user.block!
-        end
-
-        it do
-          expect { Notify.access_token_rotated_email(user, token.name) }.not_to change { ActionMailer::Base.deliveries.count }
-        end
-      end
-    end
-  end
-
   describe 'SSH key notification' do
     let_it_be_with_reload(:user) { create(:user) }
     let_it_be(:fingerprints) { ["aa:bb:cc:dd:ee:zz"] }
@@ -555,7 +454,7 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
 
         include_examples 'valid use case'
 
-        it_behaves_like 'has the correct subject', /Your SSH key expires soon/
+        it_behaves_like 'has the correct subject', /Your SSH key is expiring soon/
         it_behaves_like 'has the correct body text', /SSH keys with the following fingerprints are scheduled to expire soon/
       end
 
@@ -680,169 +579,25 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
     end
   end
 
-  describe 'enabled two-factor authentication emails' do
+  describe 'disabled two-factor authentication email' do
     let_it_be(:user) { create(:user) }
 
-    describe 'Passkey' do
-      subject { Notify.enabled_two_factor_webauthn_email(user, 'MacBook Touch ID', :passkey) }
+    subject { Notify.disabled_two_factor_email(user) }
 
-      it_behaves_like 'an email sent from GitLab'
-      it_behaves_like 'it should not have Gmail Actions links'
-      it_behaves_like 'a user cannot unsubscribe through footer link'
+    it_behaves_like 'an email sent from GitLab'
+    it_behaves_like 'it should not have Gmail Actions links'
+    it_behaves_like 'a user cannot unsubscribe through footer link'
 
-      it 'is sent to the user' do
-        is_expected.to deliver_to user.email
-      end
-
-      it 'has the correct subject' do
-        is_expected.to have_subject(_('Passkey registered'))
-      end
-
-      it 'includes a link to two-factor authentication settings page' do
-        is_expected.to have_body_text(profile_two_factor_auth_path)
-      end
+    it 'is sent to the user' do
+      is_expected.to deliver_to user.email
     end
 
-    describe 'One-time password authenticator' do
-      subject { Notify.enabled_two_factor_otp_email(user) }
-
-      it_behaves_like 'an email sent from GitLab'
-      it_behaves_like 'it should not have Gmail Actions links'
-      it_behaves_like 'a user cannot unsubscribe through footer link'
-
-      it 'is sent to the user' do
-        is_expected.to deliver_to user.email
-      end
-
-      it 'has the correct subject' do
-        is_expected.to have_subject(_("One-time password authenticator registered"))
-      end
-
-      it 'includes a link to two-factor authentication settings page' do
-        is_expected.to have_body_text(/#{profile_two_factor_auth_path}/)
-      end
+    it 'has the correct subject' do
+      is_expected.to have_subject(/^Two-factor authentication disabled$/i)
     end
 
-    describe 'WebAuthn device' do
-      subject { Notify.enabled_two_factor_webauthn_email(user, 'MacBook Touch ID') }
-
-      it_behaves_like 'an email sent from GitLab'
-      it_behaves_like 'it should not have Gmail Actions links'
-      it_behaves_like 'a user cannot unsubscribe through footer link'
-
-      it 'is sent to the user' do
-        is_expected.to deliver_to user.email
-      end
-
-      it 'has the correct subject' do
-        is_expected.to have_subject(_("WebAuthn device registered"))
-      end
-
-      it 'includes the device name' do
-        is_expected.to have_body_text('MacBook Touch ID')
-      end
-
-      it 'includes a link to two-factor authentication settings page' do
-        is_expected.to have_body_text(/#{profile_two_factor_auth_path}/)
-      end
-    end
-  end
-
-  describe 'disabled two-factor authentication emails' do
-    let_it_be(:user) { create(:user) }
-
-    describe 'Two Factor' do
-      subject { Notify.disabled_two_factor_email(user) }
-
-      it_behaves_like 'an email sent from GitLab'
-      it_behaves_like 'it should not have Gmail Actions links'
-      it_behaves_like 'a user cannot unsubscribe through footer link'
-
-      it 'is sent to the user' do
-        is_expected.to deliver_to user.email
-      end
-
-      it 'has the correct subject' do
-        is_expected.to have_subject(_("Two-factor authentication disabled"))
-      end
-
-      it 'includes a link to two-factor authentication settings page' do
-        is_expected.to have_body_text(/#{profile_two_factor_auth_path}/)
-      end
-    end
-
-    describe 'Passkey' do
-      let_it_be(:user) { create(:user) }
-
-      subject { Notify.disabled_two_factor_webauthn_email(user, 'MacBook Touch ID', :passkey) }
-
-      it_behaves_like 'an email sent from GitLab'
-      it_behaves_like 'it should not have Gmail Actions links'
-      it_behaves_like 'a user cannot unsubscribe through footer link'
-
-      it 'is sent to the user' do
-        is_expected.to deliver_to user.email
-      end
-
-      it 'has the correct subject' do
-        is_expected.to have_subject(_("Passkey deleted"))
-      end
-
-      it 'includes the device name' do
-        is_expected.to have_body_text('MacBook Touch ID')
-      end
-
-      it 'includes a link to two-factor authentication settings page' do
-        is_expected.to have_body_text(profile_two_factor_auth_path)
-      end
-    end
-
-    describe 'OTP' do
-      let_it_be(:user) { create(:user) }
-
-      subject { Notify.disabled_two_factor_otp_email(user) }
-
-      it_behaves_like 'an email sent from GitLab'
-      it_behaves_like 'it should not have Gmail Actions links'
-      it_behaves_like 'a user cannot unsubscribe through footer link'
-
-      it 'is sent to the user' do
-        is_expected.to deliver_to user.email
-      end
-
-      it 'has the correct subject' do
-        is_expected.to have_subject(_("One-time password authenticator deleted"))
-      end
-
-      it 'includes a link to two-factor authentication settings page' do
-        is_expected.to have_body_text(/#{profile_two_factor_auth_path}/)
-      end
-    end
-
-    describe 'WebAuthn' do
-      let_it_be(:user) { create(:user) }
-
-      subject { Notify.disabled_two_factor_webauthn_email(user, 'MacBook Touch ID') }
-
-      it_behaves_like 'an email sent from GitLab'
-      it_behaves_like 'it should not have Gmail Actions links'
-      it_behaves_like 'a user cannot unsubscribe through footer link'
-
-      it 'is sent to the user' do
-        is_expected.to deliver_to user.email
-      end
-
-      it 'has the correct subject' do
-        is_expected.to have_subject(_("WebAuthn device deleted"))
-      end
-
-      it 'includes the device name' do
-        is_expected.to have_body_text('MacBook Touch ID')
-      end
-
-      it 'includes a link to two-factor authentication settings page' do
-        is_expected.to have_body_text(/#{profile_two_factor_auth_path}/)
-      end
+    it 'includes a link to two-factor authentication settings page' do
+      is_expected.to have_body_text(/#{profile_two_factor_auth_path}/)
     end
   end
 

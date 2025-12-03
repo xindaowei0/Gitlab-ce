@@ -2,7 +2,7 @@
 stage: Application Security Testing
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting API security testing jobs
+title: Troubleshooting
 ---
 
 ## API security testing job times out after N hours
@@ -30,8 +30,13 @@ If the issue is occurring with versions v1.6.196 or greater, contact Support and
 
 1. Reference this troubleshooting section and ask for the issue to be escalated to the Dynamic Analysis Team.
 1. The full console output of the job.
-1. The `gl-api-security-scanner.log` file available as a job artifact. In the right-hand panel of the job details page, select **Browse**.
+1. The `gl-api-security-scanner.log` file available as a job artifact. In the right-hand panel of the job details page, select the **Browse** button.
 1. The `dast_api` job definition from your `.gitlab-ci.yml` file.
+
+**Error message**
+
+- In [GitLab 15.6 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/376078), `Error waiting for DAST API 'http://127.0.0.1:5000' to become available`
+- In GitLab 15.5 and earlier, `Error waiting for API Security 'http://127.0.0.1:5000' to become available`.
 
 ## `Failed to start scanner session (version header not found)`
 
@@ -43,7 +48,7 @@ The API security testing engine outputs an error message when it cannot establis
 
 **Solution**
 
-- Remove the `APISEC_API` variable from the `.gitlab-ci.yml` file. The value inherits from the API security testing CI/CD template. Use this method instead of manually setting a value.
+- Remove the `APISEC_API` variable from the `.gitlab-ci.yml` file. The value inherits from the API security testing CI/CD template. We recommend this method instead of manually setting a value.
 - If removing the variable is not possible, check to see if this value has changed in the latest version of the [API security testing CI/CD template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Security.gitlab-ci.yml). If so, update the value in the `.gitlab-ci.yml` file.
 
 ## `Failed to start session with scanner. Please retry, and if the problem persists reach out to support.`
@@ -60,23 +65,28 @@ Before proceeding with a solution, it is important to confirm that the error mes
 
 1. If the error message was produced because the port was already taken, you should see in the file a message like the following:
 
-   ```log
-   Failed to bind to address http://127.0.0.1:5500: address already in use.
-   ```
+   - In [GitLab 15.5 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/367734):
+
+     ```log
+     Failed to bind to address http://127.0.0.1:5500: address already in use.
+     ```
+
+   - In GitLab 15.4 and earlier:
+
+     ```log
+     Failed to bind to address http://[::]:5000: address already in use.
+     ```
 
 The text `http://[::]:5000` in the previous message could be different in your case, for instance it could be `http://[::]:5500` or `http://127.0.0.1:5500`. As long as the remaining parts of the error message are the same, it is safe to assume the port was already taken.
 
 If you did not find evidence that the port was already taken, check other troubleshooting sections which also address the same error message shown in the job console output. If there are no more options, feel free to [get support or request an improvement](_index.md#get-support-or-request-an-improvement) through the proper channels.
 
-If you can confirm that the issue occurred because the port was already taken, use the CI/CD
-variable `APISEC_API_PORT` to specify a different port for the scanner background component.
+Once you have confirmed the issue was produced because the port was already taken. Then, [GitLab 15.5 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/367734) introduced the configuration variable `APISEC_API_PORT`. This configuration variable allows setting a fixed port number for the scanner background component.
 
 **Solution**
 
 1. Ensure your `.gitlab-ci.yml` file defines the configuration variable `APISEC_API_PORT`.
-1. Update the value of `APISEC_API_PORT` to any available port number greater than 1024. You should
-   check that the proposed port number is not used by GitLab. See the full list of ports used by GitLab
-   in [Package defaults](../../../administration/package_information/defaults.md#ports).
+1. Update the value of `APISEC_API_PORT` to any available port number greater than 1024. We recommend checking that the new value is not in used by GitLab. See the full list of ports used by GitLab in [Package defaults](../../../administration/package_information/defaults.md#ports)
 
 ## `Application cannot determine the base URL for the target API`
 
@@ -101,7 +111,7 @@ This solution is for pipelines in which the target API URL doesn't change (is st
 
 **Add environmental variable**
 
-For environments where the target API remains the same, specify the target URL by using the `APISEC_TARGET_URL` environment variable. In your `.gitlab-ci.yml`, add a variable `APISEC_TARGET_URL`. The variable must be set to the base URL of API testing target. For example:
+For environments where the target API remains the same, we recommend you specify the target URL by using the `APISEC_TARGET_URL` environment variable. In your `.gitlab-ci.yml`, add a variable `APISEC_TARGET_URL`. The variable must be set to the base URL of API testing target. For example:
 
 ```yaml
 stages:
@@ -117,7 +127,7 @@ variables:
 
 ### Dynamic environment solutions
 
-In a dynamic environment your target API changes for each different deployment. In this case, there is more than one possible solution: use the `environment_url.txt` file when dealing with dynamic environments.
+In a dynamic environment your target API changes for each different deployment. In this case, there is more than one possible solution, we recommend you use the `environment_url.txt` file when dealing with dynamic environments.
 
 **Use environment_url.txt**
 
@@ -142,18 +152,18 @@ deploy-test-target:
 
 ## Use OpenAPI with an invalid schema
 
-An OpenAPI document may sometimes get autogenerated with an invalid schema or cannot be edited manually in a timely manner. In those scenarios, the API security testing can perform a relaxed validation by setting the variable `APISEC_OPENAPI_RELAXED_VALIDATION`. Provide a fully compliant OpenAPI document to prevent unexpected behaviors.
+There are cases where the document is autogenerated with an invalid schema or cannot be edited manually in a timely manner. In those scenarios, the API security testing is able to perform a relaxed validation by setting the variable `APISEC_OPENAPI_RELAXED_VALIDATION`. We recommend providing a fully compliant OpenAPI document to prevent unexpected behaviors.
 
 ### Edit a non-compliant OpenAPI file
 
-Use an editor to detect and correct elements that don't comply with the OpenAPI specifications. An editor commonly provides document validation, and suggestions to create a schema-compliant OpenAPI document. Suggested editors include:
+To detect and correct elements that don't comply with the OpenAPI specifications, we recommend using an editor. An editor commonly provides document validation, and suggestions to create a schema-compliant OpenAPI document. Suggested editors include:
 
 | Editor | OpenAPI 2.0 | OpenAPI 3.0.x | OpenAPI 3.1.x |
-|--------|-------------|---------------|---------------|
+| -- | -- | -- | -- |
 | [Stoplight Studio](https://stoplight.io/solutions) | {{< icon name="check-circle" >}} YAML, JSON | {{< icon name="check-circle" >}} YAML, JSON | {{< icon name="check-circle" >}} YAML, JSON |
-| [Swagger Editor](https://editor.swagger.io/)       | {{< icon name="check-circle" >}} YAML, JSON | {{< icon name="check-circle" >}} YAML, JSON | {{< icon name="dotted-circle" >}} YAML, JSON |
+| [Swagger Editor](https://editor.swagger.io/) | {{< icon name="check-circle" >}} YAML, JSON | {{< icon name="check-circle" >}} YAML, JSON | {{< icon name="dotted-circle" >}} YAML, JSON |
 
-If your OpenAPI document is generated manually, load your document in the editor and fix anything that is non-compliant. If your document is generated automatically, load it in your editor to identify the issues in the schema. Then correct the issues in the application based on the framework you are using.
+If your OpenAPI document is generated manually, load your document in the editor and fix anything that is non-compliant. If your document is generated automatically, load it in your editor to identify the issues in the schema, then go to the application and perform the corrections based on the framework you are using.
 
 ### Enable OpenAPI relaxed validation
 
@@ -307,7 +317,7 @@ It is possible that consecutive scans may return differing vulnerability finding
 
 Timing attack vulnerabilities that are detected by the length of time between request and response such as OS Command or SQL Injections may be detected if the server is under load and unable to service responses to the tests within their given thresholds. The same scan executions when the server is not under load may not return positive findings for these vulnerabilities, leading to differing results. Profiling the target server, [Performance tuning and testing speed](performance.md), and establishing baselines for optimal server performance during testing may be helpful in identifying where false positives may appear due to the aforementioned factors.
 
-## Error: `sudo: The "no new privileges" flag is set, which prevents sudo from running as root.`
+## `sudo: The "no new privileges" flag is set, which prevents sudo from running as root.`
 
 Starting with v5 of the analyzer, a non-root user is used by default. This requires the use of `sudo` when performing privileged operations.
 
@@ -373,7 +383,7 @@ This issue can be worked around in the following ways:
      USER gitlab
      ```
 
-  1. Build the new image and push it to your local container registry before the API security testing job starts. The image should be removed after the `api_security` job has been completed.
+  1. Build the new image and push it to your local container registry before the API Security Testing job starts. The image should be removed after the `api_security` job has been completed.
 
      ```shell
      TARGET_NAME=apisec-$CI_COMMIT_SHA

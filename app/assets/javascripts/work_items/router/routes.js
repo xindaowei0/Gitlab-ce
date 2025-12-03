@@ -1,42 +1,15 @@
-import { getParameterByName } from '~/lib/utils/url_utility';
 import WorkItemList from 'ee_else_ce/work_items/pages/work_items_list_app.vue';
 import CreateWorkItem from '../pages/create_work_item.vue';
 import WorkItemDetail from '../pages/work_item_root.vue';
 import DesignDetail from '../components/design_management/design_preview/design_details.vue';
-import { getDraftWorkItemType } from '../utils';
-import {
-  CREATION_CONTEXT_NEW_ROUTE,
-  ROUTES,
-  NAME_TO_ENUM_MAP,
-  WORK_ITEM_BASE_ROUTE_MAP,
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
-} from '../constants';
+import { ROUTES, WORK_ITEM_BASE_ROUTE_MAP } from '../constants';
 
 function generateTypeRegex(routeMap) {
   const types = Object.keys(routeMap);
   return types.join('|');
 }
 
-/**
- * For `.params-issue-type`, the backend only returns "incident" or "issue"
- *
- * @returns {string|null}
- */
-function getIssueTypeEnumFromDocument() {
-  // Get type from DOM as present in app/views/projects/issues/new.html.haml
-  const issueType =
-    getParameterByName('issue[issue_type]') &&
-    document.querySelector('.params-issue-type')?.textContent.toUpperCase().trim();
-
-  // Check if DOM-provided type is either Incident or Issue
-  if ([WORK_ITEM_TYPE_ENUM_INCIDENT, WORK_ITEM_TYPE_ENUM_ISSUE].includes(issueType)) {
-    return issueType;
-  }
-  return null;
-}
-
-function getRoutes(fullPath) {
+function getRoutes() {
   const routes = [
     {
       path: `/:type(${generateTypeRegex(WORK_ITEM_BASE_ROUTE_MAP)})`,
@@ -48,13 +21,7 @@ function getRoutes(fullPath) {
       name: ROUTES.new,
       component: CreateWorkItem,
       props: ({ params, query }) => ({
-        workItemTypeEnum:
-          query.type ||
-          getIssueTypeEnumFromDocument() ||
-          NAME_TO_ENUM_MAP[
-            getDraftWorkItemType({ fullPath, context: CREATION_CONTEXT_NEW_ROUTE })?.name
-          ] ||
-          WORK_ITEM_BASE_ROUTE_MAP[params.type],
+        workItemTypeEnum: query.type || WORK_ITEM_BASE_ROUTE_MAP[params.type],
       }),
     },
     {

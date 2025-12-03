@@ -1,28 +1,20 @@
-# Since GraphQL doesn't support string comparison in @skip(if:)
-# we use the naming convention of skip${tabValue} in camelCase
-query getProjectCounts(
-  $skipContributed: Boolean = false
-  $skipStarred: Boolean = false
-  $skipPersonal: Boolean = false
-  $skipMember: Boolean = false
-  $skipInactive: Boolean = false
-) {
+query getProjectCounts {
   currentUser {
     id
-    contributed: contributedProjects(active: true) @skip(if: $skipContributed) {
+    contributed: contributedProjects {
       count
     }
-    starred: starredProjects(active: true) @skip(if: $skipStarred) {
+    starred: starredProjects {
       count
     }
   }
-  personal: projects(personal: true, active: true) @skip(if: $skipPersonal) {
+  personal: projects(personal: true) {
     count
   }
-  member: projects(membership: true, active: true) @skip(if: $skipMember) {
+  member: projects(membership: true) {
     count
   }
-  inactive: projects(active: false, membership: true) @skip(if: $skipInactive) {
+  inactive: projects(archived: ONLY, membership: true) {
     count
   }
 }

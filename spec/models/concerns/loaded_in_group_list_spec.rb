@@ -2,18 +2,18 @@
 
 require 'spec_helper'
 
-RSpec.describe LoadedInGroupList, feature_category: :groups_and_projects do
+RSpec.describe LoadedInGroupList do
   let_it_be(:parent) { create(:group) }
   let_it_be(:group) { create(:group, parent: parent) }
   let_it_be(:project) { create(:project, namespace: parent) }
 
-  let_it_be(:params) { {} }
+  let(:archived_parameter) { nil }
 
   before do
     parent.add_developer(create(:user))
   end
 
-  subject(:found_group) { Group.with_selects_for_list(**params).find_by(id: parent.id) }
+  subject(:found_group) { Group.with_selects_for_list(archived: archived_parameter).find_by(id: parent.id) }
 
   describe '.with_selects_for_list' do
     it 'includes the preloaded counts for groups' do
@@ -33,54 +33,30 @@ RSpec.describe LoadedInGroupList, feature_category: :groups_and_projects do
       end
     end
 
-    context 'with archived parameter' do
-      let_it_be(:non_archived_group) { group }
-      let_it_be(:non_archived_project) { project }
+    context 'with archived projects' do
+      let_it_be(:archived_project) { create(:project, namespace: parent, archived: true) }
 
-      let_it_be(:archived_groups) { create_list(:group, 2, :archived, parent: parent) }
-      let_it_be(:archived_projects) { create_list(:project, 2, :archived, group: parent) }
+      let(:archived_parameter) { true }
 
-      context 'when true' do
-        let_it_be(:params) { { archived: true } }
-
-        it 'counts archived subgroups and projects' do
-          expect(found_group.preloaded_project_count).to eq(2)
-          expect(found_group.preloaded_subgroup_count).to eq(2)
-        end
+      it 'counts including archived projects when `true` is passed' do
+        expect(found_group.preloaded_project_count).to eq(2)
       end
 
-      context 'when false' do
-        let_it_be(:params) { { archived: false } }
+      context 'when not counting archived projects' do
+        let(:archived_parameter) { false }
 
-        it 'count non-archived subgroups and projects' do
+        it 'counts projects without archived ones' do
           expect(found_group.preloaded_project_count).to eq(1)
-          expect(found_group.preloaded_subgroup_count).to eq(1)
-        end
-      end
-    end
-
-    context 'with active parameter' do
-      let_it_be(:active_group) { group }
-      let_it_be(:active_project) { project }
-
-      let_it_be(:inactive_groups) { create_list(:group_with_deletion_schedule, 2, parent: parent) }
-      let_it_be(:inactive_projects) { create_list(:project, 2, marked_for_deletion_at: Date.current, group: parent) }
-
-      context 'when true' do
-        let_it_be(:params) { { active: true } }
-
-        it 'counts active subgroups and projects' do
-          expect(found_group.preloaded_project_count).to eq(1)
-          expect(found_group.preloaded_subgroup_count).to eq(1)
         end
       end
 
-      context 'when false' do
-        let_it_be(:params) { { active: false } }
+      context 'with archived only' do
+        let_it_be(:archived_project2) { create(:project, namespace: parent, archived: true) }
 
-        it 'counts inactive subgroups and projects' do
+        let(:archived_parameter) { 'only' }
+
+        it 'counts only archived projects when `only` is passed' do
           expect(found_group.preloaded_project_count).to eq(2)
-          expect(found_group.preloaded_subgroup_count).to eq(2)
         end
       end
     end
@@ -89,14 +65,6 @@ RSpec.describe LoadedInGroupList, feature_category: :groups_and_projects do
   describe '#children_count' do
     it 'counts groups and projects' do
       expect(found_group.children_count).to eq(2)
-    end
-  end
-
-  describe '#project_count' do
-    let_it_be(:archived_project) { create(:project, :archived, namespace: parent) }
-
-    it 'counts all child projects' do
-      expect(found_group.project_count).to eq(2)
     end
   end
 

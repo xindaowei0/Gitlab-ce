@@ -10,7 +10,6 @@ export const COMMENT_FORM = {
   wiki: __('Wiki'),
   internalComment: __('Add internal note'),
   issue: __('issue'),
-  incident: __('incident'),
   startThread: __('Start thread'),
   startInternalThread: __('Start internal thread'),
   mergeRequest: __('merge request'),
@@ -56,11 +55,6 @@ export const COMMENT_FORM = {
   startReview: __('Start review'),
   addCommentNow: __('Add comment now'),
   addThreadNow: __('Add thread now'),
-  editingConflictMessage: __(
-    'This comment changed after you started editing it. Review the %{startTag}updated comment%{endTag} to ensure information is not lost.',
-  ),
-  editingConflictPlaceholder: { link: ['startTag', 'endTag'] },
-  cancel: __('Cancel'),
 };
 
 export const EDITED_TEXT = {

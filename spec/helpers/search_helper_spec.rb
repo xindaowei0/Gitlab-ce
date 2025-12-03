@@ -6,13 +6,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
   include MarkupHelper
   include BadgesHelper
 
-  before do
-    # TODO: When removing the feature flag,
-    # we won't need the tests for the issues listing page, since we'll be using
-    # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
-  end
-
   # Override simple_sanitize for our testing purposes
   def simple_sanitize(str)
     str
@@ -825,6 +818,63 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     end
   end
 
+  describe 'search_filter_link' do
+    it 'renders a search filter link for the current scope' do
+      @scope = 'projects'
+      @search_results = double
+
+      expect(@search_results).to receive(:formatted_count).with('projects').and_return('23')
+
+      link = search_filter_link('projects', 'Projects')
+
+      expect(link).to have_css('li.active')
+      expect(link).to have_link('Projects', href: search_path(scope: 'projects'))
+      expect(link).to have_css('span.badge.badge-pill:not(.js-search-count):not(.hidden):not([data-url])', text: '23')
+    end
+
+    it 'renders a search filter link for another scope' do
+      link = search_filter_link('projects', 'Projects')
+      count_path = search_count_path(scope: 'projects')
+
+      expect(link).to have_css('li:not([class="active"])')
+      expect(link).to have_link('Projects', href: search_path(scope: 'projects'))
+      expect(link).to have_css("span.badge.badge-pill.js-search-count.hidden[data-url='#{count_path}']", text: '')
+    end
+
+    it 'merges in the current search params and given params' do
+      expect(self).to receive(:params).and_return(
+        ActionController::Parameters.new(
+          search: 'hello',
+          scope: 'ignored',
+          other_param: 'ignored'
+        )
+      )
+
+      link = search_filter_link('projects', 'Projects', search: { project_id: 23 })
+
+      expect(link).to have_link('Projects', href: search_path(scope: 'projects', search: 'hello', project_id: 23))
+    end
+
+    it 'restricts the params' do
+      expect(self).to receive(:params).and_return(
+        ActionController::Parameters.new(
+          search: 'hello',
+          unknown: 42
+        )
+      )
+
+      link = search_filter_link('projects', 'Projects')
+
+      expect(link).to have_link('Projects', href: search_path(scope: 'projects', search: 'hello'))
+    end
+
+    it 'assigns given data attributes on the list container' do
+      link = search_filter_link('projects', 'Projects', data: { foo: 'bar' })
+
+      expect(link).to have_css('li[data-foo="bar"]')
+    end
+  end
+
   describe '#repository_ref' do
     using RSpec::Parameterized::TableSyntax
 
@@ -849,17 +899,31 @@ RSpec.describe SearchHelper, feature_category: :global_search do
   end
 
   describe '#highlight_and_truncate_issuable' do
-    let_it_be(:issue) { create(:issue) }
+    let(:description) { 'hello world' }
+    let(:issue) { create(:issue, description: description) }
+    let(:user) { create(:user) }
     let(:highlight_and_truncate) { highlight_and_truncate_issuable(issue, 'test', {}) }
 
     before do
-      allow(self).to receive(:current_user).and_return(build(:user))
+      allow(self).to receive(:current_user).and_return(user)
     end
 
-    it 'calls simple_search_highlight_and_truncate' do
-      expect(self).to receive(:simple_search_highlight_and_truncate).with(issue.description, 'test')
+    context 'when description is not present' do
+      let(:description) { nil }
 
-      highlight_and_truncate
+      it 'does nothing' do
+        expect(self).not_to receive(:simple_search_highlight_and_truncate)
+
+        highlight_and_truncate
+      end
+    end
+
+    context 'when description present' do
+      it 'calls simple_search_highlight_and_truncate' do
+        expect(self).to receive(:simple_search_highlight_and_truncate).with(description, 'test')
+
+        highlight_and_truncate
+      end
     end
   end
 
@@ -867,9 +931,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     using RSpec::Parameterized::TableSyntax
 
     where(:text, :expected) do
-      '' | nil
-      nil | nil
-      123 | nil
       'test' | '<mark>test</mark>'
       'charset ëòä test' | 'charset ëòä <mark>test</mark>'
       '<span style="color: blue;">this test should not be blue</span>' | 'this <mark>test</mark> should not be blue'
@@ -1001,14 +1062,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
     context 'when group data' do
       let_it_be(:group) { create(:group) }
-
-      let(:group_metadata) do
-        {
-          issues_path: issues_group_path(group),
-          mr_path: merge_requests_group_path(group, assignee_username: user.username)
-        }
-      end
-
+      let(:group_metadata) { { issues_path: issues_group_path(group), mr_path: merge_requests_group_path(group) } }
       let(:scope) { 'issues' }
 
       it 'adds the :group, :group_metadata, and :scope correctly to hash' do
@@ -1029,17 +1083,11 @@ RSpec.describe SearchHelper, feature_category: :global_search do
       let_it_be(:project_group) { create(:group) }
       let_it_be(:project) { create(:project, group: project_group) }
       let(:project_metadata) do
-        {
-          issues_path: project_issues_path(project),
-          mr_path: project_merge_requests_path(project, assignee_username: user.username)
-        }
+        { issues_path: project_issues_path(project), mr_path: project_merge_requests_path(project) }
       end
 
       let(:group_metadata) do
-        {
-          issues_path: issues_group_path(project_group),
-          mr_path: merge_requests_group_path(project_group, assignee_username: user.username)
-        }
+        { issues_path: issues_group_path(project_group), mr_path: merge_requests_group_path(project_group) }
       end
 
       it 'adds the :group and :group-metadata from the project correctly to hash' do
@@ -1055,17 +1103,16 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
       context 'when feature issues is not available' do
         let(:feature_available) { false }
+        let(:project_metadata) { { mr_path: project_merge_requests_path(project) } }
 
         before do
           allow(project).to receive(:feature_available?).and_call_original
           allow(project).to receive(:feature_available?).with(:issues, current_user).and_return(feature_available)
-          allow(project).to receive(:feature_available?).with(:merge_requests,
-            current_user).and_return(feature_available)
         end
 
-        it 'adds the :project and :project-metadata without mr_path' do
+        it 'adds the :project and :project-metadata correctly to hash' do
           expect(header_search_context[:project]).to eq({ id: project.id, name: project.name })
-          expect(header_search_context[:project_metadata]).to eq({})
+          expect(header_search_context[:project_metadata]).to eq(project_metadata)
         end
       end
 
@@ -1434,113 +1481,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
   describe '#blob_data_oversize_message' do
     it 'returns the correct message for empty files' do
       expect(helper.blob_data_oversize_message).to eq('The file could not be displayed because it is empty.')
-    end
-  end
-
-  describe '#search_scope' do
-    let(:user) { build_stubbed(:user) }
-
-    before do
-      allow(helper).to receive_messages(current_user: user, current_controller?: false)
-    end
-
-    context 'when custom default search scope is set' do
-      before do
-        stub_application_setting(default_search_scope: 'issues')
-      end
-
-      it 'returns nil' do
-        expect(helper.search_scope).to be_nil
-      end
-    end
-
-    context 'when custom default search scope is not set' do
-      before do
-        stub_application_setting(default_search_scope: ::ApplicationSetting::SEARCH_SCOPE_SYSTEM_DEFAULT)
-      end
-
-      context 'when on issues controller' do
-        it 'returns issues' do
-          allow(helper).to receive(:current_controller?).with(:issues).and_return(true)
-
-          expect(helper.search_scope).to eq('issues')
-        end
-      end
-
-      context 'when on merge_requests controller' do
-        it 'returns merge_requests' do
-          allow(helper).to receive(:current_controller?).with(:merge_requests).and_return(true)
-
-          expect(helper.search_scope).to eq('merge_requests')
-        end
-      end
-
-      context 'when on wikis controller' do
-        it 'returns wiki_blobs' do
-          allow(helper).to receive(:current_controller?).with(:wikis).and_return(true)
-
-          expect(helper.search_scope).to eq('wiki_blobs')
-        end
-      end
-
-      context 'when on commits controller' do
-        it 'returns commits' do
-          allow(helper).to receive(:current_controller?).with(:commits).and_return(true)
-
-          expect(helper.search_scope).to eq('commits')
-        end
-      end
-
-      context 'when on groups controller' do
-        let(:controller_double) { instance_double(GroupsController) }
-
-        before do
-          allow(helper).to receive(:current_controller?).with(:groups).and_return(true)
-          allow(helper).to receive(:controller).and_return(controller_double)
-        end
-
-        context 'when action is issues' do
-          it 'returns issues' do
-            allow(controller_double).to receive(:action_name).and_return('issues')
-
-            expect(helper.search_scope).to eq('issues')
-          end
-        end
-
-        context 'when action is merge_requests' do
-          it 'returns merge_requests' do
-            allow(controller_double).to receive(:action_name).and_return('merge_requests')
-
-            expect(helper.search_scope).to eq('merge_requests')
-          end
-        end
-
-        context 'when action is show' do
-          it 'returns nil' do
-            allow(controller_double).to receive(:action_name).and_return('show')
-
-            expect(helper.search_scope).to be_nil
-          end
-        end
-
-        context 'when action is edit' do
-          it 'returns nil' do
-            allow(controller_double).to receive(:action_name).and_return('edit')
-
-            expect(helper.search_scope).to be_nil
-          end
-        end
-      end
-
-      context 'when on other controllers' do
-        before do
-          allow(helper).to receive(:current_controller?).and_return(false)
-        end
-
-        it 'returns nil' do
-          expect(helper.search_scope).to be_nil
-        end
-      end
     end
   end
 end

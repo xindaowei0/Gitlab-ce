@@ -8,7 +8,7 @@ import {
   GlFormSelect,
   GlToggle,
 } from '@gitlab/ui';
-import SecretManagerSettings from 'ee_component/pages/projects/shared/permissions/secrets_manager/secrets_manager_settings.vue';
+import SecretManagerSettings from 'ee_component/pages/projects/shared/permissions/components/secret_manager_settings.vue';
 import ConfirmDanger from '~/vue_shared/components/confirm_danger/confirm_danger.vue';
 import settingsMixin from 'ee_else_ce/pages/projects/shared/permissions/mixins/settings_pannel_mixin';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -18,6 +18,7 @@ import {
   VISIBILITY_LEVEL_INTERNAL_INTEGER,
   VISIBILITY_LEVEL_PUBLIC_INTEGER,
 } from '~/visibility_level/constants';
+import CascadingLockIcon from '~/namespaces/cascading_settings/components/cascading_lock_icon.vue';
 import {
   visibilityLevelDescriptions,
   featureAccessLevelMembers,
@@ -27,7 +28,10 @@ import {
   featureAccessLevelDescriptions,
   modelExperimentsHelpPath,
   modelRegistryHelpPath,
+  duoHelpPath,
+  amazonQHelpPath,
   pipelineExecutionPoliciesHelpPath,
+  extendedPratExpiryWebhooksExecuteHelpPath,
 } from '../constants';
 import { toggleHiddenClassBySelector } from '../external';
 import ProjectFeatureSetting from './project_feature_setting.vue';
@@ -94,10 +98,10 @@ export default {
     confirmButtonText: __('Save changes'),
     emailsLabel: s__('ProjectSettings|Email notifications'),
     extendedPratExpiryWebhooksExecuteLabel: s__(
-      'ProjectSettings|Add additional webhook triggers for project access token expiration.',
+      'ProjectSettings|Add additional webhook triggers for project access token expiry.',
     ),
     extendedPratExpiryWebhooksExecuteHelpText: s__(
-      'ProjectSettings|By default, webhooks for project access token expiration trigger 7 days before a token expires. Enable this setting to also trigger these webhooks 60 and 30 days before a token expires.',
+      'ProjectSettings|If enabled, project access tokens expiry webhooks execute 60, 30, and 7 days before the token expires. If disabled, these webhooks only execute 7 days before the token expires. %{linkStart}Learn more%{linkEnd}',
     ),
     showDiffPreviewLabel: s__('ProjectSettings|Include diff previews'),
     showDiffPreviewHelpText: s__(
@@ -117,10 +121,12 @@ export default {
   modelExperimentsHelpPath,
   modelRegistryHelpPath,
   pipelineExecutionPoliciesHelpPath,
+  extendedPratExpiryWebhooksExecuteHelpPath,
   components: {
     CiCatalogSettings,
     ProjectFeatureSetting,
     ProjectSettingRow,
+    CascadingLockIcon,
     GlButton,
     GlCard,
     GlSprintf,
@@ -136,6 +142,7 @@ export default {
       ),
   },
   mixins: [settingsMixin, glFeatureFlagMixin()],
+  inject: ['cascadingSettingsData'],
   props: {
     requestCveAvailable: {
       type: Boolean,
@@ -147,7 +154,7 @@ export default {
       required: false,
       default: false,
     },
-    canManageSecretsManager: {
+    canManageSecretManager: {
       type: Boolean,
       required: false,
       default: false,
@@ -196,6 +203,26 @@ export default {
       default: false,
     },
     requirementsAvailable: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    licensedAiFeaturesAvailable: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    amazonQAvailable: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    amazonQAutoReviewEnabled: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    duoFeaturesLocked: {
       type: Boolean,
       required: false,
       default: false,
@@ -284,11 +311,6 @@ export default {
       type: String,
       required: true,
     },
-    isSecretsManagerAvailable: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     showVisibilityConfirmModal: {
       type: Boolean,
       required: false,
@@ -307,11 +329,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    projectId: {
-      type: Number,
-      required: false,
-      default: null,
     },
   },
   data() {
@@ -345,6 +362,8 @@ export default {
       showDiffPreviewInEmail: true,
       extendedPratExpiryWebhooksExecute: false,
       cveIdRequestEnabled: true,
+      duoFeaturesEnabled: false,
+      autoReviewEnabled: this.amazonQAutoReviewEnabled,
       sppRepositoryPipelineAccess: false,
       featureAccessLevelEveryone,
       featureAccessLevelMembers,
@@ -369,17 +388,28 @@ export default {
     pagesFeatureAccessLevelOptions() {
       const options = [featureAccessLevelMembers];
 
-      if (this.visibilityLevel !== VISIBILITY_LEVEL_PRIVATE_INTEGER) {
-        options.push(featureAccessLevelEveryone);
-      }
+      if (this.pagesAccessControlForced) {
+        if (this.visibilityLevel === VISIBILITY_LEVEL_INTERNAL_INTEGER) {
+          options.push(featureAccessLevelEveryone);
+        }
+      } else {
+        if (this.visibilityLevel !== VISIBILITY_LEVEL_PRIVATE_INTEGER) {
+          options.push(featureAccessLevelEveryone);
+        }
 
-      if (
-        this.visibilityLevel !== VISIBILITY_LEVEL_PUBLIC_INTEGER &&
-        !this.pagesAccessControlForced
-      ) {
-        options.push(FEATURE_ACCESS_LEVEL_ANONYMOUS);
+        if (this.visibilityLevel !== VISIBILITY_LEVEL_PUBLIC_INTEGER) {
+          options.push(FEATURE_ACCESS_LEVEL_ANONYMOUS);
+        }
       }
       return options;
+    },
+
+    environmentsEnabled() {
+      return this.environmentsAccessLevel > featureAccessLevel.NOT_ENABLED;
+    },
+
+    monitorEnabled() {
+      return this.monitorAccessLevel > featureAccessLevel.NOT_ENABLED;
     },
 
     repositoryEnabled() {
@@ -403,7 +433,7 @@ export default {
       }
 
       return s__(
-        'ProjectSettings|View and edit files in this project. When set to %{em_start}Everyone With Access%{em_end} non-project members have only read access.',
+        'ProjectSettings|View and edit files in this project. When set to **Everyone With Access** non-project members have only read access.',
       );
     },
     cveIdRequestIsDisabled() {
@@ -427,6 +457,9 @@ export default {
         this.visibilityLevel !== VISIBILITY_LEVEL_PUBLIC_INTEGER
       );
     },
+    monitorOperationsFeatureAccessLevelOptions() {
+      return this.featureAccessLevelOptions.filter(({ value }) => value <= this.monitorAccessLevel);
+    },
     findDiffPreviewValue: {
       get() {
         return this.emailsEnabled && this.showDiffPreviewInEmail;
@@ -435,8 +468,41 @@ export default {
         this.showDiffPreviewInEmail = newValue;
       },
     },
+    showCascadingButton() {
+      return (
+        this.duoFeaturesLocked &&
+        this.cascadingSettingsData &&
+        Object.keys(this.cascadingSettingsData).length
+      );
+    },
+    wasProjectInitiallyPrivate() {
+      return this.currentSettings.visibilityLevel === VISIBILITY_LEVEL_PRIVATE_INTEGER;
+    },
+    duoEnabledSetting() {
+      if (this.amazonQAvailable) {
+        return {
+          label: s__('ProjectSettings|Amazon Q'),
+          helpText: s__('ProjectSettings|This project can use Amazon Q.'),
+          helpPath: amazonQHelpPath,
+        };
+      }
+      if (this.licensedAiFeaturesAvailable) {
+        return {
+          label: s__('ProjectSettings|GitLab Duo'),
+          helpText: s__('ProjectSettings|Use AI-powered features in this project.'),
+          helpPath: duoHelpPath,
+        };
+      }
+
+      return null;
+    },
   },
   watch: {
+    duoFeaturesEnabled(isEnabled) {
+      if (this.amazonQAvailable) {
+        this.autoReviewEnabled = isEnabled;
+      }
+    },
     visibilityLevel(value, oldValue) {
       if (value === VISIBILITY_LEVEL_PRIVATE_INTEGER) {
         if (
@@ -573,9 +639,8 @@ export default {
               type="hidden"
               name="project[request_access_enabled]"
             />
-            <gl-form-checkbox v-model="requestAccessEnabled">
-              {{ s__('ProjectSettings|Users can request access') }}
-            </gl-form-checkbox>
+            <input v-model="requestAccessEnabled" type="checkbox" />
+            {{ s__('ProjectSettings|Users can request access') }}
           </label>
           <label
             v-if="visibilityLevel !== $options.VISIBILITY_LEVEL_PUBLIC_INTEGER"
@@ -586,13 +651,11 @@ export default {
               type="hidden"
               name="project[project_setting_attributes][enforce_auth_checks_on_uploads]"
             />
-
-            <gl-form-checkbox v-model="enforceAuthChecksOnUploads">
-              {{ s__('ProjectSettings|Require authentication to view media files') }}
-              <template #help>{{
-                s__('ProjectSettings|Prevents direct linking to potentially sensitive media files')
-              }}</template>
-            </gl-form-checkbox>
+            <input v-model="enforceAuthChecksOnUploads" type="checkbox" />
+            {{ s__('ProjectSettings|Require authentication to view media files') }}
+            <span class="-gl-mt-3 gl-ml-5 gl-block gl-text-subtle">{{
+              s__('ProjectSettings|Prevents direct linking to potentially sensitive media files')
+            }}</span>
           </label>
         </div>
       </project-setting-row>
@@ -620,7 +683,7 @@ export default {
         />
         <project-setting-row
           v-if="requestCveAvailable"
-          class="gl-mt-4 gl-pl-5 @md/panel:gl-pl-7"
+          class="gl-mt-4 gl-pl-5 md:gl-pl-7"
           :help-path="cveIdRequestHelpPath"
           :help-text="$options.i18n.cve_request_toggle_label"
         >
@@ -650,9 +713,7 @@ export default {
           name="project[project_feature_attributes][repository_access_level]"
         />
       </project-setting-row>
-      <div
-        class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 @md/panel:gl-pl-7"
-      >
+      <div class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 md:gl-pl-7">
         <project-setting-row
           ref="merge-request-settings"
           :label="$options.i18n.mergeRequestsLabel"
@@ -865,7 +926,7 @@ export default {
         />
         <div
           v-if="packageRegistryApiForEveryoneEnabledShown"
-          class="project-feature-setting-group gl-my-3 gl-pl-5 @md/panel:gl-pl-7"
+          class="project-feature-setting-group gl-my-3 gl-pl-5 md:gl-pl-7"
         >
           <project-setting-row
             :label="$options.i18n.packageRegistryForEveryoneLabel"
@@ -936,6 +997,7 @@ export default {
           id="pages_access_level"
           v-model="pagesAccessLevel"
           :label="$options.i18n.pagesLabel"
+          :access-control-forced="pagesAccessControlForced"
           :options="pagesFeatureAccessLevelOptions"
           name="project[project_feature_attributes][pages_access_level]"
         />
@@ -1021,6 +1083,56 @@ export default {
           name="project[project_feature_attributes][releases_access_level]"
         />
       </project-setting-row>
+      <project-setting-row
+        v-if="duoEnabledSetting"
+        data-testid="duo-settings"
+        :label="duoEnabledSetting.label"
+        :help-text="duoEnabledSetting.helpText"
+        :help-path="duoEnabledSetting.helpPath"
+        :locked="duoFeaturesLocked"
+      >
+        <template #label-icon>
+          <cascading-lock-icon
+            v-if="showCascadingButton"
+            data-testid="duo-cascading-lock-icon"
+            :is-locked-by-group-ancestor="cascadingSettingsData.lockedByAncestor"
+            :is-locked-by-application-settings="cascadingSettingsData.lockedByApplicationSetting"
+            :ancestor-namespace="cascadingSettingsData.ancestorNamespace"
+            class="gl-ml-1"
+          />
+        </template>
+        <gl-toggle
+          v-model="duoFeaturesEnabled"
+          class="gl-mt-2"
+          :disabled="duoFeaturesLocked"
+          :label="duoEnabledSetting.label"
+          label-position="hidden"
+          name="project[project_setting_attributes][duo_features_enabled]"
+          data-testid="duo_features_enabled_toggle"
+        />
+        <div
+          v-if="amazonQAvailable"
+          class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 md:gl-pl-7"
+        >
+          <project-setting-row
+            :label="s__('AI|Enable Auto Review')"
+            class="gl-mt-5"
+            :help-text="
+              s__('AI|When a merge request is created, automatically starts an Amazon Q review')
+            "
+          >
+            <gl-toggle
+              v-model="autoReviewEnabled"
+              class="gl-mt-2"
+              :disabled="duoFeaturesLocked || !duoFeaturesEnabled"
+              :label="s__('AI|Auto Review')"
+              label-position="hidden"
+              name="project[amazon_q_auto_review_enabled]"
+              data-testid="amazon_q_auto_review_enabled"
+            />
+          </project-setting-row>
+        </div>
+      </project-setting-row>
 
       <project-setting-row v-if="canDisableEmails" ref="email-settings">
         <label class="js-emails-enabled">
@@ -1085,7 +1197,7 @@ export default {
           <template #help>{{ $options.i18n.pucWarningHelpText }}</template>
         </gl-form-checkbox>
       </project-setting-row>
-      <project-setting-row>
+      <project-setting-row v-if="glFeatures.extendedExpiryWebhookExecutionSetting">
         <input
           :value="extendedPratExpiryWebhooksExecute"
           type="hidden"
@@ -1096,16 +1208,21 @@ export default {
           name="project[project_setting_attributes][extended_prat_expiry_webhooks_execute]"
         >
           {{ $options.i18n.extendedPratExpiryWebhooksExecuteLabel }}
-          <template #help>{{ $options.i18n.extendedPratExpiryWebhooksExecuteHelpText }}</template>
+          <template #help>
+            <gl-sprintf :message="$options.i18n.extendedPratExpiryWebhooksExecuteHelpText">
+              <template #link="{ content }">
+                <gl-link
+                  :href="$options.extendedPratExpiryWebhooksExecuteHelpPath"
+                  target="_blank"
+                  >{{ content }}</gl-link
+                >
+              </template>
+            </gl-sprintf>
+          </template>
         </gl-form-checkbox>
       </project-setting-row>
       <ci-catalog-settings v-if="canAddCatalogResource" :full-path="confirmationPhrase" />
-      <secret-manager-settings
-        v-if="isSecretsManagerAvailable"
-        :can-manage-secrets-manager="canManageSecretsManager"
-        :project-id="projectId"
-        :full-path="confirmationPhrase"
-      />
+      <secret-manager-settings v-if="canManageSecretManager" :full-path="confirmationPhrase" />
       <other-project-settings />
       <project-setting-row
         v-if="policySettingsAvailable"

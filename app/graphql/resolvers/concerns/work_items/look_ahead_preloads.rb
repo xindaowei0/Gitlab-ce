@@ -13,15 +13,9 @@ module WorkItems
     def preloads
       {
         work_item_type: :work_item_type,
-        author: [:author],
-        web_url: { namespace: :route, project: [:project_namespace, {
-          namespace: [:route, :namespace_settings_with_ancestors_inherited_settings]
-        }] },
+        web_url: { namespace: :route, project: [:project_namespace, { namespace: :route }] },
         widgets: { work_item_type: :enabled_widget_definitions },
-        archived: {
-          namespace: :namespace_settings_with_ancestors_inherited_settings,
-          project: { namespace: :namespace_settings_with_ancestors_inherited_settings }
-        }
+        archived: :project
       }
     end
 
@@ -43,7 +37,6 @@ module WorkItems
         assignees: :assignees_by_name_and_id,
         participants: WorkItem.participant_includes,
         parent: :work_item_parent,
-        has_parent: :work_item_parent,
         children: { work_item_children_by_relative_position: [:author, { project: :project_feature }] },
         milestone: { milestone: [:project, :group] },
         subscribed: [:assignees, :award_emoji, { notes: [:author, :award_emoji] }],

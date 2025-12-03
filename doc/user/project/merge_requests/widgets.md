@@ -13,7 +13,7 @@ title: Merge request widgets
 
 {{< /details >}}
 
-The overview page of a merge request displays status updates from services
+The **Overview** page of a merge request displays status updates from services
 that perform actions on your merge request. All subscription levels display a
 widgets area, but the content of the area depends on your subscription level
 and the services you configure for your project.
@@ -31,8 +31,12 @@ If an application is successfully deployed to an
 [environment](../../../ci/environments/_index.md), the deployed environment and the link to the
 [review app](../../../ci/review_apps/_index.md) are both shown.
 
+{{< alert type="note" >}}
+
 When the pipeline fails in a merge request but it can still merge,
 GitLab shows **Merge** in red.
+
+{{< /alert >}}
 
 ## Post-merge pipeline status
 
@@ -46,7 +50,7 @@ for environments. If it's the first deployment of the branch, the link
 returns a `404` error until done. During the deployment, GitLab disables the
 stop button. If the pipeline fails to deploy, GitLab hides the deployment information.
 
-![Merge request widgets showing the post-merge pipeline status](img/post_merge_pipeline_v16_0.png)
+![Merge request pipeline](img/post_merge_pipeline_v16_0.png)
 
 For more information, [read about pipelines](../../../ci/pipelines/_index.md).
 
@@ -81,18 +85,7 @@ To view a list of licenses that detected for your project's dependencies,
 configure [License Compliance](../../compliance/license_scanning_of_cyclonedx_files/_index.md)
 for your project.
 
-![Example of the license compliance information shown on a merge request.](img/license_compliance_widget_v15_3.png)
-
-## Security policies
-
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-To prevent developers from merging vulnerabilities and unsupported licenses, or to enforce required approvals in merge requests, configure [security policies](../../application_security/policies/merge_request_approval_policies.md). You can configure security policies for a project, group, or instance. Optionally, you can set security policies to warn mode to raise awareness of findings without preventing developers from merging.
+![Merge request pipeline](img/license_compliance_widget_v15_3.png)
 
 ## External status checks
 
@@ -111,12 +104,4 @@ see the status of these checks in merge requests
 
 If you enable any application security scanning tools, GitLab shows the results in the security
 scanning widget. For more information, see
-[security scanning output in merge request widget](../../application_security/detect/security_scanning_results.md).
-
-{{< alert type="note" >}}
-
-The results of security scans that run in [child pipelines](../../../ci/pipelines/downstream_pipelines.md#parent-child-pipelines)
-do not display in the security scanning widget. Support for this is proposed in [epic 18377](https://gitlab.com/groups/gitlab-org/-/epics/18377).
-If you want security scan results to display in the widget, run the scanning jobs in the parent pipeline.
-
-{{< /alert >}}
+[security scanning output in merge request widget](../../application_security/detect/security_scan_results.md#merge-request).

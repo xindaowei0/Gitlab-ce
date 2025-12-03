@@ -80,7 +80,7 @@
     }
   }
 
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(sm) {
     td:empty {
       display: none;
     }
@@ -110,23 +110,9 @@
   min-height: calc(#{$dropdown-max-height-lg} + #{$gl-spacing-scale-6});
 }
 
-.pipeline-job-action {
-  &:hover {
-    background-color: var(--gl-action-neutral-background-color-hover);
-  }
-
-  &:focus {
-    background-color: var(--gl-action-neutral-background-color-focus);
-  }
-
-  &:active {
-    background-color: var(--gl-action-neutral-background-color-active);
-  }
-}
-
 // stylelint-disable-next-line gitlab/no-gl-class
 .gl-pipeline-job-width {
-  @apply gl-w-full;
+  width: 100%;
   max-width: 400px;
 
   .pipeline-graph-container & {
@@ -141,7 +127,7 @@
   .pipeline-graph-container & {
     width: 100%;
 
-    @include gl-container-width-up(sm, panel) {
+    @media (min-width: $breakpoint-sm) {
       width: 8rem;
     }
   }
@@ -220,6 +206,10 @@
     padding: $gl-padding;
   }
 
+  .media-body {
+    flex-direction: row;
+  }
+
   .report-block-container {
     height: auto !important;
   }
@@ -240,12 +230,6 @@
 }
 
 .pipeline-graph-container {
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
   .stage-column.is-stage-view:not(:last-of-type)::after {
     content: "";
     position: absolute;
@@ -255,7 +239,7 @@
     height: $gl-spacing-scale-5 * 2;
     background-color: $gray-200;
 
-    @include gl-container-width-up(sm, panel) {
+    @media (min-width: $breakpoint-sm) {
       top: 1.25rem;
       left: 100%;
       width: $gl-spacing-scale-5 * 2;
@@ -267,7 +251,7 @@
   .stage-column.is-stage-view {
     min-width: 1px;
 
-    @include gl-container-width-up(sm, panel) {
+    @media (min-width: $breakpoint-sm) {
       min-width: inherit;
       max-width: $gl-spacing-scale-48;
 
@@ -277,16 +261,30 @@
     }
   }
 
+  .linked-pipeline-container[aria-expanded=true] {
+    @media (max-width: $breakpoint-sm) {
+      width: 100%;
+
+      > div {
+        border-bottom-left-radius: 0;
+      }
+
+      > div > button {
+        border-bottom-right-radius: 0 !important;
+      }
+    }
+  }
+
   .linked-pipelines-column,
   .pipeline-show-container,
   .pipeline-links-container {
-    @include gl-container-width-down(sm, panel) {
+    @media (max-width: $breakpoint-sm) {
       flex-basis: 100%;
     }
   }
 
   .pipeline-graph {
-    @include gl-container-width-down(sm, panel) {
+    @media (max-width: $breakpoint-sm) {
       border-top-left-radius: 0;
       border-top-right-radius: 0;
     }
@@ -312,8 +310,8 @@
     outline: none;
 
     .menu-item {
-      @apply gl-bg-strong;
-      @apply gl-rounded-base;
+      background-color: var(--gray-50, $gray-50);
+      border-radius: $gl-border-radius-base;
       box-shadow: inset 0 0 0 2px $blue-400,
         inset 0 0 0 3px var(--white, $white);
       outline: none;
@@ -326,7 +324,7 @@
   grid-template-columns: 1fr 1fr max-content;
 }
 
-@include gl-container-width-down(sm, panel) {
+@media (max-width: $breakpoint-sm) {
   .scan-reports-summary-grid :nth-child(3n+1) {
     grid-column: 1 / -1;
   }

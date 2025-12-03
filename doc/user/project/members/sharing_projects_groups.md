@@ -3,7 +3,6 @@ stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Sharing projects and groups
-description: Invitations, group inheritance, and project visibility.
 ---
 
 {{< details >}}
@@ -15,10 +14,9 @@ description: Invitations, group inheritance, and project visibility.
 
 {{< history >}}
 
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags/_index.md) named `webui_members_inherited_users`. Disabled by default.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
 - Feature flag `webui_members_inherited_users` was [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
 - Feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163627) in GitLab 17.4. Members of invited groups displayed by default.
-- In GitLab 18.0 group invites are limited to owners.
 
 {{< /history >}}
 
@@ -39,19 +37,14 @@ If you want to give members of a subgroup of the group you are inviting access t
 
 The following table provides an overview of the group members that get access to a shared project.
 
-| Group member source                                                  | Access to shared project |
-|----------------------------------------------------------------------|--------------------------|
-| Direct member of the group that is invited                           | {{< yes >}}              |
-| Inherited member of the group that is invited                        | {{< yes >}}              |
-| Shared member of the group that is invited <sup>1</sup>              | {{< yes >}}              |
-| Direct member of a subgroup, but not of the group that is invited    | {{< no >}}               |
-| Inherited member of a subgroup, but not of the group that is invited | {{< no >}}               |
+| Group member source                                                 | Access to shared project |
+|---------------------------------------------------------------------|--------------------------|
+| Direct member of the group that is shared                           | {{< icon name="check-circle" >}} Yes   |
+| Inherited member of the group that is shared                        | {{< icon name="check-circle" >}} Yes   |
+| Direct member of a subgroup, but not of the group that is shared    | {{< icon name="dotted-circle" >}} No   |
+| Inherited member of a subgroup, but not of the group that is shared | {{< icon name="dotted-circle" >}} No   |
 
-**Footnotes**:
-
-1. GitLab supports extending project access to shared group members, but this approach is not recommended. [Epic 122](https://gitlab.com/groups/gitlab-org/-/epics/122) proposes changing this behavior and transitioning to a teams model for sharing groups.
-
-The [visibility level](../../public_access.md) of the group you're inviting can't be more restrictive than the project.
+The [visibility level](../../public_access.md) of the group you're inviting must be at least as restrictive as that of the project.
 For example, you can invite:
 
 - A **private** group to a **private** project.
@@ -94,12 +87,13 @@ unless one of the following applies:
 
 - The invited group is public.
 - The current user is a member of the invited group.
-- The current user is an Owner of the project.
+- The current user is an Owner of the current group or the Maintainer/Owner of the current project.
 
 {{< alert type="note" >}}
 
 The invited group's name and membership source are masked from members who do not have access to the invited group.
-Project Owners can see the membership details of invited groups to help them manage access to their projects.
+However, even if project Maintainers and Owners cannot access the private invited group, they can see the source of private invited group members.
+This behavior is intended to help project Maintainers and Owners to better manage the memberships of the projects they own.
 
 {{< /alert >}}
 
@@ -120,7 +114,7 @@ For a project that was created by `Group 1`:
 
 {{< history >}}
 
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags/_index.md) named `webui_members_inherited_users`. Disabled by default.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
 - Feature flag `webui_members_inherited_users` [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
 - Access expiration date for direct members of subgroups and projects [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/471051), and feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/364078) in GitLab 17.4.
 
@@ -128,14 +122,14 @@ For a project that was created by `Group 1`:
 
 Prerequisites:
 
-- You must have the Owner role for the project.
+- You must have at least the Maintainer role.
 - Sharing the project with other groups must not be prevented.
 - You must be a member of the invited group or subgroup.
 
 To invite a group to a project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Members**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Members**.
 1. Select **Invite a group**.
 1. In the **Select a group to invite** list, select the group you want to invite.
 1. From the **Select maximum role** list, select the [role](../../permissions.md) the invited group's members can have in the project. Invited members receive the lower of:
@@ -197,7 +191,7 @@ A shared project is a project that has invited your group members to access its 
 
 To view projects that have shared access with your group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. On the group page, select the **Shared projects** tab.
 
 A list of shared projects is displayed.
@@ -211,8 +205,8 @@ which can be confusing and difficult to control.
 
 To prevent a project from being shared with other groups:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
 1. Expand the **Permissions and group features** section.
 1. Select **Projects in `<group_name>` cannot be shared with other groups**.
 1. Select **Save changes**.
@@ -222,14 +216,9 @@ When this setting is enabled:
 - It applies to all subgroups, unless overridden by a group Owner.
 - Groups already added to a project lose access to it.
 
-When this setting is disabled:
-
-- It applies to this group only, not to its subgroups.
-- To disable this setting for all subgroups, you must update each subgroup individually.
-
 {{< alert type="note" >}}
 
-After you [set a user cap for the group](../../group/manage.md#set-a-user-cap-for-a-group) or if you [turn on restricted access](../../group/manage.md#turn-on-restricted-access), you cannot disable this setting.
+After you [specify a user cap for the group](../../group/manage.md#specify-a-user-cap-for-a-group), you cannot disable this setting.
 
 {{< /alert >}}
 
@@ -239,16 +228,15 @@ When you want another group's members to have access to your group,
 you can invite the [group](../../group/_index.md) to your group.
 The group's direct members get access to the group, which becomes a **shared group**.
 
-Only direct members of the invited group get access to the shared group, not inherited, shared or subgroup members. To grant subgroup members access, invite the subgroup directly.
+Only direct members of the invited group get access to the shared group, not inherited or subgroup members. To grant subgroup members access, invite the subgroup directly.
 
 The following table provides an overview of the group members that get access to a shared group:
 
-| Group member source                                        | Access to shared group |
-|------------------------------------------------------------|------------------------|
-| Direct member of the group that is invited                 | {{< yes >}}            |
-| Inherited member of the group that is invited              | {{< no >}}             |
-| Shared member of the group that is invited                 | {{< no >}}             |
-| Member of a subgroup, but not of the group that is invited | {{< no >}}             |
+| Group member source                                          | Access to shared group |
+|--------------------------------------------------------------|------------------------|
+| Direct member of the group that is invited                   | {{< icon name="check-circle" >}} Yes   |
+| Inherited member of the group that is invited                | {{< icon name="dotted-circle" >}} No    |
+| Member of a subgroup, but not of the group that is invited    | {{< icon name="dotted-circle" >}} No    |
 
 ### Member access and roles
 
@@ -274,7 +262,7 @@ unless one of the following applies:
 
 - The invited group is public.
 - The current user is a member of the invited group.
-- The current user is an Owner of the project.
+- The current user is an Owner of the current group or the Maintainer/Owner of the current project.
 
 {{< alert type="note" >}}
 
@@ -304,13 +292,12 @@ Similar to how you invite a group to a project, you can invite a group to anothe
 
 Prerequisites:
 
-- You must have the Owner role for the group you want to invite others to.
-- You must be able to access the group you want to invite.
+- You must be a member of the invited and inviting groups.
 
 To invite a group to your group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Members**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
 1. Select **Invite a group**.
 1. In the **Select a group to invite** list, select the group you want to invite.
 1. From the **Select maximum role** list, select the [role](../../permissions.md) the invited group's members can have in the group. Invited members receive the lower of:
@@ -327,8 +314,8 @@ To invite a group to your group:
 
 To remove an invited group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Manage** > **Members**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
 1. Select the **Groups** tab.
 1. To the right of the group you want to remove, select **Remove group** ({{< icon name="remove" >}}).
 
@@ -343,7 +330,7 @@ A shared group is a group that has invited your group members to access its reso
 
 To view groups that have shared access with your group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. On the group page, select the **Shared groups** tab.
 
 A list of shared groups is displayed.
@@ -357,9 +344,9 @@ This option is only available for top-level groups.
 
 For example, in the following group and project hierarchy:
 
-- **Animals** > **Dogs** > **Dog Project**
-- **Animals** > **Cats**
-- **Plants** > **Trees**
+- **Animals > Dogs > Dog Project**
+- **Animals > Cats**
+- **Plants > Trees**
 
 If you prevent inviting groups outside the hierarchy for the **Animals** group:
 
@@ -370,8 +357,8 @@ If you prevent inviting groups outside the hierarchy for the **Animals** group:
 
 To prevent inviting groups outside of the group's hierarchy:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
 1. Select **Members cannot invite groups outside of `<group_name>` and its subgroups**.
 1. Select **Save changes**.

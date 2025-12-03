@@ -8,17 +8,17 @@ module Sidebars
 
         override :link
         def link
-          user_settings_integration_accounts_path
+          profile_chat_names_path
         end
 
         override :title
         def title
-          s_('Integrations|Integration accounts')
+          _('Chat')
         end
 
         override :sprite_icon
         def sprite_icon
-          'connected'
+          'comment'
         end
 
         override :active_routes

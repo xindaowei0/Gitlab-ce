@@ -34,7 +34,7 @@
     &.active {
       visibility: visible;
 
-      @include gl-container-width-down(sm, panel) {
+      @include media-breakpoint-down(xs) {
         flex: none;
         display: flex;
         justify-content: center;
@@ -65,6 +65,14 @@
   min-height: 177px;
   padding: 10px 0;
   overflow-x: auto;
+
+  a.anchor {
+    margin-left: -1rem !important;
+  }
+
+  details a.anchor {
+    margin-left: -1.75rem !important;
+  }
 }
 
 .markdown-area {
@@ -75,16 +83,12 @@
   box-shadow: none;
   width: 100%;
   resize: none !important;
-  @apply gl-bg-transparent;
-  @apply gl-border;
-  @apply gl-border-subtle;
-  @apply gl-transition-box-shadow;
+  @apply gl-bg-transparent gl-border gl-border-subtle gl-transition-box-shadow;
 }
 
 .md-suggestion-diff {
   display: table !important;
   @apply gl-border #{!important};
-  @apply gl-border-section #{!important};
 
   td {
     border: 0 !important;
@@ -98,7 +102,7 @@
 }
 
 .suggestions.md > .markdown-code-block {
-  position: relative;
+  position: static;
 }
 
 .md-suggestion-header {
@@ -124,7 +128,7 @@
   display: block;
 }
 
-@include gl-container-width-down(sm, panel) {
+@include media-breakpoint-down(xs) {
   .referenced-users {
     margin-right: 0;
   }

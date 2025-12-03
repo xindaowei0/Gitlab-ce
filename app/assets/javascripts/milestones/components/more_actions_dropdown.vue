@@ -43,6 +43,7 @@ export default {
   data() {
     return {
       isDropdownVisible: false,
+      isPromotionModalVisible: false,
       isDeleteModalVisible: false,
       isPromoteModalVisible: false,
     };
@@ -50,6 +51,9 @@ export default {
   computed: {
     widthClasses() {
       return this.size === 'small' ? 'gl-min-w-6' : 'gl-min-w-7';
+    },
+    hasUrl() {
+      return this.editUrl || this.closeUrl || this.reopenUrl || this.promoteUrl;
     },
     copiedToClipboard() {
       return this.$options.i18n.copiedToClipboard;
@@ -76,7 +80,7 @@ export default {
         text: this.$options.i18n.close,
         href: this.closeUrl,
         extraAttrs: {
-          class: { '@sm/panel:!gl-hidden': this.isDetailPage },
+          class: { 'sm:!gl-hidden': this.isDetailPage },
           'data-testid': 'milestone-close-item',
           'data-method': 'put',
           rel: 'nofollow',
@@ -88,7 +92,7 @@ export default {
         text: this.$options.i18n.reopen,
         href: this.reopenUrl,
         extraAttrs: {
-          class: { '@sm/panel:!gl-hidden': this.isDetailPage },
+          class: { 'sm:!gl-hidden': this.isDetailPage },
           'data-testid': 'milestone-reopen-item',
           'data-method': 'put',
           rel: 'nofollow',
@@ -171,7 +175,7 @@ export default {
     no-caret
     :toggle-text="$options.i18n.actionsLabel"
     text-sr-only
-    class="gl-relative gl-w-full @sm/panel:gl-w-auto"
+    class="gl-relative gl-w-full sm:gl-w-auto"
     :class="widthClasses"
     :size="size"
     :data-testid="showTestIdIfNotDetailPage"
@@ -181,7 +185,7 @@ export default {
     <template v-if="isDetailPage" #toggle>
       <div class="gl-min-h-7">
         <gl-button
-          class="gl-new-dropdown-toggle gl-w-full @sm/panel:gl-w-auto @md/panel:!gl-hidden"
+          class="gl-new-dropdown-toggle gl-absolute gl-left-0 gl-top-0 gl-w-full sm:gl-w-auto md:!gl-hidden"
           button-text-classes="gl-w-full"
           category="secondary"
           :aria-label="$options.i18n.actionsLabel"
@@ -191,7 +195,7 @@ export default {
           <gl-icon class="dropdown-chevron" name="chevron-down" />
         </gl-button>
         <gl-button
-          class="gl-new-dropdown-toggle gl-new-dropdown-icon-only gl-new-dropdown-toggle-no-caret gl-hidden @md/panel:!gl-flex"
+          class="gl-new-dropdown-toggle gl-new-dropdown-icon-only gl-new-dropdown-toggle-no-caret gl-hidden md:!gl-flex"
           category="tertiary"
           icon="ellipsis_v"
           :aria-label="$options.i18n.actionsLabel"
@@ -235,6 +239,7 @@ export default {
       :visible="isDeleteModalVisible"
       :issue-count="issueCount"
       :merge-request-count="mergeRequestCount"
+      :milestone-id="id"
       :milestone-title="title"
       :milestone-url="milestoneUrl"
       @deleteModalVisible="setDeleteModalVisibility"

@@ -12,7 +12,8 @@ import {
   TODO_TARGET_TYPE_MERGE_REQUEST,
   TODO_TARGET_TYPE_PIPELINE,
   TODO_TARGET_TYPE_SSH_KEY,
-  DUO_ACCESS_GRANTED_ACTIONS,
+  TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED,
+  TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED,
 } from '../constants';
 
 export default {
@@ -43,7 +44,10 @@ export default {
       return this.todo.action === TODO_ACTION_TYPE_MEMBER_ACCESS_REQUESTED;
     },
     isDuoActionType() {
-      return DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action);
+      return (
+        this.todo.action === TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED ||
+        this.todo.action === TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED
+      );
     },
     issuableType() {
       if (this.isMergeRequest) {
@@ -165,9 +169,9 @@ export default {
 <template>
   <div>
     <status-badge v-if="showStatusBadge" :issuable-type="issuableType" :state="issuableState" />
-    <gl-icon v-if="icon" :name="icon" class="gl-shrink-0" :size="12" />
-    <span class="gl-overflow-hidden gl-text-ellipsis" data-testid="todo-title">
+    <gl-icon v-if="icon" :name="icon" />
+    <div class="gl-overflow-hidden gl-text-ellipsis" data-testid="todo-title">
       {{ todoTitle }}
-    </span>
+    </div>
   </div>
 </template>

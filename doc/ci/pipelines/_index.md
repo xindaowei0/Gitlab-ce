@@ -3,7 +3,6 @@ stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: CI/CD pipelines
-description: Configuration, automation, stages, schedules, and efficiency.
 ---
 
 {{< details >}}
@@ -75,16 +74,15 @@ You can also configure specific aspects of your pipelines through the GitLab UI:
 - [Custom CI/CD variables](../variables/_index.md#for-a-project).
 
 If you use VS Code to edit your GitLab CI/CD configuration, the [GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/_index.md)
-helps you [validate your configuration](../../editor_extensions/visual_studio_code/cicd.md#test-gitlab-cicd-configuration)
-and [view your pipeline status](../../editor_extensions/visual_studio_code/cicd.md#view-pipeline-information).
+helps you [validate your configuration](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#validate-gitlab-ci-configuration)
+and [view your pipeline status](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#information-about-your-branch-pipelines-mr-closing-issue).
 
 ### Run a pipeline manually
 
 {{< history >}}
 
 - **Run pipeline** name [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/482718) to **New pipeline** in GitLab 17.7.
-- **Inputs** option [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/525504) in GitLab 17.11 [with a flag](../../administration/feature_flags/_index.md) named `ci_inputs_for_pipelines`. Enabled by default.
-- **Inputs** option [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/536548) in GitLab 18.1. Feature flag `ci_inputs_for_pipelines` removed.
+- **Inputs** option [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/525504) in GitLab 17.11 [with a flag](../../administration/feature_flags.md) named `ci_inputs_for_pipelines`. Enabled by default.
 
 {{< /history >}}
 
@@ -95,11 +93,11 @@ operation of the pipeline.
 
 To execute a pipeline manually:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Pipelines**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Pipelines**.
 1. Select **New pipeline**.
 1. In the **Run for branch name or tag** field, select the branch or tag to run the pipeline for.
-1. Optional. Enter any:
+1. (Optional) Enter any:
    - [Inputs](../inputs/_index.md) required for the pipeline to run. Default values for inputs are prefilled,
      but can be modified. Input values must follow the expected type.
    - [CI/CD variables](../variables/_index.md). You can configure variables to have their
@@ -108,46 +106,6 @@ To execute a pipeline manually:
 1. Select **New pipeline**.
 
 The pipeline now executes the jobs as configured.
-
-#### View manual pipeline variables
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/323097) in GitLab 17.2 [with a flag](../../administration/feature_flags/_index.md) named `ci_show_manual_variables_in_pipeline`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/505440) in GitLab 18.4 with a project setting. Feature flag `ci_show_manual_variables_in_pipeline` removed.
-
-{{< /history >}}
-
-You can see all variables that are specified when the pipeline runs manually.
-
-Prerequisites:
-
-- You must have the Owner role for the project.
-
-The required role depends on what you want to do:
-
-| Action | Minimum role |
-|--------|-------------|
-| View variable names | Guest |
-| View variable values | Developer |
-| Configure visibility setting | Owner |
-
-{{< alert type="warning" >}}
-
-When you turn on this setting, users with the Developer role can view variable values that might contain sensitive information from any manual pipeline run. For sensitive data like credentials or tokens, use [protected variables](../variables/_index.md#protect-a-cicd-variable) or [external secrets management](../secrets/_index.md) instead of manual pipeline variables.
-
-{{< /alert >}}
-
-To view manual pipeline variables:
-
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
-1. Select **Display pipeline variables**.
-1. Go to **Build** > **Pipelines** and select a pipeline that was run manually.
-1. Select the **Manual Variables** tab.
-
-Variable values are masked by default. If you have at least the Developer role,
-you can select the eye icon to reveal values.
 
 #### Prefill variables in manual pipelines
 
@@ -170,7 +128,7 @@ that have a `description` defined in the `.gitlab-ci.yml` file. The description 
 below the variable.
 
 You can change the prefilled value, which [overrides the value](../variables/_index.md#use-pipeline-variables) for that single pipeline run.
-Any variables overridden by using this process are [expanded](../variables/_index.md#allow-cicd-variable-expansion)
+Any variables overridden by using this process are [expanded](../variables/_index.md#prevent-cicd-variable-expansion)
 and not [masked](../variables/_index.md#mask-a-cicd-variable).
 If you do not define a `value` for the variable in the configuration file, the variable name is still listed,
 but the value field is blank.
@@ -205,7 +163,7 @@ when running a pipeline manually. To workaround this issue,
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363660) in GitLab 15.5 [with a flag](../../administration/feature_flags/_index.md) named `run_pipeline_graphql`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363660) in GitLab 15.5 [with a flag](../../administration/feature_flags.md) named `run_pipeline_graphql`. Disabled by default.
 - The `options` keyword was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105502) in GitLab 15.7.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/106038) in GitLab 15.7. Feature flag `run_pipeline_graphql` removed.
 - The variables list sometimes did not populate correctly due to [a bug](https://gitlab.com/gitlab-org/gitlab/-/issues/386245), which was resolved in GitLab 15.9.
@@ -268,7 +226,7 @@ You can do this straight from the pipeline graph. Select **Run** ({{< icon name=
 
 For example, your pipeline can start automatically, but require a manual action to
 [deploy to production](../environments/deployments.md#configure-manual-deployments).
-In the following example, the `production` stage has a job with a manual action:
+In the example below, the `production` stage has a job with a manual action:
 
 ![Pipeline graph that shows four stages: build, test, canary, and production. First three stages show completed jobs with green checkmarks, while production stage shows a pending deploy job.](img/manual_job_v17_9.png)
 
@@ -286,31 +244,15 @@ capitalization, to your commit message.
 Alternatively, with Git 2.10 or later, use the `ci.skip` [Git push option](../../topics/git/commit.md#push-options-for-gitlab-cicd).
 The `ci.skip` push option does not skip merge request pipelines.
 
-When you skip a pipeline:
-
-- An empty pipeline, with no jobs or stages, is still created in GitLab.
-  The pipeline appears in the UI and can be returned in API responses.
-- The pipeline status is **Skipped** in the UI, and `skipped` in the API.
-
-{{< alert type="note" >}}
-
-Pipeline execution policies and scan execution policies can restrict or disable the `[skip ci]` directive.
-For more information, see:
-
-- The [`skip_ci` type](../../user/application_security/policies/pipeline_execution_policies.md#skip_ci-type) in pipeline execution policies.
-- The [`skip_ci` type](../../user/application_security/policies/scan_execution_policies.md#skip_ci-type) in scan execution policies.
-
-{{< /alert >}}
-
 ### Delete a pipeline
 
 Users with the Owner role for a project can delete a pipeline:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Pipelines**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Pipelines**.
 1. Select either the pipeline ID (for example `#123456789`) or the pipeline status icon
    (for example **Passed**) of the pipeline to delete.
-1. In the upper right of the pipeline details page, select **Delete**.
+1. In the top right of the pipeline details page, select **Delete**.
 
 Deleting a pipeline does not automatically delete its [child pipelines](downstream_pipelines.md#parent-child-pipelines).
 See [issue 39503](https://gitlab.com/gitlab-org/gitlab/-/issues/39503) for more details.
@@ -319,7 +261,7 @@ See [issue 39503](https://gitlab.com/gitlab-org/gitlab/-/issues/39503) for more 
 
 Deleting a pipeline expires all pipeline caches, and deletes all immediately
 related objects, such as jobs, logs, artifacts, and triggers.
-**This action cannot be undone**.
+**This action cannot be undone.**
 
 {{< /alert >}}
 
@@ -347,13 +289,12 @@ preserving deployment keys and other credentials from being unintentionally
 accessed. To ensure that jobs intended to be executed on protected
 runners do not use regular runners, they must be [tagged](../yaml/_index.md#tags) accordingly.
 
-Review how access to protected variables and runners work in the
-[context of Merge request pipelines](merge_request_pipelines.md#control-access-to-protected-variables-and-runners).
-
 Review the [deployment safety](../environments/deployment_safety.md)
 page for additional security recommendations for securing your pipelines.
 
-## Trigger a pipeline when an upstream project is rebuilt
+<!--- start_remove The following content will be removed on remove_date: '2025-08-15' -->
+
+## Trigger a pipeline when an upstream project is rebuilt (deprecated)
 
 {{< details >}}
 
@@ -362,23 +303,28 @@ page for additional security recommendations for securing your pipelines.
 
 {{< /details >}}
 
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/501460) in GitLab 17.6
+and is planned for removal in 19.0. Use [CI/CD jobs with pipeline trigger tokens](../triggers/_index.md#use-a-cicd-job) instead.
+This is a breaking change.
+
+{{< /alert >}}
+
 You can set up your project to automatically trigger a pipeline based on tags in a different project.
 When a new tag pipeline in the subscribed project finishes, it triggers a pipeline on your project's default branch,
 regardless of the tag pipeline's success, failure, or cancellation.
 
-As an alternative, you can use [CI/CD jobs with pipeline trigger tokens](../triggers/_index.md#use-a-cicd-job)
-to trigger pipelines when another pipeline runs. This method is more reliable and flexible
-than pipeline subscriptions and is the recommended approach.
-
 Prerequisites:
 
 - The upstream project must be [public](../../user/public_access.md).
-- The user must have the Developer role in the upstream project.
+- The user must have the Developer role
+  in the upstream project.
 
 To trigger the pipeline when the upstream project is rebuilt:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
 1. Expand **Pipeline subscriptions**.
 1. Select **Add project**.
 1. Enter the project you want to subscribe to, in the format `<namespace>/<project>`.
@@ -388,6 +334,8 @@ To trigger the pipeline when the upstream project is rebuilt:
 The maximum number of upstream pipeline subscriptions is 2 by default, for both the upstream and
 downstream projects. On GitLab Self-Managed, an administrator can change this
 [limit](../../administration/instance_limits.md#number-of-cicd-subscriptions-to-a-project).
+
+<!--- end_remove -->
 
 ## How pipeline duration is calculated
 
@@ -428,7 +376,7 @@ AAAAAAA
                   CCCC
 ```
 
-Because A is retried, it is ignored, and only job A' is counted.
+Because A is retried, we ignore it and count only job A'.
 The union of B, A', and C is (1, 4) and (6, 7). Therefore, the total
 running time is:
 
@@ -440,8 +388,8 @@ running time is:
 
 To view all the pipelines that ran for your project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Pipelines**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Pipelines**.
 
 You can filter the **Pipelines** page by:
 
@@ -451,7 +399,7 @@ You can filter the **Pipelines** page by:
 - Tag
 - Source
 
-Select **Pipeline ID** in the dropdown list in the upper right to display the pipeline IDs
+Select **Pipeline ID** in the dropdown list in the top right to display the pipeline IDs
 (unique ID across the instance).
 Select **pipeline IID** to display the pipeline IIDs (internal ID, unique across the project only).
 
@@ -466,7 +414,7 @@ in the merge request.
 
 {{< history >}}
 
-- Pipeline detail view [updated](https://gitlab.com/gitlab-org/gitlab/-/issues/424403) in GitLab 16.6 [with a flag](../../administration/feature_flags/_index.md) named `new_pipeline_graph`. Disabled by default.
+- Pipeline detail view [updated](https://gitlab.com/gitlab-org/gitlab/-/issues/424403) in GitLab 16.6 [with a flag](../../administration/feature_flags.md) named `new_pipeline_graph`. Disabled by default.
 - Updated pipeline detail view [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/426902) in GitLab 16.8.
 
 {{< /history >}}
@@ -480,7 +428,7 @@ The pipeline details page displays a graph of all the jobs in the pipeline:
 
 You can use a standard URL to access the details for specific pipelines:
 
-- `gitlab.example.com/my-group/my-project/-/pipelines/latest`: The details page
+- `gitlab.example.com/my-group/my-project/-/pipelines/pipelines/latest`: The details page
   for the latest pipeline for the most recent commit on the default branch in the project.
 - `gitlab.example.com/my-group/my-project/-/pipelines/<branch>/latest`: The details page
   for the latest pipeline for the most recent commit on branch `<branch>` in the project.
@@ -491,7 +439,7 @@ When you configure jobs with the [`needs`](../yaml/_index.md#needs) keyword, you
 two options for how to group the jobs in the pipeline details page. To group the jobs
 by stage configuration, select **stage** in the **Group jobs by** section:
 
-![A pipeline graph showing jobs grouped under each stage](img/pipeline_stage_view_v17_9.png)
+![jobs grouped by stage](img/pipeline_stage_view_v17_9.png)
 
 To group the jobs by [`needs`](../yaml/_index.md#needs) configuration, select **Job dependencies**.
 You can optionally select **Show dependencies** to render lines between dependent jobs.
@@ -543,7 +491,7 @@ status icon to go to the detail page of that downstream pipeline.
 
 ## Pipeline success and duration charts
 
-Pipeline analytics are available on the [**CI/CD Analytics** page](../../user/analytics/ci_cd_analytics.md).
+Pipeline analytics are available on the [**CI/CD Analytics** page](../../user/analytics/ci_cd_analytics.md#pipeline-success-and-duration-charts).
 
 ## Pipeline badges
 
@@ -572,7 +520,7 @@ This table lists the refspecs injected for each pipeline type:
 |-------------------------------------------------------------------|----------|
 | pipeline for branches                                             | `+<sha>:refs/pipelines/<id>` and `+refs/heads/<name>:refs/remotes/origin/<name>` |
 | pipeline for tags                                                 | `+<sha>:refs/pipelines/<id>` and `+refs/tags/<name>:refs/tags/<name>` |
-| [merge request pipeline](merge_request_pipelines.md)              | `+refs/pipelines/<id>:refs/pipelines/<id>` |
+| [merge request pipeline](merge_request_pipelines.md) | `+refs/pipelines/<id>:refs/pipelines/<id>` |
 
 The refs `refs/heads/<name>` and `refs/tags/<name>` exist in your
 project repository. GitLab generates the special ref `refs/pipelines/<id>` during a
@@ -580,17 +528,15 @@ running pipeline job. This ref can be created even after the associated branch o
 deleted. It's therefore useful in some features such as [automatically stopping an environment](../environments/_index.md#stopping-an-environment),
 and [merge trains](merge_trains.md) that might run pipelines after branch deletion.
 
+<!--- start_remove The following content will be removed on remove_date: '2025-08-15' -->
+
 ## Troubleshooting
 
 ### Pipeline subscriptions continue after user deletion
 
 When a user [deletes their GitLab.com account](../../user/profile/account/delete_account.md#delete-your-own-account),
-the deletion does not occur for seven days. During this period, any pipeline subscriptions created by that user
+the deletion does not occur for seven days. During this period, any [pipeline subscriptions created by that user](#trigger-a-pipeline-when-an-upstream-project-is-rebuilt-deprecated)
 continue to run with the user's original permissions. To prevent unauthorized pipeline executions,
 immediately update pipeline subscription settings for the deleted user.
 
-### Pre-filled variables do not show up in **New Pipeline** page
-
-If the predefined variables for a pipeline are [defined in a separate file](../yaml/includes.md),
-they might not display in the **New Pipeline** page. You must have permission to
-access the separate file, or else the predefined variables cannot be displayed.
+<!--- end_remove -->

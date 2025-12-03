@@ -15,8 +15,8 @@ export default {
 </script>
 <template>
   <tooltip-on-truncate :title="stageName" truncate-target="child" placement="top">
-    <h2 class="gl-m-0 gl-w-20 gl-truncate gl-py-2 gl-text-base gl-font-bold gl-leading-normal">
+    <div class="gl-w-20 gl-truncate gl-py-2 gl-font-bold">
       {{ stageName }}
-    </h2>
+    </div>
   </tooltip-on-truncate>
 </template>

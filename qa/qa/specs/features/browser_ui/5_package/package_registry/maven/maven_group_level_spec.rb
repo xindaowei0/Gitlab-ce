@@ -1,12 +1,11 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', :object_storage, feature_category: :package_registry,
-    requires_admin: 'Updates application settings' do
+  RSpec.describe 'Package', :object_storage, product_group: :package_registry do
     describe 'Maven group level endpoint', :external_api_calls do
       include Runtime::Fixtures
       include Support::Helpers::MaskToken
-      include_context 'packages registry qa scenario with runner'
+      include_context 'packages registry qa scenario'
 
       let(:group_id) { 'com.gitlab.qa' }
       let(:artifact_id) { "maven-#{SecureRandom.hex(8)}" }
@@ -25,27 +24,23 @@ module QA
           ])
       end
 
-      before do
-        Runtime::ApplicationSettings.set_application_settings(enforce_ci_inbound_job_token_scope_enabled: false)
-      end
-
       context 'without duplication setting' do
         where do
           {
             'using a personal access token' => {
               authentication_token_type: :personal_access_token,
               maven_header_name: 'Private-Token',
-              testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/565161'
+              testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347582'
             },
             'using a project deploy token' => {
               authentication_token_type: :project_deploy_token,
               maven_header_name: 'Deploy-Token',
-              testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/565162'
+              testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347585'
             },
             'using a ci job token' => {
               authentication_token_type: :ci_job_token,
               maven_header_name: 'Job-Token',
-              testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/565160'
+              testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347579'
             }
           }
         end
@@ -95,7 +90,7 @@ module QA
             end
 
             Page::Project::Packages::Show.perform do |show|
-              expect(show).to have_package_info(name: nil, version: package_version)
+              expect(show).to have_package_info(package_name, package_version)
             end
 
             gitlab_ci_yaml = ERB.new(read_fixture('package_managers/maven/group/consumer',
@@ -135,7 +130,7 @@ module QA
           end
 
           it 'prevents users from publishing duplicates',
-            testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/565163' do
+            testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/377491' do
             create_package(package_project)
             package_project.visit_job('deploy')
             Page::Project::Job::Show.perform do |job|
@@ -153,7 +148,7 @@ module QA
           end
 
           it 'allows users to publish duplicates',
-            testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/565164' do
+            testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/377492' do
             create_package(package_project)
             package_project.visit_job('deploy')
             Page::Project::Job::Show.perform do |job|

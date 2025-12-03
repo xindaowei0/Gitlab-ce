@@ -1,6 +1,6 @@
 import Vue from 'vue';
-import { destroySuperSidebarBreadcrumbs } from '~/super_sidebar/super_sidebar_breadcrumbs';
-import { staticBreadcrumbs } from './breadcrumbs_state';
+
+export const staticBreadcrumbs = Vue.observable({});
 
 export const injectVueAppBreadcrumbs = (
   router,
@@ -15,24 +15,19 @@ export const injectVueAppBreadcrumbs = (
     return false;
   }
 
-  destroySuperSidebarBreadcrumbs();
-
-  const { items } = staticBreadcrumbs;
+  // Hide the last of the static breadcrumbs by nulling its values.
+  // This way, the separator "/" stays visible and also the new "last" static item isn't displayed in bold font.
+  staticBreadcrumbs.items[staticBreadcrumbs.items.length - 1].text = '';
+  staticBreadcrumbs.items[staticBreadcrumbs.items.length - 1].href = '';
 
   return new Vue({
     el: injectBreadcrumbEl,
-    name: 'CustomBreadcrumbsRoot',
     router,
     apolloProvider,
     provide,
     render(createElement) {
       return createElement(BreadcrumbsComponent, {
         class: injectBreadcrumbEl.className,
-        props: {
-          allStaticBreadcrumbs: items.slice(),
-          // Use if your app is replacing the last breadcrumb item as root
-          staticBreadcrumbs: items.slice(0, -1),
-        },
       });
     },
   });

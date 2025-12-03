@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Variables::Downstream::Generator, feature_category: :pipeline_composition do
+RSpec.describe Gitlab::Ci::Variables::Downstream::Generator, feature_category: :ci_variables do
   let(:bridge_variables) do
     Gitlab::Ci::Variables::Collection.fabricate(
       [

@@ -199,20 +199,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
     end
   end
 
-  context 'when the parent group has been marked for deletion' do
-    let_it_be(:parent_group) do
-      create(:group_with_deletion_schedule)
-    end
-
-    let(:project) { create(:project, namespace: parent_group) }
-
-    before do
-      project.add_owner(user)
-    end
-
-    it_behaves_like 'deleting the project'
-  end
-
   context "deleting a project with merge requests" do
     let!(:merge_request) { create(:merge_request, source_project: project) }
 
@@ -220,53 +206,14 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       allow(project).to receive(:destroy!).and_return(true)
     end
 
-    it "deletes MergeRequestDiffFile records of the merge request" do
-      merge_request_diffs = merge_request.merge_request_diffs
-      expect(merge_request_diffs.size).to eq(1)
+    [MergeRequestDiffCommit, MergeRequestDiffFile].each do |model|
+      it "deletes #{model} records of the merge request" do
+        merge_request_diffs = merge_request.merge_request_diffs
+        expect(merge_request_diffs.size).to eq(1)
 
-      records_count = MergeRequestDiffFile.where(merge_request_diff_id: merge_request_diffs.first.id).count
+        records_count = model.where(merge_request_diff_id: merge_request_diffs.first.id).count
 
-      expect { destroy_project(project, user, {}) }.to change { MergeRequestDiffFile.count }.by(-records_count)
-    end
-
-    it "does not delete MergeRequestDiffCommit records directly (handled by loose foreign key worker)" do
-      merge_request_diffs = merge_request.merge_request_diffs
-      expect(merge_request_diffs.size).to eq(1)
-
-      expect { destroy_project(project, user, {}) }.not_to change { MergeRequestDiffCommit.count }
-    end
-
-    it 'deletes MergeRequest::CommitsMetadata records associated to project' do
-      another_project = create(:project, :repository)
-      create(:merge_request, source_project: another_project)
-
-      records_count = MergeRequest::CommitsMetadata.where(project_id: project.id).count
-
-      expect(records_count).not_to eq(0)
-
-      expect { destroy_project(project, user, {}) }
-        .to change { MergeRequest::CommitsMetadata.count }
-        .by(-records_count)
-
-      expect(MergeRequest::CommitsMetadata.count).not_to eq(0)
-    end
-
-    context 'when there are no MergeRequest::CommitsMetadata records associated to project' do
-      it 'does not delete MergeRequest::CommitsMetadata records' do
-        another_project = create(:project, :repository)
-
-        expect { destroy_project(another_project, user, {}) }
-          .not_to change { MergeRequest::CommitsMetadata.count }
-      end
-    end
-
-    context 'when merge_request_diff_commits_dedup is disabled' do
-      before do
-        stub_feature_flags(merge_request_diff_commits_dedup: false)
-      end
-
-      it 'does not delete MergeRequest::CommitsMetadata records' do
-        expect { destroy_project(project, user, {}) }.not_to change { MergeRequest::CommitsMetadata.count }
+        expect { destroy_project(project, user, {}) }.to change { model.count }.by(-records_count)
       end
     end
   end
@@ -917,172 +864,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       it 'raises a clear error message about the failed deletion' do
         expect(destroy_project(project, user)).to be_falsey
         expect(project.delete_error).to eq 'Cannot delete record because dependent pipeline artifacts exist'
-      end
-    end
-  end
-
-  describe '#delete_commit_statuses' do
-    let(:service) { described_class.new(project, user, {}) }
-    let(:batch_size) { described_class::BATCH_SIZE }
-
-    context 'when there are no commit statuses' do
-      it 'does not delete anything and logs zero count' do
-        expect(Gitlab::AppLogger).to receive(:info).with(
-          class: described_class.name,
-          project_id: project.id,
-          message: 'leftover commit statuses',
-          orphaned_commit_status_count: 0
-        )
-
-        expect { service.send(:delete_commit_statuses) }.not_to change(::CommitStatus, :count)
-      end
-    end
-
-    context 'when there are fewer commit statuses than the batch size' do
-      before do
-        create_list(:commit_status, 2, project: project)
-      end
-
-      it 'deletes all statuses in a single batch and logs the count' do
-        expect(Gitlab::AppLogger).to receive(:info).with(
-          class: described_class.name,
-          project_id: project.id,
-          message: 'leftover commit statuses',
-          orphaned_commit_status_count: 2
-        )
-
-        expect { service.send(:delete_commit_statuses) }
-          .to change { CommitStatus.for_project(project).count }.from(2).to(0)
-      end
-    end
-
-    context 'when there are more commit statuses than the batch size' do
-      before do
-        stub_const("#{described_class}::BATCH_SIZE", 2)
-        create_list(:commit_status, 3, project: project)
-      end
-
-      it 'deletes statuses in multiple batches and logs the total count' do
-        expect(Gitlab::AppLogger).to receive(:info).with(
-          class: described_class.name,
-          project_id: project.id,
-          message: 'leftover commit statuses',
-          orphaned_commit_status_count: 3
-        )
-
-        expect { service.send(:delete_commit_statuses) }
-          .to change { CommitStatus.for_project(project).count }.from(3).to(0)
-      end
-    end
-  end
-
-  describe '#delete_environments' do
-    let(:service) { described_class.new(project, user, {}) }
-    let(:batch_size) { described_class::BATCH_SIZE }
-
-    context 'when there are no environments' do
-      it 'does not delete anything and logs zero count' do
-        expect(Gitlab::AppLogger).to receive(:info).with(
-          class: described_class.name,
-          project_id: project.id,
-          message: 'Deleting environments completed',
-          deleted_environment_count: 0
-        )
-
-        expect { service.send(:delete_environments) }.not_to change(Environment, :count)
-      end
-    end
-
-    context 'when there are fewer environments than the batch size' do
-      before do
-        create_list(:environment, 2, project: project)
-      end
-
-      it 'deletes all environments in a single batch and logs the count' do
-        expect(Gitlab::AppLogger).to receive(:info).with(
-          class: described_class.name,
-          project_id: project.id,
-          message: 'Deleting environments completed',
-          deleted_environment_count: 2
-        )
-
-        expect { service.send(:delete_environments) }
-          .to change { Environment.for_project(project).count }.from(2).to(0)
-      end
-    end
-
-    context 'when there are more environments than the batch size' do
-      before do
-        stub_const("#{described_class}::BATCH_SIZE", 2)
-        create_list(:environment, 3, project: project)
-      end
-
-      it 'deletes environments in multiple batches and logs the total count' do
-        expect(Gitlab::AppLogger).to receive(:info).with(
-          class: described_class.name,
-          project_id: project.id,
-          message: 'Deleting environments completed',
-          deleted_environment_count: 3
-        )
-
-        expect { service.send(:delete_environments) }
-          .to change { Environment.for_project(project).count }.from(3).to(0)
-      end
-    end
-  end
-
-  describe '#destroy_orphaned_ci_job_artifacts!' do
-    let(:service) { described_class.new(project, user) }
-
-    context 'when there are no orphaned job artifacts' do
-      let(:no_job_artifacts) { Ci::JobArtifact.none }
-
-      before do
-        allow(Ci::JobArtifact).to receive(:for_project).with(project).and_return(no_job_artifacts)
-      end
-
-      it 'returns early without performing any destroy operations' do
-        expect(no_job_artifacts).not_to receive(:begin_fast_destroy)
-        expect(no_job_artifacts).not_to receive(:finalize_fast_destroy)
-
-        service.send(:destroy_orphaned_ci_job_artifacts!)
-      end
-    end
-
-    context 'when there are orphaned job artifacts' do
-      let(:job) { create(:ci_build, project: project) }
-      let(:orphaned_job_artifact) { create(:ci_job_artifact, job: job, project: project) }
-
-      before do
-        orphaned_job_artifact.connection.transaction do
-          orphaned_job_artifact.connection.execute(<<~SQL)
-            SET session_replication_role = 'replica';
-          SQL
-
-          orphaned_job_artifact.update_column(:job_id, non_existing_record_id)
-
-          orphaned_job_artifact.connection.execute(<<~SQL)
-            SET session_replication_role = 'origin';
-          SQL
-        end
-      end
-
-      it 'destroys orphaned artifacts' do
-        expect { destroy_project(project, user) }.to change { Ci::JobArtifact.count }.by(-1)
-
-        expect(Ci::JobArtifact.exists?(orphaned_job_artifact.id)).to be_falsey
-      end
-
-      it 'logs that the artifacts have been destroyed' do
-        allow(Gitlab::AppLogger).to receive(:info) # Logged during artifact deletion
-
-        expect(Gitlab::AppLogger).to receive(:info).with(
-          class: described_class.name,
-          project_id: project.id,
-          message: 'Orphaned CI job artifacts deleted'
-        )
-
-        service.send(:destroy_orphaned_ci_job_artifacts!)
       end
     end
   end

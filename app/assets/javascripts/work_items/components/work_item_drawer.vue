@@ -1,11 +1,9 @@
 <script>
 import { GlLink, GlDrawer, GlButton, GlTooltipDirective, GlOutsideDirective } from '@gitlab/ui';
-import { MountingPortal } from 'portal-vue';
 import { __ } from '~/locale';
 import deleteWorkItemMutation from '~/work_items/graphql/delete_work_item.mutation.graphql';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { TYPE_ISSUE } from '~/issues/constants';
-import { getContentWrapperHeight } from '~/lib/utils/dom_utils';
+import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
 import {
   DETAIL_VIEW_QUERY_PARAM_NAME,
   DETAIL_VIEW_DESIGN_VERSION_PARAM_NAME,
@@ -14,9 +12,7 @@ import {
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { visitUrl, setUrlParams, updateHistory, removeParams } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { DRAWER_Z_INDEX } from '~/lib/utils/constants';
 import { makeDrawerItemFullPath, makeDrawerUrlParam, canRouterNav } from '../utils';
-import WorkItemMetadataProvider from './work_item_metadata_provider.vue';
 
 export default {
   name: 'WorkItemDrawer',
@@ -28,9 +24,7 @@ export default {
     GlLink,
     GlDrawer,
     GlButton,
-    MountingPortal,
     WorkItemDetail: () => import('~/work_items/components/work_item_detail.vue'),
-    WorkItemMetadataProvider,
   },
   mixins: [glFeatureFlagMixin()],
   inject: {
@@ -62,31 +56,34 @@ export default {
       required: false,
       default: null,
     },
-    isBoard: {
-      type: Boolean,
+    newCommentTemplatePaths: {
+      type: Array,
       required: false,
-      default: false,
+      default: () => [],
     },
   },
   data() {
     return {
       copyTooltipText: this.$options.i18n.copyTooltipText,
-      isWaitingForMutation: false,
     };
   },
   computed: {
     activeItemFullPath() {
       return makeDrawerItemFullPath(this.activeItem, this.fullPath, this.issuableType);
     },
+    modalIsGroup() {
+      return this.issuableType.toLowerCase() === TYPE_EPIC;
+    },
     headerReference() {
       const path = this.activeItemFullPath.substring(this.activeItemFullPath.lastIndexOf('/') + 1);
       return `${path}#${this.activeItem.iid}`;
     },
-    getDrawerHeight() {
-      return `calc(${getContentWrapperHeight()} + var(--top-bar-height))`;
-    },
-    paneledViewEnabled() {
-      return this.glFeatures.projectStudioEnabled;
+    issueAsWorkItem() {
+      return (
+        !this.isGroup &&
+        (this.glFeatures.workItemViewForIssues ||
+          (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view))
+      );
     },
   },
   watch: {
@@ -117,17 +114,6 @@ export default {
       },
     },
   },
-  mounted() {
-    if (this.paneledViewEnabled) {
-      document.addEventListener('keydown', this.handleKeydown);
-    }
-  },
-  beforeDestroy() {
-    if (this.paneledViewEnabled) {
-      document.removeEventListener('keydown', this.handleKeydown);
-    }
-  },
-
   methods: {
     async deleteWorkItem({ workItemId }) {
       try {
@@ -152,13 +138,12 @@ export default {
       e.preventDefault();
       const shouldRouterNav =
         !this.preventRouterNav &&
-        !this.isBoard &&
         this.$router &&
         canRouterNav({
           fullPath: this.fullPath,
           webUrl: workItem.webUrl,
           isGroup: this.isGroup,
-          issueAsWorkItem: !this.isGroup,
+          issueAsWorkItem: this.issueAsWorkItem,
         });
 
       if (shouldRouterNav) {
@@ -185,25 +170,7 @@ export default {
         url: setUrlParams({ [DETAIL_VIEW_QUERY_PARAM_NAME]: params }),
       });
     },
-    handleClose(isClickedOutside, bypassPendingRequests = false) {
-      const { queryManager } = this.$apollo.provider.clients.defaultClient;
-      // We only need this check when the user is on a board and the mutation is pending.
-      this.isWaitingForMutation =
-        this.isBoard &&
-        window.pendingApolloRequests - queryManager.inFlightLinkObservables.size > 0;
-
-      /* Do not close when a modal is open, or when the user is focused in an editor/input.
-       */
-      if (
-        (this.isWaitingForMutation && !bypassPendingRequests) ||
-        document.body.classList.contains('modal-open') ||
-        document.body.classList.contains('image-lightbox-open') ||
-        document.activeElement?.closest('.js-editor') != null ||
-        document.activeElement.classList.contains('gl-form-input')
-      ) {
-        return;
-      }
-
+    handleClose(isClickedOutside) {
       updateHistory({
         url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME, DETAIL_VIEW_DESIGN_VERSION_PARAM_NAME]),
       });
@@ -218,7 +185,7 @@ export default {
 
       this.$emit('close');
     },
-    async handleClickOutside(event) {
+    handleClickOutside(event) {
       for (const selector of this.$options.defaultExcludedSelectors) {
         const excludedElements = document.querySelectorAll(selector);
         for (const parent of excludedElements) {
@@ -237,38 +204,16 @@ export default {
           }
         }
       }
-      // If on board, wait for all tasks to be resolved before closing the drawer.
-      if (this.isBoard) {
-        await this.$nextTick();
-      }
-
       this.handleClose(true);
     },
     focusOnHeaderLink() {
       this.$refs?.workItemUrl?.$el?.focus();
-    },
-    handleWorkItemUpdated(e) {
-      this.$emit('work-item-updated', e);
-
-      // Force to close the drawer after 100ms even if requests are still pending
-      // to not let UI hanging.
-      if (this.isWaitingForMutation) {
-        setTimeout(() => {
-          this.handleClose(false, true);
-        }, 100);
-      }
-    },
-    handleKeydown({ key }) {
-      if (key === 'Escape' && this.open) {
-        this.handleClose();
-      }
     },
   },
   i18n: {
     copyTooltipText: __('Copy item URL'),
     copiedTooltipText: __('Copied'),
     openTooltipText: __('Open in full page'),
-    closePanelText: __('Close panel'),
   },
   defaultExcludedSelectors: [
     '#confirmationModal',
@@ -288,53 +233,44 @@ export default {
     '.modal-content',
     '#create-merge-request-modal',
     '#b-toaster-bottom-left',
-    '.js-tanuki-bot-chat-toggle',
-    '#super-sidebar-search',
-    '#chat-component',
-    '.glql-popover',
-    '.user-popover',
   ],
-  DRAWER_Z_INDEX,
 };
 </script>
 
 <template>
   <gl-drawer
-    v-if="!paneledViewEnabled"
     v-gl-outside="handleClickOutside"
     :open="open"
-    :z-index="$options.DRAWER_Z_INDEX"
+    :z-index="200"
     data-testid="work-item-drawer"
-    :header-height="getDrawerHeight"
     header-sticky
-    class="work-item-drawer gl-w-full gl-leading-reset lg:gl-w-[480px] xl:gl-w-[768px] min-[1440px]:gl-w-[912px]"
+    header-height="calc(var(--top-bar-height) + var(--performance-bar-height))"
+    class="gl-w-full gl-leading-reset lg:gl-w-[480px] xl:gl-w-[768px] min-[1440px]:gl-w-[912px]"
     @close="handleClose"
     @opened="$emit('opened')"
   >
     <template #title>
-      <div class="work-item-drawer-header gl-flex gl-w-full gl-items-start gl-gap-x-2 xl:gl-px-4">
-        <div class="gl-flex gl-grow gl-items-center gl-gap-2">
-          <gl-link
-            ref="workItemUrl"
-            data-testid="work-item-drawer-ref-link"
-            :href="activeItem.webUrl"
-            class="gl-text-sm gl-font-bold gl-text-default"
-            @click="redirectToWorkItem"
-          >
-            {{ headerReference }}
-          </gl-link>
-          <gl-button
-            v-gl-tooltip
-            data-testid="work-item-drawer-copy-button"
-            :title="copyTooltipText"
-            category="tertiary"
-            icon="link"
-            size="small"
-            :aria-label="$options.i18n.copyTooltipText"
-            :data-clipboard-text="activeItem.webUrl"
-            @click="handleCopyToClipboard"
-          />
-        </div>
+      <div class="gl-text gl-flex gl-w-full gl-items-center gl-gap-x-2 xl:gl-px-4">
+        <gl-link
+          ref="workItemUrl"
+          data-testid="work-item-drawer-ref-link"
+          :href="activeItem.webUrl"
+          class="gl-text-sm gl-font-bold gl-text-default"
+          @click="redirectToWorkItem"
+        >
+          {{ headerReference }}
+        </gl-link>
+        <gl-button
+          v-gl-tooltip
+          data-testid="work-item-drawer-copy-button"
+          :title="copyTooltipText"
+          category="tertiary"
+          icon="link"
+          size="small"
+          :aria-label="$options.i18n.copyTooltipText"
+          :data-clipboard-text="activeItem.webUrl"
+          @click="handleCopyToClipboard"
+        />
         <gl-button
           v-gl-tooltip
           data-testid="work-item-drawer-link-button"
@@ -349,85 +285,18 @@ export default {
       </div>
     </template>
     <template #default>
-      <work-item-metadata-provider :full-path="activeItemFullPath">
-        <work-item-detail
-          :key="activeItem.iid"
-          :work-item-iid="activeItem.iid"
-          :work-item-full-path="activeItemFullPath"
-          :is-board="isBoard"
-          is-drawer
-          class="work-item-drawer !gl-pt-0 xl:!gl-px-6"
-          @deleteWorkItem="deleteWorkItem"
-          @work-item-updated="handleWorkItemUpdated"
-          @workItemTypeChanged="$emit('workItemTypeChanged', $event)"
-          v-on="$listeners"
-        />
-      </work-item-metadata-provider>
+      <work-item-detail
+        :key="activeItem.iid"
+        :work-item-iid="activeItem.iid"
+        :modal-work-item-full-path="activeItemFullPath"
+        :modal-is-group="modalIsGroup"
+        :new-comment-template-paths="newCommentTemplatePaths"
+        is-drawer
+        class="work-item-drawer !gl-pt-0 xl:!gl-px-6"
+        @deleteWorkItem="deleteWorkItem"
+        @workItemTypeChanged="$emit('workItemTypeChanged', $event)"
+        v-on="$listeners"
+      />
     </template>
   </gl-drawer>
-  <mounting-portal v-else-if="open" mount-to="#contextual-panel-portal" append>
-    <div data-testid="work-item-drawer" class="work-item-drawer gl-pt-4 gl-leading-reset">
-      <div
-        class="work-item-drawer-header gl-flex gl-w-full gl-items-start gl-gap-x-2 gl-px-4 @xl/panel:gl-px-6"
-      >
-        <div class="gl-flex gl-grow gl-items-center gl-gap-2">
-          <gl-link
-            ref="workItemUrl"
-            data-testid="work-item-drawer-ref-link"
-            :href="activeItem.webUrl"
-            class="gl-text-sm gl-font-bold gl-text-default"
-            @click="redirectToWorkItem"
-          >
-            {{ headerReference }}
-          </gl-link>
-          <gl-button
-            v-gl-tooltip.bottom
-            data-testid="work-item-drawer-copy-button"
-            :title="copyTooltipText"
-            category="tertiary"
-            icon="link"
-            size="small"
-            :aria-label="$options.i18n.copyTooltipText"
-            :data-clipboard-text="activeItem.webUrl"
-            @click="handleCopyToClipboard"
-          />
-        </div>
-        <gl-button
-          v-gl-tooltip.bottom
-          data-testid="work-item-drawer-link-button"
-          :href="activeItem.webUrl"
-          :title="$options.i18n.openTooltipText"
-          category="tertiary"
-          icon="maximize"
-          size="small"
-          :aria-label="$options.i18n.openTooltipText"
-          @click="redirectToWorkItem"
-        />
-        <gl-button
-          v-gl-tooltip.bottom
-          class="gl-drawer-close-button"
-          category="tertiary"
-          icon="close"
-          size="small"
-          :aria-label="$options.i18n.closePanelText"
-          :title="$options.i18n.closePanelText"
-          @click="handleClose"
-        />
-      </div>
-      <work-item-metadata-provider :full-path="activeItemFullPath">
-        <work-item-detail
-          :key="activeItem.iid"
-          :work-item-iid="activeItem.iid"
-          :work-item-full-path="activeItemFullPath"
-          :is-board="isBoard"
-          is-drawer
-          class="js-dynamic-panel-inner work-item-drawer-content !gl-pt-0"
-          @deleteWorkItem="deleteWorkItem"
-          @work-item-updated="handleWorkItemUpdated"
-          @workItemTypeChanged="$emit('workItemTypeChanged', $event)"
-          v-on="$listeners"
-        />
-      </work-item-metadata-provider>
-    </div>
-  </mounting-portal>
 </template>

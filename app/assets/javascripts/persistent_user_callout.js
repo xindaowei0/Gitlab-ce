@@ -4,10 +4,8 @@ import { parseBoolean } from './lib/utils/common_utils';
 import { __ } from './locale';
 import { visitUrl } from './lib/utils/url_utility';
 
-/**
- * Integrates with server-side rendered callouts, adding dismissing interaction to them.
- * See https://docs.gitlab.com/development/callouts/#server-side-rendered-callouts
- */
+const DEFERRED_LINK_CLASS = '.deferred-link';
+
 export default class PersistentUserCallout {
   constructor(container, options = container.dataset) {
     const { dismissEndpoint, featureId, groupId, projectId, deferLinks } = options;
@@ -16,35 +14,30 @@ export default class PersistentUserCallout {
     this.featureId = featureId;
     this.groupId = groupId;
     this.projectId = projectId;
-    this.storageKey = this.createStorageKey();
     this.deferLinks = parseBoolean(deferLinks);
     this.closeButtons = this.container.querySelectorAll('.js-close');
-    this.calloutElement = parseBoolean(this.container.dataset.hasWrapper)
-      ? this.container.parentElement
-      : this.container;
 
     this.init();
   }
 
-  createStorageKey() {
-    return ['user_callout_dismissed', this.projectId || this.groupId, this.featureId]
-      .filter(Boolean)
-      .join('_');
+  init() {
+    const followLink = this.container.querySelector('.js-follow-link');
+
+    if (this.closeButtons.length) {
+      this.handleCloseButtonCallout();
+    } else if (followLink) {
+      this.handleFollowLinkCallout(followLink);
+    }
   }
 
-  init() {
-    if (sessionStorage.getItem(this.storageKey)) {
-      this.calloutElement?.remove();
-      return;
-    }
-
+  handleCloseButtonCallout() {
     this.closeButtons.forEach((closeButton) => {
       closeButton.addEventListener('click', this.dismiss);
     });
 
-    if (this.closeButtons.length && this.deferLinks) {
+    if (this.deferLinks) {
       this.container.addEventListener('click', (event) => {
-        const deferredLinkEl = event.target.closest('.deferred-link');
+        const deferredLinkEl = event.target.closest(DEFERRED_LINK_CLASS);
         if (deferredLinkEl) {
           const { href, target } = deferredLinkEl;
 
@@ -52,6 +45,10 @@ export default class PersistentUserCallout {
         }
       });
     }
+  }
+
+  handleFollowLinkCallout(followLink) {
+    followLink.addEventListener('click', (event) => this.registerCalloutWithLink(event));
   }
 
   dismiss = (event, deferredLinkOptions = null) => {
@@ -64,10 +61,7 @@ export default class PersistentUserCallout {
         project_id: this.projectId,
       })
       .then(() => {
-        sessionStorage.setItem(this.storageKey, new Date().toISOString());
-
-        this.calloutElement?.remove();
-
+        this.container.remove();
         this.closeButtons.forEach((closeButton) => {
           closeButton.removeEventListener('click', this.dismiss);
         });
@@ -85,6 +79,27 @@ export default class PersistentUserCallout {
         });
       });
   };
+
+  registerCalloutWithLink(event) {
+    event.preventDefault();
+
+    const { href } = event.currentTarget;
+
+    axios
+      .post(this.dismissEndpoint, {
+        feature_name: this.featureId,
+      })
+      .then(() => {
+        window.location.assign(href);
+      })
+      .catch(() => {
+        createAlert({
+          message: __(
+            'An error occurred while acknowledging the notification. Refresh the page and try again.',
+          ),
+        });
+      });
+  }
 
   static factory(container, options) {
     if (!container) {

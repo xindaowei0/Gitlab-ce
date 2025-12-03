@@ -1,0 +1,10 @@
+---
+name: optimize_authorized_groups_index_usage
+description: Nudge the query planner to use `index_namespaces_on_traversal_ids_for_groups_btree` index.
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/582142
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214178
+rollout_issue_url:
+milestone: '18.7'
+group: group::organizations
+type: beta
+default_enabled: false

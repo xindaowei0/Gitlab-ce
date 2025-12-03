@@ -2,24 +2,18 @@ import { GlIntersectionObserver } from '@gitlab/ui';
 import Draggable from 'vuedraggable';
 import { nextTick } from 'vue';
 import { DraggableItemTypes, ListType, WIP_ITEMS, WIP_WEIGHT } from 'ee_else_ce/boards/constants';
-import { DETAIL_VIEW_QUERY_PARAM_NAME, WORK_ITEM_TYPE_ENUM_ISSUE } from '~/work_items/constants';
-import { TYPE_ISSUE, WORKSPACE_PROJECT } from '~/issues/constants';
-import * as cacheUpdates from '~/boards/graphql/cache_updates';
+import { DETAIL_VIEW_QUERY_PARAM_NAME } from '~/work_items/constants';
 import { useFakeRequestAnimationFrame } from 'helpers/fake_request_animation_frame';
-import issueCreateMutation from '~/boards/graphql/issue_create.mutation.graphql';
 import waitForPromises from 'helpers/wait_for_promises';
 import createComponent from 'jest/boards/board_list_helper';
 import { ESC_KEY_CODE } from '~/lib/utils/keycodes';
 import BoardCard from '~/boards/components/board_card.vue';
-import BoardNewIssue from '~/boards/components/board_new_issue.vue';
 import BoardCutLine from '~/boards/components/board_cut_line.vue';
 import BoardCardMoveToPosition from '~/boards/components/board_card_move_to_position.vue';
 import listIssuesQuery from '~/boards/graphql/lists_issues.query.graphql';
-import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 import { getParameterByName } from '~/lib/utils/url_utility';
 import setWindowLocation from 'helpers/set_window_location_helper';
 
-import { namespaceWorkItemTypesQueryResponse } from 'ee_else_ce_jest/work_items/mock_data';
 import { mockIssues, mockIssuesMore, mockGroupIssuesResponse } from './mock_data';
 
 jest.mock('~/lib/utils/url_utility');
@@ -33,11 +27,7 @@ describe('Board list component', () => {
   const findMoveToPositionComponent = () => wrapper.findComponent(BoardCardMoveToPosition);
   const findIntersectionObserver = () => wrapper.findComponent(GlIntersectionObserver);
   const findBoardListCount = () => wrapper.find('.board-list-count');
-  const findBoardCardButtons = () => wrapper.findAll('a.board-card-button');
-  const queryHandlerFailure = jest.fn().mockRejectedValue(new Error('error'));
-  const namespaceWorkItemTypesQueryHandler = jest
-    .fn()
-    .mockResolvedValue(namespaceWorkItemTypesQueryResponse);
+  const findBoardCardButtons = () => wrapper.findAll('button.board-card-button');
 
   const maxIssueWeightOrCountWarningClass = '.gl-bg-red-50';
 
@@ -48,7 +38,6 @@ describe('Board list component', () => {
       item: {
         dataset: {
           draggableItemType: DraggableItemTypes.card,
-          itemId: mockIssues[0].id,
         },
       },
     },
@@ -67,7 +56,6 @@ describe('Board list component', () => {
       wrapper = createComponent({
         apolloQueryHandlers: [
           [listIssuesQuery, jest.fn().mockResolvedValue(mockGroupIssuesResponse())],
-          [namespaceWorkItemTypesQuery, namespaceWorkItemTypesQueryHandler],
         ],
       });
       await waitForPromises();
@@ -86,7 +74,7 @@ describe('Board list component', () => {
     });
 
     it('renders issues', () => {
-      expect(wrapper.findAllComponents(BoardCard)).toHaveLength(1);
+      expect(wrapper.findAllComponents(BoardCard).length).toBe(1);
     });
 
     it('sets data attribute with issue id', () => {
@@ -211,16 +199,12 @@ describe('Board list component', () => {
   });
   describe('drag & drop issue', () => {
     describe('when dragging is allowed', () => {
-      beforeEach(async () => {
+      beforeEach(() => {
         wrapper = createComponent({
-          apolloQueryHandlers: [
-            [listIssuesQuery, jest.fn().mockResolvedValue(mockGroupIssuesResponse())],
-          ],
           componentProps: {
             disabled: false,
           },
         });
-        await waitForPromises();
       });
 
       it('Draggable is used', () => {
@@ -255,14 +239,6 @@ describe('Board list component', () => {
           await nextTick();
 
           expect(document.addEventListener).toHaveBeenCalledWith('keyup', expect.any(Function));
-        });
-
-        it('emits the `dragStart` event with the item type to the parent', () => {
-          startDrag();
-
-          expect(wrapper.emitted('dragStart')[0]).toEqual([
-            { itemType: WORK_ITEM_TYPE_ENUM_ISSUE },
-          ]);
         });
       });
 
@@ -308,12 +284,6 @@ describe('Board list component', () => {
 
           expect(document.removeEventListener).toHaveBeenCalledWith('keyup', expect.any(Function));
         });
-
-        it('emits the `dragStop` event with the item type to the parent', () => {
-          endDrag(getDragEndParam(DraggableItemTypes.card));
-
-          expect(wrapper.emitted('dragStop')).toEqual([[]]);
-        });
       });
 
       describe('handleKeyUp', () => {
@@ -348,30 +318,6 @@ describe('Board list component', () => {
         expect(findMoveToPositionComponent().exists()).toBe(false);
       });
     });
-
-    // it should not affect ce lists because there should not be any status lists
-    describe('when dragging between lists', () => {
-      beforeEach(async () => {
-        wrapper = createComponent({
-          componentProps: {
-            draggedType: 'ISSUE',
-          },
-        });
-
-        await waitForPromises();
-
-        startDrag();
-      });
-
-      it('should not mark the list as inapplicable', () => {
-        expect(wrapper.classes()).not.toContain('board-column-not-applicable');
-        expect(wrapper.find('.board-column-not-applicable-content').exists()).toBe(false);
-      });
-
-      it('should not show inapplicable message', () => {
-        expect(wrapper.find('.board-column-not-applicable-content').exists()).toBe(false);
-      });
-    });
   });
 
   describe('when using keyboard', () => {
@@ -399,48 +345,13 @@ describe('Board list component', () => {
     });
   });
 
-  it('does not set active board item when add new list item results in error', async () => {
-    const listResolver = jest.fn().mockResolvedValue(mockGroupIssuesResponse());
-    const mutationHandler = jest.fn();
-    cacheUpdates.setError = jest.fn();
-    wrapper = createComponent({
-      componentProps: { showNewForm: true },
-      provide: {
-        boardType: WORKSPACE_PROJECT,
-        issuableType: TYPE_ISSUE,
-        isProjectBoard: true,
-        isGroupBoard: false,
-        isEpicBoard: false,
-      },
-      apolloQueryHandlers: [
-        [listIssuesQuery, listResolver],
-        [issueCreateMutation, queryHandlerFailure],
-      ],
-      apolloResolvers: {
-        Mutation: {
-          setActiveBoardItem: mutationHandler,
-        },
-      },
-      stubs: {
-        BoardNewIssue,
-      },
-    });
-
-    expect(wrapper.findComponent(BoardNewIssue).exists()).toBe(true);
-    wrapper.findComponent(BoardNewIssue).vm.$emit('addNewIssue', { title: 'Foo' });
-
-    await waitForPromises();
-
-    expect(cacheUpdates.setError).toHaveBeenCalled();
-    expect(mutationHandler).not.toHaveBeenCalled();
-  });
-
   describe('when the URL contains a `show` parameter', () => {
     const mutationHandler = jest.fn();
     const listResolver = jest.fn().mockResolvedValue(mockGroupIssuesResponse());
     const { id, iid, referencePath } = mockIssues[0];
     const mountForShowParamTests = async ({
       showParams = { id, iid, full_path: referencePath },
+      drawerEnabled = false,
     } = {}) => {
       const show = btoa(JSON.stringify(showParams));
       setWindowLocation(`?${DETAIL_VIEW_QUERY_PARAM_NAME}=${show}`);
@@ -454,18 +365,26 @@ describe('Board list component', () => {
             setActiveBoardItem: mutationHandler,
           },
         },
+        provide: {
+          glFeatures: { issuesListDrawer: drawerEnabled },
+        },
       });
       await waitForPromises();
     };
 
-    it('calls `getParameterByName` to get the `show` parameter', async () => {
+    it('does not call `getParameterByName` if the drawer is disabled', async () => {
       await mountForShowParamTests();
+      expect(getParameterByName).not.toHaveBeenCalled();
+    });
+
+    it('calls `getParameterByName` to get the `show` parameter', async () => {
+      await mountForShowParamTests({ drawerEnabled: true });
       expect(getParameterByName).toHaveBeenCalledWith(DETAIL_VIEW_QUERY_PARAM_NAME);
     });
 
     describe('when the item is found in the list', () => {
       it('calls the `setActiveWorkItem` mutation', async () => {
-        await mountForShowParamTests();
+        await mountForShowParamTests({ drawerEnabled: true });
         expect(mutationHandler).toHaveBeenCalled();
       });
     });
@@ -478,6 +397,7 @@ describe('Board list component', () => {
             iid: '9999',
             full_path: 'does-not-match/at-all',
           },
+          drawerEnabled: true,
         });
         expect(wrapper.emitted('cannot-find-active-item')).toHaveLength(1);
       });
@@ -491,6 +411,7 @@ describe('Board list component', () => {
             iid: '9999',
             full_path: 'does-not-match/at-all',
           },
+          drawerEnabled: true,
         });
         await wrapper.setProps({ filterParams: { first: 50 } });
         expect(listResolver).toHaveBeenCalledTimes(2);
@@ -500,7 +421,7 @@ describe('Board list component', () => {
 
     describe('on window `popstate` event', () => {
       it('calls `getParameterByName` to get the `show` parameter', async () => {
-        await mountForShowParamTests();
+        await mountForShowParamTests({ drawerEnabled: true });
         window.dispatchEvent(new Event('popstate'));
         expect(getParameterByName).toHaveBeenCalledWith(DETAIL_VIEW_QUERY_PARAM_NAME);
       });

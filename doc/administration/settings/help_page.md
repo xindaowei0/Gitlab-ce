@@ -1,6 +1,6 @@
 ---
-stage: None - Facilitated functionality, see https://handbook.gitlab.com/handbook/product/categories/#facilitated-functionality
-group: Unassigned - Facilitated functionality, see https://handbook.gitlab.com/handbook/product/categories/#facilitated-functionality
+stage: none
+group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Customize the Help page message
 ---
@@ -20,8 +20,8 @@ to go for help. You can customize and display this information on the GitLab `/h
 You can add a help message, which is shown at the top of the GitLab `/help` page (for example,
 <https://gitlab.com/help>):
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
 1. Expand **Help page**.
 1. In **Additional text to show on the Help page**, enter the information you want to display on `/help`.
 1. Select **Save changes**.
@@ -50,8 +50,8 @@ To add a help message to the sign-in page, [customize your sign-in and register 
 
 GitLab marketing-related entries are occasionally shown on the Help page. To hide these entries:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
 1. Expand **Help page**.
 1. Select the **Hide marketing-related entries from the Help page** checkbox.
 1. Select **Save changes**.
@@ -60,11 +60,11 @@ GitLab marketing-related entries are occasionally shown on the Help page. To hid
 
 You can specify a custom URL to which users are directed when they:
 
-- Select **Help** > **Support**.
+- Select **Help > Support**.
 - Select **See our website for help** on the Help page.
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
 1. Expand **Help page**.
 1. In the **Support page URL** field, enter the URL.
 1. Select **Save changes**.
@@ -73,8 +73,8 @@ You can specify a custom URL to which users are directed when they:
 
 You can redirect all `/help` links to a destination that meets the [necessary requirements](#destination-requirements).
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
 1. Expand **Help page**.
 1. In the **Documentation pages URL** field, enter the URL.
 1. Select **Save changes**.
@@ -95,3 +95,15 @@ When redirecting `/help`, GitLab:
 For example, if the URL is set to `https://docs.gitlab.com`, requests for
 `/help/administration/settings/help_page.md` redirect to:
 `https://docs.gitlab.com/${VERSION}/administration/settings/help_page`.
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

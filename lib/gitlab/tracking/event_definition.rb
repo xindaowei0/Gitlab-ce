@@ -7,8 +7,6 @@ module Gitlab
     class EventDefinition
       attr_reader :path
 
-      IDENTIFIERS = [:user, :namespace, :project].freeze
-
       class << self
         include Gitlab::Utils::StrongMemoize
 
@@ -59,7 +57,7 @@ module Gitlab
       end
 
       def additional_properties
-        @attributes.fetch(:additional_properties, {}).except(*IDENTIFIERS)
+        @attributes.fetch(:additional_properties, {})
       end
 
       def internal_events?
@@ -82,13 +80,8 @@ module Gitlab
         @attributes[:action]
       end
 
-      def extra_trackers
-        @attributes.fetch(:extra_trackers, []).to_h do |item|
-          [
-            item[:tracking_class].constantize,
-            { protected_properties: item[:protected_properties]&.keys || [] }
-          ]
-        end
+      def extra_tracking_classes
+        @attributes[:extra_tracking_classes]&.map(&:constantize) || []
       end
 
       def duo_event?
@@ -113,5 +106,3 @@ module Gitlab
     end
   end
 end
-
-Gitlab::Tracking::EventDefinition.prepend_mod

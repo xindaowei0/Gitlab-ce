@@ -97,11 +97,11 @@ module QA
           click_element 'expand-replies-button'
         end
 
-        def has_comment?(comment_text, wait: QA::Support::Repeater::DEFAULT_MAX_WAIT_TIME)
+        def has_comment?(comment_text)
           has_element?(
             'noteable-note-container',
             text: comment_text,
-            wait: wait
+            wait: QA::Support::Repeater::DEFAULT_MAX_WAIT_TIME
           )
         end
 
@@ -167,13 +167,13 @@ module QA
         def start_review_with_comment(text)
           fill_editor_element('comment-field', text)
           click_element('start-review-button')
-          has_comment?(text, wait: 3)
+          has_comment?(text)
         end
 
         def add_comment_to_review(text)
           fill_editor_element('comment-field', text)
           click_element('add-to-review-button')
-          has_comment?(text, wait: 3)
+          has_comment?(text)
         end
 
         def toggle_comments(position)

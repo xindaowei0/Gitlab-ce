@@ -10,8 +10,6 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
   let_it_be_with_refind(:project, reload: true) { create(:project, :public) }
   let_it_be_with_refind(:assignee) { create(:user) }
 
-  let_it_be(:ghost_user) { Users::Internal.for_organization(project.organization).ghost }
-
   let(:notification) { described_class.new }
 
   around(:example, :deliver_mails_inline) do |example|
@@ -316,7 +314,7 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
       end
 
       describe "never emails the ghost user" do
-        let(:key_options) { { user: ghost_user } }
+        let(:key_options) { { user: Users::Internal.ghost } }
 
         it "does not send email to key owner" do
           expect { subject }.not_to have_enqueued_email(key.id, mail: "new_ssh_key_email")
@@ -337,7 +335,7 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
       end
 
       describe "never emails the ghost user" do
-        let(:key_options) { { user: ghost_user } }
+        let(:key_options) { { user: Users::Internal.ghost } }
 
         it "does not send email to key owner" do
           expect { subject }.not_to have_enqueued_email(key.id, mail: "new_gpg_key_email")
@@ -789,78 +787,6 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
       end
     end
 
-    describe '#deploy_token_about_to_expire' do
-      let_it_be(:project) { create(:project) }
-      let_it_be(:regular_user) { create(:user) }
-      let_it_be(:project_owner) { create(:user) }
-      let_it_be(:project_maintainer) { create(:user) }
-      let_it_be(:deploy_token) { create(:deploy_token, expires_at: 5.days.from_now.iso8601) }
-      let_it_be(:project_deploy_token) { create(:project_deploy_token, project: project, deploy_token: deploy_token) }
-
-      before do
-        project.add_owner(project_owner)
-        project.add_maintainer(project_maintainer)
-      end
-
-      it 'sends emails to project owner and maintainer' do
-        expect do
-          notification.deploy_token_about_to_expire(project_owner, deploy_token.name, project)
-        end.to have_enqueued_email(project_owner, deploy_token.name, project, {}, mail: "deploy_token_about_to_expire_email")
-
-        expect do
-          notification.deploy_token_about_to_expire(project_maintainer, deploy_token.name, project)
-        end.to have_enqueued_email(project_maintainer, deploy_token.name, project, {}, mail: "deploy_token_about_to_expire_email")
-      end
-
-      it 'logs notification sent message for both users' do
-        expect(Gitlab::AppLogger).to receive(:info).with({
-          message: "Notifying user about expiring deploy tokens",
-          class: described_class,
-          user_id: project_owner.id
-        })
-
-        expect(Gitlab::AppLogger).to receive(:info).with({
-          message: "Notifying user about expiring deploy tokens",
-          class: described_class,
-          user_id: project_maintainer.id
-        })
-
-        notification.deploy_token_about_to_expire(project_owner, deploy_token.name, project)
-        notification.deploy_token_about_to_expire(project_maintainer, deploy_token.name, project)
-      end
-
-      context 'when user is not allowed to receive notifications' do
-        before do
-          project_owner.block!
-        end
-
-        it 'does not send email to blocked user' do
-          expect do
-            notification.deploy_token_about_to_expire(project_owner, deploy_token.name, project)
-          end.not_to have_enqueued_email(project_owner, deploy_token.name, project, {}, mail: "deploy_token_about_to_expire_email")
-
-          expect do
-            notification.deploy_token_about_to_expire(project_maintainer, deploy_token.name, project)
-          end.to have_enqueued_email(project_maintainer, deploy_token.name, project, {}, mail: "deploy_token_about_to_expire_email")
-        end
-      end
-
-      context 'when user is neither owner nor maintainer' do
-        let(:regular_user) { create(:user) }
-
-        it 'does not send email to users without proper permissions' do
-          expect do
-            notification.deploy_token_about_to_expire(regular_user, deploy_token.name, project)
-          end.not_to have_enqueued_email(regular_user, deploy_token.name, project, {}, mail: "deploy_token_about_to_expire_email")
-        end
-
-        it 'does not log notification message for unauthorized users' do
-          expect(Gitlab::AppLogger).not_to receive(:info)
-          notification.deploy_token_about_to_expire(regular_user, deploy_token.name, project)
-        end
-      end
-    end
-
     describe '#access_token_expired' do
       let_it_be(:user) { create(:user) }
       let_it_be(:pat) { create(:personal_access_token, user: user) }
@@ -905,27 +831,6 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
         it 'does not send email to the token owner' do
           expect { notification_service }.not_to have_enqueued_email(user, pat.name, mail: "access_token_revoked_email")
-        end
-      end
-    end
-
-    describe '#access_token_rotated' do
-      let_it_be(:user) { create(:user) }
-      let_it_be(:pat) { create(:personal_access_token, user: user) }
-
-      subject(:notification_service) { notification.access_token_rotated(user, pat.name) }
-
-      it 'sends email to the token owner' do
-        expect { notification_service }.to have_enqueued_email(user, pat.name, mail: "access_token_rotated_email")
-      end
-
-      context 'when user is not allowed to receive notifications' do
-        before do
-          user.block!
-        end
-
-        it 'does not send email to the token owner' do
-          expect { notification_service }.not_to have_enqueued_email(user, pat.name, mail: "access_token_rotated_email")
         end
       end
     end
@@ -989,67 +894,13 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
     end
   end
 
-  describe '#enabled_two_factor' do
-    let_it_be(:user) { create(:user) }
-
-    describe 'Passkey' do
-      subject { notification.enabled_two_factor(user, :passkey, device_name: 'MacBook Touch ID') }
-
-      it 'sends email to the user' do
-        expect { subject }.to have_enqueued_email(user, 'MacBook Touch ID', :passkey, mail: 'enabled_two_factor_webauthn_email')
-      end
-    end
-
-    describe 'Time-based OTP' do
-      subject { notification.enabled_two_factor(user, :otp) }
-
-      it 'sends email to the user' do
-        expect { subject }.to have_enqueued_email(user, mail: 'enabled_two_factor_otp_email')
-      end
-    end
-
-    describe 'WebAuthn' do
-      subject { notification.enabled_two_factor(user, :webauthn, device_name: 'MacBook Touch ID') }
-
-      it 'sends email to the user' do
-        expect { subject }.to have_enqueued_email(user, 'MacBook Touch ID', mail: 'enabled_two_factor_webauthn_email')
-      end
-    end
-  end
-
   describe '#disabled_two_factor' do
     let_it_be(:user) { create(:user) }
 
-    describe 'Two Factor' do
-      subject { notification.disabled_two_factor(user) }
+    subject { notification.disabled_two_factor(user) }
 
-      it 'sends email to the user' do
-        expect { subject }.to have_enqueued_email(user, mail: 'disabled_two_factor_email')
-      end
-    end
-
-    describe 'Passkey' do
-      subject { notification.disabled_two_factor(user, :passkey, device_name: 'MacBook Touch ID') }
-
-      it 'sends email to the user' do
-        expect { subject }.to have_enqueued_email(user, 'MacBook Touch ID', :passkey, mail: 'disabled_two_factor_webauthn_email')
-      end
-    end
-
-    describe 'Time-based OTP' do
-      subject { notification.disabled_two_factor(user, :otp) }
-
-      it 'sends email to the user' do
-        expect { subject }.to have_enqueued_email(user, mail: 'disabled_two_factor_otp_email')
-      end
-    end
-
-    describe 'WebAuthn' do
-      subject { notification.disabled_two_factor(user, :webauthn, device_name: 'MacBook Touch ID') }
-
-      it 'sends email to the user' do
-        expect { subject }.to have_enqueued_email(user, 'MacBook Touch ID', mail: 'disabled_two_factor_webauthn_email')
-      end
+    it 'sends email to the user' do
+      expect { subject }.to have_enqueued_email(user, mail: 'disabled_two_factor_email')
     end
   end
 
@@ -1084,11 +935,9 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
           allow(::Gitlab::Email::IncomingEmail).to receive(:supports_wildcard?).and_return(true)
         end
 
-        let_it_be(:project) { create(:project) }
-        let_it_be(:support_bot) { create(:support_bot) }
         let(:mailer) { double(deliver_later: true) }
-        let(:issue) { create(:issue, project: project, author: support_bot) }
-
+        let(:issue) { create(:issue, author: Users::Internal.support_bot) }
+        let(:project) { issue.project }
         let(:note) { create(:note, noteable: issue, project: project) }
 
         subject(:notification_service) { described_class.new }
@@ -1167,7 +1016,7 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
               let!(:note) do
                 create(
                   :note_on_issue,
-                  author: support_bot,
+                  author: Users::Internal.support_bot,
                   noteable: issue,
                   project_id: issue.project_id,
                   note: '@mention referenced, @unsubscribed_mentioned and @outsider also'
@@ -1689,6 +1538,9 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
     end
 
     context 'personal snippet note', :deliver_mails_inline do
+      let(:snippet) { create(:personal_snippet, :public, author: @u_snippet_author) }
+      let(:note)    { create(:note_on_personal_snippet, noteable: snippet, note: '@mentioned note', author: @u_note_author) }
+
       before do
         @u_watcher               = create_global_setting_for(create(:user), :watch)
         @u_participant           = create_global_setting_for(create(:user), :participating)
@@ -1701,9 +1553,6 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
         reset_delivered_emails!
       end
-
-      let(:snippet) { create(:personal_snippet, :public, author: @u_snippet_author) }
-      let(:note)    { create(:note_on_personal_snippet, noteable: snippet, note: '@mentioned note', author: @u_note_author) }
 
       let!(:notes) do
         [
@@ -1884,8 +1733,8 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
   context 'wiki page note', :deliver_mails_inline do
     let_it_be(:project) { create(:project, :public, :repository) }
-    let_it_be(:wiki_page_meta) { create(:wiki_page_meta, :for_wiki_page, container: project) }
-    let_it_be(:note) { create(:note, noteable: wiki_page_meta, project: project) }
+    let(:wiki_page_meta) { create(:wiki_page_meta, :for_wiki_page, container: project) }
+    let(:note) { create(:note, noteable: wiki_page_meta, project: project) }
 
     before_all do
       build_team(project)
@@ -3198,8 +3047,6 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
       describe 'triggers push_to_merge_request_email with corresponding email' do
         let_it_be(:merge_request) { create(:merge_request, author: author, source_project: project) }
-        let(:existing_commits) { mock_commits(50) }
-        let(:expected_existing_commits) { [commit_to_hash(existing_commits.first), commit_to_hash(existing_commits.last)] }
 
         def mock_commits(length)
           Array.new(length) { |i| double(:commit, short_id: SecureRandom.hex(4), title: "This is commit #{i}") }
@@ -3208,6 +3055,9 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
         def commit_to_hash(commit)
           { short_id: commit.short_id, title: commit.title }
         end
+
+        let(:existing_commits) { mock_commits(50) }
+        let(:expected_existing_commits) { [commit_to_hash(existing_commits.first), commit_to_hash(existing_commits.last)] }
 
         before do
           allow(::Notify).to receive(:push_to_merge_request_email).and_call_original
@@ -3966,6 +3816,27 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
         end
       end
     end
+
+    describe '#member_about_to_expire' do
+      let_it_be(:group_member) { create(:group_member, expires_at: 7.days.from_now.to_date) }
+      let_it_be(:project_member) { create(:project_member, expires_at: 7.days.from_now.to_date) }
+
+      context "with group member" do
+        it 'emails the user that their group membership will be expired' do
+          notification.member_about_to_expire(group_member)
+
+          should_email(group_member.user)
+        end
+      end
+
+      context "with project member" do
+        it 'emails the user that their project membership will be expired' do
+          notification.member_about_to_expire(project_member)
+
+          should_email(project_member.user)
+        end
+      end
+    end
   end
 
   describe '#new_member', :deliver_mails_inline do
@@ -4019,6 +3890,31 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
     end
   end
 
+  describe '#updated_member_expiration' do
+    subject(:updated_member_expiration) { notification.updated_member_expiration(member) }
+
+    context 'for group member' do
+      let_it_be(:member) { create(:group_member) }
+
+      it 'triggers a notification about the expiration change' do
+        updated_member_expiration
+
+        expect_delivery_jobs_count(1)
+        expect_enqueud_email('Group', member.id, mail: 'member_expiration_date_updated_email')
+      end
+    end
+
+    context 'for project member' do
+      let_it_be(:member) { create(:project_member) }
+
+      it 'does not trigger a notification' do
+        updated_member_expiration
+
+        expect_delivery_jobs_count(0)
+      end
+    end
+  end
+
   describe '#updated_member_access_level' do
     let_it_be(:member) { create(:group_member) }
 
@@ -4047,7 +3943,7 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
     end
 
     it 'filters out guests when new note is created' do
-      expect(SentNotification).to receive(:record).with(merge_request, any_args).once.and_call_original
+      expect(SentNotification).to receive(:record).with(merge_request, any_args).once
 
       notification.new_note(note)
 

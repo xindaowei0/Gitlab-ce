@@ -272,8 +272,7 @@ RSpec.shared_examples 'graphql issue list request spec' do
     # Will be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/505024
     context 'when filtering by Service Desk issues/tickets' do
       # Use items only for this context because it's temporary. This way we don't need to modify other examples.
-      let_it_be(:service_desk_issue) { create(:issue, project: project, author: create(:support_bot)) }
-
+      let_it_be(:service_desk_issue) { create(:issue, project: project, author: ::Users::Internal.support_bot) }
       # don't use support bot because this isn't a req for ticket WIT
       let_it_be(:ticket) { create(:work_item, :ticket, project: project, author: current_user) }
       # Get work item as issue because this query only returns issues.
@@ -650,48 +649,32 @@ RSpec.shared_examples 'graphql issue list request spec' do
       QUERY
     end
 
-    context 'when the feature flag is disabled' do
-      before do
-        stub_feature_flags(hide_incident_management_features: false)
-      end
+    it 'avoids N+1 queries' do
+      control = ActiveRecord::QueryRecorder.new { post_query }
 
-      it 'avoids N+1 queries' do
-        control = ActiveRecord::QueryRecorder.new { post_query }
+      create(:alert_management_alert, :with_incident, project: public_projects.first)
 
-        create(:alert_management_alert, :with_incident, project: public_projects.first)
-
-        expect { post_query }.not_to exceed_query_limit(control)
-      end
-
-      it 'returns the alert data' do
-        post_query
-
-        alert_titles = issues_data.map { |issue| issue.dig('alertManagementAlert', 'title') }
-        expected_titles = issues.map { |issue| issue.alert_management_alerts.first&.title }
-
-        expect(alert_titles).to contain_exactly(*expected_titles)
-      end
-
-      it 'returns the alerts data' do
-        post_query
-
-        alert_titles = issues_data.map { |issue| issue.dig('alertManagementAlerts', 'nodes') }
-        expected_titles = issues.map do |issue|
-          issue.alert_management_alerts.map { |alert| { 'title' => alert.title } }
-        end
-
-        expect(alert_titles).to contain_exactly(*expected_titles)
-      end
+      expect { post_query }.not_to exceed_query_limit(control)
     end
 
-    context 'when the feature flag is enabled' do
-      it 'does not return alert data' do
-        post_query
+    it 'returns the alert data' do
+      post_query
 
-        alert_titles = issues_data.pluck('alertManagementAlerts')
+      alert_titles = issues_data.map { |issue| issue.dig('alertManagementAlert', 'title') }
+      expected_titles = issues.map { |issue| issue.alert_management_alerts.first&.title }
 
-        expect(alert_titles).to all(be_nil)
+      expect(alert_titles).to contain_exactly(*expected_titles)
+    end
+
+    it 'returns the alerts data' do
+      post_query
+
+      alert_titles = issues_data.map { |issue| issue.dig('alertManagementAlerts', 'nodes') }
+      expected_titles = issues.map do |issue|
+        issue.alert_management_alerts.map { |alert| { 'title' => alert.title } }
       end
+
+      expect(alert_titles).to contain_exactly(*expected_titles)
     end
   end
 

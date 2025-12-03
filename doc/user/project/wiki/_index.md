@@ -3,7 +3,6 @@ stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Wiki
-description: Documentation, external wikis, wiki events, and history.
 ---
 
 {{< details >}}
@@ -27,7 +26,7 @@ Each wiki is a separate Git repository.
 You can create and edit wiki pages through the GitLab web interface or
 [locally using Git](#create-or-edit-wiki-pages-locally).
 Wiki pages written in Markdown support all [Markdown features](../../markdown.md) and provide
-[wiki-specific behavior](markdown.md) for links.
+[wiki-specific behavior](../../markdown.md#wiki-specific-markdown) for links.
 
 Wiki pages display a [sidebar](#sidebar), which you can customize.
 
@@ -35,13 +34,13 @@ Wiki pages display a [sidebar](#sidebar), which you can customize.
 
 To access a project wiki:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. To display the wiki, either:
-   - On the left sidebar, select **Plan** > **Wiki**.
-   - On any page in the project, use the <kbd>g</kbd>+<kbd>w</kbd>
+   - On the left sidebar, select **Plan > Wiki**.
+   - On any page in the project, use the <kbd>g</kbd> + <kbd>w</kbd>
      [wiki keyboard shortcut](../../shortcuts.md).
 
-If **Plan** > **Wiki** is not listed in the left sidebar of your project, a project administrator
+If **Plan > Wiki** is not listed in the left sidebar of your project, a project administrator
 has [disabled it](#enable-or-disable-a-project-wiki).
 
 ## Configure a default branch for your wiki
@@ -54,7 +53,7 @@ To rename your wiki's default branch,see [Update the default branch name in your
 
 {{< history >}}
 
-- Separation of page title and path [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/30758) in GitLab 17.2 [with flags](../../../administration/feature_flags/_index.md) named `wiki_front_matter` and `wiki_front_matter_title`. Enabled by default.
+- Separation of page title and path [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/30758) in GitLab 17.2 [with flags](../../../administration/feature_flags.md) named `wiki_front_matter` and `wiki_front_matter_title`. Enabled by default.
 - Feature flags `wiki_front_matter` and `wiki_front_matter_title` removed in GitLab 17.3.
 
 {{< /history >}}
@@ -63,8 +62,8 @@ When a wiki is created, it is empty. On your first visit, you can create the
 home page users see when viewing the wiki. This page requires a specific path
 to be used as your wiki's home page. To create it:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Plan > Wiki**.
 1. Select **Create your first page**.
 1. Optional. Change the **Title** of the home page.
 1. GitLab requires this first page to have path `home`. The page on this
@@ -80,7 +79,7 @@ to be used as your wiki's home page. To create it:
 
 {{< history >}}
 
-- Separation of page title and path [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/30758) in GitLab 17.2 [with flags](../../../administration/feature_flags/_index.md) named `wiki_front_matter` and `wiki_front_matter_title`. Enabled by default.
+- Separation of page title and path [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/30758) in GitLab 17.2 [with flags](../../../administration/feature_flags.md) named `wiki_front_matter` and `wiki_front_matter_title`. Enabled by default.
 - Feature flags `wiki_front_matter` and `wiki_front_matter_title` removed in GitLab 17.3.
 
 {{< /history >}}
@@ -89,8 +88,8 @@ Prerequisites:
 
 - You must have at least the Developer role.
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Plan > Wiki**.
 1. Select **Wiki actions** ({{< icon name="ellipsis_v" >}}), then **New page** on this page, or any other wiki page.
 1. Select a content format.
 1. Add a **Title** for your new page.
@@ -103,75 +102,14 @@ Prerequisites:
    if you don't enter one yourself.
 1. Select **Create page**.
 
-### From a template
-
-{{< history >}}
-
-- Create a new wiki page directly from a template [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/474328) in GitLab 18.6.
-
-{{< /history >}}
-
-You can create a new wiki page from a [template](#create-a-template) if you have at least one
-template in your project.
-
-Prerequisites:
-
-- You must have [created](#create-a-template) at least one template already.
-
-{{< tabs >}}
-
-{{< tab title="From template list" >}}
-
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
-1. Select **Templates** to view all available templates.
-1. Next to the template you want to use, select **Create from template**.
-1. The new page form opens with:
-   - The template content pre-filled in the content area.
-   - The template selected in the template dropdown list.
-1. Enter a title for your new page.
-1. Modify the content as needed.
-1. Select **Create page**.
-
-{{< /tab >}}
-
-{{< tab title="From template page" >}}
-
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
-1. Select **Templates** to view all available templates.
-1. Choose and select the template you want to use.
-1. In the page header, select **Create from template**.
-1. The new page form opens with the current template pre-selected and its content loaded.
-1. Enter a title for your new page.
-1. Modify the content as needed.
-1. Select **Create page**.
-
-{{< /tab >}}
-
-{{< tab title="From new page form" >}}
-
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
-1. Select **New page**.
-1. In the **Choose a template** dropdown list, select your desired template.
-1. The template content is automatically loaded into the content area.
-1. Enter a title for your page.
-1. Modify the content as needed.
-1. Select **Create page**.
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
 ### Create or edit wiki pages locally
 
 Wikis are based on Git repositories, so you can clone them locally and edit
 them like you would do with every other Git repository. To clone a wiki repository
 locally:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Plan > Wiki**.
 1. Select **Wiki actions** ({{< icon name="ellipsis_v" >}}), then **Clone repository**.
 1. Follow the on-screen instructions.
 
@@ -187,7 +125,7 @@ Files with unsupported extensions don't display when pushed to GitLab:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/133521) front matter based titles in GitLab 16.7 [with flags](../../../administration/feature_flags/_index.md) named `wiki_front_matter` and `wiki_front_matter_title`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/133521) front matter based titles in GitLab 16.7 [with flags](../../../administration/feature_flags.md) named `wiki_front_matter` and `wiki_front_matter_title`. Disabled by default.
 - Feature flags [`wiki_front_matter`](https://gitlab.com/gitlab-org/gitlab/-/issues/435056) and [`wiki_front_matter_title`](https://gitlab.com/gitlab-org/gitlab/-/issues/428259) enabled by default in GitLab 17.2.
 - Feature flags `wiki_front_matter` and `wiki_front_matter_title` removed in GitLab 17.3.
 
@@ -234,8 +172,8 @@ Prerequisites:
 
 - You must have at least the Developer role.
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Plan > Wiki**.
 1. Go to the page you want to edit, and either:
    - Use the <kbd>e</kbd> wiki [keyboard shortcut](../../shortcuts.md#wiki-pages).
    - Select **Edit**.
@@ -265,8 +203,8 @@ Prerequisites:
 
 - You must have at least the Developer role.
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Plan > Wiki**.
 1. Go to the page you want to delete.
 1. Select **Wiki actions** ({{< icon name="ellipsis_v" >}}), then **Delete page**.
 1. Confirm the deletion.
@@ -275,8 +213,8 @@ Prerequisites:
 
 {{< history >}}
 
-- Redirects for moved or renamed wiki pages [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/257892) in GitLab 17.1 [with a flag](../../../administration/feature_flags/_index.md) named `wiki_redirection`. Enabled by default.
-- Separation of page title and path [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/30758) in GitLab 17.2 [with flags](../../../administration/feature_flags/_index.md) named `wiki_front_matter` and `wiki_front_matter_title`. Enabled by default.
+- Redirects for moved or renamed wiki pages [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/257892) in GitLab 17.1 [with a flag](../../../administration/feature_flags.md) named `wiki_redirection`. Enabled by default.
+- Separation of page title and path [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/30758) in GitLab 17.2 [with flags](../../../administration/feature_flags.md) named `wiki_front_matter` and `wiki_front_matter_title`. Enabled by default.
 - Feature flags `wiki_redirection`, `wiki_front_matter` and `wiki_front_matter_title` removed in GitLab 17.3.
 
 {{< /history >}}
@@ -289,8 +227,8 @@ Prerequisites:
 
 - You must have at least the Developer role.
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Plan > Wiki**.
 1. Go to the page you want to move or rename.
 1. Select **Edit**.
 1. To move the page, add the new path to the **Path** field. For example,
@@ -303,7 +241,7 @@ Prerequisites:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/414691) in GitLab 16.3 [with a flag](../../../administration/feature_flags/_index.md) named `print_wiki`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/414691) in GitLab 16.3 [with a flag](../../../administration/feature_flags.md) named `print_wiki`. Disabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/134251/) in GitLab 16.5.
 - Feature flag `print_wiki` removed in GitLab 16.6.
 
@@ -311,27 +249,12 @@ Prerequisites:
 
 You can export a wiki page as a PDF file:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Plan > Wiki**.
 1. Go to the page you want to export.
-1. In the upper right, select **Wiki actions** ({{< icon name="ellipsis_v" >}}), then select **Print as PDF**.
+1. On the top right, select **Wiki actions** ({{< icon name="ellipsis_v" >}}), then select **Print as PDF**.
 
 A PDF of the wiki page is created.
-
-## Creating diagrams in the wiki using Draw.io
-
-With the diagrams.net integration, you can create and embed SVG diagrams on wiki pages! The diagram editor is available in both the plain text editor and the rich text editor.
-
-On GitLab.com, this integration is enabled for all SaaS users and does not require any additional configuration.
-
-On GitLab Self-Managed, you can integrate with the free diagrams.net website or host your own diagrams.net site in offline environments.
-
-To set up the integration, you must:
-
-1. Choose to integrate with the free diagrams.net website or configure your diagrams.net server.
-1. Enable the integration.
-
-After completing the integration, the diagrams.net editor opens with the URL you provided.
 
 ## Wiki page templates
 
@@ -351,8 +274,8 @@ Prerequisites:
 
 - You must have at least the Developer role.
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Plan > Wiki**.
 1. Select **Wiki actions** ({{< icon name="ellipsis_v" >}}), then **Templates**.
 1. Select **New Template**.
 1. Enter template title, format and content, as if creating a regular wiki page.
@@ -374,67 +297,6 @@ Prerequisites:
    indicating that the existing content will be overridden.
 1. Select **Apply template**.
 
-### Restore a page template to a previous version
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/383833) in GitLab 18.6.
-
-{{< /history >}}
-
-You can restore a wiki page template to any previous version from its history.
-This creates a new version with the restored content while preserving the full version history.
-
-Prerequisites:
-
-- You must have at least the Developer role.
-
-To restore a wiki page template to a previous version:
-
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
-1. Select **Wiki actions** ({{< icon name="ellipsis_v" >}}), then **Templates**.
-1. Select a template.
-1. Select **Wiki actions** ({{< icon name="ellipsis_v" >}}), then **Template history**.
-1. Select the version you want to restore.
-1. In the upper right, select **Restore this version**.
-1. In the commit dialog, add a **Commit message** to describe why you're restoring this version.
-1. Select **Restore**.
-
-The page template is restored to the selected version. All previous versions remain in the page history.
-
-You can also restore wiki pages using the same process. For more information, see
-[Restore a wiki page to a previous version](#restore-a-wiki-page-to-a-previous-version).
-
-## Wiki page subscriptions
-
-The wiki page subscriptions feature allows you to receive notifications when changes are made to wiki pages you're interested in.
-This feature can enhance collaboration by keeping team members informed about updates to important documentation.
-
-You can subscribe to specific wiki pages to receive notifications when someone:
-
-- Adds a comment to the page
-- Replies to a comment
-
-### Subscribe to a wiki page
-
-1. Open the wiki page you want to follow.
-1. In the upper-right corner, next to the **Edit**, select the bell icon ({{< icon name="notifications" >}}).
-1. Select the bell icon ({{< icon name="notifications-off" >}}) again to unsubscribe.
-
-When you change your subscription status, GitLab shows a confirmation message:
-
-- If subscribed, `Notifications turned on`
-- If unsubscribed, `Notifications turned off`
-
-### Subscription permissions
-
-Any user with access to view a wiki page can subscribe to it. Your subscription status is personal and doesn't affect other users.
-
-### Notification settings
-
-Notifications follow your project notification settings. They are delivered through your configured notification channels.
-
 ## View history of a wiki page
 
 The changes of a wiki page over time are recorded in the wiki's Git repository.
@@ -448,8 +310,8 @@ The history page shows:
 
 To view the changes for a wiki page:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Plan > Wiki**.
 1. Go to the page you want to view history for.
 1. Select **Wiki actions** ({{< icon name="ellipsis_v" >}}), then **Page history**.
 
@@ -457,42 +319,11 @@ To view the changes for a wiki page:
 
 You can see the changes made in a version of a wiki page, similar to versioned diff file views:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Plan > Wiki**.
 1. Go to the wiki page you're interested in.
 1. Select **Wiki actions** ({{< icon name="ellipsis_v" >}}), then **Page history** to see all page versions.
 1. Select the commit message in the **Diff** column for the version you're interested in.
-
-### Restore a wiki page to a previous version
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/383833) in GitLab 18.6.
-
-{{< /history >}}
-
-You can restore a wiki page to any previous version from its history.
-This creates a new version with the restored content while preserving the full version history.
-
-Prerequisites:
-
-- You must have at least the Developer role.
-
-To restore a wiki page to a previous version:
-
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
-1. Go to the page you want to restore.
-1. Select **Wiki actions** ({{< icon name="ellipsis_v" >}}), then **Page history**.
-1. Select the version you want to restore.
-1. In the upper right, select **Restore this version**.
-1. In the commit dialog, add a **Commit message** to describe why you're restoring this version.
-1. Select **Restore**.
-
-The page is restored to the selected version. All previous versions remain in the page history.
-
-You can also restore wiki page templates using the same process. For more information, see
-[Restore a page template to a previous version](#restore-a-page-template-to-a-previous-version).
 
 ## Sidebar
 
@@ -500,7 +331,6 @@ You can also restore wiki page templates using the same process. For more inform
 
 - Searching by title in the sidebar [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/156054) in GitLab 17.1.
 - Limit of 15 items in the sidebar [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158084) in GitLab 17.2.
-- Sidebar [moved](https://gitlab.com/gitlab-org/gitlab/-/issues/569910) from the upper right to the upper left of the page in GitLab 18.6.
 
 {{< /history >}}
 
@@ -524,9 +354,9 @@ Prerequisites:
 This process creates a wiki page named `_sidebar` which fully
 replaces the default sidebar navigation:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Wiki**.
-1. In the upper-left corner of the page, select **Add custom sidebar** ({{< icon name="settings" >}}).
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Plan > Wiki**.
+1. In the upper-right corner of the page, select **Add custom sidebar** ({{< icon name="settings" >}}).
 1. When complete, select **Save changes**.
 
 A `_sidebar` example, formatted with Markdown:
@@ -558,8 +388,8 @@ You can disable group wikis from the [group settings](group.md#configure-group-w
 
 To add a link to an external wiki from a project's left sidebar:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Integrations**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Integrations**.
 1. Select **External wiki**.
 1. Add the URL to your external wiki.
 1. Optional. Select **Test settings**.
@@ -574,8 +404,8 @@ To hide the internal wiki from the sidebar, [disable the project's wiki](#disabl
 
 To hide the link to an external wiki:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Integrations**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Integrations**.
 1. Select **External wiki**.
 1. Under **Enable integration**, clear the **Active** checkbox.
 1. Select **Save changes**.
@@ -584,8 +414,8 @@ To hide the link to an external wiki:
 
 To disable a project's internal wiki:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Visibility, project features, permissions**.
 1. Scroll down to find and turn off the **Wiki** toggle (in gray).
 1. Select **Save changes**.
@@ -708,4 +538,4 @@ All data from the wiki has been cleared, and the wiki is ready for use.
 - [Group repository storage moves API](../../../api/group_repository_storage_moves.md)
 - [Wiki keyboard shortcuts](../../shortcuts.md#wiki-pages)
 - [GitLab Flavored Markdown](../../markdown.md)
-- [AsciiDoc](../../asciidoc.md)
+- [Asciidoc](../../asciidoc.md)

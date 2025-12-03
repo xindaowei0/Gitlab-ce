@@ -149,24 +149,6 @@ RSpec.describe Banzai::Filter::SanitizationFilter, feature_category: :markdown d
       expect(filter(html).to_html).to eq(output)
     end
 
-    it 'allows `data-placeholder` attributes on `span`, `a` and `img` elements' do
-      html = <<-HTML
-      <span class="code" data-placeholder="true">something</span>
-      <a href="example.com" class="code" data-placeholder="true">something</a>
-      <img src="example.com" class="code" data-placeholder="true" />
-      <div data-placeholder-text="true" data-placeholder="true">something</div>
-      HTML
-
-      output = <<-HTML
-      <span data-placeholder="true">something</span>
-      <a href="example.com" data-placeholder="true">something</a>
-      <img src="example.com" data-placeholder="true">
-      <div>something</div>
-      HTML
-
-      expect(filter(html).to_html).to eq(output)
-    end
-
     it 'allows the `data-sourcepos` attribute globally' do
       exp = %q(<p data-sourcepos="1:1-1:10">foo/bar.md</p>)
       act = filter(exp)
@@ -222,17 +204,24 @@ RSpec.describe Banzai::Filter::SanitizationFilter, feature_category: :markdown d
       end
     end
 
-    describe 'heading anchors' do
-      it 'allows id property on headings' do
-        exp = %q(<h1 id="user-content-this-is-a-header"></h1>)
+    describe 'link anchors' do
+      it 'allows id property on anchor links' do
+        exp = %q(<a href="#this-is-a-header" class="anchor" id="user-content-this-is-a-header"></a>)
         act = filter(exp)
 
         expect(act.to_html).to eq exp
       end
 
+      it 'removes id property for non-anchor links' do
+        exp = %q(<a href="#this-is-a-header"></a>)
+        act = filter(%q(<a href="#this-is-a-header" id="user-content-this-is-a-header"></a>))
+
+        expect(act.to_html).to eq exp
+      end
+
       it 'removes id property for non-user-content links' do
-        act = filter(%q(<h1 id="this-is-a-header"></h1>))
-        exp = %q(<h1></h1>)
+        exp = %q(<a href="#this-is-a-header" class="anchor"></a>)
+        act = filter(%q(<a href="#this-is-a-header" class="anchor" id="this-is-a-header"></a>))
 
         expect(act.to_html).to eq exp
       end
@@ -261,19 +250,6 @@ RSpec.describe Banzai::Filter::SanitizationFilter, feature_category: :markdown d
 
         %q(<code class="idiff"></code>) | %q(<code class="idiff"></code>)
         %q(<code class="other_class"></code>) | %q(<code></code>)
-
-        %q(<ul class="task-list"></ul>) | %q(<ul class="task-list"></ul>)
-        %q(<ul class="other-list"></ul>) | %q(<ul></ul>)
-
-        %q(<ol class="task-list"></ol>) | %q(<ol class="task-list"></ol>)
-        %q(<ol class="other-list"></ol>) | %q(<ol></ol>)
-
-        %q(<ul><li class="task-list-item"></li></ul>) | %q(<ul><li class="task-list-item"></li></ul>)
-        %q(<ul><li class="inapplicable task-list-item"></li></ul>) | %q(<ul><li class="inapplicable task-list-item"></li></ul>)
-        %q(<ul><li class="other task-list-item"></li></ul>) | %q(<ul><li></li></ul>)
-
-        %q(<ul><li><input type="checkbox" class="task-list-item-checkbox"></li></ul>) | %q(<ul><li><input type="checkbox" class="task-list-item-checkbox"></li></ul>)
-        %q(<ul><li><input type="checkbox" class="other-checkbox"></li></ul>) | %q(<ul><li></li></ul>)
       end
       # rubocop:enable Layout/LineLength
 
@@ -281,38 +257,8 @@ RSpec.describe Banzai::Filter::SanitizationFilter, feature_category: :markdown d
         it 'removes classes' do
           act = filter(html)
 
-          expect(act.to_html).to eq_html sanitized
+          expect(act.to_html).to eq sanitized
         end
-      end
-    end
-
-    describe 'tasklist inputs' do
-      it 'leaves tasklist inputs' do
-        exp = %q(<ul><li><input type="checkbox" class="task-list-item-checkbox"></li></ul>)
-        act = filter(exp)
-
-        expect(act.to_html).to eq exp
-      end
-
-      it 'removes tasklist inputs outside of lists' do
-        exp = %q(<p> Hello</p>)
-        act = filter(%q(<p><input type="checkbox" class="task-list-item-checkbox"> Hello</p>))
-
-        expect(act.to_html).to eq exp
-      end
-
-      it 'removes non-tasklist class inputs' do
-        exp = %q(<ul><li></li></ul>)
-        act = filter(%q(<ul><li><input type="checkbox"></li></ul>))
-
-        expect(act.to_html).to eq_html exp
-      end
-
-      it 'removes non-tasklist type inputs' do
-        exp = %q(<ul><li></li></ul>)
-        act = filter(%q(<ul><li><input type="password" class="task-list-item-checkbox"></li></ul>))
-
-        expect(act.to_html).to eq_html exp
       end
     end
   end

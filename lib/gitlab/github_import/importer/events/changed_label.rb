@@ -23,7 +23,9 @@ module Gitlab
 
             created_event = ResourceLabelEvent.create!(attrs)
 
-            push_reference(project, created_event, :user_id, issue_event[:actor]&.id)
+            return unless mapper.user_mapping_enabled?
+
+            push_with_record(created_event, :user_id, issue_event[:actor]&.id, mapper.user_mapper)
           end
 
           def label_finder

@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: File system performance benchmarking
 ---
@@ -27,12 +27,8 @@ I/O. The information on this page can be used for either scenario.
 
 You should use
 [Fio](https://fio.readthedocs.io/en/latest/fio_doc.html) to test I/O
-performance. This test should be run on those servers that could be impacted
-by low disk performance:
-
-- NFS host and the application nodes that mount an NFS drive.
-- Gitaly nodes.
-- PostgreSQL nodes.
+performance. This test should be run both on the NFS server and on the
+application nodes that talk to the NFS server.
 
 To install:
 
@@ -42,14 +38,11 @@ To install:
 Then run the following:
 
 ```shell
-file="/path/to/nfs-or-postgres-or-gitaly/fio-benchmark-$(date +%s)"
-fio --ioengine=libaio --direct=1 --gtod_reduce=1 --iodepth=64 --randrepeat=1 \
-    --readwrite=randrw --name="$file" --filename="$file" \
-    --size=4G --rwmixread=75 --bs=4k
+fio --randrepeat=1 --ioengine=libaio --direct=1 --gtod_reduce=1 --name=test --bs=4k --iodepth=64 --readwrite=randrw --rwmixread=75 --size=4G --filename=/path/to/git-data/testfile
 ```
 
-This creates a 4 GB file in the NFS, PostgreSQL or Gitaly path.
-Fio performs 4 KB reads and writes using a 75%/25% split in the file, with 64
+This creates a 4 GB file in `/path/to/git-data/testfile`. It performs
+4 KB reads and writes using a 75%/25% split in the file, with 64
 operations running at a time. Be sure to delete the file after the test
 completes.
 
@@ -57,7 +50,7 @@ The output varies depending on what version of `fio` installed. The following
 is an example output from `fio` v2.2.10 on a networked solid-state drive (SSD):
 
 ```plaintext
-path/to/nfs-or-postgres-or-gitaly/fio-benchmark-1234567890: (g=0): rw=randrw, bs=4K-4K/4K-4K/4K-4K, ioengine=libaio, iodepth=64
+test: (g=0): rw=randrw, bs=4K-4K/4K-4K/4K-4K, ioengine=libaio, iodepth=64
     fio-2.2.10
     Starting 1 process
     test: Laying out IO file(s) (1 file(s) / 1024MB)

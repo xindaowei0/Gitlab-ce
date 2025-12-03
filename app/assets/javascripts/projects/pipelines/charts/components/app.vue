@@ -1,6 +1,5 @@
 <script>
 import { GlTabs, GlTab } from '@gitlab/ui';
-import MigrationAlert from 'ee_component/analytics/dora/components/migration_alert.vue';
 import { mergeUrlParams, updateHistory, getParameterValues } from '~/lib/utils/url_utility';
 import { __, s__ } from '~/locale';
 import { InternalEvents } from '~/tracking';
@@ -11,17 +10,15 @@ import PipelinesDashboardClickhouse from './pipelines_dashboard_clickhouse.vue';
 const URL_PARAM_KEY = 'chart';
 
 export default {
-  name: 'ProjectCiCdAnalyticsApp',
   components: {
     GlTabs,
     GlTab,
-    MigrationAlert,
   },
   mixins: [InternalEvents.mixin(), glFeatureFlagsMixin()],
   inject: {
-    projectPath: {
-      type: String,
-      default: '',
+    shouldRenderDoraCharts: {
+      type: Boolean,
+      default: false,
     },
     shouldRenderQualitySummary: {
       type: Boolean,
@@ -33,7 +30,8 @@ export default {
     },
   },
   data() {
-    const isClickHouseAvailable = this.clickHouseEnabledForAnalytics;
+    const isClickHouseAvailable =
+      this.clickHouseEnabledForAnalytics && this.glFeatures?.ciImprovedProjectPipelineAnalytics;
 
     const tabs = [
       {
@@ -44,6 +42,40 @@ export default {
         lazy: true,
       },
     ];
+
+    if (this.shouldRenderDoraCharts) {
+      tabs.push(
+        {
+          key: 'deployment-frequency',
+          event: 'p_analytics_ci_cd_deployment_frequency',
+          title: __('Deployment frequency'),
+          componentIs: () => import('ee_component/dora/components/deployment_frequency_charts.vue'),
+          lazy: true,
+        },
+        {
+          key: 'lead-time',
+          event: 'p_analytics_ci_cd_lead_time',
+          title: __('Lead time'),
+          componentIs: () => import('ee_component/dora/components/lead_time_charts.vue'),
+          lazy: true,
+        },
+        {
+          key: 'time-to-restore-service',
+          event: 'visit_ci_cd_time_to_restore_service_tab',
+          title: s__('DORA4Metrics|Time to restore service'),
+          componentIs: () =>
+            import('ee_component/dora/components/time_to_restore_service_charts.vue'),
+          lazy: true,
+        },
+        {
+          key: 'change-failure-rate',
+          event: 'visit_ci_cd_failure_rate_tab',
+          title: s__('DORA4Metrics|Change failure rate'),
+          componentIs: () => import('ee_component/dora/components/change_failure_rate_charts.vue'),
+          lazy: true,
+        },
+      );
+    }
 
     if (this.shouldRenderQualitySummary) {
       tabs.push({
@@ -84,8 +116,6 @@ export default {
 </script>
 <template>
   <div>
-    <migration-alert :namespace-path="projectPath" is-project />
-
     <gl-tabs v-if="tabs.length > 1" :value="activeTabIndex" @input="onTabInput">
       <gl-tab
         v-for="tab in tabs"

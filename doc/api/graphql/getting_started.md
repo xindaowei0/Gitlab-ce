@@ -1,9 +1,8 @@
 ---
-stage: Developer Experience
-group: API
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Run GraphQL API queries and mutations
-description: "Guide to running GraphQL queries and mutations with examples."
 ---
 
 {{< details >}}
@@ -14,6 +13,10 @@ description: "Guide to running GraphQL queries and mutations with examples."
 {{< /details >}}
 
 This guide demonstrates basic usage of the GitLab GraphQL API.
+
+Read the [GraphQL API style guide](../../development/api_graphql_styleguide.md)
+for implementation details aimed at developers who wish to work on developing
+the API itself.
 
 ## Running examples
 
@@ -51,23 +54,19 @@ Example:
 
 ```shell
 GRAPHQL_TOKEN=<your-token>
-curl --request POST \
-  --url "https://gitlab.com/api/graphql" \
-  --header "Authorization: Bearer $GRAPHQL_TOKEN" \
-  --header "Content-Type: application/json" \
-  --data "{\"query\": \"query {currentUser {name}}\"}"
+curl "https://gitlab.com/api/graphql" --header "Authorization: Bearer $GRAPHQL_TOKEN" \
+     --header "Content-Type: application/json" --request POST \
+     --data "{\"query\": \"query {currentUser {name}}\"}"
 ```
 
 To nest strings in the query string,
-wrap the data in single quotes or escape the strings with ` \\ `:
+wrap the data in single quotes or escape the strings with <code>&#92;&#92;</code>:
 
 ```shell
-curl --request POST \
-  --url "https://gitlab.com/api/graphql" \
-  --header "Authorization: Bearer $GRAPHQL_TOKEN" \
-  --header "Content-Type: application/json" \
-  --data '{"query": "query {project(fullPath: \"<group>/<subgroup>/<project>\") {jobs {nodes {id duration}}}}"}'
-  # or "{\"query\": \"query {project(fullPath: \\\"<group>/<subgroup>/<project>\\\") {jobs {nodes {id duration}}}}\"}"
+curl "https://gitlab.com/api/graphql" --header "Authorization: Bearer $GRAPHQL_TOKEN" \
+    --header "Content-Type: application/json" --request POST \
+    --data '{"query": "query {project(fullPath: \"<group>/<subgroup>/<project>\") {jobs {nodes {id duration}}}}"}'
+      # or "{\"query\": \"query {project(fullPath: \\\"<group>/<subgroup>/<project>\\\") {jobs {nodes {id duration}}}}\"}"
 ```
 
 ### Rails console
@@ -155,7 +154,7 @@ When retrieving child nodes use:
 - The `edges { node { } }` syntax.
 - The short form `nodes { }` syntax.
 
-Underneath it all is a graph you are traversing, hence the name GraphQL.
+Underneath it all is a graph we are traversing, hence the name GraphQL.
 
 Example: Get the name of a project, and the titles of all its issues.
 
@@ -218,7 +217,7 @@ mutation {
 }
 ```
 
-Example: Add a comment to the issue. This example uses the ID of the
+Example: Add a comment to the issue. In this example, we use the ID of the
 `GitLab.com` issue. If you're using a local instance, you must get the ID of an
 issue you can write to.
 
@@ -287,7 +286,7 @@ You should get something like the following output:
 }
 ```
 
-The requested note doesn't exist anymore, so the returned value for that field is `null`.
+We've asked for the note details, but it doesn't exist anymore, so we get `null`.
 
 More about mutations:
 [GraphQL Documentation](https://graphql.org/learn/queries/#mutations).
@@ -397,8 +396,8 @@ query {
 ## Pagination
 
 Pagination is a way of only asking for a subset of the records, such as the
-first ten. If you want more of them, you can make another request for the next
-ten from the server in the form of something like `give me the next ten records`.
+first ten. If we want more of them, we can make another request for the next
+ten from the server in the form of something like `please give me the next ten records`.
 
 By default, the GitLab GraphQL API returns 100 records per page. To change this
 behavior, use `first` or `last` arguments. Both arguments take a value, so
@@ -407,7 +406,7 @@ There is a limit on how many records are returned per page, which is generally
 `100`.
 
 Example: Retrieve only the first two issues (slicing). The `cursor` field gives
-you a position from which you can retrieve further records relative to that one.
+us a position from which we can retrieve further records relative to that one.
 
 ```graphql
 query {

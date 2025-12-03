@@ -5,7 +5,7 @@ module QA
     module Project
       module WorkItem
         class Show < Page::Base
-          include Page::Component::DesignManagement
+          include Page::Component::WorkItem::Common
           include Page::Component::WorkItem::Note
           include Page::Component::WorkItem::Widgets
 
@@ -25,10 +25,6 @@ module QA
             element 'work-item-actions-dropdown'
             element 'delete-action'
             element 'state-toggle-action'
-          end
-
-          view 'app/assets/javascripts/work_items/components/work_item_created_updated.vue' do
-            element 'work-item-author'
           end
 
           view 'app/assets/javascripts/work_items/components/work_item_description.vue' do
@@ -61,18 +57,19 @@ module QA
             element 'work-item-title'
           end
 
+          view 'app/assets/javascripts/work_items_feedback/components/work_item_feedback.vue' do
+            element 'work-item-feedback-popover'
+          end
+
           def edit_description(new_description)
+            close_new_issue_popover if has_element?('work-item-feedback-popover')
+            wait_for_requests
+
             click_element('work-item-edit-form-button')
 
             within_element('work-item-description-wrapper') do
-              fill_editor_element('markdown-editor-form-field', new_description)
+              fill_element('markdown-editor-form-field', new_description)
               click_element('save-description')
-            end
-          end
-
-          def has_author?(author_username)
-            within_element('work-item-author') do
-              has_text?(author_username)
             end
           end
 
@@ -97,7 +94,17 @@ module QA
             find_element('work-item-title').text.include?(title)
           end
 
+          def close_new_issue_popover
+            within_element('work-item-feedback-popover') do
+              click_element('close-button')
+            end
+          end
+
           def open_actions_dropdown
+            close_new_issue_popover if has_element?('work-item-feedback-popover')
+
+            wait_for_requests
+
             click_element('work-item-actions-dropdown') unless has_element?('state-toggle-action', visible: true)
           end
 

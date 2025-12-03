@@ -1,5 +1,5 @@
 import { mount, shallowMount } from '@vue/test-utils';
-import { GlTable, GlBadge, GlPagination, GlButton } from '@gitlab/ui';
+import { GlTable, GlBadge, GlPagination, GlDisclosureDropdown, GlButton } from '@gitlab/ui';
 import { nextTick } from 'vue';
 import { cloneDeep } from 'lodash';
 import { stubComponent } from 'helpers/stub_component';
@@ -35,7 +35,7 @@ const findAllBadges = () => wrapper.findAllComponents(GlBadge);
 const findBadge = (at) => findAllBadges().at(at);
 const findPagination = () => wrapper.findComponent(GlPagination);
 const findAllPodLogsButtons = () => wrapper.findAllComponents(PodLogsButton);
-const findAllActionButtons = () => wrapper.findAll('[data-testid="delete-action-button"]');
+const findAllActionsDropdowns = () => wrapper.findAllComponents(GlDisclosureDropdown);
 const findAllPodNameButtons = () => wrapper.findAllComponents(GlButton);
 
 describe('Workload table component', () => {
@@ -77,7 +77,7 @@ describe('Workload table component', () => {
         mockPodsTableItems.forEach((data, index) => {
           expect(findRow(index).text()).toContain(data.name);
           expect(findRow(index).text()).toContain(data.namespace);
-          expect(findRow(index).text()).toContain(data.statusText || data.status);
+          expect(findRow(index).text()).toContain(data.status);
           expect(findRow(index).text()).toContain(data.age);
         });
       });
@@ -87,17 +87,17 @@ describe('Workload table component', () => {
       });
 
       it.each`
-        status         | statusText | variant      | index
-        ${'Running'}   | ${''}      | ${'info'}    | ${0}
-        ${'Running'}   | ${''}      | ${'info'}    | ${1}
-        ${'Pending'}   | ${''}      | ${'warning'} | ${2}
-        ${'Succeeded'} | ${''}      | ${'success'} | ${3}
-        ${'Failed'}    | ${'Error'} | ${'danger'}  | ${4}
-        ${'Failed'}    | ${''}      | ${'danger'}  | ${5}
+        status         | variant      | index
+        ${'Running'}   | ${'info'}    | ${0}
+        ${'Running'}   | ${'info'}    | ${1}
+        ${'Pending'}   | ${'warning'} | ${2}
+        ${'Succeeded'} | ${'success'} | ${3}
+        ${'Failed'}    | ${'danger'}  | ${4}
+        ${'Failed'}    | ${'danger'}  | ${5}
       `(
         'renders "$variant" badge for status "$status" at index "$index"',
-        ({ status, statusText, variant, index }) => {
-          expect(findBadge(index).text()).toBe(statusText || status);
+        ({ status, variant, index }) => {
+          expect(findBadge(index).text()).toBe(status);
           expect(findBadge(index).props('variant')).toBe(variant);
         },
       );
@@ -112,7 +112,7 @@ describe('Workload table component', () => {
         createWrapper({ items: itemsWithContainers, fields: PODS_TABLE_FIELDS });
       });
 
-      it('renders pod-logs-button in actions column for each pod with containers', () => {
+      it('renders pod-logs-button for each pod with containers', () => {
         expect(findAllPodLogsButtons()).toHaveLength(1);
       });
 
@@ -131,7 +131,6 @@ describe('Workload table component', () => {
         {
           name: 'delete-pod',
           text: 'Delete Pod',
-          class: 'text-danger',
         },
       ];
       const podItemsWithActions = mockPodsTableItems.map((item) => {
@@ -146,32 +145,25 @@ describe('Workload table component', () => {
         createWrapper({ items: podItemsWithActions, fields: PODS_TABLE_FIELDS });
       });
 
-      it('renders actions column with proper label', () => {
+      it('renders actions column', () => {
         expect(findTable().props('fields')[lastField]).toEqual({
           key: 'actions',
-          label: 'Actions',
+          label: '',
           sortable: false,
         });
       });
 
-      it('renders delete button for items with delete-pod action', () => {
-        expect(findAllActionButtons()).toHaveLength(podItemsWithActions.length);
+      it('renders actions dropdown for each row', () => {
+        expect(findAllActionsDropdowns()).toHaveLength(podItemsWithActions.length);
       });
 
-      it('renders delete button with correct props', () => {
-        expect(findAllActionButtons().at(0).props()).toMatchObject({
-          icon: 'remove',
-          size: 'small',
-          variant: 'danger',
-          category: 'tertiary',
-        });
-      });
-
-      it('emits delete-pod event when delete button is clicked', async () => {
-        await findAllActionButtons().at(0).trigger('click');
-
-        expect(wrapper.emitted('delete-pod')).toHaveLength(1);
-        expect(wrapper.emitted('delete-pod')[0]).toEqual([podItemsWithActions[0]]);
+      it('renders correct props for each dropdown', () => {
+        expect(findAllActionsDropdowns().at(0).attributes('title')).toBe('Actions');
+        expect(findAllActionsDropdowns().at(0).props('items')).toMatchObject([
+          {
+            text: 'Delete Pod',
+          },
+        ]);
       });
     });
   });
@@ -214,89 +206,6 @@ describe('Workload table component', () => {
       await nextTick();
 
       expect(findTable().props('currentPage')).toBe(2);
-    });
-
-    describe('pagination behavior on items change', () => {
-      const largeDataset = Array.from({ length: 25 }, (_, i) => ({
-        ...mockPodsTableItems[0],
-        name: `pod-${i}`,
-      }));
-
-      beforeEach(() => {
-        createWrapper({ items: largeDataset, pageSize: 10 }, true);
-      });
-
-      it('preserves current page when items are updated but page is still valid', async () => {
-        findPagination().vm.$emit('input', 2);
-        await nextTick();
-
-        expect(findTable().props('currentPage')).toBe(2);
-
-        const updatedItems = largeDataset.map((item) => ({ ...item, status: 'Running' }));
-        await wrapper.setProps({ items: updatedItems });
-
-        expect(findTable().props('currentPage')).toBe(2);
-      });
-
-      it('navigates to last page when current page becomes invalid due to fewer items', async () => {
-        findPagination().vm.$emit('input', 3);
-        await nextTick();
-        expect(findTable().props('currentPage')).toBe(3);
-
-        const reducedItems = largeDataset.slice(0, 15);
-        await wrapper.setProps({ items: reducedItems });
-
-        expect(findTable().props('currentPage')).toBe(2);
-      });
-
-      it('navigates to page 1 when all items are significantly reduced', async () => {
-        findPagination().vm.$emit('input', 3);
-        await nextTick();
-        expect(findTable().props('currentPage')).toBe(3);
-
-        const reducedItems = largeDataset.slice(0, 5);
-        await wrapper.setProps({ items: reducedItems });
-
-        expect(findTable().props('currentPage')).toBe(1);
-      });
-
-      it('preserves current page when items are added', async () => {
-        findPagination().vm.$emit('input', 2);
-        await nextTick();
-        expect(findTable().props('currentPage')).toBe(2);
-
-        const expandedItems = [
-          ...largeDataset,
-          ...Array.from({ length: 10 }, (_, i) => ({
-            ...mockPodsTableItems[0],
-            name: `new-pod-${i}`,
-          })),
-        ];
-        await wrapper.setProps({ items: expandedItems });
-
-        expect(findTable().props('currentPage')).toBe(2);
-      });
-    });
-
-    describe('resetPagination method', () => {
-      it('resets current page to 1 when called', async () => {
-        const largeDataset = Array.from({ length: 25 }, (_, i) => ({
-          ...mockPodsTableItems[0],
-          name: `pod-${i}`,
-        }));
-
-        createWrapper({ items: largeDataset, pageSize: 10 }, true);
-
-        findPagination().vm.$emit('input', 2);
-        await nextTick();
-        expect(findTable().props('currentPage')).toBe(2);
-
-        // Note: This method can only be triggered from outside of the component
-        wrapper.vm.resetPagination();
-        await nextTick();
-
-        expect(findTable().props('currentPage')).toBe(1);
-      });
     });
   });
 

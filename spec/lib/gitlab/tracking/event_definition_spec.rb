@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::Tracking::EventDefinition, feature_category: :service_ping do
   let(:attributes) do
@@ -143,42 +143,15 @@ RSpec.describe Gitlab::Tracking::EventDefinition, feature_category: :service_pin
     end
   end
 
-  describe '.extra_trackers' do
-    let(:dummy_tracking_class) { Class.new }
-
-    before do
-      stub_const('Gitlab::Tracking::DummyTracking', dummy_tracking_class)
+  describe '.extra_tracking_classes' do
+    it 'returns an empty array when no extra tracking classes are set' do
+      expect(described_class.new(nil, {}).extra_tracking_classes).to eq([])
     end
 
-    it 'returns the hash with extra tracking class and props when they are set' do
-      extra_trackers = {
-        extra_trackers:
-         [
-           {
-             tracking_class: 'Gitlab::Tracking::DummyTracking',
-             protected_properties: { prop: { description: 'description' } }
-           }
-         ]
-      }
-      config = attributes.merge(extra_trackers)
+    it 'returns the extra tracking classes when they are set' do
+      config = attributes.merge({ extra_tracking_classes: ['Gitlab::Tracking::AiTracking'] })
 
-      expect(described_class.new(nil, config).extra_trackers[dummy_tracking_class])
-        .to eq({ protected_properties: [:prop] })
-    end
-
-    it 'returns the hash with extra tracking class with empty array when props are not set' do
-      extra_trackers = {
-        extra_trackers:
-         [
-           {
-             tracking_class: 'Gitlab::Tracking::DummyTracking'
-           }
-         ]
-      }
-      config = attributes.merge(extra_trackers)
-
-      expect(described_class.new(nil, config).extra_trackers[dummy_tracking_class])
-        .to eq({ protected_properties: [] })
+      expect(described_class.new(nil, config).extra_tracking_classes).to eq([Gitlab::Tracking::AiTracking])
     end
   end
 

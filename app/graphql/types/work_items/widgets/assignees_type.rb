@@ -12,13 +12,9 @@ module Types
 
         implements ::Types::WorkItems::WidgetInterface
 
-        def self.authorization_scopes
-          super + [:ai_workflows]
-        end
-
         field :assignees, ::Types::UserType.connection_type,
           null: true,
-          method: :assignees_by_name_and_id, scopes: [:api, :read_api, :ai_workflows],
+          method: :assignees_by_name_and_id,
           description: 'Assignees of the work item.'
 
         field :allows_multiple_assignees, GraphQL::Types::Boolean,
@@ -40,7 +36,7 @@ module Types
           }
 
         def can_invite_members?
-          Ability.allowed?(current_user, :invite_project_members, object.work_item.project)
+          Ability.allowed?(current_user, :admin_project_member, object.work_item.project)
         end
       end
       # rubocop:enable Graphql/AuthorizeTypes

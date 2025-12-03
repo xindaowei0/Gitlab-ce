@@ -1,7 +1,7 @@
 ---
 stage: Create
 group: Code Review
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 description: Developer documentation for extending the merge request report widget with additional features.
 title: Merge request widgets
 ---
@@ -166,7 +166,7 @@ properties:
 ### Errors
 
 If `:fetch-collapsed-data` or `:fetch-expanded-data` methods throw an error.
-To customize the error text, you can use the `:error-text` property:
+To customise the error text, you can use the `:error-text` property:
 
 ```vue
 <template>

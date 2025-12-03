@@ -2,7 +2,6 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-description: Guide for deploying GitLab Security Metrics and KPIs Solution, including vulnerability data export to Splunk, CI/CD pipeline setup, dashboard configuration, and best practices.
 title: Security Metrics and KPIs
 ---
 
@@ -13,7 +12,7 @@ title: Security Metrics and KPIs
 
 {{< /details >}}
 
-The document describes the installation, configuration and user guide of the GitLab Security Metrics and KPIs Solution Component. This security solution component provides metrics and KPIs that can be viewed by business units, time range, vulnerability severity and security types. It can provide a snapshot of the security posture on a monthly or quarterly basis with PDF documents. The data is visualized using a dashboard in Splunk.
+The document describes the installation, configuration and user guide of GitLab Security Metrics and KPIs Solution Component. This security solution component provides metrics and KPIs that can be viewed by business units, time range, vulnerability severity and security types. It can provide snapshot of the seucrity posture on the monthly and quarterly basis with pdf documents. The dashboard and visualization of data are displayed as Dashboard in Splunk.
 
 ![Security Metrics and KPIs](img/security_metrics_kpi_v17_9.png)
 
@@ -53,7 +52,7 @@ The pipeline runs in two stages:
 
 ## Configuration
 
-### Required CI/CD Variables
+### Required CI & CD Variables
 
 | Variable | Description | Example Value |
 |----------|-------------|---------------|
@@ -63,7 +62,7 @@ The pipeline runs in two stages:
 | `SPLUNK_HEC_TOKEN` | Splunk HTTP Event Collector token | `11111111-2222-3333-4444-555555555555` |
 | `SPLUNK_HEC_URL` | Splunk HEC endpoint URL | `https://splunk.company.com:8088/services/collector` |
 
-### Optional CI/CD Variables
+### Optional CI & CD Variables
 
 | Variable | Description | Example Value | Default |
 |----------|-------------|---------------|---------|
@@ -189,7 +188,7 @@ To set up the dashboard:
 
    1. Map each GitLab project URL to its corresponding business unit.
    1. Upload the file to Splunk as a lookup table:
-      1. Go to **Settings** > **Lookups** > **Lookup table files**.
+      1. Go to **Settings > Lookups > Lookup table files**.
       1. Select **New Lookup Table File**.
       1. Upload your CSV file.
       1. Set the **Destination filename** to `business_unit_mapping.csv`.
@@ -205,7 +204,7 @@ To set up the dashboard:
    1. Save the provided `vuln_metrics_dashboard.xml` file.
    1. In Splunk:
       1. Go to the Search app.
-      1. Click **Dashboards** > **Create New Dashboard**.
+      1. Click **Dashboards > Create New Dashboard**.
       1. Select **Source** in the edit view.
       1. Replace the default XML with the contents of `vuln_metrics_dashboard.xml`.
       1. Save the dashboard.

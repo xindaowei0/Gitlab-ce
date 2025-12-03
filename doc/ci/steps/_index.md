@@ -1,6 +1,6 @@
 ---
 stage: Verify
-group: CI Functions Platform
+group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: CI/CD steps
 ---
@@ -24,16 +24,6 @@ from using both CI/CD Components and CI/CD Steps, see [Combine CI/CD Components 
 This experimental feature is still in active development and might have breaking
 changes at any time. Review the [changelog](https://gitlab.com/gitlab-org/step-runner/-/blob/main/CHANGELOG.md)
 for full details on any breaking changes.
-
-{{< alert type="note" >}}
-
-In GitLab Runner 17.11 and later, when you use the Docker executor, GitLab Runner injects the
-step-runner binary into the build container. For all other executors, ensure that the step-runner
-binary is in the execution environment. Support for the legacy Docker image
-`registry.gitlab.com/gitlab-org/step-runner:v0`, maintained by the step runner team,
-ends in GitLab 18.0.
-
-{{< /alert >}}
 
 ## Step workflow
 
@@ -93,7 +83,7 @@ Name must consist only of alphanumeric characters and underscores, and must not 
 Run a step by providing the [step location](#step-location) using the `step` keyword.
 
 Inputs and environment variables can be passed to the step, and these can contain expressions that interpolate values.
-Steps run in the directory defined by the `CI_PROJECT_DIR` [predefined variable](../variables/predefined_variables.md).
+Steps run in the directory defined by the `CI_BUILDS_DIR` [predefined variable](../variables/predefined_variables.md).
 
 For example, the echo step loaded from the Git repository `gitlab.com/components/echo`
 receives the environment variable `USER: Fred` and the input `message: hello Sally`:
@@ -114,7 +104,7 @@ job:
 ### Run a script
 
 Run a script in a shell with the `script` keyword. Environment variables passed to scripts
-using `env` are set in the shell. Script steps run in the directory defined by the `CI_PROJECT_DIR`
+using `env` are set in the shell. Script steps run in the directory defined by the `CI_BUILDS_DIR`
 [predefined variable](../variables/predefined_variables.md).
 
 For example, the following script prints the GitLab user to the job log:
@@ -126,7 +116,8 @@ my-job:
       script: echo hello ${{job.GITLAB_USER_LOGIN}}
 ```
 
-Script steps use the `bash` shell, falling back to use `sh` if bash is not found.
+Script steps always use the `bash` shell. Follow [issue 109](https://gitlab.com/gitlab-org/step-runner/-/issues/109)
+to track when shell fallback is supported.
 
 ### Run a GitHub action
 
@@ -222,6 +213,9 @@ To specify a folder or file outside the `steps` folder, use the expanded `step` 
             dir: my-steps/sub-directory  # optional, defaults to the repository root
             file: my-step.yml            # optional, defaults to `step.yml`
   ```
+
+Steps can't reference Git repositories using annotated tags. Follow [issue 123](https://gitlab.com/gitlab-org/step-runner/-/issues/123)
+to track when annotated tags are supported.
 
 ### Expressions
 
@@ -374,11 +368,11 @@ To use the output when using the step:
 ```yaml
 run:
   - name: random_generator
-    step: ./random_gen
+    step: ./random-generator
   - name: echo_number
     step: ./echo
     inputs:
-      message: "Random number generated was ${{step.random_generator.outputs.value}}"
+      message: "Random number generated was ${{step.random-generator.outputs.value}}"
 ```
 
 #### Specify delegated outputs
@@ -387,7 +381,7 @@ Instead of specifying output names and types, outputs can be entirely delegated 
 The outputs returned by the sub-step are returned by your step. The `delegate` keyword
 in the step definition determines which sub-step outputs are returned by the step.
 
-For example, the following step returns outputs returned by the `random_gen` step.
+For example, the following step returns outputs returned by the `random-generator`.
 
 ```yaml
 spec:
@@ -395,8 +389,8 @@ spec:
 ---
 run:
   - name: random_generator
-    step: ./random_gen
-delegate: random_generator
+    step: ./random-generator
+delegate: random-generator
 ```
 
 #### Specify no inputs or outputs
@@ -626,26 +620,3 @@ For example, a project could use a component that adds a job to format Go code:
   ```
 
 In this example, the CI/CD component hides the complexity of the steps from the component author.
-
-## Troubleshooting
-
-### Fetching steps from an HTTPS URL
-
-An error message such as `tls: failed to verify certificate: x509: certificate signed by unknown authority` indicates
-that the operating system does not recognize or trust the server hosting the step.
-
-A common cause is when steps are run in a job with a Docker image that doesn't have any trusted root certificates installed.
-Resolve the issue by installing certificates in the container or by baking them into the job `image`.
-
-You can use a `script` step to install dependencies in the container before fetching any steps.
-For example:
-
-```yaml
-ubuntu_job:
-  image: ubuntu:24.04
-  run:
-    - name: install_certs  # Install trusted certificates first
-      script: apt update && apt install --assume-yes --no-install-recommends ca-certificates
-    - name: echo_step      # With trusted certificates, use HTTPS without errors
-      step: https://gitlab.com/user/my_steps/hello_world@main
-```

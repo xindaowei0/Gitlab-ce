@@ -12,8 +12,6 @@ module QA
       attr_writer :gitlab_url
 
       ENV_VARIABLES = Gitlab::QA::Runtime::Env::ENV_VARIABLES
-      # @return [Array] live environment names
-      LIVE_ENVS = %w[staging staging-canary staging-ref canary preprod production].freeze
 
       # The environment variables used to indicate if the environment under test
       # supports the given feature
@@ -100,16 +98,8 @@ module QA
         enabled?(ENV['COVERBAND_ENABLED'], default: false)
       end
 
-      def istanbul_coverage_enabled?
-        ENV['BABEL_ENV'] == 'istanbul'
-      end
-
       def selective_execution_improved_enabled?
         enabled?(ENV['SELECTIVE_EXECUTION_IMPROVED'], default: false)
-      end
-
-      def frontend_selective_execution_enabled?
-        enabled?(ENV['FRONTEND_SELECTIVE_EXECUTION'], default: false)
       end
 
       def mr_targeting_stable_branch?
@@ -125,7 +115,7 @@ module QA
       end
 
       def default_branch
-        'main'
+        ENV['QA_DEFAULT_BRANCH'] || 'main'
       end
 
       def colorized_logs?
@@ -135,7 +125,7 @@ module QA
       # set to 'false' to have the browser run visibly instead of headless
       def webdriver_headless?
         if ENV.key?('CHROME_HEADLESS')
-          Rails.application.deprecators[:qa].warn("CHROME_HEADLESS is deprecated. Use WEBDRIVER_HEADLESS instead.")
+          ActiveSupport::Deprecation.warn("CHROME_HEADLESS is deprecated. Use WEBDRIVER_HEADLESS instead.")
         end
 
         return enabled?(ENV['WEBDRIVER_HEADLESS']) unless ENV['WEBDRIVER_HEADLESS'].nil?
@@ -165,10 +155,8 @@ module QA
         gitlab_host.include?('.com')
       end
 
-      # This method can be removed after decommissioning `release` instance
-      # https://gitlab.com/groups/gitlab-com/gl-infra/-/epics/1571
       def running_on_release?
-        gitlab_host == 'release.gitlab.net'
+        gitlab_host.include?('release.gitlab.net')
       end
 
       def running_on_dev?
@@ -186,14 +174,6 @@ module QA
 
       def qa_cookies
         ENV['QA_COOKIES'] && ENV['QA_COOKIES'].split(';')
-      end
-
-      def running_against_cell?
-        return false unless qa_cookies
-
-        qa_cookies.any? do |cookie|
-          cookie.start_with?("_gitlab_session=cell-")
-        end
       end
 
       def signup_disabled?
@@ -501,7 +481,11 @@ module QA
       end
 
       def export_metrics?
-        enabled?(ENV['GLCI_EXPORT_TEST_METRICS'], default: false)
+        enabled?(ENV['QA_EXPORT_TEST_METRICS'], default: false)
+      end
+
+      def save_metrics_json?
+        enabled?(ENV['QA_SAVE_TEST_METRICS'], default: false)
       end
 
       def ee_license
@@ -677,15 +661,9 @@ module QA
 
       # Test run type
       #
-      # @return [String, nil]
+      # @return [String]
       def run_type
-        if env('QA_RUN_TYPE')
-          env('QA_RUN_TYPE')
-        elsif LIVE_ENVS.include?(ci_project_name)
-          test_subset = enabled?('SMOKE_ONLY', default: false) ? 'smoke' : 'full'
-
-          "e2e-#{test_subset}"
-        end
+        ENV["QA_RUN_TYPE"].presence
       end
 
       # Execution performed with --dry-run flag
@@ -709,24 +687,7 @@ module QA
         enabled?(ENV["QA_CREATE_UNIQUE_TEST_USERS"], default: true)
       end
 
-      # Run tests against Project Studio UI
-      #
-      # @return [Boolean]
-      def project_studio_enabled?
-        enabled?(ENV["QA_PROJECT_STUDIO"], default: true)
-      end
-
       private
-
-      # Return non empty environment variable value
-      #
-      # @param [String] name
-      # @return [String, nil]
-      def env(name)
-        return unless ENV[name] && !ENV[name].empty?
-
-        ENV[name]
-      end
 
       # Gitlab host tests are running against
       #

@@ -1,15 +1,14 @@
 ---
-stage: Software Supply Chain Security
-group: Authentication
+stage: none
+group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 title: Sign-up restrictions
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -23,14 +22,13 @@ You can enforce the following restrictions on sign ups:
 ## Disable new sign ups
 
 By default, any user visiting your GitLab domain can sign up for an account. For customers running
-public-facing GitLab instances, we highly recommend that you consider disabling new sign ups if
-you do not expect public users to sign up for an account. For GitLab Dedicated, new sign ups are
-disabled by default when your instance is provisioned.
+public-facing GitLab instances, we **highly** recommend that you consider disabling new sign ups if
+you do not expect public users to sign up for an account.
 
 To disable sign ups:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Clear the **Sign-up enabled** checkbox, then select **Save changes**.
 
@@ -49,8 +47,8 @@ administrator before they can start using their account. It is only applicable i
 
 To require administrator approval for new sign ups:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Select the **Require admin approval for new sign-ups** checkbox, then select **Save changes**.
 
@@ -80,8 +78,8 @@ their email address before they are allowed to sign in.
 
 To enforce confirmation of the email address used for new sign ups:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Under **Email confirmation settings**, select **Hard**.
 
@@ -91,57 +89,45 @@ The following settings are available:
 - **Soft** - Send a confirmation email during sign up. New users can sign in immediately, but must confirm their email in three days. After three days, the user is not able to sign in until they confirm their email.
 - **Off** - New users can sign up without confirming their email address.
 
-## Restricted access
+## Turn on restricted access
 
 {{< details >}}
 
 - Tier: Premium, Ultimate
 - Offering: GitLab Self-Managed
+- Status: Beta
 
 {{< /details >}}
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/501717) in GitLab 17.8.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/523464) in GitLab 18.0.
 
 {{< /history >}}
-
-When you turn on restricted access, instances cannot add new billable users when no licensed seats
-are left in the subscription.
-
-Restrictive access is a more restrictive setting than user cap,
-as it prevents additions rather than requiring approval of new users.
 
 Use restricted access to prevent overage fees.
 Overage fees occur when you exceed the number of licensed users in your subscription,
 and must be paid at the next [quarterly reconciliation](../../subscriptions/quarterly_reconciliation.md).
 
-### Turn on restricted access
+When you turn on restricted access, instances cannot add new billable users when there are no licensed seats
+left in the subscription.
 
 Prerequisites:
 
 - You must be an administrator.
-- The group or one of its subgroups or projects must not be shared externally.
 
 To turn on restricted access:
 
-1. On the left sidebar, select **Settings** > **General**.
+1. On the left sidebar, select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Under **Seat control**, select **Restricted access**.
-
-When you turn on restricted access, the following settings are disabled automatically:
-
-- [Project sharing for the group and its subgroups](../../user/project/members/sharing_projects_groups.md#prevent-a-project-from-being-shared-with-groups).
-- [Inviting groups outside the group hierarchy](../../user/project/members/sharing_projects_groups.md#prevent-inviting-groups-outside-the-group-hierarchy).
-  This setting prevents unexpectedly adding new billable users, which might result in overage fees.
 
 ### Known issues
 
 When you turn on restricted access, the following known issues might occur and result in overages:
 
 - The number of billable users can still be exceeded if:
-  - You use SAML, SCIM, or LDAP to add new members, and have exceeded the number of seats in the subscription.
+  - You use SAML or SCIM to add new members, and have exceeded the number of seats in the subscription.
   - Multiple users with administrator access add members simultaneously.
   - New billable users delay accepting an invitation.
 - If you renew your subscription through the GitLab Sales Team for fewer users than your current
@@ -154,7 +140,7 @@ you will be charged overages for the five additional users.
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -164,16 +150,6 @@ added must be [approved](../moderate_users.md#approve-or-reject-a-user-sign-up)
 by an administrator. Users can use their account only after they have been approved by an administrator.
 
 If an administrator increases or removes the user cap, users pending approval are automatically approved.
-
-The number of [billable users](../../subscriptions/manage_users_and_seats.md#billable-users) is updated once a day.
-The user cap might apply only retrospectively after the cap has already been exceeded.
-If the cap is set to a value below the current number of billable users (for example, `1`), the cap is enabled immediately.
-
-When you set a user cap, the following settings are disabled automatically:
-
-- [Project sharing for the group and its subgroups](../../user/project/members/sharing_projects_groups.md#prevent-a-project-from-being-shared-with-groups).
-- [Inviting groups outside the group hierarchy](../../user/project/members/sharing_projects_groups.md#prevent-inviting-groups-outside-the-group-hierarchy).
-  This setting prevents unexpectedly adding new billable users, which might result in overage fees.
 
 You can also set up [user caps for individual groups](../../user/group/manage.md#user-cap-for-groups).
 
@@ -187,14 +163,20 @@ You can set a user cap to enforce approvals for new users.
 
 ### Set a user cap
 
+Set a user cap to restrict the number of users who can sign up without administrator approval.
+
+The number of [billable users](../../subscriptions/self_managed/_index.md#billable-users) is updated once a day.
+The user cap might apply only retrospectively after the cap has already been exceeded.
+If the cap is set to a value below the current number of billable users (for example, `1`), the cap is enabled immediately.
+
 Prerequisites:
 
 - You must be an administrator.
 
 To set a user cap:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. In the **User cap** field, enter a number or leave blank for unlimited.
 1. Select **Save changes**.
@@ -212,8 +194,8 @@ Prerequisites:
 
 To remove the user cap:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Remove the number from **User cap**.
 1. Select **Save changes**.
@@ -228,7 +210,7 @@ the minimum number of characters a user must have in their password using the Gi
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -246,8 +228,8 @@ You can add additional complexity requirements. Changes to password complexity r
 
 Existing passwords are unaffected. To change password complexity requirements:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. Under **Minimum password length (number of characters)**, select additional password complexity requirements. You can require numbers, uppercase letters, lowercase letters,
    and symbols.
@@ -275,8 +257,8 @@ reduce the risk of malicious users creating spam accounts with disposable email 
 
 To create an email domain allowlist or denylist:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. For the allowlist, you must enter the list manually. For the denylist, you can enter the list
    manually or upload a `.txt` file that contains list entries.
@@ -300,23 +282,29 @@ See the [documentation on setting up an LDAP user filter](../auth/ldap/_index.md
 
 - Tier: Ultimate
 - Offering: GitLab Self-Managed, GitLab Dedicated
+- Status: Beta
 
 {{< /details >}}
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433166) in GitLab 16.9 [with a flag](../feature_flags/_index.md) named `member_promotion_management`.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433166) in GitLab 16.9 [with a flag](../feature_flags.md) named `member_promotion_management`.
 - Feature flag `member_promotion_management` [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167757/) from `wip` to `beta` and enabled by default in GitLab 17.5.
-- Feature flag `member_promotion_management` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/187888) in GitLab 18.0.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+
+{{< /alert >}}
 
 To prevent existing users from being promoted into a billable role in a project or group,
 turn on administrator approval for role promotions. You can then approve or reject promotion requests
 that are [pending administrator approval](../moderate_users.md#view-users-pending-role-promotion).
 
 - If an administrator adds a user to a group or project:
-  - If the new user role is [billable](../../subscriptions/manage_users_and_seats.md#billable-users),
+  - If the new user role is [billable](../../subscriptions/self_managed/_index.md#billable-users),
   all other membership requests for that user are automatically approved.
   - If the new user role is not billable, other requests for that user remain pending until administrator
   approval.
@@ -332,7 +320,25 @@ Prerequisites:
 
 To turn on approvals for role promotions:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
 1. In the **Seat control** section, select **Approve role promotions**.
+
+### Known issues
+
+When a user [requests access to a group](../../user/group/_index.md), the initial role assigned is Developer.
+If this access is approved by a user with the Owner role for the group and the user becomes a member of the group, the billable count
+increases if this user did not have a billable role previously.
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

@@ -2,7 +2,7 @@
 
 module Pajamas
   class BadgeComponent < Pajamas::Component
-    VARIANT_OPTIONS = [:neutral, :info, :success, :warning, :danger, :tier].freeze
+    VARIANT_OPTIONS = [:muted, :neutral, :info, :success, :warning, :danger, :tier].freeze
 
     def initialize(
       text = nil,
@@ -10,16 +10,15 @@ module Pajamas
       icon_classes: [],
       icon_only: false,
       href: nil,
-      variant: :neutral,
+      variant: :muted,
       **html_options
     )
       @text = text.presence
-
       @icon = icon.to_s.presence
       @icon_classes = Array.wrap(icon_classes)
       @icon_only = @icon && icon_only
       @href = href.presence
-      @variant = filter_attribute(variant.to_sym, VARIANT_OPTIONS, default: :neutral)
+      @variant = filter_attribute(variant.to_sym, VARIANT_OPTIONS, default: :muted)
       @html_options = html_options
     end
 
@@ -37,12 +36,6 @@ module Pajamas
       classes = %w[gl-icon gl-badge-icon] + @icon_classes
       classes.push("-gl-ml-2") if circular_icon?
       classes.join(" ")
-    end
-
-    def icon_aria_label
-      # Icons should have aria-label="" (empty string) when badge has text
-      # to prevent screen readers from announcing both icon and text
-      icon_only? ? nil : ''
     end
 
     def icon_only?

@@ -1,6 +1,6 @@
 <script>
 import { GlDisclosureDropdownItem, GlTooltipDirective } from '@gitlab/ui';
-import { sprintf, __ } from '~/locale';
+import { sprintf } from '~/locale';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import delayedJobMixin from '~/ci/mixins/delayed_job_mixin';
 import JobActionButton from './job_action_button.vue';
@@ -26,12 +26,12 @@ export default {
   emits: ['jobActionExecuted'],
   computed: {
     hasJobAction() {
-      return Boolean(this.status?.action?.id && this.status?.action?.icon);
+      return Boolean(this.status?.action?.id);
     },
     item() {
       return {
         text: this.job.name,
-        href: this.status?.detailsPath || this.status?.deploymentDetailsPath || '',
+        href: this.status?.detailsPath || '',
       };
     },
     status() {
@@ -47,21 +47,6 @@ export default {
         return sprintf(statusTooltip, { remainingTime: this.remainingTime });
       }
       return statusTooltip;
-    },
-    hasUnauthorizedManualAction() {
-      return !this.status?.action && this.status?.group === 'manual';
-    },
-    unauthorizedManualAction() {
-      /*
-        The action object is not available when the user cannot run the action.
-        So we can show the correct icon, extract the action name from the label instead:
-        "manual play action (not allowed)" or "manual stop action (not allowed)"
-      */
-      return {
-        title: __('You are not authorized to run this manual job'),
-        icon: this.status?.label?.split(' ')[1],
-        confirmationMessage: null,
-      };
     },
   },
 };
@@ -89,14 +74,6 @@ export default {
           :job-action="status.action"
           :job-name="job.name"
           @jobActionExecuted="$emit('jobActionExecuted')"
-        />
-        <job-action-button
-          v-if="hasUnauthorizedManualAction"
-          disabled
-          :job-id="job.id"
-          :job-action="unauthorizedManualAction"
-          :job-name="job.name"
-          class="gl-ml-6"
         />
       </div>
     </template>

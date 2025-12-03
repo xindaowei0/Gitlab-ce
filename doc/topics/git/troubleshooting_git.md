@@ -4,15 +4,7 @@ group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Debugging tips for fixing problems in Git.
 title: Troubleshooting Git
-description: Tips to resolve Git issues.
 ---
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
 
 Sometimes things don't work the way they should or as you might expect when
 you're using Git. Here are some tips on troubleshooting and resolving issues
@@ -51,9 +43,9 @@ Git includes a complete set of [traces for debugging Git commands](https://git-s
 - `GIT_TRACE_PACKET=1`: enables packet-level tracing for network operations.
 - `GIT_CURL_VERBOSE=1`: enables `curl`'s verbose output, which [may include credentials](https://curl.se/docs/manpage.html#-v).
 
-## `Broken pipe` errors on `git push`
+## Broken pipe errors on `git push`
 
-`Broken pipe` errors can occur when attempting to push to a remote repository.
+'Broken pipe' errors can occur when attempting to push to a remote repository.
 When pushing you usually see:
 
 ```plaintext
@@ -114,7 +106,7 @@ This should be done cautiously and only if you have server access.
       sudo gitlab-ctl reconfigure
       ```
 
-### Error: `stream 0 was not closed cleanly`
+### Stream 0 was not closed cleanly
 
 If you see this error, it may be caused by a slow internet connection:
 
@@ -131,7 +123,7 @@ If neither approach fixes the error, you may need a different internet service p
 
 ### Check your SSH configuration
 
-If pushing over SSH, first check your SSH configuration as 'Broken pipe'
+**If pushing over SSH**, first check your SSH configuration as 'Broken pipe'
 errors can sometimes be caused by underlying issues with SSH (such as
 authentication). Make sure that SSH is correctly configured by following the
 instructions in the [SSH troubleshooting](../../user/ssh_troubleshooting.md#password-prompt-with-git-clone) documentation.
@@ -145,7 +137,7 @@ Configuring both the client and the server is unnecessary.
 
 {{< /alert >}}
 
-To configure SSH on the client side:
+**To configure SSH on the client side**:
 
 - On UNIX, edit `~/.ssh/config` (create the file if it doesn't exist) and
   add or edit:
@@ -157,10 +149,10 @@ To configure SSH on the client side:
   ```
 
 - On Windows, if you are using PuTTY, go to your session properties, then
-  go to **Connection** and under **Sending of null packets to keep session active**,
-  set `Seconds between keepalives (0 to turn off)` to `60`.
+  go to "Connection" and under "Sending of null packets to keep
+  session active", set `Seconds between keepalives (0 to turn off)` to `60`.
 
-To configure SSH on the server side, edit `/etc/ssh/sshd_config` and add:
+**To configure SSH on the server side**, edit `/etc/ssh/sshd_config` and add:
 
 ```plaintext
 ClientAliveInterval 60
@@ -169,7 +161,7 @@ ClientAliveCountMax 5
 
 ### Running a `git repack`
 
-If 'pack-objects' type errors are also being displayed, you can try to
+**If 'pack-objects' type errors are also being displayed**, you can try to
 run a `git repack` before attempting to push to the remote repository again:
 
 ```shell
@@ -265,13 +257,13 @@ and their respective timings, like the example below:
 ```plaintext
 remote: Running checks for branch: master
 remote: Scanning for LFS objects... (153ms)
-remote: Calculating new repository size... (canceled after 729ms)
+remote: Calculating new repository size... (cancelled after 729ms)
 ```
 
 This could be used to further investigate what operation is performing poorly
 and provide GitLab with more information on how to improve the service.
 
-### Error: `Operation timed out`
+### Error: Operation timed out
 
 If you encounter an error like this when using Git, it usually indicates a network issue:
 
@@ -288,7 +280,7 @@ To help identify the underlying issue:
   To learn about MTR and how to read its output, see the Cloudflare article
   [What is My Traceroute (MTR)?](https://www.cloudflare.com/en-gb/learning/network-layer/what-is-mtr/).
 
-## Error: `transfer closed with outstanding read data remaining`
+## Error: transfer closed with outstanding read data remaining
 
 Sometimes, when cloning old or large repositories, the following error is shown when running `git clone` over HTTP:
 
@@ -307,7 +299,7 @@ This problem is common in Git itself, due to its inability to handle large files
 - The existence of large files in the repository.
 
 If this error occurs when cloning a large repository, you can
-[decrease the cloning depth](../../user/project/repository/monorepos/_index.md#use-shallow-clones-and-filters-in-cicd-processes) to a value of `1`. For example:
+[decrease the cloning depth](../../user/project/repository/monorepos/_index.md#shallow-cloning) to a value of `1`. For example:
 
 This approach doesn't resolve the underlying cause, but you can successfully clone the repository.
 To decrease the cloning depth to `1`, run:
@@ -317,14 +309,7 @@ To decrease the cloning depth to `1`, run:
     GIT_DEPTH: 1
   ```
 
-## `Your password expired` error on Git fetch with SSH for LDAP user
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+## Password expired error on Git fetch with SSH for LDAP user
 
 If `git fetch` returns this `HTTP 403 Forbidden` error on GitLab Self-Managed,
 the password expiration date (`users.password_expires_at`) for this user in the
@@ -362,44 +347,17 @@ To resolve this issue, you can update the password expiration by either:
 
 The bug was reported [in this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/332455).
 
-## Error on Git fetch: `HTTP Basic: Access Denied`
+## Error on Git fetch: "HTTP Basic: Access Denied"
 
 If you receive an `HTTP Basic: Access denied` error when using Git over HTTP(S),
 refer to the [two-factor authentication troubleshooting guide](../../user/profile/account/two_factor_authentication_troubleshooting.md).
 
-This error might also occur with [Git for Windows](https://gitforwindows.org/)
-2.46.0 and later. When authenticating with a token, the username can be any value, but an empty value
-could trigger the authentication error.
-
-To resolve this, specify a username string. Use one of the following methods, replacing
-`<USERNAME>` with your GitLab username:
-
-- When cloning a repository:
-
-  ```shell
-  git clone https://<USERNAME>@gitlab.com/path/to/a/project.git
-  ```
-
-- Update an existing remote URL:
-
-  ```shell
-  git remote set-url origin https://<USERNAME>@gitlab.com/path/to/a/project.git
-  ```
-
-- Configure Git to always use a username for a specific host:
-
-  ```shell
-  git config --global url."https://<USERNAME>@gitlab.com/".insteadOf "https://gitlab.com/"
-  ```
+This error may also occur with [Git for Windows](https://gitforwindows.org/)
+2.46.0 and later when specifying an empty username.
+When authenticating with a token, the username can be any value, but an empty value
+could trigger an authentication error. To resolve this, specify a username string.
 
 ## `401` errors logged during successful `git clone`
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
 
 When cloning a repository with HTTP, the
 [`production_json.log`](../../administration/logs/_index.md#production_jsonlog) file
@@ -462,19 +420,6 @@ your IP address has been blocked by the failed-authentication ban:
 fatal: unable to access 'https://gitlab.com/group/project.git/': The requested URL returned error: 403
 ```
 
-The failed authentication ban limits differ depending if you are using a
-[GitLab Self-Managed](../../security/rate_limits.md#failed-authentication-ban-for-git-and-container-registry)
-or [GitLab SaaS](../../user/gitlab_com/_index.md#ip-blocks).
-
-### Check logs for failed authentications
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
 The `403` can be seen in the [`production_json.log`](../../administration/logs/_index.md#production_jsonlog):
 
 ```json
@@ -509,3 +454,7 @@ If your IP address has been blocked, a corresponding log entry exists in the
     "request_method":"GET",
     "path":"/group/project.git/info/refs?service=git-upload-pack"}
 ```
+
+The failed authentication ban limits differ depending if you are using a
+[GitLab Self-Managed](../../security/rate_limits.md#failed-authentication-ban-for-git-and-container-registry)
+or [GitLab SaaS](../../user/gitlab_com/_index.md#ip-blocks).

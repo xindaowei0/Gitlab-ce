@@ -40,7 +40,7 @@ module BulkImports
 
         def download_service
           BulkImports::FileDownloadService.new(
-            context: context,
+            configuration: context.configuration,
             relative_url: context.entity.relation_download_url_path(self.class.relation),
             tmpdir: tmpdir,
             filename: targz_filename
@@ -48,7 +48,7 @@ module BulkImports
         end
 
         def decompression_service
-          BulkImports::FileDecompressionService.new(tmpdir: tmpdir, filename: targz_filename, context: context)
+          BulkImports::FileDecompressionService.new(tmpdir: tmpdir, filename: targz_filename)
         end
 
         def extraction_service

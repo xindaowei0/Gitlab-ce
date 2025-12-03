@@ -18,7 +18,6 @@ import {
   getEmojiMap,
   emojiFallbackImageSrc,
   loadCustomEmojiWithNames,
-  processEmojiInTitle,
   EMOJI_VERSION,
 } from '~/emoji';
 
@@ -129,7 +128,7 @@ describe('retrieval of emojis.json', () => {
   });
 
   const assertCorrectLocalStorage = () => {
-    expect(localStorage).toHaveLength(1);
+    expect(localStorage.length).toBe(1);
     expect(localStorage.getItem(CACHE_KEY)).toBe(
       JSON.stringify({ data: mockEmojiData, EMOJI_VERSION }),
     );
@@ -152,7 +151,7 @@ describe('retrieval of emojis.json', () => {
       await initEmojiMap();
 
       assertEmojiBeingLoadedCorrectly();
-      expect(mock.history.get).toHaveLength(1);
+      expect(mock.history.get.length).toBe(1);
       assertCorrectLocalStorage();
     });
   });
@@ -166,7 +165,7 @@ describe('retrieval of emojis.json', () => {
 
     it('should not call the API and not mutate the localStorage', () => {
       assertEmojiBeingLoadedCorrectly();
-      expect(mock.history.get).toHaveLength(0);
+      expect(mock.history.get.length).toBe(0);
       expect(localStorage.setItem).not.toHaveBeenCalled();
       assertCorrectLocalStorage();
     });
@@ -184,7 +183,7 @@ describe('retrieval of emojis.json', () => {
 
     it('should call the API and store results in localStorage', () => {
       assertEmojiBeingLoadedCorrectly();
-      expect(mock.history.get).toHaveLength(1);
+      expect(mock.history.get.length).toBe(1);
       assertCorrectLocalStorage();
     });
   });
@@ -198,7 +197,7 @@ describe('retrieval of emojis.json', () => {
 
     it('should call the API and store results in localStorage', () => {
       assertEmojiBeingLoadedCorrectly();
-      expect(mock.history.get).toHaveLength(1);
+      expect(mock.history.get.length).toBe(1);
       assertCorrectLocalStorage();
     });
   });
@@ -212,7 +211,7 @@ describe('retrieval of emojis.json', () => {
 
     it('should call the API and store results in localStorage', () => {
       assertEmojiBeingLoadedCorrectly();
-      expect(mock.history.get).toHaveLength(1);
+      expect(mock.history.get.length).toBe(1);
       assertCorrectLocalStorage();
     });
   });
@@ -231,8 +230,8 @@ describe('retrieval of emojis.json', () => {
 
     it('should call API but not store the results', () => {
       assertEmojiBeingLoadedCorrectly();
-      expect(mock.history.get).toHaveLength(1);
-      expect(localStorage).toHaveLength(0);
+      expect(mock.history.get.length).toBe(1);
+      expect(localStorage.length).toBe(0);
       expect(localStorage.setItem).toHaveBeenCalledTimes(1);
       expect(localStorage.setItem).toHaveBeenCalledWith(
         CACHE_KEY,
@@ -276,12 +275,12 @@ describe('retrieval of emojis.json', () => {
       // Load emoji the old way to pre-populate the cache
       let res = await prevImplementation();
       expect(res).toEqual(mockEmojiData);
-      expect(mock.history.get).toHaveLength(1);
+      expect(mock.history.get.length).toBe(1);
       localStorage.setItem.mockClear();
 
       // Load emoji the new way
       await initEmojiMap();
-      expect(mock.history.get).toHaveLength(2);
+      expect(mock.history.get.length).toBe(2);
       assertEmojiBeingLoadedCorrectly();
       assertCorrectLocalStorage();
       localStorage.setItem.mockClear();
@@ -289,7 +288,7 @@ describe('retrieval of emojis.json', () => {
       // Load emoji the old way to pre-populate the cache
       res = await prevImplementation();
       expect(res).toEqual(mockEmojiData);
-      expect(mock.history.get).toHaveLength(3);
+      expect(mock.history.get.length).toBe(3);
       expect(localStorage.setItem.mock.calls).toEqual([
         [CACHE_VERSION_KEY, EMOJI_VERSION],
         [CACHE_KEY, JSON.stringify(mockEmojiData)],
@@ -298,7 +297,7 @@ describe('retrieval of emojis.json', () => {
       // Load emoji the old way should work again (and be taken from the cache)
       res = await prevImplementation();
       expect(res).toEqual(mockEmojiData);
-      expect(mock.history.get).toHaveLength(3);
+      expect(mock.history.get.length).toBe(3);
     });
   });
 });
@@ -1218,81 +1217,6 @@ describe('emoji', () => {
           names: ['parrot', 'parrot-test'],
         });
       });
-    });
-  });
-
-  describe('processEmojiInTitle', () => {
-    beforeEach(() => {
-      jest.clearAllMocks();
-    });
-
-    it('returns empty string for null input', () => {
-      expect(processEmojiInTitle(null)).toBe('');
-    });
-
-    it('returns empty string for undefined input', () => {
-      expect(processEmojiInTitle(undefined)).toBe('');
-    });
-
-    it('returns empty string for empty string input', () => {
-      expect(processEmojiInTitle('')).toBe('');
-    });
-
-    it('returns original string when no emoji shortcodes are present', () => {
-      const title = 'This is a regular title';
-      expect(processEmojiInTitle(title)).toBe(title);
-    });
-
-    it('converts single emoji shortcode to HTML', () => {
-      const title = 'Fix bug :bug:';
-      const result = processEmojiInTitle(title);
-
-      expect(result).toContain('<gl-emoji');
-      expect(result).toContain('data-name="bug"');
-      expect(result).toContain('Fix bug');
-    });
-
-    it('converts multiple emoji shortcodes to HTML', () => {
-      const title = 'Deploy :rocket: with :heart: and fix :bug:';
-      const result = processEmojiInTitle(title);
-
-      expect(result).toContain('data-name="rocket"');
-      expect(result).toContain('data-name="heart"');
-      expect(result).toContain('data-name="bug"');
-    });
-
-    it('converts emojis inside brackets', () => {
-      const title = 'Deploy [:rocket:] with (:heart:) (and fix :bug:)';
-      const result = processEmojiInTitle(title);
-
-      expect(result).toContain('data-name="rocket"');
-      expect(result).toContain('data-name="heart"');
-      expect(result).toContain('data-name="bug"');
-    });
-
-    it('ignores emojis embedded in strings', () => {
-      const title = 'service::heart::utils';
-
-      expect(processEmojiInTitle(title)).toBe(title);
-    });
-
-    it('ignores malformed emoji shortcodes', () => {
-      const title = 'Invalid : emoji: and :emoji :valid:';
-      const result = processEmojiInTitle(title);
-
-      expect(result).toContain('Invalid : emoji: and :emoji');
-      expect(result).toContain('data-name="valid"');
-    });
-
-    it('properly escapes HTML entities to prevent XSS', () => {
-      const title = ':dog: <em>test</em> <script>alert(1)</script>';
-      const result = processEmojiInTitle(title);
-
-      expect(result).toContain('data-name="dog"'); // emoji should render
-      expect(result).toContain('&lt;em&gt;test&lt;/em&gt;'); // HTML should be escaped
-      expect(result).toContain('&lt;script&gt;alert(1)&lt;/script&gt;'); // script should be escaped
-      expect(result).not.toContain('<em>'); // no actual HTML tags
-      expect(result).not.toContain('<script>'); // no actual script tags
     });
   });
 });

@@ -92,8 +92,12 @@ export default {
           {{ title }}
         </h4>
 
-        <ul class="gl-mb-0">
-          <li v-for="(item, index) in $options.i18n.warningListItems" :key="index">
+        <ul class="mb-0">
+          <li
+            v-for="(item, index) in $options.i18n.warningListItems"
+            :key="index"
+            data-test-id="warning-item"
+          >
             {{ item }}
           </li>
         </ul>

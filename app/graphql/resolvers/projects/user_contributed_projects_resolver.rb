@@ -27,11 +27,7 @@ module Resolvers
 
       argument :programming_language_name, GraphQL::Types::String,
         required: false,
-        description: 'Filter projects by programming language name (case insensitive). For example: `css` or `ruby`.'
-
-      argument :active, GraphQL::Types::Boolean,
-        required: false,
-        description: 'Filters by projects that are not archived and not marked for deletion.'
+        description: 'Filter projects by programming language name (case insensitive). For example: "css" or "ruby".'
 
       before_connection_authorization do |projects, current_user|
         ::Preloaders::UserMaxAccessLevelInProjectsPreloader.new(projects, current_user).execute
@@ -55,12 +51,10 @@ module Resolvers
 
       def finder_params(args)
         {
-          organization: Current.organization,
           search: args[:search],
           sort: args[:sort],
           min_access_level: args[:min_access_level],
-          programming_language_name: args[:programming_language_name],
-          active: args[:active]
+          programming_language_name: args[:programming_language_name]
         }
       end
     end

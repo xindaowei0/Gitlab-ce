@@ -29,24 +29,14 @@ Learn how to [build a PyPI package](../workflows/build_packages.md#pypi).
 
 ## Package request forwarding security notice
 
-When using the GitLab PyPI package registry, package requests that cannot be found in the GitLab registry are automatically forwarded to `pypi.org`. This behavior can result in packages being downloaded from `pypi.org`, even when using the `--index-url` flag.
+When using the GitLab PyPI package registry, package requests that cannot be found in the GitLab registry are automatically forwarded to pypi.org. This behavior can result in packages being downloaded from pypi.org, even when using the `--index-url` flag.
 
 For maximum security when working with private packages:
 
-- Turn off package forwarding in your group settings.
+- Turn off package forwarding in your group settings:
+  - Instance administrators can disable forwarding in the [**Continuous Integration** section](../../../administration/settings/continuous_integration.md#package-registry-configuration) of the **Admin** area.
+  - Group owners can disable forwarding in the **Packages and Registries** section of the group settings.
 - Use both [`--index-url` and `--no-index`](#security-implications) flags when installing packages.
-
-Prerequisites:
-
-- You must have the Owner role for the group.
-
-To turn off package request forwarding:
-
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Packages and registries**.
-1. Under **Package forwarding**, clear the **Forward PyPI package requests** checkbox.
-
-For information on how to turn off package forwarding in the **Admin** area, see [Control package forwarding](../../../administration/settings/continuous_integration.md#control-package-forwarding).
 
 ## Authenticate with the GitLab package registry
 
@@ -197,17 +187,13 @@ more than once, a `400 Bad Request` error occurs.
 
 ## Install a PyPI package
 
-By default, when a PyPI package is not found in the GitLab package registry,
-the request is forwarded to [pypi.org](https://pypi.org/). For more information
-about how to prevent request forwarding, see [package request forwarding and security notice](#package-request-forwarding-security-notice).
-
-This behavior:
+By default, when a PyPI package is not found in the GitLab package registry, the request is forwarded to [pypi.org](https://pypi.org/). This behavior:
 
 - Is enabled by default for all GitLab instances
-- Can be configured in the group's **Packages and registries** settings
+- Can be configured in the group's *Packages and registries* settings
 - Applies even when using the `--index-url` flag
 
-Administrators can disable this behavior globally in the [Continuous Integration settings](../../../administration/settings/continuous_integration.md#control-package-forwarding). Group Owners can disable this behavior for specific groups in the **Packages and registries** section of the group settings.
+Administrators can disable this behavior globally in the [Continuous Integration settings](../../../administration/settings/continuous_integration.md#package-registry-configuration). Group Owners can disable this behavior for specific groups in the **Packages and registries** section of the group settings.
 
 {{< alert type="note" >}}
 
@@ -297,20 +283,6 @@ When using private packages, keep in mind the following best practices:
 - Use `--no-index` and `--index-url` flags together when installing private packages.
 - Regularly audit your package sources using `pip debug`.
 
-## Delete a PyPI package
-
-Prerequisites:
-
-- You must have at least the Maintainer role.
-
-Before you delete a package, make sure you understand
-the [associated security risks](../package_registry/supported_functionality.md#deleting-packages).
-
-To delete a package, you can either:
-
-- [Use the UI](../package_registry/reduce_package_registry_storage.md#delete-a-package).
-- [Use the API](../../../api/packages.md#delete-a-project-package).
-
 ## Using `requirements.txt`
 
 If you want pip to access your public registry, add the `--extra-index-url` parameter along with the URL for your registry to your `requirements.txt` file.
@@ -325,7 +297,7 @@ If this is a private registry, you can authenticate in a couple of ways. For exa
 - Using your `requirements.txt` file:
 
   ```plaintext
-  --extra-index-url https://gitlab-ci-token:<personal_token>@gitlab.example.com/api/v4/projects/<project_id>/packages/pypi/simple
+  --extra-index-url https://__token__:<personal_token>@gitlab.example.com/api/v4/projects/<project_id>/packages/pypi/simple
   package-name==1.0.0
   ```
 
@@ -333,7 +305,7 @@ If this is a private registry, you can authenticate in a couple of ways. For exa
 
   ```plaintext
   machine gitlab.example.com
-  login gitlab-ci-token
+  login __token__
   password <personal_token>
   ```
 

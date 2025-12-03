@@ -18,7 +18,7 @@ numeric IP addresses (such as `192.0.2.1`) that computers use to
 connect to each other.
 
 A DNS record is created to point a (sub)domain to a certain location,
-which can be an IP address or another domain. If you want to use
+which can be an IP address or another domain. In case you want to use
 GitLab Pages with your own (sub)domain, you need to access your domain's
 registrar control panel to add a DNS record pointing it back to your
 GitLab Pages site.
@@ -29,7 +29,8 @@ not an administrator of your domain, and don't have access to your registrar,
 you must ask the technical support of your hosting service
 to do it for you.
 
-For the most popular hosting services, see the following instructions:
+To help you out, we've gathered some instructions on how to do that
+for the most popular hosting services:
 
 <!-- vale gitlab_base.Spelling = NO -->
 
@@ -49,28 +50,18 @@ For the most popular hosting services, see the following instructions:
 
 <!-- vale gitlab_base.Spelling = YES -->
 
-If your hosting service is not listed, you can just try to
+If your hosting service is not listed above, you can just try to
 search the web for `how to add dns record on <my hosting service>`.
 
 ## `A` record
 
 A DNS `A` record maps a host to an IPv4 IP address.
 It points a root domain as `example.com` to the host's IP address as
-`192.0.2.1`.
+`192.192.192.192`.
 
 Example:
 
-- `example.com` => `A` => `192.0.2.1`
-
-## `AAAA` record
-
-A DNS `AAAA` record maps a host to an IPv6 IP address.
-It points a root domain as `example.com` to the host's IP address as
-`2001:db8::1`.
-
-Example:
-
-- `example.com` => `AAAA` => `2001:db8::1`
+- `example.com` => `A` => `192.192.192.192`
 
 ## `CNAME` record
 
@@ -110,8 +101,7 @@ This way, you can verify the ownership for that domain name.
 
 You can have one DNS record or more than one combined:
 
-- `example.com` => `A` => `192.0.2.1`
-- `example.com` => `AAAA` => `2001:db8::1`
+- `example.com` => `A` => `192.192.192.192`
 - `www` => `CNAME` => `example.com`
 - `MX` => `mail.example.com`
 - `example.com`=> `TXT` => `"google-site-verification=6P08Ow5E-8Q0m6vQ7FMAqAYIDprkVV8fUf_7hZ4Qvc8"`

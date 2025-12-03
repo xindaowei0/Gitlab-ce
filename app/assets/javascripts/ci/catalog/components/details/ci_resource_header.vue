@@ -21,7 +21,6 @@ import ProjectVisibilityIcon from '../shared/project_visibility_icon.vue';
 import CiResourceHeaderSkeletonLoader from './ci_resource_header_skeleton_loader.vue';
 
 export default {
-  name: 'CiResourceHeader',
   i18n: {
     moreActionsLabel: __('More actions'),
     reportAbuse: __('Report abuse'),
@@ -102,9 +101,6 @@ export default {
     webPath() {
       return cleanLeadingSeparator(this.resource?.webPath);
     },
-    isArchived() {
-      return Boolean(this.resource.archived);
-    },
   },
   methods: {
     onAbuseButtonClicked() {
@@ -154,13 +150,6 @@ export default {
             >
               {{ versionBadgeText }}
             </gl-badge>
-            <gl-badge
-              v-if="isArchived"
-              data-testid="archive-badge"
-              class="gl-my-1"
-              variant="info"
-              >{{ __('Archived') }}</gl-badge
-            >
           </span>
           <ci-verification-badge
             v-if="isVerified"

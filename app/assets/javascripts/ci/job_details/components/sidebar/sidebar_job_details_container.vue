@@ -86,7 +86,7 @@ export default {
       return this.job?.runner?.admin_path || '';
     },
     hasTestSummaryDetails() {
-      return Object.keys(this.testSummary).length > 0 && this.job?.test_suite_name;
+      return Object.keys(this.testSummary).length > 0;
     },
     testSummaryDescription() {
       let message;
@@ -106,7 +106,7 @@ export default {
     },
     testReportUrlWithJobName() {
       const urlParams = {
-        job_name: this.job.test_suite_name,
+        job_name: this.job.name,
       };
 
       return mergeUrlParams(urlParams, this.pipelineTestReportUrl);
@@ -128,7 +128,7 @@ export default {
       api: s__('JobSource|API'),
       chat: s__('JobSource|Chat'),
       container_registry_push: s__('JobSource|Container Registry Push'),
-      duo_workflow: s__('JobSource|Duo Agent Platform'),
+      duo_workflow: s__('JobSource|Duo Workflow'),
       external: s__('JobSource|External'),
       external_pull_request_event: s__('JobSource|External Pull Request'),
       merge_request_event: s__('JobSource|Merge Request'),
@@ -137,11 +137,11 @@ export default {
       parent_pipeline: s__('JobSource|Parent Pipeline'),
       pipeline: s__('JobSource|Pipeline'),
       pipeline_execution_policy: s__('JobSource|Pipeline Execution Policy'),
-      pipeline_execution_policy_schedule: s__('JobSource|Scheduled Pipeline Execution Policy'),
+      pipeline_execution_policy_schedule: s__('JobSource|Pipeline Execution Policy Schedule'),
       push: s__('JobSource|Push'),
       scan_execution_policy: s__('JobSource|Scan Execution Policy'),
       schedule: s__('JobSource|Schedule'),
-      security_orchestration_policy: s__('JobSource|Scheduled Scan Execution Policy'),
+      security_orchestration_policy: s__('JobSource|Security Orchestration Policy'),
       trigger: s__('JobSource|Trigger'),
       web: s__('JobSource|Web'),
       webide: s__('JobSource|Web IDE'),
@@ -189,7 +189,7 @@ export default {
     />
 
     <p v-if="hasTags" class="build-detail-row" data-testid="job-tags">
-      <span class="gl-font-bold">{{ $options.i18n.TAGS }}:</span>
+      <span class="font-weight-bold">{{ $options.i18n.TAGS }}:</span>
       <gl-badge v-for="(tag, i) in job.tags" :key="i" variant="info">{{ tag }}</gl-badge>
     </p>
   </div>

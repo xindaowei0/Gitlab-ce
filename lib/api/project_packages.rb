@@ -111,8 +111,6 @@ module API
       get ':id/packages/:package_id/pipelines' do
         not_found!('Package not found') unless package.detailed_info?
 
-        authorize! :read_pipeline, user_project unless current_user&.from_ci_job_token?
-
         params[:pagination] = 'keyset' # keyset is the only available pagination
         pipelines = paginate_with_strategies(
           package.build_infos.without_empty_pipelines,
@@ -143,7 +141,7 @@ module API
 
         if Feature.enabled?(:packages_protected_packages_delete, user_project)
           service_response =
-            Packages::Protection::CheckRuleExistenceService.for_delete(
+            Packages::Protection::CheckDeleteRuleExistenceService.new(
               project: user_project,
               current_user: current_user,
               params: { package_name: package.name, package_type: package.package_type }

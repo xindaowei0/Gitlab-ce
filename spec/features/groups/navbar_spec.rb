@@ -14,7 +14,7 @@ RSpec.describe 'Group navbar', :with_license, :js, feature_category: :navigation
 
   before do
     create_package_nav(_('Operate'))
-    insert_after_nav_item(_('Observability'), new_nav_item: settings_for_maintainer_nav_item) if Gitlab.ee?
+    insert_after_nav_item(_('Analyze'), new_nav_item: settings_for_maintainer_nav_item) if Gitlab.ee?
     insert_infrastructure_registry_nav(_('Kubernetes'))
 
     if group.crm_enabled? && group.parent.nil?
@@ -85,18 +85,6 @@ RSpec.describe 'Group navbar', :with_license, :js, feature_category: :navigation
       group.update!(harbor_integration: harbor_integration)
 
       insert_harbor_registry_nav
-
-      visit group_path(group)
-    end
-
-    it_behaves_like 'verified navigation bar'
-  end
-
-  context 'when contributions_analytics_dashboard feature flag is disabled' do
-    before do
-      stub_feature_flags(contributions_analytics_dashboard: false)
-
-      insert_contribution_analytics_nav if Gitlab.ee?
 
       visit group_path(group)
     end

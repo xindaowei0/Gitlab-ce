@@ -41,8 +41,6 @@ module Gitlab
       def push_placeholder_reference(record, user_reference_column, source_user)
         return unless project.import_data.user_mapping_enabled?
 
-        return if project.root_ancestor.user_namespace?
-
         user_id = record[user_reference_column]
 
         return if user_id.nil? || source_user.nil?

@@ -1,15 +1,14 @@
 ---
-stage: Developer Experience
-group: Performance Enablement
+stage: Systems
+group: Cloud Connector
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 title: Performance bar
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -73,13 +72,13 @@ From left to right, the performance bar displays:
   its `X-Request-Id` header.
 - **Download**: a link to download the raw JSON used to generate the Performance Bar reports.
 - **Memory Report**: a link that generates a
-  memory profiling
+  [memory profiling](../../../development/performance.md#using-memory-profiler)
   report of the current URL.
-- **Flamegraph** with mode: a link to generate a flamegraph
+- **Flamegraph** with mode: a link to generate a [flamegraph](../../../development/profiling.md#speedscope-flamegraphs)
   of the current URL with the selected [Stackprof mode](https://github.com/tmm1/stackprof#sampling):
-  - The **Wall** mode samples every interval of the time on a clock on a wall. The interval is set to `10100` microseconds.
-  - The **CPU** mode samples every interval of CPU activity. The interval is set to `10100` microseconds.
-  - The **Object** mode samples every interval. The interval is set to `100` allocations.
+  - The **Wall** mode samples every *interval* of the time on a clock on a wall. The interval is set to `10100` microseconds.
+  - The **CPU** mode samples every *interval* of CPU activity. The interval is set to `10100` microseconds.
+  - The **Object** mode samples every *interval*. The interval is set to `100` allocations.
 - **Request Selector**: a select box displayed on the right-hand side of the
   Performance Bar which enables you to view these metrics for any requests made while
   the current page was open. Only the first two requests per unique URL are captured.
@@ -117,8 +116,8 @@ The performance bar is disabled by default for non-administrators. To enable it
 for a given group:
 
 1. Sign in as a user with administrator access.
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Metrics and profiling**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Metrics and profiling**.
 1. Expand **Profiling - Performance bar**.
 1. Select **Allow non-administrators access to the performance bar**.
 1. In the **Allow access to members of the following group** field, provide the full path of the

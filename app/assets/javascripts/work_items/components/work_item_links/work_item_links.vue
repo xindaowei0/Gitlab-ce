@@ -62,11 +62,6 @@ export default {
       type: Number,
       required: true,
     },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   apollo: {
     workItem: {
@@ -251,6 +246,7 @@ export default {
       this.showClosed = !this.showClosed;
       saveToggleToLocalStorage(this.showClosedLocalStorageKey, this.showClosed);
     },
+    setShowLabelsFromLocalStorage() {},
     async fetchNextPage() {
       if (this.hasNextPage && !this.fetchNextPageInProgress) {
         this.fetchNextPageInProgress = true;
@@ -294,7 +290,7 @@ export default {
     ref="workItemsLinks"
     :anchor-id="widgetName"
     :title="$options.i18n.title"
-    icon="work-item-task"
+    icon="issue-type-task"
     :count="childrenCountLabel"
     :is-loading="isLoading && !fetchNextPageInProgress"
     is-collapsible
@@ -349,6 +345,7 @@ export default {
         :full-name="workItem.namespace.fullName"
         :is-group="false"
         :issuable-gid="issuableGid"
+        :work-item-iid="iid"
         :children-ids="childrenIds"
         :parent-confidential="confidential"
         :parent-iteration="issuableIteration"
@@ -370,9 +367,9 @@ export default {
           :children="children"
           :parent="workItem"
           :can-update="canUpdate"
-          :is-group="isGroup"
           :full-path="fullPath"
           :work-item-id="issuableGid"
+          :work-item-iid="iid"
           :show-labels="showLabels"
           :show-closed="showClosed"
           :disable-content="disableContent"

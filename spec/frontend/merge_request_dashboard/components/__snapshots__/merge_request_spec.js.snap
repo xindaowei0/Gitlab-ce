@@ -1,20 +1,19 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`Merge request dashboard merge request component renders template 1`] = `
-<div
-  role="row"
+<tr
+  class="gl-border-b"
 >
-  <div
-    role="cell"
+  <td
+    class="gl-align-top gl-pl-5 gl-pr-3 gl-py-4"
   >
     <status-badge-stub
       listid="returned_to_you"
       mergerequest="[object Object]"
     />
-  </div>
-  <div
-    class="gl-flex gl-flex-col gl-gap-2 gl-items-start"
-    role="cell"
+  </td>
+  <td
+    class="gl-align-top gl-px-3 gl-py-4"
   >
     <gl-link-stub
       class="gl-font-bold gl-text-default hover:gl-text-default"
@@ -22,35 +21,34 @@ exports[`Merge request dashboard merge request component renders template 1`] = 
       Merge request title
     </gl-link-stub>
     <div
-      class="gl-text-sm gl-text-subtle"
+      class="gl-mb-2 gl-mt-2 gl-text-sm gl-text-subtle"
     >
       <gl-sprintf-stub
         message="%{reference} %{author} %{stats} %{milestone}"
       />
     </div>
-  </div>
-  <div
-    role="cell"
+  </td>
+  <td
+    class="gl-align-top gl-px-3 gl-py-4"
   >
     <assigned-users-stub
       type="ASSIGNEES"
       users="[object Object]"
     />
-  </div>
-  <div
-    role="cell"
+  </td>
+  <td
+    class="gl-align-top gl-px-3 gl-py-4"
   >
     <assigned-users-stub
       type="REVIEWERS"
       users="[object Object],[object Object]"
     />
-  </div>
-  <div
-    class="gl-flex gl-flex-col gl-gap-2 gl-items-end"
-    role="cell"
+  </td>
+  <td
+    class="gl-align-top gl-pl-3 gl-pr-5 gl-py-4"
   >
     <div
-      class="gl-flex gl-gap-3"
+      class="gl-flex gl-gap-3 gl-justify-end"
     >
       <gl-icon-stub
         class="gl-mt-1"
@@ -65,12 +63,12 @@ exports[`Merge request dashboard merge request component renders template 1`] = 
       />
     </div>
     <div
-      class="gl-text-sm gl-text-subtle"
+      class="gl-mt-1 gl-text-right gl-text-sm gl-text-subtle"
     >
       <gl-sprintf-stub
         message="Updated %{updatedAt}"
       />
     </div>
-  </div>
-</div>
+  </td>
+</tr>
 `;

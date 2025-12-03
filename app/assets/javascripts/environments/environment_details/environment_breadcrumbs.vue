@@ -5,12 +5,6 @@ export default {
   components: {
     GlBreadcrumb,
   },
-  props: {
-    staticBreadcrumbs: {
-      type: Array,
-      required: true,
-    },
-  },
   computed: {
     rootRoute() {
       const rootName = this.$route.meta.environmentName;
@@ -36,7 +30,7 @@ export default {
       if (!this.isLoaded) {
         return [];
       }
-      const breadCrumbs = [...this.staticBreadcrumbs, this.rootRoute];
+      const breadCrumbs = [this.rootRoute];
 
       if (!this.isRootRoute) {
         breadCrumbs.push(this.logsRoute);

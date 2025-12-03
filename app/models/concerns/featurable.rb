@@ -56,12 +56,12 @@ module Featurable
     def access_level_attribute(feature)
       feature = ensure_feature!(feature)
 
-      :"#{feature}_access_level"
+      "#{feature}_access_level".to_sym
     end
 
     def quoted_access_level_column(feature)
-      attribute = adapter_class.quote_column_name(access_level_attribute(feature))
-      table = adapter_class.quote_table_name(table_name)
+      attribute = connection.quote_column_name(access_level_attribute(feature))
+      table = connection.quote_table_name(table_name)
 
       "#{table}.#{attribute}"
     end

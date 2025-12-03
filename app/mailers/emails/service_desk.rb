@@ -7,6 +7,7 @@ module Emails
     include ::ServiceDesk::CustomEmails::Logger
 
     EMAIL_ATTACHMENTS_SIZE_LIMIT = 10.megabytes.freeze
+    VERIFICATION_EMAIL_TIMEOUT = 7
 
     included do
       override_layout_lookup_table.merge!({
@@ -90,7 +91,7 @@ module Emails
       @project = @service_desk_setting.project
 
       email_sender = sender(
-        Users::Internal.for_organization(@project.organization_id).support_bot.id,
+        Users::Internal.support_bot.id,
         send_from_user_email: false,
         sender_name: @service_desk_setting.outgoing_name,
         sender_email: @service_desk_setting.custom_email
@@ -146,7 +147,7 @@ module Emails
     def setup_service_desk_mail(issue_id, issue_email_participant = nil)
       @issue = Issue.find(issue_id)
       @project = @issue.project
-      @support_bot = Users::Internal.for_organization(@project.organization_id).support_bot
+      @support_bot = Users::Internal.support_bot
 
       @service_desk_setting = @project.service_desk_setting
 
@@ -154,7 +155,7 @@ module Emails
         issue_email_participant = @issue.issue_email_participants.find_by_email(@issue.external_author)
       end
 
-      @sent_notification = SentNotification.record(@issue, @support_bot.id, {
+      @sent_notification = SentNotification.record(@issue, @support_bot.id, reply_key, {
         issue_email_participant: issue_email_participant
       })
     end
@@ -178,10 +179,19 @@ module Emails
       log_info(project: @project)
 
       delivery_options = @service_desk_setting.custom_email_credential.delivery_options
+      # We force the use of custom email settings when sending out the verification email.
+      # If the credentials aren't correct some servers tend to take a while to answer
+      # which leads to some Net::ReadTimeout errors which disguises the
+      # real configuration issue.
+      # We increase the timeout for verification emails only.
+      delivery_options[:read_timeout] = VERIFICATION_EMAIL_TIMEOUT if force
+
       mail.delivery_method(::Mail::SMTP, delivery_options)
     end
 
     def inject_service_desk_custom_email_reply_address
+      return unless Feature.enabled?(:service_desk_custom_email_reply, @project)
+
       reply_address = Gitlab::Email::ServiceDesk::CustomEmail.reply_address(@issue, reply_key)
       headers['Reply-To'] = Mail::Address.new(reply_address).tap do |address|
         address.display_name = reply_display_name(@issue)

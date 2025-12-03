@@ -30,8 +30,8 @@ class MergeRequests::PipelineEntity < Grape::Entity
     end
 
     expose :artifacts do |pipeline, options|
+      rel = pipeline.downloadable_artifacts
       project = pipeline.project
-      rel = pipeline.downloadable_artifacts_in_self_and_project_descendants
 
       allowed_to_read_artifacts = rel.select { |artifact| can?(request.current_user, :read_job_artifacts, artifact) }
 

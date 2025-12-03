@@ -8,10 +8,10 @@ import ShortcutsNavigation from '~/behaviors/shortcuts/shortcuts_navigation';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { injectVueAppBreadcrumbs } from '~/lib/utils/breadcrumbs';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
+import { ISSUE_WIT_FEEDBACK_BADGE } from '~/work_items/constants';
 import App from './components/app.vue';
 import WorkItemBreadcrumb from './components/work_item_breadcrumb.vue';
 import activeDiscussionQuery from './components/design_management/graphql/client/active_design_discussion.query.graphql';
-import { WORK_ITEM_TYPE_NAME_EPIC } from './constants';
 import { createRouter } from './router';
 
 Vue.use(VueApollo);
@@ -26,43 +26,50 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
   addShortcutsExtension(ShortcutsNavigation);
 
   const {
-    canBulkUpdate,
+    canAdminLabel,
     fullPath,
     groupPath,
     groupId,
+    hasIssueWeightsFeature,
     issuesListPath,
     epicsListPath,
-    newTrialPath,
+    labelsManagePath,
+    registerPath,
+    signInPath,
+    hasIterationsFeature,
+    hasOkrsFeature,
+    hasSubepicsFeature,
+    hasIssuableHealthStatusFeature,
+    newCommentTemplatePaths,
+    reportAbusePath,
     defaultBranch,
     initialSort,
     isSignedIn,
-    showNewWorkItem,
+    workItemType: listWorkItemType,
+    hasEpicsFeature,
+    showNewIssueLink,
+    canCreateEpic,
     autocompleteAwardEmojisPath,
-    duoRemoteFlowsAvailability,
-    projectNamespaceFullPath,
+    hasScopedLabelsFeature,
+    hasQualityManagementFeature,
+    canBulkEditEpics,
+    groupIssuesPath,
+    labelsFetchPath,
+    hasLinkedItemsEpicsFeature,
+    canCreateProjects,
+    newProjectPath,
+    hasIssueDateFilterFeature,
     timeTrackingLimitToHours,
-    workItemPlanningViewEnabled,
-    canReadCrmOrganization,
-    canReadCrmContact,
-    releasesPath,
-    projectImportJiraPath,
-    maxAttachmentSize,
-    canImportWorkItems,
-    isGroupIssuesList,
-    canEdit,
-    exportCsvPath,
-    isIssueRepositioningDisabled,
-    hasProjects,
-    newIssuePath,
-    workItemsSavedViewsEnabled,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
-  const router = createRouter({ fullPath, workspaceType, defaultBranch });
+  const router = createRouter({ fullPath, workItemType, workspaceType, defaultBranch, isGroup });
+  let listPath = issuesListPath;
 
-  const breadcrumbParams = { workItemType };
+  const breadcrumbParams = { workItemType: listWorkItemType, isGroup };
 
-  if (workItemType === WORK_ITEM_TYPE_NAME_EPIC) {
+  if (isGroup) {
+    listPath = epicsListPath;
     breadcrumbParams.listPath = epicsListPath;
   } else {
     breadcrumbParams.listPath = issuesListPath;
@@ -81,43 +88,67 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     },
   });
 
+  let feedback = {};
+
+  if (gon.features.workItemViewForIssues) {
+    feedback = {
+      ...ISSUE_WIT_FEEDBACK_BADGE,
+    };
+  }
+
+  if (
+    workItemType === 'issue' &&
+    gon.features.workItemsViewPreference &&
+    !isGroup &&
+    !gon.features.useWiViewForIssues
+  ) {
+    import(/* webpackChunkName: 'work_items_feedback' */ '~/work_items_feedback')
+      .then(({ initWorkItemsFeedback }) => {
+        initWorkItemsFeedback(feedback);
+      })
+      .catch({});
+  }
+
   return new Vue({
     el,
     name: 'WorkItemsRoot',
     router,
     apolloProvider,
     provide: {
-      canBulkUpdate: parseBoolean(canBulkUpdate),
-      duoRemoteFlowsAvailability: parseBoolean(duoRemoteFlowsAvailability),
+      canAdminLabel,
       fullPath,
       isGroup,
       isProject: !isGroup,
-      isGroupIssuesList: parseBoolean(isGroupIssuesList),
-      newTrialPath,
+      hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
+      hasOkrsFeature: parseBoolean(hasOkrsFeature),
+      hasSubepicsFeature: parseBoolean(hasSubepicsFeature),
+      hasScopedLabelsFeature: parseBoolean(hasScopedLabelsFeature),
+      issuesListPath: listPath,
+      labelsManagePath,
+      registerPath,
+      signInPath,
+      hasIterationsFeature: parseBoolean(hasIterationsFeature),
+      hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
+      reportAbusePath,
       groupPath,
       groupId,
       initialSort,
       isSignedIn: parseBoolean(isSignedIn),
-      workItemType,
-      showNewWorkItem: parseBoolean(showNewWorkItem),
+      workItemType: listWorkItemType,
+      hasEpicsFeature: parseBoolean(hasEpicsFeature),
+      showNewIssueLink: parseBoolean(showNewIssueLink),
+      canCreateEpic: parseBoolean(canCreateEpic),
       autocompleteAwardEmojisPath,
-      newIssuePath,
-      projectNamespaceFullPath,
+      hasQualityManagementFeature: parseBoolean(hasQualityManagementFeature),
+      canBulkEditEpics: parseBoolean(canBulkEditEpics),
+      groupIssuesPath,
+      labelsFetchPath,
+      hasLinkedItemsEpicsFeature: parseBoolean(hasLinkedItemsEpicsFeature),
+      canCreateProjects: parseBoolean(canCreateProjects),
+      newIssuePath: '',
+      newProjectPath,
+      hasIssueDateFilterFeature: parseBoolean(hasIssueDateFilterFeature),
       timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
-      workItemPlanningViewEnabled: parseBoolean(workItemPlanningViewEnabled),
-      canReadCrmOrganization: parseBoolean(canReadCrmOrganization),
-      canReadCrmContact: parseBoolean(canReadCrmContact),
-      releasesPath,
-      projectImportJiraPath,
-      maxAttachmentSize,
-      canImportWorkItems: parseBoolean(canImportWorkItems),
-      showImportButton: parseBoolean(canImportWorkItems),
-      canEdit: parseBoolean(canEdit),
-      exportCsvPath,
-      showNewIssueLink: parseBoolean(showNewWorkItem),
-      isIssueRepositioningDisabled: parseBoolean(isIssueRepositioningDisabled),
-      hasProjects: parseBoolean(hasProjects),
-      workItemsSavedViewsEnabled: parseBoolean(workItemsSavedViewsEnabled),
     },
     mounted() {
       performanceMarkAndMeasure({
@@ -132,7 +163,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     render(createElement) {
       return createElement(App, {
         props: {
-          rootPageFullPath: fullPath,
+          newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
           withTabs,
         },
       });

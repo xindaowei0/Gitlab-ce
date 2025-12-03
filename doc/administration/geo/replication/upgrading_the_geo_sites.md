@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Upgrading the Geo sites
@@ -26,10 +26,9 @@ This may result in a larger than expected downtime.
 Upgrading Geo sites involves performing:
 
 1. Version-specific upgrade steps, depending on the version being upgraded to or from:
-   - [GitLab 18 upgrade notes](../../../update/versions/gitlab_18_changes.md)
-   - [GitLab 17 upgrade notes](../../../update/versions/gitlab_17_changes.md)
-   - [GitLab 16 upgrade notes](../../../update/versions/gitlab_16_changes.md)
-   - [GitLab 15 upgrade notes](../../../update/versions/gitlab_15_changes.md)
+   - [GitLab 17 changes](../../../update/versions/gitlab_17_changes.md)
+   - [GitLab 16 changes](../../../update/versions/gitlab_16_changes.md)
+   - [GitLab 15 changes](../../../update/versions/gitlab_15_changes.md)
 1. [General upgrade steps](#general-upgrade-steps), for all upgrades.
 
 ## General upgrade steps
@@ -37,8 +36,7 @@ Upgrading Geo sites involves performing:
 {{< alert type="note" >}}
 
 These general upgrade steps require downtime in a multi-node setup.
-If you want to avoid downtime, consider using
-[zero-downtime upgrades](../../../update/zero_downtime.md#upgrade-multi-node-geo-instances).
+If you want to avoid downtime, consider using [zero-downtime upgrades](../../../update/zero_downtime.md#multi-node--ha-deployment-with-geo).
 
 {{< /alert >}}
 
@@ -48,13 +46,12 @@ and all **secondary** sites:
 1. Optional. [Pause replication on each **secondary** site](pause_resume_replication.md)
    to protect the disaster recovery (DR) capability of the **secondary** sites.
 1. SSH into each node of the **primary** site.
-1. [Upgrade GitLab on the **primary** site](../../../update/package/_index.md).
+1. [Upgrade GitLab on the **primary** site](../../../update/package/_index.md#by-using-the-official-repositories-recommended).
 1. Perform testing on the **primary** site, particularly if you paused replication in step 1 to protect DR.
-   For more information about post-upgrade testing, see
-   [run upgrade health checks](../../../update/plan_your_upgrade.md#run-upgrade-health-checks).
+   [There are some suggestions for post-upgrade testing](../../../update/_index.md#pre-upgrade-and-post-upgrade-checks) in the upgrade documentation.
 1. Ensure that the secrets in the `/etc/gitlab/gitlab-secrets.json` file of both the primary site and the secondary site are the same. The file must be the same on all of a site's nodes.
 1. SSH into each node of **secondary** sites.
-1. [Upgrade GitLab on each **secondary** site](../../../update/package/_index.md).
+1. [Upgrade GitLab on each **secondary** site](../../../update/package/_index.md#by-using-the-official-repositories-recommended).
 1. If you paused replication in step 1, [resume replication on each **secondary**](../_index.md#pausing-and-resuming-replication).
    Then, restart Puma and Sidekiq on each **secondary** site. This is to ensure they
    are initialized against the newer database schema that is now replicated from

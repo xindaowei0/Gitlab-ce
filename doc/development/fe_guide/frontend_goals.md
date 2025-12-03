@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Frontend Goals
 ---
 
@@ -15,21 +15,21 @@ Keeping up with the latest version of Vue ensures that the GitLab frontend lever
 
 **Current Status**
 
-- **As of November 2025**: The GitLab Monolith is using Vue 2.x with [frontend islands](https://gitlab.com/gitlab-org/gitlab/-/issues/577797) that use Vue 3.x
-- **Progress**: [See Epic](https://gitlab.com/groups/gitlab-org/-/epics/6252)
+- **As of December 2023**: GitLab is currently using Vue 2.x.
+- **Progress**: (Brief description of progress)
 
 **Responsible Team**
 
-- **Working Group**: [Vue.js 3 Migration Working Group](https://handbook.gitlab.com/handbook/company/working-groups/vuejs-3-migration/) (disbanded)
-- **Slack Channel**: [#vue3_migration](https://gitlab.enterprise.slack.com/archives/C02719N90MP)
+- **Working Group**: [Vue.js 3 Migration Working Group](https://handbook.gitlab.com/handbook/company/working-groups/vuejs-3-migration/)
+- **Facilitator**: Sam Beckham, Engineering Manager, Manage:Foundations
 
 **Milestones and Timelines**
 
-See the [Epic](https://gitlab.com/groups/gitlab-org/-/epics/6252) for up to date timelines.
+- (Key milestones, expected completions)
 
 **Challenges and Dependencies**
 
-- Getting time for dedicated engineers to work on the migration effort
+- (Any major challenges)
 
 **Success Metrics**
 
@@ -278,12 +278,12 @@ We're early in the process of adding visual testing, but we should have a framew
 
 ### Accessibility testing
 
-Since 2023 we've been working on determining the tooling for accessibility testing. We opted for a axe-core based [comprehensive, multi-level approach to ensure accessibility compliance](accessibility/_index.md#how-our-accessibility-tools-work-together). Each tool serves a specific purpose in our development workflow, working together to provide complete coverage from development to production.
+In 2023 we determined the tooling for accessibility testing. We opted for axe-core gem used in feature tests, to test the whole views rather then components in isolation. [See documentation on Automated accessibility testing](accessibility/automated_testing.md) to learn when and how to include it. You can check out our progress with [Accessibility scanner](https://gitlab-org.gitlab.io/frontend/playground/accessibility-scanner/) that uses Semgrep to find out if tests are present.
 
 **Current Status**
 
-- **As of November 2025**: In progress (~90%)
-- **Progress**: We've implemented linting, Storybook component tests, monitoring with Sitespeed. We're working on user journey testing with feature tests.
+- **As of December 2023**: (Status)
+- **Progress**: (Brief description of progress)
 
 **Responsible Team**
 
@@ -292,10 +292,7 @@ Since 2023 we've been working on determining the tooling for accessibility testi
 
 **Milestones and Timelines**
 
-- Add axe-core checks to GitLab UI components specs - completed in May 2025
-- Develop and implement a plan for addressing accessibility violations, including evaluation plan/process and tooling - 90% done, expected to be completed by the end of FY26
-- Include accessibility checks in shared view components - 70% done, expected to be completed by the end of FY26
-- Add axe-core checks to crucial user journeys in feature specs - 20% done, expected to be completed in Q1FY27
+- (Key milestones, expected completions)
 
 **Challenges and Dependencies**
 

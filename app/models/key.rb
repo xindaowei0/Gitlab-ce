@@ -12,7 +12,6 @@ class Key < ApplicationRecord
   sha256_attribute :fingerprint_sha256
 
   belongs_to :user
-  belongs_to :organization, class_name: 'Organizations::Organization'
 
   has_many :ssh_signatures, class_name: 'CommitSignatures::SshSignature'
 
@@ -39,8 +38,7 @@ class Key < ApplicationRecord
 
   delegate :name, :email, to: :user, prefix: true
 
-  attribute :usage_type, :integer, limit: 2
-  enum :usage_type, {
+  enum usage_type: {
     auth_and_signing: 0,
     auth: 1,
     signing: 2

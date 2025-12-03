@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe Discussions::ResolveService, feature_category: :code_review_workflow do
-  include DesignManagementTestHelpers
-
   describe '#execute' do
     let_it_be(:project) { create(:project, :repository) }
     let_it_be(:user) { create(:user, developer_of: project) }
@@ -51,18 +49,10 @@ RSpec.describe Discussions::ResolveService, feature_category: :code_review_workf
     end
 
     context 'when not all discussions are resolved' do
-      before do
-        create(:diff_note_on_merge_request, noteable: merge_request, project: project).to_discussion
-      end
+      let(:other_discussion) { create(:diff_note_on_merge_request, noteable: merge_request, project: project).to_discussion }
 
-      it 'does not publish the discussions resolved event when the project requires all discussions to be resolved' do
-        project.update!(only_allow_merge_if_all_discussions_are_resolved: true)
-
+      it 'does not publish the discussions resolved event' do
         expect { service.execute }.not_to publish_event(MergeRequests::DiscussionsResolvedEvent)
-      end
-
-      it 'publishes the discussions resolved event when the project does not require all discussions to be resolved' do
-        expect { service.execute }.to publish_event(MergeRequests::DiscussionsResolvedEvent)
       end
     end
 
@@ -139,13 +129,14 @@ RSpec.describe Discussions::ResolveService, feature_category: :code_review_workf
 
       context 'in a design' do
         let_it_be(:design) { create(:design, :with_file, issue: create(:issue, project: project)) }
-        let_it_be(:user_1) { create(:user, developer_of: project) }
-        let_it_be(:user_2) { create(:user, developer_of: project) }
+        let_it_be(:user_1) { create(:user) }
+        let_it_be(:user_2) { create(:user) }
         let_it_be(:discussion_1) { create(:diff_note_on_design, noteable: design, project: project, author: user_1).to_discussion }
         let_it_be(:discussion_2) { create(:diff_note_on_design, noteable: design, project: project, author: user_2).to_discussion }
 
         before do
-          enable_design_management
+          project.add_developer(user_1)
+          project.add_developer(user_2)
         end
 
         context 'when user resolving discussion has open todos' do

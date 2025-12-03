@@ -9,23 +9,6 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsWorker, feature_category: :
 
   let(:job_args) { import_source_user.id }
 
-  shared_examples 'a job that re-enqueues on service error' do |error_reason|
-    let(:service_response) { ServiceResponse.new(status: :error, reason: error_reason) }
-    let(:backoff_period) { described_class::BACKOFF_PERIOD }
-
-    before do
-      allow_next_instance_of(Import::ReassignPlaceholderUserRecordsService) do |service|
-        allow(service).to receive(:execute).and_return(service_response)
-      end
-    end
-
-    it 're-enqueues the job' do
-      expect(described_class).to receive(:perform_in).with(backoff_period, import_source_user.id, {})
-
-      described_class.new.perform(import_source_user.id)
-    end
-  end
-
   describe '#perform' do
     before do
       allow(Import::ReassignPlaceholderUserRecordsService).to receive(:new).and_call_original
@@ -68,44 +51,30 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsWorker, feature_category: :
         it_behaves_like 'an invalid source user'
       end
 
-      it 'queues a DeletePlaceholderUserWorker with the placeholder user ID' do
+      it 'queues a DeletePlaceholderUserWorker with the source user ID' do
         expect(Import::DeletePlaceholderUserWorker)
-          .to receive(:perform_async).with(import_source_user.placeholder_user_id)
+          .to receive(:perform_async).with(import_source_user.id)
 
         perform_multiple(job_args)
-      end
-
-      it 'does not send the reassigned user an email by default' do
-        expect(Notify).not_to receive(:import_source_user_complete)
-
-        perform_multiple(job_args)
-      end
-
-      context 'when placeholder confirmation is bypassed' do
-        let(:job_args) { [import_source_user.id, { 'confirmation_skipped' => true }] }
-
-        it 'sends an email notification to active reassigned users' do
-          expect(Notify).to receive_message_chain(:import_source_user_complete, :deliver_later)
-
-          perform_multiple(job_args)
-        end
-
-        it 'does not send an email notification to inactive reassigned users' do
-          import_source_user.reassign_to_user.block!
-          expect(Notify).not_to receive(:import_source_user_complete)
-
-          perform_multiple(job_args)
-        end
       end
     end
   end
 
   context 'when database is unhealthy' do
-    it_behaves_like 'a job that re-enqueues on service error', :db_health_check_failed
-  end
+    let(:service_response) { ServiceResponse.new(status: :success, reason: :db_health_check_failed) }
+    let(:backoff_period) { described_class::BACKOFF_PERIOD }
 
-  context 'when service execution timeout is over the limit' do
-    it_behaves_like 'a job that re-enqueues on service error', :execution_timeout
+    before do
+      allow_next_instance_of(Import::ReassignPlaceholderUserRecordsService) do |service|
+        allow(service).to receive(:execute).and_return(service_response)
+      end
+    end
+
+    it 're-enqueues the job' do
+      expect(described_class).to receive(:perform_in).with(backoff_period, import_source_user.id, {})
+
+      described_class.new.perform(import_source_user.id)
+    end
   end
 
   describe '#sidekiq_retries_exhausted' do

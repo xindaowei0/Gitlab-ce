@@ -6,39 +6,35 @@ exports[`packages_list_row renders 1`] = `
   data-testid="package-row"
 >
   <div
-    class="gl-flex gl-py-3"
+    class="gl-flex gl-items-center gl-py-3"
   >
     <div
-      class="gl-flex gl-justify-start gl-pt-2 gl-w-7"
+      class="gl-flex gl-justify-start gl-pl-2 gl-w-7"
     >
       <gl-form-checkbox-stub
         class="gl-m-0"
-        value="true"
+        id="reference-0"
       />
     </div>
     <div
-      class="@sm/panel:gl-flex-row gl-flex gl-flex-col gl-grow gl-items-stretch gl-justify-between"
+      class="gl-flex gl-flex-col gl-grow gl-items-stretch gl-justify-between sm:gl-flex-row"
     >
       <div
-        class="@sm/panel:gl-mb-0 gl-flex gl-flex-col gl-grow gl-mb-3 gl-min-w-0"
+        class="gl-flex gl-flex-col gl-grow gl-mb-3 gl-min-w-0 sm:gl-mb-0"
       >
         <div
-          class="@sm/panel:gl-flex gl-font-semibold gl-items-center gl-min-h-6 gl-min-w-0 gl-text-default"
+          class="gl-flex gl-font-semibold gl-items-center gl-min-h-6 gl-min-w-0 gl-text-default"
         >
           <div
             class="gl-flex gl-gap-3 gl-items-center gl-min-w-0 gl-mr-5"
             data-testid="package-name"
           >
-            <div
-              class="@sm/panel:gl-flex gl-gap-2"
+            <a
+              class="gl-break-all gl-min-w-0 gl-text-default"
+              data-testid="details-link"
             >
-              <a
-                class="gl-break-all gl-min-w-0 gl-text-default"
-                data-testid="details-link"
-              >
-                @gitlab-org/package-15
-              </a>
-            </div>
+              @gitlab-org/package-15
+            </a>
           </div>
         </div>
         <div
@@ -49,7 +45,7 @@ exports[`packages_list_row renders 1`] = `
             data-testid="left-secondary-infos"
           >
             <gl-truncate-stub
-              class="@md/panel:gl-max-w-26 gl-max-w-15"
+              class="gl-max-w-15 md:gl-max-w-26"
               position="end"
               text="1.0.0"
               withtooltip="true"
@@ -64,10 +60,10 @@ exports[`packages_list_row renders 1`] = `
         </div>
       </div>
       <div
-        class="@sm/panel:gl-items-end gl-flex gl-flex-col gl-justify-center gl-shrink-0 gl-text-subtle"
+        class="gl-flex gl-flex-col gl-justify-between gl-shrink-0 gl-text-subtle sm:gl-items-end"
       >
         <div
-          class="@sm/panel:gl-text-default gl-flex gl-items-center gl-min-h-6"
+          class="gl-flex gl-items-center gl-min-h-6 sm:gl-text-default"
         >
           <publish-method-stub />
         </div>
@@ -84,7 +80,7 @@ exports[`packages_list_row renders 1`] = `
       </div>
     </div>
     <div
-      class="@sm/panel:gl-flex gl-items-center gl-pl-3"
+      class="gl-flex gl-justify-end gl-pr-1 gl-w-9"
     >
       <gl-disclosure-dropdown-stub
         autoclose="true"
@@ -97,7 +93,7 @@ exports[`packages_list_row renders 1`] = `
         positioningstrategy="absolute"
         size="medium"
         textsronly="true"
-        toggleid="dropdown-toggle-btn-1"
+        toggleid="dropdown-toggle-btn-3"
         toggletext="More actions"
         variant="default"
       >

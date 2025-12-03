@@ -1,15 +1,14 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 title: Repository checks
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -31,8 +30,8 @@ repository consistency checks, some disabled checks, and how to configure consis
 
 To check a project's repository using GitLab UI:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Projects**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Projects**.
 1. Select the project to check.
 1. In the **Repository check** section, select **Trigger repository check**.
 
@@ -43,15 +42,15 @@ project page in the **Admin** area. If the checks fail, see [what to do](#what-t
 
 Instead of checking repositories manually, GitLab can be configured to run the checks periodically:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Repository**.
 1. Expand **Repository maintenance**.
 1. Enable **Enable repository checks**.
 
 When enabled, GitLab periodically runs a repository check on all project repositories and wiki
 repositories to detect possible data corruption. A project is checked no more than once per month, and new projects aren't checked for at least 24 hours.
 
-GitLab Self-Managed administrators can configure the frequency of repository checks. To edit the frequency:
+Administrators can configure the frequency of repository checks. To edit the frequency:
 
 - For Linux package installations, edit `gitlab_rails['repository_check_worker_cron']` in
   `/etc/gitlab/gitlab.rb`.
@@ -63,15 +62,9 @@ notification of the situation. By default, this notification is sent out once a 
 the start of Sunday.
 
 Repositories with known check failures can be found at
-`/admin/projects?last_repository_check_failed=true`.
+`/admin/projects?last_repository_check_failed=1`.
 
 ## Run a check using the command line
-
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
 
 You can run [`git fsck`](https://git-scm.com/docs/git-fsck) using the command line on repositories on
 [Gitaly servers](gitaly/_index.md). To locate the repositories:
@@ -95,12 +88,6 @@ You can run [`git fsck`](https://git-scm.com/docs/git-fsck) using the command li
 
 ## What to do if a check failed
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
 If a repository check fails, locate the error in the [`repocheck.log` file](logs/_index.md#repochecklog) on disk at:
 
 - `/var/log/gitlab/gitlab-rails` for Linux package installations.
@@ -109,18 +96,12 @@ If a repository check fails, locate the error in the [`repocheck.log` file](logs
 
 If periodic repository checks cause false alarms, you can clear all repository check states:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Repository**.
 1. Expand **Repository maintenance**.
 1. Select **Clear all repository checks**.
 
 ## Troubleshooting
-
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
 
 When working with repository checks, you might encounter the following issues.
 

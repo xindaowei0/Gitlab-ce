@@ -6,8 +6,6 @@ module API
       class RunnerDetails < Runner
         include Gitlab::Utils::StrongMemoize
 
-        # NOTE: instance runners are exposed by default to any authenticated user,
-        # remember to protect any sensitive fields
         expose :tag_list
         expose :run_untagged
         expose :locked
@@ -19,21 +17,21 @@ module API
         expose(:platform) { |runner, _options| latest_runner_manager(runner)&.platform }
         expose(:architecture) { |runner, _options| latest_runner_manager(runner)&.architecture }
         expose :contacted_at
-        expose :maintenance_note do |runner, options|
-          runner.maintenance_note if options[:current_user].can?(:update_runner, runner)
-        end
+        expose :maintenance_note
 
-        expose :projects, with: Entities::BasicProjectDetails, if: ->(_, options) {
-          options[:include_projects]
-        } do |runner, options|
-          next runner.projects if options[:current_user].can_read_all_resources?
-
-          options[:current_user].authorized_projects.id_in(runner.project_ids)
+        expose :projects, with: Entities::BasicProjectDetails do |runner, options|
+          if options[:current_user].can_read_all_resources?
+            runner.projects
+          else
+            options[:current_user].authorized_projects.id_in(runner.project_ids)
+          end
         end
         expose :groups, with: Entities::BasicGroupDetails do |runner, options|
-          next runner.groups if options[:current_user].can_read_all_resources?
-
-          options[:current_user].authorized_groups.id_in(runner.namespace_ids)
+          if options[:current_user].can_read_all_resources?
+            runner.groups
+          else
+            options[:current_user].authorized_groups.id_in(runner.namespace_ids)
+          end
         end
 
         def latest_runner_manager(runner)

@@ -16,9 +16,8 @@ RSpec.describe Gitlab::BackgroundMigration::BatchedMigrationJob, feature_categor
       expect(generic_instance.send(:batch_column)).to eq('id')
       expect(generic_instance.instance_variable_get(:@job_arguments)).to eq(%w[x y])
       expect(generic_instance.send(:connection)).to eq(connection)
-      expect(generic_instance.send(:pause_ms)).to eq(described_class::MINIMUM_PAUSE_MS)
 
-      %i[start_id end_id sub_batch_size].each do |attr|
+      %i[start_id end_id sub_batch_size pause_ms].each do |attr|
         expect(generic_instance.send(attr)).to eq(0)
       end
     end
@@ -186,28 +185,6 @@ RSpec.describe Gitlab::BackgroundMigration::BatchedMigrationJob, feature_categor
 
       it 'returns the provided value' do
         expect(job_class.feature_category).to eq(:delivery)
-      end
-    end
-  end
-
-  describe '.tables_to_check_for_vacuum' do
-    context 'when not specified' do
-      let(:job_class) { Class.new(described_class) }
-
-      it 'health_context_tables returns empty list' do
-        expect(job_class.health_context_tables).to be_empty
-      end
-    end
-
-    context 'when specified' do
-      let(:job_class) do
-        Class.new(described_class) do
-          tables_to_check_for_vacuum :foo, 'bar'
-        end
-      end
-
-      it 'health_context_tables returns list of the tables' do
-        expect(job_class.health_context_tables).to match_array(%w[foo bar])
       end
     end
   end

@@ -2,7 +2,6 @@
 
 class Groups::GroupMembersController < Groups::ApplicationController
   include MembershipActions
-  include Members::InviteModalActions
   include MembersPresentation
   include SortingHelper
   include Gitlab::Utils::StrongMemoize
@@ -16,6 +15,13 @@ class Groups::GroupMembersController < Groups::ApplicationController
   # Authorize
   before_action :authorize_admin_group_member!, except: admin_not_required_endpoints
   before_action :authorize_read_group_member!, only: :index
+
+  before_action only: [:index] do
+    push_frontend_feature_flag(:importer_user_mapping, current_user)
+    push_frontend_feature_flag(:importer_user_mapping_reassignment_csv, current_user)
+    push_frontend_feature_flag(:importer_user_mapping_allow_bypass_of_confirmation, @group)
+    push_frontend_feature_flag(:service_accounts_crud, @group)
+  end
 
   skip_before_action :check_two_factor_requirement, only: :leave
   skip_cross_project_access_check :index, :update, :destroy, :request_access,
@@ -116,7 +122,11 @@ class Groups::GroupMembersController < Groups::ApplicationController
   end
 
   def placeholder_users
-    Import::SourceUsersFinder.new(@group, current_user).execute
+    if Feature.enabled?(:importer_user_mapping, current_user)
+      Import::SourceUsersFinder.new(@group, current_user).execute
+    else
+      Import::SourceUser.none
+    end
   end
   strong_memoize_attr :placeholder_users
 end

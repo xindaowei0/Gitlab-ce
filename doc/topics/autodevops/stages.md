@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Stages of Auto DevOps
 ---
@@ -161,7 +161,7 @@ The supported buildpacks are:
 - buildpack-nginx
 ```
 
-If your application needs a buildpack that is not in the previous list, you
+If your application needs a buildpack that is not in the above list, you
 might want to use a [custom buildpack](customize.md#custom-buildpacks).
 
 ## Auto Code Quality
@@ -188,15 +188,16 @@ out. The merge request widget also displays any
 
 {{< /history >}}
 
-Static application security testing (SAST) runs static
+Static Application Security Testing (SAST) runs static
 analysis on the current code, and checks for potential security issues. The
-Auto SAST stage requires [GitLab Runner](https://docs.gitlab.com/runner/) 11.5 or later.
+Auto SAST stage requires [GitLab Runner](https://docs.gitlab.com/runner/) 11.5 or above.
 
 After creating the report, it's uploaded as an artifact which you can later
 download and check out. The merge request widget also displays any security
 warnings on [Ultimate](https://about.gitlab.com/pricing/) licenses.
 
-For more information, see [SAST](../../user/application_security/sast/_index.md).
+For more information, see
+[Static Application Security Testing (SAST)](../../user/application_security/sast/_index.md).
 
 ## Auto Secret Detection
 
@@ -228,21 +229,21 @@ check out. The merge request widget displays any security warnings detected,
 For more information, see
 [Dependency Scanning](../../user/application_security/dependency_scanning/_index.md).
 
-## Auto container scanning
+## Auto Container Scanning
 
 Vulnerability static analysis for containers uses [Trivy](https://aquasecurity.github.io/trivy/latest/)
-to check for potential security issues in Docker images. The auto container scanning stage is
+to check for potential security issues in Docker images. The Auto Container Scanning stage is
 skipped on licenses other than [Ultimate](https://about.gitlab.com/pricing/).
 
 After creating the report, it's uploaded as an artifact which you can later download and
 check out. The merge request displays any detected security issues.
 
 For more information, see
-[container scanning](../../user/application_security/container_scanning/_index.md).
+[Container Scanning](../../user/application_security/container_scanning/_index.md).
 
 ## Auto Review Apps
 
-This is an optional step because many projects don't have a Kubernetes cluster
+This is an optional step, since many projects don't have a Kubernetes cluster
 available. If the [requirements](requirements.md) are not met, the job is
 silently skipped.
 
@@ -272,7 +273,7 @@ namespace.
 
 {{< alert type="warning" >}}
 
-Your apps should not be manipulated outside of Helm (using Kubernetes directly).
+Your apps should *not* be manipulated outside of Helm (using Kubernetes directly).
 This can cause confusion with Helm not detecting the change and subsequent
 deploys with Auto DevOps can undo your changes. Also, if you change something
 and want to undo it by deploying again, Helm may not detect that anything changed
@@ -410,7 +411,7 @@ namespace.
 
 {{< alert type="warning" >}}
 
-Your apps should not be manipulated outside of Helm (using Kubernetes directly).
+Your apps should *not* be manipulated outside of Helm (using Kubernetes directly).
 This can cause confusion with Helm not detecting the change and subsequent
 deploys with Auto DevOps can undo your changes. Also, if you change something
 and want to undo it by deploying again, Helm may not detect that anything changed

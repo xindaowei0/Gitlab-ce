@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Dashboard for Kubernetes
 ---
@@ -15,7 +15,7 @@ title: Dashboard for Kubernetes
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390769) in GitLab 16.1, with [flags](../../administration/feature_flags/_index.md) named `environment_settings_to_graphql`, `kas_user_access`, `kas_user_access_project`, and `expose_authorized_cluster_agents`. This feature is in [beta](../../policy/development_stages_support.md#beta).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390769) in GitLab 16.1, with [flags](../../administration/feature_flags.md) named `environment_settings_to_graphql`, `kas_user_access`, `kas_user_access_project`, and `expose_authorized_cluster_agents`. This feature is in [beta](../../policy/development_stages_support.md#beta).
 - Feature flag `environment_settings_to_graphql` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124177) in GitLab 16.2.
 - Feature flags `kas_user_access`, `kas_user_access_project`, and `expose_authorized_cluster_agents` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/125835) in GitLab 16.2.
 - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/431746) to the environment details page in 16.10.
@@ -32,9 +32,9 @@ with CI/CD or GitOps.
 
 {{< history >}}
 
-- Filtering resources by namespace [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/403618) in GitLab 16.2 [with a flag](../../administration/feature_flags/_index.md) named `kubernetes_namespace_for_environment`. Disabled by default.
+- Filtering resources by namespace [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/403618) in GitLab 16.2 [with a flag](../../administration/feature_flags.md) named `kubernetes_namespace_for_environment`. Disabled by default.
 - Filtering resources by namespace [enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/127043) in GitLab 16.3. Feature flag `kubernetes_namespace_for_environment` removed.
-- Selecting the related Flux resource [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128857) in GitLab 16.3 [with a flag](../../administration/feature_flags/_index.md) named `flux_resource_for_environment`.
+- Selecting the related Flux resource [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128857) in GitLab 16.3 [with a flag](../../administration/feature_flags.md) named `flux_resource_for_environment`.
 - Selecting the related Flux resource [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130648) in GitLab 16.4. Feature flag `flux_resource_for_environment` removed.
 
 {{< /history >}}
@@ -51,8 +51,8 @@ Prerequisites:
 
 {{< tab title="The environment already exists" >}}
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Operate** > **Environments**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Operate > Environments**.
 1. Select the environment to be associated with the agent for Kubernetes.
 1. Select **Edit**.
 1. Select a GitLab agent for Kubernetes.
@@ -64,8 +64,8 @@ Prerequisites:
 
 {{< tab title="The environment doesn't exist" >}}
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Operate** > **Environments**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Operate > Environments**.
 1. Select **New environment**.
 1. Complete the **Name** field.
 1. Select a GitLab agent for Kubernetes.
@@ -88,7 +88,7 @@ Prerequisites:
 To configure a dashboard for a dynamic environment:
 
 - Specify the agent in your `.gitlab-ci.yml` file. You must specify the full path to the agent configuration project,
-  followed by a colon and the name of the agent.
+followed by a colon and the name of the agent.
 
 For example:
 
@@ -108,19 +108,20 @@ For more information, see the [CI/CD YAML syntax reference](../yaml/_index.md#en
 
 {{< history >}}
 
-- Kubernetes watch API integration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/422945) in GitLab 16.6 [with a flag](../../administration/feature_flags/_index.md) named `k8s_watch_api`. Disabled by default.
+- Kubernetes watch API integration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/422945) in GitLab 16.6 [with a flag](../../administration/feature_flags.md) named `k8s_watch_api`. Disabled by default.
 - Kubernetes watch API integration [enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/136831) in GitLab 16.7.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/427762) in GitLab 17.1. Feature flag `k8s_watch_api` removed.
 
 {{< /history >}}
 
 View a dashboard to see the status of connected clusters.
-The status of your Kubernetes resources and Flux reconciliation updates in real time.
+If the `k8s_watch_api` feature flag is enabled, the status of your
+Kubernetes resources and Flux reconciliation updates in real time.
 
 To view a configured dashboard:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Operate** > **Environments**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Operate > Environments**.
 1. Select the environment associated with the agent for Kubernetes.
 1. Select the **Kubernetes overview** tab.
 
@@ -131,7 +132,7 @@ A list of pods is displayed. Select a pod to view its details.
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391581) in GitLab 16.3.
-- Customizing the name of the Flux resource [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128857) in GitLab 16.3 [with a flag](../../administration/feature_flags/_index.md) named `flux_resource_for_environment`.
+- Customizing the name of the Flux resource [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128857) in GitLab 16.3 [with a flag](../../administration/feature_flags.md) named `flux_resource_for_environment`.
 - Customizing the name of the Flux resource [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130648) in GitLab 16.4. Feature flag `flux_resource_for_environment` removed.
 
 {{< /history >}}
@@ -166,7 +167,7 @@ You can manually reconcile your deployment with its Flux resources.
 To trigger a reconciliation:
 
 1. On a dashboard, select the sync status badge of a Flux deployment.
-1. Select **Actions** ({{< icon name="ellipsis_v" >}}) > **Trigger reconciliation** ({{< icon name="retry" >}}).
+1. Select **Actions** ({{< icon name="ellipsis_v" >}}) **> Trigger reconciliation** ({{< icon name="retry" >}}).
 
 ### Suspend or resume Flux reconciliation
 
@@ -212,7 +213,7 @@ To restart a failed pod, delete it from the Kubernetes dashboard.
 To delete a pod:
 
 1. On the **Kubernetes overview** tab, find the pod you want to delete.
-1. Select **Actions** ({{< icon name="ellipsis_v" >}}) > **Delete pod** ({{< icon name="remove" >}}).
+1. Select **Actions** ({{< icon name="ellipsis_v" >}}) **> Delete pod** ({{< icon name="remove" >}}).
 
 You can also delete a pod from the pod details.
 
@@ -220,7 +221,7 @@ You can also delete a pod from the pod details.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11351) in GitLab 16.4, [with a flag](../../administration/feature_flags/_index.md) named `k8s_dashboard`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11351) in GitLab 16.4, [with a flag](../../administration/feature_flags.md) named `k8s_dashboard`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/424237) in GitLab 16.7 for a subset of users.
 
 {{< /history >}}
@@ -264,14 +265,14 @@ The detailed dashboard is not linked from the sidebar navigation.
 To view a detailed dashboard:
 
 1. Find your agent for Kubernetes ID:
-   1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-   1. Select **Operate** > **Kubernetes clusters**.
+   1. On the left sidebar, select **Search or go to** and find your project.
+   1. Select **Operate > Kubernetes clusters**.
    1. Copy the numerical ID of the agent you want to access.
 1. Go to one of the following URLs, replacing `<agent_id>` with your agent ID:
 
    | Resource type | URL |
    | --- | --- |
-   | Pods | `https://myinstance.gitlab.com/-/kubernetes/<agent_id>/pods` |
+   | Pods | `https://myinstance.gitlab.com/-/kubernetes/<agent_id>/pods`|
    | Services | `https://myinstance.gitlab.com/-/kubernetes/<agent_id>/services` |
    | Deployments | `https://myinstance.gitlab.com/-/kubernetes/<agent_id>/deployments` |
    | ReplicaSets | `https://myinstance.gitlab.com/-/kubernetes/<agent_id>/replicaSets` |

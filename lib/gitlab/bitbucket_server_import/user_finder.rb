@@ -27,8 +27,6 @@ module Gitlab
         if user_mapping_enabled?(project)
           return unless object[:username]
 
-          return project.root_ancestor.owner_id if project.root_ancestor.user_namespace?
-
           source_user_for_author(object).mapped_user_id
         else
           find_user_id(by: :email, value: object.is_a?(Hash) ? object[:author_email] : object.author_email)
@@ -62,7 +60,7 @@ module Gitlab
       end
 
       def user_mapping_enabled?(project)
-        project.import_data.user_mapping_enabled?
+        !!project.import_data.user_mapping_enabled?
       end
 
       def source_user_for_author(user_data)
@@ -77,7 +75,7 @@ module Gitlab
         @source_user_mapper ||= Gitlab::Import::SourceUserMapper.new(
           namespace: project.root_ancestor,
           import_type: ::Import::SOURCE_BITBUCKET_SERVER,
-          source_hostname: project.safe_import_url
+          source_hostname: project.import_url
         )
       end
     end

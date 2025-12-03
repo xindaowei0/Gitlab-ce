@@ -1,6 +1,6 @@
 ---
 stage: Verify
-group: Runner Core
+group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Using PostgreSQL
 ---
@@ -13,7 +13,8 @@ title: Using PostgreSQL
 {{< /details >}}
 
 As many applications depend on PostgreSQL as their database, you
-have to use it to run your tests.
+eventually need it in order for your tests to run. Below you are guided how to
+do this with the Docker and Shell executors of GitLab Runner.
 
 ## Use PostgreSQL with the Docker executor
 
@@ -72,7 +73,7 @@ variables:
 ```
 
 You can use any other Docker image available on [Docker Hub](https://hub.docker.com/_/postgres).
-For example, to use PostgreSQL 16.10, the service becomes `postgres:16.10`.
+For example, to use PostgreSQL 14.3, the service becomes `postgres:14.3`.
 
 The `postgres` image can accept some environment variables. For more details,
 see the documentation on [Docker Hub](https://hub.docker.com/_/postgres).
@@ -95,7 +96,7 @@ sudo -u postgres psql -d template1
 ```
 
 Then create a user (in our case `runner`) which is used by your
-application. Change `$password` in the following command to a strong password.
+application. Change `$password` in the command below to a real strong password.
 
 {{< alert type="note" >}}
 

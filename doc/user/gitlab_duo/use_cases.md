@@ -1,8 +1,8 @@
 ---
 stage: AI-powered
-group: AI Framework
+group: AI Model Validation
 info: This page is maintained by Developer Relations, author @dnsmichi, see https://handbook.gitlab.com/handbook/marketing/developer-relations/developer-advocacy/content/#maintained-documentation
-description: AI-native features and functionality.
+description: AI-powered features and functionality.
 title: GitLab Duo use cases
 ---
 
@@ -24,7 +24,7 @@ If you have GitLab Self-Managed: GitLab Duo requires GitLab 17.2 and later for t
 ### Start with a C# application
 
 In these examples, open your C# IDE, ensure that [GitLab Duo is enabled](turn_on_off.md),
-and explore how to use GitLab Duo AI-native features for more efficiency.
+and explore how to use GitLab Duo AI-powered features for more efficiency.
 
 #### CLI tool for querying the GitLab REST API
 
@@ -55,7 +55,7 @@ you need to configure CI/CD.
 - Chat can help with best practices for a `.gitignore` file for C#:
 
   ```markdown
-  Show a .gitignore and .gitlab-ci.yml configuration for a C# project.
+  Please show a .gitignore and .gitlab-ci.yml configuration for a C# project.
   ```
 
 - If your CI/CD job fails, use Root Cause Analysis to [troubleshoot failed CI/CD jobs](../gitlab_duo_chat/examples.md#troubleshoot-failed-cicd-jobs-with-root-cause-analysis).
@@ -63,7 +63,7 @@ you need to configure CI/CD.
   GitLab Duo Chat, and ask for help:
 
   ```markdown
-  Explain the CI/CD error: The current .NET SDK does not support targeting
+  Please explain the CI/CD error: The current .NET SDK does not support targeting
   .NET 8.0
   ```
 
@@ -90,7 +90,7 @@ solutions level to avoid import problems.
   ```markdown
   In C# and VS Code, how can I add a reference to a project from a test project?
 
-  Provide the XML configuration which I can add to a C# .csproj file to add a
+  Please provide the XML configuration which I can add to a C# .csproj file to add a
   reference to another project in the existing solution?
   ```
 
@@ -265,7 +265,7 @@ Resources:
 
 ### Explain, test, and refactor a Kotlin application
 
-In this example, the adventure application from the [Kotlin code generation prompts](use_cases.md#kotlin-code-generation-prompts)
+In this example, the adventure application from the [Kotlin Code Generation prompts](use_cases.md#kotlin-code-generation-prompts)
 must be analyzed, and improved with refactoring and tests.
 
 The current source code looks like this:
@@ -347,7 +347,7 @@ fun main() {
    ```markdown
    /tests
 
-   To test the code, you can use JUnit for Kotlin. Here are some tests you can write:
+   To test the code, we can use JUnit for Kotlin. Here are some tests you can write:
 
      import org.junit.jupiter.api.Test
      import java.io.ByteArrayInputStream
@@ -476,7 +476,7 @@ PowerShell support is [experimental](../project/repository/code_suggestions/supp
    ```
 
 1. Wait for Code Suggestions to complete the prompt, and then add the following prompts to
-   experiment with different output formats:
+experiment with different output formats:
 
    ```powershell
    # Collect the files in a directory and print their size
@@ -492,49 +492,49 @@ PowerShell support is [experimental](../project/repository/code_suggestions/supp
    ```
 
 1. Repeat the steps with prompts for different export formats,
-   or use Code Suggestions auto-complete. For example:
+or use Code Suggestions auto-complete. For example:
 
-   ```powershell
-   # Collect the files in a directory and print their size
+```powershell
+# Collect the files in a directory and print their size
 
-   $directory = Read-Host -Prompt "Enter the directory path to get file sizes"
-   $files = Get-ChildItem -Path $directory -File
-   foreach ($file in $files) {
-       $fileSize = [Math]::Round(($file.Length / 1KB), 2)
-       Write-Host "$($file.Name) - $fileSize KB"
-   }
+$directory = Read-Host -Prompt "Enter the directory path to get file sizes"
+$files = Get-ChildItem -Path $directory -File
+foreach ($file in $files) {
+    $fileSize = [Math]::Round(($file.Length / 1KB), 2)
+    Write-Host "$($file.Name) - $fileSize KB"
+}
 
-   # Repeat the code above but store the results in a CSV file
-   $csvFile = "$directory\file-sizes.csv"
-   $fileData = foreach ($file in $files) {
-       [PSCustomObject]@{
-           FileName = $file.Name
-           FileSize = [Math]::Round(($file.Length / 1KB), 2)
-       }
-   }
-   $fileData | Export-Csv -Path $csvFile -NoTypeInformation
-   Write-Host "File sizes saved to $csvFile"
+# Repeat the code above but store the results in a CSV file
+$csvFile = "$directory\file-sizes.csv"
+$fileData = foreach ($file in $files) {
+    [PSCustomObject]@{
+        FileName = $file.Name
+        FileSize = [Math]::Round(($file.Length / 1KB), 2)
+    }
+}
+$fileData | Export-Csv -Path $csvFile -NoTypeInformation
+Write-Host "File sizes saved to $csvFile"
 
-   # Repeat the code above but store the results in a JSON file
-   $jsonFile = "$directory\file-sizes.json"
-   $fileData | ConvertTo-Json | Out-File -FilePath $jsonFile
-   Write-Host "File sizes saved to $jsonFile"
+# Repeat the code above but store the results in a JSON file
+$jsonFile = "$directory\file-sizes.json"
+$fileData | ConvertTo-Json | Out-File -FilePath $jsonFile
+Write-Host "File sizes saved to $jsonFile"
 
-   # Repeat the code above but store the results in a XML file
-   $xmlFile = "$directory\file-sizes.xml"
-   $fileData | ConvertTo-Xml -NoTypeInformation | Out-File -FilePath $xmlFile
-   Write-Host "File sizes saved to $xmlFile"
+# Repeat the code above but store the results in a XML file
+$xmlFile = "$directory\file-sizes.xml"
+$fileData | ConvertTo-Xml -NoTypeInformation | Out-File -FilePath $xmlFile
+Write-Host "File sizes saved to $xmlFile"
 
-   # Repeat the code above but store the results in a HTML file
-   $htmlFile = "$directory\file-sizes.html"
-   $fileData | ConvertTo-Html -Property FileName, FileSize | Out-File -FilePath $htmlFile
-   Write-Host "File sizes saved to $htmlFile"
+# Repeat the code above but store the results in a HTML file
+$htmlFile = "$directory\file-sizes.html"
+$fileData | ConvertTo-Html -Property FileName, FileSize | Out-File -FilePath $htmlFile
+Write-Host "File sizes saved to $htmlFile"
 
-   # Repeat the code above but store the results in a TXT file
-   $txtFile = "$directory\file-sizes.txt"
-   $fileData | Out-File -FilePath $txtFile
-   Write-Host "File sizes saved to $txtFile"
-   ```
+# Repeat the code above but store the results in a TXT file
+$txtFile = "$directory\file-sizes.txt"
+$fileData | Out-File -FilePath $txtFile
+Write-Host "File sizes saved to $txtFile"
+```
 
 ## Explain and resolve vulnerabilities
 
@@ -555,7 +555,7 @@ introduces a security vulnerability with a [buffer overflow](https://en.wikipedi
     printf("Contents of region: %s\n", region);
 ```
 
-[SAST security scanners](../application_security/sast/analyzers.md) can detect and report the problem. Use [Vulnerability Explanation](../application_security/vulnerabilities/_index.md#vulnerability-explanation) to understand the problem.
+[SAST security scanners](../application_security/sast/analyzers.md) can detect and report the problem. Use [Vulnerability Explanation](../application_security/vulnerabilities/_index.md#explaining-a-vulnerability) to understand the problem.
 Vulnerability Resolution helps to generate an MR.
 If the suggested changes do not fit requirements, or might lead to problems, you can use Code Suggestions and Chat to refine. For example:
 
@@ -644,11 +644,12 @@ and fixed. If the `go` command is not found in the container's runtime context,
 it might be due to multiple reasons:
 
 - The job uses a minimal container image like `alpine`, and the Go language
-  runtime was not installed.
+runtime was not installed.
 - The job uses the wrong default container image specified in
-  the CI/CD configuration, or uses the `default` keyword.
+the CI/CD configuration, or uses the `default` keyword.
 - The job uses the shell executor instead of the container image. The host operating
-  system is broken, doesn't have the Go language runtime installed, or is not configured.
+system is broken, doesn't have the Go language runtime installed, or is not
+configured.
 
 The project [Challenge: Root Cause Analysis - Go GitLab Release Fetcher](https://gitlab.com/gitlab-da/use-cases/ai/ai-workflows/gitlab-duo-challenges/root-cause-analysis/challenge-root-cause-analysis-go-gitlab-release-fetcher)
 provides an exercise to analyze and fix CI/CD problems with a Go Tanuki app. In this exercise,
@@ -661,6 +662,7 @@ The `solution/` directory provides two possible solutions.
 GitLab Duo usage focuses on contributing to the GitLab codebase, and how customers can contribute more efficiently.
 
 The GitLab codebase is large, and requires to understand sometimes complex algorithms or application specific implementations.
+Review the [architecture components](../../development/architecture.md) to learn more.
 
 ### Contribute to frontend: Profile Settings
 
@@ -690,7 +692,7 @@ The refactoring examples involve the following:
 GitLab Duo Chat helped with error debugging, prefixing the error message:
 
 ```markdown
-Explain this error: undefined method `icon` for
+please explain this error: undefined method `icon` for
 ```
 
 ## Code generation prompts
@@ -1519,6 +1521,7 @@ The AI-generated source code examples are available in the [`typescript` directo
 ## Resources
 
 Many of the use cases are available as hands-on recordings in the [GitLab Duo Coffee Chat YouTube playlist](https://www.youtube.com/playlist?list=PL05JrBw4t0Kp5uj_JgQiSvHw1jQu0mSVZ).
+The [GitLab Duo Coffee Chat](https://handbook.gitlab.com/handbook/marketing/developer-relations/developer-advocacy/projects/#gitlab-duo-coffee-chat) is a learning series maintained by the [Developer Relations team](https://handbook.gitlab.com/handbook/marketing/developer-relations/).
 
 ### Blog resources
 

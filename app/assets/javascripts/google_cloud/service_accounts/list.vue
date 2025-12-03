@@ -23,7 +23,7 @@ export default {
     },
   },
   tableFields: [
-    { key: 'ref', label: __('Environment'), sortable: true, isRowHeader: true },
+    { key: 'ref', label: __('Environment'), sortable: true },
     { key: 'gcp_project', label: __('Google Cloud Project'), sortable: true },
     { key: 'service_account_exists', label: __('Service Account'), sortable: true },
     { key: 'service_account_key_exists', label: __('Service Account Key'), sortable: true },
@@ -46,7 +46,7 @@ export default {
   },
   methods: {
     gcpProjectUrl(id) {
-      return setUrlParams({ project: id }, { url: GOOGLE_CONSOLE_URL });
+      return setUrlParams({ project: id }, GOOGLE_CONSOLE_URL);
     },
   },
   GOOGLE_CONSOLE_URL,

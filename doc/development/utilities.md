@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: GitLab utilities
 ---
 
@@ -11,7 +11,7 @@ We have developed a number of utilities to help ease development:
 
 Refer to [`merge_hash.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/utils/merge_hash.rb):
 
-- Deep merges an array of elements which can be hashes, arrays, or other objects:
+- Deep merges an array of hashes:
 
   ```ruby
   Gitlab::Utils::MergeHash.merge(
@@ -246,7 +246,7 @@ and the cache key would be based on the class name, method name,
 optionally customized instance level values, optionally customized
 method level values, and optional method arguments.
 
-A simple example that only uses the instance level customized values is:
+A simple example that only uses the instance level customised values is:
 
 ```ruby
 class UserAccess

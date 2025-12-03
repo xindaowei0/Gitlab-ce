@@ -66,12 +66,6 @@ class SessionsController < Devise::SessionsController
     super
   end
 
-  def new_passkey
-    return unless Feature.enabled?(:passkeys, Feature.current_request)
-
-    handle_passwordless_flow
-  end
-
   def create
     super do |resource|
       # User has successfully signed in, so clear any unused reset token
@@ -218,11 +212,6 @@ class SessionsController < Devise::SessionsController
     params.require(:user).permit(:login, :password, :remember_me, :otp_attempt, :device_response)
   end
 
-  def passwordless_passkey_params
-    permitted_list = [:device_response, :remember_me]
-    params.permit(permitted_list)
-  end
-
   def find_user
     strong_memoize(:find_user) do
       if session[:otp_user_id] && user_params[:login]
@@ -291,38 +280,13 @@ class SessionsController < Devise::SessionsController
     user.invalidate_otp_backup_code!(user_params[:otp_attempt])
   end
 
-  def audit_event_name_for_authentication_method(method)
-    case method
-    when AuthenticationEvent::TWO_FACTOR
-      'authenticated_with_two_factor'
-    when AuthenticationEvent::TWO_FACTOR_WEBAUTHN
-      'authenticated_with_webauthn'
-    else
-      'authenticated_with_password'
-    end
-  end
-
   def log_audit_event(user, resource, options = {})
     Gitlab::AppLogger.info(
       "Successful Login: username=#{resource.username} ip=#{request.remote_ip} " \
         "method=#{options[:with]} admin=#{resource.admin?}"
     )
-
-    event_name = audit_event_name_for_authentication_method(options[:with] || AuthenticationEvent::STANDARD)
-    audit_context = {
-      name: event_name,
-      author: user,
-      scope: user,
-      target: user,
-      message: "Signed in with #{options[:with]} authentication",
-      authentication_event: true,
-      organization: user.organization, # rubocop:disable Gitlab/AvoidUserOrganization -- Current.organization is not available on this context
-      authentication_provider: options[:with],
-      additional_details: {
-        with: options[:with]
-      }
-    }
-    ::Gitlab::Audit::Auditor.audit(audit_context)
+    AuditEventService.new(user, user, options)
+                     .for_authentication.security_event
   end
 
   def log_user_activity(user)

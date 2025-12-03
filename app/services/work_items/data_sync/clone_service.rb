@@ -60,7 +60,7 @@ module WorkItems
           return error(error_message, :unprocessable_entity)
         end
 
-        if target_namespace.deletion_in_progress_or_scheduled_in_hierarchy_chain?
+        if target_namespace.pending_delete?
           error_message = s_('CloneWorkItem|Unable to clone. Target namespace is pending deletion.')
 
           return error(error_message, :unprocessable_entity)
@@ -82,7 +82,7 @@ module WorkItems
           overwritten_params: {
             author: current_user, created_at: nil, updated_by: current_user, updated_at: nil,
             last_edited_at: nil, last_edited_by: nil, closed_at: nil, closed_by: nil,
-            duplicated_to_id: nil, moved_to_id: nil, promoted_to_epic_id: nil,
+            duplicated_to_id: nil, moved_to_id: nil, promoted_to_epic_id: nil, external_key: nil,
             upvotes_count: 0, blocking_issues_count: 0,
             state_id: WorkItem.available_states[:opened]
           }

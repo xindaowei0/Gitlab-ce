@@ -56,14 +56,6 @@ RSpec.shared_examples 'a webhook' do |factory:|
     end
 
     describe 'custom_headers' do
-      let(:multiple_line_string) do
-        <<~TEXT
-          This is line one
-          This is line two
-          This is line three
-        TEXT
-      end
-
       it { is_expected.to allow_value({}).for(:custom_headers) }
       it { is_expected.to allow_value({ 'foo' => 'bar' }).for(:custom_headers) }
       it { is_expected.to allow_value({ 'FOO' => 'bar' }).for(:custom_headers) }
@@ -78,7 +70,6 @@ RSpec.shared_examples 'a webhook' do |factory:|
       it { is_expected.to allow_value({ 'x-y-z' => 'bar' }).for(:custom_headers) }
       it { is_expected.to allow_value({ 'x_y_z' => 'bar' }).for(:custom_headers) }
       it { is_expected.to allow_value({ 'f.o.o' => 'bar' }).for(:custom_headers) }
-      it { is_expected.to allow_value({ 'Content-Length' => 'all alone' }).for(:custom_headers) }
 
       it { is_expected.not_to allow_value([]).for(:custom_headers) }
       it { is_expected.not_to allow_value({ 'foo' => 1 }).for(:custom_headers) }
@@ -94,16 +85,6 @@ RSpec.shared_examples 'a webhook' do |factory:|
       it { is_expected.not_to allow_value({ 'MY__SECRET' => 'foo' }).for(:custom_headers) }
       it { is_expected.not_to allow_value({ 'x-_y' => 'foo' }).for(:custom_headers) }
       it { is_expected.not_to allow_value({ 'x..y' => 'foo' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'Content-Length: 3' => 'foo' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ ' Content-Length-3' => 'foo' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'Content-Length ' => 'foo' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'Content-Length' => ' foo' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'Content-Length' => 'foo ' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'Content-Length' => '\r' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'Content-Length' => '\n' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'Content-Length' => '%0A' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'Content-Length' => '%0D' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'Content-Length' => multiple_line_string }).for(:custom_headers) }
     end
 
     describe 'url' do
@@ -380,7 +361,7 @@ RSpec.shared_examples 'a webhook' do |factory:|
   end
 
   describe 'encrypted attributes' do
-    subject { described_class.attr_encrypted_encrypted_attributes.keys }
+    subject { described_class.attr_encrypted_attributes.keys }
 
     it { is_expected.to contain_exactly(:token, :url, :url_variables, :custom_headers) }
   end
@@ -564,38 +545,6 @@ RSpec.shared_examples 'a webhook' do |factory:|
       let(:hook) { build(factory, :token) }
 
       it { expect(hook.masked_token).to eq described_class::SECRET_MASK }
-    end
-  end
-
-  describe '#masked_url_variables' do
-    subject(:hook) { build(factory, url_variables: { 'abc' => 'supers3cret', 'def' => 'foobar' }) }
-
-    it 'returns url_variables keys' do
-      expect(hook.masked_url_variables).to contain_exactly({ key: 'abc' }, { key: 'def' })
-    end
-
-    context 'when url_variables is not present' do
-      it 'returns an empty array' do
-        hook.url_variables = nil
-
-        expect(hook.masked_url_variables).to eq([])
-      end
-    end
-  end
-
-  describe '#masked_custom_headers' do
-    subject(:hook) { build(factory, custom_headers: { 'Custom-Header1' => 'value1', 'Custom-Header2' => 'value2' }) }
-
-    it 'returns custom_headers keys' do
-      expect(hook.masked_custom_headers).to contain_exactly({ key: 'Custom-Header1' }, { key: 'Custom-Header2' })
-    end
-
-    context 'when custom_headers is not present' do
-      it 'returns an empty array' do
-        hook.custom_headers = nil
-
-        expect(hook.masked_custom_headers).to eq([])
-      end
     end
   end
 end

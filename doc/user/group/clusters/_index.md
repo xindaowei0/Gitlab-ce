@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Group-level Kubernetes clusters (certificate-based) (deprecated)
 ---
@@ -15,7 +15,7 @@ title: Group-level Kubernetes clusters (certificate-based) (deprecated)
 {{< alert type="warning" >}}
 
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5. To connect clusters to GitLab,
-use the [GitLab agent for Kubernetes](../../clusters/agent/_index.md).
+use the [GitLab agent](../../clusters/agent/_index.md).
 
 {{< /alert >}}
 
@@ -26,8 +26,8 @@ your group, enabling you to use the same cluster across multiple projects.
 
 To view your group-level Kubernetes clusters:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Operate** > **Kubernetes**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Operate > Kubernetes**.
 
 ## Cluster management project
 
@@ -84,8 +84,8 @@ your cluster, which can cause deployment jobs to fail.
 
 To clear the cache:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Operate** > **Kubernetes**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Operate > Kubernetes**.
 1. Select your cluster.
 1. Expand **Advanced settings**.
 1. Select **Clear cluster cache**.
@@ -185,3 +185,15 @@ documentation for project-level clusters.
 
 For information on integrating GitLab and Kubernetes, see
 [Kubernetes clusters](../../infrastructure/clusters/_index.md).
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

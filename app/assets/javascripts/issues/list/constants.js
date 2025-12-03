@@ -43,10 +43,6 @@ import {
   TOKEN_TYPE_ENVIRONMENT,
   TOKEN_TYPE_STATE,
   TOKEN_TYPE_SUBSCRIBED,
-  TOKEN_TYPE_STATUS,
-  TOKEN_TYPE_PARENT,
-  TOKEN_TYPE_MERGED_BEFORE,
-  TOKEN_TYPE_MERGED_AFTER,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 
 export const ISSUE_REFERENCE = /^#\d+$/;
@@ -70,8 +66,6 @@ export const DUE_DATE_ASC = 'DUE_DATE_ASC';
 export const DUE_DATE_DESC = 'DUE_DATE_DESC';
 export const HEALTH_STATUS_ASC = 'HEALTH_STATUS_ASC';
 export const HEALTH_STATUS_DESC = 'HEALTH_STATUS_DESC';
-export const STATUS_ASC = 'STATUS_ASC';
-export const STATUS_DESC = 'STATUS_DESC';
 export const LABEL_PRIORITY_ASC = 'LABEL_PRIORITY_ASC';
 export const LABEL_PRIORITY_DESC = 'LABEL_PRIORITY_DESC';
 export const MILESTONE_DUE_ASC = 'MILESTONE_DUE_ASC';
@@ -111,11 +105,13 @@ export const i18n = {
   closedMoved: CLOSED_MOVED,
   confidentialNo: __('No'),
   confidentialYes: __('Yes'),
+  downvotes: __('Downvotes'),
   errorFetchingCounts: __('An error occurred while getting issue counts'),
   errorFetchingIssues: __('An error occurred while loading issues'),
   issueRepositioningMessage: __(
     'Issues are being rebalanced at the moment, so manual reordering is disabled.',
   ),
+  upvotes: __('Upvotes'),
   titles: __('Titles'),
   descriptions: __('Descriptions'),
   subscribedExplicitly: __('Explicitly subscribed'),
@@ -142,12 +138,8 @@ export const urlSortParams = {
   [RELATIVE_POSITION_ASC]: RELATIVE_POSITION,
   [TITLE_ASC]: 'title_asc',
   [TITLE_DESC]: 'title_desc',
-  [START_DATE_ASC]: 'start_date_asc',
-  [START_DATE_DESC]: 'start_date_desc',
   [HEALTH_STATUS_ASC]: 'health_status_asc',
   [HEALTH_STATUS_DESC]: 'health_status_desc',
-  [STATUS_ASC]: 'status_asc',
-  [STATUS_DESC]: 'status_desc',
   [WEIGHT_ASC]: 'weight',
   [WEIGHT_DESC]: 'weight_desc',
   [BLOCKING_ISSUES_ASC]: 'blocking_issues_asc',
@@ -365,9 +357,6 @@ export const filtersMap = {
       [OPERATOR_NOT]: {
         [NORMAL_FILTER]: 'not[type][]',
       },
-      [OPERATOR_OR]: {
-        [NORMAL_FILTER]: 'type[]',
-      },
     },
   },
   [TOKEN_TYPE_RELEASE]: {
@@ -450,21 +439,6 @@ export const filtersMap = {
       },
       [OPERATOR_NOT]: {
         [NORMAL_FILTER]: 'not[epic_id]',
-      },
-    },
-  },
-  [TOKEN_TYPE_PARENT]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'parentIds',
-      [WILDCARD_FILTER]: 'parentWildcardId',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'parent_id',
-        [WILDCARD_FILTER]: 'parent_id',
-      },
-      [OPERATOR_NOT]: {
-        [NORMAL_FILTER]: 'not[parent_id]',
       },
     },
   },
@@ -604,26 +578,6 @@ export const filtersMap = {
       },
     },
   },
-  [TOKEN_TYPE_MERGED_BEFORE]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'mergedBefore',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'merged_before',
-      },
-    },
-  },
-  [TOKEN_TYPE_MERGED_AFTER]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'mergedAfter',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'merged_after',
-      },
-    },
-  },
   [TOKEN_TYPE_STATE]: {
     [API_PARAM]: {
       [NORMAL_FILTER]: 'state',
@@ -641,16 +595,6 @@ export const filtersMap = {
     [URL_PARAM]: {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'subscribed',
-      },
-    },
-  },
-  [TOKEN_TYPE_STATUS]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'status',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'status',
       },
     },
   },

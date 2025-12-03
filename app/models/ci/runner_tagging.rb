@@ -4,15 +4,12 @@ module Ci
   class RunnerTagging < Ci::ApplicationRecord
     include BulkInsertSafe
 
-    MAX_NAME_LENGTH = 255
-
     self.table_name = :ci_runner_taggings
     self.primary_key = :id
 
     query_constraints :runner_id, :runner_type
 
     before_validation :set_runner_type, on: :create, if: -> { runner_type.nil? && runner }
-    before_validation :copy_tag_name_from_tags, on: [:create, :update], if: -> { tag_name.nil? && tag.present? }
 
     enum :runner_type, Ci::Runner.runner_types
 
@@ -22,10 +19,7 @@ module Ci
     belongs_to :tag, class_name: 'Ci::Tag', optional: false
 
     validates :runner_type, presence: true
-    validates :tag_name, presence: true, length: { maximum: MAX_NAME_LENGTH }
-    validates :organization_id, presence: true, on: [:create, :update], unless: :instance_type?
-
-    validate :no_organization_id, if: :instance_type?
+    validate :check_sharding_key_id
 
     scope :scoped_runners, -> do
       where(arel_table[:runner_id].eq(Ci::Runner.arel_table[Ci::Runner.primary_key]))
@@ -39,14 +33,16 @@ module Ci
       self.runner_type = runner.runner_type
     end
 
-    def copy_tag_name_from_tags
-      self.tag_name = tag.name
-    end
+    def check_sharding_key_id
+      if runner_type == 'instance_type'
+        return if sharding_key_id.nil?
 
-    def no_organization_id
-      return if organization_id.nil?
+        errors.add(:sharding_key_id, 'instance_type runners must not have a sharding_key_id')
+      else
+        return if sharding_key_id.present?
 
-      errors.add(:organization_id, 'instance_type runners must not have an organization_id')
+        errors.add(:sharding_key_id, 'non-instance_type runners must have a sharding_key_id')
+      end
     end
   end
 end

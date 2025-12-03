@@ -48,6 +48,10 @@ export default {
           return false;
         }
 
+        if (token.type === 'user_type' && !gon.features?.serviceAccountsCrud) {
+          return false;
+        }
+
         return this.filteredSearchBar.tokens?.includes(token.type);
       });
     },
@@ -115,7 +119,8 @@ export default {
             ...(sortParamValue && { [SORT_QUERY_PARAM_NAME]: sortParamValue }),
             ...(activeTabParamValue && { [ACTIVE_TAB_QUERY_PARAM_NAME]: activeTabParamValue }),
           },
-          { url: window.location.href, clearParams: true },
+          window.location.href,
+          true,
         ),
       );
     },

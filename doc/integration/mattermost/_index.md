@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Mattermost
 ---
@@ -12,7 +12,7 @@ title: GitLab Mattermost
 {{< /details >}}
 
 You can run a [GitLab Mattermost](https://gitlab.com/gitlab-org/gitlab-mattermost)
-service on your GitLab server. Mattermost is not part of the single application that GitLab is. There is a good integration between [Mattermost and GitLab](https://mattermost.com/solutions/mattermost-gitlab/), and our Linux package allows you to install it. **However, Mattermost is a separate application from a separate company**. GitLab Support cannot help you with Mattermost-specific questions beyond the integration with GitLab. If you need help with Mattermost itself, see the [community support resources](#community-support-resources).
+service on your GitLab server. Mattermost is not part of the single application that GitLab is. There is a good integration between [Mattermost and GitLab](https://mattermost.com/solutions/mattermost-gitlab/), and our Linux package allows you to install it. **However, Mattermost is a separate application from a separate company.** GitLab Support cannot help you with Mattermost-specific questions beyond the integration with GitLab. If you need help with Mattermost itself, see the [community support resources](#community-support-resources).
 
 ## Prerequisites
 
@@ -73,7 +73,8 @@ mattermost_nginx['redirect_http_to_https'] = true
 ```
 
 If you haven't named your certificate and key `mattermost.gitlab.example.crt`
-and `mattermost.gitlab.example.key`, then you must also add the following full paths:
+and `mattermost.gitlab.example.key` then you need to also add the full paths
+as shown below.
 
 ```ruby
 mattermost_nginx['ssl_certificate'] = "/etc/gitlab/ssl/mattermost-nginx.crt"
@@ -114,17 +115,10 @@ consume system resources. You can use the following settings and configuration d
 mattermost_external_url 'http://mattermost.example.com'
 
 # Shut down GitLab services on the Mattermost server
-alertmanager['enable'] = false
-gitlab_exporter['enable'] = false
-gitlab_kas['enable'] = false
 gitlab_rails['enable'] = false
-grafana['enable'] = false
-letsencrypt['enable'] = false
-node_exporter['enable'] = false
-postgres_exporter['enable'] = false
-prometheus['enable'] = false
-redis_exporter['enable'] = false
 redis['enable'] = false
+postgres_exporter['enable'] = false
+grafana['enable'] = false
 ```
 
 Then follow the appropriate steps in the [Authorize GitLab Mattermost section](#authorize-gitlab-mattermost). Last, to enable
@@ -141,12 +135,11 @@ By default GitLab Mattermost requires all users to sign up with GitLab and disab
 ### Reauthorize GitLab Mattermost
 
 To reauthorize GitLab Mattermost, you first need to revoke the existing
-authorization. This can be done in the **Settings** > **Applications** area of GitLab. Then follow the steps
-in the following section to complete authorization.
+authorization. This can be done in the **Settings > Applications** area of GitLab. Then follow the steps below to complete authorization.
 
 ### Authorize GitLab Mattermost
 
-Go to the **Settings** > **Applications** area in GitLab. Create a new application and for the **Redirect URI** use the following (replace `http` with `https` if you use HTTPS):
+Go to the **Settings > Applications** area in GitLab. Create a new application and for the **Redirect URI** use the following (replace `http` with `https` if you use HTTPS):
 
 ```plaintext
 http://mattermost.example.com/signup/gitlab/complete
@@ -156,7 +149,7 @@ http://mattermost.example.com/login/gitlab/complete
 Make sure to select the **Trusted** and **Confidential** settings. Under **Scopes**, select `read_user`. Then, choose **Save application**.
 
 Once the application is created you are provided with an `Application ID` and `Secret`. One other piece of information needed is the URL of GitLab instance.
-Return to the server running GitLab Mattermost and edit the `/etc/gitlab/gitlab.rb` configuration file as follows using the values you previously received:
+Return to the server running GitLab Mattermost and edit the `/etc/gitlab/gitlab.rb` configuration file as follows using the values you received above:
 
 ```ruby
 mattermost['gitlab_enable'] = true
@@ -326,7 +319,7 @@ The plugin and slash commands can be used together or individually.
 ### Setting up SMTP for GitLab Mattermost
 
 These settings are configured through the Mattermost System Console by the System Administrator.
-On the **Environment** > **SMTP** tab of the **System Console**, you can enter the SMTP credentials given by your SMTP provider, or `127.0.0.1` and port `25` to use `sendmail`. More information on the specific settings
+On the **Environment > SMTP** tab of the **System Console**, you can enter the SMTP credentials given by your SMTP provider, or `127.0.0.1` and port `25` to use `sendmail`. More information on the specific settings
 that are needed is available in the [Mattermost documentation](https://docs.mattermost.com/install/smtp-email-setup.html).
 
 These settings can also be configured in `/var/opt/gitlab/mattermost/config.json`.
@@ -335,7 +328,7 @@ These settings can also be configured in `/var/opt/gitlab/mattermost/config.json
 
 Enabling this feature allows users to control how often they receive email notifications.
 
-Email batching can be enabled in the Mattermost **System Console** by navigating to the **Environment** > **SMTP** tab, and setting the **Enable Email Batching** setting to **True**.
+Email batching can be enabled in the Mattermost **System Console** by navigating to the **Environment > SMTP** tab, and setting the **Enable Email Batching** setting to **True**.
 
 This setting can also be configured in `/var/opt/gitlab/mattermost/config.json`.
 
@@ -370,44 +363,40 @@ For a complete list of upgrade notices and special considerations for older vers
 
 ### GitLab Mattermost versions and edition shipped with the Linux package
 
-The following table outlines Mattermost version changes for GitLab 15.0 and later:
+Below is a list of Mattermost version changes for GitLab 15.0 and later:
 
-| GitLab version | Mattermost version |
-|:---------------|:-------------------|
-| 18.3           | 10.10              |
-| 18.2           | 10.9               |
-| 18.1           | 10.8               |
-| 18.0           | 10.7               |
-| 17.11          | 10.6               |
-| 17.9           | 10.4               |
-| 17.7           | 10.2               |
-| 17.6           | 10.1               |
-| 17.5           | 10.0               |
-| 17.4           | 9.11               |
-| 17.3           | 9.10               |
-| 17.2           | 9.9                |
-| 17.1           | 9.8                |
-| 17.0           | 9.7                |
-| 16.11          | 9.6                |
-| 16.10          | 9.5                |
-| 16.9           | 9.4                |
-| 16.7           | 9.3                |
-| 16.6           | 9.1                |
-| 16.5           | 9.0                |
-| 16.4           | 8.1                |
-| 16.3           | 8.0                |
-| 16.0           | 7.10               |
-| 15.11          | 7.9                |
-| 15.10          | 7.8                |
-| 15.9           | 7.7                |
-| 15.7           | 7.5                |
-| 15.6           | 7.4                |
-| 15.5           | 7.3                |
-| 15.4           | 7.2                |
-| 15.3           | 7.1                |
-| 15.2           | 7.0                |
-| 15.1           | 6.7                |
-| 15.0           | 6.6                |
+| GitLab version | Mattermost version | Notes                                                                                    |
+| :------------- | :----------------- | ---------------------------------------------------------------------------------------- |
+| 17.11          | 10.6               |                                                                                          |
+| 17.9           | 10.4               |                                                                                          |
+| 17.7           | 10.2               |                                                                                          |
+| 17.6           | 10.1               |                                                                                          |
+| 17.5           | 10.0               |                                                                                          |
+| 17.4           | 9.11               |                                                                                          |
+| 17.3           | 9.10               |                                                                                          |
+| 17.2           | 9.9                |                                                                                          |
+| 17.1           | 9.8                |                                                                                          |
+| 17.0           | 9.7                |                                                                                          |
+| 16.11          | 9.6                |                                                                                          |
+| 16.10          | 9.5                |                                                                                          |
+| 16.9           | 9.4                |                                                                                          |
+| 16.7           | 9.3                |                                                                                          |
+| 16.6           | 9.1                |                                                                                          |
+| 16.5           | 9.0                |                                                                                          |
+| 16.4           | 8.1                |                                                                                          |
+| 16.3           | 8.0                |                                                                                          |
+| 16.0           | 7.10               |                                                                                          |
+| 15.11          | 7.9                |                                                                                          |
+| 15.10          | 7.8                |                                                                                          |
+| 15.9           | 7.7                |                                                                                          |
+| 15.7           | 7.5                |                                                                                          |
+| 15.6           | 7.4                |                                                                                          |
+| 15.5           | 7.3                |                                                                                          |
+| 15.4           | 7.2                |                                                                                          |
+| 15.3           | 7.1                |                                                                                          |
+| 15.2           | 7.0                |                                                                                          |
+| 15.1           | 6.7                |                                                                                          |
+| 15.0           | 6.6                |                                                                                          |
 
 {{< alert type="note" >}}
 

@@ -381,8 +381,8 @@ RSpec.describe MarkupHelper, feature_category: :markdown do
     context 'when file is Asciidoc' do
       let(:extension) { 'adoc' }
 
-      it 'renders using Banzai' do
-        expect(Banzai).to receive(:render)
+      it 'renders using Gitlab::Asciidoc' do
+        expect(Gitlab::Asciidoc).to receive(:render)
 
         helper.render_wiki_content(wiki_page)
       end
@@ -397,8 +397,7 @@ RSpec.describe MarkupHelper, feature_category: :markdown do
 
         result = helper.render_wiki_content(wiki_page)
 
-        expect(result).to include('>Header<a ')
-        expect(result).to include('</a>&#x000A;</h2>')
+        expect(result).to include('Header</h2>')
       end
     end
 
@@ -455,7 +454,7 @@ RSpec.describe MarkupHelper, feature_category: :markdown do
       assign(:ref, 'ref')
       assign(:path, 'path')
 
-      expect(Banzai).to receive(:render)
+      expect(Gitlab::Asciidoc).to receive(:render)
 
       helper.markup('foo.adoc', content, context)
 

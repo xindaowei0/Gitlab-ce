@@ -67,10 +67,11 @@ describe('MrWidgetPipelineContainer', () => {
       expect(findMrWidgetPipeline().props()).toMatchObject({
         pipeline: mockStore.pipeline,
         pipelineCoverageDelta: mockStore.pipelineCoverageDelta,
+        pipelineEtag: mockStore.pipelineEtag,
         ciStatus: mockStore.ciStatus,
+        hasCi: mockStore.hasCI,
         sourceBranch: mockStore.sourceBranch,
         sourceBranchLink: mockStore.sourceBranchLink,
-        mergeRequestPath: mockStore.mergeRequestPath,
         retargeted: false,
         targetProjectId: 1,
         iid: 1,
@@ -81,6 +82,7 @@ describe('MrWidgetPipelineContainer', () => {
       const expectedProps = mockStore.deployments.map((dep) =>
         expect.objectContaining({
           deployment: dep,
+          showMetrics: false,
         }),
       );
 
@@ -118,11 +120,12 @@ describe('MrWidgetPipelineContainer', () => {
     it('sends correct props to the pipeline widget', () => {
       expect(findMrWidgetPipeline().props()).toMatchObject({
         ciStatus: mockStore.mergePipeline.details.status.text,
+        hasCi: mockStore.hasCI,
         pipeline: mockStore.mergePipeline,
         pipelineCoverageDelta: mockStore.pipelineCoverageDelta,
+        pipelineEtag: mockStore.pipelineEtag,
         sourceBranch: mockStore.targetBranch,
         sourceBranchLink: mockStore.targetBranch,
-        mergeRequestPath: mockStore.mergeRequestPath,
       });
     });
 
@@ -158,6 +161,7 @@ describe('MrWidgetPipelineContainer', () => {
       const expectedProps = mockStore.postMergeDeployments.map((dep) =>
         expect.objectContaining({
           deployment: dep,
+          showMetrics: true,
         }),
       );
 

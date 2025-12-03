@@ -1,9 +1,8 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Upgrade self-compiled instances
-description: Upgrade a single-node self-compiled instance.
+title: Upgrading self-compiled instances
 ---
 
 {{< details >}}
@@ -13,30 +12,50 @@ description: Upgrade a single-node self-compiled instance.
 
 {{< /details >}}
 
-Upgrade a self-compiled instance to a later version of GitLab.
+Upgrading self-compiled instances to a later version of GitLab requires several steps, many specific to self-compiled
+installations.
 
-## Prerequisites
+If you are changing from GitLab Community Edition to GitLab Enterprise Edition, see
+the [Upgrading from CE to EE](upgrading_from_ce_to_ee.md) documentation.
 
-Before you upgrade:
+## Upgrading to a new major version
 
-1. You must [read required information and perform required steps](plan_your_upgrade.md).
-1. Review the [software requirements](../install/self_compiled/_index.md#software-requirements) for Ruby, Node.js, Go,
-   and PostgreSQL.
+Major versions introduce backwards-incompatible changes. You should first upgrade to the latest available minor version
+of your current major version. Follow the [Upgrade Recommendations](../policy/maintenance.md#upgrade-recommendations)
+to identify the ideal upgrade path.
+
+Before upgrading to a new major version, you should ensure that any background
+migration jobs from previous releases have been completed. To see the current size of the `background_migration` queue,
+[Check for background migrations before upgrading](background_migrations.md).
 
 ## Upgrade a self-compiled instance
 
-To upgrade a self-compiled instance:
+To upgrade a self-compiled GitLab instance:
 
-1. Consider [turning on maintenance mode](../administration/maintenance_mode/_index.md) during the upgrade.
-1. Pause [running CI/CD pipelines and jobs](plan_your_upgrade.md#pause-cicd-pipelines-and-jobs).
-1. [Upgrade GitLab Runner](https://docs.gitlab.com/runner/install/) to the same version as your target GitLab version.
-1. Upgrade GitLab by following the instructions on this page.
+1. Consult changes for different versions of GitLab to ensure compatibility before upgrading:
+   - [GitLab 17 changes](versions/gitlab_17_changes.md)
+   - [GitLab 16 changes](versions/gitlab_16_changes.md)
+   - [GitLab 15 changes](versions/gitlab_15_changes.md)
+1. Check for [background migrations](background_migrations.md). All migrations must finish running before each upgrade.
+1. [Create a backup](#create-a-backup).
+1. [Stop GitLab](#stop-gitlab).
+1. [Update Ruby](#update-ruby).
+1. [Update Node.js](#update-nodejs).
+1. [Update Go](#update-go).
+1. [Update Git](#update-git).
+1. [Update PostgreSQL](#update-postgresql).
+1. [Update the GitLab codebase](#update-the-gitlab-codebase).
+1. [Update configuration files](#update-configuration-files).
+1. [Install libraries and run migrations](#install-libraries-and-run-migrations).
+1. [Update GitLab Shell](#update-gitlab-shell).
+1. [Update GitLab Workhorse](#update-gitlab-workhorse).
+1. [Update Gitaly](#update-gitaly).
+1. [Update GitLab Pages](#update-gitlab-pages).
 
-After you upgrade:
+After you've upgraded:
 
-1. Unpause [running CI/CD pipelines and jobs](plan_your_upgrade.md#pause-cicd-pipelines-and-jobs).
-1. If enabled, [turn off maintenance mode](../administration/maintenance_mode/_index.md#disable-maintenance-mode).
-1. Run [upgrade health checks](plan_your_upgrade.md#run-upgrade-health-checks).
+1. [Start GitLab and NGINX](#start-gitlab-and-nginx).
+1. [Check GitLab status](#check-gitlab-status).
 
 ### Create a backup
 
@@ -44,7 +63,7 @@ Prerequisites:
 
 - Make sure `rsync` is installed.
 
-To create a backup:
+Perform the backup:
 
 ```shell
 cd /home/git/gitlab
@@ -53,8 +72,6 @@ sudo -u git -H bundle exec rake gitlab:backup:create RAILS_ENV=production
 ```
 
 ### Stop GitLab
-
-To stop GitLab:
 
 ```shell
 # For systems running systemd
@@ -66,64 +83,95 @@ sudo service gitlab stop
 
 ### Update Ruby
 
-If a newer version of Ruby is required, you must update Ruby:
+In GitLab 17.5 and later, only Ruby 3.2.x is supported. Be sure to upgrade if necessary.
+You can check which version of Ruby you have with:
 
-1. To check which version of Ruby you have, run:
+```shell
+ruby -v
+```
 
-   ```shell
-   ruby -v
-   ```
-
-1. For instructions on updating to newer versions of Ruby, see
-   [Ruby installation instructions](https://www.ruby-lang.org/en/documentation/installation/).
+[Install Ruby](https://www.ruby-lang.org/en/documentation/installation/).
 
 ### Update Node.js
 
-If a newer version of Node.js is required, you must update Node.js:
+To check the minimum required Node.js version, see [Node.js versions](../install/installation.md#software-requirements).
 
-1. To check which version of Node.js you have, run:
+GitLab also requires Yarn `>= v1.10.0` to manage JavaScript dependencies.
 
-   ```shell
-   node -v
-   ```
+To update Yarn for Debian or Ubuntu:
 
-1. For instructions on updating to newer versions of Node.js, see
-   [Node.js download instructions](https://nodejs.org/en/download).
+```shell
+sudo apt-get remove yarn
 
-GitLab also requires Yarn `>= v1.10.0` to manage JavaScript dependencies. For more information, see the
-[Yarn website](https://classic.yarnpkg.com/en/docs/install).
+npm install --global yarn
+```
+
+For more information, see the [Yarn website](https://classic.yarnpkg.com/en/docs/install).
 
 ### Update Go
 
-If a newer version of Go is required, you must update Go:
+To check the minimum required Go version, see [Go versions](../install/installation.md#software-requirements).
 
-1. To check which version of Go you have, run:
+You can check which version you are running:
 
-   ```shell
-   go version
-   ```
+```shell
+go version
+```
 
-1. For instructions on updating to newer versions of Go, see
-   [Go installation instructions](https://go.dev/doc/install).
+Download and install Go. For example, for 64-bit Linux:
+
+```shell
+# Remove former Go installation folder
+sudo rm -rf /usr/local/go
+
+curl --remote-name --location --progress-bar "https://go.dev/dl/go1.22.5.linux-amd64.tar.gz"
+echo '904b924d435eaea086515bc63235b192ea441bd8c9b198c507e85009e6e4c7f0  go1.22.5.linux-amd64.tar.gz' | shasum -a256 -c - && \
+  sudo tar -C /usr/local -xzf go1.22.5.linux-amd64.tar.gz
+sudo ln -sf /usr/local/go/bin/{go,gofmt} /usr/local/bin/
+rm go1.22.5.linux-amd64.tar.gz
+```
 
 ### Update Git
 
-You should use the Git version provided by Gitaly. For more information, see
-[GitLab installation instructions for Git](../install/self_compiled/_index.md#git).
+To check you are running the minimum required Git version, see
+[Git versions](../install/installation.md#software-requirements).
+
+Use the [Git version provided by Gitaly](https://gitlab.com/gitlab-org/gitaly/-/issues/2729) that:
+
+- Is always at the version required by GitLab.
+- May contain custom patches required for proper operation.
+
+```shell
+# Install dependencies
+sudo apt-get install -y libcurl4-openssl-dev libexpat1-dev gettext libz-dev libssl-dev libpcre2-dev build-essential
+
+# Clone the Gitaly repository
+git clone https://gitlab.com/gitlab-org/gitaly.git -b <X-Y-stable> /tmp/gitaly
+
+# Compile and install Git
+cd /tmp/gitaly
+sudo make git GIT_PREFIX=/usr/local
+```
+
+Replace `<X-Y-stable>` with the stable branch that matches the GitLab version you want to
+install. For example, if you want to install GitLab 16.7, use the branch name `16-7-stable`.
+
+Remember to set `git -> bin_path` to `/usr/local/bin/git` in `config/gitlab.yml`.
 
 ### Update PostgreSQL
 
-If a newer version of PostgreSQL is required, you must update PostgreSQL:
+The latest version of GitLab might depend on a more recent PostgreSQL version
+than what you are running. You may also have to enable some
+extensions. For more information, see the
+[PostgreSQL requirements](../install/requirements.md#postgresql)
 
-1. To check which version of PostgreSQL you have, run:
+{{< alert type="warning" >}}
 
-   ```shell
-   pg_ctl --version
-   ```
+GitLab 17.0 requires PostgreSQL 14. GitLab 17.5 is compatible with up to PostgreSQL 16.
 
-1. For instructions on updating to newer versions of PostgreSQL, see
-   [PostgreSQL upgrading documentation](https://www.postgresql.org/docs/16/upgrading.html).
-1. Make sure you have the required [PostgreSQL extensions](../install/requirements.md#postgresql).
+{{< /alert >}}
+
+To upgrade PostgreSQL, refer to its [documentation](https://www.postgresql.org/docs/11/upgrading.html).
 
 ### Update the GitLab codebase
 
@@ -140,33 +188,25 @@ To update your clone of the GitLab codebase:
 
 1. Check out the branch for the version you want to upgrade to:
 
-   {{< tabs >}}
+   - For GitLab Community Edition:
 
-   {{< tab title="GitLab Enterprise Edition" >}}
+     ```shell
+     cd /home/git/gitlab
 
-   ```shell
-   cd /home/git/gitlab
+     sudo -u git -H git checkout <BRANCH>
+     ```
 
-   sudo -u git -H git checkout <BRANCH-ee>
-   ```
+   - For GitLab Enterprise Edition:
 
-   {{< /tab >}}
+     ```shell
+     cd /home/git/gitlab
 
-   {{< tab title="GitLab Community Edition" >}}
-
-   ```shell
-   cd /home/git/gitlab
-
-   sudo -u git -H git checkout <BRANCH>
-   ```
-
-   {{< /tab >}}
-
-   {{< /tabs >}}
+     sudo -u git -H git checkout <BRANCH-ee>
+     ```
 
 ### Update configuration files
 
-GitLab upgrades might require updates to the following configuration:
+To update configuration files for an upgrade, apply new configuration options for:
 
 - `gitlab.yml`
 - `database.yml`
@@ -174,8 +214,6 @@ GitLab upgrades might require updates to the following configuration:
 - SMTP
 - systemd
 - SysV
-
-The following sections document how to determine if configuration updates are required.
 
 #### New configuration for `gitlab.yml`
 
@@ -209,7 +247,7 @@ There might be new configuration options available for
    git diff origin/PREVIOUS_BRANCH:config/database.yml.postgresql origin/BRANCH:config/database.yml.postgresql
    ```
 
-1. Apply new configuration manually to your current `database.yml`.
+1. Apply new configuration manually to your current `database.yml`:
 
 #### New configuration for NGINX or Apache
 
@@ -292,8 +330,7 @@ sudo systemctl daemon-reload
 
 ### Install libraries and run migrations
 
-To install libraries and run migrations:
-
+1. Make sure you have the required [PostgreSQL extensions](../install/requirements.md#postgresql).
 1. Install the needed libraries:
 
    ```shell
@@ -308,11 +345,7 @@ To install libraries and run migrations:
 
    # Optional: clean up old gems
    sudo -u git -H bundle clean
-   ```
 
-1. Run migrations:
-
-   ```shell
    # Run database migrations
    sudo -u git -H bundle exec rake db:migrate RAILS_ENV=production
 
@@ -325,7 +358,7 @@ To install libraries and run migrations:
 
 ### Update GitLab Shell
 
-To update GitLab Shell, run these commands:
+To update GitLab Shell:
 
 ```shell
 cd /home/git/gitlab-shell
@@ -337,7 +370,7 @@ sudo -u git -H make build
 
 ### Update GitLab Workhorse
 
-To install and compile GitLab Workhorse, run these commands:
+Install and compile GitLab Workhorse:
 
 ```shell
 cd /home/git/gitlab
@@ -350,7 +383,7 @@ sudo -u git -H bundle exec rake "gitlab:workhorse:install[/home/git/gitlab-workh
 Upgrade Gitaly servers to the newer version before upgrading the application server. This prevents the gRPC client
 on the application server from sending RPCs that the old Gitaly version does not support.
 
-If Gitaly is located on its own server, or you use Gitaly Cluster (Praefect), see [Zero-downtime upgrades](zero_downtime.md).
+If Gitaly is located on its own server, or you use Gitaly Cluster, see [Zero-downtime upgrades](zero_downtime.md).
 
 During the build process, Gitaly [compiles and embeds Git binaries](https://gitlab.com/gitlab-org/gitaly/-/issues/6089),
 which requires additional dependencies.
@@ -366,7 +399,7 @@ sudo -u git -H bundle exec rake "gitlab:gitaly:install[/home/git/gitaly,/home/gi
 
 ### Update GitLab Pages
 
-To install and compile GitLab Pages:
+Install and compile GitLab Pages:
 
 ```shell
 cd /home/git/gitlab-pages
@@ -376,16 +409,7 @@ sudo -u git -H git checkout v$(</home/git/gitlab/GITLAB_PAGES_VERSION)
 sudo -u git -H make
 ```
 
-### Post-upgrade steps
-
-After you've upgraded:
-
-1. [Start GitLab and NGINX](#start-gitlab-and-nginx).
-1. [Check GitLab status](#check-gitlab-status).
-
-#### Start GitLab and NGINX
-
-To start GitLab and NGINX:
+### Start GitLab and NGINX
 
 ```shell
 # For systems running systemd
@@ -397,9 +421,7 @@ sudo service gitlab start
 sudo service nginx restart
 ```
 
-#### Check GitLab status
-
-To check the status of GitLab:
+### Check GitLab status
 
 1. Check if GitLab and its environment are configured correctly:
 
@@ -446,4 +468,4 @@ cd /home/git/gitlab
 sudo -u git -H bundle exec rake gitlab:backup:restore RAILS_ENV=production
 ```
 
-If you have more than one backup `*.tar` file, add `BACKUP=timestamp_of_backup` to the previous code block.
+If you have more than one backup `*.tar` file, add `BACKUP=timestamp_of_backup` to the above.

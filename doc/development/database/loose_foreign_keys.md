@@ -1,7 +1,7 @@
 ---
-stage: Data Access
-group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+stage: Tenant Scale
+group: Cells Infrastructure
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Loose foreign keys
 ---
 
@@ -33,7 +33,7 @@ Our preferred approach to this problem is eventual consistency. With the loose f
 feature, we can configure delayed association cleanup without negatively affecting the
 application performance.
 
-### How eventual consistency is implemented
+### How it works
 
 In the previous example, a record in the `projects` table can have multiple `ci_pipeline`
 records. To keep the cleanup process separate from the actual parent record deletion,
@@ -197,56 +197,7 @@ ci_pipelines:
     on_delete: :async_nullify
 ```
 
-### Assign specific tables to custom workers
-
-By default, all loose foreign key cleanup is handled by the `LooseForeignKeys::CleanupWorker`. However,
-you can specify a custom worker class to handle cleanup for specific tables. This allows for better
-load distribution and specialized handling of different table types.
-
-To assign a table to a custom worker, add the `worker_class` attribute to the configuration:
-
-```yaml
-ci_pipelines:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-    worker_class: 'CustomLooseForeignKeysWorker'
-```
-
-If the `worker_class` attribute is not specified, the table will default to using
-`::LooseForeignKeys::CleanupWorker`.
-
-**Important considerations:**
-
-- The `worker_class` must be a valid Ruby class name as a string
-- The custom worker should follow the same pattern as `LooseForeignKeys::CleanupWorker`
-- Each worker processes only the tables specifically assigned to it through the `worker_class` attribute
-- Tables without a `worker_class` specified are processed by the default `CleanupWorker`
-- When adding a new custom worker, you must also add it to the `ALLOWED_WORKER_CLASSES` constant in `lib/gitlab/database/loose_foreign_keys.rb`
-- When adding a new custom worker, you must also add its cron job configuration to `config/initializers/1_settings.rb`
-
-Example with mixed worker assignments:
-
-```yaml
-ci_pipelines:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-    worker_class: 'CustomCiCleanupWorker'  # Processed by CustomCiCleanupWorker
-  - table: users
-    column: user_id
-    on_delete: async_nullify
-    # No worker_class = processed by default CleanupWorker
-
-ci_builds:
-  - table: projects
-    column: project_id
-    on_delete: async_delete  # No worker_class = processed by default CleanupWorker
-```
-
 ### Track record changes
-
-#### On normal non-partitioned tables
 
 To know about deletions in the `projects` table, configure a `DELETE` trigger
 using a [post-deployment migration](post_deployment_migrations.md). The
@@ -254,7 +205,7 @@ trigger needs to be configured only once. If the model already has at least one
 `loose_foreign_key` definition, then this step can be skipped:
 
 ```ruby
-class TrackProjectRecordChanges < Gitlab::Database::Migration[2.3]
+class TrackProjectRecordChanges < Gitlab::Database::Migration[2.1]
   include Gitlab::Database::MigrationHelpers::LooseForeignKeyHelpers
 
   def up
@@ -263,29 +214,6 @@ class TrackProjectRecordChanges < Gitlab::Database::Migration[2.3]
 
   def down
     untrack_record_deletions(:projects)
-  end
-end
-```
-
-#### On partitioned tables
-
-To track deletions on partitioned tables, we need to use the helper `track_record_deletions_override_table_name`
-instead. It's because we need to make sure that when `DELETE` statements run against the partitioned
-table or its partitions, we are always registering the parent (partitioned) table instead of the partition
-(child) table name.
-
-Here is an example:
-
-```ruby
-class TrackWorkloadDeletions < Gitlab::Database::Migration[2.3]
-  include Gitlab::Database::MigrationHelpers::LooseForeignKeyHelpers
-
-  def up
-    track_record_deletions_override_table_name(:p_ci_workloads)
-  end
-
-  def down
-    untrack_record_deletions(:p_ci_workloads)
   end
 end
 ```
@@ -309,7 +237,7 @@ trigger. If the foreign key is deleted earlier, there is a good chance of
 introducing data inconsistency which needs manual cleanup:
 
 ```ruby
-class RemoveProjectsCiPipelineFk < Gitlab::Database::Migration[2.3]
+class RemoveProjectsCiPipelineFk < Gitlab::Database::Migration[2.1]
   disable_ddl_transaction!
 
   def up
@@ -344,7 +272,7 @@ If the model still has at least one `loose_foreign_key` definition remaining, th
 Migration for removing the trigger:
 
 ```ruby
-class UnTrackProjectRecordChanges < Gitlab::Database::Migration[2.3]
+class UnTrackProjectRecordChanges < Gitlab::Database::Migration[2.1]
   include Gitlab::Database::MigrationHelpers::LooseForeignKeyHelpers
 
   def up
@@ -362,7 +290,7 @@ table however, there is still a chance for having leftover pending records in th
 must be removed with an inline data migration.
 
 ```ruby
-class RemoveLeftoverProjectDeletions < Gitlab::Database::Migration[2.3]
+class RemoveLeftoverProjectDeletions < Gitlab::Database::Migration[2.1]
   disable_ddl_transaction!
 
   def up
@@ -593,7 +521,8 @@ occurrence if pipeline is not found.
 The loose foreign keys feature is implemented within the `LooseForeignKeys` Ruby namespace. The
 code is isolated from the core application code and theoretically, it could be a standalone library.
 
-The feature is invoked by worker classes, primarily the [`LooseForeignKeys::CleanupWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/workers/loose_foreign_keys/cleanup_worker.rb). Custom workers can be assigned to specific tables through the `worker_class` configuration option. Workers are scheduled via cron jobs where the schedule depends on the configuration of the GitLab instance.
+The feature is invoked solely in the [`LooseForeignKeys::CleanupWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/workers/loose_foreign_keys/cleanup_worker.rb) worker class. The worker is scheduled via a
+cron job where the schedule depends on the configuration of the GitLab instance.
 
 - Non-decomposed GitLab (1 database): invoked every minute.
 - Decomposed GitLab (2 databases, CI and Main): invoked every minute, cleaning up one database
@@ -602,7 +531,7 @@ The feature is invoked by worker classes, primarily the [`LooseForeignKeys::Clea
 To avoid lock contention and the processing of the same database rows, the worker does not run
 parallel. This behavior is ensured with a Redis lock.
 
-**Record cleanup procedure**:
+**Record cleanup procedure:**
 
 1. Acquire the Redis lock.
 1. Determine which database to clean up.
@@ -610,8 +539,6 @@ parallel. This behavior is ensured with a Redis lock.
    - This is achieved by reading the `config/gitlab_loose_foreign_keys.yml` file.
    - A table is considered "tracked" when a loose foreign key definition exists for the table and
      the `DELETE` trigger is installed.
-   - When using custom workers via the `worker_class` attribute, each worker only processes tables
-     specifically assigned to it, filtering out tables assigned to other workers.
 1. Cycle through the tables with an infinite loop.
 1. For each table, load a batch of deleted parent records to clean up.
 1. Depending on the YAML configuration, build `DELETE` or `UPDATE` (nullify) queries for the

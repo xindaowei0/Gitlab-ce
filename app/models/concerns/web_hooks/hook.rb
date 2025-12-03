@@ -15,21 +15,20 @@ module WebHooks
     included do
       include Sortable
       include WebHooks::AutoDisabling
-      include Gitlab::EncryptedAttribute
 
       attr_encrypted :token,
         mode: :per_attribute_iv,
         algorithm: 'aes-256-gcm',
-        key: :db_key_base_32
+        key: Settings.attr_encrypted_db_key_base_32
 
       attr_encrypted :url,
         mode: :per_attribute_iv,
         algorithm: 'aes-256-gcm',
-        key: :db_key_base_32
+        key: Settings.attr_encrypted_db_key_base_32
 
       attr_encrypted :url_variables,
         mode: :per_attribute_iv,
-        key: :db_key_base_32,
+        key: Settings.attr_encrypted_db_key_base_32,
         algorithm: 'aes-256-gcm',
         marshal: true,
         marshaler: ::Gitlab::Json,
@@ -38,7 +37,7 @@ module WebHooks
 
       attr_encrypted :custom_headers,
         mode: :per_attribute_iv,
-        key: :db_key_base_32,
+        key: Settings.attr_encrypted_db_key_base_32,
         algorithm: 'aes-256-gcm',
         marshal: true,
         marshaler: ::Gitlab::Json,
@@ -142,14 +141,6 @@ module WebHooks
         token.present? ? SECRET_MASK : nil
       end
 
-      def masked_url_variables
-        url_variables.present? ? url_variables.keys.map { |k| { key: k } } : []
-      end
-
-      def masked_custom_headers
-        custom_headers.present? ? custom_headers.keys.map { |k| { key: k } } : []
-      end
-
       def validate_public_url?
         true
       end
@@ -183,21 +174,11 @@ module WebHooks
       end
 
       def decrypt_url_was
-        options = {
-          key: dynamic_encryption_key_for_operation(attr_encrypted_encrypted_attributes[:url][:key]),
-          iv: Base64.decode64(encrypted_url_iv_was)
-        }
-
-        self.class.attr_encrypted_decrypt(:url, encrypted_url_was, options)
+        self.class.decrypt_url(encrypted_url_was, iv: Base64.decode64(encrypted_url_iv_was))
       end
 
       def url_variables_were
-        options = {
-          key: dynamic_encryption_key_for_operation(attr_encrypted_encrypted_attributes[:url_variables][:key]),
-          iv: encrypted_url_variables_iv_was
-        }
-
-        self.class.attr_encrypted_decrypt(:url_variables, encrypted_url_variables_was, options)
+        self.class.decrypt_url_variables(encrypted_url_variables_was, iv: encrypted_url_variables_iv_was)
       end
 
       def initialize_url_variables

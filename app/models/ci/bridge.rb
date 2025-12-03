@@ -26,22 +26,14 @@ module Ci
 
     # rubocop:disable Cop/ActiveRecordSerialize
     serialize :options
-    serialize :yaml_variables, coder: ::Gitlab::Serializer::Ci::Variables
+    serialize :yaml_variables, ::Gitlab::Serializer::Ci::Variables
     # rubocop:enable Cop/ActiveRecordSerialize
 
     state_machine :status do
-      before_transition [:created, :manual, :waiting_for_resource] => :pending do |bridge|
-        bridge.started_at = Time.current
-      end
-
       after_transition [:created, :manual, :waiting_for_resource] => :pending do |bridge|
         bridge.run_after_commit do
           Ci::TriggerDownstreamPipelineService.new(bridge).execute # rubocop: disable CodeReuse/ServiceClass
         end
-      end
-
-      event :created do
-        transition all => :created
       end
 
       event :pending do
@@ -56,44 +48,40 @@ module Ci
         transition all => :scheduled
       end
 
-      event :skip do
-        transition all => :skipped
-      end
-
       event :actionize do
         transition created: :manual
       end
 
       event :start_cancel do
-        transition CANCELABLE_STATUSES.map(&:to_sym) => :canceling
+        transition CANCELABLE_STATUSES.map(&:to_sym) + [:manual] => :canceling
       end
 
       event :finish_cancel do
-        transition CANCELABLE_STATUSES.map(&:to_sym) + [:canceling] => :canceled
+        transition CANCELABLE_STATUSES.map(&:to_sym) + [:manual, :canceling] => :canceled
       end
 
-      event :success do
+      event :inherit_success do
         transition all => :success
       end
 
-      event :canceled do
+      event :inherit_finish_cancel do
         transition all => :canceled
       end
 
-      event :failed do
+      event :inherit_failed do
         transition all => :failed
       end
+    end
 
-      event :manual do
-        transition all => :manual
-      end
+    def retryable?
+      return false if failed? && (pipeline_loop_detected? || reached_max_descendant_pipelines_depth?)
+
+      super
     end
 
     def self.with_preloads
       preload(
         :metadata,
-        :job_definition,
-        :error_job_messages,
         user: [:followers, :followees],
         downstream_pipeline: [project: [:route, { namespace: :route }]],
         project: [:namespace]
@@ -101,15 +89,23 @@ module Ci
     end
 
     def self.clone_accessors
-      %i[pipeline project ref tag name allow_failure stage_idx
-        when environment description needs_attributes
-        scheduling_type ci_stage partition_id resource_group].freeze
+      %i[pipeline project ref tag options name
+        allow_failure stage_idx
+        yaml_variables when environment description needs_attributes
+        scheduling_type ci_stage partition_id].freeze
     end
 
-    def retryable?
-      return false if failed? && (pipeline_loop_detected? || reached_max_descendant_pipelines_depth?)
-
-      super
+    def inherit_status_from_downstream!(pipeline)
+      case pipeline.status
+      when 'success'
+        inherit_success!
+      when 'canceled'
+        inherit_finish_cancel!
+      when 'failed', 'skipped'
+        inherit_failed!
+      else
+        false
+      end
     end
 
     def has_downstream_pipeline?
@@ -244,16 +240,6 @@ module Ci
       end
     end
 
-    def has_strategy?
-      mirrored? || dependent?
-    end
-
-    def mirrored?
-      strong_memoize(:mirrored) do
-        options&.dig(:trigger, :strategy) == 'mirror'
-      end
-    end
-
     def dependent?
       strong_memoize(:dependent) do
         options&.dig(:trigger, :strategy) == 'depend'
@@ -313,45 +299,7 @@ module Ci
       end
     end
 
-    def inherit_status_from_downstream(pipeline)
-      if mirrored?
-        inherit_mirrored_status_from_downstream!(pipeline)
-      else
-        inherit_dependent_status_from_downstream!(pipeline)
-      end
-    end
-
     private
-
-    def inherit_mirrored_status_from_downstream!(pipeline)
-      case pipeline.status
-      when 'success'
-        success!
-      when 'canceled'
-        canceled!
-      when 'failed'
-        failed!
-      when 'manual'
-        manual!
-      when 'skipped'
-        skip!
-      else
-        false
-      end
-    end
-
-    def inherit_dependent_status_from_downstream!(pipeline)
-      case pipeline.status
-      when 'success'
-        success!
-      when 'canceled'
-        canceled!
-      when 'failed', 'skipped'
-        failed!
-      else
-        false
-      end
-    end
 
     def expose_protected_group_variables?
       return true if downstream_project.nil?

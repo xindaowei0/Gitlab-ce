@@ -3,7 +3,6 @@ stage: Data Access
 group: Database Operations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configuring PostgreSQL for scaling
-description: Configure PostgreSQL for scaling.
 ---
 
 {{< details >}}
@@ -32,7 +31,7 @@ Read how to [set up a standalone PostgreSQL instance](standalone.md) for Linux p
 
 This setup is for when you have installed GitLab using the
 [Linux package](https://about.gitlab.com/install/) (CE or EE),
-or [self-compiled](../../install/self_compiled/_index.md) your installation, but you want to use
+or [self-compiled](../../install/installation.md) your installation, but you want to use
 your own external PostgreSQL server.
 
 Read how to [set up an external PostgreSQL instance](external.md).
@@ -63,6 +62,7 @@ Read how to [set up PostgreSQL replication and failover](replication_and_failove
 - [Working with the bundled PgBouncer service](pgbouncer.md)
 - [Database load balancing](database_load_balancing.md)
 - [Moving GitLab databases to a different PostgreSQL instance](moving.md)
-- Database guides for GitLab development
+- [Multiple databases](multiple_databases.md)
+- [Database guides for GitLab development](../../development/database/_index.md)
 - [Upgrade external database](external_upgrade.md)
 - [Upgrading operating systems for PostgreSQL](upgrading_os.md)

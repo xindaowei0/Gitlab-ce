@@ -3,16 +3,19 @@ import {
   GlLoadingIcon,
   GlBadge,
   GlButton,
+  GlPopover,
+  GlLink,
   GlTooltipDirective,
-  GlAnimatedChevronRightDownIcon,
 } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { visitUrl } from '~/lib/utils/url_utility';
 import ProjectAvatar from '~/vue_shared/components/project_avatar.vue';
 import UserAccessRoleBadge from '~/vue_shared/components/user_access_role_badge.vue';
 import VisibilityIconButton from '~/vue_shared/components/visibility_icon_button.vue';
+import { helpPagePath } from '~/helpers/help_page_helper';
 import { __ } from '~/locale';
-import { ITEM_TYPE } from '../constants';
+import { VISIBILITY_LEVELS_STRING_TO_INTEGER } from '~/visibility_level/constants';
+import { ITEM_TYPE, ACTIVE_TAB_SHARED } from '../constants';
 
 import eventHub from '../event_hub';
 
@@ -29,7 +32,8 @@ export default {
     GlBadge,
     GlButton,
     GlLoadingIcon,
-    GlAnimatedChevronRightDownIcon,
+    GlPopover,
+    GlLink,
     UserAccessRoleBadge,
     ItemTypeIcon,
     ItemActions,
@@ -63,7 +67,7 @@ export default {
       return `group-${this.group.id}`;
     },
     itemTestId() {
-      return `groups-list-item-${this.group.id}`;
+      return `group-overview-item-${this.group.id}`;
     },
     rowClass() {
       return {
@@ -76,17 +80,36 @@ export default {
     hasChildren() {
       return this.group.hasChildren;
     },
+    hasAvatar() {
+      return this.group.avatarUrl !== null;
+    },
+    hasComplianceFramework() {
+      return Boolean(this.group.complianceFramework?.name);
+    },
     isGroup() {
       return this.group.type === ITEM_TYPE.GROUP;
     },
     microdata() {
       return this.group.microdata || {};
     },
+    complianceFramework() {
+      return this.group.complianceFramework;
+    },
     showActionsMenu() {
       return this.isGroup && (this.group.canEdit || this.group.canRemove || this.group.canLeave);
     },
+    shouldShowVisibilityWarning() {
+      return (
+        this.action === ACTIVE_TAB_SHARED &&
+        VISIBILITY_LEVELS_STRING_TO_INTEGER[this.group.visibility] >
+          VISIBILITY_LEVELS_STRING_TO_INTEGER[this.currentGroupVisibility]
+      );
+    },
     toggleAriaLabel() {
       return this.group.isOpen ? this.$options.i18n.collapse : this.$options.i18n.expand;
+    },
+    toggleIconName() {
+      return this.group.isOpen ? 'chevron-down' : 'chevron-right';
     },
   },
   methods: {
@@ -107,7 +130,11 @@ export default {
   i18n: {
     expand: __('Expand'),
     collapse: __('Collapse'),
+    popoverTitle: __('Less restrictive visibility'),
+    popoverBody: __('Project visibility level is less restrictive than the group settings.'),
+    learnMore: __('Learn more'),
   },
+  shareProjectsWithGroupsHelpPagePath: helpPagePath('user/project/members/sharing_projects_groups'),
   safeHtmlConfig: { ADD_TAGS: ['gl-emoji'] },
 };
 </script>
@@ -133,22 +160,20 @@ export default {
           :aria-label="toggleAriaLabel"
           :aria-expanded="String(group.isOpen)"
           category="tertiary"
-          data-testid="nested-groups-project-list-item-toggle-button"
-          class="btn-icon"
+          data-testid="group-item-toggle-button"
+          :icon="toggleIconName"
           @click.stop="onClickRowGroup"
-        >
-          <gl-animated-chevron-right-down-icon :is-on="group.isOpen" />
-        </gl-button>
+        />
         <div v-else class="gl-h-7 gl-w-7"></div>
         <item-type-icon :item-type="group.type" />
       </div>
       <gl-loading-icon
         v-if="group.isChildrenLoading"
         size="lg"
-        class="gl-mr-3 gl-hidden gl-shrink-0 @sm/panel:gl-inline-flex"
+        class="gl-mr-3 gl-hidden gl-shrink-0 sm:gl-inline-flex"
       />
       <a
-        :class="{ '@sm/panel:gl-flex': !group.isChildrenLoading }"
+        :class="{ 'sm:gl-flex': !group.isChildrenLoading }"
         class="gl-mr-3 gl-hidden !gl-no-underline"
         :href="group.relativePath"
         :aria-label="group.name"
@@ -184,6 +209,30 @@ export default {
               data-testid="group-visibility-icon"
               tooltip-placement="bottom"
             />
+            <template v-if="shouldShowVisibilityWarning">
+              <gl-button
+                ref="visibilityWarningButton"
+                class="!gl-bg-transparent !gl-p-1"
+                category="tertiary"
+                icon="warning"
+                :aria-label="$options.i18n.popoverTitle"
+                @click.stop
+              />
+              <gl-popover
+                :target="() => $refs.visibilityWarningButton.$el"
+                :title="$options.i18n.popoverTitle"
+                triggers="hover focus"
+              >
+                {{ $options.i18n.popoverBody }}
+                <div class="gl-mt-3">
+                  <gl-link
+                    class="gl-text-sm"
+                    :href="$options.shareProjectsWithGroupsHelpPagePath"
+                    >{{ $options.i18n.learnMore }}</gl-link
+                  >
+                </div>
+              </gl-popover>
+            </template>
             <user-access-role-badge v-if="group.permission" class="gl-mr-2">
               {{ group.permission }}
             </user-access-role-badge>
@@ -197,20 +246,14 @@ export default {
             </span>
           </div>
         </div>
-        <div v-if="group.isSelfDeletionInProgress">
-          <gl-badge variant="warning">{{ __('Deletion in progress') }}</gl-badge>
-        </div>
-        <div v-else-if="group.markedForDeletion">
+        <div v-if="group.pendingRemoval">
           <gl-badge variant="warning">{{ __('Pending deletion') }}</gl-badge>
         </div>
         <div v-else-if="group.archived">
           <gl-badge variant="info">{{ __('Archived') }}</gl-badge>
         </div>
-        <div class="metadata gl-flex gl-shrink-0 gl-grow gl-flex-wrap @md/panel:gl-justify-between">
-          <item-stats
-            :item="group"
-            class="group-stats gl-hidden gl-items-center @md/panel:gl-flex"
-          />
+        <div class="metadata gl-flex gl-shrink-0 gl-grow gl-flex-wrap md:gl-justify-between">
+          <item-stats :item="group" class="group-stats gl-hidden gl-items-center md:gl-flex" />
           <item-actions
             v-if="showActionsMenu"
             :group="group"

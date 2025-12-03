@@ -87,18 +87,6 @@ RSpec.describe Gitlab::Git::Commit, feature_category: :source_code_management do
         expect(commit.authored_date).to eq(Time.at(seconds, in: '-08:00'))
         expect(commit.committed_date).to eq(Time.at(seconds, in: '+08:00'))
       end
-
-      context 'when timezone is incorrect' do
-        it 'falls back to UTC' do
-          gitaly_commit.author.date.seconds = seconds
-          gitaly_commit.author.timezone = '-2500'
-          gitaly_commit.committer.date.seconds = seconds
-          gitaly_commit.committer.timezone = '+2500'
-
-          expect(commit.authored_date).to eq(Time.at(seconds).utc)
-          expect(commit.committed_date).to eq(Time.at(seconds).utc)
-        end
-      end
     end
 
     context 'body_size != body.size' do
@@ -287,7 +275,7 @@ RSpec.describe Gitlab::Git::Commit, feature_category: :source_code_management do
           limit: 10
         )
 
-        commits.map(&:id)
+        commits.map { |c| c.id }
       end
 
       it 'has 10 elements' do
@@ -306,7 +294,7 @@ RSpec.describe Gitlab::Git::Commit, feature_category: :source_code_management do
           limit: 10
         )
 
-        commits.map(&:id)
+        commits.map { |c| c.id }
       end
 
       it 'has 10 elements' do
@@ -326,7 +314,7 @@ RSpec.describe Gitlab::Git::Commit, feature_category: :source_code_management do
           offset: 1
         )
 
-        commits.map(&:id)
+        commits.map { |c| c.id }
       end
 
       it 'has 3 elements' do
@@ -347,7 +335,7 @@ RSpec.describe Gitlab::Git::Commit, feature_category: :source_code_management do
           offset: 1
         )
 
-        commits.map(&:id)
+        commits.map { |c| c.id }
       end
 
       it 'has 3 elements' do
@@ -695,18 +683,18 @@ RSpec.describe Gitlab::Git::Commit, feature_category: :source_code_management do
 
   describe '#gitaly_commit?' do
     context 'when the commit data comes from gitaly' do
-      it { expect(commit.gitaly_commit?).to be(true) }
+      it { expect(commit.gitaly_commit?).to eq(true) }
     end
 
     context 'when the commit data comes from a Hash' do
       let(:commit) { described_class.new(repository, sample_commit_hash) }
 
-      it { expect(commit.gitaly_commit?).to be(false) }
+      it { expect(commit.gitaly_commit?).to eq(false) }
     end
   end
 
   describe '#has_zero_stats?' do
-    it { expect(commit.has_zero_stats?).to be(false) }
+    it { expect(commit.has_zero_stats?).to eq(false) }
   end
 
   describe '#to_hash' do

@@ -1,7 +1,7 @@
 ---
 stage: Data Access
 group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Date range partitioning
 ---
 
@@ -194,7 +194,7 @@ class BackfillPartitionAuditEvents < Gitlab::Database::Migration[2.1]
 
   disable_ddl_transaction!
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   def up
     enqueue_partitioning_data_migration :audit_events
@@ -231,7 +231,7 @@ class CleanupPartitionedAuditEventsBackfill < Gitlab::Database::Migration[2.1]
 
   disable_ddl_transaction!
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   def up
     finalize_backfilling_partitioned_table :audit_events

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'resolv'
-require 'uri'
 
 module QA
   module Service
@@ -54,8 +53,11 @@ module QA
         end
 
         def run_unregister_command!
-          output = shell("docker exec #{@name} sh -c '#{unregister_command}'", mask_secrets: [runner_auth_token])
-          confirm_unregistered(output)
+          cmd = <<~CMD.tr("\n", ' ')
+            docker exec --detach #{@name} sh -c "#{unregister_command}"
+          CMD
+
+          shell(cmd, mask_secrets: [runner_auth_token])
         end
 
         def tags=(tags)
@@ -113,19 +115,11 @@ module QA
 
         def runner_auth_token
           runner_list = shell("docker exec #{@name} sh -c 'gitlab-runner list'")
-          runner_list.match(/Token\e\[0;m=([^ ]+)/)&.[](1) || raise("No token found in runner list output")
+          runner_list.match(/Token\e\[0;m=([^ ]+)/)&.[](1)
         end
 
         def unregister_command
           "gitlab-runner unregister --url #{@address} --token #{runner_auth_token}"
-        end
-
-        def unregister_message_pattern
-          /Unregistering runner( manager)? from GitLab succeeded/
-        end
-
-        def confirm_unregistered(output)
-          raise("Failed to unregister. Shell response: #{output}") unless output&.match?(unregister_message_pattern)
         end
 
         # Ping Cloudflare DNS, should fail
@@ -152,15 +146,8 @@ module QA
           gitlab_tls_certificate.write(Runtime::Env.gitlab_tls_certificate)
           gitlab_tls_certificate.close
 
-          begin
-            uri = URI(@address)
-            host = uri.host || raise("No host found in address: #{@address}")
-          rescue URI::InvalidURIError => e
-            raise("Invalid address format: #{@address} - #{e.message}")
-          end
-
           <<~CMD
-            && docker cp #{gitlab_tls_certificate.path} #{@name}:/etc/gitlab-runner/certs/#{host}.crt
+            && docker cp #{gitlab_tls_certificate.path} #{@name}:/etc/gitlab-runner/certs/gitlab.test.crt
           CMD
         end
 

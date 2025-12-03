@@ -30,7 +30,7 @@ class Gitlab::Seeder::Users
 
     Gitlab::Seeder.with_mass_insert(MASS_USERS_COUNT, User) do
       ActiveRecord::Base.connection.execute <<~SQL
-        INSERT INTO users (username, name, email, state, confirmed_at, projects_limit, encrypted_password, organization_id)
+        INSERT INTO users (username, name, email, state, confirmed_at, projects_limit, encrypted_password)
         SELECT
           '#{Gitlab::Seeder::MASS_INSERT_USER_START}' || seq,
           'Seed user ' || seq,
@@ -38,8 +38,7 @@ class Gitlab::Seeder::Users
           'active',
           to_timestamp(seq),
           #{MASS_USERS_COUNT},
-          '#{encrypted_password}',
-          '#{organization.id}'
+          '#{encrypted_password}'
         FROM generate_series(1, #{MASS_USERS_COUNT}) AS seq
         ON CONFLICT DO NOTHING;
       SQL
@@ -82,10 +81,9 @@ class Gitlab::Seeder::Users
           name: FFaker::Name.name,
           email: FFaker::Internet.email,
           confirmed_at: DateTime.now,
-          password: random_password,
-          organization: organization
+          password: random_password
         ) do |user|
-          user.assign_personal_namespace(user.organization)
+          user.assign_personal_namespace(organization)
         end
 
         print '.'
@@ -194,7 +192,6 @@ class Gitlab::Seeder::Users
 end
 
 Gitlab::Seeder.quiet do
-  organization = User.admins.first.organizations.first
-  users = Gitlab::Seeder::Users.new(organization: organization)
+  users = Gitlab::Seeder::Users.new(organization: Organizations::Organization.default_organization)
   users.seed!
 end

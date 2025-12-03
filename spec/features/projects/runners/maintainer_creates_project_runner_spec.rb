@@ -6,12 +6,15 @@ RSpec.describe 'Maintainer creates project runner', feature_category: :fleet_vis
   let_it_be(:user) { create(:user) }
 
   before do
+    stub_feature_flags(vue_project_runners_settings: false)
     sign_in(user)
   end
 
   context 'when user views runners page', :js do
     let_it_be(:project) do
-      create(:project, :allow_runner_registration_token, maintainers: user)
+      create(:project, :allow_runner_registration_token).tap do |project|
+        project.add_maintainer(user)
+      end
     end
 
     before do
@@ -19,7 +22,7 @@ RSpec.describe 'Maintainer creates project runner', feature_category: :fleet_vis
     end
 
     it 'shows link with instructions on how to install GitLab Runner' do
-      expect(page).to have_link(s_('Runners|Create project runner'), href: new_project_runner_path(project))
+      expect(page).to have_link(s_('Runners|New project runner'), href: new_project_runner_path(project))
     end
 
     it_behaves_like "shows and resets runner registration token" do
@@ -29,7 +32,11 @@ RSpec.describe 'Maintainer creates project runner', feature_category: :fleet_vis
   end
 
   context 'when user views new runner page', :js do
-    let_it_be(:project) { create(:project, maintainers: user) }
+    let_it_be(:project) { create(:project) }
+
+    before_all do
+      project.add_maintainer(user)
+    end
 
     before do
       visit new_project_runner_path(project)

@@ -12,12 +12,6 @@ class DeployToken < ApplicationRecord
   GITLAB_DEPLOY_TOKEN_NAME = 'gitlab-deploy-token'
   DEPLOY_TOKEN_PREFIX = 'gldt-'
 
-  NOTIFICATION_INTERVALS = {
-    seven_days: 0..7,
-    thirty_days: 8..30,
-    sixty_days: 31..60
-  }.freeze
-
   add_authentication_token_field :token, encrypted: :required, format_with_prefix: :prefix_for_deploy_token
 
   attribute :expires_at, default: -> { Forever.date }
@@ -43,11 +37,10 @@ class DeployToken < ApplicationRecord
       with: /\A[a-zA-Z0-9\.\+_-]+\z/,
       message: "can contain only letters, digits, '_', '-', '+', and '.'"
     }
-  validates :name, length: { maximum: 255 }, if: :name_changed?
 
   validates :expires_at, iso8601_date: true, on: :create
   validates :deploy_token_type, presence: true
-  enum :deploy_token_type, {
+  enum deploy_token_type: {
     group_type: 1,
     project_type: 2
   }
@@ -57,47 +50,23 @@ class DeployToken < ApplicationRecord
   accepts_nested_attributes_for :project_deploy_tokens
 
   scope :active, -> { where("revoked = false AND expires_at >= NOW()") }
-  scope :project_token, -> { where(deploy_token_type: :project_type) }
-  scope :group_token, -> { where(deploy_token_type: :group_type) }
-  scope :order_expires_at_asc, -> { order(expires_at: :asc) }
-  scope :with_project_owners_and_maintainers, -> { includes(projects: :owners_and_maintainers) }
 
   def self.gitlab_deploy_token
     active.find_by(name: GITLAB_DEPLOY_TOKEN_NAME)
   end
 
   def self.prefix_for_deploy_token
-    ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(DEPLOY_TOKEN_PREFIX)
-  end
+    return DEPLOY_TOKEN_PREFIX unless Feature.enabled?(:custom_prefix_for_all_token_types, :instance)
 
-  def self.notification_interval(interval)
-    NOTIFICATION_INTERVALS.fetch(interval).max
-  end
-
-  def self.scope_for_notification_interval(interval, min_expires_at: nil, max_expires_at: nil)
-    interval_range = NOTIFICATION_INTERVALS.fetch(interval).minmax
-    min_expiry_date, max_expiry_date = interval_range.map { |range| Date.current + range }
-    min_expiry_date = min_expires_at if min_expires_at
-    max_expiry_date = max_expires_at if max_expires_at
-    interval_attr = "#{interval}_notification_sent_at"
-
-    where(revoked: false)
-      .where(interval_attr => nil)
-      .where(expires_at: min_expiry_date..max_expiry_date)
-  end
-
-  def self.ordered_for_keyset_pagination
-    order(:expires_at, :id)
-  end
-
-  def self.update_notification_timestamps(token_ids, interval, timestamp = Time.current)
-    where(id: token_ids).update_all("#{interval}_notification_sent_at" => timestamp)
+    # Manually remove gl - we'll add this from the configuration.
+    # Once the feature flag has been removed, we can change DEPLOY_TOKEN_PREFIX to `ft-`
+    ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(DEPLOY_TOKEN_PREFIX.delete_prefix('gl'))
   end
 
   def valid_for_dependency_proxy?
     group_type? &&
       active? &&
-      (has_scopes?(Gitlab::Auth::REGISTRY_SCOPES) || has_scopes?(Gitlab::Auth::VIRTUAL_REGISTRY_SCOPES))
+      (Gitlab::Auth::REGISTRY_SCOPES & scopes).size == Gitlab::Auth::REGISTRY_SCOPES.size
   end
 
   def revoke!
@@ -207,9 +176,5 @@ class DeployToken < ApplicationRecord
 
   def no_projects
     errors.add(:deploy_token, 'cannot have projects assigned') if project_deploy_tokens.any?
-  end
-
-  def has_scopes?(required_scopes)
-    (required_scopes & scopes).size == required_scopes.size
   end
 end

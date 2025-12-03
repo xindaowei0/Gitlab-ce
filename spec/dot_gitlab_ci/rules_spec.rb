@@ -7,7 +7,7 @@ require('fast_spec_helper') # NOTE: Do not remove the parentheses from this requ
 
 PatternsList = Struct.new(:name, :patterns)
 
-RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output_length, feature_category: :tooling do
+RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', feature_category: :tooling do
   config = YAML.safe_load_file(
     File.expand_path('../../.gitlab/ci/rules.gitlab-ci.yml', __dir__),
     aliases: true
@@ -29,6 +29,30 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
     end
   end
 
+  describe '.review:rules:start-review-app-pipeline' do
+    let(:base_rules) { config.dig('.review:rules:start-review-app-pipeline', 'rules') }
+
+    context 'with .review:rules:review-stop' do
+      let(:derived_rules) { config.dig('.review:rules:review-stop', 'rules') }
+
+      it 'has the same rules as the base, but automatic jobs changed to manual' do
+        base_rules.zip(derived_rules).each do |(base, derived)|
+          # .review:rules:review-stop don't set variables
+          base.delete('variables')
+          base_with_manual_and_allowed_to_fail =
+            # base can be an array when we're using !reference
+            if base.is_a?(Array) || base['when'] == 'never'
+              base
+            else
+              base.merge('when' => 'manual', 'allow_failure' => true)
+            end
+
+          expect(derived).to eq(base_with_manual_and_allowed_to_fail)
+        end
+      end
+    end
+  end
+
   shared_examples 'predictive is inverse of non-predictive' do
     context 'with derived rules' do
       it 'has the "when: never" in reverse compared to the base' do
@@ -38,14 +62,6 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
           # exception: `.if-merge-request-labels-pipeline-expedite` should both be set to "never",
           #            because when we set this label on an MR, we don't want to run either jobs.
           if base['if'] == config['.if-merge-request-labels-pipeline-expedite']['if']
-            expect(derived).to eq(base)
-            expect(derived['when']).to eq('never')
-            next
-          end
-
-          # exception: `.if-default-branch-schedule-weekly` should both be set to "never"
-          #            because the weekly job is a small subset of tests. We don't want to run either jobs.
-          if base['if'] == config['.if-default-branch-schedule-weekly']['if']
             expect(derived).to eq(base)
             expect(derived['when']).to eq('never')
             next
@@ -119,25 +135,55 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
     end
   end
 
+  describe 'start-as-if-foss' do
+    let(:base_rules) { config.dig('.as-if-foss:rules:start-as-if-foss', 'rules') }
+
+    context 'with .as-if-foss:rules:start-as-if-foss:allow-failure:manual' do
+      let(:derived_rules) { config.dig('.as-if-foss:rules:start-as-if-foss:allow-failure:manual', 'rules') }
+
+      it 'has the same rules as the base and also allow-failure and manual' do
+        base_rules.zip(derived_rules).each do |(base, derived)|
+          # !references should be the same. Stop rules should be the same.
+          if base.is_a?(Array) || base['when'] == 'never'
+            expect(base).to eq(derived)
+          else
+            expect(derived).to eq(
+              base.merge('allow_failure' => true, 'when' => 'manual'))
+          end
+        end
+      end
+    end
+
+    context 'with .as-if-foss:rules:start-as-if-foss:allow-failure' do
+      let(:derived_rules) { config.dig('.as-if-foss:rules:start-as-if-foss:allow-failure', 'rules') }
+
+      it 'has the same rules as the base and also allow-failure' do
+        base_rules.zip(derived_rules).each do |(base, derived)|
+          # !references should be the same. Stop rules should be the same.
+          if base.is_a?(Array) || base['when'] == 'never'
+            expect(base).to eq(derived)
+          else
+            expect(derived).to eq(base.merge('allow_failure' => true))
+          end
+        end
+      end
+    end
+  end
+
   describe 'patterns' do
     foss_context = !Gitlab.ee?
     no_matching_needed_files = (
       [
         '.byebug_history',
-        '.devfile.yaml',
-        '.devfile/ci_runner.yaml',
-        '.devfile/search.yaml',
         '.editorconfig',
         '.eslintcache',
         '.git-blame-ignore-revs',
         '.gitlab_kas_secret',
         '.gitlab_shell_secret',
         '.gitlab_workhorse_secret',
-        '.gitlab_suggested_reviewers_secret',
+        '.gitlab/agents/review-apps/config.yaml',
         '.gitlab/changelog_config.yml',
         '.gitlab/CODEOWNERS',
-        '.gitlab/lint/unused_methods/excluded_methods.yml',
-        '.gitlab/lint/unused_methods/potential_methods_to_remove.yml',
         '.gitleaksignore',
         '.gitpod.yml',
         '.graphqlrc',
@@ -151,11 +197,10 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
         '.test_license_encryption_key.pub',
         '.vale.ini',
         '.vscode/extensions.json',
-        '.vscode/tasks.json',
-        'ee/frontend_islands/apps/duo_next/.vscode/extensions.json',
-        'ee/frontend_islands/apps/duo_next/.prettierignore',
         'ee/lib/ee/gitlab/background_migration/.rubocop.yml',
         'ee/LICENSE',
+        'Gemfile.checksum',
+        'Gemfile.next.checksum',
         'gems/error_tracking_open_api/.openapi-generator/FILES',
         'gems/error_tracking_open_api/.openapi-generator/VERSION',
         'gems/openbao_client/.openapi-generator/FILES',
@@ -170,10 +215,8 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
         'storybook/.babelrc.json',
         'yarn-error.log'
       ] +
-      Dir.glob('.claude/**/*') +
       Dir.glob('.bundle/**/*') +
       Dir.glob('.github/*') +
-      Dir.glob('.gitlab/duo/**/*') +
       Dir.glob('.gitlab/{issue,merge_request}_templates/**/*') +
       Dir.glob('.gitlab/*.toml') +
       Dir.glob('{,**/}.{DS_Store,gitignore,gitkeep,keep}', File::FNM_DOTMATCH) +
@@ -183,19 +226,16 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
       Dir.glob('{metrics_server,sidekiq_cluster}/*') +
       Dir.glob('{{,ee/}spec/fixtures,tmp}/**/*', File::FNM_DOTMATCH) +
       Dir.glob('*.md') +
-      Dir.glob('ee/frontend_islands/**/*.md') +
-      Dir.glob('public/assets/vite/.vite/**/*') +
       Dir.glob('changelogs/*') +
-      Dir.glob('**/node_modules/**/*', File::FNM_DOTMATCH) +
+      Dir.glob('doc/.{markdownlint,vale}/**/*', File::FNM_DOTMATCH) +
+      Dir.glob('node_modules/**/*', File::FNM_DOTMATCH) +
       Dir.glob('patches/*') +
       Dir.glob('public/assets/**/.*') +
       Dir.glob('qa/{,**/}.*') +
       Dir.glob('qa/.{,**/}*') +
       Dir.glob('qa/**/.gitlab-ci.yml') +
       Dir.glob('shared/**/*') +
-      Dir.glob('workhorse/.*') +
-      Dir.glob('.idea/**/*', File::FNM_DOTMATCH) +
-      Dir.glob('.yarn-cache/**/*', File::FNM_DOTMATCH)
+      Dir.glob('workhorse/.*')
     ).freeze
     no_matching_needed_files_ci_specific = (
       [
@@ -203,10 +243,7 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
       ] +
       Dir.glob('{auto_explain,crystalball,knapsack,rspec}/**/*') +
       Dir.glob('coverage/**/*', File::FNM_DOTMATCH) +
-      Dir.glob('coverage-frontend/**/*', File::FNM_DOTMATCH) +
-      Dir.glob('ee/frontend_islands/apps/**/coverage/**/*', File::FNM_DOTMATCH) +
-      Dir.glob('vendor/ruby/**/*', File::FNM_DOTMATCH) +
-      Dir.glob('builds/**/*', File::FNM_DOTMATCH)
+      Dir.glob('vendor/ruby/**/*', File::FNM_DOTMATCH)
     ).freeze
     all_files = Dir.glob('{,**/}*', File::FNM_DOTMATCH) -
       no_matching_needed_files -
@@ -265,8 +302,7 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
         all_matching_files.merge(files)
       end
 
-      it 'does not miss files to match',
-        quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/11473' do
+      it 'does not miss files to match' do
         expect(all_files - all_matching_files.to_a).to be_empty
       end
     end

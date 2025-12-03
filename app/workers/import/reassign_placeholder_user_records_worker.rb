@@ -25,13 +25,11 @@ module Import
 
       response = Import::ReassignPlaceholderUserRecordsService.new(import_source_user).execute
 
-      if response.error? && [:execution_timeout, :db_health_check_failed].include?(response.reason)
+      if response&.reason == :db_health_check_failed
         return self.class.perform_in(BACKOFF_PERIOD, import_source_user.id, params)
       end
 
-      Import::DeletePlaceholderUserWorker.perform_async(import_source_user.placeholder_user_id)
-
-      send_reassign_complete_email if params['confirmation_skipped'] && import_source_user.reassign_to_user.active?
+      Import::DeletePlaceholderUserWorker.perform_async(import_source_user.id)
     end
 
     def perform_failure(exception, import_source_user_id)
@@ -53,10 +51,6 @@ module Import
       )
 
       false
-    end
-
-    def send_reassign_complete_email
-      Notify.import_source_user_complete(import_source_user.id).deliver_later
     end
 
     def log_and_fail_reassignment(exception)

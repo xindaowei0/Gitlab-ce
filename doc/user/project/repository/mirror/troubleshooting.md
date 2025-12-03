@@ -13,13 +13,12 @@ title: Troubleshooting repository mirroring
 
 {{< /details >}}
 
-When mirroring fails, GitLab displays a warning on the project details page. For example:
-{{< icon name="warning-solid" >}} **Pull mirroring failed 1 hour ago.**
-Select the warning text to go to the **Mirroring repositories** settings.
+When mirroring fails, project maintainers can see a link similar to {{< icon name="warning-solid" >}} **Pull mirroring failed 1 hour ago.**
+on the project details page. Select this link to go directly to the mirroring settings,
+where GitLab displays an **Error** badge for the mirrored repository. You can hover your mouse cursor
+over the badge to display the text of the error:
 
-Next to the affected repository, GitLab displays an **Error** badge. To view the error message,
-hover over the badge. Error messages include specific details for common issues like authentication
-failures or divergent branches. Other errors might come directly from Git operations.
+![Error message shown on hover](img/mirror_error_v16_3.png)
 
 ## Received RST_STREAM with error code 2 with GitHub
 
@@ -75,8 +74,8 @@ If you receive this error after creating a new project using
 
 Check if the repository owner is specified in the URL of your mirrored repository:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Mirroring repositories**.
 1. If no repository owner is specified, delete and add the URL again in this format,
    replacing `OWNER`, `ACCOUNTNAME`, `PATH_TO_REPO`, and `REPONAME` with your values:
@@ -95,27 +94,14 @@ Check if the repository owner is specified in the URL of your mirrored repositor
 
 When connecting to the Cloud or self-hosted Bitbucket repository for mirroring, the repository owner is required in the string.
 
-## Push mirror: `LFS objects are missing`
-
-You might get an error that states:
-
-```plaintext
-GitLab: GitLab: LFS objects are missing. Ensure LFS is properly set up or try a manual "git lfs push --all".
-```
-
-This issue occurs when you use an SSH repository URL for push mirroring.
-Push mirroring to transfer LFS files over SSH is not supported.
-
-The workaround is to use an HTTPS repository URL instead of SSH for your push mirror.
-
-An [issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/249587) to fix this problem.
-
 ## Pull mirror is missing LFS files
 
-In some cases, pull mirroring does not transfer LFS files.
-This issue occurs when you use an SSH repository URL.
+In some cases, pull mirroring does not transfer LFS files. This issue occurs when:
 
-The workaround is to use an HTTPS repository URL instead.
+- You use an SSH repository URL. The workaround is to use an HTTPS repository URL instead.
+  An issue exists [to fix this problem for SSH URLs](https://gitlab.com/gitlab-org/gitlab/-/issues/11997).
+- You mirror an external repository using object storage.
+  An issue exists [to fix this problem](https://gitlab.com/gitlab-org/gitlab/-/issues/335495).
 
 ## Pull mirroring is not triggering pipelines
 
@@ -134,7 +120,7 @@ Pipelines might not run for multiple reasons:
   being added to the pipeline.
 - Pipelines are triggered using [the account that set up the pull mirror](https://gitlab.com/gitlab-org/gitlab/-/issues/13697).
   If the account is no longer valid, pipelines do not run.
-- [Branch protection](../branches/protected.md#cicd-on-protected-branches)
+- [Branch protection](../branches/protected.md#run-pipelines-on-protected-branches)
   might prevent the account that set up mirroring from running pipelines.
 
 ## `The repository is being updated`, but neither fails nor succeeds visibly
@@ -169,7 +155,7 @@ fail nor succeed. They also do not leave a clear log. To check for this problem:
 
 If you receive this error while setting up mirroring over [SSH](_index.md#ssh-authentication), make sure the URL is in a valid format.
 
-Mirroring does not support SCP-like clone URLs in the form of
+Mirroring **does not** support SCP-like clone URLs in the form of
 `git@gitlab.com:gitlab-org/gitlab.git`, with host and project path separated using `:`.
 It requires a [standard URL](https://git-scm.com/docs/git-clone#_git_urls)
 that includes the `ssh://` protocol, like `ssh://git@gitlab.com/gitlab-org/gitlab.git`.
@@ -200,9 +186,9 @@ svc_user = User.find_by(username: 'ourServiceUser')
 token = 'githubAccessToken'
 
 Project.where(mirror: true).each do |project|
-  import_url = project.unsafe_import_url
+  import_url = project.import_url
 
-  # The expected url output is https://token@project/path.git
+  # The url we want is https://token@project/path.git
   repo_url = if import_url.include?('@')
                # Case 1: The url is something like https://23423432@project/path.git
                import_url.split('@').last
@@ -344,25 +330,6 @@ To delete and remove all tags from the mirror repository:
    git tag -l | xargs -n 1 git push --delete origin
    ```
 
-1. On the left sidebar, select **Settings** > **Repository**.
+1. On the left sidebar, select **Settings > Repository**.
 1. Expand **Mirroring repositories**.
 1. Select **Update now** ({{< icon name="retry" >}}).
-
-## Push mirroring stuck with large LFS files
-
-You might encounter timeout issues when push mirroring a project that contains large LFS objects.
-This issue occurs when Git LFS operations exceed the default activity timeout.
-This error appears in the mirroring logs:
-
-```plaintext
-push to mirror: git push: exit status 1, stderr: "remote: GitLab: LFS objects are missing. Ensure LFS is properly set up or try a manual \"git lfs push --all\""
-```
-
-To resolve this issue, increase the LFS activity timeout value before configuring the mirror:
-
-```shell
-git config lfs.activitytimeout 240
-```
-
-This command sets the timeout to `240` seconds. You can adjust this value based on your
-file sizes and network conditions.

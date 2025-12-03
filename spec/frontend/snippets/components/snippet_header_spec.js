@@ -199,7 +199,7 @@ describe('Snippet header component', () => {
 
     expect(findEditButton().attributes('href')).toEqual(`${snippet.webUrl}/edit`);
     expect(findEditButton().attributes('class')).toContain('gl-hidden');
-    expect(findEditButton().attributes('class')).toContain('@sm/panel:gl-inline-flex');
+    expect(findEditButton().attributes('class')).toContain('sm:gl-inline-flex');
   });
 
   it('renders dropdown for action buttons', () => {
@@ -217,7 +217,7 @@ describe('Snippet header component', () => {
         snippetProps: { imported: true },
       });
 
-      expect(findImportedBadge().exists()).toBe(true);
+      expect(findImportedBadge().props('importableType')).toBe('snippet');
     });
 
     it('does not render when snippet is not imported', () => {

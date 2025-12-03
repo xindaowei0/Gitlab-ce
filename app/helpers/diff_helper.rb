@@ -45,8 +45,10 @@ module DiffHelper
     options
   end
 
-  def with_custom_diff_options
-    yield diff_options.dup
+  def rapid_diffs?
+    return false unless defined? current_user
+
+    ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
   end
 
   def diff_match_line(old_pos, new_pos, text: '', view: :inline, bottom: false)
@@ -65,13 +67,21 @@ module DiffHelper
       expand_data[:expand_prev_line] = true
     end
 
+    if rapid_diffs?
+      expand_button = content_tag(:button, '...', class: 'gl-bg-transparent gl-border-0 gl-p-0', data: { visible_when_loading: false, **expand_data })
+      spinner = render(Pajamas::SpinnerComponent.new(size: :sm, class: 'gl-hidden gl-text-align-right', data: { visible_when_loading: true }))
+      expand_html = content_tag(:div, [expand_button, spinner].join.html_safe, data: { expand_wrapper: true })
+    else
+      expand_html = '...'
+    end
+
     if old_pos
-      html << content_tag(:td, '...', class: [*line_num_class, 'old_line'], data: { linenumber: old_pos })
+      html << content_tag(:td, expand_html, class: [*line_num_class, 'old_line'], data: { linenumber: old_pos })
       html << content_tag(:td, text, class: [*content_line_class, 'left-side']) if view == :parallel
     end
 
     if new_pos
-      html << content_tag(:td, '...', class: [*line_num_class, 'new_line'], data: { linenumber: new_pos })
+      html << content_tag(:td, expand_html, class: [*line_num_class, 'new_line'], data: { linenumber: new_pos })
       html << content_tag(:td, text, class: [*content_line_class, ('right-side' if view == :parallel)])
     end
 
@@ -85,8 +95,7 @@ module DiffHelper
 
     html = [content_tag(:td, '', class: [*first_line_num_class, css_class])]
     html << content_tag(:td, '', class: [*second_line_num_class, css_class]) if second_line_num_class
-    html << content_tag(:td, diff_line_content(line.rich_text),
-      class: [*content_line_class, 'nomappinginraw', css_class])
+    html << content_tag(:td, diff_line_content(line.rich_text), class: [*content_line_class, 'nomappinginraw', css_class])
 
     html.join.html_safe
   end
@@ -148,28 +157,20 @@ module DiffHelper
     ].join(' ').html_safe
   end
 
-  def submodule_diff_compare_data(diff_file)
-    compare_url = submodule_links(diff_file.blob, diff_file.content_sha, diff_file.repository, diff_file)&.compare
-    return unless compare_url
-
-    title = safe_format(
-      _('Compare %{old_commit} to %{new_commit}'),
-      old_commit: content_tag(:span, Commit.truncate_sha(diff_file.old_blob.id), class: 'commit-sha'),
-      new_commit: content_tag(:span, Commit.truncate_sha(diff_file.blob.id), class: 'commit-sha')
-    )
-
-    {
-      title: title,
-      href: compare_url,
-      tooltip: _('Compare submodule commit revisions')
-    }
-  end
-
   def submodule_diff_compare_link(diff_file)
-    data = submodule_diff_compare_data(diff_file)
-    return '' unless data
+    compare_url = submodule_links(diff_file.blob, diff_file.content_sha, diff_file.repository, diff_file)&.compare
+    return '' unless compare_url
 
-    link_button_to data[:title], data[:href], class: 'has-tooltip submodule-compare', title: data[:tooltip]
+    link_text = [
+      _('Compare'),
+      ' ',
+      content_tag(:span, Commit.truncate_sha(diff_file.old_blob.id), class: 'commit-sha'),
+      '...',
+      content_tag(:span, Commit.truncate_sha(diff_file.blob.id), class: 'commit-sha')
+    ].join('').html_safe
+
+    tooltip = _('Compare submodule commit revisions')
+    link_button_to link_text, compare_url, class: 'has-tooltip submodule-compare', title: tooltip
   end
 
   def diff_file_blob_raw_url(diff_file, only_path: false)
@@ -251,8 +252,7 @@ module DiffHelper
       return
     end
 
-    conflicts_service = MergeRequests::Conflicts::ListService.new(merge_request,
-      allow_tree_conflicts: allow_tree_conflicts)
+    conflicts_service = MergeRequests::Conflicts::ListService.new(merge_request, allow_tree_conflicts: allow_tree_conflicts)
 
     return unless allow_tree_conflicts || conflicts_service.can_be_resolved_in_ui?
 
@@ -298,19 +298,7 @@ module DiffHelper
   end
 
   def params_with_whitespace
-    # w - ignore whitespace
-    w = hide_whitespace? ? 0 : 1
-    safe_params.merge(w: w)
-  end
-
-  def file_heading_id(diff_file)
-    "#{diff_file.file_hash[0..8]}-heading"
-  end
-
-  def hide_whitespace?
-    return params[:w] == '1' if params.key?(:w)
-
-    current_user.nil? || !current_user.show_whitespace_in_diffs
+    hide_whitespace? ? safe_params.except(:w) : safe_params.merge(w: 1)
   end
 
   private
@@ -343,8 +331,7 @@ module DiffHelper
     # Always use HTML to handle case where JSON diff rendered this button
     params_copy.delete(:format)
 
-    link_button_to url_for(params_copy), id: "#{name}-diff-btn", class: (selected ? 'selected' : ''),
-      data: { view_type: name } do
+    link_button_to url_for(params_copy), id: "#{name}-diff-btn", class: (selected ? 'selected' : ''), data: { view_type: name } do
       title
     end
   end
@@ -354,13 +341,13 @@ module DiffHelper
     toggle_whitespace_link(url, options)
   end
 
-  def commit_diff_whitespace_url(project, commit)
-    project_commit_path(project, commit.id, params_with_whitespace)
-  end
-
   def diff_compare_whitespace_link(project, from, to, options)
     url = project_compare_path(project, from, to, params_with_whitespace)
     toggle_whitespace_link(url, options)
+  end
+
+  def hide_whitespace?
+    params[:w] == '1'
   end
 
   def toggle_whitespace_link(url, options)

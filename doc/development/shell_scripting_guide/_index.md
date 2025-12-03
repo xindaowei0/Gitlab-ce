@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Shell scripting standards and style guidelines
 ---
 
@@ -40,7 +40,7 @@ in a particular case.
 
 According to the [GitLab installation requirements](../../install/requirements.md),
 this guide covers only those shells that are used by
-[supported Linux distributions](../../install/package/_index.md),
+[supported Linux distributions](../../administration/package_information/supported_os.md),
 that is:
 
 - [POSIX Shell](https://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html)

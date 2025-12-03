@@ -50,7 +50,7 @@ module Gitlab
       end
 
       # This should be used when you want to passthrough exception handling:
-      # rescue and raise to be caught in upper layers of the application.
+      # rescue and raise to be catched in upper layers of the application.
       #
       # If the exception implements the method `sentry_extra_data` and that method
       # returns a Hash, then the return value of that method will be merged into
@@ -133,10 +133,6 @@ module Gitlab
       end
 
       def process_exception(exception, extra:, tags: {}, trackers: default_trackers)
-        # Manually set backtrace for exceptions created with ErrorClass.new since they don't have one until they're
-        # raised
-        exception.set_backtrace(caller) unless exception.backtrace
-
         Gitlab::Utils.allow_within_concurrent_ruby do
           context_payload = Gitlab::ErrorTracking::ContextPayloadGenerator.generate(exception, extra, tags)
 

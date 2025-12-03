@@ -12,11 +12,10 @@ title: Custom Attributes API
 
 {{< /details >}}
 
-Use this API to manage custom attributes for users, groups, and projects.
+Every API call to custom attributes must be authenticated as administrator.
 
-Prerequisites:
-
-- You must be an administrator for the instance.
+Custom attributes are currently available on users, groups, and projects,
+which is referred to as "resource" in this documentation.
 
 ## List custom attributes
 
@@ -33,9 +32,7 @@ GET /projects/:id/custom_attributes
 | `id` | integer | yes | The ID of a resource |
 
 ```shell
-curl --request GET \
-   --header "PRIVATE-TOKEN: <your_access_token>" \
-   --url "https://gitlab.example.com/api/v4/users/42/custom_attributes"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/42/custom_attributes"
 ```
 
 Example response:
@@ -69,9 +66,7 @@ GET /projects/:id/custom_attributes/:key
 | `key` | string | yes | The key of the custom attribute |
 
 ```shell
-curl --request GET \
-   --header "PRIVATE-TOKEN: <your_access_token>" \
-   --url "https://gitlab.example.com/api/v4/users/42/custom_attributes/location"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/42/custom_attributes/location"
 ```
 
 Example response:
@@ -101,10 +96,8 @@ PUT /projects/:id/custom_attributes/:key
 | `value` | string | yes | The value of the custom attribute |
 
 ```shell
-curl --request PUT \
-   --header "PRIVATE-TOKEN: <your_access_token>" \
-   --data "value=Greenland" \
-   --url "https://gitlab.example.com/api/v4/users/42/custom_attributes/location"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     --data "value=Greenland" "https://gitlab.example.com/api/v4/users/42/custom_attributes/location"
 ```
 
 Example response:
@@ -132,7 +125,5 @@ DELETE /projects/:id/custom_attributes/:key
 | `key` | string | yes | The key of the custom attribute |
 
 ```shell
-curl --request DELETE \
-   --header "PRIVATE-TOKEN: <your_access_token>" \
-   --url "https://gitlab.example.com/api/v4/users/42/custom_attributes/location"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/42/custom_attributes/location"
 ```

@@ -123,25 +123,11 @@ RSpec.describe API::Files, feature_category: :source_code_management do
         expect(response).to have_gitlab_http_status(expected_status)
       end
 
-      context 'when the user has agentic chat permission for the project' do
-        before do
-          allow(Ability).to receive(:allowed?).and_call_original
-          allow(Ability).to receive(:allowed?).with(user, :access_duo_agentic_chat, project)
-                                              .and_return(true)
-        end
-
-        it 'is successful' do
-          file_action
-
-          expect(response).to have_gitlab_http_status(expected_status)
-        end
-      end
-
       context 'when the user does not have duo_workflow permission for the project' do
         before do
           allow(Ability).to receive(:allowed?).and_call_original
           allow(Ability).to receive(:allowed?).with(user, :duo_workflow, project)
-            .and_return(false)
+                                            .and_return(false)
         end
 
         it 'returns a forbidden error' do
@@ -302,6 +288,17 @@ RSpec.describe API::Files, feature_category: :source_code_management do
     end
 
     shared_examples_for 'repository files' do
+      it 'returns 400 for invalid file path' do
+        # TODO: remove spec once the feature flag is removed
+        # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
+        stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
+
+        get api(route(invalid_file_path), api_user, **options), params: params
+
+        expect(response).to have_gitlab_http_status(:bad_request)
+        expect(json_response['error']).to eq(invalid_file_message)
+      end
+
       it_behaves_like 'when path is absolute' do
         subject { get api(route(absolute_path), api_user, **options), params: params }
       end
@@ -534,7 +531,6 @@ RSpec.describe API::Files, feature_category: :source_code_management do
         get api(route(file_path), user), params: params
 
         expect(response).to have_gitlab_http_status(:too_many_requests)
-        expect(response.headers).to include('Retry-After' => Gitlab::ApplicationRateLimiter.interval(:large_blob_download))
       end
     end
   end
@@ -593,6 +589,17 @@ RSpec.describe API::Files, feature_category: :source_code_management do
             expect(response.headers['X-Gitlab-Execute-Filemode']).to eq('true')
           end
         end
+      end
+
+      it 'returns 400 when file path is invalid' do
+        # TODO: remove spec once the feature flag is removed
+        # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
+        stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
+
+        get api(route(invalid_file_path) + '/blame', current_user), params: params
+
+        expect(response).to have_gitlab_http_status(:bad_request)
+        expect(json_response['error']).to eq(invalid_file_message)
       end
 
       it_behaves_like 'when path is absolute' do
@@ -858,14 +865,18 @@ RSpec.describe API::Files, feature_category: :source_code_management do
   end
 
   describe 'GET /projects/:id/repository/files/:file_path/raw' do
-    it_behaves_like 'enforcing job token policies', :read_repositories,
-      allow_public_access_for_enabled_project_features: :repository do
-      let(:request) do
-        get api(route(file_path) + '/raw'), params: { job_token: target_job.token }
-      end
-    end
-
     shared_examples_for 'repository raw files' do
+      it 'returns 400 when file path is invalid' do
+        # TODO: remove spec once the feature flag is removed
+        # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
+        stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
+
+        get api(route(invalid_file_path) + '/raw', current_user), params: params
+
+        expect(response).to have_gitlab_http_status(:bad_request)
+        expect(json_response['error']).to eq(invalid_file_message)
+      end
+
       it_behaves_like 'when path is absolute' do
         subject { get api(route(absolute_path) + '/raw', current_user), params: params }
       end
@@ -1046,7 +1057,7 @@ RSpec.describe API::Files, feature_category: :source_code_management do
   end
 
   describe 'POST /projects/:id/repository/files/:file_path' do
-    let(:file_path) { FFaker::UUID.uuidv4 }
+    let(:file_path) { FFaker::Guid.guid }
 
     let(:params) do
       {
@@ -1081,6 +1092,17 @@ RSpec.describe API::Files, feature_category: :source_code_management do
     context 'when authenticated', 'as a direct project member' do
       context 'when project is private' do
         context 'and user is a developer' do
+          it 'returns 400 when file path is invalid' do
+            # TODO: remove spec once the feature flag is removed
+            # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
+            stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
+
+            post api(route(invalid_file_path), user), params: params
+
+            expect(response).to have_gitlab_http_status(:bad_request)
+            expect(json_response['error']).to eq(invalid_file_message)
+          end
+
           it_behaves_like 'when path is absolute' do
             subject { post api(route(absolute_path), user), params: params }
           end
@@ -1157,7 +1179,7 @@ RSpec.describe API::Files, feature_category: :source_code_management do
 
             it_behaves_like 'creates a new file in the project repo' do
               let(:current_user) { user }
-              let(:file_path) { FFaker::UUID.uuidv4 }
+              let(:file_path) { FFaker::Guid.guid }
             end
           end
 
@@ -1292,6 +1314,21 @@ RSpec.describe API::Files, feature_category: :source_code_management do
       end
     end
 
+    context 'when file path is invalid' do
+      let(:params_with_correct_id) { params.merge(last_commit_id: last_commit_for_path.id) }
+
+      it 'returns a 400 bad request' do
+        # TODO: remove spec once the feature flag is removed
+        # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
+        stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
+
+        put api(route(invalid_file_path), user), params: params_with_correct_id
+
+        expect(response).to have_gitlab_http_status(:bad_request)
+        expect(json_response['error']).to eq(invalid_file_message)
+      end
+    end
+
     it_behaves_like 'when path is absolute' do
       let(:params_with_correct_id) { params.merge(last_commit_id: last_commit_for_path.id) }
 
@@ -1369,7 +1406,7 @@ RSpec.describe API::Files, feature_category: :source_code_management do
     end
 
     describe 'when files are deleted' do
-      let(:file_path) { FFaker::UUID.uuidv4 }
+      let(:file_path) { FFaker::Guid.guid }
 
       before do
         create_file_in_repo(project, 'master', 'master', file_path, 'Test file')
@@ -1399,6 +1436,17 @@ RSpec.describe API::Files, feature_category: :source_code_management do
     describe 'when files are not deleted' do
       it_behaves_like 'when path is absolute' do
         subject { delete api(route(absolute_path), user), params: params }
+      end
+
+      it 'returns 400 when file path is invalid' do
+        # TODO: remove spec once the feature flag is removed
+        # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
+        stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
+
+        delete api(route(invalid_file_path), user), params: params
+
+        expect(response).to have_gitlab_http_status(:bad_request)
+        expect(json_response['error']).to eq(invalid_file_message)
       end
 
       context 'when no params given' do

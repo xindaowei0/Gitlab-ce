@@ -2,11 +2,7 @@ import setWindowLocation from 'helpers/set_window_location_helper';
 import { TEST_HOST } from 'helpers/test_constants';
 import * as urlUtils from '~/lib/utils/url_utility';
 import { setGlobalAlerts } from '~/lib/utils/global_alerts';
-import {
-  appendLineRangeHashToUrl,
-  getLineRangeFromHash,
-  setLocationHash,
-} from '~/lib/utils/url_utility';
+import { setLocationHash } from '~/lib/utils/url_utility';
 import { validURLs, invalidURLs } from './mock_data';
 
 jest.mock('~/lib/utils/global_alerts', () => ({
@@ -480,61 +476,6 @@ describe('URL utility', () => {
     });
   });
 
-  describe('getLineRangeFromHash', () => {
-    beforeEach(() => {
-      window.location.hash = '';
-    });
-
-    it('returns null when no line number hash is present', () => {
-      expect(getLineRangeFromHash()).toBe(null);
-    });
-
-    it('returns line number when hash is present in URL', () => {
-      window.location.hash = '#L42';
-      expect(getLineRangeFromHash()).toStrictEqual({ beginning: 42, end: 42 });
-    });
-
-    it('returns line number range when hash is present in URL', () => {
-      window.location.hash = '#L10-42';
-      expect(getLineRangeFromHash()).toStrictEqual({ beginning: 10, end: 42 });
-    });
-
-    it('returns null when hash is not a line number', () => {
-      window.location.hash = '#L42InvalidHash123';
-      expect(getLineRangeFromHash()).toBe(null);
-    });
-  });
-
-  describe('appendLineRangeHashToUrl', () => {
-    beforeEach(() => {
-      window.location.hash = '';
-    });
-
-    it('appends line number hash when present in URL', () => {
-      window.location.hash = '#L42';
-      expect(appendLineRangeHashToUrl('https://example.com/ide')).toBe(
-        'https://example.com/ide#L42',
-      );
-    });
-
-    it('appends line number range hash when present in URL', () => {
-      window.location.hash = '#L10-42';
-      expect(appendLineRangeHashToUrl('https://example.com/ide')).toBe(
-        'https://example.com/ide#L10-42',
-      );
-    });
-
-    it('returns original URL when no line number hash is present', () => {
-      window.location.hash = '#something-else';
-      expect(appendLineRangeHashToUrl('https://example.com/ide')).toBe('https://example.com/ide');
-    });
-
-    it('returns original URL when hash is not a line number', () => {
-      window.location.hash = '#L42InvalidHash123';
-      expect(appendLineRangeHashToUrl('https://example.com/ide')).toBe('https://example.com/ide');
-    });
-  });
-
   describe('visitUrl', () => {
     let originalLocation;
     const mockUrl = 'http://example.com/page';
@@ -665,30 +606,6 @@ describe('URL utility', () => {
         alert,
       ]);
       expect(window.location.assign).toHaveBeenCalledWith(url);
-    });
-  });
-
-  describe('refreshCurrentPage', () => {
-    let originalLocation;
-
-    beforeEach(() => {
-      originalLocation = window.location;
-
-      Object.defineProperty(window, 'location', {
-        value: {
-          reload: jest.fn(),
-        },
-      });
-    });
-
-    afterEach(() => {
-      window.location = originalLocation;
-    });
-
-    it('reloads the current page', () => {
-      urlUtils.refreshCurrentPage();
-
-      expect(window.location.reload).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -1151,15 +1068,15 @@ describe('URL utility', () => {
     it('adds new params as query string', () => {
       const url = 'https://gitlab.com/test';
 
-      expect(
-        urlUtils.setUrlParams({ group_id: 'gitlab-org', project_id: 'my-project' }, { url }),
-      ).toBe('https://gitlab.com/test?group_id=gitlab-org&project_id=my-project');
+      expect(urlUtils.setUrlParams({ group_id: 'gitlab-org', project_id: 'my-project' }, url)).toBe(
+        'https://gitlab.com/test?group_id=gitlab-org&project_id=my-project',
+      );
     });
 
     it('updates an existing parameter', () => {
       const url = 'https://gitlab.com/test?group_id=gitlab-org&project_id=my-project';
 
-      expect(urlUtils.setUrlParams({ project_id: 'gitlab-test' }, { url })).toBe(
+      expect(urlUtils.setUrlParams({ project_id: 'gitlab-test' }, url)).toBe(
         'https://gitlab.com/test?group_id=gitlab-org&project_id=gitlab-test',
       );
     });
@@ -1167,7 +1084,7 @@ describe('URL utility', () => {
     it("removes the project_id param when it's value is null", () => {
       const url = 'https://gitlab.com/test?group_id=gitlab-org&project_id=my-project';
 
-      expect(urlUtils.setUrlParams({ project_id: null }, { url })).toBe(
+      expect(urlUtils.setUrlParams({ project_id: null }, url)).toBe(
         'https://gitlab.com/test?group_id=gitlab-org',
       );
     });
@@ -1175,7 +1092,7 @@ describe('URL utility', () => {
     it('adds parameters from arrays', () => {
       const url = 'https://gitlab.com/test';
 
-      expect(urlUtils.setUrlParams({ labels: ['foo', 'bar'] }, { url })).toBe(
+      expect(urlUtils.setUrlParams({ labels: ['foo', 'bar'] }, url)).toBe(
         'https://gitlab.com/test?labels=foo&labels=bar',
       );
     });
@@ -1183,13 +1100,13 @@ describe('URL utility', () => {
     it('removes parameters from empty arrays', () => {
       const url = 'https://gitlab.com/test?labels=foo&labels=bar';
 
-      expect(urlUtils.setUrlParams({ labels: [] }, { url })).toBe('https://gitlab.com/test');
+      expect(urlUtils.setUrlParams({ labels: [] }, url)).toBe('https://gitlab.com/test');
     });
 
     it('removes parameters from empty arrays while keeping other parameters', () => {
       const url = 'https://gitlab.com/test?labels=foo&labels=bar&unrelated=unrelated';
 
-      expect(urlUtils.setUrlParams({ labels: [] }, { url })).toBe(
+      expect(urlUtils.setUrlParams({ labels: [] }, url)).toBe(
         'https://gitlab.com/test?unrelated=unrelated',
       );
     });
@@ -1197,37 +1114,31 @@ describe('URL utility', () => {
     it('adds parameters from arrays when railsArraySyntax=true', () => {
       const url = 'https://gitlab.com/test';
 
-      expect(
-        urlUtils.setUrlParams(
-          { labels: ['foo', 'bar'] },
-          { url, clearParams: false, railsArraySyntax: true },
-        ),
-      ).toBe('https://gitlab.com/test?labels%5B%5D=foo&labels%5B%5D=bar');
+      expect(urlUtils.setUrlParams({ labels: ['foo', 'bar'] }, url, false, true)).toBe(
+        'https://gitlab.com/test?labels%5B%5D=foo&labels%5B%5D=bar',
+      );
     });
 
     it('removes parameters from empty arrays when railsArraySyntax=true', () => {
       const url = 'https://gitlab.com/test?labels%5B%5D=foo&labels%5B%5D=bar';
 
-      expect(
-        urlUtils.setUrlParams({ labels: [] }, { url, clearParams: false, railsArraySyntax: true }),
-      ).toBe('https://gitlab.com/test');
+      expect(urlUtils.setUrlParams({ labels: [] }, url, false, true)).toBe(
+        'https://gitlab.com/test',
+      );
     });
 
     it('decodes URI when decodeURI=true', () => {
       const url = 'https://gitlab.com/test';
 
-      expect(
-        urlUtils.setUrlParams(
-          { labels: ['foo', 'bar'] },
-          { url, clearParams: false, railsArraySyntax: true, decodeParams: true },
-        ),
-      ).toBe('https://gitlab.com/test?labels[]=foo&labels[]=bar');
+      expect(urlUtils.setUrlParams({ labels: ['foo', 'bar'] }, url, false, true, true)).toBe(
+        'https://gitlab.com/test?labels[]=foo&labels[]=bar',
+      );
     });
 
     it('removes all existing URL params and sets a new param when cleanParams=true', () => {
       const url = 'https://gitlab.com/test?group_id=gitlab-org&project_id=my-project';
 
-      expect(urlUtils.setUrlParams({ foo: 'bar' }, { url, clearParams: true })).toBe(
+      expect(urlUtils.setUrlParams({ foo: 'bar' }, url, true)).toBe(
         'https://gitlab.com/test?foo=bar',
       );
     });
@@ -1447,39 +1358,5 @@ describe('URL utility', () => {
         expect(urlUtils.stripRelativeUrlRootFromPath(path)).toBe(expectation);
       },
     );
-  });
-
-  describe('isReasonableGitUrl', () => {
-    describe('when URL is valid', () => {
-      it.each([
-        'https://gitlab.com/group/project.git',
-        'http://gitlab.com/group/project.git',
-        'git://gitlab.com/group/project.git',
-        'https://github.com/user/repo',
-        'http://example.com/repo.git',
-        'git://example.com/path/to/repo',
-      ])('returns true for %s', (url) => {
-        expect(urlUtils.isReasonableGitUrl(url)).toBe(true);
-      });
-    });
-
-    describe('when URL is invalid', () => {
-      it.each([
-        5,
-        'ftp://gitlab.com/repo.git',
-        'ssh://git@gitlab.com/repo.git',
-        'gitlab.com/group/project.git',
-        'www.gitlab.com/group/project.git',
-        '//gitlab.com/repo.git',
-        'https://!!.com',
-        'http:// y',
-        'git://',
-        'https://gitlab',
-        'not a url',
-        ' ',
-      ])('returns false for invalid protocol or format: %s', (url) => {
-        expect(urlUtils.isReasonableGitUrl(url)).toBe(false);
-      });
-    });
   });
 });

@@ -67,7 +67,7 @@ RSpec.describe 'Projects > Settings > Repository > Branch rules settings', featu
 
     it 'renders breadcrumbs' do
       within_testid 'breadcrumb-links' do
-        expect(page).to have_link('Repository settings', href: project_settings_repository_path(project))
+        expect(page).to have_link('Repository Settings', href: project_settings_repository_path(project))
         expect(page).to have_link('Branch rules',
           href: project_settings_repository_path(project, anchor: 'branch-rules'))
         expect(page).to have_link('Details', href: '#')
@@ -81,7 +81,7 @@ RSpec.describe 'Projects > Settings > Repository > Branch rules settings', featu
 
       within_modal do
         expect(page).to have_text 'Update target branch'
-        click_button 'Select branch or create rule'
+        click_button 'Select Branch or create wildcard'
         fill_in 'Search', with: 'test-*'
         find_by_testid('listbox-item-test-*').click
         click_button 'Update'

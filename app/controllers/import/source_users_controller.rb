@@ -2,6 +2,8 @@
 
 module Import
   class SourceUsersController < ApplicationController
+    prepend_before_action :check_feature_flag!
+
     before_action :check_source_user_valid!
 
     respond_to :html
@@ -49,16 +51,13 @@ module Import
     end
 
     def source_user
-      if params[:namespace_id].present?
-        Import::SourceUser.find_by_namespace_and_token(
-          namespace_id: params[:namespace_id],
-          reassignment_token: params[:reassignment_token]
-        )
-      else
-        Import::SourceUser.find_by_reassignment_token(params[:reassignment_token])
-      end
+      Import::SourceUser.find_by_reassignment_token(params[:reassignment_token])
     end
     strong_memoize_attr :source_user
+
+    def check_feature_flag!
+      not_found unless source_user.nil? || Feature.enabled?(:importer_user_mapping, source_user.reassigned_by_user)
+    end
 
     def banner(partial)
       render_to_string(

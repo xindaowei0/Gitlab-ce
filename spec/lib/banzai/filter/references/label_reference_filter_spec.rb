@@ -6,7 +6,7 @@ require 'html/pipeline'
 RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_category: :markdown do
   include FilterSpecHelper
 
-  let_it_be(:project) { create(:project, :public, name: 'sample-project') }
+  let(:project)   { create(:project, :public, name: 'sample-project') }
   let(:label)     { create(:label, project: project) }
   let(:reference) { label.to_reference }
 
@@ -277,7 +277,7 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
   end
 
   context 'References with html entities' do
-    let!(:label) { create(:label, title: '<html>', project: project) }
+    let!(:label) { create(:label, title: '&lt;html&gt;', project: project) }
 
     it 'links to a valid reference' do
       doc = reference_filter('See ~"&lt;html&gt;"')
@@ -376,8 +376,8 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
   end
 
   describe 'group label references' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:project) { create(:project, :public, namespace: group) }
+    let(:group)       { create(:group) }
+    let(:project)     { create(:project, :public, namespace: group) }
     let(:group_label) { create(:group_label, name: 'gfm references', group: group) }
 
     context 'without project reference' do
@@ -428,7 +428,7 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
   end
 
   describe 'cross-project / cross-namespace complete reference' do
-    let_it_be(:project2)  { create(:project) }
+    let(:project2)  { create(:project) }
     let(:label)     { create(:label, project: project2, color: '#00ff00') }
     let(:reference) { "#{project2.full_path}~#{label.name}" }
     let!(:result)   { reference_filter("See #{reference}") }
@@ -439,21 +439,11 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
     end
 
     it 'has valid color' do
-      expect(result.css('a span').first.attr('style')).to match('background-color: #00ff00')
+      expect(result.css('a span').first.attr('style')).to match(/background-color: #00ff00/)
     end
 
     it 'has valid link text' do
       expect(result.css('a').first.text).to eq "#{label.name} in #{project2.full_name}"
-    end
-
-    it 'has correct HTML content' do
-      frag = Nokogiri::HTML.fragment("<span>")
-      span = frag.children.first
-      span.content = "#{label.name} "
-      span << i = frag.document.create_element("i")
-      i.content = "in #{project2.full_name}"
-
-      expect(result.css('a').first.to_html).to include_html(span.inner_html)
     end
 
     it 'has valid text' do
@@ -468,9 +458,9 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
   end
 
   describe 'cross-project / same-namespace complete reference' do
-    let_it_be(:namespace) { create(:namespace) }
-    let_it_be(:project)   { create(:project, namespace: namespace) }
-    let_it_be(:project2)  { create(:project, namespace: namespace) }
+    let(:namespace) { create(:namespace) }
+    let(:project)   { create(:project, namespace: namespace) }
+    let(:project2)  { create(:project, namespace: namespace) }
     let(:label)     { create(:label, project: project2, color: '#00ff00') }
     let(:reference) { "#{project2.full_path}~#{label.name}" }
     let!(:result)   { reference_filter("See #{reference}") }
@@ -500,9 +490,9 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
   end
 
   describe 'cross-project shorthand reference' do
-    let_it_be(:namespace) { create(:namespace) }
-    let_it_be(:project)   { create(:project, namespace: namespace) }
-    let_it_be(:project2)  { create(:project, namespace: namespace) }
+    let(:namespace) { create(:namespace) }
+    let(:project)   { create(:project, namespace: namespace) }
+    let(:project2)  { create(:project, namespace: namespace) }
     let(:label)     { create(:label, project: project2, color: '#00ff00') }
     let(:reference) { "#{project2.path}~#{label.name}" }
     let!(:result)   { reference_filter("See #{reference}") }
@@ -533,13 +523,13 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
   end
 
   describe 'cross group label references' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:project) { create(:project, :public, namespace: group) }
-    let_it_be(:another_group) { create(:group) }
-    let_it_be(:another_project) { create(:project, :public, namespace: another_group) }
-    let_it_be(:group_label) { create(:group_label, group: another_group, color: '#00ff00') }
-    let(:reference) { "#{another_project.full_path}~#{group_label.name}" }
-    let!(:result) { reference_filter("See #{reference}", project: project) }
+    let(:group)            { create(:group) }
+    let(:project)          { create(:project, :public, namespace: group) }
+    let(:another_group)    { create(:group) }
+    let(:another_project)  { create(:project, :public, namespace: another_group) }
+    let(:group_label)      { create(:group_label, group: another_group, color: '#00ff00') }
+    let(:reference)        { "#{another_project.full_path}~#{group_label.name}" }
+    let!(:result)          { reference_filter("See #{reference}", project: project) }
 
     it 'points to referenced project issues page' do
       expect(result.css('a').first.attr('href'))
@@ -568,7 +558,7 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
     end
 
     context 'when group name has HTML entities' do
-      let_it_be(:another_group) { create(:group, name: 'random', path: 'another_group') }
+      let(:another_group) { create(:group, name: 'random', path: 'another_group') }
 
       before do
         another_group.name = "<img src=x onerror=alert(1)>"
@@ -583,8 +573,8 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
   end
 
   describe 'cross-project / same-group_label complete reference' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:project) { create(:project, :public, namespace: group) }
+    let(:group)            { create(:group) }
+    let(:project)          { create(:project, :public, namespace: group) }
     let(:another_project)  { create(:project, :public, namespace: group) }
     let(:group_label)      { create(:group_label, group: group, color: '#00ff00') }
     let(:reference)        { "#{another_project.full_path}~#{group_label.name}" }
@@ -618,8 +608,8 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
   end
 
   describe 'same project / same group_label complete reference' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:project) { create(:project, :public, namespace: group) }
+    let(:group)       { create(:group) }
+    let(:project)     { create(:project, :public, namespace: group) }
     let(:group_label) { create(:group_label, group: group, color: '#00ff00') }
     let(:reference)   { "#{project.full_path}~#{group_label.name}" }
     let!(:result)     { reference_filter("See #{reference}", project: project) }
@@ -650,8 +640,8 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
   end
 
   describe 'same project / same group_label shorthand reference' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:project) { create(:project, :public, namespace: group) }
+    let(:group)       { create(:group) }
+    let(:project)     { create(:project, :public, namespace: group) }
     let(:group_label) { create(:group_label, group: group, color: '#00ff00') }
     let(:reference)   { "#{project.path}~#{group_label.name}" }
     let!(:result)     { reference_filter("See #{reference}", project: project) }
@@ -846,20 +836,6 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
     end
   end
 
-  context 'when invalid parent used with label_url_method' do
-    let_it_be(:group) { create(:group) }
-    let(:context) { { project: nil, group: nil } }
-
-    it 'does not raise NoMethodError' do
-      context[:label_url_method] = :project_merge_requests_url
-      filter = described_class.new(Nokogiri::HTML::DocumentFragment.parse(''), context)
-
-      result = filter.url_for_object(label, group)
-
-      expect(result).to be_nil
-    end
-  end
-
   context 'checking N+1' do
     let_it_be(:group)              { create(:group) }
     let_it_be(:group2)             { create(:group) }
@@ -932,21 +908,5 @@ RSpec.describe Banzai::Filter::References::LabelReferenceFilter, feature_categor
         reference_filter(markdown)
       end.not_to exceed_all_query_limit(max_count)
     end
-  end
-
-  it_behaves_like 'a reference which does not unescape its content in data-original' do
-    let(:context)             { { project: project } }
-    let(:label_title)         { "x<script>alert('xss');</script>" }
-    let(:label_title_escaped) { "x&lt;script&gt;alert('xss');&lt;/script&gt;" }
-    let(:resource)            { create(:label, title: label_title, project: project) }
-    let(:reference)           { %(#{resource.class.reference_prefix}"#{label_title_escaped}") }
-
-    let(:expected_resource_title)   { label_title }
-    let(:expected_href)             { urls.project_issues_url(project, label_name: label_title) }
-    let(:expected_replacement_text) { label_title }
-  end
-
-  it_behaves_like 'ReferenceFilter#references_in' do
-    let(:filter_instance) { described_class.new(nil, { project: }) }
   end
 end

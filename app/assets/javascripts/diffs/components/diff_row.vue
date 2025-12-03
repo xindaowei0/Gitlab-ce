@@ -5,6 +5,7 @@ NOTE: This file uses v-html over v-safe-html for performance reasons, see:
 https://gitlab.com/gitlab-org/gitlab/-/merge_requests/57842
 * */
 import { memoize } from 'lodash';
+import { isLoggedIn } from '~/lib/utils/common_utils';
 import { compatFunctionalMixin } from '~/lib/utils/vue3compat/compat_functional_mixin';
 import {
   PARALLEL_DIFF_VIEW_TYPE,
@@ -77,10 +78,6 @@ export default {
     },
     fileLineCoverage: {
       type: Function,
-      required: true,
-    },
-    userCanReply: {
-      type: Boolean,
       required: true,
     },
   },
@@ -193,9 +190,7 @@ export default {
   shouldRenderCommentButton: memoize(
     (props, side) => {
       return (
-        props.userCanReply &&
-        !props.line[`isContextLine${side}`] &&
-        !props.line[`isMetaLine${side}`]
+        isLoggedIn() && !props.line[`isContextLine${side}`] && !props.line[`isMetaLine${side}`]
       );
     },
     (props, side) =>
@@ -292,7 +287,6 @@ export default {
             v-if="props.line.left.old_line && props.line.left.type !== $options.CONFLICT_THEIR"
             :data-linenumber="props.line.left.old_line"
             :href="props.line.lineHrefOld"
-            :aria-label="props.line.left.old_line"
             @click="listeners.setHighlightedRow({ lineCode: props.line.lineCode, event: $event })"
           >
           </a>
@@ -319,7 +313,6 @@ export default {
             v-if="props.line.left.new_line && props.line.left.type !== $options.CONFLICT_OUR"
             :data-linenumber="props.line.left.new_line"
             :href="props.line.lineHrefOld"
-            :aria-label="props.line.left.new_line"
             @click="listeners.setHighlightedRow({ lineCode: props.line.lineCode, event: $event })"
           >
           </a>
@@ -447,7 +440,6 @@ export default {
             v-if="props.line.right.new_line"
             :data-linenumber="props.line.right.new_line"
             :href="props.line.lineHrefNew"
-            :aria-label="props.line.right.new_line"
             @click="listeners.setHighlightedRow({ lineCode: props.line.lineCode, event: $event })"
           >
           </a>

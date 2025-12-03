@@ -7,7 +7,6 @@ class MigrationSchemaValidator
   FILENAME = 'db/structure.sql'
 
   MIGRATION_DIRS = %w[db/migrate db/post_migrate].freeze
-  PARTITION_MANAGER_CONFIG = %w[config/initializers/postgres_partitioning.rb].freeze
 
   SCHEMA_VERSION_DIR = 'db/schema_migrations'
 
@@ -39,8 +38,8 @@ class MigrationSchemaValidator
   end
 
   def validate!
-    unless committed_migrations.any? || partition_manager_config_changes?
-      puts "\e[32m No new migrations or partition configuration changes found, skipping schema validation\e[0m"
+    if committed_migrations.empty?
+      puts "\e[32m No migrations found, skipping schema validation\e[0m"
       return
     end
 
@@ -144,8 +143,6 @@ class MigrationSchemaValidator
   end
 
   def validate_schema_on_rollback!
-    return unless committed_migrations.any?
-
     committed_migrations.reverse_each do |filename|
       version = find_migration_version(filename)
 
@@ -185,12 +182,6 @@ class MigrationSchemaValidator
 
       run(git_command).split("\n")
     end
-  end
-
-  def partition_manager_config_changes?
-    git_command = "git diff --name-only #{diff_target} -- #{PARTITION_MANAGER_CONFIG.join(' ')}"
-
-    run(git_command).split("\n").any?
   end
 
   def diff_target

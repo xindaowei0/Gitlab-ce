@@ -9,19 +9,9 @@ RSpec.describe 'User edits snippet', :js, feature_category: :source_code_managem
   let_it_be(:file_name) { 'test.rb' }
   let_it_be(:content) { 'puts "test"' }
   let_it_be(:user) { create(:user) }
-  let_it_be(:snippet, reload: true) do
-    create(
-      :personal_snippet,
-      :repository,
-      :public,
-      file_name: file_name,
-      content: content,
-      author: user
-    )
-  end
+  let_it_be(:snippet, reload: true) { create(:personal_snippet, :repository, :public, file_name: file_name, content: content, author: user) }
 
   before do
-    skip 'Test skipped when Project Studio enabled as page load can timeout - https://gitlab.com/gitlab-org/gitlab/-/issues/580358' if Users::ProjectStudio.enabled_for_user?(user) # rubocop:disable RSpec/AvoidConditionalStatements -- temporary Project Studio rollout
     sign_in(user)
 
     visit edit_snippet_path(snippet)

@@ -9,13 +9,17 @@ FactoryBot.define do
 
     path { name.downcase.gsub(/\s/, '_') }
 
-    owner { association(:user, strategy: :build, namespace: instance, username: path, organization: organization) }
+    owner { association(:user, strategy: :build, namespace: instance, username: path) }
 
     after(:build) do |namespace, evaluator|
       namespace.organization ||= evaluator.parent&.organization ||
+        # The ordering of Organizations by created_at does not match ordering by the id column.
+        # This is because Organization::DEFAULT_ORGANIZATION_ID is 1, but in the specs the default
+        # organization may get created after another organization.
+        Organizations::Organization.where(visibility_level: Gitlab::VisibilityLevel::PUBLIC).order(:created_at).first ||
         # We create an organization next even though we are building here. We need to ensure
         # that an organization exists so other entities can belong to the same organization
-        create(:common_organization)
+        create(:organization)
     end
 
     after(:create) do |namespace, evaluator|
@@ -53,12 +57,6 @@ FactoryBot.define do
 
     trait :shared_runners_disabled do
       shared_runners_enabled { false }
-    end
-
-    trait :archived do
-      after(:create) do |namespace|
-        namespace.namespace_settings.update!(archived: true)
-      end
     end
   end
 end

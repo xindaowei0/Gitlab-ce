@@ -2,7 +2,6 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Learn how to manage GitLab issues including editing, moving, closing, bulk operations, and using various issue features like assignees, health status, and automation.
 title: Manage issues
 ---
 
@@ -38,8 +37,8 @@ Prerequisites:
 
 To edit an issue:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**, then select the title of your issue to view it.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**, then select the title of your issue to view it.
 1. To the right of the title, select **Edit** ({{< icon name="pencil" >}}).
 1. Edit the available fields.
 1. Select **Save changes**.
@@ -48,32 +47,21 @@ To edit an issue:
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
+- Tier: Ultimate
 - Add-on: GitLab Duo Enterprise
 - Offering: GitLab.com
 - Status: Experiment
-
-{{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
 - LLM: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
-- Not available on GitLab Duo with self-hosted models
-
-{{< /collapsible >}}
+{{< /details >}}
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10762) in GitLab 16.3 as an [experiment](../../../policy/development_stages_support.md#experiment).
 - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-- Changed to include Premium in GitLab 18.0.
 
 {{< /history >}}
 
 Generate a detailed description for an issue based on a short summary you provide.
-
-<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=-BWBQat7p5M)
-<!-- Video published on 2024-12-18 -->
 
 Prerequisites:
 
@@ -87,7 +75,7 @@ Prerequisites:
 To generate an issue description:
 
 1. Create a new issue.
-1. Above the **Description** field, select **GitLab Duo** ({{< icon name="tanuki-ai" >}}) > **Generate issue description**.
+1. Above the **Description** field, select **GitLab Duo** ({{< icon name="tanuki-ai" >}}) **> Generate issue description**.
 1. Write a short description and select **Submit**.
 
 The issue description is replaced with AI-generated text.
@@ -113,8 +101,8 @@ Prerequisites:
 
 To edit multiple issues at the same time:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**.
 1. Select **Bulk edit**. A sidebar on the right of your screen appears.
 1. Select the checkboxes next to each issue you want to edit.
 1. From the sidebar, edit the available fields.
@@ -122,8 +110,7 @@ To edit multiple issues at the same time:
 
 When bulk editing issues in a project, you can edit the following attributes:
 
-- [Status](../../work_items/status.md)
-- State (open or closed)
+- Status (open or closed)
 - [Assignees](managing_issues.md#assignees)
 - [Epic](../../group/epics/_index.md)
 - [Milestone](../milestones/_index.md)
@@ -156,8 +143,8 @@ Prerequisites:
 
 To edit multiple issues at the same time:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Issues**.
 1. Select **Bulk edit**. A sidebar on the right of your screen appears.
 1. Select the checkboxes next to each issue you want to edit.
 1. From the sidebar, edit the available fields.
@@ -165,7 +152,6 @@ To edit multiple issues at the same time:
 
 When bulk editing issues in a group, you can edit the following attributes:
 
-- [Status](../../work_items/status.md)
 - [Epic](../../group/epics/_index.md)
 - [Milestone](../milestones/_index.md)
 - [Iteration](../../group/iterations/_index.md)
@@ -192,8 +178,8 @@ Prerequisites:
 
 To move an issue:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. On the right sidebar, select **Move issue**.
 1. Search for a project to move the issue to.
 1. Select **Move**.
@@ -204,7 +190,7 @@ You can also use the `/move` [quick action](../quick_actions.md) in a comment or
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371252) in GitLab 16.9 [with a flag](../../../administration/feature_flags/_index.md) named `move_issue_children`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371252) in GitLab 16.9 [with a flag](../../../administration/feature_flags.md) named `move_issue_children`. Disabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/371252) in GitLab 16.11.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/371252) in GitLab 17.3. Feature flag `move_issue_children` removed.
 
@@ -247,8 +233,8 @@ Prerequisites:
 
 To move multiple issues at the same time:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**.
 1. Select **Bulk edit**. A sidebar on the right of your screen appears.
 1. Select the checkboxes next to each issue you want to move.
 1. From the right sidebar, select **Move selected**.
@@ -360,8 +346,8 @@ To close an issue, you can either:
 
 - In an [issue board](../issue_board.md), drag an issue card from its list into the **Closed** list.
 - From any other page in the GitLab UI:
-  1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-  1. Select **Plan** > **Issues**, then select your issue to view it.
+  1. On the left sidebar, select **Search or go to** and find your project.
+  1. Select **Plan > Issues**, then select your issue to view it.
   1. In the upper-right corner, select **Issue actions** ({{< icon name="ellipsis_v" >}}) and then **Close issue**.
 
 You can also use the `/close` [quick action](../quick_actions.md) in a comment or description.
@@ -414,7 +400,7 @@ to close. Users can include issue closing patterns in the merge request descript
 of a commit message. Closing messages in commit messages are easy to miss. In both cases, the merge request widget
 shows information about the issue to close on merge:
 
-![This merge request closes issue #2754.](img/closing_pattern_v17_4.png)
+![This merge request closes issue #2754.](../merge_requests/img/closing_pattern_v17_4.png)
 
 When you merge a merge request, GitLab checks that you have permission to close the targeted issues.
 In public repositories, this check is important, because external users can create both merge requests
@@ -490,8 +476,8 @@ Prerequisites:
 
 To disable automatic issue closing:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Branch defaults**.
 1. Clear the **Auto-close referenced issues on default branch** checkbox.
 1. Select **Save changes**.
@@ -519,13 +505,15 @@ Prerequisites:
 Learn how to change the default [issue closing pattern](../../../administration/issue_closing_pattern.md)
 of your installation.
 
-## Prevent truncating descriptions with **Read more**
+## Prevent truncating descriptions with "Read more"
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181184) in GitLab 17.10.
 
 {{< /history >}}
+
+<!-- When issues as work items are GA and feature flag `work_items_view_preference` is removed, remove the prerequisite below. -->
 
 If an issue description is long, GitLab displays only part of it.
 To see the whole description, you must select **Read more**.
@@ -549,6 +537,8 @@ This setting is remembered and affects all issues, tasks, epics, objectives, and
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181184) in GitLab 17.10.
 
 {{< /history >}}
+
+<!-- When issues as work items are GA and feature flag `work_items_view_preference` is removed, remove the prerequisite below. -->
 
 Issue attributes are shown in a sidebar to the right of the description when space allows.
 
@@ -581,8 +571,8 @@ Prerequisites:
 
 To change issue type:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. To the right of the title, select **Edit title and description** ({{< icon name="pencil" >}}).
 1. Edit the issue and select an issue type from the **Issue type** dropdown list:
 
@@ -605,15 +595,15 @@ Prerequisites:
 
 To delete an issue:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the upper-right corner, select **Issue actions** ({{< icon name="ellipsis_v" >}}).
 1. Select **Delete issue**.
 
 Alternatively:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**, then select the title of your issue to view it.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**, then select the title of your issue to view it.
 1. Select **Edit title and description** ({{< icon name="pencil" >}}).
 1. Select **Delete issue**.
 
@@ -662,8 +652,8 @@ Prerequisites:
 
 To promote an issue to an epic:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. In the upper-right corner, select **Issue actions** ({{< icon name="ellipsis_v" >}}).
 1. Select **Promote to epic**.
 
@@ -690,8 +680,8 @@ You can use the `/promote_to_incident` [quick action](../quick_actions.md) to pr
 
 To add an issue to an [iteration](../../group/iterations/_index.md):
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. On the right sidebar, in the **Iteration** section, select **Edit**.
 1. From the dropdown list, select the iteration to add this issue to.
 1. Select any area outside the dropdown list.
@@ -706,14 +696,13 @@ To add an issue to an iteration, you can also:
 
 To view all issues assigned to you:
 
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to**.
 1. From the dropdown list, select **Issues assigned to me**.
 
 Or:
 
-- To use a [keyboard shortcut](../../shortcuts.md), press <kbd>Shift</kbd>+<kbd>i</kbd>.
-- On the left sidebar, at the top, select **Assigned issues** ({{< icon name="issues" >}}). If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
-<!-- When the feature flag paneled_view is removed, refer only to the button icon -->
+- To use a [keyboard shortcut](../../shortcuts.md), press <kbd>Shift</kbd> + <kbd>i</kbd>.
+- On the left sidebar, at the top, select **Assigned issues** ({{< icon name="issues" >}}).
 
 ## Issue list
 
@@ -722,8 +711,8 @@ You can use it to view, sort, and manage issues.
 
 To view the issue list:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**.
 
 From the issue list, you can:
 
@@ -739,18 +728,17 @@ The following sections describe how to work with the issue list.
 
 {{< history >}}
 
-- Filtering by type was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/322755) in GitLab 13.10 [with a flag](../../../administration/feature_flags/_index.md) named `vue_issues_list`. Disabled by default.
+- Filtering by type was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/322755) in GitLab 13.10 [with a flag](../../../administration/feature_flags.md) named `vue_issues_list`. Disabled by default.
 - Filtering by type was [enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/322755) in GitLab 14.10.
 - Filtering by type is generally available in GitLab 15.1. [Feature flag `vue_issues_list`](https://gitlab.com/gitlab-org/gitlab/-/issues/359966) removed.
 - Filtering by health status [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/218711) in GitLab 15.5.
-- In GitLab 18.4 and later, if [the new look for issues](issue_work_items.md) is enabled, you can filter the list of issues by custom status or the parent item.
 
 {{< /history >}}
 
 To filter the list of issues:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**.
 1. Above the list of issues, select **Search or filter results**.
 1. In the dropdown list that appears, select the attribute you want to filter by.
 1. Select or type the operator to use for filtering the attribute. The following operators are
@@ -766,13 +754,13 @@ To filter the list of issues:
 
 To filter the list issues for text in a title or description:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**.
 1. Above the list of issues, in the **Search or filter results** text box, enter the searched phrase.
 1. In the dropdown list that appears, select **Search within**, and then either **Titles** or **Descriptions**.
 1. Press <kbd>Enter</kbd> or select the search icon ({{< icon name="search" >}}).
 
-Filtering issues uses [PostgreSQL full text search](https://www.postgresql.org/docs/16/textsearch-intro.html)
+Filtering issues uses [PostgreSQL full text search](https://www.postgresql.org/docs/current/textsearch-intro.html)
 to match meaningful and significant words to answer a query.
 
 For example, if you search for `I am securing information for M&A`,
@@ -786,8 +774,8 @@ It's a limitation of PostgreSQL full text search.
 
 {{< history >}}
 
-- OR filtering for author and assignee was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23532) in GitLab 15.6 [with a flag](../../../administration/feature_flags/_index.md) named `or_issuable_queries`. Disabled by default.
-- OR filtering for label was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23532) in GitLab 15.8 [with a flag](../../../administration/feature_flags/_index.md) named `or_issuable_queries`. Disabled by default.
+- OR filtering for author and assignee was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23532) in GitLab 15.6 [with a flag](../../../administration/feature_flags.md) named `or_issuable_queries`. Disabled by default.
+- OR filtering for label was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23532) in GitLab 15.8 [with a flag](../../../administration/feature_flags.md) named `or_issuable_queries`. Disabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/104292) in GitLab 15.9.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/296031) in GitLab 17.0. Feature flag `or_issuable_queries` removed.
 
@@ -804,34 +792,45 @@ You can use the OR operator (**is one of: `||`**) when you [filter the list of i
 
 #### Filter issues by ID
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**.
-1. In the **Search** box, type `#` followed by the issue ID. For example, enter filter `#362255` to return only issue 362255.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**.
+1. In the **Search** box, type `#` followed by the issue ID. For example, enter filter `#10` to return only issue 10.
 
-![Search results showing issues filtered by a specific ID, '362255'.](img/issue_search_by_id_v15_0.png)
+![filter issues by specific ID](img/issue_search_by_id_v15_0.png)
 
 ### Open issues in a drawer
 
+{{< details >}}
+
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
+
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464063) in GitLab 17.4 [with a flag](../../../administration/feature_flags/_index.md) named `issues_list_drawer`. Disabled by default.
-- In GitLab 17.11 and later, if [the new look for issues](issue_work_items.md) is enabled, this feature is also enabled.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/463829) in GitLab 18.6. Feature flag `issues_list_drawer` removed.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464063) in GitLab 17.4 [with a flag](../../../administration/feature_flags.md) named `issues_list_drawer`. Disabled by default.
+- In GitLab 17.11, if [the new look for issues](issue_work_items.md) is enabled, this feature is also enabled.
 
 {{< /history >}}
 
-When you select an issue from the list or issue board, it opens in a drawer.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
+
+When this feature is enabled, when you select an issue from the list or issue board, it opens in a drawer.
 You can then edit the issue or create comments.
 
 To open the issue in full view:
 
 - Open the issue in a new tab. From the list of issues, either:
   - Right-click the issue and open it in a new browser tab.
-  - Hold <kbd>Command</kbd> or <kbd>Control</kbd> and select the issue.
-- From the drawer, in the upper-left corner, select **Open in full view**.
+  - Hold <kbd>Cmd</kbd> or <kbd>Ctrl</kbd> and click the issue.
+- From the drawer, in the top-left corner, select **Open in full view**.
 
-If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off),
-the issue opens in a details panel.
+![Issue opened in a drawer.](img/issue_drawer_v17_4.png)
 
 ## Copy issue reference
 
@@ -840,8 +839,8 @@ To refer to an issue elsewhere in GitLab, you can use its full URL or a short re
 
 To copy the issue reference to your clipboard:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. On the right sidebar, next to **Reference**, select **Copy Reference** ({{< icon name="copy-to-clipboard" >}}).
 
 You can now paste the reference into another description or comment.
@@ -858,8 +857,8 @@ For more information about creating comments by sending an email and the necessa
 
 To copy the issue's email address:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. On the right sidebar, next to **Issue email**, select **Copy Reference** ({{< icon name="copy-to-clipboard" >}}).
 
 ## Assignees
@@ -887,8 +886,8 @@ Prerequisites:
 
 To change the assignee on an issue:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. On the right sidebar, in the **Assignee** section, select **Edit**.
 1. From the dropdown list, select the user to add as an assignee.
 1. Select any area outside the dropdown list.
@@ -939,8 +938,8 @@ Prerequisites:
 
 To edit health status of an issue:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**, then select your issue to view it.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Plan > Issues**, then select your issue to view it.
 1. On the right sidebar, in the **Health status** section, select **Edit**.
 1. From the dropdown list, select the status to add to this issue:
 
@@ -959,72 +958,6 @@ until the issue is reopened.
 
 You can also set and clear health statuses using the `/health_status` and `/clear_health_status`
 [quick actions](../quick_actions.md#issues-merge-requests-and-epics).
-
-## Status
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/543862) in GitLab 18.2 [with a flag](../../../administration/feature_flags/_index.md) named `work_item_status_feature_flag`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/521286) in GitLab 18.4. Feature flag `work_item_status_feature_flag` removed.
-
-{{< /history >}}
-
-<!-- Turn off the future tense test because of "won't do". -->
-<!-- vale gitlab_base.FutureTense = NO -->
-
-You can assign a status to issues to track their progress through your workflow.
-Status provides more granular tracking than the basic open/closed states, so you can use specific
-stages like **In progress**, **Done**, or **Won't do**.
-
-For more information about status, including how to configure custom statuses, see [Status](../../work_items/status.md).
-
-<!-- vale gitlab_base.FutureTense = YES -->
-
-### Change status
-
-Prerequisites:
-
-- You must have at least the Planner role for the project, be the author of the issue, or be assigned to the issue.
-
-To change the status of an issue:
-
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**, then select your issue to view it.
-1. On the right sidebar, in the **Status** section, select **Edit**.
-1. From the dropdown list, select the status.
-
-The issue's status updates immediately.
-
-You can view the issue's status in:
-
-- The **Issues** page
-- An epic's **Child items** section
-- Cards on issue boards
-
-You can also set the status by using the `/status` [quick action](../quick_actions.md#issues-merge-requests-and-epics).
-
-## Participants
-
-Participants are users who interacted with an issue.
-They include authors, assignees, and users who commented on the issue, added emoji reactions, or
-were mentioned in comments or descriptions.
-
-### View participants
-
-All users see the same participant list, regardless of their role in the project.
-
-To view participants:
-
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Plan** > **Issues**, then select your issue to view it.
-1. On the right sidebar, in the **Participants** section, view all users who participated in the issue.
 
 ## Publish an issue
 

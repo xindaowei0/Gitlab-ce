@@ -1,12 +1,6 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
-import {
-  GlButton,
-  GlLink,
-  GlTooltipDirective,
-  GlLoadingIcon,
-  GlAnimatedChevronLgDownUpIcon,
-} from '@gitlab/ui';
+import { GlButton, GlLink, GlTooltipDirective, GlLoadingIcon } from '@gitlab/ui';
 import { kebabCase } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { normalizeHeaders } from '~/lib/utils/common_utils';
@@ -16,7 +10,6 @@ import SafeHtml from '~/vue_shared/directives/safe_html';
 import { sprintf, __ } from '~/locale';
 import Poll from '~/lib/utils/poll';
 import { joinPaths } from '~/lib/utils/url_utility';
-import { markRaw } from '~/lib/utils/vue3compat/mark_raw';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import { DynamicScroller, DynamicScrollerItem } from 'vendor/vue-virtual-scroller';
 import { EXTENSION_ICONS } from '../../constants';
@@ -47,7 +40,6 @@ export default {
     GlLink,
     GlButton,
     GlLoadingIcon,
-    GlAnimatedChevronLgDownUpIcon,
     ContentRow,
     DynamicContent,
     DynamicScroller,
@@ -202,7 +194,6 @@ export default {
       summaryError: null,
       contentError: null,
       telemetryHub: null,
-      activePolls: markRaw([]),
     };
   },
   computed: {
@@ -270,6 +261,7 @@ export default {
     }
   },
   async mounted() {
+    this.isLoadingCollapsedContent = true;
     this.telemetryHub?.viewed();
 
     if (this.reportsTabContent) {
@@ -278,17 +270,13 @@ export default {
 
     try {
       if (this.fetchCollapsedData) {
-        this.isLoadingCollapsedContent = true;
         await this.fetch(this.fetchCollapsedData);
       }
     } catch {
       this.summaryError = this.errorText;
-    } finally {
-      this.isLoadingCollapsedContent = false;
     }
-  },
-  beforeDestroy() {
-    this.activePolls.forEach((poll) => poll.stop());
+
+    this.isLoadingCollapsedContent = false;
   },
   methods: {
     onActionClick(action) {
@@ -360,7 +348,6 @@ export default {
           });
 
           poll.makeRequest();
-          this.activePolls.push(poll);
         });
       });
 
@@ -456,14 +443,12 @@ export default {
             :title="collapseButtonLabel"
             :aria-expanded="`${!isCollapsed}`"
             :aria-label="collapseButtonLabel"
+            :icon="isCollapsed ? 'chevron-lg-down' : 'chevron-lg-up'"
             category="tertiary"
             data-testid="toggle-button"
             size="small"
-            class="btn-icon"
             @click="toggleCollapsed"
-          >
-            <gl-animated-chevron-lg-down-up-icon :is-on="!isCollapsed" />
-          </gl-button>
+          />
         </div>
       </div>
     </div>

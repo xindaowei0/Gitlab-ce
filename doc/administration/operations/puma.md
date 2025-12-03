@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure the bundled Puma instance of the GitLab package
 ---
@@ -16,7 +16,7 @@ Puma is a fast, multi-threaded, and highly concurrent HTTP 1.1 server for
 Ruby applications. It runs the core Rails application that provides the user-facing
 features of GitLab.
 
-## Tuning memory use
+## Reducing memory use
 
 To reduce memory use, Puma forks worker processes. Each time a worker is created,
 it shares memory with the primary process. The worker uses additional memory only
@@ -35,7 +35,7 @@ set `per_worker_max_memory_mb` to the new RSS limit in megabytes:
 1. Edit `/etc/gitlab/gitlab.rb`:
 
    ```ruby
-   puma['per_worker_max_memory_mb'] = 1024 # 1 GB
+   puma['per_worker_max_memory_mb'] = 1024 # 1GB
    ```
 
 1. Reconfigure GitLab:
@@ -48,16 +48,10 @@ When workers are restarted, capacity to run GitLab is reduced for a short
 period of time. Set `per_worker_max_memory_mb` to a higher value if workers are replaced too often.
 
 Worker count is calculated based on CPU cores. A small GitLab deployment
-with 4-8 workers might experience performance issues if workers are being restarted
+with 4-8 workers may experience performance issues if workers are being restarted
 too often (once or more per minute).
 
 A higher value of `1200` or more could be beneficial if the server has free memory.
-
-## Plan the database connections
-
-Before increasing Puma workers or threads, consider the database connection impact on your PostgreSQL `max_connections` setting.
-
-For detailed connection planning and calculations, see the [Tune PostgreSQL](../postgresql/tune.md) page.
 
 ### Monitor worker restarts
 
@@ -154,7 +148,7 @@ for details.
 When running Puma in single mode, some features are not supported:
 
 - [Phased restart](https://gitlab.com/gitlab-org/gitlab/-/issues/300665)
-- [Memory killers](#tuning-memory-use)
+- [Memory killers](#reducing-memory-use)
 
 For more information, see [epic 5303](https://gitlab.com/groups/gitlab-org/-/epics/5303).
 
@@ -196,7 +190,7 @@ steps below:
 {{< alert type="note" >}}
 
 In addition to the Unix socket, Puma also listens over HTTP on port 8080 for
-providing metrics to be scraped by Prometheus. It is not possible to
+providing metrics to be scraped by Prometheus. It is not currently possible to
 make Prometheus scrape them over HTTPS, and support for it is being discussed
 [in this issue](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/6811).
 Hence, it is not technically possible to turn off this HTTP listener without
@@ -290,7 +284,7 @@ consumption. Most Rails application requests usually include a proportion of I/O
 During I/O wait time, MRI Ruby releases the GVL to other threads.
 Multi-threaded Puma can therefore still serve more requests than a single process.
 
-When switching to Puma, any Unicorn server configuration does not carry over
+When switching to Puma, any Unicorn server configuration will _not_ carry over
 automatically, due to differences between the two application servers.
 
 To switch from Unicorn to Puma:
@@ -339,9 +333,9 @@ To switch from Unicorn to Puma:
 
 This error occurs when the Web server times out (default: 60 s) after not
 hearing back from the Puma worker. If the CPU spins to 100% while this is in
-progress, there might be something taking longer than it should.
+progress, there may be something taking longer than it should.
 
-To fix this issue, we first must figure out what is happening. The
+To fix this issue, we first need to figure out what is happening. The
 following tips are only recommended if you do not mind users being affected by
 downtime. Otherwise, skip to the next section.
 
@@ -354,7 +348,7 @@ downtime. Otherwise, skip to the next section.
    ```
 
 1. This forces the process to generate a Ruby backtrace. Check
-   `/var/log/gitlab/puma/puma_stderr.log` for the backtrace. For example, you might see:
+   `/var/log/gitlab/puma/puma_stderr.log` for the backtrace. For example, you may see:
 
    ```plaintext
    from /opt/gitlab/embedded/service/gitlab-rails/lib/gitlab/metrics/sampler.rb:33:in `block in start'
@@ -374,7 +368,7 @@ downtime. Otherwise, skip to the next section.
    thread apply all bt
    ```
 
-1. After you're done debugging with `gdb`, be sure to detach from the process and exit:
+1. Once you're done debugging with `gdb`, be sure to detach from the process and exit:
 
    ```plaintext
    detach
@@ -399,7 +393,7 @@ Refer to [Puma Worker timeout](puma.md#change-the-worker-timeout).
 
 #### Troubleshooting without affecting other users
 
-The previous section attached to a running Puma process, which might have
+The previous section attached to a running Puma process, which may have
 undesirable effects on users trying to access GitLab during this time. If you
 are concerned about affecting others during a production system, you can run a
 separate Rails process to debug the issue:
@@ -426,8 +420,8 @@ separate Rails process to debug the issue:
 ### GitLab: API is not accessible
 
 This often occurs when GitLab Shell attempts to request authorization via the
-internal API (for example, `http://localhost:8080/api/v4/internal/allowed`), and
-something in the check fails. This issue might occur for the following reasons:
+[internal API](../../development/internal_api/_index.md) (for example, `http://localhost:8080/api/v4/internal/allowed`), and
+something in the check fails. There are many reasons why this may happen:
 
 1. Timeout connecting to a database (for example, PostgreSQL or Redis)
 1. Error in Git hooks or push rules
@@ -435,7 +429,7 @@ something in the check fails. This issue might occur for the following reasons:
 
 To diagnose this problem, try to reproduce the problem and then see if there
 is a Puma worker that is spinning via `top`. Try to use the `gdb`
-techniques documented previously. In addition, using `strace` might help isolate issues:
+techniques above. In addition, using `strace` may help isolate issues:
 
 ```shell
 strace -ttTfyyy -s 1024 -p <PID of puma worker> -o /tmp/puma.txt
@@ -443,13 +437,13 @@ strace -ttTfyyy -s 1024 -p <PID of puma worker> -o /tmp/puma.txt
 
 If you cannot isolate which Puma worker is the issue, try to run `strace`
 on all the Puma workers to see where the
-`/internal/allowed` endpoint gets stuck:
+[`/internal/allowed`](../../development/internal_api/_index.md) endpoint gets stuck:
 
 ```shell
 ps auwx | grep puma | awk '{ print " -p " $2}' | xargs  strace -ttTfyyy -s 1024 -o /tmp/puma.txt
 ```
 
-The output in `/tmp/puma.txt` might help diagnose the root cause.
+The output in `/tmp/puma.txt` may help diagnose the root cause.
 
 ## Related topics
 

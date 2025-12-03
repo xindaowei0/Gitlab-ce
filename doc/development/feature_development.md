@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Feature development
 ---
 
@@ -27,6 +27,7 @@ Consult these topics for information on contributing to specific GitLab features
 - [Kubernetes integration guidelines](kubernetes.md)
 - [Permissions](permissions.md)
 - [Code comments](code_comments.md)
+- [Windows Development on GCP](windows.md)
 - [FIPS 140-2 and 140-3](fips_gitlab.md)
 - [`Gemfile` guidelines](gemfile.md)
 - [Ruby upgrade guidelines](ruby_upgrade.md)
@@ -38,7 +39,6 @@ Consult these topics for information on contributing to specific GitLab features
   possible
 - [Guidelines for reusing abstractions](reusing_abstractions.md)
 - [Ruby 3 gotchas](ruby3_gotchas.md)
-- [Development Considerations and Caveats](rollbacks.md)
 
 ### Rails Framework related
 
@@ -109,7 +109,6 @@ Consult these topics for information on contributing to specific GitLab features
 - [Test Import Project](import_project.md)
 - [Group migration](bulk_import.md)
 - [Export to CSV](export_csv.md)
-- [User contribution mapping](user_contribution_mapping.md)
 
 ### Integrations
 
@@ -209,5 +208,5 @@ The following integration guides are internal. Some integrations require access 
 ## Other GitLab Development Kit (GDK) guides
 
 - [Using GitLab Runner with the GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/blob/main/doc/howto/runner.md)
-- [Using the Web IDE terminal with the GDK](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/web_ide_terminal_gdk_setup/)
+- [Using the Web IDE terminal with the GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/web_ide_terminal_gdk_setup.md)
 - [Gitpod configuration internals page](gitpod_internals.md)

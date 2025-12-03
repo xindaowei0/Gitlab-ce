@@ -7,7 +7,7 @@ module Mutations
         class Clear < BaseMutation
           graphql_name 'RunnerCacheClear'
 
-          authorize :admin_runners
+          authorize :admin_runner
 
           argument :project_id, ::Types::GlobalIDType[Project],
             required: true,

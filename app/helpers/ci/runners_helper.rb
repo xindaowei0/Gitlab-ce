@@ -14,8 +14,7 @@ module Ci
 
       case status
       when :online
-        title = safe_format(s_("Runners|Runner is online; last contact was %{runner_contact} ago"),
-          runner_contact: time_ago_in_words(contacted_at))
+        title = safe_format(s_("Runners|Runner is online; last contact was %{runner_contact} ago"), runner_contact: time_ago_in_words(contacted_at))
         icon = 'status-active'
         span_class = 'gl-text-success'
       when :never_contacted
@@ -24,8 +23,7 @@ module Ci
       when :offline
         title =
           if contacted_at
-            safe_format(s_("Runners|Runner is offline; last contact was %{runner_contact} ago"),
-              runner_contact: time_ago_in_words(contacted_at))
+            safe_format(s_("Runners|Runner is offline; last contact was %{runner_contact} ago"), runner_contact: time_ago_in_words(contacted_at))
           else
             s_("Runners|Runner is offline; it has never contacted this instance")
           end
@@ -34,19 +32,12 @@ module Ci
         span_class = 'gl-text-subtle'
       when :stale
         # runner may have contacted (or not) and be stale: consider both cases.
-        title = if contacted_at
-                  safe_format(s_("Runners|Runner is stale; last contact was %{runner_contact} ago"),
-                    runner_contact: time_ago_in_words(contacted_at))
-                else
-                  s_("Runners|Runner is stale; it has never contacted this instance")
-                end
-
+        title = contacted_at ? safe_format(s_("Runners|Runner is stale; last contact was %{runner_contact} ago"), runner_contact: time_ago_in_words(contacted_at)) : s_("Runners|Runner is stale; it has never contacted this instance")
         icon = 'time-out'
         span_class = 'gl-text-warning'
       end
 
-      content_tag(:span, class: span_class, title: title,
-        data: { toggle: 'tooltip', container: 'body', testid: 'runner-status-icon', qa_status: status }) do
+      content_tag(:span, class: span_class, title: title, data: { toggle: 'tooltip', container: 'body', testid: 'runner-status-icon', qa_status: status }) do
         sprite_icon(icon, size: size, css_class: icon_class)
       end
     end
@@ -136,47 +127,19 @@ module Ci
     end
 
     def project_runners_settings_data(project)
-      can_create_runner_for_group =
-        can?(current_user, :create_runners, project.group) || can?(current_user, :register_group_runners, project.group)
-
-      data = {
-        project_id: project.id,
-        can_create_runner: can?(current_user, :create_runners, project).to_s,
+      {
+        can_create_runner: can?(current_user, :create_runner, project).to_s,
         allow_registration_token: project.namespace.allow_runner_registration_token?.to_s,
         registration_token: can?(current_user, :read_runners_registration_token, project) ? project.runners_token : nil,
-        project_full_path: project.full_path,
-        new_project_runner_path: new_project_runner_path(project),
-
-        # group runners tab
-        can_create_runner_for_group: can_create_runner_for_group.to_s,
-        group_runners_path: project&.group ? group_runners_path(project.group) : nil,
-
-        # instance runners tab
-        instance_runners_enabled: project.shared_runners_enabled?.to_s,
-        instance_runners_disabled_and_unoverridable: (
-          project.group&.shared_runners_setting == Namespace::SR_DISABLED_AND_UNOVERRIDABLE
-        ).to_s,
-        instance_runners_update_path: toggle_shared_runners_project_runners_path(project),
-        instance_runners_group_settings_path: nil,
-        group_name: nil
+        group_full_path: project.group&.full_path,
+        new_project_runner_path: new_project_runner_path(project)
       }
-
-      if project.group && can?(current_user, :admin_group, project.group)
-        data.merge!({
-          instance_runners_group_settings_path: group_settings_ci_cd_path(project.group, anchor: 'runners-settings'),
-          group_name: project.group.name
-        })
-      end
-
-      data
     end
 
     def toggle_shared_runners_settings_data(project)
       data = {
         is_enabled: project.shared_runners_enabled?.to_s,
-        is_disabled_and_unoverridable: (
-          project.group&.shared_runners_setting == Namespace::SR_DISABLED_AND_UNOVERRIDABLE
-        ).to_s,
+        is_disabled_and_unoverridable: (project.group&.shared_runners_setting == Namespace::SR_DISABLED_AND_UNOVERRIDABLE).to_s,
         update_path: toggle_shared_runners_project_runners_path(project),
         group_name: nil,
         group_settings_path: nil

@@ -14,7 +14,6 @@ import {
 import LinkedPipeline from './linked_pipeline.vue';
 
 export default {
-  name: 'LinkedPipelinesColumn',
   components: {
     LinkedPipeline,
     PipelineGraph: () => import(/* webpackChunkName: 'pipeline_graph' */ './graph_component.vue'),
@@ -48,10 +47,6 @@ export default {
     },
     viewType: {
       type: String,
-      required: true,
-    },
-    userPermissions: {
-      type: Object,
       required: true,
     },
   },
@@ -90,12 +85,6 @@ export default {
     },
     minWidth() {
       return this.isUpstream ? 0 : this.$options.minWidth;
-    },
-    currentPipelinePermissions() {
-      if (!this.currentPipeline) {
-        return {};
-      }
-      return this.getPipelinePermissions(this.currentPipeline.id);
     },
   },
   methods: {
@@ -136,7 +125,7 @@ export default {
           this.$emit('error', { type: LOAD_FAILURE, skipSentry: true });
 
           reportToSentry(
-            this.$options.name,
+            'linked_pipelines_column',
             `error type: ${LOAD_FAILURE}, error: ${serializeLoadErrors(err)}`,
           );
         },
@@ -196,15 +185,12 @@ export default {
     showContainer(id) {
       return this.isExpanded(id) || this.isLoadingPipeline(id);
     },
-    getPipelinePermissions(id) {
-      return this.userPermissions[id] || {};
-    },
   },
 };
 </script>
 
 <template>
-  <div class="gl-flex gl-w-full @sm/panel:gl-w-auto">
+  <div class="gl-flex gl-w-full sm:gl-w-auto">
     <div :class="columnClass" class="linked-pipelines-column">
       <div data-testid="linked-column-title" :class="computedTitleClasses">
         {{ columnTitle }}
@@ -213,14 +199,15 @@ export default {
         <li
           v-for="pipeline in linkedPipelines"
           :key="pipeline.id"
-          class="gl-mb-6 gl-flex gl-flex-wrap @sm/panel:gl-flex-nowrap"
+          class="gl-mb-6 gl-flex gl-flex-wrap sm:gl-flex-nowrap"
         >
           <linked-pipeline
+            class="gl-inline-block"
             :is-loading="isLoadingPipeline(pipeline.id)"
             :pipeline="pipeline"
+            :column-title="columnTitle"
             :type="type"
             :expanded="isExpanded(pipeline.id)"
-            :user-permissions="getPipelinePermissions(pipeline.id)"
             @downstreamHovered="onDownstreamHovered"
             @pipelineClicked="onPipelineClick(pipeline)"
             @pipelineExpandToggle="onPipelineExpandToggle"
@@ -237,7 +224,6 @@ export default {
               class="gl-inline-block"
               :config-paths="configPaths"
               :pipeline="currentPipeline"
-              :user-permissions="currentPipelinePermissions"
               :computed-pipeline-info="getPipelineLayers(pipeline.id)"
               :show-links="showLinks"
               :skip-retry-modal="skipRetryModal"

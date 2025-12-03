@@ -9,29 +9,23 @@ RSpec.describe InviteMembersHelper do
   let_it_be(:group) { create(:group, projects: [project]) }
   let_it_be(:developer) { create(:user, developer_of: project) }
 
-  let_it_be(:owner) { create(:user, owner_of: project) }
+  let(:owner) { project.owner }
 
   describe '#common_invite_group_modal_data' do
-    context 'when current user is an owner' do
-      before do
-        allow(helper).to receive(:current_user).and_return(owner)
-      end
+    it 'has expected common attributes' do
+      attributes = {
+        id: project.id,
+        root_id: project.root_ancestor.id,
+        name: project.name,
+        default_access_level: Gitlab::Access::GUEST,
+        invalid_groups: project.related_group_ids,
+        help_link: help_page_url('user/permissions.md'),
+        is_project: 'true',
+        access_levels: ProjectMember.access_level_roles.to_json,
+        full_path: project.full_path
+      }
 
-      it 'has expected common attributes' do
-        attributes = {
-          id: project.id,
-          root_id: project.root_ancestor.id,
-          name: project.name,
-          default_access_level: Gitlab::Access::GUEST,
-          invalid_groups: project.related_group_ids,
-          help_link: help_page_url('user/permissions.md'),
-          is_project: 'true',
-          access_levels: Gitlab::Access.options_with_owner.to_json,
-          full_path: project.full_path
-        }
-
-        expect(helper.common_invite_group_modal_data(project, ProjectMember)).to include(attributes)
-      end
+      expect(helper.common_invite_group_modal_data(project, ProjectMember)).to include(attributes)
     end
 
     context 'when sharing with groups outside the hierarchy is disabled' do
@@ -80,20 +74,20 @@ RSpec.describe InviteMembersHelper do
     end
 
     describe "#can_invite_members_for_project?" do
-      context 'when the user can_invite_project_members' do
+      context 'when the user can_admin_project_member' do
         before do
-          allow(helper).to receive(:can?).with(owner, :invite_project_members, project).and_return(true)
+          allow(helper).to receive(:can?).with(owner, :admin_project_member, project).and_return(true)
         end
 
         it 'returns true', :aggregate_failures do
           expect(helper.can_invite_members_for_project?(project)).to eq true
-          expect(helper).to have_received(:can?).with(owner, :invite_project_members, project)
+          expect(helper).to have_received(:can?).with(owner, :admin_project_member, project)
         end
       end
 
       context 'when the user can not manage project members' do
         it 'returns false' do
-          expect(helper).to receive(:can?).with(owner, :invite_project_members, project).and_return(false)
+          expect(helper).to receive(:can?).with(owner, :admin_project_member, project).and_return(false)
 
           expect(helper.can_invite_members_for_project?(project)).to eq false
         end

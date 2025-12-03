@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe GraphqlController, :with_current_organization, feature_category: :integrations do
+RSpec.describe GraphqlController, feature_category: :integrations do
   include GraphqlHelpers
   include Auth::DpopTokenHelper
 
@@ -83,26 +83,6 @@ RSpec.describe GraphqlController, :with_current_organization, feature_category: 
       )
       expect(response).to have_gitlab_http_status(:service_unavailable)
       expect(response.headers['Retry-After']).to be(50)
-    end
-
-    it 'handles Issuables::GroupMembersFilterable::TooManyGroupMembersError' do
-      allow(controller).to receive(:execute) do
-        raise Issuables::GroupMembersFilterable::TooManyGroupMembersError, "anything"
-      end
-
-      post :execute
-
-      expect(response).to have_gitlab_http_status(:unprocessable_entity)
-    end
-
-    it 'handles Issuables::GroupMembersFilterable::TooManyAssignedIssuesError' do
-      allow(controller).to receive(:execute) do
-        raise Issuables::GroupMembersFilterable::TooManyAssignedIssuesError, "anything"
-      end
-
-      post :execute
-
-      expect(response).to have_gitlab_http_status(:unprocessable_entity)
     end
   end
 
@@ -275,17 +255,6 @@ RSpec.describe GraphqlController, :with_current_organization, feature_category: 
           .to receive(:track_api_request_when_trackable).with(user_agent: agent, user: user)
 
         post :execute
-      end
-
-      context 'when query is not a string type' do
-        it 'returns an unsupported type error' do
-          post :execute, as: :json, params: { query: true }
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response).to include(
-            'errors' => include(a_hash_including('message' => /Expected one of/))
-          )
-        end
       end
 
       context 'if using the GitLab CLI' do
@@ -482,57 +451,6 @@ RSpec.describe GraphqlController, :with_current_organization, feature_category: 
         end
       end
 
-      context 'when using composite identity OAuth token', :request_store do
-        let(:service_account) do
-          create(:user, :service_account, composite_identity_enforced: true, organization: create(:organization))
-        end
-
-        let(:scoped_user) { create(:user, last_activity_on: last_activity_on) }
-        let(:oauth_app) { create(:oauth_application) }
-        let(:oauth_token) do
-          create(:oauth_access_token,
-            application: oauth_app,
-            resource_owner: service_account,
-            scopes: "api user:#{scoped_user.id}",
-            organization: service_account.organization)
-        end
-
-        let(:query) { '{ currentUser { id username } }' }
-
-        subject do
-          request.headers['Authorization'] = "Bearer #{oauth_token.plaintext_token}"
-          post :execute, params: { query: query }
-        end
-
-        it 'authenticates successfully and returns the scoped user' do
-          subject
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response.dig('data', 'currentUser', 'username')).to eq(scoped_user.username)
-        end
-
-        it 'sets current_user to the scoped user, not the service account' do
-          subject
-
-          expect(controller.current_user).to eq(scoped_user)
-          expect(controller.current_user).not_to eq(service_account)
-        end
-
-        it "sets context's sessionless value as true" do
-          subject
-
-          expect(assigns(:context)[:is_sessionless_user]).to be true
-        end
-
-        it 'updates the scoped users last_activity_on field' do
-          expect { subject }.to change { scoped_user.reload.last_activity_on }
-        end
-
-        it 'does not update the service account last_activity_on field' do
-          expect { subject }.not_to change { service_account.reload.last_activity_on }
-        end
-      end
-
       it 'updates the users last_activity_on field' do
         expect { subject }.to change { user.reload.last_activity_on }
       end
@@ -634,12 +552,6 @@ RSpec.describe GraphqlController, :with_current_organization, feature_category: 
           'meta.auth_fail_token_id',
           'meta.auth_fail_requested_scopes')
       end
-    end
-
-    it 'includes Current.organization context' do
-      post :execute
-
-      expect(assigns(:context)[:current_organization]).to eq(current_organization)
     end
 
     it 'includes request object in context' do
@@ -985,41 +897,6 @@ RSpec.describe GraphqlController, :with_current_organization, feature_category: 
 
       expect(controller).to have_received(:append_info_to_payload)
       expect(log_payload[:exception_object]).to eq(exception)
-    end
-
-    context 'when JSON metadata is present in request environment' do
-      let(:json_metadata) do
-        {
-          'max_depth' => 5,
-          'max_array_count' => 100,
-          'max_hash_count' => 50,
-          'total_elements' => 200
-        }
-      end
-
-      before do
-        # Simulate JSON validation middleware setting metadata in request environment
-        request.env[::Gitlab::Middleware::JsonValidation::RACK_ENV_METADATA_KEY] = json_metadata
-      end
-
-      it 'includes JSON metadata in the payload with json_ prefix' do
-        post :execute, params: { query: '{ __typename }' }
-
-        expect(controller).to have_received(:append_info_to_payload)
-        expect(log_payload[:json_max_depth]).to eq(5)
-        expect(log_payload[:json_max_array_count]).to eq(100)
-        expect(log_payload[:json_max_hash_count]).to eq(50)
-        expect(log_payload[:json_total_elements]).to eq(200)
-      end
-    end
-
-    context 'when JSON metadata is not present in request environment' do
-      it 'does not include JSON metadata in the payload' do
-        post :execute, params: { query: '{ __typename }' }
-
-        expect(controller).to have_received(:append_info_to_payload)
-        expect(log_payload.keys.grep(/^json_/)).to be_empty
-      end
     end
   end
 end

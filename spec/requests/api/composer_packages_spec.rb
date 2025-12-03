@@ -9,8 +9,10 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
   let_it_be(:personal_access_token) { create(:personal_access_token, user: user) }
   let_it_be(:package_name) { 'package-name' }
   let_it_be(:project, reload: true) { create(:project, :custom_repo, files: { 'composer.json' => { name: package_name }.to_json }, group: group) }
-  let_it_be(:deploy_token_for_project) { create(:deploy_token, read_package_registry: true, write_package_registry: true, projects: [project]) }
-  let_it_be(:deploy_token_for_group) { create(:deploy_token, :group, read_package_registry: true, write_package_registry: true, groups: [group]) }
+  let_it_be(:deploy_token_for_project) { create(:deploy_token, read_package_registry: true, write_package_registry: true) }
+  let_it_be(:project_deploy_token) { create(:project_deploy_token, deploy_token: deploy_token_for_project, project: project) }
+  let_it_be(:deploy_token_for_group) { create(:deploy_token, :group, read_package_registry: true, write_package_registry: true) }
+  let_it_be(:group_deploy_token) { create(:group_deploy_token, deploy_token: deploy_token_for_group, group: group) }
   let_it_be(:job) { create(:ci_build, :running, user: user, project: project) }
 
   let(:snowplow_gitlab_standard_context) do
@@ -27,7 +29,7 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
     subject { get api(url), headers: headers }
 
     context 'with valid project' do
-      let_it_be(:package) { create(:composer_package_sti, :with_metadatum, project: project) }
+      let_it_be(:package) { create(:composer_package, :with_metadatum, project: project) }
 
       context 'with a public group' do
         before do
@@ -145,10 +147,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
           end
         end
       end
-
-      it_behaves_like 'updating personal access token last used' do
-        let(:headers) { build_token_auth_header(personal_access_token.token) }
-      end
     end
 
     it_behaves_like 'rejects Composer access with unknown group id'
@@ -157,7 +155,7 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
   describe 'GET /api/v4/group/:id/-/packages/composer/p/:sha.json' do
     let(:sha) { '123' }
     let(:url) { "/group/#{group.id}/-/packages/composer/p/#{sha}.json" }
-    let_it_be(:package) { create(:composer_package_sti, :with_metadatum, project: project) }
+    let!(:package) { create(:composer_package, :with_metadatum, project: project) }
 
     subject { get api(url), headers: headers }
 
@@ -224,10 +222,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
         end
       end
 
-      it_behaves_like 'updating personal access token last used' do
-        let(:headers) { build_token_auth_header(personal_access_token.token) }
-      end
-
       it_behaves_like 'Composer access with deploy tokens'
     end
 
@@ -235,7 +229,7 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
   end
 
   describe 'GET /api/v4/group/:id/-/packages/composer/*package_name.json' do
-    let_it_be(:package_name) { 'foobar' }
+    let(:package_name) { 'foobar' }
     let(:sha) { '$1234' }
     let(:url) { "/group/#{group.id}/-/packages/composer/#{package_name}#{sha}.json" }
 
@@ -248,7 +242,7 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
     end
 
     context 'with valid project' do
-      let_it_be(:package) { create(:composer_package_sti, :with_metadatum, name: package_name, project: project) }
+      let!(:package) { create(:composer_package, :with_metadatum, name: package_name, project: project) }
 
       context 'with basic auth' do
         where(:project_visibility_level, :member_role, :token_type, :valid_token, :shared_examples_name, :expected_status) do
@@ -320,10 +314,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
         end
       end
 
-      it_behaves_like 'updating personal access token last used' do
-        let(:headers) { build_token_auth_header(personal_access_token.token) }
-      end
-
       it_behaves_like 'Composer access with deploy tokens'
     end
 
@@ -331,7 +321,7 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
   end
 
   describe 'GET /api/v4/group/:id/-/packages/composer/p2/*package_name.json' do
-    let_it_be(:package_name) { 'foobar' }
+    let(:package_name) { 'foobar' }
     let(:url) { "/group/#{group.id}/-/packages/composer/p2/#{package_name}.json" }
 
     subject { get api(url), headers: headers }
@@ -343,7 +333,7 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
     end
 
     context 'with valid project' do
-      let_it_be(:package) { create(:composer_package_sti, :with_metadatum, name: package_name, project: project) }
+      let!(:package) { create(:composer_package, :with_metadatum, name: package_name, project: project) }
 
       context 'with basic auth' do
         where(:project_visibility_level, :member_role, :token_type, :valid_token, :shared_examples_name, :expected_status) do
@@ -407,10 +397,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
         end
       end
 
-      it_behaves_like 'updating personal access token last used' do
-        let(:headers) { build_token_auth_header(personal_access_token.token) }
-      end
-
       it_behaves_like 'Composer access with deploy tokens'
     end
 
@@ -472,7 +458,7 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
     context 'with existing package' do
       include_context 'Composer api project access', auth_method: :token, project_visibility_level: 'PRIVATE', token_type: :user
 
-      let_it_be_with_reload(:existing_package) { create(:composer_package_sti, :with_metadatum, name: package_name, version: '1.2.99', project: project) }
+      let_it_be_with_reload(:existing_package) { create(:composer_package, name: package_name, version: '1.2.99', project: project) }
 
       let(:params) { { tag: 'v1.2.99' } }
 
@@ -482,7 +468,7 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
 
       it 'does not create a new package' do
         expect { subject }
-          .not_to change { ::Packages::Composer::Sti::Package.for_projects(project).count }
+          .to change { ::Packages::Composer::Package.for_projects(project).count }.by(0)
 
         expect(response).to have_gitlab_http_status(:created)
       end
@@ -491,7 +477,7 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
         it 'does create a new package' do
           existing_package.pending_destruction!
           expect { subject }
-            .to change { ::Packages::Composer::Sti::Package.for_projects(project).count }.by(1)
+            .to change { ::Packages::Composer::Package.for_projects(project).count }.by(1)
 
           expect(response).to have_gitlab_http_status(:created)
         end
@@ -561,11 +547,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
         it_behaves_like 'process Composer api request', member_role: :developer, expected_status: :unprocessable_entity
       end
     end
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
-      let(:params) { { tag: 'v1.2.99' } }
-    end
   end
 
   describe 'GET /api/v4/projects/:id/packages/composer/archives/*package_name?sha=:sha' do
@@ -576,7 +557,7 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
     subject(:request) { get api(url), headers: headers, params: params }
 
     context 'with valid project' do
-      let_it_be(:package) { create(:composer_package_sti, :with_metadatum, name: package_name, project: project) }
+      let!(:package) { create(:composer_package, :with_metadatum, name: package_name, project: project) }
       let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
 
       before do
@@ -739,22 +720,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
 
           it_behaves_like 'returning response status', :success
         end
-
-        context 'for head request' do
-          subject { head api(url), headers:, params: }
-
-          before_all do
-            project.add_developer(user)
-          end
-
-          it 'does not bump last downloaded at field' do
-            expect { subject }.not_to change { package.reload.last_downloaded_at }
-          end
-        end
-      end
-
-      it_behaves_like 'updating personal access token last used' do
-        let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
       end
     end
 

@@ -2,24 +2,28 @@ package upstream
 
 import (
 	"bytes"
-	"context"
-	"fmt"
-	"net/http"
-	"net/http/httptest"
-	"os"
-	"sync/atomic"
 	"testing"
 
-	"github.com/redis/go-redis/v9"
-	"github.com/sirupsen/logrus"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
-
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/testhelper"
-
-	configRedis "gitlab.com/gitlab-org/gitlab/workhorse/internal/redis"
 )
+
+func TestStaticCORS(t *testing.T) {
+	path := "/assets/static.txt"
+	content := "local geo asset"
+	testhelper.SetupStaticFileHelper(t, path, content, testDocumentRoot)
+
+	testCases := []testCaseRequest{
+		{"With no origin, does not set cors headers", "GET", "/assets/static.txt", map[string]string{}, map[string]string{"Access-Control-Allow-Origin": ""}},
+		{"With unknown origin, does not set cors headers", "GET", "/assets/static.txt", map[string]string{"Origin": "https://example.com"}, map[string]string{"Access-Control-Allow-Origin": ""}},
+		{"With known origin, sets cors headers", "GET", "/assets/static.txt", map[string]string{"Origin": "https://123.cdn.web-ide.gitlab-static.net"}, map[string]string{"Access-Control-Allow-Origin": "https://123.cdn.web-ide.gitlab-static.net", "Vary": "Origin"}},
+		{"With known origin HEAD, sets cors headers", "HEAD", "/assets/static.txt", map[string]string{"Origin": "https://123.cdn.web-ide.gitlab-static.net"}, map[string]string{"Access-Control-Allow-Origin": "https://123.cdn.web-ide.gitlab-static.net", "Vary": "Origin"}},
+		{"With known origin OPTIONS, sets cors headers", "OPTIONS", "/assets/static.txt", map[string]string{"Origin": "https://123.cdn.web-ide.gitlab-static.net"}, map[string]string{"Access-Control-Allow-Origin": "https://123.cdn.web-ide.gitlab-static.net", "Vary": "Origin"}},
+		{"With known origin POST, does not set cors headers", "POST", "/assets/static.txt", map[string]string{"Origin": "https://123.cdn.web-ide.gitlab-static.net"}, map[string]string{"Access-Control-Allow-Origin": ""}},
+		{"With evil origin, does not set cors headers", "GET", "/assets/static.txt", map[string]string{"Origin": "https://123.cdn.web-ide.gitlab-static.net.evil.com"}, map[string]string{"Access-Control-Allow-Origin": ""}},
+	}
+
+	runTestCasesWithGeoProxyEnabledRequest(t, testCases)
+}
 
 func TestAdminGeoPathsWithGeoProxy(t *testing.T) {
 	testCases := []testCase{
@@ -110,69 +114,4 @@ func TestLfsBatchSecondaryGitSSHPullWithGeoProxy(t *testing.T) {
 	}
 
 	runTestCasesWithGeoProxyEnabledPost(t, testCases)
-}
-
-func TestAllowedProxyRoute(t *testing.T) {
-	testCases := []testCasePost{
-		{testCase{"POST to /api/v4/internal/allowed", "/api/v4/internal/allowed", "Local Rails server received request to path /api/v4/internal/allowed"}, "application/json", nil},
-	}
-
-	railsServer := startRailsServer(t, nil)
-
-	ws, _ := startWorkhorseServer(t, railsServer.URL, true)
-
-	runTestCasesPost(t, ws, testCases)
-}
-
-func TestAllowedProxyRouteWithCircuitBreaker(t *testing.T) {
-	const consecutiveFailures = 0
-	var requestCount atomic.Int32
-	railsServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		current := requestCount.Add(1)
-		if current <= 3 {
-			w.Header().Set("Enable-Workhorse-Circuit-Breaker", "true")
-			w.WriteHeader(http.StatusTooManyRequests)
-		} else {
-			// Subsequent requests would succeed if they reached the server
-			fmt.Fprint(w, "Local Rails server received request to path "+r.URL.Path)
-		}
-	}))
-	defer railsServer.Close()
-
-	rdb := initRdb(t)
-
-	config := newUpstreamConfig(railsServer.URL)
-	config.CircuitBreakerConfig.Enabled = true
-	config.CircuitBreakerConfig.ConsecutiveFailures = consecutiveFailures
-
-	upstreamHandler := newUpstream(*config, logrus.StandardLogger(), configureRoutes, nil, rdb, nil, nil, nil)
-	ws := httptest.NewServer(upstreamHandler)
-	defer ws.Close()
-
-	// The first request receives a 429 from the server, and tracks the user in the circuit breaker.
-	// The second request receives a 429 from the server, and trips the circuit breaker.
-	// The third request shouldn't make it to the server and pre-emptively responds with a 429.
-	for range 3 {
-		resp, err := http.Post(ws.URL+"/api/v4/internal/allowed", "application/json",
-			bytes.NewBufferString(`{"key_id":"test_key"}`))
-
-		require.NoError(t, err)
-		defer resp.Body.Close()
-
-		assert.Equal(t, http.StatusTooManyRequests, resp.StatusCode)
-	}
-}
-
-func initRdb(t *testing.T) *redis.Client {
-	buf, err := os.ReadFile("../../config.toml")
-	require.NoError(t, err)
-	cfg, err := config.LoadConfig(string(buf))
-	require.NoError(t, err)
-	rdb, err := configRedis.Configure(cfg)
-	require.NoError(t, err)
-	t.Cleanup(func() {
-		rdb.FlushAll(context.Background())
-		assert.NoError(t, rdb.Close())
-	})
-	return rdb
 }

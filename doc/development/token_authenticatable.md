@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Using the `TokenAuthenticatable` concern
 ---
 
@@ -36,7 +36,7 @@ end
 
 - `encrypted: :required`: Stores the encrypted token in the `token_field_encrypted` column.
   The `token_field_encrypted` column needs to exist. We strongly encourage to use this strategy.
-- `encrypted: :migrating`: Stores the encrypted and plaintext tokens in `token_field_encrypted` and `token_field`.
+- `encrypted: :migrating`: Stores the encrypted and plaintext tokens respectively in `token_field_encrypted` and `token_field`.
   Always reads the plaintext token. This should be used while an attribute is transitioning to be encrypted.
   Both `token_field` and `token_field_encrypted` columns need to exist.
 - `encrypted: :optional`: Stores the encrypted token in the `token_field_encrypted` column.
@@ -53,17 +53,10 @@ By default, the `SHA256` digest of the tokens are stored in the database, if no 
 
 {{< /alert >}}
 
-{{< alert type="note" >}}
-
-The `token_field_encrypted` column should always be indexed, because it is used to perform uniqueness checks and lookups on the token.
-
-{{< /alert >}}
-
 ### Other options
 
 - `unique: false`: Doesn't enforce token uniqueness and disables the generation of `find_by_token_field` (where `token_field` is the attribute name). Default is `true`.
 - `format_with_prefix: :compute_token_prefix`: Allows to define a prefix for the token. The `#compute_token_prefix` method needs to return a `String`. Default is no prefix.
-  See guidance on [token prefixes](secure_coding_guidelines/_index.md#token-prefixes).
 - `expires_at: :compute_token_expiration_time`: Allows to define a time when the token should expire.
   The `#compute_token_expiration_time` method needs to return a `Time` object. Default is no expiration.
 - `token_generator:` A proc that returns a token. If absent, a random token is generated using `Devise.friendly_token`.

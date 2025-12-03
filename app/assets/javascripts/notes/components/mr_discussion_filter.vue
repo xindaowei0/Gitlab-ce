@@ -7,19 +7,18 @@ import {
   GlButtonGroup,
   GlTooltipDirective,
 } from '@gitlab/ui';
-import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapState } from 'vuex';
 import { InternalEvents } from '~/tracking';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import { __ } from '~/locale';
 import { SORT_DIRECTION_UI } from '~/search/sort/constants';
-import { BV_HIDE_TOOLTIP } from '~/lib/utils/constants';
 import {
   MR_FILTER_OPTIONS,
   MR_FILTER_TRACKING_OPENED,
   MR_FILTER_TRACKING_USER_COMMENTS,
   MR_FILTER_TRACKING_BOT_COMMENTS,
 } from '~/notes/constants';
-import { useNotes } from '~/notes/store/legacy_notes';
 
 const filterOptionToTrackingEventMap = {
   comments: MR_FILTER_TRACKING_USER_COMMENTS,
@@ -47,7 +46,10 @@ export default {
     };
   },
   computed: {
-    ...mapState(useNotes, ['mergeRequestFilters', 'discussionSortOrder']),
+    ...mapState({
+      mergeRequestFilters: (state) => state.notes.mergeRequestFilters,
+      discussionSortOrder: (state) => state.notes.discussionSortOrder,
+    }),
     selectedFilterText() {
       const { length } = this.mergeRequestFilters;
 
@@ -78,7 +80,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions(useNotes, ['updateMergeRequestFilters', 'setDiscussionSortDirection']),
+    ...mapActions(['updateMergeRequestFilters', 'setDiscussionSortDirection']),
     updateSortDirection() {
       this.setDiscussionSortDirection({
         direction: this.isSortAsc ? 'desc' : 'asc',
@@ -124,9 +126,6 @@ export default {
       });
 
       this.previousFilters = allSelectedFilters;
-    },
-    hideTooltips() {
-      this.$root.$emit(BV_HIDE_TOOLTIP);
     },
   },
   MR_FILTER_OPTIONS,
@@ -189,7 +188,6 @@ export default {
         :aria-label="sortDirectionData.tooltip"
         :title="sortDirectionData.tooltip"
         :icon="sortDirectionData.icon"
-        @mouseout="hideTooltips"
         @click="updateSortDirection"
       />
     </gl-button-group>

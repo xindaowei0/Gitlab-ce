@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
-require 'active_support'
 require 'active_support/testing/time_helpers'
 require 'factory_bot'
-require 'gitlab_quality/test_tooling'
 
 require_relative '../../qa'
 
@@ -27,32 +25,6 @@ RSpec.configure(&:disable_monkey_patching!)
 # For JH additionally process when `jh/` exists
 require_relative('../../../jh/qa/qa/specs/spec_helper') if GitlabEdition.jh?
 
-front_end_coverage_by_example = {}
-front_end_full_coverage_by_example = {}
-
-def save_front_end_coverage_mapping(map_to_save)
-  return if map_to_save.empty?
-
-  file = "tmp/js-coverage-by-example-#{ENV['CI_JOB_NAME_SLUG'] || 'local'}-#{SecureRandom.hex(6)}.json"
-
-  # Write the mapping data
-  File.write(file, map_to_save.to_json)
-  QA::Runtime::Logger.info("Saved test coverage mapping data to #{file}")
-rescue StandardError => e
-  QA::Runtime::Logger.error("Failed to save JS coverage mapping data, error: #{e}")
-end
-
-def save_front_end_full_coverage(coverage_to_save)
-  return if coverage_to_save.empty?
-
-  file = "tmp/js-istanbul-coverage-#{ENV['CI_JOB_NAME_SLUG'] || 'local'}-#{SecureRandom.hex(6)}.json"
-
-  File.write(file, coverage_to_save.to_json)
-  QA::Runtime::Logger.info("Saved Istanbul E2E coverage data to #{file}")
-rescue StandardError => e
-  QA::Runtime::Logger.error("Failed to save Istanbul coverage data, error: #{e}")
-end
-
 RSpec.configure do |config|
   config.include ActiveSupport::Testing::TimeHelpers
   config.include QA::Support::Matchers::EventuallyMatcher
@@ -65,14 +37,9 @@ RSpec.configure do |config|
   config.add_formatter QA::Support::Formatters::QuarantineFormatter
   config.add_formatter QA::Support::Formatters::FeatureFlagFormatter
 
-  unless QA::Runtime::Env.dry_run || config.dry_run?
+  unless QA::Runtime::Env.dry_run
     config.add_formatter QA::Support::Formatters::TestMetricsFormatter if QA::Runtime::Env.running_in_ci?
     config.add_formatter QA::Support::Formatters::CoverbandFormatter if QA::Runtime::Env.coverband_enabled?
-
-    TestMetricsHelper.configure_exporter!(config, QA::Runtime::Env.run_type) do |exporter_config|
-      exporter_config.test_retried_proc = ->(_example) { QA::Runtime::Env.rspec_retried? }
-      exporter_config.logger = QA::Runtime::Logger.logger
-    end
   end
 
   config.example_status_persistence_file_path = ENV.fetch('RSPEC_LAST_RUN_RESULTS_FILE', 'tmp/examples.txt')
@@ -84,22 +51,6 @@ RSpec.configure do |config|
     QA::Runtime::Example.current = example
 
     visit(QA::Runtime::Scenario.gitlab_address) if QA::Runtime::Env.mobile_layout?
-
-    # Reset coverage persistence at the start of each test
-    if Capybara::Session.instance_created? && QA::Runtime::Env.istanbul_coverage_enabled?
-      begin
-        # Visit GitLab page first to ensure coverage bundle is loaded
-        Capybara.current_session.visit(QA::Runtime::Scenario.gitlab_address)
-
-        has_persistence = Capybara.current_session.evaluate_script(
-          "typeof window.__coveragePathsPersistence !== 'undefined'"
-        )
-
-        Capybara.current_session.execute_script("window.__coveragePathsPersistence.reset()") if has_persistence
-      rescue StandardError => e
-        QA::Runtime::Logger.warn("Failed to reset coverage paths: #{e.message}")
-      end
-    end
 
     # Reset fabrication counters tracked in resource base
     Thread.current[:api_fabrication] = 0
@@ -126,31 +77,6 @@ RSpec.configure do |config|
       QA::Support::PageErrorChecker.log_request_errors(page)
       QA::Support::PageErrorChecker.check_page_for_error_code(page) if example.exception
     end
-
-    if Capybara::Session.instance_created? && QA::Runtime::Env.istanbul_coverage_enabled?
-      begin
-        has_persistence = Capybara.current_session.evaluate_script(
-          "typeof window.__coveragePathsPersistence !== 'undefined'"
-        )
-
-        Capybara.current_session.execute_script("window.__coveragePathsPersistence.update()") if has_persistence
-
-        has_coverage = Capybara.current_session.evaluate_script(
-          "typeof window.__coverage__ !== 'undefined' && window.__coverage__ !== null"
-        )
-
-        if has_coverage
-          full_coverage_data = Capybara.current_session.evaluate_script("window.__coverage__")
-          coverage_paths = Capybara.current_session.evaluate_script("Object.keys(window.__coverage__ || {})")
-
-          example.metadata[:coverage_paths] = coverage_paths
-          front_end_coverage_by_example[example.metadata[:location]] = coverage_paths
-          front_end_full_coverage_by_example[example.metadata[:location]] = full_coverage_data
-        end
-      rescue StandardError => e
-        QA::Runtime::Logger.warn("Failed to collect coverage data: #{e.message}")
-      end
-    end
   end
 
   config.append_after do |example|
@@ -171,11 +97,6 @@ RSpec.configure do |config|
   config.after(:suite) do |suite|
     # Write all test created resources to JSON file
     QA::Tools::TestResourceDataProcessor.write_to_file(suite.reporter.failed_examples.any?)
-
-    if QA::Runtime::Env.istanbul_coverage_enabled?
-      save_front_end_coverage_mapping(front_end_coverage_by_example)
-      save_front_end_full_coverage(front_end_full_coverage_by_example)
-    end
   end
 
   config.expect_with :rspec do |expectations|

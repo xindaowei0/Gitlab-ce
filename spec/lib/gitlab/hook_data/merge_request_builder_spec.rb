@@ -19,14 +19,7 @@ RSpec.describe Gitlab::HookData::MergeRequestBuilder, feature_category: :code_re
     end
 
     it 'includes safe attributes' do
-      expected_attributes = described_class.safe_hook_attributes.reject { |attr| attr == :system_action }
-      expect(data).to include(*expected_attributes)
-      expect(data).to include(:system) # system should always be present
-      # system_action is only included when not nil, so we don't test for its presence here
-    end
-
-    it 'includes system in safe hook attributes' do
-      expect(described_class.safe_hook_attributes).to include(:system)
+      expect(data).to include(*described_class.safe_hook_attributes)
     end
 
     it 'includes additional attrs' do
@@ -60,7 +53,7 @@ RSpec.describe Gitlab::HookData::MergeRequestBuilder, feature_category: :code_re
       let(:builder) { described_class.new(mr_with_description) }
 
       it 'sets the image to use an absolute URL' do
-        expected_path = "-/project/#{mr_with_description.project.id}/uploads/abc/MR_Image.png"
+        expected_path = "#{mr_with_description.project.path_with_namespace}/uploads/abc/MR_Image.png"
 
         expect(data[:description])
           .to eq("test![MR_Image](#{Settings.gitlab.url}/#{expected_path})")

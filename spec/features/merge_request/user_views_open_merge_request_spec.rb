@@ -15,7 +15,7 @@ RSpec.describe 'User views an open merge request', feature_category: :code_revie
     end
 
     it 'renders both the title and the description' do
-      node = find('.md h1#user-content-description-header a')
+      node = find('.md h1 a#user-content-description-header')
       expect(node[:href]).to end_with('#description-header')
 
       # Work around a weird Capybara behavior where calling `parent` on a node
@@ -110,7 +110,7 @@ RSpec.describe 'User views an open merge request', feature_category: :code_revie
     it 'renders edit button in preferred language' do
       visit(merge_request_path(merge_request))
 
-      page.within('.detail-page-header') do
+      page.within('.detail-page-header-actions') do
         expect(page).to have_link('Edit')
       end
 
@@ -118,7 +118,7 @@ RSpec.describe 'User views an open merge request', feature_category: :code_revie
 
       visit(merge_request_path(merge_request))
 
-      page.within('.detail-page-header') do
+      page.within('.detail-page-header-actions') do
         expect(page).to have_link('Bearbeiten')
       end
     end

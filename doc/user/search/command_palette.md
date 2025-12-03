@@ -1,6 +1,6 @@
 ---
-stage: Growth
-group: Engagement
+stage: Foundations
+group: Personal Productivity
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Command palette
 ---
@@ -14,7 +14,7 @@ title: Command palette
 
 {{< history >}}
 
-- Introduced in GitLab 16.2 [with a flag](../../administration/feature_flags/_index.md) named `command_palette`. Enabled by default.
+- Introduced in GitLab 16.2 [with a flag](../../administration/feature_flags.md) named `command_palette`. Enabled by default.
 - Feature flag `command_palette` removed in GitLab 16.4.
 
 {{< /history >}}
@@ -26,7 +26,7 @@ find an object more quickly.
 
 To open the command palette:
 
-1. On the left sidebar, select **Search or go to** or use the <kbd>/</kbd> key to enable. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** or use the <kbd>/</kbd> key to enable.
 1. Type one of the special characters:
 
    - <kbd>></kbd> - Create a new object or find a menu item.

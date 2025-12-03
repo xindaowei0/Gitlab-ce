@@ -14,37 +14,48 @@ module Resolvers
       type Types::AlertManagement::IntegrationType.connection_type, null: true
 
       def resolve(id: nil)
-        return [] unless Ability.allowed?(current_user, :admin_operations, project)
-
         if id
           integrations_by(gid: id)
         else
-          http_integrations
+          http_integrations + prometheus_integrations
         end
       end
 
       private
 
       def integrations_by(gid:)
-        object = GitlabSchema.object_from_id(gid, expected_type: [
-          ::AlertManagement::HttpIntegration,
-          ::Integrations::Prometheus
-        ])
-
+        object = GitlabSchema.object_from_id(gid, expected_type: expected_integration_types)
         defer { object }.then do |integration|
-          next [] unless integration&.project == project
-
-          if integration.is_a?(::Integrations::Prometheus)
-            project.alert_management_http_integrations
-              .for_endpoint_identifier('legacy-prometheus').to_a
-          else
-            [integration]
-          end
+          ret = integration if project == integration&.project
+          Array.wrap(ret)
         end
       end
 
+      def prometheus_integrations
+        return [] unless prometheus_integrations_allowed?
+
+        Array(project.prometheus_integration)
+      end
+
       def http_integrations
-        ::AlertManagement::HttpIntegrationsFinder.new(project).execute
+        return [] unless http_integrations_allowed?
+
+        ::AlertManagement::HttpIntegrationsFinder.new(project, { type_identifier: :http }).execute
+      end
+
+      def prometheus_integrations_allowed?
+        Ability.allowed?(current_user, :admin_project, project)
+      end
+
+      def http_integrations_allowed?
+        Ability.allowed?(current_user, :admin_operations, project)
+      end
+
+      def expected_integration_types
+        [].tap do |types|
+          types << ::AlertManagement::HttpIntegration if http_integrations_allowed?
+          types << ::Integrations::Prometheus if prometheus_integrations_allowed?
+        end
       end
     end
   end

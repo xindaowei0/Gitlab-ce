@@ -19,9 +19,12 @@ class Projects::TreeController < Projects::ApplicationController
 
   before_action do
     push_frontend_feature_flag(:inline_blame, @project)
+    push_frontend_feature_flag(:blob_repository_vue_header_app, @project)
+    push_frontend_feature_flag(:blob_overflow_menu, current_user)
+    push_frontend_feature_flag(:filter_blob_path, current_user)
     push_licensed_feature(:file_locks) if @project.licensed_feature_available?(:file_locks)
     push_frontend_feature_flag(:directory_code_dropdown_updates, current_user)
-    push_frontend_feature_flag(:repository_file_tree_browser, @project)
+    push_frontend_feature_flag(:ci_pipeline_status_realtime, @project)
   end
 
   feature_category :source_code_management
@@ -29,13 +32,6 @@ class Projects::TreeController < Projects::ApplicationController
 
   def show
     return render_404 unless @commit
-
-    if require_auth?
-      @skip_logs_tree_loading = true
-      gon.push({
-        show_commit_columns: false
-      })
-    end
 
     @ref_type = ref_type
 
@@ -60,11 +56,6 @@ class Projects::TreeController < Projects::ApplicationController
   end
 
   private
-
-  def require_auth?
-    current_user.blank? && @ref != @project.default_branch_or_main &&
-      Feature.enabled?(:require_login_for_commit_tree, @project)
-  end
 
   def tree
     @tree ||= @repo.tree(@commit.id, @path)

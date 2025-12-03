@@ -9,7 +9,7 @@ RSpec.describe Projects::ImportExport::RelationExportUpload, type: :model, featu
   let_it_be(:project_relation_export) { create(:project_relation_export, project_id: project.id) }
 
   describe 'associations' do
-    it { is_expected.to belong_to(:relation_export).required }
+    it { is_expected.to belong_to(:relation_export) }
   end
 
   describe '.for_project_export_jobs' do
@@ -62,13 +62,6 @@ RSpec.describe Projects::ImportExport::RelationExportUpload, type: :model, featu
     expect(subject.export_file.url).to eq(url)
   end
 
-  it 'validates presence of relation_export' do
-    upload = described_class.new(relation_export: nil)
-
-    expect(upload).not_to be_valid
-    expect(upload.errors[:relation_export]).to include("must exist")
-  end
-
   describe 'ActiveRecord callbacks' do
     let(:after_save_callbacks) { described_class._save_callbacks.select { |cb| cb.kind == :after } }
     let(:after_commit_callbacks) { described_class._commit_callbacks.select { |cb| cb.kind == :after } }
@@ -86,7 +79,8 @@ RSpec.describe Projects::ImportExport::RelationExportUpload, type: :model, featu
   describe '#uploads_sharding_key' do
     it 'returns project_id' do
       project = build_stubbed(:project)
-      export_upload = build_stubbed(:relation_export_upload, project_id: project.id)
+      export = build_stubbed(:project_relation_export, project_id: project.id)
+      export_upload = build_stubbed(:relation_export_upload, relation_export: export)
 
       expect(export_upload.uploads_sharding_key).to eq(project_id: project.id)
     end

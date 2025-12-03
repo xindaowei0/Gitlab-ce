@@ -17,9 +17,8 @@ errors and delayed updates. Your team needs to create a web application that can
 - Prevent common data entry errors, like negative prices or quantities.
 - Provide a foundation for future customer-facing features.
 
-This tutorial is part one in a series, and guides you through creating and debugging
-a [Python](https://www.python.org/) web application with a database backend
-that meets these requirements.
+This tutorial guides you through creating and debugging a [Python](https://www.python.org/)
+web application with a database backend that meets these requirements.
 
 You'll use [GitLab Duo Chat](../../gitlab_duo_chat/_index.md)
 and [GitLab Duo Code Suggestions](../../project/repository/code_suggestions/_index.md)
@@ -40,7 +39,9 @@ to help you:
 
 - [Install the latest version of Python](https://www.python.org/downloads/) on your system.
   You can ask Chat how to do that for your operating system.
-- Confirm with an administrator, group owner, or project owner that you have access to GitLab Duo.
+- Make sure your organization has purchased a
+  [GitLab Duo add-on subscription (either GitLab Duo Pro or Duo Enterprise)](https://about.gitlab.com/gitlab-duo/#pricing),
+  and your administrator has [assigned you a seat](../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
 - Install an extension in your preferred IDE:
   - [Web IDE](../../project/web_ide/_index.md): Access through your GitLab instance
   - [VS Code](../../../editor_extensions/visual_studio_code/setup.md)
@@ -58,42 +59,20 @@ web application. Multiple ways exist to use these features.
 
 ### Use GitLab Duo Chat
 
-Depending on your subscription add-on, you can use Chat in the GitLab UI, the Web IDE, or your IDE.
+You can use Chat in the GitLab UI, the Web IDE, or in your IDE.
 
 #### Use Chat in the GitLab UI
 
-Instructions are provided for the new navigation and classic navigation.
-Select the tab for your navigation type, or [learn how to switch](../../interface_redesign.md#turn-new-navigation-on-or-off).
-
-{{< tabs >}}
-
-{{< tab title="New navigation" >}}
-
-1. On the top bar, select **Search or go to** and find your project.
-1. On the GitLab Duo sidebar, select either **New GitLab Duo Chat** ({{< icon name="pencil-square" >}}) or **Current GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
-   A Chat conversation opens in the GitLab Duo sidebar on the right side of your screen.
-1. Enter your question in the chat text box and press <kbd>Enter</kbd> or select **Send**.
+1. In the upper-right corner, select **GitLab Duo Chat**. A drawer opens on the
+   right side of your browser tab.
+1. Enter your question in the chat input box. Press **Enter**, or select **Send**.
    It might take a few seconds for the interactive AI chat to produce an answer.
-
-{{< /tab >}}
-
-{{< tab title="Classic navigation" >}}
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. In the upper-right corner, select **Open GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
-   A drawer opens on the right side of your screen.
-1. Enter your question in the chat text box and press <kbd>Enter</kbd> or select **Send**.
-   It might take a few seconds for the interactive AI chat to produce an answer.
-
-{{< /tab >}}
-
-{{< /tabs >}}
 
 #### Use Chat in the Web IDE
 
 1. Open the Web IDE:
-   1. In the GitLab UI, on the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-   1. Select a file. Then in the upper right, select **Edit** > **Open in Web IDE**.
+   1. In the GitLab UI, on the left sidebar, select **Search or go to** and find your project.
+   1. Select a file. Then in the upper right, select **Edit > Open in Web IDE**.
 1. Open Chat by using one of these methods:
    - On the left sidebar, select **GitLab Duo Chat**.
    - In the file that you have open in the editor, select some code.
@@ -114,10 +93,10 @@ How you use Chat in your IDE differs depending on which IDE you use.
 1. In VS Code, open a file. The file does not need to be a file in a Git repository.
 1. On the left sidebar, select **GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
 1. In the message box, enter your question. Press **Enter**, or select **Send**.
-1. In the chat pane, in the upper-right corner, select **Show Status** to show information
+1. In the chat pane, on the top right corner, select **Show Status** to show information
    in the Command Palette.
 
-You can also interact with GitLab Duo Chat while you're working with a subset of code.
+You can also interact with Duo Chat while you're working with a subset of code.
 
 1. In VS Code, open a file. The file does not need to be a file in a Git repository.
 1. In the file, select some code.
@@ -134,7 +113,7 @@ For more information, see [Use GitLab Duo Chat in VS Code](../../gitlab_duo_chat
 1. Open a project in a JetBrains IDE that supports Python, such as
    [PyCharm](https://www.jetbrains.com/pycharm/), or [IntelliJ IDEA](https://www.jetbrains.com/idea/).
 1. Open GitLab Duo Chat in either a [chat window](../../gitlab_duo_chat/_index.md#in-a-chat-window)
-   or an [editor window](../../gitlab_duo_chat/_index.md#use-chat-while-working-in-the-editor-window).
+   or an [editor window](../../gitlab_duo_chat/_index.md#in-the-editor-window).
 
 For more information, see [Use GitLab Duo Chat in JetBrains IDEs](../../gitlab_duo_chat/_index.md#use-gitlab-duo-chat-in-jetbrains-ides).
 
@@ -366,7 +345,7 @@ what you're configuring and why.
 
    If you want to ask Chat what to adjust, do so in the IDE in the `setup.py`
    file, instead of in the GitLab UI. This provides Chat with
-   [the context you're working in](../../gitlab_duo/context.md#gitlab-duo-chat),
+   [the context you're working in](../../gitlab_duo_chat/_index.md#the-context-chat-is-aware-of),
    including the `setup.py` file you just created.
 
    ```plaintext
@@ -552,17 +531,17 @@ python-shop-app/
 1. Open the `shop.py` file. To use Code Suggestions, enter this comment
    at the top of the file:
 
-   ```plaintext
-   # Create Flask routes for a bookstore inventory system
-   # Include routes for:
-   # - Getting all books (GET /books)
-   # - Getting a single book by ID (GET /books/<id>)
-   # - Adding a new book (POST /books)
-   # - Updating a book (PUT /books/<id>)
-   # - Deleting a book (DELETE /books/<id>)
-   # Use the Article class from models.article and database from database.py
-   # Include proper error handling and HTTP status codes
-   ```
+  ```plaintext
+  # Create Flask routes for a bookstore inventory system
+  # Include routes for:
+  # - Getting all books (GET /books)
+  # - Getting a single book by ID (GET /books/<id>)
+  # - Adding a new book (POST /books)
+  # - Updating a book (PUT /books/<id>)
+  # - Deleting a book (DELETE /books/<id>)
+  # Use the Article class from models.article and database from database.py
+  # Include proper error handling and HTTP status codes
+  ```
 
 1. Review the generated code. It should include:
 
@@ -581,25 +560,25 @@ python-shop-app/
 1. If the generated code doesn't fully meet your needs, or you want to understand
    how to improve it, you can ask Chat from within the `shop.py` file:
 
-   ```plaintext
-   Can you suggest improvements for my Flask routes in this shop.py file?
-   I want to ensure that:
-   1. The routes follow RESTful API design principles
-   2. Responses include appropriate HTTP status codes
-   3. Input validation is handled properly
-   4. The code follows Flask best practices
-   ```
+  ```plaintext
+  Can you suggest improvements for my Flask routes in this shop.py file?
+  I want to ensure that:
+  1. The routes follow RESTful API design principles
+  2. Responses include appropriate HTTP status codes
+  3. Input validation is handled properly
+  4. The code follows Flask best practices
+  ```
 
 1. You also need to create the Flask application instance in the `__init__.py`
    file inside the `app` directory. Open this file and use Code Suggestions to
    generate the appropriate code:
 
-   ```plaintext
-   # Create a Flask application factory
-   # Configure the app with settings from environment variables
-   # Register the shop blueprint
-   # Return the configured app
-   ```
+  ```plaintext
+  # Create a Flask application factory
+  # Configure the app with settings from environment variables
+  # Register the shop blueprint
+  # Return the configured app
+  ```
 
 1. Save both files.
 
@@ -656,7 +635,7 @@ code you end up with after following the tutorial.
 
 {{< tabs >}}
 
-{{< tab title="`.gitignore`" >}}
+{{< tab title=".gitignore" >}}
 
 This file shows standard Python project exclusions:
 
@@ -710,8 +689,8 @@ wheels/
 
 {{< /tab >}}
 
-{{< tab title="`README.md`" >}}
-
+{{< tab title="README.md" >}}
+<!-- markdownlint-disable MD029 -->
 A comprehensive `README` file with setup and usage instructions.
 
 ````markdown
@@ -784,10 +763,10 @@ Run tests with `pytest`:
 python -m pytest
 ```
 ````
-
+<!-- markdownlint-enable MD029 -->
 {{< /tab >}}
 
-{{< tab title="`requirements.txt`" >}}
+{{< tab title="requirements.txt" >}}
 
 Lists all required Python packages with versions.
 
@@ -804,7 +783,7 @@ requests==2.28.2
 
 {{< /tab >}}
 
-{{< tab title="`setup.py`" >}}
+{{< tab title="setup.py" >}}
 
 Project configuration for packaging.
 
@@ -846,7 +825,7 @@ setup(
 
 {{< /tab >}}
 
-{{< tab title="`.env`" >}}
+{{< tab title=".env" >}}
 
 Contains environment variables for the application.
 
@@ -869,7 +848,7 @@ MAX_QUANTITY=1000
 
 {{< /tab >}}
 
-{{< tab title="`app/models/article.py`" >}}
+{{< tab title="app/models/article.py" >}}
 
 Article class with full validation.
 
@@ -996,7 +975,7 @@ class Article:
 
 {{< /tab >}}
 
-{{< tab title="`app/routes/shop.py`" >}}
+{{< tab title="app/routes/shop.py" >}}
 
 Complete API endpoints with error handling.
 
@@ -1124,7 +1103,7 @@ def delete_book(book_id):
 
 {{< /tab >}}
 
-{{< tab title="`app/database.py`" >}}
+{{< tab title="app/database.py" >}}
 
 Database operations with connection management.
 
@@ -1333,9 +1312,9 @@ def delete_article(article_id):
 ```
 
 {{< /tab >}}
-
-{{< tab title="`app/__init__.py`" >}}
-
+<!-- markdownlint-disable -->
+{{< tab title="app/__init__.py" >}}
+<!-- markdownlint-enable -->
 Flask application factory.
 
 ```python
@@ -1417,23 +1396,19 @@ GitLab Duo Chat and Code Suggestions to build working online shop application.
 If it is not working, then you need to find out why. Chat and Code Suggestions
 can help you create tests to ensure your application works as expected and
 identify any issues that need to be fixed.
-
-<!-- markdownlint-disable -->
-<i class="fa-youtube-play" aria-hidden="true"></i>
-For more information, see [Using GitLab Duo /fix](https://youtu.be/agTqx__j6Ko?si=vpLfVvmFVcBivB1g).
-<!-- Video published on 2025-02-13 -->
+[Issue 1284](https://gitlab.com/gitlab-org/technical-writing/team-tasks/-/issues/1284)
+exists to create this tutorial.
 
 ## Related topics
 
 - [GitLab Duo use cases](../use_cases.md)
 - [Get started with GitLab Duo](../../get_started/getting_started_gitlab_duo.md).
 - Blog post: [Streamline DevSecOps engineering workflows with GitLab Duo](https://about.gitlab.com/blog/2024/12/05/streamline-devsecops-engineering-workflows-with-gitlab-duo/)
-  <!-- Video published on 2024-04-18 -->
+<!-- markdownlint-disable -->
 - <i class="fa-youtube-play" aria-hidden="true"></i>
   [GitLab Duo Chat](https://youtu.be/ZQBAuf-CTAY?si=0o9-xJ_ATTsL1oew)
-  <!-- Video published on 2024-01-24 -->
+<!-- Video published on 2024-04-18 -->
 - <i class="fa-youtube-play" aria-hidden="true"></i>
   [GitLab Duo Code Suggestions](https://youtu.be/ds7SG1wgcVM?si=MfbzPIDpikGhoPh7)
-  <!-- Video published on 2025-03-18 -->
-- <i class="fa-youtube-play" aria-hidden="true"></i>
-  [Application modernization with GitLab Duo (C++ to Java)](https://youtu.be/FjoAmt5eeXA?si=SLv9Mv8eSUAVwW5Z)
+<!-- Video published on 2024-01-24 -->
+<!-- markdownlint-enable -->

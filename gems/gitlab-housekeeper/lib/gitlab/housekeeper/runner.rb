@@ -5,12 +5,13 @@ require 'active_support/core_ext'
 require 'active_support/core_ext/string'
 require 'gitlab/housekeeper/logger'
 require 'gitlab/housekeeper/keep'
+require 'gitlab/housekeeper/keeps/rubocop_fixer'
 require 'gitlab/housekeeper/gitlab_client'
 require 'gitlab/housekeeper/git'
 require 'gitlab/housekeeper/change'
 require 'gitlab/housekeeper/substitutor'
 require 'gitlab/housekeeper/filter_identifiers'
-require 'amazing_print'
+require 'awesome_print'
 require 'digest'
 
 module Gitlab
@@ -46,30 +47,55 @@ module Gitlab
           @keeps.each do |keep_class|
             @logger.puts "Running keep #{keep_class}"
             keep = keep_class.new(logger: @logger, filter_identifiers: @filter_identifiers)
-            keep.each_identified_change do |change|
-              change.keep_class ||= keep_class
-              branch_name = git.create_branch(change)
-              next unless allowed_change?(change, branch_name)
-
-              keep.make_change!(change)
-
-              add_standard_change_data(change)
-
+            keep.each_change do |change|
               unless change.valid?
                 @logger.warn "Ignoring invalid change from #{keep_class} with identifier #{change.identifiers}"
                 next
               end
 
-              next if skip_change_if_aborted(change, branch_name)
+              change.keep_class ||= keep_class
 
-              setup_merge_request(change, branch_name) unless @dry_run
+              branch_name = git.create_branch(change)
+              add_standard_change_data(change)
+
+              if change.aborted? || !@filter_identifiers.matches_filters?(change.identifiers)
+                # At this point the keep has already run and edited files so we need to
+                # restore the local working copy. We could simply checkout all
+                # changed_files but this is very risky as it could mean losing work that
+                # cannot be recovered. Instead we commit all the work to the branch and
+                # move on without pushing the branch.
+                git.in_branch(branch_name) do
+                  git.create_commit(change)
+                end
+
+                if change.aborted?
+                  @logger.puts "Skipping change as it is marked aborted."
+                else
+                  @logger.puts "Skipping change: #{change.identifiers} due to not matching filter."
+                end
+
+                @logger.puts "Modified files have been committed to branch #{branch_name.yellowish}," \
+                             "but will not be pushed."
+                @logger.puts
+
+                next
+              end
+
+              # If no merge request exists yet, create an empty one to allow keeps to use the web URL.
+              unless @dry_run
+                merge_request = get_existing_merge_request(branch_name) || create(change, branch_name)
+
+                change.mr_web_url = merge_request['web_url']
+              end
 
               git.in_branch(branch_name) do
                 Gitlab::Housekeeper::Substitutor.perform(change)
+
                 git.create_commit(change)
               end
 
               print_change_details(change, branch_name)
+
               create(change, branch_name) unless @dry_run
 
               mrs_created_count += 1
@@ -82,20 +108,6 @@ module Gitlab
         print_completion_message(mrs_created_count)
       end
 
-      def allowed_change?(change, branch_name)
-        unless @filter_identifiers.matches_filters?(change.identifiers)
-          @logger.puts "Skipping change: #{change.identifiers} due to not matching filter."
-          return false
-        end
-
-        if !@dry_run && has_closed_merge_request?(branch_name)
-          @logger.puts "Skipping change: #{change.identifiers} as we have closed an MR for this branch #{branch_name}"
-          return false
-        end
-
-        true
-      end
-
       def print_completion_message(mrs_created_count)
         mr_count_string = "#{mrs_created_count} #{'MR'.pluralize(mrs_created_count)}"
 
@@ -105,32 +117,13 @@ module Gitlab
                                "Housekeeper created #{mr_count_string}."
                              end
 
-        @logger.puts AmazingPrint::Colors.yellowish(completion_message)
+        @logger.puts completion_message.yellowish
         @logger.puts
       end
 
       def add_standard_change_data(change)
         change.labels ||= []
         change.labels << 'automation:gitlab-housekeeper-authored'
-      end
-
-      def skip_change_if_aborted(change, branch_name)
-        return false unless change.aborted?
-
-        git.in_branch(branch_name) do
-          git.create_commit(change)
-        end
-
-        @logger.puts "Skipping change as it is marked aborted."
-        @logger.puts "Modified files have been committed to branch #{AmazingPrint::Colors.yellowish(branch_name)}, " \
-                     "but will not be pushed."
-        @logger.puts
-        true
-      end
-
-      def setup_merge_request(change, branch_name)
-        merge_request = get_existing_merge_request(branch_name) || create(change, branch_name)
-        change.mr_web_url = merge_request['web_url']
       end
 
       def git
@@ -148,15 +141,15 @@ module Gitlab
                        "Squash commits enabled."
         base_message << " CI skipped." if change.push_options.ci_skip
 
-        @logger.puts AmazingPrint::Colors.yellowish(base_message)
-        @logger.puts AmazingPrint::Colors.purple("=> #{change.identifiers.join(': ')}")
+        @logger.puts base_message.yellowish
+        @logger.puts "=> #{change.identifiers.join(': ')}".purple
 
-        @logger.puts AmazingPrint::Colors.purple('=> Title:')
-        @logger.puts AmazingPrint::Colors.purple(change.title)
+        @logger.puts '=> Title:'.purple
+        @logger.puts change.title.purple
         @logger.puts
 
         @logger.puts '=> Description:'
-        @logger.puts change.mr_description
+        @logger.puts change.description
         @logger.puts
 
         if change.labels.present? || change.assignees.present? || change.reviewers.present?
@@ -194,15 +187,6 @@ module Gitlab
 
       def get_existing_merge_request(branch_name)
         gitlab_client.get_existing_merge_request(
-          source_project_id: housekeeper_fork_project_id,
-          source_branch: branch_name,
-          target_branch: @target_branch,
-          target_project_id: housekeeper_target_project_id
-        )
-      end
-
-      def has_closed_merge_request?(branch_name)
-        gitlab_client.closed_merge_request_exists?(
           source_project_id: housekeeper_fork_project_id,
           source_branch: branch_name,
           target_branch: @target_branch,

@@ -1,16 +1,12 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 'Tutorial: Use GitLab Observability with a Java Spring application'
 ---
 
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
+For more information, see the history of the [**Distributed tracing** feature](../../development/tracing.md).
 <!-- Update this note when observability_features flag is removed -->
-
-{{< /alert >}}
 
 In this tutorial, you'll learn how to create, configure, instrument, and monitor a Java Spring application using GitLab Observability features.
 
@@ -26,13 +22,13 @@ To follow along this tutorial, you must have:
 
 First, create a GitLab project and a corresponding access token.
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Create from template**.
 1. Select **Spring** and then **Use template**.
 1. Enter the project details.
    - In the **Project name** field, enter a name such as `test-spring-o11y`
 1. Select **Create project**.
-1. In the `test-sprint-o11y` project, on the left sidebar, select **Settings** > **Access tokens**.
+1. In the `test-sprint-o11y` project, on the left sidebar, select **Settings > Access tokens**.
 1. Create an access token with the `api` scope and Developer role. Store the token value somewhere safe.
    You'll need it later.
 
@@ -96,7 +92,7 @@ Use auto-instrumentation to instrument the application:
 
 The OpenTelemetry autoconfigure libraries read their configuration from environment variables.
 
-1. From the upper-right menu, select **Edit Configurations**:
+1. From the top-right menu, select **Edit Configurations**:
 
    ![Edit configuration](img/java_edit_configuration_v17_3.png)
 
@@ -118,5 +114,5 @@ The OpenTelemetry autoconfigure libraries read their configuration from environm
 
 To view the exported information from your test project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Monitor**, then either **Logs**, **Metrics**, or **Traces**.

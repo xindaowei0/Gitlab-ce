@@ -14,12 +14,10 @@ query getPipelineStageJobs($id: CiStageID!) {
             title
           }
           detailsPath
-          deploymentDetailsPath
           group
           hasDetails
           icon
           tooltip
-          label
         }
         name
         scheduled

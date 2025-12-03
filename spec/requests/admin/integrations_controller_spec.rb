@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Admin::IntegrationsController, :with_current_organization, :enable_admin_mode, feature_category: :integrations do
+RSpec.describe Admin::IntegrationsController, :enable_admin_mode, feature_category: :integrations do
   let_it_be(:admin) { create(:admin) }
 
   before do
@@ -58,6 +58,19 @@ RSpec.describe Admin::IntegrationsController, :with_current_organization, :enabl
             }
           )
         end
+      end
+    end
+
+    context 'for prometheus integration' do
+      # feature flag remove_monitor_metrics is enabled by default in specs
+      let_it_be(:integration) { create(:prometheus_integration, :instance) }
+
+      let(:format) { :html }
+
+      it 'renders a 404' do
+        get overrides_path
+
+        expect(response).to have_gitlab_http_status(:not_found)
       end
     end
   end

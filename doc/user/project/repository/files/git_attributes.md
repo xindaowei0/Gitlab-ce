@@ -26,7 +26,7 @@ to file handling and display, such as:
 
 ## Encoding requirements
 
-The `.gitattributes` file must be encoded in UTF-8 and must not contain a
+The `.gitattributes` file _must_ be encoded in UTF-8 and _must not_ contain a
 Byte Order Mark. If a different encoding is used, the file's contents are
 ignored.
 
@@ -71,6 +71,12 @@ syntax highlighting files and diffs. For more information, see
 - Offering: GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
+
+{{< history >}}
+
+- Configuring custom merge drivers through GitLab introduced in GitLab 15.10.
+
+{{< /history >}}
 
 GitLab Self-Managed administrators can define [custom merge drivers](https://git-scm.com/docs/gitattributes#_defining_a_custom_merge_driver)
 in a GitLab configuration file, then use the custom merge drivers in a Git `.gitattributes` file. Custom merge drivers are not supported on GitLab.com.
@@ -125,10 +131,10 @@ How to configure a custom merge driver depends on the type of installation.
 
 {{< /tabs >}}
 
-In this example, during a merge, Git uses the `driver` value as the command to execute.
-Because the example uses [`true`](https://man7.org/linux/man-pages/man1/true.1.html)
-with no arguments, it always returns a non-zero return code. This means that for the
-files specified in `.gitattributes`, merges do nothing.
+In this example, during a merge, Git uses the `driver` value as the command to execute. In
+this case, because we are using [`true`](https://man7.org/linux/man-pages/man1/true.1.html)
+with no arguments, it always returns a non-zero return code. This means that for
+the files specified in `.gitattributes`, merges do nothing.
 
 To use your own merge driver, replace the value in `driver` to point to an
 executable. For more details on how this command is invoked, see the Git

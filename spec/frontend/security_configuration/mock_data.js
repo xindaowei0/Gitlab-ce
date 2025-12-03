@@ -162,81 +162,10 @@ export const secretPushProtectionMock = {
   available: true,
 };
 
-export const pipelineSecretDetectionMock = {
-  type: 'secret_detection',
-  name: 'Pipeline Secret Detection',
-  description: 'Analyze your source code and Git history for secrets by using CI/CD pipelines.',
-  available: true,
-  configured: false,
-  configurationHelpPath:
-    '/help/user/application_security/secret_detection/pipeline/_index.md#configuration',
-  helpPath: '/help/user/application_security/secret_detection/pipeline/_index.md',
-  canEnableByMergeRequest: false,
-  metaInfoPath: null,
-};
-
 export const provideMock = {
   upgradePath: '/upgrade',
   autoDevopsHelpPagePath: '/autoDevopsHelpPagePath',
   autoDevopsPath: '/autoDevopsPath',
   projectFullPath: 'namespace/project',
-  groupFullPath: 'namespace',
   vulnerabilityTrainingDocsPath: 'user/application_security/vulnerabilities/_index',
-  licenseConfigurationSource: 'SBOM',
-  canReadAttributes: false,
-  canManageAttributes: false,
 };
-
-export const createTrackedRef = (overrides = {}) => ({
-  id: 'gid://gitlab/TrackedRef/1',
-  name: 'main',
-  refType: 'HEAD',
-  isDefault: false,
-  isProtected: false,
-  vulnerabilitiesCount: 0,
-  commit: {
-    sha: 'df210850abc123',
-    shortId: 'df21085',
-    title: 'Commit message',
-    authoredDate: '2024-10-17T09:59:00Z',
-    webPath: '/project/-/commit/df21085',
-    ...overrides.commit,
-  },
-  ...overrides,
-});
-
-export const createMockTrackedRefsResponse = ({
-  nodes = [],
-  hasNextPage = false,
-  hasPreviousPage = false,
-  startCursor = null,
-  endCursor = null,
-} = {}) => ({
-  data: {
-    project: {
-      id: 'gid://gitlab/Project/1',
-      __typename: 'Project',
-      securityTrackedRefs: {
-        nodes,
-        pageInfo: {
-          startCursor,
-          endCursor,
-          hasPreviousPage,
-          hasNextPage,
-        },
-        count: nodes.length,
-      },
-    },
-  },
-});
-
-export const createMockRestApiRef = (overrides = {}) => ({
-  name: 'main',
-  protected: true,
-  commit: {
-    id: 'abc123',
-    committed_date: '2024-11-05T10:00:00Z',
-    ...overrides.commit,
-  },
-  ...overrides,
-});

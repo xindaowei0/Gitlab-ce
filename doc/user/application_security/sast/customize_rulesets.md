@@ -2,7 +2,6 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Customize SAST analyzer rules in GitLab by disabling, overriding, or replacing predefined rules.
 title: Customize rulesets
 ---
 
@@ -20,15 +19,15 @@ title: Customize rulesets
 {{< /history >}}
 
 You can customize the behavior of our SAST analyzers by [defining a ruleset configuration file](#create-the-configuration-file) in the
-repository being scanned.
+repository being scanned. There are two kinds of customization:
 
-## Customization options by analyzer
+- Modifying the behavior of **predefined rules**. This includes:
+  - [Disabling predefined rules](#disable-predefined-rules). Available for all analyzers.
+  - [Overriding metadata of predefined rules](#override-metadata-of-predefined-rules). Available for all analyzers.
+- Replacing predefined rules by [building a custom configuration](#build-a-custom-configuration)
+  using **passthroughs**. Available only for the [Semgrep-based analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep).
 
-| Customization | GitLab Advanced SAST | GitLab Semgrep | [Other Analyzers](analyzers.md#official-analyzers) |
-|---------------|----------------------|----------------|----------------------------------------------------|
-| [Disable predefined rules](#disable-predefined-rules)                           | {{< yes >}} | {{< yes >}} | {{< yes >}} |
-| [Override metadata of predefined rules](#override-metadata-of-predefined-rules) | {{< yes >}} | {{< yes >}} | {{< yes >}} |
-| [Replace or add to the predefined rules](#replace-or-add-to-the-predefined-rules) | Supports modifying the behavior of predefined non-taint, structural rules and the application of file and raw passthroughs. Other passthrough types are ignored. | Supports full passthroughs | {{< no >}} |
+GitLab Advanced SAST supports only modifying the behavior of **predefined rules**, not replacing predefined rules.
 
 ## Disable predefined rules
 
@@ -36,12 +35,13 @@ You can disable predefined rules for any SAST analyzer.
 
 When you disable a rule:
 
-- All SAST analyzers that support custom rulesets still scan for the vulnerability. The results are removed as a processing step after the scan completes, and they don't appear in the [`gl-sast-report.json` artifact](_index.md#download-a-sast-report). GitLab Advanced SAST differs by excluding disabled rules from the initial scan.
-- Findings for the disabled rule no longer appear in the [pipeline security tab](../detect/security_scanning_results.md).
+- Most analyzers still scan for the vulnerability. The results are removed as a processing step after the scan completes, and they don't appear in the [`gl-sast-report.json` artifact](_index.md#download-a-sast-report).
+- Findings for the disabled rule no longer appear in the [pipeline security tab](../vulnerability_report/pipeline.md).
 - Existing findings for the disabled rule on the default branch are marked as [`No longer detected`](../vulnerability_report/_index.md#activity-filter) in the [vulnerability report](../vulnerability_report/_index.md).
 
 The Semgrep-based analyzer handles disabled rules differently:
 
+- To improve performance, the Semgrep-based analyzer doesn't scan for disabled rules at all.
 - If you disable a rule in the Semgrep-based analyzer, existing vulnerability findings for that rule are [automatically resolved](_index.md#automatic-vulnerability-resolution) after you merge the `sast-ruleset.toml` file to the default branch.
 
 See the [Schema](#schema) and [Examples](#examples) sections for information on how
@@ -57,13 +57,11 @@ or choose a different message to display in the vulnerability report.
 See the [Schema](#schema) and [Examples](#examples) sections for information on how
 to configure this behavior.
 
-## Replace or add to the predefined rules
+## Build a custom configuration
 
-You can replace or add to the [predefined ruleset](rules.md) for the Semgrep-based SAST analyzer and GitLab
-Advanced SAST analyzer. By default, defining a custom ruleset replaces the predefined ruleset. To
-add to the predefined ruleset you must set `keepdefaultrules` to `true` in your [ruleset configuration file](#create-the-configuration-file).
+You can replace the [GitLab-maintained ruleset](rules.md) for the [Semgrep-based analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with your own rules.
 
-You provide your customizations by using passthroughs, which are composed into a
+You provide your customizations via passthroughs, which are composed into a
 passthrough chain at runtime and evaluated to produce a complete configuration. The
 underlying scanner is then executed against this new configuration.
 
@@ -134,7 +132,7 @@ If remote configuration file doesn't seem to be applying customizations correctl
 
 ### The top-level section
 
-The top-level section contains one or more configuration sections, defined as [TOML tables](https://toml.io/en/v1.0.0#table).
+The top-level section contains one or more _configuration sections_, defined as [TOML tables](https://toml.io/en/v1.0.0#table).
 
 | Setting | Description |
 | --------| ----------- |
@@ -147,7 +145,7 @@ Configuration example:
 ...
 ```
 
-Avoid creating configuration sections that modify existing rules and build a custom ruleset, as
+Avoid creating configuration sections that modify existing rules _and_ build a custom ruleset, as
 the latter replaces predefined rules completely.
 
 ### The `[$analyzer]` configuration section
@@ -160,10 +158,9 @@ differ based on the kind of configuration you're making.
 | `[[$analyzer.ruleset]]` | Predefined rules | Defines modifications to an existing rule. |
 | `interpolate` | All | If set to `true`, you can use `$VAR` in the configuration to evaluate environment variables. Use this feature with caution, so you don't leak secrets or tokens. (Default: `false`) |
 | `description` | Passthroughs | Description of the custom ruleset. |
-| `targetdir`   | Passthroughs | The directory where the final configuration should be persisted. If empty, a directory with a random name is created. The directory can contain up to 100 MB of files. In case the SAST job is running with non-root user privileges, ensure that the user has read and write permissions for this directory. |
+| `targetdir`   | Passthroughs | The directory where the final configuration should be persisted. If empty, a directory with a random name is created. The directory can contain up to 100 MB of files. In case the SAST job is running with non-root user privileges, ensure that the [active user](../../../development/integrations/secure.md#permissions) has read and write permissions for this directory. |
 | `validate`    | Passthroughs | If set to `true`, the content of each passthrough is validated. The validation works for `yaml`, `xml`, `json` and `toml` content. The proper validator is identified based on the extension used in the `target` parameter of the `[[$analyzer.passthrough]]` section. (Default: `false`) |
 | `timeout`     | Passthroughs | The maximum time to spend to evaluate the passthrough chain, before timing out. The timeout cannot exceed 300 seconds. (Default: 60) |
-| `keepdefaultrules`  | Passthroughs | If set to `true`, the analyzer's default rules are activated in conjunction with the defined passthroughs. (Default: `false`) |
 
 #### `interpolate`
 
@@ -347,34 +344,6 @@ analyzer fails to parse your custom ruleset unless the indentation is represente
 
 ## Examples
 
-### Replace the predefined rules of GitLab Advanced SAST
-
-With the following custom ruleset configuration, the predefined ruleset
-of the GitLab Advanced SAST analyzer is replaced with a custom ruleset contained in
-a file called `my-gitlab-advanced-sast-rules.yaml` in the repository being scanned.
-
-```yaml
-# my-gitlab-advanced-sast-rules.yaml
----
-rules:
-- id: my-custom-rule
-  pattern: print("Hello World")
-  message: |
-    Unauthorized use of Hello World.
-  severity: ERROR
-  languages:
-  - python
-```
-
-```toml
-[gitlab-advanced-sast]
-  description = "My custom ruleset for Semgrep"
-
-  [[gitlab-advanced-sast.passthrough]]
-    type  = "file"
-    value = "my-gitlab-advanced-sast-rules.yaml"
-```
-
 ### Disable predefined GitLab Advanced SAST rules
 
 You can disable GitLab Advanced SAST rules or edit their metadata.
@@ -460,7 +429,7 @@ With the following custom ruleset configuration, vulnerabilities found with
       severity = "Critical"
 ```
 
-### Replace or add to the predefined rules of `semgrep`
+### Build a custom configuration using a file passthrough for `semgrep`
 
 With the following custom ruleset configuration, the predefined ruleset
 of the `semgrep` analyzer is replaced with a custom ruleset contained in
@@ -568,7 +537,7 @@ With the following custom ruleset configuration, two `raw` passthroughs
 are used to iteratively assemble the `/sgrules/my-rules.yml` file, which
 is then provided to Semgrep as the ruleset. Each passthrough appends a
 single rule to the ruleset. The first passthrough is responsible for
-initializing the top-level `rules` object, according to the
+initialising the top-level `rules` object, according to the
 [Semgrep rule syntax](https://semgrep.dev/docs/writing-rules/rule-syntax).
 
 ```toml

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::CreatePipelineService, feature_category: :security_policy_management do
+RSpec.describe Ci::CreatePipelineService, feature_category: :security_policy_management do # rubocop:disable RSpec/SpecFilePathFormat -- path is correct
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :repository, group: group) }
   let_it_be_with_reload(:compliance_project) { create(:project, :empty_repo, group: group) }
@@ -41,6 +41,18 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :security_policy_man
           source = Ci::BuildSource.find_by(project_id: project.id, build_id: build.id)
           expect(source.source).to eq('push')
         end
+      end
+    end
+
+    context 'with feature flag disabled' do
+      before do
+        stub_feature_flags(populate_and_use_build_source_table: false)
+      end
+
+      it 'does not create build source records' do
+        expect do
+          execute.payload
+        end.to not_change { Ci::BuildSource.count }
       end
     end
   end

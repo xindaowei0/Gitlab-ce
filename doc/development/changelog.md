@@ -1,9 +1,14 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Changelog entries
 ---
+
+This guide contains instructions for when and how to generate a changelog entry
+file, as well as information and history about our changelog process.
+
+## Overview
 
 Each list item, or **entry**, in our
 [`CHANGELOG.md`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/CHANGELOG.md)
@@ -12,81 +17,32 @@ when they contain the `Changelog` [Git trailer](https://git-scm.com/docs/git-int
 When generating the changelog, author and merge request details are added
 automatically.
 
-## How to generate a changelog entry
+The `Changelog` trailer accepts the following values:
 
-Git trailers are added when committing your changes. This can be done using your
-text editor of choice. To add a changelog:
+- `added`: New feature
+- `fixed`: Bug fix
+- `changed`: Feature change
+- `deprecated`: New deprecation
+- `removed`: Feature removal
+- `security`: Security fix
+- `performance`: Performance improvement
+- `other`: Other
 
-1. [Choose the trailer](../user/project/changelogs.md#add-a-trailer-to-a-git-commit)
-   that's appropriate for your use case.
+An example of a Git commit to include in the changelog is the following:
 
-   An example of a Git commit to include in the changelog is the following:
+```plaintext
+Update git vendor to gitlab
 
-   ```plaintext
-   Update git vendor to GitLab
+Now that we are using gitaly to compile git, the git version isn't known
+from the manifest, instead we are getting the gitaly version. Update our
+vendor field to be `gitlab` to avoid cve matching old versions.
 
-   Now that we are using Gitaly to compile Git, the Git version isn't known
-   from the manifest. Instead, we are getting the Gitaly version. Update our
-   vendor field to be `gitlab` to avoid CVE matching old versions.
+Changelog: changed
+```
 
-   Changelog: changed
-   ```
-
-1. Push your changes.
-
-If your merge request has multiple commits, make sure to add the `Changelog`
-entry to the first commit. This ensures that the correct entry is generated
-when commits are squashed.
-
-Adding the trailer to an existing commit requires either
-amending to the commit (if it's the most recent one), or an interactive rebase
-using `git rebase -i`.
-
-- To update the last commit, run the following:
-
-  ```shell
-  git commit --amend
-  ```
-
-  You can then add the `Changelog` trailer to the commit message. If you had
-  already pushed prior commits to your remote branch, you have to force push
-  the new commit:
-
-  ```shell
-  git push -f origin your-branch-name
-  ```
-
-- To edit older (or multiple commits), use `git rebase -i HEAD~N` where `N` is the
-  last N number of commits to rebase. For example, if you have three commits on your branch,
-  and only want to update the second commit, you need to run:
-
-  ```shell
-  git rebase -i HEAD~2
-  ```
-
-  This starts an interactive rebase session for the last two commits. When
-  started, Git presents you with a text editor with contents along the lines of
-  the following:
-
-  ```plaintext
-  pick B Subject of commit B
-  pick C Subject of commit C
-  ```
-
-  To update commit B, change the word `pick` to `reword`, then save and quit the
-  editor. Once closed, Git presents you with a new text editor instance to edit
-  the commit message of commit B. Add the trailer, then save and quit the editor.
-  If all went well, commit B is now updated.
-
-  Since you changed commits that already exist in your remote branch, you must use
-  the `--force-with-lease` flag when pushing to your remote branch:
-
-  ```shell
-  git push origin your-branch-name --force-with-lease
-  ```
-
-For more information about interactive rebases, take a look at
-[the Git documentation](https://git-scm.com/book/en/v2/Git-Tools-Rewriting-History).
+If your merge request has multiple commits,
+[make sure to add the `Changelog` entry to the first commit](changelog.md#how-to-generate-a-changelog-entry).
+This ensures that the correct entry is generated when commits are squashed.
 
 ### Overriding the associated merge request
 
@@ -124,7 +80,7 @@ MR: https://gitlab.com/foo/bar/-/merge_requests/123
 EE: true
 ```
 
-**Do not** add this trailer for changes that apply to both EE and CE.
+**Do not** add the trailer for changes that apply to both EE and CE.
 
 ## What warrants a changelog entry?
 
@@ -159,31 +115,31 @@ A good changelog entry should be descriptive and concise. It should explain the
 change to a reader who has _zero context_ about the change. If you have trouble
 making it both concise and descriptive, err on the side of descriptive.
 
-- **Bad**: Go to a project order.
-- **Good**: Show a user's starred projects at the top of the "Go to project"
+- **Bad:** Go to a project order.
+- **Good:** Show a user's starred projects at the top of the "Go to project"
   dropdown list.
 
 The first example provides no context of where the change was made, or why, or
 how it benefits the user.
 
-- **Bad**: Copy (some text) to clipboard.
-- **Good**: Update the "Copy to clipboard" tooltip to indicate what's being
+- **Bad:** Copy (some text) to clipboard.
+- **Good:** Update the "Copy to clipboard" tooltip to indicate what's being
   copied.
 
 Again, the first example is too vague and provides no context.
 
-- **Bad**: Fixes and Improves CSS and HTML problems in mini pipeline graph and
+- **Bad:** Fixes and Improves CSS and HTML problems in mini pipeline graph and
   builds dropdown list.
-- **Good**: Fix tooltips and hover states in mini pipeline graph and builds
+- **Good:** Fix tooltips and hover states in mini pipeline graph and builds
   dropdown list.
 
 The first example is too focused on implementation details. The user doesn't
 care that we changed CSS and HTML, they care about the _end result_ of those
 changes.
 
-- **Bad**: Strip out `nil`s in the Array of Commit objects returned from
+- **Bad:** Strip out `nil`s in the Array of Commit objects returned from
   `find_commits_by_message_with_elastic`
-- **Good**: Fix 500 errors caused by Elasticsearch results referencing
+- **Good:** Fix 500 errors caused by Elasticsearch results referencing
   garbage-collected commits
 
 The first example focuses on _how_ we fixed something, not on _what_ it fixes.
@@ -193,6 +149,59 @@ errors), and _when_ (searching commits with Elasticsearch).
 Use your best judgement and try to put yourself in the mindset of someone
 reading the compiled changelog. Does this entry add value? Does it offer context
 about _where_ and _why_ the change was made?
+
+## How to generate a changelog entry
+
+Git trailers are added when committing your changes. This can be done using your
+text editor of choice. Adding the trailer to an existing commit requires either
+amending to the commit (if it's the most recent one), or an interactive rebase
+using `git rebase -i`.
+
+To update the last commit, run the following:
+
+```shell
+git commit --amend
+```
+
+You can then add the `Changelog` trailer to the commit message. If you had
+already pushed prior commits to your remote branch, you have to force push
+the new commit:
+
+```shell
+git push -f origin your-branch-name
+```
+
+To edit older (or multiple commits), use `git rebase -i HEAD~N` where `N` is the
+last N number of commits to rebase. Let's say you have 3 commits on your branch:
+A, B, and C. If you want to update commit B, you need to run:
+
+```shell
+git rebase -i HEAD~2
+```
+
+This starts an interactive rebase session for the last two commits. When
+started, Git presents you with a text editor with contents along the lines of
+the following:
+
+```plaintext
+pick B Subject of commit B
+pick C Subject of commit C
+```
+
+To update commit B, change the word `pick` to `reword`, then save and quit the
+editor. Once closed, Git presents you with a new text editor instance to edit
+the commit message of commit B. Add the trailer, then save and quit the editor.
+If all went well, commit B is now updated.
+
+Since you changed commits that already exist in your remote branch, you must use
+the `--force-with-lease` flag when pushing to your remote branch:
+
+```shell
+git push origin your-branch-name --force-with-lease
+```
+
+For more information about interactive rebases, take a look at
+[the Git documentation](https://git-scm.com/book/en/v2/Git-Tools-Rewriting-History).
 
 ---
 

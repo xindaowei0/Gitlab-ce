@@ -17,7 +17,6 @@ module Quality
       ],
       unit: %w[
         bin
-        cells
         channels
         components
         config
@@ -29,7 +28,6 @@ module Quality
         experiments
         facades
         factories
-        factories_specs
         finders
         frontend
         graphql

@@ -2,10 +2,9 @@
 
 require 'spec_helper'
 
-RSpec.describe SentNotification, :request_store, feature_category: :notifications do
+RSpec.describe SentNotification, :request_store, feature_category: :shared do
   let_it_be(:user) { create(:user) }
-  let_it_be(:group) { create(:group) }
-  let_it_be(:project) { create(:project, :repository, group: group) }
+  let_it_be(:project) { create(:project) }
 
   describe 'validation' do
     describe 'note validity' do
@@ -47,61 +46,6 @@ RSpec.describe SentNotification, :request_store, feature_category: :notification
     it { is_expected.to belong_to(:issue_email_participant) }
   end
 
-  describe 'callbacks' do
-    describe '#ensure_sharding_key' do
-      let(:additional_args) { {} }
-
-      subject(:notification_namespace_id) do
-        record = described_class.new(noteable: noteable, **additional_args)
-        record.valid?
-
-        record.namespace_id
-      end
-
-      context 'when noteable is a DesignManagement::Design' do
-        let(:noteable) { create(:design, issue: create(:issue, project: project)).reload }
-
-        it { is_expected.to eq(project.project_namespace_id) }
-      end
-
-      context 'when noteable is a Issue' do
-        let(:noteable) { create(:issue, project: project) }
-
-        it { is_expected.to eq(noteable.namespace_id) }
-      end
-
-      context 'when noteable is a MergeRequest' do
-        let(:noteable) { create(:merge_request, source_project: project) }
-
-        it { is_expected.to eq(project.project_namespace_id) }
-      end
-
-      context 'when noteable is a ProjectSnippet' do
-        let(:noteable) { create(:project_snippet, project: project) }
-
-        it { is_expected.to eq(project.project_namespace_id) }
-      end
-
-      context 'when noteable is a Commit' do
-        let(:commit) { create(:commit, project: project) }
-        let(:noteable) { nil }
-        let(:additional_args) { { project: project, noteable_type: commit.class.name, commit_id: commit.id } }
-
-        it { is_expected.to eq(project.project_namespace_id) }
-      end
-
-      context 'when noteable type is not supported' do
-        let(:noteable) { create(:personal_snippet) }
-
-        it 'raises an error' do
-          expect do
-            notification_namespace_id
-          end.to raise_error(SentNotification::INVALID_NOTEABLE)
-        end
-      end
-    end
-  end
-
   shared_examples 'a successful sent notification' do
     it 'creates a new SentNotification' do
       expect { subject }.to change { described_class.count }.by(1)
@@ -118,106 +62,10 @@ RSpec.describe SentNotification, :request_store, feature_category: :notification
     end
   end
 
-  describe 'sliding_list partitioning' do
-    let(:partition_manager) { Gitlab::Database::Partitioning::PartitionManager.new(described_class) }
-    let(:active_partition) { described_class.partitioning_strategy.active_partition }
-
-    describe 'next_partition_if callback' do
-      subject(:value) { described_class.partitioning_strategy.next_partition_if.call(active_partition) }
-
-      context 'when the partition is empty' do
-        it { is_expected.to be(false) }
-      end
-
-      context 'when the partition has records' do
-        before do
-          create(:sent_notification, project: project)
-          create(:sent_notification, project: project)
-        end
-
-        it { is_expected.to be(false) }
-      end
-
-      context 'when the first record of the partition is older than PARTITION_DURATION' do
-        before do
-          create(:sent_notification,
-            project: project,
-            created_at: (described_class::PARTITION_DURATION + 1.day).ago
-          )
-          create(:sent_notification)
-        end
-
-        it { is_expected.to be(true) }
-      end
-    end
-
-    describe 'detach_partition_if' do
-      subject { described_class.partitioning_strategy.detach_partition_if.call(active_partition) }
-
-      it { is_expected.to be_falsey }
-    end
-  end
-
-  describe '.create' do
-    it 'sets partition after saving the record' do
-      sent_notification = create(:sent_notification, project: project)
-
-      new = described_class.new(
-        sent_notification.attributes.except('id', 'partition').merge(reply_key: described_class.reply_key)
-      )
-
-      expect { new.save! }.to change { new.partition }.from(nil).to(instance_of(Integer))
-    end
-  end
-
-  describe '.for' do
-    let_it_be_with_reload(:sent_notification) { create(:sent_notification, project: project) }
-
-    subject(:found_sent_notification) { described_class.for(reply_key) }
-
-    context 'when reply_key is not a string' do
-      let(:reply_key) { nil }
-
-      it { is_expected.to be_nil }
-    end
-
-    context 'when reply key uses old format' do
-      let_it_be(:sent_notification) { create(:sent_notification, :legacy_reply_key, project: project) }
-      let(:reply_key) { sent_notification.reply_key }
-
-      it { is_expected.to eq(sent_notification) }
-
-      context 'when more than one record exists with the same reply_key' do
-        before do
-          sent_notification.dup.save!
-        end
-
-        it { is_expected.to be_nil }
-      end
-    end
-
-    context 'when reply key uses partitioned table format' do
-      let_it_be(:sent_notification) { create(:sent_notification, project: project) }
-      let_it_be(:reply_key) do
-        sent_notification.partitioned_reply_key
-      end
-
-      it { is_expected.to eq(sent_notification) }
-
-      context 'when more than one record exists with the same reply_key' do
-        before do
-          sent_notification.dup.save!
-        end
-
-        it { is_expected.to be_nil }
-      end
-    end
-  end
-
   describe '.record' do
     let_it_be(:issue) { create(:issue) }
 
-    subject(:sent_notification) { described_class.record(issue, user.id) }
+    subject { described_class.record(issue, user.id) }
 
     it_behaves_like 'a successful sent notification'
     it_behaves_like 'a non-sticky write'
@@ -226,7 +74,7 @@ RSpec.describe SentNotification, :request_store, feature_category: :notification
       let!(:issue_email_participant) { create(:issue_email_participant, issue: issue) }
 
       subject(:sent_notification) do
-        described_class.record(issue, user.id, {
+        described_class.record(issue, user.id, described_class.reply_key, {
           issue_email_participant: issue_email_participant
         })
       end
@@ -240,19 +88,11 @@ RSpec.describe SentNotification, :request_store, feature_category: :notification
   describe '.record_note' do
     subject { described_class.record_note(note, note.author.id) }
 
-    context 'for a diff_note_on_merge_request' do
+    context 'for a discussion note' do
       let_it_be(:note) { create(:diff_note_on_merge_request) }
 
       it_behaves_like 'a successful sent notification'
       it_behaves_like 'a non-sticky write'
-
-      it 'sets in_reply_to_discussion_id' do
-        expect(subject.in_reply_to_discussion_id).to eq(note.discussion_id)
-      end
-    end
-
-    context 'for a discussion note' do
-      let_it_be(:note) { create(:discussion_note) }
 
       it 'sets in_reply_to_discussion_id' do
         expect(subject.in_reply_to_discussion_id).to eq(note.discussion_id)
@@ -268,28 +108,6 @@ RSpec.describe SentNotification, :request_store, feature_category: :notification
       it 'sets in_reply_to_discussion_id' do
         expect(subject.in_reply_to_discussion_id).to eq(note.discussion_id)
       end
-    end
-
-    context 'for a design note' do
-      let_it_be(:note) { create(:note_on_design, project: project) }
-
-      it 'does not set in_reply_to_discussion_id' do
-        expect(subject.in_reply_to_discussion_id).to be_nil
-      end
-    end
-  end
-
-  describe '#partitioned_reply_key' do
-    let_it_be(:sent_notification) { create(:sent_notification, project: project) }
-
-    subject { sent_notification.partitioned_reply_key }
-
-    it { is_expected.to match(described_class::PARTITIONED_REPLY_KEY_REGEX) }
-
-    context 'when sent_notification is not persisted' do
-      let(:sent_notification) { build(:sent_notification) }
-
-      it { is_expected.to eq(sent_notification.reply_key) }
     end
   end
 
@@ -321,6 +139,10 @@ RSpec.describe SentNotification, :request_store, feature_category: :notification
     it_behaves_like 'a non-unsubscribable notification', 'commit' do
       let(:project) { create(:project, :repository) }
       let(:noteable) { project.commit }
+    end
+
+    it_behaves_like 'a non-unsubscribable notification', 'personal snippet' do
+      let(:noteable) { create(:personal_snippet) }
     end
 
     it_behaves_like 'a non-unsubscribable notification', 'project snippet' do
@@ -358,6 +180,10 @@ RSpec.describe SentNotification, :request_store, feature_category: :notification
       let(:noteable) { project.commit }
     end
 
+    it_behaves_like 'a non-commit notification', 'personal snippet' do
+      let(:noteable) { create(:personal_snippet) }
+    end
+
     it_behaves_like 'a non-commit notification', 'project snippet' do
       let(:noteable) { create(:project_snippet, project: project) }
     end
@@ -391,6 +217,10 @@ RSpec.describe SentNotification, :request_store, feature_category: :notification
     it_behaves_like 'a non-snippet notification', 'commit' do
       let(:project) { create(:project, :repository) }
       let(:noteable) { project.commit }
+    end
+
+    it_behaves_like 'a snippet notification', 'personal snippet' do
+      let(:noteable) { create(:personal_snippet) }
     end
 
     it_behaves_like 'a snippet notification', 'project snippet' do
@@ -526,19 +356,6 @@ RSpec.describe SentNotification, :request_store, feature_category: :notification
         new_note = subject.create_reply('Test')
         expect(new_note.in_reply_to?(note)).to be_truthy
         expect(new_note.discussion_id).to eq(note.discussion_id)
-      end
-    end
-  end
-
-  describe '#noteable' do
-    context 'when finding a commit fails' do
-      let!(:commit) { project.commit }
-      let!(:sent_notification) { described_class.record(commit, user) }
-
-      it 'returns nil' do
-        allow(project).to receive(:commit).and_raise(StandardError)
-
-        expect(sent_notification.noteable).to be_nil
       end
     end
   end

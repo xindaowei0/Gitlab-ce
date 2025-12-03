@@ -99,14 +99,13 @@ module Sidebars
           ::Sidebars::MenuItem.new(
             title: _('Repository'),
             link: project_settings_repository_path(context.project),
-            active_routes: { path: ['repository#show'], controller: ['deploy_keys'] },
+            active_routes: { path: 'repository#show' },
             item_id: :repository
           )
         end
 
         def ci_cd_menu_item
-          if context.project.self_or_ancestors_archived? ||
-              !context.project.feature_available?(:builds, context.current_user)
+          if context.project.archived? || !context.project.feature_available?(:builds, context.current_user)
             return ::Sidebars::NilMenuItem.new(item_id: :ci_cd)
           end
 
@@ -132,8 +131,7 @@ module Sidebars
         end
 
         def monitor_menu_item
-          if context.project.self_or_ancestors_archived? ||
-              !can?(context.current_user, :admin_operations, context.project)
+          if context.project.archived? || !can?(context.current_user, :admin_operations, context.project)
             return ::Sidebars::NilMenuItem.new(item_id: :monitor)
           end
 
@@ -147,7 +145,7 @@ module Sidebars
 
         def usage_quotas_menu_item
           ::Sidebars::MenuItem.new(
-            title: s_('UsageQuota|Usage quotas'),
+            title: s_('UsageQuota|Usage Quotas'),
             link: project_usage_quotas_path(context.project),
             active_routes: { path: 'usage_quotas#index' },
             item_id: :usage_quotas

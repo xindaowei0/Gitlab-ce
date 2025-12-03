@@ -12,17 +12,17 @@ title: TLS support
 
 {{< /details >}}
 
-GitLab prioritizes the security of data transmission between users and the
-platform by employing Transport Layer Security (TLS) to safeguard information
+GitLab prioritizes the security of data transmission between users and our
+platforms by employing Transport Layer Security (TLS) to safeguard information
 as it travels across the internet.
 
 As cybersecurity threats continue to evolve, GitLab remains committed to maintaining the
-highest standards of security. GitLab regularly updates TLS support to ensure that all
-communications with GitLab services use the most secure and up-to-date encryption methods
-available.
+highest standards of security. We regularly update our TLS support to ensure
+that all communications with GitLab services are protected using the most secure
+and up-to-date encryption methods available.
 
 This document outlines the current TLS support in GitLab, including the versions
-and cipher suites used to keep your data safe and secure.
+and cipher suites we use to keep your data safe and secure.
 
 ## Supported protocols
 
@@ -37,29 +37,27 @@ and interactions with the platform.
 
 ## Supported cipher suites
 
-GitLab supports multiple cipher suites. Each of the following cipher suites are considered
-secure and have an [SSL server rating](https://github.com/ssllabs/research/wiki/SSL-Server-Rating-Guide)
-of `A`.
+GitLab supports the following cipher suites and protocol versions:
 
-| Protocol Version | Cipher Suite |
-|------------------|--------------|
-| TLSv1.3 | TLS_AKE_WITH_AES_128_GCM_SHA256 |
-| TLSv1.3 | TLS_AKE_WITH_AES_256_GCM_SHA384 |
-| TLSv1.3 | TLS_AKE_WITH_CHACHA20_POLY1305_SHA256 |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256-draft |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA |
-| TLSv1.2 | TLS_RSA_WITH_AES_128_GCM_SHA256 |
-| TLSv1.2 | TLS_RSA_WITH_AES_128_CBC_SHA |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA |
-| TLSv1.2 | TLS_RSA_WITH_AES_256_GCM_SHA384 |
-| TLSv1.2 | TLS_RSA_WITH_AES_256_CBC_SHA |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 |
-| TLSv1.2 | TLS_RSA_WITH_AES_128_CBC_SHA256 |
-| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 |
-| TLSv1.2 | TLS_RSA_WITH_AES_256_CBC_SHA256 |
+| Protocol Version | Cipher Suite | [Grade](https://github.com/ssllabs/research/wiki/SSL-Server-Rating-Guide) |
+|------------------|--------------|-------|
+| TLSv1.3 | TLS_AKE_WITH_AES_128_GCM_SHA256 | A |
+| TLSv1.3 | TLS_AKE_WITH_AES_256_GCM_SHA384 | A |
+| TLSv1.3 | TLS_AKE_WITH_CHACHA20_POLY1305_SHA256 | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256-draft | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA | A |
+| TLSv1.2 | TLS_RSA_WITH_AES_128_GCM_SHA256 | A |
+| TLSv1.2 | TLS_RSA_WITH_AES_128_CBC_SHA | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA | A |
+| TLSv1.2 | TLS_RSA_WITH_AES_256_GCM_SHA384 | A |
+| TLSv1.2 | TLS_RSA_WITH_AES_256_CBC_SHA | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 | A |
+| TLSv1.2 | TLS_RSA_WITH_AES_128_CBC_SHA256 | A |
+| TLSv1.2 | TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 | A |
+| TLSv1.2 | TLS_RSA_WITH_AES_256_CBC_SHA256 | A |
 
 ## Certificate requirements
 
@@ -69,7 +67,7 @@ DH keys shorter than 2048 bits and ECC keys shorter than 224 bits are
 prohibited. GitLab will fail to connect to a service that uses a certificate
 signed with insufficient bits with a `certificate key too weak` error message.
 
-You should use at least 128 bits of security. This means using RSA,
+We strongly recommend using at least 128 bits of security. This means using RSA,
 DSA, and DH keys with at least 3072 bits, and ECC keys longer than 256 bits.
 
 | Key type | Key length (bits) | Status      |
@@ -93,7 +91,7 @@ with the Linux package are compatible with OpenSSL 3. However, before upgrading
 to GitLab 17.7, use the [OpenSSL 3 guide](https://docs.gitlab.com/omnibus/settings/ssl/openssl_3.html)
 to identify and assess the compatibility of your external integrations.
 
-## Bypassing the OpenSSL 3 requirement for `close_notify`
+## Bypassing OpenSSL 3's requirement for `close_notify`
 
 {{< history >}}
 

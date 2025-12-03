@@ -1,15 +1,14 @@
 ---
 stage: Fulfillment
-group: Seat Management
+group: Provision
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure SCIM for GitLab Self-Managed or GitLab Dedicated
-description: Manage the user lifecycle with automated account provisioning.
+title: Configure SCIM for GitLab Self-Managed
 ---
 
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -37,8 +36,8 @@ Prerequisites:
 
 To configure GitLab SCIM:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand the **SCIM Token** section and select **Generate a SCIM token**.
 1. For configuration of your identity provider, save the:
    - Token from the **Your SCIM token** field.
@@ -73,7 +72,7 @@ Prerequisites:
 To configure Okta for SCIM:
 
 1. Sign in to Okta.
-1. In the upper-right corner, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**. The button is not visible from the **Admin** area.
+1. In the upper-right corner, select **Admin**. The button is not visible from the **Admin** area.
 1. In the **Application** tab, select **Browse App Catalog**.
 1. Find and select the **GitLab** application.
 1. On the GitLab application overview page, select **Add Integration**.
@@ -152,7 +151,7 @@ Under the **Mappings** section, first provision the groups:
 
    {{< alert type="note" >}}
 
-   Even when **Provision Microsoft Entra ID Groups** is disabled, the mappings section might display **Enabled: Yes**. This behavior is a display bug that you can safely ignore.
+   Even when **Provision Microsoft Entra ID Groups** is disabled, the mappings section may display "Enabled: Yes". This behavior is a display bug that you can safely ignore.
 
    {{< /alert >}}
 
@@ -178,7 +177,7 @@ Next, provision the users:
 1. Select the **Edit attribute list for customappsso** link.
 1. Ensure the `id` is the primary and required field, and `externalId` is also required.
 1. Select **Save**, which returns you to the Attribute Mapping configuration page.
-1. To close the **Attribute Mapping** configuration page, select `X` in the upper-right corner.
+1. Close the **Attribute Mapping** configuration page by clicking the `X` in the top right corner.
 
 ##### Configure attribute mappings
 
@@ -202,7 +201,7 @@ The following table provides attribute mappings that are required for GitLab.
 | `displayName` OR `Join(" ", [givenName], [surname])` <sup>2</sup>          | `name.formatted`               |                     |
 | `Switch([IsSoftDeleted], , "False", "True", "True", "False")` <sup>3</sup> | `active`                       |                     |
 
-**Footnotes**:
+**Footnotes:**
 
 1. Use `mail` as a source attribute when the `userPrincipalName` is not an email address or is not deliverable.
 1. Use the `Join` expression if your `displayName` does not match the format of `Firstname Lastname`.
@@ -257,7 +256,7 @@ To update the user SCIM identity, use the
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/379149) in GitLab 16.0 [with a flag](../feature_flags/_index.md) named `skip_saml_identity_destroy_during_scim_deprovision`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/379149) in GitLab 16.0 [with a flag](../feature_flags.md) named `skip_saml_identity_destroy_during_scim_deprovision`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121226) in GitLab 16.4. Feature flag `skip_saml_identity_destroy_during_scim_deprovision` removed.
 
 {{< /history >}}
@@ -267,69 +266,6 @@ adding them to the SCIM identity provider.
 
 After the identity provider performs a sync based on its configured schedule,
 the user's SCIM identity is reactivated and their GitLab instance access is restored.
-
-## Group synchronization with SCIM
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/15990) in GitLab 18.0 [with a flag](../../administration/feature_flags/_index.md) named `self_managed_scim_group_sync`. Disabled by default.
-- [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/553662) by default in GitLab 18.2.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/554271) in GitLab 18.6. Feature flag `self_managed_scim_group_sync` removed.
-
-{{< /history >}}
-
-In addition to user provisioning, you can use SCIM to synchronize group memberships between your identity provider and GitLab.
-With this method you can automatically add and remove users from GitLab groups based on their group memberships in your identity provider.
-
-Prerequisites:
-
-- [SAML group links](../../user/group/saml_sso/group_sync.md#configure-saml-group-links) must be configured first.
-- The SAML group names in your identity provider must match the SAML group names configured in GitLab.
-
-SCIM group synchronization works with SAML group links to manage group memberships. When your identity provider sends group membership changes through the SCIM API, GitLab updates user memberships in all GitLab groups that have SAML group links associated with that SCIM group.
-
-SCIM is a one-directional protocol: changes flow from your identity provider to GitLab. If you make changes to SAML group links in GitLab (such as adding or removing them), your identity provider has no way to detect these changes through SCIM.
-
-### Known limitation of new group links
-
-When your identity provider first provisions a SCIM group (through `POST /Groups`), GitLab associates the SCIM group ID with all existing SAML group links that have a matching group name.
-However, if you add new SAML group links with the same group name after the initial provisioning,
-the new group links are not automatically associated with the SCIM group ID.
-This means SCIM membership updates from your identity provider do not affect users in the newly added group links.
-
-Support for improvements is proposed in [issue 582729](https://gitlab.com/gitlab-org/gitlab/-/issues/582729).
-
-{{< alert type="note" >}}
-
-To ensure all group links are associated with the SCIM group from the start,
-you should configure all SAML group links before setting up SCIM group provisioning in your identity provider.
-
-{{< /alert >}}
-
-If you need to add group links after the initial provisioning, you can re-provision the SCIM group in your identity provider by deleting the SCIM group provisioning (not the IdP group itself), then recreating it.
-This action re-associates all current SAML group links with the SCIM group.
-For more information, refer to your identity provider's documentation for managing SCIM group provisioning.
-
-If you delete a SAML group link in GitLab, members of that group through that link remain in the group.
-However, SCIM no longer manages their membership in that group because the group link has been removed.
-If needed, you can manually [remove members from the group](../../user/group/_index.md#remove-a-member-from-the-group).
-
-### Configure group synchronization in your identity provider
-
-For detailed instructions on configuring group synchronization in your identity provider, refer to the provider's documentation. Examples below:
-
-- [Okta Groups API](https://developer.okta.com/docs/reference/api/groups/)
-- [Microsoft Entra ID (Azure AD) SCIM Groups](https://learn.microsoft.com/en-us/entra/identity/app-provisioning/use-scim-to-provision-users-and-groups)
-
-{{< alert type="warning" >}}
-
-When multiple SAML group links map to the same GitLab group, users are assigned the highest role across all mapping group links. Users removed from an IdP group stay in a GitLab group if they belong to another SAML group linked to it.
-
-{{< /alert >}}
-
-The standard GitLab SCIM application in the Okta application catalog does not support group synchronization.
-Alternatively, you can create a custom SCIM integration for group synchronization with Okta.
-For more information, see [issue 582729](https://gitlab.com/gitlab-org/gitlab/-/issues/582729).
 
 ## Troubleshooting
 

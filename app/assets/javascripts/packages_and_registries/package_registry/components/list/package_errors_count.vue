@@ -60,11 +60,9 @@ export default {
     },
     errorMessageBodyAlert() {
       if (this.singleErrorPackage) {
-        return sprintf(
-          this.$options.i18n.errorMessageBodyAlert,
-          { message: this.singleErrorPackage.statusMessage || ERRORED_PACKAGE_TEXT },
-          false,
-        );
+        return sprintf(this.$options.i18n.errorMessageBodyAlert, {
+          message: this.singleErrorPackage.statusMessage || ERRORED_PACKAGE_TEXT,
+        });
       }
 
       return sprintf(
@@ -95,7 +93,7 @@ export default {
         return '';
       }
 
-      return setUrlParams({ status: 'error' }, { url: window.location.href, clearParams: true });
+      return setUrlParams({ status: 'error' }, window.location.href, true);
     },
   },
   methods: {

@@ -8,13 +8,6 @@ module NavbarStructureHelper
     structure.insert(index + 1, new_nav_item)
   end
 
-  def remove_nav_item(item_name)
-    structure.reject! { |item| item[:nav_item] == item_name }
-    structure.each do |item|
-      item[:nav_sub_items]&.reject! { |sub| sub == item_name }
-    end
-  end
-
   def insert_before_nav_item(after_nav_item_name, new_nav_item:)
     expect(structure).to include(a_hash_including(nav_item: after_nav_item_name))
 
@@ -75,14 +68,6 @@ module NavbarStructureHelper
       _('Package registry'),
       within: _('Deploy'),
       new_sub_nav_item_name: _('Container registry')
-    )
-  end
-
-  def insert_virtual_registry_nav
-    insert_after_sub_nav_item(
-      _('Package registry'),
-      within: _('Deploy'),
-      new_sub_nav_item_name: _('Virtual registry')
     )
   end
 
@@ -158,22 +143,6 @@ module NavbarStructureHelper
     )
   end
 
-  def insert_contribution_analytics_nav
-    insert_before_sub_nav_item(
-      _('Data explorer'),
-      within: _('Analyze'),
-      new_sub_nav_item_name: _('Contribution analytics')
-    )
-  end
-
-  def insert_visual_ci_editor_nav
-    insert_after_sub_nav_item(
-      _('Artifacts'),
-      within: _('Build'),
-      new_sub_nav_item_name: s_('Pipelines|Visual CI Editor')
-    )
-  end
-
   def project_analytics_sub_nav_item
     [
       _('Value stream analytics'),
@@ -181,9 +150,13 @@ module NavbarStructureHelper
       _('CI/CD analytics'),
       _('Repository analytics'),
       (_('Code review analytics') if Gitlab.ee?),
-      _('Model experiments'),
-      (_('Data explorer') if Gitlab.ee?)
+      (_('Merge request analytics') if Gitlab.ee?),
+      _('Model experiments')
     ]
+  end
+
+  def group_analytics_sub_nav_item
+    [_("Contribution analytics")]
   end
 end
 

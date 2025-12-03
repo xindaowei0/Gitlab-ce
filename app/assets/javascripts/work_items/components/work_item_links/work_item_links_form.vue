@@ -10,12 +10,13 @@ import updateWorkItemHierarchyMutation from '../../graphql/update_work_item_hier
 import createWorkItemMutation from '../../graphql/create_work_item.mutation.graphql';
 import {
   FORM_TYPES,
+  WORK_ITEMS_TYPE_MAP,
+  WORK_ITEM_TYPE_ENUM_TASK,
   WORK_ITEM_TYPE_NAME_EPIC,
   MAX_WORK_ITEMS,
+  sprintfWorkItem,
   WIDGET_TYPE_MILESTONE,
   WIDGET_TYPE_ITERATION,
-  WORK_ITEM_TYPE_NAME_TASK,
-  NAME_TO_TEXT_LOWERCASE_MAP,
 } from '../../constants';
 import WorkItemProjectsListbox from './work_item_projects_listbox.vue';
 import WorkItemGroupsListbox from './work_item_groups_listbox.vue';
@@ -33,14 +34,7 @@ export default {
     WorkItemGroupsListbox,
   },
   mixins: [glFeatureFlagsMixin()],
-  inject: {
-    hasIterationsFeature: {
-      default: false,
-    },
-    projectNamespaceFullPath: {
-      default: '',
-    },
-  },
+  inject: ['hasIterationsFeature'],
   props: {
     fullPath: {
       type: String,
@@ -52,6 +46,11 @@ export default {
       default: false,
     },
     issuableGid: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    workItemIid: {
       type: String,
       required: false,
       default: null,
@@ -88,7 +87,7 @@ export default {
     childrenType: {
       type: String,
       required: false,
-      default: WORK_ITEM_TYPE_NAME_TASK,
+      default: WORK_ITEM_TYPE_ENUM_TASK,
     },
     fullName: {
       type: String,
@@ -127,12 +126,12 @@ export default {
   },
   computed: {
     workItemChildIsEpic() {
-      return this.childrenType === WORK_ITEM_TYPE_NAME_EPIC;
+      return this.childrenTypeValue === WORK_ITEM_TYPE_NAME_EPIC;
     },
     workItemInput() {
       let workItemInput = {
         title: this.search?.title || this.search,
-        workItemTypeId: this.childWorkItemTypeId,
+        workItemTypeId: this.childWorkItemType,
         hierarchyWidget: {
           parentId: this.issuableGid,
         },
@@ -179,38 +178,36 @@ export default {
     isCreateForm() {
       return this.formType === FORM_TYPES.create;
     },
+    childrenTypeName() {
+      return WORK_ITEMS_TYPE_MAP[this.childrenType]?.name;
+    },
+    childrenTypeValue() {
+      return WORK_ITEMS_TYPE_MAP[this.childrenType]?.value;
+    },
     addOrCreateButtonLabel() {
       if (this.isCreateForm) {
-        return sprintf(s__('WorkItem|Create %{workItemType}'), {
-          workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.childrenType],
-        });
+        return sprintfWorkItem(s__('WorkItem|Create %{workItemType}'), this.childrenTypeName);
       }
       if (this.workItemsToAdd.length > 1) {
-        return sprintf(s__('WorkItem|Add %{workItemType}s'), {
-          workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.childrenType],
-        });
+        return sprintfWorkItem(s__('WorkItem|Add %{workItemType}s'), this.childrenTypeName);
       }
-      return sprintf(s__('WorkItem|Add %{workItemType}'), {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.childrenType],
-      });
+      return sprintfWorkItem(s__('WorkItem|Add %{workItemType}'), this.childrenTypeName);
     },
     confidentialityCheckboxLabel() {
-      return sprintf(
+      return sprintfWorkItem(
         s__(
-          'WorkItem|Turn on confidentiality: Limit visibility to %{namespace} members with at least the Planner role.',
+          'WorkItem|This %{workItemType} is confidential and should only be visible to team members with at least the Planner role',
         ),
-        { namespace: this.isGroup ? __('group') : __('project') },
+        this.childrenTypeName,
       );
     },
     confidentialityCheckboxTooltip() {
-      return sprintf(
+      return sprintfWorkItem(
         s__(
           'WorkItem|A non-confidential %{workItemType} cannot be assigned to a confidential parent %{parentWorkItemType}.',
         ),
-        {
-          workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.childrenType],
-          parentWorkItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.parentWorkItemType],
-        },
+        this.childrenTypeName,
+        this.parentWorkItemType,
       );
     },
     showConfidentialityTooltip() {
@@ -219,8 +216,8 @@ export default {
     addOrCreateMethod() {
       return this.isCreateForm ? this.createChild : this.addChild;
     },
-    childWorkItemTypeId() {
-      return this.workItemTypes.find((type) => type.name === this.childrenType)?.id;
+    childWorkItemType() {
+      return this.workItemTypes.find((type) => type.name === this.childrenTypeValue)?.id;
     },
     parentIterationId() {
       return this.parentIteration?.id;
@@ -230,6 +227,9 @@ export default {
     },
     parentMilestoneId() {
       return this.parentMilestone?.id;
+    },
+    canCreateGroupLevelWorkItems() {
+      return this.glFeatures.createGroupLevelWorkItems;
     },
     hasSuppliedNewItemName() {
       return this.search.length > 0;
@@ -244,8 +244,10 @@ export default {
             // must supply name, project will be ignored in request
             return this.hasSuppliedNewItemName;
           }
-          // must supply name and project
-          return this.hasSuppliedNewItemName && this.hasSelectedProject;
+          if (!this.canCreateGroupLevelWorkItems) {
+            // must supply name and project
+            return this.hasSuppliedNewItemName && this.hasSelectedProject;
+          }
         }
         return this.hasSuppliedNewItemName;
       }
@@ -269,8 +271,8 @@ export default {
         ),
         {
           invalidWorkItemsList: this.invalidWorkItemsToAdd.map(({ title }) => title).join(', '),
-          childWorkItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.childrenType],
-          parentWorkItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.parentWorkItemType],
+          childWorkItemType: this.childrenTypeName,
+          parentWorkItemType: this.parentWorkItemType,
         },
       );
     },
@@ -396,7 +398,7 @@ export default {
       this.$emit('cancel');
     },
     isWidgetSupported(widgetType) {
-      const childrenType = this.workItemTypes.find((type) => type.name === this.childrenType);
+      const childrenType = this.workItemTypes.find((type) => type.name === this.childrenTypeName);
       const widgetDefinitions = childrenType?.widgetDefinitions?.flatMap((i) => i.type) || [];
       return widgetDefinitions.indexOf(widgetType) !== -1;
     },
@@ -406,10 +408,10 @@ export default {
     projectInputLabel: __('Project'),
     groupInputLabel: __('Group'),
     addChildErrorMessage: s__(
-      'WorkItem|Something went wrong when trying to add a child item. Please try again.',
+      'WorkItem|Something went wrong when trying to add a child. Please try again.',
     ),
     createChildErrorMessage: s__(
-      'WorkItem|Something went wrong when trying to create a child item. Please try again.',
+      'WorkItem|Something went wrong when trying to create a child. Please try again.',
     ),
     titleInputPlaceholder: s__('WorkItem|Add a title'),
     projectInputPlaceholder: s__('WorkItem|Select a project'),
@@ -453,7 +455,6 @@ export default {
             :full-path="fullPath"
             :current-project-name="fullName"
             :is-group="isGroup"
-            :project-namespace-full-path="projectNamespaceFullPath"
           />
         </gl-form-group>
         <gl-form-group
@@ -467,6 +468,7 @@ export default {
             class="gl-w-full"
             :full-path="fullPath"
             :current-group-name="fullName"
+            :is-group="isGroup"
             @error="$emit('error', $event)"
           />
         </gl-form-group>
@@ -475,7 +477,7 @@ export default {
         ref="confidentialityCheckbox"
         v-model="confidential"
         name="isConfidential"
-        class="gl-mb-5 @md/panel:!gl-mb-3"
+        class="gl-mb-5 md:!gl-mb-3"
         :disabled="parentConfidential"
         >{{ confidentialityCheckboxLabel }}</gl-form-checkbox
       >

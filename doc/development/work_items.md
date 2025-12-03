@@ -1,7 +1,7 @@
 ---
 stage: Plan
 group: Project Management
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Work items and work item types
 ---
 
@@ -69,6 +69,19 @@ Some terms have been used in the past but have since become confusing and are no
 | Term              | Description | Example of misuse | Should be |
 | ---               | ---         | ---               | ---       |
 | issue type        | A former way to refer to classes of work item | _Tasks are an **issue type**_ | _Tasks are a **work item type**_ |
+
+## Work items development
+
+During development, work items progress through three stages, managed by using feature flags:
+
+1. `work_items_alpha` for internal team testing ([`gitlab-org/plan-stage`](https://gitlab.com/gitlab-org/plan-stage)).
+1. `work_items_beta` for broader internal GitLab testing ([`gitlab-org`](https://gitlab.com/gitlab-org) and [`gitlab-com`](https://gitlab.com/gitlab-com)).
+1. `work_items`, enabled by default for SaaS and self-managed environments.
+
+_Other groups may be included. For the latest information, query the feature flags within [chatops](feature_flags/controls.md)._
+
+For more information about these feature flags, see
+[Work Items Architecture Blueprint](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/work_items/#feature-flags).
 
 ## Migration strategy
 
@@ -226,7 +239,7 @@ First, write a database migration that creates the new record in the `work_item_
 
 Keep the following in mind when you write your migration:
 
-- **Important**: Exclude new type from existing APIs.
+- **Important:** Exclude new type from existing APIs.
   - We probably want to exclude newly created work items of this type from showing
     up in existing features (like issue lists) until we fully release a feature. For this reason,
     we have to add a new type to
@@ -241,7 +254,7 @@ Keep the following in mind when you write your migration:
     This way, follow-up MRs that depend on the type being created can assume it exists right away,
     instead of having to wait for the next release.
 
-    **Important**: Because we use a regular migration, we need to make sure it does two things:
+    **Important:** Because we use a regular migration, we need to make sure it does two things:
 
     1. Don't exceed the [time guidelines](migration_style_guide.md#how-long-a-migration-should-take) of regular migrations.
     1. Make sure the migration is [backwards-compatible](multi_version_compatibility.md).
@@ -258,6 +271,7 @@ Keep the following in mind when you write your migration:
   - The migration adds the new work item type as well as the widget definitions that are required for each work item.
     The widgets you choose depend on the feature the new work item supports, but there are some that probably
     all new work items need, like `Description`.
+- Optional. Create hierarchy restrictions.
   - In one of the example MRs we also insert records in the `work_item_hierarchy_restrictions` table. This is only
     necessary if the new work item type is going to use the `Hierarchy` widget. In this table, you must add what
     work item type can have children and of what type. Also, you should specify the hierarchy depth for work items of the same
@@ -289,7 +303,7 @@ Note that for a new type you need to use a new name and ENUM value.
 ```ruby
 class AddTicketWorkItemType < Gitlab::Database::Migration[2.1]
   disable_ddl_transaction!
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   ISSUE_ENUM_VALUE = 0
   # Enum value comes from the model where the enum is defined in
@@ -324,6 +338,10 @@ class AddTicketWorkItemType < Gitlab::Database::Migration[2.1]
     self.table_name = 'work_item_widget_definitions'
   end
 
+  class MigrationHierarchyRestriction < MigrationRecord
+    self.table_name = 'work_item_hierarchy_restrictions'
+  end
+
   def up
     existing_ticket_work_item_type = MigrationWorkItemType.find_by(base_type: TICKET_ENUM_VALUE, namespace_id: nil)
 
@@ -333,7 +351,7 @@ class AddTicketWorkItemType < Gitlab::Database::Migration[2.1]
       name: TICKET_NAME,
       namespace_id: nil,
       base_type: TICKET_ENUM_VALUE,
-      icon_name: 'work-item-issue'
+      icon_name: 'issue-type-issue'
     )
 
     return say('Ticket work item type create record failed, skipping creation') if new_ticket_work_item_type.new_record?
@@ -354,6 +372,16 @@ class AddTicketWorkItemType < Gitlab::Database::Migration[2.1]
     issue_type = MigrationWorkItemType.find_by(base_type: ISSUE_ENUM_VALUE, namespace_id: nil)
     return say('Issue work item type not found, skipping hierarchy restrictions creation') unless issue_type
 
+    # This part of the migration is only necessary if the new type uses the `Hierarchy` widget.
+    restrictions = [
+      { parent_type_id: new_ticket_work_item_type.id, child_type_id: new_ticket_work_item_type.id, maximum_depth: 1 },
+      { parent_type_id: new_ticket_work_item_type.id, child_type_id: issue_type.id, maximum_depth: 1 }
+    ]
+
+    MigrationHierarchyRestriction.upsert_all(
+      restrictions,
+      unique_by: :index_work_item_hierarchy_restrictions_on_parent_and_child
+    )
   end
 
   def down
@@ -364,14 +392,13 @@ class AddTicketWorkItemType < Gitlab::Database::Migration[2.1]
 end
 ```
 
-### Update `Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter`
+<!-- markdownlint-disable-next-line MD044 -->
+### Update Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter
 
-The [`BaseTypeImporter`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/database_importers/work_items/base_type_importer.rb)
+The [BaseTypeImporter](https://gitlab.com/gitlab-org/gitlab/-/blob/f816a369d7d6bbd1d8d53d6c0bca4ca3389fdba7/lib/gitlab/database_importers/work_items/base_type_importer.rb)
 is where we can clearly visualize the structure of the types we have and what widgets are associated with each of them.
 `BaseTypeImporter` is the single source of truth for fresh GitLab installs and also our test suite. This should always
 reflect what we change with migrations.
-
-**Important**: This importer should be updated whenever the corresponding database table is modified.
 
 ## Custom work item types
 

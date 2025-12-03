@@ -1,7 +1,6 @@
 <script>
 import { GlDisclosureDropdown, GlTooltipDirective } from '@gitlab/ui';
 import { computed } from 'vue';
-import glLicensedFeaturesMixin from '~/vue_shared/mixins/gl_licensed_features_mixin';
 import { __ } from '~/locale';
 import { createAlert } from '~/alert';
 import { isLoggedIn } from '~/lib/utils/common_utils';
@@ -9,6 +8,7 @@ import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.g
 import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
 import { DEFAULT_BLOB_INFO } from '~/repository/constants';
 import BlobButtonGroup from 'ee_else_ce/repository/components/header_area/blob_button_group.vue';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import BlobDefaultActionsGroup from './blob_default_actions_group.vue';
 import BlobDeleteFileGroup from './blob_delete_file_group.vue';
 import BlobRepositoryActionsGroup from './blob_repository_actions_group.vue';
@@ -32,7 +32,7 @@ export default {
   directives: {
     GlTooltipDirective,
   },
-  mixins: [glLicensedFeaturesMixin()],
+  mixins: [glFeatureFlagMixin()],
   inject: ['blobInfo', 'currentRef'],
   provide() {
     return {
@@ -67,22 +67,17 @@ export default {
     eeCanModifyFile: {
       type: Boolean,
       required: false,
-      default: false,
+      default: undefined,
     },
-    eeCanCreateLock: {
+    eeCanLock: {
       type: Boolean,
       required: false,
-      default: false,
-    },
-    eeCanDestroyLock: {
-      type: Boolean,
-      required: false,
-      default: false,
+      default: undefined,
     },
     eeIsLocked: {
       type: Boolean,
       required: false,
-      default: false,
+      default: undefined,
     },
   },
   apollo: {
@@ -95,7 +90,7 @@ export default {
         };
       },
       update({ project }) {
-        this.userPermissions = project?.userPermissions || DEFAULT_BLOB_INFO.userPermissions;
+        this.userPermissions = project?.userPermissions;
       },
       error() {
         createAlert({ message: this.$options.i18n.fetchError });
@@ -105,13 +100,21 @@ export default {
   data() {
     return {
       userPermissions: DEFAULT_BLOB_INFO.userPermissions,
-      activeViewerType: SIMPLE_BLOB_VIEWER,
       isLoggedIn: isLoggedIn(),
     };
   },
   computed: {
     isLoading() {
       return this.$apollo?.queries.projectInfo.loading;
+    },
+    activeViewerType() {
+      if (this.$route?.query?.plain !== '1') {
+        const richViewer = document.querySelector('.blob-viewer[data-type="rich"]');
+        if (richViewer) {
+          return RICH_BLOB_VIEWER;
+        }
+      }
+      return SIMPLE_BLOB_VIEWER;
     },
     viewer() {
       return this.activeViewerType === RICH_BLOB_VIEWER
@@ -122,33 +125,16 @@ export default {
       return Boolean(this.viewer.renderError);
     },
     canModifyFile() {
-      return this.glLicensedFeatures.fileLocks ? this.eeCanModifyFile : true;
+      return this.eeCanModifyFile !== undefined ? this.eeCanModifyFile : true;
+    },
+    canLock() {
+      return this.eeCanLock !== undefined ? this.eeCanLock : false;
     },
     isLocked() {
-      return this.glLicensedFeatures.fileLocks ? this.eeIsLocked : false;
+      return this.eeIsLocked !== undefined ? this.eeIsLocked : false;
     },
-  },
-  watch: {
-    // Watch the URL 'plain' query value to know if the viewer needs changing.
-    // This is the case when the user switches the viewer and then goes back through the history
-    '$route.query.plain': {
-      handler(plainValue) {
-        this.updateViewerFromQueryParam(plainValue);
-      },
-    },
-  },
-  mounted() {
-    this.updateViewerFromQueryParam(this.$route?.query?.plain);
   },
   methods: {
-    updateViewerFromQueryParam(plainValue) {
-      const hasRichViewer = Boolean(this.blobInfo.richViewer);
-      const useSimpleViewer = plainValue === '1' || !hasRichViewer;
-      this.switchViewer(useSimpleViewer ? SIMPLE_BLOB_VIEWER : RICH_BLOB_VIEWER);
-    },
-    switchViewer(newViewer) {
-      this.activeViewerType = newViewer || SIMPLE_BLOB_VIEWER;
-    },
     onCopy() {
       if (this.overrideCopy) {
         this.$emit('copy');
@@ -179,8 +165,7 @@ export default {
       :is-using-lfs="isUsingLfs"
       :user-permissions="userPermissions"
       :is-loading="isLoading"
-      :can-create-lock="eeCanCreateLock"
-      :can-destroy-lock="eeCanDestroyLock"
+      :can-lock="canLock"
       :is-replace-disabled="!canModifyFile && isLocked"
       :is-locked="isLocked"
       @showForkSuggestion="onShowForkSuggestion"

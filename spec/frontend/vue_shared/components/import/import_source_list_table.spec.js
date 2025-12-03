@@ -40,32 +40,32 @@ describe('ImportHistoryTableRowStats component', () => {
       createComponent();
     });
     it('renders a row for each item and each nested item', () => {
-      expect(findAllTableRows()).toHaveLength(totalDataRows);
+      expect(findAllTableRows().length).toBe(totalDataRows);
     });
     it('renders correct number of sources', () => {
-      expect(findAllSources()).toHaveLength(totalDataRows);
+      expect(findAllSources().length).toBe(totalDataRows);
     });
     it('renders destination for rows that have destination_slug defined', () => {
       const itemsWithDestinations = countItemsAndNested(apiItems, (i) => i.destination_slug);
-      expect(findAllDestinations()).toHaveLength(itemsWithDestinations);
+      expect(findAllDestinations().length).toBe(itemsWithDestinations);
     });
     it('renders status icon for each row that has status_name defined', () => {
       const itemsWithStatus = countItemsAndNested(apiItems, (i) => i.status_name);
-      expect(findallStatusBadges()).toHaveLength(itemsWithStatus);
+      expect(findallStatusBadges().length).toBe(itemsWithStatus);
     });
     it('renders stats for all items that have at least 1 stat', () => {
       const itemsWithStats = countItemsAndNested(
         apiItems,
         (i) => i.stats && Object.keys(i.stats).length,
       );
-      expect(findAllStats()).toHaveLength(itemsWithStats);
+      expect(findAllStats().length).toBe(itemsWithStats);
     });
     it('renders errors for all items that have at least 1 error but no stats', () => {
       const itemsWithErrors = countItemsAndNested(
         apiItems,
         (i) => i.has_failures && !(i.stats && Object.keys(i.stats).length),
       );
-      expect(findAllErrors()).toHaveLength(itemsWithErrors);
+      expect(findAllErrors().length).toBe(itemsWithErrors);
     });
   });
 });

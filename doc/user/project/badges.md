@@ -3,7 +3,6 @@ stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Badges
-description: Pipeline status, group, project, and custom badges.
 ---
 
 {{< details >}}
@@ -22,11 +21,11 @@ You can use badges at the [project](#project-badges) and [group](#group-badges) 
 
 GitLab provides the following pipeline badges:
 
-- [Pipeline status badges](#pipeline-status-badges)
-- [Test coverage report badges](#test-coverage-report-badges)
-- [Latest release badges](#latest-release-badges)
+- [Pipeline status badge](#pipeline-status-badges)
+- [Test coverage report badge](#test-coverage-report-badges)
+- [Latest release badge](#latest-release-badges)
 
-GitLab also supports [adjusting badge style](#customize-badges).
+GitLab also supports [custom badges](#customize-badges).
 
 ## Pipeline status badges
 
@@ -83,13 +82,13 @@ For example, you can use code similar to the following to add the test coverage 
 
 The following table shows the default test coverage limits and badge colors:
 
-| Test coverage | Percentage limits           | Badge color |
-|---------------|-----------------------------|-------------|
-| Good          | 95 up to and including 100% | <span style="color: #4c1">■</span> `#4c1` |
-| Acceptable    | 90 up to 95%                | <span style="color:#a3c51c"> ■</span> `#a3c51c` |
-| Medium        | 75 up to 90%                | <span style="color: #dfb317">■</span> `#dfb317` |
-| Low           | 0 up to 75%                 | <span style="color: #e05d44">■</span> `#e05d44` |
-| Unknown       | No coverage                 | <span style="color: #9f9f9f">■</span> `#9f9f9f` |
+| Test coverage | Percentage limits | Badge color |
+|---|---|---|
+| Good | 95 up to and including 100% | <span style="color: #4c1">■</span> `#4c1` |
+| Acceptable | 90 up to 95% | <span style="color:#a3c51c"> ■</span> `#a3c51c` |
+| Medium | 75 up to 90% | <span style="color: #dfb317">■</span> `#dfb317` |
+| Low | 0 up to 75%  | <span style="color: #e05d44">■</span> `#e05d44` |
+| Unknown | No coverage | <span style="color: #9f9f9f">■</span> `#9f9f9f` |
 
 {{< alert type="note" >}}
 
@@ -101,11 +100,11 @@ The following table shows the default test coverage limits and badge colors:
 
 You can override the default limits by passing the following query parameters in the coverage report badge URL:
 
-| Query parameter  | Acceptable values                            | Default |
-|------------------|----------------------------------------------|---------|
-| `min_good`       | Any value between `3` and `100`              | `95`    |
-| `min_acceptable` | Any value between `2` and `min_good`−1       | `90`    |
-| `min_medium`     | Any value between `1` and `min_acceptable`−1 | `75`    |
+| Query parameter | Acceptable values | Default |
+|---|---|---|
+| `min_good` | Any value between 3 and 100 | 95 |
+| `min_acceptable` | Any value between 2 and `min_good`−1 | 90 |
+| `min_medium` | Any value between 1 and `min_acceptable`−1 | 75 |
 
 For example:
 
@@ -151,8 +150,8 @@ A common project badge presents the GitLab CI pipeline status.
 
 To add this badge to a project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Badges**.
 1. Under **Name**, enter _Pipeline Status_.
 1. Under **Link**, enter the following URL:
@@ -184,16 +183,16 @@ If you need individual badges for each project, either:
 
 To view badges available in a project or group:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Settings > General**.
 1. Expand **Badges**.
 
 ## Add a badge
 
 To add a new badge to a project or group:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Settings > General**.
 1. Expand **Badges**.
 1. Select **Add badge**.
 1. In the **Name** text box, enter the name of your badge.
@@ -206,8 +205,8 @@ To add a new badge to a project or group:
 You can view the exact link for your badges.
 Then you can use the link to embed the badge in your HTML or Markdown pages.
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
 1. Expand **General pipelines**.
 1. In the **Pipeline status**, **Coverage report**, or **Latest release** sections, view the URLs for the images.
 
@@ -219,36 +218,16 @@ The pipeline status badge is based on specific Git revisions (branches). Ensure 
 
 ## Customize badges
 
-{{< details >}}
+You can customize the following aspects of a badge:
 
-- Status: Beta
+- Style
+- Text
+- Width
+- Image
 
-{{< /details >}}
+### Customize badge style
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/180832) in GitLab 18.5 [with a flag](../../administration/feature_flags/_index.md) named `custom_project_badges`. Disabled by default.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/574344) in GitLab 18.6.
-
-{{< /history >}}
-
-You can customize how badges appear in your project:
-
-- [Basic customization](#basic-customization) works for all badge types.
-- [Advanced customization](#custom-badges) is available only for custom badges.
-
-### Basic customization
-
-You can customize the following aspects of all badge types:
-
-- [Style](#style)
-- [Key text](#key-text)
-- [Key width](#key-width)
-- [Value width](#value-width)
-
-#### Style
-
-Pipeline, coverage, release, and custom badges can be rendered in different styles by adding the `style=style_name` parameter to the URL. Two styles are available:
+Pipeline badges can be rendered in different styles by adding the `style=style_name` parameter to the URL. Two styles are available:
 
 - Flat (default):
 
@@ -256,7 +235,7 @@ Pipeline, coverage, release, and custom badges can be rendered in different styl
   https://gitlab.example.com/<namespace>/<project>/badges/<branch>/coverage.svg?style=flat
   ```
 
-  ![Badge flat style](img/badge_flat.svg)
+  ![Badge flat style](https://gitlab.com/gitlab-org/gitlab/badges/main/coverage.svg?job=coverage&style=flat)
 
 - Flat square:
 
@@ -264,133 +243,56 @@ Pipeline, coverage, release, and custom badges can be rendered in different styl
   https://gitlab.example.com/<namespace>/<project>/badges/<branch>/coverage.svg?style=flat-square
   ```
 
-  ![Badge flat square style](img/badge_flat_square.svg)
+  ![Badge flat square style](https://gitlab.com/gitlab-org/gitlab/badges/main/coverage.svg?job=coverage&style=flat-square)
 
-#### Key text
+### Customize badge text
 
-The text for the left side on the badge can be customize. For example, to differentiate between multiple coverage jobs that run in the same pipeline.
-
-Customize the badge key text by adding the `key_text=custom_text` parameter to the URL:
+The text for a badge can be customized to differentiate between multiple coverage jobs that run in the same pipeline.
+Customize the badge text and width by adding the `key_text=custom_text` and `key_width=custom_key_width` parameters to the URL:
 
 ```plaintext
 https://gitlab.com/gitlab-org/gitlab/badges/main/coverage.svg?job=karma&key_text=Frontend+Coverage&key_width=130
 ```
 
-![Badge with custom text and width](img/badge_custom_text.svg)
+![Badge with custom text and width](https://gitlab.com/gitlab-org/gitlab/badges/main/coverage.svg?job=karma&key_text=Frontend+Coverage&key_width=130)
 
-#### Key width
+### Customize badge image
 
-Customize the badge key width by adding the `key_width=width` parameter to the URL:
-
-```plaintext
-https://gitlab.com/%{project_path}/-/badges/coverage.svg?key_width=130
-```
-
-#### Value width
-
-Customize the badge value width by adding the `value_width=width` parameter to the URL:
-
-```plaintext
-https://gitlab.com/%{project_path}/-/badges/coverage.svg?value_width=130
-```
-
-### Custom badges
-
-Custom badges give you complete control over both sides of the badge. Unlike standard badges that show predefined information (like pipeline status), custom badges let you:
-
-- Display any text on either side of the badge
-- Use custom colors
-- Show project-specific information
-- Create dynamic badges using [placeholders](#placeholders)
-
-In addition to the [basic customization options](#basic-customization), custom badges support these additional customization options:
-
-- [Key color](#key-color)
-- [Value color](#value-color)
-- [Value text](#value-text)
-
-You can add a custom badge by using the following link:
-
-```plaintext
-https://gitlab.com/%{project_path}/badges/%{default_branch}/custom.svg
-```
-
-For example, you can use [placeholders](#placeholders) to create a badge for the latest tag:
-
-```plaintext
-https://%{gitlab_server}/%{project_path}/badges/custom.svg?key_text=Latest_tag&key_value=%{latest_tag}&key_color=white&value_color=7bc043
-```
-
-{{< alert type="warning" >}}
-
-Placeholders allow badges to expose otherwise-private information, such as the default branch or commit SHA when the project is configured to have a private repository. This behavior is intentional, as badges are intended to be used publicly. Avoid using these placeholders if the information is sensitive.
-
-{{< /alert >}}
-
-#### Value text
-
-Customize the text displayed on the right side by adding the `value_text=text` parameter to the URL:
-
-```plaintext
-https://gitlab.com/%{project_path}/-/badges/custom.svg?value_text=badge
-```
-
-#### Value color
-
-Customize the background color on the right side by adding the `value_color=color` parameter to the URL:
-
-Colors can be passed as:
-
-- [A named color](https://developer.mozilla.org/en-US/docs/Web/CSS/named-color), for example `blue`
-- Hexadecimal representation like `fff` or `7bc043` (without leading `#`)
-
-```plaintext
-https://gitlab.com/%{project_path}/-/badges/custom.svg?value_color=red
-```
-
-#### Key color
-
-Customize the background color on the left side by adding the `value_color=color` parameter to the URL:
-
-Colors can be passed as:
-
-- [A named color](https://developer.mozilla.org/en-US/docs/Web/CSS/named-color), for example `blue`
-- Hexadecimal representation like `fff` or `7bc043` (without leading `#`)
-
-```plaintext
-https://gitlab.com/%{project_path}/-/badges/custom.svg?key_color=green
-```
-
-### Add a custom badge image
+Use custom badge images in a project or a group if you want to use badges other than the default
+ones.
 
 Prerequisites:
 
-- You must have at least the Developer role for the project or group.
-- You must have a valid URL that points directly to the desired image for the badge. If the image is in a GitLab repository, use the raw link to the image.
+- A valid URL that points directly to the desired image for the badge.
+  If the image is located in a GitLab repository, use the raw link to the image.
 
-To add a custom badge with an image:
+Using placeholders, here is an example badge image URL referring to a raw image at the root of a repository:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+```plaintext
+https://gitlab.example.com/<project_path>/-/raw/<default_branch>/my-image.svg
+```
+
+To add a new badge with a custom image to a group or project:
+
+1. On the left sidebar, select **Search or go to** and find your project or
+   group.
+1. Select **Settings > General**.
 1. Expand **Badges**.
 1. Under **Name**, enter the name for the badge.
 1. Under **Link**, enter the URL that the badge should point to.
-1. Under **Badge image URL**, enter the URL for your custom image. For example, to use an image from your repository:
-
-   ```plaintext
-   https://gitlab.example.com/<project_path>/-/raw/<default_branch>/custom-image.svg
-   ```
-
+1. Under **Badge image URL**, enter the URL that points directly to the custom image that should be
+   displayed.
 1. Select **Add badge**.
 
-To use custom images generated through a pipeline, see [accessing the latest job artifacts by URL](../../ci/jobs/job_artifacts.md#from-a-url).
+To learn how to use custom images generated through a pipeline, see the documentation on
+[accessing the latest job artifacts by URL](../../ci/jobs/job_artifacts.md#from-a-url).
 
 ## Edit a badge
 
 To edit a badge in a project or group:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Settings > General**.
 1. Expand **Badges**.
 1. Next to the badge you want to edit, select **Edit** ({{< icon name="pencil" >}}).
 1. Edit the **Name**, **Link**, or **Badge image URL**.
@@ -400,8 +302,8 @@ To edit a badge in a project or group:
 
 To delete a badge in a project or group:
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project or group.
+1. Select **Settings > General**.
 1. Expand **Badges**.
 1. Next to the badge you want to delete, select **Delete** ({{< icon name="remove" >}}).
 1. On the confirmation dialog, select **Delete badge**.
@@ -431,7 +333,7 @@ The following placeholders are available:
   project's repository
 - `%{latest_tag}`: Latest tag added to the project's repository
 
-{{< alert type="warning" >}}
+{{< alert type="note" >}}
 
 Placeholders allow badges to expose otherwise-private information, such as the
 default branch or commit SHA when the project is configured to have a private

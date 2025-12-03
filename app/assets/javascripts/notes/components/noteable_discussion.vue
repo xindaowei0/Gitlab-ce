@@ -1,6 +1,7 @@
 <script>
 import { GlTooltipDirective, GlIcon } from '@gitlab/ui';
-import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapGetters } from 'vuex';
 import DraftNote from '~/batch_comments/components/draft_note.vue';
 import { createAlert } from '~/alert';
 import { clearDraft, getDraft, getAutoSaveKeyFromDiscussion } from '~/lib/utils/autosave';
@@ -13,9 +14,6 @@ import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item
 import UserAvatarLink from '~/vue_shared/components/user_avatar/user_avatar_link.vue';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
 import { FILE_DIFF_POSITION_TYPE, IMAGE_DIFF_POSITION_TYPE } from '~/diffs/constants';
-import { useNotes } from '~/notes/store/legacy_notes';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { CopyAsGFM } from '~/behaviors/markdown/copy_as_gfm';
 import eventHub from '../event_hub';
 import noteable from '../mixins/noteable';
 import resolvable from '../mixins/resolvable';
@@ -84,16 +82,16 @@ export default {
     return {
       isReplying: false,
       isResolving: false,
-      // eslint-disable-next-line vue/no-unused-properties -- `resolveAsThread` is used by the `resolvable` mixin
       resolveAsThread: true,
     };
   },
   computed: {
-    ...mapState(useNotes, [
+    ...mapGetters([
       'convertedDisscussionIds',
       'getNoteableData',
       'userCanReply',
       'showJumpToNextDiscussion',
+      'getUserData',
     ]),
     diffFile() {
       const diffFile = this.discussion.diff_file;
@@ -106,6 +104,9 @@ export default {
           `/-/blob/${diffFile.content_sha}/${diffFile.new_path}`,
         ),
       };
+    },
+    currentUser() {
+      return this.getUserData;
     },
     isLoggedIn() {
       return isLoggedIn();
@@ -162,7 +163,6 @@ export default {
       return !this.discussionResolved ? this.discussion.resolve_with_issue_path : '';
     },
     canShowReplyActions() {
-      if (this.isLoggedIn && !this.userCanReply) return false;
       if (this.shouldRenderDiffs) {
         if (this.discussion.diff_file?.diff_refs) {
           return true;
@@ -172,7 +172,7 @@ export default {
          * https://gitlab.com/gitlab-com/gl-infra/production/-/issues/19118
          *
          * For most diff discussions we should have a `diff_file`.
-         * However in some cases we might not have this object.
+         * However in some cases we might we might not have this object.
          * In these we need to check if the `original_position.position_type`
          * is either a file or an image, doing this allows us to still
          * render the reply actions.
@@ -187,9 +187,6 @@ export default {
     },
     isDiscussionInternal() {
       return this.discussion.notes[0]?.internal;
-    },
-    commentLines() {
-      return this.getLinesForDiscussion({ discussion: this.discussion });
     },
     discussionHolderClass() {
       return {
@@ -212,15 +209,13 @@ export default {
     eventHub.$off('startReplying', this.onStartReplying);
   },
   methods: {
-    ...mapActions(useNotes, [
+    ...mapActions([
       'saveNote',
       'removePlaceholderNotes',
-      // eslint-disable-next-line vue/no-unused-properties -- toggleResolveNote() used by the `Resolvable` mixin
       'toggleResolveNote',
       'removeConvertedDiscussion',
       'expandDiscussion',
     ]),
-    ...mapActions(useLegacyDiffs, ['getLinesForDiscussion']),
     showReplyForm(text) {
       this.isReplying = true;
 
@@ -319,13 +314,6 @@ export default {
         this.showReplyForm();
       }
     },
-    async onQuoteReply() {
-      const text = await CopyAsGFM.selectionToGfm();
-      // prevent hotkey input from going into the form
-      requestAnimationFrame(() => {
-        this.showReplyForm(text);
-      });
-    },
   },
 };
 </script>
@@ -339,7 +327,6 @@ export default {
         :data-discussion-resolved="discussion.resolved"
         class="discussion js-discussion-container"
         data-testid="discussion-content"
-        @quoteReply="onQuoteReply"
       >
         <diff-discussion-header v-if="shouldRenderDiffs" :discussion="discussion" />
         <div v-if="!shouldHideDiscussionBody" class="discussion-body">
@@ -371,7 +358,7 @@ export default {
                 <li
                   v-else-if="canShowReplyActions && showReplies"
                   data-testid="reply-wrapper"
-                  class="discussion-reply-holder gl-bg-subtle gl-clearfix"
+                  class="discussion-reply-holder clearfix gl-bg-subtle"
                   :class="discussionHolderClass"
                 >
                   <div class="flash-container !gl-mt-0 gl-mb-2"></div>
@@ -391,7 +378,6 @@ export default {
                     :discussion="discussion"
                     :diff-file="diffFile"
                     :line="diffLine"
-                    :lines="commentLines"
                     :save-button-title="saveButtonTitle"
                     :autofocus="!hasDraft"
                     :autosave-key="autosaveKey"

@@ -4,22 +4,19 @@ class GitlabSchema < GraphQL::Schema
   DEFAULT_MAX_COMPLEXITY = 200
   AUTHENTICATED_MAX_COMPLEXITY = 250
   ADMIN_MAX_COMPLEXITY = 300
-  # Current GraphiQL introspection query has complexity of 226.
+  # Current GraphiQL introspection query has complexity of 217.
   # As we cache this specific query we allow it to have a higher complexity.
-  INTROSPECTION_MAX_COMPLEXITY = 226
+  INTROSPECTION_MAX_COMPLEXITY = 217
 
   DEFAULT_MAX_DEPTH = 15
   AUTHENTICATED_MAX_DEPTH = 20
 
   trace_with Gitlab::Graphql::Tracers::InstrumentationTracer
-  trace_with Gitlab::Graphql::VersionFilter::IntroducedTracer
 
   use Gitlab::Graphql::Subscriptions::ActionCableWithLoadBalancing
   use BatchLoader::GraphQL
   use Gitlab::Graphql::Pagination::Connections
   use Gitlab::Graphql::Timeout, max_seconds: Gitlab.config.gitlab.graphql_timeout
-
-  directive Gitlab::Graphql::VersionFilter::IntroducedDirective
 
   query_analyzer Gitlab::Graphql::QueryAnalyzers::AST::LoggerAnalyzer
   query_analyzer Gitlab::Graphql::QueryAnalyzers::AST::RecursionAnalyzer
@@ -34,8 +31,6 @@ class GitlabSchema < GraphQL::Schema
   validate_timeout 0.2.seconds
 
   lazy_resolve ::Gitlab::Graphql::Lazy, :force
-
-  complexity_cost_calculation_mode(:legacy)
 
   class << self
     def multiplex(queries, **kwargs)
@@ -105,7 +100,7 @@ class GitlabSchema < GraphQL::Schema
         begin
           gid.find
         # other if conditions return nil when the record is not found
-        rescue ActiveRecord::RecordNotFound, ActiveRecord::FixedItemsModel::RecordNotFound
+        rescue ActiveRecord::RecordNotFound
           nil
         end
       end

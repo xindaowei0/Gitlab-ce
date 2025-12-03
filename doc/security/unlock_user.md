@@ -18,10 +18,10 @@ GitLab locks a user account after the user unsuccessfully attempts to sign in se
 
 If two-factor authentication (2FA) is enabled, accounts are locked after three failed sign-in attempts. Accounts are unlocked automatically after 30 minutes.
 
-If 2FA is not enabled user accounts are locked after three failed sign-in attempts within 24 hours. Accounts remain locked until either:
+If 2FA is not enabled user accounts are locked after three failed sign-in attempts within 24 hours. Accounts remain locked until:
 
-- The user signs in again and confirms their identity with an [email verification code](email_verification.md).
-- GitLab Support verifies the identity of the user and manually unlocks the account.
+- The next successful sign-in, at which point the user must verify their identity with a code sent to their email.
+- GitLab Support verifies the identity of the user and [manually unlocks](https://handbook.gitlab.com/handbook/support/workflows/reinstating-blocked-accounts/#manual-unlock) the account.
 
 ## GitLab Self-Managed and GitLab Dedicated users
 
@@ -52,8 +52,8 @@ Prerequisites
 
 To unlock an account from the Admin area:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Overview** > **Users**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Overview > Users**.
 1. Use the search bar to find the locked user.
 1. From the **User administration** dropdown list, select **Unlock**.
 

@@ -6,7 +6,7 @@ module Resolvers
       include Gitlab::Graphql::Authorize::AuthorizeResource
       include ResolvesProject
 
-      type Types::Ci::LegacyConfig::ConfigType, null: true
+      type Types::Ci::Config::ConfigType, null: true
       description <<~MD
         Linted and processed contents of a CI config.
         Should not be requested more than once per request.
@@ -41,12 +41,10 @@ module Resolvers
       def resolve(project_path:, content:, sha: nil, dry_run: false, skip_verify_project_sha: false)
         project = authorized_find!(project_path: project_path)
 
-        raise_resource_not_available_error!('This query requires API authentication') unless ::Current.token_info
-
         result = ::Gitlab::Ci::Lint
           .new(project: project, current_user: context[:current_user], sha: sha,
             verify_project_sha: !skip_verify_project_sha)
-          .legacy_validate(content, dry_run: dry_run)
+          .validate(content, dry_run: dry_run)
 
         response(result)
       rescue GRPC::InvalidArgument => e

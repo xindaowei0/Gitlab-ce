@@ -47,15 +47,6 @@
   }
 }
 
-// Reset button styles when wrapping a tooltip element in a button for accessibility
-.button-reset {
-  @apply gl-border-none;
-  @apply gl-bg-transparent;
-  @apply gl-p-0;
-  @apply focus-visible:gl-focus-inset;
-  cursor: default !important;
-}
-
 /**
  * Use `gl-button-theme` mixin from GitLab UI to apply same styles to
  * <button class="btn"> and <button class="btn btn-danger"> as GlButton.
@@ -127,7 +118,7 @@ fieldset[disabled] .btn,
 [disabled].dropdown-menu-toggle {
   &,
   &:hover {
-    @apply gl-bg-disabled;
+    background-color: $gray-10;
     border-color: $gray-100;
     @apply gl-text-disabled;
     opacity: 1;

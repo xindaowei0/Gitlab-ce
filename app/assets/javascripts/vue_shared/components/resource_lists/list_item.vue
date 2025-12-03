@@ -35,7 +35,7 @@ export default {
       type: Object,
       required: true,
       validator(resource) {
-        const requiredKeys = ['id', 'avatarUrl', 'avatarLabel', 'relativeWebUrl'];
+        const requiredKeys = ['id', 'avatarUrl', 'avatarLabel', 'webUrl'];
 
         return requiredKeys.every((key) => Object.prototype.hasOwnProperty.call(resource, key));
       },
@@ -75,25 +75,8 @@ export default {
       required: false,
       default: null,
     },
-    avatarAttrs: {
-      type: Object,
-      required: false,
-      default() {
-        return {};
-      },
-    },
-    descriptionAttrs: {
-      type: Object,
-      required: false,
-      default() {
-        return {};
-      },
-    },
   },
   computed: {
-    avatarLabelLink() {
-      return this.resource.avatarLabelLink || this.resource.relativeWebUrl;
-    },
     statsPadding() {
       return this.showIcon ? 'gl-pl-11' : 'gl-pl-8';
     },
@@ -117,22 +100,20 @@ export default {
   <li>
     <div class="gl-border-b gl-flex gl-items-start gl-py-4" :class="listItemClass">
       <slot name="children-toggle"></slot>
-      <div class="gl-grow gl-items-start @md/panel:gl-flex">
+      <div class="gl-grow gl-items-start md:gl-flex">
         <div class="gl-flex gl-grow" :data-testid="contentTestid">
           <div v-if="showIcon" class="gl-mr-3 gl-flex gl-h-7 gl-shrink-0 gl-items-center">
             <gl-icon variant="subtle" :name="iconName" />
           </div>
           <gl-avatar-labeled
-            v-bind="avatarAttrs"
             class="gl-break-anywhere"
             :entity-id="resource.id"
             :entity-name="resource.avatarLabel"
             :label="resource.avatarLabel"
-            :label-link="avatarLabelLink"
+            :label-link="resource.webUrl"
             :src="resource.avatarUrl"
             shape="rect"
             :size="32"
-            @label-link-click="(event) => $emit('click-avatar', event)"
           >
             <template #meta>
               <div class="gl-px-1">
@@ -142,15 +123,18 @@ export default {
               </div>
             </template>
             <slot name="avatar-default">
-              <list-item-description v-bind="descriptionAttrs" :resource="resource" />
+              <list-item-description
+                v-if="resource.descriptionHtml"
+                :description-html="resource.descriptionHtml"
+              />
             </slot>
           </gl-avatar-labeled>
         </div>
         <div
-          class="gl-mt-3 gl-shrink-0 gl-flex-col gl-items-end @md/panel:gl-mt-0 @md/panel:gl-flex @md/panel:gl-pl-3"
+          class="gl-mt-3 gl-shrink-0 gl-flex-col gl-items-end md:gl-mt-0 md:gl-flex md:gl-pl-3"
           :class="statsPadding"
         >
-          <div class="gl-flex gl-items-center gl-gap-x-3 @md/panel:gl-h-5">
+          <div class="gl-flex gl-items-center gl-gap-x-3 md:gl-h-5">
             <slot name="stats"></slot>
           </div>
           <div

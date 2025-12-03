@@ -13,6 +13,8 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
   end
 
   before do
+    stub_feature_flags(improved_review_experience: false)
+
     project.add_maintainer(user)
 
     sign_in(user)
@@ -25,28 +27,27 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
 
     expect(find('.draft-note')).to have_content('Line is wrong')
 
-    expect(first('[data-testid="review-drawer-toggle"] .gl-badge')).to have_content('1')
+    expect(page).to have_selector('[data-testid="review_bar_component"]')
+
+    expect(find('[data-testid="review_bar_component"] .gl-badge')).to have_content('1')
   end
 
   it 'publishes review' do
     write_diff_comment
 
-    page.within '.merge-request-tabs-container' do
-      click_button 'Your review'
+    page.within('.review-bar-content') do
+      click_button 'Finish review'
+      click_button 'Submit review'
     end
 
-    click_button 'Submit review'
-
     wait_for_requests
-
-    find_in_page_or_panel_by_scrolling("[id='#{sample_compare.changes[0][:line_code]}']")
 
     expect(page).not_to have_selector('.draft-note', text: 'Line is wrong')
 
     expect(page).to have_selector('.note:not(.draft-note)', text: 'Line is wrong')
   end
 
-  it 'deletes draft note', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/563436' do
+  it 'deletes draft note' do
     write_diff_comment
 
     find('.js-note-delete').click
@@ -70,11 +71,7 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
     wait_for_requests
 
     # make sure comment form is in view
-    if Users::ProjectStudio.enabled_for_user?(user)
-      execute_script("document.querySelector('.js-static-panel-inner').scrollBy(0, 200)")
-    else
-      execute_script("window.scrollBy(0, 200)")
-    end
+    execute_script("window.scrollBy(0, 200)")
 
     write_comment(text: 'Testing update', button_text: 'Save comment')
 
@@ -105,7 +102,7 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
       # All of the Diff helpers like click_diff_line (or write_diff_comment)
       #     fail very badly when run a second time.
       # This recreates the relevant logic.
-      line = find_in_page_or_panel_by_scrolling("[id='#{sample_compare.changes[0][:line_code]}']")
+      line = find_by_scrolling("[id='#{sample_compare.changes[0][:line_code]}']")
       line.hover
       line.find('.js-add-diff-note-button').click
 
@@ -153,21 +150,17 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
 
         expect(page).to have_selector('.draft-note', text: 'Its a draft comment')
 
-        page.within '.merge-request-tabs-container' do
-          click_button 'Your review'
-        end
+        click_button('Pending comments')
 
         expect(page).to have_text('2 pending comments')
       end
 
-      it 'can add comment right away', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/449087' do
+      it 'can add comment right away' do
         write_comment(selector: '.js-main-target-form', field: 'note-body', text: 'Its a regular comment', button_text: 'Add comment now')
 
         expect(page).to have_selector('.note:not(.draft-note)', text: 'Its a regular comment')
 
-        page.within '.merge-request-tabs-container' do
-          click_button 'Your review'
-        end
+        click_button('Pending comments')
 
         expect(page).to have_text('1 pending comment')
       end
@@ -180,14 +173,14 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
       find_by_testid('listbox-item-parallel').click
     end
 
-    it 'adds draft comments to both sides', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/563452' do
+    it 'adds draft comments to both sides' do
       write_parallel_comment('2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9')
       write_parallel_comment('2f6fcd96b88b36ce98c38da085c795a27d92a3dd_9_9', button_text: 'Add to review', text: 'Another wrong line')
 
       expect(find('.new .draft-note')).to have_content('Line is wrong')
       expect(find('.old .draft-note')).to have_content('Another wrong line')
 
-      expect(first('[data-testid="review-drawer-toggle"] .gl-badge')).to have_content('2')
+      expect(find('.review-bar-content .gl-badge')).to have_content('2')
     end
   end
 
@@ -213,11 +206,10 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
 
       write_reply_to_discussion(resolve: true)
 
-      page.within '.merge-request-tabs-container' do
-        click_button 'Your review'
+      page.within('.review-bar-content') do
+        click_button 'Finish review'
+        click_button 'Submit review'
       end
-
-      click_button 'Submit review'
 
       wait_for_requests
 
@@ -245,7 +237,7 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
       write_reply_to_discussion(button_text: 'Add comment now', unresolve: true)
 
       page.within(first('.discussions-counter')) do
-        expect(page).to have_content('1 open thread')
+        expect(page).to have_content('1 unresolved thread')
       end
     end
 
@@ -257,16 +249,15 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
 
       write_reply_to_discussion(button_text: 'Start a review', unresolve: true)
 
-      page.within '.merge-request-tabs-container' do
-        click_button 'Your review'
+      page.within('.review-bar-content') do
+        click_button 'Finish review'
+        click_button 'Submit review'
       end
-
-      click_button 'Submit review'
 
       wait_for_requests
 
       page.within(first('.discussions-counter')) do
-        expect(page).to have_content('1 open thread')
+        expect(page).to have_content('1 unresolved thread')
       end
     end
   end
@@ -284,13 +275,13 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
   end
 
   def write_diff_comment(...)
-    click_diff_line(find_in_page_or_panel_by_scrolling("[id='#{sample_compare.changes[0][:line_code]}']"))
+    click_diff_line(find_by_scrolling("[id='#{sample_compare.changes[0][:line_code]}']"))
 
     write_comment(...)
   end
 
   def write_parallel_comment(line, **params)
-    line_element = find_in_page_or_panel_by_scrolling("[id='#{line}']")
+    line_element = find_by_scrolling("[id='#{line}']")
     scroll_to_elements_bottom(line_element)
     line_element.hover
     find(".js-add-diff-note-button").click
@@ -318,20 +309,12 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
       end
 
       if unresolve
-        page.check('Reopen thread')
+        page.check('Unresolve thread')
       end
 
       click_button(button_text)
     end
 
     wait_for_requests
-  end
-
-  def find_in_page_or_panel_by_scrolling(selector, **options)
-    if Users::ProjectStudio.enabled_for_user?(user)
-      find_in_panel_by_scrolling(selector, **options)
-    else
-      find_by_scrolling(selector, **options)
-    end
   end
 end

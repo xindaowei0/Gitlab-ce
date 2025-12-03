@@ -1,9 +1,8 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting direct transfer migrations
-description: "Troubleshooting GitLab direct transfer migrations with Rails console commands, error solutions, and configuration tips."
 ---
 
 {{< details >}}
@@ -69,7 +68,7 @@ grep `BulkImports::RelationBatchExportWorker` sidekiq.log | grep "interrupted_co
 If Sidekiq restarts are causing the issue:
 
 - Configure a separate Sidekiq process for export jobs.
-  For more information, see [Sidekiq configuration for import](../../../administration/sidekiq/configuration_for_imports.md).
+  For more information, see [Sidekiq configuration](../../project/import/_index.md#sidekiq-configuration).
   If the problem persists, reduce Sidekiq concurrency to limit the number of jobs processed simultaneously.
 - Increase Sidekiq memory limits:
   If your instance has available memory, [increase the maximum RSS limit](../../../administration/sidekiq/sidekiq_memory_killer.md#configuring-the-limits) for Sidekiq processes.
@@ -116,8 +115,8 @@ To solve this, you must change the source group path to include a non-numerical 
 
 - The GitLab UI:
 
-  1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-  1. Select **Settings** > **General**.
+  1. On the left sidebar, select **Search or go to** and find your group.
+  1. Select **Settings > General**.
   1. Expand **Advanced**.
   1. Under **Change group URL**, change the group URL to include non-numeric characters.
 
@@ -132,7 +131,7 @@ You can receive other `404` errors when importing a group, for example:
 "exception_class": "BulkImports::NetworkError",
 ```
 
-This error indicates a problem transferring from the source instance. To solve this, check that you have met the
+This error indicates a problem transferring from the _source_ instance. To solve this, check that you have met the
 [prerequisites](direct_transfer_migrations.md#prerequisites) on the source instance.
 
 ## Mismatched group or project path names
@@ -169,37 +168,3 @@ To resolve this issue:
 For more information about the relations and batches that failed to export,
 use the export status API endpoints for [projects](../../../api/project_relations_export.md#export-status)
 and [groups](../../../api/group_relations_export.md#export-status) on the source instance.
-
-## Error: `duplicate key value violates unique constraint`
-
-When importing records, you might get the following error:
-
-```plaintext
-PG::UniqueViolation: ERROR:  duplicate key value violates unique constraint
-```
-
-This error might occur when a Sidekiq worker processing the import
-restarts due to high memory or CPU usage during import.
-
-To reduce Sidekiq memory or CPU issues during import:
-
-- Optimize [Sidekiq configuration for imports](../../../administration/sidekiq/configuration_for_imports.md).
-- Limit the number of concurrent jobs in the `bulk_import_concurrent_pipeline_batch_limit` [application setting](../../../api/settings.md).
-
-## Error: `BulkImports::FileDownloadService::ServiceError Invalid content type`
-
-When using direct transfer between GitLab instances, you might encounter the following error:
-
-```plaintext
-BulkImports::FileDownloadService::ServiceError Invalid content type
-```
-
-This error is related to how network traffic is routed between instances.
-If a content type other than `application/gzip` is returned,
-your network requests might be bypassing GitLab Workhorse.
-
-To resolve this issue:
-
-- Check that your Ingress is configured to route traffic through
-  GitLab Workhorse on port `8181` rather than directly to Puma.
-- Consider enabling [proxy downloads](../../../administration/object_storage.md#proxy-download) for object storage.

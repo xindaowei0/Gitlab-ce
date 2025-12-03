@@ -105,8 +105,6 @@ export default {
   },
   methods: {
     onSelect(value) {
-      this.selectedValue = value;
-
       if (this.isCustomDateRangeSelected) {
         this.$emit('customDateRangeSelected');
       } else {
@@ -132,7 +130,7 @@ export default {
 <template>
   <div class="gl-flex gl-items-center gl-gap-3">
     <gl-collapsible-listbox
-      :selected="selectedValue"
+      v-model="selectedValue"
       :items="items"
       :header-text="$options.i18n.label"
       @select="onSelect"

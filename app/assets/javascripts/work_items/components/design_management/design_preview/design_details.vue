@@ -8,7 +8,6 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { keysFor, ISSUE_CLOSE_DESIGN } from '~/behaviors/shortcuts/keybindings';
 import { updateGlobalTodoCount } from '~/sidebar/utils';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { TYPENAME_ISSUE, TYPENAME_WORK_ITEM } from '~/graphql_shared/constants';
 import { ROUTES } from '../../../constants';
 import getDesignQuery from '../graphql/design_details.query.graphql';
 import getWorkItemDesignListQuery from '../graphql/design_collection.query.graphql';
@@ -100,6 +99,7 @@ export default {
       resolvedDiscussionsExpanded: false,
       prevCurrentUserTodos: null,
       maxScale: DEFAULT_MAX_SCALE,
+      workItemId: '',
       isSidebarOpen: true,
     };
   },
@@ -111,15 +111,11 @@ export default {
       },
       update(data) {
         const { event, image, imageV432x230 } = data.designManagement.designAtVersion;
-        const {
-          userPermissions: { updateDesign },
-        } = data.designManagement.designAtVersion.design.issue;
         return {
           ...data.designManagement.designAtVersion.design,
           event,
           image,
           imageV432x230,
-          canUpdateDesign: updateDesign,
         };
       },
       result({ data }) {
@@ -214,12 +210,6 @@ export default {
     },
     isAnnotating() {
       return Boolean(this.annotationCoordinates);
-    },
-    canUpdateDesign() {
-      return this.design.canUpdateDesign || false;
-    },
-    workItemId() {
-      return this.design?.issue?.id?.replace(TYPENAME_ISSUE, TYPENAME_WORK_ITEM) || '';
     },
   },
   watch: {
@@ -376,7 +366,6 @@ export default {
         :is-latest-version="isLatestVersion"
         :all-designs="allDesigns"
         :current-user-design-todos="currentUserDesignTodos"
-        :can-update-design="canUpdateDesign"
         @toggle-sidebar="toggleSidebar"
         @archive-design="onArchiveDesign"
         @todosUpdated="updateWorkItemDesignCurrentTodosWidgetCache"

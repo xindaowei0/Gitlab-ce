@@ -22,8 +22,11 @@ workflow:
 variables:
   BUNDLE_PATH: "vendor"
   BUNDLE_FROZEN: "true"
-  # Download repo from artifacts. See .repo-from-artifacts
-  GIT_STRATEGY: "${CI_FETCH_REPO_GIT_STRATEGY}"
+  GIT_DEPTH: "20"
+  # 'GIT_STRATEGY: clone' optimizes the pack-objects cache hit ratio
+  GIT_STRATEGY: "clone"
+  GIT_SUBMODULE_STRATEGY: "none"
+  GET_SOURCES_ATTEMPTS: "3"
   # Default Ruby version for jobs that don't use .ruby_matrix
   RUBY_VERSION: "${RUBY_VERSION_DEFAULT}"
 
@@ -49,32 +52,22 @@ default:
     - gem install bundler --version "$bundle_version" --no-document # Bundler is not installed with the image
     - bundle config                             # Show bundler configuration
     - bundle install --jobs=$(nproc) --retry=3
-  after_script:
-    - source $CI_PROJECT_DIR/scripts/utils.sh
-
-.repo-from-artifacts:
-  needs:
-    - pipeline: $PARENT_PIPELINE_ID
-      job: clone-gitlab-repo
 
 .ruby_matrix:
-  extends: .repo-from-artifacts
   parallel:
     matrix:
       - RUBY_VERSION: ["${RUBY_VERSION_DEFAULT}", "${RUBY_VERSION_NEXT}"]
 
 .ruby_and_postgres_matrix:
-  extends: .repo-from-artifacts
   services:
     - name: postgres:${POSTGRES_VERSION}
       command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"]
   parallel:
     matrix:
       - RUBY_VERSION: ["${RUBY_VERSION_DEFAULT}", "${RUBY_VERSION_NEXT}"]
-        POSTGRES_VERSION: ["14", "15", "16"]
+        POSTGRES_VERSION: ["12", "13", "14"]
 
 validate-gem:
-  extends: .repo-from-artifacts
   rules:
     - if: "'$[[inputs.skip_gem_validation]]' == 'true'"
       when: never
@@ -100,8 +93,7 @@ rubocop:
     - bundle exec rubocop
 
 rspec:
-  extends:
-    - .ruby_and_postgres_matrix
+  extends: .ruby_and_postgres_matrix
   variables:
     POSTGRES_USER: gitlab
     POSTGRES_PASSWORD: password

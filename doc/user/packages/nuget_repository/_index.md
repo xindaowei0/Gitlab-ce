@@ -28,7 +28,7 @@ Learn how to [install NuGet](../workflows/build_packages.md#nuget).
 ## Authenticate to the package registry
 
 You need an authentication token to access the GitLab package registry. Different tokens are available depending on what you're trying to
-achieve. For more information, review the [guidance on tokens](../package_registry/supported_functionality.md#authenticate-with-the-registry).
+achieve. For more information, review the [guidance on tokens](../package_registry/_index.md#authenticate-with-the-registry).
 
 - If your organization uses two-factor authentication (2FA), you must use a
   [personal access token](../../profile/personal_access_tokens.md) with the scope set to `api`.
@@ -39,8 +39,8 @@ achieve. For more information, review the [guidance on tokens](../package_regist
 
 You can use either a project or group endpoint to interact with the GitLab package registry:
 
-- Project endpoint: Use when you have a few NuGet packages that are not in the same group.
-- Group endpoint: Use when you have many NuGet packages in different projects under the same group.
+- **Project endpoint**: Use when you have a few NuGet packages that are not in the same group.
+- **Group endpoint**: Use when you have many NuGet packages in different projects under the same group.
 
 Some actions, like publishing a package, are only available on the project endpoint.
 
@@ -73,7 +73,7 @@ nuget source Add -Name <source_name> -Source "https://gitlab.example.com/api/v4/
 Replace:
 
 - `<source_name>` with your source name
-- `<project_id>` with the project ID found on the [project overview page](../../project/working_with_projects.md#find-the-project-id)
+- `<project_id>` with the project ID found on the [project overview page](../../project/working_with_projects.md#access-a-project-by-using-the-project-id)
 - `<gitlab_username>` with your GitLab username
 - `<personal_access_token>` with your personal access token
 
@@ -96,7 +96,7 @@ dotnet nuget add source "https://gitlab.example.com/api/v4/projects/<project_id>
 Replace:
 
 - `<source_name>` with your source name
-- `<project_id>` with the project ID found on the [project overview page](../../project/working_with_projects.md#find-the-project-id)
+- `<project_id>` with the project ID found on the [project overview page](../../project/working_with_projects.md#access-a-project-by-using-the-project-id)
 - `<gitlab_username>` with your GitLab username
 - `<personal_access_token>` with your personal access token
 
@@ -123,7 +123,7 @@ choco source add -n=<source_name> -s "'https://gitlab.example.com/api/v4/project
 Replace:
 
 - `<source_name>` with your source name
-- `<project_id>` with the project ID found on the [project overview page](../../project/working_with_projects.md#find-the-project-id)
+- `<project_id>` with the project ID found on the [project overview page](../../project/working_with_projects.md#access-a-project-by-using-the-project-id)
 - `<gitlab_username>` with your GitLab username
 - `<personal_access_token>` with your personal access token
 
@@ -140,7 +140,7 @@ choco source add -n=gitlab -s "'https://gitlab.example.com/api/v4/projects/10/pa
 To add the package registry as a source with Visual Studio:
 
 1. Open [Visual Studio](https://visualstudio.microsoft.com/vs/).
-1. In Windows, select **Tools** > **Options**. On macOS, select **Visual Studio** > **Preferences**.
+1. In Windows, select **Tools > Options**. On macOS, select **Visual Studio > Preferences**.
 1. In the **NuGet** section, select **Sources** to view a list of all your NuGet sources.
 1. Select **Add**.
 1. Complete the following fields:
@@ -197,12 +197,6 @@ To add the package registry as a source with a .NET configuration file:
 
 {{< /tabs >}}
 
-{{< alert type="note" >}}
-
-The previous example commands add a source named `gitlab`. Subsequent example commands refer to the source name (`gitlab`), not the source URL.
-
-{{< /alert >}}
-
 ### With the group endpoint
 
 {{< tabs >}}
@@ -218,7 +212,7 @@ nuget source Add -Name <source_name> -Source "https://gitlab.example.com/api/v4/
 Replace:
 
 - `<source_name>` with your source name
-- `<group_id>` with the group ID found on the [Group overview page](../../group/_index.md#find-the-group-id)
+- `<group_id>` with the group ID found on the [Group overview page](../../group/_index.md#access-a-group-by-using-the-group-id)
 - `<gitlab_username>` with your GitLab username
 - `<personal_access_token>` with your personal access token
 
@@ -241,7 +235,7 @@ dotnet nuget add source "https://gitlab.example.com/api/v4/groups/<group_id>/-/p
 Replace:
 
 - `<source_name>` with your source name
-- `<group_id>` with the group ID found on the [Group overview page](../../group/_index.md#find-the-group-id)
+- `<group_id>` with the group ID found on the [Group overview page](../../group/_index.md#access-a-group-by-using-the-group-id)
 - `<gitlab_username>` with your GitLab username
 - `<personal_access_token>` with your personal access token
 
@@ -266,7 +260,7 @@ The Chocolatey CLI is only compatible with the [project endpoint](#with-the-proj
 To add the package registry as a source with Visual Studio:
 
 1. Open [Visual Studio](https://visualstudio.microsoft.com/vs/).
-1. In Windows, select **Tools** > **Options**. On macOS, select **Visual Studio** > **Preferences**.
+1. In Windows, select **Tools > Options**. On macOS, select **Visual Studio > Preferences**.
 1. In the **NuGet** section, select **Sources** to view a list of all your NuGet sources.
 1. Select **Add**.
 1. Complete the following fields:
@@ -323,12 +317,6 @@ To add the package registry as a source with a .NET configuration file:
 
 {{< /tabs >}}
 
-{{< alert type="note" >}}
-
-The previous example commands add a source named `gitlab`. Subsequent example commands refer to the source name (`gitlab`), not the source URL.
-
-{{< /alert >}}
-
 ## Publish a package
 
 Prerequisites:
@@ -353,7 +341,7 @@ Prerequisites:
 
 - [A NuGet package created with NuGet CLI](https://learn.microsoft.com/en-us/nuget/create-packages/creating-a-package).
 
-To publish a package, run the following command:
+To publish a package, run the following command:`
 
 ```shell
 nuget push <package_file> -Source <source_name>
@@ -561,7 +549,7 @@ for `development` and `production` environments:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/293748) in GitLab 16.3 [with a flag](../../../administration/feature_flags/_index.md) named `nuget_duplicates_option`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/293748) in GitLab 16.3 [with a flag](../../../administration/feature_flags.md) named `nuget_duplicates_option`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/419078) in GitLab 16.6. Feature flag `nuget_duplicates_option` removed.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/370471) the required role from Maintainer to Owner in GitLab 17.0.
 
@@ -571,8 +559,8 @@ You can publish multiple packages with the same name and version.
 
 To prevent group members and users from publishing duplicate NuGet packages, turn off the **Allow duplicates** setting:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **Packages and registries**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > Packages and registries**.
 1. In the **NuGet** row of the **Duplicate packages** table, turn off the **Allow duplicates** toggle.
 1. Optional. In the **Exceptions** text box, enter a regular expression that matches the names and versions of packages to allow.
 
@@ -714,7 +702,7 @@ Deleting a package is a permanent action that cannot be undone.
 
 Prerequisites:
 
-- You must have at least the [Maintainer](../../permissions.md#project-members-permissions) role in the project.
+- You must have the [Maintainer](../../permissions.md#project-members-permissions) role or higher in the project.
 - You must have both the package name and version.
 
 To delete a package with the NuGet CLI:
@@ -760,7 +748,7 @@ nuget push My.Package.snupkg -Source <source_name>
 GitLab package registry provides a special `symbolfiles` endpoint that you can configure
 with your project or group endpoint:
 
-- Project endpoint:
+- **Project endpoint**:
 
   ```plaintext
   https://gitlab.example.com/api/v4/projects/<project_id>/packages/nuget/symbolfiles
@@ -768,7 +756,7 @@ with your project or group endpoint:
 
   - Replace `<project_id>` with the project ID.
 
-- Group endpoint:
+- **Group endpoint**:
 
   ```plaintext
   https://gitlab.example.com/api/v4/groups/<group_id>/-/packages/nuget/symbolfiles
@@ -788,8 +776,8 @@ To use the symbol server:
 
 For example, to configure Visual Studio as your debugger:
 
-1. Select **Tools** > **Preferences**.
-1. Select **Debugger** > **Symbol sources**.
+1. Select **Tools > Preferences**.
+1. Select **Debugger > Symbol sources**.
 1. Select **Add**.
 1. Enter the symbol server URL.
 1. Select **Add Source**.

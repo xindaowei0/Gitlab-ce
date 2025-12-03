@@ -29,35 +29,15 @@
   - 1
 - - admin_emails
   - 1
-- - ai_active_context_code_ad_hoc_indexing
-  - 1
-- - ai_active_context_code_create_enabled_namespace_event
-  - 1
-- - ai_active_context_code_mark_repository_as_pending_deletion_event
-  - 1
-- - ai_active_context_code_mark_repository_as_ready_event
-  - 1
-- - ai_active_context_code_process_pending_enabled_namespace_event
-  - 1
-- - ai_active_context_code_repository_delete
-  - 1
-- - ai_active_context_code_repository_index
-  - 1
-- - ai_active_context_code_saas_initial_indexing_event
-  - 1
-- - ai_duo_workflows_code_review_timeout
-  - 1
-- - ai_duo_workflows_update_workflow_status_event
-  - 1
-- - ai_knowledge_graph_indexing_task
-  - 1
 - - ai_repository_xray_scan_dependencies
-  - 1
-- - analytics_ai_usage_events_backfill
   - 1
 - - analytics_code_review_metrics
   - 1
+- - analytics_code_suggestions_events_backfill
+  - 1
 - - analytics_devops_adoption_create_snapshot
+  - 1
+- - analytics_duo_chat_events_backfill
   - 1
 - - analytics_usage_trends_counter_job
   - 1
@@ -67,9 +47,11 @@
   - 1
 - - anti_abuse_spam_abuse_events
   - 1
-- - app_config_cascade_duo_features_enabled
+- - anti_abuse_trust_score
   - 1
-- - app_config_cascade_duo_settings
+- - anti_abuse_trust_score_cleanup
+  - 1
+- - app_config_cascade_duo_features_enabled
   - 1
 - - app_sec_container_scanning_scan_image
   - 1
@@ -89,13 +71,9 @@
   - 1
 - - auth_saml_group_sync
   - 1
-- - authn_cleanup_scim_group_memberships
-  - 1
 - - authn_sync_group_scim_identity_record
   - 1
 - - authn_sync_group_scim_token_record
-  - 1
-- - authn_sync_scim_group_members
   - 1
 - - authn_sync_scim_identity_record
   - 1
@@ -104,8 +82,6 @@
 - - authorized_keys
   - 2
 - - authorized_project_update:authorized_project_update_enqueue_group_members_refresh_authorized_projects
-  - 1
-- - authorized_project_update:authorized_project_update_enqueue_users_refresh_authorized_projects
   - 1
 - - authorized_project_update:authorized_project_update_project_recalculate
   - 1
@@ -119,23 +95,13 @@
   - 2
 - - authorized_projects
   - 2
-- - authz_user_group_member_roles_destroy_for_group
-  - 1
-- - authz_user_group_member_roles_destroy_for_shared_group
-  - 1
-- - authz_user_group_member_roles_update_for_group
-  - 1
-- - authz_user_group_member_roles_update_for_shared_group
-  - 1
-- - authz_user_project_member_roles_destroy_for_shared_project
-  - 1
-- - authz_user_project_member_roles_update_for_shared_project
-  - 1
 - - auto_devops
   - 2
 - - auto_merge
   - 3
-- - background_operations
+- - background_migration
+  - 1
+- - background_migration_ci_database
   - 1
 - - batched_background_migrations
   - 1
@@ -176,6 +142,8 @@
 - - bitbucket_server_import_import_pull_request
   - 1
 - - bitbucket_server_import_import_pull_request_note
+  - 1
+- - bitbucket_server_import_import_pull_request_notes
   - 1
 - - bitbucket_server_import_stage_finish_import
   - 1
@@ -239,15 +207,11 @@
   - 1
 - - ci_parse_secure_file_metadata
   - 1
-- - ci_retry_stuck_waiting_job
-  - 1
 - - ci_runners_export_usage_csv
   - 1
 - - ci_runners_process_runner_version_update
   - 1
-- - ci_safe_disable_pipeline_variables
-  - 1
-- - ci_slsa_publish_provenance
+- - ci_runners_update_project_runners_owner
   - 1
 - - ci_unlock_pipelines_in_queue
   - 1
@@ -258,8 +222,6 @@
 - - ci_upstream_projects_subscriptions_cleanup
   - 1
 - - ci_user_cancel_pipeline
-  - 1
-- - ci_workloads_update_workload_status_event
   - 1
 - - click_house_buffer_sync
   - 1
@@ -291,13 +253,7 @@
   - 1
 - - compliance_management_compliance_framework_project_requirement_statuses_export_mailer
   - 1
-- - compliance_management_compliance_framework_projects_compliance_enqueue
-  - 1
-- - compliance_management_compliance_violation_detection
-  - 1
 - - compliance_management_framework_export_mailer
-  - 1
-- - compliance_management_groups_compliance_violations_export_mailer
   - 1
 - - compliance_management_merge_requests_compliance_violations
   - 1
@@ -310,8 +266,6 @@
 - - compliance_management_project_compliance_evaluator
   - 1
 - - compliance_management_project_framework_export_mailer
-  - 1
-- - compliance_management_project_settings_destroy
   - 1
 - - compliance_management_standards_adherence_export_mailer
   - 1
@@ -365,11 +319,7 @@
   - 1
 - - cronjob
   - 1
-- - database_collation_checker
-  - 1
 - - database_lock_tables
-  - 1
-- - database_schema_checker
   - 1
 - - default
   - 1
@@ -408,6 +358,8 @@
 - - dora_metrics
   - 1
 - - elastic_association_indexer
+  - 1
+- - elastic_commit_indexer
   - 1
 - - elastic_delete_project
   - 1
@@ -461,10 +413,6 @@
   - 1
 - - geo
   - 1
-- - geo_bulk_primary_verification
-  - 1
-- - geo_bulk_registry_resync
-  - 1
 - - github_gists_importer
   - 1
 - - github_import_advance_stage
@@ -485,10 +433,6 @@
   - 1
 - - gitlab_subscriptions_add_on_purchases_refresh_user_assignments
   - 1
-- - gitlab_subscriptions_cart_abandonment
-  - 1
-- - gitlab_subscriptions_gitlab_com_duo_core_todo_notification
-  - 1
 - - gitlab_subscriptions_member_management_apply_pending_member_approvals
   - 1
 - - gitlab_subscriptions_members_added
@@ -498,12 +442,6 @@
 - - gitlab_subscriptions_members_record_last_activity
   - 1
 - - gitlab_subscriptions_refresh_seats
-  - 1
-- - gitlab_subscriptions_seat_assignments_member_transfers_create_group_seats
-  - 1
-- - gitlab_subscriptions_seat_assignments_member_transfers_create_project_seats
-  - 1
-- - gitlab_subscriptions_self_managed_duo_core_todo_notification
   - 1
 - - gitlab_subscriptions_trials_apply_trial
   - 1
@@ -641,7 +579,7 @@
   - 1
 - - merge_requests_approval_metrics_event
   - 1
-- - merge_requests_audit_update_status_check_response
+- - merge_requests_capture_suggested_reviewers_accepted
   - 1
 - - merge_requests_cleanup_ref
   - 1
@@ -659,27 +597,17 @@
   - 1
 - - merge_requests_execute_approval_hooks
   - 1
+- - merge_requests_fetch_suggested_reviewers
+  - 1
 - - merge_requests_handle_assignees_change
   - 1
 - - merge_requests_mergeability_check_batch
   - 1
 - - merge_requests_notify_approvers
   - 1
-- - merge_requests_policy_violations_detected_audit_event
-  - 1
-- - merge_requests_policy_violations_resolved_audit_event
-  - 1
 - - merge_requests_process_auto_merge_from_event
   - 1
-- - merge_requests_process_draft_note_published
-  - 1
 - - merge_requests_process_merge_audit_event
-  - 1
-- - merge_requests_refresh_approval
-  - 1
-- - merge_requests_refresh_pipeline
-  - 1
-- - merge_requests_refresh_web_hooks
   - 1
 - - merge_requests_remove_user_approval_rules
   - 1
@@ -699,13 +627,7 @@
   - 1
 - - ml_experiment_tracking_associate_ml_candidate_to_package
   - 1
-- - namespaces
-  - 1
 - - namespaces_cascade_duo_features_enabled
-  - 1
-- - namespaces_cascade_duo_settings
-  - 1
-- - namespaces_cascade_web_based_commit_signing_enabled
   - 1
 - - namespaces_free_user_cap_group_over_limit_notification
   - 1
@@ -719,6 +641,8 @@
   - 1
 - - namespaces_update_root_statistics
   - 1
+- - new_epic
+  - 2
 - - new_issue
   - 2
 - - new_merge_request
@@ -729,15 +653,11 @@
   - 1
 - - object_storage
   - 1
-- - observability_create_group_o11y_setting
-  - 2
 - - onboarding_add_on_seat_assignment_iterable_trigger
   - 1
 - - onboarding_create_iterable_trigger
   - 1
 - - onboarding_progress_tracking
-  - 1
-- - organizations_groups_transfer
   - 1
 - - package_cleanup
   - 1
@@ -795,6 +715,8 @@
   - 1
 - - projects_delete_branch
   - 1
+- - projects_deregister_suggested_reviewers_project
+  - 1
 - - projects_finalize_project_statistics_refresh
   - 1
 - - projects_forks_sync
@@ -824,6 +746,8 @@
 - - projects_record_target_platforms
   - 1
 - - projects_refresh_build_artifacts_size_statistics
+  - 1
+- - projects_register_suggested_reviewers_project
   - 1
 - - projects_repository_destroy
   - 1
@@ -877,8 +801,6 @@
   - 1
 - - sbom_create_occurrences_vulnerabilities
   - 1
-- - sbom_graphs
-  - 1
 - - sbom_process_transfer_events
   - 1
 - - sbom_process_vulnerabilities
@@ -895,8 +817,6 @@
   - 1
 - - search_elastic_delete
   - 1
-- - search_elastic_group_archived_event
-  - 1
 - - search_elastic_group_association_deletion
   - 1
 - - search_elastic_trigger_indexing
@@ -907,13 +827,13 @@
   - 1
 - - search_wiki_elastic_delete_group_wiki
   - 1
+- - search_zoekt_adjust_indices_reserved_storage_bytes_event
+  - 1
 - - search_zoekt_default_branch_changed
   - 1
 - - search_zoekt_delete_project_event
   - 1
 - - search_zoekt_force_update_overprovisioned_index_event
-  - 1
-- - search_zoekt_group_archived_event
   - 1
 - - search_zoekt_index_mark_as_pending_eviction_event
   - 1
@@ -923,11 +843,15 @@
   - 1
 - - search_zoekt_index_to_evict_event
   - 1
+- - search_zoekt_index_watermark_changed_event
+  - 1
 - - search_zoekt_indexing_task
   - 1
 - - search_zoekt_initial_indexing_event
   - 1
 - - search_zoekt_lost_node_event
+  - 1
+- - search_zoekt_namespace_indexer
   - 1
 - - search_zoekt_node_with_negative_unclaimed_storage_event
   - 1
@@ -935,77 +859,21 @@
   - 1
 - - search_zoekt_orphaned_repo_event
   - 1
-- - search_zoekt_project_features_changed_event
-  - 1
-- - search_zoekt_project_marked_as_archived_event
-  - 1
 - - search_zoekt_project_transfer
-  - 1
-- - search_zoekt_project_visibility_changed_event
   - 1
 - - search_zoekt_repo_marked_as_to_delete_event
   - 1
 - - search_zoekt_repo_to_index_event
   - 1
-- - search_zoekt_repo_to_reindex_event
-  - 1
 - - search_zoekt_saas_rollout_event
   - 1
 - - search_zoekt_task_failed_event
   - 1
-- - search_zoekt_too_many_replicas_event
-  - 1
 - - search_zoekt_update_index_used_storage_bytes_event
-  - 1
-- - secrets_management_deprovision_group_secrets_manager
-  - 1
-- - secrets_management_deprovision_project_secrets_manager
-  - 1
-- - secrets_management_provision_group_secrets_manager
   - 1
 - - secrets_management_provision_project_secrets_manager
   - 1
-- - security_analyzer_namespace_statuses_adjustment
-  - 1
-- - security_analyzer_namespace_statuses_process_group_deleted_events
-  - 1
-- - security_analyzer_namespace_statuses_recalculate
-  - 1
-- - security_analyzers_status_process_archived_events
-  - 1
-- - security_analyzers_status_process_deleted_events
-  - 1
-- - security_analyzers_status_process_group_archived_events
-  - 1
-- - security_analyzers_status_process_group_transfer_events
-  - 1
-- - security_analyzers_status_process_project_transfer_events
-  - 1
-- - security_analyzers_status_schedule_setting_changed_update
-  - 1
-- - security_analyzers_status_setting_changed_update
-  - 1
-- - security_analyzers_status_update_archived_analyzer_status
-  - 1
-- - security_attributes_bulk_update
-  - 1
-- - security_attributes_bulk_update_scheduler
-  - 1
-- - security_attributes_cleanup_batch
-  - 1
-- - security_attributes_cleanup_project_to_security_attribute
-  - 1
-- - security_attributes_cleanup_schedule
-  - 1
-- - security_attributes_process_project_transfer_events
-  - 1
-- - security_collect_policies_limit_audit_events
-  - 1
 - - security_configuration_set_group_secret_push_protection
-  - 1
-- - security_configuration_set_group_validity_checks
-  - 1
-- - security_create_default_tracked_context
   - 1
 - - security_create_security_policy_project
   - 1
@@ -1029,27 +897,11 @@
   - 1
 - - security_persist_security_policies
   - 1
-- - security_pipeline_analyzers_status_update
-  - 1
 - - security_pipeline_execution_policies_run_schedule
-  - 1
-- - security_policies_dismissal_preserve
-  - 1
-- - security_policies_failed_pipelines_audit
-  - 1
-- - security_policies_group_project_transfer
-  - 1
-- - security_policies_group_transfer
-  - 1
-- - security_policies_project_transfer
-  - 1
-- - security_policies_scheduled_scans_not_enforced_audit
-  - 1
-- - security_policies_skip_pipelines_audit
   - 1
 - - security_process_scan_result_policy
   - 1
-- - security_recreate_orchestration_configuration
+- - security_refresh_compliance_framework_security_policies
   - 1
 - - security_refresh_project_policies
   - 1
@@ -1059,25 +911,11 @@
   - 1
 - - security_scan_result_policies_add_approvers_to_rules
   - 1
-- - security_scan_result_policies_audit_warn_mode_merge_request_approval_settings
-  - 1
 - - security_scan_result_policies_cleanup_merge_request_violations
-  - 1
-- - security_scan_result_policies_create_project_warn_mode_audit_events
-  - 1
-- - security_scan_result_policies_create_project_warn_mode_push_settings_audit_events
-  - 1
-- - security_scan_result_policies_create_warn_mode_approval_audit_events
-  - 1
-- - security_scan_result_policies_create_warn_mode_audit_events
   - 1
 - - security_scan_result_policies_delete_scan_result_policy_reads
   - 1
 - - security_scan_result_policies_fallback_behavior_tracking
-  - 1
-- - security_scan_result_policies_process_pipeline_completion
-  - 1
-- - security_scan_result_policies_recreate_project_warn_mode_audit_events
   - 1
 - - security_scan_result_policies_sync_any_merge_request_approval_rules
   - 1
@@ -1091,13 +929,9 @@
   - 1
 - - security_scans
   - 2
-- - security_scans_ingest_reports
-  - 1
 - - security_scans_purge_by_job_id
   - 1
-- - security_secret_detection_gitlab_token_verification
-  - 1
-- - security_secret_detection_partner_token_verification
+- - security_secret_detection_update_token_status
   - 1
 - - security_sync_linked_pipeline_execution_policy_configs
   - 1
@@ -1115,17 +949,11 @@
   - 1
 - - security_sync_scan_policies
   - 1
-- - security_unassign_policy_configurations_for_expired_namespace
-  - 1
 - - security_unassign_redundant_policy_configurations
   - 1
 - - security_unenforceable_policy_rules_notification
   - 1
 - - security_unenforceable_policy_rules_pipeline_notification
-  - 1
-- - security_vulnerability_scanning_process_sbom_scan
-  - 1
-- - security_vulnerability_scanning_process_sbom_scan_throttled
   - 1
 - - service_desk_email_receiver
   - 2
@@ -1169,10 +997,6 @@
   - 1
 - - users_track_namespace_visits
   - 1
-- - virtual_registries_cleanup_execute_policy
-  - 1
-- - virtual_registries_destroy_local_upstreams
-  - 1
 - - vulnerabilities_archival_archive
   - 1
 - - vulnerabilities_archival_export_export
@@ -1187,23 +1011,9 @@
   - 1
 - - vulnerabilities_namespace_statistics_adjustment
   - 1
-- - vulnerabilities_namespace_statistics_process_group_delete_events
-  - 1
-- - vulnerabilities_namespace_statistics_process_group_transfer_events
-  - 1
-- - vulnerabilities_namespace_statistics_process_project_delete_events
-  - 1
-- - vulnerabilities_namespace_statistics_process_project_transfer_events
-  - 1
-- - vulnerabilities_namespace_statistics_recalculate_namespace_statistics
-  - 1
 - - vulnerabilities_process_archived_events
   - 1
 - - vulnerabilities_process_bulk_dismissed_events
-  - 1
-- - vulnerabilities_process_bulk_redetected_events
-  - 1
-- - vulnerabilities_process_group_archived_events
   - 1
 - - vulnerabilities_process_transfer_events
   - 1
@@ -1211,13 +1021,7 @@
   - 1
 - - vulnerabilities_statistics_adjustment
   - 1
-- - vulnerabilities_trigger_false_positive_detection_workflow
-  - 1
-- - vulnerabilities_trigger_resolution_workflow
-  - 1
 - - vulnerabilities_update_archived_attribute_of_vulnerability_reads
-  - 1
-- - vulnerabilities_update_archived_attribute_of_vulnerability_statistics
   - 1
 - - vulnerabilities_update_namespace_ids_of_vulnerability_reads
   - 1
@@ -1231,6 +1035,8 @@
   - 1
 - - web_hook
   - 1
+- - web_hooks_log_destroy
+  - 1
 - - web_hooks_log_execution
   - 1
 - - wikis_git_garbage_collect
@@ -1238,10 +1044,6 @@
 - - work_items_copy_timelogs
   - 1
 - - work_items_import_work_items_csv
-  - 1
-- - work_items_process_group_transfer_events
-  - 1
-- - work_items_process_project_transfer_events
   - 1
 - - work_items_rolledup_dates_bulk_update_handler
   - 1
@@ -1253,15 +1055,11 @@
   - 1
 - - work_items_rolledup_dates_update_rolledup_dates_event_handler
   - 1
-- - work_items_update_namespace_traversal_ids
-  - 1
 - - work_items_update_parent_objectives_progress
   - 1
 - - work_items_user_preferences_destroy
   - 1
-- - work_items_weights_update_rolled_up_weights_event_handler
-  - 1
-- - work_items_weights_update_weights
+- - work_items_validate_epic_work_item_sync
   - 1
 - - x509_certificate_revoke
   - 1

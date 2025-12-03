@@ -15,6 +15,7 @@ import {
   VISIBILITY_LEVEL_PUBLIC_INTEGER,
 } from '~/visibility_level/constants';
 import ConfirmDanger from '~/vue_shared/components/confirm_danger/confirm_danger.vue';
+import { parseBoolean } from '~/lib/utils/common_utils';
 
 const defaultProps = {
   currentSettings: {
@@ -68,7 +69,9 @@ const defaultProps = {
   confirmationPhrase: 'my-fake-project',
   showVisibilityConfirmModal: false,
   membersPagePath: '/my-fake-project/-/project_members',
+  licensedAiFeaturesAvailable: true,
   policySettingsAvailable: false,
+  duoFeaturesLocked: false,
 };
 
 const FEATURE_ACCESS_LEVEL_ANONYMOUS = 30;
@@ -77,7 +80,13 @@ describe('Settings Panel', () => {
   let wrapper;
 
   const mountComponent = (
-    { currentSettings = {}, glFeatures = {}, stubs = { GlCard }, ...customProps } = {},
+    {
+      currentSettings = {},
+      glFeatures = {},
+      cascadingSettingsData = {},
+      stubs = { GlCard },
+      ...customProps
+    } = {},
     mountFn = shallowMountExtended,
   ) => {
     const propsData = {
@@ -90,6 +99,7 @@ describe('Settings Panel', () => {
       propsData,
       provide: {
         glFeatures,
+        cascadingSettingsData,
       },
       stubs,
     });
@@ -142,6 +152,10 @@ describe('Settings Panel', () => {
     wrapper.find(
       'input[name="project[project_setting_attributes][warn_about_potentially_unwanted_characters]"]',
     );
+  const findExtendedPratExpiryWebhooksExecute = () =>
+    wrapper.find(
+      'input[name="project[project_setting_attributes][extended_prat_expiry_webhooks_execute]"]',
+    );
   const findConfirmDangerButton = () => wrapper.findComponent(ConfirmDanger);
   const findEnvironmentsSettings = () => wrapper.findComponent({ ref: 'environments-settings' });
   const findFeatureFlagsSettings = () => wrapper.findComponent({ ref: 'feature-flags-settings' });
@@ -152,6 +166,8 @@ describe('Settings Panel', () => {
   const findModelExperimentsSettings = () =>
     wrapper.findComponent({ ref: 'model-experiments-settings' });
   const findModelRegistrySettings = () => wrapper.findComponent({ ref: 'model-registry-settings' });
+  const findDuoSettings = () => wrapper.findByTestId('duo-settings');
+  const findDuoCascadingLockIcon = () => wrapper.findByTestId('duo-cascading-lock-icon');
   const findPipelineExecutionPolicySettings = () =>
     wrapper.findByTestId('pipeline-execution-policy-settings');
   const findProjectFeatureInputByAttribute = (attributeName) =>
@@ -296,7 +312,7 @@ describe('Settings Panel', () => {
       });
 
       expect(findRepositoryFeatureProjectRow().props('helpText')).toBe(
-        'View and edit files in this project. When set to %{em_start}Everyone With Access%{em_end} non-project members have only read access.',
+        'View and edit files in this project. When set to **Everyone With Access** non-project members have only read access.',
       );
     });
 
@@ -808,6 +824,24 @@ describe('Settings Panel', () => {
     });
   });
 
+  describe('Setting to allow webhook execution for extended intervals', () => {
+    it('should have a "Extended Project Access Tokens Expiry Webhook execution" input when feature is enabled', () => {
+      wrapper = mountComponent({
+        glFeatures: { extendedExpiryWebhookExecutionSetting: true },
+      });
+
+      expect(findExtendedPratExpiryWebhooksExecute().exists()).toBe(true);
+    });
+
+    it('should not have a "Extended Project Access Tokens Expiry Webhook execution" input when feature is disabled', () => {
+      wrapper = mountComponent({
+        glFeatures: { extendedExpiryWebhookExecutionSetting: false },
+      });
+
+      expect(findExtendedPratExpiryWebhooksExecute().exists()).toBe(false);
+    });
+  });
+
   describe('Analytics', () => {
     it('should show the analytics toggle', () => {
       wrapper = mountComponent();
@@ -868,6 +902,164 @@ describe('Settings Panel', () => {
       wrapper = mountComponent({});
 
       expect(findModelRegistrySettings().exists()).toBe(true);
+    });
+  });
+  describe('Duo', () => {
+    it('shows duo toggle', () => {
+      wrapper = mountComponent({});
+
+      expect(findDuoSettings().exists()).toBe(true);
+      expect(findDuoSettings().props()).toEqual({
+        helpPath: '/help/user/ai_features',
+        helpText: 'Use AI-powered features in this project.',
+        label: 'GitLab Duo',
+        labelFor: null,
+        locked: false,
+      });
+    });
+
+    describe('Auto review settings', () => {
+      it('hides auto review toggle within Duo settings when Amazon Q is not available', () => {
+        wrapper = mountComponent({ amazonQAvailable: false });
+
+        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
+        expect(autoReviewToggle.exists()).toBe(false);
+      });
+
+      it('shows auto review toggle within Duo settings', () => {
+        wrapper = mountComponent({ amazonQAvailable: true });
+
+        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
+        expect(autoReviewToggle.exists()).toBe(true);
+      });
+
+      it('disables auto review toggle when Duo features are locked', () => {
+        wrapper = mountComponent({
+          amazonQAvailable: true,
+          duoFeaturesLocked: true,
+        });
+
+        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
+        expect(autoReviewToggle.props('disabled')).toBe(true);
+      });
+
+      it('disables auto review toggle when Duo features are not enabled', () => {
+        wrapper = mountComponent({
+          amazonQAvailable: true,
+          currentSettings: { duoFeaturesEnabled: false },
+        });
+
+        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
+        expect(autoReviewToggle.props('disabled')).toBe(true);
+      });
+
+      it('enables auto review toggle when Amazon Q and Duo features are enabled', () => {
+        wrapper = mountComponent({
+          amazonQAvailable: true,
+          currentSettings: { duoFeaturesEnabled: true },
+        });
+
+        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
+        expect(autoReviewToggle.props('disabled')).toBe(false);
+      });
+
+      it('updates the hidden input value when toggled', async () => {
+        wrapper = mountComponent(
+          {
+            amazonQAvailable: true,
+            amazonQAutoReviewEnabled: true,
+            currentSettings: {
+              duoFeaturesEnabled: true,
+              autoReviewEnabled: true,
+            },
+          },
+          mountExtended,
+        );
+        const findHiddenInput = () =>
+          wrapper.find('input[name="project[amazon_q_auto_review_enabled]"]');
+
+        expect(parseBoolean(findHiddenInput().attributes('value'))).toBe(true);
+
+        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
+        await autoReviewToggle.vm.$emit('change', false);
+
+        // Vue 3 returns an empty string, while Vue 2 returns 'false'
+        // That's why we parse a boolean to verify the value both for Vue 2 and Vue 3
+        expect(parseBoolean(findHiddenInput().attributes('value'))).toBe(false);
+      });
+    });
+
+    describe('when areDuoSettingsLocked is false', () => {
+      it('does not show CascadingLockIcon', () => {
+        wrapper = mountComponent({ duoFeaturesLocked: false });
+        expect(findDuoCascadingLockIcon().exists()).toBe(false);
+      });
+    });
+
+    describe('when areDuoSettingsLocked is true', () => {
+      beforeEach(() => {
+        wrapper = mountComponent(
+          {
+            cascadingSettingsData: {
+              lockedByAncestor: false,
+              lockedByApplicationSetting: false,
+              ancestorNamespace: null,
+            },
+            duoFeaturesLocked: true,
+          },
+          mountExtended,
+        );
+      });
+
+      it('shows CascadingLockIcon when cascadingSettingsData is provided', () => {
+        expect(findDuoCascadingLockIcon().exists()).toBe(true);
+      });
+
+      it('passes correct props to CascadingLockIcon', () => {
+        expect(findDuoCascadingLockIcon().props()).toMatchObject({
+          isLockedByGroupAncestor: false,
+          isLockedByApplicationSettings: false,
+          ancestorNamespace: null,
+        });
+      });
+
+      it('does not show CascadingLockIcon when cascadingSettingsData is empty', () => {
+        wrapper = mountComponent(
+          {
+            cascadingSettingsData: {},
+            duoFeaturesLocked: true,
+          },
+          mountExtended,
+        );
+        expect(findDuoCascadingLockIcon().exists()).toBe(false);
+      });
+
+      it('does not show CascadingLockIcon when cascadingSettingsData is null', () => {
+        wrapper = mountComponent(
+          {
+            glFeatures: { aiSettingsVueProject: true },
+            cascadingSettingsData: null,
+            duoFeaturesLocked: true,
+          },
+          mountExtended,
+        );
+        expect(findDuoCascadingLockIcon().exists()).toBe(false);
+      });
+    });
+  });
+
+  describe('Amazon Q', () => {
+    it('shows Amazon Q text for duo field when Amazon Q is enabled', () => {
+      wrapper = mountComponent({ amazonQAvailable: true });
+
+      expect(findDuoSettings().exists()).toBe(true);
+      expect(findDuoSettings().props()).toEqual({
+        helpPath: '/help/user/duo_amazon_q/_index.md',
+        helpText: 'This project can use Amazon Q.',
+        label: 'Amazon Q',
+        labelFor: null,
+        locked: false,
+      });
     });
   });
 

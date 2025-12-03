@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Profiling
 ---
 
@@ -232,7 +232,7 @@ This endpoint is only available for Rails web workers. Sidekiq workers cannot be
 
 To disable those features for profiling/benchmarking set the `RAILS_PROFILE` environment variable to `true` before starting GitLab. For example when using GDK:
 
-- create a file [`env.runit`](https://gitlab-org.gitlab.io/gitlab-development-kit/contributing/runit/#using-environment-variables) in the root GDK directory
+- create a file [`env.runit`](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/runit.md#modifying-environment-configuration-for-services) in the root GDK directory
 - add `export RAILS_PROFILE=true` to your `env.runit` file
 - restart GDK with `gdk restart`
 
@@ -244,22 +244,22 @@ Ruby's garbage collector (GC) can be tuned via a variety of environment variable
 
 The following table lists these variables along with their default values.
 
-| Environment variable                    | Default value |
-|-----------------------------------------|---------------|
-| `RUBY_GC_HEAP_INIT_SLOTS`               | `10000`       |
-| `RUBY_GC_HEAP_FREE_SLOTS`               | `4096`        |
-| `RUBY_GC_HEAP_FREE_SLOTS_MIN_RATIO`     | `0.20`        |
-| `RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO`    | `0.40`        |
-| `RUBY_GC_HEAP_FREE_SLOTS_MAX_RATIO`     | `0.65`        |
-| `RUBY_GC_HEAP_GROWTH_FACTOR`            | `1.8`         |
-| `RUBY_GC_HEAP_GROWTH_MAX_SLOTS`         | `0 (disable)` |
-| `RUBY_GC_HEAP_OLDOBJECT_LIMIT_FACTOR`   | `2.0`         |
-| `RUBY_GC_MALLOC_LIMIT(_MIN)`            | `(16 * 1024 * 1024 /* 16MB */)` |
-| `RUBY_GC_MALLOC_LIMIT_MAX`              | `(32 * 1024 * 1024 /* 32MB */)` |
-| `RUBY_GC_MALLOC_LIMIT_GROWTH_FACTOR`    | `1.4`         |
-| `RUBY_GC_OLDMALLOC_LIMIT(_MIN)`         | `(16 * 1024 * 1024 /* 16MB */)` |
-| `RUBY_GC_OLDMALLOC_LIMIT_MAX`           | `(128 * 1024 * 1024 /* 128MB */)` |
-| `RUBY_GC_OLDMALLOC_LIMIT_GROWTH_FACTOR` | `1.2`         |
+| Environment variable | Default value |
+|--|--|
+| `RUBY_GC_HEAP_INIT_SLOTS` | `10000` |
+| `RUBY_GC_HEAP_FREE_SLOTS` | `4096` |
+| `RUBY_GC_HEAP_FREE_SLOTS_MIN_RATIO` | `0.20` |
+| `RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO` | `0.40` |
+| `RUBY_GC_HEAP_FREE_SLOTS_MAX_RATIO` | `0.65` |
+| `RUBY_GC_HEAP_GROWTH_FACTOR` | `1.8` |
+| `RUBY_GC_HEAP_GROWTH_MAX_SLOTS` | `0 (disable)` |
+| `RUBY_GC_HEAP_OLDOBJECT_LIMIT_FACTOR` | `2.0` |
+| `RUBY_GC_MALLOC_LIMIT(_MIN)` | `(16 * 1024 * 1024 /* 16MB */)` |
+| `RUBY_GC_MALLOC_LIMIT_MAX` | `(32 * 1024 * 1024 /* 32MB */)` |
+| `RUBY_GC_MALLOC_LIMIT_GROWTH_FACTOR` | `1.4` |
+| `RUBY_GC_OLDMALLOC_LIMIT(_MIN)` | `(16 * 1024 * 1024 /* 16MB */)` |
+| `RUBY_GC_OLDMALLOC_LIMIT_MAX` | `(128 * 1024 * 1024 /* 128MB */)` |
+| `RUBY_GC_OLDMALLOC_LIMIT_GROWTH_FACTOR` | `1.2` |
 
 ([Source](https://github.com/ruby/ruby/blob/45b29754cfba8435bc4980a87cd0d32c648f8a2e/gc.c#L254-L308))
 
@@ -280,7 +280,7 @@ and a new method [`ruby-prof`](https://ruby-prof.github.io/).
 [Performance bar](../administration/monitoring/performance/performance_bar.md) is a great tool to get a stackprof report
 and see a flamegraph via a single click;
 
-![Performance Bar Flamegraph Link](img/performance_bar_flamegraph_link_v18_4.png)
+![Performance Bar Flamegraph Link](img/performance_bar_flamegraph_link_v17_7.png)
 
 However, it's not available for other than GET requests.
 

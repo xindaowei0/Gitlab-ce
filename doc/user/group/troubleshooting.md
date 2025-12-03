@@ -13,7 +13,7 @@ Performs the following checks when creating or updating namespaces or groups:
 - Group parents must be groups and not namespaces.
 
 In the unlikely event that you see these errors in your GitLab installation,
-[contact Support](https://about.gitlab.com/support/) so that GitLab can improve this validation.
+[contact Support](https://about.gitlab.com/support/) so that we can improve this validation.
 
 ## Find groups using an SQL query
 
@@ -50,7 +50,7 @@ If you need to find all the groups that are pending deletion, you can use the fo
 
 ```ruby
 Group.all.each do |g|
- if g.self_deletion_scheduled?
+ if g.marked_for_deletion?
     puts "Group ID: #{g.id}"
     puts "Group name: #{g.name}"
     puts "Group path: #{g.full_path}"
@@ -112,9 +112,3 @@ This error typically occurs when a user attempts to remove the `container_regist
 1. Unarchive the project.
 1. Delete the `container_registry` images.
 1. Archive the project.
-
-## Group owner unable to approve pending users with `Awaiting user signup` badge
-
-Email invitations to non-GitLab users are listed under `Pending members` with the `Awaiting user signup` status.
-When the user registers for GitLab.com, the status updates to `Pending owner action` and the group Owner can
-complete the approval process.

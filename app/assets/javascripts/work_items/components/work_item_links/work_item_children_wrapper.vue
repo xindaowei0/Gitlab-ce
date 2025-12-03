@@ -5,7 +5,6 @@ import { produce } from 'immer';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
 import { isLoggedIn } from '~/lib/utils/common_utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { ESC_KEY } from '~/lib/utils/keys';
 import { s__ } from '~/locale';
@@ -35,11 +34,6 @@ export default {
       type: String,
       required: true,
     },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     workItemType: {
       type: String,
       required: false,
@@ -48,6 +42,11 @@ export default {
     workItemId: {
       type: String,
       required: true,
+    },
+    workItemIid: {
+      type: String,
+      required: false,
+      default: null,
     },
     children: {
       type: Array,
@@ -82,6 +81,11 @@ export default {
       type: Object,
       required: true,
     },
+    showTaskWeight: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     hasIndirectChildren: {
       type: Boolean,
       required: false,
@@ -107,21 +111,16 @@ export default {
       required: false,
       default: null,
     },
-    contextualViewEnabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
+      prefetchedWorkItem: null,
       updateInProgress: false,
       currentClientX: 0,
       currentClientY: 0,
       childrenWorkItems: [],
       toParent: {},
       dragCancelled: false,
-      lastActiveElement: null,
     };
   },
   computed: {
@@ -158,14 +157,6 @@ export default {
     displayableChildren() {
       const filterClosed = getItems(this.showClosed);
       return filterClosed(this.children);
-    },
-  },
-  watch: {
-    activeChildItemId(newVal) {
-      if (!newVal && this.lastActiveElement) {
-        scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
-        this.lastActiveElement = null;
-      }
     },
   },
   mounted() {
@@ -237,7 +228,7 @@ export default {
           iid,
         },
         update(data) {
-          return data.workspace?.workItem;
+          return data.workspace.workItem;
         },
       });
     },
@@ -527,7 +518,7 @@ export default {
       }
     },
     onClick(event, child) {
-      if (event.metaKey || event.ctrlKey || (this.contextualViewEnabled && event.shiftKey)) {
+      if (event.metaKey || event.ctrlKey) {
         return;
       }
       if (this.isTopLevel) {
@@ -540,10 +531,6 @@ export default {
         }
         this.$emit('click', event);
       }
-      this.$nextTick(() => {
-        this.lastActiveElement = event.target;
-        scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
-      });
     },
     openChild(id) {
       this.$apollo.mutate({
@@ -586,7 +573,6 @@ export default {
       v-for="child in displayableChildren"
       :key="child.id"
       :can-update="canUpdate"
-      :is-group="isGroup"
       :issuable-gid="child.id"
       :child-item="child"
       :confidential="child.confidential"
@@ -595,6 +581,7 @@ export default {
       :show-labels="showLabels"
       :show-closed="showClosed"
       :work-item-full-path="fullPath"
+      :show-task-weight="showTaskWeight"
       :dragged-item-type="draggedItemType"
       :allowed-children-by-type="allowedChildrenByType"
       :is-top-level="isTopLevel"
@@ -602,7 +589,6 @@ export default {
       :data-child-type="child.workItemType.name"
       :active-child-item-id="activeChildItemId"
       :parent-id="parentId"
-      :contextual-view-enabled="contextualViewEnabled"
       class="!gl-border-x-0 !gl-border-b-1 !gl-border-t-0 !gl-border-solid !gl-pb-2 last:!gl-border-b-0 last:!gl-pb-0"
       @drag="$emit('drag', $event)"
       @drop="$emit('drop')"
@@ -610,7 +596,8 @@ export default {
       @mouseout="clearPrefetching"
       @removeChild="removeChild"
       @error="$emit('error', $event)"
-      @toggleDrawer="onClick($event, child)"
+      @click.stop="onClick($event, child)"
+      @click.native="onClick($event, child)"
     />
   </component>
 </template>

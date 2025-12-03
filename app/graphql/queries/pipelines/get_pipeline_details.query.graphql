@@ -1,22 +1,43 @@
+fragment CiNeeds on JobNeedUnion {
+  ...CiBuildNeedFields
+  ...CiJobNeedFields
+}
+
+fragment CiBuildNeedFields on CiBuildNeed {
+  id
+  name
+}
+
+fragment CiJobNeedFields on CiJob {
+  id
+  name
+}
+
 fragment LinkedPipelineData on Pipeline {
+  __typename
   id
   iid
   path
   cancelable
   retryable
+  userPermissions {
+    updatePipeline
+  }
   status: detailedStatus {
-    id
+    __typename
     group
     label
     icon
     text
   }
   sourceJob {
+    __typename
     id
     name
     retried
   }
   project {
+    __typename
     id
     name
     fullPath
@@ -25,27 +46,39 @@ fragment LinkedPipelineData on Pipeline {
 
 query getPipelineDetails($projectPath: ID!, $iid: ID!) {
   project(fullPath: $projectPath) {
+    __typename
     id
     pipeline(iid: $iid) {
+      __typename
       id
       iid
       usesNeeds
+      userPermissions {
+        updatePipeline
+      }
       downstream {
+        __typename
         nodes {
+          # eslint-disable-next-line @graphql-eslint/require-id-when-available -- for detailedStatus.id
           ...LinkedPipelineData
           name
         }
       }
       upstream {
+        # eslint-disable-next-line @graphql-eslint/require-id-when-available -- for detailedStatus.id
         ...LinkedPipelineData
       }
       stages {
+        __typename
         nodes {
+          __typename
           id
           name
+          # eslint-disable-next-line @graphql-eslint/require-id-when-available
           status: detailedStatus {
-            id
+            __typename
             action {
+              __typename
               id
               icon
               path
@@ -54,10 +87,13 @@ query getPipelineDetails($projectPath: ID!, $iid: ID!) {
             }
           }
           groups {
+            __typename
             nodes {
+              __typename
               id
+              # eslint-disable-next-line @graphql-eslint/require-id-when-available
               status: detailedStatus {
-                id
+                __typename
                 label
                 group
                 icon
@@ -66,29 +102,38 @@ query getPipelineDetails($projectPath: ID!, $iid: ID!) {
               name
               size
               jobs {
+                __typename
                 nodes {
+                  __typename
                   id
                   name
                   kind
                   needs {
+                    __typename
                     nodes {
+                      __typename
                       id
                       name
                     }
                   }
-                  scheduled
-                  scheduledAt
+                  previousStageJobsOrNeeds {
+                    __typename
+                    nodes {
+                      ...CiNeeds
+                    }
+                  }
+                  # eslint-disable-next-line @graphql-eslint/require-id-when-available
                   status: detailedStatus {
-                    id
+                    __typename
                     icon
                     tooltip
                     hasDetails
                     detailsPath
-                    deploymentDetailsPath
                     group
                     label
                     text
                     action {
+                      __typename
                       id
                       buttonTitle
                       confirmationMessage

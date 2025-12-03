@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Work with the Git version control system.
 title: Get started with Git
 ---
 
@@ -10,18 +9,12 @@ Git is a version control system you use to track changes to your code and collab
 GitLab is a web-based Git repository manager that provides CI/CD and other features to help you
 manage your software development lifecycle.
 
-You can use the GitLab web interface for many Git operations,
-but understanding Git commands provides you with additional flexibility and control.
+You can use GitLab without knowing Git.
+However, it is advantageous to understand Git when you use GitLab for source control.
 
 Learning Git is part of a larger workflow:
 
-![Use Git in the Create stage of the GitLab DevOps lifecycle.](img/get_started_git_v16_11.png)
-
-Choose your learning path:
-
-- Install Git: [Install Git](how_to_install_git/_index.md)
-- Learn by doing: [Tutorial: Make your first Git commit](../../tutorials/make_first_git_commit/_index.md)
-- Understand Git concepts: Continue reading
+![Workflow](img/get_started_git_v16_11.png)
 
 ## Repositories
 
@@ -45,9 +38,9 @@ When you clone a Git repository, you create a local copy of the repository in yo
 You can edit files, add new ones, and test your code.
 To collaborate, you can:
 
-- Commit: After you make changes in your working directory, commit those changes to your local repository.
-- Push: Push your changes to a remote Git repository hosted on GitLab. This makes your changes available to other team members.
-- Pull: Pull changes made by others from the remote repository, and ensure that your local repository is updated with the latest changes.
+- **Commit**: After you make changes in your working directory, commit those changes to your local repository.
+- **Push**: Push your changes to a remote Git repository hosted on GitLab. This makes your changes available to other team members.
+- **Pull**: Pull changes made by others from the remote repository, and ensure that your local repository is updated with the latest changes.
 
 For more information, see [Common Git commands](commands.md).
 
@@ -90,20 +83,20 @@ You can manage your code, collaborate with others, and keep your project organiz
 with a Git workflow.
 A standard Git workflow includes the following steps:
 
-1. Clone a repository: Create a local copy of the repository by cloning it to your machine.
+1. **Clone a repository**: Create a local copy of the repository by cloning it to your machine.
    You can work on the project without affecting the original repository.
-1. Create a new branch: Before you make any changes, it's recommended to create a new branch.
+1. **Create a new branch**: Before you make any changes, it's recommended to create a new branch.
    This ensures that your changes are isolated and don't interfere with the work of others on the
    default branch.
-1. Make changes: Make changes to files in your working directory.
+1. **Make changes**: Make changes to files in your working directory.
    You can add new features, fix bugs, or make other modifications.
-1. Stage changes: After you make changes to your files, stage the changes you want to commit.
+1. **Stage changes**: After you make changes to your files, stage the changes you want to commit.
    Staging tells Git which changes should be included in the next commit.
-1. Commit changes: Commit your staged changes to your local repository.
+1. **Commit changes**: Commit your staged changes to your local repository.
    A commit saves a snapshot of your work and creates a history of the changes to your files.
-1. Push changes: To share your changes with others, push them to the remote repository.
+1. **Push changes**: To share your changes with others, push them to the remote repository.
    This makes your changes available to other collaborators.
-1. Merge your branch: After your changes are reviewed and approved, merge your branch into the
+1. **Merge your branch**: After your changes are reviewed and approved, merge your branch into the
    default branch. For example, `main`. This step incorporates your changes into the project.
 
 ## Forks
@@ -153,6 +146,14 @@ To learn how to generate and add SSH keys to your GitLab account,
 see [Generate an SSH key pair](../user/ssh.md).
 -->
 
-## Related topics
+## Practice with Git
 
-- [Tutorials: Learn Git](../../tutorials/learn_git.md)
+The best way to learn Git is to practice.
+You can create a test project, experiment with different Git commands,
+and explore different workflows.
+
+GitLab provides a web-based interface for many Git operations, but you can also use
+Git from the command line to interact with GitLab. This provides you with additional
+flexibility and control.
+
+For a hands-on approach to learning Git commands, see [Tutorial: Make your first Git commit](../../tutorials/make_first_git_commit/_index.md). For other helpful resources, see [Tutorials: Learn Git](../../tutorials/learn_git.md).

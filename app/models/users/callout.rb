@@ -6,7 +6,6 @@ module Users
 
     self.table_name = 'user_callouts'
 
-    # NOTE: to avoid false-positive dismissals, use new consecutive enum values for new callout IDs
     enum :feature_name, {
       gke_cluster_integration: 1,
       gcp_signup_offer: 2,
@@ -56,11 +55,12 @@ module Users
       user_reached_limit_free_plan_alert: 51, # EE-only
       submit_license_usage_data_banner: 52, # EE-only
       personal_project_limitations_banner: 53, # EE-only
-      # 54 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/195384
+      mr_experience_survey: 54,
       # 55 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121920
       namespace_storage_limit_alert_warning_threshold: 56, # EE-only
       namespace_storage_limit_alert_alert_threshold: 57, # EE-only
       namespace_storage_limit_alert_error_threshold: 58, # EE-only
+      project_quality_summary_feedback: 59, # EE-only
       # 60 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154140
       new_top_level_group_alert: 61,
       # 62, removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131314
@@ -82,7 +82,7 @@ module Users
       # 79 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143862
       duo_chat_callout: 80, # EE-only
       # 81 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146322
-      # 82 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203697
+      product_analytics_dashboard_feedback: 82, # EE-only
       joining_a_project_alert: 83, # EE-only
       transition_to_jihu_callout: 84,
       # 85 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169248
@@ -97,29 +97,14 @@ module Users
       openssl_callout: 94,
       # 95 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170868
       new_mr_dashboard_banner: 96,
-      # 97 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196130
+      planner_role_callout: 97,
       # EE-only
       pipl_compliance_alert: 98,
       new_merge_request_dashboard_welcome: 99,
       pipeline_inputs_announcement_banner: 100,
       pipeline_new_inputs_adoption_banner: 101,
       pipeline_schedules_inputs_adoption_banner: 102,
-      product_usage_data_collection_changes: 103,
-      dora_dashboard_migration_group: 104,
-      dora_dashboard_migration_project: 105,
-      # 106 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202983
-      # 107 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202983
-      explore_duo_core_banner: 108, # EE-only
-      merge_request_dashboard_display_preferences_popover: 109,
-      vulnerability_archival: 110, # EE-only
-      duo_amazon_q_alert: 111, # EE-only
-      personal_homepage_preferences_banner: 112,
-      # 113 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210564
-      email_otp_enrollment_callout: 114,
-      merge_request_dashboard_show_drafts: 115,
-      focused_vulnerability_reporting: 116,
-      expired_trial_status_widget: 117, # EE-only
-      work_item_consolidated_list_feedback: 118
+      product_usage_data_collection_changes: 103
     }
 
     validates :feature_name,

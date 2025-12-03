@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::Ci::Config::Entry::Jobs do
   let(:entry) { described_class.new(config) }
@@ -65,11 +65,10 @@ RSpec.describe Gitlab::Ci::Config::Entry::Jobs do
         end
 
         context 'when job is invalid' do
-          let(:config) { { rspec_Mix_UPPER: nil } }
+          let(:config) { { rspec: nil } }
 
           it 'reports error' do
-            expect(entry.errors)
-              .to include 'jobs rspec_mix_upper config should implement the script:, run:, or trigger: keyword'
+            expect(entry.errors).to include 'jobs rspec config should implement the script:, run:, or trigger: keyword'
           end
 
           context 'when the job name cannot be cast directly to a symbol' do

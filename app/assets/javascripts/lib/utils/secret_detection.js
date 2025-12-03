@@ -35,11 +35,22 @@ const i18n = {
   helpString: __('Why am I seeing this warning?'),
 };
 
+const redactString = (inputString) => {
+  if (inputString.length <= 9) return inputString;
+
+  const prefix = inputString.substring(0, 5); // Keep the first 5 characters
+  const suffix = inputString.substring(inputString.length - 4); // Keep the last 4 characters
+  const redactLength = Math.min(inputString.length - prefix.length - suffix.length, 22);
+
+  return `${prefix}${'*'.repeat(redactLength)}${suffix}`;
+};
+
 const formatMessage = (findings, contentType) => {
   const header = sprintf(i18n.promptMessage(findings.length), { contentType });
 
   const matchedPatterns = findings.map(({ patternName, matchedString }) => {
-    return `<li class='gl-wrap-anywhere'>${escape(patternName)}: ${escape(matchedString)}</li>`;
+    const redactedString = redactString(matchedString);
+    return `<li>${escape(patternName)}: ${escape(redactedString)}</li>`;
   });
 
   const message = `
@@ -63,10 +74,10 @@ const containsSensitiveToken = (message) => {
 
   for (const rule of sensitiveDataPatterns()) {
     const regex = new RegExp(rule.regex, 'gi');
-    const uniqueMatches = new Set(message.match(regex));
+    const matches = message.match(regex);
 
-    if (uniqueMatches) {
-      uniqueMatches.forEach((match) => {
+    if (matches) {
+      matches.forEach((match) => {
         findings.push({
           patternName: rule.name,
           matchedString: match,

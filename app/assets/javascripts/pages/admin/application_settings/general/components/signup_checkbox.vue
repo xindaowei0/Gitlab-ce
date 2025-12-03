@@ -9,7 +9,7 @@ export default {
     id: {
       type: String,
       required: false,
-      default: undefined,
+      default: '',
     },
     name: {
       type: String,

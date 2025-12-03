@@ -40,10 +40,8 @@ module Gitlab
                       links: 'Releases::Link',
                       commit_author: 'MergeRequest::DiffCommitUser',
                       committer: 'MergeRequest::DiffCommitUser',
-                      merge_request_commits_metadata: 'MergeRequest::CommitsMetadata',
                       merge_request_diff_commits: 'MergeRequestDiffCommit',
                       work_item_type: 'WorkItems::Type',
-                      work_item_description: 'WorkItems::Description',
                       user_contributions: 'User',
                       squash_option: 'Projects::BranchRules::SquashOption' }.freeze
 
@@ -70,7 +68,6 @@ module Gitlab
           Ci::ExternalPullRequest
           DesignManagement::Design
           MergeRequest::DiffCommitUser
-          MergeRequest::CommitsMetadata
           MergeRequestDiffCommit
           WorkItems::Type
         ].freeze
@@ -126,7 +123,6 @@ module Gitlab
           when :merge_requests, :MergeRequest, :merge_request then setup_merge_request
           when :approvals then setup_approval
           when :events then setup_event
-          when :'DesignManagement::Version' then setup_design_management_version
           end
 
           update_project_references
@@ -220,7 +216,7 @@ module Gitlab
           # When author is not present for source release set the author as ghost user.
 
           if @relation_hash['author_id'].blank?
-            @relation_hash['author_id'] = Users::Internal.for_organization(@importable.organization_id).ghost.id
+            @relation_hash['author_id'] = Users::Internal.ghost.id
           end
         end
 
@@ -265,31 +261,6 @@ module Gitlab
           @relation_hash['protected_branch'] = target_branch
         end
 
-        def setup_design_management_version
-          @relation_hash['namespace_id'] = @importable.project_namespace_id
-        end
-
-        def find_or_create_object!
-          return unique_relation_object if unique_relation?
-
-          # Can't use IDs as validation exists calling `group` or `project` attributes
-          finder_hash = parsed_relation_hash.tap do |hash|
-            if relation_class.attribute_method?('group_id') && @importable.is_a?(::Project)
-              hash['group'] = @importable.group
-            end
-
-            # Add project for DiffCommitUser to determine organization_id
-            if @relation_name == :'MergeRequest::DiffCommitUser' || @relation_name == :MergeRequestDiffCommit
-              hash['project'] = @importable
-            end
-
-            hash[importable_class_name] = @importable if relation_class.reflect_on_association(importable_class_name.to_sym)
-            hash.delete(importable_column_name)
-          end
-
-          @object_builder.build(relation_class, finder_hash)
-        end
-
         def compute_relative_position
           return unless max_relative_position
 
@@ -298,23 +269,7 @@ module Gitlab
 
         def max_relative_position
           Rails.cache.fetch("import:#{@importable.model_name.plural}:#{@importable.id}:hierarchy_max_issues_relative_position", expires_in: 24.hours) do
-            inner_sql = Issue
-                          .select(:id)
-                          .where(::Project.arel_table[:id].eq(Issue.arel_table[:project_id]))
-                          .order(iid: :asc)
-                          .limit(1)
-                          .to_sql
-
-            anchor_issue_id = @importable
-              .root_ancestor
-              .all_project_ids
-              .joins("INNER JOIN LATERAL (#{inner_sql}) issues ON TRUE")
-              .order(Issue.arel_table[:id].asc)
-              .pick(Issue.arel_table[:id])
-
-            ::RelativePositioning
-              .mover
-              .context(Issue.find_by(id: anchor_issue_id))&.max_relative_position || 0
+            ::RelativePositioning.mover.context(Issue.in_projects(@importable.root_ancestor.all_projects).first)&.max_relative_position || ::Gitlab::RelativePositioning::START_POSITION
           end
         end
 

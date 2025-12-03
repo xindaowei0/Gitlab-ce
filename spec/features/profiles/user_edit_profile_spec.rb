@@ -4,8 +4,6 @@ require 'spec_helper'
 
 RSpec.describe 'User edit profile', feature_category: :user_profile do
   include Features::NotesHelpers
-  include ListboxHelpers
-  include EmailHelpers
 
   let_it_be_with_reload(:user) { create(:user) }
 
@@ -30,22 +28,24 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
   end
 
   it 'changes user profile' do
+    fill_in 'user_skype', with: 'testskype'
     fill_in 'user_linkedin', with: 'testlinkedin'
     fill_in 'user_twitter', with: 'testtwitter'
     fill_in 'user_website_url', with: 'http://testurl.com'
     fill_in 'user_location', with: 'Ukraine'
     fill_in 'user_bio', with: 'I <3 GitLab :tada:'
     fill_in 'user_job_title', with: 'Frontend Engineer'
-    fill_in 'user_user_detail_organization', with: 'GitLab'
+    fill_in 'user_organization', with: 'GitLab'
     submit_settings
 
     expect(user.reload).to have_attributes(
+      skype: 'testskype',
       linkedin: 'testlinkedin',
       twitter: 'testtwitter',
       website_url: 'http://testurl.com',
       bio: 'I <3 GitLab :tada:',
       job_title: 'Frontend Engineer',
-      user_detail_organization: 'GitLab'
+      organization: 'GitLab'
     )
 
     expect(find('#user_location').value).to eq 'Ukraine'
@@ -53,7 +53,7 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
   end
 
   it 'does not set secondary emails without user input' do
-    fill_in 'user_user_detail_organization', with: 'GitLab'
+    fill_in 'user_organization', with: 'GitLab'
     submit_settings
 
     user.reload
@@ -138,44 +138,9 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
       end
 
       it 'with the correct password successfully updates' do
-        perform_enqueued_jobs do
-          confirm_password(user.password)
-          expect(page).to have_text("Profile was successfully updated")
-        end
+        confirm_password(user.password)
 
-        mail = find_email_for('new-email@example.com')
-        expect(mail.subject).to eq('Confirmation instructions')
-
-        body = Nokogiri::HTML::DocumentFragment.parse(mail.body.parts.last.to_s)
-        confirmation_link = body.css('#cta a').attribute('href').value
-
-        # for some reason, the flash message about email confirmation does not appear reliably
-        # here, but the confirmed_at seems to update reliably
-        expect { visit confirmation_link }.to change { user.reload.confirmed_at }
-      end
-
-      context 'when devise_email_organization_routes FF is disabled' do
-        before do
-          stub_feature_flags(devise_email_organization_routes: false)
-        end
-
-        it 'sends email with working email link' do
-          perform_enqueued_jobs do
-            confirm_password(user.password)
-            expect(page).to have_text("Profile was successfully updated")
-          end
-
-          mail = find_email_for('new-email@example.com')
-          expect(mail.subject).to eq('Confirmation instructions')
-
-          body = Nokogiri::HTML::DocumentFragment.parse(mail.body.parts.last.to_s)
-          confirmation_link = body.css('#cta a').attribute('href').value
-          expect(confirmation_link).not_to include("/o/#{user.organization.path}")
-
-          # for some reason, the flash message about email confirmation does not appear reliably
-          # here, but the confirmed_at seems to update reliably
-          expect { visit confirmation_link }.to change { user.reload.confirmed_at }
-        end
+        expect(page).to have_text("Profile was successfully updated")
       end
 
       it 'with the incorrect password fails to update' do
@@ -335,12 +300,24 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
         end
 
         it 'shows author as busy in the assignee dropdown' do
-          within_testid('work-item-assignees') do
+          page.within('.assignee') do
             click_button('Edit')
-            select_listbox_item("#{user.name} Busy")
-
-            expect(page).to have_link(user.name)
+            wait_for_requests
           end
+
+          page.within '.dropdown-menu-user' do
+            expect(page).to have_content("#{user.name} Busy")
+          end
+        end
+
+        it 'displays the assignee busy status' do
+          click_button 'assign yourself'
+          wait_for_requests
+
+          visit project_issue_path(project, issue)
+          wait_for_requests
+
+          expect(page.find('.issuable-assignees')).to have_content("#{user.name} Busy")
         end
       end
     end
@@ -572,11 +549,11 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
 
       page.find("li", text: "Arizona").click
 
-      expect(page).to have_field(:user_timezone, with: 'America/Phoenix')
+      expect(page).to have_field(:user_timezone, with: 'America/Phoenix', type: :hidden)
     end
 
     it 'timezone defaults to empty' do
-      expect(page).to have_field(:user_timezone, with: '')
+      expect(page).to have_field(:user_timezone, with: '', type: :hidden)
     end
   end
 
@@ -584,7 +561,7 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
     context 'when job title and organziation are entered' do
       it "shows job title and organzation on user's profile" do
         fill_in 'user_job_title', with: 'Frontend Engineer'
-        fill_in 'user_user_detail_organization', with: 'GitLab - work info test'
+        fill_in 'user_organization', with: 'GitLab - work info test'
         submit_settings
 
         visit_user
@@ -606,7 +583,7 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
 
     context 'when only organization is entered' do
       it "shows only organization on user's profile" do
-        fill_in 'user_user_detail_organization', with: 'GitLab - work info test'
+        fill_in 'user_organization', with: 'GitLab - work info test'
         submit_settings
 
         visit_user

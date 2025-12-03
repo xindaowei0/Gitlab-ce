@@ -5,8 +5,6 @@ module API
     include APIGuard
     include Helpers::OpenApi
 
-    use ::Gitlab::Middleware::IpAddress
-
     LOG_FILENAME = Rails.root.join("log", "api_json.log")
 
     NO_SLASH_URL_PART_REGEX = %r{[^/]+}
@@ -36,7 +34,6 @@ module API
       include: [
         Gitlab::GrapeLogging::Loggers::FilterParameters.new(LOG_FILTERS),
         Gitlab::GrapeLogging::Loggers::ClientEnvLogger.new,
-        Gitlab::GrapeLogging::Loggers::JsonMetadataLogger.new,
         Gitlab::GrapeLogging::Loggers::RouteLogger.new,
         Gitlab::GrapeLogging::Loggers::UserLogger.new,
         Gitlab::GrapeLogging::Loggers::TokenLogger.new,
@@ -236,7 +233,6 @@ module API
         mount ::API::Ci::SecureFiles
         mount ::API::Ci::Pipelines
         mount ::API::Ci::PipelineSchedules
-        mount ::API::Ci::RunnerControllers
         mount ::API::Ci::Triggers
         mount ::API::Ci::Variables
         mount ::API::ClusterDiscovery
@@ -290,15 +286,14 @@ module API
         mount ::API::Integrations::JiraConnect::Subscriptions
         mount ::API::Invitations
         mount ::API::IssueLinks
-        mount ::API::Issues
         mount ::API::Keys
         mount ::API::Lint
         mount ::API::Markdown
         mount ::API::MarkdownUploads
         mount ::API::MavenPackages
         mount ::API::Members
-        mount ::API::MergeRequests
         mount ::API::MergeRequestApprovals
+        mount ::API::MergeRequests
         mount ::API::MergeRequestDiffs
         mount ::API::Metadata
         mount ::API::MlModelPackages
@@ -343,12 +338,10 @@ module API
         mount ::API::ResourceMilestoneEvents
         mount ::API::RpmProjectPackages
         mount ::API::RubygemPackages
-        mount ::API::Search
         mount ::API::Snippets
         mount ::API::Statistics
         mount ::API::Submodules
         mount ::API::Suggestions
-        mount ::API::SupplyChain::Attestations
         mount ::API::SystemHooks
         mount ::API::Tags
         mount ::API::Terraform::Modules::V1::NamespacePackages
@@ -380,8 +373,8 @@ module API
       mount ::API::GroupBoards
       mount ::API::GroupLabels
       mount ::API::GroupMilestones
+      mount ::API::Issues
       mount ::API::Labels
-      mount ::API::Mcp::Base # MCP uses JSON-RPC for base protocol, omit from OpenAPI V2 documentation for REST API
       mount ::API::Notes
       mount ::API::NotificationSettings
       mount ::API::ProjectEvents
@@ -391,6 +384,7 @@ module API
       mount ::API::ResourceAccessTokens
       mount ::API::ResourceLabelEvents
       mount ::API::ResourceStateEvents
+      mount ::API::Search
       mount ::API::Settings
       mount ::API::SidekiqMetrics
       mount ::API::SnippetRepositoryStorageMoves

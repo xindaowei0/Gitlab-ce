@@ -8,7 +8,7 @@
   }
 
   .project-path .form-control {
-    @apply gl-rounded-base;
+    border-radius: $gl-border-radius-base;
   }
 
   .input-group {
@@ -19,7 +19,7 @@
     }
   }
 
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     .input-group > div {
       &:last-child {
         margin-bottom: 0;
@@ -213,12 +213,12 @@
       margin: 0 auto 4px;
       font-size: 24px;
 
-      @include gl-container-width-up(sm, panel) {
+      @media (min-width: map-get($grid-breakpoints, sm)-1) {
         top: 0;
       }
     }
 
-    @include gl-container-width-down(sm, panel) {
+    @include media-breakpoint-down(xs) {
       .btn-template-icon {
         display: inline-block;
         height: 14px;
@@ -237,7 +237,7 @@
 .repository-languages-bar {
   height: 0.5rem;
   background-color: var(--white, $white);
-  @apply gl-rounded-base;
+  border-radius: $gl-border-radius-base;
 
   .progress-bar {
     margin-right: 2px;
@@ -286,8 +286,7 @@
     vertical-align: top;
     padding-top: $gl-spacing-scale-4;
     padding-bottom: $gl-spacing-scale-4;
-    @apply gl-border-b;
-    @apply gl-border-b-subtle;
+    @apply gl-border-b gl-border-b-subtle;
   }
 
   .project-row:last-of-type {
@@ -305,7 +304,7 @@
         line-height: $list-text-height;
         @apply gl-text-subtle;
 
-        @include gl-container-width-down(sm, panel) {
+        @include media-breakpoint-down(xs) {
           padding-top: $gl-padding-6;
         }
 
@@ -343,7 +342,7 @@
 
   &:not(.compact) {
     .controls {
-      @include gl-container-width-up(lg, panel) {
+      @include media-breakpoint-up(lg) {
         justify-content: flex-start;
         padding-right: $gl-spacing-scale-9;
       }
@@ -362,17 +361,17 @@
   }
 
   .controls {
-    @include gl-container-width-up(sm, panel) {
+    @include media-breakpoint-up(sm) {
       justify-content: flex-end;
     }
 
     .icon-wrapper {
-      @include gl-container-width-down(lg, panel) {
+      @include media-breakpoint-down(md) {
         margin-right: 0;
         margin-left: $gl-spacing-scale-3;
       }
 
-      @include gl-container-width-down(sm, panel) {
+      @include media-breakpoint-down(xs) {
         &:first-child {
           margin-left: 0;
         }
@@ -381,7 +380,7 @@
   }
 
   .icon-container {
-    @include gl-container-width-up(lg, panel) {
+    @include media-breakpoint-up(lg) {
       margin-right: $gl-spacing-scale-7;
     }
   }
@@ -404,7 +403,7 @@
     }
 
     .updated-note {
-      @include gl-container-width-up(sm, panel) {
+      @include media-breakpoint-up(sm) {
         margin-top: $gl-spacing-scale-2;
       }
     }
@@ -415,7 +414,7 @@
     }
   }
 
-  @include gl-container-width-down(lg, panel) {
+  @include media-breakpoint-down(md) {
     .updated-note {
       margin-top: $gl-spacing-scale-3;
       text-align: right;
@@ -428,7 +427,7 @@
     display: flex;
   }
 
-  @include gl-container-width-down(lg, panel) {
+  @include media-breakpoint-down(md) {
     &.explore {
       .pipeline-status,
       .updated-note {
@@ -437,7 +436,7 @@
     }
   }
 
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     .updated-note {
       margin-top: 0;
       text-align: left;
@@ -470,7 +469,7 @@
 }
 
 .compare-revision-cards {
-  @include gl-container-width-up(lg, panel) {
+  @media (min-width: $breakpoint-lg) {
     // stylelint-disable-next-line gitlab/no-gl-class
     .gl-card {
       width: calc(50% - 15px);
@@ -484,7 +483,7 @@
   }
 
   &.form-group {
-    @include gl-container-width-up(sm, panel) {
+    @include media-breakpoint-up(sm) {
       margin-bottom: 0;
     }
   }
@@ -507,12 +506,12 @@
 .project-feature {
   padding-top: 10px;
 
-  @include gl-container-width-up(sm, panel) {
+  @include media-breakpoint-up(sm) {
     padding-left: 45px;
   }
 
   &.nested {
-    @include gl-container-width-up(sm, panel) {
+    @include media-breakpoint-up(sm) {
       padding-left: 90px;
     }
   }
@@ -555,8 +554,7 @@
 }
 
 .projects-list .description p {
-  @apply gl-line-clamp-2;
-  @apply gl-whitespace-normal;
+  @apply gl-line-clamp-2 gl-whitespace-normal;
   margin-bottom: 0;
 }
 

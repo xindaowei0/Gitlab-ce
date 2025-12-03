@@ -7,7 +7,6 @@
 #   user: User to find contributed projects for
 #   current_user: The current user
 #   params:
-#     organization:  Scope the projects to the Organizations::Organization
 #     search: Return only projects that match search filter
 #     ignore_visibility: When true the list of projects will include all contributed
 #                        projects, regardless of their visibility to the current_user.
@@ -61,16 +60,8 @@ class ContributedProjectsFinder
   end
 
   def filter_projects(collection)
-    collection = by_organization(collection)
     collection = by_search(collection)
-    collection = by_programming_language(collection)
-    by_active(collection)
-  end
-
-  def by_organization(collection)
-    return collection.in_organization(params[:organization]) if params[:organization].present?
-
-    collection
+    by_programming_language(collection)
   end
 
   def by_programming_language(collection)
@@ -79,12 +70,6 @@ class ContributedProjectsFinder
     end
 
     collection
-  end
-
-  def by_active(collection)
-    return collection if params[:active].nil?
-
-    params[:active] ? collection.self_and_ancestors_active : collection.self_or_ancestors_inactive
   end
 end
 

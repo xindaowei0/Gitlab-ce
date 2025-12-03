@@ -118,7 +118,7 @@ RSpec.describe Ability, feature_category: :system_access do
         user = build(:user, admin: true)
 
         expect(described_class.users_that_can_read_project([user], project))
-          .to eq([])
+            .to eq([])
       end
 
       it 'returns external users if they are the project owner' do
@@ -234,7 +234,7 @@ RSpec.describe Ability, feature_category: :system_access do
         visible_merge_request = build(:merge_request, source_project: build(:project, :public))
 
         merge_requests = described_class
-                           .merge_requests_readable_by_user([hidden_merge_request, visible_merge_request], user)
+            .merge_requests_readable_by_user([hidden_merge_request, visible_merge_request], user)
 
         expect(merge_requests).to eq([visible_merge_request])
       end
@@ -339,7 +339,7 @@ RSpec.describe Ability, feature_category: :system_access do
         feature_flag_2 = build(:operations_feature_flag, project: build(:project, :public))
 
         feature_flags = described_class
-                          .feature_flags_readable_by_user([feature_flag_1, feature_flag_2])
+            .feature_flags_readable_by_user([feature_flag_1, feature_flag_2])
 
         expect(feature_flags).to eq([])
       end
@@ -412,152 +412,73 @@ RSpec.describe Ability, feature_category: :system_access do
 
   describe '.allowed?' do
     let_it_be(:group) { create(:group, :private) }
-    let_it_be_with_reload(:primary_user) { create(:user, :service_account) }
-    let_it_be(:scoped_user) { create(:user) }
+    let_it_be(:user) { create(:user) }
+    let_it_be(:delegated_user) { create(:user) }
 
-    let(:request_store_key) { format(::Gitlab::Auth::Identity::COMPOSITE_IDENTITY_KEY_FORMAT, primary_user.id) }
+    let(:request_store_key) { format(::Gitlab::Auth::Identity::COMPOSITE_IDENTITY_KEY_FORMAT, user.id) }
+
+    subject { described_class.allowed?(user, :read_group, group) }
 
     context 'with composite identity', :request_store do
       before do
-        primary_user.update!(composite_identity_enforced: true)
+        ::Gitlab::SafeRequestStore[request_store_key] = delegated_user
+        allow(user).to receive(:composite_identity_enforced).and_return(true)
       end
 
-      context 'with linked identity' do
-        before do
-          ::Gitlab::Auth::Identity.new(primary_user).link!(scoped_user)
-        end
-
-        context 'when called with primary user' do
-          subject { described_class.allowed?(primary_user, :read_group, group) }
-
-          context 'when both users are members' do
-            before_all do
-              group.add_developer(scoped_user)
-              group.add_developer(primary_user)
-            end
-
-            it 'returns true' do
-              expect(subject).to be_truthy
-            end
-          end
-
-          context 'when only primary user is a member' do
-            before_all do
-              group.add_developer(primary_user)
-            end
-
-            it 'returns false' do
-              expect(subject).to be_falsey
-            end
-
-            context 'with unenforced composite identity' do
-              before do
-                primary_user.update!(composite_identity_enforced: false)
-              end
-
-              it 'returns true' do
-                expect(subject).to be_truthy
-              end
-            end
-          end
-
-          context 'when only scoped user is a member' do
-            before_all do
-              group.add_developer(scoped_user)
-            end
-
-            it 'returns false' do
-              expect(subject).to be_falsey
-            end
-          end
-
-          context 'when neither user is a member' do
-            it 'returns false' do
-              expect(subject).to be_falsey
-            end
-          end
-
-          context 'when scoped user is a composite identity' do
-            let_it_be(:scoped_user) { primary_user }
-
-            it 'returns false' do
-              group.add_developer(primary_user)
-
-              expect(subject).to be_falsey
-            end
-          end
-        end
-
-        context 'when called with scoped user' do
-          subject { described_class.allowed?(scoped_user, :read_group, group) }
-
-          context 'when both users are members' do
-            before_all do
-              group.add_developer(scoped_user)
-              group.add_developer(primary_user)
-              scoped_user.composite_identity_enforced!
-            end
-
-            it 'returns true' do
-              expect(subject).to be_truthy
-            end
-          end
-
-          context 'when only primary user is a member' do
-            before_all do
-              group.add_developer(primary_user)
-            end
-
-            it 'returns false' do
-              expect(subject).to be_falsey
-            end
-          end
-
-          context 'when only scoped user is a member' do
-            before_all do
-              scoped_user.composite_identity_enforced!
-              group.add_developer(scoped_user)
-            end
-
-            it 'returns false' do
-              expect(subject).to be_falsey
-            end
-          end
-
-          context 'when neither user is a member' do
-            it 'returns false' do
-              expect(subject).to be_falsey
-            end
-          end
-        end
-      end
-
-      context 'without linked identity' do
-        before do
-          ::Gitlab::SafeRequestStore.delete(request_store_key)
-        end
-
+      context 'when both users are members' do
         before_all do
-          group.add_developer(primary_user)
+          group.add_developer(delegated_user)
+          group.add_developer(user)
         end
 
-        subject { described_class.allowed?(primary_user, :read_group, group) }
+        it 'returns true' do
+          expect(subject).to be_truthy
+        end
+
+        context 'when delegating user is not set in RequestStore' do
+          before do
+            ::Gitlab::SafeRequestStore.delete(request_store_key)
+          end
+
+          it 'returns false' do
+            expect(subject).to be_falsey
+          end
+        end
+      end
+
+      context 'when only delegating user is a member' do
+        before_all do
+          group.add_developer(user)
+        end
 
         it 'returns false' do
           expect(subject).to be_falsey
         end
 
-        context 'when ability check is not null safe' do
-          # some ability checks raise an error if the passed in user is nil
-          # this test has the ability check raise StandardError for a nil user to replicate this behavior
-          it 'returns false' do
-            allow(described_class).to receive(:allowed?).and_call_original
-            allow(described_class).to receive(:allowed?).with(nil, :read_group, group,
-              { composite_identity_check: false })
-              .and_raise(StandardError)
-
-            expect(subject).to be_falsey
+        context 'with unenforced composite identity' do
+          before do
+            allow(user).to receive(:composite_identity_enforced).and_return(false)
           end
+
+          it 'returns true' do
+            expect(subject).to be_truthy
+          end
+        end
+      end
+
+      context 'when only delegated user is a member' do
+        before_all do
+          group.add_developer(delegated_user)
+        end
+
+        it 'returns false' do
+          expect(subject).to be_falsey
+        end
+      end
+
+      context 'when neither user is a member' do
+        it 'returns false' do
+          expect(subject).to be_falsey
         end
       end
     end

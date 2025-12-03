@@ -8,7 +8,6 @@ query getGroupMergeRequests(
   $sort: MergeRequestSort
   $state: MergeRequestState
   $search: String
-  $in: [IssuableSearchableField!]
   $approvedBy: [String!]
   $assigneeUsernames: String
   $assigneeWildcardId: AssigneeWildcardId
@@ -28,10 +27,7 @@ query getGroupMergeRequests(
   $deployedAfter: Time
   $environmentName: String
   $subscribed: SubscriptionStatus
-  $mergedBefore: Time
-  $mergedAfter: Time
   $not: MergeRequestsResolverNegatedParams
-  $or: UnionedMergeRequestFilterInput
   $beforeCursor: String
   $afterCursor: String
   $firstPageSize: Int
@@ -43,7 +39,6 @@ query getGroupMergeRequests(
       sort: $sort
       state: $state
       search: $search
-      in: $in
       approvedBy: $approvedBy
       assigneeUsername: $assigneeUsernames
       assigneeWildcardId: $assigneeWildcardId
@@ -63,10 +58,7 @@ query getGroupMergeRequests(
       deployedAfter: $deployedAfter
       environmentName: $environmentName
       subscribed: $subscribed
-      mergedBefore: $mergedBefore
-      mergedAfter: $mergedAfter
       not: $not
-      or: $or
       includeSubgroups: true
       before: $beforeCursor
       after: $afterCursor

@@ -23,6 +23,7 @@ import {
   getAggregationsUrl,
   prepareSearchAggregations,
   setDataToLS,
+  skipBlobESCount,
   buildDocumentTitle,
 } from './utils';
 
@@ -104,17 +105,13 @@ export const setFrequentProject = ({ state, commit }, item) => {
   commit(types.LOAD_FREQUENT_ITEMS, { key: PROJECTS_LOCAL_STORAGE_KEY, data: frequentItems });
 };
 
-const filterBlobs = (navigationItemScope, skipBlobs) => {
-  return navigationItemScope !== SCOPE_BLOB ? true : skipBlobs;
-};
-
-export const fetchSidebarCount = ({ commit, state }, skipBlobs) => {
+export const fetchSidebarCount = ({ commit, state }) => {
   const items = Object.values(state.navigation)
     .filter(
       (navigationItem) =>
         !navigationItem.active &&
         navigationItem.count_link &&
-        filterBlobs(navigationItem.scope, skipBlobs),
+        skipBlobESCount(state, navigationItem.scope),
     )
     .map((navItem) => {
       const navigationItem = { ...navItem };
@@ -127,9 +124,10 @@ export const fetchSidebarCount = ({ commit, state }, skipBlobs) => {
         modifications[REGEX_PARAM] = true;
       }
 
-      navigationItem.count_link = setUrlParams(modifications, {
-        url: getNormalizedURL(navigationItem.count_link),
-      });
+      navigationItem.count_link = setUrlParams(
+        modifications,
+        getNormalizedURL(navigationItem.count_link),
+      );
       return navigationItem;
     });
 
@@ -145,7 +143,7 @@ export const fetchSidebarCount = ({ commit, state }, skipBlobs) => {
   return Promise.all(promises);
 };
 
-export const setQuery = async ({ state, commit, getters, dispatch }, { key, value }) => {
+export const setQuery = async ({ state, commit, getters }, { key, value }) => {
   commit(types.SET_QUERY, { key, value });
 
   if (SIDEBAR_PARAMS.includes(key)) {
@@ -156,50 +154,23 @@ export const setQuery = async ({ state, commit, getters, dispatch }, { key, valu
     setDataToLS(LS_REGEX_HANDLE, value);
   }
 
-  const isZoektSearch =
-    state.searchType === SEARCH_TYPE_ZOEKT && getters.currentScope === SCOPE_BLOB;
-
-  if (isZoektSearch && key === 'search') {
-    const shouldResetPage = state.query?.page > 1 || state.urlQuery?.page > 1;
-    const query = shouldResetPage ? { ...state.query, page: 1 } : { ...state.query };
-    const newUrl = setUrlParams(query, {
-      url: window.location.href,
-      clearParams: true,
-      railsArraySyntax: true,
-    });
+  if (
+    state.searchType === SEARCH_TYPE_ZOEKT &&
+    getters.currentScope === SCOPE_BLOB &&
+    gon.features?.zoektMultimatchFrontend
+  ) {
+    const newUrl = setUrlParams({ ...state.query }, window.location.href, false, true);
     document.title = buildDocumentTitle(state.query.search);
-
-    updateHistory({ state: query, title: state.query.search, url: newUrl, replace: true });
-
-    if (shouldResetPage) {
-      commit(types.SET_QUERY, { key: 'page', value: 1 });
-    }
+    updateHistory({ state: state.query, title: state.query.search, url: newUrl, replace: false });
 
     await nextTick();
-    dispatch('fetchSidebarCount');
-  }
-
-  if (isZoektSearch && key === 'page') {
-    updateHistory({
-      state: state.query,
-      title: state.query.search,
-      url: setUrlParams(
-        { ...state.query },
-        { url: window.location.href, clearParams: true, railsArraySyntax: true },
-      ),
-      replace: true,
-    });
+    fetchSidebarCount({ state, commit });
   }
 };
 
 export const applyQuery = ({ state }) => {
   const query = omitBy(state.query, (item) => item === '');
-  visitUrl(
-    setUrlParams(
-      { ...query, page: null },
-      { url: window.location.href, clearParams: true, railsArraySyntax: true },
-    ),
-  );
+  visitUrl(setUrlParams({ ...query, page: null }, window.location.href, true, true));
 };
 
 export const resetQuery = ({ state }) => {
@@ -215,7 +186,8 @@ export const resetQuery = ({ state }) => {
         page: null,
         ...resetParams,
       },
-      { clearParams: true },
+      undefined,
+      true,
     ),
   );
 };

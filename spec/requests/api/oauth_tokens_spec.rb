@@ -5,11 +5,7 @@ require 'spec_helper'
 RSpec.describe 'OAuth tokens', feature_category: :system_access do
   include HttpBasicAuthHelpers
 
-  let_it_be(:organization) { create(:organization) }
-
-  before do
-    stub_current_organization(organization)
-  end
+  let_it_be(:organization) { create(:organization, :default) }
 
   context 'Resource Owner Password Credentials' do
     def request_oauth_token(user, headers = {}, password = user.password)
@@ -54,30 +50,6 @@ RSpec.describe 'OAuth tokens', feature_category: :system_access do
       context 'when grace period is not expired' do
         before do
           stub_application_setting(two_factor_grace_period: 72)
-        end
-
-        it 'creates an access token' do
-          request_oauth_token(user, client_basic_auth_header(client))
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['access_token']).not_to be_nil
-        end
-      end
-    end
-
-    context 'with email-based OTP enabled' do
-      let(:user) { create(:user, email_otp_required_after: 1.second.ago) }
-
-      it 'does not create an access token' do
-        request_oauth_token(user, client_basic_auth_header(client))
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['error']).to eq('invalid_grant')
-      end
-
-      context 'when :email_based_mfa feature flag disabled' do
-        before do
-          stub_feature_flags(email_based_mfa: false)
         end
 
         it 'creates an access token' do

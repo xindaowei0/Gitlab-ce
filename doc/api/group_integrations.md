@@ -1,9 +1,8 @@
 ---
-stage: none
-group: unassigned
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Group integrations API
-description: "Set up and manage integrations for a group with the REST API."
 ---
 
 {{< details >}}
@@ -19,11 +18,9 @@ description: "Set up and manage integrations for a group with the REST API."
 
 {{< /history >}}
 
-Use this API to manage [integrations](../user/project/integrations/_index.md) for a group and its subgroups.
+Use this API to work with external services that integrate with GitLab.
 
-Prerequisites:
-
-- You must have at least the Maintainer role for the group.
+This API requires an access token with at least the Maintainer role.
 
 ## List all active integrations
 
@@ -246,7 +243,7 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `token` | string | yes | Buildkite project GitLab token. |
 | `project_url` | string | yes | Pipeline URL (for example, `https://buildkite.com/example/pipeline`). |
-| `enable_ssl_verification` | boolean | no | **Deprecated**: This parameter has no effect because SSL verification is always enabled. |
+| `enable_ssl_verification` | boolean | no | **Deprecated:** This parameter has no effect because SSL verification is always enabled. |
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `merge_requests_events` | boolean | no | Enable notifications for merge request events. |
 | `tag_push_events` | boolean | no | Enable notifications for tag push events. |
@@ -696,7 +693,7 @@ GET /groups/:id/integrations/external-wiki
 
 {{< alert type="flag" >}}
 
-On GitLab Self-Managed, by default this feature is available. To hide the feature, ask an administrator to [disable the feature flag](../administration/feature_flags/_index.md) named `git_guardian_integration`.
+On GitLab Self-Managed, by default this feature is available. To hide the feature, ask an administrator to [disable the feature flag](../administration/feature_flags.md) named `git_guardian_integration`.
 On GitLab.com, this feature is not available. On GitLab Dedicated, this feature is available.
 
 {{< /alert >}}
@@ -708,7 +705,15 @@ fix security issues before hackers can exploit them.
 
 You can configure GitLab to reject commits based on GitGuardian policies.
 
-For known issues and troubleshooting steps, see [GitGuardian troubleshooting](../user/project/integrations/git_guardian.md#troubleshooting).
+### Known issues
+
+- Pushes can be delayed or can time out. With the GitGuardian integration, pushes are sent to a third-party, and GitLab has no control over the connection with GitGuardian or the GitGuardian process.
+- Due to a [GitGuardian API limitation](https://api.gitguardian.com/docs#operation/multiple_scan), the integration ignores files over the size of 1 MB. They are not scanned.
+- If a pushed file has a name over 256 characters long the push won't go through.
+  For more information, see [GitGuardian API documentation](https://api.gitguardian.com/docs#operation/multiple_scan) .
+
+Troubleshooting steps on [the integration page](../user/project/integrations/git_guardian.md#troubleshooting)
+show how to mitigate some of these problems.
 
 ### Set up GitGuardian
 
@@ -832,7 +837,7 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `channel` | string | no | Default channel to use if no other channel is configured. |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_default_branch` | boolean | no | **Deprecated**: This parameter has been replaced with `branches_to_be_notified`. |
+| `notify_only_default_branch` | boolean | no | **Deprecated:** This parameter has been replaced with `branches_to_be_notified`. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `alert_events` | boolean | no | Enable notifications for alert events. |
 | `issues_events` | boolean | no | Enable notifications for issue events. |
@@ -896,7 +901,7 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `webhook` | string | yes | The Hangouts Chat webhook (for example, `https://chat.googleapis.com/v1/spaces...`). |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_default_branch` | boolean | no | **Deprecated**: This parameter has been replaced with `branches_to_be_notified`. |
+| `notify_only_default_branch` | boolean | no | **Deprecated:** This parameter has been replaced with `branches_to_be_notified`. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `issues_events` | boolean | no | Enable notifications for issue events. |
@@ -935,7 +940,7 @@ GET /groups/:id/integrations/hangouts-chat
 
 {{< /details >}}
 
-This feature is in [beta](../policy/development_stages_support.md).
+This feature is in [beta](../policy/experiment-beta-support.md).
 
 ### Set up Google Artifact Management
 
@@ -980,7 +985,7 @@ GET /groups/:id/integrations/google-cloud-platform-artifact-registry
 
 {{< /details >}}
 
-This feature is in [beta](../policy/development_stages_support.md).
+This feature is in [beta](../policy/experiment-beta-support.md).
 
 ### Set up Google Cloud Identity and Access Management
 
@@ -996,8 +1001,8 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `workload_identity_federation_project_id` | string | yes | Google Cloud project ID for the Workload Identity Federation. |
 | `workload_identity_federation_project_number` | integer | yes | Google Cloud project number for the Workload Identity Federation. |
-| `workload_identity_pool_id` | string | yes | ID of the workload identity pool. |
-| `workload_identity_pool_provider_id` | string | yes | ID of the workload identity pool provider. |
+| `workload_identity_pool_id` | string | yes | ID of the Workload Identity Pool. |
+| `workload_identity_pool_provider_id` | string | yes | ID of the Workload Identity Pool provider. |
 | `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Google Cloud Identity and Access Management
@@ -1178,45 +1183,6 @@ Get the Jira integration settings for a group.
 GET /groups/:id/integrations/jira
 ```
 
-## Linear
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198297) in GitLab 18.3.
-
-{{< /history >}}
-
-### Set up Linear
-
-Set up the Linear integration for a group.
-
-```plaintext
-PUT /groups/:id/integrations/linear
-```
-
-Parameters:
-
-| Parameter     | Type   | Required | Description    |
-| ------------- | ------ | -------- | -------------- |
-| `workspace_url`  | string | yes     | URL of the issue.     |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
-
-### Disable Linear
-
-Disable the Linear integration for a group. Integration settings are reset.
-
-```plaintext
-DELETE /groups/:id/integrations/linear
-```
-
-### Get Linear settings
-
-Get the Linear integration settings for a group.
-
-```plaintext
-GET /groups/:id/integrations/linear
-```
-
 ## Matrix notifications
 
 ### Set up Matrix notifications
@@ -1281,7 +1247,7 @@ Parameters:
 | `username` | string | no | Mattermost notifications username. |
 | `channel` | string | no | Default channel to use if no other channel is configured. |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_default_branch` | boolean | no | **Deprecated**: This parameter has been replaced with `branches_to_be_notified`. |
+| `notify_only_default_branch` | boolean | no | **Deprecated:** This parameter has been replaced with `branches_to_be_notified`. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `labels_to_be_notified` | string | no | Labels to send notifications for. Leave blank to receive notifications for all events. |
 | `labels_to_be_notified_behavior` | string | no | Labels to be notified for. Valid options are `match_any` and `match_all`. The default value is `match_any`. |
@@ -1370,7 +1336,7 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `webhook` | string | yes | The Microsoft Teams webhook (for example, `https://outlook.office.com/webhook/...`). |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_default_branch` | boolean | no | **Deprecated**: This parameter has been replaced with `branches_to_be_notified`. |
+| `notify_only_default_branch` | boolean | no | **Deprecated:** This parameter has been replaced with `branches_to_be_notified`. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `issues_events` | boolean | no | Enable notifications for issue events. |
@@ -1713,7 +1679,7 @@ Parameters:
 | `username` | string | no | Slack notifications username. |
 | `channel` | string | no | Default channel to use if no other channel is configured. |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_default_branch` | boolean | no | **Deprecated**: This parameter has been replaced with `branches_to_be_notified`. |
+| `notify_only_default_branch` | boolean | no | **Deprecated:** This parameter has been replaced with `branches_to_be_notified`. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `labels_to_be_notified` | string | no | Labels to send notifications for. Leave blank to receive notifications for all events. |
 | `labels_to_be_notified_behavior` | string | no | Labels to be notified for. Valid options are `match_any` and `match_all`. The default value is `match_any`. |

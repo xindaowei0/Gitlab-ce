@@ -53,11 +53,9 @@ export default {
         v-safe-html="disabledMessage"
         class="help-text !gl-text-warning"
       ></p>
-      <slot name="description">
-        <p v-if="description" class="help-text">
-          {{ description }}
-        </p>
-      </slot>
+      <p v-if="description" class="help-text">
+        {{ description }}
+      </p>
     </gl-form-checkbox>
   </div>
 </template>

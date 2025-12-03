@@ -9,6 +9,10 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
 
   let_it_be(:public_project) { create(:project, :public) }
 
+  before_all do
+    create(:ci_pipeline_variable, pipeline: pipeline, key: 'PVAR1', value: 'PVAL1')
+  end
+
   let(:bridge) do
     create(:ci_bridge, :variables, status: :created, options: options, pipeline: pipeline)
   end
@@ -17,13 +21,11 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
     { trigger: { project: 'my/project', branch: 'master' } }
   end
 
-  before_all do
-    create(:ci_pipeline_variable, pipeline: pipeline, key: 'PVAR1', value: 'PVAL1')
-  end
-
   it 'has one sourced pipeline' do
     expect(bridge).to have_one(:sourced_pipeline)
   end
+
+  it_behaves_like 'has ID tokens', :ci_bridge
 
   it_behaves_like 'a retryable job'
 
@@ -77,18 +79,6 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
     it 'returns false' do
       expect(bridge.failure_reason).to eq('reached_max_descendant_pipelines_depth')
       expect(bridge.retryable?).to eq(false)
-    end
-  end
-
-  describe '.clone_accessors' do
-    it 'returns the correct list of attributes to clone' do
-      expected_accessors = %i[
-        pipeline project ref tag name allow_failure stage_idx
-        when environment description needs_attributes
-        scheduling_type ci_stage partition_id resource_group
-      ]
-
-      expect(described_class.clone_accessors).to eq(expected_accessors)
     end
   end
 
@@ -227,7 +217,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
 
   describe 'state machine events' do
     describe 'start_cancel!' do
-      valid_statuses = Ci::HasStatus::CANCELABLE_STATUSES.map(&:to_sym)
+      valid_statuses = Ci::HasStatus::CANCELABLE_STATUSES.map(&:to_sym) + [:manual]
       # Invalid statuses are statuses that are COMPLETED_STATUSES or already canceling
       invalid_statuses = Ci::HasStatus::AVAILABLE_STATUSES.map(&:to_sym) - valid_statuses
 
@@ -252,7 +242,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
     end
 
     describe 'finish_cancel!' do
-      valid_statuses = Ci::HasStatus::CANCELABLE_STATUSES.map(&:to_sym) + [:canceling]
+      valid_statuses = Ci::HasStatus::CANCELABLE_STATUSES.map(&:to_sym) + [:manual, :canceling]
       invalid_statuses = Ci::HasStatus::AVAILABLE_STATUSES.map(&:to_sym) - valid_statuses
       valid_statuses.each do |status|
         it "transitions from #{status} to canceling" do
@@ -300,99 +290,36 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
 
         expect { bridge.enqueue! }.to raise_error(StateMachines::InvalidTransition)
       end
-
-      %i[created manual waiting_for_resource].each do |status|
-        it "sets started_at when transitioning from #{status} to pending" do
-          bridge.status = status
-          bridge.started_at = nil
-
-          freeze_time do
-            bridge.enqueue! if status != :waiting_for_resource
-            bridge.enqueue_waiting_for_resource! if status == :waiting_for_resource
-
-            expect(bridge.started_at).to be_within(1.second).of(Time.current)
-          end
-        end
-      end
     end
   end
 
-  describe '#inherit_status_from_downstream' do
-    let(:downstream_pipeline) { create(:ci_pipeline, status: downstream_status) }
+  describe '#inherit_status_from_downstream!' do
+    let(:downstream_pipeline) { build(:ci_pipeline, status: downstream_status) }
 
     before do
       bridge.status = 'pending'
       create(:ci_sources_pipeline, pipeline: downstream_pipeline, source_job: bridge)
     end
 
-    subject { bridge.inherit_status_from_downstream(downstream_pipeline) }
+    subject { bridge.inherit_status_from_downstream!(downstream_pipeline) }
 
-    shared_examples 'returns false for unsupported statuses' do
-      let(:downstream_status) { 'canceling' }
+    context 'when status is not supported' do
+      (::Ci::Pipeline::AVAILABLE_STATUSES - ::Ci::Pipeline::COMPLETED_STATUSES).map(&:to_s).each do |status|
+        context "when status is #{status}" do
+          let(:downstream_status) { status }
 
-      it 'returns false' do
-        expect(subject).to eq(false)
-      end
-
-      it 'does not change the bridge status' do
-        expect { subject }.not_to change { bridge.status }.from('pending')
-      end
-    end
-
-    context 'when status is not supported for a strategy' do
-      context 'when strategy is `mirror`' do
-        let(:options) { { trigger: { project: 'my/project', strategy: 'mirror' } } }
-
-        it_behaves_like 'returns false for unsupported statuses'
-      end
-
-      context 'when strategy is `depend`' do
-        let(:options) { { trigger: { project: 'my/project', strategy: 'depend' } } }
-
-        it_behaves_like 'returns false for unsupported statuses'
-      end
-    end
-
-    context 'when the bridge has strategy: mirror' do
-      let(:options) { { trigger: { project: 'my/project', strategy: 'mirror' } } }
-
-      %w[success failed canceled skipped manual].each do |bridge_starting_status|
-        context "when initial bridge status is #{bridge_starting_status}" do
-          before do
-            bridge.status = bridge_starting_status
-            create(:ci_sources_pipeline, pipeline: downstream_pipeline, source_job: bridge)
+          it 'returns false' do
+            expect(subject).to eq(false)
           end
 
-          using RSpec::Parameterized::TableSyntax
-          where(:downstream_status, :expected_bridge_status) do
-            [
-              %w[success success],
-              %w[canceled canceled],
-              %w[failed failed],
-              %w[manual manual],
-              %w[skipped skipped]
-            ]
-          end
-
-          with_them do
-            it 'inherits the downstream status' do
-              perform_transition = -> { subject }
-              if bridge.status == expected_bridge_status
-                expect { perform_transition.call }.not_to change { bridge.status }
-              else
-                expect { perform_transition.call }.to change { bridge.status }
-                  .from(bridge_starting_status)
-                  .to(expected_bridge_status)
-              end
-            end
+          it 'does not change the bridge status' do
+            expect { subject }.not_to change { bridge.status }.from('pending')
           end
         end
       end
     end
 
-    context 'when the bridge has strategy: depend' do
-      let(:options) { { trigger: { project: 'my/project', strategy: 'depend' } } }
-
+    context 'when status is supported' do
       using RSpec::Parameterized::TableSyntax
 
       where(:downstream_status, :upstream_status) do
@@ -409,84 +336,37 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
           expect { subject }.to change { bridge.status }.from('pending').to(upstream_status)
         end
       end
+    end
 
-      context 'when downstream has success with warnings' do
-        let(:downstream_status) { 'success' }
-
+    Ci::HasStatus::COMPLETED_STATUSES.each do |bridge_starting_status|
+      context "when initial bridge status is a completed status #{bridge_starting_status}" do
         before do
-          create(:ci_build, :failed, :allowed_to_fail, pipeline: downstream_pipeline)
+          bridge.status = bridge_starting_status
+          create(:ci_sources_pipeline, pipeline: downstream_pipeline, source_job: bridge)
         end
 
-        it 'inherits success status' do
-          expect(downstream_pipeline.has_warnings?).to be true
-          expect { subject }.to change { bridge.status }.from('pending').to('success')
+        using RSpec::Parameterized::TableSyntax
+        where(:downstream_status, :expected_bridge_status) do
+          [
+            %w[success success],
+            %w[failed failed],
+            %w[skipped failed]
+          ]
         end
-      end
 
-      %w[success failed canceled skipped].each do |bridge_starting_status|
-        context "when initial bridge status is {bridge_starting_status}" do
-          before do
-            bridge.status = bridge_starting_status
-            create(:ci_sources_pipeline, pipeline: downstream_pipeline, source_job: bridge)
-          end
-
-          using RSpec::Parameterized::TableSyntax
-          where(:downstream_status, :expected_bridge_status) do
-            [
-              %w[success success],
-              %w[failed failed],
-              %w[skipped failed]
-            ]
-          end
-
-          with_them do
-            it 'inherits the downstream status' do
-              perform_transition = -> { subject }
-              if bridge.status == expected_bridge_status
-                expect { perform_transition.call }.not_to change { bridge.status }
-              else
-                expect { perform_transition.call }.to change { bridge.status }
-                  .from(bridge_starting_status)
-                  .to(expected_bridge_status)
-              end
+        with_them do
+          it 'inherits the downstream status' do
+            perform_transition = -> { subject }
+            if bridge.status == expected_bridge_status
+              expect { perform_transition.call }.not_to change { bridge.status }
+            else
+              expect { perform_transition.call }.to change { bridge.status }
+                .from(bridge_starting_status)
+                .to(expected_bridge_status)
             end
           end
         end
       end
-    end
-  end
-
-  describe '#has_strategy' do
-    subject { bridge.has_strategy? }
-
-    context 'when bridge has no strategy' do
-      it { is_expected.to be false }
-    end
-
-    context 'when bridge has `strategy: mirror`' do
-      let(:options) { { trigger: { project: 'my/project', strategy: 'mirror' } } }
-
-      it { is_expected.to be true }
-    end
-
-    context 'when bridge has `strategy: depend`' do
-      let(:options) { { trigger: { project: 'my/project', strategy: 'depend' } } }
-
-      it { is_expected.to be true }
-    end
-  end
-
-  describe '#mirrored?' do
-    subject { bridge.mirrored? }
-
-    context 'when bridge has `strategy: mirror`' do
-      let(:options) { { trigger: { project: 'my/project', strategy: 'mirror' } } }
-
-      it { is_expected.to be true }
-    end
-
-    context 'when bridge does not have `strategy: mirror`' do
-      it { is_expected.to be false }
     end
   end
 
@@ -548,7 +428,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       end
 
       before do
-        stub_ci_job_definition(bridge, yaml_variables: bridge.yaml_variables + yaml_variables)
+        bridge.yaml_variables.concat(yaml_variables)
       end
 
       it 'correctly expands variables with interpolation' do
@@ -575,7 +455,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       end
 
       before do
-        stub_ci_job_definition(bridge, yaml_variables: yaml_variables)
+        bridge.yaml_variables = yaml_variables
         create(:ci_variable, :file, project: bridge.pipeline.project, key: 'TEST_FILE_VAR', value: 'test-file-value')
       end
 
@@ -591,7 +471,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
 
     context 'when recursive interpolation has been used' do
       before do
-        stub_ci_job_definition(bridge, yaml_variables: [{ key: 'EXPANDED', value: '$EXPANDED', public: true }])
+        bridge.yaml_variables = [{ key: 'EXPANDED', value: '$EXPANDED', public: true }]
       end
 
       it 'does not expand variable recursively' do
@@ -642,7 +522,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         end
 
         before do
-          stub_ci_job_definition(bridge, yaml_variables: [{ key: 'SHARED_KEY', value: 'old_value' }])
+          bridge.yaml_variables = [{ key: 'SHARED_KEY', value: 'old_value' }]
           create(:ci_pipeline_variable, pipeline: pipeline, key: 'SHARED_KEY', value: 'new value')
         end
 
@@ -657,7 +537,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         end
 
         before do
-          stub_ci_job_definition(bridge, yaml_variables: [{ key: 'FILE_VAR', value: 'old_value' }])
+          bridge.yaml_variables = [{ key: 'FILE_VAR', value: 'old_value' }]
           create(:ci_pipeline_variable, :file, pipeline: pipeline, key: 'FILE_VAR', value: 'new value')
         end
 
@@ -674,7 +554,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         end
 
         before do
-          stub_ci_job_definition(bridge, yaml_variables: [{ key: 'YAML_VAR', value: '$PROJECT_FILE_VAR' }])
+          bridge.yaml_variables = [{ key: 'YAML_VAR', value: '$PROJECT_FILE_VAR' }]
 
           create(:ci_variable, :file, project: pipeline.project, key: 'PROJECT_FILE_VAR', value: 'project file')
           create(:ci_pipeline_variable, pipeline: pipeline, key: 'FILE_VAR', value: '$PROJECT_FILE_VAR')
@@ -723,7 +603,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       end
 
       before do
-        stub_ci_job_definition(bridge, yaml_variables: [])
+        bridge.yaml_variables = []
         pipeline_schedule.variables.create!(key: 'schedule_var_key', value: 'schedule var value', variable_type: :file)
       end
 
@@ -743,7 +623,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       end
 
       before do
-        stub_ci_job_definition(bridge, yaml_variables: [])
+        bridge.yaml_variables = []
         create(:ci_variable, :file, project: pipeline.project, key: 'PROJECT_FILE_VAR', value: 'project file')
         pipeline_schedule.variables.create!(key: 'schedule_var_key', value: '$PROJECT_FILE_VAR')
       end
@@ -795,7 +675,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         pipeline_schedule.variables.create!(key: 'VAR4', value: 'value4 $VAR1')
         pipeline_schedule.variables.create!(key: 'VAR5', value: 'value5 $VAR1', raw: true)
 
-        stub_ci_job_definition(bridge, yaml_variables: bridge.yaml_variables + yaml_variables)
+        bridge.yaml_variables.concat(yaml_variables)
       end
 
       it 'expands variables according to their raw attributes' do
@@ -877,7 +757,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       end
 
       before do
-        stub_ci_job_definition(bridge, yaml_variables: yaml_variables)
+        bridge.yaml_variables = yaml_variables
         allow(bridge.project).to receive(:protected_for?).and_return(true)
       end
 
@@ -1101,6 +981,22 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       let(:bridge) { build(:ci_bridge, options: options) }
 
       it { expect(bridge.forward_pipeline_variables?).to eq(result) }
+    end
+  end
+
+  describe 'metadata support' do
+    it 'reads YAML variables from metadata' do
+      expect(bridge.yaml_variables).not_to be_empty
+      expect(bridge.metadata).to be_a Ci::BuildMetadata
+      expect(bridge.read_attribute(:yaml_variables)).to be_nil
+      expect(bridge.metadata.config_variables).to be bridge.yaml_variables
+    end
+
+    it 'reads options from metadata' do
+      expect(bridge.options).not_to be_empty
+      expect(bridge.metadata).to be_a Ci::BuildMetadata
+      expect(bridge.read_attribute(:options)).to be_nil
+      expect(bridge.metadata.config_options).to be bridge.options
     end
   end
 
@@ -1359,6 +1255,31 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
 
         it { expect(subject.to_hash).not_to eq(job_variable_1.key => job_variable_1.value) }
       end
+    end
+  end
+
+  describe 'metadata partitioning' do
+    let(:pipeline) do
+      create(:ci_pipeline, project: project, partition_id: ci_testing_partition_id)
+    end
+
+    let(:ci_stage) { create(:ci_stage, pipeline: pipeline) }
+
+    let(:bridge) do
+      build(:ci_bridge, pipeline: pipeline, ci_stage: ci_stage)
+    end
+
+    it 'creates the metadata record and assigns its partition' do
+      # The record is initialized by the factory calling metadatable setters
+      bridge.metadata = nil
+
+      expect(bridge.metadata).to be_nil
+
+      expect(bridge.save!).to be_truthy
+
+      expect(bridge.metadata).to be_present
+      expect(bridge.metadata).to be_valid
+      expect(bridge.metadata.partition_id).to eq(ci_testing_partition_id)
     end
   end
 

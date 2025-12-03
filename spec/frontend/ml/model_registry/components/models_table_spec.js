@@ -50,8 +50,8 @@ describe('ModelsTable', () => {
       {
         key: 'actions',
         label: '',
-        tdClass: '@lg/panel:gl-w-px gl-whitespace-nowrap !gl-p-3 gl-text-right',
-        thClass: '@lg/panel:gl-w-px gl-whitespace-nowrap',
+        tdClass: 'lg:gl-w-px gl-whitespace-nowrap !gl-p-3 gl-text-right',
+        thClass: 'lg:gl-w-px gl-whitespace-nowrap',
       },
     ]);
   });
@@ -61,7 +61,7 @@ describe('ModelsTable', () => {
   });
 
   it('renders the correct number of rows', () => {
-    expect(findTableRows()).toHaveLength(1);
+    expect(findTableRows().length).toBe(1);
   });
 
   it('renders the model name link correctly', () => {
@@ -82,7 +82,7 @@ describe('ModelsTable', () => {
 
   it('renders the created date correctly', () => {
     const createdAtCell = findTableRows().at(0).findAll('td').at(3);
-    expect(createdAtCell.text()).toBe('Dec 6, 2023');
+    expect(createdAtCell.text()).toBe('in 3 years');
   });
 
   it('renders the author information correctly', () => {

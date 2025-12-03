@@ -1,6 +1,8 @@
 <script>
 import { GlButton, GlLoadingIcon, GlSprintf, GlAlert, GlLink } from '@gitlab/ui';
 import { escape } from 'lodash';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters as mapVuexGetters } from 'vuex';
 import { mapActions, mapState } from 'pinia';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { IdState } from 'vendor/vue-virtual-scroller';
@@ -10,8 +12,7 @@ import { hasDiff } from '~/helpers/diffs_helper';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { diffViewerErrors } from '~/ide/constants';
 import { clearDraft } from '~/lib/utils/autosave';
-import { isElementStuck } from '~/lib/utils/common_utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement, isElementStuck } from '~/lib/utils/common_utils';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import { sprintf } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -22,7 +23,6 @@ import diffLineNoteFormMixin from '~/notes/mixins/diff_line_note_form';
 import { fileContentsId } from '~/diffs/components/diff_row_utils';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
-import { useNotes } from '~/notes/store/legacy_notes';
 import {
   DIFF_FILE_AUTOMATIC_COLLAPSE,
   DIFF_FILE_MANUAL_COLLAPSE,
@@ -93,6 +93,11 @@ export default {
       type: Boolean,
       required: true,
     },
+    active: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     codequalityData: {
       type: Object,
       required: false,
@@ -123,6 +128,7 @@ export default {
   },
   computed: {
     ...mapState(useLegacyDiffs, [
+      'currentDiffFileId',
       'conflictResolutionPath',
       'canMerge',
       'getDiffFileDiscussions',
@@ -130,7 +136,7 @@ export default {
       'linkedFile',
     ]),
     ...mapState(useMrNotes, ['isLoggedIn']),
-    ...mapState(useNotes, ['getNoteableData', 'noteableType']),
+    ...mapVuexGetters(['isNotesFetched', 'getNoteableData', 'noteableType']),
     autosaveKey() {
       if (!this.isLoggedIn) return '';
 
@@ -210,12 +216,7 @@ export default {
       return !this.isCollapsed || this.automaticallyCollapsed;
     },
     showWarning() {
-      return (
-        !this.reviewed &&
-        this.isCollapsed &&
-        this.automaticallyCollapsed &&
-        !this.viewDiffsFileByFile
-      );
+      return this.isCollapsed && this.automaticallyCollapsed && !this.viewDiffsFileByFile;
     },
     expandableWarning() {
       return this.file.viewer?.generated
@@ -244,12 +245,6 @@ export default {
         (f) => f.position?.position_type === FILE_DIFF_POSITION_TYPE,
       );
     },
-    expandedFileDiscussions() {
-      return this.fileDiscussions.filter((d) => d.expandedOnDiff);
-    },
-    collapsedFileDiscussions() {
-      return this.fileDiscussions.filter((d) => !d.expandedOnDiff);
-    },
     showFileDiscussions() {
       return (
         !this.file.viewer?.manuallyCollapsed &&
@@ -261,6 +256,9 @@ export default {
     },
     fileId() {
       return fileContentsId(this.file);
+    },
+    isFileDiscussionsExpanded() {
+      return this.fileDiscussions.every((d) => d.expandedOnDiff);
     },
   },
   watch: {
@@ -321,7 +319,6 @@ export default {
       'saveDiffDiscussion',
       'toggleFileCommentForm',
       'toggleFileDiscussion',
-      'setFileViewEffectsProcessed',
     ]),
     handleFileCommentCancel() {
       this.toggleFileCommentForm(this.file.file_path);
@@ -330,13 +327,13 @@ export default {
     },
     manageViewedEffects() {
       if (
-        !this.file.viewEffectsProcessed &&
+        !this.idState.hasToggled &&
         this.reviewed &&
         !this.isCollapsed &&
         this.showLocalFileReviews
       ) {
         this.handleToggle();
-        this.setFileViewEffectsProcessed(this.file, true);
+        this.idState.hasToggled = true;
       }
     },
     expandAllListener() {
@@ -376,7 +373,7 @@ export default {
         contentElement &&
         isElementStuck(this.$refs.header.$el)
       ) {
-        scrollToElement(contentElement, { behavior: 'auto' });
+        scrollToElement(contentElement, { duration: 0 });
       }
 
       if (!this.hasDiff && !collapsingNow && this.file?.viewer?.expandable) {
@@ -445,7 +442,7 @@ export default {
       this.addToReview(note, this.$options.FILE_DIFF_POSITION_TYPE, parentElement, errorCallback);
     },
     toggleFileDiscussionVisibility() {
-      this.collapsedFileDiscussions.forEach((d) => this.toggleFileDiscussion(d));
+      this.fileDiscussions.forEach((d) => this.toggleFileDiscussion(d));
     },
   },
   warningClasses: [
@@ -455,7 +452,7 @@ export default {
     'gl-py-4',
     'gl-flex',
     'gl-flex-col',
-    '@sm/panel:gl-items-start',
+    'sm:gl-items-start',
     'gl-gap-3',
   ],
   CONFLICT_TEXT,
@@ -485,7 +482,7 @@ export default {
       variant="danger"
       :dismissible="false"
       data-testid="conflictsAlert"
-      class="gl-rounded-b-none gl-rounded-t-base"
+      class="gl-rounded-t-base"
     >
       {{ $options.CONFLICT_TEXT[file.conflict_type] }}
       <template v-if="!canMerge">
@@ -578,23 +575,25 @@ export default {
       >
         <div v-if="showFileDiscussions" data-testid="file-discussions">
           <div class="diff-file-discussions-wrapper">
+            <template v-if="isFileDiscussionsExpanded">
+              <diff-discussions
+                v-if="fileDiscussions.length"
+                class="diff-file-discussions"
+                data-testid="diff-file-discussions"
+                :discussions="fileDiscussions"
+              />
+              <diff-file-drafts
+                :file-hash="file.file_hash"
+                :show-pin="false"
+                :position-type="$options.FILE_DIFF_POSITION_TYPE"
+                :autosave-key="autosaveKey"
+                class="diff-file-discussions"
+              />
+            </template>
             <diff-file-discussion-expansion
-              v-if="collapsedFileDiscussions.length"
-              :discussions="collapsedFileDiscussions"
+              v-else
+              :discussions="fileDiscussions"
               @toggle="toggleFileDiscussionVisibility"
-            />
-            <diff-discussions
-              v-if="expandedFileDiscussions.length"
-              class="diff-file-discussions"
-              data-testid="diff-file-discussions"
-              :discussions="expandedFileDiscussions"
-            />
-            <diff-file-drafts
-              :file-hash="file.file_hash"
-              :show-pin="false"
-              :position-type="$options.FILE_DIFF_POSITION_TYPE"
-              :autosave-key="autosaveKey"
-              class="diff-file-discussions"
             />
             <note-form
               v-if="file.hasCommentForm"
@@ -630,7 +629,7 @@ export default {
           <div v-else v-safe-html="errorMessage" class="nothing-here-block"></div>
         </div>
         <template v-else>
-          <div v-if="showWarning" :class="$options.warningClasses" data-testid="diff-file-warning">
+          <div v-if="showWarning" :class="$options.warningClasses">
             <p class="!gl-mb-0">
               <gl-sprintf :message="expandableWarning">
                 <template #tag="{ content }">

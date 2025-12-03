@@ -15,14 +15,6 @@ RSpec.describe Gitlab::Database, feature_category: :database do
     end
   end
 
-  describe 'TABLES_TO_BE_RENAMED' do
-    it 'contains the expected tables to be renamed' do
-      expect(described_class::TABLES_TO_BE_RENAMED).to include({
-        'virtual_registries_packages_maven_cache_entries' => 'virtual_registries_packages_maven_cache_remote_entries'
-      })
-    end
-  end
-
   describe '.all_database_connections' do
     it 'the first entry is always main' do
       expect(described_class.all_database_connections.keys).to start_with('main')
@@ -166,19 +158,12 @@ RSpec.describe Gitlab::Database, feature_category: :database do
       it 'returns single-database-ci-connection if ci is shared with main database' do
         skip_if_multiple_databases_not_setup(:ci)
         skip_if_database_exists(:ci)
-        skip_if_database_exists(:sec)
 
         expect(described_class.database_mode).to eq(::Gitlab::Database::MODE_SINGLE_DATABASE_CI_CONNECTION)
       end
 
       it 'returns multiple-database if ci has its own database' do
         skip_if_shared_database(:ci)
-
-        expect(described_class.database_mode).to eq(::Gitlab::Database::MODE_MULTIPLE_DATABASES)
-      end
-
-      it 'returns multiple-database if both ci and sec have their own database' do
-        skip_if_shared_database(:sec)
 
         expect(described_class.database_mode).to eq(::Gitlab::Database::MODE_MULTIPLE_DATABASES)
       end
@@ -192,7 +177,7 @@ RSpec.describe Gitlab::Database, feature_category: :database do
     let(:superuser) { Gitlab::Database::PgUser.new(usename: 'bar', usesuper: true) }
 
     it 'prints user details if not superuser' do
-      allow(described_class::PgUser).to receive(:find_by).with('usename = CURRENT_USER').and_return(non_superuser)
+      allow(Gitlab::Database::PgUser).to receive(:find_by).with('usename = CURRENT_USER').and_return(non_superuser)
 
       expect(Gitlab::AppLogger).to receive(:info).with("Account details: User: \"foo\", UseSuper: (false)")
 
@@ -200,14 +185,14 @@ RSpec.describe Gitlab::Database, feature_category: :database do
     end
 
     it 'raises an exception if superuser' do
-      allow(described_class::PgUser).to receive(:find_by).with('usename = CURRENT_USER').and_return(superuser)
+      allow(Gitlab::Database::PgUser).to receive(:find_by).with('usename = CURRENT_USER').and_return(superuser)
 
       expect(Gitlab::AppLogger).to receive(:info).with("Account details: User: \"bar\", UseSuper: (true)")
       expect { subject }.to raise_error('Error: detected superuser')
     end
 
     it 'catches exception if find_by fails' do
-      allow(described_class::PgUser).to receive(:find_by).with('usename = CURRENT_USER').and_raise(ActiveRecord::StatementInvalid)
+      allow(Gitlab::Database::PgUser).to receive(:find_by).with('usename = CURRENT_USER').and_raise(ActiveRecord::StatementInvalid)
 
       expect { subject }.to raise_error('User CURRENT_USER not found')
     end
@@ -226,11 +211,11 @@ RSpec.describe Gitlab::Database, feature_category: :database do
       it 'returns primary db config even if ambiguous queries default to replica' do
         Gitlab::Database.database_base_models_using_load_balancing.each_value do |database_base_model|
           connection = database_base_model.connection
-          Gitlab::Database::LoadBalancing::SessionMap.with_sessions(Gitlab::Database::LoadBalancing.base_models).use_primary!
+          Gitlab::Database::LoadBalancing::SessionMap.with_sessions([::ApplicationRecord, ::Ci::ApplicationRecord]).use_primary!
           primary_config = described_class.db_config_for_connection(connection)
 
           Gitlab::Database::LoadBalancing::SessionMap.clear_session
-          Gitlab::Database::LoadBalancing::SessionMap.with_sessions(Gitlab::Database::LoadBalancing.base_models).fallback_to_replicas_for_ambiguous_queries do
+          Gitlab::Database::LoadBalancing::SessionMap.with_sessions([::ApplicationRecord, ::Ci::ApplicationRecord]).fallback_to_replicas_for_ambiguous_queries do
             expect(described_class.db_config_for_connection(connection)).to eq(primary_config)
           end
         end
@@ -425,7 +410,7 @@ RSpec.describe Gitlab::Database, feature_category: :database do
     end
 
     it 'does return empty for non-adopted connections' do
-      new_connection = ActiveRecord::ConnectionAdapters::PostgreSQLAdapter.new(
+      new_connection = ActiveRecord::Base.postgresql_connection(
         ActiveRecord::Base.connection_db_config.configuration_hash # rubocop:disable Database/MultipleDatabases
       )
 
@@ -508,18 +493,6 @@ RSpec.describe Gitlab::Database, feature_category: :database do
       it 'returns MAX_TIMESTAMP_VALUE' do
         expect(subject).to eq(max_timestamp)
       end
-    end
-  end
-
-  describe '.quote_table_name' do
-    it 'quotes the given table name' do
-      expect(described_class.quote_table_name('table name')).to eq '"table name"'
-    end
-  end
-
-  describe '.quote_column_name' do
-    it 'quotes the given column name' do
-      expect(described_class.quote_column_name('column name')).to eq '"column name"'
     end
   end
 
@@ -621,6 +594,32 @@ RSpec.describe Gitlab::Database, feature_category: :database do
         event = events.first
         expect(event).not_to be_nil
         expect(event.duration).to be > 0.0
+
+        unless ::Gitlab.next_rails?
+          expect(event.payload).to a_hash_including(
+            connection: be_a(Gitlab::Database::LoadBalancing::ConnectionProxy)
+          )
+        end
+      end
+    end
+
+    unless ::Gitlab.next_rails?
+      context 'within an empty transaction block' do
+        it 'publishes a transaction event' do
+          events = subscribe_events do
+            ApplicationRecord.transaction {}
+            Ci::ApplicationRecord.transaction {}
+          end
+
+          expect(events.length).to be(2)
+
+          event = events.first
+          expect(event).not_to be_nil
+          expect(event.duration).to be > 0.0
+          expect(event.payload).to a_hash_including(
+            connection: be_a(Gitlab::Database::LoadBalancing::ConnectionProxy)
+          )
+        end
       end
     end
 

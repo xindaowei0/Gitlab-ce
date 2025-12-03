@@ -1,13 +1,14 @@
 <script>
 import { GlButton, GlSprintf, GlLink, GlFormCheckbox } from '@gitlab/ui';
-import { mapState, mapActions } from 'pinia';
+import { mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters as mapVuexGetters, mapActions as mapVuexActions } from 'vuex';
 import { mergeUrlParams } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
 import { useBatchComments } from '~/batch_comments/store';
-import { useNotes } from '~/notes/store/legacy_notes';
 import eventHub from '../event_hub';
 import issuableStateMixin from '../mixins/issuable_state';
 import resolvable from '../mixins/resolvable';
@@ -135,9 +136,10 @@ export default {
     };
   },
   computed: {
-    ...mapState(useNotes, [
-      'getDiscussionCurrentUserLastNote',
+    ...mapVuexGetters([
+      'getDiscussionLastNote',
       'getNoteableData',
+      'getNoteableDataByProp',
       'getNotesDataByProp',
       'getUserDataByProp',
     ]),
@@ -189,7 +191,7 @@ export default {
       return null;
     },
     markdownPreviewPath() {
-      const notable = this.getNoteableData.preview_note_path;
+      const notable = this.getNoteableDataByProp('preview_note_path');
 
       const previewSuggestions = this.line && this.diffParams;
       const params = previewSuggestions
@@ -215,7 +217,13 @@ export default {
       return !this.updatedNoteBody.length || this.isSubmitting;
     },
     isInternalNote() {
-      return this.discussion.confidential;
+      return this.discussionNote.internal || this.discussion.confidential;
+    },
+    discussionNote() {
+      const discussionNote = this.discussion.id
+        ? this.getDiscussionLastNote(this.discussion)
+        : this.note;
+      return discussionNote || {};
     },
     canSuggest() {
       return (
@@ -259,7 +267,7 @@ export default {
     this.updatePlaceholder();
   },
   methods: {
-    ...mapActions(useNotes, ['toggleResolveNote']),
+    ...mapVuexActions(['toggleResolveNote']),
     shouldToggleResolved(beforeSubmitDiscussionState) {
       return (
         this.showResolveDiscussionToggle && beforeSubmitDiscussionState !== this.newResolvedState()
@@ -273,7 +281,7 @@ export default {
     },
     editMyLastNote() {
       if (this.updatedNoteBody === '') {
-        const lastNoteInDiscussion = this.getDiscussionCurrentUserLastNote(this.discussion);
+        const lastNoteInDiscussion = this.getDiscussionLastNote(this.discussion);
 
         if (lastNoteInDiscussion) {
           eventHub.$emit('enterEditMode', {
@@ -293,7 +301,7 @@ export default {
       }
     },
     updatePlaceholder() {
-      this.formFieldProps.placeholder = this.isInternalNote
+      this.formFieldProps.placeholder = this.discussionNote?.internal
         ? this.$options.i18n.bodyPlaceholderInternal
         : this.$options.i18n.bodyPlaceholder;
     },
@@ -392,7 +400,7 @@ export default {
     <div class="flash-container"></div>
     <form :data-line-code="lineCode" class="edit-note common-note-form js-quick-submit gfm-form">
       <comment-field-layout
-        :is-internal-note="isInternalNote"
+        :is-internal-note="discussionNote.internal"
         :note="updatedNoteBody"
         :noteable-data="getNoteableData"
       >
@@ -403,6 +411,7 @@ export default {
           :markdown-docs-path="markdownDocsPath"
           :code-suggestions-config="codeSuggestionsConfig"
           :help-page-path="helpPagePath"
+          :note="discussionNote"
           :noteable-type="noteableType"
           :form-field-props="formFieldProps"
           :autosave-key="autosaveKey"
@@ -435,7 +444,7 @@ export default {
           <label>
             <template v-if="discussionResolved">
               <gl-form-checkbox v-model="isUnresolving" class="js-unresolve-checkbox">
-                {{ __('Reopen thread') }}
+                {{ __('Unresolve thread') }}
               </gl-form-checkbox>
             </template>
             <template v-else>
@@ -452,7 +461,7 @@ export default {
               :disabled="isDisabled"
               category="primary"
               variant="confirm"
-              class="gl-mb-3 @sm/panel:gl-mr-3"
+              class="gl-mb-3 sm:gl-mr-3"
               data-testid="start-review-button"
               @click="handleAddToReview"
             >
@@ -464,7 +473,7 @@ export default {
               category="secondary"
               variant="confirm"
               data-testid="comment-now-button"
-              class="js-comment-button gl-mb-3 @sm/panel:gl-mr-3"
+              class="js-comment-button gl-mb-3 sm:gl-mr-3"
               @click="handleUpdate()"
             >
               {{ __('Add comment now') }}
@@ -487,7 +496,7 @@ export default {
               category="primary"
               variant="confirm"
               data-testid="reply-comment-button"
-              class="js-vue-issue-save js-comment-button gl-mb-3 @sm/panel:gl-mb-0 @sm/panel:gl-mr-3"
+              class="js-vue-issue-save js-comment-button gl-mb-3 sm:gl-mb-0 sm:gl-mr-3"
               @click="handleUpdate()"
             >
               {{ saveButtonTitle }}

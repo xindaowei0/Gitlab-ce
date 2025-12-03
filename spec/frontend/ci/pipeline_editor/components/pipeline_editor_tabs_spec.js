@@ -73,13 +73,11 @@ describe('Pipeline editor tabs component', () => {
         projectFullPath: '/path/to/project',
         simulatePipelineHelpPagePath: 'path/to/help/page',
         validateTabIllustrationPath: 'path/to/svg',
-        totalBranches: 1,
         ...provide,
       },
       stubs: {
         TextEditor: MockTextEditor,
         EditorTab,
-        'gl-emoji': true,
       },
       listeners,
       ...options,
@@ -141,9 +139,14 @@ describe('Pipeline editor tabs component', () => {
       expect(findEditorTab().exists()).toBe(true);
     });
 
-    it('displays the inputs announcement banner', () => {
-      createComponent();
+    it('displays the inputs announcement banner when ciInputsForPipelines is enabled', () => {
+      createComponent({ provide: { glFeatures: { ciInputsForPipelines: true } } });
       expect(findInputsAnnouncementBanner().exists()).toBe(true);
+    });
+
+    it('does not display the inputs announcement banner when ciInputsForPipelines is disabled', () => {
+      createComponent();
+      expect(findInputsAnnouncementBanner().exists()).toBe(false);
     });
   });
 

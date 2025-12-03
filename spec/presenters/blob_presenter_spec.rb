@@ -163,15 +163,6 @@ RSpec.describe BlobPresenter do
 
   describe '#archived?' do
     it { expect(presenter.archived?).to eq(project.archived) }
-
-    context 'with archived group' do
-      let_it_be(:group) { create(:group).tap { |group| group.update!(archived: true) } }
-      let_it_be(:project) { create(:project, :repository, group: group) }
-
-      it 'returns true' do
-        expect(presenter.archived?).to be_truthy
-      end
-    end
   end
 
   describe '#pipeline_editor_path' do
@@ -203,8 +194,8 @@ RSpec.describe BlobPresenter do
     end
   end
 
-  context 'Ona' do
-    let(:gitpod_url) { "https://app.ona.com" }
+  context 'Gitpod' do
+    let(:gitpod_url) { "https://gitpod.io" }
     let(:gitpod_application_enabled) { true }
     let(:gitpod_user_enabled) { true }
 
@@ -214,13 +205,13 @@ RSpec.describe BlobPresenter do
       allow(Gitlab::CurrentSettings).to receive(:gitpod_url).and_return(gitpod_url)
     end
 
-    context 'Ona enabled for application and user' do
+    context 'Gitpod enabled for application and user' do
       describe '#gitpod_blob_url' do
         it { expect(presenter.gitpod_blob_url).to eq("#{gitpod_url}##{"http://localhost/#{project.full_path}/-/tree/#{ref}/#{path}"}") }
       end
     end
 
-    context 'Ona disabled at application level' do
+    context 'Gitpod disabled at application level' do
       let(:gitpod_application_enabled) { false }
 
       describe '#gitpod_blob_url' do
@@ -228,7 +219,7 @@ RSpec.describe BlobPresenter do
       end
     end
 
-    context 'Ona disabled at user level' do
+    context 'Gitpod disabled at user level' do
       let(:gitpod_user_enabled) { false }
 
       describe '#gitpod_blob_url' do
@@ -466,12 +457,6 @@ RSpec.describe BlobPresenter do
 
       it 'returns plain content' do
         expect(presenter.plain_data).to include('<span id="LC1" class="line" lang="markdown">')
-      end
-
-      it 'does not load whole blob' do
-        expect(presenter).not_to receive(:load_all_blob_data)
-
-        presenter.plain_data
       end
     end
 

@@ -33,14 +33,14 @@ RSpec.describe ActiveContext::Databases::Concerns::Adapter do
   end
 
   let(:connection) { double('Connection') }
-  let(:options) { { 'host' => 'localhost' } }
+  let(:options) { { host: 'localhost' } }
 
   subject(:adapter) { test_class.new(connection, options: options) }
 
   describe '#initialize' do
     it 'sets instance variables correctly' do
       expect(adapter.connection).to eq(connection)
-      expect(adapter.options).to eq(options.symbolize_keys)
+      expect(adapter.options).to eq(options)
       expect(adapter.prefix).to eq('gitlab_active_context')
       expect(adapter.client).to be_a(Struct)
       expect(adapter.indexer).to be_a(Struct)

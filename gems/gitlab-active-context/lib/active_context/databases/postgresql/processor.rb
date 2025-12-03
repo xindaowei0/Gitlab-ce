@@ -7,24 +7,21 @@ module ActiveContext
         include ActiveContext::Databases::Concerns::Processor
 
         # Transforms a query node into a PostgreSQL query using ActiveRecord
-        def self.transform(collection:, node:, user:)
-          ActiveContext.adapter.client.with_model_for(collection.collection_name) do |model|
-            relation = new(collection: collection, model: model, user: user).process(node)
+        def self.transform(collection, node)
+          ActiveContext.adapter.client.with_model_for(collection) do |model|
+            relation = new(model).process(node)
             relation.to_sql
           end
         end
 
-        def initialize(collection:, model:, user:)
-          @collection = collection
+        def initialize(model)
           @model = model
-          @user = user
           @base_relation = model.all
         end
 
         # Processes a query node and returns the corresponding ActiveRecord relation
         def process(node)
           case node.type
-          when :all    then process_all
           when :filter then process_filter(node.value)
           when :prefix then process_prefix(node.value)
           when :and    then process_and(node.children)
@@ -38,11 +35,7 @@ module ActiveContext
 
         private
 
-        attr_reader :collection, :model, :user, :base_relation
-
-        def process_all
-          base_relation
-        end
+        attr_reader :model, :base_relation
 
         def process_filter(conditions)
           relation = base_relation
@@ -55,10 +48,7 @@ module ActiveContext
         def process_prefix(conditions)
           relation = base_relation
           conditions.each do |key, value|
-            sanitized_value = model.sanitize_sql_like(value)
-            relation = relation.where(
-              "#{model.adapter_class.quote_column_name(key)} LIKE ?", "#{sanitized_value}%"
-            )
+            relation = relation.where("#{model.connection.quote_column_name(key)} LIKE ?", "#{value}%")
           end
           relation
         end
@@ -105,17 +95,13 @@ module ActiveContext
           # Start with base relation or filtered relation if there are children
           relation = node.children.any? ? process(node.children.first) : relation
 
-          preset_values = collection.current_search_embedding_version
-
-          column = node.value[:target] || preset_values[:field]
-          vector = node.value[:vector] || get_embeddings(node.value[:content], preset_values)
-          limit = node.value[:k]
+          column = node.value[:target]
+          vector = node.value[:vector]
+          limit = node.value[:limit]
           vector_str = "[#{vector.join(',')}]"
 
           relation
-            .order(
-              Arel.sql("#{model.adapter_class.quote_column_name(column)} <=> #{model.connection.quote(vector_str)}")
-            )
+            .order(Arel.sql("#{model.connection.quote_column_name(column)} <=> #{model.connection.quote(vector_str)}"))
             .limit(limit)
         end
 

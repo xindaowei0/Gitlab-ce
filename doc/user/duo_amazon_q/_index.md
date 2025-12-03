@@ -15,38 +15,27 @@ title: GitLab Duo with Amazon Q
 
 {{< history >}}
 
-- Introduced as [beta](../../policy/development_stages_support.md#beta) in GitLab 17.7 [with a flag](../../administration/feature_flags/_index.md) named `amazon_q_integration`. Disabled by default.
+- Introduced as [beta](../../policy/development_stages_support.md#beta) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
 - Feature flag `amazon_q_integration` removed in GitLab 17.8.
-- Generally available with additional GitLab Duo feature support in GitLab 17.11.
+- Generally available in GitLab 17.11.
 
 {{< /history >}}
 
 {{< alert type="note" >}}
 
-GitLab Duo with Amazon Q cannot be combined with other GitLab Duo add-ons.
+If you have a GitLab Duo Pro or Duo Enterprise add-on, this feature is not available.
 
 {{< /alert >}}
 
-At re:Invent 2024, Amazon announced the GitLab Duo with Amazon Q integration.
+At Re:Invent 2024, Amazon announced the GitLab Duo with Amazon Q integration.
 With this integration, you can automate tasks and increase productivity.
-
-GitLab Duo with Amazon Q:
-
-- Can perform a variety of tasks in issues and merge requests.
-- [Includes many other GitLab Duo features](../gitlab_duo/feature_summary.md).
-
-For a click-through demo, see [the GitLab Duo with Amazon Q Product Tour](https://gitlab.navattic.com/duo-with-q).
-<!-- Demo published on 2025-04-23 -->
-
-To get a subscription for GitLab Duo with Amazon Q, contact your Account Executive.
-
-Alternatively, to request a trial,
-[fill out this form](https://about.gitlab.com/partners/technology-partners/aws/#form).
 
 ## Set up GitLab Duo with Amazon Q
 
-When you have a GitLab Duo with Amazon Q subscription and GitLab 17.11 or later, you can
-[set up GitLab Duo with Amazon Q on your instance](setup.md).
+To access GitLab Duo with Amazon Q, request [access to a lab environment](https://about.gitlab.com/partners/technology-partners/aws/#interest).
+
+Alternately, if you have GitLab 17.8 or later, you can
+[set it up on your GitLab Self-Managed instance](setup.md).
 
 ## Use GitLab Duo with Amazon Q in an issue
 
@@ -58,6 +47,8 @@ Turn an idea in an issue into a merge request that contains the proposed impleme
 
 Amazon Q uses the issue title and description, along with project context, to create a merge request
 with code to address the issue.
+
+[View a walkthrough](https://gitlab.navattic.com/duo-q).
 
 #### From the issue description
 
@@ -104,11 +95,6 @@ Amazon Q can analyze your merge request and suggest improvements to your code.
 It can find things like security issues, quality issues, inefficiencies,
 and other errors.
 
-[You can have Amazon Q review automatically](setup.md#enter-the-arn-in-gitlab-and-enable-amazon-q)
-when you open or reopen a merge request, or you can manually start a review.
-
-To manually start:
-
 1. Open your merge request.
 1. On the **Overview** tab, in a comment, type `/q review`.
 1. Select **Comment**.
@@ -129,32 +115,49 @@ Amazon Q proposes changes to the merge request based on the reviewer's comments 
 
 ### Generate unit tests
 
-Generate new unit tests for your code using Amazon Q.
+Generate new unit tests while you're having your merge request reviewed.
+Amazon Q surfaces any missing unit test coverage in the proposed code changes.
 
-#### From an issue
-
-1. Create an issue.
-1. Use one of the following options to request that tests be generated for your code:
-   - In the issue description, describe your request and select **Save changes**.
-   - In a comment, type `/q dev` and select **Comment**.
-
-Amazon Q creates a merge request with the suggested tests.
-
-#### From a merge request
+To generate unit tests for all code changes:
 
 1. Open your merge request.
-1. On the **Changes** tab, leave an inline comment where you want to add tests. Include
-   as much detail as possible in your feedback, such as file name, class name and line number.
-1. In the comment, type `/q dev` on a new line and select **Add comment now**.
+1. On the **Overview** tab, in a comment, type `/q test`.
+1. Select **Comment**.
 
-Amazon Q updates the merge request with the suggested tests.
+Amazon Q populates a comment with the suggested tests.
+
+### Create test coverage for selected lines
+
+Generate new unit tests for specific lines of code in your merge request.
+
+To create test coverage for selected lines:
+
+1. Open your merge request.
+1. On the **Changes** tab, select the lines you want to test.
+1. In the comment, type `/q test`.
+1. Select **Add comment now**.
+
+- If the merge request includes a test file, it is updated with the suggested tests.
+- If the merge request does not include a test file, Amazon Q populates a comment with the suggested tests.
+
+## Additional supported features
+
+In addition, these features are available on GitLab Duo with Amazon Q.
+
+| Feature                                                                                                                                | GitLab version |
+|----------------------------------------------------------------------------------------------------------------------------------------|----------------|
+| [GitLab Duo Chat](../gitlab_duo_chat/_index.md)                                                                                | GitLab 17.11 and later |
+| [Code Suggestions](../project/repository/code_suggestions/_index.md)                                                           | GitLab 17.11 and later |
+| [Code Explanation](../project/repository/code_explain.md)                                                                      | GitLab 17.11 and later |
+| [Test Generation](../gitlab_duo_chat/examples.md#write-tests-in-the-ide)                                                       | GitLab 17.11 and later |
+| [Refactor Code](../gitlab_duo_chat/examples.md#refactor-code-in-the-ide)                                                       | GitLab 17.11 and later |
+| [Fix Code](../gitlab_duo_chat/examples.md#fix-code-in-the-ide)                                                                 | GitLab 17.11 and later |
+| [Root Cause Analysis](../gitlab_duo_chat/examples.md#troubleshoot-failed-cicd-jobs-with-root-cause-analysis)                   | GitLab 17.11 and later |
+| [Discussion Summary](../discussions/_index.md#summarize-issue-discussions-with-duo-chat)                                       | GitLab 17.11 and later |
+| [Vulnerability Explanation](../application_security/vulnerabilities/_index.md#explaining-a-vulnerability)                      | GitLab 17.11 and later |
+| [Vulnerability Resolution](../application_security/vulnerabilities/_index.md#vulnerability-resolution)                         | GitLab 17.11 and later |
 
 ## Related topics
 
 - [Set up GitLab Duo with Amazon Q](setup.md)
-- [View the full list of GitLab Duo with Amazon Q features](../gitlab_duo/feature_summary.md).
 - [GitLab Duo authentication and authorization](../gitlab_duo/security.md)
-- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [GitLab Duo with Amazon Q - From idea to merge request](https://youtu.be/jxxzNst3jpo?si=QHO8JnPgMoFIllbL) <!-- Video published on 2025-04-17 -->
-- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [GitLab Duo with Amazon Q - Upgrade Java](https://www.youtube.com/watch?v=qGyzG9wTsEo) <!-- Video published on 2025-10-16 -->
-- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [GitLab Duo with Amazon Q - Code review optimization](https://youtu.be/4gFIgyFc02Q?si=S-jO2M2jcXnukuN_) <!-- Video published on 2025-05-20 -->
-- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [GitLab Duo with Amazon Q - Make code changes based on feedback](https://youtu.be/31E9X9BrK5s?si=v232hBDmlGpv6fqC) <!-- Video published on 2025-05-30 -->

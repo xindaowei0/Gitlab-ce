@@ -124,7 +124,7 @@ This chart contains several types of items:
     A -->|"Virtual Scroller is
     disabled when
     Find in page search
-    (Command/Control+f) is used."|codeForFiles
+    (Cmd/Ctrl+f) is used."|codeForFiles
     descVirtualScroller --> codeForFiles
     codeForFiles --> B --> C --> D
     B --> E
@@ -338,7 +338,7 @@ formatting happens in a computed property inside the `diff_content.vue` componen
 
 {{< alert type="note" >}}
 
-This might not be required any more. Some investigation work is required to decide
+This _might_ not be required any more. Some investigation work is required to decide
 the future of the render queue. The virtual scroll bar we created has probably removed
 any performance benefit we got from this approach.
 

@@ -2,7 +2,7 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Build, track, and deliver the code for your project.
+description: Learn about the GitLab tools for building, tracking, and delivering the code for your project.
 title: Get started managing code
 ---
 
@@ -15,7 +15,7 @@ committing it with version control, and updating it over time.
 
 This process is part of a larger workflow:
 
-![Manage your code in the Create stage of the GitLab DevOps lifecycle.](img/get_started_code_workflow_v16_11.png)
+![Workflow](img/get_started_code_workflow_v16_11.png)
 
 ## Step 1: Create a repository
 
@@ -57,7 +57,7 @@ don't interfere with one another.
 For details, see:
 
 - [Create a file in the repository from the UI](../project/repository/_index.md#add-a-file-from-the-ui)
-- [Open a file in the Web IDE](../project/web_ide/_index.md#from-a-file)
+- [Open a file in the Web IDE](../project/web_ide/_index.md#from-a-file-or-directory)
 - [Create a remote development environment with workspaces](../workspace/_index.md)
 - [Available editor extensions](../../editor_extensions/_index.md)
 - [Use Code Suggestions to write code more quickly](../project/repository/code_suggestions/_index.md)
@@ -98,17 +98,11 @@ Reviewers can also suggest changes directly in the diff.
 Reviewers can approve the changes or request additional changes before merging.
 GitLab tracks the review status and prevents merging until necessary approvals are obtained.
 
-Your organization might have protection rules that require specific approvals
-or prevent certain actions. For example, you might need approval from a code owner
-for files you're changing, or your merge request might need a certain number of approvals
-before it can be merged.
-
-For more information, see:
+For details, see:
 
 - [Request a review of your merge request](../project/merge_requests/reviews/_index.md#request-a-review)
 - [Add suggestions to a merge request](../project/merge_requests/reviews/suggestions.md#create-suggestions)
 - [Merge request approvals](../project/merge_requests/approvals/_index.md)
-- [Code Owners](../project/codeowners/_index.md)
 
 ## Step 5: Merge the merge request
 
@@ -119,15 +113,10 @@ usually they include ensuring:
 - The code changes adhere to your organization's guidelines.
 - The commit messages are clear, and link to related issues.
 
-Protected branches and other repository protection measures might prevent you from
-merging directly or require additional steps. If you can't merge your changes,
-check with your team about the protection rules in place.
-
 Merge conflicts can occur if someone else edits a file after you created your branch,
 but before you merged it into the target branch. You must resolve any conflicts before you can merge.
 
-For more information, see:
+For details, see:
 
 - [Merge conflicts](../project/merge_requests/conflicts.md)
 - [Merge methods](../project/merge_requests/methods/_index.md)
-- [Protect your repository](../project/repository/protect.md)

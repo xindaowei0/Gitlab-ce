@@ -1,9 +1,8 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: File hooks
-description: "Create custom file hooks to integrate your GitLab Self-Managed instance with external services without modifying source code."
 ---
 
 {{< details >}}
@@ -13,7 +12,8 @@ description: "Create custom file hooks to integrate your GitLab Self-Managed ins
 
 {{< /details >}}
 
-Use custom file hooks to introduce custom integrations without modifying the GitLab source code.
+Use custom file hooks (not to be confused with [server hooks](server_hooks.md) or [system hooks](system_hooks.md)),
+to introduce custom integrations without modifying the GitLab source code.
 
 A file hook runs on each event. You can filter events or projects
 in a file hook's code, and create many file hooks as you need. Each file hook is
@@ -41,11 +41,12 @@ Find examples in the
 
 To set up a custom hook:
 
-1. On the GitLab server running the Sidekiq component, locate the plugin directory. For self-compiled installations, the path is usually
+1. On the GitLab server, locate the plugin directory. For self-compiled installations, the path is usually
    `/home/git/gitlab/file_hooks/`. For Linux package installations, the path is usually
    `/opt/gitlab/embedded/service/gitlab-rails/file_hooks`.
 
-   For [configurations with multiple servers](reference_architectures/_index.md), your hook file must exist on each GitLab application (Rails) and Sidekiq server.
+   For [configurations with multiple servers](reference_architectures/_index.md), your hook file should exist on each
+   application server.
 
 1. Inside the `file_hooks` directory, create a file with a name of your choice,
    without spaces or special characters.
@@ -61,16 +62,11 @@ Assuming the file hook code is properly implemented, the hook fires
 as appropriate. The file hooks file list is updated for each event. There is no
 need to restart GitLab to apply a new file hook.
 
-If a file hook executes with non-zero exit code or fails to execute, a
+If a file hook executes with non-zero exit code or GitLab fails to execute it, a
 message is logged to:
 
-- `log/file_hook.log` for self-compiled installations.
-- `gitlab-rails/file_hook.log` for Linux package installations.
-
-This file is only created if the file hook exits non-zero.
-When the file hook executes, an entry is added to the Sidekiq log `gitlab/sidekiq/current`
-for each `FileHookWorker` started.
-This entry contains details of the event and the script that was executed.
+- `gitlab-rails/file_hook.log` in a Linux package installation.
+- `log/file_hook.log` in a self-compiled installation.
 
 ## File hook example
 
@@ -124,8 +120,3 @@ Validating file hooks from /file_hooks directory
 * /home/git/gitlab/file_hooks/save_to_file.clj succeed (zero exit code)
 * /home/git/gitlab/file_hooks/save_to_file.rb failure (non-zero exit code)
 ```
-
-## Related topics
-
-- [Server hooks](server_hooks.md)
-- [System hooks](system_hooks.md)

@@ -41,10 +41,12 @@ module Gitlab
           instance.milestone_url(object, **options)
         when Note
           note_url(object, **options)
+        when AntiAbuse::Reports::Note
+          abuse_report_note_url(object, **options)
         when Release
           instance.release_url(object, **options)
         when ::Organizations::Organization
-          instance.organization_root_url(object.path, **options)
+          instance.organization_url(object, **options)
         when Project
           instance.project_url(object, **options)
         when Snippet
@@ -110,6 +112,10 @@ module Gitlab
         elsif note.for_wiki_page?
           instance.project_wiki_page_url(note.noteable, anchor: dom_id(note), **options)
         end
+      end
+
+      def abuse_report_note_url(note, **options)
+        instance.admin_abuse_report_url(note.abuse_report, anchor: dom_id(note), **options)
       end
 
       def snippet_url(snippet, **options)

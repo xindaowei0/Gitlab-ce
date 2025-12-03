@@ -1,11 +1,9 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: 'Tutorial: Perform fuzz testing in GitLab (deprecated)'
+title: 'Tutorial: Perform fuzz testing in GitLab'
 ---
-
-<!--- start_remove The following content will be removed on remove_date: '2026-08-15' -->
 
 {{< details >}}
 
@@ -13,13 +11,6 @@ title: 'Tutorial: Perform fuzz testing in GitLab (deprecated)'
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
-
-{{< alert type="warning" >}}
-
-Coverage-guided fuzz testing was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/517841) in GitLab 18.0
-and is planned for removal in 19.0. This is a breaking change.
-
-{{< /alert >}}
 
 <!-- vale gitlab_base.FutureTense = NO -->
 
@@ -57,7 +48,7 @@ project template:
 You have successfully forked the `fuzz-testing` project template. Before you can
 start fuzz testing, remove the relationship between the project template and the fork:
 
-1. On the left sidebar, select **Settings** > **General**.
+1. On the left sidebar, select **Settings > General**.
 1. Expand **Advanced**.
 1. In the **Remove fork relationship** section, select **Remove fork relationship**.
    Enter the name of the project when prompted.
@@ -76,7 +67,7 @@ a random buffer as a parameter.
 
 To create the two fuzz target files:
 
-1. On the left sidebar, select **Search or go to** and find the `fuzz-testing-demo` project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find the `fuzz-testing-demo` project.
 1. Create a file in the root directory of the project.
 1. Name the file `fuzz-sayhello.js` and add the following code:
 
@@ -183,7 +174,7 @@ fuzz test using the pipeline you've just created.
 
 To run the fuzz test:
 
-1. On the left sidebar, select **Code** > **Merge requests**.
+1. On the left sidebar, select **Code > Merge requests**.
 1. Select **New merge request**.
 1. In the **Source branch** section, select the `add-fuzz-test` branch.
 1. In the **Target branch** section, make sure that your namespace and the `main` branch are selected.
@@ -259,5 +250,3 @@ Congratulations, you've successfully run a fuzz test and fixed the identified
 security vulnerabilities!
 
 For more information, see [coverage-guided fuzz testing](../../user/application_security/coverage_fuzzing/_index.md).
-
-<!--- end_remove -->

@@ -71,10 +71,8 @@ RSpec.describe Members::UpdateService, feature_category: :groups_and_projects do
       members.each do |member|
         expect(update_service).to receive(:after_execute).with(
           action: permission,
-          old_values_map: a_hash_including(
-            human_access: member.human_access_labeled,
-            expires_at: member.expires_at
-          ),
+          old_access_level: member.human_access_labeled,
+          old_expiry: member.expires_at,
           member: member
         )
       end
@@ -177,12 +175,6 @@ RSpec.describe Members::UpdateService, feature_category: :groups_and_projects do
         end
       end
 
-      context 'and updating members to PLANNER' do
-        it_behaves_like 'a service raising Gitlab::Access::AccessDeniedError' do
-          let_it_be(:access_level) { Gitlab::Access::PLANNER }
-        end
-      end
-
       context 'and updating themselves to OWNER' do
         let(:members) { source.members_and_requesters.find_by!(user_id: current_user.id) }
 
@@ -263,11 +255,18 @@ RSpec.describe Members::UpdateService, feature_category: :groups_and_projects do
 
     context 'when group members expiration date is updated' do
       let_it_be(:params) { { expires_at: 20.days.from_now, source: source } }
+      let(:notification_service) { instance_double(NotificationService) }
+
+      before do
+        allow(NotificationService).to receive(:new).and_return(notification_service)
+      end
 
       it 'emails the users that their group membership expiry has changed' do
-        expect do
-          subject
-        end.to have_enqueued_mail(Members::ExpirationDateUpdatedMailer, :email).exactly(members.count).times
+        members.each do |member|
+          expect(notification_service).to receive(:updated_member_expiration).with(member)
+        end
+
+        subject
       end
     end
 
@@ -368,50 +367,6 @@ RSpec.describe Members::UpdateService, feature_category: :groups_and_projects do
       end
 
       it_behaves_like 'a service raising Gitlab::Access::AccessDeniedError'
-    end
-  end
-
-  describe 'event publishing' do
-    let_it_be(:source) { group }
-
-    before do
-      group.add_owner(current_user)
-    end
-
-    context 'without error' do
-      it 'publishes a members updated event' do
-        expect { subject }.to publish_event(Members::UpdatedEvent).with({
-          source_id: group.id,
-          source_type: "Group",
-          user_ids: [members.first.user_id, members.second.user_id]
-        })
-      end
-    end
-
-    context 'without changes' do
-      let(:params) { { source: source } }
-
-      it 'does not trigger a members updated event' do
-        expect { subject }.not_to publish_event(Members::UpdatedEvent)
-      end
-    end
-
-    context 'with error for one member' do
-      before do
-        allow(members.second).to receive(:save!).and_raise ActiveRecord::RecordInvalid
-      end
-
-      it 'does not trigger a members updated event' do
-        expect { subject }.not_to publish_event(Members::UpdatedEvent)
-      end
-    end
-
-    context 'with errors for all members' do
-      let(:access_level) { -100 }
-
-      it 'does not trigger a members updated event' do
-        expect { subject }.not_to publish_event(Members::UpdatedEvent)
-      end
     end
   end
 end

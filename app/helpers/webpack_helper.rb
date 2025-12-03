@@ -39,14 +39,13 @@ module WebpackHelper
     raise unless Gitlab.dev_or_test_env?
   end
 
-  def webpack_controller_bundle_tags(custom_action_name = nil)
+  def webpack_controller_bundle_tags
     chunks = []
 
-    action_name = custom_action_name || controller.action_name
-    action = case action_name
+    action = case controller.action_name
              when 'create' then 'new'
              when 'update' then 'edit'
-             else action_name
+             else controller.action_name
              end
 
     route = [*controller.controller_path.split('/'), action].compact

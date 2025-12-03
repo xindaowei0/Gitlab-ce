@@ -4,7 +4,6 @@ group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Learn how to use GitLab Pages to deploy a static website at no additional cost.
 title: GitLab Pages
-description: Static site hosting, documentation publishing, project websites, and custom domains.
 ---
 
 {{< details >}}
@@ -16,6 +15,9 @@ description: Static site hosting, documentation publishing, project websites, an
 
 GitLab Pages publishes static websites directly from a repository in GitLab.
 
+<div class="row">
+<div class="col-md-9">
+<p style="margin-top: 18px;">
 These websites:
 
 - Deploy automatically with GitLab CI/CD pipelines.
@@ -24,6 +26,11 @@ These websites:
 - Connect with custom domains and SSL/TLS certificates.
 - Control access through built-in authentication.
 - Scale reliably for personal, business, or project documentation sites.
+
+</p>
+</div>
+<div class="col-md-3"><img src="img/ssgs_pages_v11_3.png" alt="Examples of SSGs supported by Pages" class="middle display-block"></div>
+</div>
 
 To publish a website with Pages, use any static site generator like Gatsby, Jekyll, Hugo, Middleman, Harp, Hexo, or Brunch.
 Pages also supports websites written directly in plain HTML, CSS, and JavaScript.
@@ -60,7 +67,7 @@ For more information, see:
 | [Modern static site generators](https://about.gitlab.com/blog/2016/06/10/ssg-overview-gitlab-pages-part-2/) | SSG overview. |
 | [Build any SSG site with GitLab Pages](https://about.gitlab.com/blog/2016/06/17/ssg-overview-gitlab-pages-part-3-examples-ci/) | Use SSGs for GitLab Pages. |
 
-## Using GitLab Pages
+## How it works
 
 To use GitLab Pages, you must create a project in GitLab to upload your website's
 files to. These projects can be either public, internal, or private.
@@ -80,6 +87,10 @@ GitLab aware that you're deploying a GitLab Pages website.
 You can either use the GitLab [default domain for GitLab Pages websites](getting_started_part_one.md#gitlab-pages-default-domain-names),
 `*.gitlab.io`, or your own domain (`example.com`). In that case, you
 must be an administrator in your domain's registrar (or control panel) to set it up with Pages.
+
+The following diagrams show the workflows you might follow to get started with Pages.
+
+<img src="img/new_project_for_pages_v12_5.png" alt="New projects for GitLab Pages">
 
 ## Access to your Pages site
 
@@ -102,7 +113,7 @@ and adapt for your own needs:
 - [Posting to your GitLab Pages blog from iOS](https://about.gitlab.com/blog/2016/08/19/posting-to-your-gitlab-pages-blog-from-ios/).
 - [GitLab CI: Run jobs sequentially, in parallel, or build a custom pipeline](https://about.gitlab.com/blog/2020/12/10/basics-of-gitlab-ci-updated/).
 - [GitLab CI: Deployment & environments](https://about.gitlab.com/blog/2021/02/05/ci-deployment-and-environments/).
-- [Building a new GitLab documentation site with Nanoc, GitLab CI, and GitLab Pages](https://about.gitlab.com/blog/2016/12/07/building-a-new-gitlab-docs-site-with-nanoc-gitlab-ci-and-gitlab-pages/).
+- [Building a new GitLab docs site with Nanoc, GitLab CI, and GitLab Pages](https://about.gitlab.com/blog/2016/12/07/building-a-new-gitlab-docs-site-with-nanoc-gitlab-ci-and-gitlab-pages/).
 - [Publish code coverage reports with GitLab Pages](https://about.gitlab.com/blog/2016/11/03/publish-code-coverage-report-with-gitlab-pages/).
 
 ## Administer GitLab Pages for GitLab Self-Managed instances
@@ -152,20 +163,20 @@ To ensure each project uses different cookies, enable the Pages [unique domains]
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9347) in GitLab 15.9 [with a flag](../../../administration/feature_flags/_index.md) named `pages_unique_domain`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9347) in GitLab 15.9 [with a flag](../../../administration/feature_flags.md) named `pages_unique_domain`. Disabled by default.
 - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/388151) in GitLab 15.11.
 - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/122229) in GitLab 16.3.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163523) unique domain URLs to be shorter in GitLab 17.4.
 
 {{< /history >}}
 
-By default, every new project uses pages unique domains to avoid projects on the same group
+By default, every new project uses pages unique domain. This is to avoid projects on the same group
 to share cookies.
 
 The project maintainer can disable this feature on:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Deploy** > **Pages**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Pages**.
 1. Clear the **Use unique domain** checkbox.
 1. Select **Save changes**.
 
@@ -188,8 +199,8 @@ Prerequisites:
 - You must have at least the Maintainer role for the project.
 - A [custom domain](custom_domains_ssl_tls_certification/_index.md#set-up-a-custom-domain) must be set up.
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Deploy** > **Pages**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Pages**.
 1. From the **Primary domain** dropdown list, select the domain to redirect to.
 1. Select **Save changes**.
 
@@ -219,8 +230,8 @@ Stopped deployments are subsequently deleted by another cron job that also
 runs every 10 minutes. To recover it, follow the steps described in
 [Recover a stopped deployment](#recover-a-stopped-deployment).
 
-A stopped or deleted deployment is no longer available on the web. You
-see a 404 Not found error page at its URL, until another deployment is created
+A stopped or deleted deployment is no longer available on the web.
+Users see a `404 Not found` error page at its URL, until another deployment is created
 with the same URL configuration.
 
 The previous YAML example uses [user-defined job names](#user-defined-job-names).
@@ -233,8 +244,8 @@ Prerequisites:
 
 To recover a stopped deployment that has not yet been deleted:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Deploy** > **Pages**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Pages**.
 1. Near **Deployments** turn on the **Include stopped deployments** toggle.
    If your deployment has not been deleted yet, it should be included in the
    list.
@@ -244,8 +255,8 @@ To recover a stopped deployment that has not yet been deleted:
 
 To delete a deployment:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Deploy** > **Pages**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Pages**.
 1. Under **Deployments**, select any area on the deployment you wish to delete.
    The deployment details expand.
 1. Select **Delete**.
@@ -300,7 +311,7 @@ pages:
 {{< alert type="warning" >}}
 
 If you have multiple Pages jobs in your pipeline with the same value for
-`path_prefix`, the last one to be completed is deployed with Pages.
+`path_prefix`, the last one to be completed will be deployed with Pages.
 
 {{< /alert >}}
 

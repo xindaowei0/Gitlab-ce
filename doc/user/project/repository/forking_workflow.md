@@ -28,16 +28,6 @@ Make your changes in your fork, then submit them through a merge request to the 
 To create a [confidential merge request](../merge_requests/confidential.md),
 use a personal fork of a public repository.
 
-{{< alert type="note" >}}
-
-If the upstream project is archived, the fork relationship is automatically removed.
-Merge requests that were closed due to a broken fork relationship are not reopened
-if the fork relationship is later restored.
-
-For more information, see [Archive a project](../working_with_projects.md#archive-a-project).
-
-{{< /alert >}}
-
 ## Create a fork
 
 {{< history >}}
@@ -89,19 +79,10 @@ or the command line. GitLab Premium and Ultimate tiers can also automate updates
 
 {{< history >}}
 
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/330243) in GitLab 15.11 [with a flag](../../../administration/feature_flags.md) named `synchronize_fork`. Disabled by default, but enabled for projects in the `gitlab-org/gitlab` and `gitlab-com/www-gitlab-com` namespaces only.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/330243) in GitLab 16.0. Feature flag `synchronize_fork` removed.
 
 {{< /history >}}
-
-When you update a fork from the UI, the following repository protection settings on the fork are
-bypassed:
-
-- Push rules configured on the fork.
-- File locking applied to files in the fork.
-
-This behavior prevents synchronization failures when the upstream project and fork have different
-protection configurations. The synchronization process pulls changes from the upstream project and
-applies them directly to the fork.
 
 Prerequisites:
 
@@ -109,7 +90,7 @@ Prerequisites:
 
 To update your fork from the GitLab UI:
 
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to**.
 1. Select **View all my projects**.
 1. Select the fork you want to update.
 1. Below the dropdown list for branch name, find the **Forked from** ({{< icon name="fork" >}})
@@ -153,7 +134,7 @@ To update your fork from the command line, follow the instruction in
 
 A fork can be configured as a mirror of the upstream if all these conditions are met:
 
-1. Your subscription is GitLab Premium or GitLab Ultimate.
+1. Your subscription is **Premium** or **Ultimate**.
 1. You create all changes in branches (not `main`).
 1. You do not work on [merge requests for confidential issues](../merge_requests/confidential.md),
    which requires changes to `main`.
@@ -174,11 +155,6 @@ When you are ready to send your code back to the upstream repository, create a n
 described in [When you work in a fork](../merge_requests/creating_merge_requests.md#when-you-work-in-a-fork).
 When successfully merged, your changes are added to the repository and branch you're merging into.
 
-After your merge request is merged upstream, the branch in your fork is not automatically considered
-**Merged** for bulk deletion purposes. The branch is only considered merged if your fork's default
-branch contains those changes. To mark these branches as merged in your fork,
-[update your fork](#update-your-fork) to sync with the upstream repository.
-
 ## Unlink a fork
 
 Removing a fork relationship unlinks your fork from its upstream repository.
@@ -190,8 +166,7 @@ Prerequisites:
 
 {{< alert type="warning" >}}
 
-If you remove a fork relationship, you can't send new merge requests to the source.
-Any existing open merge requests from the fork to the source are also closed.
+If you remove a fork relationship, you can't send merge requests to the source.
 If anyone has forked your repository, their fork also loses the relationship.
 To restore the fork relationship, [use the API](../../../api/project_forks.md#create-a-fork-relationship-between-projects).
 
@@ -199,8 +174,8 @@ To restore the fork relationship, [use the API](../../../api/project_forks.md#cr
 
 To remove a fork relationship:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Advanced**.
 1. In the **Remove fork relationship** section, select **Remove fork relationship**.
 1. To confirm, enter the project path and select **Confirm**.
@@ -214,7 +189,7 @@ to share objects with another repository:
 
 ## Check a fork's storage usage
 
-Your fork uses a deduplication strategy
+Your fork uses a [deduplication strategy](../../../development/git_object_deduplication.md)
 to reduce the storage space it needs. Your fork can access the object pool connected to the source repository.
 
 For more information and to check the storage use, see [View project fork storage usage](../../storage_usage_quotas.md#view-project-fork-storage-usage).
@@ -244,15 +219,3 @@ p = Project.find_by_full_path('<project_path>')
 u = User.find_by_username('<username>')
 Projects::UnlinkForkService.new(p, u).execute
 ```
-
-### Error: `User is not allowed to import projects`
-
-When forking a project using a service account, you might receive an error that states:
-
-```plaintext
-{"message":["Namespace is not valid","User is not allowed to import projects"]}
-```
-
-This issue occurs because service accounts are bot users and cannot fork projects to their personal namespace, even if their project limit has been increased.
-
-When using a service account to fork a project, the workaround is to specify a target group namespace using either `namespace_id` or `namespace_path` in the [Project forks API](../../../api/project_forks.md). The service account must be a member of the target group with at least the Developer role.
