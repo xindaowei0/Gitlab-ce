@@ -68,4 +68,12 @@ RSpec.describe 'admin visits dashboard' do
       end
     end
   end
+
+  describe 'Subscription summary', feature_category: :acquisition do
+    it 'does not show summary for SM CE' do
+      visit admin_root_path
+
+      expect(page).not_to have_content('Active subscription')
+    end
+  end
 end
