@@ -239,7 +239,7 @@ module API
           # NOTE: skipping individual mergeability checks in the presenter
           options[:skip_merge_status_recheck] = true
         end
-
+        sleep 2
         present merge_requests, options
       end
     end
@@ -440,7 +440,7 @@ module API
       get ':id/merge_requests/:merge_request_iid/participants', feature_category: :code_review_workflow, urgency: :low do
         merge_request = find_merge_request_with_access(params[:merge_request_iid])
 
-        participants = ::Kaminari.paginate_array(merge_request.participants(current_user))
+        participants = ::Kaminari.paginate_array(merge_request.visible_participants(current_user))
 
         present paginate(participants), with: Entities::UserBasic
       end
