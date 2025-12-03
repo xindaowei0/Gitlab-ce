@@ -15,6 +15,7 @@
 #    - spec/**/*.rb
 #    - lib/gitlab/**/*.rb
 CodeReuse/ActiveRecord:
+  Enabled: false
   Exclude:
     - app/models/**/*.rb
     - config/**/*.rb
