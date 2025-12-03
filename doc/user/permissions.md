@@ -70,14 +70,14 @@ List only one action (for example, view, create, or delete) per line.
 It's okay to list multiple related objects per line (for example, "View pipelines and pipeline details").
 -->
 
-## Group permissions
+## Group members permissions
 
 Any user can remove themselves from a group, unless they are the only Owner of
 the group.
 
 The following table lists group permissions available for each role:
 
-### Group analytics
+### Analytics group permissions
 
 Group permission for [analytics](analytics/_index.md) features including value streams, product analytics, and insights:
 
@@ -93,7 +93,7 @@ Group permission for [analytics](analytics/_index.md) features including value s
 | View metrics dashboard annotations                                 |       |         |    ✓     |     ✓     |     ✓      |   ✓   |
 | Manage metrics dashboard annotations                               |       |         |          |     ✓     |     ✓      |   ✓   |
 
-### Group application security
+### Application security group permissions
 
 Group permissions for [Application Security](application_security/secure_your_application.md) features including dependency management, security analyzers, security policies, and vulnerability management.
 
@@ -105,7 +105,7 @@ Group permissions for [Application Security](application_security/secure_your_ap
 | Create [security policy project](application_security/policies/_index.md)        |       |         |          |           |            |   ✓   |
 | Assign [security policy project](application_security/policies/_index.md)        |       |         |          |           |            |   ✓   |
 
-### Group CI/CD
+### CI/CD group permissions
 
 Group permissions for [CI/CD](../ci/_index.md) features including runners, variables, and protected environments:
 
@@ -118,7 +118,7 @@ Group permissions for [CI/CD](../ci/_index.md) features including runners, varia
 | Manage group level CI/CD variables    |       |         |          |           |            |   ✓   |
 | Manage group protected environments   |       |         |          |           |            |   ✓   |
 
-### Group compliance
+### Compliance group permissions
 
 Group permissions for [compliance](compliance/_index.md) features including compliance center, audit events, compliance frameworks, and licenses.
 
@@ -135,7 +135,7 @@ Group permissions for [compliance](compliance/_index.md) features including comp
 
 1. Users can view events based on their individual actions only. For more details, see the [prerequisites](compliance/audit_events.md#prerequisites).
 
-### Group GitLab Duo
+### GitLab Duo group permissions
 
 Group permissions for [GitLab Duo](gitlab_duo/_index.md):
 
@@ -153,7 +153,7 @@ Group permissions for [GitLab Duo](gitlab_duo/_index.md):
    [user must be assigned a seat to gain access to that GitLab Duo add-on](../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
    If the user has GitLab Duo Core, there are no other requirements.
 
-### Groups
+### Groups group permissions
 
 Group permissions for [group features](group/_index.md):
 
@@ -195,7 +195,7 @@ Group permissions for [group features](group/_index.md):
 1. Maintainers: Only if users with the Maintainer role [can create subgroups](group/subgroups/_index.md#change-who-can-create-subgroups).
 1. Does not apply to subgroups.
 
-### Group planning
+### Project planning group permissions
 
 | Action                                                                              | Guest | Planner | Reporter | Developer | Maintainer | Owner |
 | ----------------------------------------------------------------------------------- | :---: | :-----: | :------: | :-------: | :--------: | :---: |
@@ -232,7 +232,7 @@ Group permissions for [wikis](project/wiki/group.md):
 1. Guests: In addition, if your group is public or internal, all users who can see the group can also see group wiki pages.
 1. Guests: In addition, if your group is public or internal, all users who can see the group can also search group wiki pages.
 
-### Group packages and registries
+### Packages and registries group permissions
 
 Group permissions for the [package and container registry](packages/_index.md):
 
@@ -263,7 +263,7 @@ Group permissions for [package registry](packages/_index.md):
 | Enable package request forwarding        |       |         |          |           |            |   ✓   |
 | Disable package request forwarding       |       |         |          |           |            |   ✓   |
 
-### Group repositories
+### Repository group permissions
 
 Group permissions for [repository](project/repository/_index.md) features including merge requests, push rules, and deploy tokens.
 
@@ -273,7 +273,7 @@ Group permissions for [repository](project/repository/_index.md) features includ
 | Manage [merge request settings](group/manage.md#group-merge-request-approval-settings) |       |         |          |           |            |   ✓   |
 | Manage [push rules](group/access_and_permissions.md#group-push-rules)                  |       |         |          |           |            |   ✓   |
 
-### Group user management
+### User management group permissions
 
 Group permissions for user management:
 
@@ -285,7 +285,7 @@ Group permissions for user management:
 | Manage group-level custom roles |       |         |          |           |            |   ✓   |
 | Share (invite) groups to groups |       |         |          |           |            |   ✓   |
 
-### Group workspaces
+### Workspace group permissions
 
 Groups permissions for workspaces:
 
@@ -294,7 +294,7 @@ Groups permissions for workspaces:
 | View workspace cluster agents mapped to a group           |       |         |          |           |     ✓      |   ✓   |
 | Map or unmap workspace cluster agents to and from a group |       |         |          |           |            |   ✓   |
 
-## Project permissions
+## Project members permissions
 
 A user's role determines what permissions they have on a project. The Owner role provides all permissions but is
 available only:
@@ -317,7 +317,7 @@ For more information about how to manage project members, see
 
 The following tables list the project permissions available for each role.
 
-### Project analytics
+### Analytics
 
 Project permissions for [analytics](analytics/_index.md) features including value streams, usage trends, product analytics, and insights.
 
@@ -333,7 +333,7 @@ Project permissions for [analytics](analytics/_index.md) features including valu
 | View [Value Streams Dashboard](analytics/value_streams_dashboard.md)                       |       |         |    ✓     |     ✓     |     ✓      |   ✓   |
 | View [GitLab Duo and SDLC trends](analytics/duo_and_sdlc_trends.md)                        |       |         |    ✓     |     ✓     |     ✓      |   ✓   |
 
-### Project application security
+### Application security
 
 Project permissions for [application security](application_security/secure_your_application.md) features including dependency management, security analyzers, security policies, and vulnerability management.
 
@@ -360,7 +360,7 @@ Project permissions for [application security](application_security/secure_your_
 
 1. The `admin_vulnerability` permission was [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/412693) from the Developer role in GitLab 17.0.
 
-### Project CI/CD
+### CI/CD
 
 [GitLab CI/CD](../ci/_index.md) permissions for some roles can be modified by these settings:
 
@@ -473,7 +473,7 @@ Guest users and members with the Reporter role cannot do any of these actions.
 1. Only if the triggering user is a member of the project. See also [Usage of private Docker images with `if-not-present` pull policy](https://docs.gitlab.com/runner/security/#usage-of-private-docker-images-with-if-not-present-pull-policy).
 1. You cannot push container images to other projects.
 
-### Project compliance
+### Compliance
 
 Project permissions for [compliance](compliance/_index.md) features including compliance center, audit events, compliance frameworks, and licenses.
 
@@ -493,7 +493,7 @@ Project permissions for [compliance](compliance/_index.md) features including co
    visibility is not available.
 1. Users can only view events based on their individual actions. For more details, see the [prerequisites](compliance/audit_events.md#prerequisites).
 
-### Project GitLab Duo
+### GitLab Duo
 
 Project permissions for [GitLab Duo](gitlab_duo/_index.md):
 
@@ -506,7 +506,7 @@ Project permissions for [GitLab Duo](gitlab_duo/_index.md):
 
 1. Code Suggestions requires a [user being assigned a seat to gain access to a GitLab Duo add-on](../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
 
-### Project model registry and experiments
+### Machine learning model registry and experiment
 
 Project permissions for [model registry](project/ml/model_registry/_index.md) and [model experiments](project/ml/experiment_tracking/_index.md).
 
@@ -530,7 +530,7 @@ Project permissions for [model registry](project/ml/model_registry/_index.md) an
 1. You can also upload and download artifacts with the package registry API, which uses
    a different set of permissions.
 
-### Project monitoring
+### Monitoring
 
 Project permissions for monitoring including [error tracking](../operations/error_tracking.md) and [incident management](../operations/incident_management/_index.md):
 
@@ -636,7 +636,7 @@ Project permissions for [wikis](project/wiki/_index.md):
 | Edit wiki pages                  |       |    ✓    |          |     ✓     |     ✓      |   ✓   |
 | Delete wiki pages                |       |    ✓    |          |     ✓     |     ✓      |   ✓   |
 
-### Project packages and registries
+### Packages and registry
 
 Project permissions for [container registry](packages/_index.md):
 
@@ -740,7 +740,7 @@ Project permissions for [GitLab Pages](project/pages/_index.md):
 | Manage GitLab Pages domain and certificates                                            |       |         |          |           |     ✓      |   ✓   |
 | Remove GitLab Pages                                                                    |       |         |          |           |     ✓      |   ✓   |
 
-### Project repositories
+### Repository
 
 Project permissions for [repository](project/repository/_index.md) features including source code, branches, push rules, and more:
 
@@ -810,7 +810,7 @@ Project permissions for [repository](project/repository/_index.md) features incl
 
 <!-- markdownlint-enable MD029 -->
 
-### Project merge requests
+### Merge requests
 
 Project permissions for [merge requests](project/merge_requests/_index.md):
 
@@ -845,7 +845,7 @@ Project permissions for [merge requests](project/merge_requests/_index.md):
 1. In projects that accept contributions from external members, users can create, edit, and close their
    own merge requests. They cannot edit some fields, like assignees, reviewers, labels, and milestones.
 
-### Project user management
+### User management
 
 Project permissions for [user management](project/members/_index.md).
 

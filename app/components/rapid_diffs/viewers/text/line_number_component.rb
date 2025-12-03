@@ -4,10 +4,11 @@ module RapidDiffs
   module Viewers
     module Text
       class LineNumberComponent < ViewComponent::Base
-        def initialize(line:, line_id:, position:)
+        def initialize(line:, line_id:, position:, border: nil)
           @line = line
           @line_id = line_id
           @position = position
+          @border = border
         end
 
         def line_number
@@ -20,6 +21,13 @@ module RapidDiffs
           return 'added' if @line.added?
 
           'removed' if @line.removed?
+        end
+
+        def border_class
+          case @border
+          when :right then 'rd-line-number-border-right'
+          when :both  then 'rd-line-number-border-both'
+          end
         end
 
         def label
