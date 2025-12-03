@@ -85,6 +85,8 @@ module Tooling
     end
 
     def run
+      log_knapsack_distribution_debug_info
+
       if ENV['GITLAB_CI'] && ENV['KNAPSACK_RSPEC_SUITE_REPORT_PATH']
         expected_duration_report = parse_expected_duration_from_master_report
         knapsack_dir = File.dirname(ENV['KNAPSACK_RSPEC_SUITE_REPORT_PATH'])
@@ -108,6 +110,31 @@ module Tooling
     private
 
     attr_reader :filter_tests_file, :rspec_args
+
+    def log_knapsack_distribution_debug_info
+      return unless ENV['CI']
+
+      # Access all_tests via the distributor
+      distributor = allocator.instance_variable_get(:@distributor)
+      all_tests = distributor&.all_tests || []
+
+      Knapsack.logger.info "=" * 80
+      Knapsack.logger.info "KNAPSACK FILE DISTRIBUTION DEBUG"
+      Knapsack.logger.info "=" * 80
+      Knapsack.logger.info "CI Node: #{ENV['CI_NODE_INDEX']}/#{ENV['CI_NODE_TOTAL']}"
+      Knapsack.logger.info "Total files discovered by Dir.glob: #{all_tests.size}"
+      Knapsack.logger.info "Files assigned to this node: #{node_tests.size}"
+      Knapsack.logger.info "Filter tests applied: #{filter_tests.size}"
+      Knapsack.logger.info ""
+      Knapsack.logger.info "First 10 files from Dir.glob (to detect ordering differences):"
+      all_tests.first(10).each { |f| Knapsack.logger.info "  #{f}" }
+      Knapsack.logger.info ""
+      Knapsack.logger.info "Files assigned to this node:"
+      node_tests.each { |f| Knapsack.logger.info "  #{f}" }
+      Knapsack.logger.info "=" * 80
+    rescue StandardError => e
+      Knapsack.logger.error "Failed to log knapsack debug info: #{e.message}"
+    end
 
     def parse_expected_duration_from_master_report
       master_report = JSON.parse(File.read(ENV['KNAPSACK_RSPEC_SUITE_REPORT_PATH']))

@@ -166,6 +166,69 @@ RSpec.describe Tooling::ParallelRSpecRunner, feature_category: :tooling do # rub
     end
     # rubocop:enable Gitlab/Json
 
+    describe '#log_knapsack_distribution_debug_info' do
+      let(:runner) { described_class.new }
+      let(:allocator) { instance_double(Knapsack::Allocator) }
+      let(:distributor) { instance_double(Knapsack::Distributors::BaseDistributor) }
+      let(:all_test_files) { ['spec/models/user_spec.rb', 'spec/models/project_spec.rb'] }
+      let(:node_test_files) { ['spec/models/user_spec.rb'] }
+
+      before do
+        stub_env('CI', 'true')
+        stub_env('CI_NODE_INDEX', '0')
+        stub_env('CI_NODE_TOTAL', '2')
+
+        allow(runner).to receive_messages(
+          allocator: allocator,
+          node_tests: node_test_files,
+          filter_tests: []
+        )
+        allow(allocator).to receive(:instance_variable_get).with(:@distributor).and_return(distributor)
+        allow(distributor).to receive(:all_tests).and_return(all_test_files)
+      end
+
+      it 'logs knapsack distribution information' do
+        expect(Knapsack.logger).to receive(:info).with("=" * 80).exactly(3).times
+        expect(Knapsack.logger).to receive(:info).with("KNAPSACK FILE DISTRIBUTION DEBUG")
+        expect(Knapsack.logger).to receive(:info).with("CI Node: 0/2")
+        expect(Knapsack.logger).to receive(:info).with("Total files discovered by Dir.glob: 2")
+        expect(Knapsack.logger).to receive(:info).with("Files assigned to this node: 1")
+        expect(Knapsack.logger).to receive(:info).with("Filter tests applied: 0")
+        expect(Knapsack.logger).to receive(:info).with("").twice
+        expect(Knapsack.logger).to receive(:info).with("First 10 files from Dir.glob (to detect ordering differences):")
+        expect(Knapsack.logger).to receive(:info).with("  spec/models/user_spec.rb")
+        expect(Knapsack.logger).to receive(:info).with("  spec/models/project_spec.rb")
+        expect(Knapsack.logger).to receive(:info).with("Files assigned to this node:")
+        expect(Knapsack.logger).to receive(:info).with("  spec/models/user_spec.rb")
+
+        runner.send(:log_knapsack_distribution_debug_info)
+      end
+
+      context 'when not in CI' do
+        before do
+          stub_env('CI', nil)
+        end
+
+        it 'does not log anything' do
+          expect(Knapsack.logger).not_to receive(:info)
+
+          runner.send(:log_knapsack_distribution_debug_info)
+        end
+      end
+
+      context 'when an error occurs' do
+        before do
+          allow(allocator).to receive(:instance_variable_get).and_raise(StandardError, "test error")
+        end
+
+        it 'logs the error' do
+          expect(Knapsack.logger).to receive(:error).with("Failed to log knapsack debug info: test error")
+
+          runner.send(:log_knapsack_distribution_debug_info)
+        end
+      end
+    end
+
     def expect_command(cmd)
       expect(runner).to receive(:exec).with(*cmd)
     end
