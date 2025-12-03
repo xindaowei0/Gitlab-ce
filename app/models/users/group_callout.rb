@@ -44,7 +44,8 @@ module Users
       duo_agent_platform_requested: 32, # EE-only,
       project_premium_message_callout: 33, # EE-only
       repository_premium_message_callout: 34, # EE-only
-      mrs_premium_message_callout: 35 # EE-only
+      mrs_premium_message_callout: 35, # EE-only
+      foundational_items_available: 36 # EE-only
     }
 
     validates :group, presence: true
