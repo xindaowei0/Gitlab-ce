@@ -26,7 +26,6 @@ Style/RedundantReturn:
     - 'ee/app/services/vulnerabilities/manually_create_service.rb'
     - 'ee/app/workers/ee/repository_check/batch_worker.rb'
     - 'ee/app/workers/ee/repository_check/single_repository_worker.rb'
-    - 'ee/lib/ee/api/entities/billable_member.rb'
     - 'ee/lib/ee/gitlab/checks/diff_check.rb'
     - 'lib/api/pagination_params.rb'
     - 'lib/feature/gitaly.rb'

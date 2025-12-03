@@ -2295,7 +2295,7 @@ paths:
           schema:
             type: array
             items:
-              "$ref": "#/definitions/EE_API_Entities_AuditEvent"
+              "$ref": "#/definitions/API_Entities_AuditEvent"
       tags:
       - groups
       operationId: getApiV4GroupsIdAuditEvents
@@ -2320,7 +2320,7 @@ paths:
         '200':
           description: Get a specific audit event in this group.
           schema:
-            "$ref": "#/definitions/EE_API_Entities_AuditEvent"
+            "$ref": "#/definitions/API_Entities_AuditEvent"
       tags:
       - groups
       operationId: getApiV4GroupsIdAuditEventsAuditEventId
@@ -2498,7 +2498,7 @@ paths:
           schema:
             type: array
             items:
-              "$ref": "#/definitions/EE_API_Entities_SshCertificate"
+              "$ref": "#/definitions/API_Entities_SshCertificate"
         '401':
           description: Unauthorized
         '403':
@@ -2530,7 +2530,7 @@ paths:
         '201':
           description: Create a ssh certificate for a group.
           schema:
-            "$ref": "#/definitions/EE_API_Entities_SshCertificate"
+            "$ref": "#/definitions/API_Entities_SshCertificate"
         '400':
           description: Bad request
         '401':
@@ -7896,7 +7896,7 @@ paths:
           description: Get the direct memberships of a billable user of a top-level
             group.
           schema:
-            "$ref": "#/definitions/EE_API_Entities_BillableMembership"
+            "$ref": "#/definitions/API_Entities_BillableMembership"
       tags:
       - groups
       operationId: getApiV4GroupsIdBillableMembersUserIdMemberships
@@ -7939,7 +7939,7 @@ paths:
           description: Get the indirect memberships of a billable user of a top-level
             group.
           schema:
-            "$ref": "#/definitions/EE_API_Entities_BillableMembership"
+            "$ref": "#/definitions/API_Entities_BillableMembership"
       tags:
       - groups
       operationId: getApiV4GroupsIdBillableMembersUserIdIndirect
@@ -25918,7 +25918,7 @@ paths:
         '201':
           description: Upload a metric image for an issue
           schema:
-            "$ref": "#/definitions/EE_API_Entities_IssuableMetricImage"
+            "$ref": "#/definitions/API_Entities_IssuableMetricImage"
       tags:
       - projects
       operationId: postApiV4ProjectsIdIssuesIssueIidMetricImages
@@ -25976,7 +25976,7 @@ paths:
         '200':
           description: Update a metric image for an issue
           schema:
-            "$ref": "#/definitions/EE_API_Entities_IssuableMetricImage"
+            "$ref": "#/definitions/API_Entities_IssuableMetricImage"
       tags:
       - projects
       operationId: putApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId
@@ -26005,7 +26005,7 @@ paths:
         '200':
           description: Remove a metric image for an issue
           schema:
-            "$ref": "#/definitions/EE_API_Entities_IssuableMetricImage"
+            "$ref": "#/definitions/API_Entities_IssuableMetricImage"
       tags:
       - projects
       operationId: deleteApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId
@@ -28102,7 +28102,7 @@ paths:
           description: 'Deprecated in 16.0: Use the merge request approvals API instead.
             Change approval-related configuration'
           schema:
-            "$ref": "#/definitions/EE_API_Entities_ApprovalState"
+            "$ref": "#/definitions/API_Entities_ApprovalState"
       tags:
       - projects
       operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
@@ -28223,7 +28223,7 @@ paths:
         '200':
           description: Get approval state of merge request
           schema:
-            "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalState"
+            "$ref": "#/definitions/API_Entities_MergeRequestApprovalState"
       tags:
       - projects
       operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalState
@@ -36166,7 +36166,7 @@ paths:
           schema:
             type: array
             items:
-              "$ref": "#/definitions/EE_API_Entities_AuditEvent"
+              "$ref": "#/definitions/API_Entities_AuditEvent"
       tags:
       - projects
       operationId: getApiV4ProjectsIdAuditEvents
@@ -36191,7 +36191,7 @@ paths:
         '200':
           description: Get a specific audit event in this project.
           schema:
-            "$ref": "#/definitions/EE_API_Entities_AuditEvent"
+            "$ref": "#/definitions/API_Entities_AuditEvent"
       tags:
       - projects
       operationId: getApiV4ProjectsIdAuditEventsAuditEventId
@@ -43826,7 +43826,7 @@ paths:
           schema:
             type: array
             items:
-              "$ref": "#/definitions/EE_API_Entities_Geo_PipelineRefs"
+              "$ref": "#/definitions/API_Entities_Geo_PipelineRefs"
         '401':
           description: 401 Unauthorized
         '404':
@@ -43852,7 +43852,7 @@ paths:
         '200':
           description: Posts the current node status to the primary site
           schema:
-            "$ref": "#/definitions/EE_API_Entities_GeoNodeStatus"
+            "$ref": "#/definitions/API_Entities_GeoNodeStatus"
         '400':
           description: 400 Bad Request
         '401':
@@ -47816,9 +47816,9 @@ definitions:
       ldap_access:
         type: string
       ldap_group_links:
-        "$ref": "#/definitions/EE_API_Entities_LdapGroupLink"
+        "$ref": "#/definitions/API_Entities_LdapGroupLink"
       saml_group_links:
-        "$ref": "#/definitions/EE_API_Entities_SamlGroupLink"
+        "$ref": "#/definitions/API_Entities_SamlGroupLink"
       file_template_project_id:
         type: string
       wiki_access_level:
@@ -47889,7 +47889,7 @@ definitions:
         type: integer
         format: int32
         description: Wiki size in bytes.
-  EE_API_Entities_LdapGroupLink:
+  API_Entities_LdapGroupLink:
     type: object
     properties:
       cn:
@@ -47909,7 +47909,7 @@ definitions:
         type: integer
         format: int32
         example: 12
-  EE_API_Entities_SamlGroupLink:
+  API_Entities_SamlGroupLink:
     type: object
     properties:
       name:
@@ -48567,9 +48567,9 @@ definitions:
       ldap_access:
         type: string
       ldap_group_links:
-        "$ref": "#/definitions/EE_API_Entities_LdapGroupLink"
+        "$ref": "#/definitions/API_Entities_LdapGroupLink"
       saml_group_links:
-        "$ref": "#/definitions/EE_API_Entities_SamlGroupLink"
+        "$ref": "#/definitions/API_Entities_SamlGroupLink"
       file_template_project_id:
         type: string
       wiki_access_level:
@@ -49281,7 +49281,7 @@ definitions:
     required:
     - token
     description: Revoke a single token
-  EE_API_Entities_AuditEvent:
+  API_Entities_AuditEvent:
     type: object
     properties:
       id:
@@ -49298,7 +49298,7 @@ definitions:
         type: string
       created_at:
         type: string
-    description: EE_API_Entities_AuditEvent model
+    description: API_Entities_AuditEvent model
   API_Entities_UserPublic:
     type: object
     properties:
@@ -49444,7 +49444,7 @@ definitions:
         type: string
       active:
         type: string
-  EE_API_Entities_SshCertificate:
+  API_Entities_SshCertificate:
     type: object
     properties:
       id:
@@ -49460,7 +49460,7 @@ definitions:
         type: string
         format: date-time
         example: '2022-01-31T15:10:45.080Z'
-    description: EE_API_Entities_SshCertificate model
+    description: API_Entities_SshCertificate model
   postApiV4GroupsIdSshCertificates:
     type: object
     properties:
@@ -52689,9 +52689,9 @@ definitions:
       membership_state:
         type: string
       member_role:
-        "$ref": "#/definitions/EE_API_Entities_MemberRole"
+        "$ref": "#/definitions/API_Entities_MemberRole"
     description: API_Entities_Member model
-  EE_API_Entities_MemberRole:
+  API_Entities_MemberRole:
     type: object
     properties:
       id:
@@ -52849,7 +52849,7 @@ definitions:
     required:
     - state
     description: Changes the state of the memberships of a user in the group
-  EE_API_Entities_BillableMembership:
+  API_Entities_BillableMembership:
     type: object
     properties:
       id:
@@ -52873,7 +52873,7 @@ definitions:
             type: string
           custom_role:
             type: string
-    description: EE_API_Entities_BillableMembership model
+    description: API_Entities_BillableMembership model
   API_Entities_MergeRequestBasic:
     type: object
     properties:
@@ -61480,7 +61480,7 @@ definitions:
     required:
     - file
     description: Upload a metric image for an issue
-  EE_API_Entities_IssuableMetricImage:
+  API_Entities_IssuableMetricImage:
     type: object
     properties:
       id:
@@ -61495,7 +61495,7 @@ definitions:
         type: string
       url_text:
         type: string
-    description: EE_API_Entities_IssuableMetricImage model
+    description: API_Entities_IssuableMetricImage model
   putApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId:
     type: object
     properties:
@@ -62301,7 +62301,7 @@ definitions:
           auth on approval
         example: secret
     description: Approve a merge request
-  EE_API_Entities_MergeRequestApprovalState:
+  API_Entities_MergeRequestApprovalState:
     type: object
     properties:
       approval_rules_overwritten:
@@ -62309,9 +62309,9 @@ definitions:
       rules:
         type: array
         items:
-          "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalStateRule"
-    description: EE_API_Entities_MergeRequestApprovalState model
-  EE_API_Entities_MergeRequestApprovalStateRule:
+          "$ref": "#/definitions/API_Entities_MergeRequestApprovalStateRule"
+    description: API_Entities_MergeRequestApprovalState model
+  API_Entities_MergeRequestApprovalStateRule:
     type: object
     properties:
       id:
@@ -62348,7 +62348,7 @@ definitions:
         type: string
         example: Backend
       source_rule:
-        "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalRule_SourceRule"
+        "$ref": "#/definitions/API_Entities_MergeRequestApprovalRule_SourceRule"
       overridden:
         type: boolean
       code_owner:
@@ -62359,7 +62359,7 @@ definitions:
           "$ref": "#/definitions/API_Entities_UserBasic"
       approved:
         type: boolean
-  EE_API_Entities_MergeRequestApprovalRule_SourceRule:
+  API_Entities_MergeRequestApprovalRule_SourceRule:
     type: object
     properties:
       approvals_required:
@@ -62379,7 +62379,7 @@ definitions:
     - approvals_required
     description: 'Deprecated in 16.0: Use the merge request approvals API instead.
       Change approval-related configuration'
-  EE_API_Entities_ApprovalState:
+  API_Entities_ApprovalState:
     type: object
     properties:
       id:
@@ -62445,7 +62445,7 @@ definitions:
       approval_rules_left:
         type: array
         items:
-          "$ref": "#/definitions/EE_API_Entities_ApprovalRuleShort"
+          "$ref": "#/definitions/API_Entities_ApprovalRuleShort"
       has_approval_rules:
         type: boolean
       merge_request_approvers_available:
@@ -62455,9 +62455,9 @@ definitions:
       invalid_approvers_rules:
         type: array
         items:
-          "$ref": "#/definitions/EE_API_Entities_ApprovalRuleShort"
-    description: EE_API_Entities_ApprovalState model
-  EE_API_Entities_ApprovalRuleShort:
+          "$ref": "#/definitions/API_Entities_ApprovalRuleShort"
+    description: API_Entities_ApprovalState model
+  API_Entities_ApprovalRuleShort:
     type: object
     properties:
       id:
@@ -68622,7 +68622,7 @@ definitions:
     required:
     - value
     description: Set or create a feature
-  EE_API_Entities_Geo_PipelineRefs:
+  API_Entities_Geo_PipelineRefs:
     type: object
     properties:
       pipeline_refs:
@@ -68631,7 +68631,7 @@ definitions:
           type: string
         example:
         - refs/pipelines/1
-    description: EE_API_Entities_Geo_PipelineRefs model
+    description: API_Entities_Geo_PipelineRefs model
   postApiV4GeoStatus:
     type: object
     properties:
@@ -69242,7 +69242,7 @@ definitions:
         required:
         - geo_node_id
     description: Posts the current node status to the primary site
-  EE_API_Entities_GeoNodeStatus:
+  API_Entities_GeoNodeStatus:
     type: object
     properties:
       geo_node_id:
@@ -69748,7 +69748,7 @@ definitions:
             type: string
           node:
             type: string
-    description: EE_API_Entities_GeoNodeStatus model
+    description: API_Entities_GeoNodeStatus model
   StorageShardEntity:
     type: object
     properties:
