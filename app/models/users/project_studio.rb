@@ -12,7 +12,7 @@ module Users
     end
 
     def enabled?
-      return false if ENV["GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED"] == "false"
+      return true if ENV["GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED"] == "true"
 
       return false unless available?
 
@@ -24,7 +24,7 @@ module Users
     end
 
     def available?
-      return false if ENV["GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED"] == "false"
+      return true if ENV["GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED"] == "true"
 
       Feature.enabled?(:paneled_view, user)
     end
