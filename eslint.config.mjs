@@ -413,6 +413,11 @@ export default [
                 'We do not allow usage of React in our codebase except for the graphql_explorer',
             },
             restrictedImportsPatterns.gitlabUiDist,
+            {
+              group: ['../../*'],
+              message:
+                'Avoid relative imports two or more levels up. Use absolute imports instead.',
+            },
           ],
         },
       ],
@@ -454,7 +459,13 @@ export default [
       'vue/no-undef-components': [
         'error',
         {
-          ignorePatterns: ['^router-link$', '^router-view$', '^gl-emoji$', 'fe-island-duo-next'],
+          ignorePatterns: [
+            '^router-link$',
+            '^router-view$',
+            '^gl-emoji$',
+            'fe-island-duo-next',
+            'fe-island-visual-ci-editor',
+          ],
         },
       ],
 
