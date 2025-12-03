@@ -2583,10 +2583,10 @@ msgstr ""
 msgid "AICatalog|Build agents and flows to automate tasks and solve complex problems."
 msgstr ""
 
-msgid "AICatalog|Can be enabled in other projects."
+msgid "AICatalog|Can be enabled in other projects, and used in public flows."
 msgstr ""
 
-msgid "AICatalog|Can't be enabled in other projects."
+msgid "AICatalog|Can't be enabled in other projects, or used in public flows."
 msgstr ""
 
 msgid "AICatalog|Can't be made public if enabled in a project."
@@ -15910,15 +15910,6 @@ msgstr ""
 msgid "CodeOwner|Pattern"
 msgstr ""
 
-msgid "CodeReviewRequestsByRoleChart|Requests by authors"
-msgstr ""
-
-msgid "CodeReviewRequestsByRoleChart|Requests by non-authors"
-msgstr ""
-
-msgid "CodeReviewRequestsByRoleChart|Tracks users who initiated GitLab Duo Code Review. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "CodeSuggestionsAcceptanceByLanguageChart|Acceptance rate"
 msgstr ""
 
@@ -23410,18 +23401,6 @@ msgstr ""
 msgid "DependencyProxy|Username of the external registry."
 msgstr ""
 
-msgid "DependencyScanning|Maximum number of SBOM uploads allowed per hour for Dependency Scanning. Set to 0 to disable rate limiting."
-msgstr ""
-
-msgid "DependencyScanning|Maximum number of scan result downloads allowed per hour for Dependency Scanning. Set to 0 to disable rate limiting."
-msgstr ""
-
-msgid "DependencyScanning|SBOM Scan API download rate limit"
-msgstr ""
-
-msgid "DependencyScanning|SBOM Scan API upload rate limit"
-msgstr ""
-
 msgid "Depends on %d merge request being merged"
 msgid_plural "Depends on %d merge requests being merged"
 msgstr[0] ""
@@ -27373,6 +27352,9 @@ msgid "Error creating new iteration"
 msgstr ""
 
 msgid "Error creating or updating PreScanVerificationStep: %{errors}"
+msgstr ""
+
+msgid "Error creating repository for snippet with id %{snippet_id}"
 msgstr ""
 
 msgid "Error creating the snippet"
@@ -40129,9 +40111,6 @@ msgstr ""
 msgid "Manage configuration"
 msgstr ""
 
-msgid "Manage dependency scanning behavior for all projects in your GitLab instance"
-msgstr ""
-
 msgid "Manage deployments"
 msgstr ""
 
@@ -46091,12 +46070,6 @@ msgid "OfflineTransfer|Export failed. Entity types and full paths must be provid
 msgstr ""
 
 msgid "OfflineTransfer|Export failed. You do not have permission to export the following resources or they do not exist: %{paths}"
-msgstr ""
-
-msgid "OfflineTransfer|Object storage request responded with status %{status}"
-msgstr ""
-
-msgid "OfflineTransfer|Unable to access object storage bucket."
 msgstr ""
 
 msgid "Oh no!"
@@ -74650,6 +74623,9 @@ msgstr ""
 msgid "Vulnerability|Assert:"
 msgstr ""
 
+msgid "Vulnerability|Auto-dismissed by a security policy"
+msgstr ""
+
 msgid "Vulnerability|Bug Bounty"
 msgstr ""
 
@@ -74876,6 +74852,9 @@ msgid "Vulnerability|The scanner determined this vulnerability to be a false pos
 msgstr ""
 
 msgid "Vulnerability|The unmodified response is the original response that had no mutations done to the request"
+msgstr ""
+
+msgid "Vulnerability|This vulnerability was auto-dismissed by a security policy."
 msgstr ""
 
 msgid "Vulnerability|This vulnerability was bypassed by a user in a merge request. The user accepted the risk in a security policy configured to use warn mode."
