@@ -4634,4 +4634,63 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       let(:membership) { create(:group_member, user: user, group: resource) }
     end
   end
+
+  describe '.security_managers' do
+    let_it_be(:group) { create(:group) }
+
+    context 'when security manager role is enabled' do
+      it 'returns security manager members' do
+        with_security_manager_enabled do
+          security_manager = create(:group_member, :security_manager, group: group)
+          developer = create(:group_member, :developer, group: group)
+
+          expect(group.members.security_managers).to include(security_manager)
+          expect(group.members.security_managers).not_to include(developer)
+        end
+      end
+    end
+
+    context 'when security manager role is disabled' do
+      it 'returns empty relation' do
+        with_security_manager_disabled do
+          expect(group.members.security_managers).to be_empty
+        end
+      end
+
+      it 'does not return security manager members even if they exist' do
+        with_security_manager_enabled do
+          security_manager = create(:group_member, :security_manager, group: group)
+          with_security_manager_disabled do
+            expect(group.members.security_managers).not_to include(security_manager)
+          end
+        end
+      end
+    end
+  end
+
+  describe '#add_member' do
+    let_it_be(:user) { create(:user) }
+
+    context 'with security manager role' do
+      it 'adds security manager when feature is enabled' do
+        with_security_manager_enabled do
+          member = group.add_member(user, Gitlab::Access::SECURITY_MANAGER)
+
+          expect(member.access_level).to eq(Gitlab::Access::SECURITY_MANAGER)
+          expect(group.members.security_managers).to include(member)
+        end
+      end
+    end
+
+    context 'when security manager role is disabled' do
+      it 'returns nil and does not add the user' do
+        with_security_manager_disabled do
+          result = group.add_security_manager(user)
+
+          expect(result).to be_nil
+          expect(group.members.where(user: user)).to be_empty
+        end
+      end
+    end
+  end
 end

@@ -713,6 +713,37 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       end
     end
 
+    describe '.security_managers' do
+      before do
+        # Enable the feature flag for the entire describe block
+        allow(Gitlab::Security::SecurityManagerConfig).to receive(:enabled?).and_return(true)
+
+        @security_manager = create(:project_member, :security_manager, project: project)
+        @security_manager_invited = create(:project_member, :invited, :security_manager, project: project)
+        @developer = create(:project_member, :developer, project: project)
+        @blocked_security_manager = create(:project_member, :security_manager, project: project).tap do |m|
+          m.user.block!
+        end
+      end
+
+      context 'when security manager role is enabled' do
+        subject { described_class.security_managers.to_a }
+
+        it { is_expected.to include @security_manager }
+        it { is_expected.to include @security_manager_invited }
+        it { is_expected.not_to include @developer }
+        it { is_expected.not_to include @blocked_security_manager }
+      end
+
+      context 'when security manager role is disabled' do
+        it 'returns empty relation' do
+          with_security_manager_disabled do
+            expect(described_class.security_managers).to be_empty
+          end
+        end
+      end
+    end
+
     describe '.developers' do
       subject { described_class.developers.to_a }
 
