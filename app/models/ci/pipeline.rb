@@ -1460,6 +1460,10 @@ module Ci
       merge_request_id.present? && merge_request.present?
     end
 
+    def workload?
+      ref.present? && ref.starts_with?("refs/#{Repository::REF_WORKLOADS}/")
+    end
+
     def merge_request_from_forked_project?
       merge_request? && merge_request.for_fork?
     end
@@ -1513,6 +1517,8 @@ module Ci
     def source_ref
       if merge_request?
         merge_request.source_branch
+      elsif workload?
+        ref.sub(%r{^refs/#{Repository::REF_WORKLOADS}/}o, '')
       else
         ref
       end
@@ -1559,6 +1565,8 @@ module Ci
         Gitlab::Git::BRANCH_REF_PREFIX + source_ref.to_s
       elsif tag?
         Gitlab::Git::TAG_REF_PREFIX + source_ref.to_s
+      elsif workload?
+        ref
       end
     end
 
