@@ -2,35 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Plan, feature_category: :subscription_management do
-  describe 'validations' do
-    describe 'plan_name_uid' do
-      it 'validates presence on create' do
-        plan = described_class.new(name: 'unknown_plan')
-
-        expect(plan.valid?(:create)).to be_falsey
-        expect(plan.errors[:plan_name_uid]).to include("can't be blank")
-      end
-
-      it 'validates uniqueness on create' do
-        existing = create(:default_plan)
-        duplicate = described_class.new(name: 'default', plan_name_uid: existing.plan_name_uid)
-
-        expect(duplicate.valid?(:create)).to be_falsey
-        expect(duplicate.errors[:plan_name_uid]).to include('has already been taken')
-      end
-    end
-  end
-
-  describe 'plan_name_uid assignment' do
-    it 'is automatically set for known plans' do
-      plan = described_class.new(name: 'default', title: 'Default')
-      plan.save!
-
-      expect(plan.plan_name_uid).to eq('default')
-    end
-  end
-
+RSpec.describe Plan do
   describe 'scopes', :aggregate_failures do
     let_it_be(:default_plan) { create(:default_plan) }
 
@@ -104,11 +76,5 @@ RSpec.describe Plan, feature_category: :subscription_management do
     subject(:plan) { described_class.names_for_ids([default_plan.id]) }
 
     it { is_expected.to eq([default_plan.name]) }
-  end
-
-  describe '#ultimate_or_ultimate_trial_plans?' do
-    subject(:plan) { build(:default_plan).ultimate_or_ultimate_trial_plans? }
-
-    it { is_expected.to be_falsey }
   end
 end

@@ -10,7 +10,7 @@ module QA
           super
 
           base.view 'app/views/shared/wikis/show.html.haml' do
-            element 'wiki-app'
+            element 'wiki-page-content-app'
           end
 
           base.view 'app/views/shared/wikis/_wiki_content.html.haml' do
@@ -19,10 +19,6 @@ module QA
 
           base.view 'app/views/shared/empty_states/_wikis.html.haml' do
             element 'wiki-empty-state'
-          end
-
-          base.view 'app/assets/javascripts/wikis/components/wiki_header.vue' do
-            element 'wiki-sidebar-toggle'
           end
         end
 
@@ -70,10 +66,6 @@ module QA
           within_element('wiki-page-content') do
             has_css?("img[src$='#{image_file_name}']")
           end
-        end
-
-        def expand_sidebar_if_collapsed
-          click_element('wiki-sidebar-toggle') if has_css?('.wiki-sidebar.sidebar-collapsed', wait: 1)
         end
       end
     end

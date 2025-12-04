@@ -154,6 +154,23 @@ describe('autocompleteDataSources', () => {
       });
     });
   });
+
+  describe('when extensibleReferenceFilters is enabled', () => {
+    it('returns paths with issuesAlternative and workItems included', () => {
+      gon.features = { extensibleReferenceFilters: true };
+
+      expect(autocompleteDataSources(pathsWithCamelCase)).toEqual({
+        ...pathsWithCamelCase,
+        statuses: true,
+        epicsAlternative:
+          '/flightjs/Flight/-/autocomplete_sources/epics?type=WorkItem&work_item_type_id=1',
+        issuesAlternative:
+          '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
+        workItems:
+          '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
+      });
+    });
+  });
 });
 
 describe('newWorkItemPath', () => {
@@ -460,7 +477,7 @@ describe('updateDraftWorkItemType', () => {
   const workItemType = {
     id: 'gid://gitlab/WorkItemType/1',
     name: WORK_ITEM_TYPE_NAME_ISSUE,
-    iconName: 'work-item-issue',
+    iconName: 'issue-type-issue',
   };
 
   afterEach(() => {

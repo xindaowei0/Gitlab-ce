@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"sync/atomic"
 	"testing"
 
 	"github.com/redis/go-redis/v9"
@@ -20,6 +19,24 @@ import (
 
 	configRedis "gitlab.com/gitlab-org/gitlab/workhorse/internal/redis"
 )
+
+func TestStaticCORS(t *testing.T) {
+	path := "/assets/static.txt"
+	content := "local geo asset"
+	testhelper.SetupStaticFileHelper(t, path, content, testDocumentRoot)
+
+	testCases := []testCaseRequest{
+		{"With no origin, does not set cors headers", "GET", "/assets/static.txt", map[string]string{}, map[string]string{"Access-Control-Allow-Origin": ""}},
+		{"With unknown origin, does not set cors headers", "GET", "/assets/static.txt", map[string]string{"Origin": "https://example.com"}, map[string]string{"Access-Control-Allow-Origin": ""}},
+		{"With known origin, sets cors headers", "GET", "/assets/static.txt", map[string]string{"Origin": "https://123.cdn.web-ide.gitlab-static.net"}, map[string]string{"Access-Control-Allow-Origin": "https://123.cdn.web-ide.gitlab-static.net", "Vary": "Origin"}},
+		{"With known origin HEAD, sets cors headers", "HEAD", "/assets/static.txt", map[string]string{"Origin": "https://123.cdn.web-ide.gitlab-static.net"}, map[string]string{"Access-Control-Allow-Origin": "https://123.cdn.web-ide.gitlab-static.net", "Vary": "Origin"}},
+		{"With known origin OPTIONS, sets cors headers", "OPTIONS", "/assets/static.txt", map[string]string{"Origin": "https://123.cdn.web-ide.gitlab-static.net"}, map[string]string{"Access-Control-Allow-Origin": "https://123.cdn.web-ide.gitlab-static.net", "Vary": "Origin"}},
+		{"With known origin POST, does not set cors headers", "POST", "/assets/static.txt", map[string]string{"Origin": "https://123.cdn.web-ide.gitlab-static.net"}, map[string]string{"Access-Control-Allow-Origin": ""}},
+		{"With evil origin, does not set cors headers", "GET", "/assets/static.txt", map[string]string{"Origin": "https://123.cdn.web-ide.gitlab-static.net.evil.com"}, map[string]string{"Access-Control-Allow-Origin": ""}},
+	}
+
+	runTestCasesWithGeoProxyEnabledRequest(t, testCases)
+}
 
 func TestAdminGeoPathsWithGeoProxy(t *testing.T) {
 	testCases := []testCase{
@@ -126,16 +143,16 @@ func TestAllowedProxyRoute(t *testing.T) {
 
 func TestAllowedProxyRouteWithCircuitBreaker(t *testing.T) {
 	const consecutiveFailures = 0
-	var requestCount atomic.Int32
+	var requestCount int
 	railsServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		current := requestCount.Add(1)
-		if current <= 3 {
+		if requestCount <= 2 {
 			w.Header().Set("Enable-Workhorse-Circuit-Breaker", "true")
 			w.WriteHeader(http.StatusTooManyRequests)
 		} else {
 			// Subsequent requests would succeed if they reached the server
 			fmt.Fprint(w, "Local Rails server received request to path "+r.URL.Path)
 		}
+		requestCount++
 	}))
 	defer railsServer.Close()
 
@@ -145,7 +162,7 @@ func TestAllowedProxyRouteWithCircuitBreaker(t *testing.T) {
 	config.CircuitBreakerConfig.Enabled = true
 	config.CircuitBreakerConfig.ConsecutiveFailures = consecutiveFailures
 
-	upstreamHandler := newUpstream(*config, logrus.StandardLogger(), configureRoutes, nil, rdb, nil, nil, nil)
+	upstreamHandler := newUpstream(*config, logrus.StandardLogger(), configureRoutes, nil, rdb)
 	ws := httptest.NewServer(upstreamHandler)
 	defer ws.Close()
 

@@ -73,7 +73,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
         'description' => work_item.description,
         'id' => work_item.to_gid.to_s,
         'iid' => work_item.iid.to_s,
-        'webPath' => Gitlab::Routing.url_helpers.project_work_item_path(work_item.project, work_item.iid).to_s,
         'lockVersion' => work_item.lock_version,
         'state' => "OPEN",
         'title' => work_item.title,
@@ -101,29 +100,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
         ),
         'project' => hash_including('id' => project.to_gid.to_s, 'fullPath' => project.full_path)
       )
-    end
-
-    context 'when work_item_planning_view is disabled' do
-      before do
-        stub_feature_flags(work_item_planning_view: false)
-        post_graphql(query, current_user: current_user)
-      end
-
-      it 'uses the issues path for webPath and webUrl' do
-        expect(work_item_data).to include(
-          'webPath' => Gitlab::UrlBuilder.build(work_item, only_path: true).to_s,
-          'webUrl' => Gitlab::UrlBuilder.build(work_item, only_path: false).to_s
-        )
-      end
-    end
-
-    context 'when work_item_planning_view is enabled' do
-      it 'uses the work items path for webPath and webUrl' do
-        expect(work_item_data).to include(
-          'webPath' => Gitlab::Routing.url_helpers.project_work_item_path(work_item.project, work_item.iid).to_s,
-          'webUrl' => Gitlab::Routing.url_helpers.project_work_item_url(work_item.project, work_item.iid).to_s
-        )
-      end
     end
 
     context 'when querying work item type information' do
@@ -1457,7 +1433,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
             )
           end
 
-          it 'prevents N+1 queries', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/565915' do
+          it 'prevents N+1 queries' do
             post_graphql(query, current_user: current_user) # warm up
 
             control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
@@ -1553,8 +1529,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
             )
           end
 
-          it 'avoids N + 1 queries', :use_sql_query_cache,
-            quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/463450' do
+          it 'avoids N + 1 queries', :use_sql_query_cache do
             # warm-up already done in the before block
             control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
               post_graphql(query, current_user: current_user)
@@ -1639,7 +1614,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
                         'pipelineStatus' => {
                           'name' => 'SUCCESS',
                           'label' => 'passed',
-                          'favicon' => match_asset_path("/assets/ci_favicons/favicon_status_success.png")
+                          'favicon' => 'favicon_status_success'
                         }
                       )
                     )

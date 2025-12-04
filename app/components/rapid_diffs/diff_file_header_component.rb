@@ -5,10 +5,9 @@ module RapidDiffs
     include ButtonHelper
     include DiffHelper
 
-    def initialize(diff_file:, additional_menu_items: [], environment: nil)
+    def initialize(diff_file:, additional_menu_items: [])
       @diff_file = diff_file
       @additional_menu_items = additional_menu_items
-      @environment = environment
     end
 
     def file_title_chunks
@@ -37,13 +36,7 @@ module RapidDiffs
     end
 
     def menu_items
-      [
-        view_file_menu_item,
-        view_on_environment_menu_item,
-        *@additional_menu_items
-      ]
-                        .compact
-                        .sort_by { |item| item[:position] || Float::INFINITY }
+      @additional_menu_items.sort_by { |item| item[:position] || Float::INFINITY }
     end
 
     def heading_id
@@ -75,44 +68,6 @@ module RapidDiffs
 
     def pretty_print_bytes(size)
       ActiveSupport::NumberHelper.number_to_human_size(size)
-    end
-
-    def view_file_menu_item
-      project = @diff_file.repository.project
-      file_path = @diff_file.new_path || @diff_file.old_path
-      commit_sha = @diff_file.content_sha
-
-      view_path = helpers.project_blob_path(project, helpers.tree_join(commit_sha, file_path))
-
-      {
-        text: s_('RapidDiffs|View file at %{codeStart}%{commit}%{codeEnd}'),
-        messageData: {
-          commit: @diff_file.content_sha[0..7]
-        },
-        href: view_path,
-        extraAttrs: { target: '_blank' },
-        position: 1
-      }
-    end
-
-    def view_on_environment_menu_item
-      return unless @environment
-
-      file_path = @diff_file.new_path || @diff_file.old_path
-      commit_sha = @diff_file.content_sha
-
-      environment_path = @environment.external_url_for(file_path, commit_sha)
-      return unless environment_path
-
-      {
-        text: helpers.safe_format(
-          s_('RapidDiffs|View on %{environment}'),
-          environment: @environment.formatted_external_url
-        ),
-        href: environment_path,
-        extraAttrs: { target: '_blank', rel: 'noopener noreferrer' },
-        position: 2
-      }
     end
   end
 end

@@ -194,9 +194,11 @@ RSpec.describe Users::Internal, feature_category: :user_profile do
 
   it_behaves_like 'bot users', :alert_bot, 'alert-bot', 'alert@example.com'
   it_behaves_like 'bot users', :support_bot, 'support-bot', 'support@example.com'
+  it_behaves_like 'bot users', :migration_bot, 'migration-bot', 'noreply+gitlab-migration-bot@example.com'
   it_behaves_like 'bot users', :security_bot, 'GitLab-Security-Bot', 'security-bot@example.com'
   it_behaves_like 'bot users', :ghost, 'ghost', 'ghost@example.com'
   it_behaves_like 'bot users', :automation_bot, 'automation-bot', 'automation@example.com'
+  it_behaves_like 'bot users', :llm_bot, 'GitLab-Llm-Bot', 'llm-bot@example.com'
   it_behaves_like 'bot users', :duo_code_review_bot, 'GitLabDuo', 'gitlab-duo@example.com'
   it_behaves_like 'bot users', :admin_bot, 'GitLab-Admin-Bot', 'admin-bot@example.com'
 
@@ -204,6 +206,7 @@ RSpec.describe Users::Internal, feature_category: :user_profile do
   it_behaves_like 'bot user avatars', :support_bot, 'support-bot.png'
   it_behaves_like 'bot user avatars', :security_bot, 'security-bot.png'
   it_behaves_like 'bot user avatars', :automation_bot, 'support-bot.png'
+  it_behaves_like 'bot user avatars', :llm_bot, 'support-bot.png'
   it_behaves_like 'bot user avatars', :duo_code_review_bot, 'duo-bot.png'
   it_behaves_like 'bot user avatars', :admin_bot, 'admin-bot.png'
 

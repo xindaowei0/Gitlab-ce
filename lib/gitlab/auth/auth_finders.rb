@@ -9,7 +9,6 @@ module Gitlab
     RevokedError = Class.new(AuthenticationError)
     ImpersonationDisabled = Class.new(AuthenticationError)
     UnauthorizedError = Class.new(AuthenticationError)
-    GranularPermissionsError = Class.new(AuthenticationError)
 
     class DpopValidationError < AuthenticationError
       def initialize(msg)
@@ -35,7 +34,6 @@ module Gitlab
       include Gitlab::Utils::StrongMemoize
       include ActionController::HttpAuthentication::Basic
       include ActionController::HttpAuthentication::Token
-      include Gitlab::RackLoadBalancingHelpers
 
       PRIVATE_TOKEN_HEADER = 'HTTP_PRIVATE_TOKEN'
       PRIVATE_TOKEN_PARAM = :private_token
@@ -136,8 +134,7 @@ module Gitlab
 
         ::PersonalAccessTokens::LastUsedService.new(access_token).execute
 
-        user = access_token.user || raise(UnauthorizedError)
-        resolve_composite_identity_user(user)
+        access_token.user || raise(UnauthorizedError)
       end
 
       def find_user_from_access_token
@@ -232,7 +229,6 @@ module Gitlab
         end
 
         save_current_token_in_env
-        access_token
       end
 
       def authentication_token_present?
@@ -333,7 +329,7 @@ module Gitlab
         # The runner sends the job token for PUT /api/jobs/:id in the PRIVATE-TOKEN header
         # and the token JSON parameter. Ignore this personal access token so
         # that the job token can be authenticated.
-        return if api_request? && ::Authn::Tokens::CiJobToken.prefix?(current_token)
+        return if api_request? && current_token.start_with?(::Ci::Build::TOKEN_PREFIX)
 
         # Expiration, revocation and scopes are verified in `validate_access_token!`
         PersonalAccessToken.find_by_token(current_token.to_s) || raise(UnauthorizedError)
@@ -342,14 +338,6 @@ module Gitlab
       def find_oauth_access_token
         self.current_token = parsed_oauth_token
         return unless current_token
-
-        # Ensure we use correct load balancing logic in case it's a newly created token
-        load_balancer_stick_request(
-          ::OauthAccessToken,
-          :oauth_token,
-          current_token,
-          hash_id: true
-        )
 
         # Expiration, revocation and scopes are verified in `validate_access_token!`
         oauth_token = OauthAccessToken.by_token(current_token)

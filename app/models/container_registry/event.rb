@@ -8,6 +8,7 @@ module ContainerRegistry
     ALLOWED_ACTIONS = %w[push delete].freeze
     PUSH_ACTION = 'push'
     DELETE_ACTION = 'delete'
+    EVENT_TRACKING_CATEGORY = 'container_registry:notification'
     EVENT_PREFIX = 'i_container_registry'
 
     ALLOWED_ACTOR_TYPES = %w[
@@ -46,20 +47,21 @@ module ContainerRegistry
         tracking_action = "create_repository"
       end
 
-      context = { project: project, namespace: project&.namespace }
-      context[:user] = originator if originator.is_a?(User)
+      ::Gitlab::Tracking.event(EVENT_TRACKING_CATEGORY, tracking_action)
 
       if manifest_delete_event?
-        track_internal_event("delete_manifest_from_container_registry", context)
+        track_internal_event("delete_manifest_from_container_registry", project: project)
       else
         event = usage_data_event_for(tracking_action)
         return unless event
 
-        if originator.is_a?(DeployToken)
-          context[:additional_properties] = { property: originator.id.to_s }
-        end
+        event_attributes = if origin_class == DeployToken
+                             { additional_properties: { property: originator.id.to_s } }
+                           elsif origin_class == User
+                             { user: originator }
+                           end
 
-        track_internal_event(event, context)
+        track_internal_event(event, event_attributes)
       end
     end
 

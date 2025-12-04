@@ -38,7 +38,8 @@ describe('PlaceholderUsersStats', () => {
     const helpPageLink = findHelpPageLink();
 
     expect(helpPageLink.props()).toMatchObject({
-      href: 'user/import/mapping',
+      href: 'user/project/import/_index',
+      anchor: 'placeholder-user-limits',
     });
     expect(helpPageLink.text()).toBe('Learn more');
   });

@@ -484,16 +484,20 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
     end
 
     context 'with commit count threshold' do
-      let_it_be(:from_project_id) { nil }
-      let_it_be(:from_ref) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
-      let_it_be(:to_ref) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
-      let_it_be(:straight) { "false" }
+      let(:from_project_id) { nil }
+      let(:from_ref) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
+      let(:to_ref) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
+      let(:straight) { "false" }
 
-      before_all do
+      before do
         create(:ci_pipeline, project: project, ref: to_ref)
       end
 
       context 'when commits count is below safe size limit' do
+        before do
+          stub_const('MergeRequestDiff::COMMITS_SAFE_SIZE', 100)
+        end
+
         it 'loads pipeline information for commits' do
           expect_next_instance_of(CommitCollection) do |instance|
             expect(instance).to receive(:with_latest_pipeline).with(to_ref).and_call_original
@@ -867,14 +871,13 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
   describe 'GET #rapid_diffs' do
     subject(:send_request) { get :show, params: request_params }
 
-    let(:format) { nil }
+    let(:format) { :html }
     let(:request_params) do
       {
         namespace_id: project.namespace,
         project_id: project,
         from: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9',
-        to: '5937ac0a7beb003549fc5fd26fc247adbce4a52e',
-        format: format
+        to: '5937ac0a7beb003549fc5fd26fc247adbce4a52e'
       }
     end
 
@@ -884,144 +887,134 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
       expect(response).to render_template(:rapid_diffs)
     end
 
-    context 'when format is not supported' do
-      let(:format) { :png }
-
-      it 'returns a 404 error' do
-        send_request
-
-        expect(response).to have_gitlab_http_status(:not_found)
-      end
-    end
-  end
-
-  describe 'Get #diff_files_metadata' do
-    let(:params) do
-      {
-        namespace_id: project.namespace,
-        project_id: project,
-        from: from,
-        to: to
-      }
-    end
-
-    let(:send_request) { get :diff_files_metadata, params: params }
-
-    context 'with valid params' do
-      let(:from) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
-      let(:to) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
-
-      include_examples 'diff files metadata'
-    end
-
-    context 'with invalid params' do
-      let(:from) { '0123456789' }
-      let(:to) { '987654321' }
-
-      include_examples 'missing diff files metadata'
-    end
-  end
-
-  describe 'GET #diffs_stats' do
-    let(:params) do
-      {
-        namespace_id: project.namespace,
-        project_id: project,
-        from: from,
-        to: to
-      }
-    end
-
-    let(:send_request) { get :diffs_stats, params: params }
-
-    context 'with valid params' do
-      let(:from) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
-      let(:to) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
-
-      include_examples 'diffs stats' do
-        let(:expected_stats) do
-          {
-            added_lines: 15,
-            removed_lines: 6,
-            diffs_count: 4
-          }
-        end
+    describe 'Get #diff_files_metadata' do
+      let(:params) do
+        {
+          namespace_id: project.namespace,
+          project_id: project,
+          from: from,
+          to: to
+        }
       end
 
-      context 'when diffs overflow' do
-        include_examples 'overflow' do
+      let(:send_request) { get :diff_files_metadata, params: params }
+
+      context 'with valid params' do
+        let(:from) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
+        let(:to) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
+
+        include_examples 'diff files metadata'
+      end
+
+      context 'with invalid params' do
+        let(:from) { '0123456789' }
+        let(:to) { '987654321' }
+
+        include_examples 'missing diff files metadata'
+      end
+    end
+
+    describe 'GET #diffs_stats' do
+      let(:params) do
+        {
+          namespace_id: project.namespace,
+          project_id: project,
+          from: from,
+          to: to
+        }
+      end
+
+      let(:send_request) { get :diffs_stats, params: params }
+
+      context 'with valid params' do
+        let(:from) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
+        let(:to) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
+
+        include_examples 'diffs stats' do
           let(:expected_stats) do
             {
-              visible_count: 4,
-              email_path: nil,
-              diff_path: nil
+              added_lines: 15,
+              removed_lines: 6,
+              diffs_count: 4
             }
           end
         end
+
+        context 'when diffs overflow' do
+          include_examples 'overflow' do
+            let(:expected_stats) do
+              {
+                visible_count: 4,
+                email_path: nil,
+                diff_path: nil
+              }
+            end
+          end
+        end
+      end
+
+      context 'with invalid params' do
+        let(:from) { '0123456789' }
+        let(:to) { '987654321' }
+
+        include_examples 'missing diffs stats'
       end
     end
 
-    context 'with invalid params' do
-      let(:from) { '0123456789' }
-      let(:to) { '987654321' }
+    describe 'GET #diff_file' do
+      let(:from) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
+      let(:to) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
 
-      include_examples 'missing diffs stats'
-    end
-  end
+      let(:diff_file) { compare.diffs.diff_files.first }
+      let(:old_path) { diff_file.old_path }
+      let(:new_path) { diff_file.new_path }
+      let(:ignore_whitespace_changes) { false }
+      let(:view) { 'inline' }
 
-  describe 'GET #diff_file' do
-    let(:from) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
-    let(:to) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
+      let(:params) do
+        {
+          namespace_id: project.namespace,
+          project_id: project,
+          from: from,
+          to: to,
+          old_path: old_path,
+          new_path: new_path,
+          ignore_whitespace_changes: ignore_whitespace_changes,
+          view: view
+        }.compact
+      end
 
-    let(:diff_file) { compare.diffs.diff_files.first }
-    let(:old_path) { diff_file.old_path }
-    let(:new_path) { diff_file.new_path }
-    let(:ignore_whitespace_changes) { false }
-    let(:view) { 'inline' }
+      let(:send_request) { get :diff_file, params: params }
 
-    let(:params) do
-      {
-        namespace_id: project.namespace,
-        project_id: project,
-        from: from,
-        to: to,
-        old_path: old_path,
-        new_path: new_path,
-        ignore_whitespace_changes: ignore_whitespace_changes,
-        view: view
-      }.compact
-    end
-
-    let(:send_request) { get :diff_file, params: params }
-
-    let(:compare) do
-      CompareService.new(project, to).execute(project, from)
-    end
-
-    before do
-      sign_in(user)
-    end
-
-    include_examples 'diff file endpoint'
-
-    context 'with whitespace-only diffs' do
-      let(:ignore_whitespace_changes) { true }
-      let(:diffs_collection) { instance_double(Gitlab::Diff::FileCollection::Base, diff_files: [diff_file]) }
+      let(:compare) do
+        CompareService.new(project, to).execute(project, from)
+      end
 
       before do
-        allow(diff_file).to receive(:whitespace_only?).and_return(true)
+        sign_in(user)
       end
 
-      it 'makes a call to diffs_resource with ignore_whitespace_change: false' do
-        allow(controller).to receive(:diffs_resource).and_return(diffs_collection)
+      include_examples 'diff file endpoint'
 
-        expect(controller).to receive(:diffs_resource).with(
-          hash_including(ignore_whitespace_change: false)
-        ).and_return(diffs_collection)
+      context 'with whitespace-only diffs' do
+        let(:ignore_whitespace_changes) { true }
+        let(:diffs_collection) { instance_double(Gitlab::Diff::FileCollection::Base, diff_files: [diff_file]) }
 
-        send_request
+        before do
+          allow(diff_file).to receive(:whitespace_only?).and_return(true)
+        end
 
-        expect(response).to have_gitlab_http_status(:success)
+        it 'makes a call to diffs_resource with ignore_whitespace_change: false' do
+          allow(controller).to receive(:diffs_resource).and_return(diffs_collection)
+
+          expect(controller).to receive(:diffs_resource).with(
+            hash_including(ignore_whitespace_change: false)
+          ).and_return(diffs_collection)
+
+          send_request
+
+          expect(response).to have_gitlab_http_status(:success)
+        end
       end
     end
   end

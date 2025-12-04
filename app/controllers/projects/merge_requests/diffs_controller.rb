@@ -23,19 +23,7 @@ class Projects::MergeRequests::DiffsController < Projects::MergeRequests::Applic
   ]
 
   def show
-    respond_to do |format|
-      format.json do
-        render_diffs
-      end
-
-      format.patch do
-        send_git_patch @project.repository, @compare.diff_refs
-      end
-
-      format.diff do
-        send_git_diff @project.repository, @compare.diff_refs
-      end
-    end
+    render_diffs
   end
 
   def diff_by_file_hash

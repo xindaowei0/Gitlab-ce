@@ -3,8 +3,6 @@
 module Namespaces
   module Groups
     class UnarchiveService < ::Groups::BaseService
-      include ::Namespaces::Groups::ArchiveEvents
-
       NotAuthorizedError = ServiceResponse.error(
         message: "You don't have permissions to unarchive this group!"
       )
@@ -25,7 +23,7 @@ module Namespaces
         return NotAuthorizedError unless can?(current_user, :archive_group, group)
         return AncestorArchivedError if group.ancestors_archived?
         return AlreadyUnarchivedError unless group.archived
-        return UnarchivingFailedError unless group.namespace_settings.update(archived: false)
+        return UnarchivingFailedError unless group.unarchive
 
         after_unarchive
         ServiceResponse.success
@@ -35,7 +33,6 @@ module Namespaces
 
       def after_unarchive
         system_hook_service.execute_hooks_for(group, :update)
-        publish_events
       end
 
       def error_response(message)

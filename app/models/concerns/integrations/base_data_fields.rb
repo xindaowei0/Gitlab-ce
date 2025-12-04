@@ -10,8 +10,7 @@ module Integrations
       belongs_to :integration, inverse_of: self.table_name.to_sym, foreign_key: :integration_id, optional: true
       belongs_to :project, inverse_of: self.table_name.to_sym, foreign_key: :project_id, optional: true
       belongs_to :group, inverse_of: self.table_name.to_sym, foreign_key: :group_id, optional: true
-      belongs_to :organization, inverse_of: self.table_name.to_sym, foreign_key: :organization_id, optional: true,
-        class_name: 'Organizations::Organization'
+      belongs_to :organization, inverse_of: self.table_name.to_sym, foreign_key: :organization_id, optional: true
 
       before_validation :set_sharding_key
 
@@ -20,7 +19,7 @@ module Integrations
       validates :project_id, :organization_id, absence: true, if: -> { group_level? }
       validates :group_id, :organization_id, absence: true, if: -> { project_level? }
 
-      validates_with ExactlyOnePresentValidator, fields: [:project_id, :group_id, :organization_id]
+      validate :validate_belongs_to_one_of_project_group_or_organization
     end
 
     class_methods do
@@ -61,6 +60,12 @@ module Integrations
       self.project_id = integration.project_id if integration.project_id
       self.group_id = integration.group_id if integration.group_id
       self.organization_id = integration.organization_id if integration.organization_id
+    end
+
+    def validate_belongs_to_one_of_project_group_or_organization
+      return if [group_id, project_id, organization_id].compact.one?
+
+      errors.add(:base, 'one of project_id, group_id or organization_id must be present')
     end
 
     def project_level?

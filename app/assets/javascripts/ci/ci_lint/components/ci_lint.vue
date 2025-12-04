@@ -7,7 +7,6 @@ import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { CI_CONFIG_STATUS_VALID } from '~/ci/pipeline_editor/constants';
 
 export default {
-  name: 'CiLint',
   components: {
     GlButton,
     GlFormCheckbox,
@@ -90,7 +89,7 @@ export default {
 
 <template>
   <div class="row">
-    <div class="gl-col-sm-12">
+    <div class="col-sm-12">
       <gl-alert
         v-if="shouldShowError"
         class="gl-mb-3"
@@ -99,14 +98,14 @@ export default {
         >{{ apiError }}</gl-alert
       >
       <div class="file-holder gl-mb-3">
-        <div class="js-file-title file-title gl-clearfix">
+        <div class="js-file-title file-title clearfix">
           {{ __('Contents of .gitlab-ci.yml') }}
         </div>
         <source-editor v-model="content" file-name="*.yml" />
       </div>
     </div>
 
-    <div class="gl-col-sm-12 gl-flex gl-justify-between">
+    <div class="col-sm-12 gl-flex gl-justify-between">
       <div class="gl-flex gl-items-center">
         <gl-button
           class="gl-mr-4"
@@ -127,7 +126,7 @@ export default {
 
     <ci-lint-results
       v-if="showingResults"
-      class="gl-col-sm-12 gl-mt-5"
+      class="col-sm-12 gl-mt-5"
       :is-valid="isValid"
       :jobs="jobs"
       :errors="errors"

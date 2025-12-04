@@ -514,7 +514,7 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
   end
 
   describe '#heartbeat', :freeze_time do
-    let(:runner_manager) { create(:ci_runner_machine, version: '15.0.0', updated_at: 1.day.ago) }
+    let(:runner_manager) { create(:ci_runner_machine, version: '15.0.0') }
     let(:executor) { 'shell' }
     let(:values) do
       {
@@ -658,7 +658,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
             expect_redis_update
             expect { heartbeat }.to change { runner_manager.reload.read_attribute(:labels) }
               .from({}).to({ 'environment' => 'production', 'team' => 'backend' })
-              .and change { runner_manager.reload.read_attribute(:updated_at) }
           end
         end
       end
@@ -666,8 +665,8 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
       context 'with unchanged runner_manager version' do
         let(:version) { runner_manager.version }
 
-        it 'does not schedule ci_runner_versions update but updates timestamp' do
-          expect { heartbeat }.to change { runner_manager.reload.read_attribute(:updated_at) }
+        it 'does not schedule ci_runner_versions update' do
+          heartbeat
 
           expect(Ci::Runners::ProcessRunnerVersionUpdateWorker).not_to have_received(:perform_async)
         end
@@ -676,12 +675,12 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
           context "with #{executor} executor" do
             let(:executor) { executor }
 
-            it 'updates with expected executor type and current timestamp' do
+            it 'updates with expected executor type' do
               expect_redis_update
 
-              expect { heartbeat }
-                .to change { runner_manager.reload.read_attribute(:executor_type) }.to(expected_executor_type)
-                .and change { runner_manager.reload.read_attribute(:updated_at) }.to(Time.current)
+              heartbeat
+
+              expect(runner_manager.reload.read_attribute(:executor_type)).to eq(expected_executor_type)
             end
 
             def expected_executor_type
@@ -693,10 +692,10 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
         context 'with an unknown executor type' do
           let(:executor) { 'some-unknown-type' }
 
-          it 'updates with unknown executor type and current timestamp' do
+          it 'updates with unknown executor type' do
             expect_redis_update
 
-            expect { heartbeat }.to change { runner_manager.reload.read_attribute(:updated_at) }
+            heartbeat
 
             expect(runner_manager.reload.read_attribute(:executor_type)).to eq('unknown')
           end
@@ -707,10 +706,10 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
             { labels: { 'environment' => 'production', 'team' => 'backend' } }
           end
 
-          it 'updates labels and current timestamp' do
+          it 'updates labels' do
             expect_redis_update
 
-            expect { heartbeat }.to change { runner_manager.reload.read_attribute(:updated_at) }
+            heartbeat
 
             expect(runner_manager.reload.read_attribute(:labels)).to eq(values[:labels])
           end
@@ -733,7 +732,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
                           .and change { runner_manager.reload.read_attribute(:config) }
                           .and change { runner_manager.reload.read_attribute(:executor_type) }
                           .and change { runner_manager.reload.read_attribute(:runtime_features) }
-                          .and change { runner_manager.reload.read_attribute(:updated_at) }
     end
   end
 
@@ -765,104 +763,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
       let(:runner_manager) { build_stubbed(:ci_runner_machine, :cancel_gracefully_feature) }
 
       it { is_expected.to be true }
-    end
-  end
-
-  describe 'two_phase_job_commit runtime feature' do
-    let_it_be(:runner, freeze: true) { create(:ci_runner) }
-    let_it_be_with_reload(:runner_manager) { create(:ci_runner_machine, runner: runner) }
-
-    describe 'runtime_features validation' do
-      it 'accepts two_phase_job_commit as a valid runtime feature' do
-        runner_manager.runtime_features = { two_phase_job_commit: true }
-
-        expect(runner_manager).to be_valid
-      end
-
-      it 'accepts two_phase_job_commit set to false' do
-        runner_manager.runtime_features = { two_phase_job_commit: false }
-
-        expect(runner_manager).to be_valid
-      end
-
-      it 'accepts multiple runtime features including two_phase_job_commit' do
-        runner_manager.runtime_features = {
-          two_phase_job_commit: true,
-          cancel_gracefully: true,
-          other_feature: false
-        }
-
-        expect(runner_manager).to be_valid
-      end
-
-      it 'rejects non-boolean values for two_phase_job_commit' do
-        runner_manager.runtime_features = { two_phase_job_commit: 'yes' }
-
-        expect(runner_manager).not_to be_valid
-        expect(runner_manager.errors[:runtime_features]).to be_present
-      end
-    end
-
-    describe 'heartbeat with two_phase_job_commit feature' do
-      it 'updates runtime_features with two_phase_job_commit' do
-        values = {
-          version: '16.0.0',
-          runtime_features: { two_phase_job_commit: true }
-        }
-
-        expect { runner_manager.heartbeat(values) }
-          .to change { runner_manager.runtime_features }
-          .to('two_phase_job_commit' => true)
-      end
-
-      it 'preserves other runtime features when updating two_phase_job_commit' do
-        runner_manager.update!(runtime_features: { cancel_gracefully: true })
-
-        values = {
-          version: '16.0.0',
-          runtime_features: {
-            cancel_gracefully: true,
-            two_phase_job_commit: true
-          }
-        }
-
-        runner_manager.heartbeat(values)
-
-        expect(runner_manager.runtime_features).to eq(
-          'cancel_gracefully' => true,
-          'two_phase_job_commit' => true
-        )
-      end
-    end
-
-    describe 'querying runners with two_phase_job_commit support' do
-      let_it_be(:runner_with_feature) do
-        create(:ci_runner_machine, :two_phase_job_commit_feature, runner: runner)
-      end
-
-      let_it_be(:runner_without_feature) do
-        create(:ci_runner_machine, runner: create(:ci_runner), runtime_features: { other_feature: true })
-      end
-
-      let_it_be(:legacy_runner) do
-        create(:ci_runner_machine, runner: create(:ci_runner), runtime_features: {})
-      end
-
-      it 'can find runners with two_phase_job_commit support' do
-        runners_with_feature = described_class.where(
-          "runtime_features ->> 'two_phase_job_commit' = 'true'"
-        )
-
-        expect(runners_with_feature).to contain_exactly(runner_with_feature)
-      end
-
-      it 'can find runners without two_phase_job_commit support' do
-        runners_without_feature = described_class.where(
-          "runtime_features ->> 'two_phase_job_commit' IS NULL OR runtime_features ->> 'two_phase_job_commit' = 'false'"
-        )
-
-        expect(runners_without_feature).to contain_exactly(runner_manager, runner_without_feature, legacy_runner)
-      end
     end
   end
 end

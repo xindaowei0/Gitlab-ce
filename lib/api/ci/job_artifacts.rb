@@ -37,8 +37,6 @@ module API
           optional :job_token, type: String,
             desc: 'To be used with triggers for multi-project pipelines, ' \
                   'available only on Premium and Ultimate tiers.'
-          optional :search_recent_successful_pipelines, type: Boolean, default: false,
-            desc: 'Search across recent successful pipelines instead of just the latest one.'
         end
         route_setting :authentication, job_token_allowed: true
         route_setting :authorization, job_token_policies: :read_jobs
@@ -47,20 +45,7 @@ module API
           requirements: { ref_name: /.+/ } do
           authorize_download_artifacts!
 
-          if params[:search_recent_successful_pipelines]
-            not_found! unless Feature.enabled?(:ci_search_recent_successful_pipelines, user_project)
-
-            latest_build = ::Ci::Build.latest_with_artifacts_for_ref(
-              user_project,
-              params[:job],
-              params[:ref_name]
-            )
-
-            not_found!('Job') unless latest_build
-          else
-            latest_build = user_project.latest_successful_build_for_ref!(params[:job], params[:ref_name])
-          end
-
+          latest_build = user_project.latest_successful_build_for_ref!(params[:job], params[:ref_name])
           authorize_read_job_artifacts!(latest_build)
 
           not_found! unless latest_build.artifacts_file&.exists?
@@ -205,9 +190,9 @@ module API
           requires :job_id, type: Integer, desc: 'The ID of a job'
         end
         delete ':id/jobs/:job_id/artifacts' do
-          authorize_delete_job_artifact!
+          authorize_destroy_artifacts!
           build = find_build!(params[:job_id])
-          authorize!(:delete_job_artifact, build)
+          authorize!(:destroy_artifacts, build)
 
           reject_if_build_artifacts_size_refreshing!(build.project)
 
@@ -225,7 +210,7 @@ module API
           ]
         end
         delete ':id/artifacts' do
-          authorize_delete_job_artifact!
+          authorize_destroy_artifacts!
 
           reject_if_build_artifacts_size_refreshing!(user_project)
 

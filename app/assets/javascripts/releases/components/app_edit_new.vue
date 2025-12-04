@@ -176,7 +176,7 @@ export default {
 };
 </script>
 <template>
-  <div class="gl-flex !gl-flex-col">
+  <div class="flex-column gl-flex">
     <page-heading :heading="headingText">
       <template #description>
         <span class="js-subtitle-text">

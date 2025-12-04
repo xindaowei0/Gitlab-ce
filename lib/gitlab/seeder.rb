@@ -17,7 +17,7 @@ module Gitlab
 
       included do
         scope :not_mass_generated, -> do
-          where.not("namespaces.path LIKE '#{sanitize_sql_like(MASS_INSERT_GROUP_START)}%'")
+          where.not("path LIKE '#{sanitize_sql_like(MASS_INSERT_GROUP_START)}%'")
         end
       end
     end
@@ -27,7 +27,7 @@ module Gitlab
 
       included do
         scope :not_mass_generated, -> do
-          where.not("projects.path LIKE '#{sanitize_sql_like(MASS_INSERT_PROJECT_START)}%'")
+          where.not("path LIKE '#{sanitize_sql_like(MASS_INSERT_PROJECT_START)}%'")
         end
       end
     end
@@ -94,21 +94,7 @@ module Gitlab
       without_database_logging do
         without_statement_timeout do
           without_new_note_notifications do
-            # Request store benefits development seeders the most because it
-            # saves us about 30% of seeding time, and production seeds are minimal.
-            if Rails.env.development?
-              Gitlab::SafeRequestStore.ensure_request_store do
-                disable_request_limits = ENV['GITALY_DISABLE_REQUEST_LIMITS']
-                # We need this because seeders shouldn't be limited by Gitaly
-                # since we're not actually in a request-response environment.
-                ENV['GITALY_DISABLE_REQUEST_LIMITS'] = 'true'
-                yield
-              ensure
-                ENV['GITALY_DISABLE_REQUEST_LIMITS'] = disable_request_limits
-              end
-            else
-              yield
-            end
+            yield
           end
         end
       end

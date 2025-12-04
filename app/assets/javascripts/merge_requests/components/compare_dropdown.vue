@@ -138,8 +138,8 @@ export default {
       :searching="isLoading"
       :disabled="disabled"
       searchable
-      block
-      :toggle-class="toggleClass"
+      class="dropdown-target-project gl-w-full"
+      :toggle-class="['mr-compare-dropdown', toggleClass]"
       @shown="fetchData"
       @search="searchData"
       @select="selectItem"
