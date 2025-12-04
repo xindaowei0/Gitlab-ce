@@ -7,11 +7,11 @@ module PartitionedTable
     attr_reader :partitioning_strategy
 
     PARTITIONING_STRATEGIES = {
-      daily: Gitlab::Database::Partitioning::Time::DailyStrategy,
-      monthly: Gitlab::Database::Partitioning::Time::MonthlyStrategy,
-      sliding_list: Gitlab::Database::Partitioning::SlidingListStrategy,
-      ci_sliding_list: Gitlab::Database::Partitioning::CiSlidingListStrategy,
-      int_range: Gitlab::Database::Partitioning::IntRangeStrategy
+      daily: Gitlab::Database::Partitioning::Strategies::Time::DailyStrategy,
+      monthly: Gitlab::Database::Partitioning::Strategies::Time::MonthlyStrategy,
+      sliding_list: Gitlab::Database::Partitioning::Strategies::SlidingListStrategy,
+      ci_sliding_list: Gitlab::Database::Partitioning::Strategies::CiSlidingListStrategy,
+      int_range: Gitlab::Database::Partitioning::Strategies::IntRangeStrategy
     }.freeze
 
     def partitioned_by(partitioning_key, strategy:, **kwargs)

@@ -3,9 +3,10 @@
 module Gitlab
   module Database
     module Partitioning
-      module Time
+      module Strategies
         class BaseStrategy
-          attr_reader :model, :partitioning_key, :retain_for, :retain_non_empty_partitions, :analyze_interval
+          attr_reader :model, :partitioning_key, :partition_size, :retain_for, :retain_non_empty_partitions,
+            :analyze_interval, :next_partition_if, :detach_partition_if
 
           delegate :table_name, to: :model
 
@@ -25,7 +26,7 @@ module Gitlab
 
           # Check the currently existing partitions and determine which ones are missing
           def missing_partitions
-            raise NotImplementedError
+            desired_partitions - current_partitions
           end
 
           def extra_partitions
@@ -54,16 +55,6 @@ module Gitlab
 
           def partition_name(lower_bound)
             raise NotImplementedError
-          end
-
-          private
-
-          def partition_for(upper_bound:, lower_bound: nil)
-            TimePartition.new(table_name, lower_bound, upper_bound, partition_name: partition_name(lower_bound))
-          end
-
-          def pruning_old_partitions?
-            retain_for.present?
           end
         end
       end

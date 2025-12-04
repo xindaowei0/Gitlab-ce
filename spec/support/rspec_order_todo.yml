@@ -4589,7 +4589,6 @@
 - './spec/lib/gitlab/database/partitioning/partition_monitoring_spec.rb'
 - './spec/lib/gitlab/database/partitioning/replace_table_spec.rb'
 - './spec/lib/gitlab/database/partitioning/single_numeric_list_partition_spec.rb'
-- './spec/lib/gitlab/database/partitioning/sliding_list_strategy_spec.rb'
 - './spec/lib/gitlab/database/partitioning_spec.rb'
 - './spec/lib/gitlab/database/partitioning/time_partition_spec.rb'
 - './spec/lib/gitlab/database/pg_class_spec.rb'

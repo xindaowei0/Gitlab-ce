@@ -70,7 +70,7 @@ RSpec.describe Ci::Partitionable, feature_category: :continuous_integration do
       let(:partitioning_strategy) { ci_model.partitioning_strategy }
 
       it { expect(ci_model.ancestors).to include(PartitionedTable) }
-      it { expect(partitioning_strategy).to be_a(Gitlab::Database::Partitioning::CiSlidingListStrategy) }
+      it { expect(partitioning_strategy).to be_a(Gitlab::Database::Partitioning::Strategies::CiSlidingListStrategy) }
       it { expect(partitioning_strategy.partitioning_key).to eq(:partition_id) }
 
       describe 'next_partition_if callback' do

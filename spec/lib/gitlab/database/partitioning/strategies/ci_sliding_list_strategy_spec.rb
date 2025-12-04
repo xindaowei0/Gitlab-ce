@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Database::Partitioning::CiSlidingListStrategy, feature_category: :database do
+RSpec.describe Gitlab::Database::Partitioning::Strategies::CiSlidingListStrategy, feature_category: :database do
   let(:connection) { ActiveRecord::Base.connection }
   let(:table_name) { :_test_gitlab_ci_partitioned_test }
   let(:model) { class_double(ApplicationRecord, table_name: table_name, connection: connection) }

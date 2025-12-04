@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Database::Partitioning::IntRangeStrategy, feature_category: :database do
+RSpec.describe Gitlab::Database::Partitioning::Strategies::IntRangeStrategy, feature_category: :database do
   include Database::PartitioningHelpers
 
   let(:connection) { ActiveRecord::Base.connection }
@@ -227,6 +227,25 @@ RSpec.describe Gitlab::Database::Partitioning::IntRangeStrategy, feature_categor
         )
       end
     end
+
+    context 'when partitions are synchronized' do
+      before do
+        # Create 6 empty partitions to trigger synchronized state
+        (1..7).each do |i|
+          start_id = ((i - 1) * 10) + 1
+          end_id = (i * 10) + 1
+          connection.execute(<<~SQL)
+            CREATE TABLE #{Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA}._test_partitioned_test_#{start_id}
+            PARTITION OF #{model.table_name}
+            FOR VALUES FROM ('#{start_id}') TO ('#{end_id}');
+          SQL
+        end
+      end
+
+      it 'does not create additional headroom partitions' do
+        expect(missing_partitions).to be_empty
+      end
+    end
   end
 
   describe 'attributes' do
@@ -250,6 +269,52 @@ RSpec.describe Gitlab::Database::Partitioning::IntRangeStrategy, feature_categor
         partition_size: partition_size,
         analyze_interval: analyze_interval
       })
+    end
+  end
+
+  describe '#are_last_partitions_empty?' do
+    subject(:are_last_partitions_empty?) do
+      described_class.new(model, partitioning_key, partition_size: 10)
+        .send(:are_last_partitions_empty?, number_of_partitions)
+    end
+
+    let(:partitioning_key) { :external_id }
+    let(:number_of_partitions) { 2 }
+
+    before do
+      connection.execute(<<~SQL)
+        CREATE TABLE #{model.table_name}
+          (id serial not null, external_id integer not null, PRIMARY KEY (id, external_id))
+          PARTITION BY RANGE (external_id);
+
+        CREATE TABLE #{Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA}._test_partitioned_test_1
+        PARTITION OF #{model.table_name}
+        FOR VALUES FROM ('1') TO ('11');
+
+        CREATE TABLE #{Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA}._test_partitioned_test_11
+        PARTITION OF #{model.table_name}
+        FOR VALUES FROM ('11') TO ('21');
+
+        CREATE TABLE #{Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA}._test_partitioned_test_21
+        PARTITION OF #{model.table_name}
+        FOR VALUES FROM ('21') TO ('31');
+      SQL
+    end
+
+    context 'when last partitions are empty' do
+      it 'returns true' do
+        expect(are_last_partitions_empty?).to be true
+      end
+    end
+
+    context 'when last partitions have data' do
+      before do
+        model.create!(external_id: 25)
+      end
+
+      it 'returns false' do
+        expect(are_last_partitions_empty?).to be false
+      end
     end
   end
 

@@ -1,0 +1,61 @@
+# frozen_string_literal: true
+
+module Gitlab
+  module Database
+    module Partitioning
+      module Strategies
+        module Time
+          class DailyStrategy < BaseStrategy
+            HEADROOM = 28.days
+            PARTITION_SUFFIX = '%Y%m%d'
+
+            def desired_partitions
+              [].tap do |parts|
+                min_date, max_date = relevant_range
+
+                if pruning_old_partitions? && min_date <= oldest_active_date
+                  min_date = oldest_active_date.beginning_of_day.to_date
+                else
+                  parts << partition_for(upper_bound: min_date)
+                end
+
+                while min_date < max_date
+                  next_date = min_date.next_day
+
+                  parts << partition_for(lower_bound: min_date, upper_bound: next_date)
+
+                  min_date = next_date
+                end
+              end
+            end
+
+            def relevant_range
+              first_partition = current_partitions.min
+
+              if first_partition
+                # Case 1: First partition starts with MINVALUE, i.e. from is nil -> start with first real partition
+                # Case 2: Rather unexpectedly, first partition does not start with MINVALUE, i.e. from is not nil
+                #         In this case, use first partition beginning as a start
+                min_date = first_partition.from || first_partition.to
+              end
+
+              min_date ||= oldest_active_date if pruning_old_partitions?
+
+              # In case we don't have a partition yet
+              min_date ||= Date.current
+              min_date = min_date.beginning_of_day.to_date
+
+              max_date = Date.current.end_of_day.to_date + HEADROOM
+
+              [min_date, max_date]
+            end
+
+            def oldest_active_date
+              retain_for.ago.beginning_of_day.to_date
+            end
+          end
+        end
+      end
+    end
+  end
+end

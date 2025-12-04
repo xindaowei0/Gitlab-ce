@@ -387,7 +387,7 @@ RSpec.describe WebHookLog, :freeze_time, feature_category: :webhooks do
       expect(web_hook_logs_daily_entries.count).to eq(1)
       web_hook_logs_daily_entry = web_hook_logs_daily_entries.first
       expect(web_hook_logs_daily_entry.partitioning_strategy)
-        .to be_a(Gitlab::Database::Partitioning::Time::DailyStrategy)
+        .to be_a(Gitlab::Database::Partitioning::Strategies::Time::DailyStrategy)
       expect(web_hook_logs_daily_entry.partitioning_strategy.retain_for).to eq(14.days)
     end
   end

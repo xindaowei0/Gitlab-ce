@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Database::Partitioning::SlidingListStrategy, feature_category: :database do
+RSpec.describe Gitlab::Database::Partitioning::Strategies::SlidingListStrategy, feature_category: :database do
   include Gitlab::Database::DynamicModelHelpers
 
   let(:connection) { ActiveRecord::Base.connection }
@@ -11,8 +11,8 @@ RSpec.describe Gitlab::Database::Partitioning::SlidingListStrategy, feature_cate
     define_batchable_model(table_name, connection: connection).tap { |m| m.ignored_columns = %w[partition] }
   end
 
-  let(:next_partition_if) { double('next_partition_if') }
-  let(:detach_partition_if) { double('detach_partition_if') }
+  let(:next_partition_if) { ->(_) { false } }
+  let(:detach_partition_if) { ->(_) { false } }
 
   after do
     model.reset_column_information
@@ -98,6 +98,19 @@ RSpec.describe Gitlab::Database::Partitioning::SlidingListStrategy, feature_cate
       )
 
       strategy.validate_and_fix
+    end
+
+    context 'when no partitions exist' do
+      before do
+        connection.execute("drop table #{table_name}_1; drop table #{table_name}_2;")
+      end
+
+      it 'returns early without attempting to fix' do
+        expect(strategy.model.connection).not_to receive(:change_column_default)
+        expect(strategy).not_to receive(:current_default_value)
+
+        strategy.validate_and_fix
+      end
     end
 
     context 'when the shared connection is for the wrong database' do
@@ -204,7 +217,9 @@ RSpec.describe Gitlab::Database::Partitioning::SlidingListStrategy, feature_cate
 
   describe '#next_partition' do
     it 'is one after the active partition', :aggregate_failures do
-      expect(strategy).to receive(:active_partition).and_return(double(value: 5))
+      expect(strategy).to receive(:active_partition).and_return(
+        instance_double(Gitlab::Database::Partitioning::SingleNumericListPartition, value: 5)
+      )
       next_partition = strategy.next_partition
 
       expect(next_partition.value).to eq(6)
@@ -231,8 +246,9 @@ RSpec.describe Gitlab::Database::Partitioning::SlidingListStrategy, feature_cate
       expect do
         Class.new(ApplicationRecord) do
           include PartitionedTable
+          include IgnorableColumns
 
-          self.ignored_columns = [:partition]
+          ignore_columns :partition, remove_never: true
 
           partitioned_by :partition,
             strategy: :sliding_list,
@@ -243,15 +259,16 @@ RSpec.describe Gitlab::Database::Partitioning::SlidingListStrategy, feature_cate
     end
   end
 
-  context 'redirecting inserts as the active partition changes' do
+  context 'when redirecting inserts as the active partition changes' do
     let(:model) do
       Class.new(ApplicationRecord) do
         include PartitionedTable
+        include IgnorableColumns
 
         self.table_name = '_test_partitioned_test'
         self.primary_key = :id
 
-        self.ignored_columns = %w[partition]
+        ignore_columns :partition, remove_never: true
 
         # method().call cannot be detected by rspec, so we add a layer of indirection here
         def self.next_partition_if_wrapper(...)
@@ -356,6 +373,29 @@ RSpec.describe Gitlab::Database::Partitioning::SlidingListStrategy, feature_cate
         detach_partition_if: detach_partition_if,
         analyze_interval: analyze_interval
       })
+    end
+  end
+
+  describe '#current_default_value' do
+    subject(:current_default_value) { strategy.send(:current_default_value) }
+
+    it 'returns the current default value as an integer' do
+      expect(current_default_value).to eq(2)
+    end
+
+    context 'when no default value is found' do
+      before do
+        connection.execute(<<~SQL)
+          ALTER TABLE #{table_name} ALTER COLUMN partition DROP DEFAULT;
+        SQL
+      end
+
+      it 'raises an error' do
+        expect { current_default_value }.to raise_error(
+          RuntimeError,
+          "No default value found for the partition column within #{model.name}"
+        )
+      end
     end
   end
 end

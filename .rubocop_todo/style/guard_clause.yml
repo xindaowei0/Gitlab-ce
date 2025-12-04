@@ -353,7 +353,6 @@ Style/GuardClause:
     - 'lib/gitlab/database/lock_writes_manager.rb'
     - 'lib/gitlab/database/migration_helpers.rb'
     - 'lib/gitlab/database/migration_helpers/v2.rb'
-    - 'lib/gitlab/database/partitioning/sliding_list_strategy.rb'
     - 'lib/gitlab/database/postgresql_adapter/force_disconnectable_mixin.rb'
     - 'lib/gitlab/database/query_analyzers/restrict_allowed_schemas.rb'
     - 'lib/gitlab/diff/file.rb'

@@ -337,7 +337,6 @@ Layout/LineEndStringConcatenationIndentation:
     - 'lib/gitlab/database/migration_helpers/wraparound_vacuum_helpers.rb'
     - 'lib/gitlab/database/migrations/pg_backend_pid.rb'
     - 'lib/gitlab/database/migrations/sidekiq_helpers.rb'
-    - 'lib/gitlab/database/partitioning/sliding_list_strategy.rb'
     - 'lib/gitlab/database/query_analyzers/prevent_cross_database_modification.rb'
     - 'lib/gitlab/database/query_analyzers/restrict_allowed_schemas.rb'
     - 'lib/gitlab/hook_data/base_builder.rb'

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Database::Partitioning::Time::DailyStrategy, feature_category: :database do
+RSpec.describe Gitlab::Database::Partitioning::Strategies::Time::DailyStrategy, feature_category: :database do
   let(:connection) { ApplicationRecord.connection }
   let(:daily_strategy) do
     described_class.new(model, partitioning_key, retain_for: retention_period, retain_non_empty_partitions: retain_data)

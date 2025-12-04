@@ -1500,7 +1500,6 @@ RSpec/ContextWording:
     - 'spec/lib/gitlab/database/partitioning/detached_partition_dropper_spec.rb'
     - 'spec/lib/gitlab/database/partitioning/partition_manager_spec.rb'
     - 'spec/lib/gitlab/database/partitioning/single_numeric_list_partition_spec.rb'
-    - 'spec/lib/gitlab/database/partitioning/sliding_list_strategy_spec.rb'
     - 'spec/lib/gitlab/database/partitioning_migration_helpers/table_management_helpers_spec.rb'
     - 'spec/lib/gitlab/database/partitioning_spec.rb'
     - 'spec/lib/gitlab/database/postgres_hll/batch_distinct_counter_spec.rb'
