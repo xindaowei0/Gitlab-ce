@@ -151,9 +151,6 @@
 .if-merge-request-labels-skip-undercoverage: &if-merge-request-labels-skip-undercoverage
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:skip-undercoverage/'
 
-.if-merge-request-labels-skip-check-deprecated-files: &if-merge-request-labels-skip-check-deprecated-files
-  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:skip-check-deprecated-files/'
-
 .if-merge-request-labels-jh-contribution: &if-merge-request-labels-jh-contribution
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /JiHu contribution/'
 
@@ -210,9 +207,6 @@
 
 .if-coverband-enabled: &if-coverband-enabled
   if: '$COVERBAND_ENABLED == "true"'
-
-.if-babel-env-istanbul: &if-babel-env-istanbul
-  if: '$BABEL_ENV == "istanbul"'
 
 .if-default-branch-schedule-nightly: &if-default-branch-schedule-nightly
   if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TYPE == "nightly"'
@@ -2697,15 +2691,6 @@
       when: never
     - <<: *if-coverband-enabled
 
-# Export merged Jest + E2E coverage (only when Istanbul is enabled)
-.frontend:rules:coverage-export-jest-and-e2e:
-  rules:
-    - <<: *if-not-ee
-      when: never
-    - <<: *if-missing-clickhouse-coverage-credentials
-      when: never
-    - <<: *if-babel-env-istanbul
-
 .rails:rules:rspec-undercoverage:
   rules:
     - <<: *if-not-ee
@@ -2846,17 +2831,6 @@
       changes: *code-backstage-qa-patterns
     - <<: *if-default-refs
       changes: *docs-patterns
-
-.static-analysis:rules:check-deprecated-files:
-  rules:
-    - <<: *if-merge-request-labels-skip-check-deprecated-files
-      when: never
-    - <<: *if-security-merge-request
-      when: never
-    - <<: *if-merge-request-targeting-stable-branch
-      when: never
-    - <<: *if-merge-request
-      changes: *code-patterns
 
 .semgrep-appsec-custom-rules:rules:
   rules:

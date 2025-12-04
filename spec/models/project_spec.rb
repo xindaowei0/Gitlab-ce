@@ -15,12 +15,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   it_behaves_like 'having unique enum values'
 
-  it_behaves_like 'cells claimable model',
-    subject_type: Cells::Claimable::CLAIMS_SUBJECT_TYPE::PROJECT,
-    subject_key: :id,
-    source_type: Cells::Claimable::CLAIMS_SOURCE_TYPE::RAILS_TABLE_PROJECTS,
-    claiming_attributes: [:id]
-
   context 'when runner registration is allowed' do
     let_it_be(:project) { create(:project, :allow_runner_registration_token) }
 
@@ -742,7 +736,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       context 'when parent group is archived' do
         before do
-          group.namespace_settings.update!(archived: true)
+          group.archive
         end
 
         it 'returns all projects in the group' do
@@ -765,7 +759,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       context 'when parent group is archived' do
         before do
-          group.namespace_settings.update!(archived: true)
+          group.archive
         end
 
         it 'excludes all projects in the group' do
@@ -1532,7 +1526,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     context 'when project is not archived but parent group is archived' do
       it 'returns true' do
-        group.namespace_settings.update!(archived: true)
+        group.archive
 
         expect(group_project.ancestors_archived?).to eq(true)
       end
@@ -1540,7 +1534,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     context 'when project is not archived but parent subgroup is archived' do
       it 'returns true' do
-        subgroup.namespace_settings.update!(archived: true)
+        subgroup.archive
 
         expect(subgroup_project.ancestors_archived?).to eq(true)
       end

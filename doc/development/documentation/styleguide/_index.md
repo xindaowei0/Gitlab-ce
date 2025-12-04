@@ -907,7 +907,7 @@ or
 
 #### Expandable tables
 
-Expandable tables have an **Expand table** button that, when selected, opens the table in a dialog.
+Expandable tables have an **Expand table** button that, when selected, opens the table in a dialog. 
 To create an expandable table, use the `expandable` class attribute.
 
 To make a table both condensed and expandable, use both attributes. For example:
@@ -968,7 +968,7 @@ Use sentence case for table headers. For example, `Keyword value` or `Project na
 ### Feature tables
 
 When creating tables of lists of features (such the features
-available to each role on the [Permissions](../../../user/permissions.md#project-permissions)
+available to each role on the [Permissions](../../../user/permissions.md#project-members-permissions)
 page), use these phrases:
 
 | Option | Markdown                                          | Displayed result |
