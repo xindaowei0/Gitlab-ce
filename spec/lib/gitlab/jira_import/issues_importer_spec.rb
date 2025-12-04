@@ -24,9 +24,15 @@ RSpec.describe Gitlab::JiraImport::IssuesImporter, :clean_gitlab_redis_shared_st
   end
 
   describe '#execute' do
+    let(:response) { instance_double(ServiceResponse) }
+
     context 'when no returned issues' do
       it 'does not schedule any import jobs' do
-        expect(subject).to receive(:fetch_issues).with(0).and_return([])
+        allow(response).to receive_messages(success?: true,
+          payload: { issues: [], is_last: true, next_page_token: nil, page: 1 })
+        expect(subject).to receive(:fetch_issues).and_return(response)
+        expect(Gitlab::JiraImport).to receive(:store_pagination_state).with(project.id,
+          { is_last: true, next_page_token: nil, page: 1 })
         expect(subject).not_to receive(:already_imported?)
         expect(subject).not_to receive(:mark_as_imported)
         expect(Gitlab::JiraImport::ImportIssueWorker).not_to receive(:perform_async)
@@ -34,7 +40,6 @@ RSpec.describe Gitlab::JiraImport::IssuesImporter, :clean_gitlab_redis_shared_st
         job_waiter = subject.execute
 
         expect(job_waiter.jobs_remaining).to eq(0)
-        expect(Gitlab::JiraImport.get_issues_next_start_at(project.id)).to eq(-1)
       end
     end
 
@@ -73,7 +78,18 @@ RSpec.describe Gitlab::JiraImport::IssuesImporter, :clean_gitlab_redis_shared_st
         end
 
         it 'schedules 2 import jobs' do
-          expect(subject).to receive(:fetch_issues).with(0).and_return([jira_issues[0], jira_issues[1]])
+          allow(response).to receive_messages(success?: true, payload: {
+            issues: [jira_issues[0], jira_issues[1]],
+            is_last: false,
+            next_page_token: 'token123',
+            page: 2
+          })
+          expect(subject).to receive(:fetch_issues).and_return(response)
+          expect(Gitlab::JiraImport).to receive(:store_pagination_state).with(project.id, {
+            is_last: false,
+            next_page_token: 'token123',
+            page: 2
+          })
           expect(Gitlab::JiraImport::ImportIssueWorker).to receive(:perform_async).twice
           expect(Gitlab::Cache::Import::Caching).to receive(:set_add).twice.and_call_original
           expect(Gitlab::Cache::Import::Caching).to receive(:set_includes?).twice.and_call_original
@@ -82,7 +98,6 @@ RSpec.describe Gitlab::JiraImport::IssuesImporter, :clean_gitlab_redis_shared_st
           job_waiter = subject.execute
 
           expect(job_waiter.jobs_remaining).to eq(2)
-          expect(Gitlab::JiraImport.get_issues_next_start_at(project.id)).to eq(2)
         end
       end
 
@@ -91,8 +106,19 @@ RSpec.describe Gitlab::JiraImport::IssuesImporter, :clean_gitlab_redis_shared_st
           stub_const("#{described_class.name}::BATCH_SIZE", 3)
         end
 
-        it 'schedules 2 import jobs' do
-          expect(subject).to receive(:fetch_issues).with(0).and_return([jira_issues[0], jira_issues[1]])
+        it 'schedules 1 import job' do
+          allow(response).to receive_messages(success?: true, payload: {
+            issues: [jira_issues[0], jira_issues[1]],
+            is_last: false,
+            next_page_token: 'token123',
+            page: 2
+          })
+          expect(subject).to receive(:fetch_issues).and_return(response)
+          expect(Gitlab::JiraImport).to receive(:store_pagination_state).with(project.id, {
+            is_last: false,
+            next_page_token: 'token123',
+            page: 2
+          })
           expect(Gitlab::JiraImport::ImportIssueWorker).to receive(:perform_async).once
           expect(Gitlab::Cache::Import::Caching).to receive(:set_add).once.and_call_original
           expect(Gitlab::Cache::Import::Caching).to receive(:set_includes?).twice.and_call_original
@@ -102,7 +128,6 @@ RSpec.describe Gitlab::JiraImport::IssuesImporter, :clean_gitlab_redis_shared_st
           job_waiter = subject.execute
 
           expect(job_waiter.jobs_remaining).to eq(1)
-          expect(Gitlab::JiraImport.get_issues_next_start_at(project.id)).to eq(2)
         end
       end
 
@@ -111,17 +136,27 @@ RSpec.describe Gitlab::JiraImport::IssuesImporter, :clean_gitlab_redis_shared_st
           stub_const("#{described_class.name}::BATCH_SIZE", 2)
         end
 
-        it 'schedules 2 import jobs' do
-          expect(subject).to receive(:fetch_issues).with(0).and_return([jira_issues[0], jira_issues[0]])
+        it 'schedules 1 import job' do
+          allow(response).to receive_messages(success?: true, payload: {
+            issues: [jira_issues[0], jira_issues[0]],
+            is_last: false,
+            next_page_token: 'token123',
+            page: 2
+          })
+          expect(subject).to receive(:fetch_issues).and_return(response)
+          expect(Gitlab::JiraImport).to receive(:store_pagination_state).with(project.id, {
+            is_last: false,
+            next_page_token: 'token123',
+            page: 2
+          })
           expect(Gitlab::JiraImport::ImportIssueWorker).to receive(:perform_async).once
           expect(Gitlab::Cache::Import::Caching).to receive(:set_add).once.and_call_original
-          expect(Gitlab::Cache::Import::Caching).to receive(:set_includes?).twice.times.and_call_original
+          expect(Gitlab::Cache::Import::Caching).to receive(:set_includes?).twice.and_call_original
           mock_issue_serializer(1)
 
           job_waiter = subject.execute
 
           expect(job_waiter.jobs_remaining).to eq(1)
-          expect(Gitlab::JiraImport.get_issues_next_start_at(project.id)).to eq(2)
         end
       end
     end

@@ -17,6 +17,7 @@ RSpec.describe Gitlab::JiraImport::IssueSerializer do
     let(:key) { 'PROJECT-5' }
     let(:summary) { 'some title' }
     let(:description) { 'basic description' }
+    let(:description_field) { description }
     let(:created_at) { '2020-01-01 20:00:00' }
     let(:updated_at) { '2020-01-10 20:00:00' }
     let(:assignee) { nil }
@@ -34,7 +35,8 @@ RSpec.describe Gitlab::JiraImport::IssueSerializer do
       {
         'parent' => parent_field,
         'priority' => priority_field,
-        'labels' => labels_field
+        'labels' => labels_field,
+        'description' => description_field
       }
     end
 
@@ -43,7 +45,6 @@ RSpec.describe Gitlab::JiraImport::IssueSerializer do
         id: '1234',
         key: key,
         summary: summary,
-        description: description,
         created: created_at,
         updated: updated_at,
         assignee: assignee,
@@ -208,6 +209,84 @@ RSpec.describe Gitlab::JiraImport::IssueSerializer do
               expect(subject[:assignee_ids]).to eq([user.id])
             end
           end
+        end
+      end
+    end
+
+    context 'description formatting' do
+      context 'with plain text description' do
+        let(:description_field) { 'plain text description' }
+
+        it 'uses the plain text as-is' do
+          expect(subject[:description]).to include('plain text description')
+        end
+      end
+
+      context 'with ADF (Atlassian Document Format) description' do
+        let(:description_field) do
+          {
+            'version' => 1,
+            'type' => 'doc',
+            'content' => [
+              {
+                'type' => 'paragraph',
+                'content' => [
+                  {
+                    'type' => 'text',
+                    'text' => 'This is ADF formatted text'
+                  }
+                ]
+              }
+            ]
+          }
+        end
+
+        it 'converts ADF to markdown' do
+          expect(subject[:description]).to include('This is ADF formatted text')
+        end
+
+        it 'includes metadata after converted content' do
+          expect(subject[:description]).to include('**Issue metadata**')
+        end
+      end
+
+      context 'with ADF missing content arrays' do
+        let(:description_field) do
+          {
+            'version' => 1,
+            'type' => 'doc'
+          }
+        end
+
+        it 'sanitizes and converts ADF without errors' do
+          expect { subject }.not_to raise_error
+        end
+      end
+
+      context 'with invalid ADF that fails conversion' do
+        let(:description_field) do
+          {
+            'type' => 'invalid',
+            'malformed' => true
+          }
+        end
+
+        before do
+          allow_next_instance_of(Banzai::Filter::JiraImport::AdfToCommonmarkFilter) do |instance|
+            allow(instance).to receive(:call).and_raise(StandardError.new('Conversion failed'))
+          end
+        end
+
+        it 'falls back to text extraction' do
+          expect { subject }.not_to raise_error
+        end
+      end
+
+      context 'with empty ADF' do
+        let(:description_field) { {} }
+
+        it 'handles empty ADF gracefully' do
+          expect(subject[:description]).to include('**Issue metadata**')
         end
       end
     end
