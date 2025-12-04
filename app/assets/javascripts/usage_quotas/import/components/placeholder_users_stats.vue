@@ -30,12 +30,12 @@ export default {
 </script>
 
 <template>
-  <div class="gl-grid gl-gap-5 @lg/panel:gl-grid-cols-2">
+  <div class="gl-grid gl-gap-5 lg:gl-grid-cols-2">
     <div class="gl-border gl-rounded-base gl-border-section gl-bg-section gl-p-5">
       <gl-single-stat :title="s__('UserMapping|Placeholder user limit')" :value="statValue" />
       <p class="gl-mb-0 gl-px-2 gl-text-subtle">
         {{ s__("UserMapping|This limit is shared with all subgroups in the group's hierarchy.") }}
-        <help-page-link href="user/import/mapping" anchor="placeholder-user-limits">{{
+        <help-page-link href="user/project/import/_index" anchor="placeholder-user-limits">{{
           __('Learn more')
         }}</help-page-link
         >.

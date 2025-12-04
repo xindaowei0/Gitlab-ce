@@ -12,7 +12,7 @@ title: PyPI API
 
 {{< /details >}}
 
-Use this API to interact with the [PyPI package manager client](../../user/packages/pypi_repository/_index.md).
+This is the API documentation for [PyPI Packages](../../user/packages/pypi_repository/_index.md).
 
 {{< alert type="warning" >}}
 
@@ -20,6 +20,9 @@ This API is used by the [PyPI package manager client](https://pypi.org/)
 and is generally not meant for manual consumption.
 
 {{< /alert >}}
+
+For instructions on how to upload and install PyPI packages from the GitLab
+package registry, see the [PyPI package registry documentation](../../user/packages/pypi_repository/_index.md).
 
 {{< alert type="note" >}}
 
@@ -271,14 +274,12 @@ POST projects/:id/packages/pypi
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`      | string | Yes | The ID or full path of the project. |
-| `requires_python` | string | No | The PyPI required version. |
-| `sha256_digest` | string | No | The SHA256 checksum of the package file. Not required for uploads, but without this attribute, `pip install` fails because package index URLs lack required checksums. |
+| `id`      | string | yes | The ID or full path of the project. |
+| `requires_python` | string | no | The PyPI required version. |
 
 ```shell
 curl --request POST \
      --form 'content=@path/to/my.pypi.package-0.0.1.tar.gz' \
-     --form "sha256_digest=$(shasum -a 256 < path/to/my.pypi.package-0.0.1.tar.gz | cut -d' ' -f1)" \
      --form 'name=my.pypi.package' \
      --form 'version=1.3.7' \
      --user <username>:<personal_access_token> \

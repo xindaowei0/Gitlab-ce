@@ -9,43 +9,33 @@ title: Troubleshooting the GitLab MCP server
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Add-on: GitLab Duo Core, Pro, or Enterprise
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
+- Offering: GitLab.com, GitLab Self-Managed
+- Status: Experiment
 
 {{< /details >}}
 
 {{< history >}}
 
-- Introduced as an [experiment](../../../policy/development_stages_support.md#experiment) in GitLab 18.3 [with flags](../../../administration/feature_flags/_index.md) named `mcp_server` and `oauth_dynamic_client_registration`. Disabled by default.
-- Changed from experiment to [beta](../../../policy/development_stages_support.md#beta) in GitLab 18.6. Feature flags [`mcp_server`](https://gitlab.com/gitlab-org/gitlab/-/issues/556448) and [`oauth_dynamic_client_registration`](https://gitlab.com/gitlab-org/gitlab/-/issues/555942) removed.
+- Introduced in GitLab 18.3 [with two flags](../../../administration/feature_flags/_index.md) named `mcp_server` and `oauth_dynamic_client_generation`. Disabled by default.
 
 {{< /history >}}
 
-{{< alert type="warning" >}}
+{{< alert type="flag" >}}
 
-To provide feedback on this feature, leave a comment on [issue 561564](https://gitlab.com/gitlab-org/gitlab/-/issues/561564).
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
 {{< /alert >}}
 
 When working with GitLab MCP server, you might encounter issues.
 
-## Error: `Server's protocol version is not supported: 2025-06-18`
-
-You might get this error when the MCP client library does not support
-the GitLab MCP server protocol specification.
-To resolve this issue, ask the AI tool provider
-to update their client implementation.
-
-Support for multiple specifications
-is proposed in [issue 581459](https://gitlab.com/gitlab-org/gitlab/-/issues/581459).
-
 ## Troubleshoot the GitLab MCP Server in Cursor
 
 1. In Cursor, to open the Output view, do one of the following:
-   - Go to **View** > **Output**.
-   - In macOS, press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd>.
-   - In Windows or Linux, press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd>.
+   - Go to **View > Output**.
+   - In macOS, press <kbd>Cmd</kbd>+<kbd>Shift</kbd><kbd>U</kbd>.
+   - In Windows or Linux, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd><kbd>U</kbd>.
 1. In the Output view, select **MCP:SERVERNAME**. The name depends on the MCP configuration value. The example with `GitLab` results in `MCP: user-GitLab`.
 1. When reporting bugs, copy the output into the issue template logs section.
 

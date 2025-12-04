@@ -7,16 +7,15 @@ import {
   GlSprintf,
   GlLink,
   GlFormInputGroup,
-  GlDisclosureDropdownItem,
 } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
-import SimpleCopyButton from '~/vue_shared/components/simple_copy_button.vue';
+import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
 import namespaceRegenerateNewWorkItemEmailAddressMutation from '../graphql/namespace_regenerate_new_work_item_email_address.mutation.graphql';
 
 export default {
   i18n: {
     sendEmail: s__('WorkItem|Send email'),
-    emailNewWorkItem: { text: s__('WorkItem|Email work item to this project') },
+    emailNewWorkItem: s__('WorkItem|Email a new work item to this project'),
     createNewWorkItemByEmail: s__('WorkItem|Create new work item by email'),
     failedToRegenerateEmail: s__('WorkItem|There was an error when resetting email token.'),
     workItemCreationInstruction: s__(
@@ -36,8 +35,7 @@ export default {
     GlSprintf,
     GlLink,
     GlFormInputGroup,
-    SimpleCopyButton,
-    GlDisclosureDropdownItem,
+    ModalCopyButton,
   },
   directives: {
     GlModal: GlModalDirective,
@@ -113,11 +111,9 @@ export default {
 
 <template>
   <div>
-    <gl-disclosure-dropdown-item
-      v-gl-modal="$options.modalId"
-      :item="$options.i18n.emailNewWorkItem"
-    />
-
+    <gl-button v-gl-modal="$options.modalId" variant="link">
+      {{ $options.i18n.emailNewWorkItem }}
+    </gl-button>
     <gl-modal ref="modal" :modal-id="$options.modalId">
       <template #modal-title>
         {{ $options.i18n.createNewWorkItemByEmail }}
@@ -127,7 +123,7 @@ export default {
       </p>
       <gl-form-input-group :value="email" readonly select-on-click class="gl-mb-4">
         <template #append>
-          <simple-copy-button :text="email" :title="__('Copy')" />
+          <modal-copy-button :text="email" :title="__('Copy')" :modal-id="$options.modalId" />
           <gl-button
             v-gl-tooltip.hover
             :href="mailToLink"

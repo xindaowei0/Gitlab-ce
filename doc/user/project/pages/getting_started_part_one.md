@@ -72,8 +72,9 @@ For example, if the unique ID is `f85695`, the last example is
 
 {{< alert type="warning" >}}
 
-For limitations regarding namespaces served under the general domain name and HTTPS,
-see [Subdomains of subdomains](introduction.md#subdomains-of-subdomains).
+There are some known [limitations](introduction.md#subdomains-of-subdomains)
+regarding namespaces served under the general domain name and HTTPS.
+Make sure to read that section.
 
 {{< /alert >}}
 
@@ -146,11 +147,12 @@ configuration file, `_config.yml`. If your website URL is
 baseurl: "/blog"
 ```
 
-If you deploy your website after forking one of the
-[default examples](https://gitlab.com/pages), the `baseurl` is already configured this
-way. All of the examples are project websites. If you decide to make yours a user or
-group website, you must remove this configuration from your project. For the Jekyll
-example, change the Jekyll `_config.yml` to:
+On the contrary, if you deploy your website after forking one of
+our [default examples](https://gitlab.com/pages), the `baseurl` is
+already configured this way, as all examples there are project
+websites. If you decide to make yours a user or group website, you
+must remove this configuration from your project. For the Jekyll
+example we just mentioned, you must change Jekyll's `_config.yml` to:
 
 ```yaml
 baseurl: ""

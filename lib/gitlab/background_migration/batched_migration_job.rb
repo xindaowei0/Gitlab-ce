@@ -74,16 +74,6 @@ module Gitlab
             args
           end
         end
-
-        def health_context_tables
-          []
-        end
-
-        def tables_to_check_for_vacuum(*args)
-          define_singleton_method(:health_context_tables) do
-            args.map(&:to_s)
-          end
-        end
       end
 
       def initialize(
@@ -112,7 +102,7 @@ module Gitlab
       end
 
       def batch_metrics
-        @batch_metrics ||= Gitlab::Database::Batch::Metrics.new
+        @batch_metrics ||= Gitlab::Database::BackgroundMigration::BatchMetrics.new
       end
 
       private

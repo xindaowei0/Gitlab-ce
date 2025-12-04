@@ -59,9 +59,9 @@ that you can incorporate into the development of customer applications,
 including but not limited to:
 
 - [Security configuration](../user/application_security/detect/security_configuration.md)
-- [Container scanning](../user/application_security/container_scanning/_index.md)
+- [Container Scanning](../user/application_security/container_scanning/_index.md)
 - [Dependency Scanning](../user/application_security/dependency_scanning/_index.md)
-- [Static application security testing](../user/application_security/sast/_index.md)
+- [Static Application Security Testing](../user/application_security/sast/_index.md)
 - [Infrastructure as Code (IaC) Scanning](../user/application_security/iac_scanning/_index.md)
 - [Secret Detection](../user/application_security/secret_detection/_index.md)
 - [Dynamic Application Security Testing (DAST)](../user/application_security/dast/_index.md)
@@ -120,7 +120,7 @@ access. At the project level, the following roles are supported
 
 - Owner
 
-Additional details on [project level permissions](../user/permissions.md#project-permissions)
+Additional details on [project level permissions](../user/permissions.md#project-members-permissions)
 can be found in the documentation. GitLab also supports [custom roles](../user/custom_roles/_index.md)
 for customers that have unique permission requirements.
 
@@ -605,7 +605,7 @@ for running web applications.
 Additional security features that may be used to secure and manage
 application code include:
 
-- [Static application security testing (SAST)](../user/application_security/sast/_index.md)
+- [Static Application Security Testing (SAST)](../user/application_security/sast/_index.md)
 
 - [Secret Detection](../user/application_security/secret_detection/_index.md)
 

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::Ci::Config::Entry::Environment do
   let(:entry) { described_class.new(config) }
@@ -323,10 +323,13 @@ RSpec.describe Gitlab::Ci::Config::Entry::Environment do
       it { expect(entry).to be_valid }
     end
 
-    context 'is a variable' do
-      let(:deployment_tier) { '$DEPLOYMENT_TIER' }
+    context 'is unknown value' do
+      let(:deployment_tier) { 'unknown' }
 
-      it { expect(entry).to be_valid }
+      it 'is invalid and adds an error' do
+        expect(entry).not_to be_valid
+        expect(entry.errors).to include("environment deployment tier must be one of #{::Environment.tiers.keys.join(', ')}")
+      end
     end
   end
 end

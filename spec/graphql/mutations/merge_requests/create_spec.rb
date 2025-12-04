@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
-require 'labkit/rspec/matchers'
 
 RSpec.describe Mutations::MergeRequests::Create, feature_category: :api do
   include GraphqlHelpers
@@ -131,10 +130,6 @@ RSpec.describe Mutations::MergeRequests::Create, feature_category: :api do
             expect(mutated_merge_request).to be_nil
             expect(subject[:errors]).to match_array(['Title can\'t be blank'])
           end
-        end
-
-        it 'starts covered experience for create_merge_request' do
-          expect { subject }.to start_user_experience(:create_merge_request)
         end
       end
     end

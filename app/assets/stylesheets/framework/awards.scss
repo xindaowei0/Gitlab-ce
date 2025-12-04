@@ -65,7 +65,7 @@
     }
   }
 
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     width: $award-emoji-width-xs;
   }
 }

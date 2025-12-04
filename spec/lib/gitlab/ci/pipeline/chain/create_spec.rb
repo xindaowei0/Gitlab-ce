@@ -57,14 +57,15 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Create, feature_category: :pipeline_
     end
   end
 
-  shared_examples 'when pipeline has duplicate iid' do
+  context 'when pipeline has duplicate iid' do
     let_it_be(:old_pipeline) do
-      create(:ci_empty_pipeline, project: project, ref: 'master', user: user, partition_id: 100)
+      create(:ci_empty_pipeline, project: project, ref: 'master', user: user)
     end
 
     let(:pipeline) do
-      build(:ci_empty_pipeline, project: project, ref: 'master', user: user, partition_id: partition_id)
-        .tap { |pipeline| pipeline.write_attribute(:iid, old_pipeline.iid) }
+      build(:ci_empty_pipeline, project: project, ref: 'master', user: user).tap do |pipeline|
+        pipeline.write_attribute(:iid, old_pipeline.iid)
+      end
     end
 
     it 'breaks the chain' do
@@ -92,18 +93,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Create, feature_category: :pipeline_
         .to raise_error(ActiveRecord::RecordNotUnique)
         .and not_change { InternalId.count }
     end
-  end
-
-  context 'when pipeline iid already exists in the same partition' do
-    let(:partition_id) { old_pipeline.partition_id }
-
-    it_behaves_like 'when pipeline has duplicate iid'
-  end
-
-  context 'when pipeline iid already exists in a different partition' do
-    let(:partition_id) { old_pipeline.partition_id + 1 }
-
-    it_behaves_like 'when pipeline has duplicate iid'
   end
 
   context 'tags persistence' do
@@ -316,6 +305,27 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Create, feature_category: :pipeline_
         rescue StandardError
           nil
         end.to change { Ci::JobDefinition.count }.by(2)
+      end
+    end
+
+    context 'when write_to_new_ci_destinations feature flag is disabled' do
+      before do
+        stub_feature_flags(write_to_new_ci_destinations: false)
+      end
+
+      it 'does not create job definitions' do
+        expect { step.perform! }.not_to change { Ci::JobDefinition.count }
+      end
+
+      it 'does not create job definition instances' do
+        expect { step.perform! }.not_to change { Ci::JobDefinitionInstance.count }
+      end
+
+      it 'still saves the pipeline successfully' do
+        step.perform!
+
+        expect(pipeline).to be_persisted
+        expect(job1.reload).to be_persisted
       end
     end
   end

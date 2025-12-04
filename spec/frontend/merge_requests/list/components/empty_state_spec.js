@@ -33,10 +33,10 @@ describe('Merge request list app empty state component', () => {
       createComponent({ hasMergeRequests: false });
 
       expect(findEmptyState().attributes('title')).toBe(
-        'Create a merge request to suggest changes to the repository.',
+        'Make a merge request to propose changes to this project.',
       );
       expect(findEmptyState().attributes('description')).toBe(
-        'Use merge requests to propose, collaborate, and review code changes with others.',
+        'Others can contribute by pushing commits to the same branch.',
       );
     });
   });
@@ -56,15 +56,6 @@ describe('Merge request list app empty state component', () => {
 
       expect(findEmptyState().attributes('title')).toBe('There are no closed merge requests');
       expect(findEmptyState().attributes('description')).toBeUndefined();
-    });
-  });
-
-  describe('when searchTimeout is true', () => {
-    it('sets the correct title and description', () => {
-      createComponent({ searchTimeout: true });
-
-      expect(findEmptyState().attributes('title')).toBe('Too many results to display');
-      expect(findEmptyState().attributes('description')).toBe('Edit your search or add a filter.');
     });
   });
 });

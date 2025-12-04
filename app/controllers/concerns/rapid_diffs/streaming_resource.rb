@@ -20,7 +20,7 @@ module RapidDiffs
 
       streaming_time = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - streaming_start_time).round(2)
       response.stream.write "<server-timings streaming=\"#{streaming_time}\"></server-timings>"
-    rescue ActionController::Live::ClientDisconnected, IOError
+    rescue ActionController::Live::ClientDisconnected
       # Ignored
     rescue StandardError => e
       Gitlab::AppLogger.error("Error streaming diffs: #{e.message}")
@@ -85,20 +85,12 @@ module RapidDiffs
       response.stream.write(diff_files_collection(skipped).render_in(view_context)) unless skipped.empty?
     end
 
-    attr_reader :environment
-
     def diff_file_component(diff_file)
-      ::RapidDiffs::DiffFileComponent.new(
-        diff_file: diff_file,
-        parallel_view: view == :parallel,
-        environment: environment)
+      ::RapidDiffs::DiffFileComponent.new(diff_file: diff_file, parallel_view: view == :parallel)
     end
 
     def diff_files_collection(diff_files)
-      ::RapidDiffs::DiffFileComponent.with_collection(
-        diff_files,
-        parallel_view: view == :parallel,
-        environment: environment)
+      ::RapidDiffs::DiffFileComponent.with_collection(diff_files, parallel_view: view == :parallel)
     end
 
     def stream_diff_blobs(options, view_context)
@@ -110,7 +102,7 @@ module RapidDiffs
     end
 
     def render_empty_state
-      response.stream.write render ::RapidDiffs::EmptyStateComponent.new, layout: false
+      response.stream.write render ::RapidDiffs::EmptyStateComponent.new
     end
 
     def sorted?

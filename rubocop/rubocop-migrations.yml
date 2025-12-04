@@ -12,7 +12,6 @@ Migration/UpdateLargeTable:
   - :description_versions
   - :events
   - :issues
-  - :lfs_objects_projects
   - :merge_request_diff_commits
   - :merge_request_diff_files
   - :merge_request_diffs
@@ -25,7 +24,6 @@ Migration/UpdateLargeTable:
   - :p_ci_pipelines
   - :packages_package_files
   - :project_authorizations
-  - :project_authorizations_for_migration
   - :push_event_payloads
   - :resource_label_events
   - :sbom_occurrences
@@ -43,18 +41,18 @@ Migration/UpdateLargeTable:
   - :approval_merge_request_rules
   - :approval_merge_request_rules_users
   - :audit_events
+  - :authentication_events
   - :ci_job_artifact_states
   - :ci_pipeline_messages
   - :deployment_merge_requests
   - :import_source_user_placeholder_references
   - :lfs_objects_projects
   - :namespaces
-  - :oauth_access_token_archived_records
+  - :oauth_access_grants
   - :packages_package_files
   - :personal_access_tokens
   - :project_authorizations_for_migration
   - :project_daily_statistics
-  - :project_uploads
   - :projects
   - :resource_state_events
   - :sbom_occurrences

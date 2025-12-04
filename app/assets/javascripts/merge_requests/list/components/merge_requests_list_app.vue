@@ -10,7 +10,6 @@ import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName, mergeUrlParams } from '~/lib/utils/url_utility';
-import { HTTP_STATUS_SERVICE_UNAVAILABLE } from '~/lib/utils/http_status';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
@@ -19,7 +18,6 @@ import { DEFAULT_PAGE_SIZE, mergeRequestListTabs } from '~/vue_shared/issuable/l
 import {
   OPERATORS_IS,
   OPERATORS_IS_NOT,
-  OPERATORS_IS_NOT_OR,
   TOKEN_TITLE_APPROVED_BY,
   TOKEN_TYPE_APPROVED_BY,
   TOKEN_TITLE_APPROVER,
@@ -56,10 +54,6 @@ import {
   TOKEN_TITLE_SUBSCRIBED,
   TOKEN_TYPE_SEARCH_WITHIN,
   TOKEN_TITLE_SEARCH_WITHIN,
-  TOKEN_TITLE_MERGED_BEFORE,
-  TOKEN_TYPE_MERGED_BEFORE,
-  TOKEN_TITLE_MERGED_AFTER,
-  TOKEN_TYPE_MERGED_AFTER,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   convertToApiParams,
@@ -81,12 +75,13 @@ import {
   PARAM_SORT,
 } from '~/issues/list/constants';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
-import setSortPreferenceMutation from '~/issues/dashboard/queries/set_sort_preference.mutation.graphql';
-import issuableEventHub from '~/merge_requests/list/eventhub';
+import MergeRequestReviewers from '~/issuable/components/merge_request_reviewers.vue';
+import IssuableByEmail from '~/issuable/components/issuable_by_email.vue';
+import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
+import issuableEventHub from '~/issues/list/eventhub';
 import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
 import { AutocompleteCache } from '../../utils/autocomplete_cache';
 import { i18n, BRANCH_LIST_REFRESH_INTERVAL } from '../constants';
-import MergeRequestReviewers from './merge_request_reviewers.vue';
 import MergeRequestStatistics from './merge_request_statistics.vue';
 import MergeRequestMoreActionsDropdown from './more_actions_dropdown.vue';
 import EmptyState from './empty_state.vue';
@@ -125,6 +120,7 @@ export default {
     ApprovalCount,
     EmptyState,
     IssuableMilestone,
+    IssuableByEmail,
     DiscussionsBadge,
     NewResourceDropdown: () =>
       import('~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue'),
@@ -147,6 +143,8 @@ export default {
     canBulkUpdate: { default: false },
     environmentNamesPath: { default: '' },
     mergeTrainsPath: { default: undefined },
+    defaultBranch: { default: '' },
+    initialEmail: { default: '' },
     getMergeRequestsQuery: { default: undefined },
     getMergeRequestsCountsQuery: { default: undefined },
     getMergeRequestsApprovalsQuery: { default: undefined },
@@ -167,7 +165,6 @@ export default {
       state: STATUS_OPEN,
       pageSize: DEFAULT_PAGE_SIZE,
       showBulkEditSidebar: false,
-      searchTimeout: false,
     };
   },
   apollo: {
@@ -193,9 +190,6 @@ export default {
       error(error) {
         this.mergeRequestsError = this.$options.i18n.errorFetchingMergeRequests;
         Sentry.captureException(error);
-
-        this.mergeRequests = [];
-        this.searchTimeout = error.networkError?.statusCode === HTTP_STATUS_SERVICE_UNAVAILABLE;
       },
       skip() {
         return !this.hasAnyMergeRequests || isEmpty(this.pageParams) || !this.getMergeRequestsQuery;
@@ -303,7 +297,6 @@ export default {
         {
           type: TOKEN_TYPE_ASSIGNEE,
           title: TOKEN_TITLE_ASSIGNEE,
-          operators: OPERATORS_IS_NOT_OR,
           icon: 'user',
           token: UserToken,
           dataType: 'user',
@@ -311,7 +304,8 @@ export default {
           isProject: this.isProject,
           recentSuggestionsStorageKey: `${this.fullPath}-merge-requests-recent-tokens-assignee`,
           preloadedUsers,
-          multiSelect: true,
+          multiSelect: false,
+          unique: true,
         },
         {
           type: TOKEN_TYPE_REVIEWER,
@@ -446,20 +440,6 @@ export default {
           unique: true,
           environmentsEndpoint: this.environmentNamesPath,
         },
-        this.state === STATUS_MERGED && {
-          type: TOKEN_TYPE_MERGED_BEFORE,
-          title: TOKEN_TITLE_MERGED_BEFORE,
-          icon: 'clock',
-          token: DateToken,
-          operators: OPERATORS_IS,
-        },
-        this.state === STATUS_MERGED && {
-          type: TOKEN_TYPE_MERGED_AFTER,
-          title: TOKEN_TITLE_MERGED_AFTER,
-          icon: 'clock',
-          token: DateToken,
-          operators: OPERATORS_IS,
-        },
         {
           type: TOKEN_TYPE_DEPLOYED_BEFORE,
           title: TOKEN_TITLE_DEPLOYED_BEFORE,
@@ -511,9 +491,6 @@ export default {
           ],
         },
       ].filter(Boolean);
-    },
-    showPageSizeSelector() {
-      return this.mergeRequests.length > 0;
     },
     showPaginationControls() {
       return (
@@ -710,13 +687,6 @@ export default {
 
       this.$router.push({ query: this.urlParams });
     },
-    handlePageSizeChange(pageSize) {
-      this.pageSize = pageSize;
-      this.pageParams = getInitialPageParams(pageSize);
-      scrollUp();
-
-      this.$router.push({ query: this.urlParams });
-    },
     handlePreviousPage() {
       this.pageParams = {
         beforeCursor: this.pageInfo.startCursor,
@@ -790,7 +760,7 @@ export default {
     },
     async handleBulkUpdateClick() {
       if (!this.hasInitBulkEdit) {
-        const bulkUpdateSidebar = await import('~/merge_requests/list');
+        const bulkUpdateSidebar = await import('~/issuable');
         bulkUpdateSidebar.initBulkUpdateSidebar('issuable_');
 
         this.hasInitBulkEdit = true;
@@ -812,9 +782,6 @@ export default {
     },
     handleDismissAlert() {
       this.mergeRequestsError = null;
-    },
-    showTargetBranchRef(mergeRequest) {
-      return mergeRequest.targetBranch !== mergeRequest.project?.repository?.rootRef;
     },
   },
   STATUS_OPEN,
@@ -840,7 +807,6 @@ export default {
       :tab-counts="tabCounts"
       :issuables-loading="isLoading"
       :show-pagination-controls="showPaginationControls"
-      :show-page-size-selector="showPageSizeSelector"
       :default-page-size="pageSize"
       sync-filter-and-sort
       use-keyset-pagination
@@ -848,11 +814,8 @@ export default {
       :has-previous-page="pageInfo.hasPreviousPage"
       issuable-item-class="merge-request"
       :show-bulk-edit-sidebar="showBulkEditSidebar"
-      :search-timeout="searchTimeout"
-      always-allow-custom-empty-state
       @click-tab="handleClickTab"
       @next-page="handleNextPage"
-      @page-size-change="handlePageSizeChange"
       @previous-page="handlePreviousPage"
       @sort="handleSort"
       @filter="handleFilter"
@@ -921,7 +884,7 @@ export default {
 
       <template #target-branch="{ issuable = {} }">
         <span
-          v-if="showTargetBranchRef(issuable)"
+          v-if="defaultBranch && issuable.targetBranch !== defaultBranch"
           class="project-ref-path gl-inline-block gl-max-w-26 gl-truncate gl-align-bottom"
           data-testid="target-branch"
         >
@@ -988,11 +951,13 @@ export default {
       <template #empty-state>
         <empty-state :has-search="hasSearch" :is-open-tab="isOpenTab" />
       </template>
-
-      <template #search-timeout>
-        <empty-state :search-timeout="searchTimeout" />
-      </template>
     </issuable-list>
     <empty-state v-else :has-merge-requests="false" />
+    <issuable-by-email
+      v-if="initialEmail"
+      class="gl-pb-7 gl-pt-5 gl-text-center"
+      data-track-action="click_email_issue_project_issues_empty_merge_request_page"
+      data-track-label="email_issue_project_merge_request_empty_list"
+    />
   </div>
 </template>

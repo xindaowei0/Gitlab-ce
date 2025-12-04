@@ -6,7 +6,7 @@ module Search
     include Gitlab::Utils::StrongMemoize
 
     DEFAULT_SCOPE = 'projects'
-    LEGACY_ALLOWED_SCOPES = %w[projects issues merge_requests milestones users].freeze
+    ALLOWED_SCOPES = %w[projects issues merge_requests milestones users].freeze
 
     attr_accessor :current_user, :params
 
@@ -21,7 +21,8 @@ module Search
         projects,
         order_by: params[:order_by],
         sort: params[:sort],
-        filters: filters
+        filters: filters,
+        source: params[:source]
       )
     end
 
@@ -31,37 +32,14 @@ module Search
     end
 
     def allowed_scopes
-      return legacy_allowed_scopes unless Feature.enabled?(:search_scope_registry, :instance)
-
-      Search::Scopes.available_for_context(
-        context: :global,
-        container: searched_container,
-        requested_search_type: params[:search_type]
-      )
+      ALLOWED_SCOPES
     end
 
     def scope
-      allowed_scopes.include?(params[:scope]) ? params[:scope] : default_search_scope
-    end
-    strong_memoize_attr :scope
-
-    private
-
-    def default_search_scope
-      if ::Gitlab::CurrentSettings.custom_default_search_scope_set? &&
-          allowed_scopes.include?(::Gitlab::CurrentSettings.default_search_scope)
-        return ::Gitlab::CurrentSettings.default_search_scope
+      strong_memoize(:scope) do
+        allowed_scopes.include?(params[:scope]) ? params[:scope] : DEFAULT_SCOPE
       end
-
-      DEFAULT_SCOPE
     end
-
-    def legacy_allowed_scopes
-      LEGACY_ALLOWED_SCOPES
-    end
-
-    # Global search doesn't have a container
-    def searched_container; end
   end
 end
 

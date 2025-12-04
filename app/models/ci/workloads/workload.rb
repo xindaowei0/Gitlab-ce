@@ -3,7 +3,6 @@
 module Ci
   module Workloads
     class Workload < Ci::ApplicationRecord
-      include AfterCommitQueue
       include Ci::Partitionable
 
       self.table_name = :p_ci_workloads
@@ -22,37 +21,12 @@ module Ci
       validates :pipeline, presence: true
 
       def logs_url
-        first_job = pipeline.builds.order(id: :asc).first
-        return unless first_job
-
-        Gitlab::Routing.url_helpers.project_job_url(project, first_job)
+        Gitlab::Routing.url_helpers.project_pipeline_url(project, pipeline)
       end
 
       def included_ci_variable_names
         variable_inclusions.map(&:variable_name)
       end
-
-      state_machine :status, initial: :created do
-        event :finish do
-          transition any - [:finished] => :finished
-        end
-
-        event :drop do
-          transition any - [:failed] => :failed
-        end
-
-        after_transition any => [:finished, :failed] do |w|
-          w.run_after_commit do
-            event = ::Ci::Workloads::WorkloadFinishedEvent.new(data: { workload_id: w.id, status: w.status_name.to_s })
-            ::Gitlab::EventStore.publish(event)
-          end
-        end
-
-        state :created, value: 0
-        state :finished, value: 3
-        state :failed, value: 4
-      end
     end
   end
 end
-Ci::Workloads::Workload.prepend_mod_with('Ci::Workloads::Workload')
