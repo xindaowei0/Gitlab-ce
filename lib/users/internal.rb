@@ -8,7 +8,7 @@ module Users
       extend Forwardable
 
       def_delegators :new, :bot_avatar, :ghost, :support_bot, :alert_bot,
-        :security_bot, :automation_bot,
+        :migration_bot, :security_bot, :automation_bot, :llm_bot,
         :duo_code_review_bot, :admin_bot
 
       def for_organization(organization)
@@ -64,6 +64,17 @@ module Users
       end
     end
 
+    def migration_bot
+      email_pattern = "noreply+gitlab-migration-bot%s@#{Settings.gitlab.host}"
+
+      unique_internal(User.where(user_type: :migration_bot), 'migration-bot', email_pattern) do |u|
+        u.bio = 'The GitLab migration bot'
+        u.name = 'GitLab Migration Bot'
+        u.confirmed_at = Time.zone.now
+        u.private_profile = true
+      end
+    end
+
     def security_bot
       email_pattern = "security-bot%s@#{Settings.gitlab.host}"
 
@@ -100,6 +111,18 @@ module Users
         u.bio = 'The GitLab automation bot used for automated workflows and tasks'
         u.name = 'GitLab Automation Bot'
         u.avatar = bot_avatar(image: 'support-bot.png') # todo: add an avatar for automation-bot
+        u.confirmed_at = Time.zone.now
+        u.private_profile = true
+      end
+    end
+
+    def llm_bot
+      email_pattern = "llm-bot%s@#{Settings.gitlab.host}"
+
+      unique_internal(User.where(user_type: :llm_bot), 'GitLab-Llm-Bot', email_pattern) do |u|
+        u.bio = 'The Gitlab LLM bot used for fetching LLM-generated content'
+        u.name = 'GitLab LLM Bot'
+        u.avatar = bot_avatar(image: 'support-bot.png') # todo: add an avatar for llm-bot
         u.confirmed_at = Time.zone.now
         u.private_profile = true
       end
@@ -225,7 +248,7 @@ module Users
 
       user.assign_personal_namespace(user_organization)
       user.organizations << user_organization
-      user.organization ||= user_organization # rubocop:disable Gitlab/AvoidUserOrganization -- Setting for new user
+      user.organization ||= user_organization
 
       uniquify = Gitlab::Utils::Uniquify.new
       organization_username = uniquify.string(username) { |s| Namespace.in_organization(user_organization).by_path(s) }

@@ -48,29 +48,18 @@ If your file has one of the these file extensions, GitLab renders the contents o
 
 ### README and index files
 
-{{< history >}}
-
-- Support for `_index.md` files was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206533) in GitLab 18.5.
-
-{{< /history >}}
-
-When a `README`, `index`, or `_index` file is present in a repository, GitLab renders its contents.
+When a `README` or `index` file is present in a repository, GitLab renders its contents.
 These files can either be plain text or have the extension of a
 supported markup language.
 
-The priority order for automatic rendering is:
-
-- Previewable files: `README.md`, `index.md`, `_index.md`, etc.
-- Plain text files: `README`, `index`, `_index`, etc.
-
-The first file found in each category (in alphabetical order) is selected, with
-previewable files taking precedence over plain text files. For example, if
-multiple READMEs are available GitLab renders them in the following order:
+- When both a `README` and an `index` file are present, the `README` takes precedence.
+- When multiple files with the same name have different extensions, the files are
+  ordered alphabetically. GitLab orders files without an extension last, like this:
 
   1. `README.adoc`
   1. `README.md`
   1. `README.rst`
-  1. `README`
+  1. `README`.
 
 ### Render OpenAPI files
 
@@ -113,7 +102,7 @@ sharing and referencing code in documentation, issues, or merge requests.
 
 To create a permalink:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to the file or directory you want to link to.
 1. Optional. For specific code selections:
    - **Single line**: Select the line number.
@@ -144,9 +133,9 @@ the current branch and modify the file. This helps you identify files that have 
 
 To view the open merge requests for a file:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to the file you want to view.
-1. In the upper right of the screen, next to the filename, look for the green badge with the number
+1. At the top right of the screen, next to the filename, look for the green badge with the number
    of {{< icon name="merge-request-open" >}} **Open** merge requests.
 1. Select the badge to see a list of open merge requests created in the past 30 days.
 1. Select any merge request in the list to go to that merge request.
@@ -164,14 +153,14 @@ The file finder uses fuzzy search and highlights results as you type.
 
 To search for a file, press <kbd>t</kbd> anywhere in your project, or:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code** > **Repository**.
 1. In the upper right, select **Find file**.
 1. On the dialog, start entering the filename:
 
    ![Find file button](img/file_finder_v17_2.png)
 
-1. Optional. To narrow the search options, press <kbd>Command</kbd>+<kbd>K</kbd> or
+1. Optional. To narrow the search options, press <kbd>Command</kbd> + <kbd>K</kbd> or
    select **Commands** on the lower right corner of the dialog:
    - For **Pages or actions**, enter <kbd>></kbd>.
    - For **Users**, enter <kbd>@</kbd>.

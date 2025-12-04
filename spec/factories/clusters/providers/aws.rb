@@ -18,16 +18,21 @@ FactoryBot.define do
     end
 
     trait :creating do
-      status { 2 }
+      after(:build) do |provider|
+        provider.make_creating
+      end
     end
 
     trait :created do
-      status { 3 }
+      after(:build) do |provider|
+        provider.make_created
+      end
     end
 
     trait :errored do
-      status { 4 }
-      status_reason { 'An error occurred' }
+      after(:build) do |provider|
+        provider.make_errored('An error occurred')
+      end
     end
   end
 end

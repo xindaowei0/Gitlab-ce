@@ -18,7 +18,8 @@ module Search
         group: group,
         order_by: params[:order_by],
         sort: params[:sort],
-        filters: filters
+        filters: filters,
+        source: params[:source]
       )
     end
 
@@ -27,12 +28,6 @@ module Search
       return @projects if defined? @projects
 
       @projects = super.inside_path(group.full_path)
-    end
-
-    private
-
-    def searched_container
-      group
     end
   end
 end

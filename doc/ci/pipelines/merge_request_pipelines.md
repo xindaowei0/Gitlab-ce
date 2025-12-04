@@ -73,13 +73,15 @@ job2:
     - echo "This job also runs in merge request pipelines"
 ```
 
-For common `workflow` examples, see:
+A common `workflow` configuration is to have pipelines run for merge requests, tags, and the default branch. For example:
 
-- [Switch between branch pipelines and merge request pipelines](../yaml/workflow.md#switch-between-branch-pipelines-and-merge-request-pipelines)
-- [Git Flow with merge request pipelines](../yaml/workflow.md#git-flow-with-merge-request-pipelines)
-
-To [use security scanning tools with merge request pipelines](../../user/application_security/detect/security_configuration.md#use-security-scanning-tools-with-merge-request-pipelines),
-use the CI/CD variable `AST_ENABLE_MR_PIPELINES` or the `latest` template edition.
+```yaml
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+```
 
 ## Use with forked projects
 
@@ -121,7 +123,7 @@ Prerequisites:
 
 - The parent project's `.gitlab-ci.yml` file must be configured to
   [run jobs in merge request pipelines](#prerequisites).
-- You must be a member of the parent project with [permissions to run CI/CD pipelines](../../user/permissions.md#project-cicd).
+- You must be a member of the parent project with [permissions to run CI/CD pipelines](../../user/permissions.md#cicd).
   You might need additional permissions if the branch is protected.
 - The fork project must be [visible](../../user/public_access.md) to the
   user running the pipeline. Otherwise, the **Pipelines** tab does not display
@@ -176,7 +178,7 @@ Prerequisites:
 
 To control access to protected variables and runners:
 
-- Go to **Settings** > **CI/CD**.
+- Go to **Settings > CI/CD**.
 - Expand **Variables**
 - Under **Access protected resources in merge request pipelines**, select or clear
   the **Allow merge request pipelines to access protected variables and runners** option.

@@ -51,47 +51,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Seed::Build::Cache, feature_category: :pipe
           expect(subject[:key]).to match(/^1-[a-f0-9]+$/)
           expect(subject[:paths]).to eq(['vendor/ruby'])
         end
-
-        it 'uses a single batched call with zero size limit for performance' do
-          expect(project.repository).to receive(:blobs_at)
-            .once
-            .with(anything, blob_size_limit: 0)
-            .and_call_original
-
-          subject
-        end
-      end
-
-      context 'when some files do not exist' do
-        let(:config) do
-          {
-            key: { files: ['VERSION', 'non-existent-file.txt'] },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'builds cache key from available file hashes, ignoring missing files' do
-          expect(subject[:key]).to match(/^1-[a-f0-9]+$/)
-        end
-      end
-
-      context 'with no files after filtering' do
-        let(:config) do
-          {
-            key: { files: ['', nil, '  '] },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'falls back to default key' do
-          expect(subject[:key]).to eq('1-default')
-        end
-
-        it 'does not call blobs_at when no valid files exist' do
-          expect(project.repository).not_to receive(:blobs_at)
-
-          subject
-        end
       end
 
       context 'with files starting with ./' do
@@ -104,20 +63,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Seed::Build::Cache, feature_category: :pipe
 
         it 'builds cache key from file content hashes' do
           expect(subject[:key]).to match(/^1-[a-f0-9]+$/)
-          expect(subject[:paths]).to eq(['vendor/ruby'])
-        end
-      end
-
-      context 'with only ./ relative paths' do
-        let(:config) do
-          {
-            key: { files: ['./VERSION'], prefix: 'relative' },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'falls back to default key as relative paths are not supported' do
-          expect(subject[:key]).to eq('relative-default')
           expect(subject[:paths]).to eq(['vendor/ruby'])
         end
       end
@@ -156,76 +101,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Seed::Build::Cache, feature_category: :pipe
           it 'builds cache key from directory commit hash' do
             expect(subject[:key]).to match(/^1-(?:default|[a-f0-9]+)$/)
           end
-        end
-      end
-
-      context 'with wildcard patterns' do
-        let(:config) do
-          {
-            key: { files: ['**/*.rb'], prefix: 'wildcard' },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'expands wildcard patterns and builds cache key from matched files' do
-          expect(subject[:key]).to match(/^wildcard-[a-f0-9]+$/)
-          expect(subject[:paths]).to eq(['vendor/ruby'])
-        end
-      end
-
-      context 'with mixed wildcard and non-wildcard patterns' do
-        let(:config) do
-          {
-            key: { files: ['VERSION', '*.gemspec'], prefix: 'mixed' },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'expands wildcards and includes non-wildcard files' do
-          expect(subject[:key]).to match(/^mixed-[a-f0-9]+$/)
-          expect(subject[:paths]).to eq(['vendor/ruby'])
-        end
-      end
-
-      context 'with double-wildcard pattern **/*.md' do
-        let(:config) do
-          {
-            key: { files: ['**/*.md'], prefix: 'md' },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'expands **/ pattern and builds cache key from matched Markdown files' do
-          expect(subject[:key]).to match(/^md-[a-f0-9]+$/)
-          expect(subject[:paths]).to eq(['vendor/ruby'])
-        end
-      end
-
-      context 'with wildcard pattern matching no files' do
-        let(:config) do
-          {
-            key: { files: ['**/nonexistent/*.txt'], prefix: 'empty' },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'falls back to default key when no files match' do
-          expect(subject[:key]).to eq('empty-default')
-          expect(subject[:paths]).to eq(['vendor/ruby'])
-        end
-      end
-
-      context 'with wildcard pattern matching many files' do
-        let(:config) do
-          {
-            key: { files: ['**/*.rb'], prefix: 'many' },
-            paths: ['vendor/ruby']
-          }
-        end
-
-        it 'includes all matched files without artificial limits' do
-          expect(subject[:key]).to match(/^many-[a-f0-9]+$/)
-          expect(subject[:paths]).to eq(['vendor/ruby'])
         end
       end
     end

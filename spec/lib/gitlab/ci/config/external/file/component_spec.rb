@@ -35,9 +35,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
       path: 'templates/my_component.yml',
       project: project,
       sha: 'my_component_sha',
-      name: 'my_component',
-      version: nil,
-      reference: nil
+      name: 'my_component'
     })
   end
 
@@ -172,9 +170,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
         component: {
           project: project,
           sha: 'my_component_sha',
-          name: 'my_component',
-          version: nil,
-          reference: nil
+          name: 'my_component'
         }
       )
     end
@@ -188,14 +184,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
         project: project,
         sha: 'my_component_sha',
         user: context.user,
-        variables: context.variables,
-        component_data: {
-          name: 'my_component',
-          sha: 'my_component_sha',
-          version: nil,
-          reference: nil
-        }
-      )
+        variables: context.variables)
     end
   end
 
@@ -236,8 +225,8 @@ RSpec.describe Gitlab::Ci::Config::External::File::Component, feature_category: 
     end
 
     it 'tracks the content load time' do
+      expect(logger).to receive(:instrument).once.ordered.with(:config_component_fetch_content_hash).and_yield
       expect(logger).to receive(:instrument).once.ordered.with(:config_file_fetch_content_hash).and_yield
-      expect(logger).to receive(:instrument).once.ordered.with(:config_file_fetch_component_content).and_yield
       expect(logger).to receive(:instrument).once.ordered.with(:config_file_expand_content_includes).and_yield
 
       external_resource.load_and_validate_expanded_hash!

@@ -9,10 +9,8 @@ import {
   GlModalDirective,
   GlTooltipDirective,
 } from '@gitlab/ui';
-import UserMenuUpgradeSubscription from 'ee_component/super_sidebar/components/user_menu_upgrade_subscription.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import DapWelcomeModal from '~/dap_welcome_modal/dap_welcome_modal.vue';
 import { s__, __, sprintf } from '~/locale';
 import Tracking from '~/tracking';
 import { SET_STATUS_MODAL_ID } from '~/set_status_modal/constants';
@@ -23,7 +21,6 @@ import { logError } from '~/lib/logger';
 import { USER_MENU_TRACKING_DEFAULTS, DROPDOWN_Y_OFFSET } from '../constants';
 import UserMenuProfileItem from './user_menu_profile_item.vue';
 import UserMenuProjectStudioSection from './user_menu_project_studio_section.vue';
-import UserCounts from './user_counts.vue';
 
 // Left offset required for the dropdown to be aligned with the super sidebar
 const DROPDOWN_X_OFFSET_BASE = -192;
@@ -38,7 +35,7 @@ export default {
     buyPipelineMinutes: s__('CurrentUser|Buy compute minutes'),
     oneOfGroupsRunningOutOfPipelineMinutes: s__('CurrentUser|One of your groups is running out'),
     gitlabNext: s__('CurrentUser|Switch to GitLab Next'),
-
+    startTrial: s__('CurrentUser|Start an Ultimate trial'),
     adminArea: s__('Navigation|Admin'),
     enterAdminMode: s__('CurrentUser|Enter Admin Mode'),
     leaveAdminMode: s__('CurrentUser|Leave Admin Mode'),
@@ -52,11 +49,8 @@ export default {
     GlDisclosureDropdownGroup,
     GlDisclosureDropdownItem,
     GlButton,
-    UserCounts,
     UserMenuProfileItem,
     UserMenuProjectStudioSection,
-    UserMenuUpgradeSubscription,
-    DapWelcomeModal,
     SetStatusModal: () =>
       import(
         /* webpackChunkName: 'statusModalBundle' */ '~/set_status_modal/set_status_modal_wrapper.vue'
@@ -78,7 +72,6 @@ export default {
   data() {
     return {
       setStatusModalReady: false,
-      showDapWelcomeModal: false,
       updatedAvatarUrl: null,
     };
   },
@@ -111,7 +104,19 @@ export default {
         },
       };
     },
-
+    trialItem() {
+      return {
+        text: this.$options.i18n.startTrial,
+        href: this.data.trial.url,
+        extraAttrs: {
+          ...USER_MENU_TRACKING_DEFAULTS,
+          'data-track-label': 'start_trial',
+        },
+      };
+    },
+    showTrialItem() {
+      return this.data.trial?.has_start_trial;
+    },
     editProfileItem() {
       return {
         text: this.$options.i18n.editProfile,
@@ -208,12 +213,6 @@ export default {
         'current-clear-status-after': clearAfter || '',
       };
     },
-    showAdminButton() {
-      return (
-        this.isAdmin &&
-        (!this.data.admin_mode.admin_mode_feature_enabled || this.data.admin_mode.admin_mode_active)
-      );
-    },
     showEnterAdminModeItem() {
       return (
         this.data.admin_mode.user_is_admin &&
@@ -243,7 +242,6 @@ export default {
   },
   mounted() {
     document.addEventListener('userAvatar:update', this.updateAvatar);
-    this.showDapWelcomeModal = localStorage.getItem('showDapWelcomeModal') === 'true';
   },
   unmounted() {
     document.removeEventListener('userAvatar:update', this.updateAvatar);
@@ -258,9 +256,6 @@ export default {
     openStatusModal() {
       this.setStatusModalReady = true;
       this.$refs.userDropdown.close();
-    },
-    closeDapWelcomeModal() {
-      localStorage.setItem('showDapWelcomeModal', 'false');
     },
     initBuyCIMinsCallout() {
       const el = this.$refs?.buyPipelineMinutesNotificationCallout?.$el;
@@ -310,7 +305,7 @@ export default {
 <template>
   <div
     :class="{
-      'gl-flex gl-rounded-[1rem]': projectStudioEnabled,
+      'gl-flex gl-rounded-[1rem] gl-bg-neutral-800 dark:gl-bg-neutral-50': projectStudioEnabled,
     }"
   >
     <gl-button
@@ -339,12 +334,10 @@ export default {
           category="tertiary"
           class="user-bar-dropdown-toggle btn-with-notification"
           :class="{ '!gl-rounded-full !gl-border-none !gl-px-0': projectStudioEnabled }"
-          :href="data.link_to_profile"
           data-testid="user-menu-toggle"
           data-track-action="click_dropdown"
           data-track-label="user_profile_menu"
           data-track-property="nav_core_menu"
-          @click.exact.prevent
         >
           <span class="gl-sr-only">{{ toggleText }}</span>
           <gl-avatar
@@ -365,12 +358,12 @@ export default {
 
         <div
           v-if="projectStudioEnabled && hasEmoji"
-          class="gl-absolute -gl-bottom-1 -gl-right-1 gl-flex gl-h-5 gl-w-5 gl-cursor-pointer gl-items-center gl-justify-center gl-rounded-full gl-bg-neutral-0 gl-text-sm gl-shadow-sm"
+          class="gl-absolute -gl-bottom-1 -gl-right-1 gl-flex gl-h-5 gl-w-5 gl-cursor-pointer gl-items-center gl-rounded-full gl-bg-neutral-0 gl-text-sm gl-shadow-sm"
           :title="data.status.message"
         >
           <gl-emoji
             :data-name="data.status.emoji"
-            class="super-topbar-status-emoji gl-pointer-events-none gl-text-[9px]"
+            class="gl-pointer-events-none gl-ml-[0.09375rem] !gl-text-[1em]"
           />
         </div>
       </template>
@@ -378,18 +371,6 @@ export default {
       <gl-disclosure-dropdown-group>
         <user-menu-profile-item :user="data" />
       </gl-disclosure-dropdown-group>
-
-      <gl-disclosure-dropdown-item
-        v-if="projectStudioEnabled"
-        class="gl-border-t gl-flex gl-pt-2 md:gl-hidden"
-        data-testid="user-counts-item"
-      >
-        <user-counts
-          :sidebar-data="data"
-          class="gl-w-full"
-          counter-class="gl-button btn btn-default btn-default-tertiary"
-        />
-      </gl-disclosure-dropdown-item>
 
       <gl-disclosure-dropdown-group bordered>
         <gl-disclosure-dropdown-item
@@ -402,6 +383,17 @@ export default {
           <template #list-item>
             <gl-icon name="slight-smile" variant="subtle" class="gl-mr-2" />
             <span>{{ statusLabel }}</span>
+          </template>
+        </gl-disclosure-dropdown-item>
+
+        <gl-disclosure-dropdown-item
+          v-if="showTrialItem"
+          :item="trialItem"
+          data-testid="start-trial-item"
+        >
+          <template #list-item>
+            {{ trialItem.text }}
+            <gl-emoji data-name="rocket" />
           </template>
         </gl-disclosure-dropdown-item>
 
@@ -420,7 +412,7 @@ export default {
         </gl-disclosure-dropdown-item>
 
         <gl-disclosure-dropdown-item
-          v-if="projectStudioEnabled && showAdminButton"
+          v-if="projectStudioEnabled && isAdmin"
           :item="adminLinkItem"
           class="xl:gl-hidden"
           data-testid="admin-link"
@@ -428,6 +420,24 @@ export default {
           <template #list-item>
             <gl-icon name="admin" variant="subtle" class="gl-mr-2" />
             <span>{{ $options.i18n.adminArea }}</span>
+          </template>
+        </gl-disclosure-dropdown-item>
+
+        <gl-disclosure-dropdown-item
+          v-if="addBuyPipelineMinutesMenuItem"
+          ref="buyPipelineMinutesNotificationCallout"
+          :item="buyPipelineMinutesItem"
+          data-testid="buy-pipeline-minutes-item"
+        >
+          <template #list-item>
+            <span class="gl-flex gl-flex-col">
+              <span>{{ buyPipelineMinutesItem.text }} <gl-emoji data-name="clock9" /></span>
+              <span
+                v-if="data.pipeline_minutes.show_with_subtext"
+                class="small gl-pt-2 gl-text-sm gl-text-orange-800"
+                >{{ buyPipelineMinutesItem.warningText }}</span
+              >
+            </span>
           </template>
         </gl-disclosure-dropdown-item>
 
@@ -449,27 +459,6 @@ export default {
           <template #list-item>
             <gl-icon name="lock-open" variant="subtle" class="gl-mr-2" />
             <span>{{ $options.i18n.leaveAdminMode }}</span>
-          </template>
-        </gl-disclosure-dropdown-item>
-      </gl-disclosure-dropdown-group>
-
-      <user-menu-upgrade-subscription v-if="data.upgrade_link" :upgrade-link="data.upgrade_link" />
-
-      <gl-disclosure-dropdown-group v-if="addBuyPipelineMinutesMenuItem" bordered>
-        <gl-disclosure-dropdown-item
-          v-if="addBuyPipelineMinutesMenuItem"
-          ref="buyPipelineMinutesNotificationCallout"
-          :item="buyPipelineMinutesItem"
-          data-testid="buy-pipeline-minutes-item"
-        >
-          <template #list-item>
-            <gl-icon name="credit-card" variant="subtle" class="gl-mr-2" />
-            <span>{{ buyPipelineMinutesItem.text }}</span>
-            <span
-              v-if="data.pipeline_minutes.show_with_subtext"
-              class="gl-block gl-pt-2 gl-text-sm gl-text-warning"
-              >{{ buyPipelineMinutesItem.warningText }}</span
-            >
           </template>
         </gl-disclosure-dropdown-item>
       </gl-disclosure-dropdown-group>
@@ -504,6 +493,5 @@ export default {
       default-emoji="speech_balloon"
       v-bind="statusModalData"
     />
-    <dap-welcome-modal v-if="showDapWelcomeModal" @close="closeDapWelcomeModal" />
   </div>
 </template>

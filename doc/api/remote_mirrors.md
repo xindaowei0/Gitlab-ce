@@ -12,7 +12,8 @@ title: Project remote mirrors API
 
 {{< /details >}}
 
-Use this API to manage [remote mirrors](../user/project/repository/mirror/push.md). You
+[Push mirrors](../user/project/repository/mirror/push.md)
+defined on a project's repository settings are called remote mirrors. You
 can query and modify the state of these mirrors with the remote mirror API.
 
 For security reasons, the `url` attribute in the API response is always scrubbed of username
@@ -67,8 +68,7 @@ following response attributes:
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/42/remote_mirrors"
 ```
 
@@ -138,8 +138,7 @@ following response attributes:
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/42/remote_mirrors/101486"
 ```
 
@@ -196,8 +195,7 @@ following response attributes:
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/42/remote_mirrors/101486/public_key"
 ```
 

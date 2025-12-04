@@ -3,7 +3,6 @@ stage: Security Risk Management
 group: Security Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Vulnerabilities API
-description: Manage GitLab vulnerabilities with REST API (deprecated). Supports retrieve, confirm, resolve, dismiss, and revert operations. Use GraphQL instead.
 ---
 
 {{< details >}}
@@ -44,7 +43,7 @@ across GitLab releases. Use the
 Every API call to vulnerabilities must be [authenticated](rest/authentication.md).
 
 If an authenticated user does not have permission to
-[view vulnerability report](../user/permissions.md#project-application-security),
+[view vulnerability report](../user/permissions.md#application-security),
 this request returns a `403 Forbidden` status code.
 
 ## Single vulnerability
@@ -95,7 +94,7 @@ Example response:
 Confirms a given vulnerability. Returns status code `304` if the vulnerability is already confirmed.
 
 If an authenticated user does not have permission to
-[change vulnerability status](../user/permissions.md#project-application-security),
+[change vulnerability status](../user/permissions.md#application-security),
 this request results in a `403` status code.
 
 ```plaintext
@@ -142,7 +141,7 @@ Example response:
 Resolves a given vulnerability. Returns status code `304` if the vulnerability is already resolved.
 
 If an authenticated user does not have permission to
-[change vulnerability status](../user/permissions.md#project-application-security),
+[change vulnerability status](../user/permissions.md#application-security),
 this request results in a `403` status code.
 
 ```plaintext
@@ -189,7 +188,7 @@ Example response:
 Dismisses a given vulnerability. Returns status code `304` if the vulnerability is already dismissed.
 
 If an authenticated user does not have permission to
-[change vulnerability status](../user/permissions.md#project-application-security),
+[change vulnerability status](../user/permissions.md#application-security),
 this request results in a `403` status code.
 
 ```plaintext
@@ -236,7 +235,7 @@ Example response:
 Reverts a given vulnerability to detected state. Returns status code `304` if the vulnerability is already in detected state.
 
 If an authenticated user does not have permission to
-[change vulnerability status](../user/permissions.md#project-application-security),
+[change vulnerability status](../user/permissions.md#application-security),
 this request results in a `403` status code.
 
 ```plaintext

@@ -3,12 +3,10 @@
  *
  */
 .file-holder {
-  @apply gl-border;
-  @apply gl-rounded-base;
+  @apply gl-border gl-rounded-base;
 
   &.file-holder-top-border {
-    @apply gl-border;
-    @apply gl-border-section;
+    @apply gl-border gl-border-section;
 
     .file-title {
       // Prevents the top border getting clipped by the background
@@ -22,11 +20,7 @@
 
   .file-title {
     position: relative;
-    @apply gl-bg-subtle;
-    @apply gl-border-b;
-    @apply gl-border-b-section;
-    border-top-left-radius: inherit;
-    border-top-right-radius: inherit;
+    @apply gl-bg-subtle gl-border-b gl-border-b-section;
     margin: 0;
     text-align: left;
     padding: 10px $gl-padding;
@@ -49,7 +43,7 @@
     text-align: right;
     padding: 8px $gl-padding;
 
-    @include gl-container-width-down(sm, panel) {
+    @include media-breakpoint-down(xs) {
       text-align: left;
     }
 
@@ -127,7 +121,7 @@
     &.md {
       padding: $gl-padding;
 
-      @include gl-container-width-up(md, panel) {
+      @include media-breakpoint-up(md) {
         padding: $gl-padding * 2;
       }
     }
@@ -147,9 +141,7 @@
         margin-left: 40px;
         padding: 10px 0;
         margin-bottom: 0;
-        @apply gl-bg-default;
-        @apply gl-border-l;
-        @apply gl-border-l-section;
+        @apply gl-bg-default gl-border-l gl-border-l-section;
 
         li {
           color: $logs-li-color;
@@ -238,14 +230,13 @@ span.idiff {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    @apply gl-bg-subtle;
-    @apply gl-border-b;
+    @apply gl-bg-subtle gl-border-b;
     padding: $gl-padding-8 $gl-padding;
     margin: 0;
     min-height: px-to-rem($file-header-height);
     border-radius: $gl-border-radius-base-inner $gl-border-radius-base-inner 0 0;
 
-    @include gl-container-width-up(md, panel) {
+    @include media-breakpoint-up(md) {
       flex-wrap: nowrap;
     }
   }
@@ -260,7 +251,7 @@ span.idiff {
 }
 
 .blob-content-holder .file-actions {
-  @include gl-container-width-down(md, panel) {
+  @include media-breakpoint-down(sm) {
     .btn {
       margin-bottom: $gl-padding-8;
     }
@@ -277,9 +268,7 @@ span.idiff {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  @apply gl-bg-subtle;
-  @apply gl-border-b;
-  @apply gl-border-b-section;
+  @apply gl-bg-subtle gl-border-b gl-border-b-section;
   padding: 5px $gl-padding;
 }
 
@@ -324,9 +313,7 @@ span.idiff {
     padding-bottom: $gl-padding;
 
     .discussion-reply-holder {
-      @apply gl-border-b;
-      @apply gl-border-b-subtle;
-      @apply dark:gl-border-b-section;
+      @apply gl-border-b gl-border-b-subtle dark:gl-border-b-section;
       border-radius: 0;
     }
   }
@@ -476,10 +463,10 @@ span.idiff {
   position: absolute;
   z-index: 1;
   pointer-events: none;
-  top: 0;
+  top: -4px;
   left: 14px;
   width: calc(var(--level) * var(--file-row-level-padding));
-  bottom: 0;
+  bottom: 4px;
   // The virtual scroller has a flat HTML structure so instead of the ::before
   // element stretching over multiple rows we instead create a repeating background image
   // for the line
@@ -595,13 +582,11 @@ span.idiff {
 
 .code {
   padding: 0;
-  @apply gl-rounded-t-none;
-  @apply gl-rounded-b-base;
+  @apply gl-rounded-t-none gl-rounded-b-base;
 }
 
 .blame-stream-container {
-  @apply gl-border-t;
-  @apply gl-border-t-section;
+  @apply gl-border-t gl-border-t-section;
 }
 
 .blame-stream-loading {

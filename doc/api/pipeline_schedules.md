@@ -28,9 +28,7 @@ GET /projects/:id/pipeline_schedules
 | `scope`   | string            | No       | Scope of pipeline schedules, must be one of: `active`, `inactive`. |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules"
 ```
 
 ```json
@@ -71,9 +69,7 @@ GET /projects/:id/pipeline_schedules/:pipeline_schedule_id
 | `pipeline_schedule_id` | integer           | Yes      | ID of the pipeline schedule. |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13"
 ```
 
 ```json
@@ -136,20 +132,11 @@ Supported attributes:
 | ---------------------- | ----------------- | -------- | ----------- |
 | `id`                   | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `pipeline_schedule_id` | integer           | Yes      | ID of the pipeline schedule. |
-| `scope`                | string            | No       | Scope of pipelines. One of: `running`, `pending`, `finished`, `branches`, `tags`. |
-| `sort`                 | string            | No       | Sort pipelines in `asc` or `desc` order. Default is `asc`. |
-| `status`               | string            | No       | Status of pipelines. One of: `created`, `waiting_for_resource`, `preparing`, `pending`, `running`, `success`, `failed`, `canceled`, `skipped`, `manual`, `scheduled`. |
-| `updated_after`        | datetime          | No       | Return pipelines updated after the specified date. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
-| `updated_before`       | datetime          | No       | Return pipelines updated before the specified date. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
-| `created_after`        | datetime          | No       | Return pipelines created after the specified date. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
-| `created_before`       | datetime          | No       | Return pipelines created before the specified date. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/pipelines"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/pipelines"
 ```
 
 Example response:
@@ -203,7 +190,7 @@ POST /projects/:id/pipeline_schedules
 | `cron`          | string            | Yes      | Cron schedule, for example: `0 1 * * *`. |
 | `description`   | string            | Yes      | Description of the pipeline schedule. |
 | `id`            | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `ref`           | string            | Yes      | Branch or tag name that triggers the pipeline. Accepts either short refs (`main`) or full refs (`refs/heads/main` or `refs/tags/main`). Short refs are automatically expanded to full refs, unless the value could match either a branch or a tag. |
+| `ref`           | string            | Yes      | Branch or tag name that triggers the pipeline. Accepts both short refs (for example: `main`) and full refs (for example: `refs/heads/main` or `refs/tags/main`). Short refs are automatically expanded to full refs, but the request will be rejected if the ref is ambiguous. |
 | `active`        | boolean           | No       | Activates the pipeline schedule. If false is set, the pipeline schedule is initially deactivated (default: `true`). |
 | `cron_timezone` | string            | No       | Time zone supported by `ActiveSupport::TimeZone`, for example: `Pacific Time (US & Canada)` (default: `UTC`). |
 | `inputs`        | hash              | No       | Array of [inputs](../ci/inputs/_index.md#for-a-pipeline) to pass to the pipeline schedule. Each input contains a `name` and `value`. Values can be strings, arrays, numbers, or booleans. |
@@ -211,14 +198,9 @@ POST /projects/:id/pipeline_schedules
 Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules" \
-  --form "description=Build packages" \
-  --form "ref=main" \
-  --form "cron=0 1 * * 5" \
-  --form "cron_timezone=UTC" \
-  --form "active=true"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form description="Build packages" --form ref="main" --form cron="0 1 * * 5" --form cron_timezone="UTC" \
+     --form active="true" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules"
 ```
 
 Example response:
@@ -249,16 +231,11 @@ Example response:
 Example request with `inputs`:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules" \
-  --form "description=Build packages" \
-  --form "ref=main" \
-  --form "cron=0 1 * * 5" \
-  --form "cron_timezone=UTC" \
-  --form "active=true" \
-  --form "inputs[][name]=deploy_strategy" \
-  --form "inputs[][value]=blue-green"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form description="Build packages" --form ref="main" --form cron="0 1 * * 5" --form cron_timezone="UTC" \
+     --form active="true" \
+     --form "inputs[][name]=deploy_strategy" --form "inputs[][value]=blue-green" \
+     "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules"
 ```
 
 ## Edit a pipeline schedule
@@ -277,16 +254,14 @@ PUT /projects/:id/pipeline_schedules/:pipeline_schedule_id
 | `cron_timezone`        | string            | No       | Time zone supported by `ActiveSupport::TimeZone` (for example `Pacific Time (US & Canada)`), or `TZInfo::Timezone` (for example `America/Los_Angeles`). |
 | `cron`                 | string            | No       | Cron schedule, for example: `0 1 * * *`. |
 | `description`          | string            | No       | Description of the pipeline schedule. |
-| `ref`                  | string            | No       | Branch or tag name that triggers the pipeline. Accepts either short refs (`main`) or full refs (`refs/heads/main` or `refs/tags/main`). Short refs are automatically expanded to full refs, unless the value could match either a branch or a tag. |
+| `ref`                  | string            | No       | Branch or tag name that triggers the pipeline. Accepts both short refs (for example: `main`) and full refs (for example: `refs/heads/main` or `refs/tags/main`). Short refs are automatically expanded to full refs, but the request will be rejected if the ref is ambiguous. |
 | `inputs`               | hash              | No       | Array of [inputs](../ci/inputs/_index.md) to pass to the pipeline schedule. Each input contains a `name` and `value`. To delete an existing input, include the `name` field and set `destroy` to `true`. Values can be strings, arrays, numbers, or booleans. |
 
 Example request:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13" \
-  --form "cron=0 2 * * *"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form cron="0 2 * * *" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13"
 ```
 
 Example response:
@@ -322,14 +297,11 @@ Example response:
 Example request with `inputs`:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13" \
-  --form "cron=0 2 * * *" \
-  --form "inputs[][name]=deploy_strategy" \
-  --form "inputs[][value]=rolling" \
-  --form "inputs[][name]=existing_input" \
-  --form "inputs[][_destroy]=true"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form cron="0 2 * * *" \
+     --form "inputs[][name]=deploy_strategy" --form "inputs[][value]=rolling" \
+     --form "inputs[][name]=existing_input"  --form "inputs[][_destroy]=true" \
+     "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13"
 ```
 
 ## Take ownership of a pipeline schedule
@@ -346,9 +318,7 @@ POST /projects/:id/pipeline_schedules/:pipeline_schedule_id/take_ownership
 | `pipeline_schedule_id` | integer           | Yes      | ID of the pipeline schedule. |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/take_ownership"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/take_ownership"
 ```
 
 ```json
@@ -393,9 +363,7 @@ DELETE /projects/:id/pipeline_schedules/:pipeline_schedule_id
 | `pipeline_schedule_id` | integer           | Yes      | ID of the pipeline schedule. |
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13"
 ```
 
 ```json
@@ -443,9 +411,7 @@ POST /projects/:id/pipeline_schedules/:pipeline_schedule_id/play
 Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/42/pipeline_schedules/1/play"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/42/pipeline_schedules/1/play"
 ```
 
 Example response:
@@ -456,7 +422,9 @@ Example response:
 }
 ```
 
-## Create a new pipeline schedule variable
+## Pipeline schedule variables
+
+### Create a new pipeline schedule variable
 
 Create a new variable of a pipeline schedule.
 
@@ -473,11 +441,8 @@ POST /projects/:id/pipeline_schedules/:pipeline_schedule_id/variables
 | `variable_type`        | string            | No       | Type of a variable. Available types are: `env_var` (default) and `file`. |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables" \
-  --form "key=NEW_VARIABLE" \
-  --form "value=new value"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" --form "key=NEW_VARIABLE" \
+     --form "value=new value" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables"
 ```
 
 ```json
@@ -488,54 +453,7 @@ curl --request POST \
 }
 ```
 
-## Get a pipeline schedule variable
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386005) in GitLab 18.7.
-
-{{< /history >}}
-
-Get a single variable of a pipeline schedule.
-
-```plaintext
-GET /projects/:id/pipeline_schedules/:pipeline_schedule_id/variables/:key
-```
-
-| Attribute              | Type              | Required | Description |
-| ---------------------- | ----------------- | -------- | ----------- |
-| `id`                   | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `key`                  | string            | Yes      | Key of a variable. |
-| `pipeline_schedule_id` | integer           | Yes      | ID of the pipeline schedule. |
-
-If successful, returns [`200 OK`](rest/troubleshooting.md#status-codes) and the following
-response attributes:
-
-| Attribute       | Type   | Description |
-| --------------- | ------ | ----------- |
-| `key`           | string | Key of the variable. |
-| `value`         | string | Value of the variable. |
-| `variable_type` | string | Type of the variable. Either `env_var` or `file`. |
-
-Example request:
-
-```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables/NEW_VARIABLE"
-```
-
-Example response:
-
-```json
-{
-    "key": "NEW_VARIABLE",
-    "variable_type": "env_var",
-    "value": "new value"
-}
-```
-
-## Edit a pipeline schedule variable
+### Edit a pipeline schedule variable
 
 Updates the variable of a pipeline schedule.
 
@@ -552,10 +470,9 @@ PUT /projects/:id/pipeline_schedules/:pipeline_schedule_id/variables/:key
 | `variable_type`        | string            | No       | Type of a variable. Available types are: `env_var` (default) and `file`. |
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables/NEW_VARIABLE" \
-  --form "value=updated value"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form "value=updated value" \
+     "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables/NEW_VARIABLE"
 ```
 
 ```json
@@ -566,7 +483,7 @@ curl --request PUT \
 }
 ```
 
-## Delete a pipeline schedule variable
+### Delete a pipeline schedule variable
 
 Delete the variable of a pipeline schedule.
 
@@ -581,9 +498,7 @@ DELETE /projects/:id/pipeline_schedules/:pipeline_schedule_id/variables/:key
 | `pipeline_schedule_id` | integer           | Yes      | ID of the pipeline schedule. |
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables/NEW_VARIABLE"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables/NEW_VARIABLE"
 ```
 
 ```json
@@ -592,6 +507,17 @@ curl --request DELETE \
     "value": "updated value"
 }
 ```
+
+## Troubleshooting
+
+When working with the pipeline schedules API, you might encounter the following issues.
+
+### Short refs are expanded to full refs
+
+When you provide a short `ref`, it is automatically expanded to a full `ref`.
+This behavior is intended and ensures explicit resource identification.
+
+The API accepts both short refs (such as `main`) and full refs (such as `refs/heads/main` or `refs/tags/main`).
 
 ### Ambiguous refs
 

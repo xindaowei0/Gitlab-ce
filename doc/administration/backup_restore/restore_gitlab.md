@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Geo
+stage: Data Access
+group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Restore GitLab
 ---
@@ -44,76 +44,35 @@ You can only restore a backup to exactly the same version and type (CE or EE)
 of GitLab on which it was created. For example, CE 15.1.4.
 
 If your backup is a different version than the current installation, you must
-[downgrade](../../update/package/downgrade.md) or [upgrade](../../update/package/_index.md) your GitLab installation
+[downgrade](../../update/package/downgrade.md) or [upgrade](../../update/package/_index.md#upgrade-to-a-specific-version) your GitLab installation
 before restoring the backup.
 
 ### GitLab secrets must be restored
 
-To restore a backup, you must also restore the GitLab secrets. If you are
-migrating to a new GitLab instance, you must copy the GitLab secrets file from
-the old server. These include the database encryption key, CI/CD variables, and
-variables used for two-factor authentication. Without the keys, multiple issues
-occur, including loss of access by users with two-factor authentication
-enabled, and GitLab Runners cannot sign in.
+To restore a backup, you must also restore the GitLab secrets.
+If you are migrating to a new GitLab instance, you must copy the GitLab secrets file from the old server.
+These include the database encryption key, [CI/CD variables](../../ci/variables/_index.md), and
+variables used for [two-factor authentication](../../user/profile/account/two_factor_authentication.md).
+Without the keys, [multiple issues occur](troubleshooting_backup_gitlab.md#when-the-secrets-file-is-lost), including loss of access by users with [two-factor authentication enabled](../../user/profile/account/two_factor_authentication.md),
+and GitLab Runners cannot sign in.
 
-Based on your installation method, restore the following:
+Restore:
 
-{{< tabs >}}
-
-{{< tab title="Linux package" >}}
-
-```plaintext
-/etc/gitlab/gitlab-secrets.json
-```
-
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
-
-[Restore the secrets](https://docs.gitlab.com/charts/backup-restore/restore.html#restoring-the-secrets).
-
-[GitLab Helm chart secrets can be converted to the Linux package format](https://docs.gitlab.com/charts/installation/migration/helm_to_package.html), if required.
-
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
-
-If you have mounted `/etc/gitlab` under `/srv/gitlab/config`:
-
-```plaintext
-/srv/gitlab/config/gitlab-secrets.json
-```
-
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```plaintext
-/home/git/gitlab/.secret
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-See also:
-
-- [CI/CD variables](../../ci/variables/_index.md)
-- [Two-factor authentication](../../user/profile/account/two_factor_authentication.md)
-- [Troubleshooting secrets issues](troubleshooting_backup_gitlab.md#when-the-secrets-file-is-lost)
+- `/etc/gitlab/gitlab-secrets.json` (Linux package installations)
+- `/home/git/gitlab/.secret` (self-compiled installations)
+- [Restoring the secrets](https://docs.gitlab.com/charts/backup-restore/restore.html#restoring-the-secrets) (cloud-native GitLab)
+  - [GitLab Helm chart secrets can be converted to the Linux package format](https://docs.gitlab.com/charts/installation/migration/helm_to_package.html), if required.
 
 ### Certain GitLab configuration must match the original backed up environment
 
 You likely want to separately restore your previous `/etc/gitlab/gitlab.rb` (for Linux package installations)
 or `/home/git/gitlab/config/gitlab.yml` (for self-compiled installations) and
-any TLS or SSH keys and certificates.
+[any TLS or SSH keys and certificates](backup_gitlab.md#data-not-included-in-a-backup).
 
 Certain configuration is coupled to data in PostgreSQL. For example:
 
 - If the original environment has three repository storages (for example, `default`, `my-storage-1`, and `my-storage-2`), then the target environment must also have at least those storage names defined in configuration.
 - Restoring a backup from an environment using local storage restores to local storage even if the target environment uses object storage. Migrations to object storage must be done before or after restoration.
-
-For more information, see [Data not included in backup](backup_gitlab.md#data-not-included-in-a-backup).
 
 ### Restoring directories that are mount points
 
@@ -179,7 +138,8 @@ GitLab version mismatch:
   version: 16.4.3-ee
 ```
 
-Install the correct GitLab version, and then try again.
+Install the [correct GitLab version](https://packages.gitlab.com/gitlab/),
+and then try again.
 
 {{< alert type="warning" >}}
 
@@ -194,14 +154,14 @@ Run reconfigure on the PostgreSQL node:
 sudo gitlab-ctl reconfigure
 ```
 
-Next, start and check GitLab:
+Next, start and [check](../raketasks/maintenance.md#check-gitlab-configuration) GitLab:
 
 ```shell
 sudo gitlab-ctl start
 sudo gitlab-rake gitlab:check SANITIZE=true
 ```
 
-Verify that the database values can be decrypted
+Verify that the [database values can be decrypted](../raketasks/check.md#verify-database-values-can-be-decrypted-using-the-current-secrets)
 especially if `/etc/gitlab/gitlab-secrets.json` was restored, or if a different server is
 the target for the restore.
 
@@ -209,7 +169,7 @@ the target for the restore.
 sudo gitlab-rake gitlab:doctor:secrets
 ```
 
-For added assurance, you can perform an integrity check on the uploaded files:
+For added assurance, you can perform [an integrity check on the uploaded files](../raketasks/check.md#uploaded-files-integrity):
 
 ```shell
 sudo gitlab-rake gitlab:artifacts:check
@@ -227,12 +187,6 @@ After the restore is completed, it's recommended to generate database statistics
    ```
 
 There are ongoing discussions about integrating the command into the restore command, see [issue 276184](https://gitlab.com/gitlab-org/gitlab/-/issues/276184) for more details.
-
-Post-restore verification guides:
-
-- [Check GitLab configuration](../raketasks/maintenance.md#check-gitlab-configuration)
-- [Verify database values can be decrypted](../raketasks/check.md#verify-database-values-can-be-decrypted-using-the-current-secrets)
-- [Uploaded files integrity check](../raketasks/check.md#uploaded-files-integrity):
 
 ## Restore for Docker image and GitLab Helm chart installations
 
@@ -297,64 +251,63 @@ docker exec -it <name of container> gitlab-rake gitlab:check SANITIZE=true
 
 ## Restore for self-compiled installations
 
-1. First, ensure your backup tar file is in the backup directory described in the
-   `gitlab.yml` configuration:
+First, ensure your backup tar file is in the backup directory described in the
+`gitlab.yml` configuration:
 
-   ```yaml
-   ## Backup settings
-   backup:
-     path: "tmp/backups"   # Relative paths are relative to Rails.root (default: tmp/backups/)
-   ```
+```yaml
+## Backup settings
+backup:
+  path: "tmp/backups"   # Relative paths are relative to Rails.root (default: tmp/backups/)
+```
 
-   The default is `/home/git/gitlab/tmp/backups`, and it needs to be owned by the `git` user.
+The default is `/home/git/gitlab/tmp/backups`, and it needs to be owned by the `git` user. Now, you can begin the backup procedure:
 
-1. Begin the backup procedure:
+```shell
+# Stop processes that are connected to the database
+sudo service gitlab stop
 
-   ```shell
-   # Stop processes that are connected to the database
-   sudo service gitlab stop
+sudo -u git -H bundle exec rake gitlab:backup:restore RAILS_ENV=production
+```
 
-   sudo -u git -H bundle exec rake gitlab:backup:restore RAILS_ENV=production
-   ```
+Example output:
 
-   Example output:
+```plaintext
+Unpacking backup... [DONE]
+Restoring database tables:
+-- create_table("events", {:force=>true})
+   -> 0.2231s
+[...]
+- Loading fixture events...[DONE]
+- Loading fixture issues...[DONE]
+- Loading fixture keys...[SKIPPING]
+- Loading fixture merge_requests...[DONE]
+- Loading fixture milestones...[DONE]
+- Loading fixture namespaces...[DONE]
+- Loading fixture notes...[DONE]
+- Loading fixture projects...[DONE]
+- Loading fixture protected_branches...[SKIPPING]
+- Loading fixture schema_migrations...[DONE]
+- Loading fixture services...[SKIPPING]
+- Loading fixture snippets...[SKIPPING]
+- Loading fixture taggings...[SKIPPING]
+- Loading fixture tags...[SKIPPING]
+- Loading fixture users...[DONE]
+- Loading fixture users_projects...[DONE]
+- Loading fixture web_hooks...[SKIPPING]
+- Loading fixture wikis...[SKIPPING]
+Restoring repositories:
+- Restoring repository abcd... [DONE]
+- Object pool 1 ...
+Deleting tmp directories...[DONE]
+```
 
-   ```plaintext
-   Unpacking backup... [DONE]
-   Restoring database tables:
-   -- create_table("events", {:force=>true})
-     -> 0.2231s
-   [...]
-   - Loading fixture events...[DONE]
-   - Loading fixture issues...[DONE]
-   - Loading fixture keys...[SKIPPING]
-   - Loading fixture merge_requests...[DONE]
-   - Loading fixture milestones...[DONE]
-   - Loading fixture namespaces...[DONE]
-   - Loading fixture notes...[DONE]
-   - Loading fixture projects...[DONE]
-   - Loading fixture protected_branches...[SKIPPING]
-   - Loading fixture schema_migrations...[DONE]
-   - Loading fixture services...[SKIPPING]
-   - Loading fixture snippets...[SKIPPING]
-   - Loading fixture taggings...[SKIPPING]
-   - Loading fixture tags...[SKIPPING]
-   - Loading fixture users...[DONE]
-   - Loading fixture users_projects...[DONE]
-   - Loading fixture web_hooks...[SKIPPING]
-   - Loading fixture wikis...[SKIPPING]
-   Restoring repositories:
-   - Restoring repository abcd... [DONE]
-   - Object pool 1 ...
-   Deleting tmp directories...[DONE]
-   ```
+Next, restore `/home/git/gitlab/.secret` if necessary, [as previously mentioned](#restore-prerequisites).
 
-1. Restore `/home/git/gitlab/.secret` if necessary.
-1. Restart GitLab:
+Restart GitLab:
 
-   ```shell
-   sudo service gitlab restart
-   ```
+```shell
+sudo service gitlab restart
+```
 
 ## Restoring only one or a few projects or groups from a backup
 
@@ -394,9 +347,7 @@ Backup files use a naming scheme [starting with a backup ID](backup_archive_proc
 
 During a restore from backup, the restore script prompts for confirmation:
 
-<!-- vale gitlab_base.Spelling = NO -->
 - If the **Write to authorized_keys** setting is enabled, before the restore script deletes and rebuilds the `authorized_keys` file.
-<!-- vale gitlab_base.Spelling = YES -->
 - When restoring the database, before the restore script removes all existing tables.
 - After restoring the database, if there were errors in restoring the schema, before continuing because further problems are likely.
 

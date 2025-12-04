@@ -13,7 +13,7 @@ export default {
   },
   data() {
     return {
-      scale: 2,
+      scale: 4,
       rendering: false,
     };
   },

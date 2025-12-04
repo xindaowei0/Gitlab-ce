@@ -112,14 +112,26 @@ impact to your service. All changes follow internal processes and undergo approp
 internal review and approval before they are applied to your instance.
 
 You receive advance notice when possible and complete details after the issue
-is resolved. The GitLab team:
+is resolved. The Support team:
 
-- Sends notifications to your operational contacts through Switchboard.
+- Creates a support ticket for tracking.
+- Sends email notifications to your **Operational email addresses** in the
+  **Customer communication** section of Switchboard.
 - Copies your Customer Success Manager (CSM) on all communications.
 
-To ensure you receive these notifications,
-[review your contact information](configure_instance/users_notifications.md#manage-email-addresses-for-operational-contacts)
-in Switchboard.
+### Verify your operational contacts
+
+To ensure you receive maintenance notifications, verify that your operational contacts
+are current in Switchboard.
+
+To verify your operational contacts:
+
+1. Sign in to [Switchboard](https://console.gitlab-dedicated.com/).
+1. Select your tenant.
+1. In the **Customer communication** section, review the email addresses listed under
+   **Operational email addresses**.
+
+To update these contacts, submit a support ticket.
 
 ## Related topics
 

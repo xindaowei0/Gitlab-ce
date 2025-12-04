@@ -9,13 +9,14 @@ import {
   WORK_ITEM_CREATE_ENTITY_MODAL_TARGET_BRANCH,
 } from '~/work_items/constants';
 import { visitUrl } from '~/lib/utils/url_utility';
+import toast from '~/vue_shared/plugins/global_toast';
 import { createBranchMRApiPathHelper } from '~/work_items/utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import {
   findInvalidBranchNameCharacters,
   humanizeBranchValidationErrors,
 } from '~/lib/utils/text_utility';
-import SimpleCopyButton from '~/vue_shared/components/simple_copy_button.vue';
+import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
 
 import getProjectRootRef from '~/work_items/graphql/get_project_root_ref.query.graphql';
 import { s__, __, sprintf } from '~/locale';
@@ -30,7 +31,7 @@ export default {
     GlFormGroup,
     GlModal,
     ProjectFormGroup,
-    SimpleCopyButton,
+    ModalCopyButton,
   },
   i18n: {
     sourceLabel: __('Source (branch or tag)'),
@@ -339,6 +340,9 @@ export default {
         this.invalidForm = false;
       });
     },
+    copyToClipboard() {
+      toast(__('Copied branch name.'));
+    },
   },
   WORK_ITEM_CREATE_ENTITY_MODAL_TARGET_SOURCE,
   WORK_ITEM_CREATE_ENTITY_MODAL_TARGET_BRANCH,
@@ -349,6 +353,7 @@ export default {
   <div>
     <gl-modal
       ref="create-modal"
+      modal-class="gl-@container"
       :visible="showModal || creatingBranch"
       :title="modalTitle"
       :modal-id="$options.createMRModalId"
@@ -412,7 +417,12 @@ export default {
             @input="checkValidity($event, $options.WORK_ITEM_CREATE_ENTITY_MODAL_TARGET_BRANCH)"
           >
             <template #append>
-              <simple-copy-button :text="branchName" :title="__('Copy to clipboard')" />
+              <modal-copy-button
+                :text="branchName"
+                :title="__('Copy to clipboard')"
+                :modal-id="$options.createMRModalId"
+                @success="copyToClipboard"
+              />
             </template>
           </gl-form-input-group>
         </gl-form-group>

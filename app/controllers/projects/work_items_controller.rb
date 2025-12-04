@@ -10,9 +10,11 @@ class Projects::WorkItemsController < Projects::ApplicationController
   before_action :authorize_import_access!, only: [:import_csv, :authorize] # rubocop:disable Rails/LexicallyScopedActionFilter
   before_action do
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
+    push_force_frontend_feature_flag(:work_items, !!project&.work_items_feature_flag_enabled?)
+    push_force_frontend_feature_flag(:work_items_beta, !!project&.work_items_beta_feature_flag_enabled?)
+    push_force_frontend_feature_flag(:work_items_alpha, !!project&.work_items_alpha_feature_flag_enabled?)
     push_force_frontend_feature_flag(:glql_load_on_click, !!project&.glql_load_on_click_feature_flag_enabled?)
-    push_force_frontend_feature_flag(:work_item_planning_view,
-      !!project&.work_items_consolidated_list_enabled?(current_user))
+    push_frontend_feature_flag(:work_item_planning_view, project&.group)
   end
 
   before_action :check_search_rate_limit!, if: ->(c) do
@@ -39,26 +41,14 @@ class Projects::WorkItemsController < Projects::ApplicationController
     end
   end
 
-  def index; end
+  def index
+    not_found unless ::Feature.enabled?(:work_item_planning_view, project&.group, type: :wip)
+  end
 
   def show
     return if show_params[:iid] == 'new'
 
     @work_item = issuable
-  end
-
-  def edit
-    # Check if user can edit the work item
-    work_item = issuable
-    return render_404 unless work_item
-
-    if can?(current_user, :update_work_item, work_item)
-      # Redirect to work_items detail page with edit mode enabled
-      redirect_to project_work_item_path(project, show_params[:iid], edit: 'true')
-    else
-      # Redirect to work_items detail page without edit mode
-      redirect_to project_work_item_path(project, show_params[:iid])
-    end
   end
 
   def calendar
@@ -90,7 +80,9 @@ class Projects::WorkItemsController < Projects::ApplicationController
   end
 
   def authorize_import_access!
-    return if can?(current_user, :import_work_items, project)
+    can_import = can?(current_user, :import_work_items, project)
+    import_csv_feature_available = project&.work_items_project_issues_list_feature_flag_enabled?
+    return if can_import && import_csv_feature_available
 
     if current_user || action_name == 'authorize'
       render_404

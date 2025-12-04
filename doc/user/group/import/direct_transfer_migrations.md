@@ -16,7 +16,8 @@ description: "Migrate groups and projects between GitLab instances by using dire
 To migrate GitLab groups and projects by using direct transfer:
 
 1. Ensure you meet the [prerequisites](#prerequisites).
-1. Review [user contribution](../../import/mapping.md) and [user membership](#user-membership-mapping) mapping.
+1. Review [user contribution](../../project/import/_index.md#user-contribution-and-membership-mapping)
+   and [user membership](#user-membership-mapping) mapping.
 1. [Connect the source GitLab instance](#connect-the-source-gitlab-instance).
 1. [Select groups and projects to import](#select-the-groups-and-projects-to-import) and begin the migration.
 1. [Review the results of the import](#review-results-of-the-import).
@@ -58,7 +59,7 @@ This requirement does not apply for migrations from GitLab.com to GitLab Dedicat
 
 ### Configuration
 
-- Ensure [Sidekiq is properly configured](../../../administration/sidekiq/configuration_for_imports.md).
+- Ensure [Sidekiq is properly configured](../../project/import/_index.md#sidekiq-configuration).
 - Both GitLab instances must have group migration by direct transfer
   [enabled in application settings](../../../administration/settings/import_and_export_settings.md#enable-migration-of-groups-and-projects-by-direct-transfer)
   by an instance administrator.
@@ -104,16 +105,12 @@ Instead, user memberships on the source instance are mapped to users on the dest
 The type of mapping for user memberships depends on the
 [membership type](../../project/members/_index.md#membership-types) on the source instance:
 
-- Imported memberships are initially mapped to [placeholder users](../../import/mapping.md#placeholder-users).
+- Imported memberships are initially mapped to [placeholder users](../../project/import/_index.md#placeholder-users).
 - Direct memberships are mapped as direct memberships on the destination instance.
 - Inherited memberships are mapped as inherited memberships on the destination instance.
 - Shared memberships are mapped as direct memberships on the destination instance unless the user has an existing shared
   membership. Full support for mapping shared memberships is proposed in
   [issue 458345](https://gitlab.com/gitlab-org/gitlab/-/issues/458345).
-
-[In GitLab 18.4 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/559224), when you create
-direct memberships while importing a project directly into an existing group, the
-[**Users cannot be added to projects in this group** setting](../access_and_permissions.md#prevent-members-from-being-added-to-projects-in-a-group) is respected.
 
 When mapping [inherited and shared](../../project/members/_index.md#membership-types) memberships, if the user
 has an existing membership in the destination namespace with a [higher role](../../permissions.md#roles) than
@@ -150,10 +147,10 @@ a lot of user accounts to have public email addresses, see
 On the destination GitLab instance, create the group you want to import to and connect the source GitLab instance:
 
 1. Create either:
-   - A new group. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner. Then select **Import group**.
+   - A new group. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**. Then select **Import group**.
    - A new subgroup. On existing group's page, either:
      - Select **New subgroup**.
-     - On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New subgroup**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner. Then select the **import an existing group** link.
+     - On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New subgroup**. Then select the **import an existing group** link.
 1. Enter the base URL of a GitLab instance.
 1. Enter the [personal access token](../../profile/personal_access_tokens.md) for your source GitLab instance.
 1. Select **Connect instance**.
@@ -182,7 +179,7 @@ If you do not want to import all user memberships from the source instance, ensu
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/429109) in GitLab 16.6 [with a flag](../../../administration/feature_flags/list.md) named `bulk_import_details_page`. Enabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/429109) in GitLab 16.6 [with a flag](../../feature_flags.md) named `bulk_import_details_page`. Enabled by default.
 - Feature flag `bulk_import_details_page` removed in GitLab 16.8.
 - Details for partially completed and completed imports [added](https://gitlab.com/gitlab-org/gitlab/-/issues/437874) in GitLab 16.9.
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443492) in GitLab 17.0, an **Imported** badge to indicate that designs, epics, issues, merge requests, notes (system notes and comments), snippets, and user profile activity were imported.
@@ -216,7 +213,7 @@ You can view all groups migrated by you by direct transfer listed on the group i
 To view group import history:
 
 1. Sign in to GitLab.
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**.
 1. Select **Import group**.
 1. In the upper-right corner, select **View import history**.
 1. If there are any errors for a particular import, select **Show errors** to see their details.
@@ -227,7 +224,7 @@ If required, you can cancel a running migration by using either the REST API or 
 
 ### Cancel with the REST API
 
-For information on canceling a running migration with the REST API, see
+For information on cancelling a running migration with the REST API, see
 [Cancel a migration](../../../api/bulk_imports.md#cancel-a-migration).
 
 ### Cancel with a Rails console
@@ -255,7 +252,7 @@ To cancel a running migration with a Rails console:
    bulk_import.fail_op!
    ```
 
-Canceling a `bulk_import` doesn't stop workers that are exporting the project on the source instance, but prevents the
+Cancelling a `bulk_import` doesn't stop workers that are exporting the project on the source instance, but prevents the
 destination instance from:
 
 - Asking the source instance for more projects to be exported.

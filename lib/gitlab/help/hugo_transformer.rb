@@ -26,18 +26,7 @@ module Gitlab
       TABS_WRAPPER_PATTERN = %r{\{\{<\s*tabs\s*>\}\}(.*?)\{\{<\s*/tabs\s*>\}\}}m
       HISTORY_PATTERN = %r{\{\{<\s*history\s*>\}\}(.*?)\{\{<\s*/history\s*>\}\}}m
       MAINTAINED_VERSIONS_PATTERN = %r{\{\{<\s*maintained-versions\s*/?\s*>\}\}}
-      COLLAPSIBLE_PATTERN = %r{\{\{<\s*collapsible\s+title="([^"]+)"\s*>\}\}(.*?)\{\{<\s*/collapsible\s*>\}\}}m
-      YES_NO_PATTERN = /\{\{<\s*(yes|no)\s*>\}\}/
-      # Patterns for Hugo attributes
-      MARKDOWN_ATTRIBUTE_PATTERN = %r{
-        \{
-          (?:
-            \.[\w-]+(?:\s+\.[\w-]+)*
-            |
-            class=["'][\w-]+(?:\s+[\w-]+)*["']
-          )
-        \}
-      }x
+
       # Markdown heading constants
       HEADING_PATTERN = /^(\#{1,6})\s+[^\n]+$/m
       MAX_HEADING_LEVEL = 6 # Represents an h6
@@ -60,10 +49,7 @@ module Gitlab
         handle_icon_shortcodes(processed_content)
         handle_tab_shortcodes(processed_content)
         handle_maintained_versions_shortcodes(processed_content)
-        handle_collapsible_shortcodes(processed_content)
-        handle_yes_no_shortcodes(processed_content)
         remove_generic_shortcodes(processed_content)
-        remove_markdown_attributes(processed_content)
         clean_up_blank_lines(processed_content)
 
         # Restore code blocks
@@ -149,25 +135,6 @@ module Gitlab
         content
       end
 
-      def handle_collapsible_shortcodes(content)
-        content.gsub!(COLLAPSIBLE_PATTERN) do
-          match_data = ::Regexp.last_match
-          title = match_data[1]
-          collapsible_content = match_data[2].strip
-          heading_level = find_next_heading_level(content, match_data.begin(0))
-
-          "#{'#' * heading_level} #{title}\n\n#{collapsible_content}"
-        end
-        content
-      end
-
-      def handle_yes_no_shortcodes(content)
-        content.gsub!(YES_NO_PATTERN) do
-          ::Regexp.last_match(1)
-        end
-        content
-      end
-
       # Determines the appropriate heading level for a new section,
       # based on preceding Markdown content.
       # Returns a value between 2-6, representing h2-h6 in Markdown.
@@ -187,11 +154,6 @@ module Gitlab
         content.gsub!(PAIRED_SHORTCODE_PATTERN, '\1')
         # Remove inline shortcodes entirely
         content.gsub!(INLINE_SHORTCODE_PATTERN, '')
-        content
-      end
-
-      def remove_markdown_attributes(content)
-        content.gsub!(MARKDOWN_ATTRIBUTE_PATTERN, '')
         content
       end
 

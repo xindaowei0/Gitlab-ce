@@ -4,6 +4,7 @@ module QA
   module Page
     module MergeRequest
       class Show < Page::Base
+        include Page::Component::Note
         include Page::Component::Issuable::Sidebar
 
         view 'app/assets/javascripts/batch_comments/components/review_drawer.vue' do
@@ -46,27 +47,9 @@ module QA
           element 'left-line-number'
         end
 
-        view 'app/assets/javascripts/notes/components/comment_form.vue' do
-          element 'comment-field'
-          element 'add-to-review-button'
-          element 'start-review-button'
-        end
-
-        view 'app/assets/javascripts/notes/components/discussion_actions.vue' do
-          element 'resolve-discussion-button'
-        end
-
         view 'app/assets/javascripts/notes/components/note_form.vue' do
           element 'start-review-button'
           element 'comment-now-button'
-        end
-
-        view 'app/assets/javascripts/notes/components/noteable_discussion.vue' do
-          element 'discussion-content'
-        end
-
-        view 'app/assets/javascripts/notes/components/noteable_note.vue' do
-          element 'noteable-note-container'
         end
 
         view 'app/views/projects/merge_requests/_code_dropdown.html.haml' do
@@ -171,38 +154,6 @@ module QA
           element 'author-link'
         end
 
-        def has_comment?(comment_text, wait: QA::Support::Repeater::DEFAULT_MAX_WAIT_TIME)
-          has_element?(
-            'noteable-note-container',
-            text: comment_text,
-            wait: wait
-          )
-        end
-
-        def has_comment_author?(author_username)
-          within_element('noteable-note-container') do
-            has_element?('author-name', text: author_username, wait: QA::Support::Repeater::DEFAULT_MAX_WAIT_TIME)
-          end
-        end
-
-        def resolve_discussion_at_index(index)
-          within_element_by_index('discussion-content', index) do
-            click_element 'resolve-discussion-button'
-          end
-        end
-
-        def start_review_with_comment(text)
-          fill_editor_element('comment-field', text)
-          click_element('start-review-button')
-          has_comment?(text, wait: 3)
-        end
-
-        def add_comment_to_review(text)
-          fill_editor_element('comment-field', text)
-          click_element('add-to-review-button')
-          has_comment?(text, wait: 3)
-        end
-
         def start_review
           has_active_element?('start-review-button', wait: 0.5)
           click_element('start-review-button')
@@ -270,12 +221,7 @@ module QA
         end
 
         def click_diffs_tab
-          click_element('diffs-tab')
-
-          # We check for the file-tree-button as sometimes the MR takes some time to be built
-          wait_until(message: 'Wait for file tree button to load') do
-            has_element?('file-tree-button')
-          end
+          click_element('diffs-tab', skip_finished_loading_check: true)
         end
 
         def has_reports_tab?
@@ -290,7 +236,7 @@ module QA
           # Click by JS is needed to bypass the Moved MR actions popover
           # Change back to regular click_element when moved_mr_sidebar FF is removed
           # Rollout issue: https://gitlab.com/gitlab-org/gitlab/-/issues/385460
-          click_by_javascript(find_element('edit-title-button'))
+          click_by_javascript(find_element('edit-title-button', skip_finished_loading_check: true))
         end
 
         def has_file?(file_name)
@@ -319,7 +265,7 @@ module QA
         end
 
         def has_merge_button?
-          has_element?('merge-button', wait: 30)
+          has_element?('merge-button', skip_finished_loading_check: true, wait: 30)
         end
 
         def has_no_merge_button?
@@ -372,7 +318,7 @@ module QA
 
         def merge!
           try_to_merge!
-          spinner_cleared?
+          finished_loading?
 
           raise "Merge did not appear to be successful" unless merged?
         end
@@ -461,10 +407,10 @@ module QA
         def merge_immediately!
           retry_until(reload: true, sleep_interval: 1, max_attempts: 12) do
             if has_element?('merge-immediately-dropdown')
-              click_element('merge-immediately-dropdown')
-              click_element('merge-immediately-button')
+              click_element('merge-immediately-dropdown', skip_finished_loading_check: true)
+              click_element('merge-immediately-button', skip_finished_loading_check: true)
             else
-              click_element('merge-button')
+              click_element('merge-button', skip_finished_loading_check: true)
             end
 
             merged?
@@ -572,7 +518,7 @@ module QA
         end
 
         def has_fork_icon?
-          has_element?('fork-icon')
+          has_element?('fork-icon', skip_finished_loading_check: true)
         end
 
         def click_artifacts_dropdown_button

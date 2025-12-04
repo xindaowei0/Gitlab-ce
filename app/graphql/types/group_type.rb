@@ -31,16 +31,6 @@ module Types
       null: false,
       description: 'Path for editing group.'
 
-    field :admin_edit_path, GraphQL::Types::String,
-      null: true,
-      description: 'Admin path for editing group. Only available to admins.',
-      authorize: :admin_all_resources
-
-    field :admin_show_path, GraphQL::Types::String,
-      null: true,
-      description: 'Admin path of the group. Only available to admins.',
-      authorize: :admin_all_resources
-
     field :avatar_url,
       type: GraphQL::Types::String,
       null: true,
@@ -386,14 +376,9 @@ module Types
       resolver: ::Resolvers::Clusters::AgentsResolver
 
     field :archived, GraphQL::Types::Boolean,
-      description: 'Indicates if the group or any ancestor is archived.',
+      description: 'Indicates the archived status of the group.',
       experiment: { milestone: '18.3' },
       method: :self_or_ancestors_archived?
-
-    field :is_self_archived, GraphQL::Types::Boolean,
-      description: 'Indicates if the group is archived.',
-      experiment: { milestone: '18.6' },
-      method: :self_archived?
 
     field :marked_for_deletion, GraphQL::Types::Boolean,
       null: false,
@@ -540,14 +525,6 @@ module Types
 
     def edit_path
       ::Gitlab::Routing.url_helpers.edit_group_path(group)
-    end
-
-    def admin_show_path
-      ::Gitlab::Routing.url_helpers.admin_group_path(group)
-    end
-
-    def admin_edit_path
-      ::Gitlab::Routing.url_helpers.admin_group_edit_path(group)
     end
 
     private
