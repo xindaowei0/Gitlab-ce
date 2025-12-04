@@ -13,10 +13,15 @@ import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
 import ReviewerDrawer from '~/merge_requests/components/reviewers/reviewer_drawer.vue';
 import { useBatchComments } from '~/batch_comments/store';
 import ReviewerTitle from 'ee_else_ce/sidebar/components/reviewers/reviewer_title.vue';
+import diffsEventHub from '~/diffs/event_hub';
 import eventHub from '../../event_hub';
 import getMergeRequestReviewersQuery from '../../queries/get_merge_request_reviewers.query.graphql';
 import mergeRequestReviewersUpdatedSubscription from '../../queries/merge_request_reviewers.subscription.graphql';
 import Store from '../../stores/sidebar_store';
+import {
+  EVT_REVIEW_DRAWER_APPROVED,
+  TRACKING_REVIEW_DRAWER_SUBMIT_APPROVED,
+} from '../../../diffs/constants';
 import Reviewers from './reviewers.vue';
 
 export const state = Vue.observable({
@@ -151,8 +156,10 @@ export default {
     eventHub.$on('sidebar.removeAllReviewers', this.removeAllReviewers);
     eventHub.$on('sidebar.saveReviewers', this.saveReviewers);
     eventHub.$on('sidebar.toggleReviewerDrawer', this.toggleDrawerOpen);
+    diffsEventHub.$on(EVT_REVIEW_DRAWER_APPROVED, this.reportReviewApprovedEvent);
   },
   beforeDestroy() {
+    diffsEventHub.$off(EVT_REVIEW_DRAWER_APPROVED, this.reportReviewApprovedEvent);
     eventHub.$off('sidebar.removeReviewer', this.removeReviewer);
     eventHub.$off('sidebar.addReviewer', this.addReviewer);
     eventHub.$off('sidebar.removeAllReviewers', this.removeAllReviewers);
@@ -160,6 +167,22 @@ export default {
     eventHub.$off('sidebar.toggleReviewerDrawer', this.toggleDrawerOpen);
   },
   methods: {
+    reportReviewEvent(trigger, payload) {
+      const { isReviewer } = this;
+      const eventTriggers = {
+        [EVT_REVIEW_DRAWER_APPROVED]: TRACKING_REVIEW_DRAWER_SUBMIT_APPROVED,
+      };
+
+      if (eventTriggers[trigger])
+        this.trackEvent(eventTriggers[trigger], {
+          reviewer: isReviewer,
+          drafts: payload.comments,
+          summary: payload.summary,
+        });
+    },
+    reportReviewApprovedEvent(payload) {
+      this.reportReviewEvent(EVT_REVIEW_DRAWER_APPROVED, payload);
+    },
     reviewBySelf() {
       // Notify gl dropdown that we are now assigning to current user
       this.$el.parentElement.dispatchEvent(new Event('assignYourself'));

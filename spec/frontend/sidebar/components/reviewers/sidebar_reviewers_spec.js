@@ -16,6 +16,7 @@ import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
 import { globalAccessorPlugin } from '~/pinia/plugins';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { useNotes } from '~/notes/store/legacy_notes';
+import diffsEventHub from '~/diffs/event_hub';
 import { useBatchComments } from '~/batch_comments/store';
 import Mock from '../../mock_data';
 
@@ -155,6 +156,36 @@ describe('sidebar reviewers', () => {
 
       expect(mediator.addSelfReview).toHaveBeenCalled();
       expect(mediator.store.reviewers).toHaveLength(1);
+    });
+  });
+
+  describe('review approval tracking', () => {
+    it('tracks approval event with reviewer status', async () => {
+      createComponent({
+        data: {
+          issuable: {
+            reviewers: {
+              nodes: [{ id: 1, username: 'currentuser' }],
+            },
+          },
+        },
+      });
+
+      wrapper.vm.store.currentUser = { username: 'currentuser' };
+      await nextTick();
+
+      diffsEventHub.$emit('mr:reviewDrawer:submit:approval', {
+        summary: 'LGTM',
+        comments: 2,
+      });
+
+      await nextTick();
+
+      expect(trackEventSpy).toHaveBeenCalledWith('', {
+        reviewer: true,
+        drafts: 2,
+        summary: 'LGTM',
+      });
     });
   });
 });

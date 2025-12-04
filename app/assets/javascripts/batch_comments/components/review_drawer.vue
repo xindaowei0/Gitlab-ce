@@ -28,6 +28,8 @@ import { CLEAR_AUTOSAVE_ENTRY_EVENT, CONTENT_EDITOR_PASTE } from '~/vue_shared/c
 import markdownEditorEventHub from '~/vue_shared/components/markdown/eventhub';
 import { updateText } from '~/lib/utils/text_markdown';
 import { useNotes } from '~/notes/store/legacy_notes';
+import diffsEventHub from '~/diffs/event_hub';
+import { EVT_REVIEW_DRAWER_APPROVED } from '../../diffs/constants';
 import userCanApproveQuery from '../queries/can_approve.query.graphql';
 
 const REVIEW_STATES = {
@@ -84,6 +86,9 @@ export default {
         approve: false,
         approval_password: '',
         reviewer_state: REVIEW_STATES.REVIEWED,
+      },
+      notifyEvents: {
+        [REVIEW_STATES.APPROVED]: EVT_REVIEW_DRAWER_APPROVED,
       },
       discarding: false,
       showDiscardModal: false,
@@ -225,6 +230,13 @@ export default {
           this.clearDrafts();
           this.setDrawerOpened(false);
           this.isSubmitting = false;
+        }
+
+        if (this.notifyEvents[reviewerState]) {
+          diffsEventHub.$emit(this.notifyEvents[reviewerState], {
+            summary: note || '',
+            comments: this.draftsCount,
+          });
         }
       } catch (e) {
         if (e.data?.message) {
