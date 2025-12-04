@@ -23,8 +23,7 @@ For guidance not on this page, we defer to these style guides:
 <!-- vale off -->
 
 <!-- Disable trailing punctuation in heading rule https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md#md026---trailing-punctuation-in-heading -->
-<!-- Proper names should have the correct capitalization rule https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md#md044---proper-names-should-have-the-correct-capitalization -->
-<!-- markdownlint-disable MD026 MD044 -->
+<!-- markdownlint-disable MD026 -->
 
 ## `.gitlab-ci.yml` file
 
@@ -69,7 +68,7 @@ Do not confuse **ability** or **able** with [permissions](#permissions) or [role
 Use:
 
 - You cannot change this setting.
-- To change this setting, you must have at least the Developer role.
+- To change this setting, you must have the Maintainer role.
 - Confirm you can sign in.
 - The external load balancer cannot connect.
 - Option to delete branches introduced in GitLab 17.1.
@@ -106,22 +105,6 @@ Access levels are different than [roles](#roles) or [permissions](#permissions).
 When you create a user, you choose an access level: **Regular**, **Auditor**, or **Administrator**.
 
 Capitalize these words when you refer to the UI. Otherwise use lowercase.
-
-When a specific access level is required, use one of these patterns:
-
-- You must have **at least** the administrator access level.
-- You must have the administrator access level **or higher**.
-- You must be an administrator.
-
-When there is no specific access level, use **minimum** access level as a noun phrase. For example:
-
-- The **minimum** access level for push is the minimum role required to push a package.
-
-Use **higher** and **lower** to describe the hierarchy:
-
-- **Higher** access levels have more permissions.
-- Administrator is a **higher** access level than regular.
-- Regular is a **lower** access level than administrator.
 
 ## add
 
@@ -253,11 +236,11 @@ One or more AI agents can be part of a [**flow**](#flows), where they are orches
 
 ## AI Catalog
 
-Use title case for **AI Catalog**. Do not use **AI catalog** (lowercase), and do not hyphenate.
+Use title case for the **AI Catalog**. Do not use **catalog**.
 
-## AI Gateway
+## AI gateway
 
-Use title case for **AI Gateway**. Do not use **AI gateway** (lowercase), and do not hyphenate.
+Use lowercase for **AI gateway** and do not hyphenate.
 
 ## AI-powered, AI-native
 
@@ -293,7 +276,7 @@ However, if the UI has different capitalization, make the documentation match th
 
 For example:
 
-- You can view merge request analytics for a project. They are displayed in the Merge Request Analytics dashboard.
+- You can view merge request analytics for a project. They are displayed on the Merge Request Analytics dashboard.
 
 ## ancestor
 
@@ -476,7 +459,7 @@ Use:
 
 Instead of:
 
-- In the **Seat utilization** card, select **Assign seats**.
+- On the **Seat utilization** card, select **Assign seats**.
 
 ## Chat, GitLab Duo Chat (Classic)
 
@@ -536,7 +519,7 @@ When talking about GitLab features, use **CI/CD**. Do not use **CI** or **CD** a
 
 ## CI/CD
 
-**CI/CD** is always uppercase. You are not required to spell it out on first use.
+**CI/CD** is always uppercase. You are not required spell it out on first use.
 
 You can omit **CI/CD** when the context is clear, especially after the first use. For example:
 
@@ -706,7 +689,7 @@ For example:
 
 Use **confirmation dialog** to describe the dialog that asks you to confirm an action. For example:
 
-- In the confirmation dialog, select **OK**.
+- On the confirmation dialog, select **OK**.
 
 Do not use **confirmation box** or **confirmation dialog box**. See also [**dialog**](#dialog).
 
@@ -839,11 +822,11 @@ See also [**confirmation dialog**](#confirmation-dialog). For more information, 
 Before you use this term, confirm whether **dialog** or [**drawer**](#drawer) is
 the correct term for your use case.
 
-When the dialog is the location of an action, use **in** as a preposition. For example:
+When the dialog is the location of an action, use **on** as a preposition. For example:
 
-- In the **Grant permission** dialog, select **Group**.
+- On the **Grant permission** dialog, select **Group**.
 
-See also [**in, on**](#in-on).
+See also [**on**](#on).
 
 ## disable
 
@@ -1090,7 +1073,7 @@ Instead of:
 However, you can make an exception when you are writing a task and you want to refer to all
 of the fields at once. For example:
 
-1. In the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 1. Complete the fields.
@@ -1203,21 +1186,11 @@ feature.
 
 ## GitLab Dedicated
 
-Use **GitLab Dedicated** to refer to the product offering.
-It refers to a GitLab instance that's hosted and managed by GitLab for customers.
+Use **GitLab Dedicated** to refer to the product offering. It refers to a GitLab instance that's hosted and managed by GitLab for customers.
 
 GitLab Dedicated can be referred to as a single-tenant SaaS service.
 
 Do not use **Dedicated** by itself. Always use **GitLab Dedicated**.
-
-## GitLab Dedicated for Government
-
-Use **GitLab Dedicated for Government** to refer to the government-specific offering.
-It refers to a GitLab instance that's hosted and managed by GitLab for government agencies and organizations requiring FedRAMP compliance.
-
-GitLab Dedicated for Government is a single-tenant SaaS service, similar to GitLab Dedicated but optimized for government requirements.
-
-Do not use **Dedicated for Government** by itself. Always use **GitLab Dedicated for Government**.
 
 ## GitLab Duo
 
@@ -1273,13 +1246,6 @@ Always use **GitLab Duo Enterprise** for the add-on. Do not use **Duo Enterprise
 You can use **the GitLab Duo Enterprise add-on** (with this capitalization) but you are not required to use **add-on**
 and should leave it off when you can.
 
-## GitLab Duo plugin for JetBrains IDEs
-
-Use **GitLab Duo plugin for JetBrains IDEs** to refer to the extension. You can also use **Plugins for JetBrains IDEs**
-or **Plugins for JetBrains**.
-
-Do not use **GitLab plugin**. Ensure you include **GitLab Duo** in the name.
-
 ## GitLab Duo Pro
 
 Always use **GitLab Duo Pro** for the add-on. Do not use **Duo Pro** unless approved by legal.
@@ -1321,16 +1287,6 @@ You use the **GitLab Helm chart** to deploy **cloud-native GitLab** in a Kuberne
 If you use it in a context of describing the
 [different installation methods](_index.md#how-to-document-different-installation-methods)
 use `Helm chart (Kubernetes)`.
-
-## GitLab Operator
-
-You use **GitLab Operator** to install GitLab.
-
-Do not use **the Operator** or **Operator**.
-
-If you use it in a context of describing the
-[different installation methods](_index.md#how-to-document-different-installation-methods)
-use **GitLab Operator (Kubernetes)**.
 
 ## GitLab Pages
 
@@ -1390,7 +1346,7 @@ Use **GitLab.com** to refer to the URL or product offering. GitLab.com is the in
 Use **GitLab Workflow extension for VS Code** to refer to the extension.
 You can also use **GitLab Workflow for VS Code** or **GitLab Workflow**.
 
-For terms in VS Code, see [VS Code user interface](#vs-code-user-interface).
+For terms in VS Code, see [VS Code user interface](#vs-code-user-interface)
 
 ## GraphiQL
 
@@ -1473,21 +1429,6 @@ Do not use first-person singular. Use **you** or rewrite the phrase instead.
 ## i.e.
 
 Do not use Latin abbreviations. Use **that is** instead. ([Vale](../testing/vale.md) rule: [`LatinTerms.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/LatinTerms.yml))
-
-## in, on
-
-Use **in** as a preposition when describing UI element locations. For example:
-
-- In the left sidebar, select **Settings** > **CI/CD**.
-- In the **Grant permission** dialog, select **Group**.
-- In the upper-right corner, select your avatar. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
-
-Use **on** only for:
-
-- Physical objects: Use the arrow keys on your keyboard.
-- Pages as surfaces: On the **Settings** page, you can configure multiple options.
-
-Do not use **from**.
 
 ## in order to
 
@@ -1742,7 +1683,7 @@ When writing about the Maintainer role:
   - Instead of: if you are a maintainer
 
 - When the Maintainer role is the minimum required role:
-  - Use: the Maintainer or Owner role
+  - Use: at least the Maintainer role
   - Instead of: the Maintainer role or higher
 
 Do not use bold.
@@ -1958,7 +1899,6 @@ The current product offerings are:
 - [GitLab.com](#gitlabcom)
 - [GitLab Self-Managed](#self-managed)
 - [GitLab Dedicated](#gitlab-dedicated)
-- [GitLab Dedicated for Government](#gitlab-dedicated-for-government)
 
 The [availability details](availability_details.md) reflect these offerings.
 
@@ -1990,6 +1930,15 @@ Instead of:
 
 For more information, see the
 [different installation methods](_index.md#how-to-document-different-installation-methods).
+
+## on
+
+When documenting high-level UI elements, use **on** as a preposition. For example:
+
+- On the left sidebar, select **Settings** > **CI/CD**.
+- On the **Grant permission** dialog, select **Group**.
+
+Do not use **from** or **in**. For more information, see the [Microsoft Style Guide](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/f/from-vs-on).
 
 ## once
 
@@ -2095,13 +2044,6 @@ The docs should match the case in the UI, and the page name should be bold. For 
 
 - On the **Test cases** page, ...
 
-## panel
-
-Use **panel** to refer to a main area of the [redesigned](../../../user/interface_redesign.md) GitLab UI
-that is not fixed on the side of the screen. The content of a panel changes depending on the context.
-
-See also: [names for UI elements](_index.md#names-for-ui-elements), [**top bar**, and **sidebar**](#sidebar-top-bar).
-
 ## parent
 
 Always use as a compound noun.
@@ -2135,13 +2077,6 @@ Use the specific prepositional phrase instead:
 - according to
 
 ## permissions
-
-When comparing the permissions required for certain actions, use **more** or **fewer**.
-For example:
-
-- The Guest role has fewer permissions than the Developer role.
-- To get more permissions, you must have a higher role.
-- The Owner role has the most permissions.
 
 Do not use [**roles**](#roles) and **permissions** interchangeably. Each user is assigned a role. Each role includes a set of permissions.
 
@@ -2358,10 +2293,6 @@ Instead of:
 
 - You must have the Owner role of the group.
 
-When referring to the minimum role a user must have to perform an action, use **at least**:
-
-- You must have at least the Developer role.
-
 Do not use **roles** and [**permissions**](#permissions) interchangeably. Each user is assigned a role. Each role includes a set of permissions.
 
 Two types of roles exist: [custom](#custom-role) and [default](#default-role).
@@ -2423,19 +2354,6 @@ To specify offerings and operating systems use:
 
 Do not use **hosted runners** without the **GitLab-** prefix or without the offering or operating system.
 
-## rules
-
-When describing rules and their behavior, use:
-
-- **Restrictive** to describe rules that limit or constrain actions.
-- **Permissive** to describe rules that allow or enable actions.
-
-For example:
-
-- This rule is more restrictive than the default setting.
-- Permissive rules allow broader access.
-- When multiple rules match, the most restrictive rule applies.
-
 ## (s)
 
 Do not use **(s)** to make a word optionally plural. It can slow down comprehension. For example:
@@ -2462,9 +2380,7 @@ to the GitLab [reference architectures](../../../administration/reference_archit
 
 ## search
 
-When you search, you type a string in the search box in the left sidebar.
-If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off),
-this field is on the top bar.
+When you search, you type a string in the search box on the left sidebar.
 The search results are displayed on a search page.
 
 Searching is different from [filtering](#filter).
@@ -2551,15 +2467,6 @@ Do not confuse **set up** with [**configure**](#configure).
 
 1. Set up your installation.
 1. Configure your installation.
-
-## sidebar, top bar
-
-Use **sidebar** to refer to the fixed areas on the left and right of the [redesigned](../../../user/interface_redesign.md) GitLab UI.
-Use **top bar** to refer to the top fixed area that contains the search box and a user's avatar.
-
-For the main areas that change depending on the context, use [**panel**](#panel).
-
-See also: [names for UI elements](_index.md#names-for-ui-elements).
 
 ## sign in, sign-in
 
@@ -2907,7 +2814,7 @@ Use:
 
 - The GitLab virtual registry supports A, B, and C.
 - You can configure your applications to use one virtual registry instead
-  of multiple upstream registries.
+of multiple upstream registries.
 
 ## VS Code user interface
 

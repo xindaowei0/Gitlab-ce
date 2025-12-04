@@ -7,7 +7,6 @@ import { __, s__ } from '~/locale';
 import {
   FILTERED_SEARCH_TERM,
   OPERATOR_NOT,
-  OPERATOR_IS,
   OPERATOR_OR,
   OPERATOR_AFTER,
   OPERATORS_TO_GROUP,
@@ -98,9 +97,9 @@ export const getDefaultWorkItemTypes = () => [
 ];
 
 export const getTypeTokenOptions = () => [
-  { icon: 'work-item-issue', title: s__('WorkItem|Issue'), value: 'issue' },
-  { icon: 'work-item-incident', title: s__('WorkItem|Incident'), value: 'incident' },
-  { icon: 'work-item-task', title: s__('WorkItem|Task'), value: 'task' },
+  { icon: 'issue-type-issue', title: s__('WorkItem|Issue'), value: 'issue' },
+  { icon: 'issue-type-incident', title: s__('WorkItem|Incident'), value: 'incident' },
+  { icon: 'issue-type-task', title: s__('WorkItem|Task'), value: 'task' },
 ];
 
 export const getInitialPageParams = (
@@ -257,7 +256,7 @@ export const getSortOptions = ({
     });
   }
 
-  if (hasStatusFeature) {
+  if (hasStatusFeature && gon.features?.workItemStatusMvc2) {
     sortOptions.push({
       id: sortOptions.length + 1,
       title: __('Status'),
@@ -308,34 +307,8 @@ const getOperatorFromUrlParamKey = (tokenType, urlParamKey) =>
     Object.values(filterObj).includes(urlParamKey),
   )[0];
 
-export const convertMultipleIsTypeTokensToOr = (tokens) => {
-  const typeIsTokenIndices = [];
-  tokens.forEach((token, index) => {
-    if (token.type === TOKEN_TYPE_TYPE && token.value.operator === OPERATOR_IS) {
-      typeIsTokenIndices.push(index);
-    }
-  });
-
-  if (typeIsTokenIndices.length <= 1) {
-    return tokens;
-  }
-
-  return tokens.map((token, index) => {
-    if (typeIsTokenIndices.includes(index)) {
-      return {
-        ...token,
-        value: {
-          ...token.value,
-          operator: OPERATOR_OR,
-        },
-      };
-    }
-    return token;
-  });
-};
-
-export const getFilterTokens = (locationSearch, options = {}) => {
-  const tokens = Array.from(new URLSearchParams(locationSearch).entries())
+export const getFilterTokens = (locationSearch, options = {}) =>
+  Array.from(new URLSearchParams(locationSearch).entries())
     .filter(
       ([key]) =>
         urlParamKeys.includes(key) && (options.includeStateToken || key !== TOKEN_TYPE_STATE),
@@ -348,13 +321,6 @@ export const getFilterTokens = (locationSearch, options = {}) => {
         value: { data, operator },
       };
     });
-  if (options.convertTypeTokens) {
-    const hasTypeToken = tokens.some((token) => token.type === TOKEN_TYPE_TYPE);
-    if (hasTypeToken) return convertMultipleIsTypeTokensToOr(tokens);
-  }
-
-  return tokens;
-};
 
 export function groupMultiSelectFilterTokens(filterTokensToGroup, tokenDefs) {
   const groupedTokens = [];
@@ -449,20 +415,14 @@ const requiresUpperCaseValue = (tokenType, value) =>
   tokenType === TOKEN_TYPE_TYPE || isWildcardValue(tokenType, value);
 
 const formatData = (token) => {
-  const { data } = token.value;
-
-  if (Array.isArray(data)) {
-    return data.map((item) => formatData({ ...token, value: { ...token.value, data: item } }));
-  }
-
-  if (requiresUpperCaseValue(token.type, data)) {
-    return data.toUpperCase();
+  if (requiresUpperCaseValue(token.type, token.value.data)) {
+    return token.value.data.toUpperCase();
   }
   if ([TOKEN_TYPE_CONFIDENTIAL, TOKEN_TYPE_DRAFT].includes(token.type)) {
-    return data === 'yes';
+    return token.value.data === 'yes';
   }
 
-  return data;
+  return token.value.data;
 };
 
 function fullIterationCadenceId(id) {
@@ -478,22 +438,7 @@ export const convertToApiParams = (filterTokens) => {
   const not = new Map();
   const or = new Map();
 
-  // Normalize type tokens: convert OPERATOR_OR to OPERATOR_IS
-  // because backend doesn't support or[type][] yet
-  const normalizedTokens = filterTokens.map((token) => {
-    if (token.type === TOKEN_TYPE_TYPE && token.value.operator === OPERATOR_OR) {
-      return {
-        ...token,
-        value: {
-          ...token.value,
-          operator: OPERATOR_IS,
-        },
-      };
-    }
-    return token;
-  });
-
-  normalizedTokens.filter(isNotEmptySearchToken).forEach((token) => {
+  filterTokens.filter(isNotEmptySearchToken).forEach((token) => {
     const filterType = getFilterType(token);
     const apiField = filtersMap[token.type][API_PARAM][filterType];
     let obj;

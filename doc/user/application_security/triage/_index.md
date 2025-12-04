@@ -39,11 +39,6 @@ required by law. If not, you should use a respected risk assessment framework, f
 - [SANS Institute Vulnerability Management Framework](https://www.sans.org/blog/the-vulnerability-assessment-framework/)
 - [OWASP Threat and Safeguard Matrix (TaSM)](https://owasp.org/www-project-threat-and-safeguard-matrix/)
 
-If available, use the
-[Security Analyst Agent](../../duo_agent_platform/agents/foundational_agents/security_analyst_agent.md)
-to accelerate your vulnerability analysis. The agent efficiently triages, assesses, and remediates
-security findings by providing insights, risk assessments, and remediation guidance.
-
 Generally, the amount of time and effort spent on a vulnerability should be proportional to its
 risk. For example, your triage strategy might be that only vulnerabilities of critical and high risk continue
 to the analysis phase and the remainder are dismissed. You should make this decision according to your risk
@@ -86,7 +81,7 @@ Bulk triage low-risk vulnerabilities to focus on the most important ones.
 
 - Vulnerabilities are sometimes detected but no longer detected in subsequent CI/CD pipelines. In
   this instance the vulnerability's activity is labeled as **No longer detected**. You might choose
-  to dismiss these vulnerabilities if their severity is **Low** or **Info**. Use the filter
+  to dismiss these vulnerabilities if their severity is **low** or **info**. Use the filter
   **Activity: No longer detected** in the vulnerability report to select them and change their
   status to **Dismissed**. You can also automate this by using a
   [vulnerability management policy](../policies/vulnerability_management_policy.md).

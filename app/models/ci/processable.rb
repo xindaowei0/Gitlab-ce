@@ -48,13 +48,6 @@ module Ci
 
     belongs_to :resource_group, class_name: 'Ci::ResourceGroup', inverse_of: :processables
 
-    has_one :build_source,
-      ->(build) { in_partition(build) },
-      class_name: 'Ci::BuildSource',
-      foreign_key: :build_id,
-      inverse_of: :build,
-      partition_foreign_key: :partition_id
-
     accepts_nested_attributes_for :needs
     accepts_nested_attributes_for :job_definition_instance
 
@@ -157,18 +150,14 @@ module Ci
     end
 
     def self.fabricate(attrs)
-      attrs = attrs.dup
-      definition_attrs = attrs.extract!(*Ci::JobDefinition::CONFIG_ATTRIBUTES)
-      attrs[:tag_list] = definition_attrs[:tag_list] if definition_attrs.key?(:tag_list)
-
-      new(attrs).tap do |job|
+      new(attrs).tap do |build|
         job_definition = ::Ci::JobDefinition.fabricate(
-          config: definition_attrs,
-          project_id: job.project_id,
-          partition_id: job.partition_id
+          config: attrs,
+          project_id: build.project_id,
+          partition_id: build.partition_id
         )
 
-        job.temp_job_definition = job_definition
+        build.temp_job_definition = job_definition
       end
     end
 
@@ -346,11 +335,6 @@ module Ci
     def set_enqueue_immediately!
       redis_state.enqueue_immediately = true
     end
-
-    def source
-      build_source&.source || pipeline.source
-    end
-    strong_memoize_attr :source
 
     private
 

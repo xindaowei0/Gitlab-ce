@@ -205,8 +205,7 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
               repository: repository.gitaly_repository.to_h,
               message: message.dup.force_encoding(Encoding::ASCII_8BIT),
               user: Gitlab::Git::User.from_gitlab(user).to_gitaly.to_h,
-              timestamp: { nanos: 0, seconds: Time.current.to_i },
-              sign: false
+              timestamp: { nanos: 0, seconds: Time.current.to_i }
             })
           )
         end.and_return(response)
@@ -330,15 +329,13 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
     let(:target_sha) { repository.commit(target_branch).sha }
     let(:source_sha) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
     let(:message) { 'Merge a branch' }
-    let(:sign) { false }
 
     subject do
       client.user_merge_branch(user,
         source_sha: source_sha,
         target_branch: target_branch,
         target_sha: target_sha,
-        message: message,
-        sign: sign
+        message: message
       ) {}
     end
 
@@ -1198,7 +1195,7 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
     let(:response) { Gitaly::UserSquashResponse.new(squash_sha: squash_sha) }
 
     subject do
-      client.user_squash(user, start_sha: start_sha, end_sha: end_sha, author: user, message: commit_message, time: time)
+      client.user_squash(user, start_sha, end_sha, user, commit_message, time)
     end
 
     it 'sends a user_squash message and returns the squash sha' do
@@ -1735,34 +1732,6 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
             expect(error).to be_a(Gitlab::Git::PreReceiveError)
             expect(error.message).to eq("some custom hook error message")
           end
-        end
-      end
-
-      context 'with ReferenceUpdateError' do
-        before do
-          # Mock the detailed error structure since ReferenceUpdateError proto isn't in the gem yet
-          reference_update_struct = Struct.new(:reference_name, :old_oid)
-          reference_update_error = reference_update_struct.new('refs/heads/main', 'abc123')
-
-          detailed_error_struct = Struct.new(:reference_update)
-          detailed_error = detailed_error_struct.new(reference_update_error)
-          allow(detailed_error).to receive(:try).with(:error).and_return(:reference_update)
-
-          expect_any_instance_of(Gitaly::OperationService::Stub)
-            .to receive(:user_commit_files).with(kind_of(Enumerator), kind_of(Hash))
-            .and_raise(raised_error)
-
-          allow(Gitlab::GitalyClient).to receive(:decode_detailed_error)
-            .with(raised_error)
-            .and_return(detailed_error)
-        end
-
-        let(:raised_error) do
-          GRPC::FailedPrecondition.new("reference update failed")
-        end
-
-        it 'raises a CommitError with clear message' do
-          expect { subject }.to raise_error(Gitlab::Git::CommitError, "Could not update refs/heads/main. Please refresh and try again.")
         end
       end
 

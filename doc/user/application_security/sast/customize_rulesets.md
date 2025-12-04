@@ -20,15 +20,16 @@ title: Customize rulesets
 {{< /history >}}
 
 You can customize the behavior of our SAST analyzers by [defining a ruleset configuration file](#create-the-configuration-file) in the
-repository being scanned.
+repository being scanned. There are two kinds of customization:
 
-## Customization options by analyzer
+- Modifying the behavior of **predefined rules**. This includes:
+  - [Disabling predefined rules](#disable-predefined-rules). Available for all analyzers.
+  - [Overriding metadata of predefined rules](#override-metadata-of-predefined-rules). Available for all analyzers.
+- Replacing predefined rules by [building a custom configuration](#build-a-custom-configuration)
+  using **passthroughs**. Available only for the [Semgrep-based analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep).
 
-| Customization | GitLab Advanced SAST | GitLab Semgrep | [Other Analyzers](analyzers.md#official-analyzers) |
-|---------------|----------------------|----------------|----------------------------------------------------|
-| [Disable predefined rules](#disable-predefined-rules)                           | {{< yes >}} | {{< yes >}} | {{< yes >}} |
-| [Override metadata of predefined rules](#override-metadata-of-predefined-rules) | {{< yes >}} | {{< yes >}} | {{< yes >}} |
-| [Replace or add to the predefined rules](#replace-or-add-to-the-predefined-rules) | Supports modifying the behavior of predefined non-taint, structural rules and the application of file and raw passthroughs. Other passthrough types are ignored. | Supports full passthroughs | {{< no >}} |
+GitLab Advanced SAST supports modifying the behavior of predefined non-taint, structural rules and the application of file and raw passthroughs.
+Other passthrough types are ignored.
 
 ## Disable predefined rules
 
@@ -57,13 +58,11 @@ or choose a different message to display in the vulnerability report.
 See the [Schema](#schema) and [Examples](#examples) sections for information on how
 to configure this behavior.
 
-## Replace or add to the predefined rules
+## Build a custom configuration
 
-You can replace or add to the [predefined ruleset](rules.md) for the Semgrep-based SAST analyzer and GitLab
-Advanced SAST analyzer. By default, defining a custom ruleset replaces the predefined ruleset. To
-add to the predefined ruleset you must set `keepdefaultrules` to `true` in your [ruleset configuration file](#create-the-configuration-file).
+You can replace the [GitLab-maintained ruleset](rules.md) for the [Semgrep-based analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with your own rules.
 
-You provide your customizations by using passthroughs, which are composed into a
+You provide your customizations via passthroughs, which are composed into a
 passthrough chain at runtime and evaluated to produce a complete configuration. The
 underlying scanner is then executed against this new configuration.
 
@@ -347,34 +346,6 @@ analyzer fails to parse your custom ruleset unless the indentation is represente
 
 ## Examples
 
-### Replace the predefined rules of GitLab Advanced SAST
-
-With the following custom ruleset configuration, the predefined ruleset
-of the GitLab Advanced SAST analyzer is replaced with a custom ruleset contained in
-a file called `my-gitlab-advanced-sast-rules.yaml` in the repository being scanned.
-
-```yaml
-# my-gitlab-advanced-sast-rules.yaml
----
-rules:
-- id: my-custom-rule
-  pattern: print("Hello World")
-  message: |
-    Unauthorized use of Hello World.
-  severity: ERROR
-  languages:
-  - python
-```
-
-```toml
-[gitlab-advanced-sast]
-  description = "My custom ruleset for Semgrep"
-
-  [[gitlab-advanced-sast.passthrough]]
-    type  = "file"
-    value = "my-gitlab-advanced-sast-rules.yaml"
-```
-
 ### Disable predefined GitLab Advanced SAST rules
 
 You can disable GitLab Advanced SAST rules or edit their metadata.
@@ -460,7 +431,7 @@ With the following custom ruleset configuration, vulnerabilities found with
       severity = "Critical"
 ```
 
-### Replace or add to the predefined rules of `semgrep`
+### Build a custom configuration using a file passthrough for `semgrep`
 
 With the following custom ruleset configuration, the predefined ruleset
 of the `semgrep` analyzer is replaced with a custom ruleset contained in

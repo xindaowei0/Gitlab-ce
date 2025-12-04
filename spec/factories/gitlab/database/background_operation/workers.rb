@@ -3,9 +3,9 @@
 FactoryBot.define do
   factory :background_operation_worker, class: 'Gitlab::Database::BackgroundOperation::Worker' do
     organization_id { create(:common_organization).id }
-    job_class_name { 'DummyTest' }
-    batch_class_name { 'PrimaryKey' }
-    table_name { :events }
+    job_class_name { 'CopyColumnUsingBackgroundMigrationJob' }
+    batch_class_name { 'PrimaryKeyBatchingStrategy' }
+    table_name { :users }
     column_name { :id }
     gitlab_schema { :gitlab_main_org }
     batch_size { 1000 }
@@ -16,7 +16,6 @@ FactoryBot.define do
     sequence(:job_arguments) { |n| [["column_#{n}"], ["column_#{n}_convert_to_bigint"]] }
     min_cursor { [1] }
     max_cursor { [1000] }
-    on_hold_until { nil }
     user
 
     trait :queued do
@@ -29,7 +28,6 @@ FactoryBot.define do
 
     trait :paused do
       status { 2 }
-      on_hold_until { 2.days.after }
     end
 
     trait :finished do

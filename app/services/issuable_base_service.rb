@@ -207,7 +207,7 @@ class IssuableBaseService < ::BaseContainerService
     handle_quick_actions(issuable)
     filter_params(issuable)
 
-    immediately_close = params.delete(:state_event) == 'close'
+    params.delete(:state_event)
 
     if issuable.respond_to?(:assignee_ids)
       params[:assignee_ids] = process_assignee_ids(params, extra_assignee_ids: issuable.assignee_ids.to_a)
@@ -240,8 +240,6 @@ class IssuableBaseService < ::BaseContainerService
       invalidate_cache_counts(issuable, users: issuable.assignees) unless issuable.allows_reviewers?
 
       issuable.invalidate_project_counter_caches
-
-      change_state(issuable, 'close') if immediately_close
     end
 
     issuable
@@ -460,7 +458,7 @@ class IssuableBaseService < ::BaseContainerService
   end
 
   def change_additional_attributes(issuable)
-    change_state(issuable, params.delete(:state_event))
+    change_state(issuable)
     change_subscription(issuable)
     change_todo(issuable)
     toggle_award(issuable)
@@ -469,8 +467,8 @@ class IssuableBaseService < ::BaseContainerService
     assign_requested_crm_contacts(issuable)
   end
 
-  def change_state(issuable, state_event)
-    case state_event
+  def change_state(issuable)
+    case params.delete(:state_event)
     when 'reopen'
       service_class = reopen_service
     when 'close'
@@ -545,12 +543,7 @@ class IssuableBaseService < ::BaseContainerService
     associations[:total_time_spent] = issuable.total_time_spent if issuable.respond_to?(:total_time_spent)
     associations[:time_change] = issuable.time_change if issuable.respond_to?(:time_change)
     associations[:description] = issuable.description
-
-    if issuable.allows_reviewers?
-      associations[:reviewers] = issuable.reviewers.to_a
-      associations[:reviewers_hook_attrs] = issuable.reviewers_hook_attrs
-    end
-
+    associations[:reviewers] = issuable.reviewers.to_a if issuable.allows_reviewers?
     associations[:severity] = issuable.severity if issuable.supports_severity?
     associations[:target_branch] = issuable.target_branch if issuable.is_a?(MergeRequest)
 

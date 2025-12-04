@@ -182,7 +182,7 @@ RSpec.shared_context 'group navbar structure' do
   let(:observability_nav_item) do
     {
       nav_item: _("Observability"),
-      nav_sub_items: [s_("Observability|O11y service settings"), s_('Observability|Setup')]
+      nav_sub_items: [_("O11y Service Settings"), _('Request Access')]
     }
   end
 
@@ -273,6 +273,14 @@ RSpec.shared_context '"Explore" navbar structure' do
         nav_item: _("CI/CD Catalog"),
         nav_sub_items: []
       },
+
+      if Gitlab.ee?
+        {
+          nav_item: s_("AICatalog|AI Catalog"),
+          nav_sub_items: []
+        }
+      end,
+
       {
         nav_item: _("Topics"),
         nav_sub_items: []

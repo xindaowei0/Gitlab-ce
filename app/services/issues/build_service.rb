@@ -8,8 +8,10 @@ module Issues
       filter_resolve_discussion_params
 
       container_param = case container
-                        when Project, Namespaces::ProjectNamespace
-                          { project: container.owner_entity }
+                        when Project
+                          { project: project }
+                        when Namespaces::ProjectNamespace
+                          { project: container.project }
                         else
                           { namespace: container }
                         end
