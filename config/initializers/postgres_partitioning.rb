@@ -42,7 +42,7 @@ Gitlab::Application.config.to_prepare do
       CommitStatus,
       Gitlab::Database::BackgroundMigration::BatchedJobTransitionLog,
       LooseForeignKeys::DeletedRecord,
-      SentNotification,
+      PartitionedSentNotification,
       ProjectDailyStatistic,
       Users::GroupVisit,
       Users::ProjectVisit,

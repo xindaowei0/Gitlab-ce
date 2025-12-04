@@ -302,7 +302,8 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
     it 'allows placeholders in link text' do
       markdown = '[%{gitlab_server}](%{gitlab_server})'
       expected = '<p dir="auto"><a href="localhost" data-placeholder="%25%7Bgitlab_server%7D" ' \
-        'data-canonical-src="%25%7Bgitlab_server%7D"><span data-placeholder="%{gitlab_server}">localhost</span></a></p>'
+        'data-canonical-src="%25%7Bgitlab_server%7D">' \
+        '<span data-placeholder="%{gitlab_server}">localhost</span></a></p>'
 
       expect(run_pipeline(markdown)).to eq expected
     end

@@ -9,7 +9,7 @@ title: Planner Agent
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
-- Offering: GitLab.com, GitLab Self-Managed
+- Offering: GitLab.com
 - Status: Beta
 
 {{< /details >}}
@@ -20,14 +20,14 @@ title: Planner Agent
 
 {{< /history >}}
 
-The Planner Agent is a specialized AI agent that assists with product management
+Planner Agent is a specialized AI agent that assists with product management
 and planning workflows in GitLab. It helps you organize, prioritize, and track work more effectively
 because it combines:
 
 - Product management expertise.
 - Awareness of GitLab planning objects, like issues and epics.
 
-Use the Planner Agent when you need help with:
+Use Planner Agent when you need help with:
 
 - Prioritization: Applying frameworks like RICE, MoSCoW, or WSJF to rank work items.
 - Work breakdown: Decomposing initiatives into epics, features, and user stories.
@@ -39,13 +39,13 @@ Use the Planner Agent when you need help with:
 
 Please leave feedback in [issue 576622](https://gitlab.com/gitlab-org/gitlab/-/issues/576622).
 
-## Access the Planner Agent
+## Access Planner Agent
 
 Prerequisites:
 
 - You must be working in a project, not a group.
-- Foundational agents must be [turned on](_index.md#turn-foundational-agents-on-or-off).
-- During the beta, the Planner Agent is in read-only mode.
+- Foundational agents must be [turned on](../foundational_agents#controlling-foundational-agents-availability).
+- During the beta, Planner Agent is in read-only mode.
 
 1. On the left sidebar, select **Search or go to** and find your project.
 
@@ -59,7 +59,8 @@ Prerequisites:
 
    {{< tab title="New navigation" >}}
 
-   On the GitLab Duo sidebar, select either **New GitLab Duo Chat** ({{< icon name="pencil-square" >}}) or **Current GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
+   On the GitLab Duo sidebar, select either **Current GitLab Duo Chat** ({{< icon name="comment" >}})
+   or **New GitLab Duo Chat** ({{< icon name="plus" >}}).
 
    A Chat conversation opens in the GitLab Duo sidebar on the right side of your screen.
 
@@ -74,7 +75,7 @@ Prerequisites:
 
    {{< /tabs >}}
 
-1. From the **New chat** ({{< icon name="duo-chat-new" >}}) dropdown list, select **Planner**.
+1. From the **New chat** ({{< icon name="duo-chat-new" >}}) dropdown list, select **Planner Agent**.
 1. Enter your planning-related question or request. To get the best results from your request:
 
    - Provide context about your request, like URLs, filter criteria, or scope.
@@ -83,7 +84,7 @@ Prerequisites:
 
 ### Example prompts
 
-- "Help me prioritize issues in my backlog with the label (insert label name) by using the RICE framework."
+- "Help me prioritize issues in my backlog with the label (insert label name)" using the RICE framework."
 - "Use MoSCoW to categorize features with the criteria (insert criteria) based on customer impact."
 - "Which of the bugs with a "boards" label should we fix first, considering user impact?"
 - "Rank these epics by strategic value for Q1."

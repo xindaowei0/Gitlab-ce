@@ -18,7 +18,7 @@ module Sidebars
 
         override :sprite_icon
         def sprite_icon
-          'work-item-issue'
+          'issues'
         end
 
         override :render?

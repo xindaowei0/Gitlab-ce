@@ -49,7 +49,6 @@ module Ci
     DEGRADATION_THRESHOLD_VARIABLE_NAME = 'DEGRADATION_THRESHOLD'
     RUNNERS_STATUS_CACHE_EXPIRATION = 1.minute
     DEPLOYMENT_NAMES = %w[deploy release rollout].freeze
-    MAX_PIPELINES_TO_SEARCH = 100
 
     TOKEN_PREFIX = 'glcbt-'
 
@@ -64,6 +63,13 @@ module Ci
       partition_foreign_key: :partition_id
     has_many :report_results, class_name: 'Ci::BuildReportResult', foreign_key: :build_id, inverse_of: :build
     has_one :namespace, through: :project
+
+    has_one :build_source,
+      ->(build) { in_partition(build) },
+      class_name: 'Ci::BuildSource',
+      foreign_key: :build_id,
+      inverse_of: :build,
+      partition_foreign_key: :partition_id
 
     # Projects::DestroyService destroys Ci::Pipelines, which use_fast_destroy on :job_artifacts
     # before we delete builds. By doing this, the relation should be empty and not fire any
@@ -211,20 +217,6 @@ module Ci
       )
     end
 
-    scope :timed_out_builds, -> do
-      joins(:runtime_metadata)
-        .where("#{Ci::RunningBuild.table_name}.created_at + INTERVAL \'1 second\' * #{table_name}.timeout <= ?",
-          Time.current)
-        .where(arel_table[:partition_id].eq(Ci::RunningBuild.arel_table[:partition_id]))
-    end
-
-    scope :not_timed_out_builds, -> do
-      joins(:runtime_metadata)
-        .where("#{Ci::RunningBuild.table_name}.created_at + INTERVAL \'1 second\' * #{table_name}.timeout > ?",
-          Time.current)
-        .where(arel_table[:partition_id].eq(Ci::RunningBuild.arel_table[:partition_id]))
-    end
-
     # TODO: remove this scope with `ci_builds_metadata`
     scope :with_secure_reports_from_metadata_config_options, ->(job_types) do
       joins(:metadata).where("#{Ci::BuildMetadata.quoted_table_name}.config_options -> 'artifacts' -> 'reports' ?| array[:job_types]", job_types: job_types)
@@ -292,27 +284,6 @@ module Ci
 
       def supported_keyset_orderings
         { id: [:desc] }
-      end
-
-      def latest_with_artifacts_for_ref(project, job_name, ref_name, limit: MAX_PIPELINES_TO_SEARCH)
-        joins(:pipeline)
-          .joins(:job_artifacts)
-          .where(
-            pipeline: {
-              id: Ci::Pipeline
-                .where(project_id: project.id)
-                .for_ref(ref_name)
-                .success
-                .order(id: :desc)
-                .limit(limit)
-                .select(:id)
-            }
-          )
-          .by_name(job_name)
-          .success
-          .where(job_artifacts: { file_type: Ci::JobArtifact.file_types[:archive] })
-          .order('pipeline.id DESC')
-          .first
       end
     end
 
@@ -442,13 +413,6 @@ module Ci
               Gitlab::AppLogger.error "Unable to auto-retry job #{build.id}: #{e}"
             end
           end
-        end
-      end
-
-      before_transition running: [:failed] do |build|
-        if build.failure_reason&.to_sym == :job_execution_timeout
-          # If job was stuck or timed-out, only bill the set timeout.
-          build.finished_at = build.started_at + build.timeout.seconds
         end
       end
 
@@ -896,9 +860,9 @@ module Ci
     def tag_list
       # Check job_definition first to avoid loading project if not needed
       return super if job_definition.nil?
-      return super if Feature.disabled?(:ci_build_uses_job_definition_tag_list, Project.actor_from_id(project_id))
+      return super if Feature.disabled?(:ci_build_uses_job_definition_tag_list, project)
 
-      job_definition.tag_list
+      Gitlab::Ci::Tags::TagList.new(job_definition.config.fetch(:tag_list, []))
     end
     strong_memoize_attr :tag_list
 
@@ -1297,6 +1261,11 @@ module Ci
     end
     strong_memoize_attr :time_in_queue_seconds
 
+    def source
+      build_source&.source || pipeline.source
+    end
+    strong_memoize_attr :source
+
     def token
       return encoded_jwt if user&.composite_identity_enforced? || use_jwt_for_ci_cd_job_token?
 
@@ -1361,11 +1330,7 @@ module Ci
     end
 
     def cache_suffix_for(entry)
-      return 'non_protected' if entry[:unprotect]
-      return 'protected' if uses_protected_cache?
-      return 'protected' if pipeline&.protected_ref?
-
-      'non_protected'
+      entry[:unprotect] || !uses_protected_cache? ? 'non_protected' : 'protected'
     end
 
     def reports_definitions
