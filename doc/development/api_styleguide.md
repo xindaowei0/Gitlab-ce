@@ -48,7 +48,6 @@ for a good example):
 
 - `desc` for the method summary.
 - `detail` for each `desc` block. This must be a string.
-- `success` for each `desc` block. This defines the success response.
 - `tags` for each `desc` block. This should be a string, or array of strings.
 - `params` for the method parameters. This acts as description,
   [validation, and coercion of the parameters](https://github.com/ruby-grape/grape#parameter-validation-and-coercion)
@@ -80,37 +79,6 @@ The `detail` should describe any additional details not covered by the `desc` su
 - The GitLab version when the endpoint was added.
 - If it is behind a feature flag, mention that instead: `This feature is gated by the :feature\_flag\_symbol feature flag.`
 - If the endpoint is deprecated, and if so, its planned removal date
-
-### Defining endpoint success
-
-Every endpoint must have a `success` value for each `desc` block.
-The value should accurately describe a success response for the endpoint.
-
-Do not use the `http_codes` option to document the success response.
-Instead, format the response based on the endpoint response:
-
-- If the endpoint responds with an object, include the `Grape::Entity` class.
-  For example, `success Entities::System::BroadcastMessage`
-- If the endpoint does not respond with an object, include a status code and message.
-  For example, `success code: 204, message: 'Record was deleted'`
-
-### Marking endpoints as deprecated
-
-When deprecating an endpoint, add the following to the `desc` block:
-
-- Add a `deprecated true` [option](https://github.com/ruby-grape/grape-swagger?tab=readme-ov-file#deprecating-routes).
-- Add a note on the deprecation timing to the detail option.
-
-```ruby
-desc 'Get legacy broadcast messages' do
-  detail 'Deprecated in GitLab 17.0. Use /api/v4/broadcast_messages instead.'
-  deprecated true
-  success Entities::System::BroadcastMessage
-  tags ['broadcast_messages']
-end
-```
-
-Together, these make the deprecation programmatically discoverable in the OpenAPI specification.
 
 ### Choosing a tag
 

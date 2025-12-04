@@ -18,7 +18,7 @@ export default {
     },
   },
   computed: {
-    ...mapState(['allowLabelEdit']),
+    ...mapState(['allowLabelEdit', 'labelsFetchInProgress']),
   },
   methods: {
     ...mapActions(['toggleDropdownContents']),

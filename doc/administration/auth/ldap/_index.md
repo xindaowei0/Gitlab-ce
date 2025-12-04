@@ -48,15 +48,6 @@ If an existing GitLab user wants to enable LDAP sign-in for themselves, they sho
 1. Check that their GitLab email address matches their LDAP email address.
 1. Sign in to GitLab by using their LDAP credentials.
 
-{{< alert type="note" >}}
-
-After a user links an LDAP identity to their GitLab account, they can no longer use the standard
-username and password authentication flow. Instead, users must authenticate with their LDAP
-credentials. Attempts to sign in with their username and password authentication, return
-an [invalid login or password error](ldap-troubleshooting.md#users-see-an-error-invalid-login-or-password).
-
-{{< /alert >}}
-
 ## Security
 
 GitLab verifies if a user is still active in LDAP.
@@ -308,6 +299,8 @@ After configuring LDAP, to test the configuration, use the
 
 The following basic settings are available:
 
+<!-- markdownlint-disable MD056 -->
+
 | Setting                         | Required                             | Type                          | Description |
 |---------------------------------|--------------------------------------|-------------------------------|-------------|
 | `label`                         | {{< icon name="check-circle" >}} Yes | String                        | A human-friendly name for your LDAP server. It is displayed on your sign-in page. Example: `'Paris'` or `'Acme, Ltd.'` |
@@ -328,13 +321,7 @@ The following basic settings are available:
 | `lowercase_usernames`           | {{< icon name="dotted-circle" >}} No | Boolean                       | If enabled, GitLab converts the name to lowercase. |
 | `retry_empty_result_with_codes` | {{< icon name="dotted-circle" >}} No | Array                         | An array of LDAP query response code that attempt to retry the operation if the result/content is empty. For Google Secure LDAP, set this value to `[80]`. |
 
-{{< alert type="note" >}}
-
-GitLab is unaffected by the stricter binding requirements for Microsoft Active Directory
-Services introduced with [Microsoft advisory ADV190023](https://msrc.microsoft.com/update-guide/en-us/advisory/ADV190023).
-For more information, see [issue 201894](https://gitlab.com/gitlab-org/gitlab/-/issues/201894#note_2807513217).
-
-{{< /alert >}}
+<!-- markdownlint-enable MD056 -->
 
 ### SSL configuration settings
 
@@ -1316,7 +1303,7 @@ Users deleted from the LDAP server:
 - [No longer consume a license](../../moderate_users.md).
 
 However, these users can continue to use Git with SSH until the next time the
-[LDAP check cache runs](ldap_synchronization.md#adjust-ldap-sync-schedule).
+[LDAP check cache runs](ldap_synchronization.md#adjust-ldap-user-sync-schedule).
 
 To delete the account immediately, you can manually
 [block the user](../../moderate_users.md#block-a-user).

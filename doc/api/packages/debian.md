@@ -18,7 +18,7 @@ title: Debian API
 
 {{< /history >}}
 
-Use this API to interact with the [Debian package manager client](../../user/packages/debian_repository/_index.md).
+This is the API documentation for [Debian](../../user/packages/debian_repository/_index.md).
 
 {{< alert type="warning" >}}
 
@@ -28,6 +28,9 @@ and is generally not meant for manual consumption. This API is under development
 for production use due to limited functionality.
 
 {{< /alert >}}
+
+For instructions on how to upload and install Debian packages from the GitLab
+package registry, see the [Debian registry documentation](../../user/packages/debian_repository/_index.md).
 
 {{< alert type="note" >}}
 
@@ -103,14 +106,14 @@ GET projects/:id/packages/debian/pool/:distribution/:letter/:package_name/:packa
 | `file_name`       | string | yes      | The filename. |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/pool/my-distro/a/my-pkg/1.0.0/example_1.0.0~alpha2_amd64.deb"
 ```
 
 Write the output to a file:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/pool/my-distro/a/my-pkg/1.0.0/example_1.0.0~alpha2_amd64.deb" \
      --remote-name
 ```
@@ -160,14 +163,14 @@ GET <route-prefix>/dists/*distribution/Release
 | `distribution`    | string | yes      | The codename or suite of the Debian distribution. |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/Release"
 ```
 
 Write the output to a file:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/Release" \
      --remote-name
 ```
@@ -187,14 +190,14 @@ GET <route-prefix>/dists/*distribution/InRelease
 | `distribution`    | string | yes      | The codename or suite of the Debian distribution. |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/InRelease"
 ```
 
 Write the output to a file:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/InRelease" \
      --remote-name
 ```
@@ -214,14 +217,14 @@ GET <route-prefix>/dists/*distribution/Release.gpg
 | `distribution`    | string | yes      | The codename or suite of the Debian distribution. |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/Release.gpg"
 ```
 
 Write the output to a file:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/Release.gpg" \
      --remote-name
 ```
@@ -243,14 +246,14 @@ GET <route-prefix>/dists/*distribution/:component/binary-:architecture/Packages
 | `architecture`    | string | yes      | The distribution architecture type. |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/main/binary-amd64/Packages"
 ```
 
 Write the output to a file:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
      "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/main/binary-amd64/Packages" \
      --remote-name
 ```
@@ -273,14 +276,14 @@ GET <route-prefix>/dists/*distribution/:component/binary-:architecture/by-hash/S
 | `architecture`    | string | yes      | The distribution architecture type. |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/main/binary-amd64/by-hash/SHA256/66a045b452102c59d840ec097d59d9467e13a3f34f6494e539ffd32c1bb35f18"
 ```
 
 Write the output to a file:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/main/binary-amd64/by-hash/SHA256/66a045b452102c59d840ec097d59d9467e13a3f34f6494e539ffd32c1bb35f18" \
      --remote-name
 ```
@@ -302,14 +305,14 @@ GET <route-prefix>/dists/*distribution/:component/debian-installer/binary-:archi
 | `architecture`    | string | yes      | The distribution architecture type. |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/main/debian-installer/binary-amd64/Packages"
 ```
 
 Write the output to a file:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/main/debian-installer/binary-amd64/Packages" \
      --remote-name
 ```
@@ -331,14 +334,14 @@ GET <route-prefix>/dists/*distribution/:component/debian-installer/binary-:archi
 | `architecture`    | string | yes      | The distribution architecture type. |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/main/debian-installer/binary-amd64/by-hash/SHA256/66a045b452102c59d840ec097d59d9467e13a3f34f6494e539ffd32c1bb35f18"
 ```
 
 Write the output to a file:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/main/debian-installer/binary-amd64/by-hash/SHA256/66a045b452102c59d840ec097d59d9467e13a3f34f6494e539ffd32c1bb35f18" \
      --remote-name
 ```
@@ -359,14 +362,14 @@ GET <route-prefix>/dists/*distribution/:component/source/Sources
 | `component`       | string | yes      | The distribution component name. |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/main/source/Sources"
 ```
 
 Write the output to a file:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
      "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/main/source/Sources" \
      --remote-name
 ```
@@ -387,14 +390,14 @@ GET <route-prefix>/dists/*distribution/:component/source/by-hash/SHA256/:file_sh
 | `component`       | string | yes      | The distribution component name. |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/main/source/by-hash/SHA256/66a045b452102c59d840ec097d59d9467e13a3f34f6494e539ffd32c1bb35f18"
 ```
 
 Write the output to a file:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <personal_access_token>" \
+curl --header "Private-Token: <personal_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/1/packages/debian/dists/my-distro/main/source/by-hash/SHA256/66a045b452102c59d840ec097d59d9467e13a3f34f6494e539ffd32c1bb35f18" \
      --remote-name
 ```

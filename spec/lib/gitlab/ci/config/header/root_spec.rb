@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::Ci::Config::Header::Root, feature_category: :pipeline_composition do
   let(:factory) { Gitlab::Config::Entry::Factory.new(described_class).value(header_hash) }
@@ -136,13 +136,13 @@ RSpec.describe Gitlab::Ci::Config::Header::Root, feature_category: :pipeline_com
       let(:header_hash) do
         {
           spec: {
-            component: %w[name sha version reference]
+            component: %w[name sha]
           }
         }
       end
 
       it 'returns the component value as symbols' do
-        expect(config.spec_component_value).to match_array([:name, :sha, :version, :reference])
+        expect(config.spec_component_value).to match_array([:name, :sha])
       end
     end
 
@@ -183,14 +183,14 @@ RSpec.describe Gitlab::Ci::Config::Header::Root, feature_category: :pipeline_com
             inputs: {
               foo: { default: 'bar' }
             },
-            component: %w[name version]
+            component: %w[name]
           }
         }
       end
 
       it 'returns both values correctly' do
         expect(config.spec_inputs_value).to eq({ foo: { default: 'bar' } })
-        expect(config.spec_component_value).to match_array([:name, :version])
+        expect(config.spec_component_value).to match_array([:name])
       end
     end
   end
