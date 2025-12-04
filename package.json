@@ -120,6 +120,7 @@
     "@tiptap/pm": "^2.26.4",
     "@tiptap/suggestion": "^2.26.4",
     "@tiptap/vue-2": "^2.26.4",
+    "@vitejs/plugin-vue": "^6.0.2",
     "@vitejs/plugin-vue2": "^2.3.4",
     "@vue/apollo-components": "^4.0.0-beta.4",
     "@vue/apollo-option": "^4.0.0-beta.4",
