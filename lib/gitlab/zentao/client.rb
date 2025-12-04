@@ -68,7 +68,7 @@ module Gitlab
 
         raise RequestError unless response.success?
 
-        response.parsed_response
+        Gitlab::Json.parse(response.body)
       rescue JSON::ParserError
         raise Error, 'invalid response format'
       end

@@ -643,10 +643,6 @@ p_ci_pipeline_artifact_states:
   - table: ci_pipeline_artifacts
     column: pipeline_artifact_id
     on_delete: async_delete
-p_ci_pipeline_iids:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_pipelines:
   - table: merge_requests
     column: merge_request_id
@@ -886,10 +882,6 @@ snippets:
   - table: organizations
     column: organization_id
     on_delete: async_delete
-supply_chain_attestation_states:
-  - table: slsa_attestations
-    column: supply_chain_attestation_id
-    on_delete: async_delete
 terraform_state_version_states:
   - table: projects
     column: project_id
@@ -949,10 +941,6 @@ vulnerability_archived_records:
     column: project_id
     on_delete: async_delete
 vulnerability_archives:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-vulnerability_detection_transitions:
   - table: projects
     column: project_id
     on_delete: async_delete

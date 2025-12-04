@@ -7,7 +7,10 @@ RSpec.describe Gitlab::GithubImport::Attachments::ImportMergeRequestWorker, feat
 
   describe '#import' do
     let(:import_state) { create(:import_state, :started) }
-    let(:project) { create(:project, import_state: import_state) }
+
+    let(:project) do
+      instance_double('Project', full_path: 'foo/bar', id: 1, import_state: import_state)
+    end
 
     let(:client) { instance_double('Gitlab::GithubImport::Client', web_endpoint: "https://github.com") }
 
@@ -35,7 +38,8 @@ RSpec.describe Gitlab::GithubImport::Attachments::ImportMergeRequestWorker, feat
       end
 
       expect(Gitlab::GithubImport::ObjectCounter)
-        .not_to receive(:increment)
+        .to receive(:increment)
+        .and_call_original
 
       worker.import(project, client, mr_hash)
     end

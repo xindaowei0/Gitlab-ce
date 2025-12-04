@@ -35,14 +35,6 @@ jest.mock('~/rapid_diffs/app/discussions/diff_discussions.vue', () => {
   };
 });
 
-jest.mock('~/rapid_diffs/app/discussions/new_line_discussion_form.vue', () => {
-  return {
-    render(h) {
-      return h('div', { attrs: { 'data-new-discussion-form': true } });
-    },
-  };
-});
-
 describe('discussions adapters', () => {
   const oldPath = 'old';
   const newPath = 'new';
@@ -52,7 +44,6 @@ describe('discussions adapters', () => {
     markdownDocs: 'markdownDocsEndpoint',
     register: 'registerPath',
     signIn: 'signInPath',
-    reportAbuse: 'reportAbusePath',
   };
   const appData = {
     userPermissions,
@@ -61,7 +52,6 @@ describe('discussions adapters', () => {
     registerPath: 'registerPath',
     signInPath: 'signInPath',
     noteableType: 'Commit',
-    reportAbusePath: 'reportAbusePath',
   };
 
   const getDiffFile = () => document.querySelector('diff-file');
@@ -89,19 +79,16 @@ describe('discussions adapters', () => {
             <table>
               <thead><tr><td></td><td></td></tr></thead>
               <tbody>
-                <tr data-hunk-lines>
+                <tr>
                   <td data-position="old"><a data-line-number="1"></a></td>
                   <td></td>
                 </tr>
-                <tr data-hunk-lines>
+                <tr>
                   <td data-position="new"><a data-line-number="1"></a></td>
                   <td></td>
                 </tr>
-                <tr data-hunk-lines>
-                  <td data-position="old">
-                    <button data-click="newDiscussion"></button>
-                    <a data-line-number="2"></a>
-                  </td>
+                <tr>
+                  <td data-position="old"><a data-line-number="2"></a></td>
                   <td></td>
                 </tr>
               </tbody>
@@ -189,18 +176,6 @@ describe('discussions adapters', () => {
       expect(discussionRows).toHaveLength(1);
       expect(discussionRows[0].querySelectorAll('td')).toHaveLength(1);
     });
-
-    it('creates new discussion form on click', async () => {
-      let event;
-      const button = getDiffFile().querySelector('[data-click="newDiscussion"]');
-      button.addEventListener('click', (e) => {
-        event = e;
-      });
-      button.click();
-      getDiffFile().onClick(event);
-      await nextTick();
-      expect(document.querySelector('[data-new-discussion-form]')).not.toBeNull();
-    });
   });
 
   describe('parallelDiscussionsAdapter', () => {
@@ -212,25 +187,16 @@ describe('discussions adapters', () => {
             <table>
               <thead><tr><td></td><td></td></tr></thead>
               <tbody>
-                <tr data-hunk-lines>
+                <tr>
                   <td data-position="old"><a data-line-number="1"></a></td>
                   <td></td>
                   <td data-position="new"><a data-line-number="1"></a></td>
                   <td></td>
                 </tr>
-                <tr data-hunk-lines>
+                <tr>
                   <td data-position="old"><a data-line-number="2"></a></td>
                   <td></td>
                   <td data-position="new"><a data-line-number="2"></a></td>
-                  <td></td>
-                </tr>
-                <tr data-hunk-lines>
-                  <td data-position="old"><a data-line-number="2"></a></td>
-                  <td></td>
-                  <td data-position="new">
-                    <button data-click="newDiscussion"></button>
-                    <a data-line-number="2"></a>
-                  </td>
                   <td></td>
                 </tr>
               </tbody>
@@ -364,18 +330,6 @@ describe('discussions adapters', () => {
       const discussionRows = getDiscussionRows();
       expect(discussionRows).toHaveLength(1);
       expect(discussionRows[0].querySelectorAll('td')).toHaveLength(2);
-    });
-
-    it('creates new discussion form on click', async () => {
-      let event;
-      const button = getDiffFile().querySelector('[data-click="newDiscussion"]');
-      button.addEventListener('click', (e) => {
-        event = e;
-      });
-      button.click();
-      getDiffFile().onClick(event);
-      await nextTick();
-      expect(document.querySelector('[data-new-discussion-form]')).not.toBeNull();
     });
   });
 });

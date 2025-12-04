@@ -239,7 +239,7 @@ Bot users for projects are [GitLab-created non-billable users](../../../subscrip
 Each time you create a project access token, a bot user is created and added to the project.
 This user is not a billable user, so it does not count toward the license limit.
 
-The bot users for projects have [permissions](../../permissions.md#project-permissions) that correspond with the
+The bot users for projects have [permissions](../../permissions.md#project-members-permissions) that correspond with the
 selected role and [scope](#scopes-for-a-project-access-token) of the project access token.
 
 - The name is set to the name of the token.
@@ -258,13 +258,7 @@ Bot users for projects:
 When the project access token is [revoked](#revoke-or-rotate-a-project-access-token):
 
 - The bot user is retained as per [inactive token retention setting](#inactive-token-retention).
-- The bot user is deleted 30 days after the token expiration date. This applies even if the token is revoked before the expiration date. After deletion, all existing user records are associated to a system-wide [ghost user](../../profile/account/delete_account.md#associated-records).
-
-{{< alert type="note" >}}
-
-The original expiration date of the token always defines when the bot user is deleted. For example, if a token is revoked on April 5 but expires on April 20, the bot user will be deleted around May 20 (30 days after the expiration date).
-
-{{< /alert >}}
+- After 30 days the bot user is deleted. All records are moved to a system-wide user with the username [Ghost User](../../profile/account/delete_account.md#associated-records).
 
 For more information, see [bot users for groups](../../group/settings/group_access_tokens.md#bot-users-for-groups).
 

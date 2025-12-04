@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Releases
 description: Releases, versioning, assets, tags, milestones, and evidence.
@@ -51,7 +51,7 @@ To view a list of releases:
 
   - On public projects, this number is visible to all users.
   - On private projects, this number is visible to users with at least the Reporter
-    [role](../../permissions.md#project-permissions).
+    [role](../../permissions.md#project-members-permissions).
 
 ### Sort releases
 
