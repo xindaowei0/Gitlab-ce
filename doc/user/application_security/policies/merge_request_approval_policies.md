@@ -158,7 +158,7 @@ For parent-child pipelines, policy evaluation considers a maximum of 1,000 child
 
 {{< alert type="note" >}}
 
-Only project Owners have the [permissions](../../permissions.md#project-permissions)
+Only project Owners have the [permissions](../../permissions.md#project-members-permissions)
 to select Security Policy Project.
 
 {{< /alert >}}
@@ -770,7 +770,7 @@ Users who have these exceptions can bypass at two levels:
 
 {{< alert type="note" >}}
 
-The `security_policy.bypass_reason` push option works only for branches with push protection from a merge request approval policy configured with [`approval_settings`](merge_request_approval_policies.md#approval_settings). Pushes to protected branches that are not covered by a merge request approval policy cannot be bypassed with this option.
+The `security_policy.bypass_reason` push option works only for branches with push protection from a merge request approval policy configured with [approval_settings](merge_request_approval_policies.md#approval_settings). Pushes to protected branches that are not covered by a merge request approval policy cannot be bypassed with this option.
 
 {{< /alert >}}
 

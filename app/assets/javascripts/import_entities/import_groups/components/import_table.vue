@@ -641,7 +641,7 @@ export default {
   },
 
   PAGE_SIZES,
-  permissionsHelpPath: helpPagePath('user/permissions', { anchor: 'group-permissions' }),
+  permissionsHelpPath: helpPagePath('user/permissions', { anchor: 'group-members-permissions' }),
   placeholderUserLimitsHelpPath: helpPagePath('user/import/mapping', {
     anchor: 'placeholder-user-limits',
   }),

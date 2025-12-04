@@ -2199,6 +2199,9 @@ msgstr ""
 msgid ":%{startLine} to %{endLine}"
 msgstr ""
 
+msgid "A %{incident_docs_start}modified issue%{incident_docs_end} to guide the resolution of incidents."
+msgstr ""
+
 msgid "A %{linkStart}merge train%{linkEnd} is a queued list of merge requests, each waiting to be merged into the target branch."
 msgstr ""
 
@@ -2580,10 +2583,10 @@ msgstr ""
 msgid "AICatalog|Build agents and flows to automate tasks and solve complex problems."
 msgstr ""
 
-msgid "AICatalog|Can be enabled in other projects."
+msgid "AICatalog|Can be enabled in other projects, and used in public flows."
 msgstr ""
 
-msgid "AICatalog|Can't be enabled in other projects."
+msgid "AICatalog|Can't be enabled in other projects, or used in public flows."
 msgstr ""
 
 msgid "AICatalog|Can't be made public if enabled in a project."
@@ -2614,9 +2617,6 @@ msgid "AICatalog|Configuration is required."
 msgstr ""
 
 msgid "AICatalog|Connect an agent to automate complex tasks"
-msgstr ""
-
-msgid "AICatalog|Connects to an AI model provider outside GitLab."
 msgstr ""
 
 msgid "AICatalog|Contains dangerous code, exploits, or harmful actions."
@@ -2880,9 +2880,6 @@ msgstr ""
 msgid "AICatalog|New flow"
 msgstr ""
 
-msgid "AICatalog|No triggers configured. %{linkStart}Add a trigger%{linkEnd} to make this %{itemType} available."
-msgstr ""
-
 msgid "AICatalog|Only agents enabled in your top-level group are shown."
 msgstr ""
 
@@ -3004,9 +3001,6 @@ msgid "AICatalog|There was a problem fetching flows."
 msgstr ""
 
 msgid "AICatalog|This %{itemType} is private and can only be enabled in the project it was created in or its top-level group. Duplicate the agent to use the same configuration in other projects."
-msgstr ""
-
-msgid "AICatalog|This %{itemType} requires approval from your parent group owner before it can be used"
 msgstr ""
 
 msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: injectGatewayToken, image, commands"
@@ -4817,6 +4811,9 @@ msgid "Adds a to-do item."
 msgstr ""
 
 msgid "Adds email participants that don't have a GitLab account."
+msgstr ""
+
+msgid "Adds this %{issuable_type} as related to the %{issuable_type} it was created from"
 msgstr ""
 
 msgid "AdherenceReport|%{pendingCount}/%{totalCount} control is pending"
@@ -6795,7 +6792,7 @@ msgstr ""
 msgid "AiModelDeprecation|The following models have been deprecated and will stop working after GitLab removes them. Please change to an alternative model before the removal version to avoid disruption."
 msgstr ""
 
-msgid "AiPowered|AI Gateway request timeout"
+msgid "AiPowered|AI gateway request timeout"
 msgstr ""
 
 msgid "AiPowered|AI logs"
@@ -6936,6 +6933,9 @@ msgstr ""
 msgid "AiPowered|Failed to disable composite identity for GitLab Duo Agent Platform."
 msgstr ""
 
+msgid "AiPowered|Failed to enable GitLab Duo Core."
+msgstr ""
+
 msgid "AiPowered|Failed to enable composite identity for GitLab Duo Agent Platform."
 msgstr ""
 
@@ -7002,7 +7002,7 @@ msgstr ""
 msgid "AiPowered|Lock tooltip icon"
 msgstr ""
 
-msgid "AiPowered|Maximum time in seconds to wait for responses from the AI Gateway (up to 600 seconds).%{br}Increasing this value might result in degraded user experience."
+msgid "AiPowered|Maximum time in seconds to wait for responses from the AI gateway (up to 600 seconds).%{br}Increasing this value might result in degraded user experience."
 msgstr ""
 
 msgid "AiPowered|Might result in requests having higher latency."
@@ -10614,9 +10614,6 @@ msgstr ""
 msgid "Beta"
 msgstr ""
 
-msgid "BetaBadge|A %{link_start}beta%{link_end} feature is not yet production-ready, but is ready for testing and unlikely to change significantly before it's released."
-msgstr ""
-
 msgid "BetaBadge|A beta feature is not yet production-ready, but is ready for testing and unlikely to change significantly before it's released."
 msgstr ""
 
@@ -10624,9 +10621,6 @@ msgid "BetaBadge|Are subject to the GitLab Testing Agreement."
 msgstr ""
 
 msgid "BetaBadge|Are supported on a commercially-reasonable effort basis."
-msgstr ""
-
-msgid "BetaBadge|Beta"
 msgstr ""
 
 msgid "BetaBadge|Beta features:"
@@ -17267,9 +17261,6 @@ msgstr ""
 msgid "ComplianceReport|Compliance pipelines are deprecated"
 msgstr ""
 
-msgid "ComplianceReport|Control"
-msgstr ""
-
 msgid "ComplianceReport|Controls"
 msgstr ""
 
@@ -17304,9 +17295,6 @@ msgid "ComplianceReport|Failed to update compliance violation status. Please try
 msgstr ""
 
 msgid "ComplianceReport|Failed to update violation status. Please try again."
-msgstr ""
-
-msgid "ComplianceReport|Filter by"
 msgstr ""
 
 msgid "ComplianceReport|For more information, see %{linkStart}how to migrate from compliance pipelines to pipeline execution policies%{linkEnd}."
@@ -17415,9 +17403,6 @@ msgid "ComplianceReport|There are no controls."
 msgstr ""
 
 msgid "ComplianceReport|There are no requirements."
-msgstr ""
-
-msgid "ComplianceReport|There was a problem fetching compliance controls."
 msgstr ""
 
 msgid "ComplianceReport|There was a problem fetching compliance frameworks."
@@ -25192,6 +25177,18 @@ msgstr ""
 msgid "DuoAgentPlatform|%{linkStart}What are flows%{linkEnd}?"
 msgstr ""
 
+msgid "DuoAgentPlatform|%{pStart}%{firstLine}%{pEnd} %{pStart}When you turn it on, GitLab Duo will process your code and project data. Also, you accept the %{termsStart}GitLab AI Functionality Terms%{linkEnd}, unless your organization has a separate agreement with GitLab governing AI feature usage.%{pEnd} %{pStart}Groups, subgroups, and projects can opt out as needed. Check the %{eligibilityStart}eligibility requirements%{linkEnd} for details.%{pEnd}"
+msgstr ""
+
+msgid "DuoAgentPlatform|%{pStart}Get early access to new GitLab Duo features before they're generally available. Help improve your development workflow and get started now.%{pEnd} By turning on these features, you accept the %{termsStart}GitLab Testing Agreement%{linkEnd}."
+msgstr ""
+
+msgid "DuoAgentPlatform|Access GitLab Duo features throughout this group by turning on GitLab Duo Core."
+msgstr ""
+
+msgid "DuoAgentPlatform|Access the latest GitLab Duo features"
+msgstr ""
+
 msgid "DuoAgentPlatform|Action"
 msgstr ""
 
@@ -25231,10 +25228,19 @@ msgstr ""
 msgid "DuoAgentPlatform|Foundational GitLab Duo Flows"
 msgstr ""
 
+msgid "DuoAgentPlatform|GitLab Duo Core Off"
+msgstr ""
+
+msgid "DuoAgentPlatform|GitLab Duo Core On"
+msgstr ""
+
 msgid "DuoAgentPlatform|Job ID"
 msgstr ""
 
 msgid "DuoAgentPlatform|Remote GitLab Duo Flows"
+msgstr ""
+
+msgid "DuoAgentPlatform|Request has been sent to the group Owner"
 msgstr ""
 
 msgid "DuoAgentPlatform|Session ID"
@@ -25244,6 +25250,15 @@ msgid "DuoAgentPlatform|Session information"
 msgstr ""
 
 msgid "DuoAgentPlatform|Session triggered"
+msgstr ""
+
+msgid "DuoAgentPlatform|Start using GitLab Duo Core"
+msgstr ""
+
+msgid "DuoAgentPlatform|The number of users in your group who have requested access to GitLab Duo Core."
+msgstr ""
+
+msgid "DuoAgentPlatform|Turn on Feature Preview"
 msgstr ""
 
 msgid "DuoAgentPlatform|User messaged agent"
@@ -25298,6 +25313,9 @@ msgid "DuoAgentsPlatform|Configuration source"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Convert to gitlab ci"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Could not display logs. Please try again."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Create a new trigger."
@@ -27357,6 +27375,9 @@ msgstr ""
 msgid "Error creating or updating PreScanVerificationStep: %{errors}"
 msgstr ""
 
+msgid "Error creating repository for snippet with id %{snippet_id}"
+msgstr ""
+
 msgid "Error creating the snippet"
 msgstr ""
 
@@ -28034,27 +28055,6 @@ msgstr ""
 msgid "Experiment features' settings not allowed."
 msgstr ""
 
-msgid "ExperimentBadge|An %{link_start}experiment%{link_end} is not yet production-ready, but is released for initial testing and feedback during development."
-msgstr ""
-
-msgid "ExperimentBadge|Are not supported and might not be documented."
-msgstr ""
-
-msgid "ExperimentBadge|Could be changed or removed at any time."
-msgstr ""
-
-msgid "ExperimentBadge|Experiment"
-msgstr ""
-
-msgid "ExperimentBadge|Experiment features:"
-msgstr ""
-
-msgid "ExperimentBadge|Might be unstable or cause data loss."
-msgstr ""
-
-msgid "ExperimentBadge|What's an experiment?"
-msgstr ""
-
 msgid "ExperimentTracking|Create run using MLflow"
 msgstr ""
 
@@ -28521,6 +28521,12 @@ msgstr ""
 msgid "Failed to fetch Namespace: %{fullPath}"
 msgstr ""
 
+msgid "Failed to fetch the iteration for this issue. Please try again."
+msgstr ""
+
+msgid "Failed to fetch the iterations for the group. Please try again."
+msgstr ""
+
 msgid "Failed to find import label for Jira import."
 msgstr ""
 
@@ -28722,7 +28728,13 @@ msgstr ""
 msgid "Failed to set due date because the date format is invalid."
 msgstr ""
 
+msgid "Failed to set iteration on this issue. Please try again."
+msgstr ""
+
 msgid "Failed to sign in using smart card authentication."
+msgstr ""
+
+msgid "Failed to submit access request"
 msgstr ""
 
 msgid "Failed to submit your comment. Please try again."
@@ -28822,6 +28834,9 @@ msgid "Feature flag was successfully removed."
 msgstr ""
 
 msgid "Feature preview"
+msgstr ""
+
+msgid "Feature preview is on"
 msgstr ""
 
 msgid "FeatureFlags|%d user"
@@ -29458,7 +29473,13 @@ msgstr ""
 msgid "For files larger than this limit, only index the file name. The file content is neither indexed nor searchable."
 msgstr ""
 
+msgid "For general work"
+msgstr ""
+
 msgid "For individual use, create a separate account under your personal email address, not tied to the Enterprise email domain."
+msgstr ""
+
+msgid "For investigating IT service disruptions or outages"
 msgstr ""
 
 msgid "For more information %{support_link_start}contact support%{link_end}."
@@ -30933,6 +30954,9 @@ msgid "GitLab Duo Chat with Amazon Q"
 msgstr ""
 
 msgid "GitLab Duo Core"
+msgstr ""
+
+msgid "GitLab Duo Core is on"
 msgstr ""
 
 msgid "GitLab Duo Workflow Service at %{host} is not operational."
@@ -33012,6 +33036,12 @@ msgid "GroupSelect|Select a group"
 msgstr ""
 
 msgid "GroupSettings|Add additional webhook triggers for group access token expiration"
+msgstr ""
+
+msgid "GroupSettings|After the instance reaches the user cap, any user who is added or requests access must be approved by an administrator. Leave empty for an unlimited user cap. If you change the user cap to unlimited, you must re-enable %{project_sharing_docs_link_start}project sharing%{link_end} and %{group_sharing_docs_link_start}group sharing%{link_end}."
+msgstr ""
+
+msgid "GroupSettings|After the instance reaches the user cap, any user who is added or requests access must be approved by an administrator. Leave empty for an unlimited user cap. If you change the user cap to unlimited, you must re-enable %{project_sharing_docs_link_start}project sharing%{link_end} and %{group_sharing_docs_link_start}group sharing%{link_end}. Increasing the user cap does not automatically approve pending users."
 msgstr ""
 
 msgid "GroupSettings|Allow members of projects and groups to create runners with runner registration tokens"
@@ -36796,6 +36826,9 @@ msgstr ""
 msgid "Issue published on status page."
 msgstr ""
 
+msgid "Issue types"
+msgstr ""
+
 msgid "Issue update failed"
 msgstr ""
 
@@ -37170,6 +37203,9 @@ msgid "Iterations|No closed iterations."
 msgstr ""
 
 msgid "Iterations|No iteration cadences to show"
+msgstr ""
+
+msgid "Iterations|No iterations found"
 msgstr ""
 
 msgid "Iterations|No iterations in cadence."
@@ -44033,6 +44069,9 @@ msgstr ""
 msgid "No AI gateway available."
 msgstr ""
 
+msgid "No Epic"
+msgstr ""
+
 msgid "No Google Cloud projects - You need at least one Google Cloud project"
 msgstr ""
 
@@ -44196,6 +44235,9 @@ msgid "No issues"
 msgstr ""
 
 msgid "No issues found"
+msgstr ""
+
+msgid "No iteration"
 msgstr ""
 
 msgid "No label"
@@ -51079,9 +51121,6 @@ msgstr ""
 msgid "ProfilesAuthentication|Passkeys sign-in"
 msgstr ""
 
-msgid "ProfilesAuthentication|Passkeys unavailable"
-msgstr ""
-
 msgid "ProfilesAuthentication|Register another 2FA method above to automatically use passkeys as default 2FA."
 msgstr ""
 
@@ -51089,9 +51128,6 @@ msgid "ProfilesAuthentication|Sign in faster with passkeys"
 msgstr ""
 
 msgid "ProfilesAuthentication|To use passkeys as your default two-factor authentication, please register at least one backup 2FA method first below."
-msgstr ""
-
-msgid "ProfilesAuthentication|To use passkeys, an administrator must allow password authentication. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "ProfilesAuthentication|Use passkey as 2FA"
@@ -54662,9 +54698,6 @@ msgstr ""
 msgid "RapidDiffs|View file at %{codeStart}%{commit}%{codeEnd}"
 msgstr ""
 
-msgid "RapidDiffs|View on %{environment}"
-msgstr ""
-
 msgid "Rate Limits"
 msgstr ""
 
@@ -54962,6 +54995,9 @@ msgid "Reject"
 msgstr ""
 
 msgid "Rejected (closed)"
+msgstr ""
+
+msgid "Relate to %{issuable_type} %{add_related_issue_link}"
 msgstr ""
 
 msgid "Related"
@@ -62770,6 +62806,9 @@ msgstr ""
 msgid "Select Git revision"
 msgstr ""
 
+msgid "Select Iteration"
+msgstr ""
+
 msgid "Select Profile"
 msgstr ""
 
@@ -62885,6 +62924,9 @@ msgid "Select due date"
 msgstr ""
 
 msgid "Select environment or create wildcard"
+msgstr ""
+
+msgid "Select epic"
 msgstr ""
 
 msgid "Select group"
@@ -66746,6 +66788,9 @@ msgid "Team"
 msgstr ""
 
 msgid "Team domain"
+msgstr ""
+
+msgid "Team requests"
 msgstr ""
 
 msgid "TeamCityIntegration|A user with permissions to trigger a manual build."
@@ -78585,7 +78630,7 @@ msgstr ""
 msgid "You're viewing members of %{strong_start}%{group_name}%{strong_end}."
 msgstr ""
 
-msgid "You've already registered an OTP authenticator. To register a new OTP authenticator, delete the current one."
+msgid "You've already enabled two-factor authentication using a one-time password authenticator. In order to register a different device, you must first delete this authenticator."
 msgstr ""
 
 msgid "You've reached your limit of %{limit} projects created. Contact your GitLab administrator."
@@ -79397,6 +79442,9 @@ msgstr ""
 msgid "cannot be associated with a subgroup"
 msgstr ""
 
+msgid "cannot be associated with both a Group and a Project"
+msgstr ""
+
 msgid "cannot be blank"
 msgstr ""
 
@@ -79446,6 +79494,9 @@ msgid "cannot be used for user namespace"
 msgstr ""
 
 msgid "cannot be used with wildcard branch rules. Use an exact branch name."
+msgstr ""
+
+msgid "cannot belong to both an organization and a project"
 msgstr ""
 
 msgid "cannot contain HTML/XML tags, including any word between angle brackets (&lt;,&gt;)."
