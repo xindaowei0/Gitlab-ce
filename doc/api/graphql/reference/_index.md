@@ -11911,6 +11911,144 @@ Input type: `SavedReplyUpdateInput`
 | <a id="mutationsavedreplyupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationsavedreplyupdatesavedreply"></a>`savedReply` | [`SavedReply`](#savedreply) | Saved reply after mutation. |
 
+### `Mutation.savedViewDelete`
+
+{{< details >}}
+**Introduced** in GitLab 18.7.
+**Status**: Experiment.
+{{< /details >}}
+
+Deletes a saved view.
+
+Input type: `SavedViewDeleteInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsavedviewdeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsavedviewdeleteid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | Global ID of the saved view. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsavedviewdeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsavedviewdeleteerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
+| <a id="mutationsavedviewdeletesavedview"></a>`savedView` | [`WorkItemSavedViewType`](#workitemsavedviewtype) | Deleted saved view. |
+
+### `Mutation.savedViewReorder`
+
+{{< details >}}
+**Introduced** in GitLab 18.7.
+**Status**: Experiment.
+{{< /details >}}
+
+Reorders a saved view for the current user.
+
+Input type: `SavedViewReorderInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsavedviewreorderclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsavedviewreorderid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | Global ID of the saved view to be reordered. |
+| <a id="mutationsavedviewreordermoveafterid"></a>`moveAfterId` | [`WorkItemsSavedViewsSavedViewID`](#workitemssavedviewssavedviewid) | Global ID of a saved view that should be placed after the saved view. |
+| <a id="mutationsavedviewreordermovebeforeid"></a>`moveBeforeId` | [`WorkItemsSavedViewsSavedViewID`](#workitemssavedviewssavedviewid) | Global ID of a saved view that should be placed before the saved view. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsavedviewreorderclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsavedviewreordererrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
+| <a id="mutationsavedviewreordersavedview"></a>`savedView` | [`WorkItemSavedViewType`](#workitemsavedviewtype) | Reordered saved view. |
+
+### `Mutation.savedViewSubscribe`
+
+{{< details >}}
+**Introduced** in GitLab 18.7.
+**Status**: Experiment.
+{{< /details >}}
+
+Subscribes the current user to a saved view.
+
+Input type: `SavedViewSubscribeInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsavedviewsubscribeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsavedviewsubscribeid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | Global ID of the saved view to subscribe to. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsavedviewsubscribeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsavedviewsubscribeerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
+| <a id="mutationsavedviewsubscribesavedview"></a>`savedView` | [`WorkItemSavedViewType`](#workitemsavedviewtype) | Subscribed saved view. |
+
+### `Mutation.savedViewUnsubscribe`
+
+{{< details >}}
+**Introduced** in GitLab 18.7.
+**Status**: Experiment.
+{{< /details >}}
+
+Unsubscribes the current user to a saved view.
+
+Input type: `SavedViewUnsubscribeInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsavedviewunsubscribeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsavedviewunsubscribeid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | Global ID of the saved view to unsubscribe to. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsavedviewunsubscribeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsavedviewunsubscribeerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
+| <a id="mutationsavedviewunsubscribesavedview"></a>`savedView` | [`WorkItemSavedViewType`](#workitemsavedviewtype) | Unsubscribed saved view. |
+
+### `Mutation.savedViewUpdate`
+
+{{< details >}}
+**Introduced** in GitLab 18.7.
+**Status**: Experiment.
+{{< /details >}}
+
+Updates a saved view.
+
+Input type: `SavedViewUpdateInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsavedviewupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsavedviewupdatedescription"></a>`description` | [`String`](#string) | Description of the saved view. |
+| <a id="mutationsavedviewupdatedisplaysettings"></a>`displaySettings` | [`JSON`](#json) | Display settings associated with the saved view. |
+| <a id="mutationsavedviewupdatefilters"></a>`filters` | [`WorkItemSavedViewFilterInput`](#workitemsavedviewfilterinput) | Filters associated with the saved view. |
+| <a id="mutationsavedviewupdateid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | Global ID of the saved view. |
+| <a id="mutationsavedviewupdatename"></a>`name` | [`String`](#string) | Name of the saved view. |
+| <a id="mutationsavedviewupdateprivate"></a>`private` | [`Boolean`](#boolean) | Whether the saved view is private. |
+| <a id="mutationsavedviewupdatesort"></a>`sort` | [`WorkItemSort`](#workitemsort) | Sorting option associated with the saved view. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsavedviewupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsavedviewupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
+| <a id="mutationsavedviewupdatesavedview"></a>`savedView` | [`WorkItemSavedViewType`](#workitemsavedviewtype) | Updated saved view. |
+
 ### `Mutation.scanExecutionPolicyCommit`
 
 Commits the `policy_yaml` content to the assigned security policy project for the given project (`full_path`).
@@ -14989,6 +15127,38 @@ Input type: `WorkItemRemoveLinkedItemsInput`
 | <a id="mutationworkitemremovelinkeditemserrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationworkitemremovelinkeditemsmessage"></a>`message` | [`String`](#string) | Linked items update result message. |
 | <a id="mutationworkitemremovelinkeditemsworkitem"></a>`workItem` | [`WorkItem`](#workitem) | Updated work item. |
+
+### `Mutation.workItemSavedViewCreate`
+
+{{< details >}}
+**Introduced** in GitLab 18.7.
+**Status**: Experiment.
+{{< /details >}}
+
+Creates a saved view.
+
+Input type: `WorkItemSavedViewCreateInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationworkitemsavedviewcreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationworkitemsavedviewcreatedescription"></a>`description` | [`String`](#string) | Description of the saved view. |
+| <a id="mutationworkitemsavedviewcreatedisplaysettings"></a>`displaySettings` | [`JSON!`](#json) | Display settings associated with the saved view. |
+| <a id="mutationworkitemsavedviewcreatefilters"></a>`filters` | [`WorkItemSavedViewFilterInput!`](#workitemsavedviewfilterinput) | Filters associated with the saved view. |
+| <a id="mutationworkitemsavedviewcreatename"></a>`name` | [`String!`](#string) | Name of the saved view. |
+| <a id="mutationworkitemsavedviewcreatenamespacepath"></a>`namespacePath` | [`ID!`](#id) | Full path of the namespace to create the saved view in. |
+| <a id="mutationworkitemsavedviewcreateprivate"></a>`private` | [`Boolean`](#boolean) | Whether the saved view is private. Default is true. |
+| <a id="mutationworkitemsavedviewcreatesort"></a>`sort` | [`WorkItemSort!`](#workitemsort) | Sort option associated with the saved view. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationworkitemsavedviewcreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationworkitemsavedviewcreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
+| <a id="mutationworkitemsavedviewcreatesavedview"></a>`savedView` | [`WorkItemSavedViewType`](#workitemsavedviewtype) | Created saved view. |
 
 ### `Mutation.workItemSubscribe`
 
@@ -24004,6 +24174,29 @@ The edge type for [`WorkItemRelatedBranch`](#workitemrelatedbranch).
 | ---- | ---- | ----------- |
 | <a id="workitemrelatedbranchedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="workitemrelatedbranchedgenode"></a>`node` | [`WorkItemRelatedBranch`](#workitemrelatedbranch) | The item at the end of the edge. |
+
+#### `WorkItemSavedViewTypeConnection`
+
+The connection type for [`WorkItemSavedViewType`](#workitemsavedviewtype).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="workitemsavedviewtypeconnectionedges"></a>`edges` | [`[WorkItemSavedViewTypeEdge]`](#workitemsavedviewtypeedge) | A list of edges. |
+| <a id="workitemsavedviewtypeconnectionnodes"></a>`nodes` | [`[WorkItemSavedViewType]`](#workitemsavedviewtype) | A list of nodes. |
+| <a id="workitemsavedviewtypeconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
+
+#### `WorkItemSavedViewTypeEdge`
+
+The edge type for [`WorkItemSavedViewType`](#workitemsavedviewtype).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="workitemsavedviewtypeedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
+| <a id="workitemsavedviewtypeedgenode"></a>`node` | [`WorkItemSavedViewType`](#workitemsavedviewtype) | The item at the end of the edge. |
 
 #### `WorkItemStatusConnection`
 
@@ -34114,6 +34307,30 @@ Returns [`GroupSavedReply`](#groupsavedreply).
 | ---- | ---- | ----------- |
 | <a id="groupsavedreplyid"></a>`id` | [`GroupsSavedReplyID!`](#groupssavedreplyid) | Global ID of a saved reply. |
 
+##### `Group.savedViews`
+
+{{< details >}}
+**Introduced** in GitLab 18.7.
+**Status**: Experiment.
+{{< /details >}}
+
+Saved views associated with the namespace.
+
+Returns [`WorkItemSavedViewTypeConnection`](#workitemsavedviewtypeconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="groupsavedviewsid"></a>`id` | [`WorkItemsSavedViewsSavedViewID`](#workitemssavedviewssavedviewid) | ID of the saved view. |
+| <a id="groupsavedviewssearch"></a>`search` | [`String`](#string) | Search query for saved view name or description. |
+| <a id="groupsavedviewssort"></a>`sort` | [`WorkItemsSavedViewsSort`](#workitemssavedviewssort) | Sort work items by criteria. Default is ID. |
+| <a id="groupsavedviewssubscribedonly"></a>`subscribedOnly` | [`Boolean`](#boolean) | Whether to return only saved views subscribed to by the current user. |
+
 ##### `Group.scanExecutionPolicies`
 
 Scan Execution Policies of the namespace.
@@ -39138,6 +39355,30 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="namespaceremotedevelopmentclusteragentsfilter"></a>`filter` | [`NamespaceClusterAgentFilter!`](#namespaceclusteragentfilter) | Filter the types of cluster agents to return. |
+
+##### `Namespace.savedViews`
+
+{{< details >}}
+**Introduced** in GitLab 18.7.
+**Status**: Experiment.
+{{< /details >}}
+
+Saved views associated with the namespace.
+
+Returns [`WorkItemSavedViewTypeConnection`](#workitemsavedviewtypeconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="namespacesavedviewsid"></a>`id` | [`WorkItemsSavedViewsSavedViewID`](#workitemssavedviewssavedviewid) | ID of the saved view. |
+| <a id="namespacesavedviewssearch"></a>`search` | [`String`](#string) | Search query for saved view name or description. |
+| <a id="namespacesavedviewssort"></a>`sort` | [`WorkItemsSavedViewsSort`](#workitemssavedviewssort) | Sort work items by criteria. Default is ID. |
+| <a id="namespacesavedviewssubscribedonly"></a>`subscribedOnly` | [`Boolean`](#boolean) | Whether to return only saved views subscribed to by the current user. |
 
 ##### `Namespace.scanExecutionPolicies`
 
@@ -48727,6 +48968,32 @@ Check permissions for the current user on a work item.
 | <a id="workitemrelatedbranchname"></a>`name` | [`String!`](#string) | Name of the branch. |
 | <a id="workitemrelatedbranchpipelinestatus"></a>`pipelineStatus` | [`DetailedStatus`](#detailedstatus) | Status of pipeline for the branch. |
 
+### `WorkItemSavedViewFilterWarningType`
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="workitemsavedviewfilterwarningtypefield"></a>`field` | [`String!`](#string) | Name of the field associated with the warning. |
+| <a id="workitemsavedviewfilterwarningtypemessage"></a>`message` | [`String!`](#string) | Message associated with the warning. |
+
+### `WorkItemSavedViewType`
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="workitemsavedviewtypedescription"></a>`description` | [`String`](#string) | Description of the saved view. |
+| <a id="workitemsavedviewtypedisplaysettings"></a>`displaySettings` | [`JSON`](#json) | Display settings associated with the saved view. |
+| <a id="workitemsavedviewtypefilterwarnings"></a>`filterWarnings` | [`[WorkItemSavedViewFilterWarningType!]`](#workitemsavedviewfilterwarningtype) | Warnings associated with the filter values. |
+| <a id="workitemsavedviewtypefilters"></a>`filters` | [`JSON`](#json) | Filters associated with the saved view. |
+| <a id="workitemsavedviewtypeid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | ID of the saved view. |
+| <a id="workitemsavedviewtypename"></a>`name` | [`String!`](#string) | Name of the saved view. |
+| <a id="workitemsavedviewtypenamespaceid"></a>`namespaceId` | [`TypesNamespaceID!`](#typesnamespaceid) | ID of the namespace of the saved view. |
+| <a id="workitemsavedviewtypeprivate"></a>`private` | [`Boolean!`](#boolean) | Whether the saved view is private. |
+| <a id="workitemsavedviewtypeshareurl"></a>`shareUrl` | [`String!`](#string) | URL to auto subscribe users to the view. |
+| <a id="workitemsavedviewtypesort"></a>`sort` | [`WorkItemSort`](#workitemsort) | Sort option associated with the saved view. |
+
 ### `WorkItemSelectFieldValue`
 
 #### Fields
@@ -54247,6 +54514,23 @@ Type of a work item widget.
 | <a id="workitemwidgettypevulnerabilities"></a>`VULNERABILITIES` | Vulnerabilities widget. |
 | <a id="workitemwidgettypeweight"></a>`WEIGHT` | Weight widget. |
 
+### `WorkItemsSavedViewsSort`
+
+Values for sorting saved views.
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="workitemssavedviewssortcreated_asc"></a>`CREATED_ASC` | Created at ascending order. |
+| <a id="workitemssavedviewssortcreated_desc"></a>`CREATED_DESC` | Created at descending order. |
+| <a id="workitemssavedviewssortid"></a>`ID` | Ordered by id. |
+| <a id="workitemssavedviewssortrelative_position"></a>`RELATIVE_POSITION` | Relative position by ascending order. If user is logged out, or explicitly subscribed is not passed, falls back to id sort. |
+| <a id="workitemssavedviewssortupdated_asc"></a>`UPDATED_ASC` | Updated at ascending order. |
+| <a id="workitemssavedviewssortupdated_desc"></a>`UPDATED_DESC` | Updated at descending order. |
+| <a id="workitemssavedviewssortcreated_asc"></a>`created_asc` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 13.5. This was renamed. Use: `CREATED_ASC`. |
+| <a id="workitemssavedviewssortcreated_desc"></a>`created_desc` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 13.5. This was renamed. Use: `CREATED_DESC`. |
+| <a id="workitemssavedviewssortupdated_asc"></a>`updated_asc` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 13.5. This was renamed. Use: `UPDATED_ASC`. |
+| <a id="workitemssavedviewssortupdated_desc"></a>`updated_desc` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 13.5. This was renamed. Use: `UPDATED_DESC`. |
+
 ### `WorkflowEnvironment`
 
 The environment of a workflow.
@@ -55625,6 +55909,12 @@ While we transition from Issues into Work Items this type will temporarily suppo
 A `WorkItemsRelatedWorkItemLinkID` is a global ID. It is encoded as a string.
 
 An example `WorkItemsRelatedWorkItemLinkID` is: `"gid://gitlab/WorkItems::RelatedWorkItemLink/1"`.
+
+### `WorkItemsSavedViewsSavedViewID`
+
+A `WorkItemsSavedViewsSavedViewID` is a global ID. It is encoded as a string.
+
+An example `WorkItemsSavedViewsSavedViewID` is: `"gid://gitlab/WorkItems::SavedViews::SavedView/1"`.
 
 ### `WorkItemsStatusesLifecycleID`
 
@@ -58151,6 +58441,27 @@ Defines which user roles, users, or groups can merge into a protected branch.
 | <a id="negatedissuefilterinputtypes"></a>`types` | [`[IssueType!]`](#issuetype) | Filters out issues by the given issue types. |
 | <a id="negatedissuefilterinputweight"></a>`weight` | [`String`](#string) | Weight not applied to the issue. |
 
+### `NegatedSavedViewFilterInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="negatedsavedviewfilterinputassigneeusernames"></a>`assigneeUsernames` | [`[String!]`](#string) | Filter value for not assignee username filter. (maximum is 100 usernames). |
+| <a id="negatedsavedviewfilterinputauthorusername"></a>`authorUsername` | [`[String!]`](#string) | Filter value for not author username filter. (maximum is 100 usernames). |
+| <a id="negatedsavedviewfilterinputcustomfield"></a>`customField` | [`[WorkItemWidgetCustomFieldFilterInputType!]`](#workitemwidgetcustomfieldfilterinputtype) | Filter value for not custom field filter. |
+| <a id="negatedsavedviewfilterinputhealthstatusfilter"></a>`healthStatusFilter` | [`[HealthStatus!]`](#healthstatus) | Filter values for not health status filter. |
+| <a id="negatedsavedviewfilterinputiterationid"></a>`iterationId` | [`[ID!]`](#id) | Filter values for not iteration id filter. (maximum is 100 IDs). |
+| <a id="negatedsavedviewfilterinputiterationwildcardid"></a>`iterationWildcardId` | [`IterationWildcardId`](#iterationwildcardid) | Filter value for not iteration wildcard id filter. |
+| <a id="negatedsavedviewfilterinputlabelname"></a>`labelName` | [`[String!]`](#string) | Filter value for not label name filter. (maximum is 100 labels). |
+| <a id="negatedsavedviewfilterinputmilestonetitle"></a>`milestoneTitle` | [`[String!]`](#string) | Filter value for not milestone title filter.(maximum is 100 milestones). |
+| <a id="negatedsavedviewfilterinputmilestonewildcardid"></a>`milestoneWildcardId` | [`NegatedMilestoneWildcardId`](#negatedmilestonewildcardid) | Filter value for not milestone wildcard id filter. |
+| <a id="negatedsavedviewfilterinputmyreactionemoji"></a>`myReactionEmoji` | [`String`](#string) | Filter value for not my reaction emoji filter. |
+| <a id="negatedsavedviewfilterinputparentids"></a>`parentIds` | [`[WorkItemID!]`](#workitemid) | Filter work items by global IDs who don't belong to parent items (maximum is 100 IDs). |
+| <a id="negatedsavedviewfilterinputreleasetag"></a>`releaseTag` | [`[String!]`](#string) | File value for not release tag filter. (maximum is 100 tags). |
+| <a id="negatedsavedviewfilterinputtypes"></a>`types` | [`[IssueType!]`](#issuetype) | Filter value for not types filter. |
+| <a id="negatedsavedviewfilterinputweight"></a>`weight` | [`String`](#string) | Filter values for not weight filter. |
+
 ### `NegatedValueStreamAnalyticsIssuableFilterInput`
 
 #### Arguments
@@ -58476,6 +58787,17 @@ Attributes for defining a tracking event.
 | <a id="unionedmergerequestfilterinputreviewstates"></a>`reviewStates` {{< icon name="warning-solid" >}} | [`[MergeRequestReviewState!]`](#mergerequestreviewstate) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 18.0. |
 | <a id="unionedmergerequestfilterinputreviewerwildcard"></a>`reviewerWildcard` {{< icon name="warning-solid" >}} | [`ReviewerWildcardId`](#reviewerwildcardid) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 17.11. |
 
+### `UnionedSavedViewFilterInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="unionedsavedviewfilterinputassigneeusernames"></a>`assigneeUsernames` | [`[String!]`](#string) | Filter value for unioned assignee usernames filter. (maximum is 100 usernames). |
+| <a id="unionedsavedviewfilterinputauthorusernames"></a>`authorUsernames` | [`[String!]`](#string) | Filter value for unioned author usernames filter. (maximum is 100 usernames). |
+| <a id="unionedsavedviewfilterinputcustomfield"></a>`customField` | [`[WorkItemWidgetCustomFieldFilterInputType!]`](#workitemwidgetcustomfieldfilterinputtype) | Filter value for unioned custom field filter. |
+| <a id="unionedsavedviewfilterinputlabelnames"></a>`labelNames` | [`[String!]`](#string) | Filter value for unioned label names filter.(maximum is 100 labels). |
+
 ### `UnionedWorkItemFilterInput`
 
 #### Arguments
@@ -58614,6 +58936,52 @@ Input type for filtering projects by vulnerability count and severity.
 | ---- | ---- | ----------- |
 | <a id="workitemresolvediscussionsinputdiscussionid"></a>`discussionId` | [`String`](#string) | ID of a discussion to resolve. |
 | <a id="workitemresolvediscussionsinputnoteableid"></a>`noteableId` | [`NoteableID!`](#noteableid) | Global ID of the noteable where discussions will be resolved when the work item is created. Only `MergeRequestID` is supported at the moment. |
+
+### `WorkItemSavedViewFilterInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="workitemsavedviewfilterinputassigneeusernames"></a>`assigneeUsernames` | [`[String!]`](#string) | Filter values for assignee usernames filter(maximum is 100 usernames). |
+| <a id="workitemsavedviewfilterinputassigneewildcardid"></a>`assigneeWildcardId` | [`AssigneeWildcardId`](#assigneewildcardid) | Filter values for assignee wildcard id filter. Incompatible with `assigneeUsernames`. |
+| <a id="workitemsavedviewfilterinputauthorusername"></a>`authorUsername` | [`String`](#string) | Filter value for author username filter. |
+| <a id="workitemsavedviewfilterinputclosedafter"></a>`closedAfter` | [`Time`](#time) | Filter value for closed after filter. |
+| <a id="workitemsavedviewfilterinputclosedbefore"></a>`closedBefore` | [`Time`](#time) | Filter value for closed before filter. |
+| <a id="workitemsavedviewfilterinputconfidential"></a>`confidential` | [`Boolean`](#boolean) | Filter value for confidential filter. |
+| <a id="workitemsavedviewfilterinputcreatedafter"></a>`createdAfter` | [`Time`](#time) | Filter value for created after filter. |
+| <a id="workitemsavedviewfilterinputcreatedbefore"></a>`createdBefore` | [`Time`](#time) | Filter value for created before filter. |
+| <a id="workitemsavedviewfilterinputcrmcontactid"></a>`crmContactId` | [`String`](#string) | Filter value for crm contact id filter. |
+| <a id="workitemsavedviewfilterinputcrmorganizationid"></a>`crmOrganizationId` | [`String`](#string) | Filter value for crm organization id filter. |
+| <a id="workitemsavedviewfilterinputcustomfield"></a>`customField` | [`[WorkItemWidgetCustomFieldFilterInputType!]`](#workitemwidgetcustomfieldfilterinputtype) | Filter value for custom field filter. (maximum is 100 fields). |
+| <a id="workitemsavedviewfilterinputdueafter"></a>`dueAfter` | [`Time`](#time) | Filter value for due after filter. |
+| <a id="workitemsavedviewfilterinputduebefore"></a>`dueBefore` | [`Time`](#time) | Filter value for due before filter. |
+| <a id="workitemsavedviewfilterinputexcludegroupworkitems"></a>`excludeGroupWorkItems` | [`Boolean`](#boolean) | Filter value for exclude group work items filter. |
+| <a id="workitemsavedviewfilterinputexcludeprojects"></a>`excludeProjects` | [`Boolean`](#boolean) | Filter value for exclude projects filter. |
+| <a id="workitemsavedviewfilterinputfullpath"></a>`fullPath` | [`ID`](#id) | Filter value for full path filter. |
+| <a id="workitemsavedviewfilterinputhealthstatusfilter"></a>`healthStatusFilter` | [`HealthStatusFilter`](#healthstatusfilter) | Filter value for health status filter. |
+| <a id="workitemsavedviewfilterinputiids"></a>`iids` | [`[String!]`](#string) | Filter values for IIDs filter. (maximum is 100 IIDs). |
+| <a id="workitemsavedviewfilterinputin"></a>`in` | [`[IssuableSearchableField!]`](#issuablesearchablefield) | "Filter value for in filter. |
+| <a id="workitemsavedviewfilterinputincludedescendantworkitems"></a>`includeDescendantWorkItems` | [`Boolean`](#boolean) | Filter value for include descendant work items filter. |
+| <a id="workitemsavedviewfilterinputiterationcadenceid"></a>`iterationCadenceId` | [`[IterationsCadenceID!]`](#iterationscadenceid) | Filter value for iteration cadence id filter. (maximum is 100 IDs). |
+| <a id="workitemsavedviewfilterinputiterationid"></a>`iterationId` | [`[ID!]`](#id) | Filter value for iteration id filter. |
+| <a id="workitemsavedviewfilterinputiterationwildcardid"></a>`iterationWildcardId` | [`IterationWildcardId`](#iterationwildcardid) | Filter value for iteration wildcard id filter. |
+| <a id="workitemsavedviewfilterinputlabelname"></a>`labelName` | [`[String!]`](#string) | Filter value for label name filter. (maximum is 100 labels). |
+| <a id="workitemsavedviewfilterinputmilestonetitle"></a>`milestoneTitle` | [`[String!]`](#string) | Filter value for milestone title filter. (maximum is 100 milestones). |
+| <a id="workitemsavedviewfilterinputmilestonewildcardid"></a>`milestoneWildcardId` | [`MilestoneWildcardId`](#milestonewildcardid) | Filter value for milestone wildcard id filter. Incompatible with `milestoneTitle`. |
+| <a id="workitemsavedviewfilterinputmyreactionemoji"></a>`myReactionEmoji` | [`String`](#string) | Filter value for my reaction emoji filter. |
+| <a id="workitemsavedviewfilterinputnot"></a>`not` | [`NegatedSavedViewFilterInput`](#negatedsavedviewfilterinput) | Filter value for not filter. |
+| <a id="workitemsavedviewfilterinputor"></a>`or` | [`UnionedSavedViewFilterInput`](#unionedsavedviewfilterinput) | Filter values for or filter. |
+| <a id="workitemsavedviewfilterinputreleasetag"></a>`releaseTag` | [`[String!]`](#string) | Filter value for release tag filter (maximum is 100 tags). |
+| <a id="workitemsavedviewfilterinputsearch"></a>`search` | [`String`](#string) | Filter value for search filter. |
+| <a id="workitemsavedviewfilterinputstate"></a>`state` | [`IssuableState`](#issuablestate) | Filter value for state filter. |
+| <a id="workitemsavedviewfilterinputstatus"></a>`status` | [`WorkItemWidgetStatusFilterInput`](#workitemwidgetstatusfilterinput) | Filter value for status filter. |
+| <a id="workitemsavedviewfilterinputsubscribed"></a>`subscribed` | [`SubscriptionStatus`](#subscriptionstatus) | Filter value for subscribed filter. |
+| <a id="workitemsavedviewfilterinputtypes"></a>`types` | [`[IssueType!]`](#issuetype) | Filter value for types filter. |
+| <a id="workitemsavedviewfilterinputupdatedafter"></a>`updatedAfter` | [`Time`](#time) | Filter value for updated after filter. |
+| <a id="workitemsavedviewfilterinputupdatedbefore"></a>`updatedBefore` | [`Time`](#time) | Filter value for updated before filter. |
+| <a id="workitemsavedviewfilterinputweight"></a>`weight` | [`String`](#string) | Filter value for weight filter. |
+| <a id="workitemsavedviewfilterinputweightwildcardid"></a>`weightWildcardId` | [`WeightWildcardId`](#weightwildcardid) | Filter value for weight wildcard id filter. |
 
 ### `WorkItemStatusInput`
 
