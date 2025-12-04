@@ -218,7 +218,7 @@
 }
 
 .layout-fluid .wiki-page-details {
-  max-width: $wiki-content-max-width;
+  max-width: 100%;
 }
 
 ul.wiki-pages-list.content-list {
@@ -274,11 +274,6 @@ ul.wiki-pages-list.content-list {
   &.collapsed + .wiki-pages-list-container {
     display: none;
   }
-}
-
-/** Remove the below when the vue-wiki-sidebar FF is removed */
-.blocks-container:has(.wiki-list.collapsed) {
-  flex-grow: 0;
 }
 
 .drawio-editor {

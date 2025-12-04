@@ -365,9 +365,6 @@ module ApplicationSettingsHelper
       :housekeeping_incremental_repack_period,
       :housekeeping_optimize_repository_period,
       :html_emails_enabled,
-      :iframe_rendering_enabled,
-      :iframe_rendering_allowlist,
-      :iframe_rendering_allowlist_raw,
       :import_sources,
       :inactive_resource_access_tokens_delete_after_days,
       :inactive_projects_delete_after_months,
@@ -580,7 +577,6 @@ module ApplicationSettingsHelper
       :group_runner_token_expiration_interval,
       :project_runner_token_expiration_interval,
       :pipeline_limit_per_project_user_sha,
-      :pipeline_limit_per_user,
       :invitation_flow_enforcement,
       :can_create_group,
       :can_create_organization,
@@ -653,8 +649,7 @@ module ApplicationSettingsHelper
       :resource_usage_limits,
       :runner_jobs_request_api_limit,
       :runner_jobs_patch_trace_api_limit,
-      :runner_jobs_endpoints_api_limit,
-      :background_operations_max_jobs
+      :runner_jobs_endpoints_api_limit
     ].tap do |settings|
       unless Gitlab.com?
         settings << :deactivate_dormant_users

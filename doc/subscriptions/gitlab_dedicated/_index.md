@@ -42,7 +42,7 @@ GitLab Dedicated provides the following security features to protect your data a
 
 #### Authentication and authorization
 
-GitLab Dedicated supports [SAML](../../administration/dedicated/configure_instance/authentication/saml.md) and [OpenID Connect (OIDC)](../../administration/dedicated/configure_instance/authentication/openid_connect.md) providers for single sign-on (SSO).
+GitLab Dedicated supports [SAML](../../administration/dedicated/configure_instance/saml.md) and [OpenID Connect (OIDC)](../../administration/dedicated/configure_instance/openid_connect.md) providers for single sign-on (SSO).
 
 You can configure single sign-on (SSO) using the supported providers for authentication. Your instance acts as the service provider, and you provide the necessary configuration for GitLab to communicate with your Identity Providers (IdPs).
 
@@ -267,20 +267,6 @@ Limitations:
 - No SLA commitment.
 - Cannot run newer versions than production.
 
-## Settings managed by GitLab
-
-While you can modify most settings through the Admin area, GitLab automatically manages
-certain settings to ensure system stability and security.
-
-### Rate limits
-
-GitLab configures rate limits based on your instance size and automatically resets them to
-these defaults during maintenance windows to ensure optimal performance.
-These limits prevent any single user or automation from degrading performance for other users on your instance.
-
-For more information about how rate limits work in GitLab Dedicated,
-see [authenticated user rate limits](../../administration/dedicated/user_rate_limits.md).
-
 ## Unavailable features
 
 This section lists the features that are not available for GitLab Dedicated.
@@ -292,6 +278,7 @@ This section lists the features that are not available for GitLab Dedicated.
 | LDAP authentication                           | Authentication using corporate LDAP/Active Directory credentials.     | Must use GitLab-specific passwords or access tokens instead. |
 | Smart card authentication                     | Authentication using smart cards for enhanced security.               | Cannot use existing smart card infrastructure.               |
 | Kerberos authentication                       | Single sign-on authentication using Kerberos protocol.                | Must authenticate separately to GitLab.                      |
+| Multiple login providers                      | Configuration of multiple OAuth/SAML providers (Google, GitHub).      | Limited to a single identity provider.                       |
 | FortiAuthenticator/FortiToken 2FA             | Two-factor authentication using Fortinet security solutions.          | Cannot integrate existing Fortinet 2FA infrastructure.       |
 | Git clone using HTTPS with username/password  | Git operations using username and password authentication over HTTPS. | Must use access tokens for Git operations.                   |
 | [Sigstore](../../ci/yaml/signing_examples.md) | Keyless signing and verification for software supply chain security.  | Must use traditional code signing methods.                   |
@@ -309,22 +296,25 @@ This section lists the features that are not available for GitLab Dedicated.
 | Feature                                | Description                                                                          | Impact                                       |
 | -------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------- |
 | Some GitLab Duo AI capabilities        | AI-powered features for code suggestions, vulnerability detection, and productivity. | Limited AI assistance for development tasks. |
-| Features behind disabled feature flags | Experiment and beta features under development.                              | No access to experimental or beta features.       |
+| Features behind disabled feature flags | Experimental or unreleased features disabled by default.                             | Cannot access features in development.       |
 
 For more information about AI features, see [GitLab Duo](../../user/gitlab_duo/_index.md).
 
 #### Feature flags
 
-Feature flags are used to support the development and rollout of new,
-[experiment, and beta features](../../development/documentation/experiment_beta.md).
-In GitLab Dedicated:
+GitLab uses [feature flags](../../administration/feature_flags/_index.md) to support the
+development and rollout of new or experimental features. In GitLab Dedicated:
 
-- You cannot modify feature flags.
-- Features enabled by default are available.
-- Features disabled by default are not available and cannot be enabled.
+- Features behind feature flags that are enabled by default are available.
+- Features behind feature flags that are disabled by default are not available and
+  cannot be enabled by administrators.
 
-When a feature becomes generally available, it's available in the same version
-following the [release schedule](../../administration/dedicated/maintenance.md) for deployments.
+Features behind flags that are disabled by default are not ready for production use and
+therefore unsafe for GitLab Dedicated.
+
+When a feature becomes generally available and the flag is enabled or removed, the feature
+becomes available in GitLab Dedicated in the same GitLab version. GitLab Dedicated follows
+its own [release schedule](maintenance.md) for version deployments.
 
 ### GitLab Pages
 
@@ -391,9 +381,9 @@ To migrate your data to GitLab Dedicated:
   - Use [direct transfer](../../user/group/import/_index.md).
   - Use the [direct transfer API](../../api/bulk_imports.md).
 - From third-party services:
-  - Use the [import sources](../../user/import/_index.md) (migration tools).
+  - Use [the import sources](../../user/project/import/_index.md#supported-import-sources).
 - For complex migrations:
-  - Engage [Professional Services](../../user/import/_index.md#migrate-by-engaging-professional-services).
+  - Engage [Professional Services](../../user/project/import/_index.md#migrate-by-engaging-professional-services).
 
 ## Expired subscriptions
 

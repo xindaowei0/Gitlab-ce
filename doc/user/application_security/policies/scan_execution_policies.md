@@ -77,7 +77,7 @@ Use the scan execution policy editor to create or edit a scan execution policy.
 
 Prerequisites:
 
-- By default, only group, subgroup, or project Owners have the [permissions](../../permissions.md#project-application-security)
+- By default, only group, subgroup, or project Owners have the [permissions](../../permissions.md#application-security)
   required to create or assign a security policy project. Alternatively, you can create a custom role with the permission to [manage security policy links](../../custom_roles/abilities.md#security-policy-management).
 
 When you create your first scan execution policies, templates help you to get started with some of the most common use cases:
@@ -130,7 +130,7 @@ where the policy is defined:
 
 - For policies in projects, in the rule mode editor, choose from a list of profiles that are already defined in the project.
 - For policies in groups, you must type in the names of the profiles to use. To prevent pipeline errors, profiles with
-  matching names must exist in all of the group's projects.
+matching names must exist in all of the group's projects.
 
 {{< /alert >}}
 
@@ -265,7 +265,7 @@ A scheduled pipeline:
   permissions to create pipelines and read the repository's content from a CI/CD job. This account
   is created when the policy is linked to a group or project.
 - On GitLab.com, only the first 10 `schedule` rules in a scan execution policy are enforced. Rules
-  that exceed the limit have no effect.
+that exceed the limit have no effect.
 
 | Field      | Type | Required | Possible values | Description |
 |------------|------|----------|-----------------|-------------|
@@ -276,7 +276,7 @@ A scheduled pipeline:
 | `cadence`  | `string` | true | Cron expression with limited options. For example, `0 0 * * *` creates a schedule to run every day at midnight (12:00 AM). | A whitespace-separated string containing five fields that represents the scheduled time. |
 | `timezone` | `string` | false | Time zone identifier (for example, `America/New_York`) | Time zone to apply to the cadence. Value must be an IANA Time Zone Database identifier. |
 | `time_window` | `object` | false |  | Distribution and duration settings for scheduled security scans. |
-| `agents` <sup>1</sup>   | `object` | true if either `branch_type` or `branches` fields do not exists  |  | The name of the [GitLab agents for Kubernetes](../../clusters/agent/_index.md) where [Operational container scanning](../../clusters/agent/vulnerabilities.md) runs. The object key is the name of the Kubernetes agent configured for your project in GitLab. |
+| `agents` <sup>1</sup>   | `object` | true if either `branch_type` or `branches` fields do not exists  |  | The name of the [GitLab agents for Kubernetes](../../clusters/agent/_index.md) where [Operational Container Scanning](../../clusters/agent/vulnerabilities.md) runs. The object key is the name of the Kubernetes agent configured for your project in GitLab. |
 
 1. You must specify only one of `branches`, `branch_type`, or `agents`.
 

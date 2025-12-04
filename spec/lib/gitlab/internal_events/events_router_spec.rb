@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::InternalEvents::EventsRouter, feature_category: :product_analytics do
   let(:event_name) { 'test_event' }
