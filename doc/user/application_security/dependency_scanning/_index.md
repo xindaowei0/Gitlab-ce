@@ -52,7 +52,10 @@ table.no-vertical-table-lines tr {
 
 {{< alert type="warning" >}}
 
-The dependency scanning feature based on the Gemnasium analyzer is deprecated in GitLab 17.9 and is proposed for removal in GitLab 20.0. However, the removal timeline is not finalized, and you can continue using Gemnasium as needed. For more information, see [epic 15961](https://gitlab.com/groups/gitlab-org/-/epics/15961).
+The dependency scanning feature based on the Gemnasium analyzer is deprecated in GitLab 17.9 and is planned for removal in
+GitLab 19.0. It is being replaced with [dependency scanning using SBOM](dependency_scanning_sbom/_index.md)
+and the [new dependency scanning analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning).
+For more information, see [epic 15961](https://gitlab.com/groups/gitlab-org/-/epics/15961).
 
 {{< /alert >}}
 
@@ -219,8 +222,7 @@ Dependency scanning produces the following output:
 
 Dependency scanning outputs a report containing details of all vulnerabilities. The report is
 processed internally and the results are shown in the UI. The report is also output as an artifact
-of the dependency scanning job, named `gl-dependency-scanning-report.json`, and is always generated
-at the root of the project.
+of the dependency scanning job, named `gl-dependency-scanning-report.json`.
 
 For more details of the dependency scanning report, see the
 [Dependency scanning report schema](https://gitlab.com/gitlab-org/security-products/security-report-schemas/-/blob/master/dist/dependency-scanning-report-format.json).
@@ -471,7 +473,7 @@ The following languages and dependency managers are supported by dependency scan
       <td>N</td>
     </tr>
     <tr>
-      <td>CocoaPods<sup>9</sup></td>
+      <td>Cocoapods<sup>9</sup></td>
       <td>All versions</td>
       <td><a href="https://cocoapods.org/">CocoaPods</a></td>
       <td><code>Podfile.lock</code></td>
@@ -1278,7 +1280,7 @@ Follow these steps to modify the `settings.xml` file:
 1. Check if there's an existing `<pluginRepositories>` section in the file.
 
 1. If a `<pluginRepositories>` section already exists, add only the following `<pluginRepository>` element inside it.
-   Otherwise, add the entire `<pluginRepositories>` section:
+Otherwise, add the entire `<pluginRepositories>` section:
 
    ```xml
      <pluginRepositories>
@@ -1428,7 +1430,7 @@ Follow these best practices when you build projects that use CocoaPods for depen
 
      1. Open your `.xcworkspace` file in Xcode.
      1. Select your target scheme.
-     1. Select **Product** > **Build**. You can also press <kbd>⌘</kbd>+<kbd>B</kbd>.
+     1. Select **Product > Build**. You can also press <kbd>⌘</kbd>+<kbd>B</kbd>.
 
    - [fastlane](https://fastlane.tools/), a tool for automating builds and releases for iOS and Android apps:
 

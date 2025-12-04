@@ -289,7 +289,7 @@ performing.
   on groups and projects.
 
 For more details, see
-[Roles and permissions](../../permissions.md#group-application-security).
+[Roles and permissions](../../permissions.md#application-security-group-permissions).
 
 ### Rollout goals
 

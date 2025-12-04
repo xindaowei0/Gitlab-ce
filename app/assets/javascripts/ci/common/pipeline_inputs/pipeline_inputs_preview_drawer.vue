@@ -5,7 +5,6 @@ import { DRAWER_Z_INDEX } from '~/lib/utils/constants';
 import { formatInputsForDisplay } from './utils';
 
 export default {
-  name: 'PipelineInputsPreviewDrawer',
   components: {
     GlDrawer,
   },
