@@ -3,18 +3,24 @@
 module Gitlab
   module Database
     module Aggregation
+      # -- builds ActiveRecord queries
       module ActiveRecord
-        # rubocop: disable CodeReuse/ActiveRecord -- builds ActiveRecord queries
         class Engine < Gitlab::Database::Aggregation::Engine
           extend ::Gitlab::Utils::Override
 
-          override :mapping
-          def self.mapping
+          override :metrics_mapping
+          def self.metrics_mapping
             {
-              column: Column,
-              timestamp_column: TimestampColumn,
               count: Count,
               mean: Mean
+            }
+          end
+
+          override :dimensions_mapping
+          def self.dimensions_mapping
+            {
+              column: Column,
+              timestamp_column: TimestampColumn
             }
           end
 
@@ -28,8 +34,7 @@ module Gitlab
             relation = apply_order(relation, plan, dimension_aliases, metric_aliases)
             relation = relation.limit(1000) # TODO: make this configurable
 
-            rows = relation.to_a
-            build_output(rows, plan, dimension_aliases, metric_aliases)
+            AggregationResult.new(self, plan, relation)
           end
 
           private
@@ -88,28 +93,6 @@ module Gitlab
               relation.order(Hash[orders])
             end
           end
-
-          def build_output(rows, plan, dimension_aliases, metric_aliases)
-            dimension_index = dimension_aliases.each_with_index.to_h
-            metric_index = metric_aliases.each_with_index.to_h
-
-            rows.map do |row|
-              dimensions = dimension_aliases.map do |dimension_alias|
-                cfg = plan.dimensions[dimension_index[dimension_alias]].definition
-                val = row[dimension_alias]
-                to_value_hash(cfg.type, cfg.format(val))
-              end
-
-              metrics = metric_aliases.map do |metric_alias|
-                cfg = plan.metrics[metric_index[metric_alias]].definition
-                val = row[metric_alias]
-                to_value_hash(cfg.type, cfg.format(val))
-              end
-
-              { dimensions: dimensions, metrics: metrics }
-            end
-          end
-          # rubocop: enable CodeReuse/ActiveRecord
         end
       end
     end
