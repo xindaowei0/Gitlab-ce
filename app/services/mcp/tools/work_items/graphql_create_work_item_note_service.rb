@@ -12,7 +12,7 @@ module Mcp
               # Work item identification (one set required)
               url: {
                 type: 'string',
-                description: 'GitLab URL for the work item (e.g., https://gitlab.com/namespace/project/-/work_items/42)'
+                description: 'GitLab URL for the work item.'
               },
               group_id: {
                 type: 'string',
