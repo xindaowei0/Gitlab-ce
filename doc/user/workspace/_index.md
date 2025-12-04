@@ -271,10 +271,10 @@ are used in the table:
 **Footnotes**:
 
 1. When you create a workspace, it cannot access container image details, for example, from private
-   or internal registries. When `overrideCommand` is `false` and the Devfile doesn't specify `command`
-   or `args`, GitLab does not validate container images or check for required `Entrypoint` or `Cmd` fields.
-   You must ensure that either the Devfile or container specifies these fields, or the container exits
-   prematurely and the workspace fails to start.
+or internal registries. When `overrideCommand` is `false` and the Devfile doesn't specify `command`
+or `args`, GitLab does not validate container images or check for required `Entrypoint` or `Cmd` fields.
+You must ensure that either the Devfile or container specifies these fields, or the container exits
+prematurely and the workspace fails to start.
 
 ### User-defined `postStart` events
 
@@ -518,9 +518,9 @@ For more information, see [configure VS Code Extension Marketplace](../../admini
 
 {{< /history >}}
 
-When you create a workspace, you get a personal access token that expires in 365 days
+When you create a workspace, you get a personal access token
 with `write_repository` and `api` permissions.
-This token is used to clone the project initially, while starting the workspace,
+Use this token to clone the project initially, while starting the workspace,
 and to configure the GitLab Workflow extension for VS Code.
 
 Any Git operation you perform in the workspace uses this token for authentication and authorization.
