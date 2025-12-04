@@ -970,8 +970,7 @@ class Repository
         source_sha: source_sha,
         target_branch: target_branch,
         message: message,
-        target_sha: target_sha,
-        sign: sign_commits?
+        target_sha: target_sha
       ) do |commit_id|
         yield commit_id if block_given?
       end
@@ -980,17 +979,6 @@ class Repository
 
   def delete_refs(...)
     raw.delete_refs(...)
-  end
-
-  def merge_to_ref(user, source_sha:, branch:, target_ref:, message:, first_parent_ref:, expected_old_oid: '')
-    raw.merge_to_ref(user,
-      source_sha: source_sha,
-      branch: branch,
-      target_ref: target_ref,
-      message: message,
-      first_parent_ref: first_parent_ref,
-      expected_old_oid: expected_old_oid,
-      sign: sign_commits?)
   end
 
   def ff_merge(user, source, target_branch, target_sha: nil, merge_request: nil)
@@ -1046,8 +1034,7 @@ class Repository
         author_name: author_name,
         author_email: author_email,
         dry_run: dry_run,
-        target_sha: target_sha,
-        sign: sign_commits?
+        target_sha: target_sha
       )
     end
   end
@@ -1489,7 +1476,7 @@ class Repository
   end
 
   def sign_commits?
-    ::Repositories::WebBasedCommitSigningSetting.new(self).sign_commits?
+    true
   end
 end
 

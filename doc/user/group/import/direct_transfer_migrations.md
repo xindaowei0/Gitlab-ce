@@ -16,7 +16,8 @@ description: "Migrate groups and projects between GitLab instances by using dire
 To migrate GitLab groups and projects by using direct transfer:
 
 1. Ensure you meet the [prerequisites](#prerequisites).
-1. Review [user contribution](../../import/mapping.md) and [user membership](#user-membership-mapping) mapping.
+1. Review [user contribution](../../project/import/_index.md#user-contribution-and-membership-mapping)
+   and [user membership](#user-membership-mapping) mapping.
 1. [Connect the source GitLab instance](#connect-the-source-gitlab-instance).
 1. [Select groups and projects to import](#select-the-groups-and-projects-to-import) and begin the migration.
 1. [Review the results of the import](#review-results-of-the-import).
@@ -58,7 +59,7 @@ This requirement does not apply for migrations from GitLab.com to GitLab Dedicat
 
 ### Configuration
 
-- Ensure [Sidekiq is properly configured](../../../administration/sidekiq/configuration_for_imports.md).
+- Ensure [Sidekiq is properly configured](../../project/import/_index.md#sidekiq-configuration).
 - Both GitLab instances must have group migration by direct transfer
   [enabled in application settings](../../../administration/settings/import_and_export_settings.md#enable-migration-of-groups-and-projects-by-direct-transfer)
   by an instance administrator.
@@ -104,7 +105,7 @@ Instead, user memberships on the source instance are mapped to users on the dest
 The type of mapping for user memberships depends on the
 [membership type](../../project/members/_index.md#membership-types) on the source instance:
 
-- Imported memberships are initially mapped to [placeholder users](../../import/mapping.md#placeholder-users).
+- Imported memberships are initially mapped to [placeholder users](../../project/import/_index.md#placeholder-users).
 - Direct memberships are mapped as direct memberships on the destination instance.
 - Inherited memberships are mapped as inherited memberships on the destination instance.
 - Shared memberships are mapped as direct memberships on the destination instance unless the user has an existing shared

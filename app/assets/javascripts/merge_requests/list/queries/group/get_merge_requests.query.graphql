@@ -31,7 +31,6 @@ query getGroupMergeRequests(
   $mergedBefore: Time
   $mergedAfter: Time
   $not: MergeRequestsResolverNegatedParams
-  $or: UnionedMergeRequestFilterInput
   $beforeCursor: String
   $afterCursor: String
   $firstPageSize: Int
@@ -66,7 +65,6 @@ query getGroupMergeRequests(
       mergedBefore: $mergedBefore
       mergedAfter: $mergedAfter
       not: $not
-      or: $or
       includeSubgroups: true
       before: $beforeCursor
       after: $afterCursor

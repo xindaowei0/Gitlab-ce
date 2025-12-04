@@ -8,7 +8,7 @@ module LooseForeignKeys
 
     sidekiq_options retry: false
     feature_category :database
-    data_consistency :sticky
+    data_consistency :always
     idempotent!
 
     def perform

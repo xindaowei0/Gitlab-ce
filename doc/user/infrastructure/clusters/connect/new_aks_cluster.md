@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Create an Azure AKS cluster
 ---
@@ -92,7 +92,7 @@ After configuring your project, manually trigger the provisioning of your cluste
 
 When the pipeline finishes successfully, you can view the new cluster:
 
-- In Azure: From the [Azure portal](https://portal.azure.com/#home), select **Kubernetes services** > **View**.
+- In Azure: From the [Azure portal](https://portal.azure.com/#home), select **Kubernetes services > View**.
 - In GitLab: On the left sidebar, select **Operate** > **Kubernetes clusters**.
 
 ## Use your cluster

@@ -117,7 +117,7 @@ describe('WorkItemRelationshipList', () => {
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Incident',
-            iconName: 'work-item-incident',
+            iconName: 'issue-type-incident',
             __typename: 'WorkItemType',
           },
         },

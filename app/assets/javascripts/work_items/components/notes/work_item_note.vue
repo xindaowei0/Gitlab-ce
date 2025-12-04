@@ -59,11 +59,6 @@ export default {
       required: false,
       default: false,
     },
-    isOnlyCommentOfAThread: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     hasReplies: {
       type: Boolean,
       required: false,
@@ -397,7 +392,7 @@ export default {
         />
       </gl-avatar-link>
     </div>
-    <div class="timeline-content" :class="{ 'gl-rounded-b-lg': isOnlyCommentOfAThread }">
+    <div class="timeline-content">
       <div data-testid="note-wrapper">
         <div :class="noteHeaderClass">
           <note-header
