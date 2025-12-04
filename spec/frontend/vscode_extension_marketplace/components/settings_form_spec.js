@@ -1,6 +1,5 @@
 import { GlForm, GlFormFields, GlToggle, GlButton } from '@gitlab/ui';
-import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
+import { shallowMount } from '@vue/test-utils';
 import SettingsForm from '~/vscode_extension_marketplace/components/settings_form.vue';
 import { PRESETS } from '../mock_data';
 
@@ -25,7 +24,7 @@ describe('~/vscode_extension_marketplace/components/settings_form.vue', () => {
   const findButton = () => findForm().findComponent(GlButton);
 
   const createComponent = (props = {}) => {
-    wrapper = mount(SettingsForm, {
+    wrapper = shallowMount(SettingsForm, {
       propsData: {
         presets: PRESETS,
         submitButtonAttrs: TEST_SUBMIT_BUTTON_ATTRS,
@@ -61,7 +60,6 @@ describe('~/vscode_extension_marketplace/components/settings_form.vue', () => {
       expect(findFormFields().props()).toEqual({
         formId: TEST_FORM_ID,
         serverValidations: {},
-        validateOnBlur: true,
         fields: {
           useOpenVsx: {
             label: 'Use Open VSX extension registry',
@@ -90,20 +88,21 @@ describe('~/vscode_extension_marketplace/components/settings_form.vue', () => {
     });
 
     it('renders open vsx toggle', () => {
-      expect(findOpenVsxToggle().props()).toMatchObject({
-        value: true,
+      expect(findOpenVsxToggle().props('value')).toEqual(true);
+      expect(findOpenVsxToggle().attributes()).toMatchObject({
+        id: 'gl-form-field-uniqueId',
         label: 'Use Open VSX extension registry',
-        labelPosition: 'hidden',
+        labelposition: 'hidden',
       });
     });
 
     it('renders save button', () => {
-      expect(findButton().props()).toMatchObject({
+      expect(findButton().attributes()).toMatchObject({
         type: 'submit',
         variant: 'confirm',
         category: 'primary',
+        ...TEST_SUBMIT_BUTTON_ATTRS,
       });
-      expect(findButton().attributes()).toMatchObject(TEST_SUBMIT_BUTTON_ATTRS);
     });
   });
 
@@ -127,7 +126,6 @@ describe('~/vscode_extension_marketplace/components/settings_form.vue', () => {
       });
 
       await findOpenVsxToggle().vm.$emit('change', false);
-      await nextTick();
 
       expect(findFormFields().props('values')).toEqual({
         useOpenVsx: false,
@@ -160,7 +158,6 @@ describe('~/vscode_extension_marketplace/components/settings_form.vue', () => {
         resourceUrlTemplate: 'xyz',
       });
       await findOpenVsxToggle().vm.$emit('change', true);
-      await nextTick();
 
       expect(findFormFields().props('values')).toEqual({
         useOpenVsx: true,
@@ -174,7 +171,6 @@ describe('~/vscode_extension_marketplace/components/settings_form.vue', () => {
       });
 
       await findOpenVsxToggle().vm.$emit('change', false);
-      await nextTick();
 
       expect(findFormFields().props('values')).toEqual({
         useOpenVsx: false,

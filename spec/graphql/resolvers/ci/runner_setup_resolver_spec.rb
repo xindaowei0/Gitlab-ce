@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Resolvers::Ci::RunnerSetupResolver, feature_category: :runner_core do
+RSpec.describe Resolvers::Ci::RunnerSetupResolver, feature_category: :runner do
   include GraphqlHelpers
 
   describe '#resolve' do

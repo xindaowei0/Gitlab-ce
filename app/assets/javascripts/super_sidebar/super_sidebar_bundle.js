@@ -28,6 +28,7 @@ const getTrialStatusWidgetData = (sidebarData) => {
       trialDiscoverPagePath,
       purchaseNowUrl,
       featureId,
+      dismissEndpoint,
     } = convertObjectPropsToCamelCase(sidebarData.trial_widget_data_attrs);
 
     return {
@@ -39,11 +40,31 @@ const getTrialStatusWidgetData = (sidebarData) => {
       trialDiscoverPagePath,
       purchaseNowUrl,
       featureId,
+      dismissEndpoint,
     };
   }
 
   return {
     showTrialWidget: false,
+  };
+};
+
+const getDuoAgentPlatformWidgetData = (sidebarData) => {
+  if (sidebarData.duoAgentWidgetProvide) {
+    const { actionPath, stateProgression, initialState, contextualAttributes } =
+      sidebarData.duoAgentWidgetProvide;
+
+    return {
+      showDuoAgentPlatformWidget: true,
+      actionPath,
+      stateProgression,
+      initialState,
+      contextualAttributes,
+    };
+  }
+
+  return {
+    showDuoAgentPlatformWidget: false,
   };
 };
 
@@ -136,6 +157,7 @@ export const initSuperSidebar = async ({
       currentPath,
       isImpersonating,
       ...getTrialStatusWidgetData(sidebarData),
+      ...getDuoAgentPlatformWidgetData(sidebarData),
       commandPaletteCommands,
       commandPaletteLinks,
       contextSwitcherLinks,

@@ -195,11 +195,7 @@ export default {
       handler(params) {
         if (Object.keys(params).length) {
           updateHistory({
-            url: setUrlParams(params, {
-              url: window.location.href,
-              clearParams: true,
-              decodeParams: true,
-            }),
+            url: setUrlParams(params, window.location.href, true, false, true),
             title: document.title,
             replace: true,
           });
@@ -322,7 +318,7 @@ export default {
       return mapCreatedAtToID[sort] || sort;
     },
   },
-  helpUrl: helpPagePath('user/import/mapping', {
+  helpUrl: helpPagePath('user/project/import/_index', {
     anchor: 'security-considerations',
   }),
   uploadCsvModalId: UPLOAD_CSV_PLACEHOLDERS_MODAL_ID,

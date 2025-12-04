@@ -30,16 +30,9 @@ module Tooling
           render_row(
             "`#{key}`",
             render_type(variable[:type]),
-            render_example(variable[:example]),
+            "`#{variable[:example]}`",
             render_description(variable[:description])
           )
-        end
-
-        def render_example(example)
-          case example
-          when nil then ''
-          else "`#{example}`"
-          end
         end
 
         def render_type(type)

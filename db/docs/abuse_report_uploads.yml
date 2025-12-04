@@ -8,7 +8,6 @@ feature_categories:
 description: Stores uploads for AbuseReport model
 introduced_by_url:
 milestone: '17.11'
-gitlab_schema: gitlab_main_org
+gitlab_schema: gitlab_main
 table_size: small
-sharding_key:
-  organization_id: organizations
+sharding_key_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/553433

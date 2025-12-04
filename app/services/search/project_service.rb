@@ -5,7 +5,7 @@ module Search
     include Search::Filter
     include Gitlab::Utils::StrongMemoize
 
-    LEGACY_ALLOWED_SCOPES = %w[blobs issues merge_requests wiki_blobs commits notes milestones users].freeze
+    ALLOWED_SCOPES = %w[blobs issues merge_requests wiki_blobs commits notes milestones users].freeze
 
     attr_accessor :project, :current_user, :params
 
@@ -27,40 +27,19 @@ module Search
     end
 
     def allowed_scopes
-      return legacy_allowed_scopes unless Feature.enabled?(:search_scope_registry, :instance)
-
-      Search::Scopes.available_for_context(
-        context: :project,
-        container: searched_container,
-        requested_search_type: params[:search_type]
-      )
+      ALLOWED_SCOPES
     end
 
     def scope
-      search_navigation = Search::Navigation.new(user: current_user, project: project)
-      scope = params[:scope]
-      return scope if allowed_scopes.include?(scope) && search_navigation.tab_enabled_for_project?(scope.to_sym)
+      strong_memoize(:scope) do
+        search_navigation = Search::Navigation.new(user: current_user, project: project)
+        scope = params[:scope]
+        next scope if allowed_scopes.include?(scope) && search_navigation.tab_enabled_for_project?(scope.to_sym)
 
-      if ::Gitlab::CurrentSettings.custom_default_search_scope_set? &&
-          allowed_scopes.include?(::Gitlab::CurrentSettings.default_search_scope) &&
-          search_navigation.tab_enabled_for_project?(::Gitlab::CurrentSettings.default_search_scope.to_sym)
-        return ::Gitlab::CurrentSettings.default_search_scope
+        allowed_scopes.find do |s|
+          search_navigation.tab_enabled_for_project?(s.to_sym)
+        end
       end
-
-      allowed_scopes.find do |s|
-        search_navigation.tab_enabled_for_project?(s.to_sym)
-      end
-    end
-    strong_memoize_attr :scope
-
-    private
-
-    def legacy_allowed_scopes
-      LEGACY_ALLOWED_SCOPES
-    end
-
-    def searched_container
-      project
     end
   end
 end

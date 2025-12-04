@@ -30,7 +30,7 @@ If epics feature is not available a `403` status code is returned.
 
 ## Legacy Epic IDs and WorkItem IDs
 
-The legacy Epic ID is not the same as the WorkItem ID. Only the `iid` matches. However, to retrieve the corresponding WorkItem ID for an epic, the response includes a `work_item_id`.
+The legacy Epic ID is not the same as the WorkItem ID. Only the `iid` matches. However, to retrieve the corresponding WorkItem ID for an epic, we expose `work_item_id` as part of the response.
 
 This ID can be used for the WorkItem GraphQL API, e.g. the `work_item_id` would be the Global ID `gid://gitlab/WorkItem/123` on the WorkItem GraphQL API.
 
@@ -49,11 +49,19 @@ fields `start_date_is_fixed` and `due_date_is_fixed`, and four date fields `star
 - `start_date_from_milestones` has been deprecated in favor of `start_date_from_inherited_source`
 - `due_date_from_milestones` has been deprecated in favor of `due_date_from_inherited_source`
 
-## List epics for a group
+## Epics pagination
 
-Gets all epics of the requested group and its subgroups.
+By default, `GET` requests return 20 results at a time because the API results
+are paginated.
 
-Responses are [paginated](rest/_index.md#pagination) and return 20 results by default.
+Read more on [pagination](rest/_index.md#pagination).
+
+{{< alert type="warning" >}}
+
+In [GitLab 12.6](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/20354) and later,
+the `reference` attribute in responses is deprecated in favor of `references`.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -62,6 +70,10 @@ is fetched from its origin group, the `relative` format is the same as the `shor
 When an epic is requested across groups, the `relative` format is expected to be the same as the `full` format.
 
 {{< /alert >}}
+
+## List epics for a group
+
+Gets all epics of the requested group and its subgroups.
 
 ```plaintext
 GET /groups/:id/epics

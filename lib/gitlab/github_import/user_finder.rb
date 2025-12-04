@@ -81,9 +81,8 @@ module Gitlab
       #   If `false`, nil is returned.
       # @return [Integer, NilClass]
       def user_id_for(user, ghost: true)
-        # user[:login] == 'ghost' here refers to the Github username
         if user.nil? || user[:login].nil? || user[:login] == 'ghost'
-          return ghost ? GithubImport.ghost_user_id(project.organization_id) : nil
+          return ghost ? GithubImport.ghost_user_id : nil
         end
 
         return find(user[:id], user[:login]) unless user_mapping_enabled?
@@ -398,7 +397,8 @@ module Gitlab
       end
 
       def map_to_personal_namespace_owner?
-        project.root_ancestor.user_namespace?
+        project.root_ancestor.user_namespace? &&
+          project.import_data.user_mapping_to_personal_namespace_owner_enabled?
       end
     end
   end
