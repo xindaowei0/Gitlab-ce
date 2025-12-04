@@ -710,6 +710,24 @@ Settings.cron_jobs['batched_background_migration_worker_ci_database']['job_class
 Settings.cron_jobs['batched_background_migration_worker_sec_database'] ||= {}
 Settings.cron_jobs['batched_background_migration_worker_sec_database']['cron'] ||= '* * * * *'
 Settings.cron_jobs['batched_background_migration_worker_sec_database']['job_class'] = 'Database::BatchedBackgroundMigration::SecDatabaseWorker'
+Settings.cron_jobs['background_operations_worker_main_database'] ||= {}
+Settings.cron_jobs['background_operations_worker_main_database']['cron'] ||= '* * * * *'
+Settings.cron_jobs['background_operations_worker_main_database']['job_class'] = 'Database::BackgroundOperation::MainSchedulerWorker'
+Settings.cron_jobs['background_operations_worker_ci_database'] ||= {}
+Settings.cron_jobs['background_operations_worker_ci_database']['cron'] ||= '* * * * *'
+Settings.cron_jobs['background_operations_worker_ci_database']['job_class'] = 'Database::BackgroundOperation::CiSchedulerWorker'
+Settings.cron_jobs['background_operations_worker_sec_database'] ||= {}
+Settings.cron_jobs['background_operations_worker_sec_database']['cron'] ||= '* * * * *'
+Settings.cron_jobs['background_operations_worker_sec_database']['job_class'] = 'Database::BackgroundOperation::SecSchedulerWorker'
+Settings.cron_jobs['background_operations_worker_cell_local_main_database'] ||= {}
+Settings.cron_jobs['background_operations_worker_cell_local_main_database']['cron'] ||= '* * * * *'
+Settings.cron_jobs['background_operations_worker_cell_local_main_database']['job_class'] = 'Database::BackgroundOperation::MainSchedulerCellLocalWorker'
+Settings.cron_jobs['background_operations_worker_cell_local_ci_database'] ||= {}
+Settings.cron_jobs['background_operations_worker_cell_local_ci_database']['cron'] ||= '* * * * *'
+Settings.cron_jobs['background_operations_worker_cell_local_ci_database']['job_class'] = 'Database::BackgroundOperation::CiSchedulerCellLocalWorker'
+Settings.cron_jobs['background_operations_worker_cell_local_sec_database'] ||= {}
+Settings.cron_jobs['background_operations_worker_cell_local_sec_database']['cron'] ||= '* * * * *'
+Settings.cron_jobs['background_operations_worker_cell_local_sec_database']['job_class'] = 'Database::BackgroundOperation::SecSchedulerCellLocalWorker'
 Settings.cron_jobs['issues_reschedule_stuck_issue_rebalances'] ||= {}
 Settings.cron_jobs['issues_reschedule_stuck_issue_rebalances']['cron'] ||= '*/15 * * * *'
 Settings.cron_jobs['issues_reschedule_stuck_issue_rebalances']['job_class'] = 'Issues::RescheduleStuckIssueRebalancesWorker'
@@ -806,6 +824,9 @@ Settings.cron_jobs['authn_data_retention_oauth_access_grant_archive_worker']['jo
 Settings.cron_jobs['authn_data_retention_oauth_access_token_archive_worker'] ||= {}
 Settings.cron_jobs['authn_data_retention_oauth_access_token_archive_worker']['cron'] ||= '5 6 * * *'
 Settings.cron_jobs['authn_data_retention_oauth_access_token_archive_worker']['job_class'] = 'Authn::DataRetention::OauthAccessTokenArchiveWorker'
+Settings.cron_jobs['lost_transaction_recovery_worker'] ||= {}
+Settings.cron_jobs['lost_transaction_recovery_worker']['cron'] ||= '* * * * *'
+Settings.cron_jobs['lost_transaction_recovery_worker']['job_class'] = 'Cells::LostTransactionRecoveryWorker'
 
 Gitlab.ee do
   Settings.cron_jobs['analytics_devops_adoption_create_all_snapshots_worker'] ||= {}
