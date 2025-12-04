@@ -7636,6 +7636,9 @@ msgstr ""
 msgid "Allow embedding of external videos and designs in Markdown."
 msgstr ""
 
+msgid "Allow for a more-restrictive subgroup-level 2FA enforcement"
+msgstr ""
+
 msgid "Allow group and project access tokens"
 msgstr ""
 
@@ -54782,6 +54785,9 @@ msgstr ""
 msgid "Read their documentation."
 msgstr ""
 
+msgid "Read these %{link_start}notes%{link_end} to understand the implications of this setting."
+msgstr ""
+
 msgid "Ready to get started with GitLab? Follow these steps to get familiar with us:"
 msgstr ""
 
@@ -58362,10 +58368,10 @@ msgstr ""
 msgid "ScanResultPolicy|Customized CI Variables"
 msgstr ""
 
-msgid "ScanResultPolicy|Define branch patterns that can bypass policy requirements using wildcards and regex patterns. Use * for simple wildcards or regex patterns for advanced matching."
+msgid "ScanResultPolicy|Define branch patterns that can bypass policy requirements. Use an asterisk (*) as a wildcard to match any combination of characters."
 msgstr ""
 
-msgid "ScanResultPolicy|Define branch patterns that can bypass policy requirements using wildcards and regex patterns. Use * for simple wildcards or regex patterns for advanced matching. %{linkStart}Learn more%{linkEnd}."
+msgid "ScanResultPolicy|Define branch patterns that can bypass policy requirements. Use an asterisk (*) as a wildcard to match any combination of characters. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "ScanResultPolicy|Denied"
@@ -65786,9 +65792,6 @@ msgid "Subgroups"
 msgstr ""
 
 msgid "Subgroups and projects"
-msgstr ""
-
-msgid "Subgroups can set up their own two-factor authentication rules"
 msgstr ""
 
 msgid "Subject Key Identifier:"

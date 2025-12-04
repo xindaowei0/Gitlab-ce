@@ -145,8 +145,12 @@ By default, each subgroup can configure 2FA requirements that might differ from 
 
 {{< alert type="note" >}}
 
-Inherited members might also have different 2FA requirements applied at higher levels in the hierarchy.
-In such cases, the most restrictive requirement takes precedence.
+When a user is a member of multiple groups in a hierarchy, the **most restrictive 2FA requirement** applies across all levels.
+
+- When 2FA is enforced in the top-level-group, it ignores the `Allow for a more-restrictive subgroup-level 2FA enforcement` setting, enforces 2FA on itself and descendant subgroups.
+- When 2FA is not enforced in the top-level-group:
+  - when `Allow for a more-restrictive subgroup-level 2FA enforcement` setting is enabled, it enforces 2FA on the subgroup and all other subgroups within its hierarchy (subgroup's top-level-group and its subgroups).
+  - when `Allow for a more-restrictive subgroup-level 2FA enforcement` setting is disabled, it disables 2FA on the subgroup and all other subgroups within its hierarchy (subgroup's top-level-group and its subgroups).
 
 {{< /alert >}}
 
@@ -154,7 +158,7 @@ To prevent subgroups from setting individual 2FA requirements:
 
 1. Go to the top-level group's **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
-1. Clear the **Allow subgroups to set up their own two-factor authentication rule** checkbox.
+1. Clear the **Allow for a more-restrictive subgroup-level 2FA enforcement** checkbox.
 
 ### 2FA in projects
 
