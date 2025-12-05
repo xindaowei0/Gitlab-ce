@@ -25258,19 +25258,10 @@ msgstr ""
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
 msgstr ""
 
-msgid "DuoAgenticChat|GitLab Duo is already responding to this chat in another tab or location. Start a new chat, or wait for GitLab Duo to finish before sending a new message."
-msgstr ""
-
-msgid "DuoAgenticChat|Invalid chat state provided"
-msgstr ""
-
 msgid "DuoAgenticChat|The agent associated with this conversation is no longer available. You can view the conversation history but cannot send new messages."
 msgstr ""
 
 msgid "DuoAgenticChat|This chat was deleted."
-msgstr ""
-
-msgid "DuoAgenticChat|Unable to connect to workflow service. Please try again."
 msgstr ""
 
 msgid "DuoAgentsPlatform|AI Catalog"
@@ -25529,9 +25520,6 @@ msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
 msgstr ""
 
 msgid "DuoChat|Ask a question about GitLab"
-msgstr ""
-
-msgid "DuoChat|Chat (Classic)"
 msgstr ""
 
 msgid "DuoChat|Duo Agentic Chat is not available at the moment in this page. To work with Duo Agentic Chat in pages outside the scope of a project please select a %{strong_start}Default GitLab Duo namespace%{strong_end} in your %{preferences_link_start}User Profile Preferences%{preferences_link_end}."
@@ -28470,9 +28458,6 @@ msgstr ""
 msgid "Failed to clone this item: wrong parameters."
 msgstr ""
 
-msgid "Failed to connect to Advanced Search cluster: %{error}"
-msgstr ""
-
 msgid "Failed to connect to your device. Try again."
 msgstr ""
 
@@ -29659,40 +29644,7 @@ msgstr ""
 msgid "ForksDivergence|View merge request"
 msgstr ""
 
-msgid "FoundationalAgents| Managed by GitLab. When enabled here, these items will be enabled for every project. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "FoundationalAgents|Agent"
-msgstr ""
-
-msgid "FoundationalAgents|Applied to all foundational agents unless explicitly configured."
-msgstr ""
-
-msgid "FoundationalAgents|Availability"
-msgstr ""
-
-msgid "FoundationalAgents|Availability Configuration"
-msgstr ""
-
 msgid "FoundationalAgents|Control availability of %{linkStart}GitLab Duo Foundational agents%{linkEnd}"
-msgstr ""
-
-msgid "FoundationalAgents|Default Availability"
-msgstr ""
-
-msgid "FoundationalAgents|Disabled"
-msgstr ""
-
-msgid "FoundationalAgents|Disabled (using default)"
-msgstr ""
-
-msgid "FoundationalAgents|Enabled"
-msgstr ""
-
-msgid "FoundationalAgents|Enabled (using default)"
-msgstr ""
-
-msgid "FoundationalAgents|Foundational Agents"
 msgstr ""
 
 msgid "FoundationalAgents|Foundational agents"
@@ -43692,6 +43644,9 @@ msgstr ""
 msgid "Navigation|Monitor settings"
 msgstr ""
 
+msgid "Navigation|New UI"
+msgstr ""
+
 msgid "Navigation|Observability"
 msgstr ""
 
@@ -43713,6 +43668,9 @@ msgstr ""
 msgid "Navigation|Preferences"
 msgstr ""
 
+msgid "Navigation|Preview new UI"
+msgstr ""
+
 msgid "Navigation|Primary navigation"
 msgstr ""
 
@@ -43720,6 +43678,9 @@ msgid "Navigation|Profile"
 msgstr ""
 
 msgid "Navigation|Projects you visit often will appear here."
+msgstr ""
+
+msgid "Navigation|Provide feedback"
 msgstr ""
 
 msgid "Navigation|Repository settings"
@@ -46811,6 +46772,12 @@ msgid "OperationsDashboard|The operations dashboard provides a summary of each p
 msgstr ""
 
 msgid "Opstrace endpoint for Error Tracking integration"
+msgstr ""
+
+msgid "Opt in to Project Studio"
+msgstr ""
+
+msgid "Opt out of Project Studio"
 msgstr ""
 
 msgid "Optimize repository period"
@@ -58095,9 +58062,6 @@ msgstr ""
 msgid "ScanExecutionPolicy|A runner will be selected automatically from those available."
 msgstr ""
 
-msgid "ScanExecutionPolicy|A time window is not set. Setting a time window helps distribute scheduled scans and reduces the load on runner infrastructure. We recommend a time window of at least 6 hours."
-msgstr ""
-
 msgid "ScanExecutionPolicy|Add new CI variable"
 msgstr ""
 
@@ -58380,10 +58344,10 @@ msgstr ""
 msgid "ScanResultPolicy|Customized CI Variables"
 msgstr ""
 
-msgid "ScanResultPolicy|Define branch patterns that can bypass policy requirements. Use an asterisk (*) as a wildcard to match any combination of characters."
+msgid "ScanResultPolicy|Define branch patterns that can bypass policy requirements using wildcards and regex patterns. Use * for simple wildcards or regex patterns for advanced matching."
 msgstr ""
 
-msgid "ScanResultPolicy|Define branch patterns that can bypass policy requirements. Use an asterisk (*) as a wildcard to match any combination of characters. %{linkStart}Learn more%{linkEnd}."
+msgid "ScanResultPolicy|Define branch patterns that can bypass policy requirements using wildcards and regex patterns. Use * for simple wildcards or regex patterns for advanced matching. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "ScanResultPolicy|Denied"
@@ -60586,12 +60550,6 @@ msgstr ""
 msgid "SecurityOrchestration|Authorized business risk acceptance"
 msgstr ""
 
-msgid "SecurityOrchestration|Auto-Dismiss"
-msgstr ""
-
-msgid "SecurityOrchestration|Auto-Resolve"
-msgstr ""
-
 msgid "SecurityOrchestration|Automate %{strongStart}vulnerability management%{strongEnd} workflows."
 msgstr ""
 
@@ -60752,6 +60710,9 @@ msgid "SecurityOrchestration|Details"
 msgstr ""
 
 msgid "SecurityOrchestration|Direct"
+msgstr ""
+
+msgid "SecurityOrchestration|Dismissed"
 msgstr ""
 
 msgid "SecurityOrchestration|Don't show the alert anymore"
@@ -71712,9 +71673,6 @@ msgstr ""
 msgid "UsageBilling|Date/Time"
 msgstr ""
 
-msgid "UsageBilling|GitLab Credits"
-msgstr ""
-
 msgid "UsageBilling|GitLab Credits - Monthly Waiver"
 msgstr ""
 
@@ -73878,9 +73836,6 @@ msgstr ""
 msgid "VirtualRegistry|Description (optional)"
 msgstr ""
 
-msgid "VirtualRegistry|Direct project membership no longer grants access to the Maven virtual registry. To access the virtual registry, you must be a member of the top-level group or an administrator."
-msgstr ""
-
 msgid "VirtualRegistry|Disabling removes access. Existing registries are preserved and available again when re-enabled."
 msgstr ""
 
@@ -74473,9 +74428,6 @@ msgstr ""
 msgid "VulnerabilityManagement|Add vulnerability finding"
 msgstr ""
 
-msgid "VulnerabilityManagement|Agent session started to resolve vulnerability."
-msgstr ""
-
 msgid "VulnerabilityManagement|An unverified non-confirmed finding"
 msgstr ""
 
@@ -74599,9 +74551,6 @@ msgstr ""
 msgid "VulnerabilityManagement|Something went wrong, could not get user."
 msgstr ""
 
-msgid "VulnerabilityManagement|Something went wrong, could not start Duo agent session."
-msgstr ""
-
 msgid "VulnerabilityManagement|Something went wrong, could not update vulnerability severity."
 msgstr ""
 
@@ -74618,9 +74567,6 @@ msgid "VulnerabilityManagement|Summary, detailed description, steps to reproduce
 msgstr ""
 
 msgid "VulnerabilityManagement|Verified as fixed or mitigated"
-msgstr ""
-
-msgid "VulnerabilityManagement|View agent session"
 msgstr ""
 
 msgid "VulnerabilityManagement|Vulnerability name or type. Ex: Cross-site scripting"
@@ -75963,6 +75909,9 @@ msgid "Wiki|The page at %{code_start}%{redirected_from}%{code_end} redirected to
 msgstr ""
 
 msgid "Wiki|The page at %{code_start}%{redirected_from}%{code_end} tried to redirect to %{code_start}%{redirected_to}%{code_end}, but it does not exist. You are now editing the page at %{code_start}%{redirected_to}%{code_end}. %{link_start}Edit page at %{code_start}%{redirected_from}%{code_end} instead.%{link_end}"
+msgstr ""
+
+msgid "Wiki|The sidebar failed to load. You can reload the page to try again."
 msgstr ""
 
 msgid "Wiki|There are no pages in this wiki yet."

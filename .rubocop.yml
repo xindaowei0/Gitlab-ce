@@ -855,25 +855,12 @@ API/DescriptionSuccessResponse:
     - 'lib/**/api/**/*.rb'
     - 'ee/lib/**/api/**/*.rb'
 
-API/DescriptionSummary:
-  Enabled: true
-  SafeAutoCorrect: false
-  Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
-
 API/DescriptionTags:
   Enabled: true
   SafeAutoCorrect: false
   Include:
     - 'lib/**/api/**/*.rb'
     - 'ee/lib/**/api/**/*.rb'
-
-API/EntityFieldType:
-  Enabled: true
-  Include:
-    - 'lib/**/api/entities/**/*.rb'
-    - 'ee/lib/**/api/entities/**/*.rb'
 
 API/ParameterDescription:
   Enabled: true

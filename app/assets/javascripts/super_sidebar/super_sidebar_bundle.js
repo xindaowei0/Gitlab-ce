@@ -68,7 +68,7 @@ export const getSuperSidebarData = () => {
   const isImpersonating = parseBoolean(sidebarData.is_impersonating);
   const isGroup = Boolean(sidebarData.current_context?.namespace === CONTEXT_NAMESPACE_GROUPS);
 
-  const { projectStudioEnabled } = document.body.dataset;
+  const { projectStudioEnabled, projectStudioAvailable } = document.body.dataset;
 
   return {
     el,
@@ -93,6 +93,7 @@ export const getSuperSidebarData = () => {
     isImpersonating,
     isGroup,
     projectStudioEnabled: parseBoolean(projectStudioEnabled),
+    projectStudioAvailable: parseBoolean(projectStudioAvailable),
   };
 };
 
@@ -119,6 +120,7 @@ export const initSuperSidebar = async ({
   isImpersonating,
   isGroup,
   projectStudioEnabled,
+  projectStudioAvailable,
 }) => {
   if (!el) return false;
 
@@ -158,6 +160,7 @@ export const initSuperSidebar = async ({
       isGroup,
       isSaas: parseBoolean(isSaas),
       projectStudioEnabled,
+      projectStudioAvailable,
     },
     store: createStore({
       searchPath,
@@ -226,6 +229,7 @@ export const initSuperTopbar = async ({
   isGroup,
   isSaas,
   projectStudioEnabled,
+  projectStudioAvailable,
 }) => {
   const el = document.querySelector('.js-super-topbar');
   if (!el) return false;
@@ -255,6 +259,7 @@ export const initSuperTopbar = async ({
       isGroup,
       isSaas: parseBoolean(isSaas),
       projectStudioEnabled,
+      projectStudioAvailable,
     },
     store: createStore({
       searchPath,
