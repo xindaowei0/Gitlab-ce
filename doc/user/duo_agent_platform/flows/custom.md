@@ -9,7 +9,7 @@ title: Custom flows
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
-- Offering: GitLab.com, GitLab Self-Managed
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Experiment
 
 {{< /details >}}
@@ -180,7 +180,7 @@ To use a flow:
 
 ## Duplicate a flow
 
-To make changes to a flow without overwriting the original, create a copy of an existing flow.
+To make changes to a flow without overwriting the original, create a copy of an existing agent.
 
 Prerequisites:
 

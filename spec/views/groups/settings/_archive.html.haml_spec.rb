@@ -17,7 +17,7 @@ RSpec.describe 'groups/settings/_archive.html.haml', feature_category: :groups_a
 
     context 'when group is archived' do
       before do
-        group.namespace_settings.update!(archived: true)
+        group.archive
 
         render 'groups/settings/archive', group: group
       end
@@ -37,7 +37,7 @@ RSpec.describe 'groups/settings/_archive.html.haml', feature_category: :groups_a
 
     context 'when ancestor is archived' do
       before do
-        ancestor.namespace_settings.update!(archived: true)
+        ancestor.archive
 
         render 'groups/settings/archive', group: group
       end
