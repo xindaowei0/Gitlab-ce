@@ -30,6 +30,11 @@ RSpec.describe BackfillPartitionedProjectDailyStatistics, migration: :gitlab_mai
 
   describe '#up' do
     before do
+      # Drop default partition if it exists to allow creating specific month partitions
+      connection.execute(<<~SQL)
+        DROP TABLE IF EXISTS gitlab_partitions_dynamic.project_daily_statistics_b8088ecbd2_000000;
+      SQL
+
       # Create partition for August 2025 to match the test data dates
       # This is needed because structure.sql doesn't include dynamic partition tables
       connection.execute(<<~SQL)
