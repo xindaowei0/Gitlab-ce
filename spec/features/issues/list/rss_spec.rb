@@ -14,6 +14,7 @@ RSpec.describe 'Project Issues RSS', :js, feature_category: :team_planning do
     # we won't need the tests for the issues listing page, since we'll be using
     # the work items listing page.
     stub_feature_flags(work_item_planning_view: false)
+    stub_feature_flags(work_items_group_issues_list: false)
   end
 
   context 'when signed in' do
@@ -44,11 +45,11 @@ RSpec.describe 'Project Issues RSS', :js, feature_category: :team_planning do
   end
 
   describe 'feeds' do
-    it_behaves_like 'updates atom feed link', :project, 'assignee_username' do
+    it_behaves_like 'updates atom feed link', :project do
       let(:path) { project_issues_path(project, assignee_id: user.id) }
     end
 
-    it_behaves_like 'updates atom feed link', :group, 'assignee_username' do
+    it_behaves_like 'updates atom feed link', :group do
       let(:path) { issues_group_path(group, assignee_id: user.id) }
     end
   end

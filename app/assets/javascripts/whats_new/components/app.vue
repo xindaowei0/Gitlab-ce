@@ -57,6 +57,9 @@ export default {
     getDrawerHeaderHeight() {
       return getContentWrapperHeight();
     },
+    whatsNewFeaturedCarouselEnabled() {
+      return this.glFeatures.whatsNewFeaturedCarousel;
+    },
   },
   watch: {
     readArticles(newVal) {
@@ -137,7 +140,7 @@ export default {
       </template>
 
       <div>
-        <featured-carousel class="featured-carousel" />
+        <featured-carousel v-if="whatsNewFeaturedCarouselEnabled" />
 
         <other-updates
           :features="features"
@@ -146,7 +149,7 @@ export default {
           :mark-as-read-path="markAsReadPath"
           :fetching="fetching"
           :drawer-body-height="drawerBodyHeight"
-          class="other-updates gl-pt-3"
+          class="gl-pt-3"
           @bottomReached="bottomReached"
         />
       </div>

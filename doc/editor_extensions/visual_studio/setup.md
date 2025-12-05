@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Connect and use GitLab Duo in Visual Studio.
@@ -17,9 +17,9 @@ To get the extension, use any of these methods:
 
 The extension requires:
 
-- Visual Studio 2022 version 17.6 or later (AMD64 or Arm64).
+- Visual Studio 2022 version 17.6 or later, either AMD64 or Arm64.
 - The [IntelliCode](https://visualstudio.microsoft.com/services/intellicode/) component for Visual Studio.
-- GitLab version 16.1 or later.
+- GitLab version 16.1 and later.
   - GitLab Duo Code Suggestions requires GitLab version 16.8 or later.
 - You are not using Visual Studio for Mac, as it is unsupported.
 
@@ -28,26 +28,26 @@ Learn more about [Google Vertex AI Codey APIs Data Governance](https://cloud.goo
 
 ## Connect to GitLab
 
-After you install the extension, connect it to your GitLab account by creating a personal access token and authenticating with GitLab.
+After you download and install the extension, connect it to your GitLab account.
 
 ### Create a personal access token
 
 If you are on GitLab Self-Managed, create a personal access token.
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. On the left sidebar, select **Personal access tokens**.
+1. On the left sidebar, select **Access tokens**.
 1. Select **Add new token**.
 1. Enter a name, description, and expiration date.
-1. Select the `api` and `read_user` scopes.
+1. Select the `api` and `read_user` scope.
 1. Select **Create personal access token**.
 
 ### Authenticate with GitLab
 
-To authenticate with GitLab:
+Then authenticate with GitLab.
 
-1. In Visual Studio, on the top bar, go to **Tools** > **Options** > **GitLab**.
-1. In the **Access Token** text box, paste your token. The token is not displayed, nor is it accessible to others.
+1. In Visual Studio, on the top bar, go to **Tools > Options > GitLab**.
+1. In the **Access Token** field, paste in your token. The token is not displayed, nor is it accessible to others.
 1. In the **GitLab URL** text box, enter the URL of your GitLab instance. For GitLab.com, use `https://gitlab.com`.
 
 ## Enable telemetry
@@ -68,10 +68,10 @@ default keyboard shortcuts to avoid conflicts with your existing Visual Studio c
 | Command name                          | Default keyboard shortcut                   | Description |
 |---------------------------------------|---------------------------------------------|-------------|
 | `GitLab.ToggleCodeSuggestions`        | None                                        | Turn on or turn off Code Suggestions. |
-| `GitLab.OpenDuoChat`                  | None                                        | Open GitLab Duo Chat. |
-| `GitLab.GitLabDuoNextSuggestions`     | <kbd>Control</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd> | Switch to the next code suggestion. |
+| `GitLab.OpenDuoChat`                  | None                                        | Open GitLab Duo Chat.  |
+| `GitLab.GitLabDuoNextSuggestions`     | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd> | Switch to the next code suggestion. |
 | `GitLab.GitLabDuoPreviousSuggestions` | None                                        | Switch to the previous code suggestion. |
-| `GitLab.GitLabExplainTerminalWithDuo` | <kbd>Control</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> | Explain selected text in the terminal. |
+| `GitLab.GitLabExplainTerminalWithDuo` | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> | Explain selected text in the terminal. |
 | `GitLabDuoChat.ExplainCode`           | None                                        | Explain selected code. |
 | `GitLabDuoChat.Fix`                   | None                                        | Fix issues for the selected code. |
 | `GitLabDuoChat.GenerateTests`         | None                                        | Generate tests for the selected code. |
@@ -79,6 +79,6 @@ default keyboard shortcuts to avoid conflicts with your existing Visual Studio c
 
 You can access the extension's custom commands with keyboard shortcuts, which you can customize:
 
-1. On the top bar, go to **Tools** > **Options**.
-1. Go to **Environment** > **Keyboard**. Search for `GitLab.`.
+1. On the top bar, go to **Tools > Options**.
+1. Go to **Environment > Keyboard**. Search for `GitLab.`.
 1. Select a command, and assign it a keyboard shortcut.

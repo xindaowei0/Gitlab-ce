@@ -6,7 +6,6 @@ class Project < ApplicationRecord
   include Gitlab::ConfigHelper
   include Gitlab::VisibilityLevel
   include AccessRequestable
-  include Authz::HasRoles
   include Avatarable
   include CacheMarkdownField
   include Sortable
@@ -49,11 +48,6 @@ class Project < ApplicationRecord
   include SafelyChangeColumnDefault
   include Todoable
   include Namespaces::AdjournedDeletable
-  include Cells::Claimable
-
-  cells_claims_attribute :id, type: CLAIMS_BUCKET_TYPE::PROJECT_IDS
-
-  cells_claims_metadata subject_type: CLAIMS_SUBJECT_TYPE::PROJECT, subject_key: :id
 
   columns_changing_default :organization_id
 
@@ -66,7 +60,6 @@ class Project < ApplicationRecord
 
   BoardLimitExceeded = Class.new(StandardError)
   ExportLimitExceeded = Class.new(StandardError)
-  ExportAlreadyInProgress = Class.new(StandardError)
 
   EPOCH_CACHE_EXPIRATION = 30.days
   STATISTICS_ATTRIBUTE = 'repositories_count'
@@ -205,7 +198,7 @@ class Project < ApplicationRecord
   belongs_to :namespace
   # Sync deletion via DB Trigger to ensure we do not have
   # a project without a project_namespace (or vice-versa)
-  belongs_to :project_namespace, autosave: true, class_name: 'Namespaces::ProjectNamespace', foreign_key: 'project_namespace_id', inverse_of: :project, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent -- needed to unclaim
+  belongs_to :project_namespace, autosave: true, class_name: 'Namespaces::ProjectNamespace', foreign_key: 'project_namespace_id', inverse_of: :project
   alias_method :parent, :namespace
   alias_attribute :parent_id, :namespace_id
 
@@ -320,6 +313,7 @@ class Project < ApplicationRecord
   has_one :project_repository, inverse_of: :project
   has_one :incident_management_setting, inverse_of: :project, class_name: 'IncidentManagement::ProjectIncidentManagementSetting'
   has_one :error_tracking_setting, inverse_of: :project, class_name: 'ErrorTracking::ProjectErrorTrackingSetting'
+  has_one :grafana_integration, inverse_of: :project
   has_one :project_setting, inverse_of: :project, autosave: true
   has_one :service_desk_setting, class_name: 'ServiceDeskSetting'
   has_one :service_desk_custom_email_verification, class_name: 'ServiceDesk::CustomEmailVerification'
@@ -353,7 +347,6 @@ class Project < ApplicationRecord
   has_many :tag_push_hooks_integrations, -> { tag_push_hooks }, class_name: 'Integration'
   has_many :wiki_page_hooks_integrations, -> { wiki_page_hooks }, class_name: 'Integration'
   has_many :snippets, class_name: 'ProjectSnippet'
-  has_many :snippet_repositories, inverse_of: :project
   has_many :hooks, class_name: 'ProjectHook'
   has_many :protected_branches
   has_many :exported_protected_branches
@@ -470,7 +463,7 @@ class Project < ApplicationRecord
   has_many :runner_projects, class_name: 'Ci::RunnerProject', inverse_of: :project
   has_many :runners, through: :runner_projects, source: :runner, class_name: 'Ci::Runner'
   has_many :variables, class_name: 'Ci::Variable'
-  has_many :triggers, -> { not_expired }, class_name: 'Ci::Trigger'
+  has_many :triggers, ->(project) { Feature.enabled?(:trigger_token_expiration, project) ? not_expired : self }, class_name: 'Ci::Trigger'
   has_many :secure_files, class_name: 'Ci::SecureFile', dependent: :restrict_with_error
   has_many :environments
   has_many :environments_for_dashboard, -> { from(with_rank.unfoldered.available, :environments).where('rank <= 3') }, class_name: 'Environment'
@@ -541,14 +534,12 @@ class Project < ApplicationRecord
 
   accepts_nested_attributes_for :incident_management_setting, update_only: true
   accepts_nested_attributes_for :error_tracking_setting, update_only: true
+  accepts_nested_attributes_for :grafana_integration, update_only: true, allow_destroy: true
 
   with_options to: :project_namespace, allow_nil: true do
     delegate :deletion_schedule
-    delegate :allowed_work_item_types
-    delegate :allowed_work_item_type?
-    delegate :supports_work_items?
+    delegate :archived_ancestor
   end
-
   delegate :merge_requests_access_level, :forking_access_level, :issues_access_level, :wiki_access_level, :snippets_access_level, :builds_access_level, :repository_access_level, :package_registry_access_level, :pages_access_level, :metrics_dashboard_access_level, :analytics_access_level, :operations_access_level, :security_and_compliance_access_level, :container_registry_access_level, :environments_access_level, :feature_flags_access_level, :monitor_access_level, :releases_access_level, :infrastructure_access_level, :model_experiments_access_level, :model_registry_access_level, to: :project_feature, allow_nil: true
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :jira_dvcs_server_last_sync_at, to: :feature_usage
@@ -676,7 +667,6 @@ class Project < ApplicationRecord
   scope :not_hidden, -> { where(hidden: false) }
   scope :not_in_groups, ->(groups) { where.not(group: groups) }
   scope :by_not_in_root_id, ->(root_id) { joins(:project_namespace).where('namespaces.traversal_ids[1] NOT IN (?)', root_id) }
-  scope :with_visibility_level_greater_than, ->(level) { where("visibility_level > ?", level) }
 
   scope :aimed_for_deletion, -> { where.not(marked_for_deletion_at: nil).without_deleted }
   scope :self_or_ancestors_aimed_for_deletion, -> do
@@ -835,26 +825,14 @@ class Project < ApplicationRecord
   scope :visible_to_user, ->(user) { where(id: user.authorized_projects.select(:id).reorder(nil)) }
   scope :visible_to_user_and_access_level, ->(user, access_level) { where(id: user.authorized_projects.where('project_authorizations.access_level >= ?', access_level).select(:id).reorder(nil)) }
 
-  scope :archived, -> do
-    if Feature.enabled?(:ancestor_aware_archive_scopes, Feature.current_request, type: :gitlab_com_derisk)
-      self_or_ancestors_archived
-    else
-      where(archived: true)
-    end
-  end
+  scope :archived, -> { where(archived: true) }
   scope :self_or_ancestors_archived, -> do
     left_joins(:group)
       .where(archived: true)
       .or(where(Group.self_or_ancestors_archived_setting_subquery.exists))
   end
 
-  scope :non_archived, -> do
-    if Feature.enabled?(:ancestor_aware_archive_scopes, Feature.current_request, type: :gitlab_com_derisk)
-      self_and_ancestors_non_archived
-    else
-      where(archived: false)
-    end
-  end
+  scope :non_archived, -> { where(archived: false) }
   scope :self_and_ancestors_non_archived, -> do
     left_joins(:group)
       .where(archived: false)
@@ -964,7 +942,7 @@ class Project < ApplicationRecord
   end
 
   scope :with_api_commit_entity_associations, -> {
-    preload(:ci_pipelines, :project_feature, :route, namespace: [:route, :owner])
+    preload(:project_feature, :route, namespace: [:route, :owner])
   }
 
   scope :with_group_child_entity_associations, -> {
@@ -1013,15 +991,6 @@ class Project < ApplicationRecord
     left_outer_joins(:fork_network_member).where(fork_network_member: { forked_from_project_id: nil })
   }
 
-  scope :in_fork_network, -> {
-    joins(:fork_network_member)
-  }
-
-  # This prevents N+1 queries since the UnlinkForkService service accesses these associations for each project.
-  scope :with_fork_network_associations, -> {
-    includes(:fork_network, :forked_from_project, :fork_network_member)
-  }
-
   scope :last_repository_check_failed, -> { where(last_repository_check_failed: true) }
   scope :last_repository_check_not_failed, -> { where(last_repository_check_failed: [false, nil]) }
 
@@ -1041,12 +1010,11 @@ class Project < ApplicationRecord
   mount_uploader :bfg_object_map, AttachmentUploader
 
   def self.with_api_entity_associations
-    with_fork_network_associations
-      .preload(:project_feature, :route, :topics, :group, :timelogs, namespace: [:route, :owner])
+    preload(:project_feature, :route, :topics, :group, :timelogs, namespace: [:route, :owner])
   end
 
   def self.with_web_entity_associations
-    preload(:project_feature, :route, :creator, group: :parent, namespace: [:route, :owner, :namespace_settings, :namespace_settings_with_ancestors_inherited_settings])
+    preload(:project_feature, :route, :creator, group: :parent, namespace: [:route, :owner])
   end
 
   def self.with_slack_application_disabled
@@ -1318,7 +1286,7 @@ class Project < ApplicationRecord
       Project
         .where('NOT EXISTS (?)', integrations)
         .where(pending_delete: false)
-        .non_archived
+        .where(archived: false)
     end
 
     def project_features_defaults
@@ -1337,14 +1305,6 @@ class Project < ApplicationRecord
     def project_namespace_for(id:)
       find_by(id: id)&.project_namespace
     end
-
-    def group_by_namespace_traversal_ids(project_batch)
-      by_ids(project_batch)
-        .with_namespace
-        .pluck(:id, 'namespaces.traversal_ids')
-        .group_by(&:last)
-        .transform_values { |projects| projects.map(&:first) }
-    end
   end
 
   def initialize(attributes = nil)
@@ -1360,14 +1320,6 @@ class Project < ApplicationRecord
     super
   end
 
-  def owner_entity
-    self
-  end
-
-  def owner_entity_name
-    :project
-  end
-
   # Remove along with ProjectFeaturesCompatibility module
   def set_project_feature_defaults
     self.class.project_features_defaults.each do |attr, value|
@@ -1380,6 +1332,10 @@ class Project < ApplicationRecord
 
   def resource_parent
     self
+  end
+
+  def parent_loaded?
+    association(:namespace).loaded?
   end
 
   def certificate_based_clusters_enabled?
@@ -1569,7 +1525,6 @@ class Project < ApplicationRecord
     @team ||= ProjectTeam.new(self)
   end
 
-  # @return [Repository]
   def repository
     @repository ||= Gitlab::GlRepository::PROJECT.repository_for(self)
   end
@@ -2118,7 +2073,12 @@ class Project < ApplicationRecord
 
   # rubocop: disable CodeReuse/ServiceClass
   def create_labels
-    Label.templates.for_organization(organization).each do |label|
+    label_scope = Label.templates
+    if Feature.enabled?(:template_labels_scoped_by_org, :instance)
+      label_scope = label_scope.for_organization(organization)
+    end
+
+    label_scope.each do |label|
       # slice on column_names to ensure an added DB column will not break a mixed deployment
       params = label.attributes
                     .slice(*Label.column_names)
@@ -2325,14 +2285,7 @@ class Project < ApplicationRecord
     false
   end
 
-  # When the project has an existing project_repository record, we want to update it.
-  # Otherwise, if a corresponding Git repository exists, we create a new record.
-  # This method might be called when a project_repository record already exists,
-  # during project transfer to another namespace, in Projects::TransferService
-  # or when repository storage is being updated in Projects::UpdateRepositoryStorageService
   def track_project_repository
-    return unless project_repository.presence || repository.raw_repository.exists?
-
     (project_repository || build_project_repository).tap do |proj_repo|
       attributes = { shard_name: repository_storage, disk_path: disk_path }
 
@@ -2613,6 +2566,8 @@ class Project < ApplicationRecord
     return true unless group || namespace
     return level <= group.visibility_level if group
 
+    return true unless Feature.enabled?(:user_namespace_allowed_visibility, namespace)
+
     level <= namespace.visibility_level
   end
 
@@ -2709,7 +2664,6 @@ class Project < ApplicationRecord
 
   def add_export_job(current_user:, after_export_strategy: nil, params: {})
     check_project_export_limit!
-    check_duplicate_export!(current_user)
 
     params[:exported_by_admin] = current_user.can_admin_all_resources?
 
@@ -3059,10 +3013,8 @@ class Project < ApplicationRecord
     super && !self_deletion_scheduled?
   end
 
-  alias_method :self_archived?, :archived
-
   def self_or_ancestors_archived?
-    self_archived? || namespace.self_or_ancestors_archived?
+    archived? || namespace.self_or_ancestors_archived?
   end
 
   def ancestors_archived?
@@ -3349,12 +3301,6 @@ class Project < ApplicationRecord
     end
   end
 
-  def root_group
-    return if personal?
-
-    root_namespace
-  end
-
   # for projects that are part of user namespace, return project.
   def self_or_root_group_ids
     if group
@@ -3541,8 +3487,20 @@ class Project < ApplicationRecord
     self_deletion_in_progress? || hidden?
   end
 
-  def work_item_tasks_on_boards_feature_flag_enabled?
-    group&.work_item_tasks_on_boards_feature_flag_enabled? || Feature.enabled?(:work_item_tasks_on_boards, type: :wip)
+  def work_items_feature_flag_enabled?
+    group&.work_items_feature_flag_enabled? || Feature.enabled?(:work_items, self)
+  end
+
+  def work_items_beta_feature_flag_enabled?
+    group&.work_items_beta_feature_flag_enabled? || Feature.enabled?(:work_items_beta, type: :beta)
+  end
+
+  def work_items_alpha_feature_flag_enabled?
+    group&.work_items_alpha_feature_flag_enabled? || Feature.enabled?(:work_items_alpha)
+  end
+
+  def work_items_project_issues_list_feature_flag_enabled?
+    group&.work_items_project_issues_list_feature_flag_enabled? || Feature.enabled?(:work_items_project_issues_list, type: :beta)
   end
 
   def glql_load_on_click_feature_flag_enabled?
@@ -3551,24 +3509,6 @@ class Project < ApplicationRecord
 
   def markdown_placeholders_feature_flag_enabled?
     group&.markdown_placeholders_feature_flag_enabled? || Feature.enabled?(:markdown_placeholders, self, type: :gitlab_com_derisk)
-  end
-
-  def allow_iframes_in_markdown_feature_flag_enabled?
-    group&.allow_iframes_in_markdown_feature_flag_enabled? || Feature.enabled?(:allow_iframes_in_markdown, self, type: :wip)
-  end
-
-  def work_items_saved_views_enabled?(user = nil)
-    return true if group&.work_items_saved_views_enabled?(user) || Feature.enabled?(:work_items_saved_views, type: :wip)
-
-    user.present? && Feature.enabled?(:work_items_saved_views_user, user)
-  end
-
-  def work_items_consolidated_list_enabled?(user = nil)
-    # work_item_planning_view is the feature flag used to determine whether the consolidated list is enabled or not
-    # The global check is required for projects which do not have an associated group (i.e. from a user namespace)
-    return true if group&.work_items_consolidated_list_enabled?(user) || Feature.enabled?(:work_item_planning_view, type: :wip)
-
-    user.present? && Feature.enabled?(:work_items_consolidated_list_user, user)
   end
 
   def enqueue_record_project_target_platforms
@@ -3734,13 +3674,16 @@ class Project < ApplicationRecord
     pool_repository || create_new_pool_repository
   end
 
-  private
+  def assigning_role_too_high?(current_user, access_level)
+    return false unless access_level
+    return false if current_user.can_admin_all_resources?
 
-  def check_duplicate_export!(current_user)
-    return unless export_jobs.by_user_id(current_user.id).queued_or_started.exists?
+    max_access_level = max_member_access_for_user(current_user)
 
-    raise ExportAlreadyInProgress, _('An export is already running or queued for this project. Please try again once it\'s done.')
+    !Authz::Role.access_level_encompasses?(current_access_level: max_access_level, level_to_assign: access_level)
   end
+
+  private
 
   def with_redis(&block)
     Gitlab::Redis::Cache.with(&block)
@@ -3828,12 +3771,7 @@ class Project < ApplicationRecord
   end
 
   def create_new_pool_repository
-    pool = PoolRepository.safe_find_or_create_by!(
-      shard: Shard.by_name(repository_storage),
-      source_project: self,
-      organization: organization
-    )
-
+    pool = PoolRepository.safe_find_or_create_by!(shard: Shard.by_name(repository_storage), source_project: self)
     update!(pool_repository: pool)
 
     pool.schedule unless pool.scheduled?

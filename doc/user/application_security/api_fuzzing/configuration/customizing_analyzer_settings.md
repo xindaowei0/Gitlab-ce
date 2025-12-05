@@ -22,7 +22,7 @@ including a large number of false positives.
 Authentication is handled by providing the authentication token as a header or cookie. You can
 provide a script that performs an authentication flow or calculates the token.
 
-### HTTP basic authentication
+### HTTP Basic Authentication
 
 [HTTP basic authentication](https://en.wikipedia.org/wiki/Basic_access_authentication)
 is an authentication method built into the HTTP protocol and used in conjunction with
@@ -30,7 +30,7 @@ is an authentication method built into the HTTP protocol and used in conjunction
 
 We recommended that you [create a CI/CD variable](../../../../ci/variables/_index.md#for-a-project)
 for the password (for example, `TEST_API_PASSWORD`), and set it to be masked. You can create CI/CD
-variables from the GitLab project's page at **Settings** > **CI/CD**, in the **Variables** section.
+variables from the GitLab project's page at **Settings > CI/CD**, in the **Variables** section.
 Because of the [limitations on masked variables](../../../../ci/variables/_index.md#mask-a-cicd-variable),
 you should Base64-encode the password before adding it as a variable.
 
@@ -79,7 +79,7 @@ Follow these steps to provide the bearer token with `FUZZAPI_OVERRIDES_ENV`:
 1. [Create a CI/CD variable](../../../../ci/variables/_index.md#for-a-project),
    for example `TEST_API_BEARERAUTH`, with the value
    `{"headers":{"Authorization":"Bearer dXNlcm5hbWU6cGFzc3dvcmQ="}}` (substitute your token). You
-   can create CI/CD variables from the GitLab projects page at **Settings** > **CI/CD**, in the
+   can create CI/CD variables from the GitLab projects page at **Settings > CI/CD**, in the
    **Variables** section.
 
 1. In your `.gitlab-ci.yml` file, set `FUZZAPI_OVERRIDES_ENV` to the variable you just created:
@@ -99,7 +99,7 @@ Follow these steps to provide the bearer token with `FUZZAPI_OVERRIDES_ENV`:
    ```
 
 1. To validate that authentication is working, run an API fuzzing test and review the fuzzing logs
-   and the test APIs application logs. See the [overrides section](#overrides) for more information about override commands.
+   and the test API's application logs. See the [overrides section](#overrides) for more information about override commands.
 
 #### Token generated at test runtime
 
@@ -137,7 +137,7 @@ variables:
 ```
 
 To validate that authentication is working, run an API fuzzing test and review the fuzzing logs and
-the test APIs application logs.
+the test API's application logs.
 
 #### Token has short expiration
 
@@ -181,7 +181,7 @@ variables:
 ```
 
 To validate that authentication is working, run an API fuzzing test and review the fuzzing logs and
-the test APIs application logs.
+the test API's application logs.
 
 ## API fuzzing profiles
 
@@ -190,7 +190,7 @@ GitLab provides the configuration file
 It contains several testing profiles that perform a specific numbers of tests. The runtime of each
 profile increases as the number of tests increases.
 
-| Profile   | Fuzz tests (per parameter) |
+| Profile   | Fuzz Tests (per parameter) |
 |:----------|:---------------------------|
 | Quick-10  | 10 |
 | Medium-20 | 20 |
@@ -199,7 +199,7 @@ profile increases as the number of tests increases.
 
 ## Overrides
 
-API fuzzing provides a method to add or override specific items in your request, for example:
+API Fuzzing provides a method to add or override specific items in your request, for example:
 
 - Headers
 - Cookies
@@ -647,15 +647,14 @@ variables:
   FUZZAPI_EXCLUDE_PATHS: /auth
 ```
 
-To exclude `/auth`, and child resources (`/auth/child`), use a wildcard:
+To exclude `/auth`, and child resources (`/auth/child`), we use a wildcard.
 
 ```yaml
 variables:
   FUZZAPI_EXCLUDE_PATHS: /auth*
 ```
 
-To exclude multiple paths, use the `;` character to separate the paths. This example
-shows how to do so by excluding `/auth*` and `/v1/*`.
+To exclude multiple paths we can use the `;` character. In this example we exclude `/auth*` and `/v1/*`.
 
 ```yaml
 variables:
@@ -767,13 +766,13 @@ The exclude parameters uses `body-json` when the request uses a content type `ap
 
 To exclude the property `password` on each entry of an array of `users` at the root level, set the `body-json` property's value to an array with the JSON Path expression `[ "$.users[*].paswword" ]`.
 
-The JSON Path expression starts with `$` to refer to the root node and uses `.` to refer to the current node. Next, it uses `users` to refer to a property. The characters `[` and `]` enclose the array index you want to use. You can use `*` to specify any index instead of providing a specific number. After the index reference, the `.` character refers to any given selected index in the array, followed by a property name `password`.
+The JSON Path expression starts with `$` to refer to the root node and uses `.` to refer to the current node. Then, it uses `users` to refer to a property and the characters `[` and `]` to enclose the index in the array you want to use, instead of providing a number as an index you use `*` to specify any index. After the index reference, we find `.` which now refers to any given selected index in the array, preceded by a property name `password`.
 
 For instance, the JSON document looks like this:
 
 ```json
 {
-  "body-json": [ "$.users[*].password" ]
+  "body-json": [ "$.users[*].paswword" ]
 }
 ```
 
@@ -985,7 +984,7 @@ variables:
   FUZZAPI_EXCLUDE_URLS: https://target/api/v.*/user/create$
 ```
 
-## Header fuzzing
+## Header Fuzzing
 
 Header fuzzing is disabled by default due to the high number of false positives that occur with many
 technology stacks. When header fuzzing is enabled, you must specify a list of headers to include in

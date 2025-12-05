@@ -2,41 +2,41 @@
 stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: パッケージレジストリ内のMavenパッケージ
+title: パッケージレジストリ内の Maven パッケージ
 ---
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab.com、GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供:GitLab.com、GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
-プロジェクトのパッケージレジストリに[Maven](https://maven.apache.org)アーティファクトを公開します。その後、依存関係として使用する必要があるときはいつでもパッケージをインストールします。
+プロジェクトのパッケージレジストリに[Maven](https://maven.apache.org)アーティファクトを公開します。次に、依存関係として使用する必要があるときはいつでもパッケージをインストールします。
 
-Mavenパッケージマネージャーのクライアントが使用する特定のAPIエンドポイントのドキュメントについては、[Maven APIドキュメント](../../../api/packages/maven.md)を参照してください。
+Maven パッケージマネージャーのクライアントが使用する特定の API エンドポイントのドキュメントについては、[Maven API ドキュメント](../../../api/packages/maven.md)を参照してください。
 
 サポートされているクライアント:
 
-- `mvn`。[Maven](../workflows/build_packages.md#maven)パッケージをビルドする方法については、リンク先を参照してください。
-- `gradle`。[Gradle](../workflows/build_packages.md#gradle)パッケージをビルドする方法については、リンク先を参照してください。
-- `sbt`。
+- `mvn`.[Maven](../workflows/build_packages.md#maven)パッケージをビルドする方法について説明します。
+- `gradle`.[Gradle](../workflows/build_packages.md#gradle)パッケージをビルドする方法について説明します。
+- `sbt`.
 
-## GitLabパッケージレジストリに公開する {#publish-to-the-gitlab-package-registry}
+## GitLab パッケージレジストリに公開
 
-### パッケージレジストリへの認証 {#authenticate-to-the-package-registry}
+### パッケージレジストリに対して認証
 
-パッケージを公開するにはトークンが必要です。実現しようとしていることに応じて、さまざまなトークンを利用できます。詳細については、[トークンに関するガイダンス](../package_registry/supported_functionality.md#authenticate-with-the-registry)をご確認ください。
+パッケージを公開するにはトークンが必要です。実現しようとしていることに応じて、さまざまなトークンを利用できます。詳細については、[トークンに関するガイダンス](../package_registry/_index.md#authenticate-with-the-registry)をご確認ください。
 
 トークンを作成し、後で使用するために保存します。
 
 ここに記載されている方法以外の認証方法は使用しないでください。ドキュメント化されていない認証方法は、将来削除される可能性があります。
 
-#### クライアント設定を編集する {#edit-the-client-configuration}
+#### クライアント設定の編集
 
-HTTPでMavenリポジトリに対して認証するように設定を更新します。
+HTTP で Maven リポジトリに対して認証するように設定を更新します。
 
-##### カスタムHTTPヘッダー {#custom-http-header}
+##### カスタム HTTP ヘッダー
 
 クライアントの設定ファイルに認証の詳細を追加する必要があります。
 
@@ -48,7 +48,7 @@ HTTPでMavenリポジトリに対して認証するように設定を更新し�
 | --------------------- | --------------- | ---------------------------------------------------------------------- |
 | パーソナルアクセストークン | `Private-Token` | トークンをそのまま貼り付けるか、トークンを保持するための環境変数を定義します |
 | デプロイトークン          | `Deploy-Token`  | トークンをそのまま貼り付けるか、トークンを保持するための環境変数を定義します |
-| CIジョブトークン          | `Job-Token`     | `${CI_JOB_TOKEN}`                                                      |
+| CI ジョブトークン          | `Job-Token`     | `${CI_JOB_TOKEN}`                                                      |
 
 {{< alert type="note" >}}
 
@@ -56,7 +56,7 @@ HTTPでMavenリポジトリに対して認証するように設定を更新し�
 
 {{< /alert >}}
 
-次のセクションを[`settings.xml`](https://maven.apache.org/settings.html)ファイルに追加します。
+次のセクションを [`settings.xml`](https://maven.apache.org/settings.html) ファイルに追加します。
 
 ```xml
 <settings>
@@ -84,7 +84,7 @@ HTTPでMavenリポジトリに対して認証するように設定を更新し�
 | --------------------- | --------------- | ---------------------------------------------------------------------- |
 | パーソナルアクセストークン | `Private-Token` | トークンをそのまま貼り付けるか、トークンを保持するための環境変数を定義します |
 | デプロイトークン          | `Deploy-Token`  | トークンをそのまま貼り付けるか、トークンを保持するための環境変数を定義します |
-| CIジョブトークン          | `Job-Token`     | `System.getenv("CI_JOB_TOKEN")`                                        |
+| CI ジョブトークン          | `Job-Token`     | `System.getenv("CI_JOB_TOKEN")`                                        |
 
 {{< alert type="note" >}}
 
@@ -92,7 +92,7 @@ HTTPでMavenリポジトリに対して認証するように設定を更新し�
 
 {{< /alert >}}
 
-[`GRADLE_USER_HOME`ディレクトリ](https://docs.gradle.org/current/userguide/directory_layout.html#dir:gradle_user_home)で、次の内容の`gradle.properties`ファイルを作成します:
+[`GRADLE_USER_HOME`ディレクトリ](https://docs.gradle.org/current/userguide/directory_layout.html#dir:gradle_user_home)で、次の内容の `gradle.properties` ファイルを作成します:
 
 ```properties
 gitLabPrivateToken=REPLACE_WITH_YOUR_TOKEN
@@ -100,7 +100,7 @@ gitLabPrivateToken=REPLACE_WITH_YOUR_TOKEN
 
 `repositories`セクションを[`build.gradle`](https://docs.gradle.org/current/userguide/tutorial_using_tasks.html)ファイルに追加します:
 
-- Groovy DSLの場合:
+- Groovy DSL の場合:
 
   ```groovy
   repositories {
@@ -140,9 +140,9 @@ gitLabPrivateToken=REPLACE_WITH_YOUR_TOKEN
 
 {{< /tabs >}}
 
-##### 基本HTTP認証 {#basic-http-authentication}
+##### 基本 HTTP 認証
 
-基本HTTP認証を使用してMavenパッケージレジストリに対して認証することもできます。
+基本 HTTP 認証を使用して Maven パッケージレジストリに対して認証することもできます。
 
 {{< tabs >}}
 
@@ -152,9 +152,9 @@ gitLabPrivateToken=REPLACE_WITH_YOUR_TOKEN
 | --------------------- | ---------------------------- | ---------------------------------------------------------------------- |
 | パーソナルアクセストークン | ユーザーのユーザー名     | トークンをそのまま貼り付けるか、トークンを保持するための環境変数を定義します |
 | デプロイトークン          | デプロイトークンのユーザー名 | トークンをそのまま貼り付けるか、トークンを保持するための環境変数を定義します |
-| CIジョブトークン          | `gitlab-ci-token`            | `${CI_JOB_TOKEN}`                                                      |
+| CI ジョブトークン          | `gitlab-ci-token`            | `${CI_JOB_TOKEN}`                                                      |
 
-次のセクションを[`settings.xml`](https://maven.apache.org/settings.html)ファイルに追加します。
+次のセクションを [`settings.xml`](https://maven.apache.org/settings.html) ファイルに追加します。
 
 ```xml
 <settings>
@@ -182,9 +182,9 @@ gitLabPrivateToken=REPLACE_WITH_YOUR_TOKEN
 | --------------------- | ---------------------------- | ---------------------------------------------------------------------- |
 | パーソナルアクセストークン | ユーザーのユーザー名     | トークンをそのまま貼り付けるか、トークンを保持するための環境変数を定義します |
 | デプロイトークン          | デプロイトークンのユーザー名 | トークンをそのまま貼り付けるか、トークンを保持するための環境変数を定義します |
-| CIジョブトークン          | `gitlab-ci-token`            | `System.getenv("CI_JOB_TOKEN")`                                        |
+| CI ジョブトークン          | `gitlab-ci-token`            | `System.getenv("CI_JOB_TOKEN")`                                        |
 
-[`GRADLE_USER_HOME`ディレクトリ](https://docs.gradle.org/current/userguide/directory_layout.html#dir:gradle_user_home)で、次の内容の`gradle.properties`ファイルを作成します:
+[`GRADLE_USER_HOME`ディレクトリ](https://docs.gradle.org/current/userguide/directory_layout.html#dir:gradle_user_home)で、次の内容の `gradle.properties` ファイルを作成します:
 
 ```properties
 gitLabPrivateToken=REPLACE_WITH_YOUR_TOKEN
@@ -192,7 +192,7 @@ gitLabPrivateToken=REPLACE_WITH_YOUR_TOKEN
 
 `repositories`セクションを[`build.gradle`](https://docs.gradle.org/current/userguide/tutorial_using_tasks.html)に追加します。
 
-- Groovy DSLの場合:
+- Groovy DSL の場合:
 
   ```groovy
   repositories {
@@ -236,9 +236,9 @@ gitLabPrivateToken=REPLACE_WITH_YOUR_TOKEN
 |-----------------------|------------------------------|------------------------------------------------------------------------|
 | パーソナルアクセストークン | ユーザーのユーザー名     | トークンをそのまま貼り付けるか、トークンを保持するための環境変数を定義します |
 | デプロイトークン          | デプロイトークンのユーザー名 | トークンをそのまま貼り付けるか、トークンを保持するための環境変数を定義します |
-| CIジョブトークン          | `gitlab-ci-token`            | `sys.env.get("CI_JOB_TOKEN").get`                                      |
+| CI ジョブトークン          | `gitlab-ci-token`            | `sys.env.get("CI_JOB_TOKEN").get`                                      |
 
-[SBT](https://www.scala-sbt.org/index.html)の認証は、[基本HTTP認証](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication)に基づいています。名前とパスワードを入力する必要があります。
+[SBT](https://www.scala-sbt.org/index.html)の認証は、[基本 HTTP 認証](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication)に基づいています。名前とパスワードを入力する必要があります。
 
 {{< alert type="note" >}}
 
@@ -246,7 +246,7 @@ gitLabPrivateToken=REPLACE_WITH_YOUR_TOKEN
 
 {{< /alert >}}
 
-`sbt`を使用してMaven GitLabパッケージレジストリからパッケージをインストールするには、[Mavenリゾルバー](https://www.scala-sbt.org/1.x/docs/Resolvers.html#Maven+resolvers)を設定する必要があります。プライベートプロジェクトまたは内部プロジェクト、あるいはグループにアクセスする場合は、[認証情報](https://www.scala-sbt.org/1.x/docs/Publishing.html#Credentials)を設定する必要があります。リゾルバーと認証を設定したら、プロジェクト、グループ、またはネームスペースからパッケージをインストールできます。
+`sbt`を使用して Maven GitLab パッケージレジストリからパッケージをインストールするには、[Maven リゾルバー](https://www.scala-sbt.org/1.x/docs/Resolvers.html#Maven+resolvers)を設定する必要があります。プライベートプロジェクトまたは内部プロジェクト、あるいはグループにアクセスする場合は、[認証情報](https://www.scala-sbt.org/1.x/docs/Publishing.html#Credentials)を設定する必要があります。リゾルバーと認証を設定したら、プロジェクト、グループ、またはネームスペースからパッケージをインストールできます。
 
 [`build.sbt`](https://www.scala-sbt.org/1.x/docs/Directories.html#sbt+build+definition+files)に次の行を追加します:
 
@@ -256,50 +256,50 @@ resolvers += ("gitlab" at "<endpoint url>")
 credentials += Credentials("GitLab Packages Registry", "<host>", "<name>", "<token>")
 ```
 
-この例では、次のようになります:
+この例では:
 
-- `<endpoint url>`は、[エンドポイントURL](#endpoint-urls)です。例: `https://gitlab.example.com/api/v4/projects/<project_id>/packages/maven`。
-- `<host>`は、プロトコルスキームまたはポートなしで、`<endpoint url>`に存在するホストです。例: `gitlab.example.com`。
+- `<endpoint url>`は、[エンドポイント URL](#endpoint-urls)です。例:`https://gitlab.example.com/api/v4/projects/<project_id>/packages/maven`.
+- `<host>`は、プロトコルスキームまたはポートなしで、`<endpoint url>`に存在するホストです。例:`gitlab.example.com`.
 - `<name>`と`<token>`については、上の表で説明しています。
 
 {{< /tab >}}
 
 {{< /tabs >}}
 
-### 命名規則 {#naming-convention}
+### 命名規則
 
-3つのエンドポイントのいずれかを使用して、Mavenパッケージをインストールできます。パッケージはプロジェクトに公開する必要がありますが、選択するエンドポイントによって、公開のために`pom.xml`ファイルに追加する設定が決まります。
+3つのエンドポイントのいずれかを使用して、Maven パッケージをインストールできます。パッケージはプロジェクトに公開する必要がありますが、選択するエンドポイントによって、公開のために`pom.xml`ファイルに追加する設定が決まります。
 
-3つのエンドポイントは次のとおりです:
+3つのエンドポイントは次のとおりです。
 
-- プロジェクト: Mavenパッケージが少数で、同じGitLabグループに属していない場合に使用します。
-- グループ: 同じGitLabグループ内のさまざまなプロジェクトからパッケージをインストールする場合に使用します。GitLabは、グループ内のパッケージ名の一意性を保証しません。パッケージ名とパッケージバージョンが同じ2つのプロジェクトを持つことができます。その結果、GitLabはより新しい方を提供します。
-- インスタンス: 異なるGitLabグループまたは独自のネームスペースに多数のパッケージがある場合に使用します。
+- **プロジェクトレベル**:Maven パッケージが少数で、同じ GitLab グループに属していない場合に使用します。
+- **グループレベル**:同じ GitLab グループ内のさまざまなプロジェクトからパッケージをインストールする場合に使用します。GitLab は、グループ内のパッケージ名の一意性を保証しません。同じパッケージ名とパッケージバージョンを持つ 2 つのプロジェクトを持つことができます。その結果、GitLab はより新しい方を提供します。
+- **インスタンスレベル**:異なる GitLab グループまたは独自のネームスペースに多数のパッケージがある場合に使用します。
 
-インスタンスレベルのエンドポイントの場合、Mavenの`pom.xml`の関連セクションが次のようになっていることを確認してください:
+インスタンスレベルのエンドポイントの場合、Maven の`pom.xml`の関連セクションが次のようになっていることを確認してください:
 
 ```xml
   <groupId>group-slug.subgroup-slug</groupId>
   <artifactId>project-slug</artifactId>
 ```
 
-プロジェクトと同じパスを持つパッケージのみがインスタンスレベルのエンドポイントによって公開されます。
+**プロジェクトと同じパスを持つパッケージのみ**がインスタンスレベルのエンドポイントによって公開されます。
 
 | プロジェクト             | パッケージ                          | インスタンスレベルのエンドポイントを利用可能 |
 | ------------------- | -------------------------------- | --------------------------------- |
-| `foo/bar`           | `foo/bar/1.0-SNAPSHOT`           | √                               |
+| `foo/bar`           | `foo/bar/1.0-SNAPSHOT`           | はい                               |
 | `gitlab-org/gitlab` | `foo/bar/1.0-SNAPSHOT`           | いいえ                                |
 | `gitlab-org/gitlab` | `gitlab-org/gitlab/1.0-SNAPSHOT` | はい                               |
 
-#### エンドポイントURL {#endpoint-urls}
+#### エンドポイント URL
 
-| エンドポイント | `pom.xml`のエンドポイントURL                                               | 追加情報 |
+| エンドポイント | `pom.xml`のエンドポイント URL                                               | 追加情報 |
 |----------|--------------------------------------------------------------------------|------------------------|
-| プロジェクト  | `https://gitlab.example.com/api/v4/projects/<project_id>/packages/maven` | `gitlab.example.com`をドメイン名に置き換えます。`<project_id>`をプロジェクトの[プロジェクト概要ページ](../../project/working_with_projects.md#find-the-project-id)にあるプロジェクトIDに置き換えます。 |
-| グループ    | `https://gitlab.example.com/api/v4/groups/<group_id>/-/packages/maven`   | `gitlab.example.com`をドメイン名に置き換えます。`<group_id>`をグループのホームページにあるグループIDに置き換えます。 |
+| プロジェクト  | `https://gitlab.example.com/api/v4/projects/<project_id>/packages/maven` | `gitlab.example.com`をドメイン名に置き換えます。`<project_id>`をプロジェクトの[プロジェクト概要ページ](../../project/working_with_projects.md#access-a-project-by-using-the-project-id)にあるプロジェクトIDに置き換えます。 |
+| グループ    | `https://gitlab.example.com/api/v4/groups/<group_id>/-/packages/maven`   | `gitlab.example.com`をドメイン名に置き換えます。`<group_id>`をグループのホームページにあるグループ ID に置き換えます。 |
 | インスタンス | `https://gitlab.example.com/api/v4/packages/maven`                       | `gitlab.example.com`をドメイン名に置き換えます。 |
 
-### 公開用の設定ファイを編集する {#edit-the-configuration-file-for-publishing}
+### 公開用の設定ファイルの編集
 
 クライアントの設定ファイルに公開の詳細を追加する必要があります。
 
@@ -309,10 +309,10 @@ credentials += Credentials("GitLab Packages Registry", "<host>", "<name>", "<tok
 
 どのエンドポイントを選択しても、次のものが必要です:
 
-- `distributionManagement`セクションのプロジェクト固有のURL。
+- `distributionManagement`セクションのプロジェクト固有の URL。
 - `repository`および`distributionManagement`セクション。
 
-Mavenの`pom.xml`の関連する`repository`セクションは、次のようになります:
+Maven の`pom.xml`の関連する`repository`セクションは、次のようになります:
 
 ```xml
 <repositories>
@@ -341,11 +341,11 @@ Mavenの`pom.xml`の関連する`repository`セクションは、次のように
 
 {{< tab title="`gradle`" >}}
 
-Gradleを使用してパッケージを公開するには:
+Gradle を使用してパッケージを公開するには:
 
-1. Gradleプラグイン[`maven-publish`](https://docs.gradle.org/current/userguide/publishing_maven.html)をプラグインセクションに追加します:
+1. Gradle プラグイン[`maven-publish`](https://docs.gradle.org/current/userguide/publishing_maven.html)をプラグインセクションに追加します:
 
-   - Groovy DSLの場合:
+   - Groovy DSL の場合:
 
      ```groovy
      plugins {
@@ -365,7 +365,7 @@ Gradleを使用してパッケージを公開するには:
 
 1. `publishing`セクションを追加します:
 
-   - Groovy DSLの場合:
+   - Groovy DSL の場合:
 
      ```groovy
      publishing {
@@ -418,21 +418,21 @@ Gradleを使用してパッケージを公開するには:
 
 {{< /tabs >}}
 
-## パッケージを公開する {#publish-a-package}
+## パッケージを公開
 
 {{< alert type="warning" >}}
 
-`DeployAtEnd`オプションを使用すると、`400 bad request {"message":"Validation failed: Name has already been taken"}`でアップロードが拒否される可能性があります。詳細については、[イシュー424238](https://gitlab.com/gitlab-org/gitlab/-/issues/424238)を参照してください。
+`DeployAtEnd`オプションを使用すると、`400 bad request {"message":"Validation failed: Name has already been taken"}`でアップロードが拒否される可能性があります。詳細については、[イシュー 424238](https://gitlab.com/gitlab-org/gitlab/-/issues/424238)を参照してください。
 
 {{< /alert >}}
 
-[認証](#authenticate-to-the-package-registry)を設定し、[公開するエンドポイントを選択](#naming-convention)したら、Mavenパッケージをプロジェクトに公開します。
+[認証](#authenticate-to-the-package-registry)を設定し、[公開するエンドポイントを選択](#naming-convention)したら、Maven パッケージをプロジェクトに公開します。
 
 {{< tabs >}}
 
 {{< tab title="`mvn`" >}}
 
-Mavenを使用してパッケージを公開するには:
+Maven を使用してパッケージを公開するには:
 
 ```shell
 mvn deploy
@@ -500,15 +500,17 @@ sbt publish
 
 {{< alert type="note" >}}
 
-Mavenパッケージを公開する前に保護すると、`403 Forbidden`エラーと`Authorization failed`エラーメッセージが返され、パッケージが拒否されます。公開時にMavenパッケージが保護されていないことを確認します。パッケージ保護ルールの詳細については、[パッケージを保護する方法](../package_registry/package_protection_rules.md#protect-a-package)を参照してください。
+Maven パッケージを公開する前に保護すると、`403 Forbidden`エラーと`Authorization failed`エラーメッセージでパッケージが拒否されます。公開時に Maven パッケージが保護されていないことを確認します。パッケージ保護ルールの詳細については、[パッケージを保護する方法](../../../user/packages/package_registry/package_protection_rules.md#protect-a-package)を参照してください。
 
 {{< /alert >}}
 
-## パッケージをインストールする {#install-a-package}
+## パッケージをインストール
 
-GitLabパッケージレジストリからパッケージをインストールするには、[リモートを設定して認証する](#authenticate-to-the-package-registry)必要があります。これが完了すると、プロジェクト、グループ、またはネームスペースからパッケージをインストールできます。
+GitLab パッケージレジストリからパッケージをインストールするには、[remoteを設定して認証する](#authenticate-to-the-package-registry)必要があります。これが完了すると、プロジェクト、グループ、またはネームスペースからパッケージをインストールできます。
 
 複数のパッケージの名前とバージョンが同じ場合、パッケージをインストールすると、最後に公開されたパッケージが取得されます。
+
+最後に公開されたパッケージを読み取る権限が十分にない場合は、`403 Forbidden`が返されます。
 
 {{< tabs >}}
 
@@ -516,7 +518,7 @@ GitLabパッケージレジストリからパッケージをインストール�
 
 `mvn install`を使用してパッケージをインストールするには:
 
-1. プロジェクトの`pom.xml`ファイルに依存関係を手動で追加します。以前に作成した例を追加する場合、XMLは次のようになります:
+1. プロジェクトの `pom.xml` ファイルに依存関係を手動で追加します。以前に作成した例を追加するには、XML は次のようになります:
 
    ```xml
    <dependency>
@@ -546,12 +548,12 @@ Maven [`dependency:get`コマンド](https://maven.apache.org/plugins/maven-depe
    mvn dependency:get -Dartifact=com.nickkipling.app:nick-test-app:1.1-SNAPSHOT -DremoteRepositories=gitlab-maven::::<gitlab endpoint url>  -s <path to settings.xml>
    ```
 
-   - `<gitlab endpoint url>`は、GitLab[エンドポイント](#endpoint-urls)のURLです。
-   - `<path to settings.xml>`は、[認証の詳細](#edit-the-client-configuration)を含む`settings.xml`ファイルへのパスです。
+   - `<gitlab endpoint url>`は、GitLab [エンドポイント](#endpoint-urls)の URL です。
+   - `<path to settings.xml>`は、[認証の詳細](#edit-the-client-configuration)を含む `settings.xml` ファイルへのパスです。
 
 {{< alert type="note" >}}
 
-コマンド（`gitlab-maven`）および`settings.xml`ファイルのリポジトリIDは一致する必要があります。
+コマンド(`gitlab-maven`)および`settings.xml`ファイルのリポジトリIDは一致する必要があります。
 
 {{< /alert >}}
 
@@ -569,7 +571,7 @@ Downloading from gitlab-maven: http://gitlab.example.com/api/v4/projects/PROJECT
 
 1. 依存関係セクションの`build.gradle`に[依存関係](https://docs.gradle.org/current/userguide/declaring_dependencies.html)を追加します:
 
-   - Groovy DSLの場合:
+   - Groovy DSL の場合:
 
      ```groovy
      dependencies {
@@ -588,7 +590,7 @@ Downloading from gitlab-maven: http://gitlab.example.com/api/v4/projects/PROJECT
 1. プロジェクトで、次を実行します:
 
    ```shell
-   gradle build
+   gradle install
    ```
 
 {{< /tab >}}
@@ -613,23 +615,23 @@ Downloading from gitlab-maven: http://gitlab.example.com/api/v4/projects/PROJECT
 
 {{< /tabs >}}
 
-### Mavenパッケージのプロキシダウンロード {#proxy-downloads-for-maven-packages}
+### Maven パッケージのプロキシダウンロード
 
 {{< history >}}
 
-- GitLab 17.8で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/507768)されました。
+- GitLab 17.8 で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/507768)。
 
 {{< /history >}}
 
-GitLab Mavenパッケージレジストリは、[リモートに含まれるチェックサム](https://maven.apache.org/resolver/expected-checksums.html#remote-included-checksums)を使用します。ファイルをダウンロードすると、レジストリはファイルをプロキシ処理し、ファイルと関連するチェックサムの両方を1つのリクエストでMavenクライアントに送信します。
+GitLab Maven パッケージレジストリは、[remoteで含まれるチェックサム](https://maven.apache.org/resolver/expected-checksums.html#remote-included-checksums)を使用します。ファイルをダウンロードすると、レジストリはファイルをプロキシ処理し、ファイルと関連するチェックサムの両方を 1 つのリクエストで Maven クライアントに送信します。
 
-最新のMavenクライアントでリモートに含まれるチェックサムを使用すると、次のようになります:
+最新の Maven クライアントでremoteに含まれるチェックサムを使用すると、次のようになります:
 
-- クライアントからGitLab MavenパッケージレジストリへのWebリクエストの数が削減されます。
-- GitLabインスタンスを読み込む際の負荷が軽減されます。
+- クライアントから GitLab Maven パッケージレジストリへの Web リクエストの数が削減されます。
+- GitLab インスタンスを読み込む際の負荷が軽減されます。
 - クライアントコマンドの実行時間が改善されます。
 
-技術的な制約により、オブジェクトストレージを使用すると、Mavenパッケージレジストリは、`packages`のオブジェクトストレージ構成の[プロキシダウンロード](../../../administration/object_storage.md#proxy-download)設定を無視します。代わりに、プロキシダウンロードは常Mavenパッケージレジストリのダウンロードに対して有効になります。
+技術的な制約により、オブジェクトストレージを使用すると、Maven パッケージレジストリは、`packages`のオブジェクトストレージ構成の[プロキシダウンロード](../../../administration/object_storage.md#proxy-download)設定を無視します。代わりに、プロキシダウンロードは常に Maven パッケージレジストリのダウンロードに対して有効になります。
 
 {{< alert type="note" >}}
 
@@ -637,9 +639,9 @@ GitLab Mavenパッケージレジストリは、[リモートに含まれるチ�
 
 {{< /alert >}}
 
-## MavenパッケージのCI/CDインテグレーション {#cicd-integration-for-maven-packages}
+## Maven パッケージの CI/CD インテグレーション
 
-CI/CDを使用して、Mavenパッケージを自動的にビルド、テスト、公開できます。このセクションの例では、次のようなシナリオを取り上げます:
+CI/CD を使用して、Maven パッケージを自動的にビルド、テスト、公開できます。このセクションの例では、次のようなシナリオを取り上げます:
 
 - マルチモジュールプロジェクト
 - バージョン管理されたリリース
@@ -648,11 +650,11 @@ CI/CDを使用して、Mavenパッケージを自動的にビルド、テスト�
 
 これらの例を適応および組み合わせて、特定のプロジェクトのニーズに合わせることができます。
 
-Mavenのバージョン、Javaのバージョン、およびその他の詳細をプロジェクトの要件に応じて調整することを忘れないでください。また、GitLabパッケージレジストリへの公開に必要な認証情報と設定が正しく構成されていることを確認してください。
+Maven のバージョン、Java のバージョン、およびその他の詳細をプロジェクトの要件に応じて調整することを忘れないでください。また、GitLab パッケージレジストリへの公開に必要な認証情報と設定が正しく構成されていることを確認してください。
 
-### 基本的なMavenパッケージのビルドと公開 {#basic-maven-package-build-and-publish}
+### 基本的な Maven パッケージのビルドと公開
 
-この例では、Mavenパッケージをビルドおよび公開するパイプラインを設定します:
+この例では、Maven パッケージをビルド築および公開するパイプラインを構成します:
 
 ```yaml
 default:
@@ -689,7 +691,7 @@ publish:
     - if: $CI_COMMIT_BRANCH == "main"
 ```
 
-### 並列ジョブを使用したマルチモジュールMavenプロジェクト {#multi-module-maven-project-with-parallel-jobs}
+### 並列ジョブを使用したマルチモジュール Maven プロジェクト
 
 複数のモジュールを含む大規模なプロジェクトでは、並列ジョブを使用してビルドプロセスを高速化できます:
 
@@ -731,7 +733,7 @@ publish:
     - if: $CI_COMMIT_BRANCH == "main"
 ```
 
-### タグ付きバージョン管理リリース {#versioned-releases-with-tags}
+### タグ付きバージョン管理リリース
 
 この例では、タグがプッシュされるときにバージョン管理されたリリースを作成します:
 
@@ -779,7 +781,7 @@ release:
     - if: $CI_COMMIT_TAG
 ```
 
-### 変更に基づく条件付き公開 {#conditional-publishing-based-on-changes}
+### 変更に基づく条件付き公開
 
 この例では、特定のファイルが変更された場合にのみパッケージを公開します:
 
@@ -821,7 +823,7 @@ publish:
         - src/**/*
 ```
 
-### コード品質およびセキュリティスキャンとのインテグレーション {#integration-with-code-quality-and-security-scans}
+### コード品質およびセキュリティスキャンとのインテグレーション
 
 この例では、コード品質チェックとセキュリティスキャンをパイプラインに統合します:
 
@@ -871,66 +873,66 @@ publish:
     - if: $CI_COMMIT_BRANCH == "main"
 ```
 
-## 役立つヒント {#helpful-hints}
+## 役立つヒント
 
-### 名前またはバージョンが同じパッケージを公開する {#publishing-a-package-with-the-same-name-or-version}
+### 同じ名前またはバージョンでパッケージを公開する
 
-既存のパッケージと同じ名前とバージョンでパッケージを公開すると、新しいパッケージファイルが既存のパッケージに追加されます。UIまたはAPIを使用して、既存のパッケージの古いアセットにアクセスして表示することもできます。
+既存のパッケージと同じ名前とバージョンでパッケージを公開すると、新しいパッケージファイルが既存のパッケージに追加されます。UI または API を使用して、既存のパッケージの古い資産にアクセスして表示することもできます。
 
-古いパッケージバージョンを削除するには、パッケージAPIまたはUIの使用を検討してください。
+古いパッケージバージョンを削除するには、パッケージ API または UI の使用を検討してください。
 
-### Mavenパッケージの重複を許可しない {#do-not-allow-duplicate-maven-packages}
+### Maven パッケージの重複を許可しない
 
 {{< history >}}
 
-- GitLab 15.0で、必要なロールがデベロッパーからメンテナーに[変更](https://gitlab.com/gitlab-org/gitlab/-/issues/350682)されました。
-- GitLab 17.0で、必要なロールがメンテナーからオーナーに[変更](https://gitlab.com/gitlab-org/gitlab/-/issues/370471)されました。
+- 必要なロールが GitLab 15.0 でデベロッパーからメンテナーに[変更](https://gitlab.com/gitlab-org/gitlab/-/issues/350682)されました。
+- 必要なロールが GitLab 17.0 でメンテナーからオーナーに[変更](https://gitlab.com/gitlab-org/gitlab/-/issues/370471)されました。
 
 {{< /history >}}
 
-ユーザーがMavenパッケージを重複して公開することを防ぐには、[GraphQl API](../../../api/graphql/reference/_index.md#packagesettings)またはUIを使用します。
+ユーザーが Maven パッケージを重複して公開することを防ぐには、[GraphQl API](../../../api/graphql/reference/_index.md#packagesettings)または UI を使用します。
 
-UIの場合:
+UI の場合:
 
-1. 左側のサイドバーで、**検索または移動先**を選択して、グループを見つけます。
-1. **設定** > **パッケージとレジストリ**を選択します。
-1. **パッケージの重複**テーブルの**Maven**行で、**重複を許可**の切替をオフにします。
-1. オプション。**例外**テキストボックスに、許可するパッケージの名前とバージョンに一致する正規表現を入力します。
+1. 左側のサイドバーで、**検索または移動**を選択し、グループを見つけます。
+1. **設定 > パッケージとレジストリ**を選択します。
+1. **重複パッケージ**テーブルの **Maven** 行で、**重複を許可**切替をオフにします。
+1. 任意。**例外**テキストボックスに、許可するパッケージの名前とバージョンに一致する正規表現を入力します。
 
 {{< alert type="note" >}}
 
-**重複を許可**がオンになっている場合は、**例外**テキストボックスで、重複してはならないパッケージ名とバージョンを指定できます。
+**重複を許可**がオンになっている場合は、**例外**テキストボックスに重複してはならないパッケージの名前とバージョンを指定できます。
 
 {{< /alert >}}
 
 変更は自動的に保存されます。
 
-### Maven Centralへのリクエスト転送 {#request-forwarding-to-maven-central}
+### Maven Central へのリクエスト転送
 
 {{< history >}}
 
-- GitLab 15.4で`maven_central_request_forwarding`[フラグ](../../../administration/feature_flags/_index.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/85299)されました。デフォルトでは無効になっています。
-- GitLab 17.0で、必要なロールがメンテナーからオーナーに[変更](https://gitlab.com/gitlab-org/gitlab/-/issues/370471)されました。
+- `maven_central_request_forwarding` という名前の[フラグ付きで](../../../administration/feature_flags.md)、GitLab 15.4 で[導入されました](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/85299)。デフォルトでは無効になっています。
+- 必要なロールが GitLab 17.0 でメンテナーからオーナーに[変更](https://gitlab.com/gitlab-org/gitlab/-/issues/370471)されました。
 
 {{< /history >}}
 
 {{< alert type="flag" >}}
 
-この機能の利用可否は、機能フラグによって制御されます。詳細については、履歴を参照してください。
+この機能の可用性は、機能フラグによって制御されます。詳細については、履歴を参照してください。
 
 {{< /alert >}}
 
-パッケージレジストリにMavenパッケージが見つからない場合、リクエストは[Maven Central](https://search.maven.org/)に転送されます。
+パッケージレジストリに Maven パッケージが見つからない場合、リクエストは[Maven Central](https://search.maven.org/)に転送されます。
 
 この機能フラグが有効になっている場合、管理者は[継続的インテグレーション設定](../../../administration/settings/continuous_integration.md)でこの動作を無効にできます。
 
-Mavenの転送は、プロジェクトレベルおよびグループレベルの[エンドポイント](#naming-convention)のみに制限されています。インスタンスレベルのエンドポイントには、その規則に従わないパッケージに使用できない命名制限があり、サプライチェーンスタイルの攻撃に対して過剰なセキュリティリスクも発生します。
+Maven の転送は、プロジェクトレベルおよびグループレベルの[エンドポイント](#naming-convention)のみに制限されています。インスタンスレベルのエンドポイントには、その規則に従わないパッケージに使用できない命名制限があり、サプライチェーンスタイルの攻撃に対して過剰なセキュリティリスクも発生します。
 
-#### `mvn`の追加設定 {#additional-configuration-for-mvn}
+#### `mvn` の追加設定
 
-`mvn`を使用する場合、GitLabからMaven CentralのパッケージをリクエストするようにMavenプロジェクトを設定する方法は多数あります。Mavenリポジトリは、[特定の順序](https://maven.apache.org/guides/mini/guide-multiple-repositories.html#repository-order)でクエリされます。デフォルトでは、Maven Centralは通常、[Super POM](https://maven.apache.org/guides/introduction/introduction-to-the-pom.html#Super_POM)を介して最初に確認されるため、maven-centralの前にクエリされるようにGitLabを設定する必要があります。
+`mvn`を使用する場合、GitLab から Maven Central のパッケージをリクエストするように Maven プロジェクトを設定する方法は多数あります。Maven リポジトリは、[特定の順序](https://maven.apache.org/guides/mini/guide-multiple-repositories.html#repository-order)でクエリされます。デフォルトでは、Maven Central は通常[Super POM](https://maven.apache.org/guides/introduction/introduction-to-the-pom.html#Super_POM)を介して最初に確認されるため、maven-central の前にクエリされるように GitLab を設定する必要があります。
 
-すべてのパッケージリクエストがMaven CentralではなくGitLabに送信されるようにするには、`settings.xml`に`<mirror>`セクションを追加して、Maven Centralを中央リポジトリとして上書きします:
+すべてのパッケージリクエストが Maven Central ではなく GitLab に送信されるようにするには、`settings.xml` に `<mirror>` セクションを追加して、Maven Central を中央リポジトリとして上書きします。
 
 ```xml
 <settings>
@@ -958,9 +960,9 @@ Mavenの転送は、プロジェクトレベルおよびグループレベルの
 </settings>
 ```
 
-### GitLab CI/CDでMavenパッケージを作成する {#create-maven-packages-with-gitlab-cicd}
+### GitLab CI/CD で Maven パッケージを作成する
 
-Maven用のパッケージリポジトリを使用するようにリポジトリを設定したら、GitLab CI/CDを設定して新しいパッケージを自動的にビルドできます。
+Maven 用のパッケージリポジトリを使用するようにリポジトリを設定したら、GitLab CI/CD を設定して新しいパッケージを自動的に構築できます。
 
 {{< tabs >}}
 
@@ -968,9 +970,9 @@ Maven用のパッケージリポジトリを使用するようにリポジトリ
 
 デフォルトブランチが更新されるたびに新しいパッケージを作成できます。
 
-1. Mavenの`settings.xml`ファイルとして機能する`ci_settings.xml`ファイルを作成します。
+1. Maven の`settings.xml`ファイルとして機能する`ci_settings.xml`ファイルを作成します。
 
-1. `pom.xml`ファイルで定義したのと同じIDを持つ`server`セクションを追加します。たとえば、IDとして`gitlab-maven`を使用します:
+1. `pom.xml`ファイルで定義したのと同じ ID を持つ`server`セクションを追加します。たとえば、ID として`gitlab-maven`を使用します。
 
    ```xml
    <settings xmlns="http://maven.apache.org/SETTINGS/1.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -991,7 +993,7 @@ Maven用のパッケージリポジトリを使用するようにリポジトリ
    </settings>
    ```
 
-1. `pom.xml`ファイルに以下が含まれていることを確認してください。この例に示すように、Mavenで[定義済みのCI/CD変数](../../../ci/variables/predefined_variables.md)を使用するるか、サーバーのホスト名とプロジェクトのIDをハードコードすることができます。
+1. `pom.xml`ファイルに以下が含まれていることを確認してください。この例に示すように、Maven に[定義済みの CI/CD 変数](../../../ci/variables/predefined_variables.md)を使用させるか、サーバーのホスト名とプロジェクトの ID をハードコーディングすることができます。
 
    ```xml
    <repositories>
@@ -1025,10 +1027,10 @@ Maven用のパッケージリポジトリを使用するようにリポジトリ
 
 1. これらのファイルをリポジトリにプッシュします。
 
-次に`deploy`ジョブが実行されると、`ci_settings.xml`がユーザーのホームロケーションにコピーされます。この例では、次のようになります:
+次に`deploy`ジョブが実行されると、`ci_settings.xml`がユーザーのホームロケーションにコピーされます。この例では:
 
-- ジョブはDockerコンテナで実行されるため、ユーザーは`root`です。
-- Mavenは設定されたCI/CD変数を使用します。
+- ジョブは Docker コンテナで実行されるため、ユーザーは`root`です。
+- Maven は設定された CI/CD変数を使用します。
 
 {{< /tab >}}
 
@@ -1036,7 +1038,7 @@ Maven用のパッケージリポジトリを使用するようにリポジトリ
 
 デフォルトブランチが更新されるたびにパッケージを作成できます。
 
-1. [GradleでCIジョブトークンを使用して認証](#edit-the-client-configuration)します。
+1. [Gradle で CI ジョブトークンを使用して認証](#edit-the-client-configuration)します。
 
 1. `.gitlab-ci.yml`ファイルに`deploy`ジョブを追加します:
 
@@ -1051,13 +1053,13 @@ Maven用のパッケージリポジトリを使用するようにリポジトリ
 
 1. ファイルをリポジトリにコミットします。
 
-パイプラインが成功すると、Mavenパッケージが作成されます。
+パイプラインが成功すると、Maven パッケージが作成されます。
 
 {{< /tab >}}
 
 {{< /tabs >}}
 
-### バージョン検証 {#version-validation}
+### バージョン検証
 
 バージョン文字列は、次の正規表現を使用して検証されます。
 
@@ -1067,19 +1069,19 @@ Maven用のパッケージリポジトリを使用するようにリポジトリ
 
 [この正規表現エディタ](https://rubular.com/r/rrLQqUXjfKEoL6)で正規表現を試したり、バージョン文字列を試したりできます。
 
-### スナップショットとリリースデプロイメントに異なる設定を使用する {#use-different-settings-for-snapshot-and-release-deployments}
+### スナップショットとリリースデプロイメントに異なる設定を使用する
 
-スナップショットとリリースに異なるURLまたは設定を使用するには:
+スナップショットとリリースに異なる URL または設定を使用するには:
 
 - `pom.xml`ファイルの`<distributionManagement>`セクションで、個別の`<repository>`要素と`<snapshotRepository>`要素を定義します。
 
-### 便利なMavenコマンドラインオプション {#useful-maven-command-line-options}
+### 便利な Maven コマンドラインオプション
 
-GitLab CI/CDでタスクを実行する際に使用できる[Mavenコマンドラインオプション](https://maven.apache.org/ref/current/maven-embedder/cli.html)がいくつかあります。
+GitLab CI/CD でタスクを実行する際に使用できる[Maven コマンドラインオプション](https://maven.apache.org/ref/current/maven-embedder/cli.html)がいくつかあります。
 
-- ファイル転送の進捗状況により、CI logが読みにくくなることがあります。オプション`-ntp,--no-transfer-progress`が[3.6.1](https://maven.apache.org/docs/3.6.1/release-notes.html#User_visible_Changes)で追加されました。代わりに、`-B,--batch-mode`[またはより低いレベルのログの生成の変更](https://stackoverflow.com/questions/21638697/disable-maven-download-progress-indication)を確認してください。
+- ファイル転送の進捗状況により、CI log が読みにくくなることがあります。オプション`-ntp,--no-transfer-progress`が[3.6.1](https://maven.apache.org/docs/3.6.1/release-notes.html#User_visible_Changes)で追加されました。代わりに、`-B,--batch-mode` [またはより低いレベルのログの生成の変更](https://stackoverflow.com/questions/21638697/disable-maven-download-progress-indication)を確認してください。
 
-- `pom.xml`ファイル（`-f,--file`）を検索する場所を指定します:
+- `pom.xml` ファイル (`-f,--file`) を検索する場所を指定します:
 
   ```yaml
   package:
@@ -1087,7 +1089,7 @@ GitLab CI/CDでタスクを実行する際に使用できる[Mavenコマンド�
       - 'mvn --no-transfer-progress -f helloworld/pom.xml package'
   ```
 
-- [デフォルトの場所](https://maven.apache.org/settings.html)の代わりに、ユーザー設定（`-s,--settings`）を検索する場所を指定します。`-gs,--global-settings`オプションもあります:
+- [デフォルトの場所](https://maven.apache.org/settings.html)の代わりに、ユーザー設定 (`-s,--settings`) を検索する場所を指定します。`-gs,--global-settings` オプションもあります:
 
   ```yaml
   package:
@@ -1095,43 +1097,43 @@ GitLab CI/CDでタスクを実行する際に使用できる[Mavenコマンド�
       - 'mvn -s settings/ci.xml package'
   ```
 
-### サポートされているCLIコマンド {#supported-cli-commands}
+### サポートされている CLI コマンド
 
-GitLab Mavenリポジトリは、次のCLIコマンドをサポートしています:
+GitLab Maven リポジトリは、次の CLI コマンドをサポートしています。
 
 {{< tabs >}}
 
 {{< tab title="`mvn`" >}}
 
-- `mvn deploy`: パッケージをパッケージレジストリに公開します。
-- `mvn install`: Mavenプロジェクトで指定されたパッケージをインストールします。
-- `mvn dependency:get`: 特定のパッケージをインストールします。
+- `mvn deploy`:パッケージをパッケージレジストリに公開します。
+- `mvn install`:Maven プロジェクトで指定されたパッケージをインストールします。
+- `mvn dependency:get`:特定のパッケージをインストールします。
 
 {{< /tab >}}
 
 {{< tab title="`gradle`" >}}
 
-- `gradle publish`: パッケージをパッケージレジストリに公開します。
-- `gradle build`: このプロジェクトを組み立ててテストします。
+- `gradle publish`:パッケージをパッケージレジストリに公開します。
+- `gradle install`:Gradle プロジェクトで指定されたパッケージをインストールします。
 
 {{< /tab >}}
 
 {{< /tabs >}}
 
-## トラブルシューティング {#troubleshooting}
+## トラブルシューティング
 
-GitLabでMavenパッケージを使用しているときに、問題が発生する可能性があります。多くの一般的な問題を解決するには、次の手順を試してください:
+GitLab で Maven パッケージを使用しているときに、イシューが発生する可能性があります。多くの一般的なイシューを解決するには、次の手順を試してください:
 
-- 認証の確認 - 認証トークンが正しくて、期限切れになっていないことを確認します。
+- 認証の確認 - 認証トークンが正しく、期限切れになっていないことを確認します。
 - 権限の確認 - パッケージを公開またはインストールするために必要な権限があることを確認します。
-- Maven設定の検証 - `settings.xml`ファイルで正しい設定になっているか再確認します。
-- GitLab CI/CD logの確認 - CI/CDの問題については、ジョブログでエラーメッセージを注意深く調べます。
-- 正しいエンドポイントURLであることを確認 - プロジェクトまたはグループに対して正しいエンドポイントURLを使用していることを確認します。
-- `mvn`コマンドで-sオプションを使用 - 常に`-s`オプションを使用してMavenコマンドを実行します（例: `mvn package -s settings.xml`）。このオプションがないと、認証設定が適用されず、Mavenがパッケージを見つけられない場合があります。
+- Maven 設定の検証 - `settings.xml`ファイルで正しい設定になっているか再確認します。
+- GitLab CI/CD log の確認 - CI/CD のイシューについては、ジョブログでエラーメッセージを注意深く調べます。
+- 正しいエンドポイント URL であることの確認 - プロジェクトまたはグループに対して正しいエンドポイント URL を使用していることを確認します。
+- `mvn`コマンドで -s オプションを使用する - 常に`-s`オプションを使用して Maven コマンドを実行します (例: `mvn package -s settings.xml`)。このオプションがないと、認証設定が適用されず、Maven がパッケージを見つけられない場合があります。
 
-### キャッシュをクリアする {#clear-the-cache}
+### キャッシュをクリアする
 
-パフォーマンスを向上させるために、クライアントはパッケージに関連するファイルをキャッシュします。問題が発生した場合は、次のコマンドを使用してキャッシュをクリアしてください:
+パフォーマンスを向上させるために、クライアントはパッケージに関連するファイルをキャッシュします。イシューが発生した場合は、次のコマンドを使用してキャッシュをクリアしてください:
 
 {{< tabs >}}
 
@@ -1153,11 +1155,11 @@ rm -rf ~/.gradle/caches # Or replace ~/.gradle with your custom GRADLE_USER_HOME
 
 {{< /tabs >}}
 
-### ネットワークトレースlogを確認する {#review-network-trace-logs}
+### ネットワークトレース log を確認する
 
-Mavenリポジトリで問題が発生している場合は、ネットワークトレースlogを確認してください。ネットワークトレースlogを確認すると、より詳細なエラーメッセージが表示されます。これは、Mavenクライアントにデフォルトで含まれていません。
+Maven リポジトリでイシューが発生している場合は、ネットワークトレース log を確認してください。ネットワークトレース log を確認すると、より詳細なエラーメッセージが表示されます。これは、Maven クライアントにはデフォルトでは含まれていません。
 
-たとえば、PATトークンを使用して、`mvn deploy`をローカルで実行し、次のオプションを使用してみてください:
+たとえば、PAT トークンを使用して`mvn deploy`をローカルで実行し、次のオプションを使用してみてください:
 
 ```shell
 mvn deploy \
@@ -1167,13 +1169,13 @@ mvn deploy \
 
 {{< alert type="warning" >}}
 
-これらのオプションを設定すると、すべてのネットワークリクエストがlogに記録され、大量の出力が生成されます。
+これらのオプションを設定すると、すべてのネットワークリクエストが log に記録され、大量の出力が生成されます。
 
 {{< /alert >}}
 
-### Maven設定を確認する {#verify-your-maven-settings}
+### Maven 設定を確認する
 
-`settings.xml`ファイルに関連するCI/CD内で問題が発生した場合は、追加のスクリプトタスクまたはジョブを追加して、[有効な設定を確認](https://maven.apache.org/plugins/maven-help-plugin/effective-settings-mojo.html)してみてください。
+`settings.xml`ファイルに関連する CI/CD 内でイシューが発生した場合は、追加のスクリプトタスクまたはジョブを追加して、[有効な設定を確認](https://maven.apache.org/plugins/maven-help-plugin/effective-settings-mojo.html)してみてください。
 
 ヘルププラグインは、環境変数を含む[システムプロパティ](https://maven.apache.org/plugins/maven-help-plugin/system-mojo.html)も提供できます:
 
@@ -1188,18 +1190,18 @@ package:
     - 'mvn package'
 ```
 
-### パッケージの公開を試みるときの「401 Unauthorized」エラー {#401-unauthorized-error-when-trying-to-publish-a-package}
+### パッケージの公開を試みるときの「401 認証されていません」エラー
 
-これは通常、認証の問題を示しています。以下を確認してください:
+これは通常、認証のイシューを示しています。以下を確認してください:
 
 - 認証トークンが有効で、期限切れになっていない。
-- 正しいトークンタイプ（パーソナルアクセストークン、デプロイトークン、またはCIジョブトークン）を使用している。
-- トークンに必要な権限（`api`、`read_api`、または`read_repository`）がある。
-- Mavenプロジェクトの場合は、mvnコマンドで`-s`オプションを使用している（たとえば、`mvn deploy -s settings.xml`）。このオプションがないと、Mavenは`settings.xml`ファイルからの認証設定を適用せず、Unauthorizedエラーが発生します。
+- 正しいトークンタイプ (パーソナルアクセストークン、デプロイトークン、または CI ジョブトークン) を使用している。
+- トークンに必要な権限 (`api`、`read_api`、または `read_repository`) がある。
+- Maven プロジェクトの場合は、mvn コマンドで `-s` オプションを使用している (たとえば、`mvn deploy -s settings.xml`)。このオプションがないと、Maven は`settings.xml`ファイルからの認証設定を適用せず、認証されていないエラーが発生します。
 
-### 「400 Bad Request」エラー（メッセージ「検証に失敗しました: バージョンが無効です」） {#400-bad-request-error-with-message-validation-failed-version-is-invalid}
+### 「400 無効なリクエスト」エラー (メッセージ「検証に失敗しました:バージョンが無効です」)
 
-GitLabには、バージョン文字列に関する特定の要件があります。バージョンが次の形式に従っていることを確認してください:
+GitLab には、バージョン文字列に関する特定の要件があります。バージョンが次の形式に従っていることを確認してください:
 
 ```plaintext
 ^(?!.*\.\.)(?!.*\.$)[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*(\+[0-9A-Za-z-]+)?$
@@ -1207,49 +1209,49 @@ GitLabには、バージョン文字列に関する特定の要件がありま�
 
 たとえば、「1.0.0」、「1.0-SNAPSHOT」、および「1.0.0-alpha」は有効ですが、「1..0」または「1.0.」は有効ではありません。
 
-### パッケージの公開を試みるときの`403 Forbidden`エラー {#403-forbidden-error-when-trying-to-publish-a-package}
+### パッケージの公開を試みるときの`403 Forbidden`エラー
 
-メッセージ`Authorization failed`が表示される`403 Forbidden`エラーは、通常、認証または権限の問題を示しています。以下を確認してください:
+メッセージ`Authorization failed`が表示される`403 Forbidden`エラーは、通常、認証または権限のイシューを示しています。以下を確認してください:
 
-- 正しいトークンタイプ（パーソナルアクセストークン、デプロイトークン、またはCI/CDジョブトークン）を使用している。詳細については、[パッケージレジストリへの認証](#authenticate-to-the-package-registry)を参照してください。
-- トークンに必要な権限がある。デベロッパーロール以上のユーザーのみがパッケージを公開できます。詳細については、[GitLabの権限](../../permissions.md#packages-and-registry)を参照してください。
-- 公開しようとしているパッケージが、プッシュ保護ルールで保護されていない。パッケージ保護ルールの詳細については、[パッケージを保護する方法](../package_registry/package_protection_rules.md#protect-a-package)を参照してください。
+- 正しいトークンタイプ (パーソナルアクセストークン、デプロイトークン、または CI/CD ジョブトークン) を使用している。詳細については、[パッケージレジストリへの認証](#authenticate-to-the-package-registry)を参照してください。
+- トークンに必要な権限がある。デベロッパーロール以上のユーザーのみがパッケージを公開できます。詳細については、[GitLab の権限](../../../user/permissions.md#packages-and-registry)を参照してください。
+- 公開しようとしているパッケージが、プッシュ保護ルールで保護されていない。パッケージ保護ルールの詳細については、[パッケージを保護する方法](../../../user/packages/package_registry/package_protection_rules.md#protect-a-package)を参照してください。
 
-### 公開時の「アーティファクトはすでに存在します」エラー {#artifact-already-exists-errors-when-publishing}
+### 公開時の「アーティファクトはすでに存在します」エラー
 
-このエラーは、すでに存在するパッケージバージョンを公開しようとすると発生します。解決するには、次のようにします:
+このエラーは、すでに存在するパッケージバージョンを公開しようとすると発生します。解決するには:
 
 - 公開前にパッケージバージョンをインクリメントします。
-- SNAPSHOTバージョンを使用している場合は、設定でSNAPSHOTの上書きを許可していることを確認してください。
+- SNAPSHOT バージョンを使用している場合は、設定で SNAPSHOT の上書きを許可していることを確認してください。
 
-### 公開されたパッケージがUIに表示されない {#published-package-not-appearing-in-the-ui}
+### 公開されたパッケージが UI に表示されない
 
-パッケージを公開したばかりの場合は、表示されるまでに少し時間がかかることがあります。それでも表示されない場合は、次のようにします:
+パッケージを公開したばかりの場合は、表示されるまでに少し時間がかかることがあります。それでも表示されない場合:
 
 - パッケージを表示するために必要な権限があることを確認します。
-- CI/CD logまたはMavenの出力内容を確認して、パッケージが正常に公開されたことを確認します。
+- CI/CD log または Maven の出力内容を確認して、パッケージが正常に公開されたことを確認します。
 - 正しいプロジェクトまたはグループを検索していることを確認します。
 
-### Mavenリポジトリの依存関係の競合 {#maven-repository-dependency-conflicts}
+### Maven リポジトリの依存関係の競合
 
 依存関係の競合は、次のようにして解決できます:
 
 - `pom.xml`でバージョンを明示的に定義します。
-- Mavenの依存関係管理セクションを使用してバージョンを制御します。
+- Maven の依存関係管理セクションを使用してバージョンを制御します。
 - `<exclusions>`タグを使用して、競合する推移的依存関係を除外します。
 
-### 「リクエストされたターゲットへの有効な認証パスが見つかりません」エラー {#unable-to-find-valid-certification-path-to-requested-target-error}
+### 「リクエストされたターゲットへの有効な認証パスが見つかりません」エラー
 
-これは通常、SSL証明書の問題です。解決するには、次のようにします:
+これは通常、SSL 証明書のイシューです。解決するには:
 
-- JDKがGitLabサーバーのSSL証明書を信頼していることを確認します。
-- 自己署名証明書を使用している場合は、JDKのトラストストアに追加します。
-- 最後の手段として、Maven設定でSSL検証を無効にすることができます。本番環境では推奨されません。
+- JDK が GitLab サーバーの SSL 証明書を信頼していることを確認します。
+- 自己署名証明書を使用している場合は、JDK のトラストストアに追加します。
+- 最後の手段として、Maven 設定で SSL 検証を無効にすることができます。本番環境では推奨されません。
 
-### 「プレフィックスのプラグインが見つかりません」パイプラインエラー {#no-plugin-found-for-prefix-pipeline-errors}
+### 「プレフィックスのプラグインが見つかりません」パイプラインエラー
 
-これは通常、Mavenがプラグインを見つけられないことを意味します。修正するには、次のようにします:
+これは通常、Maven がプラグインを見つけられないことを意味します。修正するには:
 
 - プラグインが`pom.xml`で正しく定義されていることを確認します。
-- CI/CD設定が正しいMaven設定ファイルを使用していることを確認します。
+- CI/CD 設定が正しい Maven 設定ファイルを使用していることを確認してください。
 - パイプラインが必要なすべてのリポジトリにアクセスできることを確認します。

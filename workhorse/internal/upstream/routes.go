@@ -23,9 +23,7 @@ import (
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/dependencyproxy"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/git"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/gitaly"
 	gobpkg "gitlab.com/gitlab-org/gitlab/workhorse/internal/gob"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/healthcheck"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/helper"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/imageresizer"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/metrics"
@@ -60,6 +58,7 @@ type routeOptions struct {
 	tracing         bool
 	isGeoProxyRoute bool
 	matchers        []matcherFunc
+	allowOrigins    *regexp.Regexp
 	bodyLimit       int64
 	bodyLimitMode   bodylimit.Mode
 }
@@ -89,6 +88,8 @@ var (
 	// from downloading it we configure static.ServeExisting to treat files
 	// under public/uploads/ as if they do not exist.
 	staticExclude = []string{"/uploads/"}
+	// XGitalyCorrelationID is the header name for Git operation correlation IDs
+	XGitalyCorrelationID = "X-Gitaly-Correlation-Id"
 )
 
 func newRoute(regexpStr, routeID string, backendID routeBackend) routeMetadata {
@@ -118,6 +119,12 @@ func withoutTracing() func(*routeOptions) {
 func withGeoProxy() func(*routeOptions) {
 	return func(options *routeOptions) {
 		options.isGeoProxyRoute = true
+	}
+}
+
+func withAllowOrigins(pattern string) func(*routeOptions) {
+	return func(options *routeOptions) {
+		options.allowOrigins = compileRegexp(pattern)
 	}
 }
 
@@ -152,8 +159,8 @@ func (u *upstream) observabilityMiddlewares(handler http.Handler, method string,
 				fields["body_limit"] = opts.bodyLimit
 			}
 
-			if correlationID := r.Header.Get(git.XGitalyCorrelationID); correlationID != "" {
-				fields[string(gitaly.GitalyCorrelationIDKey)] = correlationID
+			if correlationID := r.Header.Get(XGitalyCorrelationID); correlationID != "" {
+				fields["gitaly_correlation_id"] = correlationID
 			}
 
 			return fields
@@ -196,6 +203,9 @@ func (u *upstream) route(method string, metadata routeMetadata, handler http.Han
 	if options.tracing {
 		// Add distributed tracing
 		handler = tracing.Handler(handler, tracing.WithRouteIdentifier(metadata.regexpStr))
+	}
+	if options.allowOrigins != nil {
+		handler = corsMiddleware(handler, options.allowOrigins)
 	}
 
 	if options.bodyLimit > 0 {
@@ -249,30 +259,11 @@ func (ro *routeEntry) isMatch(cleanedPath string, req *http.Request) bool {
 	return ok
 }
 
-// ProxyOption defines a function type for configuring proxy middleware
-type ProxyOption func(http.Handler) http.Handler
-
-// WithSuccessTracking adds success tracking middleware to the proxy
-func WithSuccessTracking(tracker *healthcheck.SuccessTracker) ProxyOption {
-	return func(handler http.Handler) http.Handler {
-		if tracker == nil {
-			return handler
-		}
-		return healthcheck.BackendSuccessTrackingMiddleware(tracker)(handler)
-	}
-}
-
-func buildProxy(backend *url.URL, version string, rt http.RoundTripper, cfg config.Config, dependencyProxyInjector *dependencyproxy.Injector, opts ...ProxyOption) http.Handler {
+func buildProxy(backend *url.URL, version string, rt http.RoundTripper, cfg config.Config, dependencyProxyInjector *dependencyproxy.Injector) http.Handler {
 	proxier := proxypkg.NewProxy(backend, version, rt)
 
-	// Apply optional middleware
-	var handler http.Handler = proxier
-	for _, opt := range opts {
-		handler = opt(handler)
-	}
-
 	return senddata.SendData(
-		sendfile.SendFile(apipkg.Block(handler)),
+		sendfile.SendFile(apipkg.Block(proxier)),
 		git.SendArchive,
 		git.SendBlob,
 		git.SendDiff,
@@ -291,21 +282,9 @@ func buildProxy(backend *url.URL, version string, rt http.RoundTripper, cfg conf
 
 func configureRoutes(u *upstream) {
 	api := u.APIClient
-	static := &staticpages.Static{DocumentRoot: u.DocumentRoot, Exclude: staticExclude, API: u.APIClient}
+	static := &staticpages.Static{DocumentRoot: u.DocumentRoot, Exclude: staticExclude}
 	dependencyProxyInjector := dependencyproxy.NewInjector()
-	dwHandler := duoworkflow.NewHandler(api, u.rdb)
-
-	if u.upgradedConnsManager != nil {
-		u.upgradedConnsManager.Register(dwHandler)
-	}
-
-	// Build proxy with optional success tracking
-	var proxyOpts []ProxyOption
-	if u.healthCheckServer != nil {
-		proxyOpts = append(proxyOpts, WithSuccessTracking(u.healthCheckServer.GetSuccessTracker()))
-	}
-
-	proxy := buildProxy(u.Backend, u.Version, u.RoundTripper, u.Config, dependencyProxyInjector, proxyOpts...)
+	proxy := buildProxy(u.Backend, u.Version, u.RoundTripper, u.Config, dependencyProxyInjector)
 	cableProxy := proxypkg.NewProxy(u.CableBackend, u.Version, u.CableRoundTripper)
 
 	assetsNotFoundHandler := NotFoundUnless(u.DevelopmentMode, proxy)
@@ -327,7 +306,7 @@ func configureRoutes(u *upstream) {
 
 	tempfileMultipartProxy := upload.FixedPreAuthMultipart(api, proxy, preparer, &u.Config)
 	ciAPIProxyQueue := queueing.QueueRequests("ci_api_job_requests", tempfileMultipartProxy, u.APILimit, u.APIQueueLimit, u.APIQueueTimeout, prometheus.DefaultRegisterer)
-	ciAPILongPolling := builds.RegisterHandler(ciAPIProxyQueue, u.watchKeyHandler, u.APICILongPollingDuration, u.shutdownChan)
+	ciAPILongPolling := builds.RegisterHandler(ciAPIProxyQueue, u.watchKeyHandler, u.APICILongPollingDuration)
 
 	dependencyProxyInjector.SetUploadHandler(requestBodyUploader)
 
@@ -387,7 +366,7 @@ func configureRoutes(u *upstream) {
 		// Duo Workflow websocket
 		u.wsRoute(
 			newRoute(apiPattern+`v4/ai/duo_workflows/ws\z`, "duo_workflow_ws", railsBackend),
-			dwHandler.Build()),
+			duoworkflow.Handler(api)),
 
 		// Long poll and limit capacity given to jobs/request and builds/register.json
 		u.route("",
@@ -575,6 +554,7 @@ func configureRoutes(u *upstream) {
 				assetsNotFoundHandler,
 			),
 			withoutTracing(), // Tracing on assets is very noisy
+			withAllowOrigins("^https://.*\\.web-ide\\.gitlab-static\\.net$"),
 		),
 
 		// Uploads
@@ -665,6 +645,7 @@ func configureRoutes(u *upstream) {
 				assetsNotFoundHandler,
 			),
 			withoutTracing(), // Tracing on assets is very noisy
+			withAllowOrigins("^https://.*\\.web-ide\\.gitlab-static\\.net$"),
 		),
 
 		// Don't define a catch-all route. If a route does not match, then we know
@@ -683,8 +664,25 @@ func denyWebsocket(next http.Handler) http.Handler {
 	})
 }
 
+func corsMiddleware(next http.Handler, allowOriginRegex *regexp.Regexp) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requestOrigin := r.Header.Get("Origin")
+		hasOriginMatch := allowOriginRegex.MatchString(requestOrigin)
+		hasMethodMatch := r.Method == "GET" || r.Method == "HEAD" || r.Method == "OPTIONS"
+
+		if hasOriginMatch && hasMethodMatch {
+			w.Header().Set("Access-Control-Allow-Origin", requestOrigin)
+			// why: `Vary: Origin` is needed because allowable origin is variable
+			//      https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#the_http_response_headers
+			w.Header().Set("Vary", "Origin")
+		}
+
+		next.ServeHTTP(w, r)
+	})
+}
+
 func allowedProxy(proxy http.Handler, dependencyProxyInjector *dependencyproxy.Injector, u *upstream) http.Handler {
-	if u.CircuitBreakerConfig.Enabled {
+	if u.Config.CircuitBreakerConfig.Enabled {
 		roundTripperCircuitBreaker := circuitbreaker.NewRoundTripper(u.RoundTripper, &u.CircuitBreakerConfig, u.rdb)
 
 		return buildProxy(u.Backend, u.Version, roundTripperCircuitBreaker, u.Config, dependencyProxyInjector)

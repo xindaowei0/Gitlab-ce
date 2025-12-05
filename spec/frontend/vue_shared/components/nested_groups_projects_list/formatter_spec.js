@@ -42,7 +42,7 @@ const mockGroupsAndProjects = [
 
 describe('formatGraphQLGroupsAndProjects', () => {
   it('correctly formats the groups and projects', () => {
-    window.gon = { relative_url_root: '/gitlab', allow_immediate_namespaces_deletion: true };
+    window.gon = { relative_url_root: '/gitlab' };
     const [firstItem] = formatGraphQLGroupsAndProjects(
       mockGroupsAndProjects,
       (group) => ({
@@ -62,7 +62,7 @@ describe('formatGraphQLGroupsAndProjects', () => {
       accessLevel: {
         integerValue: 50,
       },
-      availableActions: ['copy-id', 'edit', 'restore', 'leave', 'delete-immediately'],
+      availableActions: ['edit', 'restore', 'leave', 'delete-immediately'],
       childrenLoading: false,
       hasChildren: true,
       relativeWebUrl: `/gitlab/${firstMockGroup.fullPath}`,
@@ -79,7 +79,7 @@ describe('formatGraphQLGroupsAndProjects', () => {
       accessLevel: {
         integerValue: 50,
       },
-      availableActions: ['copy-id', 'edit', 'archive'],
+      availableActions: ['edit', 'archive'],
       customProperty: mockProject.nameWithNamespace,
       isPersonal: false,
       relativeWebUrl: `/gitlab/${mockProject.fullPath}`,
@@ -93,7 +93,7 @@ describe('formatGraphQLGroupsAndProjects', () => {
       accessLevel: {
         integerValue: 0,
       },
-      availableActions: ['copy-id'],
+      availableActions: [],
       childrenLoading: false,
       hasChildren: false,
       relativeWebUrl: `/gitlab/${secondMockGroup.fullPath}`,

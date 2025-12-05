@@ -2,8 +2,6 @@
 
 module Git
   class WikiPushService < ::BaseService
-    include Gitlab::InternalEventsTracking
-
     # Maximum number of change events we will process on any single push
     MAX_CHANGES = 100
 
@@ -26,11 +24,20 @@ module Git
     private
 
     def process_changes
+      return unless can_process_wiki_events?
+
       push_changes.take(MAX_CHANGES).each do |change| # rubocop:disable CodeReuse/ActiveRecord
         next unless change.page.present?
 
-        create_event_for(change)
+        response = create_event_for(change)
+        log_error(response.message) if response.error?
       end
+    end
+
+    def can_process_wiki_events?
+      # TODO: Support activity events for group wikis
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/209306
+      wiki.is_a?(ProjectWiki)
     end
 
     def push_changes
@@ -44,14 +51,16 @@ module Git
     end
 
     def create_event_for(change)
-      wiki_page_meta = change.page.find_or_create_meta
-      track_internal_event('performed_wiki_action',
-        project: wiki_page_meta.project,
-        user: @current_user,
-        label: change.event_action.to_s,
-        meta: wiki_page_meta,
-        fingerprint: change.sha
+      event_service.execute(
+        change.last_known_slug,
+        change.page,
+        change.event_action,
+        change.sha
       )
+    end
+
+    def event_service
+      @event_service ||= WikiPages::EventCreateService.new(current_user)
     end
 
     def on_default_branch?(change)

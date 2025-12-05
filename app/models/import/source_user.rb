@@ -128,13 +128,6 @@ module Import
         )
       end
 
-      def find_by_namespace_and_token(namespace_id:, reassignment_token:)
-        find_by(
-          namespace_id: namespace_id,
-          reassignment_token: reassignment_token
-        )
-      end
-
       def search(query)
         return none unless query.is_a?(String)
 
@@ -194,18 +187,22 @@ module Import
 
     private
 
-    # Overridden in EE
     def bypass_placeholder_confirmation_allowed?
-      admin_bypass_placeholder_confirmation_allowed? || project_bot_reassignment?
+      admin_bypass_placeholder_confirmation_allowed? || enterprise_bypass_placeholder_confirmation_allowed?
     end
 
     def admin_bypass_placeholder_confirmation_allowed?
       Import::UserMapping::AdminBypassAuthorizer.new(reassigned_by_user).allowed?
     end
 
-    def project_bot_reassignment?
-      Import::UserMapping::ProjectBotBypassAuthorizer.new(namespace, reassign_to_user, reassigned_by_user).allowed?
+    # rubocop:disable Gitlab/NoCodeCoverageComment -- method is tested in EE
+    # :nocov:
+    # Overridden in EE
+    def enterprise_bypass_placeholder_confirmation_allowed?
+      false
     end
+    # :nocov:
+    # rubocop:enable Gitlab/NoCodeCoverageComment
   end
 end
 

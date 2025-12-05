@@ -19,9 +19,8 @@ module Ci
       return unless build = Ci::Build.find_by_id(build_id)
       return unless build.project
       return if build.project.pending_delete?
-      return unless pipeline = build.pipeline
 
-      process_build(build, pipeline)
+      process_build(build)
     end
 
     private
@@ -32,13 +31,13 @@ module Ci
     # easily.
     #
     # @param [Ci::Build] build The build to process.
-    def process_build(build, pipeline)
+    def process_build(build)
       # We execute these in sync to reduce IO.
       build.update_coverage
       Ci::BuildReportResultService.new.execute(build)
 
       build.execute_hooks
-      ChatNotificationWorker.perform_async(build.id) if pipeline.chat?
+      ChatNotificationWorker.perform_async(build.id) if build.pipeline.chat?
       build.track_deployment_usage
       build.track_verify_environment_usage
       build.remove_token!

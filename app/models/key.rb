@@ -8,17 +8,10 @@ class Key < ApplicationRecord
   include FromUnion
   include Todoable
   include CreatedAtFilterable
-  include Cells::Claimable
-
-  cells_claims_attribute :key, type: CLAIMS_BUCKET_TYPE::SSH_KEYS
-  cells_claims_attribute :fingerprint_sha256, type: CLAIMS_BUCKET_TYPE::SSH_KEY_FINGERPRINTS
-
-  cells_claims_metadata subject_type: CLAIMS_SUBJECT_TYPE::ORGANIZATION, subject_key: :organization_id
 
   sha256_attribute :fingerprint_sha256
 
   belongs_to :user
-  belongs_to :organization, class_name: 'Organizations::Organization'
 
   has_many :ssh_signatures, class_name: 'CommitSignatures::SshSignature'
 

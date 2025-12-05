@@ -14,8 +14,6 @@ module Gitlab
           remove_email_single
           q
           status
-          ship
-          run_pipeline
         ].freeze
 
         # Tracks the quick action with name `name`.

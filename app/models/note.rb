@@ -424,7 +424,7 @@ class Note < ApplicationRecord
   # or nil if it is a note on some other object.
   def merge_requests
     if for_commit?
-      project.merge_requests.by_commit_sha(project, commit_id)
+      project.merge_requests.by_commit_sha(commit_id)
     elsif for_merge_request?
       MergeRequest.id_in(noteable_id)
     end
@@ -744,17 +744,15 @@ class Note < ApplicationRecord
     true
   end
 
-  private
-
   # Use attributes.keys instead of attribute_names to filter out the fields that are skipped during export:
   #
   # - note_html
   # - cached_markdown_version
-  #
-  # Note: This method is an override of an existing private ActiveRecord method
   def attribute_names_for_serialization
     attributes.keys
   end
+
+  private
 
   def touch_noteable?
     !importing? && !skip_touch_noteable

@@ -12,7 +12,6 @@ import (
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/labkit/correlation"
 
 	apipkg "gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
@@ -39,6 +38,14 @@ type testCasePost struct {
 	body        io.Reader
 }
 
+type testCaseRequest struct {
+	desc            string
+	method          string
+	path            string
+	headers         map[string]string
+	expectedHeaders map[string]string
+}
+
 func TestMain(m *testing.M) {
 	// Secret should be configured before any Geo API poll happens to prevent
 	// race conditions where the first API call happens without a secret path
@@ -62,14 +69,13 @@ func TestRouting(t *testing.T) {
 		main   = ""
 	)
 
-	shutdownChan := make(chan struct{})
 	u := newUpstream(config.Config{}, logrus.StandardLogger(), func(u *upstream) {
 		u.Routes = []routeEntry{
 			handle(u, foobar),
 			handle(u, quxbaz),
 			handle(u, main),
 		}
-	}, nil, nil, nil, shutdownChan, nil)
+	}, nil, nil)
 	ts := httptest.NewServer(u)
 	defer ts.Close()
 
@@ -371,6 +377,29 @@ func runTestCasesPost(t *testing.T, ws *httptest.Server, testCases []testCasePos
 	}
 }
 
+func runTestCasesRequest(t *testing.T, ws *httptest.Server, testCases []testCaseRequest) {
+	t.Helper()
+	for _, tc := range testCases {
+		t.Run(tc.desc, func(t *testing.T) {
+			client := http.Client{}
+			request, err := http.NewRequest(tc.method, ws.URL+tc.path, nil)
+			require.NoError(t, err)
+			for key, value := range tc.headers {
+				request.Header.Set(key, value)
+			}
+
+			resp, err := client.Do(request)
+			require.NoError(t, err)
+			defer resp.Body.Close()
+
+			require.Equal(t, 200, resp.StatusCode, "response code")
+			for key, value := range tc.expectedHeaders {
+				require.Equal(t, resp.Header.Get(key), value, fmt.Sprint("response header ", key))
+			}
+		})
+	}
+}
+
 func runTestCasesWithGeoProxyEnabled(t *testing.T, testCases []testCase) {
 	remoteServer := startRemoteServer(t)
 
@@ -391,6 +420,17 @@ func runTestCasesWithGeoProxyEnabledPost(t *testing.T, testCases []testCasePost)
 	ws, _ := startWorkhorseServer(t, railsServer.URL, true)
 
 	runTestCasesPost(t, ws, testCases)
+}
+
+func runTestCasesWithGeoProxyEnabledRequest(t *testing.T, testCases []testCaseRequest) {
+	remoteServer := startRemoteServer(t)
+
+	geoProxyEndpointResponseBody := fmt.Sprintf(`{"geo_enabled":true,"geo_proxy_url":"%v"}`, remoteServer.URL)
+	railsServer := startRailsServer(t, &geoProxyEndpointResponseBody)
+
+	ws, _ := startWorkhorseServer(t, railsServer.URL, true)
+
+	runTestCasesRequest(t, ws, testCases)
 }
 
 func newUpstreamConfig(authBackend string) *config.Config {
@@ -457,8 +497,7 @@ func startWorkhorseServer(t *testing.T, railsServerURL string, enableGeoProxyFea
 		configureRoutes(u)
 	}
 	cfg := newUpstreamConfig(railsServerURL)
-	shutdownChan := make(chan struct{})
-	upstreamHandler := newUpstream(*cfg, logrus.StandardLogger(), myConfigureRoutes, nil, nil, nil, shutdownChan, nil)
+	upstreamHandler := newUpstream(*cfg, logrus.StandardLogger(), myConfigureRoutes, nil, nil)
 	ws := httptest.NewServer(upstreamHandler)
 
 	t.Cleanup(func() {
@@ -481,97 +520,6 @@ func startWorkhorseServer(t *testing.T, railsServerURL string, enableGeoProxyFea
 	}
 
 	return ws, waitForNextAPIPoll
-}
-
-func TestAdoptCfRayHeaderCorrelation(t *testing.T) {
-	// Test that when AdoptCfRayHeader is enabled with PropagateCorrelationID,
-	// the correlation middleware adopts the Cf-Ray header
-	tests := []struct {
-		name                   string
-		propagateCorrelationID bool
-		adoptCfRayHeader       bool
-		cfRayHeader            string
-		xRequestID             string
-		expectedHeader         string
-	}{
-		{
-			name:                   "adopt Cf-Ray when both flags enabled and Cf-Ray present",
-			propagateCorrelationID: true,
-			adoptCfRayHeader:       true,
-			cfRayHeader:            "test-cf-ray-id",
-			xRequestID:             "test-request-id",
-			expectedHeader:         "test-cf-ray-id",
-		},
-		{
-			name:                   "fallback to X-Request-ID when Cf-Ray absent",
-			propagateCorrelationID: true,
-			adoptCfRayHeader:       true,
-			cfRayHeader:            "",
-			xRequestID:             "test-request-id",
-			expectedHeader:         "test-request-id",
-		},
-		{
-			name:                   "use X-Request-ID when adoptCfRayHeader disabled",
-			propagateCorrelationID: true,
-			adoptCfRayHeader:       false,
-			cfRayHeader:            "test-cf-ray-id",
-			xRequestID:             "test-request-id",
-			expectedHeader:         "test-request-id",
-		},
-		{
-			name:                   "generate new ID when propagation disabled",
-			propagateCorrelationID: false,
-			adoptCfRayHeader:       true,
-			cfRayHeader:            "test-cf-ray-id",
-			xRequestID:             "test-request-id",
-			expectedHeader:         "", // Will be generated
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			cfg := newUpstreamConfig("http://localhost:8080")
-			cfg.PropagateCorrelationID = tt.propagateCorrelationID
-			cfg.AdoptCfRayHeader = tt.adoptCfRayHeader
-
-			// Create a test handler that captures the correlation ID from context
-			var capturedCorrelationID string
-			handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				capturedCorrelationID = correlation.ExtractFromContext(r.Context())
-				w.WriteHeader(http.StatusOK)
-			})
-
-			shutdownChan := make(chan struct{})
-			upstreamHandler := newUpstream(*cfg, logrus.StandardLogger(), func(u *upstream) {
-				u.Routes = []routeEntry{
-					u.route("", routeMetadata{}, handler),
-				}
-			}, nil, nil, nil, shutdownChan, nil)
-
-			// Create a test request
-			req := httptest.NewRequest("GET", "/", nil)
-			if tt.cfRayHeader != "" {
-				req.Header.Set("Cf-Ray", tt.cfRayHeader)
-			}
-			if tt.xRequestID != "" {
-				req.Header.Set("X-Request-ID", tt.xRequestID)
-			}
-
-			// Execute the request
-			rr := httptest.NewRecorder()
-			upstreamHandler.ServeHTTP(rr, req)
-
-			// Verify the captured correlation ID
-			if tt.expectedHeader != "" {
-				require.Equal(t, tt.expectedHeader, capturedCorrelationID)
-			} else {
-				// When not propagating, a new ID is generated
-				require.NotEmpty(t, capturedCorrelationID)
-				require.NotEqual(t, tt.cfRayHeader, capturedCorrelationID)
-				require.NotEqual(t, tt.xRequestID, capturedCorrelationID)
-			}
-		})
-	}
 }
 
 func TestFixRemoteAddr(t *testing.T) {

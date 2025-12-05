@@ -13,15 +13,11 @@ FactoryBot.define do
     end
 
     after(:build) do |package_file, evaluator|
-      package_file.file = fixture_file_upload(evaluator.file_fixture) if evaluator.file_fixture
+      package_file.file = fixture_file_upload(evaluator.file_fixture)
     end
 
     trait :pending_destruction do
       status { :pending_destruction }
-    end
-
-    trait :processing do
-      status { :processing }
     end
 
     factory :conan_package_file do
@@ -272,8 +268,7 @@ FactoryBot.define do
           create :helm_file_metadatum,
             package_file: package_file,
             channel: evaluator.channel,
-            description: evaluator.description,
-            project: package_file.project
+            description: evaluator.description
         end
       end
     end

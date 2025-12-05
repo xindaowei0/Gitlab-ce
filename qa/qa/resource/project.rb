@@ -90,7 +90,6 @@ module QA
         return if @import
 
         if personal_namespace
-          Page::Main::Menu.perform(&:go_to_projects)
           Page::Dashboard::Projects.perform(&:click_new_project_button)
         else
           group.visit!
@@ -454,22 +453,16 @@ module QA
         # GET latest pipeline immediately after 1st pipeline was created seems to cause 500 or 502
         # Adding a retry block with `retry_on_exception: true` to reduce flakiness
         #
-        result = Support::Retrier.retry_until(message: "Wait for latest pipeline with web_url") do
+        retry_until do
           response = get(request_url(api_latest_pipeline_path))
-          next false unless response.code == HTTP_STATUS_OK
-
-          pipeline = parse_body(response)
-          pipeline[:web_url].present? ? pipeline : false
-        rescue ResourceQueryError => e
-          Runtime::Logger.debug("Failed to get latest pipeline: #{e.message}")
-          false
+          response.code == HTTP_STATUS_OK
+        rescue ResourceQueryError
+          raise(
+            "Could not GET project's latest pipeline. Request returned (#{response.code}): `#{response}`."
+          )
         end
 
-        unless result && result[:web_url]
-          raise ResourceQueryError, "Could not GET project's latest pipeline with valid web_url"
-        end
-
-        result
+        parse_body(get(request_url(api_latest_pipeline_path)))
       end
 
       def visit_latest_pipeline
@@ -494,12 +487,6 @@ module QA
 
       def jobs
         response = get(request_url(api_jobs_path))
-
-        unless response.code == HTTP_STATUS_OK
-          raise Errors::ResourceNotFoundError,
-            "Failed to get jobs for project '#{full_path}'. Request returned (#{response.code}): `#{response}`."
-        end
-
         parse_body(response)
       end
 

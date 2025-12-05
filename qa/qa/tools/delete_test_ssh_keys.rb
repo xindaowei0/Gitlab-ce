@@ -23,18 +23,9 @@ module QA
       end
 
       def run
-        results = USER_TOKENS.flat_map do |token_name|
-          next unless ENV[token_name]
+        test_ssh_keys = fetch_test_ssh_keys
 
-          @user_api_client = user_api_client(ENV[token_name])
-          user = fetch_token_user(token_name, @user_api_client)
-          next if user[:id].nil?
-
-          logger.info("Running ssh key delete for user #{user[:username]} (#{user[:id]}) on #{ENV['GITLAB_ADDRESS']}..")
-
-          ssh_keys = fetch_test_ssh_keys
-          results = delete_ssh_keys(ssh_keys)
-        end.compact
+        results = delete_ssh_keys(test_ssh_keys)
 
         log_results(results, @dry_run)
       end
@@ -56,7 +47,7 @@ module QA
       end
 
       def fetch_test_ssh_keys
-        keys = fetch_resources("/user/keys", @user_api_client)
+        keys = fetch_resources("/user/keys")
 
         keys.select do |key|
           key[:title].include?(@title_portion)
@@ -64,7 +55,7 @@ module QA
       end
 
       def resource_request(key, **options)
-        Runtime::API::Request.new(@user_api_client, "/user/keys/#{key[:id]}", **options).url
+        Runtime::API::Request.new(api_client, "/user/keys/#{key[:id]}", **options).url
       end
 
       def resource_path(resource)

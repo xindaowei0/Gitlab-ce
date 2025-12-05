@@ -1,60 +1,41 @@
 import { nextTick } from 'vue';
 import { GlLoadingIcon } from '@gitlab/ui';
+import projects from 'test_fixtures/api/users/projects/get.json';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import {
   renderArchiveSuccessToast,
   renderUnarchiveSuccessToast,
   renderRestoreSuccessToast,
-  renderDeleteSuccessToast,
-  deleteParams,
 } from '~/vue_shared/components/projects_list/utils';
-import { archiveProject, unarchiveProject, restoreProject, deleteProject } from '~/rest_api';
+import { archiveProject, unarchiveProject, restoreProject } from '~/rest_api';
+import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import ProjectListItemActions from '~/vue_shared/components/projects_list/project_list_item_actions.vue';
-import DeleteModal from '~/projects/components/shared/delete_modal.vue';
 import {
-  ACTION_COPY_ID,
   ACTION_EDIT,
   ACTION_RESTORE,
   ACTION_DELETE,
   ACTION_ARCHIVE,
   ACTION_UNARCHIVE,
-  ACTION_REQUEST_ACCESS,
-  ACTION_WITHDRAW_ACCESS_REQUEST,
 } from '~/vue_shared/components/list_actions/constants';
 import { createAlert } from '~/alert';
-import { copyToClipboard } from '~/lib/utils/copy_to_clipboard';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { RESOURCE_TYPES } from '~/groups_projects/constants';
-import { projects } from './mock_data';
-
-const MOCK_DELETE_PARAMS = {
-  testParam: true,
-};
-
-const mockToast = {
-  show: jest.fn(),
-};
 
 jest.mock('~/vue_shared/components/projects_list/utils', () => ({
   ...jest.requireActual('~/vue_shared/components/projects_list/utils'),
   renderRestoreSuccessToast: jest.fn(),
   renderArchiveSuccessToast: jest.fn(),
   renderUnarchiveSuccessToast: jest.fn(),
-  renderDeleteSuccessToast: jest.fn(),
-  deleteParams: jest.fn(() => MOCK_DELETE_PARAMS),
 }));
 jest.mock('~/alert');
 jest.mock('~/api/projects_api');
-jest.mock('~/lib/utils/copy_to_clipboard');
-jest.mock('~/sentry/sentry_browser_wrapper');
 
 describe('ProjectListItemActions', () => {
   let wrapper;
 
-  const [project] = projects;
+  const [project] = convertObjectPropsToCamelCase(projects, { deep: true });
 
   const editPath = '/foo/bar/edit';
   const projectWithActions = {
@@ -70,34 +51,24 @@ describe('ProjectListItemActions', () => {
   const createComponent = ({ props = {} } = {}) => {
     wrapper = shallowMountExtended(ProjectListItemActions, {
       propsData: { ...defaultProps, ...props },
-      mocks: {
-        $toast: mockToast,
-      },
     });
   };
 
   const findListActions = () => wrapper.findComponent(ListActions);
   const findListActionsLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
-  const findDeleteModal = () => wrapper.findComponent(DeleteModal);
   const fireAction = async (action) => {
     findListActions().props('actions')[action].action();
     await nextTick();
   };
-  const deleteModalFirePrimaryEvent = async () => {
-    findDeleteModal().vm.$emit('primary');
-    await nextTick();
-  };
+
+  beforeEach(() => {
+    createComponent();
+  });
 
   describe('template', () => {
     it('displays actions dropdown', () => {
-      createComponent();
-
       expect(findListActions().props()).toMatchObject({
         actions: {
-          [ACTION_COPY_ID]: {
-            text: `Copy project ID: ${defaultProps.project.id}`,
-            action: expect.any(Function),
-          },
           [ACTION_EDIT]: {
             href: editPath,
           },
@@ -119,52 +90,10 @@ describe('ProjectListItemActions', () => {
     });
   });
 
-  describe('when copy ID action is fired', () => {
-    const { bindInternalEventDocument } = useMockInternalEventsTracking();
-
-    it('tracks event', async () => {
-      copyToClipboard.mockResolvedValueOnce();
-      createComponent();
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-      await fireAction(ACTION_COPY_ID);
-
-      expect(trackEventSpy).toHaveBeenCalledWith(
-        'click_copy_id_in_project_quick_actions',
-        {},
-        undefined,
-      );
-    });
-
-    describe('when copy to clipboard is successful', () => {
-      it('shows toast', async () => {
-        copyToClipboard.mockResolvedValueOnce();
-        createComponent();
-        await fireAction(ACTION_COPY_ID);
-        await waitForPromises();
-
-        expect(copyToClipboard).toHaveBeenCalledWith(defaultProps.project.id);
-        expect(mockToast.show).toHaveBeenCalledWith('Project ID copied to clipboard.');
-      });
-    });
-
-    describe('when copy to clipboard is not successful', () => {
-      it('logs error in Sentry', async () => {
-        const error = new Error('Copy command failed');
-        copyToClipboard.mockRejectedValueOnce(error);
-        createComponent();
-        await fireAction(ACTION_COPY_ID);
-        await waitForPromises();
-
-        expect(Sentry.captureException).toHaveBeenCalledWith(error);
-      });
-    });
-  });
-
   describe('when archive action is fired', () => {
     const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
     it('should call trackEvent method', async () => {
-      createComponent();
       const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
 
       await fireAction(ACTION_ARCHIVE);
@@ -182,7 +111,6 @@ describe('ProjectListItemActions', () => {
 
     describe('when API call is successful', () => {
       it('calls archiveProject, properly sets loading state, and emits refetch event', async () => {
-        createComponent();
         archiveProject.mockResolvedValueOnce();
 
         await fireAction(ACTION_ARCHIVE);
@@ -206,7 +134,6 @@ describe('ProjectListItemActions', () => {
       const error = new Error();
 
       it('calls archiveProject, properly sets loading state, and shows error alert', async () => {
-        createComponent();
         archiveProject.mockRejectedValue(error);
 
         await fireAction(ACTION_ARCHIVE);
@@ -235,7 +162,6 @@ describe('ProjectListItemActions', () => {
     const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
     it('should call trackEvent method', async () => {
-      createComponent();
       const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
 
       await fireAction(ACTION_UNARCHIVE);
@@ -253,7 +179,6 @@ describe('ProjectListItemActions', () => {
 
     describe('when API call is successful', () => {
       it('calls unarchiveProject, properly sets loading state, and emits refetch event', async () => {
-        createComponent();
         unarchiveProject.mockResolvedValueOnce();
 
         await fireAction(ACTION_UNARCHIVE);
@@ -277,7 +202,6 @@ describe('ProjectListItemActions', () => {
       const error = new Error();
 
       it('calls unarchiveProject, properly sets loading state, and shows error alert', async () => {
-        createComponent();
         unarchiveProject.mockRejectedValue(error);
 
         await fireAction(ACTION_UNARCHIVE);
@@ -306,7 +230,6 @@ describe('ProjectListItemActions', () => {
   describe('when restore action is fired', () => {
     describe('when API call is successful', () => {
       it('calls restoreProject, properly sets loading state, and emits refetch event', async () => {
-        createComponent();
         restoreProject.mockResolvedValueOnce();
 
         await fireAction(ACTION_RESTORE);
@@ -330,7 +253,6 @@ describe('ProjectListItemActions', () => {
       const error = new Error();
 
       it('calls restoreProject, properly sets loading state, and shows error alert', async () => {
-        createComponent();
         restoreProject.mockRejectedValue(error);
 
         await fireAction(ACTION_RESTORE);
@@ -356,127 +278,12 @@ describe('ProjectListItemActions', () => {
   });
 
   describe('when delete action is fired', () => {
-    beforeEach(async () => {
-      createComponent();
-      await fireAction(ACTION_DELETE);
+    beforeEach(() => {
+      findListActions().props('actions')[ACTION_DELETE].action();
     });
 
-    it('displays confirmation modal with correct props', () => {
-      expect(findDeleteModal().props()).toMatchObject({
-        visible: true,
-        confirmPhrase: project.fullPath,
-        nameWithNamespace: project.nameWithNamespace,
-        isFork: false,
-        mergeRequestsCount: 0,
-        issuesCount: 0,
-        forksCount: 0,
-        starsCount: 0,
-        markedForDeletion: false,
-        permanentDeletionDate: project.permanentDeletionDate,
-      });
-    });
-
-    describe('when deletion is confirmed', () => {
-      describe('when API call is successful', () => {
-        it('calls deleteProject, properly sets loading state, and emits refetch event', async () => {
-          createComponent();
-          deleteProject.mockResolvedValueOnce();
-
-          await deleteModalFirePrimaryEvent();
-          expect(deleteParams).toHaveBeenCalledWith(projectWithActions);
-          expect(deleteProject).toHaveBeenCalledWith(projectWithActions.id, MOCK_DELETE_PARAMS);
-          expect(findDeleteModal().props('confirmLoading')).toBe(true);
-
-          await waitForPromises();
-
-          expect(findDeleteModal().props('confirmLoading')).toBe(false);
-          expect(wrapper.emitted('refetch')).toEqual([[]]);
-          expect(renderDeleteSuccessToast).toHaveBeenCalledWith(projectWithActions);
-          expect(createAlert).not.toHaveBeenCalled();
-        });
-      });
-
-      describe('when API call is not successful', () => {
-        const error = new Error();
-
-        it('calls deleteProject, properly sets loading state, and shows error alert', async () => {
-          createComponent();
-          deleteProject.mockRejectedValue(error);
-          await deleteModalFirePrimaryEvent();
-
-          expect(deleteParams).toHaveBeenCalledWith(projectWithActions);
-          expect(deleteProject).toHaveBeenCalledWith(projectWithActions.id, MOCK_DELETE_PARAMS);
-          expect(findDeleteModal().props('confirmLoading')).toBe(true);
-
-          await waitForPromises();
-
-          expect(findDeleteModal().props('confirmLoading')).toBe(false);
-
-          expect(wrapper.emitted('refetch')).toBeUndefined();
-          expect(createAlert).toHaveBeenCalledWith({
-            message:
-              'An error occurred deleting the project. Please refresh the page to try again.',
-            error,
-            captureError: true,
-          });
-          expect(renderDeleteSuccessToast).not.toHaveBeenCalled();
-        });
-      });
-    });
-  });
-
-  describe('when project does not have requestAccessPath', () => {
-    it('does not display Request access action', () => {
-      createComponent();
-
-      expect(findListActions().props('actions')[ACTION_REQUEST_ACCESS]).toBeUndefined();
-    });
-  });
-
-  describe('when project has requestAccessPath', () => {
-    it('displays Request access action', () => {
-      const requestAccessPath = '/request_access';
-
-      createComponent({
-        props: { project: { ...projectWithActions, requestAccessPath } },
-      });
-
-      expect(findListActions().props('actions')[ACTION_REQUEST_ACCESS]).toEqual({
-        href: requestAccessPath,
-        extraAttrs: {
-          'data-method': 'post',
-          'data-testid': 'request-access-link',
-          rel: 'nofollow',
-        },
-      });
-    });
-  });
-
-  describe('when project does not have withdrawAccessRequestPath', () => {
-    it('does not display Withdraw access request action', () => {
-      createComponent();
-
-      expect(findListActions().props('actions')[ACTION_WITHDRAW_ACCESS_REQUEST]).toBeUndefined();
-    });
-  });
-
-  describe('when project has withdrawAccessRequestPath', () => {
-    it('displays Withdraw access request action', () => {
-      const withdrawAccessRequestPath = '/withdraw_access_request';
-
-      createComponent({
-        props: { project: { ...projectWithActions, withdrawAccessRequestPath } },
-      });
-
-      expect(findListActions().props('actions')[ACTION_WITHDRAW_ACCESS_REQUEST]).toEqual({
-        href: withdrawAccessRequestPath,
-        extraAttrs: {
-          'data-method': 'delete',
-          'data-testid': 'withdraw-access-link',
-          'data-confirm': `Are you sure you want to withdraw your access request for the ${projectWithActions.nameWithNamespace} project?`,
-          rel: 'nofollow',
-        },
-      });
+    it('emits delete event', () => {
+      expect(wrapper.emitted('delete')).toEqual([[]]);
     });
   });
 });
