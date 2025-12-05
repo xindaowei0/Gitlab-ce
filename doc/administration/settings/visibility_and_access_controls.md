@@ -414,7 +414,7 @@ When you configure this setting, only administrators can invite users to groups 
 
 {{< alert type="note" >}}
 
-Features such as [sharing](../../user/project/members/sharing_projects_groups.md) or [migrations](../../user/import/_index.md) can still allow access to these groups and projects.
+Features such as [sharing](../../user/project/members/sharing_projects_groups.md) or [migrations](../../user/project/import/_index.md) can still allow access to these groups and projects.
 
 {{< /alert >}}
 
@@ -428,4 +428,34 @@ To prevent invitations:
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. Select the **Prevent group member invitations** checkbox.
+1. Select **Save changes**.
+
+## GitLab Credits dashboard
+
+{{< history >}}
+
+- Instance setting to allow the display of user data
+  [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214538) in GitLab 18.7
+  [with a flag](../feature_flags/_index.md) named `usage_billing_dev`.
+  Disabled by default.
+
+{{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
+
+Prerequisites:
+
+- You must be an administrator.
+
+To enable the display of user data on the GitLab Credits dashboard:
+
+1. In the upper-right corner, select **Admin**.
+1. Select **Settings** > **General**.
+1. Expand **Visibility and access controls**.
+1. For the **GitLab Credits dashboard**, select the **Display user data** checkbox.
 1. Select **Save changes**.
