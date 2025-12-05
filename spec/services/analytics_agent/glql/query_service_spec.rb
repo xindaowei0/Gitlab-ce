@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Integrations::Glql::QueryService, feature_category: :integrations do
+RSpec.describe AnalyticsAgent::Glql::QueryService, feature_category: :analytics_agent do # rubocop:disable RSpec/FeatureCategory -- Waiting on new feature category to be created https://gitlab.com/gitlab-org/gitlab/-/work_items/583026
   let_it_be(:user) { create(:user) }
   let(:query) { 'query { __typename }' }
   let(:original_query) { 'type = issue' }
@@ -55,8 +55,8 @@ RSpec.describe Integrations::Glql::QueryService, feature_category: :integrations
       end
 
       it 'calls LoggingService to log execution metrics' do
-        logging_service = instance_double(Integrations::Glql::LoggingService)
-        expect(Integrations::Glql::LoggingService).to receive(:new).with(
+        logging_service = instance_double(AnalyticsAgent::Glql::LoggingService)
+        expect(AnalyticsAgent::Glql::LoggingService).to receive(:new).with(
           current_user: user,
           result: hash_including(
             data: { '__typename' => 'Query' },
@@ -153,8 +153,8 @@ RSpec.describe Integrations::Glql::QueryService, feature_category: :integrations
         allow(Gitlab::ApplicationRateLimiter).to receive(:peek).and_return(false)
         allow(Gitlab::ApplicationRateLimiter).to receive(:throttled?)
 
-        logging_service = instance_double(Integrations::Glql::LoggingService)
-        expect(Integrations::Glql::LoggingService).to receive(:new).with(
+        logging_service = instance_double(AnalyticsAgent::Glql::LoggingService)
+        expect(AnalyticsAgent::Glql::LoggingService).to receive(:new).with(
           current_user: user,
           result: hash_including(
             timeout_occurred: true,

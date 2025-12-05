@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Integrations
+module AnalyticsAgent # rubocop:disable Gitlab/BoundedContexts -- Waiting on new feature category to be created https://gitlab.com/gitlab-org/gitlab/-/work_items/583026
   module Glql
     # Service for handling GLQL queries with rate limiting, complexity tracking, and logging
     # Used by both Glql::BaseController and API::Glql
