@@ -2124,9 +2124,6 @@ msgstr ""
 msgid "2FA"
 msgstr ""
 
-msgid "2FA setup complete!"
-msgstr ""
-
 msgid "2FADevice|Registered on"
 msgstr ""
 
@@ -2580,6 +2577,9 @@ msgstr ""
 msgid "AICatalog|Basic information"
 msgstr ""
 
+msgid "AICatalog|Build a custom agent in GitLab or connect to an AI model provider you already use."
+msgstr ""
+
 msgid "AICatalog|Build agents and flows to automate tasks and solve complex problems."
 msgstr ""
 
@@ -2668,6 +2668,9 @@ msgid "AICatalog|Created and maintained by %{boldStart}GitLab%{boldEnd}"
 msgstr ""
 
 msgid "AICatalog|Creating proprietary business logic."
+msgstr ""
+
+msgid "AICatalog|Custom"
 msgstr ""
 
 msgid "AICatalog|Define the agent's personality, expertise, and behavior. This changes how the agent solves problems and responds to requests."
@@ -2823,9 +2826,6 @@ msgstr ""
 msgid "AICatalog|Foundational agent"
 msgstr ""
 
-msgid "AICatalog|Foundational flow"
-msgstr ""
-
 msgid "AICatalog|Frequently failing or nuisance activity."
 msgstr ""
 
@@ -2854,9 +2854,6 @@ msgid "AICatalog|Is visible to all users."
 msgstr ""
 
 msgid "AICatalog|Learn more about foundational agents"
-msgstr ""
-
-msgid "AICatalog|Learn more about foundational flows"
 msgstr ""
 
 msgid "AICatalog|Manage agent settings."
@@ -2974,9 +2971,6 @@ msgid "AICatalog|Select an agent"
 msgstr ""
 
 msgid "AICatalog|Select at least one trigger."
-msgstr ""
-
-msgid "AICatalog|Select the type of your flow."
 msgstr ""
 
 msgid "AICatalog|Select which tools this agent can use."
@@ -22972,6 +22966,9 @@ msgstr ""
 msgid "Delete group"
 msgstr ""
 
+msgid "Delete group immediately?"
+msgstr ""
+
 msgid "Delete identity"
 msgstr ""
 
@@ -33680,9 +33677,6 @@ msgstr ""
 msgid "Groups|This group can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "Groups|This process deletes the group, subgroups and project repositories, and all related resources."
-msgstr ""
-
 msgid "Groups|This will create a README.md for project %{path}."
 msgstr ""
 
@@ -33690,9 +33684,6 @@ msgid "Groups|This will create a project %{path} and add a README.md."
 msgstr ""
 
 msgid "Groups|Yes, delete group"
-msgstr ""
-
-msgid "Groups|You are about to delete this group containing:"
 msgstr ""
 
 msgid "Groups|You don't have any active groups yet."
@@ -34836,9 +34827,6 @@ msgid "If you don't renew by %{strong}%{downgrades_on}%{strong_close} your insta
 msgstr ""
 
 msgid "If you get a lot of false alarms from repository checks, you can clear all repository check information from the database."
-msgstr ""
-
-msgid "If you lose access to your 2FA method, use your %{doc_start}recovery codes%{doc_end}."
 msgstr ""
 
 msgid "If you lose your recovery codes you can generate new ones, invalidating all previous codes."
@@ -60943,9 +60931,6 @@ msgstr ""
 msgid "SecurityOrchestration|In each pipeline, a %{boldStart}maximum of 1000%{boldEnd} vulnerabilities that are %{italicStart}no longer detected%{italicEnd} will be set to status %{italicStart}Resolved%{italicEnd} until all have been auto-resolved."
 msgstr ""
 
-msgid "SecurityOrchestration|In warn mode, project approval settings are not overridden by policy and violations are reported, but fixes for the violations are not mandatory. %{linkStart}Learn more%{linkEnd}"
-msgstr ""
-
 msgid "SecurityOrchestration|In warn mode, project approval settings are not overridden by policy and violations are reported, but fixes for the violations are not mandatory. License scanning is not supported in warn mode. %{linkStart}Learn more%{linkEnd}"
 msgstr ""
 
@@ -68627,6 +68612,9 @@ msgstr ""
 msgid "This group and its subgroups are being deleted."
 msgstr ""
 
+msgid "This group can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
 msgid "This group can't be deleted because it is linked to a subscription. To delete this group, %{linkStart}link the subscription%{linkEnd} with a different group."
 msgstr ""
 
@@ -68655,6 +68643,9 @@ msgid "This group is not permitted to create compliance violations"
 msgstr ""
 
 msgid "This group is scheduled for deletion on %{date}. This action will permanently delete this group, including its subgroups and projects, %{strongOpen}immediately%{strongClose}. This action cannot be undone."
+msgstr ""
+
+msgid "This group is scheduled to be deleted on %{date}. You are about to delete this group, including its subgroups and projects, immediately. This action cannot be undone."
 msgstr ""
 
 msgid "This group requires additional authentication. Please sign in with your OAuth provider to continue."
@@ -75977,6 +75968,9 @@ msgstr ""
 msgid "Wiki|The page at %{code_start}%{redirected_from}%{code_end} tried to redirect to %{code_start}%{redirected_to}%{code_end}, but it does not exist. You are now editing the page at %{code_start}%{redirected_to}%{code_end}. %{link_start}Edit page at %{code_start}%{redirected_from}%{code_end} instead.%{link_end}"
 msgstr ""
 
+msgid "Wiki|The sidebar failed to load. You can reload the page to try again."
+msgstr ""
+
 msgid "Wiki|There are no pages in this wiki yet."
 msgstr ""
 
@@ -78484,6 +78478,9 @@ msgid "You have no comment templates yet."
 msgstr ""
 
 msgid "You have no permissions"
+msgstr ""
+
+msgid "You have set up 2FA for your account! If you lose access to your 2FA device, you can use your recovery codes to access your account. Alternatively, if you upload an SSH key, you can %{anchorOpen}use that key to generate additional recovery codes%{anchorClose}."
 msgstr ""
 
 msgid "You have successfully purchased %{product}. You'll receive a receipt by email. Your purchase may take a minute to sync, so refresh the page if you don't see it yet."
@@ -81612,9 +81609,6 @@ msgid "started a discussion on %{design_link}"
 msgstr ""
 
 msgid "started on %{timebox_start_date}"
-msgstr ""
-
-msgid "starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
 msgstr ""
 
 msgid "starts on %{timebox_start_date}"
