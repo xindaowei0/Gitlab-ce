@@ -133,7 +133,7 @@ export default {
             category="secondary"
             variant="confirm"
             data-testid="job-new-issue"
-            icon="work-item-new"
+            icon="issue-new"
           />
           <gl-button
             v-if="restJob.terminal_path"

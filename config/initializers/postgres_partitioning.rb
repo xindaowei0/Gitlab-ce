@@ -42,7 +42,7 @@ Gitlab::Application.config.to_prepare do
       CommitStatus,
       Gitlab::Database::BackgroundMigration::BatchedJobTransitionLog,
       LooseForeignKeys::DeletedRecord,
-      SentNotification,
+      PartitionedSentNotification,
       ProjectDailyStatistic,
       Users::GroupVisit,
       Users::ProjectVisit,
@@ -131,6 +131,11 @@ Gitlab::Application.config.to_prepare do
         limit_connection_names: %i[main],
         table_name: 'merge_request_diff_files_99208b8fac',
         partitioned_column: :merge_request_diff_id, strategy: :int_range, partition_size: 200_000_000
+      },
+      {
+        limit_connection_names: %i[main],
+        table_name: 'project_daily_statistics_b8088ecbd2',
+        partitioned_column: :date, strategy: :monthly, retain_for: 3.months
       }
     ]
   )

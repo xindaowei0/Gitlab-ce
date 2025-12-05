@@ -24,32 +24,27 @@ module Gitlab
 
           download_errors = []
           updated_count = 0
-          unmodified_count = 0
 
           rate_limit_error = nil
-          new_text = attachments.uniq(&:url).reduce(note_text.text) do |text, attachment|
+          new_text = attachments.reduce(note_text.text) do |text, attachment|
             new_url = gitlab_attachment_link(attachment)
-
-            if new_url != attachment.url
-              updated_count += 1
-            else
-              unmodified_count += 1
-            end
 
             # we need to update video media file links with the correct markdown format
             if new_url.end_with?(*supported_video_media_types)
-              text.gsub(attachment.url, "![media_attachment](#{new_url})")
+              text.gsub(attachment.url) do
+                updated_count += 1
+                "![media_attachment](#{new_url})"
+              end
             else
-              text.gsub(attachment.url, new_url)
+              text.gsub(attachment.url) do
+                updated_count += 1
+                new_url
+              end
             end
           rescue Gitlab::GithubImport::RateLimitError => e
             # Store the error to re-raise after updating the note
             rate_limit_error ||= e
             # Continue with the current text without replacing this attachment
-            text
-          rescue Gitlab::GithubImport::AttachmentsDownloader::NotRetriableError => e # Rescue 4XX errors
-            download_errors << e
-
             text
           end
 
@@ -61,12 +56,6 @@ module Gitlab
           end
 
           raise rate_limit_error if rate_limit_error
-
-          if unmodified_count > 0
-            Gitlab::GithubImport::ObjectCounter.increment(
-              project, note_text.object_type, :imported, value: unmodified_count
-            )
-          end
 
           save_download_errors(download_errors)
         end

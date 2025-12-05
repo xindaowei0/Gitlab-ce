@@ -69,7 +69,6 @@ export default {
   mixins: [glFeatureFlagsMixin()],
   inject: {
     canSummarize: { default: false },
-    diffsPath: { default: '' },
   },
   data() {
     return {
@@ -160,9 +159,7 @@ export default {
       }
 
       if (draft.position && !this.isOnLatestDiff(draft)) {
-        const url = new URL(
-          setUrlParams({ commit_id: draft.position.head_sha }, { url: this.diffsPath }),
-        );
+        const url = new URL(setUrlParams({ commit_id: draft.position.head_sha }));
         url.hash = `draft_${draft.id}`;
         visitUrl(url.toString());
       } else {
@@ -272,7 +269,6 @@ export default {
     placeholder: __('Write a comment or drag your files here…'),
     'aria-label': __('Comment'),
     'data-testid': 'comment-textarea',
-    class: 'gl-leading-[1.5]',
   },
   restrictedToolbarItems: ['full-screen'],
   REVIEW_STATES,

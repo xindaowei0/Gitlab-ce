@@ -16,14 +16,13 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::KeywordUsage, feature_category: :pip
     context 'when the keyword of interest is used in the pipeline config' do
       before do
         allow(command).to receive(:yaml_processor_result)
-          .and_return(instance_double(Gitlab::Ci::YamlProcessor::Result, uses_keyword?: true,
-            uses_nested_keyword?: false))
+          .and_return(instance_double(Gitlab::Ci::YamlProcessor::Result, uses_keyword?: true))
       end
 
       it 'tracks the usage of the keyword of interest' do
         expect(step).to receive(:track_internal_event)
           .with(a_string_matching(/\Ause_\w+_keyword_in_cicd_yaml\z/), project: project, user: user)
-          .exactly(4).times
+          .exactly(3).times
 
         perform
       end
@@ -32,8 +31,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::KeywordUsage, feature_category: :pip
     context 'when the keyword of interest is not used in the pipeline config' do
       before do
         allow(command).to receive(:yaml_processor_result)
-          .and_return(instance_double(Gitlab::Ci::YamlProcessor::Result, uses_keyword?: false,
-            uses_nested_keyword?: false))
+          .and_return(instance_double(Gitlab::Ci::YamlProcessor::Result, uses_keyword?: false))
       end
 
       it 'does not track the usage of the keyword of interest' do
