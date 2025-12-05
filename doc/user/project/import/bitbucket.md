@@ -2,7 +2,7 @@
 stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrate from Bitbucket Cloud
+title: Import your project from Bitbucket Cloud
 description: "Import projects from Bitbucket Cloud to GitLab."
 ---
 
@@ -113,7 +113,7 @@ For user contributions to be mapped, each user must complete the following befor
 {{< /history >}}
 
 1. Sign in to GitLab.
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Import project**.
 1. Select **Bitbucket Cloud**.
 1. Sign in to Bitbucket, then select **Grant access** to give GitLab access to your Bitbucket account.
@@ -183,10 +183,3 @@ current Bitbucket public name, and reconnect if there's a mismatch:
 
 The importer must then [delete the imported project](../working_with_projects.md#delete-a-project)
 and import again.
-
-## Related topics
-
-- [Import and export settings](../../../administration/settings/import_and_export_settings.md).
-- [Sidekiq configuration for imports](../../../administration/sidekiq/configuration_for_imports.md).
-- [Running multiple Sidekiq processes](../../../administration/sidekiq/extra_sidekiq_processes.md).
-- [Processing specific job classes](../../../administration/sidekiq/processing_specific_job_classes.md).

@@ -17,12 +17,11 @@ export default {
     WikiNotesApp,
   },
   inject: {
-    isEditingPath: { default: false },
+    isEditingPath: { default: null },
     isPageHistorical: { default: null },
     wikiUrl: { default: null },
     historyUrl: { default: null },
     error: { default: null },
-    pagePersisted: { default: false },
   },
   i18n: {
     alertText: s__('WikiHistoricalPage|This is an old version of this page.'),
@@ -33,11 +32,6 @@ export default {
     return {
       isEditing: false,
     };
-  },
-  computed: {
-    showWikiNotes() {
-      return !(this.isEditingPath || this.isEditing) || this.pagePersisted;
-    },
   },
   watch: {
     isEditing() {
@@ -53,24 +47,15 @@ export default {
     },
   },
   mounted() {
-    this.checkEditingMode();
-    window.addEventListener('popstate', this.checkEditingMode);
-  },
-  beforeDestroy() {
-    window.removeEventListener('popstate', this.checkEditingMode);
+    const url = new URL(window.location);
+
+    if (url.searchParams.has('edit')) {
+      this.setEditingMode(true);
+    }
   },
   methods: {
     setEditingMode(value) {
       this.isEditing = value;
-    },
-    checkEditingMode() {
-      const url = new URL(window.location);
-
-      if (url.searchParams.has('edit')) {
-        this.setEditingMode(true);
-      } else {
-        this.setEditingMode(false);
-      }
     },
   },
 };
@@ -94,6 +79,6 @@ export default {
     <wiki-header v-if="!isEditing" @is-editing="setEditingMode" />
     <wiki-edit-form v-if="isEditingPath || isEditing" @is-editing="setEditingMode" />
     <wiki-content v-else :is-editing="isEditing" />
-    <wiki-notes-app v-if="showWikiNotes" />
+    <wiki-notes-app />
   </div>
 </template>

@@ -78,10 +78,10 @@ external links exposed in the UI. These links might not be accessible within an 
 
 ### Resolving vulnerabilities
 
-The [resolving vulnerabilities](../vulnerabilities/_index.md#resolve-a-vulnerability) feature is available for offline dependency scanning and container scanning, but may not work depending on your instance's configuration.
-GitLab can suggest solutions (generally more current, patched versions) only when it
-can access up-to-date registry services hosting the latest versions of that dependency
-or image.
+The [resolving vulnerabilities](../vulnerabilities/_index.md#resolve-a-vulnerability) feature is available for offline dependency scanning and container scanning, but may not work
+depending on your instance's configuration. We can only suggest solutions, which are generally more
+current versions that have been patched, when we are able to access up-to-date registry services
+hosting the latest versions of that dependency or image.
 
 ### Scanner signature and rule updates
 
@@ -97,7 +97,7 @@ hosted within your network.
 Each individual scanner may be slightly different than the steps previously described.
 You can find more information at each of the pages below:
 
-- [Container scanning offline directions](../container_scanning/_index.md#offline-environment)
+- [Container scanning offline directions](../container_scanning/_index.md#running-container-scanning-in-an-offline-environment)
 - [SAST offline directions](../sast/_index.md#running-sast-in-an-offline-environment)
 - [Secret Detection offline directions](../secret_detection/pipeline/configure.md#offline-configuration)
 - [DAST offline directions](../dast/browser/configuration/offline_configuration.md)
@@ -146,7 +146,7 @@ a bastion, and used only for this specific project.
 {{< alert type="warning" >}}
 
 This template does not include updates for the container scanning analyzer. See
-[Container scanning offline directions](../container_scanning/_index.md#offline-environment).
+[Container scanning offline directions](../container_scanning/_index.md#running-container-scanning-in-an-offline-environment).
 
 {{< /alert >}}
 

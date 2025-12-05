@@ -12,7 +12,7 @@ import {
   GlAlert,
 } from '@gitlab/ui';
 import { s__, __ } from '~/locale';
-import SimpleCopyButton from '~/vue_shared/components/simple_copy_button.vue';
+import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
 
 export default {
   components: {
@@ -20,7 +20,7 @@ export default {
     GlFormInput,
     GlFormInputGroup,
     GlModal,
-    SimpleCopyButton,
+    ModalCopyButton,
     GlIcon,
     GlLoadingIcon,
     GlSprintf,
@@ -172,7 +172,11 @@ export default {
     <gl-form-group :label="$options.translations.apiUrlLabelText" label-for="api-url">
       <gl-form-input-group id="api-url" :value="unleashApiUrl" readonly type="text" name="api-url">
         <template #append>
-          <simple-copy-button :text="unleashApiUrl" :title="$options.translations.apiUrlCopyText" />
+          <modal-copy-button
+            :text="unleashApiUrl"
+            :title="$options.translations.apiUrlCopyText"
+            :modal-id="modalId"
+          />
         </template>
       </gl-form-input-group>
     </gl-form-group>
@@ -193,9 +197,10 @@ export default {
         />
 
         <template #append>
-          <simple-copy-button
+          <modal-copy-button
             :text="instanceId"
             :title="$options.translations.instanceIdCopyText"
+            :modal-id="modalId"
             :disabled="isRotating"
           />
         </template>

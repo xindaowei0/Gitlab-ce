@@ -37,17 +37,14 @@ module Ci
       end
 
       def validate_input_params!(params)
-        all_inputs.each_with_object({}) do |input, resolved_inputs|
-          context = params.merge(resolved_inputs)
-          input.validate_param!(params[input.name], context)
-          resolved_inputs[input.name] = input.actual_value(params[input.name], context)
+        all_inputs.each do |input|
+          input.validate_param!(params[input.name])
         end
       end
 
       def to_params(params)
-        all_inputs.each_with_object({}) do |input, resolved_inputs|
-          context = params.merge(resolved_inputs)
-          resolved_inputs[input.name] = input.actual_value(params[input.name], context)
+        all_inputs.inject({}) do |hash, input|
+          hash.merge(input.name => input.actual_value(params[input.name]))
         end
       end
 

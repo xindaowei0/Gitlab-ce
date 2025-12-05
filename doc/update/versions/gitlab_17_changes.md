@@ -472,8 +472,8 @@ With the upgrade to OpenSSL 3:
 - GitLab requires TLS 1.2 or higher for all outgoing and incoming TLS connections.
 - TLS/SSL certificates must have at least 112 bits of security. RSA, DSA, and DH keys shorter than 2048 bits, and ECC keys shorter than 224 bits are prohibited.
 
-Older services, such as LDAP and Webhook servers, may still use TLS 1.1.
-However, TLS 1.0 and 1.1 have reached end-of-life and are no longer
+Older services, such as LDAP and Webhook servers, may still use TLS
+1.1. However, TLS 1.0 and 1.1 have reached end-of-life and are no longer
 considered secure. GitLab will fail to connect to services using TLS
 1.0 or 1.1 with a `no protocols available` error message.
 
@@ -539,9 +539,9 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
   if ALPN is not used. You can disable this enforcement by setting `GRPC_ENFORCE_ALPN_ENABLED=false` in the
   Praefect environment. With the Linux package, edit `/etc/gitlab/gitlab.rb`:
 
-  ```ruby
-  praefect['env'] = { 'GRPC_ENFORCE_ALPN_ENABLED' => 'false' }
-  ```
+    ```ruby
+    praefect['env'] = { 'GRPC_ENFORCE_ALPN_ENABLED' => 'false' }
+    ```
 
   Then run `gitlab-ctl reconfigure`.
 
@@ -699,7 +699,7 @@ Mixlib::ShellOut::CommandTimeout: Command timed out after 3600s:
 To fix this:
 
 1. Run the previous Rake task to complete the batched migration.
-1. [Complete the rest of the timed-out operation](../package/package_troubleshooting.md#error-command-timed-out-after-3600s). At the end of this process, Sidekiq and Puma are restarted to fix the `500` errors.
+1. [Complete the rest of the timed-out operation](../package/package_troubleshooting.md#mixlibshelloutcommandtimeout-rails_migrationgitlab-rails--command-timed-out-after-3600s). At the end of this process, Sidekiq and Puma are restarted to fix the `500` errors.
 
 Feedback about this conditional stop on the upgrade path can be provided [in the issue](https://gitlab.com/gitlab-org/gitlab/-/issues/503891).
 

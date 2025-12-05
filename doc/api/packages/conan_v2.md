@@ -31,7 +31,7 @@ For Conan v1 operations, see [Conan v1 API](conan_v1.md).
 
 {{< /alert >}}
 
-Use this API to interact with the [Conan v2 package manager](../../user/packages/conan_2_repository/_index.md).
+Use this API to interact with the Conan v2 package manager. For more information, see [Conan packages in the package registry](../../user/packages/conan_2_repository/_index.md) or [Conan 2 package manager client](https://docs.conan.io/2/index.html).
 
 Generally, these endpoints are used by the [Conan 2 package manager client](https://docs.conan.io/2/index.html)
 and are not meant for manual consumption.
@@ -39,11 +39,10 @@ and are not meant for manual consumption.
 {{< alert type="note" >}}
 
 - These endpoints do not adhere to the standard API authentication methods.
-  See each route for details on how credentials are expected to be passed. Undocumented authentication methods might be removed in the future.
+See each route for details on how credentials are expected to be passed. Undocumented authentication methods might be removed in the future.
 
 - The Conan registry is not FIPS compliant and is disabled when FIPS mode is enabled.
-  These endpoints all return `404 Not Found`.
-
+These endpoints all return `404 Not Found`.
 {{< /alert >}}
 
 ## Create an authentication token

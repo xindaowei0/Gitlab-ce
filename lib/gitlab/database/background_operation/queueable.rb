@@ -11,7 +11,7 @@ module Gitlab
           sub_batch_size: 100,
           min_cursor: [1],
           interval: 2.minutes,
-          batch_class_name: 'PrimaryKey',
+          batch_class_name: 'PrimaryKeyBatchingStrategy',
           pause_ms: 100
         }.freeze
 
@@ -38,7 +38,7 @@ module Gitlab
             Gitlab::Database::SharedModel.using_connection(operation_connection) do
               config = [job_class_name, table_name, column_name, job_arguments]
 
-              if unfinished_with_config(*config, org_id: user&.organization_id).exists?
+              if executables_with_config(*config, org_id: user&.organization_id).exists?
                 Gitlab::AppLogger.warn(
                   format(EXISTING_OPERATION_MSG, job_class_name, table_name, column_name, job_arguments.join(', '))
                 )
@@ -87,13 +87,12 @@ module Gitlab
             interval = DEFAULT_BATCH_VALUES[:interval] if interval < DEFAULT_BATCH_VALUES[:interval]
 
             unless min_cursor.present?
-              min_cursor = [get_column_value(connection, table_name, column_name, 'MIN')]
-              min_cursor = DEFAULT_BATCH_VALUES[:min_cursor] if min_cursor.compact.empty?
+              min_cursor = [get_column_value(connection, table_name, column_name, 'MIN')] ||
+                DEFAULT_BATCH_VALUES[:min_cursor]
             end
 
             unless max_cursor.present?
-              max_cursor = [get_column_value(connection, table_name, column_name, 'MAX')]
-              max_cursor = min_cursor if max_cursor.compact.empty?
+              max_cursor = [get_column_value(connection, table_name, column_name, 'MAX')] || min_cursor
             end
 
             operation_attrs = {

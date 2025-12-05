@@ -22,7 +22,7 @@ import {
 import { STATUS_ALL, STATUS_CLOSED, STATUS_OPEN } from '~/issues/constants';
 import IssuesDashboardApp from '~/issues/dashboard/components/issues_dashboard_app.vue';
 import { CREATED_DESC, UPDATED_DESC, urlSortParams } from '~/issues/list/constants';
-import setSortPreferenceMutation from '~/issues/dashboard/queries/set_sort_preference.mutation.graphql';
+import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import { getSortKey, getSortOptions } from '~/issues/list/utils';
 import axios from '~/lib/utils/axios_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
@@ -175,8 +175,7 @@ describe('IssuesDashboardApp component', () => {
             hasBlockedIssuesFeature: defaultProvide.hasBlockedIssuesFeature,
             hasIssuableHealthStatusFeature: defaultProvide.hasIssuableHealthStatusFeature,
             hasIssueWeightsFeature: defaultProvide.hasIssueWeightsFeature,
-            hasStatusFeature:
-              defaultProvide.hasStatusFeature && gon.features?.workItemStatusOnDashboard,
+            hasStatusFeature: defaultProvide.hasStatusFeature,
             hasManualSort: false,
           }),
         );
@@ -336,6 +335,10 @@ describe('IssuesDashboardApp component', () => {
     });
 
     describe('sort options', () => {
+      beforeEach(() => {
+        gon.features = { workItemStatusMvc2: true };
+      });
+
       describe('when workItemStatusOnDashboard=true', () => {
         it('includes Status in sort options', () => {
           mountComponent({

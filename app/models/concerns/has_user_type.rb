@@ -11,7 +11,7 @@ module HasUserType
     service_user: 4,
     ghost: 5,
     project_bot: 6,
-    # 7: Deprecated migration_bot type (removed)
+    migration_bot: 7,
     security_bot: 8,
     automation_bot: 9,
     security_policy_bot: 10,
@@ -28,6 +28,7 @@ module HasUserType
     project_bot
     support_bot
     visual_review_bot
+    migration_bot
     security_bot
     automation_bot
     security_policy_bot
@@ -72,19 +73,14 @@ module HasUserType
   def redacted_name(viewing_user)
     return self.name unless self.project_bot?
 
-    cache_key = "redacted_name:#{self.class}:#{self.id}:#{viewing_user&.id}"
+    return self.name if self.groups.any? && viewing_user&.can?(:read_group, self.groups.first)
 
-    Gitlab::SafeRequestStore.fetch(cache_key) do
-      if (self.groups.any? && viewing_user&.can?(:read_group, self.groups.first)) ||
-          viewing_user&.can?(:read_project, self.projects.first)
-        self.name
-      else
-        # If the requester does not have permission to read the project bot name,
-        # the API returns an arbitrary string. UI changes will be addressed in a follow up issue:
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/346058
-        '****'
-      end
-    end
+    return self.name if viewing_user&.can?(:read_project, self.projects.first)
+
+    # If the requester does not have permission to read the project bot name,
+    # the API returns an arbitrary string. UI changes will be addressed in a follow up issue:
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/346058
+    '****'
   end
 
   def resource_bot_resource

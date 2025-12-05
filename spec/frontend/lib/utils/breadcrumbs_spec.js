@@ -1,5 +1,5 @@
 import { createWrapper } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
+import Vue from 'vue';
 import { injectVueAppBreadcrumbs } from '~/lib/utils/breadcrumbs';
 import { staticBreadcrumbs } from '~/lib/utils/breadcrumbs_state';
 import { resetHTMLFixture, setHTMLFixture } from 'helpers/fixtures';
@@ -9,8 +9,7 @@ describe('Breadcrumbs utils', () => {
   let wrapper;
   const mockRouter = jest.fn();
 
-  const MockComponent = defineComponent({
-    name: 'MockComponent',
+  const MockComponent = Vue.component('MockComponent', {
     props: {
       allStaticBreadcrumbs: {
         type: Array,
@@ -21,9 +20,8 @@ describe('Breadcrumbs utils', () => {
         required: true,
       },
     },
-    render: () =>
-      h('span', {
-        'data-testid': 'mock-component',
+    render: (createElement) =>
+      createElement('span', {
         attrs: {
           'data-testid': 'mock-component',
         },
@@ -78,9 +76,10 @@ describe('Breadcrumbs utils', () => {
         wrapper = createWrapper(
           injectVueAppBreadcrumbs(mockRouter, MockComponent, mockApolloProvider),
         );
-
         expect(wrapper.exists()).toBe(true);
-        expect(document.querySelectorAll('[data-testid="mock-component"]')).toHaveLength(1);
+        expect(
+          document.querySelectorAll('#js-vue-page-breadcrumbs + [data-testid="mock-component"]'),
+        ).toHaveLength(1);
       });
     });
 

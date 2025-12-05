@@ -13,7 +13,6 @@ import (
 	"time"
 
 	jwt "github.com/golang-jwt/jwt/v5"
-	"github.com/sirupsen/logrus"
 
 	"gitlab.com/gitlab-org/labkit/log"
 
@@ -113,39 +112,6 @@ type consumer interface {
 	ConsumeWithoutDelete(context.Context, io.Reader, time.Time) (int64, error)
 }
 
-// setupSizeLimiter sets up size limit checking and returns a hard limit reader if needed
-func setupSizeLimiter(reader io.Reader, size int64, opts *UploadOpts) (*hardLimitReader, io.Reader, error) {
-	if opts.MaximumSize <= 0 {
-		return nil, reader, nil
-	}
-
-	if size > opts.MaximumSize {
-		if opts.LsifProcessing {
-			return nil, nil, fmt.Errorf("the upload size %d is over maximum of %d bytes (LSIF processing may have increased file size): %w", size, opts.MaximumSize, ErrEntityTooLarge)
-		}
-		return nil, nil, fmt.Errorf("the upload size %d is over maximum of %d bytes: %w", size, opts.MaximumSize, ErrEntityTooLarge)
-	}
-
-	hlr := &hardLimitReader{r: reader, n: opts.MaximumSize}
-	return hlr, hlr, nil
-}
-
-// handleUploadError handles errors that occur during upload consumption
-func handleUploadError(ctx context.Context, err error, hlr *hardLimitReader, fh *FileHandler, opts *UploadOpts) error {
-	if (err == objectstore.ErrNotEnoughParts) || (hlr != nil && hlr.n < 0) {
-		if opts.LsifProcessing {
-			log.WithContextFields(ctx, log.Fields{
-				"uploaded_bytes":  fh.Size,
-				"maximum_bytes":   opts.MaximumSize,
-				"lsif_processing": true,
-			}).Error("upload size limit exceeded during LSIF file upload")
-			return fmt.Errorf("upload exceeded maximum size of %d bytes (LSIF processing may have increased file size): %w", opts.MaximumSize, ErrEntityTooLarge)
-		}
-		return ErrEntityTooLarge
-	}
-	return err
-}
-
 // Upload persists the provided reader content to all the location specified in opts. A cleanup will be performed once ctx is Done
 // Make sure the provided context will not expire before finalizing upload with GitLab Rails.
 func Upload(ctx context.Context, reader io.Reader, size int64, name string, opts *UploadOpts) (*FileHandler, error) {
@@ -160,63 +126,57 @@ func Upload(ctx context.Context, reader io.Reader, size int64, name string, opts
 	reader = io.TeeReader(reader, hashes.Writer)
 
 	clientMode, uploadDestination, err := getClientInformation(ctx, opts, fh, size)
+
 	if err != nil {
 		return nil, err
 	}
 
-	logger := setupUploadLogger(ctx, clientMode, fh.Name, size, opts)
-	if opts.IsLocalTempFile() {
-		logger = logger.WithField("local_temp_path", opts.LocalTempPath)
-	} else {
-		logger = logger.WithField("remote_temp_object", opts.RemoteTempObjectID)
-	}
+	var hlr *hardLimitReader
+	if opts.MaximumSize > 0 {
+		if size > opts.MaximumSize {
+			return nil, fmt.Errorf("the upload size %d is over maximum of %d bytes: %w", size, opts.MaximumSize, ErrEntityTooLarge)
+		}
 
-	hlr, reader, err := setupSizeLimiter(reader, size, opts)
-	if err != nil {
-		return nil, err
+		hlr = &hardLimitReader{r: reader, n: opts.MaximumSize}
+		reader = hlr
 	}
 
 	if opts.SkipDelete {
-		logger.Info("Destination: Upload ConsumeWithoutDelete")
 		fh.Size, err = uploadDestination.ConsumeWithoutDelete(ctx, reader, opts.Deadline)
 	} else {
-		logger.Info("Destination: Upload Consume")
 		fh.Size, err = uploadDestination.Consume(ctx, reader, opts.Deadline)
 	}
 
 	if err != nil {
-		return nil, handleUploadError(ctx, err, hlr, fh, opts)
+		if (err == objectstore.ErrNotEnoughParts) || (hlr != nil && hlr.n < 0) {
+			err = ErrEntityTooLarge
+		}
+		return nil, err
 	}
 
 	if size != -1 && size != fh.Size {
 		return nil, SizeError(fmt.Errorf("expected %d bytes but got only %d", size, fh.Size))
 	}
 
-	logger.WithField("copied_bytes", fh.Size).Info("Destination: Upload saved file")
-	fh.hashes = hashes.finish()
-	return fh, nil
-}
-
-func setupUploadLogger(ctx context.Context, clientMode, fileName string, size int64, opts *UploadOpts) logrus.FieldLogger {
 	logger := log.WithContextFields(ctx, log.Fields{
-		"upload_size_bytes": size,
-		"is_local":          opts.IsLocalTempFile(),
-		"is_multipart":      opts.IsMultipart(),
-		"is_remote":         !opts.IsLocalTempFile(),
-		"remote_id":         opts.RemoteID,
-		"client_mode":       clientMode,
-		"provider":          opts.ObjectStorageConfig.Provider,
-		"filename":          fileName,
+		"copied_bytes": fh.Size,
+		"is_local":     opts.IsLocalTempFile(),
+		"is_multipart": opts.IsMultipart(),
+		"is_remote":    !opts.IsLocalTempFile(),
+		"remote_id":    opts.RemoteID,
+		"client_mode":  clientMode,
+		"filename":     fh.Name,
 	})
 
-	if opts.ObjectStorageConfig.IsAWS() {
-		logger = logger.WithFields(logrus.Fields{
-			"s3_bucket": opts.ObjectStorageConfig.S3Config.Bucket,
-			"s3_region": opts.ObjectStorageConfig.S3Config.Region,
-		})
+	if opts.IsLocalTempFile() {
+		logger = logger.WithField("local_temp_path", opts.LocalTempPath)
+	} else {
+		logger = logger.WithField("remote_temp_object", opts.RemoteTempObjectID)
 	}
 
-	return logger
+	logger.Info("saved file")
+	fh.hashes = hashes.finish()
+	return fh, nil
 }
 
 func getClientInformation(ctx context.Context, opts *UploadOpts, fh *FileHandler, size int64) (string, consumer, error) {

@@ -146,7 +146,7 @@ describe('Merge requests query component', () => {
 
     expect(slotSpy).toHaveBeenCalledWith(
       expect.objectContaining({
-        count: null,
+        count: 0,
         mergeRequests: expect.arrayContaining([
           expect.objectContaining({
             title,
