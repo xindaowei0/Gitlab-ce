@@ -83,8 +83,16 @@
     @apply gl-mb-5;
   }
 
+  // Shift the anchor link for a heading inside a details summary to the left
+  // to make room for the summary toggle
   details summary {
     @apply gl-font-bold;
+
+    h1, h2, h3, h4, h5, h6 {
+      a.anchor {
+        @apply -gl-ml-7;
+      }
+    }
   }
 
   summary > * {
@@ -603,13 +611,25 @@
   }
 
   li.inapplicable {
-    // For a single line list item, there's no <p> (tight list); text nodes are wrapped in <s class="inapplicable">.
-    s.inapplicable {
+    // for a single line list item, no paragraph (tight list)
+    > s {
         @apply gl-text-disabled;
     }
 
-    // Strikethrough block-level items in non-tight lists as a whole; we don't do sublists.
-    > p, div {
+    // additional blocks, other than paragraphs
+    > div {
+      text-decoration: line-through;
+      @apply gl-text-disabled;
+    }
+
+    // because of the embedded checkbox, putting line-through on the entire
+    // paragraph causes the space between the checkbox and the text to have the
+    // line-through.  Targeting just the `s` fixes this
+    > p:first-of-type > s {
+      @apply gl-text-disabled;
+    }
+
+    > p:not(:first-of-type) {
       text-decoration: line-through;
       @apply gl-text-disabled;
     }
@@ -666,35 +686,19 @@
   h4,
   h5,
   h6 {
+    $anchor-offset: 16px;
+
     a.anchor {
-      &:not([aria-hidden=true]) {
-        &::after {
-          @apply gl-inline-block;
-          @apply gl-bg-cover;
-          @include gl-dark-invert-keep-hue;
-          content: "";
-          background-image: url('icon_anchor.svg');
-          height: 0.9em;
-          width: 0.9em;
-          margin-inline-start: 0.2em;
-          @apply gl-invisible;
-        }
-      }
+      margin-left: calc(-1 * $anchor-offset);
+      text-decoration: none;
+      outline: none;
+      position: absolute;
+      width: $anchor-offset;
 
-      &:is([aria-hidden=true]) {
-        $anchor-offset: 20px;
-
-        margin-left: calc(-1 * $anchor-offset);
-        @apply gl-no-underline;
-        @apply gl-outline-none;
-        @apply gl-absolute;
-        width: $anchor-offset;
-
-        &::after {
-          @include gl-dark-invert-keep-hue;
-          content: url('icon_anchor.svg');
-          @apply gl-invisible;
-        }
+      &::after {
+        @include gl-dark-invert-keep-hue;
+        content: url('icon_anchor.svg');
+        visibility: hidden;
       }
     }
 
