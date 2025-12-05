@@ -63,9 +63,9 @@ To generate a new Support PIN:
 1. On the left sidebar, select **Account**.
 1. Select **Generate New PIN**.
 
-## Access your Support PIN
+## Access your Support Pin
 
-If you've created a Support PIN previously,
+If you've created a Support Pin previously,
 the PIN is accessible in your profile and expires seven days after creation.
 
 To access your Support PIN:
@@ -535,7 +535,6 @@ a session if the browser is closed or the existing session expires.
 
 - [Create users](account/create_accounts.md)
 - [Sign in to your GitLab account](../../administration/auth/_index.md)
-- [Locked user accounts](../../security/unlock_user.md)
 - [Change your password](user_passwords.md)
 - Receive emails for:
   - [Sign-ins from unknown IP addresses or devices](notifications.md#notifications-for-unknown-sign-ins)
