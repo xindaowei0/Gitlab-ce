@@ -2,9 +2,7 @@
 import { GlFilteredSearchSuggestion } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { __ } from '~/locale';
-import { getIdFromGraphQLId, convertToGraphQLId } from '~/graphql_shared/utils';
-import { TYPENAME_WORK_ITEM } from '~/graphql_shared/constants';
-
+import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import {
   WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
@@ -62,25 +60,19 @@ export default {
   methods: {
     async fetchWorkItemsBySearchTerm(search = '') {
       this.loading = true;
-      const isSearchedById = /^\d+$/.test(search);
-      const refinedSearchText = isSearchedById ? '' : search;
 
       try {
-        // The logic to fetch the Parent seems to be different than other pages
-        // Below issue targets to have a common logic across work items app
-        // https://gitlab.com/gitlab-org/gitlab/-/issues/571302
         const { data } = await this.$apollo.query({
           query: searchWorkItemParentQuery,
           variables: {
             fullPath: this.config.fullPath,
             groupPath: this.groupPath,
-            search: refinedSearchText,
-            in: refinedSearchText ? 'TITLE' : undefined,
+            search,
+            in: search ? 'TITLE' : undefined,
             includeDescendants: !this.config.isProject,
             includeAncestors: true,
             types: this.supportedTypes,
             isProject: this.config.isProject,
-            ids: isSearchedById ? [convertToGraphQLId(TYPENAME_WORK_ITEM, search)] : undefined,
           },
         });
 

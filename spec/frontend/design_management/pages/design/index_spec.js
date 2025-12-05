@@ -6,7 +6,6 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import { mockTracking, unmockTracking } from 'helpers/tracking_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import { describeSkipVue3, SkipReason } from 'helpers/vue3_conditional';
 import Api from '~/api';
 import DesignReplyForm from '~/design_management/components/design_notes/design_reply_form.vue';
 import DesignPresentation from '~/design_management/components/design_presentation.vue';
@@ -79,13 +78,7 @@ const mockAllVersionsResponse = {
   },
 };
 
-const skipReason = new SkipReason({
-  name: 'Design management design index page',
-  reason: 'Feature is deprecated',
-  issue: 'https://gitlab.com/groups/gitlab-org/-/epics/18652',
-});
-
-describeSkipVue3(skipReason, () => {
+describe('Design management design index page', () => {
   let wrapper;
   let router;
   let mockApollo;
@@ -169,6 +162,7 @@ describeSkipVue3(skipReason, () => {
     });
 
     it('renders design index', () => {
+      expect(wrapper.element).toMatchSnapshot();
       expect(wrapper.findComponent(GlAlert).exists()).toBe(false);
     });
 
@@ -179,6 +173,12 @@ describeSkipVue3(skipReason, () => {
         resolvedDiscussionsExpanded: false,
         isLoading: false,
         isOpen: true,
+        designVariables: {
+          fullPath: 'project-path',
+          iid: '1',
+          filenames: ['gid:/gitlab/Design/1'],
+          atVersion: null,
+        },
       });
     });
 

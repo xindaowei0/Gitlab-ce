@@ -9,18 +9,17 @@ module Gitlab
 
       delegate :monotonic_time, to: :'Gitlab::Metrics::System'
 
-      def initialize(max_runtime = MAX_RUNTIME)
+      def initialize
         @start_time = monotonic_time
-        @max_runtime = max_runtime
       end
 
       def over_limit?
-        monotonic_time - start_time >= max_runtime
+        monotonic_time - start_time >= MAX_RUNTIME
       end
 
       private
 
-      attr_reader :start_time, :max_runtime
+      attr_reader :start_time
     end
   end
 end

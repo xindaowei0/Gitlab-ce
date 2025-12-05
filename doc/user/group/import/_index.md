@@ -2,8 +2,8 @@
 stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrate GitLab data by using direct transfer
-description: "Use a direct connection to migrate GitLab data."
+title: Migrating GitLab by using direct transfer
+description: "Direct transfer for data migration between GitLab instances."
 ---
 
 {{< details >}}
@@ -61,7 +61,7 @@ Not all group and project resources are copied. See list of copied resources bel
 After you start a migration, you should not make any changes to imported groups or projects
 on the source instance because these changes might not be copied to the destination instance.
 
-You are encouraged to leave your feedback about migrating by direct transfer in
+We invite you to leave your feedback about migrating by direct transfer in
 [the feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/284495).
 
 ## Migrating specific projects
@@ -72,7 +72,7 @@ transfer, you must use the [API](../../../api/bulk_imports.md#start-a-new-group-
 ## Known issues
 
 - Because of [issue 406685](https://gitlab.com/gitlab-org/gitlab/-/issues/406685), files with a filename longer than 255 characters are not migrated.
-- In GitLab 16.1 and earlier, you should not use direct transfer with
+- In GitLab 16.1 and earlier, you should **not** use direct transfer with
   [scheduled scan execution policies](../../application_security/policies/scan_execution_policies.md).
 - For a list of other known issues, see [epic 6629](https://gitlab.com/groups/gitlab-org/-/epics/6629).
 - In GitLab 16.9 and earlier, because of [issue 438422](https://gitlab.com/gitlab-org/gitlab/-/issues/438422), you might see the
@@ -131,7 +131,7 @@ There's no exact formula to reliably estimate a migration. However, the average 
 | References                  | 5                                            |
 | Push rule                   | 0.1                                          |
 
-Though it's difficult to predict migration duration, the following have been observed:
+Though it's difficult to predict migration duration, we've seen:
 
 - 100 projects (19.9k issues, 83k merge requests, 100k+ pipelines) migrated in 8 hours.
 - 1926 projects (22k issues, 160k merge requests, 1.1 million pipelines) migrated in 34 hours.
@@ -151,8 +151,8 @@ as long as the instance has enough resources to handle additional concurrent job
 In GitLab 16.8 and later, with the introduction of bulk import and export of relations,
 the number of available workers on the destination instance has become more critical.
 
-For more information about how to add Sidekiq workers to the destination instance, see information about
-[Sidekiq configuration for imports](../../../administration/sidekiq/configuration_for_imports.md).
+For more information about how to add Sidekiq workers to the destination instance,
+see [Sidekiq configuration](../../project/import/_index.md#sidekiq-configuration).
 
 ### Redistribute large projects or start separate migrations
 

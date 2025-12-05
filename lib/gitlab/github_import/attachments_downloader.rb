@@ -8,18 +8,13 @@ module Gitlab
       include ::BulkImports::FileDownloads::Validations
 
       DownloadError = Class.new(StandardError)
-      NotRetriableError = Class.new(StandardError)
 
       FILENAME_SIZE_LIMIT = 255 # chars before the extension
       DEFAULT_FILE_SIZE_LIMIT = Gitlab::CurrentSettings.max_attachment_size.megabytes
       TMP_DIR = File.join(Dir.tmpdir, 'github_attachments').freeze
       SUPPORTED_VIDEO_MEDIA_TYPES = %w[mov mp4 webm].freeze
-      ALLOWED_FILENAME_CHARACTERS = /[^a-zA-Z0-9\-_.]/
 
-      REDIRECT_STATUS_CODES = [301, 302, 303, 307, 308].freeze
-      NON_RETRIABLE_ERROR_CODES = [403, 404, 410].freeze
-      SUCCESS_STATUS_CODE = 200
-      RATE_LIMIT_STATUS_CODES = [403, 429].freeze # GitHub sometimes returns rate limit responses as 403s
+      RATE_LIMIT_HTTP_STATUS = 429
       RATE_LIMIT_DEFAULT_RESET_IN = 120
 
       attr_reader :file_url, :filename, :file_size_limit, :options, :web_endpoint
@@ -33,12 +28,6 @@ module Gitlab
         @web_endpoint = web_endpoint
 
         filename = URI(file_url).path.split('/').last
-        filename = CGI.unescape(filename) # Decode URL-encoded characters
-
-        # Check for path traversal before sanitization
-        Gitlab::PathTraversal.check_path_traversal!(File.join(TMP_DIR, filename))
-
-        filename = sanitize_filename(filename)
         @filename = ensure_filename_size(filename)
       end
 
@@ -51,7 +40,6 @@ module Gitlab
         return file_url if download_url.include?("login?return_to=")
 
         parsed_file_name = File.basename(URI.parse(download_url).path)
-        parsed_file_name = sanitize_filename(parsed_file_name)
 
         # if the file has a video filetype extension, we update both the @filename and @filepath with the filetype ext.
         if parsed_file_name.end_with?(*SUPPORTED_VIDEO_MEDIA_TYPES.map { |ext| ".#{ext}" })
@@ -70,15 +58,6 @@ module Gitlab
       end
 
       private
-
-      def sanitize_filename(filename)
-        # Replace any character that's not alphanumeric, hyphen, underscore, or dot
-        sanitized = filename.gsub(ALLOWED_FILENAME_CHARACTERS, '_')
-        # Remove leading dots to prevent hidden files
-        sanitized = sanitized.sub(/^\.+/, '')
-        # Provide fallback if empty
-        sanitized.empty? ? 'attachment' : sanitized
-      end
 
       def raise_error(message)
         raise DownloadError, message
@@ -111,22 +90,15 @@ module Gitlab
         file = File.open(filepath, 'wb')
 
         Gitlab::HTTP.perform_request(Net::HTTP::Get, url, stream_body: true) do |chunk|
-          next if REDIRECT_STATUS_CODES.include?(chunk.code)
+          next if [301, 302, 303, 307, 308].include?(chunk.code)
 
           raise_rate_limit_error(chunk) if rate_limited?(chunk)
 
-          if NON_RETRIABLE_ERROR_CODES.include?(chunk.code)
-            raise NotRetriableError, "Error downloading file from #{url}. Error code: #{chunk.code}"
-          end
-
-          if chunk.code != SUCCESS_STATUS_CODE
-            raise DownloadError, "Error downloading file from #{url}. Error code: #{chunk.code}"
-          end
+          raise DownloadError, "Error downloading file from #{url}. Error code: #{chunk.code}" if chunk.code != 200
 
           file.write(chunk)
           validate_size!(file.size)
-        rescue AttachmentsDownloader::NotRetriableError, AttachmentsDownloader::DownloadError,
-          Gitlab::GithubImport::RateLimitError
+        rescue AttachmentsDownloader::DownloadError, Gitlab::GithubImport::RateLimitError
           delete
           raise
         end
@@ -135,7 +107,7 @@ module Gitlab
       end
 
       def rate_limited?(response)
-        RATE_LIMIT_STATUS_CODES.include?(response.code)
+        response.code == RATE_LIMIT_HTTP_STATUS
       end
 
       def raise_rate_limit_error(response)
@@ -146,8 +118,6 @@ module Gitlab
                       else
                         response.http_response&.[]('retry-after')
                       end
-
-        return if retry_after.nil? && response.code == 403
 
         reset_in = retry_after.to_i
         reset_in = RATE_LIMIT_DEFAULT_RESET_IN if reset_in == 0

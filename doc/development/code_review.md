@@ -101,7 +101,7 @@ To find a domain expert:
 
 {{< alert type="note" >}}
 
-[Reviewer roulette](https://gitlab-org.gitlab.io/gitlab-roulette/) is an internal tool for use on GitLab.com, and not available for use on customer installations.
+Reviewer roulette is an internal tool for use on GitLab.com, and not available for use on customer installations.
 
 {{< /alert >}}
 
@@ -156,6 +156,8 @@ The [Roulette dashboard](https://gitlab-org.gitlab.io/gitlab-roulette/) contains
 - A manual reviewer roulette.
 - Local time information.
 
+For more information, review [the roulette README](https://gitlab.com/gitlab-org/gitlab-roulette/).
+
 ### Approval guidelines
 
 As described in the section on the responsibility of the maintainer below, you
@@ -185,23 +187,7 @@ by a reviewer before passing it to a maintainer as described in the
 | Changes related to authentication                                                                                                                                                | [Manage:Authentication](https://about.gitlab.com/company/team/). Check the [code review section on the group page](https://handbook.gitlab.com/handbook/engineering/development/sec/software-supply-chain-security/authentication/#code-review) for more details. Patterns for files known to require review from the team are listed in the in the `Authentication` section of the [`CODEOWNERS`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/CODEOWNERS) file, and the team will be listed in the approvers section of all merge requests that modify these files. |
 | Changes related to custom roles or policies                                                                                                                                      | [Manage:Authorization Engineer](https://gitlab.com/gitlab-org/software-supply-chain-security/authorization/approvers/).                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
-1. Specs other than JavaScript specs are considered `~backend` code. Haml markup is considered `~frontend` code.
-   However, Ruby code in Haml templates is considered `~backend` code. When in doubt, request both a frontend and
-   backend review.
-
-   For Haml template changes specifically:
-    - **Request backend review** when changes include Ruby logic, method calls,
-      variable assignments, conditionals, loops, data preparation, security checks,
-      or any server-side processing in the template.
-    - **Request frontend review** when changes affect DOM structure, CSS classes,
-      HTML attributes, accessibility features, user interactions, and responsive design,
-      or visual presentation.
-    - **Request both reviews** for complex changes that involve both Ruby logic and significant UI modifications, or when
-      backend and frontend are intertwined (such as when backend serves data that is consumed by Vue or JavaScript), to
-      ensure both the backend functionality and frontend user experience are properly evaluated.
-      - **Example:** A Haml template that calls Ruby methods to prepare data attributes for
-        a Vue.js component (for example, `project_id: @project&.to_global_id`) would benefit from a backend review for Ruby logic
-        correctness and frontend review for the component integration.
+1. Specs other than JavaScript specs are considered `~backend` code. Haml markup is considered `~frontend` code. However, Ruby code in Haml templates is considered `~backend` code. When in doubt, request both a frontend and backend review.
 1. We encourage you to seek guidance from a database maintainer if your merge
    request is potentially introducing expensive queries. It is most efficient to comment
    on the line of code in question with the SQL queries so they can give their advice.
@@ -250,7 +236,7 @@ Using checklists improves quality in software engineering. This checklist is a s
 
 ##### Quality
 
-For further quality guidelines, see [testing](https://handbook.gitlab.com/handbook/engineering/testing/).
+See the [test engineering process](https://handbook.gitlab.com/handbook/engineering/infrastructure/test-platform/test-engineering/) for further quality guidelines.
 
 1. You have self-reviewed this MR per [code review guidelines](code_review.md).
 1. The code follows the [software design guidelines](software_design.md).
@@ -297,7 +283,7 @@ For further quality guidelines, see [testing](https://handbook.gitlab.com/handbo
 
 1. You have considered using a feature flag for this change because the change may be high risk.
 1. If you are using a feature flag, you plan to test the change in staging before you test it in production, and you have considered rolling it out to a subset of production customers before rolling it out to all customers.
-   - [When to use a feature flag](https://handbook.gitlab.com/handbook/product-development/how-we-work/product-development-flow/feature-flag-lifecycle/#when-to-use-feature-flags)
+   - [When to use a feature flag](https://handbook.gitlab.com/handbook/product-development-flow/feature-flag-lifecycle/#when-to-use-feature-flags)
 1. You have informed the Infrastructure department of a default setting or new setting change per [definition of done](contributing/merge_request_workflow.md#definition-of-done), or decided that this is unnecessary.
 
 ##### Compliance
@@ -375,14 +361,17 @@ When assigning reviewers, it can be helpful to:
     efficient for the MR reviewers because they immediately know which type of review to provide.
   - [Example 1](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/75921#note_758161716)
   - [Example 2](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/109500#note_1253955051)
-- Only add TODO comments (referenced above) directly to the source code if the reviewer requires
+
+Avoid:
+
+- Adding TODO comments (referenced above) directly to the source code unless the reviewer requires
   you to do so. If TODO comments are added due to an actionable task,
   [include a link to the relevant issue](code_comments.md).
-- Add comments that
-  [_explain why, not only what_](https://blog.codinghorror.com/code-tells-you-how-comments-tell-you-why/) the code is doing.
-- Request maintainer reviews only when all tests have passed. If the tests are failing and you have to request a review, ensure you leave a comment with an explanation.
-- Mention maintainers through email or Slack (if the maintainer is reachable
-  through Slack) only if you have an immediate request. If you can't add a reviewer for a merge request, `@` mentioning a maintainer in a comment is acceptable and in all other cases adding a reviewer is sufficient.
+- Adding comments which only explain what the code is doing. If non-TODO comments are added, they should
+  [_explain why, not what_](https://blog.codinghorror.com/code-tells-you-how-comments-tell-you-why/).
+- Requesting maintainer reviews of merge requests with failed tests. If the tests are failing and you have to request a review, ensure you leave a comment with an explanation.
+- Excessively mentioning maintainers through email or Slack (if the maintainer is reachable
+  through Slack). If you can't add a reviewer for a merge request, `@` mentioning a maintainer in a comment is acceptable and in all other cases adding a reviewer is sufficient.
 
 This saves reviewers time and helps authors catch mistakes earlier.
 
@@ -624,10 +613,6 @@ experience, refactors the existing code). Then:
   them. ("What do you think about using a custom validator here?")
 - Seek to understand the author's perspective.
 - Check out the branch, and test the changes locally. You can decide how much manual testing you want to perform.
-  - If the merge request requires significant GDK modifications (such as adding new services, modifying environment variables, or complex configuration changes), consider these approaches:
-    - **Skip local testing** and perform a thorough code review instead, then request a domain expert from the author's team to do local verification.
-    - **Request additional verification** such as screenshots, videos, or detailed testing steps from the author.
-    - **Identify the minimal change** needed to trigger the code path (for example, setting a condition to `true` in the code) rather than full environment setup.
   Your testing might result in opportunities to add automated tests.
 - If you don't understand a piece of code, _say so_. There's a good chance
   someone else would be confused by it as well.
@@ -720,7 +705,7 @@ When ready to merge:
     [very specific cases](https://handbook.gitlab.com/handbook/engineering/workflow/#criteria-for-merging-during-broken-master).
     For other cases, follow these [handbook instructions](https://handbook.gitlab.com/handbook/engineering/workflow/#merging-during-broken-master).
   - If the latest pipeline was created before the merge request was approved, start a new pipeline to ensure that full RSpec suite has been run. You may skip this step only if the merge request does not contain any backend change.
-  - If the **latest [merged results pipeline](../ci/pipelines/merged_results_pipelines.md)** was **created less than 16 hours ago (72 hours for stable branches)**, you may merge without starting a new pipeline as the merge request is close enough to the target branch.
+  - If the **latest [merged results pipeline](../ci/pipelines/merged_results_pipelines.md)** was **created less than 8 hours ago (72 hours for stable branches)**, you may merge without starting a new pipeline as the merge request is close enough to the target branch.
 - When you set the MR to auto-merge, you should take over
   subsequent revisions for anything that would be spotted after that.
 - For merge requests that have had [Squash and merge](../user/project/merge_requests/squash_and_merge.md) set,
@@ -754,73 +739,6 @@ When reviewing merge requests added by wider community contributors:
 - Only set the milestone when the merge request is likely to be included in
   the current milestone. This is to avoid confusion around when it'll be
   merged and avoid moving milestone too often when it's not yet ready.
-
-#### Testing community contributions locally
-
-When reviewing merge requests from forked repositories, you have several methods to test the changes locally:
-
-- Use the GitLab CLI:
-
-  ```shell
-  glab mr checkout <MR_ID>
-  ```
-
-  For more information, see the [GitLab CLI commands](https://docs.gitlab.com/cli/mr/checkout/).
-
-- Use cURL to apply the diff.
-  Use one of the following methods:
-
-  - Fetch and apply the diff directly:
-
-     ```shell
-     curl --silent <MR_URL>.diff | git apply
-     ```
-
-     Replace `<MR_URL>` with the full URL to the merge request.
-     For example: `https://gitlab.com/gitlab-org/gitlab/-/merge_requests/1234.diff`.
-
-  - Create a Git alias to avoid typing the full URL each time:
-
-     ```shell
-     git config --global alias.mr '!f() { curl --silent "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/$1.diff" | git apply; }; f'
-     ```
-
-    After the alias is created, use it with just the merge request ID. For example:
-
-     ```shell
-     git mr 1234
-     ```
-
-- Use GDK switch:
-
-  ```shell
-  gdk switch <MR_ID>
-  ```
-
-  {{< alert type="note" >}}
-
-  This command also runs `gdk update`, which updates your development environment.
-  The process can take several minutes to complete.
-
-  {{< /alert >}}
-
-  For more information, see the
-  [GDK `switch.rb` file](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/lib/gdk/command/switch.rb).
-
-#### Add the canonical project/fork as a remote
-
-  If you frequently need to checkout upstream branches, you can add the canonical project/fork as a remote:
-
-  ```shell
-  git remote add upstream https://gitlab.com/<canonical group>/<canonical project>.git
-  ```
-
-  Then:
-
-   ```shell
-   git fetch upstream
-   git checkout upstream/<remote-branch-name>
-   ```
 
 #### Taking over a community merge request
 

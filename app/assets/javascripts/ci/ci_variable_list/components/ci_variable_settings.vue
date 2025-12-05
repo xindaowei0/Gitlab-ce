@@ -4,7 +4,6 @@ import CiVariableDrawer from './ci_variable_drawer.vue';
 import CiVariableTable from './ci_variable_table.vue';
 
 export default {
-  name: 'CiVariableSettings',
   components: {
     CiVariableDrawer,
     CiVariableTable,
@@ -100,7 +99,7 @@ export default {
 
 <template>
   <div class="row">
-    <div class="gl-col-lg-12">
+    <div class="col-lg-12">
       <ci-variable-table
         :entity="entity"
         :is-loading="isLoading"

@@ -255,10 +255,50 @@ For CSS properties that are unit-less (e.g `display: flex`) it is okay to use CS
 
 // Good
 .my-class {
-  @apply gl-mt-5;
-  @apply gl-flex;
+  @apply gl-mt-5 gl-flex;
 }
 ```
+
+The preferred way to use `@apply` is to combine multiple CSS classes in a single line or at most two,
+like in the example above. This approach keeps the CSS concise and easy to read:
+
+```css
+// Good
+.my-class {
+  @apply gl-mt-5 gl-flex gl-items-center;
+}
+```
+
+Avoid splitting classes across multiple lines, as shown below.
+
+```css
+// Avoid
+@apply gl-mt-5;
+@apply gl-flex;
+@apply gl-items-center;
+```
+
+The reason for this is that IDE extensions might only be able to detect conflicts when
+the CSS Classes are in one line:
+
+```css
+// ✅ Conflict detected: 'gl-bg-subtle' applies the same CSS properties as 'gl-bg-default'.(cssConflict)
+@apply gl-bg-default gl-bg-subtle;
+
+// ❌ No conflict detected
+@apply gl-bg-default;
+@apply gl-bg-subtle;
+```
+
+The exception to this rule is when working with `!important`. Since `!important` applies to
+the entire line, each class that requires it should be applied on its own line. For instance:
+
+```css
+@apply gl-flex gl-items-center;
+@apply gl-mt-5 #{!important};
+```
+
+This ensures that `!important` applies only where intended without affecting other classes in the same line.
 
 ## Responsive design
 
@@ -342,8 +382,8 @@ following tasks:
 - Replaces Tailwind media queries CSS utils with container queries utils.
 - Replaces Bootstrap responsive utils with their Tailwind container utils equivalents.
 - Replaces other legacy Bootstrap non-responsive utils with their Tailwind equivalents. This helps
-  with another ongoing migration which we might as well tackle at the same time while we are changing
-  many pages in the product.
+with another ongoing migration which we might as well tackle at the same time while we are changing
+many pages in the product.
 - Rewrites media queries in SCSS files to use container queries mixins instead.
 
 The script supports the following file types:
@@ -382,10 +422,6 @@ a page's JavaScript entrypoint's dependencies and pass them all at once to the m
 scripts/frontend/migrate_to_container_queries.mjs $(scripts/frontend/find_frontend_files.mjs app/assets/javascripts/todos/index.js)
 ```
 
-Not every media query need be migrated as some media queries are needed for global behaviors.
-You may add your files to `scripts/frontend/lib/container_queries_migration_exclusions.txt` to
-exclude them from automatic migrations.
-
 To find partials a given HAML view depends on, navigate to the relevant page in your GDK, then run
 the following script in the browser's console to copy the list of files to the clipboard:
 
@@ -411,16 +447,15 @@ the following script in the browser's console to copy the list of files to the c
 ```
 
 {{< alert type="note" >}}
-
 Keep in mind that, while the script can help speed up migrations, it also cannot migrate
 everything for you. In particular, you should pay attention to the following:
 
-- If you are using UI elements from NPM dependencies, those would need to be migrated or overidden manually.
+- If you are using UI elements from NPM dependencies, those would need to be migrated or overriden
+manually.
 - The code you are migrating might contain some JavaScript that reacts to the window being
-  resized. This kind of script would need to be migrated manually in a way that's "container-aware".
+resized. This kind of script would need to be migrated manually in a way that's "container-aware".
 - If your SCSS implements media queries with custom breakpoints, the script might not be able to
-  rewrite those, so you'd need to migrate them manually.
-
+rewrite those, so you'd need to migrate them manually.
 {{< /alert >}}
 
 ## Naming
@@ -535,29 +570,6 @@ makes things harder to override.
 Do not use any selector prefixed with `js-` for styling purposes. These
 selectors are intended for use only with JavaScript to allow for removal or
 renaming without breaking styling.
-
-## Concatenating classes
-
-Do not concatenate strings to create classes. Instead, write out the full class name for better readability and maintenance.
-
-```scss
-// Bad
-.foo {
-  /* ... */
-  &-bar {
-    /* ... */
-  }
-}
-
-// Good
-.foo {
-  /* ... */
-}
-
-.foo-bar {
-  /* ... */
-}
-```
 
 ## Selectors with Util CSS Classes
 

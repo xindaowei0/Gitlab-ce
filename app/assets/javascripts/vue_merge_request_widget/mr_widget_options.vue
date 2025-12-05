@@ -87,9 +87,14 @@ export default {
       skip() {
         return !this.mr;
       },
-      throttle: STATE_QUERY_POLLING_INTERVAL_DEFAULT,
       variables() {
-        return this.mergeRequestQueryVariables;
+        return {
+          initialRequest: this.initialRequest,
+          ...this.mergeRequestQueryVariables,
+        };
+      },
+      pollInterval() {
+        return this.pollInterval;
       },
       result(response) {
         if (!this.initialRequest && response.networkStatus === 6) {
@@ -99,10 +104,7 @@ export default {
         // 7 is the value for when the network status is ready
         if (response.networkStatus !== 7 || response.error) return;
 
-        this.pollInterval = Math.max(
-          STATE_QUERY_POLLING_INTERVAL_DEFAULT,
-          Math.trunc(this.apolloStateQueryPollingInterval() || 0),
-        );
+        this.pollInterval = this.apolloStateQueryPollingInterval();
 
         if (response.data?.project) {
           this.mr.setGraphqlData(response.data.project);
@@ -122,7 +124,7 @@ export default {
         },
         variables() {
           return {
-            issuableId: convertToGraphQLId(TYPENAME_MERGE_REQUEST, this.mr?.id),
+            issuableId: convertToGraphQLId(TYPENAME_MERGE_REQUEST, `${this.mr?.id}`),
           };
         },
         updateQuery(
@@ -158,7 +160,7 @@ export default {
       machineState: store?.machineValue || STATE_MACHINE.definition.initial,
       loading: true,
       startingPollInterval: STATE_QUERY_POLLING_INTERVAL_DEFAULT,
-      pollInterval: -1,
+      pollInterval: STATE_QUERY_POLLING_INTERVAL_DEFAULT,
       initialRequest: true,
     };
   },
@@ -264,22 +266,16 @@ export default {
       },
     },
     pollInterval(newVal) {
-      this.stopPolling();
-
-      if (this.startingPollInterval > 0 && newVal >= STATE_QUERY_POLLING_INTERVAL_DEFAULT) {
-        this.resumePolling();
+      if (!newVal) {
+        this.stopPolling();
       }
     },
   },
   mounted() {
     MRWidgetService.fetchInitialData()
       .then(({ data, headers }) => {
-        if (window.gon?.features?.mergeWidgetStopPolling) {
-          this.startingPollInterval = -1;
-        } else {
-          this.startingPollInterval =
-            Number(headers['POLL-INTERVAL']) || STATE_QUERY_POLLING_INTERVAL_DEFAULT;
-        }
+        this.startingPollInterval =
+          Number(headers['POLL-INTERVAL']) || STATE_QUERY_POLLING_INTERVAL_DEFAULT;
         this.initWidget(data);
       })
       .catch(() =>
@@ -325,7 +321,7 @@ export default {
       }
 
       this.bindEventHubListeners();
-      eventHub.$on('mr.discussion.updated', this.refetchState);
+      eventHub.$on('mr.discussion.updated', this.checkStatus);
     },
     getServiceEndpoints(store) {
       return {
@@ -348,14 +344,9 @@ export default {
     createService(store) {
       return new MRWidgetService(this.getServiceEndpoints(store));
     },
-    async refetchState(cb = () => {}) {
-      await this.$apollo.queries.state.refetch();
-
-      cb();
-    },
     checkStatus: throttle(function checkStatus(cb, isRebased, refetch = true) {
       if (refetch) {
-        this.refetchState();
+        this.$apollo.queries.state.refetch();
       }
 
       return this.service
@@ -457,9 +448,9 @@ export default {
 
       notify.notifyMe(title, message, this.mr.gitlabLogo);
     },
-    resumePolling: throttle(function resumePollingThrottled() {
+    resumePolling() {
       this.$apollo.queries.state.startPolling(this.pollInterval);
-    }, STATE_QUERY_POLLING_INTERVAL_DEFAULT),
+    },
     stopPolling() {
       this.$apollo.queries.state.stopPolling();
     },
@@ -483,7 +474,7 @@ export default {
       }
     },
     bindEventHubListeners() {
-      eventHub.$on('MRWidgetUpdateRequested', this.refetchState);
+      eventHub.$on('MRWidgetUpdateRequested', this.checkStatus);
       eventHub.$on('MRWidgetRebaseSuccess', this.checkRebasedStatus);
       eventHub.$on('SetBranchRemoveFlag', this.setIsRemovingSourceBranch);
       eventHub.$on('FailedToMerge', this.setMergeError);
@@ -494,7 +485,7 @@ export default {
       eventHub.$on('FetchDeployments', this.onFetchDeployments);
     },
     unbindEventListeners() {
-      eventHub.$off('MRWidgetUpdateRequested', this.refetchState);
+      eventHub.$off('MRWidgetUpdateRequested', this.checkStatus);
       eventHub.$off('MRWidgetRebaseSuccess', this.checkRebasedStatus);
       eventHub.$off('SetBranchRemoveFlag', this.setIsRemovingSourceBranch);
       eventHub.$off('FailedToMerge', this.setMergeError);
@@ -503,7 +494,7 @@ export default {
       eventHub.$off('EnablePolling', this.resumePolling);
       eventHub.$off('DisablePolling', this.stopPolling);
       eventHub.$off('FetchDeployments', this.onFetchDeployments);
-      eventHub.$off('mr.discussion.updated', this.refetchState);
+      eventHub.$off('mr.discussion.updated', this.checkStatus);
     },
     dismissSuggestPipelines() {
       this.mr.isDismissedSuggestPipeline = true;

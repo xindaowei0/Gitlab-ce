@@ -2,7 +2,7 @@
 <script>
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapActions } from 'vuex';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { scrollToElement } from '~/lib/utils/common_utils';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import LogLine from './line.vue';
 import LogLineHeader from './line_header.vue';
@@ -41,9 +41,7 @@ export default {
             await this.$nextTick();
 
             const el = document.getElementById(lineNumber);
-            const topBarHeight = document.querySelector('.js-job-log-top-bar')?.offsetHeight || 0;
-            scrollToElement(el, { offset: topBarHeight * -1 });
-
+            scrollToElement(el);
             this.unwatchJobLog();
           }
         },

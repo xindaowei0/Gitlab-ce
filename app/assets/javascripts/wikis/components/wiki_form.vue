@@ -15,11 +15,9 @@ import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
 import csrf from '~/lib/utils/csrf';
 import { setUrlFragment } from '~/lib/utils/url_utility';
 import { __, s__, sprintf } from '~/locale';
-import { helpPagePath } from '~/helpers/help_page_helper';
 import Tracking from '~/tracking';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   WIKI_CONTENT_EDITOR_TRACKING_LABEL,
   WIKI_FORMAT_LABEL,
@@ -103,7 +101,7 @@ export default {
       placeholder: s__('WikiPage|Write your content or drag files here…'),
     },
     linksHelpText: s__(
-      'WikiPage|To link to a (new) page, type %{linkExample}. %{linkStart}What types of links are supported?%{linkEnd}',
+      'WikiPage|To link to a (new) page, simply type %{linkExample}. More examples are in the %{linkStart}documentation%{linkEnd}.',
     ),
     commitMessage: {
       label: s__('WikiPage|Commit message'),
@@ -135,7 +133,7 @@ export default {
     WikiTemplate,
     DeleteWikiModal,
   },
-  mixins: [trackingMixin, glFeatureFlagsMixin()],
+  mixins: [trackingMixin],
   inject: [
     'isEditingPath',
     'formatOptions',
@@ -232,7 +230,7 @@ export default {
       return this.pageInfo.wikiPath;
     },
     wikiSpecificMarkdownHelpPath() {
-      return helpPagePath('user/project/wiki/markdown', { anchor: 'links' });
+      return setUrlFragment(this.pageInfo.markdownHelpPath, 'wiki-specific-markdown');
     },
     contentEditorHelpPath() {
       return setUrlFragment(this.pageInfo.helpPath, 'gitlab-flavored-markdown-support');
@@ -596,7 +594,6 @@ export default {
             :autocomplete-data-sources="autocompleteDataSources"
             :drawio-enabled="drawioEnabled"
             :disable-attachments="isTemplate"
-            :immersive="glFeatures.wikiImmersiveEditor"
             @contentEditor="notifyContentEditorActive"
             @markdownField="notifyContentEditorInactive"
             @keydown.ctrl.enter="submitFormWithShortcut"

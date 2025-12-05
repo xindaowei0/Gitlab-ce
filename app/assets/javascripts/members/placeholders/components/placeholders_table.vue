@@ -25,7 +25,6 @@ import {
 import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
 import importSourceUsersQuery from '../graphql/queries/import_source_users.query.graphql';
 import PlaceholderActions from './placeholder_actions.vue';
-import PlaceholderReassignedActions from './placeholder_reassigned_actions.vue';
 
 const MINIMUM_QUERY_LENGTH = 3;
 
@@ -40,7 +39,6 @@ export default {
     GlSprintf,
     GlLink,
     PlaceholderActions,
-    PlaceholderReassignedActions,
     HelpPopover,
     EmptyResult,
   },
@@ -166,6 +164,16 @@ export default {
     isPlaceholderUserDeleted(item) {
       return item.status === PLACEHOLDER_STATUS_COMPLETED && !item.placeholderUser;
     },
+    reassignedUser(item) {
+      if (item.status === PLACEHOLDER_STATUS_KEPT_AS_PLACEHOLDER) {
+        return item.placeholderUser;
+      }
+      if (item.status === PLACEHOLDER_STATUS_COMPLETED) {
+        return item.reassignToUser;
+      }
+
+      return {};
+    },
     onPrevPage() {
       this.cursor = {
         before: this.sourceUsers.pageInfo.startCursor,
@@ -188,7 +196,7 @@ export default {
       return localeDateFormat.asDateTime.format(new Date(dateString));
     },
   },
-  placeholderUsersHelpPath: helpPagePath('user/import/mapping', {
+  placeholderUsersHelpPath: helpPagePath('user/project/import/_index', {
     anchor: 'placeholder-users',
   }),
 };
@@ -276,17 +284,28 @@ export default {
       </template>
 
       <template #cell(actions)="{ item }">
-        <placeholder-reassigned-actions
-          v-if="isReassignedItem(item)"
-          :key="item.id"
-          :source-user="item"
-        />
+        <template v-if="isReassignedItem(item)">
+          <gl-avatar-labeled
+            v-if="reassignedUser(item)"
+            :size="32"
+            :src="reassignedUser(item).avatarUrl"
+            :label="reassignedUser(item).name"
+            :sub-label="`@${reassignedUser(item).username}`"
+            data-testid="placeholder-reassigned"
+          />
+        </template>
         <placeholder-actions v-else :key="item.id" :source-user="item" @confirm="onConfirm(item)" />
       </template>
     </gl-table>
 
     <div v-if="pageInfo.hasNextPage || pageInfo.hasPreviousPage" class="gl-mt-5 gl-text-center">
-      <gl-keyset-pagination v-bind="pageInfo" @prev="onPrevPage" @next="onNextPage" />
+      <gl-keyset-pagination
+        v-bind="pageInfo"
+        :prev-text="__('Prev')"
+        :next-text="__('Next')"
+        @prev="onPrevPage"
+        @next="onNextPage"
+      />
     </div>
   </div>
 </template>

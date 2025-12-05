@@ -36,6 +36,7 @@ This Rake task:
 1. Removes all migrations from the previous version
 1. Updates the schema version references in relevant files
 1. Cleans up finalized batched background migrations
+1. Updates CI configuration for database rollbacks
 
 ### Parameters
 

@@ -114,7 +114,6 @@ export default {
     return {
       hasRowAppeared: false,
       delayedRowAppear: null,
-      showCommitColumns: window.gon?.show_commit_columns !== false,
     };
   },
   computed: {
@@ -144,9 +143,6 @@ export default {
     },
     isSubmodule() {
       return this.type === 'commit';
-    },
-    nameCellComponent() {
-      return this.showCommitColumns ? 'th' : 'td';
     },
     linkComponent() {
       return this.isFolder || this.isBlob ? 'router-link' : 'a';
@@ -213,11 +209,7 @@ export default {
 
 <template>
   <tr class="tree-item" data-event-tracking="click_file_list_on_repository_page">
-    <component
-      :is="nameCellComponent"
-      class="tree-item-file-name gl-relative gl-cursor-default gl-font-normal"
-      scope="row"
-    >
+    <th class="tree-item-file-name gl-relative gl-cursor-default gl-font-normal" scope="row">
       <component
         :is="linkComponent"
         ref="link"
@@ -238,7 +230,7 @@ export default {
           :submodule="isSubmodule"
           :loading="path === loadingPath"
           css-classes="gl-relative file-icon"
-          class="gl-relative gl-mr-2 gl-text-subtle"
+          class="gl-relative gl-mr-2 gl-text-secondary"
         /><gl-truncate
           :text="fullPath"
           position="end"
@@ -262,11 +254,8 @@ export default {
         name="lock"
         :size="12"
       />
-    </component>
-    <td
-      v-if="showCommitColumns"
-      class="tree-commit cursor-default gl-hidden @sm/panel:gl-table-cell"
-    >
+    </th>
+    <td class="tree-commit cursor-default gl-hidden @sm/panel:gl-table-cell">
       <gl-link
         v-if="commitData"
         v-safe-html:[$options.safeHtmlConfig]="commitData.titleHtml"
@@ -278,7 +267,7 @@ export default {
         <gl-skeleton-loader v-if="showSkeletonLoader" :lines="1" />
       </gl-intersection-observer>
     </td>
-    <td v-if="showCommitColumns" class="tree-time-ago cursor-default gl-text-right gl-text-subtle">
+    <td class="tree-time-ago cursor-default gl-text-right gl-text-subtle">
       <gl-intersection-observer @appear="rowAppeared" @disappear="rowDisappeared">
         <timeago-tooltip
           v-if="commitData"

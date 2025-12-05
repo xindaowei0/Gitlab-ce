@@ -65,9 +65,6 @@ class Snippet < ApplicationRecord
   validates :content, presence: true
   validates :content, bytesize: { maximum: -> { Gitlab::CurrentSettings.snippet_size_limit } }, if: :content_changed?
 
-  validates_with ExactlyOnePresentValidator, fields: [:project, :organization],
-    message: ->(_fields) { _('must belong to either a project or an organization') }
-
   after_create :create_statistics
 
   # Scopes
@@ -82,10 +79,6 @@ class Snippet < ApplicationRecord
   scope :with_statistics, -> { joins(:statistics) }
   scope :with_repository_storage_moves, -> { joins(:repository_storage_moves) }
   scope :inc_projects_namespace_route, -> { includes(project: [:route, :namespace]) }
-
-  scope :in_organization, ->(organization_id) do
-    where.not(project_id: nil).or(where(project_id: nil, organization_id: organization_id))
-  end
 
   scope :without_created_by_banned_user, -> do
     where_not_exists(Users::BannedUser.where('snippets.author_id = banned_users.user_id'))
@@ -296,6 +289,12 @@ class Snippet < ApplicationRecord
 
   def to_ability_name
     'snippet'
+  end
+
+  def valid_secret_token?(token)
+    return false unless token && secret_token
+
+    ActiveSupport::SecurityUtils.secure_compare(token.to_s, secret_token.to_s)
   end
 
   def as_json(options = {})

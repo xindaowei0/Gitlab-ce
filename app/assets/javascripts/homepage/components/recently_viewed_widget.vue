@@ -3,7 +3,7 @@ import { GlIcon, GlSkeletonLoader } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { InternalEvents } from '~/tracking';
 import TooltipOnTruncate from '~/vue_shared/components/tooltip_on_truncate/tooltip_on_truncate.vue';
-import RecentlyViewedItemsQuery from 'ee_else_ce/homepage/graphql/queries/recently_viewed_items.query.graphql';
+import RecentlyViewedItemsQuery from '../graphql/queries/recently_viewed_items.query.graphql';
 import {
   EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE,
   TRACKING_LABEL_RECENTLY_VIEWED,
@@ -53,9 +53,9 @@ export default {
     },
     getIconForItemType(itemType) {
       const iconMap = {
-        Issue: 'work-item-issue',
+        Issue: 'issues',
         MergeRequest: 'merge-request',
-        Epic: 'work-item-epic',
+        Epic: 'epic',
       };
       return iconMap[itemType] || 'question';
     },
@@ -72,7 +72,7 @@ export default {
 </script>
 
 <template>
-  <base-widget data-testid="homepage-recently-viewed-widget" @visible="reload">
+  <base-widget @visible="reload">
     <h2 class="gl-heading-4 gl-mb-3">{{ __('Recently viewed') }}</h2>
 
     <p v-if="error" class="gl-mb-0">

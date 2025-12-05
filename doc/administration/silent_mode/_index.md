@@ -47,19 +47,19 @@ Silent Mode is not designed for:
 
 - Production environments: Silent Mode intentionally [breaks many GitLab features](#behavior-of-gitlab-features-in-silent-mode). Silent Mode can cause unexpected errors, particularly in new features. Silent Mode must err on the side of caution by blocking new communications by default.
 
-## Turn on Silent Mode
+## Enable Silent Mode
 
 Prerequisites:
 
 - You must have administrator access.
 
-There are multiple ways to turn on Silent Mode:
+There are multiple ways to enable Silent Mode:
 
 - **Web UI**
 
-  1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-  1. On the left sidebar, select **Settings** > **General**.
-  1. Expand **Silent Mode**, and turn on the **Enable Silent Mode** toggle.
+  1. On the left sidebar, at the bottom, select **Admin**..
+  1. On the left sidebar, select **Settings > General**.
+  1. Expand **Silent Mode**, and toggle **Enable Silent Mode**.
   1. Changes are saved immediately.
 
 - [**API**](../../api/settings.md):
@@ -76,7 +76,7 @@ There are multiple ways to turn on Silent Mode:
 
 It may take up to a minute to take effect. [Issue 405433](https://gitlab.com/gitlab-org/gitlab/-/issues/405433) proposes removing this delay.
 
-## Turn off Silent Mode
+## Disable Silent Mode
 
 Prerequisites:
 
@@ -86,9 +86,9 @@ There are multiple ways to disable Silent Mode:
 
 - **Web UI**
 
-  1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-  1. On the left sidebar, select **Settings** > **General**.
-  1. Expand **Silent Mode**, and turn off the **Enable Silent Mode** toggle.
+  1. On the left sidebar, at the bottom, select **Admin**.
+  1. On the left sidebar, select **Settings > General**.
+  1. Expand **Silent Mode**, and toggle **Enable Silent Mode**.
   1. Changes are saved immediately.
 
 - [**API**](../../api/settings.md):
@@ -136,7 +136,7 @@ Outbound communications from the following features are not silenced by Silent M
 | [File hooks](../file_hooks.md)                                                                              |                                                                                                                                                                                                                                                 |
 | [Server hooks](../server_hooks.md)                                                                          |                                                                                                                                                                                                                                                 |
 | [Advanced search](../../integration/advanced_search/elasticsearch.md)                                       | If two GitLab instances are using the same Advanced Search instance, then they can both modify Search data. This is a split-brain scenario which can occur for example after promoting a secondary Geo site while the primary Geo site is live. |
-| [ClickHouse calls](../../integration/clickhouse.md)                                                         | ClickHouse requests are not silenced because they are considered internal to a site.                                                                                                                                                            |
+| [Clickhouse calls](../../integration/clickhouse.md)                                                         | Clickhouse requests are not silenced because they are considered internal to a site.                                                                                                                                                            |
 | Snowplow                                                                                                    | A proposal exists in [issue 409661](https://gitlab.com/gitlab-org/gitlab/-/issues/409661) to silence these requests.                                                                                                                                          |
 | [Deprecated Kubernetes Connections](../../user/clusters/agent/_index.md)                                    | There is [a proposal to silence these requests](https://gitlab.com/gitlab-org/gitlab/-/issues/396470).                                                                                                                                          |
 | [Container registry webhooks](../packages/container_registry.md#configure-container-registry-notifications) | There is [a proposal to silence these requests](https://gitlab.com/gitlab-org/gitlab/-/issues/409682).                                                                                                                                          |

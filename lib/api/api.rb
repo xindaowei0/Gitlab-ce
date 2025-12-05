@@ -236,7 +236,6 @@ module API
         mount ::API::Ci::SecureFiles
         mount ::API::Ci::Pipelines
         mount ::API::Ci::PipelineSchedules
-        mount ::API::Ci::RunnerControllers
         mount ::API::Ci::Triggers
         mount ::API::Ci::Variables
         mount ::API::ClusterDiscovery
@@ -297,8 +296,8 @@ module API
         mount ::API::MarkdownUploads
         mount ::API::MavenPackages
         mount ::API::Members
-        mount ::API::MergeRequests
         mount ::API::MergeRequestApprovals
+        mount ::API::MergeRequests
         mount ::API::MergeRequestDiffs
         mount ::API::Metadata
         mount ::API::MlModelPackages
@@ -348,7 +347,6 @@ module API
         mount ::API::Statistics
         mount ::API::Submodules
         mount ::API::Suggestions
-        mount ::API::SupplyChain::Attestations
         mount ::API::SystemHooks
         mount ::API::Tags
         mount ::API::Terraform::Modules::V1::NamespacePackages

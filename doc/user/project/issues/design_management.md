@@ -2,10 +2,8 @@
 stage: Plan
 group: Product Planning
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Design management (deprecated)
+title: Design management
 ---
-
-<!--- start_remove The following content will be removed on remove_date: '2027-05-15' -->
 
 {{< details >}}
 
@@ -13,19 +11,6 @@ title: Design management (deprecated)
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
-
-{{< alert type="warning" >}}
-
-This feature was [deprecated](../../../update/deprecations.md#design-management-deprecated) in GitLab 18.6
-and is planned for removal in 19.0.
-This change is a breaking change.
-In GitLab 19.0 and later, users are no longer able to upload new designs.
-Existing designs remain available in read-only mode until GitLab 20.0, giving users time to save their designs as needed.
-GitLab is exploring alternatives that better integrate with the tools designers already use.
-
-{{< /alert >}}
-
-<!--- end_remove -->
 
 With Design Management you can upload design assets (including wireframes and mockups)
 to GitLab issues and keep them stored in a single place. Product designers, product managers, and
@@ -40,12 +25,6 @@ For a video overview, see [Design Management](https://www.youtube.com/watch?v=CC
 
 ## Prerequisites
 
-{{< history >}}
-
-- **Relative path** field [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128416) from **Gitaly relative path** in GitLab 16.3.
-
-{{< /history >}}
-
 - [Git Large File Storage (LFS)](../../../topics/git/lfs/_index.md) must be enabled:
   - On GitLab.com, LFS is already enabled.
   - On GitLab Self-Managed instances, a GitLab administrator must
@@ -59,7 +38,7 @@ For a video overview, see [Design Management](https://www.youtube.com/watch?v=CC
   Image thumbnails are stored as other uploads, and are not associated with a project but rather
   with a specific design model.
 
-  A GitLab administrator can verify the relative path of a hashed-stored project by going to **Admin area** > **Projects**
+  A GitLab administrator can verify the relative path of a hashed-stored project by going to **Admin area > Projects**
   and then selecting the project in question. The **Relative path** field contains `@hashed` in its value.
 
 If the requirements are not met, you are notified in the **Designs** section.
@@ -95,7 +74,7 @@ To view a design:
 The design you selected opens. You can then [zoom in](#zoom-in-on-a-design) on it or
 [create a comment](#add-a-comment-to-a-design).
 
-![The 'Designs' section in a GitLab issue, displaying uploaded design mockups.](img/design_management_v14_10.png)
+![Designs section](img/design_management_v14_10.png)
 
 When viewing a design, you can move to other designs. To do so, either:
 
@@ -125,7 +104,7 @@ To move around the image while zoomed in, drag the image.
 
 {{< history >}}
 
-- Edit descriptions [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388449) in GitLab 16.1.
+- Ability to edit the description [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388449) in GitLab 16.1.
 - Minimum role to add a design to an issue [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147053) from Developer to Reporter in GitLab 16.11.
 - Minimum role to add a design to an issue [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
 
@@ -149,10 +128,10 @@ To add a design to an issue:
 
    - Drag a file from your file browser and drop it in the drop zone in the **Designs** section.
 
-     ![Uploading a new design by dragging and dropping it onto the issue page.](img/design_drag_and_drop_uploads_v13_2.png)
+     ![Drag and drop design uploads](img/design_drag_and_drop_uploads_v13_2.png)
 
    - Take a screenshot or copy a local image file into your clipboard, hover your cursor over the
-     drop zone, and press <kbd>Control</kbd> or <kbd>Command</kbd>+<kbd>V</kbd>.
+     drop zone, and press <kbd>Control</kbd> or <kbd>Cmd</kbd> + <kbd>V</kbd>.
 
      When pasting images like this, keep the following in mind:
 
@@ -258,7 +237,7 @@ You can start [discussions](../../discussions/_index.md) on uploaded designs. To
 1. Select the design.
 <!-- vale gitlab_base.SubstitutionWarning = NO -->
 <!-- Disable Vale so it doesn't catch "click" -->
-1. Select the image. A pin is created in that spot, identifying the discussion's location.
+1. Click or tap the image. A pin is created in that spot, identifying the discussion's location.
 <!-- vale gitlab_base.SubstitutionWarning = YES -->
 1. Enter your message.
 1. Select **Comment**.
@@ -276,6 +255,7 @@ so that everyone involved can participate in the discussion.
 
 {{< history >}}
 
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385100) in GitLab 15.9.
 - Minimum role to delete comment from a design [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
 
 {{< /history >}}
@@ -286,7 +266,7 @@ Prerequisites:
 
 To delete a comment from a design:
 
-1. On the comment you want to delete, select **More actions** {{< icon name="ellipsis_v" >}} > **Delete comment**.
+1. On the comment you want to delete, select **More actions** {{< icon name="ellipsis_v" >}} **> Delete comment**.
 1. On the confirmation dialog, select **Delete comment**.
 
 ## Resolve a discussion thread on a design

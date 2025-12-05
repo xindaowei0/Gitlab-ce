@@ -233,9 +233,8 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
     context 'when switching to reassignment_in_progress without reassigned to user approval' do
       let_it_be(:reassign_to_user) { create(:user) }
       let_it_be(:reassigned_by_user) { create(:user, :admin) }
-      let_it_be(:namespace) { create(:namespace) }
 
-      subject(:source_user) { create(:import_source_user, :pending_reassignment, namespace: namespace) }
+      subject(:source_user) { create(:import_source_user, :pending_reassignment) }
 
       before do
         source_user.reassign_to_user = reassign_to_user
@@ -271,36 +270,6 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
 
         it 'does not change to reassignment_in_progress' do
           expect { source_user.reassign_without_confirmation }.not_to change { source_user.status }.from(0)
-        end
-      end
-
-      context 'when project bot bypass is allowed' do
-        before do
-          expect_next_instance_of(Import::UserMapping::ProjectBotBypassAuthorizer, namespace,
-            reassign_to_user, reassigned_by_user) do |authorizer|
-            allow(authorizer).to receive(:allowed?).and_return(true)
-          end
-        end
-
-        it 'allows the transition' do
-          expect(source_user.reassign_without_confirmation).to be(true)
-        end
-
-        it 'changes to reassignment_in_progress' do
-          expect { source_user.reassign_without_confirmation }.to change { source_user.status }.from(0).to(2)
-        end
-      end
-
-      context 'when project bot bypass is not allowed' do
-        before do
-          expect_next_instance_of(Import::UserMapping::ProjectBotBypassAuthorizer, namespace,
-            reassign_to_user, reassigned_by_user) do |authorizer|
-            allow(authorizer).to receive(:allowed?).and_return(false)
-          end
-        end
-
-        it 'does not allow the transition' do
-          expect(source_user.reassign_without_confirmation).to be(false)
         end
       end
     end
@@ -357,49 +326,6 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
         source_hostname: 'https://github.com',
         import_type: 'github'
       )).to be_nil
-    end
-  end
-
-  describe '.find_by_namespace_and_token' do
-    let_it_be(:namespace_1) { create(:namespace) }
-    let_it_be(:namespace_2) { create(:namespace) }
-    let_it_be(:source_user_1) { create(:import_source_user, :awaiting_approval, namespace: namespace_1) }
-    let_it_be(:source_user_2) { create(:import_source_user, :awaiting_approval, namespace: namespace_2) }
-
-    it 'returns the source_user that matches the namespace_id and reassignment_token' do
-      result = described_class.find_by_namespace_and_token(
-        namespace_id: namespace_1.id,
-        reassignment_token: source_user_1.reassignment_token
-      )
-
-      expect(result).to eq(source_user_1)
-    end
-
-    it 'returns nil when namespace_id does not match' do
-      result = described_class.find_by_namespace_and_token(
-        namespace_id: namespace_2.id,
-        reassignment_token: source_user_1.reassignment_token
-      )
-
-      expect(result).to be_nil
-    end
-
-    it 'returns nil when reassignment_token does not match' do
-      result = described_class.find_by_namespace_and_token(
-        namespace_id: namespace_1.id,
-        reassignment_token: 'invalid_token'
-      )
-
-      expect(result).to be_nil
-    end
-
-    it 'returns nil when both parameters are nil' do
-      result = described_class.find_by_namespace_and_token(
-        namespace_id: nil,
-        reassignment_token: nil
-      )
-
-      expect(result).to be_nil
     end
   end
 

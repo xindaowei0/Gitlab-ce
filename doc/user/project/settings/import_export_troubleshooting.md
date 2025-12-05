@@ -298,9 +298,7 @@ However, this error does not occur due to disk shortage, so memory shortage is t
 
 If you get this error:
 
-- When you export a file, GitLab retries the export until the
-  maximum number of retries is reached and then marks the export as failed.
-  For GitLab.com, try the export during the weekend when less load exists on the instance.
+- When you export a file, GitLab retries the export until the maximum number of retries is reached and marks the export as failed.
 - When you import a file, you must retry the import yourself. GitLab does not retry the import automatically.
 
 ## Troubleshooting performance issues
@@ -375,7 +373,7 @@ Marked stuck import jobs as failed. JIDs: xyz
 
 [Slow JSON](https://gitlab.com/gitlab-org/gitlab/-/issues/25251) loading/dumping models from the database:
 
-- [split the worker](https://gitlab.com/gitlab-org/gitlab/-/issues/25252)
+- [split the worker](https://gitlab.com/gitlab-org/gitlab/-/issues/25252) |
 - Batch export
 - Optimize SQL
 - Move away from `ActiveRecord` callbacks (difficult)

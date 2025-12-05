@@ -66,56 +66,19 @@ RSpec.describe Namespaces::Groups::ArchiveService, '#execute', feature_category:
     end
 
     context 'when archiving succeeds' do
-      it 'updates the namespace_settings archived attribute' do
-        expect { service_response }.to change { group.namespace_settings.reload.archived }.from(false).to(true)
+      it 'calls archive on the group' do
+        expect(group).to receive(:archive).and_return(true)
+        service_response
       end
 
       it 'returns a success response with the group' do
         expect(service_response).to be_success
       end
-
-      it 'publishes a GroupArchivedEvent' do
-        expect { service_response }.to publish_event(Namespaces::Groups::GroupArchivedEvent)
-                                        .with(
-                                          group_id: group.id,
-                                          root_namespace_id: group.root_ancestor.id
-                                        )
-      end
-
-      context 'when destroy_fork_network_on_group_archive feature flag is enabled' do
-        let_it_be(:project1) { create(:project, namespace: group) }
-        let_it_be(:project2) { create(:project, namespace: group) }
-
-        before do
-          stub_feature_flags(destroy_fork_network_on_group_archive: true)
-        end
-
-        it 'enqueues UnlinkProjectForksWorker' do
-          expect(Namespaces::UnlinkProjectForksWorker)
-            .to receive(:perform_async).with(group.id, user.id)
-
-          service_response
-        end
-      end
-
-      context 'when destroy_fork_network_on_group_archive feature flag is disabled' do
-        let_it_be(:project) { create(:project, namespace: group) }
-
-        before do
-          stub_feature_flags(destroy_fork_network_on_group_archive: false)
-        end
-
-        it 'does not enqueue UnlinkProjectForksWorker' do
-          expect(Namespaces::UnlinkProjectForksWorker).not_to receive(:perform_async)
-
-          service_response
-        end
-      end
     end
 
     context 'when archiving fails' do
       before do
-        allow(group.namespace_settings).to receive(:update).and_return(false)
+        allow(group).to receive(:archive).and_return(false)
       end
 
       it 'returns an error response with the appropriate message' do

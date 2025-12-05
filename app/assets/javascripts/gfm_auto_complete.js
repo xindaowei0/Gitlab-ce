@@ -195,21 +195,23 @@ export const defaultAutocompleteConfig = {
 class GfmAutoComplete {
   constructor(dataSources = {}) {
     // Ensure that all possible work item paths are included
-    const page = document.body.dataset.page || '';
+    const { page } = document.body.dataset;
     this.isWorkItemsView =
-      page.includes('groups:work_items') ||
-      page.includes('projects:work_items') ||
-      page.includes('groups:issues') ||
-      page.includes('projects:issues') ||
-      page.includes('groups:epics') ||
-      page.includes('issues:show') ||
-      page.includes('epics:show');
+      gon.features?.workItemViewForIssues &&
+      (page.includes('groups:work_items') ||
+        page.includes('projects:work_items') ||
+        page.includes('groups:issues') ||
+        page.includes('projects:issues') ||
+        page.includes('groups:epics') ||
+        page.includes('issues:show') ||
+        page.includes('epics:show'));
 
     this.dataSources = dataSources;
     this.cachedData = {};
     this.isLoadingData = {};
     this.previousQuery = undefined;
     this.currentBackendFilterRequestController = null;
+    this.enableExtensibleReferenceFilters = gon.features?.extensibleReferenceFilters ?? false;
   }
 
   setup(input, enableMap = defaultAutocompleteConfig) {
@@ -239,8 +241,10 @@ class GfmAutoComplete {
     if (this.enableMap.emojis) this.setupEmoji($input);
     if (this.enableMap.members) this.setupMembers($input);
     if (this.enableMap.issues) this.setupIssues($input);
-    if (this.enableMap.issuesAlternative) this.setupIssuesAlternative($input);
-    if (this.enableMap.workItems) this.setupWorkItem($input);
+    if (this.enableMap.issuesAlternative && this.enableExtensibleReferenceFilters)
+      this.setupIssuesAlternative($input);
+    if (this.enableMap.workItems && this.enableExtensibleReferenceFilters)
+      this.setupWorkItem($input);
     if (this.enableMap.milestones) this.setupMilestones($input);
     if (this.enableMap.mergeRequests) this.setupMergeRequests($input);
     if (this.enableMap.labels) this.setupLabels($input);
@@ -1343,15 +1347,6 @@ GfmAutoComplete.typesWithBackendFiltering = ['vulnerabilities', 'members', 'issu
 
 GfmAutoComplete.isTypeWithBackendFiltering = (type) =>
   GfmAutoComplete.typesWithBackendFiltering.includes(GfmAutoComplete.atTypeMap[type]);
-
-GfmAutoComplete.enableGFMTypeMap = {
-  epicsAlternative: 'epics',
-  issuesAlternative: 'issues',
-  workItems: 'issues',
-};
-
-export const getEnableGFMType = (enableGFM) =>
-  GfmAutoComplete.enableGFMTypeMap[enableGFM] ?? enableGFM;
 
 // Emoji
 GfmAutoComplete.glEmojiTag = null;

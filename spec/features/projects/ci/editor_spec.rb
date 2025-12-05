@@ -18,16 +18,16 @@ RSpec.describe 'Pipeline Editor', :js, feature_category: :pipeline_composition d
 
   let(:valid_content) do
     <<~YAML
-      ---
-      stages:
-        - Build
-        - Test
-      job_a:
-        script: echo hello
-        stage: Build
-      job_b:
-        script: echo hello from job b
-        stage: Test
+    ---
+    stages:
+      - Build
+      - Test
+    job_a:
+      script: echo hello
+      stage: Build
+    job_b:
+      script: echo hello from job b
+      stage: Test
     YAML
   end
 
@@ -71,7 +71,7 @@ RSpec.describe 'Pipeline Editor', :js, feature_category: :pipeline_composition d
     end
 
     it 'renders the empty page', :aggregate_failures do
-      expect(page).to have_content 'Configure a pipeline to automate your builds, tests, and deployments'
+      expect(page).to have_content 'Optimize your workflow with CI/CD Pipelines'
       expect(page).to have_selector '[data-testid="create-new-ci-button"]'
     end
 
@@ -216,7 +216,8 @@ RSpec.describe 'Pipeline Editor', :js, feature_category: :pipeline_composition d
   describe 'Branch Switcher' do
     def switch_to_branch(branch)
       # close button for the popover
-      find_by_testid('close-button').click if page.has_css?('[data-testid="close-button"]', wait: 0) # rubocop:disable RSpec/AvoidConditionalStatements -- temporary Project Studio rollout
+      find_by_testid('close-button').click
+
       within_testid 'branch-selector' do
         toggle_listbox
         select_listbox_item(branch, exact_text: true)

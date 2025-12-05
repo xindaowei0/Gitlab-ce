@@ -117,13 +117,9 @@ module Sidebars
           ::Sidebars::MenuItem.new(
             title: _('Packages and registries'),
             link: group_settings_packages_and_registries_path(context.group),
-            active_routes: { controller: packages_and_registries_controllers },
+            active_routes: { controller: :packages_and_registries },
             item_id: :packages_and_registries
           )
-        end
-
-        def packages_and_registries_controllers
-          %i[packages_and_registries]
         end
       end
     end

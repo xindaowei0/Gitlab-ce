@@ -95,7 +95,7 @@ To enable code intelligence for a project, add GitLab CI/CD jobs to your project
 {{< tab title="With a SCIP indexer" >}}
 
 1. Add a job to your `.gitlab-ci.yml` configuration. This job generates the
-   SCIP index and converts it to LSIF for use in GitLab:
+SCIP index and converts it to LSIF for use in GitLab:
 
    ```yaml
    "code_navigation":
@@ -164,8 +164,8 @@ can change this value.
 
 After the job succeeds, browse your repository to see code intelligence information:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Code** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Code > Repository**.
 1. Go to the file in your repository. If you know the filename, either:
    - Enter the `/~` keyboard shortcut to open the file finder, and enter the file's name.
    - In the upper right, select **Find file**.
@@ -179,8 +179,8 @@ After the job succeeds, browse your repository to see code intelligence informat
 
 Use code intelligence to see all uses of an object:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Code** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Code > Repository**.
 1. Go to the file in your repository. If you know the filename, either:
    - Enter the `/~` keyboard shortcut to open the file finder, and enter the file's name.
    - In the upper right, select **Find file**.
