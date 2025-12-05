@@ -1,15 +1,59 @@
 # frozen_string_literal: true
 
 module Organizations
-  module Concerns
-    module TransferUsers
+  module Users
+    class TransferService
       include Gitlab::Utils::StrongMemoize
 
       BATCH_SIZE = 50
 
+      def initialize(users:, new_organization:)
+        @users = users
+        @new_organization = new_organization
+      end
+
+      def execute
+        return ServiceResponse.error(message: transfer_error) unless can_transfer_users?
+
+        # Only create a transaction if we're not already in one
+        # This allows the related organization group transfer
+        # service to manage the outer transaction
+        if User.connection.transaction_open?
+          perform_transfer
+        else
+          User.transaction do
+            perform_transfer
+          end
+        end
+
+        ServiceResponse.success
+      rescue StandardError => e
+        # Re-raise the exception to allow the outer transaction to roll back
+        raise e
+      end
+
+      # Pre-create bot users before the transaction to avoid exclusive lease errors
+      # This is called by the group transfer service before starting the transaction
+      def prepare_bots
+        new_organization_bots
+      end
+
+      # rubocop:disable CodeReuse/ActiveRecord -- Query specific to this service
+      # rubocop:disable Database/AvoidUsingPluckWithoutLimit -- Using batches of 50
+      def can_transfer_users?
+        organization_ids = users.distinct.pluck(:organization_id).compact
+
+        # All users must belong to exactly one organization
+        organization_ids.size == 1
+      end
+      # rubocop:enable Database/AvoidUsingPluckWithoutLimit
+      # rubocop:enable CodeReuse/ActiveRecord
+
       private
 
-      def transfer_users
+      attr_reader :users, :new_organization
+
+      def perform_transfer
         users.each_batch(of: BATCH_SIZE) do |user_batch|
           user_ids = user_batch.ids # rubocop:disable CodeReuse/ActiveRecord -- .ids is reasonable here
           next if user_ids.empty?
@@ -55,18 +99,25 @@ module Organizations
       def new_organization_bots
         # rubocop:disable GitlabSecurity/PublicSend -- Safe usage
         old_organization_bots.keys.index_with do |user_type|
-          Users::Internal.for_organization(new_organization).public_send(user_type.to_sym)
+          ::Users::Internal.for_organization(new_organization).public_send(user_type.to_sym)
         end
         # rubocop:enable GitlabSecurity/PublicSend
       end
       strong_memoize_attr :new_organization_bots
+
+      def old_organization
+        # Get the organization from the first user
+        # This is safe because can_transfer_users? ensures all users belong to the same organization
+        users.pick(:organization_id).then { |id| Organization.find(id) }
+      end
+      strong_memoize_attr :old_organization
 
       def old_organization_bots
         bot_types =
           %w[ghost support_bot alert_bot security_bot automation_bot duo_code_review_bot admin_bot]
 
         bot_types.index_with do |user_type|
-          User.with_user_types(user_type).in_organization(group.organization).first
+          User.with_user_types(user_type).in_organization(old_organization).first
         end.compact
       end
       strong_memoize_attr :old_organization_bots
@@ -80,6 +131,11 @@ module Organizations
 
       def user_namespaces(user_ids)
         Namespaces::UserNamespace.for_owner(user_ids)
+      end
+
+      def transfer_error
+        s_("TransferOrganization|Cannot transfer users to a different organization " \
+          "if all users do not belong to the same organization as the top-level group.")
       end
     end
   end

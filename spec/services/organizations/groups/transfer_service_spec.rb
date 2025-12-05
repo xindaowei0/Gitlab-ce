@@ -743,8 +743,8 @@ RSpec.describe Organizations::Groups::TransferService, :aggregate_failures, feat
       let(:error_message) { 'User transfer failed' }
 
       before do
-        allow_next_instance_of(described_class) do |group_service|
-          allow(group_service).to receive(:transfer_users).and_raise(ActiveRecord::RecordNotUnique, error_message)
+        allow_next_instance_of(Organizations::Users::TransferService) do |user_transfer_service|
+          allow(user_transfer_service).to receive(:execute).and_raise(ActiveRecord::RecordNotUnique, error_message)
         end
       end
 

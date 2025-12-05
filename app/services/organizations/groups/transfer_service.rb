@@ -4,7 +4,6 @@ module Organizations
   module Groups
     class TransferService
       include Gitlab::Utils::StrongMemoize
-      include Concerns::TransferUsers
 
       TransferError = Class.new(StandardError)
       BATCH_SIZE = 50
@@ -37,7 +36,7 @@ module Organizations
         # Find or create bot users before transaction to avoid exclusive lease errors.
         # If the transaction is rolled back, new bots will still exist
         # but this does not affect data integrity
-        new_organization_bots
+        user_transfer_service.prepare_bots
 
         Group.transaction do
           transfer_namespaces_and_projects
@@ -69,6 +68,17 @@ module Organizations
             visibility_level: Arel.sql('LEAST(?, visibility_level)', new_organization.visibility_level)
           )
         end
+      end
+
+      def transfer_users
+        user_transfer_service.execute
+      end
+
+      def user_transfer_service
+        @user_transfer_service ||= Organizations::Users::TransferService.new(
+          users: users,
+          new_organization: new_organization
+        )
       end
 
       def users
@@ -135,11 +145,9 @@ module Organizations
         true
       end
 
-      # rubocop:disable CodeReuse/ActiveRecord -- expression that is specific to this service
       def can_transfer_users?
-        !users.where.not(organization_id: group.organization_id).exists?
+        user_transfer_service.can_transfer_users?
       end
-      # rubocop:enable CodeReuse/ActiveRecord
 
       def localized_error_messages
         {
