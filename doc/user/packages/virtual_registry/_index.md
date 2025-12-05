@@ -34,7 +34,6 @@ For more information, see the history.
 The GitLab virtual registry is available as part of the GitLab [beta](../../../policy/development_stages_support.md#beta) program. While it is currently available on Premium and Ultimate, final availability and pricing will be announced when the virtual registry is generally available.
 
 {{< /alert >}}
-
 Use the GitLab virtual registry to proxy, cache, and distribute packages from multiple upstream registries behind a single, well-known URL.
 
 With this approach, you can configure your applications to use one virtual registry instead of multiple upstream registries.
@@ -235,6 +234,6 @@ When an upstream registry caches a request, the time to fulfill an identical req
 
 ### Use the CI/CD cache
 
-You can use [caching in GitLab CI/CD](../../../ci/caching/_index.md) so that jobs do not have to download dependencies from the virtual registry.
+You can use [caching in GitLab CI/CD](../../../ci/caching/_index.md#common-use-cases-for-caches) so that jobs do not have to download dependencies from the virtual registry.
 
 This method improves execution time, but also duplicates storage for each dependency (dependencies are stored in the CI/CD cache and virtual registry).

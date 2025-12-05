@@ -121,11 +121,6 @@ export default {
       required: false,
       default: () => [],
     },
-    immersive: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -320,7 +315,7 @@ export default {
 </script>
 <template>
   <content-editor-provider :content-editor="contentEditor">
-    <div class="md-area gl-relative" :class="{ immersive }" data-testid="content-editor-container">
+    <div class="md-area gl-relative">
       <gl-loading-icon
         v-if="isLoading"
         size="lg"

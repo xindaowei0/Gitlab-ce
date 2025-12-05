@@ -133,7 +133,7 @@ To administer all users from the **Admin** area's Users page:
    - User **access level**.
    - Whether **two-factor authentication** is enabled or disabled.
    - User **state**.
-   - Whether the user **type** is [placeholder](../user/import/mapping.md#placeholder-users).
+   - Whether the user **type** is [placeholder](../user/project/import/_index.md#placeholder-users).
 
 1. Optional. In the user search field, enter text, then press <kbd>Enter</kbd>. This case-insensitive
    text search applies partial matching to name, username, and email.
@@ -209,8 +209,8 @@ in groups and projects. It includes this data, and is limited to the first 100,0
 - Email
 - Type
 - Path
-- Access level ([Project](../user/permissions.md#project-permissions) and
-  [Group](../user/permissions.md#group-permissions))
+- Access level ([Project](../user/permissions.md#project-members-permissions) and
+  [Group](../user/permissions.md#group-members-permissions))
 - Date of last activity. For a list of activities that populate this column, see the
   [Users API documentation](../api/users.md#list-a-users-activity).
 
@@ -274,7 +274,6 @@ After you turn off this setting:
 
 - New look [introduced](https://gitlab.com/groups/gitlab-org/-/epics/17783) in GitLab 18.2 [with a flag](feature_flags/_index.md) named `admin_groups_vue`. Disabled by default.
 - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/553229) in GitLab 18.5.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/574017) in GitLab 18.6. Feature flag `admin_groups_vue` removed.
 
 {{< /history >}}
 
