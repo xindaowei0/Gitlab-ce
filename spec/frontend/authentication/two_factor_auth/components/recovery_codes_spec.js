@@ -10,20 +10,26 @@ import { RECOVERY_CODE_DOWNLOAD_FILENAME } from '~/authentication/two_factor_aut
 import Tracking from '~/tracking';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import { MOUSETRAP_COPY_KEYBOARD_SHORTCUT } from '~/lib/mousetrap';
-import { codes, codesFormattedString, codesDownloadHref, profileAccountPath } from '../mock_data';
+import { visitUrl, visitUrlWithAlerts } from '~/lib/utils/url_utility';
+import { codes, codesFormattedString, codesDownloadHref, redirectPath } from '../mock_data';
+
+jest.mock('~/lib/utils/url_utility', () => ({
+  ...jest.requireActual('~/lib/utils/url_utility'),
+  visitUrl: jest.fn(),
+  visitUrlWithAlerts: jest.fn(),
+}));
 
 describe('RecoveryCodes', () => {
   let wrapper;
 
-  const createComponent = (options = {}) => {
+  const createComponent = (props = {}) => {
     wrapper = extendedWrapper(
       mount(RecoveryCodes, {
         propsData: {
           codes,
-          profileAccountPath,
-          ...options?.propsData,
+          redirectPath,
+          ...props,
         },
-        ...options,
       }),
     );
   };
@@ -70,16 +76,42 @@ describe('RecoveryCodes', () => {
 
       expect(proceedButton.exists()).toBe(true);
       expect(proceedButton.props('disabled')).toBe(true);
-      expect(proceedButton.attributes()).toMatchObject({
-        title: i18n.proceedButton,
-        href: profileAccountPath,
-      });
+      expect(proceedButton.attributes()).toMatchObject({ title: i18n.proceedButton });
     });
 
-    it('fires Snowplow event', () => {
-      expect(findProceedButton().attributes()).toMatchObject({
-        'data-track-action': 'click_button',
-        'data-track-label': '2fa_recovery_codes_proceed_button',
+    describe('when it is enabled', () => {
+      it('fires Snowplow event', () => {
+        expect(findProceedButton().attributes()).toMatchObject({
+          'data-track-action': 'click_button',
+          'data-track-label': '2fa_recovery_codes_proceed_button',
+        });
+      });
+
+      describe('when `showSuccessAlert` prop is false', () => {
+        it('calls visitUrl with correct URL path', async () => {
+          await findCopyButton().trigger('click');
+          await findProceedButton().trigger('click');
+
+          expect(visitUrl).toHaveBeenCalledWith(redirectPath);
+        });
+      });
+
+      describe('when `showSuccessAlert` prop is true', () => {
+        it('calls visitUrl with correct URL path', async () => {
+          createComponent({ showSuccessAlert: true });
+          await findCopyButton().trigger('click');
+          await findProceedButton().trigger('click');
+
+          expect(visitUrlWithAlerts).toHaveBeenCalledWith(redirectPath, [
+            {
+              id: 'alert-after-accepting-recovery-codes',
+              message:
+                'If you lose access to your 2FA method, use your <a href="/help/user/profile/account/two_factor_authentication_troubleshooting.md#recovery-options-and-2fa-reset" target="_blank">recovery codes</a>.',
+              title: '2FA setup complete!',
+              variant: 'success',
+            },
+          ]);
+        });
       });
     });
   });
@@ -98,9 +130,7 @@ describe('RecoveryCodes', () => {
 
     describe('when button is clicked', () => {
       beforeEach(async () => {
-        findCopyButton().trigger('click');
-
-        await nextTick();
+        await findCopyButton().trigger('click');
       });
 
       it('enables "Proceed" button', () => {
@@ -135,9 +165,7 @@ describe('RecoveryCodes', () => {
         // and we are forced to instead remove the `href` attribute.
         // More info: https://github.com/jsdom/jsdom/issues/2112#issuecomment-663672587
         downloadButton.element.removeAttribute('href');
-        downloadButton.trigger('click');
-
-        await nextTick();
+        await downloadButton.trigger('click');
       });
 
       it('enables "Proceed" button', () => {
@@ -166,9 +194,7 @@ describe('RecoveryCodes', () => {
       beforeEach(async () => {
         window.print = jest.fn();
 
-        findPrintButton().trigger('click');
-
-        await nextTick();
+        await findPrintButton().trigger('click');
       });
 
       it('enables "Proceed" button and opens print dialog', () => {

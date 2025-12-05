@@ -1,10 +1,8 @@
 import Vue from 'vue';
 import { parseBoolean } from '~/lib/utils/common_utils';
-import { updateHistory, removeParams } from '~/lib/utils/url_utility';
 import RecoveryCodes from './components/recovery_codes.vue';
 import TwoFactorActionConfirm from './components/two_factor_action_confirm.vue';
 import EmailOtpActionConfirm from './components/email_otp_action_confirm.vue';
-import { SUCCESS_QUERY_PARAM } from './constants';
 
 export const initRecoveryCodes = () => {
   const el = document.querySelector('.js-2fa-recovery-codes');
@@ -13,7 +11,7 @@ export const initRecoveryCodes = () => {
     return false;
   }
 
-  const { codes = '[]', profileAccountPath = '' } = el.dataset;
+  const { codes, redirectPath, showSuccessAlert } = el.dataset;
 
   return new Vue({
     el,
@@ -21,31 +19,12 @@ export const initRecoveryCodes = () => {
       return createElement(RecoveryCodes, {
         props: {
           codes: JSON.parse(codes),
-          profileAccountPath,
+          redirectPath,
+          showSuccessAlert,
         },
       });
     },
   });
-};
-
-export const initClose2faSuccessMessage = () => {
-  const closeButton = document.querySelector('.js-close-2fa-enabled-success-alert');
-
-  if (!closeButton) {
-    return;
-  }
-
-  closeButton.addEventListener(
-    'click',
-    () => {
-      updateHistory({
-        url: removeParams([SUCCESS_QUERY_PARAM]),
-        title: document.title,
-        replace: true,
-      });
-    },
-    { once: true },
-  );
 };
 
 export const initTwoFactorConfirm = () => {

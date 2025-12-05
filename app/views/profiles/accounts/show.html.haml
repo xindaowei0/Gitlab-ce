@@ -9,8 +9,6 @@
         - c.with_body do
           = s_('Profiles|Some options are unavailable for LDAP accounts')
 
-    = render 'two_factor_enabled_alert'
-
 - if Feature.enabled?(:passkeys, current_user)
   = render ::Layouts::SettingsSectionComponent.new(s_('ProfilesAuthentication|Manage authentication')) do |c|
     - c.with_description do

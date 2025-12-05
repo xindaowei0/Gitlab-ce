@@ -28,8 +28,7 @@ RSpec.describe 'Two factor auths', feature_category: :system_access do
 
         expect(page).to have_content('Please copy, download, or print your recovery codes before proceeding.')
 
-        click_button 'Copy codes'
-        click_link 'Proceed'
+        copy_recovery_codes
 
         expect(page).to have_text(_('2FA setup complete!'))
       end
@@ -44,8 +43,7 @@ RSpec.describe 'Two factor auths', feature_category: :system_access do
 
           expect(page).to have_content('Please copy, download, or print your recovery codes before proceeding.')
 
-          click_button 'Copy codes'
-          click_link 'Proceed'
+          copy_recovery_codes
 
           expect(page).to have_text(_('2FA setup complete!'))
         end
@@ -105,7 +103,7 @@ RSpec.describe 'Two factor auths', feature_category: :system_access do
           it 'allows the user to skip enabling within the grace period' do
             visit root_path
 
-            expect(page).to have_current_path(profile_two_factor_auth_path, ignore_query: true)
+            expect(page).to have_current_path(profile_two_factor_auth_path)
 
             click_link _('Configure it later')
 
@@ -149,7 +147,7 @@ RSpec.describe 'Two factor auths', feature_category: :system_access do
             # to confirm that the user has enabled email_otp
             expect(user.user_detail.email_otp_required_after).not_to be_nil
 
-            expect(page).to have_current_path(profile_two_factor_auth_path, ignore_query: true)
+            expect(page).to have_current_path(profile_two_factor_auth_path)
             expect(page).to have_content(
               'The global settings require you to enable Two-Factor Authentication for your account'
             )
@@ -404,7 +402,7 @@ RSpec.describe 'Two factor auths', feature_category: :system_access do
 
     def expect_user_cannot_visit_group_path_without_enabling_2fa(group_name)
       visit group_path(group_name)
-      expect(page).to have_current_path(profile_two_factor_auth_path, ignore_query: true)
+      expect(page).to have_current_path(profile_two_factor_auth_path)
       expect(page).to have_content(
         "The group settings for #{group_name} require you to enable Two-Factor Authentication for your account"
       )

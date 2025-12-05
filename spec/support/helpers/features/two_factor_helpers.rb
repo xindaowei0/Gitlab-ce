@@ -11,8 +11,8 @@
 module Features
   module TwoFactorHelpers
     def copy_recovery_codes
-      click_on _('Copy codes')
-      click_on _('Proceed')
+      click_button _('Copy codes')
+      click_button _('Proceed')
     end
 
     # Register OTP authenticator via UI
@@ -25,8 +25,7 @@ module Features
 
     def otp_authenticator_registration_and_copy_codes(pin, password = nil)
       otp_authenticator_registration(pin, password)
-      click_button _('Copy codes')
-      click_link _('Proceed')
+      copy_recovery_codes
     end
 
     # Registers webauthn device via UI

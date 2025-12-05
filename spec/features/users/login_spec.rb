@@ -1153,7 +1153,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
           expect_to_be_on_terms_page
           click_button 'Accept terms'
 
-          expect(page).to have_current_path(profile_two_factor_auth_path, ignore_query: true)
+          expect(page).to have_current_path(profile_two_factor_auth_path)
 
           # Use the secret shown on the page to generate the OTP that will be entered.
           # This detects issues wherein a new secret gets generated after the
@@ -1168,7 +1168,7 @@ RSpec.describe 'Login', :with_current_organization, :clean_gitlab_redis_sessions
 
           otp_authenticator_registration_and_copy_codes(current_otp, user.password)
 
-          expect(page).to have_current_path(profile_two_factor_auth_path, ignore_query: true)
+          expect(page).to have_current_path(profile_two_factor_auth_path)
           expect(page).to have_content(_('2FA setup complete!'))
         end
       end

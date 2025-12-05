@@ -1,6 +1,7 @@
 <script>
 import { GlAlert } from '@gitlab/ui';
 
+import { sanitize } from '~/lib/dompurify';
 import {
   GLOBAL_ALERTS_DISMISS_EVENT,
   eventHub,
@@ -47,6 +48,12 @@ export default {
       this.alerts = this.alerts.filter((alert) => alert.id !== id);
       removeGlobalAlertById(id);
     },
+    sanitizeMessage(message) {
+      return sanitize(message, {
+        ALLOWED_TAGS: ['a'],
+        ALLOWED_ATTR: ['href', 'rel', 'target'],
+      });
+    },
   },
 };
 </script>
@@ -60,7 +67,9 @@ export default {
       :title="alert.title"
       :dismissible="alert.dismissible"
       @dismiss="onDismiss(index)"
-      >{{ alert.message }}</gl-alert
     >
+      <!-- eslint-disable-next-line vue/no-v-html -->
+      <div v-html="sanitizeMessage(alert.message)"></div>
+    </gl-alert>
   </div>
 </template>

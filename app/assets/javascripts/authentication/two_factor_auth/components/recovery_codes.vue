@@ -1,7 +1,9 @@
 <script>
 import { GlSprintf, GlButton, GlAlert, GlCard } from '@gitlab/ui';
+import { helpPagePath } from '~/helpers/help_page_helper';
 import { Mousetrap, MOUSETRAP_COPY_KEYBOARD_SHORTCUT } from '~/lib/mousetrap';
-import { __ } from '~/locale';
+import { visitUrl, visitUrlWithAlerts } from '~/lib/utils/url_utility';
+import { __, sprintf } from '~/locale';
 import Tracking from '~/tracking';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
@@ -32,6 +34,9 @@ export default {
   printButtonAction: PRINT_BUTTON_ACTION,
   trackingLabelPrefix: TRACKING_LABEL_PREFIX,
   recoveryCodeDownloadFilename: RECOVERY_CODE_DOWNLOAD_FILENAME,
+  docLink: helpPagePath('user/profile/account/two_factor_authentication_troubleshooting.md', {
+    anchor: 'recovery-options-and-2fa-reset',
+  }),
   i18n,
   mousetrap: null,
   components: { GlSprintf, GlButton, GlAlert, ClipboardButton, GlCard, PageHeading },
@@ -41,9 +46,14 @@ export default {
       type: Array,
       required: true,
     },
-    profileAccountPath: {
+    redirectPath: {
       type: String,
       required: true,
+    },
+    showSuccessAlert: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   data() {
@@ -93,6 +103,29 @@ export default {
         this.track('copy_keyboard_shortcut', {
           label: `${this.$options.trackingLabelPrefix}manual_copy`,
         });
+      }
+    },
+    showAlert() {
+      if (this.showSuccessAlert) {
+        visitUrlWithAlerts(this.redirectPath, [
+          {
+            id: 'alert-after-accepting-recovery-codes',
+            title: __('2FA setup complete!'),
+            message: sprintf(
+              __(
+                'If you lose access to your 2FA method, use your %{doc_start}recovery codes%{doc_end}.',
+              ),
+              {
+                doc_start: `<a href="${this.$options.docLink}" target="_blank">`,
+                doc_end: '</a>',
+              },
+              false,
+            ),
+            variant: 'success',
+          },
+        ]);
+      } else {
+        visitUrl(this.redirectPath);
       }
     },
   },
@@ -155,13 +188,13 @@ export default {
       </div>
       <div class="gl-p-2">
         <gl-button
-          :href="profileAccountPath"
           :disabled="proceedButtonDisabled"
           :title="$options.i18n.proceedButton"
           variant="confirm"
           data-testid="proceed-button"
           data-track-action="click_button"
           :data-track-label="`${$options.trackingLabelPrefix}proceed_button`"
+          @click="showAlert"
           >{{ $options.i18n.proceedButton }}</gl-button
         >
       </div>
