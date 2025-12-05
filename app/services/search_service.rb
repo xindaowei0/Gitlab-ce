@@ -7,10 +7,6 @@ class SearchService
   DEFAULT_PER_PAGE = Gitlab::SearchResults::DEFAULT_PER_PAGE
   MAX_PER_PAGE = 200
 
-  def self.supported_search_types
-    %w[basic]
-  end
-
   attr_reader :params
 
   def initialize(current_user, params = {})
@@ -169,6 +165,7 @@ class SearchService
       class: self.class.name,
       message: 'redacted_search_results',
       filtered: filtered_results,
+      current_user_id: current_user&.id,
       query: params[:search],
       "meta.search.type": search_type,
       "meta.search.level": level,

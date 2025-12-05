@@ -33,14 +33,18 @@
     %meta{ name: 'color-scheme', content: 'dark light' }
     = universal_stylesheet_link_tag "application_dark"
     = yield :page_specific_styles
+    = universal_stylesheet_link_tag "application_utilities_dark"
   - elsif user_application_system_mode?
     %meta{ name: 'color-scheme', content: 'light dark' }
     = universal_stylesheet_link_tag "application", media: "(prefers-color-scheme: light)"
     = universal_stylesheet_link_tag "application_dark", media: "(prefers-color-scheme: dark)"
     = yield :page_specific_styles
+    = universal_stylesheet_link_tag "application_utilities", media: "(prefers-color-scheme: light)"
+    = universal_stylesheet_link_tag "application_utilities_dark", media: "(prefers-color-scheme: dark)"
   - else
     = universal_stylesheet_link_tag "application"
     = yield :page_specific_styles
+    = universal_stylesheet_link_tag 'application_utilities'
   - if project_studio_enabled?
     = universal_stylesheet_link_tag 'tailwind_cqs'
   - else
@@ -116,12 +120,7 @@
   -# This is needed by [GitLab JH](https://gitlab.com/gitlab-jh/gitlab/-/issues/184)
   = render_if_exists "layouts/frontend_monitor"
   %meta{ name: "description", content: page_description }
-
-  - if user_application_system_mode?
-    %meta{ name: 'theme-color', content: user_theme_primary_color, media: "(prefers-color-scheme: light)" }
-    %meta{ name: 'theme-color', content: user_theme_primary_color(true), media: "(prefers-color-scheme: dark)" }
-  - else
-    %meta{ name: 'theme-color', content: user_theme_primary_color(user_application_dark_mode?) }
+  %meta{ name: 'theme-color', content: user_theme_primary_color }
 
   - if Gitlab.config.gitlab.respond_to?(:custom_html_header_tags)
     - unless Gitlab.config.gitlab.custom_html_header_tags.empty?

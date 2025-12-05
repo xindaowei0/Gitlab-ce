@@ -44,7 +44,7 @@ module API
           mutually_exclusive :maintainer_note, :maintenance_note
           mutually_exclusive :active, :paused
         end
-        post '/', urgency: :low, feature_category: :runner_core do
+        post '/', urgency: :low, feature_category: :runner do
           attributes = attributes_for_keys(%i[description maintainer_note maintenance_note active paused locked run_untagged tag_list access_level maximum_timeout])
             .merge(attributes_for_keys(%w[name], params['info']))
 
@@ -79,7 +79,7 @@ module API
         params do
           requires :token, type: String, desc: "The runner's authentication token"
         end
-        delete '/', urgency: :low, feature_category: :runner_core do
+        delete '/', urgency: :low, feature_category: :runner do
           authenticate_runner!(ensure_runner_manager: false)
 
           destroy_conditionally!(current_runner) do
@@ -119,7 +119,7 @@ module API
           requires :token, type: String, desc: "The runner's authentication token"
           optional :system_id, type: String, desc: "The runner's system identifier"
         end
-        post '/verify', urgency: :low, feature_category: :runner_core do
+        post '/verify', urgency: :low, feature_category: :runner do
           authenticate_runner!
           status 200
 
@@ -133,37 +133,12 @@ module API
         params do
           requires :token, type: String, desc: 'The current authentication token of the runner'
         end
-        post '/reset_authentication_token', urgency: :low, feature_category: :runner_core do
+        post '/reset_authentication_token', urgency: :low, feature_category: :runner do
           authenticate_runner!
 
           ::Ci::Runners::ResetAuthenticationTokenService.new(runner: current_runner, source: :runner_api).execute!
 
           present current_runner.token_with_expiration, with: Entities::Ci::ResetTokenResult
-        end
-
-        resource :router do
-          before do
-            authenticate_runner_from_header!
-            Gitlab::ApplicationContext.push(runner: current_runner_from_header)
-          end
-
-          desc 'Discover Job Router information' do
-            detail 'This endpoint can be used by the runner to retrieve information about the Job Router.'
-            success Entities::Ci::JobRouter::DiscoveryInformation
-            failure [
-              { code: 403, message: '403 Forbidden' },
-              { code: 501, message: '501 Not Implemented' }
-            ]
-          end
-          get '/discovery', urgency: :low, feature_category: :runner_core do
-            unless Gitlab::Kas.enabled?
-              render_api_error!('Job Router is not available. Please contact your administrator.', 501)
-            end
-
-            present({
-              server_url: Gitlab::Kas.external_url
-            }, with: Entities::Ci::JobRouter::DiscoveryInformation)
-          end
         end
       end
 

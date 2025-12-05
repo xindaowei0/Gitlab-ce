@@ -4,9 +4,22 @@
 
  // Increased border radii
 
- .application-chrome {
+ :where(.application-chrome) {
+
+  // Form elements and buttons
+  .gl-button,
+  .gl-button.gl-button,
+  .form-control:not(.gl-search-box-by-type-input-borderless),
+  .gl-form-input,
+  .gl-form-input.form-control:not(.gl-search-box-by-type-input-borderless):not(.input-group-prepend + .gl-form-input):not(.gl-search-box-by-click-input),
+  .gl-form-select,
+  .input-group-text,
+  &.application-chrome .filtered-search-box {
+    @apply gl-rounded-lg;
+  }
+
   // Remove input border radius if next to button
-  .input-group:not(.has-validation) > .form-control:not(:last-child) {
+  .input-group:not(.has-validation)>.form-control:not(:last-child) {
     border-top-right-radius: 0 !important;
     border-bottom-right-radius: 0 !important;
   }
@@ -19,7 +32,6 @@
 
   // Filtered search button
   .input-group-prepend > div,
-  .filtered-search-box,
   .filtered-search-history-dropdown-toggle-button.gl-button,
   .input-group-prepend .btn:not([class*="emoji-picker-"]) {
     @apply gl-rounded-l-lg #{!important};
@@ -150,7 +162,7 @@
         }
       }
 
-      .diff-grid-right .diff-td:last-child,
+      .diff-td:last-child:not(.left-side.parallel),
       td:last-child:not(.left-side.parallel) {
         border-bottom-right-radius: $gl-border-radius-lg-inner !important;
       }

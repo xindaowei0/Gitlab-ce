@@ -19,8 +19,7 @@ module Gitlab
                 attachments = fetch_attachments(record)
 
                 if attachments.any?
-                  Gitlab::GithubImport::ObjectCounter.increment(project, object_type, :fetched,
-                    value: attachments.collect(&:url).uniq.size)
+                  Gitlab::GithubImport::ObjectCounter.increment(project, object_type, :fetched, value: attachments.size)
 
                   yield record
                 end
@@ -38,12 +37,6 @@ module Gitlab
 
           def importer_class
             NoteAttachmentsImporter
-          end
-
-          # To avoid hitting rate limits, we use a smaller limit for attachments than the one defined in the
-          # application settings.
-          def parallel_import_batch
-            { size: 100, delay: 1.minute }
           end
 
           private

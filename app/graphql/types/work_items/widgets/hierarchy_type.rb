@@ -12,31 +12,25 @@ module Types
 
         implements ::Types::WorkItems::WidgetInterface
 
-        def self.authorization_scopes
-          super + [:ai_workflows]
-        end
-
         field :parent, ::Types::WorkItemType,
-          null: true, complexity: 5, scopes: [:api, :read_api, :ai_workflows],
+          null: true, complexity: 5,
           description: 'Parent work item.'
 
         field :children, ::Types::WorkItemType.connection_type,
-          null: true, complexity: 5, scopes: [:api, :read_api, :ai_workflows],
+          null: true, complexity: 5,
           description: 'Child work items.',
           resolver: Resolvers::WorkItems::ChildrenResolver,
           skip_type_authorization: [:read_work_item]
 
         field :ancestors, ::Types::WorkItemType.connection_type,
-          null: true, complexity: 5, scopes: [:api, :read_api, :ai_workflows],
+          null: true, complexity: 5,
           description: 'Ancestors (parents) of the work item.',
           extras: [:lookahead],
           resolver: Resolvers::WorkItems::AncestorsResolver,
           skip_type_authorization: [:read_work_item]
 
         field :has_children, GraphQL::Types::Boolean,
-          null: false,
-          scopes: [:api, :read_api, :ai_workflows],
-          description: 'Indicates if the work item has children.'
+          null: false, description: 'Indicates if the work item has children.'
 
         field :has_parent, GraphQL::Types::Boolean,
           null: false, method: :has_parent?, description: 'Indicates if the work item has a parent.'

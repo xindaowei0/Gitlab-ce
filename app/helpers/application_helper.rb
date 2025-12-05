@@ -131,6 +131,10 @@ module ApplicationHelper
     sanitize(str, tags: %w[a span])
   end
 
+  def project_studio_available?
+    Users::ProjectStudio.new(current_user).available?
+  end
+
   def project_studio_enabled?
     Users::ProjectStudio.new(current_user).enabled?
   end
@@ -141,6 +145,7 @@ module ApplicationHelper
       page_type_id: controller.params[:id],
       group: @group&.path,
       group_full_path: @group&.full_path,
+      project_studio_available: project_studio_available?.to_s,
       project_studio_enabled: project_studio_enabled?.to_s
     }.merge(project_data)
   end
@@ -475,6 +480,8 @@ module ApplicationHelper
       {
         members: members_group_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         issues: issues_group_autocomplete_sources_path(object),
+        issuesAlternative: issues_group_autocomplete_sources_path(object),
+        workItems: issues_group_autocomplete_sources_path(object),
         mergeRequests: merge_requests_group_autocomplete_sources_path(object),
         labels: labels_group_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         milestones: milestones_group_autocomplete_sources_path(object),
@@ -484,6 +491,8 @@ module ApplicationHelper
       {
         members: members_project_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         issues: issues_project_autocomplete_sources_path(object),
+        issuesAlternative: issues_project_autocomplete_sources_path(object),
+        workItems: issues_project_autocomplete_sources_path(object),
         mergeRequests: merge_requests_project_autocomplete_sources_path(object),
         labels: labels_project_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         milestones: milestones_project_autocomplete_sources_path(object),

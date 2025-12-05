@@ -178,9 +178,10 @@ export default {
           </template>
           <template v-if="hasMore">
             <tr>
-              <td align="center" colspan="3">
+              <td align="center" colspan="3" class="!gl-p-0">
                 <gl-button
-                  size="small"
+                  variant="link"
+                  class="gl-flex gl-w-full !gl-py-4"
                   :loading="isProcessingShowMore || isLoading"
                   @click="showMore"
                 >
