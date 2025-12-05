@@ -2484,6 +2484,9 @@ msgstr ""
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr ""
 
+msgid "AICatalog|A new version is available. If you have at least the Maintainer role, you can update this item."
+msgstr ""
+
 msgid "AICatalog|A private %{itemType}:"
 msgstr ""
 
@@ -3040,6 +3043,9 @@ msgid "AICatalog|Trigger this flow when the service account user is assigned to 
 msgstr ""
 
 msgid "AICatalog|Trigger this flow when the service account user is mentioned in an issue or merge request."
+msgstr ""
+
+msgid "AICatalog|Update available"
 msgstr ""
 
 msgid "AICatalog|Use agents in your %{namespaceType}."
