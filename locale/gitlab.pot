@@ -2577,6 +2577,9 @@ msgstr ""
 msgid "AICatalog|Basic information"
 msgstr ""
 
+msgid "AICatalog|Build a custom agent in GitLab or connect to an AI model provider you already use."
+msgstr ""
+
 msgid "AICatalog|Build agents and flows to automate tasks and solve complex problems."
 msgstr ""
 
@@ -2665,6 +2668,9 @@ msgid "AICatalog|Created and maintained by %{boldStart}GitLab%{boldEnd}"
 msgstr ""
 
 msgid "AICatalog|Creating proprietary business logic."
+msgstr ""
+
+msgid "AICatalog|Custom"
 msgstr ""
 
 msgid "AICatalog|Define the agent's personality, expertise, and behavior. This changes how the agent solves problems and responds to requests."
@@ -2965,9 +2971,6 @@ msgid "AICatalog|Select an agent"
 msgstr ""
 
 msgid "AICatalog|Select at least one trigger."
-msgstr ""
-
-msgid "AICatalog|Select the type of your flow."
 msgstr ""
 
 msgid "AICatalog|Select which tools this agent can use."
@@ -75963,6 +75966,9 @@ msgid "Wiki|The page at %{code_start}%{redirected_from}%{code_end} redirected to
 msgstr ""
 
 msgid "Wiki|The page at %{code_start}%{redirected_from}%{code_end} tried to redirect to %{code_start}%{redirected_to}%{code_end}, but it does not exist. You are now editing the page at %{code_start}%{redirected_to}%{code_end}. %{link_start}Edit page at %{code_start}%{redirected_from}%{code_end} instead.%{link_end}"
+msgstr ""
+
+msgid "Wiki|The sidebar failed to load. You can reload the page to try again."
 msgstr ""
 
 msgid "Wiki|There are no pages in this wiki yet."
