@@ -787,7 +787,7 @@ RSpec.describe Gitlab::GithubImport::Importer::NoteAttachmentsImporter, feature_
           it 'increments counter for each text replacement of successful downloads' do
             expect(Gitlab::GithubImport::ObjectCounter)
               .to receive(:increment)
-              .with(project, :note_attachment, :imported, value: 2)
+              .with(project, :note_attachment, :imported, value: 3)
 
             importer.execute
           end
@@ -796,13 +796,10 @@ RSpec.describe Gitlab::GithubImport::Importer::NoteAttachmentsImporter, feature_
             importer.execute
 
             record.reload
-            # doc_url appears twice - both should be replaced
             expect(record.note.scan(%r{\[special-doc\]\(/uploads/}).count).to eq(1)
             expect(record.note.scan(%r{\[special-doc-again\]\(/uploads/}).count).to eq(1)
-            # image_url appears once - should be replaced
-            expect(record.note.scan(%r{!\[image\.jpeg\]\(/uploads/}).count).to eq(1)
-            # image_tag_url failed - should remain unchanged
-            expect(record.note).to include("src=\"#{image_tag_url}\"")
+            expect(record.note).to include('<img src="/uploads/')
+            expect(record.note).to include("![image.jpeg](#{image_url})")
           end
         end
       end

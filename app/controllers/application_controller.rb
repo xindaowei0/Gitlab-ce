@@ -29,17 +29,6 @@ class ApplicationController < BaseActionController
   include StrongPaginationParams
   include Gitlab::HttpRouter::RuleContext
   include Gitlab::HttpRouter::RuleMetrics
-  include CookiesHelper
-
-  content_security_policy do |p|
-    next if p.directives.blank?
-    next unless Gitlab::CurrentSettings.try(:iframe_rendering_enabled?)
-
-    add_frame_srcs = Gitlab::CurrentSettings.iframe_rendering_allowlist.map { |domain| "https://#{domain}" }
-
-    append_to_content_security_policy(p, 'frame-src', add_frame_srcs)
-    append_to_content_security_policy(p, 'child-src', add_frame_srcs)
-  end
 
   around_action :set_current_ip_address
 
@@ -148,7 +137,7 @@ class ApplicationController < BaseActionController
     else
       store_location_for(:user, request.fullpath) unless request.xhr?
 
-      redirect_to new_user_session_path, notice: I18n.t('devise.failure.unauthenticated')
+      redirect_to new_user_session_path, alert: I18n.t('devise.failure.unauthenticated')
     end
   end
 
@@ -194,7 +183,6 @@ class ApplicationController < BaseActionController
       try(:authenticated_user)
     end
   end
-
   strong_memoize_attr :auth_user
 
   def log_exception(exception)

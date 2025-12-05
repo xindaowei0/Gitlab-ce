@@ -7,6 +7,7 @@ export default {
   components: {
     GlIcon,
   },
+  inject: ['projectStudioEnabled'],
   props: {
     count: {
       type: [Number, String],
@@ -28,7 +29,7 @@ export default {
   },
   computed: {
     ariaLabel() {
-      return `${this.count} ${this.label}`;
+      return `${this.label} ${this.count}`;
     },
     component() {
       return this.href ? 'a' : 'button';
@@ -38,9 +39,6 @@ export default {
         return highCountTrim(this.count);
       }
       return this.count;
-    },
-    countExists() {
-      return this.count.toString();
     },
   },
 };
@@ -53,9 +51,16 @@ export default {
     :href="href"
     class="dashboard-shortcuts-button gl-relative gl-flex gl-items-center gl-justify-center"
   >
-    <gl-icon aria-hidden="true" :name="icon" class="gl-shrink-0" />
-    <span v-if="countExists" aria-hidden="true" class="gl-text-sm gl-font-semibold">{{
-      formattedCount
-    }}</span>
+    <gl-icon
+      aria-hidden="true"
+      :name="icon"
+      class="gl-shrink-0"
+      :class="{
+        '!gl-mr-0': projectStudioEnabled,
+        'notification-dot-mask': count && projectStudioEnabled,
+      }"
+    />
+    <span v-if="count && projectStudioEnabled" class="notification-dot"></span>
+    <span v-else-if="count" aria-hidden="true" class="gl-font-semibold">{{ formattedCount }}</span>
   </component>
 </template>

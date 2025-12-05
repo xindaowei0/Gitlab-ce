@@ -3,7 +3,7 @@ import {
   GlLoadingIcon,
   GlForm,
   GlFormInput,
-  GlKeysetPagination,
+  GlPagination,
   GlDropdown,
   GlDropdownItem,
 } from '@gitlab/ui';
@@ -34,7 +34,7 @@ describe('ErrorTrackingList', () => {
   const findStatusFilterDropdown = () => dropdownsArray().at(1).findComponent(GlDropdown);
   const findSortDropdown = () => dropdownsArray().at(2).findComponent(GlDropdown);
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
-  const findPagination = () => wrapper.findComponent(GlKeysetPagination);
+  const findPagination = () => wrapper.findComponent(GlPagination);
   const findErrorActions = () => wrapper.findComponent(ErrorTrackingActions);
   const findIntegratedDisabledAlert = () => wrapper.findByTestId('integrated-disabled-alert');
 
@@ -487,8 +487,8 @@ describe('ErrorTrackingList', () => {
       });
 
       it('disables Prev button in the pagination', () => {
-        expect(findPagination().props('hasPreviousPage')).toBe(false);
-        expect(findPagination().props('hasNextPage')).toBe(true);
+        expect(findPagination().props('prevPage')).toBe(null);
+        expect(findPagination().props('nextPage')).not.toBe(null);
       });
     });
     describe('and next cursor is not available', () => {
@@ -499,23 +499,29 @@ describe('ErrorTrackingList', () => {
       });
 
       it('disables Next button in the pagination', () => {
-        expect(findPagination().props('hasPreviousPage')).toBe(true);
-        expect(findPagination().props('hasNextPage')).toBe(false);
+        expect(findPagination().props('prevPage')).not.toBe(null);
+        expect(findPagination().props('nextPage')).toBe(null);
       });
     });
     describe('and the user is not on the first page', () => {
       describe('and the previous button is clicked', () => {
+        const currentPage = 2;
+
         beforeEach(() => {
           store.state.list.loading = false;
           mountComponent({
             stubs: {
-              GlKeysetPagination: false,
+              GlPagination: false,
             },
           });
+          findPagination().vm.$emit('input', currentPage);
         });
 
         it('fetches the previous page of results', () => {
-          findPagination().vm.$emit('prev');
+          expect(
+            wrapper.find('[data-testid="gl-pagination-prev"]').attributes('aria-disabled'),
+          ).toBe(undefined);
+          findPagination().vm.$emit('input', currentPage - 1);
           expect(actions.fetchPaginatedResults).toHaveBeenCalled();
           expect(actions.fetchPaginatedResults).toHaveBeenLastCalledWith(
             expect.anything(),
@@ -531,7 +537,9 @@ describe('ErrorTrackingList', () => {
         });
 
         it('fetches the next page of results', () => {
-          findPagination().vm.$emit('next');
+          window.scrollTo = jest.fn();
+          findPagination().vm.$emit('input', 2);
+          expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
           expect(actions.fetchPaginatedResults).toHaveBeenCalled();
           expect(actions.fetchPaginatedResults).toHaveBeenLastCalledWith(
             expect.anything(),

@@ -13,9 +13,6 @@ module API
       expose :merge_requests_events, documentation: { type: 'boolean' }
       expose :repository_update_events, documentation: { type: 'boolean' }
       expose :enable_ssl_verification, documentation: { type: 'boolean' }
-      expose :organization_id,
-        if: ->(hook, _) { hook.is_a?(SystemHook) },
-        documentation: { type: 'integer', example: 1 }
 
       expose :alert_status, documentation: { type: 'symbol', example: :executable }
       expose :disabled_until, documentation: { type: 'dateTime', example: '2012-05-28T04:42:42-07:00' }
@@ -31,11 +28,11 @@ module API
         documentation: { type: 'Hash', example: { "X-Custom-Header" => "value" }, is_array: true }
 
       def url_variables
-        object.masked_url_variables
+        object.url_variables.keys.map { { key: _1 } }
       end
 
       def custom_headers
-        object.masked_custom_headers
+        object.custom_headers.keys.map { { key: _1 } }
       end
     end
   end

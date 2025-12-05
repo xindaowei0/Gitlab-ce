@@ -2,7 +2,6 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-description: Learn about the GitLab DevSecOps workflow for hybrid React Native mobile apps, including CI/CD setup, Snyk security scanning, Sauce Labs functional testing, and ServiceNow integration.
 title: DevSecOps Workflow - Mobile Apps
 ---
 
@@ -75,24 +74,24 @@ generic packages to the package registry.
 
 The pipeline consists of the following stages and jobs:
 
-1. `prebuild`
-   - `unit test`
-   - `Snyk scans`
-1. `build`
-   - `build IoS package`
-   - `build Android package`
-1. `test`
-   - `dependency scanning`
-   - `SAST scanning`
-1. `functional-test`
-   - `upload_ios/android_app_to_sauce_labs`
-   - `automated_test_appium_saucelabs`
-1. `app-distribution`
-   - `app_distribution_sauce_android`
-   - `app_distribution_sauce_ios`
-1. `beta-release`
-   - `beta-release-dev`
-   - `beta-release-approval`
+1. prebuild
+   - unit test
+   - Snyk scans
+1. build
+   - build IoS package
+   - build Android package
+1. test
+   - dependency scanning
+   - SAST scanning
+1. functional-test
+   - upload_ios/android_app_to_sauce_labs
+   - automated_test_appium_saucelabs
+1. app-distribution
+   - app_distribution_sauce_android
+   - app_distribution_sauce_ios
+1. beta-release
+   - beta-release-dev
+   - beta-release-approval
 
 ## Prerequisites
 
@@ -169,7 +168,7 @@ In order for the pipeline to communicate with ServiceNow, the webhook integratio
 
 | Variable | Description | Example Value |
 |----------|-------------|---------------|
-| `SNOW_URL` | URL of your ServiceNow instance| `https://<SNOW_INSTANCE>.com/` |
+| `SNOW_URL` | URL of your SeriveNow instance| `https://<SNOW_INSTANCE>.com/` |
 | `SNOW_TOOLID` | ServiceNow instance ID  | `3b5w345629212105c5ddaccwonworw2` |
 | `SNOW_TOKEN` | API token to access ServiceNow| `Oxxxxxxxxxx` |
 
@@ -178,7 +177,7 @@ In order for the pipeline to communicate with ServiceNow, the webhook integratio
 The mobile app project pipeline includes several external configurations and components:
 
 - Local build configurations for iOS and Android
-- SAST (static application security testing) component
+- SAST (Static Application Security Testing) component
 - Auto-semversioning component
 - Dependency scanning
 - Snyk SAST scan component

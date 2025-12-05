@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Install the GitLab agent server for Kubernetes (KAS)
 description: Manage the GitLab agent for Kubernetes.
@@ -80,10 +80,6 @@ gitlab_kas['private_api_listen_address'] = 'A.B.C.D:8155' # Listen on a particul
 # gitlab_kas['private_api_listen_address'] = ':8155' # Listen on all IPv4 and IPv6 interfaces.
 # gitlab_kas['private_api_listen_address'] = '0.0.0.0:8155' # Listen on all IPv4 interfaces.
 # gitlab_kas['private_api_listen_address'] = '[::]:8155' # Listen on all IPv6 interfaces.
-
-# Uncomment below to enable KAS to KAS TLS communication
-# gitlab_kas['private_api_certificate_file'] = '<path_to_kas_server_crt_file>'
-# gitlab_kas['private_api_key_file'] = '<path_to_kas_server_certificate_key>'
 
 gitlab_kas['env'] = {
   # 'OWN_PRIVATE_API_HOST' => '<server-name-from-cert>' # Add if you want to use TLS for KAS->KAS communication. This name is used to verify the TLS certificate host name instead of the host in the URL of the destination KAS.
@@ -224,8 +220,6 @@ gitlab_kas['env'] = {
 | `gitlab_kas['private_api_listen_address']`          | The address the KAS listens on. Set to `0.0.0.0:8155` or to an IP and port reachable by other nodes in the cluster. |
 | `gitlab_kas['api_secret_key']`                      | The shared secret used for authentication between KAS and GitLab. The value must be Base64-encoded and exactly 32 bytes long. |
 | `gitlab_kas['private_api_secret_key']`              | The shared secret used for authentication between different KAS instances. The value must be Base64-encoded and exactly 32 bytes long. |
-| `gitlab_kas['private_api_certificate_file']`        | Full path of the KAS server certificate file. Required when `OWN_PRIVATE_API_SCHEME` or `OWN_PRIVATE_API_URL` is `grpcs`. |
-| `gitlab_kas['private_api_key_file']`                | Full path of the KAS server certificate key file. Required when `OWN_PRIVATE_API_SCHEME` or `OWN_PRIVATE_API_URL` is `grpcs`. |
 | `OWN_PRIVATE_API_SCHEME`                            | Optional value used to specify what scheme to use when constructing `OWN_PRIVATE_API_URL`. Can be `grpc` or `grpcs`. |
 | `OWN_PRIVATE_API_URL`                               | The environment variable used by KAS for service discovery. Set to the hostname or IP address of the node you're configuring. The node must be reachable by other nodes in the cluster. |
 | `OWN_PRIVATE_API_HOST`                              | Optional value used to verify the TLS certificate hostname. <sup>1</sup> A client compares this value to the hostname in the server's TLS certificate file. |
@@ -288,8 +282,8 @@ that cannot establish a network connection to the GitLab instance, but can be co
 
 To enable receptive agents:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **GitLab Agent for Kubernetes**.
 1. Turn on the **Enable receptive mode** toggle.
 
@@ -298,9 +292,16 @@ To enable receptive agents:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/642) in GitLab 18.3 [with a flag](../../administration/feature_flags/_index.md) named `kas_k8s_api_proxy_response_header_allowlist`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/642) in GitLab 18.7. Feature flag `kas_k8s_api_proxy_response_header_allowlist` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 The Kubernetes API proxy in KAS uses an allowlist for the response headers.
 Secure and well-known Kubernetes and HTTP headers are allowed by default.

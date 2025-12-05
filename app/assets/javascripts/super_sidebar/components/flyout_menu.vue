@@ -1,6 +1,5 @@
 <script>
 import { computePosition, autoUpdate, offset, flip, shift } from '@floating-ui/dom';
-import { throttle } from 'lodash';
 import NavItem from './nav_item.vue';
 
 // Flyout menus are shown when the MenuSection's title is hovered with the mouse.
@@ -93,12 +92,7 @@ export default {
   },
   created() {
     const target = document.querySelector(`#${this.targetId}`);
-
-    // 50ms throttle = ~20fps, which is smooth enough for UI tracking
-    this.onMouseMove = throttle(this.onMouseMove, 50);
-
-    // Add the event listener with the throttled function
-    target.addEventListener('mousemove', this.onMouseMove, { passive: true });
+    target.addEventListener('mousemove', this.onMouseMove);
   },
   mounted() {
     const target = document.querySelector(`#${this.targetId}`);
@@ -141,20 +135,8 @@ export default {
     this.cleanup = autoUpdate(target, flyout, updatePosition);
   },
   beforeDestroy() {
-    // Clean up the autoUpdate listener
-    if (this.cleanup) {
-      this.cleanup();
-    }
-
-    // Clear any pending timeout
+    this.cleanup();
     clearTimeout(this.hoverTimeoutId);
-
-    // Cancel any pending throttled calls
-    if (this.onMouseMove && this.onMouseMove.cancel) {
-      this.onMouseMove.cancel();
-    }
-
-    // Remove the event listener
     const target = document.querySelector(`#${this.targetId}`);
     target.removeEventListener('mousemove', this.onMouseMove);
   },
@@ -180,24 +162,18 @@ export default {
   <div
     :id="`${targetId}-flyout`"
     :style="flyoutStyle"
-    class="nav-flyout-menu gl-fixed gl-z-9999 -gl-mx-1"
+    class="gl-fixed gl-z-9999 -gl-mx-1 gl-max-h-full gl-overflow-y-auto"
     @mouseover="$emit('mouseover')"
     @mouseleave="$emit('mouseleave')"
   >
     <div
-      class="gl-rounded-lg gl-border-1 gl-border-solid gl-border-default gl-bg-subtle gl-p-2 gl-pb-1 gl-shadow-md dark:gl-bg-strong"
+      class="gl-rounded-base gl-border-1 gl-border-solid gl-border-default gl-bg-subtle gl-p-2 gl-pb-1 gl-shadow-md dark:gl-bg-strong"
     >
-      <header
-        v-if="isIconOnly && title"
-        class="gl-px-5 gl-py-2 gl-text-sm gl-font-bold gl-text-heading"
-      >
+      <header v-if="isIconOnly && title" class="gl-px-5 gl-py-2 gl-text-sm gl-font-bold">
         {{ title }}
       </header>
       <hr v-if="isIconOnly && title" class="-gl-mx-2 gl-my-2" />
-      <ul
-        class="gl-m-0 gl-max-h-[70vh] gl-min-w-20 gl-max-w-34 gl-list-none gl-overflow-y-auto gl-p-0"
-        @mouseenter="showSVG = false"
-      >
+      <ul class="gl-min-w-20 gl-max-w-34 gl-list-none gl-p-0" @mouseenter="showSVG = false">
         <nav-item
           v-for="item of items"
           :key="item.id"

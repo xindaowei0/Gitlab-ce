@@ -1,7 +1,7 @@
 <script>
 import { GlCollapsibleListbox } from '@gitlab/ui';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
-import { debounce, unionBy } from 'lodash';
+import { debounce } from 'lodash';
 import ProjectAvatar from '~/vue_shared/components/project_avatar.vue';
 import { __, s__ } from '~/locale';
 import { STORAGE_KEY } from '~/super_sidebar/constants';
@@ -33,11 +33,6 @@ export default {
       type: String,
       default: null,
     },
-    limitToCurrentNamespace: {
-      required: false,
-      type: Boolean,
-      default: false,
-    },
   },
   data() {
     return {
@@ -45,7 +40,7 @@ export default {
       group: {},
       frequentItems: [],
       searchKey: '',
-      namespaceCache: [],
+      selectedNamespace: null,
     };
   },
   apollo: {
@@ -55,12 +50,15 @@ export default {
       },
       variables() {
         return {
-          fullPath: this.limitToCurrentNamespace ? this.fullPath : this.rootPath,
+          fullPath: this.rootPath,
           projectSearch: this.searchKey,
         };
       },
       update(data) {
         return data.namespace?.projects?.nodes;
+      },
+      result() {
+        this.selectedNamespace = this.findSelectedProject(this.selectedNamespacePath);
       },
       error() {
         this.$emit('error', __('There was a problem fetching projects.'));
@@ -72,7 +70,7 @@ export default {
       },
       variables() {
         return {
-          fullPath: this.limitToCurrentNamespace ? this.fullPath : this.groupPath,
+          fullPath: this.groupPath,
           groupSearch: this.searchKey,
         };
       },
@@ -82,11 +80,6 @@ export default {
     },
   },
   computed: {
-    selectedNamespace() {
-      return this.namespaceCache.find(
-        (namespace) => namespace.fullPath === this.selectedNamespacePath,
-      );
-    },
     rootPath() {
       return this.fullPath.split('/')[0];
     },
@@ -100,16 +93,18 @@ export default {
     },
     dropdownToggleText() {
       if (this.selectedNamespace) {
-        return (
-          this.selectedNamespace.nameWithNamespace ||
-          this.selectedNamespace.namespace ||
-          this.selectedNamespace.name
-        );
+        const selectedProject = this.findSelectedProject(this.selectedNamespace);
+        if (selectedProject) {
+          /** When selectedProject is fetched from localStorage
+           * name_with_namespace doesn't exist. Therefore we rely on
+           * namespace directly.
+           * */
+          return selectedProject.nameWithNamespace || selectedProject.namespace;
+        }
+        return this.listItems.find((item) => item.value === this.selectedNamespace)?.text;
       }
       return this.fullPath
-        ? this.defaultNamespace?.name ||
-            this.defaultNamespace?.text ||
-            this.defaultNamespace?.nameWithNamespace
+        ? this.defaultNamespace?.text || this.defaultNamespace?.nameWithNamespace
         : s__('WorkItem|Select a namespace');
     },
     filteredGroups() {
@@ -209,17 +204,10 @@ export default {
       return [...this.recentlyUsedItems, ...this.allGroupsAndProjects];
     },
     defaultNamespace() {
-      return this.namespaceCache.find((namespace) => namespace.fullPath === this.fullPath);
-    },
-  },
-  watch: {
-    projects(projectsList) {
-      this.namespaceCache = unionBy(this.namespaceCache, projectsList, 'id');
-    },
-    group(groupData) {
-      const descendents = groupData.descendantGroups?.nodes || [];
-      const groupList = [groupData, ...descendents];
-      this.namespaceCache = unionBy(this.namespaceCache, groupList, 'id');
+      if (!this.isGroup) return this.findSelectedProject(this.fullPath);
+      return this.listItems
+        .flatMap((item) => item.options ?? [item])
+        .find((item) => item.value === this.fullPath);
     },
   },
   created() {
@@ -234,7 +222,17 @@ export default {
       this.setFrequentItems(keyword);
     },
     handleSelect(namespacePath) {
+      this.selectedNamespace = namespacePath;
       this.$emit('selectNamespace', namespacePath);
+    },
+    findSelectedProject(namespacePath) {
+      const project = this.projects.find((proj) => proj.fullPath === namespacePath);
+      if (project) {
+        return project;
+      }
+      return this.projects.find((proj) => {
+        return `/${proj.fullPath}` === namespacePath;
+      });
     },
     async handleDropdownShow() {
       this.searchKey = '';
@@ -298,7 +296,6 @@ export default {
     :searching="isLoading"
     fluid-width
     class="gl-relative"
-    data-testid="work-item-namespace-selector"
     @search="debouncedSearch"
     @select="handleSelect"
     @shown="handleDropdownShow"

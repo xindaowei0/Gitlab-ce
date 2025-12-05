@@ -545,7 +545,7 @@ When rendered, the example looks similar to:
 ---
 
 CommonMark ignores blank lines between ordered and unordered list items, and considers them part of a single list. The items are rendered as a
-[loose](https://spec.commonmark.org/0.30/#loose) list. Each list item is enclosed in a paragraph tag and therefore has paragraph spacing and margins.
+_[loose](https://spec.commonmark.org/0.30/#loose)_ list. Each list item is enclosed in a paragraph tag and therefore has paragraph spacing and margins.
 This makes the list look like there is extra spacing between each item.
 
 For example:
@@ -610,6 +610,12 @@ plain text editor. For more information, see [issue 535956](https://gitlab.com/g
 
 ### Task lists
 
+{{< history >}}
+
+- Inapplicable checkboxes [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/85982) in GitLab 15.3.
+
+{{< /history >}}
+
 You can add task lists anywhere Markdown is supported.
 
 - In issues, merge requests, epics, and comments, you can select the boxes.
@@ -665,20 +671,19 @@ You cannot use relative links to reference project files in a wiki
 page, or a wiki page in a project file. This limitation exists because wikis are always
 in separate Git repositories in GitLab. For example, `[I'm a reference-style link](style)`
 points to `wikis/style` only when the link is inside a wiki Markdown file.
-For more information, see [Wiki-specific Markdown](project/wiki/markdown.md).
 
 {{< /alert >}}
 
 Use heading ID anchors to link to a specific section in a page:
 
 ```markdown
-- This line links to [a section on a different Markdown page, using a `#` and the heading ID](permissions.md#project-permissions)
+- This line links to [a section on a different Markdown page, using a `#` and the heading ID](permissions.md#project-members-permissions)
 - This line links to [a different section on the same page, using a `#` and the heading ID](#heading-ids-and-links)
 ```
 
 When rendered, the examples look similar to:
 
-> - This line links to [a section on a different Markdown page, using a `#` and the heading ID](permissions.md#project-permissions)
+> - This line links to [a section on a different Markdown page, using a `#` and the heading ID](permissions.md#project-members-permissions)
 > - This line links to [a different section on the same page, using a `#` and the heading ID](#heading-ids-and-links)
 
 Using link references:
@@ -764,7 +769,7 @@ GitLab Flavored Markdown recognizes the following:
 | Specific group                                                                       | `@group_name`                                         |                                                |                                    |
 | Entire team                                                                          | [`@all`](discussions/_index.md#mentioning-all-members) |                                               |                                    |
 | Project                                                                              | `namespace/project>`                                  |                                                |                                    |
-| Issue                                                                                | ``#123``, `GL-123`, or `[issue:123]`                  | `namespace/project#123` or `[issue:namespace/project/123]` | `project#123` or `[issue:project/123]` |
+| Issue                                                                                | ``#123`` or `[issue:123]`                             | `namespace/project#123` or `[issue:namespace/project/123]` | `project#123` or `[issue:project/123]` |
 | [Work item](work_items/_index.md)                                                    | `[work_item:123]`                                     | `[work_item:namespace/project/123]`            | `[work_item:project/123]`          |
 | Merge request                                                                        | `!123`                                                | `namespace/project!123`                        | `project!123`                      |
 | Snippet                                                                              | `$123`                                                | `namespace/project$123`                        | `project$123`                      |
@@ -1010,7 +1015,8 @@ entry and paste the spreadsheet:
 
 {{< history >}}
 
-- Markdown rendering [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/375177) in GitLab 17.9.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86353) in GitLab 15.3.
+- Ability to use Markdown [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/375177) in GitLab 17.9.
 
 {{< /history >}}
 
@@ -1030,10 +1036,6 @@ Watch the following video walkthrough of this feature:
 <figure class="video-container">
   <iframe src="https://www.youtube-nocookie.com/embed/12yWKw1AdKY" frameborder="0" allowfullscreen> </iframe>
 </figure>
-
-{{< alert type="note" >}}
-Administrators can enable rendering of iframes in Markdown and configure the allowed iframe `src` hosts at the instance level. You can manage these settings via the [Application settings API](../api/settings.md#available-settings): `iframe_rendering_enabled`, `iframe_rendering_allowlist`, and `iframe_rendering_allowlist_raw`.
-{{< /alert >}}
 
 The `items` attribute is a list of objects representing the data points.
 
@@ -1197,12 +1199,6 @@ in the rendered output.
 
 ### Images
 
-{{< history >}}
-
-- Opening images in an overlay [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/377398) in GitLab 18.6.
-
-{{< /history >}}
-
 Embed images using inline or reference [links](#links) prepended with a `!`. For example:
 
 <!--
@@ -1210,11 +1206,15 @@ DO NOT change the name of markdown_logo_v17_11.png. This file is used for a test
 spec/controllers/help_controller_spec.rb.
 -->
 
+<!-- markdownlint-disable proper-names -->
+
 ```markdown
 ![GitLab logo](img/markdown_logo_v17_11.png "Title Text")
 ```
 
 > ![GitLab logo](img/markdown_logo_v17_11.png "Title Text")
+
+<!-- markdownlint-enable proper-names -->
 
 In image links:
 
@@ -1223,8 +1223,6 @@ In image links:
   To see title text, hover over the image.
 
 To learn about creating accessible alt text, see [Accessible images and videos](#accessible-images-and-videos).
-
-When an image is selected, it opens in an overlay.
 
 ### Videos
 
@@ -1242,6 +1240,13 @@ This example only works when [rendered in GitLab](https://gitlab.com/gitlab-org/
 > ![Sample Video](img/markdown_video.mp4)
 
 ### Change image or video dimensions
+
+{{< history >}}
+
+- Support for images [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/28118) in GitLab 15.7.
+- Support for videos [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/17139) in GitLab 15.9.
+
+{{< /history >}}
 
 You can control the width and height of an image or video by following the image with
 an attribute list.
@@ -1267,8 +1272,6 @@ dimensions are always appended. The dimensions are automatically adjusted to
 accommodate for retina (and other higher-resolution) displays. For instance,
 a 144ppi image is resized to 50% of its dimensions, whereas a 96ppi image is
 resized to 75% of its dimensions.
-
-When selected, images open in an overlay scaled to either 100% or the largest size that fits in the window.
 
 ### Audio
 
@@ -1457,11 +1460,7 @@ To generate a diagram or flowchart, write your text inside the `mermaid` block:
 
 ````markdown
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-graph TD
-    accTitle: Basic Mermaid diagram example
-    accDescr: Simple flowchart showing nodes A, B, C, and D with connections between them.
-
+graph TD;
   A-->B;
   A-->C;
   B-->D;
@@ -1472,11 +1471,7 @@ graph TD
 When rendered, the example looks similar to:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-graph TD
-    accTitle: Basic Mermaid diagram example
-    accDescr: Simple flowchart showing nodes A, B, C, and D with connections between them.
-
+graph TD;
   A-->B;
   A-->C;
   B-->D;
@@ -1487,11 +1482,7 @@ You can also include subgraphs:
 
 ````markdown
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TB
-    accTitle: Mermaid diagram with subgraphs
-    accDescr: Flowchart showing main graph with two subgraphs containing nodes and decision flows.
-
   SubGraph1 --> SubGraph1Flow
 
   subgraph "SubGraph 1 Flow"
@@ -1511,11 +1502,7 @@ graph TB
 When rendered, the example looks similar to:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TB
-    accTitle: Mermaid diagram with subgraphs rendered
-    accDescr: Flowchart showing main graph with two subgraphs containing nodes and decision flows as rendered.
-
   SubGraph1 --> SubGraph1Flow
 
   subgraph "SubGraph 1 Flow"
@@ -1556,6 +1543,13 @@ To make Kroki available in GitLab, a GitLab administrator must enable it.
 For more information, see the [Kroki integration](../administration/integration/kroki.md) page.
 
 ## Math equations
+
+{{< history >}}
+
+- LaTeX-compatible fencing [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/21757) in GitLab 15.4 [with a flag](../administration/feature_flags/_index.md) named `markdown_dollar_math`. Disabled by default. Enabled on GitLab.com.
+- LaTeX-compatible fencing [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/371180) in GitLab 15.8. Feature flag `markdown_dollar_math` removed.
+
+{{< /history >}}
 
 Math written in LaTeX syntax is rendered with [KaTeX](https://github.com/KaTeX/KaTeX).
 _KaTeX only supports a [subset](https://katex.org/docs/supported.html) of LaTeX._
@@ -1789,7 +1783,7 @@ For example:
 
 In all cases, the backslash is removed, and no color chip is rendered in the output.
 
-Use when you want to include values like issue numbers in inline code
+This is especially useful when you want to include values like issue numbers in inline code
 without accidentally triggering a color chip.
 
 ## Emoji
@@ -2010,14 +2004,6 @@ When rendered, the example looks similar to:
 
 {{< /history >}}
 
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
-
 Placeholders can be used to display certain types of changeable data, such as a project's title
 or latest tag. They are filled in each time the Markdown is rendered.
 
@@ -2075,52 +2061,12 @@ A backslash doesn't always escape the character that follows it. The backslash a
 
 - When the backslash appears before a non-reserved character, such as `A`, `3`, or a space.
 - When the backslash appears inside of these Markdown elements:
-  - Auto-links
-  - Inline HTML, such as `<kbd>`
   - Code blocks
   - Code spans
+  - Auto-links
+  - Inline HTML, such as `<kbd>`
 
 In these instances you might need to use the equivalent HTML entity, such as `&#93;` for `]`.
-
-### Use additional backticks
-
-The previous advice does not apply to code blocks or code spans, where literal contents are always displayed.
-Instead, use additional backticks to nest the code.
-
-If you need to include three backticks in a code block, use a greater number of backticks
-to create the code block:
-
-`````markdown
-To create a code block in Markdown, use three or more matching backticks:
-
-````markdown
-```
-code
-```
-````
-`````
-
-When rendered, the example looks similar to:
-
-> To create a code block in Markdown, use three or more matching backticks:
->
-> ````markdown
-> ```
-> code
-> ```
-> ````
-
-To include one or more backticks in a code span, use a greater number of matching backticks
-to create the code span. If the content begins and ends with a space, those spaces are also
-trimmed:
-
-```markdown
-To create a code span in Markdown, use matching backticks: `` `hello, world` ``
-```
-
-When rendered, the example looks similar to:
-
-> To create a code span in Markdown, use matching backticks: `` `hello, world` ``
 
 ### Use backslash with backticks
 
@@ -2172,7 +2118,6 @@ When rendered, footnotes look similar to:
 > This reference tag is a mix of letters and numbers.[^footnote-42]
 >
 > [^1]: This text is inside a footnote.
->
 > [^footnote-42]: This text is another footnote.
 
 {{< alert type="note" >}}
@@ -2382,7 +2327,6 @@ This text is also visible.
 When rendered, only the visible text appears:
 
 > This text is visible.
->
 > This text is also visible.
 
 #### Comments in code blocks

@@ -12,10 +12,8 @@ title: Project wikis API
 
 {{< /details >}}
 
-Use this API to manage [project wikis](../user/project/wiki/_index.md).
+The project [wikis](../user/project/wiki/_index.md) API is available only in APIv4.
 An API for [group wikis](group_wikis.md) is also available.
-
-Comments on a wiki page are called `notes`. To interact with them, use the [notes API](notes.md#project-wikis).
 
 ## List wiki pages
 
@@ -223,3 +221,7 @@ Example response:
   }
 }
 ```
+
+## Comments on wiki pages
+
+Wiki comments are called `notes`. You can interact with them using the [Notes API](notes.md#project-wikis).

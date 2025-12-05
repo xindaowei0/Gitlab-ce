@@ -48,6 +48,19 @@ RSpec.describe 'Work Items', feature_category: :team_planning do
       end
     end
 
+    context 'when the work_item_planning_view feature flag is disabled' do
+      before do
+        sign_in(current_user)
+        stub_feature_flags(work_item_planning_view: false)
+      end
+
+      it 'returns not found' do
+        get project_work_items_url(work_item.project)
+
+        expect(response).to have_gitlab_http_status(:not_found)
+      end
+    end
+
     context 'for work_items_client_side_boards feature flag' do
       before do
         sign_in(current_user)
@@ -264,6 +277,14 @@ RSpec.describe 'Work Items', feature_category: :team_planning do
             end
           end
         end
+
+        context 'when work items import/export feature is not available' do
+          before do
+            stub_feature_flags(work_items_project_issues_list: false)
+          end
+
+          it_behaves_like 'response with 404 status'
+        end
       end
     end
 
@@ -311,6 +332,14 @@ RSpec.describe 'Work Items', feature_category: :team_planning do
           let(:uploader_class) { FileUploader }
           let(:maximum_size) { Gitlab::CurrentSettings.max_attachment_size.megabytes }
         end
+      end
+
+      context 'when work_items_project_issues_list is disabled' do
+        before do
+          stub_feature_flags(work_items_project_issues_list: false)
+        end
+
+        it_behaves_like 'response with 404 status'
       end
     end
 

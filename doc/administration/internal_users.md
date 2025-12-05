@@ -3,7 +3,6 @@ stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Internal users
-description: Enable automated system operations through internal bot users for GitLab functionality.
 ---
 
 {{< details >}}
@@ -24,7 +23,7 @@ to a regular user.
 
 Internal users:
 
-- Are created automatically by GitLab and do not count towards a license limit. You cannot create internal users manually.
+- Are created programmatically and do not count towards a license limit.
 - Are used when a traditional user account isn't applicable. For example, when generating alerts or automatic review
   feedback.
 - Have reduced access and a very specific purpose. They cannot be used for regular user actions, such as authentication
@@ -44,7 +43,7 @@ Other examples of internal users:
 - [Alert Bot](../operations/incident_management/alerts.md#trigger-actions-from-alerts)
 - [Ghost User](../user/profile/account/delete_account.md#associated-records)
 - [Support Bot](../user/project/service_desk/configure.md#support-bot-user)
-- [Placeholder User](../user/import/mapping.md#placeholder-users) created during imports
+- [Placeholder User](../user/project/import/_index.md#placeholder-users) created during imports
 - Visual Review Bot
 - Resource access tokens, including [project access tokens](../user/project/settings/project_access_tokens.md)
   and [group access tokens](../user/group/settings/group_access_tokens.md), which are

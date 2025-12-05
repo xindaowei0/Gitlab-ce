@@ -11,7 +11,7 @@ module Authz
                        when ::User
                          UserBoundary
                        when nil
-                         NilBoundary
+                         InstanceBoundary
                        end
 
       strategy_class.new(boundary)
@@ -34,8 +34,8 @@ module Authz
         namespace&.full_path
       end
 
-      def member?(user)
-        boundary.member?(user)
+      def instance_type?
+        false
       end
 
       private
@@ -56,22 +56,14 @@ module Authz
       def namespace
         boundary.namespace
       end
-
-      def member?(user)
-        namespace.member?(user)
-      end
     end
 
-    class NilBoundary < Base
-      def namespace
-        nil
-      end
-
+    class InstanceBoundary < Base
       def path
-        nil
+        'instance'
       end
 
-      def member?(_)
+      def instance_type?
         true
       end
     end

@@ -22,18 +22,8 @@ With advanced search:
 - Find discussions buried in issues, merge requests, or comments.
 - Discover existing solutions instead of reinventing functionality that already exists.
 
-Advanced search works in:
-
-- Code
-- Comments
-- Commits
-- Epics
-- Issues
-- Merge requests
-- Milestones
-- Projects
-- Users
-- Wikis
+Advanced search works in projects, issues, merge requests, milestones,
+users, epics, code, comments, commits, and wikis.
 
 ## Use advanced search
 
@@ -47,38 +37,28 @@ Prerequisites:
 
 To use advanced search:
 
-1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to**.
 1. In the search box, enter your search term.
 
 You can also use advanced search in a project or group.
 
 ## Available scopes
 
-{{< history >}}
-
-- Searching comments on issues [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/513146) in GitLab 18.0 [with a flag](../../administration/feature_flags/_index.md) named `search_work_item_queries_notes`. Disabled by default.
-- Searching comments on issues [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/536912) in GitLab 18.1.
-- Searching comments on issues [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/191369) in GitLab 18.6. Feature flag `search_work_item_queries_notes` removed.
-- Searching comments on merge requests [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/572590) in GitLab 18.6 [with a flag](../../administration/feature_flags/_index.md) named `search_merge_request_queries_notes`. Disabled by default.
-- Searching comments on merge requests [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/573750) in GitLab 18.7. Feature flag `search_merge_request_queries_notes` removed.
-
-{{< /history >}}
-
 Scopes describe the type of data you're searching.
 The following scopes are available for advanced search:
 
-| Scope                       | Global <sup>1</sup> <sup>2</sup> | Group       | Project     |
-|-----------------------------|----------------------------------|-------------|-------------|
-| Code                        | {{< yes >}}                      | {{< yes >}} | {{< yes >}} |
-| Comments                    | {{< yes >}}                      | {{< yes >}} | {{< yes >}} |
-| Commits                     | {{< yes >}}                      | {{< yes >}} | {{< yes >}} |
-| Epics                       | {{< yes >}}                      | {{< yes >}} | {{< no >}}  |
-| Issues <sup>3</sup>         | {{< yes >}}                      | {{< yes >}} | {{< yes >}} |
-| Merge requests <sup>3</sup> | {{< yes >}}                      | {{< yes >}} | {{< yes >}} |
-| Milestones                  | {{< yes >}}                      | {{< yes >}} | {{< yes >}} |
-| Projects                    | {{< yes >}}                      | {{< yes >}} | {{< no >}}  |
-| Users                       | {{< yes >}}                      | {{< yes >}} | {{< yes >}} |
-| Wikis                       | {{< yes >}}                      | {{< yes >}} | {{< yes >}} |
+| Scope          | Global <sup>1</sup> <sup>2</sup>            | Group                                       | Project |
+|----------------|:-------------------------------------------:|:-------------------------------------------:|:-------:|
+| Code           | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| Comments       | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| Commits        | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| Epics          | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
+| Issues         | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| Merge requests | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| Milestones     | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| Projects       | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
+| Users          | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| Wikis          | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
 
 **Footnotes**:
 
@@ -86,8 +66,6 @@ The following scopes are available for advanced search:
    On GitLab Self-Managed, global search is not available when limited indexing is enabled by default.
    An administrator can [enable global search for limited indexing](../../integration/advanced_search/elasticsearch.md#indexed-namespaces).
 1. On GitLab.com, global search is not enabled for code, commits, and wikis.
-1. When you search issues and merge requests, results
-   include comments that match your search term.
 
 ## Syntax
 
@@ -99,17 +77,17 @@ which supports both exact and fuzzy queries.
 When you search for a user, the [`fuzzy`](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-fuzzy-query.html) query is used by default.
 You can refine user search with `simple_query_string`.
 
-| Syntax | Description      | Example |
-|--------|------------------|---------|
-| `"`    | Exact search     | `"gem sidekiq"` |
-| `~`    | Fuzzy search     | `J~ Doe` |
-| `\|`   | Or               | `display \| banner` |
-| `+`    | And              | `display +banner` |
-| `-`    | Exclude          | `display -banner` |
-| `*`    | Partial          | `bug error 50*` |
-| ` \ `  | Escape           | `\*md`  |
-| `#`    | Issue ID         | `#23456` |
-| `!`    | Merge request ID | `!23456` |
+| Syntax              | Description      | Example |
+|---------------------|------------------|---------|
+| `"`                 | Exact search     | `"gem sidekiq"` |
+| `~`                 | Fuzzy search     | `J~ Doe` |
+| `\|`                | Or               | `display \| banner` |
+| `+`                 | And              | `display +banner` |
+| `-`                 | Exclude          | `display -banner` |
+| `*`                 | Partial          | `bug error 50*` |
+| ` \ `               | Escape           | `\*md` |
+| `#`                 | Issue ID         | `#23456` |
+| `!`                 | Merge request ID | `!23456` |
 
 ### Code search
 
@@ -122,6 +100,8 @@ You can refine user search with `simple_query_string`.
 
 ### Examples
 
+<!-- markdownlint-disable MD044 -->
+
 | Query                                 | Description |
 |---------------------------------------|-------------|
 | `rails -filename:gemfile.lock`        | Returns `rails` in all files except the `gemfile.lock` file. |
@@ -129,6 +109,8 @@ You can refine user search with `simple_query_string`.
 | `bug \| (display +banner)`            | Returns `bug` or both `display` and `banner`. |
 | `helper -extension:yml -extension:js` | Returns `helper` in all files except files with a `.yml` or `.js` extension. |
 | `helper path:lib/git`                 | Returns `helper` in all files with a `lib/git*` path (for example, `spec/lib/gitlab`). |
+
+<!-- markdownlint-enable MD044 -->
 
 ## Known issues
 

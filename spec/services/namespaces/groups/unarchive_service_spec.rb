@@ -45,27 +45,19 @@ RSpec.describe Namespaces::Groups::UnarchiveService, '#execute', feature_categor
     end
 
     context 'when unarchiving succeeds' do
-      it 'updates namespace_settings archived to false' do
-        expect(group.namespace_settings).to receive(:update).with(archived: false).and_return(true)
+      it 'calls unarchive on the group' do
+        expect(group).to receive(:unarchive).and_return(true)
         service_response
       end
 
       it 'returns a success response with the group' do
         expect(service_response).to be_success
       end
-
-      it 'publishes a GroupArchivedEvent' do
-        expect { service_response }.to publish_event(Namespaces::Groups::GroupArchivedEvent)
-                                         .with(
-                                           group_id: group.id,
-                                           root_namespace_id: group.root_ancestor.id
-                                         )
-      end
     end
 
     context 'when unarchiving fails' do
       before do
-        allow(group.namespace_settings).to receive(:update).with(archived: false).and_return(false)
+        allow(group).to receive(:unarchive).and_return(false)
       end
 
       it 'returns an error response with the appropriate message' do

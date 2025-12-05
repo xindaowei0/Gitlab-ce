@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Code Creation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Troubleshooting tips for common problems in Code Suggestions.
@@ -49,17 +49,18 @@ for the different IDEs:
 
 ## Code Suggestions returns a 401 error
 
-Code Suggestions depends on a license token
-that [synchronizes your subscription](../../../../administration/license.md) with GitLab.
+Code Suggestions [depends on a license token](../../../gitlab_duo/_index.md) that
+[synchronizes your subscription](../../../../administration/license.md) with GitLab.
 
-When the token expires, Code Suggestions returns the following error with status `401`:
+If the token expires, GitLab Duo Code Suggestions returns the following error
+with status `401` when the token has expired:
 
 ```plaintext
 Token validation failed in Language Server:
 (Failed to check token: Error: Fetching Information about personal access token
 ```
 
-If GitLab has access to the cloud server, try
+If GitLab has access to the [cloud server](../../../gitlab_duo/_index.md), try
 [manually synchronizing your license](../../../../subscriptions/manage_subscription.md#manually-synchronize-subscription-data).
 
 ## Authentication troubleshooting
@@ -89,7 +90,7 @@ If you are on GitLab Self-Managed, ensure that Code Suggestions for the [GitLab 
 
 #### View Code Suggestions logs
 
-If Code Suggestions is enabled for the IDE, but suggestions are still not displayed:
+If Code Suggestions are enabled for the IDE, but suggestions are still not displayed:
 
 1. In your IDE, in the GitLab Workflow **Extension Settings**, enable **GitLab: Debug**.
    - For Web IDE, you must have the [marketplace extensions](../../web_ide/_index.md#manage-extensions) enabled.
@@ -109,9 +110,9 @@ Disabling streaming means that code generation requests might be perceived
 as taking longer to resolve. To disable streaming:
 
 1. In VS Code, on the top bar, go to **Code** > **Settings** > **Settings**.
-1. In the upper-right corner, select **Open Settings (JSON)** to edit your `settings.json` file:
+1. On the top right corner, select **Open Settings (JSON)** to edit your `settings.json` file:
 
-   ![The icons in the upper-right corner of VS Code, including 'Open Settings.'](img/open_settings_v17_5.png)
+   ![The icons on the top right corner of VS Code, including 'Open Settings.'](img/open_settings_v17_5.png)
 1. In your `settings.json` file, add this line, or set it to `false` it already exists:
 
    ```json
@@ -128,7 +129,7 @@ as taking longer to resolve. To disable streaming:
 
 {{< /history >}}
 
-To reduce latency, the GitLab Workflow extension tries to send suggestion completion requests directly to GitLab Cloud Connector,
+To reduce latency, the Workflow extension tries to send suggestion completion requests directly to GitLab Cloud Connector,
 bypassing the GitLab instance. This network connection does not use the proxy and certificate settings of the VS Code extension.
 
 If your GitLab instance doesn't support direct connections, or your network prevents the extension from connecting to

@@ -45,8 +45,8 @@ Prerequisites:
 
 To create a test case in a GitLab project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Test cases**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Test cases**.
 1. Select **New test case**. You are taken to the new test case form. Here you can enter
    the new case's title, [description](../../user/markdown.md), attach a file, and assign [labels](../../user/project/labels.md).
 1. Select **Submit test case**. You are taken to view the new test case.
@@ -64,8 +64,8 @@ Prerequisites:
 
 To view a test case:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Test cases**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Test cases**.
 1. Select the title of the test case you want to view. You are taken to the test case page.
 
 ![An example test case page](img/test_case_show_v13_10.png)
@@ -89,7 +89,7 @@ Prerequisites:
 To edit a test case:
 
 1. [View a test case](#view-a-test-case).
-1. In the upper-right corner, select **Edit**.
+1. Select **Edit title and description** ({{< icon name="pencil" >}}).
 1. Edit the test case's title or description.
 1. Select **Save changes**.
 
@@ -134,8 +134,8 @@ To archive a test case, on the test case's page, select **Archive test case**.
 
 To view archived test cases:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
-1. Select **Build** > **Test cases**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Test cases**.
 1. Select **Archived**.
 
 ## Reopen an archived test case

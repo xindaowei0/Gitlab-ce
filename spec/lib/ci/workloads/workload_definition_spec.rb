@@ -22,6 +22,10 @@ RSpec.describe Ci::Workloads::WorkloadDefinition, feature_category: :continuous_
   end
 
   describe '#to_job_hash' do
+    before do
+      stub_feature_flags(ci_validate_config_options: false)
+    end
+
     it 'builds a workload_definition' do
       expect(definition.to_job_hash).to eq({
         image: image,
@@ -68,16 +72,6 @@ RSpec.describe Ci::Workloads::WorkloadDefinition, feature_category: :continuous_
     it 'does not include cache when cache is empty hash' do
       definition.cache = {}
       expect(definition.to_job_hash).not_to have_key(:cache)
-    end
-
-    it 'allows setting tags' do
-      definition.tags = %w[special-runner-1 special-runner-2]
-      expect(definition.to_job_hash[:tags]).to eq(%w[special-runner-1 special-runner-2])
-    end
-
-    it 'does not include tags when tags is nil' do
-      definition.tags = nil
-      expect(definition.to_job_hash).not_to have_key(:tags)
     end
 
     it 'raises ArgumentError if image is not present' do

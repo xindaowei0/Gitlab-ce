@@ -21,11 +21,6 @@ export const OPERATOR_AFTER = '≥';
 export const OPERATOR_AFTER_TEXT = __('on or after');
 export const OPERATOR_BEFORE = '<';
 export const OPERATOR_BEFORE_TEXT = __('before');
-export const OPERATOR_EQUAL_TEXT = __('equal to');
-export const OPERATOR_GREATER_THAN_OR_EQUAL = '>=';
-export const OPERATOR_GREATER_THAN_OR_EQUAL_TEXT = __('greater than or equal to');
-export const OPERATOR_LESS_THAN_OR_EQUAL = '<=';
-export const OPERATOR_LESS_THAN_OR_EQUAL_TEXT = __('less than or equal to');
 
 export const OPERATORS_IS = [{ value: OPERATOR_IS, description: OPERATOR_IS_TEXT }];
 export const OPERATORS_NOT = [{ value: OPERATOR_NOT, description: OPERATOR_NOT_TEXT }];
@@ -35,18 +30,6 @@ export const OPERATORS_BEFORE = [{ value: OPERATOR_BEFORE, description: OPERATOR
 export const OPERATORS_IS_NOT = [...OPERATORS_IS, ...OPERATORS_NOT];
 export const OPERATORS_IS_NOT_OR = [...OPERATORS_IS, ...OPERATORS_NOT, ...OPERATORS_OR];
 export const OPERATORS_AFTER_BEFORE = [...OPERATORS_AFTER, ...OPERATORS_BEFORE];
-export const OPERATORS_EQUAL = [{ value: OPERATOR_IS, description: OPERATOR_EQUAL_TEXT }];
-export const OPERATORS_GREATER_THAN_OR_EQUAL = [
-  { value: OPERATOR_GREATER_THAN_OR_EQUAL, description: OPERATOR_GREATER_THAN_OR_EQUAL_TEXT },
-];
-export const OPERATORS_LESS_THAN_OR_EQUAL = [
-  { value: OPERATOR_LESS_THAN_OR_EQUAL, description: OPERATOR_LESS_THAN_OR_EQUAL_TEXT },
-];
-export const OPERATORS_LESS_THAN_EQUAL_TO_GREATER_THAN = [
-  ...OPERATORS_LESS_THAN_OR_EQUAL,
-  ...OPERATORS_EQUAL,
-  ...OPERATORS_GREATER_THAN_OR_EQUAL,
-];
 
 export const OPERATORS_TO_GROUP = [OPERATOR_OR, OPERATOR_NOT];
 
@@ -109,8 +92,6 @@ export const TOKEN_TITLE_CREATED = __('Created date');
 export const TOKEN_TITLE_CLOSED = __('Closed date');
 export const TOKEN_TITLE_DEPLOYED_BEFORE = __('Deployed before');
 export const TOKEN_TITLE_DEPLOYED_AFTER = __('Deployed after');
-export const TOKEN_TITLE_MERGED_BEFORE = __('Merged before');
-export const TOKEN_TITLE_MERGED_AFTER = __('Merged after');
 export const TOKEN_TITLE_ASSIGNED_SEAT = __('Assigned seat');
 export const TOKEN_TITLE_ENVIRONMENT = __('Environment');
 export const TOKEN_TITLE_STATE = __('State');
@@ -160,8 +141,6 @@ export const TOKEN_TYPE_CLOSED = 'closed';
 export const TOKEN_TYPE_CUSTOM_FIELD = 'custom-field';
 export const TOKEN_TYPE_DEPLOYED_BEFORE = 'deployed-before';
 export const TOKEN_TYPE_DEPLOYED_AFTER = 'deployed-after';
-export const TOKEN_TYPE_MERGED_BEFORE = 'merged-before';
-export const TOKEN_TYPE_MERGED_AFTER = 'merged-after';
 export const TOKEN_TYPE_ENVIRONMENT = 'environment';
 export const TOKEN_TYPE_STATE = 'state';
 export const TOKEN_TYPE_SUBSCRIBED = 'subscribed';

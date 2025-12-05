@@ -25,8 +25,7 @@ class WikiPage
 
     validates :title, length: { maximum: 255 }, allow_nil: false
     validate :no_two_metarecords_in_same_container_can_have_same_canonical_slug
-    validates_with ExactlyOnePresentValidator, fields: [:project_id, :namespace_id],
-      message: ->(_fields) { s_('Wiki|WikiPage::Meta should belong to either project or namespace.') }
+    validate :project_or_namespace_present?
 
     participant :notes_with_associations
 
@@ -40,7 +39,6 @@ class WikiPage
     end
 
     delegate :wiki, to: :container
-    delegate :to_reference, to: :wiki_page, allow_nil: true
 
     class << self
       # Return the (updated) WikiPage::Meta record for a given wiki page
@@ -180,6 +178,12 @@ class WikiPage
       "#{container.class.name.downcase} wiki page #{to_reference(from)}"
     end
 
+    def to_reference(_from = nil)
+      return "[[#{canonical_slug}]]" unless for_group_wiki?
+
+      canonical_slug
+    end
+
     def reference_link_text
       canonical_slug
     end
@@ -202,6 +206,12 @@ class WikiPage
     end
 
     private
+
+    def project_or_namespace_present?
+      return unless (project_id.nil? && namespace_id.nil?) || (project_id.present? && namespace_id.present?)
+
+      errors.add(:base, s_('Wiki|WikiPage::Meta should belong to either project or namespace.'))
+    end
 
     def update_wiki_page_attributes(updates)
       # Remove all unnecessary updates:

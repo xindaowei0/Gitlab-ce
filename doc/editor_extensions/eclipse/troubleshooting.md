@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Connect and use GitLab Duo in Eclipse.
@@ -41,7 +41,7 @@ The Workspace log file, named `.log` is located in the directory `<your-eclipse-
 
 To enable GitLab Language Server debug logs:
 
-1. In your IDE, select **Eclipse** > **Settings**.
+1. In your IDE, select **Eclipse > Settings**.
 1. On the left sidebar, select **GitLab**.
 1. In **Language Server Log Level**, enter `debug`.
 1. Select **Apply and Close**.
@@ -57,16 +57,15 @@ When creating a support request, provide the following information:
 
 1. Your current GitLab for Eclipse plugin version.
    1. Open the `About Eclipse IDE` dialog.
-      - On Windows, in your IDE, select **Help** > **About Eclipse IDE**.
-      - On MacOS, in your IDE, select **Eclipse** > **About Eclipse IDE**.
-
+      - On Windows, in your IDE, select **Help > About Eclipse IDE**.
+      - On MacOS, in your IDE, select **Eclipse > About Eclipse IDE**.
    1. On the dialog, select **Installation details**.
    1. Locate **GitLab for Eclipse** and copy the **Version** value.
 
 1. Your Eclipse version.
    1. Open the `About Eclipse IDE` dialog.
-      - On Windows, in your IDE, select **Help** > **About Eclipse IDE**.
-      - On MacOS, in your IDE, select **Eclipse** > **About Eclipse IDE**.
+      - On Windows, in your IDE, select **Help > About Eclipse IDE**.
+      - On MacOS, in your IDE, select **Eclipse > About Eclipse IDE**.
 
 1. Your operating system.
 1. Are you using a GitLab.com, GitLab Self-Managed, or GitLab Dedicated instance?
@@ -88,7 +87,7 @@ about certificates, try enabling the option to pass a Certificate Authority (CA)
 To do this:
 
 1. On the bottom right corner of your IDE, select the GitLab icon.
-1. On the dialog, select **Show Settings**. This opens the **Settings** dialog to **Tools** > **GitLab Duo**.
+1. On the dialog, select **Show Settings**. This opens the **Settings** dialog to **Tools > GitLab Duo**.
 1. Select **GitLab Language Server** to expand the section.
 1. Select **HTTP Agent Options** to expand it.
 1. Either:
@@ -114,14 +113,14 @@ setting only if you are absolutely certain the proxy causes the problem.
 
 Prerequisites:
 
-- You verified the certificate chain in your system browser or your machine's administrator
-  confirmed that this error is safe to ignore.
+- You have verified the certificate chain is valid, using your system browser,
+  or you have confirmed with your machine's administrator that this error is safe to ignore.
 
 To do this:
 
 1. Refer to Eclipse documentation on SSL certificates.
 1. Go to your IDE's top menu bar and select **Settings**.
-1. On the left sidebar, select **Tools** > **GitLab Duo**.
+1. On the left sidebar, select **Tools > GitLab Duo**.
 1. Confirm your default browser trusts the **URL to GitLab instance** you're using.
 1. Enable the **Ignore certificate errors** option.
 1. Select **Verify setup**.

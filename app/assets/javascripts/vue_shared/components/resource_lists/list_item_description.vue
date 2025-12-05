@@ -20,7 +20,6 @@ export default {
   directives: {
     SafeHtml,
   },
-  inheritAttrs: false,
   props: {
     resource: {
       type: Object,
@@ -28,9 +27,6 @@ export default {
     },
   },
   computed: {
-    description() {
-      return this.resource.description;
-    },
     descriptionHtml() {
       return this.resource.descriptionHtml;
     },
@@ -41,14 +37,14 @@ export default {
       return formatDate(newDate(this.resource.permanentDeletionDate), SHORT_DATE_FORMAT);
     },
     showDescription() {
-      return (this.description || this.descriptionHtml) && !this.resource.archived;
+      return this.resource.descriptionHtml && !this.resource.archived;
     },
   },
 };
 </script>
 
 <template>
-  <div v-if="isPendingDeletion" class="md gl-mt-2 gl-text-sm gl-text-subtle">
+  <div v-if="isPendingDeletion" class="md gl-mt-2 gl-text-sm gl-text-secondary">
     <gl-icon name="calendar" />
     <gl-sprintf :message="$options.i18n.scheduledDeletion">
       <template #date>
@@ -66,19 +62,9 @@ export default {
     class="gl-mt-2 gl-max-w-88"
   >
     <div
-      v-if="descriptionHtml"
       v-safe-html="descriptionHtml"
-      v-bind="$attrs"
-      class="md md-child-content-text-subtle gl-text-sm"
-      data-testid="description-html"
-    ></div>
-    <div
-      v-else-if="description"
-      v-bind="$attrs"
       class="md md-child-content-text-subtle gl-text-sm"
       data-testid="description"
-    >
-      {{ description }}
-    </div>
+    ></div>
   </gl-truncate-text>
 </template>

@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Data Access
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Cgroups
@@ -78,11 +78,7 @@ If the Gitaly storage serves:
 - More than the number of repository cgroups, multiple repositories are assigned to the same group in a consistent manner.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 flowchart TB
-    accTitle: Gitaly cgroups structure
-    accDescr: Hierarchical cgroup structure with three repository cgroups under a parent cgroup.
-
  parent
  repos-1
  repos-2

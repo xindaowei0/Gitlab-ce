@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Data Access
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting monorepo performance
@@ -47,7 +47,7 @@ such as:
   in CI/CD settings from `clone` to `fetch` or `none`.
 - [Stop fetching tags](_index.md#change-git-fetch-behavior-with-flags),
   unless your tests require them.
-- [Use shallow clones](_index.md#use-shallow-clones-and-filters-in-cicd-processes)
+- [Use shallow clones](_index.md#use-shallow-clones-in-cicd-processes)
   whenever possible.
 
 The other option is to increase CPU capacity on Gitaly servers.
