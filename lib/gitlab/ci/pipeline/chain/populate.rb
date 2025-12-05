@@ -56,3 +56,5 @@ module Gitlab
     end
   end
 end
+
+Gitlab::Ci::Pipeline::Chain::Populate.prepend_mod
