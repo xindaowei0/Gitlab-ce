@@ -2487,6 +2487,12 @@ msgstr ""
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr ""
 
+msgid "AICatalog|A new version is available"
+msgstr ""
+
+msgid "AICatalog|A new version is available. If you have at least the Maintainer role, you can update this item."
+msgstr ""
+
 msgid "AICatalog|A private %{itemType}:"
 msgstr ""
 
@@ -2536,6 +2542,9 @@ msgid "AICatalog|Agent does not exist"
 msgstr ""
 
 msgid "AICatalog|Agent enabled in %{name}."
+msgstr ""
+
+msgid "AICatalog|Agent is now at version %{newVersion}."
 msgstr ""
 
 msgid "AICatalog|Agent is required."
@@ -2647,6 +2656,12 @@ msgid "AICatalog|Could not enable flow"
 msgstr ""
 
 msgid "AICatalog|Could not enable flow in the %{target}. Check that the %{target} meets the %{linkStart}prerequisites%{linkEnd} and try again."
+msgstr ""
+
+msgid "AICatalog|Could not update agent in the %{target}."
+msgstr ""
+
+msgid "AICatalog|Could not update agent."
 msgstr ""
 
 msgid "AICatalog|Could not update agent. Try again."
@@ -2904,6 +2919,9 @@ msgstr ""
 msgid "AICatalog|Only members of this project can edit or delete this flow."
 msgstr ""
 
+msgid "AICatalog|Only this agent in this project will be updated. Other projects using this agent will not be affected."
+msgstr ""
+
 msgid "AICatalog|Open source projects."
 msgstr ""
 
@@ -3051,6 +3069,12 @@ msgstr ""
 msgid "AICatalog|Trigger this flow when the service account user is mentioned in an issue or merge request."
 msgstr ""
 
+msgid "AICatalog|Update available"
+msgstr ""
+
+msgid "AICatalog|Update to %{version}"
+msgstr ""
+
 msgid "AICatalog|Use agents in your %{namespaceType}."
 msgstr ""
 
@@ -3061,6 +3085,12 @@ msgid "AICatalog|Use agents with GitLab Duo Chat to complete tasks and answer co
 msgstr ""
 
 msgid "AICatalog|Use flows in your %{namespaceType}."
+msgstr ""
+
+msgid "AICatalog|View enabled version"
+msgstr ""
+
+msgid "AICatalog|View latest version"
 msgstr ""
 
 msgid "AICatalog|Visibility"
@@ -22972,9 +23002,6 @@ msgstr ""
 msgid "Delete group"
 msgstr ""
 
-msgid "Delete group immediately?"
-msgstr ""
-
 msgid "Delete identity"
 msgstr ""
 
@@ -33683,6 +33710,9 @@ msgstr ""
 msgid "Groups|This group can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
+msgid "Groups|This process deletes the group, subgroups and project repositories, and all related resources."
+msgstr ""
+
 msgid "Groups|This will create a README.md for project %{path}."
 msgstr ""
 
@@ -33690,6 +33720,9 @@ msgid "Groups|This will create a project %{path} and add a README.md."
 msgstr ""
 
 msgid "Groups|Yes, delete group"
+msgstr ""
+
+msgid "Groups|You are about to delete this group containing:"
 msgstr ""
 
 msgid "Groups|You don't have any active groups yet."
@@ -68621,9 +68654,6 @@ msgstr ""
 msgid "This group and its subgroups are being deleted."
 msgstr ""
 
-msgid "This group can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "This group can't be deleted because it is linked to a subscription. To delete this group, %{linkStart}link the subscription%{linkEnd} with a different group."
 msgstr ""
 
@@ -68652,9 +68682,6 @@ msgid "This group is not permitted to create compliance violations"
 msgstr ""
 
 msgid "This group is scheduled for deletion on %{date}. This action will permanently delete this group, including its subgroups and projects, %{strongOpen}immediately%{strongClose}. This action cannot be undone."
-msgstr ""
-
-msgid "This group is scheduled to be deleted on %{date}. You are about to delete this group, including its subgroups and projects, immediately. This action cannot be undone."
 msgstr ""
 
 msgid "This group requires additional authentication. Please sign in with your OAuth provider to continue."
