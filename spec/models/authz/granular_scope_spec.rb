@@ -45,17 +45,13 @@ RSpec.describe ::Authz::GranularScope, feature_category: :permissions do
   end
 
   describe 'validations' do
-    # Actual permission with existing YAML definition file in
-    # config/authz/permission_groups/assignable_permissions/
-    let(:permission) { :create_member_role }
-
     describe 'permissions' do
       where(:permissions, :valid) do
-        nil                | false
-        ref(:permission)   | false
-        []                 | false
-        %w[xxx]            | false
-        [ref(:permission)] | true
+        nil              | false
+        'create_issue'   | false
+        []               | false
+        %w[xxx]          | false
+        %w[create_issue] | true
       end
 
       with_them do
@@ -97,45 +93,27 @@ RSpec.describe ::Authz::GranularScope, feature_category: :permissions do
   describe '.permitted_for_boundary?' do
     let_it_be(:project) { create(:project) }
     let_it_be(:boundary) { Authz::Boundary.for(project) }
+    let_it_be(:token_permissions) { ::Authz::Permission.all.keys.take(2) }
+    let_it_be(:required_permissions) { token_permissions.first }
 
     subject { described_class.permitted_for_boundary?(boundary, required_permissions) }
 
-    shared_examples 'checks for permission on boundary' do
-      context 'when a scope exists for a boundary' do
-        before do
-          create(:granular_scope, :selected_memberships, namespace: boundary.namespace,
-            permissions: token_permissions)
-        end
-
-        it { is_expected.to be true }
-
-        context 'when the scope does not include the required permissions' do
-          let_it_be(:required_permissions) { :not_allowed_permission }
-
-          it { is_expected.to be false }
-        end
+    context 'when a scope exists for a boundary' do
+      before do
+        create(:granular_scope, :selected_memberships, namespace: boundary.namespace, permissions: token_permissions)
       end
 
-      context 'when a scope does not exist for a boundary' do
+      it { is_expected.to be true }
+
+      context 'when the scope does not include the required permissions' do
+        let_it_be(:required_permissions) { :not_allowed_permission }
+
         it { is_expected.to be false }
       end
     end
 
-    context 'with individual permissions' do
-      let_it_be(:token_permissions) { %i[create_member_role delete_member_role] }
-      let_it_be(:required_permissions) { :delete_member_role }
-
-      it_behaves_like 'checks for permission on boundary'
-    end
-
-    context 'with grouped permissions' do
-      let_it_be(:token_permissions) do
-        %i[edit_wiki] # expands to :update_wiki and :upload_wiki_attachment raw permissions
-      end
-
-      let_it_be(:required_permissions) { :upload_wiki_attachment }
-
-      it_behaves_like 'checks for permission on boundary'
+    context 'when a scope does not exist for a boundary' do
+      it { is_expected.to be false }
     end
   end
 
@@ -155,9 +133,7 @@ RSpec.describe ::Authz::GranularScope, feature_category: :permissions do
     let_it_be(:other_namespace_boundary) { Authz::Boundary.for(create(:project)) }
 
     before do
-      allow(::Authz::PermissionGroups::Assignable).to receive(:all).and_return((:a..:i).index_with { |p|
-        instance_double(::Authz::PermissionGroups::Assignable, permissions: [p])
-      })
+      allow(::Authz::Permission).to receive(:all).and_return((:a..:i).index_with(nil))
 
       create(:granular_scope, :instance, permissions: [:a])
       create(:granular_scope, :selected_memberships, namespace: rootgroup_boundary.namespace, permissions: [:b, :c])
@@ -179,22 +155,10 @@ RSpec.describe ::Authz::GranularScope, feature_category: :permissions do
       ref(:other_namespace_boundary)  | [:i]
     end
 
-    subject(:permissions) { described_class.token_permissions(boundary) }
+    subject { described_class.token_permissions(boundary) }
 
     with_them do
       it { is_expected.to match_array(expected_result) }
-    end
-
-    describe 'persisted but undefined assignable permission group' do
-      let(:boundary) { nil_boundary }
-
-      before do
-        build(:granular_scope, :instance, permissions: [:non_existing]).save!(validate: false)
-      end
-
-      it 'is ignored' do
-        expect(permissions).to match_array([:a, :i])
-      end
     end
   end
 end

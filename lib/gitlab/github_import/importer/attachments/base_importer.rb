@@ -16,11 +16,8 @@ module Gitlab
               batch.each do |record|
                 next if already_imported?(record)
 
-                attachments = fetch_attachments(record)
-
-                if attachments.any?
-                  Gitlab::GithubImport::ObjectCounter.increment(project, object_type, :fetched,
-                    value: attachments.collect(&:url).uniq.size)
+                if has_attachments?(record)
+                  Gitlab::GithubImport::ObjectCounter.increment(project, object_type, :fetched)
 
                   yield record
                 end
@@ -60,11 +57,11 @@ module Gitlab
             representation_class.from_db_record(object)
           end
 
-          def fetch_attachments(object)
+          def has_attachments?(object)
             note_text = object_representation(object)
-            return [] if note_text.text.blank?
+            return false if note_text.text.blank?
 
-            Gitlab::GithubImport::MarkdownText.fetch_attachments(note_text.text, client.web_endpoint)
+            Gitlab::GithubImport::MarkdownText.fetch_attachments(note_text.text, client.web_endpoint).present?
           end
         end
       end

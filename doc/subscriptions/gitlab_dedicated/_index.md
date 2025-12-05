@@ -267,20 +267,6 @@ Limitations:
 - No SLA commitment.
 - Cannot run newer versions than production.
 
-## Settings managed by GitLab
-
-While you can modify most settings through the Admin area, GitLab automatically manages
-certain settings to ensure system stability and security.
-
-### Rate limits
-
-GitLab configures rate limits based on your instance size and automatically resets them to
-these defaults during maintenance windows to ensure optimal performance.
-These limits prevent any single user or automation from degrading performance for other users on your instance.
-
-For more information about how rate limits work in GitLab Dedicated,
-see [authenticated user rate limits](../../administration/dedicated/user_rate_limits.md).
-
 ## Unavailable features
 
 This section lists the features that are not available for GitLab Dedicated.
@@ -292,6 +278,7 @@ This section lists the features that are not available for GitLab Dedicated.
 | LDAP authentication                           | Authentication using corporate LDAP/Active Directory credentials.     | Must use GitLab-specific passwords or access tokens instead. |
 | Smart card authentication                     | Authentication using smart cards for enhanced security.               | Cannot use existing smart card infrastructure.               |
 | Kerberos authentication                       | Single sign-on authentication using Kerberos protocol.                | Must authenticate separately to GitLab.                      |
+| Multiple login providers                      | Configuration of multiple OAuth/SAML providers (Google, GitHub).      | Limited to a single identity provider.                       |
 | FortiAuthenticator/FortiToken 2FA             | Two-factor authentication using Fortinet security solutions.          | Cannot integrate existing Fortinet 2FA infrastructure.       |
 | Git clone using HTTPS with username/password  | Git operations using username and password authentication over HTTPS. | Must use access tokens for Git operations.                   |
 | [Sigstore](../../ci/yaml/signing_examples.md) | Keyless signing and verification for software supply chain security.  | Must use traditional code signing methods.                   |
@@ -324,7 +311,7 @@ In GitLab Dedicated:
 - Features disabled by default are not available and cannot be enabled.
 
 When a feature becomes generally available, it's available in the same version
-following the [release schedule](../../administration/dedicated/maintenance.md) for deployments.
+following the [release schedule](maintenance.md) for deployments.
 
 ### GitLab Pages
 

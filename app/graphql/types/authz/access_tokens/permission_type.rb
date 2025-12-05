@@ -32,7 +32,8 @@ module Types
         field :category,
           GraphQL::Types::String,
           null: false,
-          description: 'Permission category.'
+          description: 'Permission category.',
+          method: :feature_category
 
         field :boundaries,
           [Types::Authz::AccessTokens::BoundaryEnum],

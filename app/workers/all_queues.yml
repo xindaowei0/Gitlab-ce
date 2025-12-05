@@ -446,16 +446,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:cells_lost_transaction_recovery
-  :worker_name: Cells::LostTransactionRecoveryWorker
-  :feature_category: :cell
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:ci_archive_traces_cron
   :worker_name: Ci::ArchiveTracesCronWorker
   :feature_category: :continuous_integration
@@ -2805,16 +2795,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :pipeline_creation
-- :name: pipeline_default:ci_catalog_resources_track_component_usage
-  :worker_name: Ci::Catalog::Resources::TrackComponentUsageWorker
-  :feature_category: :pipeline_composition
-  :has_external_dependencies: false
-  :urgency: :throttled
-  :resource_boundary: :unknown
-  :weight: 3
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :pipeline_default
 - :name: pipeline_default:ci_create_downstream_pipeline
   :worker_name: Ci::CreateDownstreamPipelineWorker
   :feature_category: :continuous_integration

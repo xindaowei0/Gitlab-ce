@@ -18,7 +18,7 @@ Every GitLab Duo feature has a default large language model, chosen by GitLab.
 
 GitLab can update this default model to optimize feature performance. Therefore, a feature's model might change without you taking any action.
 
-If you don't want to use the default model for each feature, or have specific requirements, you can choose from an array of other available supported models.
+If you do not want to use the default model for each feature, or have specific requirements, you can choose from an array of other available supported models.
 
 If you select a specific model for a feature, the feature uses that model until you select another.
 
@@ -43,22 +43,21 @@ For more information, see the history.
 
 {{< /alert >}}
 
-You can select a model for a feature in a top-level group. The model that you select
+On GitLab.com, you can select a model for a feature in a top-level group. The model that you select
 applies to that feature for all child groups and projects.
 
 Prerequisites:
 
-- You have the Owner role for the group.
-- The group that you select models for is a top-level group.
-- In GitLab 18.3 or later, if you belong to multiple GitLab Duo namespaces, you must [assign a default namespace](#assign-a-default-gitlab-duo-namespace).
+- You must have the Owner role for the group.
+- The group that you want to select models for must be a top-level group.
+- In GitLab 18.3 or later, you must [assign a default namespace](#assign-a-default-gitlab-duo-namespace) if you belong to multiple GitLab Duo namespaces.
 
-To select a model for a feature:
+To select a different model for a feature:
 
 1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Configure features**.
 1. For the feature you want to configure, select a model from the dropdown list.
-1. Optional. To apply the model to all features in the section, select **Apply to all**.
 
 ![The GitLab UI for selecting a model at the top-group level.](img/configure_model_selections_v18_1.png)
 
@@ -79,7 +78,6 @@ To select a model for a feature:
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/552081) in GitLab 18.3 with a [flag](../../administration/feature_flags/_index.md) named `ai_user_default_duo_namespace`. Disabled by default.
 - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/560319) in GitLab 18.4.
-- [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/569140) `ai_user_default_duo_namespace` feature flag in GitLab 18.7.
 
 {{< /history >}}
 
