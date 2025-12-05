@@ -42,6 +42,7 @@ module QA
         QA::Resource::UserGPG
         QA::EE::Resource::ComplianceFramework
         QA::EE::Resource::GroupIteration
+        QA::EE::Resource::InstanceAuditEventExternalDestination
         QA::EE::Resource::ScanResultPolicyCommit
         QA::EE::Resource::ScanResultPolicyProject
         QA::EE::Resource::SecurityScanPolicyProject
@@ -275,10 +276,7 @@ module QA
               (attributes['api_path']&.start_with?('/projects/') &&
                 attributes['info']&.match(%r{\Awith full_path 'gitlab-e2e-sandbox-group-\d/[a-zA-Z0-9-]+/.*'\z})) ||
               (attributes['api_path']&.start_with?('/projects/') &&
-                attributes['info']&.exclude?('gitlab-e2e-sandbox-group-')) ||
-              # We cannot delete users without an admin token
-              (attributes['api_path']&.start_with?('/users/') &&
-                ENV['GITLAB_QA_ADMIN_ACCESS_TOKEN'].nil?)
+                attributes['info']&.exclude?('gitlab-e2e-sandbox-group-'))
           end
         end
 

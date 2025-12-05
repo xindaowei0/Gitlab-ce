@@ -12,7 +12,6 @@ import { __ } from '~/locale';
 import Translate from '~/vue_shared/translate';
 import Pipelines from '~/ci/pipelines_page/pipelines.vue';
 import PipelinesGraphql from '~/ci/pipelines_page/pipelines_graphql.vue';
-import { DEFAULT_MANUAL_ACTIONS_LIMIT } from '../constants';
 import PipelinesStore from './stores/pipelines_store';
 
 Vue.use(Translate);
@@ -62,7 +61,7 @@ export const initPipelinesIndex = (selector = '#pipelines-list-vue') => {
       canCreatePipeline: parseBoolean(canCreatePipeline),
       defaultBranchName,
       fullPath,
-      manualActionsLimit: DEFAULT_MANUAL_ACTIONS_LIMIT,
+      manualActionsLimit: 50,
       pipelineEditorPath,
       pipelineSchedulesPath,
       pipelinesAnalyticsPath,
@@ -108,64 +107,16 @@ export const initPipelinesIndexGraphql = (selector = '#pipelines-list-vue') => {
     return null;
   }
 
-  const {
-    artifactsEndpoint,
-    artifactsEndpointPlaceholder,
-    fullPath,
-    newPipelinePath,
-    resetCachePath,
-    pipelinesAnalyticsPath,
-    identityVerificationRequired,
-    identityVerificationPath,
-    visibilityPipelineIdType,
-    params,
-    projectId,
-    defaultBranchName,
-    pipelineSchedulesPath,
-    suggestedCiTemplates,
-    canCreatePipeline,
-    showJenkinsCiPrompt,
-    usesExternalConfig,
-    emptyStateIllustrationPath,
-    pipelineEditorPath,
-  } = el.dataset;
+  const { fullPath } = el.dataset;
 
   return new Vue({
     el,
     apolloProvider,
     provide: {
-      artifactsEndpoint,
-      artifactsEndpointPlaceholder,
       fullPath,
-      newPipelinePath,
-      resetCachePath,
-      pipelinesAnalyticsPath,
-      identityVerificationRequired: parseBoolean(identityVerificationRequired),
-      identityVerificationPath,
-      projectId,
-      defaultBranchName,
-      manualActionsLimit: DEFAULT_MANUAL_ACTIONS_LIMIT,
-      pipelineSchedulesPath,
-      suggestedCiTemplates: JSON.parse(suggestedCiTemplates),
-      canCreatePipeline: parseBoolean(canCreatePipeline),
-      showJenkinsCiPrompt: parseBoolean(showJenkinsCiPrompt),
-      usesExternalConfig: parseBoolean(usesExternalConfig),
-      emptyStateIllustrationPath,
-      pipelineEditorPath,
-    },
-    created() {
-      if (doesHashExistInUrl('delete_success')) {
-        this.$toast.show(__('The pipeline has been deleted'));
-        historyReplaceState(buildUrlWithCurrentLocation());
-      }
     },
     render(createElement) {
-      return createElement(PipelinesGraphql, {
-        props: {
-          defaultVisibilityPipelineIdType: visibilityPipelineIdType,
-          params: JSON.parse(params),
-        },
-      });
+      return createElement(PipelinesGraphql, {});
     },
   });
 };

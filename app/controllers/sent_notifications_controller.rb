@@ -14,7 +14,7 @@ class SentNotificationsController < ApplicationController
   urgency :low
 
   def unsubscribe
-    return render_expired_link unless unsubscribe_prerequisites_met?
+    return render_404 unless unsubscribe_prerequisites_met?
 
     @notification_id_from_request = params[:id]
 
@@ -65,7 +65,7 @@ class SentNotificationsController < ApplicationController
 
   def unsubscribe_issue_email_participant
     return unless noteable.is_a?(Issue)
-    return unless sent_notification.recipient.support_bot?
+    return unless sent_notification.recipient_id == Users::Internal.support_bot.id
 
     # Unsubscribe external author for legacy reasons when no issue email participant is set
     email = sent_notification.issue_email_participant&.email || noteable.external_author
@@ -83,16 +83,14 @@ class SentNotificationsController < ApplicationController
 
   def noteable_path(noteable)
     case noteable
-    when Issue, MergeRequest
-      Gitlab::UrlBuilder.build(noteable, only_path: true)
+    when Issue
+      issue_path(noteable)
+    when MergeRequest
+      merge_request_path(noteable)
     else
       root_path
     end
   end
-
-  def render_expired_link
-    render template: "errors/expired_sent_notification", formats: :html, layout: "errors", status: :not_found
-  end
 end
 
-SentNotificationsController.prepend_mod
+SentNotificationsController.prepend_mod_with('SentNotificationsController')

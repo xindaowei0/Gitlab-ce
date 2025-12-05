@@ -4,9 +4,12 @@ module Packages
   module Composer
     class PackageFinder < ::Packages::GroupOrProjectPackageFinder
       extend ::Gitlab::Utils::Override
+      include Gitlab::Utils::StrongMemoize
 
       def execute
-        packages
+        return packages if packages_composer_read_from_detached_table?
+
+        packages.preload_composer
       end
 
       private
@@ -28,8 +31,17 @@ module Packages
 
       override :packages_class
       def packages_class
-        ::Packages::Composer::Package
+        if packages_composer_read_from_detached_table?
+          ::Packages::Composer::Package
+        else
+          ::Packages::Composer::Sti::Package
+        end
       end
+
+      def packages_composer_read_from_detached_table?
+        Feature.enabled?(:packages_composer_read_from_detached_table, Feature.current_request)
+      end
+      strong_memoize_attr :packages_composer_read_from_detached_table?
     end
   end
 end

@@ -211,10 +211,6 @@ Single field example:
 class MigrationName < Elastic::Migration
   include ::Search::Elastic::MigrationBackfillHelper
 
-  batched!
-  batch_size 9_000
-  throttle_delay 1.minute
-
   DOCUMENT_TYPE = Issue
 
   private
@@ -231,10 +227,6 @@ Multiple fields example:
 class MigrationName < Elastic::Migration
   include ::Search::Elastic::MigrationBackfillHelper
 
-  batched!
-  batch_size 9_000
-  throttle_delay 1.minute
-
   DOCUMENT_TYPE = Issue
 
   private
@@ -248,14 +240,12 @@ end
 You can test this migration with the `'migration backfills fields'` shared examples.
 
 ```ruby
-describe MigrationName, :elastic_delete_by_query, :sidekiq_inline, feature_category: :global_search do
+describe 'migration', :elastic_delete_by_query, :sidekiq_inline do
   include_examples 'migration backfills fields' do
-    let_it_be(:project) { create(:project) }
-    let(:version) { 20251204143000 }
     let(:expected_throttle_delay) { 1.minute }
     let(:expected_batch_size) { 9000 }
-    let(:objects) { create_list(:milestone, 3, project: project) }
-    let(:expected_fields) { { traversal_ids: project.elastic_namespace_ancestry } }
+    let(:objects) { create_list(:issues, 3) }
+    let(:expected_fields) { schema_version: '25_09' }
   end
 end
 ```
@@ -562,19 +552,6 @@ class MigrationName < Elastic::Migration
   def respect_limited_indexing?
     true
   end
-end
-```
-
-You can test this migration with the `'migration reindexes all data'` shared examples.
-If the factory name differs from `DOCUMENT_TYPE`, override `factory_to_create_objects`
-with the correct factory name.
-
-```ruby
-include_examples 'migration reindexes all data' do
-  let(:objects) { create_list(:issue, 3) }
-  let(:factory_to_create_objects) { :work_item }
-  let(:expected_throttle_delay) { 30.seconds }
-  let(:expected_batch_size) { 30_000 }
 end
 ```
 

@@ -10,22 +10,16 @@ RSpec.describe Banzai::Filter::IframeLinkFilter, feature_category: :markdown do
   end
 
   def link_to_image(path, height = nil, width = nil)
-    img = Nokogiri::HTML.fragment("<img>").css('img').first
-    return img.to_html if path.nil?
+    return '<img/>' if path.nil?
 
-    img["src"] = path
-    img["width"] = width if width
-    img["height"] = height if height
-    img.to_html
+    attrs = %(src="#{path}")
+    attrs += %( width="#{width}") if width
+    attrs += %( height="#{height}") if height
+
+    %(<img #{attrs}/>)
   end
 
   let_it_be(:project) { create(:project, :repository) }
-
-  before do
-    allow(Gitlab::CurrentSettings).to receive_messages(
-      iframe_rendering_enabled?: true,
-      iframe_rendering_allowlist: ["www.youtube.com"])
-  end
 
   shared_examples 'an iframe element' do
     let(:image) { link_to_image(src, height, width) }
@@ -36,7 +30,7 @@ RSpec.describe Banzai::Filter::IframeLinkFilter, feature_category: :markdown do
       expect(container.name).to eq 'span'
       expect(container['class']).to eq 'media-container img-container'
 
-      link, iframe = container.children
+      iframe, link = container.children
 
       expect(iframe.name).to eq 'img'
       expect(iframe['src']).to eq src
@@ -125,7 +119,7 @@ RSpec.describe Banzai::Filter::IframeLinkFilter, feature_category: :markdown do
 
       expect(container['class']).to eq 'media-container img-container'
 
-      link, iframe = container.children
+      iframe, link = container.children
 
       expect(iframe['src']).to eq proxy_src
       expect(iframe['data-canonical-src']).to eq canonical_src
@@ -144,7 +138,5 @@ RSpec.describe Banzai::Filter::IframeLinkFilter, feature_category: :markdown do
     it_behaves_like 'an unchanged element'
   end
 
-  it_behaves_like 'pipeline timing check' do
-    let(:context) { { project: } }
-  end
+  it_behaves_like 'pipeline timing check'
 end

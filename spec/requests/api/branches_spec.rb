@@ -311,20 +311,6 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
       end
     end
 
-    context 'when authenticated with a token that has the ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      it 'returns the repository branches successfully' do
-        get api("/projects/#{project_id}/repository/branches", oauth_access_token: oauth_token), params: { per_page: 100 }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to match_response_schema('public_api/v4/branches')
-
-        branch_names = json_response.map { |branch| branch['name'] }
-        expect(branch_names).to match_array(project.repository.branch_names)
-      end
-    end
-
     context 'when unauthenticated', 'and project is private' do
       it_behaves_like '404 response' do
         let(:request) { get api(route) }
@@ -965,19 +951,6 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
 
       expect(response).to have_gitlab_http_status(:bad_request)
       expect(json_response['message']).to eq(error_message)
-    end
-
-    context 'when authenticated with a token that has the ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      it 'returns the repository branches successfully' do
-        post api(route, oauth_access_token: oauth_token), params: { branch: 'feature1', ref: branch_sha }
-
-        expect(response).to have_gitlab_http_status(:created)
-        expect(response).to match_response_schema('public_api/v4/branch')
-        expect(json_response['name']).to eq('feature1')
-        expect(json_response['commit']['id']).to eq(branch_sha)
-      end
     end
   end
 

@@ -13,10 +13,10 @@
     alert_options: { class: 'gl-my-5' },
     close_button_options: { class: 'js-close-2fa-enabled-success-alert' }) do |c|
     - c.with_body do
-      = html_escape(_('You have set up 2FA for your account! If you lose access to your 2FA device, you can use your recovery codes to access your account. Alternatively, if you upload an SSH key, you can %{anchorOpen}use that key to generate additional recovery codes%{anchorClose}.')) % { anchorOpen: '<a href="%{href}">'.html_safe % { href: help_page_path('user/profile/account/two_factor_authentication_troubleshooting.md', anchor: 'regenerate-recovery-codes-with-ssh') }, anchorClose: '</a>'.html_safe }
+      = html_escape(_('You have set up 2FA for your account! If you lose access to your 2FA device, you can use your recovery codes to access your account. Alternatively, if you upload an SSH key, you can %{anchorOpen}use that key to generate additional recovery codes%{anchorClose}.')) % { anchorOpen: '<a href="%{href}">'.html_safe % { href: help_page_path('user/profile/account/two_factor_authentication_troubleshooting.md', anchor: 'generate-new-recovery-codes-using-ssh') }, anchorClose: '</a>'.html_safe }
 
 - if Feature.enabled?(:passkeys, current_user)
-  = render ::Layouts::SettingsSectionComponent.new(s_('ProfilesAuthentication|Manage authentication')) do |c|
+  = render ::Layouts::SettingsSectionComponent.new(s_('Profiles|Two-factor authentication')) do |c|
     - c.with_description do
       = s_("ProfilesAuthentication|Increase your account's security by enabling passkeys and two-factor authentication.")
     - c.with_body do
@@ -77,8 +77,6 @@
       - data = { initial_username: current_user.username, root_url: root_url, action_url: update_username_profile_path(format: :json) }
       #update-username{ data: data }
 
-= render_if_exists 'profiles/accounts/designated_beneficiaries', designated_account_manager: local_assigns[:designated_account_manager], designated_account_successor: local_assigns[:designated_account_successor]
-
 = render ::Layouts::SettingsSectionComponent.new(s_('Profiles|Scheduled pipelines you own')) do |c|
   - c.with_description do
     = s_("Profiles|View, edit, or transfer ownership of your active scheduled pipelines.")
@@ -89,7 +87,6 @@
         %p.gl-font-bold= _('Scheduled pipelines')
         %ul
           - schedules.each do |schedule|
-            - next unless schedule.project
             %li= link_to "#{schedule.project.full_path} - #{schedule.description}", project_pipeline_schedules_path(schedule.project), target: '_blank', rel: 'noopener noreferrer'
       - else
         %p

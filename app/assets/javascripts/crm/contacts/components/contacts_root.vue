@@ -238,7 +238,7 @@ export default {
               v-gl-tooltip.hover.bottom="$options.i18n.issuesButtonLabel"
               class="gl-mr-3"
               data-testid="issues-link"
-              icon="work-item-issue"
+              icon="issues"
               :aria-label="$options.i18n.issuesButtonLabel"
               :href="getIssuesPath(groupIssuesPath, id)"
             />
