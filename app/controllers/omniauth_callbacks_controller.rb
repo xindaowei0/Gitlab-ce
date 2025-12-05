@@ -162,7 +162,10 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
       return render_403 unless link_provider_allowed?(oauth['provider'])
 
       set_session_active_since(oauth['provider']) if ::AuthHelper.saml_providers.include?(oauth['provider'].to_sym)
-      track_event(current_user, oauth['provider'], 'succeeded')
+
+      # When this is a re-auth for admin mode, we should track the event at the end of the admin mode flow, not here.
+      # Otherwise, the tracking events are created prematurely.
+      track_event(current_user, oauth['provider'], 'succeeded') unless current_user_mode.admin_mode_requested?
 
       handle_step_up_auth
 
@@ -182,18 +185,22 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
       store_idp_two_factor_status(current_auth_user.bypass_two_factor?)
 
-      if identity_linker.changed?
-        redirect_identity_linked
-      elsif identity_linker.failed?
-        redirect_identity_link_failed(identity_linker.error_message)
-      else
-        redirect_identity_exists
-      end
+      redirect_after_identity_linked(identity_linker)
     else
       sign_in_user_flow(auth_module::User)
     end
   rescue InvalidFragmentError
     fail_login_with_message("Invalid state")
+  end
+
+  def redirect_after_identity_linked(identity_linker)
+    if identity_linker.changed?
+      redirect_identity_linked
+    elsif identity_linker.failed?
+      redirect_identity_link_failed(identity_linker.error_message)
+    else
+      redirect_identity_exists
+    end
   end
 
   def link_identity(identity_linker)
@@ -460,6 +467,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
       # Can only reach here if the omniauth identity matches current user
       # and current_user is an admin that requested admin mode
       current_user_mode.enable_admin_mode!(skip_password_validation: true)
+      track_event(current_user, oauth['provider'], 'succeeded')
 
       redirect_to stored_location_for(:redirect) || admin_root_path, notice: _('Admin mode enabled')
     end
