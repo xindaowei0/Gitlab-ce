@@ -127,9 +127,7 @@ export default {
 </script>
 
 <template>
-  <div
-    class="gl-h-full gl-grow gl-overflow-hidden gl-rounded-base gl-border-1 gl-border-solid gl-border-default"
-  >
+  <div class="gl-h-full gl-grow gl-overflow-hidden">
     <observability-loading v-if="isLoading" data-testid="o11y-loading-status" />
     <div v-else-if="!isAuthenticated" class="o11y-status" data-testid="o11y-error-status">
       {{ s__('Observability|Authentication failed. Please refresh the page.') }}
@@ -139,7 +137,7 @@ export default {
       ref="o11yFrame"
       frameborder="0"
       sandbox="allow-same-origin allow-scripts allow-forms allow-downloads allow-popups"
-      class="gl-h-full gl-w-full"
+      class="gl-h-full gl-w-full gl-rounded-lg"
       :src="iframeUrl"
       :title="title"
     ></iframe>
