@@ -32,38 +32,6 @@ to access them as we do in Rails views), local variables are fine.
 
 Always use an [Entity](https://gitlab.com/gitlab-org/gitlab/-/tree/master/lib/api/entities) to present the endpoint's payload.
 
-### Definining entity fields
-
-Every exposed field in an entity must include or reference a valid type.
-
-#### Valid field types
-
-Field types and entity references must be specified as strings. The following types are accepted:
-
-| Category | Types |
-|----------|-------|
-| Scalar | `Integer`, `Float`, `BigDecimal`, `Numeric`, `Date`, `DateTime`, `Time`, `String`, `Symbol`, `Boolean` |
-| Structures | `Hash`, `Array`, `Set` |
-| Special | `JSON`, `File` |
-| Entity references | Any `API::Entities::*` class (as a string) |
-
-#### Field types definition
-
-When exposing a field that references another entity, use the `using` option:
-
-```ruby
-  expose :project, using: '::API::Entities::BasicProjectDetails'
-```
-
-All other field types should be defined in the `documentation` hash:
-
-```ruby
-  expose :id, documentation: { type: 'Integer', example: 1 }
-  expose :name, documentation: { type: 'String', example: 'John Doe' }
-  expose :active, documentation: { type: 'Boolean', example: true }
-  expose :project, documentation: { type: 'API::Entities::BasicProject'}
-```
-
 ## Documentation
 
 Each new or updated API endpoint must come with documentation.
@@ -78,7 +46,7 @@ Every method must be described using the [Grape DSL](https://github.com/ruby-gra
 (see [`environments.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/api/environments.rb)
 for a good example):
 
-- `desc` for the method summary. This must include a summary string no more than 120 characters.
+- `desc` for the method summary.
 - `detail` for each `desc` block. This must be a string.
 - `success` for each `desc` block. This defines the success response.
 - `tags` for each `desc` block. This should be a string, or array of strings.
@@ -102,40 +70,6 @@ get do
 
   present paginate(messages), with: Entities::System::BroadcastMessage
 end
-```
-
-### Defining endpoint desc
-
-Every endpoint must include a summary string in the `desc` block.
-The summary describes the operation on the REST resource and is used in the generated OpenAPI documentation.
-
-The summary _should_:
-
-- Begin with an action verb aligned to the HTTP method (Get, List, Create, Update, Delete)
-- Identify the resource being operated on
-- Include qualifiers when needed to distinguish similar endpoints
-
-The summary _must_:
-
-- Be a string literal or interpolated string (not a variable or method call)
-- Not exceed 120 characters
-
-A good example is as follows:
-
-```ruby
-  desc 'Get a specific environment' do
-    detail 'Returns environment details. This feature was introduced in GitLab 18.12.'
-    success Entities::Environment
-  end
-```
-
-A bad example is as follows:
-
-```ruby
-  desc 'Get a specific environment. Returns environment details. This feature was introduced in GitLab 18.12.' do
-    detail 'Only available to authenticated project owner.'
-    success Entities::Environment
-  end
 ```
 
 ### Defining endpoint details
