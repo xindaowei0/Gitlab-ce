@@ -8,7 +8,9 @@ RSpec.describe Gitlab::GithubImport::Attachments::ImportReleaseWorker, feature_c
   describe '#import' do
     let(:import_state) { create(:import_state, :started) }
 
-    let(:project) { create(:project, import_state: import_state) }
+    let(:project) do
+      instance_double('Project', full_path: 'foo/bar', id: 1, import_state: import_state)
+    end
 
     let(:client) { instance_double('Gitlab::GithubImport::Client') }
     let(:importer) { instance_double('Gitlab::GithubImport::Importer::NoteAttachmentsImporter') }
@@ -39,7 +41,8 @@ RSpec.describe Gitlab::GithubImport::Attachments::ImportReleaseWorker, feature_c
       expect(importer).to receive(:execute)
 
       expect(Gitlab::GithubImport::ObjectCounter)
-        .not_to receive(:increment)
+        .to receive(:increment)
+        .and_call_original
 
       worker.import(project, client, note_hash)
     end
